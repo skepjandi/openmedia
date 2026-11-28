@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(siteview): the screen stays on while a video plays (iOS, Android)
+
+**Area:** `fix(siteview)`
+
+**Change:** The phone no longer goes to sleep during a video. While the page in front plays a video in view (full screen or at least 15% of the screen, muted or not), iOS disables the idle timer and Android sets `FLAG_KEEP_SCREEN_ON`; both are released when the video stops, the app is left, a new tab covers the page or the page is closed. `docs/wiki/platform-support.md` updated.
+
 ### feat(fab): tapping the bookmark button on the bookmarked page asks to remove it
 
 **Area:** `feat(fab)`
