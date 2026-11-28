@@ -265,6 +265,10 @@ private let playingCheckEvery: TimeInterval = 2
 /// True while a media element of the page's own document plays with sound the reader can hear.
 private let playingScript =
   "(function(){var m=document.querySelectorAll('video,audio');for(var i=0;i<m.length;i++){var e=m[i];if(!e.paused&&!e.ended&&!e.muted&&e.volume>0&&e.readyState>2)return true}return false})()"
+/// True while a video of the page's own document plays in view: in full screen, or covering a
+/// fair share of the screen. Muted counts (a feed starts muted); a small looping clip does not.
+private let watchingScript =
+  "(function(){var w=innerWidth*innerHeight,v=document.querySelectorAll('video');for(var i=0;i<v.length;i++){var e=v[i];if(e.paused||e.ended||e.readyState<3)continue;if(e.webkitDisplayingFullscreen||document.fullscreenElement||document.webkitFullscreenElement)return true;var r=e.getBoundingClientRect(),x=Math.min(r.right,innerWidth)-Math.max(r.left,0),y=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(x>0&&y>0&&x*y>=0.15*w)return true}return false})()"
 /// What the native shield says when the app has closed a site for the day.
 private let shieldMessage = "This site is closed for today. It opens again tomorrow."
 /// How many closed sessions are remembered. A closed session stays closed, so it cannot be
@@ -538,6 +542,8 @@ private final class Session {
   var refreshControl: UIRefreshControl?
   /// A hidden session whose content rule lists changed reloads when it is shown again.
   var needsReload = false
+  /// True while the page plays a video in view, as the last check found; keeps the screen awake.
+  var watching = false
   /// True while the page was asked for as a desktop page; a change of the site's choice reloads.
   var desktop = false
   /// True while the page has its small player up, as the page last said.
@@ -1622,6 +1628,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// resumes what was suspended when the page is shown again. A closed page is left to
   /// `applyBlocked`.
   private func refreshMedia() {
+    updateIdleTimer()
     for session in sessions.values where !session.blocked && !session.floatedForNavigation {
       let shown = appForeground && !covered && session.id == activeId
       if !appForeground && session.id == activeId {
@@ -2791,6 +2798,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     DispatchQueue.main.asyncAfter(deadline: .now() + playingCheckEvery) { [weak self] in
       guard let self else { return }
       self.sessions.values.forEach { self.probePlaying($0) }
+      if let id = self.activeId, let session = self.sessions[id] { self.probeWatching(session) }
       self.watchPlaying()
     }
   }
@@ -2802,6 +2810,23 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       guard playing != session.playing else { return }
       session.playing = playing
       self.sendState(session)
+    }
+  }
+
+  private func probeWatching(_ session: Session) {
+    session.view.evaluateJavaScript(watchingScript) { [weak self, weak session] result, _ in
+      guard let self, let session else { return }
+      session.watching = (result as? Bool) == true
+      self.updateIdleTimer()
+    }
+  }
+
+  /// The screen stays on while the page in front, shown, plays a video in view, as a player's does.
+  private func updateIdleTimer() {
+    let awake =
+      appForeground && !covered && activeId.flatMap { sessions[$0] }.map { !$0.blocked && $0.watching } == true
+    if UIApplication.shared.isIdleTimerDisabled != awake {
+      UIApplication.shared.isIdleTimerDisabled = awake
     }
   }
 
@@ -2819,6 +2844,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       activeId = nil
       router?.siteView = nil
     }
+    updateIdleTimer()
   }
 
   /// A web view for a session: its data store, scripts and rule lists, hidden until it paints.

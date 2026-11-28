@@ -22,6 +22,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -102,6 +103,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         var painted: Boolean = false,
         /** True while the page plays sound or video the reader can hear, as the last check found. */
         var playing: Boolean = false,
+        /** True while the page plays a video in view, as the last check found; keeps the screen on. */
+        var watching: Boolean = false,
         /**
          * True while the touch in progress began inside a page container that is scrolled away from
          * its top, as in a feed of full-screen videos. The page itself is then still at its top, so
@@ -843,6 +846,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
      * what was paused when the page is shown again. A closed page is left to [applyBlocked].
      */
     private fun refreshMedia() {
+        updateKeepScreenOn()
         for (session in sessions.values) {
             if (session.blocked) continue
             val shown = appForeground && !covered && session.id == activeId
@@ -1107,6 +1111,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         session.view.destroy()
         sessions.remove(session.id)
         if (activeId == session.id) activeId = null
+        updateKeepScreenOn()
     }
 
     private fun activeSession(): Session? = activeId?.let { sessions[it] }
@@ -1879,6 +1884,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private fun watchPlaying() {
         shell?.postDelayed({
             sessions.values.toList().forEach { probePlaying(it) }
+            activeSession()?.let { probeWatching(it) }
             watchPlaying()
         }, PLAYING_CHECK_MS)
     }
@@ -1889,6 +1895,28 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (playing == session.playing) return@evaluateJavascript
             session.playing = playing
             sendState(session)
+        }
+    }
+
+    private fun probeWatching(session: Session) {
+        session.view.evaluateJavascript(WATCHING_SCRIPT) { value ->
+            session.watching = value == "true"
+            updateKeepScreenOn()
+        }
+    }
+
+    private var keepingScreenOn = false
+
+    /** The screen stays on while the page in front, shown, plays a video in view, as a player's does. */
+    private fun updateKeepScreenOn() {
+        val session = activeSession()
+        val keep = appForeground && !covered && session != null && !session.blocked && session.watching
+        if (keep == keepingScreenOn) return
+        keepingScreenOn = keep
+        if (keep) {
+            activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 
@@ -2059,6 +2087,19 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         private const val PLAYING_SCRIPT =
             "(function(){var m=document.querySelectorAll('video,audio');for(var i=0;i<m.length;i++){var e=m[i];" +
                 "if(!e.paused&&!e.ended&&!e.muted&&e.volume>0&&e.readyState>2)return true}return false})()"
+
+        /**
+         * True while a video of the page's own document plays in view: in full screen, or covering
+         * a fair share of the screen. Muted counts (a feed starts muted); a small looping clip does not.
+         */
+        private const val WATCHING_SCRIPT =
+            "(function(){var w=innerWidth*innerHeight,v=document.querySelectorAll('video');" +
+                "for(var i=0;i<v.length;i++){var e=v[i];if(e.paused||e.ended||e.readyState<3)continue;" +
+                "if(document.fullscreenElement||document.webkitFullscreenElement)return true;" +
+                "var r=e.getBoundingClientRect(),x=Math.min(r.right,innerWidth)-Math.max(r.left,0)," +
+                "y=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);" +
+                "if(x>0&&y>0&&x*y>=0.15*w)return true}return false})()"
+
         private const val EVALUATE_MAX_BYTES = 200_000
 
         /**
