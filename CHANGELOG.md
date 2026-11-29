@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(siteview): on Linux the floating button floats over the page, and the fan no longer blanks it
+
+**Area:** `fix(siteview)`
+
+**Change:** Same two bugs as the Windows fix, on Linux: the page was trimmed around the floating button (the site re-laid out when it moved) and hidden behind every overlay. On X11 the page view's window is now shaped with a hole where each control is (`cut_holes`); a Wayland session, which ignores window shapes, still trims. Before an overlay hides the pages, a snapshot of each (`webkit_web_view_get_snapshot`) goes to the shell as `siteview:backdrop`, on both. `Clearance::Trim` is gone: `Cut` falls back to `fit_page` per view when `cut_holes` fails. Compiled and clippy-clean on Linux in a container; not run on a Linux desktop.
+
 ### fix(siteview): the screen stays on while a video plays (iOS, Android)
 
 **Area:** `fix(siteview)`
