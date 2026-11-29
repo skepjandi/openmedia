@@ -11,6 +11,7 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(siteview)`
 
 **Change:** The phone no longer goes to sleep during a video. While the page in front plays a video in view (full screen or at least 15% of the screen, muted or not), iOS disables the idle timer and Android sets `FLAG_KEEP_SCREEN_ON`; both are released when the video stops, the app is left, a new tab covers the page or the page is closed. `docs/wiki/platform-support.md` updated.
+
 ### fix(siteview): on Windows the floating button floats over the page, and the fan no longer blanks it
 
 **Area:** `fix(siteview)`
