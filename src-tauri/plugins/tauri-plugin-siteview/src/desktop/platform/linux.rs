@@ -14,6 +14,7 @@ use gtk::prelude::*;
 use tauri::{AppHandle, Runtime, Webview};
 use webkit2gtk::WebViewExt;
 
+use super::Clearance;
 use crate::{Error, Rect, Result};
 
 /// How long to wait for the main thread. It only has to answer between two events.
@@ -96,6 +97,19 @@ fn pages_layer(widget: &gtk::Widget) -> Option<gtk::Fixed> {
             .find_map(search)
     }
     search(&widget.toplevel()?)
+}
+
+/// The page is made smaller instead (`layout::fit_page`).
+pub const CLEARANCE: Clearance = Clearance::Trim;
+
+/// The page is trimmed on this system, so it has no holes.
+pub fn cut_holes<R: Runtime>(_page: &Webview<R>, _holes: &[Rect]) -> Result<()> {
+    Ok(())
+}
+
+/// A hidden page leaves the shell's own blank view on this system.
+pub fn capture<R: Runtime>(_page: &Webview<R>) -> Result<Vec<u8>> {
+    Err(Error::DesktopUnsupported("page capture"))
 }
 
 /// Puts the page view at `bounds` (the shell's coordinates, logical pixels).

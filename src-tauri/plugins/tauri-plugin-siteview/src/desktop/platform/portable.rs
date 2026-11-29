@@ -22,10 +22,6 @@ pub fn clear_site_data<R: Runtime>(_webview: &Webview<R>, _site: &str) -> Result
 /// The system web view's own user agent is one sites already accept for sign-in.
 pub const USER_AGENT: Option<&str> = None;
 
-/// There is no per-pixel click-through, so the page sits above the shell and keeps clear of what
-/// the shell draws (`layout::fit_page`).
-pub const CLICK_THROUGH: bool = false;
-
 /// Request-level blocking is not wired on this system, so changing the lists reloads nothing.
 pub const APPLIES_RULE_LISTS: bool = false;
 

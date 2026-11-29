@@ -20,7 +20,7 @@ use tauri::{AppHandle, Runtime, Webview, webview::WebviewBuilder};
 use url::Url;
 use uuid::Uuid;
 
-use super::{PageSnapshot, Track, zoomed};
+use super::{Clearance, PageSnapshot, Track, zoomed};
 use crate::{ContentRuleList, Error, Rect, Result, ZoomAction};
 
 pub mod notify;
@@ -39,7 +39,7 @@ pub const USER_AGENT: Option<&str> = Some(
 
 /// The shell is transparent and answers clicks only where it drew something, so the page sits
 /// under it at full size (see `shell.rs`).
-pub const CLICK_THROUGH: bool = true;
+pub const CLEARANCE: Clearance = Clearance::ClickThrough;
 
 /// Safari content rule lists block requests inside the web view.
 pub const APPLIES_RULE_LISTS: bool = true;
@@ -47,6 +47,16 @@ pub const APPLIES_RULE_LISTS: bool = true;
 /// Where the shell wants clicks, in its own CSS pixels.
 pub fn set_regions(regions: Vec<Rect>) {
     shell::set_regions(regions);
+}
+
+/// The shell is above the page here, so the page needs no holes.
+pub fn cut_holes<R: Runtime>(_page: &Webview<R>, _holes: &[Rect]) -> Result<()> {
+    Ok(())
+}
+
+/// The shell draws over the live page here, so no picture of it is needed.
+pub fn capture<R: Runtime>(_page: &Webview<R>) -> Result<Vec<u8>> {
+    Err(Error::DesktopUnsupported("page capture"))
 }
 
 /// Puts the page view at `bounds` (window coordinates, logical pixels).

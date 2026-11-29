@@ -3,8 +3,8 @@
 //! On macOS the shell is a transparent layer above the page (see `platform/macos/shell.rs`), so
 //! overlays such as the command bar, Settings and the fan draw over the page, as on mobile. What
 //! the plugin still has to know is whether one of them is open: the keyboard belongs to it then,
-//! not to the page. Windows and Linux cannot do that, so `fit_page` keeps the page clear of the
-//! shell's controls instead.
+//! not to the page. Windows and Linux cannot do that: Linux keeps the page clear of the shell's
+//! controls with `fit_page`, Windows cuts `holes` through the full-size page.
 
 use crate::Rect;
 
@@ -30,6 +30,54 @@ pub fn usable(rect: Rect) -> Option<Rect> {
         width: rect.width.max(1.0),
         height: rect.height.max(1.0),
     })
+}
+
+fn intersection(a: &Rect, b: &Rect) -> Option<Rect> {
+    let (x, y) = (a.x.max(b.x), a.y.max(b.y));
+    let (right, bottom) = (
+        (a.x + a.width).min(b.x + b.width),
+        (a.y + a.height).min(b.y + b.height),
+    );
+    (right > x && bottom > y).then_some(Rect {
+        x,
+        y,
+        width: right - x,
+        height: bottom - y,
+    })
+}
+
+/// Where the shell's controls lie on `page`, in the page's own coordinates: the parts of the page a
+/// view must not cover. A region that is an overlay is left out (the page is hidden for those).
+pub fn holes(page: &Rect, regions: &[Rect]) -> Vec<Rect> {
+    regions
+        .iter()
+        .filter(|region| !overlay_open(page, std::slice::from_ref(region)))
+        .filter_map(|region| intersection(page, region))
+        .map(|hole| Rect {
+            x: hole.x - page.x,
+            y: hole.y - page.y,
+            ..hole
+        })
+        .collect()
+}
+
+/// The largest button, in logical pixels in both directions, whose hole is cut round.
+#[cfg(any(windows, test))]
+const ROUND_LIMIT: f64 = 96.0;
+/// The corner of a hole for a panel too big to be a button.
+#[cfg(any(windows, test))]
+const PANEL_CORNER: f64 = 16.0;
+
+/// The corner radius a hole is cut with. The shell reports boxes, not shapes, and a square hole
+/// round a round button would show the shell's own background in its corners.
+#[cfg(any(windows, test))]
+pub fn corner_radius(hole: &Rect) -> f64 {
+    let shortest = hole.width.min(hole.height);
+    if hole.width.max(hole.height) <= ROUND_LIMIT {
+        shortest / 2.0
+    } else {
+        PANEL_CORNER.min(shortest / 2.0)
+    }
 }
 
 /// The least of the page a view may keep when making room for the shell's controls.
@@ -159,6 +207,37 @@ mod tests {
     #[test]
     fn a_control_that_would_cost_most_of_the_page_stays_under_it() {
         assert_eq!(fit_page(&PAGE, &[region(300.0, 200.0, 200.0, 200.0)]), PAGE);
+    }
+
+    #[test]
+    fn holes_are_in_the_pages_own_coordinates() {
+        let page = region(100.0, 50.0, 800.0, 600.0);
+        assert_eq!(
+            holes(&page, &[region(820.0, 350.0, 80.0, 80.0)]),
+            vec![region(720.0, 300.0, 80.0, 80.0)]
+        );
+    }
+
+    #[test]
+    fn a_hole_is_only_the_part_that_lies_on_the_page() {
+        assert_eq!(
+            holes(&PAGE, &[region(760.0, 300.0, 80.0, 80.0)]),
+            vec![region(760.0, 300.0, 40.0, 80.0)]
+        );
+    }
+
+    #[test]
+    fn controls_off_the_page_and_overlays_leave_no_hole() {
+        assert!(holes(&PAGE, &[region(0.0, 700.0, 800.0, 60.0)]).is_empty());
+        assert!(holes(&PAGE, &[region(0.0, 0.0, 800.0, 600.0)]).is_empty());
+    }
+
+    #[test]
+    fn a_button_is_cut_round_and_a_big_panel_gets_a_small_corner() {
+        assert_eq!(corner_radius(&region(0.0, 0.0, 56.0, 56.0)), 28.0);
+        assert_eq!(corner_radius(&region(0.0, 0.0, 300.0, 40.0)), PANEL_CORNER);
+        assert_eq!(corner_radius(&region(0.0, 0.0, 300.0, 20.0)), 10.0);
+        assert_eq!(corner_radius(&region(0.0, 0.0, 400.0, 300.0)), PANEL_CORNER);
     }
 
     #[test]

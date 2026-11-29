@@ -14,6 +14,7 @@ import { SaveFolderDialog } from "../features/tiling/SaveFolderDialog";
 import { TabsSheet } from "../features/tabs/TabsSheet";
 import { startUsageTracking } from "../features/stats/tracker";
 import { UsageGuard } from "../features/stats/UsageGuard";
+import { PageBackdrop } from "../features/web/PageBackdrop";
 import { WebLayer } from "../features/web/WebLayer";
 import { useApplyTheme } from "../shared/theme";
 import { ACCESSIBILITY_OFF, useApplyAccessibility } from "../shared/accessibility";
@@ -195,6 +196,7 @@ export function App() {
 
   return (
     <>
+      <PageBackdrop />
       <WebLayer />
       <UsageGuard />
       <Fab />
