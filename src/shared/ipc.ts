@@ -341,6 +341,11 @@ export interface Rect {
   height: number;
 }
 
+/** A picture of a page (a `data:` URL) and where the page was, in the shell's pixels. */
+export interface PageShot extends Rect {
+  image: string;
+}
+
 export interface SiteViewState {
   session: string;
   url: string | null;
@@ -822,6 +827,12 @@ export const siteView = {
   /** The person clicked in another window; the payload is its session. */
   onFocus: (handler: (session: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:focus", (event) => handler(event.payload)),
+  /**
+   * Windows: pictures of the pages an overlay hides, to draw where the pages were. Empty once the
+   * pages are back.
+   */
+  onBackdrop: (handler: (shots: PageShot[]) => void): Promise<UnlistenFn> =>
+    listen<PageShot[]>("siteview:backdrop", (event) => handler(event.payload)),
   /** A pop-up or redirect the page made on its own was dropped; the payload is the host it wanted. */
   onPopupBlocked: (handler: (host: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:popup-blocked", (event) => handler(event.payload)),

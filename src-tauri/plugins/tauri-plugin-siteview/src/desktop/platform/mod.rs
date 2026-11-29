@@ -2,9 +2,8 @@
 //! calls them and never asks which system it runs on.
 //!
 //! macOS reaches into its `WKWebView` and keeps the shell transparent above the pages. Windows and
-//! Linux have no per-pixel click-through, so their pages sit above the shell and the shell is
-//! kept clear of them instead (`layout::fit_page`); their remaining gaps are listed in
-//! `docs/wiki/platform-support.md`.
+//! Linux have no per-pixel click-through, so their pages sit above the shell and keep clear of it
+//! instead (see [`Clearance`]); their remaining gaps are listed in `docs/wiki/platform-support.md`.
 
 use std::sync::{
     Mutex, PoisonError,
@@ -32,6 +31,20 @@ pub use windows::*;
 mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::*;
+
+/// How the shell's controls stay reachable above a page.
+#[allow(dead_code, reason = "each system builds only its own")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Clearance {
+    /// The shell is above the page, transparent, and lets clicks outside its controls through.
+    ClickThrough,
+    /// The page sits above the shell and is made smaller to leave room (`layout::fit_page`).
+    Trim,
+    /// The page sits above the shell at full size with a hole cut where each control is
+    /// (`layout::holes`), so a control never moves the page. A sheet or backdrop that dims the page
+    /// cannot be drawn over it, so the shell shows a picture of the page under it (`capture`).
+    Cut,
+}
 
 /// What the web view knows about its page.
 #[derive(Debug, Clone, PartialEq)]

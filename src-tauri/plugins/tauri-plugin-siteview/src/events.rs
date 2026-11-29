@@ -14,3 +14,7 @@ pub const NOTIFICATION_TAP_EVENT: &str = "siteview:notification-tap";
 /// The window the person clicked in is the one in front now (desktop, several windows showing).
 #[cfg(desktop)]
 pub const FOCUS_EVENT: &str = "siteview:focus";
+/// Pictures of the pages an overlay hides, for the shell to draw under it: a list of
+/// `{ image, x, y, width, height }`, empty when the pages are back (Windows).
+#[cfg(desktop)]
+pub const BACKDROP_EVENT: &str = "siteview:backdrop";

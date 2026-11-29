@@ -4,17 +4,39 @@
 use std::{sync::mpsc, time::Duration};
 
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Webview};
-use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2;
+use webview2_com::{
+    CapturePreviewCompletedHandler,
+    Microsoft::Web::WebView2::Win32::{
+        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, ICoreWebView2,
+    },
+};
 use windows::{
     Security::Credentials::UI::{
         UserConsentVerificationResult, UserConsentVerifier, UserConsentVerifierAvailability,
     },
-    Win32::System::WinRT::IUserConsentVerifierInterop,
+    Win32::{
+        Foundation::{HGLOBAL, HWND},
+        Graphics::Gdi::{
+            CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, HRGN, RGN_DIFF,
+            SetWindowRgn,
+        },
+        System::{
+            Com::{
+                IStream, STATFLAG_NONAME, STATSTG, STREAM_SEEK_SET,
+                StructuredStorage::CreateStreamOnHGlobal,
+            },
+            WinRT::IUserConsentVerifierInterop,
+        },
+    },
     core::{BOOL, HSTRING},
 };
 use windows_future::IAsyncOperation;
 
-use crate::{Error, Rect, Result, desktop::MAIN_WINDOW};
+use super::Clearance;
+use crate::{
+    Error, Rect, Result,
+    desktop::{MAIN_WINDOW, layout},
+};
 
 /// How long to wait for the main thread. It only has to answer between two events.
 const MAIN_THREAD_WAIT: Duration = Duration::from_secs(3);
@@ -74,6 +96,129 @@ pub fn go_forward<R: Runtime>(webview: &Webview<R>) -> Result<()> {
 /// nothing needs raising.
 pub fn prepare_shell<R: Runtime>(_shell: &Webview<R>) -> Result<()> {
     Ok(())
+}
+
+/// The page sits above the shell at full size with a hole where each control is.
+pub const CLEARANCE: Clearance = Clearance::Cut;
+
+/// A region taller and wider than any window, the start of every page's shape.
+const WHOLE: i32 = 1 << 15;
+
+/// Cuts `holes` (the page's own coordinates, logical pixels) out of the page view, so the shell
+/// below shows and takes the clicks there. The system keeps the region it is given. No holes gives
+/// the page its whole window back. It does not wait for the main thread.
+pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
+    let scale = page.window().scale_factor()?;
+    let holes: Vec<(Rect, f64)> = holes
+        .iter()
+        .map(|hole| (*hole, layout::corner_radius(hole)))
+        .collect();
+    Ok(page.with_webview(move |platform| {
+        let mut container = HWND::default();
+        // SAFETY: the controller is alive for the duration of this main-thread call, and the
+        // container window it reports is the page's own.
+        unsafe {
+            if platform.controller().ParentWindow(&mut container).is_err() {
+                return;
+            }
+            SetWindowRgn(container, holed(&holes, scale), true);
+        }
+    })?)
+}
+
+/// The window shape with every hole cut out; `None` when there is none to cut.
+///
+/// # Safety
+/// Plain GDI calls on regions made here; the caller hands the result to `SetWindowRgn`.
+unsafe fn holed(holes: &[(Rect, f64)], scale: f64) -> Option<HRGN> {
+    if holes.is_empty() {
+        return None;
+    }
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a window is far smaller than i32"
+    )]
+    let device = |logical: f64| (logical * scale).round() as i32;
+    // SAFETY: each region is deleted after it has been combined, and `whole` is returned for the
+    // system to own.
+    unsafe {
+        let whole = CreateRectRgn(0, 0, WHOLE, WHOLE);
+        for (hole, radius) in holes {
+            let (left, top) = (device(hole.x), device(hole.y));
+            let corner = device(radius * 2.0);
+            let cut = CreateRoundRectRgn(
+                left,
+                top,
+                left + device(hole.width),
+                top + device(hole.height),
+                corner,
+                corner,
+            );
+            CombineRgn(Some(whole), Some(whole), Some(cut), RGN_DIFF);
+            let _ = DeleteObject(cut.into());
+        }
+        Some(whole)
+    }
+}
+
+/// How long to wait for the web view to hand over a picture.
+const CAPTURE_WAIT: Duration = Duration::from_secs(2);
+
+/// A JPEG of what the page shows now. Waits for the main thread, so it must not run on it; a page
+/// that is hidden has nothing to give.
+pub fn capture<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
+    let (sender, receiver) = mpsc::channel();
+    page.with_webview(move |platform| {
+        let failed = sender.clone();
+        // SAFETY: the controller is alive for the duration of this main-thread call; the handler
+        // runs later on the same thread and owns what it needs.
+        let started = unsafe {
+            platform.controller().CoreWebView2().and_then(|core| {
+                let stream = CreateStreamOnHGlobal(HGLOBAL::default(), true)?;
+                let done = stream.clone();
+                let handler = CapturePreviewCompletedHandler::create(Box::new(move |result| {
+                    let picture = result
+                        .and_then(|()| read_stream(&done))
+                        .map_err(|error| error.to_string());
+                    let _ = sender.send(picture);
+                    Ok(())
+                }));
+                core.CapturePreview(
+                    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG,
+                    &stream,
+                    &handler,
+                )
+            })
+        };
+        if let Err(error) = started {
+            let _ = failed.send(Err(error.to_string()));
+        }
+    })?;
+    receiver
+        .recv_timeout(CAPTURE_WAIT)
+        .map_err(|_| Error::PageTimeout)?
+        .map_err(Error::Native)
+}
+
+/// Everything in `stream`, from its start.
+fn read_stream(stream: &IStream) -> windows::core::Result<Vec<u8>> {
+    let mut info = STATSTG::default();
+    // SAFETY: plain reads from a stream this call owns, into locals and a buffer of the size the
+    // stream reported.
+    unsafe {
+        stream.Stat(&mut info, STATFLAG_NONAME)?;
+        stream.Seek(0, STREAM_SEEK_SET, None)?;
+        let size = u32::try_from(info.cbSize).map_err(|_| {
+            windows::core::Error::from_hresult(windows::Win32::Foundation::E_OUTOFMEMORY)
+        })?;
+        let mut bytes = vec![0_u8; size as usize];
+        let mut read = 0_u32;
+        stream
+            .Read(bytes.as_mut_ptr().cast(), size, Some(&mut read))
+            .ok()?;
+        bytes.truncate(read as usize);
+        Ok(bytes)
+    }
 }
 
 /// Puts the page view at `bounds` (window coordinates, logical pixels).

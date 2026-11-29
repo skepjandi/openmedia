@@ -4,9 +4,11 @@
 //! On macOS the shell is the window's own webview, kept above the page views and transparent, as
 //! on mobile: it reports the rectangle the page takes (`set_rect`) and the regions where it wants
 //! clicks (`set_interactive_regions`); everywhere else a click goes to the page below. On Windows
-//! and Linux a web view cannot be made click-through, so the page sits above the shell and is
-//! fitted around the regions (`layout::fit_page`); while an overlay such as a sheet is open it is
-//! hidden. What differs per system lives in [`platform`].
+//! and Linux a web view cannot be made click-through, so the page sits above the shell: on Linux
+//! it is fitted around the regions (`layout::fit_page`), on Windows it keeps its size and has a
+//! hole cut where each region is (`layout::holes`). While an overlay such as a sheet is open it is
+//! hidden, and on Windows the shell shows a picture of it meanwhile. What differs per system
+//! lives in [`platform`].
 //!
 //! Tauri's webview API has no navigation state, so a poll thread reads it (from the `WKWebView`
 //! on macOS, from Tauri's own address and the page callbacks elsewhere, see [`platform`]) and
@@ -29,7 +31,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-use serde::de::DeserializeOwned;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use serde::{Serialize, de::DeserializeOwned};
 use tauri::{
     AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Runtime, Theme, Webview, WebviewUrl,
     WebviewWindow, WebviewWindowBuilder, Window,
@@ -42,9 +45,11 @@ use tauri::{
 use url::Url;
 use uuid::Uuid;
 
-use platform::{PageSnapshot, Track};
+use platform::{Clearance, PageSnapshot, Track};
 
-use crate::events::{FOCUS_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, STATE_EVENT};
+use crate::events::{
+    BACKDROP_EVENT, FOCUS_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, STATE_EVENT,
+};
 use crate::models::*;
 use crate::site::site_of_host;
 use crate::validate::{
@@ -61,6 +66,9 @@ pub(crate) const MAIN_WINDOW: &str = "main";
 /// How often each session's page state is read. Single-page sites change address without a page
 /// load, so the state has to be asked for.
 const POLL_INTERVAL: Duration = Duration::from_millis(400);
+/// How long the shell is given to paint the pictures of the pages before they are hidden, and
+/// before the pictures are taken away once the pages are back.
+const BACKDROP_SETTLE: Duration = Duration::from_millis(60);
 /// A page that has not finished loading is still shown after this long.
 const PAINT_FALLBACK: Duration = Duration::from_millis(1500);
 const EVALUATE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -125,6 +133,17 @@ struct State<R: Runtime> {
     covered: bool,
     /// The windows the page area is divided into; empty while one page fills it.
     panes: Vec<Pane>,
+    /// True while the shell shows pictures of the pages that an overlay hides (`Clearance::Cut`).
+    backdrop: bool,
+}
+
+/// A picture of a page for the shell to draw where the page was, under an overlay.
+#[derive(Clone, Serialize)]
+struct BackdropShot {
+    /// A `data:` URL.
+    image: String,
+    #[serde(flatten)]
+    rect: Rect,
 }
 
 /// What a page's media needs when its visibility changes.
@@ -198,6 +217,9 @@ struct Inner<R: Runtime> {
     /// Held from deciding a media step to finishing it, so a pause and a resume decided in that
     /// order also finish in that order; see `settle_media`.
     media_gate: Mutex<()>,
+    /// Held for a whole `sync_views`: one that finds an overlay open takes a picture of the pages
+    /// before hiding them, and another must not hide them meanwhile.
+    sync_gate: Mutex<()>,
     /// The label of the web view that was last given the keyboard.
     focused: Mutex<Option<String>>,
     /// Counts the times the keyboard was given to a window on purpose (by the shell, or by a
@@ -231,9 +253,11 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
             window_hidden: false,
             covered: false,
             panes: Vec::new(),
+            backdrop: false,
         }),
         labels: AtomicU64::new(0),
         media_gate: Mutex::new(()),
+        sync_gate: Mutex::new(()),
         focused: Mutex::new(None),
         keyboard_given: AtomicU64::new(0),
         block_popups: Arc::new(AtomicBool::new(true)),
@@ -548,7 +572,11 @@ impl<R: Runtime> Inner<R> {
     /// there is none) visible, each at its own rectangle, unless the shell covers them or the
     /// session is closed for the day; the rest hidden.
     fn sync_views(&self) {
-        let (rect, regions, overlay, covered, views, active) = {
+        let _serial = self
+            .sync_gate
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let (rect, regions, overlay, covered, views, active, backdrop) = {
             let state = self.state();
             let rect = state.rect.and_then(layout::usable);
             let overlay = rect.is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
@@ -574,25 +602,42 @@ impl<R: Runtime> Inner<R> {
                 state.covered,
                 views,
                 state.active.clone(),
+                state.backdrop,
             )
         };
         self.settle_media();
         // Without click-through the page would hide whatever the shell draws over it: it steps
         // aside for an overlay or a page of the shell's own, and keeps clear of the small controls.
-        let shell_in_front = !platform::CLICK_THROUGH && (overlay || covered);
+        let clearance = platform::CLEARANCE;
+        let shell_in_front = clearance != Clearance::ClickThrough && (overlay || covered);
+        // Where an overlay hides a page, the shell shows a picture of it, as long as the shell is
+        // not covering it with a page of its own.
+        let backdrop_wanted = clearance == Clearance::Cut && overlay && !covered;
         // Asked of the main thread, so never while the state lock is held.
         let frame = rect.and_then(|_| self.shell_frame().ok());
         let shell = self.app.get_webview(MAIN_WINDOW);
+        let targets: Vec<Option<Rect>> = views
+            .iter()
+            .map(|view| view.window.and_then(layout::usable).or(rect))
+            .collect();
+        if backdrop_wanted && !backdrop {
+            let shown = views
+                .iter()
+                .zip(&targets)
+                .filter(|(view, _)| view.shown)
+                .filter_map(|(view, target)| Some((&view.webview, (*target)?)));
+            self.show_backdrop(shown);
+        }
         let mut front = None;
-        for view in &views {
-            let target = view.window.and_then(layout::usable).or(rect);
+        for (view, target) in views.iter().zip(targets) {
             if let (Some(target), Some(frame), Some(shell)) = (target, frame, &shell) {
-                let fitted = if platform::CLICK_THROUGH {
-                    target
-                } else {
-                    layout::fit_page(&target, &regions)
+                let (fitted, holes) = match clearance {
+                    Clearance::ClickThrough => (target, Vec::new()),
+                    Clearance::Trim => (layout::fit_page(&target, &regions), Vec::new()),
+                    Clearance::Cut => (target, layout::holes(&target, &regions)),
                 };
                 let _ = platform::place(shell, &view.webview, within(frame, fitted));
+                let _ = platform::cut_holes(&view.webview, &holes);
             }
             let shown = view.shown && !shell_in_front;
             let _ = if shown {
@@ -604,11 +649,33 @@ impl<R: Runtime> Inner<R> {
                 front = Some(view.webview.label().to_owned());
             }
         }
+        if backdrop && !backdrop_wanted {
+            std::thread::sleep(BACKDROP_SETTLE);
+            let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
+        }
+        self.state().backdrop = backdrop_wanted;
         let focus = match front {
             Some(label) if !overlay => label,
             _ => MAIN_WINDOW.to_owned(),
         };
         self.focus(&focus);
+    }
+
+    /// Hands the shell a picture of each page about to be hidden, and gives it a moment to paint
+    /// them, so the overlay opens over the page instead of over an empty window. A page that
+    /// cannot be pictured is simply left out.
+    fn show_backdrop<'a>(&self, pages: impl Iterator<Item = (&'a Webview<R>, Rect)>) {
+        let shots: Vec<BackdropShot> = pages
+            .filter_map(|(webview, rect)| {
+                let picture = platform::capture(webview).ok()?;
+                Some(BackdropShot {
+                    image: format!("data:image/jpeg;base64,{}", STANDARD.encode(picture)),
+                    rect,
+                })
+            })
+            .collect();
+        let _ = self.app.emit(BACKDROP_EVENT, shots);
+        std::thread::sleep(BACKDROP_SETTLE);
     }
 
     /// Decides what each session's media needs and does it. The decision and the work happen under
