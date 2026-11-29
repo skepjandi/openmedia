@@ -196,30 +196,35 @@ pub fn capture<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
         .map_err(Error::Native)
 }
 
-/// The surface as a JPEG. The page is opaque, so the alpha is dropped.
+/// The surface as a JPEG. The page is opaque, so the alpha is dropped. The pixels are read with
+/// `with_data`, which, unlike `data`, does not refuse a surface that something else also holds.
 fn jpeg(surface: &gtk::cairo::Surface) -> std::result::Result<Vec<u8>, String> {
-    let mut surface = gtk::cairo::ImageSurface::try_from(surface.clone())
+    let image = gtk::cairo::ImageSurface::try_from(surface.clone())
         .map_err(|_| "the snapshot is not an image".to_owned())?;
-    let (width, height) = (
-        usize::try_from(surface.width()).map_err(|error| error.to_string())?,
-        usize::try_from(surface.height()).map_err(|error| error.to_string())?,
+    let (width, height, stride) = (
+        usize::try_from(image.width()).map_err(|error| error.to_string())?,
+        usize::try_from(image.height()).map_err(|error| error.to_string())?,
+        usize::try_from(image.stride()).map_err(|error| error.to_string())?,
     );
-    let stride = usize::try_from(surface.stride()).map_err(|error| error.to_string())?;
-    let data = surface.data().map_err(|error| error.to_string())?;
     let mut rgb = Vec::with_capacity(width * height * 3);
-    for row in data.chunks(stride).take(height) {
-        for pixel in row.as_chunks::<4>().0.iter().take(width) {
-            // Cairo's ARgb32 is one native-endian u32; the bytes are B, G, R, A on this system.
-            rgb.extend_from_slice(&[pixel[2], pixel[1], pixel[0]]);
-        }
-    }
-    let (width, height) = (
-        u32::try_from(width).map_err(|error| error.to_string())?,
-        u32::try_from(height).map_err(|error| error.to_string())?,
-    );
+    image
+        .with_data(|data| {
+            for row in data.chunks(stride).take(height) {
+                for pixel in row.as_chunks::<4>().0.iter().take(width) {
+                    // Cairo's ARgb32 is one native-endian u32; the bytes are B, G, R, A here.
+                    rgb.extend_from_slice(&[pixel[2], pixel[1], pixel[0]]);
+                }
+            }
+        })
+        .map_err(|error| error.to_string())?;
     let mut out = Vec::new();
     image::codecs::jpeg::JpegEncoder::new(&mut out)
-        .encode(&rgb, width, height, image::ExtendedColorType::Rgb8)
+        .encode(
+            &rgb,
+            u32::try_from(width).map_err(|error| error.to_string())?,
+            u32::try_from(height).map_err(|error| error.to_string())?,
+            image::ExtendedColorType::Rgb8,
+        )
         .map_err(|error| error.to_string())?;
     Ok(out)
 }
@@ -268,5 +273,30 @@ pub fn authenticate<R: Runtime>(_app: &AppHandle<R>, _reason: &str) -> Result<bo
     match Command::new("pkexec").arg("true").status() {
         Ok(status) => Ok(status.success()),
         Err(_) => Err(Error::OwnerCheckUnavailable),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gtk::cairo::{Context, Format, ImageSurface};
+
+    #[test]
+    fn a_snapshot_that_is_still_held_elsewhere_becomes_a_jpeg_of_its_pixels() {
+        let surface = ImageSurface::create(Format::ARgb32, 8, 6).expect("surface");
+        let context = Context::new(&surface).expect("context");
+        context.set_source_rgb(1.0, 0.0, 0.0);
+        context.paint().expect("paint");
+        drop(context);
+        let held: &gtk::cairo::Surface = &surface;
+        let bytes = jpeg(held).expect("a jpeg");
+        assert_eq!(&bytes[..2], &[0xFF, 0xD8]);
+        let decoded = image::load_from_memory(&bytes).expect("decodes").to_rgb8();
+        assert_eq!(decoded.dimensions(), (8, 6));
+        let pixel = decoded.get_pixel(4, 3);
+        assert!(
+            pixel[0] > 200 && pixel[1] < 60 && pixel[2] < 60,
+            "{pixel:?}"
+        );
     }
 }
