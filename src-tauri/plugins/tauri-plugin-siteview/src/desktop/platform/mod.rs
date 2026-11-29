@@ -38,11 +38,11 @@ pub use linux::*;
 pub enum Clearance {
     /// The shell is above the page, transparent, and lets clicks outside its controls through.
     ClickThrough,
-    /// The page sits above the shell and is made smaller to leave room (`layout::fit_page`).
-    Trim,
     /// The page sits above the shell at full size with a hole cut where each control is
-    /// (`layout::holes`), so a control never moves the page. A sheet or backdrop that dims the page
-    /// cannot be drawn over it, so the shell shows a picture of the page under it (`capture`).
+    /// (`layout::holes`), so a control never moves the page. Where a hole cannot be cut
+    /// (`cut_holes` fails) the page is trimmed around the control instead (`layout::fit_page`). A
+    /// sheet or backdrop that dims the page cannot be drawn over it, so the shell shows a picture
+    /// of the page under it (`capture`).
     Cut,
 }
 

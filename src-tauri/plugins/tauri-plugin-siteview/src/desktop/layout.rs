@@ -62,15 +62,15 @@ pub fn holes(page: &Rect, regions: &[Rect]) -> Vec<Rect> {
 }
 
 /// The largest button, in logical pixels in both directions, whose hole is cut round.
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "linux", test))]
 const ROUND_LIMIT: f64 = 96.0;
 /// The corner of a hole for a panel too big to be a button.
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "linux", test))]
 const PANEL_CORNER: f64 = 16.0;
 
 /// The corner radius a hole is cut with. The shell reports boxes, not shapes, and a square hole
 /// round a round button would show the shell's own background in its corners.
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "linux", test))]
 pub fn corner_radius(hole: &Rect) -> f64 {
     let shortest = hole.width.min(hole.height);
     if hole.width.max(hole.height) <= ROUND_LIMIT {

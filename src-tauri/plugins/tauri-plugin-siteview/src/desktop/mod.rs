@@ -4,10 +4,10 @@
 //! On macOS the shell is the window's own webview, kept above the page views and transparent, as
 //! on mobile: it reports the rectangle the page takes (`set_rect`) and the regions where it wants
 //! clicks (`set_interactive_regions`); everywhere else a click goes to the page below. On Windows
-//! and Linux a web view cannot be made click-through, so the page sits above the shell: on Linux
-//! it is fitted around the regions (`layout::fit_page`), on Windows it keeps its size and has a
-//! hole cut where each region is (`layout::holes`). While an overlay such as a sheet is open it is
-//! hidden, and on Windows the shell shows a picture of it meanwhile. What differs per system
+//! and Linux a web view cannot be made click-through, so the page sits above the shell: it keeps
+//! its size and has a hole cut where each region is (`layout::holes`), or, where a hole cannot be
+//! cut (a Wayland session), it is fitted around the regions (`layout::fit_page`). While an overlay
+//! such as a sheet is open it is hidden, and the shell shows a picture of it meanwhile. What differs per system
 //! lives in [`platform`].
 //!
 //! Tauri's webview API has no navigation state, so a poll thread reads it (from the `WKWebView`
@@ -612,7 +612,7 @@ impl<R: Runtime> Inner<R> {
         let shell_in_front = clearance != Clearance::ClickThrough && (overlay || covered);
         // Where an overlay hides a page, the shell shows a picture of it, as long as the shell is
         // not covering it with a page of its own.
-        let backdrop_wanted = clearance == Clearance::Cut && overlay && !covered;
+        let backdrop_wanted = clearance != Clearance::ClickThrough && overlay && !covered;
         // Asked of the main thread, so never while the state lock is held.
         let frame = rect.and_then(|_| self.shell_frame().ok());
         let shell = self.app.get_webview(MAIN_WINDOW);
@@ -631,13 +631,17 @@ impl<R: Runtime> Inner<R> {
         let mut front = None;
         for (view, target) in views.iter().zip(targets) {
             if let (Some(target), Some(frame), Some(shell)) = (target, frame, &shell) {
-                let (fitted, holes) = match clearance {
-                    Clearance::ClickThrough => (target, Vec::new()),
-                    Clearance::Trim => (layout::fit_page(&target, &regions), Vec::new()),
-                    Clearance::Cut => (target, layout::holes(&target, &regions)),
+                let fitted = match clearance {
+                    Clearance::ClickThrough => target,
+                    Clearance::Cut => {
+                        let holes = layout::holes(&target, &regions);
+                        match platform::cut_holes(&view.webview, &holes) {
+                            Ok(()) => target,
+                            Err(_) => layout::fit_page(&target, &regions),
+                        }
+                    }
                 };
                 let _ = platform::place(shell, &view.webview, within(frame, fitted));
-                let _ = platform::cut_holes(&view.webview, &holes);
             }
             let shown = view.shown && !shell_in_front;
             let _ = if shown {
