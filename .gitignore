@@ -210,3 +210,10 @@ test-results/
 
 # Store packages from yarn release
 /release
+
+# OpenDesigner workspace
+.opendesigner/
+opendesigner/
+
+# macOS
+.DS_Store
