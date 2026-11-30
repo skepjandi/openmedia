@@ -37,6 +37,9 @@ export function releaseTitle(version, subjects) {
   return headline ? `OpenMedia ${version}: ${sentence(headline)}` : `OpenMedia ${version}`;
 }
 
+const DESKTOP_WARNING =
+  "> **Beta: Windows and Linux builds are not fully tested.** Expect rough edges and please report problems on GitHub issues.";
+
 export function releaseNotes({ version, previousTag, subjects, repository }) {
   const changes = subjects.map(parseSubject).filter(Boolean);
   const parts = [];
@@ -53,5 +56,5 @@ export function releaseNotes({ version, previousTag, subjects, repository }) {
     parts.push(
       `**Full changelog**: https://github.com/${repository}/compare/${previousTag}...v${version}`,
     );
-  return `${parts.join("\n\n")}\n`;
+  return `${[DESKTOP_WARNING, ...parts].join("\n\n")}\n`;
 }
