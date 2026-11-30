@@ -169,7 +169,7 @@ pub fn record_usage(
     usage.record(&day, &host, &section, seconds)
 }
 
-/// Totals for the last `days` days ending at `today`, with recipe names for sites a recipe covers.
+/// Totals for the last `days` days ending at `today`, with recipe names (installed, else official) for sites a recipe covers.
 #[tauri::command]
 pub fn get_usage(
     usage: State<'_, Usage>,
@@ -183,7 +183,7 @@ pub fn get_usage(
     for site in &mut report.sites {
         site.name = Url::parse(&format!("https://{}/", site.host))
             .ok()
-            .and_then(|url| recipes.for_url(&url).map(|recipe| recipe.name.clone()));
+            .and_then(|url| recipes.site_name(&url));
     }
     Ok(report)
 }

@@ -643,7 +643,7 @@ export const zhHant: Messages = {
 
   "ai.title": "AI 助理",
   "ai.note":
-    "使用自己的金鑰。金鑰儲存在 iOS Keychain，只有 App 的 Rust 核心能讀取，也只會傳送給你選定的服務商。先選一個服務商設為使用中，然後在指令列中描述要做的變更。頁面的結構（不含你的 Cookie、密碼或輸入的文字）只會在你按下「傳送」時送給該服務商。",
+    "使用自己的金鑰。金鑰儲存在 {store}，只有 App 的 Rust 核心能讀取，也只會傳送給你選定的服務商。先選一個服務商設為使用中，然後在指令列中描述要做的變更。頁面的結構（不含你的 Cookie、密碼或輸入的文字）只會在你按下「傳送」時送給該服務商。",
   "ai.noProviderYet": "還沒有服務商。指令列只能開啟網址。",
   "ai.noProviderActive": "目前沒有啟用的服務商。指令列只能開啟網址。",
   "ai.providerNoKey": "{name} 已啟用，但還沒有金鑰。指令列只能開啟網址。",
@@ -670,7 +670,7 @@ export const zhHant: Messages = {
   "ai.apiKey": "API 金鑰",
   "ai.hide": "隱藏",
   "ai.show": "顯示",
-  "ai.keyInKeychain": "Keychain 中已儲存一組金鑰。",
+  "ai.keyInStore": "{store} 中已儲存一組金鑰。",
   "ai.replace": "替換",
   "ai.model": "模型",
   "ai.chooseModel": "選擇模型",

@@ -695,7 +695,7 @@ export const en = {
 
   "ai.title": "AI assistant",
   "ai.note":
-    "Bring your own key. It is stored in the iOS Keychain, read only by the app's Rust core, and sent only to the provider you choose. Pick one as active, then describe a change in the command bar. The page's structure (not your cookies, passwords or typed text) goes to that provider only when you press Send.",
+    "Bring your own key. It is stored in {store}, read only by the app's Rust core, and sent only to the provider you choose. Pick one as active, then describe a change in the command bar. The page's structure (not your cookies, passwords or typed text) goes to that provider only when you press Send.",
   "ai.noProviderYet": "No provider yet. The command bar opens addresses only.",
   "ai.noProviderActive": "No provider is active. The command bar opens addresses only.",
   "ai.providerNoKey": "{name} is active but has no key yet. The command bar opens addresses only.",
@@ -722,7 +722,7 @@ export const en = {
   "ai.apiKey": "API key",
   "ai.hide": "Hide",
   "ai.show": "Show",
-  "ai.keyInKeychain": "A key is saved in the Keychain.",
+  "ai.keyInStore": "A key is saved in {store}.",
   "ai.replace": "Replace",
   "ai.model": "Model",
   "ai.chooseModel": "Choose a model",

@@ -5,6 +5,7 @@ import type { Translate } from "../../i18n/translate";
 import { useT } from "../../i18n/useT";
 import { ForwardIcon, ProIcon, PlusIcon } from "../../shared/icons";
 import { ai, type AiState, type Provider, type ProviderKind } from "../../shared/ipc";
+import { secretStoreName } from "../../shared/platform";
 import { Picker } from "./Picker";
 import { PRESETS } from "./presets";
 import { Switch } from "./Switch";
@@ -87,7 +88,7 @@ export function AiSection() {
   const isPro = useEntitlementStore((state) => state.status === "pro");
 
   return (
-    <Section title={t("ai.title")} note={t("ai.note")}>
+    <Section title={t("ai.title")} note={t("ai.note", { store: secretStoreName() })}>
       <p className="px-1 pb-2 text-[13px] leading-snug text-paper/60">{connectionLine(state, t)}</p>
       <div className="pb-3">
         <GuideLink slug="connect-ai" />
@@ -376,7 +377,7 @@ function ProviderForm({ initial, onClose, onChanged }: FormProps) {
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2 text-sm text-paper/70">
-          <span>{t("ai.keyInKeychain")}</span>
+          <span>{t("ai.keyInStore", { store: secretStoreName() })}</span>
           <span className="flex gap-2">
             <button type="button" className={quietButton} onClick={() => setReplacing(true)}>
               {t("ai.replace")}

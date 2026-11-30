@@ -11,6 +11,7 @@ import { formatDuration, localDay, sectionLabel } from "./format";
 import { limitedThings, limitStatus } from "./limits";
 import { policyForHost, policyForSection, sectionUsageSeconds, useUsageControl } from "./policy";
 import { nameForHost, SiteBadge, useFavorites } from "./SiteBadge";
+import { scopeCovers } from "../web/sessions";
 import { settleUsageWrites } from "./tracker";
 import { STATUS_TEXT, statusText, UsageMeter } from "./UsageMeter";
 import { openLimits, useUsageView } from "./view";
@@ -195,9 +196,8 @@ function SiteRow({ site, name, rank, total, showLimit, percent }: SiteRowProps) 
 }
 
 /** Today against each site and part that has a limit, closest to its limit first; or an invitation to set one. */
-function LimitsGlance() {
+function LimitsGlance({ nameOf }: { nameOf: (host: string) => string }) {
   const t = useT();
-  const favorites = useFavorites();
   const limits = useUsageControl((s) => s.limits);
   const seconds = useUsageControl((s) => s.seconds);
   const sectionSeconds = useUsageControl((s) => s.sectionSeconds);
@@ -236,7 +236,7 @@ function LimitsGlance() {
           <li key={`${host}${section ?? ""}`}>
             <div className="flex items-baseline justify-between gap-3">
               <span className="min-w-0 truncate text-base font-medium">
-                {nameForHost(host, favorites)}
+                {nameOf(host)}
                 {section === null ? "" : ` · ${sectionLabel(section, t)}`}
               </span>
               <span className="shrink-0 text-base font-semibold tabular-nums">
@@ -323,6 +323,10 @@ export function ActivityTab({ days, onDays }: ActivityTabProps) {
     return (share: number) => format.format(share);
   }, [locale]);
 
+  /** One name per host for the whole tab: the report's resolved name, else the favorite's, else the address. */
+  const nameOfHost = (host: string) =>
+    report?.sites.find((site) => site.name && scopeCovers(host, `https://${site.host}/`))?.name ??
+    nameForHost(host, favorites);
   const nameOf = (site: SiteUsage) => site.name ?? nameForHost(site.host, favorites);
   const total = report?.totalSeconds ?? 0;
 
@@ -357,7 +361,7 @@ export function ActivityTab({ days, onDays }: ActivityTabProps) {
       )}
       {report && total > 0 && <ShareBar sites={report.sites} total={total} />}
 
-      <LimitsGlance />
+      <LimitsGlance nameOf={nameOfHost} />
 
       {report && report.sites.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-8 pt-12 text-center">

@@ -725,7 +725,7 @@ export const de: Messages = {
   "ai.apiKey": "API-Schlüssel",
   "ai.hide": "Ausblenden",
   "ai.show": "Anzeigen",
-  "ai.keyInKeychain": "Ein Schlüssel ist in der Keychain gespeichert.",
+  "ai.keyInStore": "Ein Schlüssel ist in {store} gespeichert.",
   "ai.replace": "Ersetzen",
   "ai.model": "Modell",
   "ai.chooseModel": "Modell auswählen",
@@ -845,7 +845,7 @@ export const de: Messages = {
   "ai.previewToggle": "Vor dem Senden anzeigen",
   "ai.previewNote": "Zeigt den genauen Text, der an den Anbieter geht, und wartet auf dich.",
   "ai.note":
-    "Bring deinen eigenen Schlüssel mit. Er wird im iOS-Schlüsselbund gespeichert, nur vom Rust-Kern der App gelesen und nur an den Anbieter gesendet, den du wählst. Wähle einen als aktiv und beschreibe dann eine Änderung in der Befehlsleiste. Die Struktur der Seite (nicht deine Cookies, Passwörter oder eingegebenen Texte) geht nur an diesen Anbieter, wenn du auf Senden tippst.",
+    "Bring deinen eigenen Schlüssel mit. Er wird in {store} gespeichert, nur vom Rust-Kern der App gelesen und nur an den Anbieter gesendet, den du wählst. Wähle einen als aktiv und beschreibe dann eine Änderung in der Befehlsleiste. Die Struktur der Seite (nicht deine Cookies, Passwörter oder eingegebenen Texte) geht nur an diesen Anbieter, wenn du auf Senden tippst.",
   "notify.newActivity": "Neue Aktivität",
 
   "paywall.title": "OpenMedia Pro",

@@ -704,7 +704,7 @@ export const nl: Messages = {
 
   "ai.title": "AI-assistent",
   "ai.note":
-    "Gebruik je eigen sleutel. Die wordt opgeslagen in de iOS Keychain, alleen gelezen door de Rust-kern van de app, en alleen verstuurd naar de aanbieder die je kiest. Kies er een als actief en beschrijf daarna een wijziging in de opdrachtbalk. De structuur van de pagina (niet je cookies, wachtwoorden of getypte tekst) gaat alleen naar die aanbieder als je op Verstuur drukt.",
+    "Gebruik je eigen sleutel. Die wordt opgeslagen in {store}, alleen gelezen door de Rust-kern van de app, en alleen verstuurd naar de aanbieder die je kiest. Kies er een als actief en beschrijf daarna een wijziging in de opdrachtbalk. De structuur van de pagina (niet je cookies, wachtwoorden of getypte tekst) gaat alleen naar die aanbieder als je op Verstuur drukt.",
   "ai.noProviderYet": "Nog geen aanbieder. De opdrachtbalk opent alleen adressen.",
   "ai.noProviderActive": "Er is geen aanbieder actief. De opdrachtbalk opent alleen adressen.",
   "ai.providerNoKey":
@@ -732,7 +732,7 @@ export const nl: Messages = {
   "ai.apiKey": "API-sleutel",
   "ai.hide": "Verbergen",
   "ai.show": "Tonen",
-  "ai.keyInKeychain": "Er is een sleutel opgeslagen in de Keychain.",
+  "ai.keyInStore": "Er is een sleutel opgeslagen in {store}.",
   "ai.replace": "Vervangen",
   "ai.model": "Model",
   "ai.chooseModel": "Kies een model",

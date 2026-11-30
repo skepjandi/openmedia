@@ -123,6 +123,19 @@ impl Recipes {
         self.all().into_iter().find(|recipe| recipe.covers(url))
     }
 
+    /// The name to show for a site the user has no recipe for: the installed recipe that covers
+    /// it, else the bundled official one, so Usage names Reddit the same whether or not its
+    /// recipe was added.
+    pub fn site_name(&self, url: &Url) -> Option<String> {
+        self.for_url(url).map(|recipe| recipe.name).or_else(|| {
+            bundled::all()
+                .iter()
+                .filter(|bundled| bundled.is_official() && bundled.recipe.covers(url))
+                .map(|bundled| bundled.recipe.name.clone())
+                .next()
+        })
+    }
+
     /// Every recipe that covers this page. A made recipe and an installed one can both cover a
     /// site; both apply.
     pub fn covering(&self, url: &Url) -> Vec<Recipe> {
@@ -287,6 +300,19 @@ mod tests {
             .unwrap_or_else(|_| panic!("site {site} has no fixtures"))
             .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
             .collect()
+    }
+
+    #[test]
+    fn a_site_without_an_installed_recipe_is_named_by_its_official_one() {
+        let none = Recipes {
+            dir: RwLock::new(PathBuf::from("/nonexistent/openmedia-test")),
+            custom: RwLock::new(BTreeMap::new()),
+            imported: RwLock::new(BTreeMap::new()),
+        };
+        let name = |host: &str| none.site_name(&Url::parse(&format!("https://{host}/")).unwrap());
+        assert_eq!(name("reddit.com").as_deref(), Some("Reddit"));
+        assert_eq!(name("www.instagram.com").as_deref(), Some("Instagram"));
+        assert_eq!(name("example.org"), None);
     }
 
     #[test]

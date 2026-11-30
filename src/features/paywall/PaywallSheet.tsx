@@ -3,6 +3,7 @@ import { Screen } from "../../shared/Screen";
 import { ProIcon } from "../../shared/icons";
 import { appError, useApp } from "../../app/store";
 import { library } from "../../shared/ipc";
+import { secretStoreName } from "../../shared/platform";
 import { useT } from "../../i18n/useT";
 import { legalConfigured, PRIVACY_POLICY_URL, TERMS_URL } from "./legal";
 import { useEntitlementStore } from "./store";
@@ -57,7 +58,7 @@ export function PaywallSheet() {
         </h2>
         <ul className="divide-y divide-hair">
           {[
-            { title: t("ai.title"), description: t("ai.note") },
+            { title: t("ai.title"), description: t("ai.note", { store: secretStoreName() }) },
             { title: t("stats.title"), description: t("stats.subtitle") },
           ].map(({ title, description }) => (
             <li key={title} className="flex gap-3 py-3 first:pt-0 last:pb-0">

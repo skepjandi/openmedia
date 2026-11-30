@@ -688,7 +688,7 @@ export const vi: Messages = {
 
   "ai.title": "Trợ lý AI",
   "ai.note":
-    "Dùng khóa của bạn. Nó được lưu trong Keychain của iOS, chỉ lõi Rust của ứng dụng đọc được, và chỉ gửi tới nhà cung cấp bạn chọn. Chọn một nhà cung cấp để dùng, rồi mô tả thay đổi trong thanh lệnh. Cấu trúc của trang (không phải cookie, mật khẩu hay văn bản bạn đã gõ) chỉ được gửi tới nhà cung cấp đó khi bạn bấm Gửi.",
+    "Dùng khóa của bạn. Nó được lưu trong {store}, chỉ lõi Rust của ứng dụng đọc được, và chỉ gửi tới nhà cung cấp bạn chọn. Chọn một nhà cung cấp để dùng, rồi mô tả thay đổi trong thanh lệnh. Cấu trúc của trang (không phải cookie, mật khẩu hay văn bản bạn đã gõ) chỉ được gửi tới nhà cung cấp đó khi bạn bấm Gửi.",
   "ai.noProviderYet": "Chưa có nhà cung cấp nào. Thanh lệnh chỉ mở được địa chỉ.",
   "ai.noProviderActive": "Chưa có nhà cung cấp nào đang hoạt động. Thanh lệnh chỉ mở được địa chỉ.",
   "ai.providerNoKey": "{name} đang hoạt động nhưng chưa có khóa. Thanh lệnh chỉ mở được địa chỉ.",
@@ -715,7 +715,7 @@ export const vi: Messages = {
   "ai.apiKey": "Khóa API",
   "ai.hide": "Ẩn",
   "ai.show": "Hiện",
-  "ai.keyInKeychain": "Đã có khóa lưu trong Keychain.",
+  "ai.keyInStore": "Đã có khóa lưu trong {store}.",
   "ai.replace": "Thay thế",
   "ai.model": "Mô hình",
   "ai.chooseModel": "Chọn một mô hình",

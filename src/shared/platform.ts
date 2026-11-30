@@ -17,3 +17,15 @@ export const isStorelessDesktop = (userAgent: string = navigator.userAgent): boo
 /** True on a Mac, where the command key is Cmd and Control is a separate modifier. */
 export const isMac = (userAgent: string = navigator.userAgent): boolean =>
   /Macintosh/.test(userAgent) && !/iPhone|iPad|iPod/.test(userAgent);
+
+/**
+ * The name of the OS store that keeps the assistant's API keys, for the words that say where a
+ * key is. Rust picks the store per target (`secrets.rs`); this mirrors it.
+ */
+export const secretStoreName = (userAgent: string = navigator.userAgent): string => {
+  if (/Android/i.test(userAgent)) return "Android Keystore";
+  if (isIos()) return "iOS Keychain";
+  if (isMac(userAgent)) return "macOS Keychain";
+  if (/Windows NT/.test(userAgent)) return "Credential Manager";
+  return "Secret Service";
+};

@@ -695,7 +695,7 @@ export const cs: Messages = {
 
   "ai.title": "Asistent AI",
   "ai.note":
-    "Použijte vlastní klíč. Je uložen v iOS Keychain, čte ho pouze jádro aplikace v Rustu a odesílá se jen poskytovateli, kterého zvolíte. Jednoho vyberte jako aktivního a poté popište změnu v příkazovém řádku. Struktura stránky (ne vaše cookies, hesla ani zadaný text) se tomuto poskytovateli odešle, až když stisknete Odeslat.",
+    "Použijte vlastní klíč. Je uložen v {store}, čte ho pouze jádro aplikace v Rustu a odesílá se jen poskytovateli, kterého zvolíte. Jednoho vyberte jako aktivního a poté popište změnu v příkazovém řádku. Struktura stránky (ne vaše cookies, hesla ani zadaný text) se tomuto poskytovateli odešle, až když stisknete Odeslat.",
   "ai.noProviderYet": "Zatím žádný poskytovatel. Příkazový řádek otevírá pouze adresy.",
   "ai.noProviderActive": "Žádný poskytovatel není aktivní. Příkazový řádek otevírá pouze adresy.",
   "ai.providerNoKey":
@@ -723,7 +723,7 @@ export const cs: Messages = {
   "ai.apiKey": "Klíč API",
   "ai.hide": "Skrýt",
   "ai.show": "Zobrazit",
-  "ai.keyInKeychain": "Klíč je uložen v Keychain.",
+  "ai.keyInStore": "Klíč je uložen v {store}.",
   "ai.replace": "Nahradit",
   "ai.model": "Model",
   "ai.chooseModel": "Vyberte model",

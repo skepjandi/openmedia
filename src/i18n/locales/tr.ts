@@ -697,7 +697,7 @@ export const tr: Messages = {
 
   "ai.title": "YZ asistanı",
   "ai.note":
-    "Kendi anahtarınızı kullanın. iOS Keychain'de saklanır, yalnızca uygulamanın Rust çekirdeği tarafından okunur ve yalnızca sizin seçtiğiniz sağlayıcıya gönderilir. Bir sağlayıcıyı etkin olarak seçin, ardından değişikliği adres çubuğunda tanımlayın. Sayfanın yapısı (çerezleriniz, parolalarınız veya yazdığınız metin değil) yalnızca Gönder'e bastığınızda o sağlayıcıya gider.",
+    "Kendi anahtarınızı kullanın. {store}'de saklanır, yalnızca uygulamanın Rust çekirdeği tarafından okunur ve yalnızca sizin seçtiğiniz sağlayıcıya gönderilir. Bir sağlayıcıyı etkin olarak seçin, ardından değişikliği adres çubuğunda tanımlayın. Sayfanın yapısı (çerezleriniz, parolalarınız veya yazdığınız metin değil) yalnızca Gönder'e bastığınızda o sağlayıcıya gider.",
   "ai.noProviderYet": "Henüz sağlayıcı yok. Adres çubuğu yalnızca adresleri açar.",
   "ai.noProviderActive": "Etkin bir sağlayıcı seçilmemiş. Adres çubuğu yalnızca adresleri açar.",
   "ai.providerNoKey":
@@ -725,7 +725,7 @@ export const tr: Messages = {
   "ai.apiKey": "API anahtarı",
   "ai.hide": "Gizle",
   "ai.show": "Göster",
-  "ai.keyInKeychain": "Keychain'de kayıtlı bir anahtar var.",
+  "ai.keyInStore": "{store}'de kayıtlı bir anahtar var.",
   "ai.replace": "Değiştir",
   "ai.model": "Model",
   "ai.chooseModel": "Bir model seçin",
