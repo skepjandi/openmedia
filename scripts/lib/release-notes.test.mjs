@@ -43,4 +43,15 @@ describe("release notes", () => {
     expect(notes).toContain("https://github.com/o/r/compare/v1.0.2...v1.0.3");
     expect(notes).not.toContain("deps");
   });
+
+  it("warns about beta desktop builds and still describes maintenance-only releases", () => {
+    const notes = releaseNotes({
+      version: "1.0.4",
+      previousTag: "",
+      subjects: ["chore(deps): bump x (#1)"],
+      repository: "o/r",
+    });
+    expect(notes).toMatch(/^> \*\*Beta: Windows and Linux builds are not fully tested/);
+    expect(notes).toContain("Maintenance release: dependency and build updates only.");
+  });
 });
