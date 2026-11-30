@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(siteview): a video no longer leaves a zoomed native player over the app after the phone is locked (iOS)
+
+**Area:** `fix(siteview)`
+
+**Change:** After locking the phone while a video played, coming back could leave the video zoomed in under a native player layer, with the app's controls below it and nothing tappable until the app was closed. The recovery that closes native players (`closeAllMediaPresentations`) ran only after `protectedDataWillBecomeUnavailable`, which iOS does not always send (no passcode, or an unlock within a moment). It now runs after every return from the background (`leftForBackground`, set on `didEnterBackground`), unless the reader left a video in fullscreen on purpose, and repeats at 0, 0.3, 0.8, 1.5 and 3 s because one call straight after the app is active comes before the screen has restored the layer. The page reload for a half-finished player layer still needs a lock, so going Home and back does not reload a page.
+
+**Verified:** the Swift plugin type-checks for `aarch64-apple-ios-sim`. **Not verified:** on a phone. The bug was not reproduced (the Simulator has no lock-screen player or picture-in-picture), so this is a fix for the one gap found in the recovery code, not a confirmed fix of the report. If the zoomed state still appears after this build, it is not WebKit's restored presentation and the next place to look is the page's own fullscreen request.
+
 ### fix(siteview): picture-in-picture and keep-playing no longer promise what a platform cannot do, and the small player is off until asked for
 
 **Area:** `fix(siteview)`

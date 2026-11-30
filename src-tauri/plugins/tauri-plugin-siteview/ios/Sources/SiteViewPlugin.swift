@@ -697,6 +697,10 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private var appForeground = true
   /// True from the screen being locked until the app is active again.
   private var screenLocked = false
+  /// True from the app entering the background until it is active again. A lock does not always
+  /// raise `protectedDataWillBecomeUnavailable` (no passcode, or an unlock within a moment), so
+  /// this, not `screenLocked`, is what says the app was really left.
+  private var leftForBackground = false
   /// True while a timer is waiting to ask whether the windows kept open in the background are
   /// still open.
   private var watchingWindows = false
@@ -747,6 +751,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
     ) { [weak self] _ in
       self?.appForeground = false
+      self?.leftForBackground = true
       self?.dropStandby()
       self?.refreshMedia()
     }
@@ -785,9 +790,11 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
     ) { [weak self] _ in
       let wasLocked = self?.screenLocked ?? false
+      let wasLeft = self?.leftForBackground ?? false
       self?.screenLocked = false
+      self?.leftForBackground = false
       self?.tellPagesAway(false)
-      self?.recoverAfterAway(afterLock: wasLocked)
+      self?.recoverAfterAway(afterLock: wasLocked, afterBackground: wasLeft)
     }
     NotificationCenter.default.addObserver(
       forName: UIApplication.protectedDataWillBecomeUnavailableNotification, object: nil, queue: .main
@@ -1287,12 +1294,15 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
 
   /// WebKit may restore a video from picture-in-picture into native fullscreen, which covers the
   /// app and swallows every touch. Close it, now and again once the transition has settled (after
-  /// a lock, the screen takes a while to come back).
-  private func closeRestoredFullscreen() {
+  /// a lock, the screen takes a while to come back). The page's own script cannot reach a native
+  /// player layer, so `closePlayers` also closes every native presentation each time: one call
+  /// right after the app is active comes before the screen has restored it.
+  private func closeRestoredFullscreen(closePlayers: Bool) {
     guard let id = activeId, let session = sessions[id], !session.fullscreenBeforeLeaving else { return }
     for delay in [0.0, 0.3, 0.8, 1.5, 3.0] {
       DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak session] in
         session?.view.evaluateJavaScript(exitFullscreenScript)
+        if closePlayers { session?.view.closeAllMediaPresentations {} }
         session?.view.scrollView.setZoomScale(1, animated: false)
       }
     }
@@ -1614,9 +1624,12 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
   /// The app is active again after a lock or a minimize: undo what a system player left behind.
-  private func recoverAfterAway(afterLock: Bool = false) {
+  /// `afterBackground` is any return from the background, locked or not; the reader had no native
+  /// player open that they did not leave open on purpose (`fullscreenBeforeLeaving`), so one that
+  /// is up now is WebKit's restore.
+  private func recoverAfterAway(afterLock: Bool = false, afterBackground: Bool = false) {
     exitAutomaticPictureInPicture()
-    closeRestoredFullscreen()
+    closeRestoredFullscreen(closePlayers: afterLock || afterBackground)
     DispatchQueue.main.async { [weak self] in
       guard let self, let id = self.activeId, let session = self.sessions[id] else { return }
       // After a lock nothing the reader opened is still up: close every native player (fullscreen
