@@ -435,7 +435,6 @@ export const it: Messages = {
   "settings.updatesCheck": "Cerca aggiornamenti",
   "settings.updatesChecking": "Controllo…",
   "settings.updatesCurrent": "Hai l'ultima versione.",
-  "settings.updatesStaged": "Aggiornamento scaricato. Partirà alla prossima apertura di OpenMedia.",
   "settings.updatesAppAvailable": "OpenMedia {version} è disponibile.",
   "settings.updatesInstall": "Installa e riavvia",
   "settings.updatesInstalling": "Installazione…",

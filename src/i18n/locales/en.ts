@@ -425,7 +425,6 @@ export const en = {
   "settings.updatesCheck": "Check for updates",
   "settings.updatesChecking": "Checking…",
   "settings.updatesCurrent": "You have the latest version.",
-  "settings.updatesStaged": "Update downloaded. It starts the next time you open OpenMedia.",
   "settings.updatesAppAvailable": "OpenMedia {version} is available.",
   "settings.updatesInstall": "Install and restart",
   "settings.updatesInstalling": "Installing…",

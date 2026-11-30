@@ -390,7 +390,6 @@ export const zhHant: Messages = {
   "settings.updatesCheck": "檢查更新",
   "settings.updatesChecking": "正在檢查…",
   "settings.updatesCurrent": "你已使用最新版本。",
-  "settings.updatesStaged": "更新已下載，將在你下次開啟 OpenMedia 時啟動。",
   "settings.updatesAppAvailable": "OpenMedia {version} 現已可用。",
   "settings.updatesInstall": "安裝並重新啟動",
   "settings.updatesInstalling": "正在安裝…",

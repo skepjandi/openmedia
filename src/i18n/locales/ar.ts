@@ -411,7 +411,6 @@ export const ar: Messages = {
   "settings.updatesCheck": "التحقق من التحديثات",
   "settings.updatesChecking": "جارٍ التحقق…",
   "settings.updatesCurrent": "لديك أحدث إصدار.",
-  "settings.updatesStaged": "تم تنزيل التحديث. سيبدأ عند فتح OpenMedia في المرة القادمة.",
   "settings.updatesAppAvailable": "الإصدار {version} من OpenMedia متاح.",
   "settings.updatesInstall": "التثبيت وإعادة التشغيل",
   "settings.updatesInstalling": "جارٍ التثبيت…",

@@ -437,8 +437,6 @@ export const ta: Messages = {
   "settings.updatesCheck": "புதுப்பிப்புகளைச் சரிபார்",
   "settings.updatesChecking": "சரிபார்க்கிறது…",
   "settings.updatesCurrent": "உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.",
-  "settings.updatesStaged":
-    "புதுப்பிப்பு பதிவிறக்கப்பட்டது. அடுத்த முறை OpenMedia-வைத் திறக்கும்போது தொடங்கும்.",
   "settings.updatesAppAvailable": "OpenMedia {version} கிடைக்கிறது.",
   "settings.updatesInstall": "நிறுவி மறுதொடக்கு",
   "settings.updatesInstalling": "நிறுவுகிறது…",

@@ -79,7 +79,7 @@ Recipes are no longer downloaded from a server at runtime: they are part of the 
 
 ## Not in scope
 
-Runtime download of recipes or updates outside an app release, ratings, comments, install counts, accounts, payments for recipes, a moderation API. If recipe updates ever need to ship faster than the app, the over-the-air web-bundle channel in [Updates](./updates.md) is the place to look, not a catalog.
+Runtime download of recipes or updates outside an app release, ratings, comments, install counts, accounts, payments for recipes, a moderation API. If recipe updates ever need to ship faster than the app, that is a new mechanism to design, not a catalog.
 
 ## See also
 

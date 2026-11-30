@@ -25,7 +25,7 @@ jobs:
       - run: yarn install --frozen-lockfile
       - run: yarn lint
 
-  # Windows and Linux are shipped as free installers (.github/workflows/ota.yml); a compile break
+  # Windows and Linux are shipped as free installers (.github/workflows/release.yml); a compile break
   # there must fail the PR, not the release.
   desktop-build:
     runs-on: ${{ matrix.os }}

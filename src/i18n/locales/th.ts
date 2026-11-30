@@ -405,7 +405,6 @@ export const th: Messages = {
   "settings.updatesCheck": "ตรวจหาการอัปเดต",
   "settings.updatesChecking": "กำลังตรวจสอบ…",
   "settings.updatesCurrent": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-  "settings.updatesStaged": "ดาวน์โหลดการอัปเดตแล้ว จะเริ่มทำงานเมื่อคุณเปิด OpenMedia ครั้งถัดไป",
   "settings.updatesAppAvailable": "OpenMedia {version} พร้อมใช้งาน",
   "settings.updatesInstall": "ติดตั้งและรีสตาร์ท",
   "settings.updatesInstalling": "กำลังติดตั้ง…",

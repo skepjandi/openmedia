@@ -429,8 +429,6 @@ export const sv: Messages = {
   "settings.updatesCheck": "Sök efter uppdateringar",
   "settings.updatesChecking": "Kontrollerar…",
   "settings.updatesCurrent": "Du har den senaste versionen.",
-  "settings.updatesStaged":
-    "Uppdateringen har laddats ner. Den startar nästa gång du öppnar OpenMedia.",
   "settings.updatesAppAvailable": "OpenMedia {version} är tillgänglig.",
   "settings.updatesInstall": "Installera och starta om",
   "settings.updatesInstalling": "Installerar…",

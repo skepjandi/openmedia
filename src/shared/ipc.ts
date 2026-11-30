@@ -361,19 +361,12 @@ export interface SiteViewState {
   scope: string;
 }
 
-/** What the web layer and the native app are, as far as updates go. */
-export interface UpdateStatus {
-  /** The native app's version; a downloaded web bundle runs only on the version it was built for. */
-  runtimeVersion: string;
-  /** The downloaded web bundle the shell runs from; null for the one inside the app. */
-  runningRevision: number | null;
-  /** A downloaded web bundle that starts with the next launch. */
-  pendingRevision: number | null;
-  /** Whether this build can replace itself; false for store builds, which the store updates. */
+/** The native app's version and whether this build can replace itself. */
+export interface AppInfo {
+  version: string;
+  /** False for store builds, which the store updates. */
   selfUpdate: boolean;
 }
-
-export type WebUpdateOutcome = { kind: "upToDate" } | { kind: "staged"; revision: number };
 
 export interface AppUpdate {
   version: string;
@@ -841,14 +834,11 @@ export const siteView = {
 };
 
 export const updates = {
-  status: () => invoke<UpdateStatus>("ota_status"),
-  /** The shell has rendered from the running web bundle; stops it counting as unproven. */
-  confirm: () => command("ota_confirm"),
-  /** Downloads a newer web bundle, if there is one; it takes effect on the next launch. */
-  checkWeb: () => invoke<WebUpdateOutcome>("ota_check"),
-  checkApp: () => invoke<AppUpdate | null>("app_update_check"),
+  info: () => invoke<AppInfo>("app_info"),
+  /** The newer desktop version, or null when this is the latest. */
+  check: () => invoke<AppUpdate | null>("app_update_check"),
   /** Installs the new app version and restarts. */
-  installApp: () => command("app_update_install"),
+  install: () => command("app_update_install"),
 };
 
 export const app = {

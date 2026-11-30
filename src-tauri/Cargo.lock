@@ -3144,7 +3144,6 @@ dependencies = [
  "base64 0.23.1",
  "cbc 0.2.1",
  "dotenvy",
- "flate2",
  "keyring",
  "oxc_allocator",
  "oxc_ast",

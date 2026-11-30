@@ -421,7 +421,6 @@ export const si: Messages = {
   "settings.updatesCheck": "යාවත්කාලීන පරීක්ෂා කරන්න",
   "settings.updatesChecking": "පරීක්ෂා කරමින්…",
   "settings.updatesCurrent": "ඔබ සතුව ඇත්තේ නවතම අනුවාදයයි.",
-  "settings.updatesStaged": "යාවත්කාලීනය බාගත කළා. ඊළඟ වතාවේ OpenMedia විවෘත කරන විට එය ආරම්භ වේ.",
   "settings.updatesAppAvailable": "OpenMedia {version} ලබා ගත හැකිය.",
   "settings.updatesInstall": "ස්ථාපනය කර නැවත ආරම්භ කරන්න",
   "settings.updatesInstalling": "ස්ථාපනය කරමින්…",

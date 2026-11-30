@@ -419,7 +419,6 @@ export const ko: Messages = {
   "settings.updatesCheck": "업데이트 확인",
   "settings.updatesChecking": "확인 중…",
   "settings.updatesCurrent": "최신 버전입니다.",
-  "settings.updatesStaged": "업데이트를 다운로드했습니다. 다음에 OpenMedia를 열 때 시작됩니다.",
   "settings.updatesAppAvailable": "OpenMedia {version}을(를) 사용할 수 있습니다.",
   "settings.updatesInstall": "설치 후 다시 시작",
   "settings.updatesInstalling": "설치 중…",

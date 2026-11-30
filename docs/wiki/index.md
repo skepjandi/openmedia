@@ -36,7 +36,7 @@ OpenMedia is a Tauri v2 app for browsing websites in native web views and custom
 | [Recipe Library and Sharing](./recipe-library.md) | The bundled recipes, adding and updating them, and sharing a recipe as a GitHub pull request through the Worker: flow, limits, privacy, threat model |
 | [Script Policy](./script-policy.md) | The `script` rule contract: the three trust tiers, the default-deny subset of JavaScript that bundled community recipes and imports may run, finding codes, conformance vectors |
 | [Development Guide](./development-guide.md) | Toolchain, commands, and conventions |
-| [Updates (OTA)](./updates.md) | Over-the-air updates: signed web bundles for every platform and desktop self-update, published by `yarn ota` or GitHub Actions |
+| [Updates](./updates.md) | Desktop self-update for the Windows and Linux builds, published by `yarn updater` or GitHub Actions |
 | [Store Builds](./store-builds.md) | iOS App Store and Android Google Play build, signing, and release steps |
 
 ## Quick Start

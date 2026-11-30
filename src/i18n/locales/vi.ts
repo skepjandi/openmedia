@@ -420,8 +420,6 @@ export const vi: Messages = {
   "settings.updatesCheck": "Kiểm tra cập nhật",
   "settings.updatesChecking": "Đang kiểm tra…",
   "settings.updatesCurrent": "Bạn đang dùng phiên bản mới nhất.",
-  "settings.updatesStaged":
-    "Đã tải xuống bản cập nhật. Bản này sẽ chạy vào lần tiếp theo bạn mở OpenMedia.",
   "settings.updatesAppAvailable": "OpenMedia {version} đã sẵn sàng.",
   "settings.updatesInstall": "Cài đặt và khởi động lại",
   "settings.updatesInstalling": "Đang cài đặt…",

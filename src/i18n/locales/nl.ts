@@ -430,7 +430,6 @@ export const nl: Messages = {
   "settings.updatesCheck": "Controleren op updates",
   "settings.updatesChecking": "Controleren…",
   "settings.updatesCurrent": "Je hebt de nieuwste versie.",
-  "settings.updatesStaged": "Update gedownload. Die start de volgende keer dat je OpenMedia opent.",
   "settings.updatesAppAvailable": "OpenMedia {version} is beschikbaar.",
   "settings.updatesInstall": "Installeren en opnieuw starten",
   "settings.updatesInstalling": "Installeren…",

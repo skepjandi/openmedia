@@ -12,8 +12,8 @@ export function ReportIssueSection() {
   const t = useT();
 
   const open = async () => {
-    const version = await updates.status().then(
-      (status) => status.runtimeVersion,
+    const version = await updates.info().then(
+      (info) => info.version,
       () => null,
     );
     library.openExternal(reportIssueUrl(version)).catch((error: unknown) => {

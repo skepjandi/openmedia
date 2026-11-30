@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### chore(updater): remove over-the-air web updates; keep desktop self-update
+
+**Area:** `chore(updater)`
+
+**Change:** The signed web-bundle channel (`src-tauri/src/ota/`, the `ota` release, the web key, `ota_status`/`ota_confirm`/`ota_check`) is gone; every change ships as a new app version. Desktop self-update stays, simplified: `app_info` replaces `ota_status`, Settings → Updates is a version and a Check/Install button and is hidden on store builds, and `yarn ota` became `yarn updater` with `keygen`, `app`, `manifest` and `notes` only. `.github/workflows/ota.yml` is now `release.yml` (tag-triggered installers and `latest.json`), `tauri.ota.conf.json` is `tauri.updater.conf.json`, and the key folder is `~/.openmedia/updater`. The `ring` and `flate2` dependencies are dropped. `docs/wiki/updates.md` rewritten.
+
 ### fix(siteview): a video no longer leaves a zoomed native player over the app after the phone is locked (iOS)
 
 **Area:** `fix(siteview)`

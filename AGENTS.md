@@ -107,7 +107,7 @@ If uncertain about impact — **stop and ask**.
 - **Never create, upload or publish an executable or installer for iOS, Android or macOS** (`.ipa`, `.aab`, `.apk`, `.pkg`, `.dmg`, `.app.tar.gz`) to GitHub Releases, the landing page, a workflow artifact meant for download, or anywhere outside the stores. Store packages go to Transporter / Play Console only.
 - **Always release the Windows and Linux executables** (NSIS `.exe`, `.AppImage`, `.deb`, with their updater signatures and `latest.json`) on GitHub Releases; they are the only platforms with downloads on GitHub and the landing page.
 - **Windows and Linux never get a paywall, Pro gate, upsell or purchase UI.** Pro is forced on in Rust there; do not add a code path that can show or require a purchase on those platforms.
-- New release tooling, workflows and download links must keep this split. `yarn ota app` refuses macOS and mobile on purpose.
+- New release tooling, workflows and download links must keep this split. `yarn updater app` refuses macOS and mobile on purpose.
 
 ## Releasing
 
@@ -121,7 +121,7 @@ If uncertain about impact — **stop and ask**.
 
 **GitHub (Windows and Linux).**
 
-- After the version PR is merged, `yarn release github` tags `v<version>` on a clean, up-to-date `main` and pushes it; `.github/workflows/ota.yml` builds the installers on Windows and Linux runners and publishes them with `latest.json` to the `v<version>` release. `yarn release doctor windows linux` / `yarn release windows|linux` / `yarn build windows|linux` build on a machine running that OS; `yarn ota app` builds and uploads from it.
+- After the version PR is merged, `yarn release github` tags `v<version>` on a clean, up-to-date `main` and pushes it; `.github/workflows/release.yml` builds the installers on Windows and Linux runners and publishes them with `latest.json` to the `v<version>` release. `yarn release doctor windows linux` / `yarn release windows|linux` / `yarn build windows|linux` build on a machine running that OS; `yarn updater app` builds and uploads from it.
 
 **Both.**
 
