@@ -191,6 +191,7 @@ Tokens are in `src/index.css` (`@theme`).
 `assets/logo.svg` is the source and is not edited. Its own `viewBox` has wide built-in margins, so two derived files crop to the artwork:
 
 - `assets/icon-source.svg`: a square 1024 master (artwork about 78% of the width, centered, on white) used by `yarn tauri icon assets/icon-source.svg` to generate every platform icon (`src-tauri/icons/`, `src-tauri/gen/apple/Assets.xcassets`).
+- `assets/icon-source-desktop.svg`: the same artwork on a transparent background, filling about 90% of the width. Windows and Linux show icons as-is, so a white tile looks wrong there. Generate into a temp dir (`yarn tauri icon assets/icon-source-desktop.svg -o /tmp/ic`) and copy only the `src-tauri/icons/*.png` and `icon.ico` files; iOS, Android and the macOS `icon.icns` keep the white-tile master.
 - `src/assets/logo-mark.svg`: the same paths with a tight `viewBox`, so it scales uniformly inside the button and onboarding.
 
 ## Favicons
