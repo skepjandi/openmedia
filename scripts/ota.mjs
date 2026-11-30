@@ -76,14 +76,22 @@ const fail = (message) => {
   process.exit(1);
 };
 
+// On Windows `yarn` is yarn.cmd, which Node (20.12+) refuses to spawn without a shell. Arguments are
+// quoted because a shell splits them (release notes contain spaces).
+const needsShell = (cmd) => process.platform === "win32" && cmd === "yarn";
+const quote = (arg) => (/[\s"]/.test(arg) ? `"${arg.replaceAll('"', '\\"')}"` : arg);
+
 const run = (cmd, cmdArgs, options = {}) => {
   console.log(`\n$ ${[cmd, ...cmdArgs].join(" ")}`);
-  const result = spawnSync(cmd, cmdArgs, {
+  const shell = needsShell(cmd);
+  const result = spawnSync(cmd, shell ? cmdArgs.map(quote) : cmdArgs, {
     cwd: root,
     stdio: "inherit",
+    shell,
     ...options,
     env: { ...env, ...options.env },
   });
+  if (result.error) fail(`${cmd} ${cmdArgs[0] ?? ""} could not start: ${result.error.message}`);
   if (result.status !== 0) fail(`${cmd} ${cmdArgs[0] ?? ""} failed (exit ${result.status})`);
 };
 
