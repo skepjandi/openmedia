@@ -708,7 +708,7 @@ export const ro: Messages = {
 
   "ai.title": "Asistent AI",
   "ai.note":
-    "Folosește propria cheie. Este stocată în iOS Keychain, citită doar de nucleul Rust al aplicației și trimisă numai furnizorului ales de tine. Alege unul ca activ, apoi descrie o modificare în bara de comenzi. Structura paginii (nu cookie-urile, parolele sau textul tastat) ajunge la acel furnizor doar când apeși Trimite.",
+    "Folosește propria cheie. Este stocată în {store}, citită doar de nucleul Rust al aplicației și trimisă numai furnizorului ales de tine. Alege unul ca activ, apoi descrie o modificare în bara de comenzi. Structura paginii (nu cookie-urile, parolele sau textul tastat) ajunge la acel furnizor doar când apeși Trimite.",
   "ai.noProviderYet": "Niciun furnizor încă. Bara de comenzi deschide doar adrese.",
   "ai.noProviderActive": "Niciun furnizor nu este activ. Bara de comenzi deschide doar adrese.",
   "ai.providerNoKey":
@@ -736,7 +736,7 @@ export const ro: Messages = {
   "ai.apiKey": "Cheie API",
   "ai.hide": "Ascunde",
   "ai.show": "Arată",
-  "ai.keyInKeychain": "O cheie este salvată în Keychain.",
+  "ai.keyInStore": "O cheie este salvată în {store}.",
   "ai.replace": "Înlocuiește",
   "ai.model": "Model",
   "ai.chooseModel": "Alege un model",

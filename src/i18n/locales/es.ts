@@ -708,7 +708,7 @@ export const es: Messages = {
 
   "ai.title": "Asistente de IA",
   "ai.note":
-    "Usa tu propia clave. Se guarda en el Keychain de iOS, solo el núcleo Rust de la app puede leerla y se envía únicamente al proveedor que elijas. Elige uno como activo y después describe un cambio en la barra de comandos. La estructura de la página (ni tus cookies, contraseñas ni el texto que escribas) se envía a ese proveedor solo cuando pulsas Enviar.",
+    "Usa tu propia clave. Se guarda en {store}, solo el núcleo Rust de la app puede leerla y se envía únicamente al proveedor que elijas. Elige uno como activo y después describe un cambio en la barra de comandos. La estructura de la página (ni tus cookies, contraseñas ni el texto que escribas) se envía a ese proveedor solo cuando pulsas Enviar.",
   "ai.noProviderYet": "Todavía no hay proveedor. La barra de comandos solo abre direcciones.",
   "ai.noProviderActive":
     "No hay ningún proveedor activo. La barra de comandos solo abre direcciones.",
@@ -738,7 +738,7 @@ export const es: Messages = {
   "ai.apiKey": "Clave API",
   "ai.hide": "Ocultar",
   "ai.show": "Mostrar",
-  "ai.keyInKeychain": "Hay una clave guardada en el Keychain.",
+  "ai.keyInStore": "Hay una clave guardada en {store}.",
   "ai.replace": "Reemplazar",
   "ai.model": "Modelo",
   "ai.chooseModel": "Elige un modelo",

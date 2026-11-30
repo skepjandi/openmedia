@@ -701,7 +701,7 @@ export const pl: Messages = {
 
   "ai.title": "Asystent AI",
   "ai.note":
-    "Użyj własnego klucza. Jest przechowywany w iOS Keychain, odczytuje go tylko rdzeń aplikacji napisany w Rust i jest wysyłany wyłącznie do wybranego dostawcy. Wybierz jednego jako aktywnego, a potem opisz zmianę w pasku poleceń. Struktura strony (bez ciasteczek, haseł i wpisanego tekstu) trafia do tego dostawcy dopiero po naciśnięciu Wyślij.",
+    "Użyj własnego klucza. Jest przechowywany w {store}, odczytuje go tylko rdzeń aplikacji napisany w Rust i jest wysyłany wyłącznie do wybranego dostawcy. Wybierz jednego jako aktywnego, a potem opisz zmianę w pasku poleceń. Struktura strony (bez ciasteczek, haseł i wpisanego tekstu) trafia do tego dostawcy dopiero po naciśnięciu Wyślij.",
   "ai.noProviderYet": "Brak dostawcy. Pasek poleceń otwiera tylko adresy.",
   "ai.noProviderActive": "Żaden dostawca nie jest aktywny. Pasek poleceń otwiera tylko adresy.",
   "ai.providerNoKey":
@@ -729,7 +729,7 @@ export const pl: Messages = {
   "ai.apiKey": "Klucz API",
   "ai.hide": "Ukryj",
   "ai.show": "Pokaż",
-  "ai.keyInKeychain": "Klucz jest zapisany w Keychain.",
+  "ai.keyInStore": "Klucz jest zapisany w {store}.",
   "ai.replace": "Zamień",
   "ai.model": "Model",
   "ai.chooseModel": "Wybierz model",

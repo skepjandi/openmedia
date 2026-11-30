@@ -687,7 +687,7 @@ export const ko: Messages = {
 
   "ai.title": "AI 어시스턴트",
   "ai.note":
-    "직접 API 키를 가져다 사용합니다. 키는 iOS Keychain에 저장되며 앱의 Rust 코어만 읽을 수 있고, 선택한 제공자에게만 전송됩니다. 하나를 사용 중인 상태로 지정한 뒤 명령 표시줄에서 변경할 내용을 설명하세요. 페이지의 구조(쿠키, 비밀번호, 입력한 글은 제외)는 보내기를 누를 때만 해당 제공자에게 전달됩니다.",
+    "직접 API 키를 가져다 사용합니다. 키는 {store}에 저장되며 앱의 Rust 코어만 읽을 수 있고, 선택한 제공자에게만 전송됩니다. 하나를 사용 중인 상태로 지정한 뒤 명령 표시줄에서 변경할 내용을 설명하세요. 페이지의 구조(쿠키, 비밀번호, 입력한 글은 제외)는 보내기를 누를 때만 해당 제공자에게 전달됩니다.",
   "ai.noProviderYet": "아직 제공자가 없습니다. 명령 표시줄에서는 주소만 열 수 있습니다.",
   "ai.noProviderActive": "사용 중인 제공자가 없습니다. 명령 표시줄에서는 주소만 열 수 있습니다.",
   "ai.providerNoKey":
@@ -715,7 +715,7 @@ export const ko: Messages = {
   "ai.apiKey": "API 키",
   "ai.hide": "가리기",
   "ai.show": "보이기",
-  "ai.keyInKeychain": "Keychain에 저장된 키가 있습니다.",
+  "ai.keyInStore": "{store}에 저장된 키가 있습니다.",
   "ai.replace": "바꾸기",
   "ai.model": "모델",
   "ai.chooseModel": "모델 선택",

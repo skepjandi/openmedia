@@ -698,7 +698,7 @@ export const id: Messages = {
 
   "ai.title": "Asisten AI",
   "ai.note":
-    "Gunakan kunci Anda sendiri. Kunci disimpan di Keychain iOS, hanya dibaca oleh inti Rust aplikasi, dan hanya dikirim ke penyedia yang Anda pilih. Pilih salah satu sebagai aktif, lalu jelaskan perubahan di bilah perintah. Struktur halaman (bukan cookie, kata sandi, atau teks yang Anda ketik) dikirim ke penyedia tersebut hanya saat Anda menekan Kirim.",
+    "Gunakan kunci Anda sendiri. Kunci disimpan di {store}, hanya dibaca oleh inti Rust aplikasi, dan hanya dikirim ke penyedia yang Anda pilih. Pilih salah satu sebagai aktif, lalu jelaskan perubahan di bilah perintah. Struktur halaman (bukan cookie, kata sandi, atau teks yang Anda ketik) dikirim ke penyedia tersebut hanya saat Anda menekan Kirim.",
   "ai.noProviderYet": "Belum ada penyedia. Bilah perintah hanya membuka alamat.",
   "ai.noProviderActive": "Tidak ada penyedia yang aktif. Bilah perintah hanya membuka alamat.",
   "ai.providerNoKey": "{name} aktif tetapi belum punya kunci. Bilah perintah hanya membuka alamat.",
@@ -725,7 +725,7 @@ export const id: Messages = {
   "ai.apiKey": "Kunci API",
   "ai.hide": "Sembunyikan",
   "ai.show": "Tampilkan",
-  "ai.keyInKeychain": "Ada kunci yang tersimpan di Keychain.",
+  "ai.keyInStore": "Ada kunci yang tersimpan di {store}.",
   "ai.replace": "Ganti",
   "ai.model": "Model",
   "ai.chooseModel": "Pilih model",

@@ -640,7 +640,7 @@ export const zhHans: Messages = {
 
   "ai.title": "AI 助手",
   "ai.note":
-    "使用自己的密钥。它保存在 iOS Keychain 中，只有应用的 Rust 核心才能读取，并且只会发送给你选择的提供商。先选定一个提供商为当前使用，然后在命令栏中描述要做的修改。页面的结构（不含你的 Cookie、密码或输入的文字）只在你按下“发送”时才会发给该提供商。",
+    "使用自己的密钥。它保存在 {store} 中，只有应用的 Rust 核心才能读取，并且只会发送给你选择的提供商。先选定一个提供商为当前使用，然后在命令栏中描述要做的修改。页面的结构（不含你的 Cookie、密码或输入的文字）只在你按下“发送”时才会发给该提供商。",
   "ai.noProviderYet": "还没有提供商。命令栏只能打开网址。",
   "ai.noProviderActive": "当前没有启用的提供商。命令栏只能打开网址。",
   "ai.providerNoKey": "{name} 已启用，但还没有密钥。命令栏只能打开网址。",
@@ -667,7 +667,7 @@ export const zhHans: Messages = {
   "ai.apiKey": "API 密钥",
   "ai.hide": "隐藏",
   "ai.show": "显示",
-  "ai.keyInKeychain": "Keychain 中已保存一个密钥。",
+  "ai.keyInStore": "{store} 中已保存一个密钥。",
   "ai.replace": "替换",
   "ai.model": "模型",
   "ai.chooseModel": "选择模型",

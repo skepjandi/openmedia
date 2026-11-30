@@ -702,7 +702,7 @@ export const sv: Messages = {
 
   "ai.title": "AI-assistent",
   "ai.note":
-    "Använd din egen nyckel. Den lagras i iOS Keychain, läses bara av appens Rust-kärna och skickas bara till den leverantör du väljer. Välj en som aktiv och beskriv sedan en ändring i kommandofältet. Sidans struktur (inte dina cookies, lösenord eller inskriven text) skickas till leverantören först när du trycker på Skicka.",
+    "Använd din egen nyckel. Den lagras i {store}, läses bara av appens Rust-kärna och skickas bara till den leverantör du väljer. Välj en som aktiv och beskriv sedan en ändring i kommandofältet. Sidans struktur (inte dina cookies, lösenord eller inskriven text) skickas till leverantören först när du trycker på Skicka.",
   "ai.noProviderYet": "Ingen leverantör ännu. Kommandofältet öppnar bara adresser.",
   "ai.noProviderActive": "Ingen leverantör är aktiv. Kommandofältet öppnar bara adresser.",
   "ai.providerNoKey":
@@ -730,7 +730,7 @@ export const sv: Messages = {
   "ai.apiKey": "API-nyckel",
   "ai.hide": "Dölj",
   "ai.show": "Visa",
-  "ai.keyInKeychain": "En nyckel är sparad i Keychain.",
+  "ai.keyInStore": "En nyckel är sparad i {store}.",
   "ai.replace": "Byt ut",
   "ai.model": "Modell",
   "ai.chooseModel": "Välj en modell",
