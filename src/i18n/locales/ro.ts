@@ -881,7 +881,7 @@ export const ro: Messages = {
   "favorites.landingInvalid": "Pagina de pornire trebuie să fie o pagină a aceluiași site.",
   "favorites.pictureInPicture": "Videoclip picture-in-picture",
   "favorites.pictureInPictureNote":
-    "Dezactivat: videoclipurile rămân în pagină. Activat: un videoclip în redare plutește într-o fereastră mică când părăsești aplicația, și îl poți face să plutească și din player.",
+    "Dezactivat: videoclipurile acestui site nu au buton picture-in-picture. Activat: pot pluti într-o fereastră mică din butonul playerului.",
   "fab.tabs": "File",
   "fab.show": "Afișează butonul plutitor",
   "tabs.title": "File",

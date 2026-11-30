@@ -887,7 +887,7 @@ export const de: Messages = {
   "favorites.landingInvalid": "Die Startseite muss eine Seite derselben Website sein.",
   "favorites.pictureInPicture": "Bild-in-Bild-Video",
   "favorites.pictureInPictureNote":
-    "Aus: Videos bleiben in der Seite. An: Ein laufendes Video schwebt in einem kleinen Fenster, wenn du die App verlässt, und du kannst es auch über den Player schweben lassen.",
+    "Aus: Videos dieser Seite haben keine Bild-in-Bild-Schaltfläche. An: über die Schaltfläche des Players kannst du sie in einem kleinen Fenster schweben lassen.",
   "fab.tabs": "Tabs",
   "fab.show": "Schwebende Taste anzeigen",
   "tabs.title": "Tabs",

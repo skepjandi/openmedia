@@ -872,7 +872,7 @@ export const ms: Messages = {
   "favorites.landingInvalid": "Halaman pendaratan mestilah halaman daripada laman yang sama.",
   "favorites.pictureInPicture": "Video gambar-dalam-gambar",
   "favorites.pictureInPictureNote":
-    "Mati: video kekal dalam halaman. Hidup: video yang sedang dimainkan terapung dalam tetingkap kecil apabila anda meninggalkan aplikasi, dan anda juga boleh mengapungkannya daripada pemainnya.",
+    "Mati: video laman ini tidak mempunyai butang gambar-dalam-gambar. Hidup: video tersebut boleh terapung dalam tetingkap kecil daripada butang pemainnya.",
   "fab.tabs": "Tab",
   "fab.show": "Tunjukkan butang terapung",
   "tabs.title": "Tab",

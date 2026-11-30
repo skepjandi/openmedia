@@ -871,7 +871,7 @@ export const pl: Messages = {
   "favorites.landingInvalid": "Strona startowa musi być stroną tej samej witryny.",
   "favorites.pictureInPicture": "Wideo obraz w obrazie",
   "favorites.pictureInPictureNote":
-    "Wyłączone: wideo zostaje na stronie. Włączone: odtwarzane wideo unosi się w małym oknie po wyjściu z aplikacji, a możesz je też unieść z jego odtwarzacza.",
+    "Wyłączone: wideo tego serwisu nie ma przycisku obrazu w obrazie. Włączone: z przycisku odtwarzacza możesz unieść je w małym oknie.",
   "fab.tabs": "Karty",
   "fab.show": "Pokaż pływający przycisk",
   "tabs.title": "Karty",

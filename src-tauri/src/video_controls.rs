@@ -22,10 +22,6 @@ pub const MAX_HEIGHT: u32 = 200;
 pub const SKIP_CHOICES: [u32; 4] = [5, 10, 15, 30];
 pub const DEFAULT_SKIP: u32 = 10;
 
-fn on() -> bool {
-    true
-}
-
 fn default_height() -> u32 {
     DEFAULT_HEIGHT
 }
@@ -83,7 +79,7 @@ impl Default for VideoControls {
             height: default_height(),
             skip: default_skip(),
             full_videos: false,
-            drag_to_mini: on(),
+            drag_to_mini: false,
             remember: false,
             loop_off: false,
             auto_advance: false,
@@ -169,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn the_panel_is_off_until_switched_on_and_only_the_drag_is_on_until_chosen() {
+    fn everything_is_off_until_switched_on() {
         assert_eq!(
             serde_json::to_value(VideoControls::default()).unwrap(),
             serde_json::json!({
@@ -177,7 +173,7 @@ mod tests {
                 "height": 16,
                 "skip": 10,
                 "fullVideos": false,
-                "dragToMini": true,
+                "dragToMini": false,
                 "remember": false,
                 "loopOff": false,
                 "autoAdvance": false
@@ -197,7 +193,7 @@ mod tests {
         );
         let script = VideoControls::default().page_script(&sites);
         assert!(script.ends_with(
-            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":true,"remember":false,"loopOff":false,"autoAdvance":false,"sites":{"youtube.com":{"panel":false}}});"#
+            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"sites":{"youtube.com":{"panel":false}}});"#
         ));
     }
 

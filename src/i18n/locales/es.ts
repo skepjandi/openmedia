@@ -881,7 +881,7 @@ export const es: Messages = {
   "favorites.landingInvalid": "La página de inicio debe ser una página del mismo sitio.",
   "favorites.pictureInPicture": "Vídeo en imagen en imagen",
   "favorites.pictureInPictureNote":
-    "Desactivado: los vídeos se quedan en la página. Activado: un vídeo en reproducción flota en una ventana pequeña al salir de la app, y también puedes hacerlo flotar desde su reproductor.",
+    "Desactivado: los vídeos de este sitio no tienen botón de imagen en imagen. Activado: pueden flotar en una ventana pequeña desde el botón del reproductor.",
   "fab.tabs": "Pestañas",
   "fab.show": "Mostrar el botón flotante",
   "tabs.title": "Pestañas",

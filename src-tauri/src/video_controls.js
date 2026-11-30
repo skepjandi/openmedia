@@ -486,10 +486,10 @@
       return typeof site.panel === 'boolean' ? site.panel : !!config.panel;
     }
 
-    // Dragging the video down on a watch page into the small player: its own switch, whatever the panel is.
+    // Dragging the video down on a watch page into the small player: only when asked, its own switch, whatever the panel is.
     function dragOn() {
       var site = siteChoice();
-      return typeof site.dragToMini === 'boolean' ? site.dragToMini : config.dragToMini !== false;
+      return typeof site.dragToMini === 'boolean' ? site.dragToMini : config.dragToMini === true;
     }
 
     // The panel on a watch page too, in place of the site's own player controls: only when asked.

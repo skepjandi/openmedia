@@ -879,7 +879,7 @@ export const it: Messages = {
   "favorites.landingInvalid": "La pagina iniziale deve essere una pagina dello stesso sito.",
   "favorites.pictureInPicture": "Video picture-in-picture",
   "favorites.pictureInPictureNote":
-    "Disattivato: i video restano nella pagina. Attivato: un video in riproduzione fluttua in una piccola finestra quando lasci l'app, e puoi farlo fluttuare anche dal suo lettore.",
+    "Disattivato: i video di questo sito non hanno il pulsante picture-in-picture. Attivato: possono fluttuare in una piccola finestra dal pulsante del lettore.",
   "fab.tabs": "Schede",
   "fab.show": "Mostra il pulsante flottante",
   "tabs.title": "Schede",
