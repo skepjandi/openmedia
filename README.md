@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/skepjandi/openmedia/actions/workflows/ci.yml"><img src="https://github.com/skepjandi/openmedia/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/iOS-17%2B-lightgrey.svg" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows%20%7C%20iOS%20%7C%20Android-lightgrey.svg" alt="Platforms: macOS, Linux, Windows, iOS, Android">
   <img src="https://img.shields.io/badge/Tauri-v2-24C8DB.svg" alt="Tauri v2">
 </p>
 
