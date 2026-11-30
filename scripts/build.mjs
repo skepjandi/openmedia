@@ -42,7 +42,7 @@ function desktop(system, bundles) {
   const updater = production
     ? [
         "--config",
-        path.join("src-tauri", "tauri.ota.conf.json"),
+        path.join("src-tauri", "tauri.updater.conf.json"),
         "--features",
         "self-update",
         "--bundles",

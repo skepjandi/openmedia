@@ -1,7 +1,7 @@
 //! Replaces the desktop app itself, for builds distributed outside the stores. The store builds
 //! (iOS, Android, Mac App Store) are updated by their store, which forbids self-replacement, so
 //! they are compiled without the `self-update` feature and these commands answer
-//! `SelfUpdateUnavailable`. `scripts/ota.mjs app` builds and publishes the feature-enabled
+//! `SelfUpdateUnavailable`. `scripts/updater.mjs app` builds and publishes the feature-enabled
 //! builds; `latest.json` on the repository's latest release tells them what is new, and the
 //! updater plugin checks its Minisign signature before anything is installed.
 //!
@@ -10,12 +10,17 @@
 use serde::Serialize;
 use tauri::{AppHandle, Runtime};
 
-use crate::error::Result;
+use crate::error::{Error, Result};
 
-#[cfg(all(desktop, feature = "self-update"))]
-pub const AVAILABLE: bool = true;
-#[cfg(not(all(desktop, feature = "self-update")))]
-pub const AVAILABLE: bool = false;
+const AVAILABLE: bool = cfg!(all(desktop, feature = "self-update"));
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Info {
+    version: String,
+    /// Whether this build can replace itself; false for store builds, which the store updates.
+    self_update: bool,
+}
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -25,62 +30,58 @@ pub struct Available {
 }
 
 #[tauri::command]
+pub fn app_info<R: Runtime>(app: AppHandle<R>) -> Info {
+    Info {
+        version: app.package_info().version.to_string(),
+        self_update: AVAILABLE,
+    }
+}
+
+#[cfg(all(desktop, feature = "self-update"))]
+async fn newest<R: Runtime>(app: &AppHandle<R>) -> Result<Option<tauri_plugin_updater::Update>> {
+    use tauri_plugin_updater::UpdaterExt;
+
+    let unreachable = |_| Error::Connection("Could not check for updates.".into());
+    app.updater()
+        .map_err(unreachable)?
+        .check()
+        .await
+        .map_err(unreachable)
+}
+
+#[tauri::command]
 pub async fn app_update_check<R: Runtime>(app: AppHandle<R>) -> Result<Option<Available>> {
-    imp::check(&app).await
+    #[cfg(all(desktop, feature = "self-update"))]
+    {
+        Ok(newest(&app).await?.map(|update| Available {
+            version: update.version,
+            notes: update.body,
+        }))
+    }
+    #[cfg(not(all(desktop, feature = "self-update")))]
+    {
+        let _ = app;
+        Err(Error::SelfUpdateUnavailable)
+    }
 }
 
 /// Downloads the update, installs it, and restarts the app.
 #[tauri::command]
 pub async fn app_update_install<R: Runtime>(app: AppHandle<R>) -> Result<()> {
-    imp::install(&app).await
-}
-
-#[cfg(all(desktop, feature = "self-update"))]
-mod imp {
-    use tauri_plugin_updater::{Update, UpdaterExt};
-
-    use super::*;
-    use crate::error::Error;
-
-    async fn newest<R: Runtime>(app: &AppHandle<R>) -> Result<Option<Update>> {
-        let updater = app
-            .updater()
-            .map_err(|_| Error::Connection("Could not check for updates.".into()))?;
-        updater
-            .check()
-            .await
-            .map_err(|_| Error::Connection("Could not check for updates.".into()))
-    }
-
-    pub async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<Option<Available>> {
-        Ok(newest(app).await?.map(|update| Available {
-            version: update.version,
-            notes: update.body,
-        }))
-    }
-
-    pub async fn install<R: Runtime>(app: &AppHandle<R>) -> Result<()> {
-        let Some(update) = newest(app).await? else {
+    #[cfg(all(desktop, feature = "self-update"))]
+    {
+        let Some(update) = newest(&app).await? else {
             return Ok(());
         };
         update
             .download_and_install(|_, _| {}, || {})
             .await
-            .map_err(|_| Error::Ota("the update could not be installed".into()))?;
+            .map_err(|_| Error::Connection("The update could not be installed.".into()))?;
         app.restart()
     }
-}
-
-#[cfg(not(all(desktop, feature = "self-update")))]
-mod imp {
-    use super::*;
-    use crate::error::Error;
-
-    pub async fn check<R: Runtime>(_app: &AppHandle<R>) -> Result<Option<Available>> {
-        Err(Error::SelfUpdateUnavailable)
-    }
-
-    pub async fn install<R: Runtime>(_app: &AppHandle<R>) -> Result<()> {
+    #[cfg(not(all(desktop, feature = "self-update")))]
+    {
+        let _ = app;
         Err(Error::SelfUpdateUnavailable)
     }
 }

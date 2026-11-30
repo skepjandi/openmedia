@@ -424,7 +424,6 @@ export const hi: Messages = {
   "settings.updatesCheck": "अपडेट जाँचें",
   "settings.updatesChecking": "जाँच हो रही है…",
   "settings.updatesCurrent": "आपके पास नवीनतम संस्करण है।",
-  "settings.updatesStaged": "अपडेट डाउनलोड हो गया। यह अगली बार OpenMedia खोलने पर शुरू होगा।",
   "settings.updatesAppAvailable": "OpenMedia {version} उपलब्ध है।",
   "settings.updatesInstall": "इंस्टॉल करें और रीस्टार्ट करें",
   "settings.updatesInstalling": "इंस्टॉल हो रहा है…",

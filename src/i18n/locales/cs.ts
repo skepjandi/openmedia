@@ -425,7 +425,6 @@ export const cs: Messages = {
   "settings.updatesCheck": "Zkontrolovat aktualizace",
   "settings.updatesChecking": "Kontroluji…",
   "settings.updatesCurrent": "Máte nejnovější verzi.",
-  "settings.updatesStaged": "Aktualizace byla stažena. Spustí se při příštím otevření OpenMedia.",
   "settings.updatesAppAvailable": "Je k dispozici OpenMedia {version}.",
   "settings.updatesInstall": "Nainstalovat a restartovat",
   "settings.updatesInstalling": "Instaluji…",

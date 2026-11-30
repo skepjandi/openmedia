@@ -388,7 +388,6 @@ export const zhHans: Messages = {
   "settings.updatesCheck": "检查更新",
   "settings.updatesChecking": "正在检查…",
   "settings.updatesCurrent": "你已使用最新版本。",
-  "settings.updatesStaged": "更新已下载，将在你下次打开 OpenMedia 时启动。",
   "settings.updatesAppAvailable": "OpenMedia {version} 现已可用。",
   "settings.updatesInstall": "安装并重启",
   "settings.updatesInstalling": "正在安装…",

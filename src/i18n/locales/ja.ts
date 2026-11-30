@@ -421,8 +421,6 @@ export const ja: Messages = {
   "settings.updatesCheck": "アップデートを確認",
   "settings.updatesChecking": "確認中…",
   "settings.updatesCurrent": "最新バージョンです。",
-  "settings.updatesStaged":
-    "アップデートをダウンロードしました。次回 OpenMedia を開いたときに適用されます。",
   "settings.updatesAppAvailable": "OpenMedia {version} が利用可能です。",
   "settings.updatesInstall": "インストールして再起動",
   "settings.updatesInstalling": "インストール中…",

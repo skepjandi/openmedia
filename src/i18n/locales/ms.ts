@@ -427,8 +427,6 @@ export const ms: Messages = {
   "settings.updatesCheck": "Semak kemas kini",
   "settings.updatesChecking": "Menyemak…",
   "settings.updatesCurrent": "Anda mempunyai versi terkini.",
-  "settings.updatesStaged":
-    "Kemas kini telah dimuat turun. Ia bermula pada kali seterusnya anda membuka OpenMedia.",
   "settings.updatesAppAvailable": "OpenMedia {version} tersedia.",
   "settings.updatesInstall": "Pasang dan mulakan semula",
   "settings.updatesInstalling": "Memasang…",

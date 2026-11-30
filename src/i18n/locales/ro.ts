@@ -431,8 +431,6 @@ export const ro: Messages = {
   "settings.updatesCheck": "Caută actualizări",
   "settings.updatesChecking": "Se verifică…",
   "settings.updatesCurrent": "Ai cea mai recentă versiune.",
-  "settings.updatesStaged":
-    "Actualizarea a fost descărcată. Pornește la următoarea deschidere a OpenMedia.",
   "settings.updatesAppAvailable": "OpenMedia {version} este disponibil.",
   "settings.updatesInstall": "Instalează și repornește",
   "settings.updatesInstalling": "Se instalează…",

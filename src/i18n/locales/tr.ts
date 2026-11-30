@@ -428,7 +428,6 @@ export const tr: Messages = {
   "settings.updatesCheck": "Güncellemeleri denetle",
   "settings.updatesChecking": "Denetleniyor…",
   "settings.updatesCurrent": "En son sürüme sahipsiniz.",
-  "settings.updatesStaged": "Güncelleme indirildi. OpenMedia'yı bir sonraki açışınızda başlar.",
   "settings.updatesAppAvailable": "OpenMedia {version} kullanılabilir.",
   "settings.updatesInstall": "Yükle ve yeniden başlat",
   "settings.updatesInstalling": "Yükleniyor…",

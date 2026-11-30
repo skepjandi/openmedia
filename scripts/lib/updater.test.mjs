@@ -1,66 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  buildLatestJson,
-  generateSigningKey,
-  injectStyleNonce,
-  openBundle,
-  packBundle,
-  platformKey,
-  publicKeyOf,
-  releaseAssetName,
-} from "./ota-bundle.mjs";
-
-const files = () =>
-  new Map([
-    ["index.html", Buffer.from("<html><style>a{}</style></html>")],
-    ["assets/app.js", Buffer.from("run()")],
-  ]);
-
-describe("web bundle", () => {
-  const key = generateSigningKey();
-  const pack = (privateKey = key.privateKey) =>
-    packBundle({ files: files(), runtimeVersion: "1.2.3", revision: 9, privateKey });
-
-  it("opens with the matching public key and carries the files", () => {
-    const manifest = openBundle(pack(), key.publicKey);
-    expect(manifest).toMatchObject({ format: 1, runtimeVersion: "1.2.3", revision: 9 });
-    expect(Buffer.from(manifest.files["assets/app.js"], "base64").toString()).toBe("run()");
-  });
-
-  it("does not open for another key or after a changed byte", () => {
-    expect(() => openBundle(pack(), generateSigningKey().publicKey)).toThrow();
-    const packed = pack();
-    packed[packed.length - 1] ^= 1;
-    expect(() => openBundle(packed, key.publicKey)).toThrow();
-  });
-
-  it("derives the public key the app embeds from the private one", () => {
-    expect(publicKeyOf(key.privateKey)).toBe(key.publicKey);
-    expect(Buffer.from(key.publicKey, "base64")).toHaveLength(32);
-  });
-
-  it("refuses a build with no start page", () => {
-    expect(() =>
-      packBundle({
-        files: new Map([["a.js", Buffer.from("x")]]),
-        runtimeVersion: "1",
-        revision: 1,
-        privateKey: key.privateKey,
-      }),
-    ).toThrow(/index\.html/);
-  });
-});
-
-describe("injectStyleNonce", () => {
-  it("tags every inline style once and leaves tagged ones alone", () => {
-    const html = '<style>a{}</style><style nonce="x">b{}</style><p style="c:d">';
-    expect(injectStyleNonce(html)).toBe(
-      '<style nonce="__TAURI_STYLE_NONCE__">a{}</style><style nonce="x">b{}</style><p style="c:d">',
-    );
-  });
-});
+import { buildLatestJson, platformKey, releaseAssetName } from "./updater.mjs";
 
 describe("latest.json", () => {
   const signatures = new Map([
@@ -124,13 +65,12 @@ describe("configuration", () => {
 
   it("points the desktop updater at the repository the app and the CLI publish to", () => {
     const repo = read("src-tauri/Cargo.toml").match(/^repository\s*=\s*"([^"]+)"/m)[1];
-    const { plugins } = JSON.parse(read("src-tauri/tauri.ota.conf.json"));
+    const { plugins } = JSON.parse(read("src-tauri/tauri.updater.conf.json"));
     expect(plugins.updater.endpoints).toEqual([`${repo}/releases/latest/download/latest.json`]);
   });
 
-  it("embeds a 32-byte web key and a real updater key", () => {
-    expect(Buffer.from(read("src-tauri/ota-public-key.txt").trim(), "base64")).toHaveLength(32);
-    const { plugins } = JSON.parse(read("src-tauri/tauri.ota.conf.json"));
+  it("embeds a real updater key", () => {
+    const { plugins } = JSON.parse(read("src-tauri/tauri.updater.conf.json"));
     expect(Buffer.from(plugins.updater.pubkey, "base64").toString()).toMatch(/minisign public key/);
   });
 });

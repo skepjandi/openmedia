@@ -416,7 +416,6 @@ export const bn: Messages = {
   "settings.updatesCheck": "আপডেট খুঁজুন",
   "settings.updatesChecking": "খোঁজা হচ্ছে…",
   "settings.updatesCurrent": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-  "settings.updatesStaged": "আপডেট ডাউনলোড হয়েছে। পরের বার OpenMedia খুললে এটি শুরু হবে।",
   "settings.updatesAppAvailable": "OpenMedia {version} উপলব্ধ।",
   "settings.updatesInstall": "ইনস্টল করে রিস্টার্ট করুন",
   "settings.updatesInstalling": "ইনস্টল হচ্ছে…",

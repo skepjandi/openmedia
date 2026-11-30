@@ -1,35 +1,26 @@
-// Usage: yarn ota <command> [options]
+// Usage: yarn updater <command> [options]
 //
-//   keygen              make the two signing keys (once), print where they went
-//   web                 build the web layer, sign it, publish it to the `ota` release
+//   keygen              make the updater signing key (once), print where it went
 //   app                 build this machine's Windows or Linux installer with updater artifacts,
 //                       upload it to the release for the current version, then refresh latest.json.
 //                       Refuses macOS and mobile: those ship only through their stores (AGENTS.md)
 //   notes               print this version's release notes (CI publishes them on the release)
 //   manifest            rebuild latest.json for the current version from the release's assets
-//   all                 web, then app
 //
-//   (no command)        same as `web`: `yarn ota` is the whole routine for a shell update
-//
-//   --dry-run           build and sign into release/ota/, publish nothing
-//   --force             web: publish even though native code changed since the version was bumped
-//   --no-build          web: reuse dist/ instead of running `yarn build:web`
+//   --dry-run           build and sign into release/updater/, publish nothing
 //   --target <triple>   app: a Rust target other than this machine's (e.g. aarch64-pc-windows-msvc)
-//   --no-manifest       app: leave latest.json to a later `yarn ota manifest` (CI does this, since
-//                       several machines each add their own platform)
+//   --no-manifest       app: leave latest.json to a later `yarn updater manifest` (CI does this,
+//                       since several machines each add their own platform)
 //   --notes "text"      app, manifest: the release notes shown by the updater
-//   --force             keygen: replace existing keys (every installed app then rejects updates)
-//   --github            keygen: also store the keys as this repository's GitHub secrets
+//   --force             keygen: replace an existing key (every installed app then rejects updates)
+//   --github            keygen: also store the key as this repository's GitHub secrets
 //
-// Two kinds of update, two keys (see docs/wiki/updates.md):
-//   web      the React shell, for every platform, verified by the app against
-//            src-tauri/ota-public-key.txt. Key: OPENMEDIA_OTA_KEY (base64), else <keys>/web.key
-//   app      the desktop binary, through tauri-plugin-updater and a Minisign key. Key:
-//            TAURI_SIGNING_PRIVATE_KEY (text or path), else <keys>/updater.key; its password, if
-//            it has one, in TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-// <keys> is ~/.openmedia/ota, or OPENMEDIA_OTA_KEY_DIR. Settings may also live in ../.env.
+// The desktop binary updates itself through tauri-plugin-updater and a Minisign key (see
+// docs/wiki/updates.md). Key: TAURI_SIGNING_PRIVATE_KEY (text or path), else <keys>/updater.key;
+// its password, if it has one, in TAURI_SIGNING_PRIVATE_KEY_PASSWORD.
+// <keys> is ~/.openmedia/updater, or OPENMEDIA_UPDATER_KEY_DIR. Settings may also live in ../.env.
 // Publishing needs the GitHub CLI (`gh auth login`), or GH_TOKEN in CI. The repository is the
-// `repository` of src-tauri/Cargo.toml, or OTA_REPO.
+// `repository` of src-tauri/Cargo.toml, or UPDATER_REPO.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -40,31 +31,18 @@ import {
   LINUX_PACKAGE,
   UPDATER_ARTIFACT,
   buildLatestJson,
-  bundleName,
-  collectFiles,
-  generateSigningKey,
-  openBundle,
-  packBundle,
   platformKey,
-  pointerFor,
-  pointerName,
-  publicKeyOf,
   releaseAssetName,
-} from "./lib/ota-bundle.mjs";
+} from "./lib/updater.mjs";
 import { releaseNotes, releaseTitle } from "./lib/release-notes.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const tauriDir = path.join(root, "src-tauri");
-const publicKeyFile = path.join(tauriDir, "ota-public-key.txt");
-const overlayFile = path.join(tauriDir, "tauri.ota.conf.json");
-const OTA_TAG = "ota";
-const KEEP_BUNDLES = 3;
+const overlayFile = path.join(tauriDir, "tauri.updater.conf.json");
 
 const env = loadEnv(root);
 const argv = process.argv.slice(2);
-const bare = argv.length === 0 || argv[0].startsWith("--");
-const command = bare ? "web" : argv[0];
-const args = bare ? argv : argv.slice(1);
+const [command, ...args] = argv;
 const flag = (name) => args.includes(name);
 const option = (name) => {
   const at = args.indexOf(name);
@@ -72,7 +50,7 @@ const option = (name) => {
 };
 
 const fail = (message) => {
-  console.error(`ota: ${message}`);
+  console.error(`updater: ${message}`);
   process.exit(1);
 };
 
@@ -106,31 +84,16 @@ const capture = (cmd, cmdArgs) => {
 const version = JSON.parse(fs.readFileSync(path.join(tauriDir, "tauri.conf.json"), "utf8")).version;
 
 function repository() {
-  if (env.OTA_REPO) return env.OTA_REPO;
+  if (env.UPDATER_REPO) return env.UPDATER_REPO;
   const cargo = fs.readFileSync(path.join(tauriDir, "Cargo.toml"), "utf8");
   const match = cargo.match(/^repository\s*=\s*"https:\/\/github\.com\/([^"/]+\/[^"/]+?)"/m);
-  return match?.[1] ?? fail("src-tauri/Cargo.toml has no GitHub `repository`; set OTA_REPO");
+  return match?.[1] ?? fail("src-tauri/Cargo.toml has no GitHub `repository`; set UPDATER_REPO");
 }
 
-const keyDir = () => env.OPENMEDIA_OTA_KEY_DIR || path.join(os.homedir(), ".openmedia/ota");
+const keyDir = () => env.OPENMEDIA_UPDATER_KEY_DIR || path.join(os.homedir(), ".openmedia/updater");
 
 const gh = (...ghArgs) => run("gh", [...ghArgs, "--repo", repository()]);
 const ghOutput = (...ghArgs) => capture("gh", [...ghArgs, "--repo", repository()]);
-
-function otaRelease(revision) {
-  const { title, notes } = changes();
-  const date = new Date().toISOString().slice(0, 10);
-  return {
-    title: `${title} (web update)`,
-    notes: [
-      `Web update for **OpenMedia ${version}**, revision ${revision}, ${date}.`,
-      "",
-      "The assets here are signed web-layer bundles that installed apps fetch and verify by themselves, so the interface updates without a store release. They are not an app download. Managed by `yarn ota`; do not edit the assets.",
-      "",
-      notes,
-    ].join("\n"),
-  };
-}
 
 /** Title and notes for this version, from the commits since the previous v* release tag. */
 function changes() {
@@ -177,17 +140,12 @@ const upload = (tag, files) => gh("release", "upload", tag, ...files, "--clobber
 
 function keygen() {
   const dir = keyDir();
-  const webKey = path.join(dir, "web.key");
   const updaterKey = path.join(dir, "updater.key");
-  if ((fs.existsSync(webKey) || fs.existsSync(updaterKey)) && !flag("--force"))
+  if (fs.existsSync(updaterKey) && !flag("--force"))
     fail(
-      `keys already exist in ${dir}. Replacing them locks out every installed app; use --force if you mean it`,
+      `a key already exists in ${dir}. Replacing it locks out every installed app; use --force if you mean it`,
     );
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-
-  const web = generateSigningKey();
-  fs.writeFileSync(webKey, `${web.privateKey}\n`, { mode: 0o600 });
-  fs.writeFileSync(publicKeyFile, `${web.publicKey}\n`);
 
   fs.rmSync(updaterKey, { force: true });
   fs.rmSync(`${updaterKey}.pub`, { force: true });
@@ -201,10 +159,7 @@ function keygen() {
   fs.writeFileSync(overlayFile, `${JSON.stringify(overlay, null, 2)}\n`);
 
   if (flag("--github")) {
-    const secrets = {
-      OPENMEDIA_OTA_KEY: fs.readFileSync(webKey, "utf8").trim(),
-      TAURI_SIGNING_PRIVATE_KEY: fs.readFileSync(updaterKey, "utf8").trim(),
-    };
+    const secrets = { TAURI_SIGNING_PRIVATE_KEY: fs.readFileSync(updaterKey, "utf8").trim() };
     // GitHub refuses an empty secret; an unset one reads as empty in a workflow, which is right.
     if (password) secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD = password;
     // The value goes in on stdin: it would otherwise be printed with the command line and show in
@@ -222,112 +177,9 @@ function keygen() {
   }
 
   console.log(`
-ota: private keys are in ${dir}. Back them up; they are not in the repository and cannot be
-recovered. Commit the public halves, which this just wrote:
-  ${path.relative(root, publicKeyFile)}
+updater: the private key is in ${dir}. Back it up; it is not in the repository and cannot be
+recovered. Commit the public half, which this just wrote:
   ${path.relative(root, overlayFile)}`);
-}
-
-// ---- web ----
-
-function webKey() {
-  const key = env.OPENMEDIA_OTA_KEY || readIfExists(path.join(keyDir(), "web.key"));
-  return key?.trim() || fail("no web key: run `yarn ota keygen` or set OPENMEDIA_OTA_KEY");
-}
-
-function readIfExists(file) {
-  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
-}
-
-/**
- * Native files that a web bundle can depend on: Rust commands, plugins, capabilities. A bundle is
- * published for the app version in tauri.conf.json, so if any of these changed after that version
- * was set, apps of that version lack what the new shell may call. Returns the changed files, or []
- * when nothing changed or git cannot tell (a shallow clone, no history).
- */
-function nativeChangesSinceVersionBump() {
-  const added = capture("git", [
-    "log",
-    "-1",
-    "--format=%H",
-    `-S"version": "${version}"`,
-    "--",
-    "src-tauri/tauri.conf.json",
-  ])?.trim();
-  if (!added) return [];
-  const changed = capture("git", [
-    "diff",
-    "--name-only",
-    `${added}..HEAD`,
-    "--",
-    ":(glob)src-tauri/src/**",
-    ":(glob)src-tauri/capabilities/**",
-    ":(glob)src-tauri/plugins/*/src/**",
-    ":(glob)src-tauri/plugins/*/permissions/**",
-  ]);
-  return (changed ?? "").split("\n").filter(Boolean);
-}
-
-function publishWeb() {
-  const drift = nativeChangesSinceVersionBump();
-  if (drift.length > 0 && !flag("--force")) {
-    console.log(
-      `ota: web update skipped. Native code changed since ${version} was set, so apps on ${version} may lack what this shell calls:\n  ${drift.slice(0, 8).join("\n  ")}${drift.length > 8 ? `\n  and ${drift.length - 8} more` : ""}\nBump "version" in src-tauri/tauri.conf.json and release the app, or pass --force if the change is internal.`,
-    );
-    return;
-  }
-  const privateKey = webKey();
-  const publicKey = fs.readFileSync(publicKeyFile, "utf8").trim();
-  if (publicKeyOf(privateKey) !== publicKey)
-    fail(
-      "the web key does not match src-tauri/ota-public-key.txt, so no installed app would accept this bundle",
-    );
-
-  if (!flag("--no-build")) run("yarn", ["build:web"]);
-  const dist = path.join(root, "dist");
-  if (!fs.existsSync(dist)) fail("dist/ does not exist; build the web layer first");
-
-  const revision = Math.floor(Date.now() / 1000);
-  const packed = packBundle({
-    files: collectFiles(dist),
-    runtimeVersion: version,
-    revision,
-    privateKey,
-  });
-  openBundle(packed, publicKey);
-
-  const out = path.join(root, "release/ota", `web-${version}-${revision}`);
-  fs.mkdirSync(out, { recursive: true });
-  const bundleFile = path.join(out, bundleName(version, revision));
-  const pointerFile = path.join(out, pointerName(version));
-  fs.writeFileSync(bundleFile, packed);
-  fs.writeFileSync(
-    pointerFile,
-    JSON.stringify(pointerFor({ runtimeVersion: version, revision, size: packed.length })),
-  );
-  console.log(`ota: web bundle for app ${version}, revision ${revision}, ${packed.length} bytes`);
-  if (flag("--dry-run"))
-    return console.log(`ota: dry run, nothing published (${path.relative(root, out)})`);
-
-  const { title, notes } = otaRelease(revision);
-  ensureRelease(OTA_TAG, { title, notes, prerelease: true });
-  gh("release", "edit", OTA_TAG, "--title", title, "--notes", notes);
-  // The bundle first: the pointer is what makes an app look for it.
-  upload(OTA_TAG, [bundleFile]);
-  upload(OTA_TAG, [pointerFile]);
-  pruneBundles();
-}
-
-function pruneBundles() {
-  const listing = ghOutput("release", "view", OTA_TAG, "--json", "assets");
-  if (listing === null) return;
-  const mine = new RegExp(`^bundle-${version.replaceAll(".", "\\.")}-(\\d+)\\.ota$`);
-  const stale = JSON.parse(listing)
-    .assets.map((asset) => asset.name)
-    .filter((name) => mine.test(name))
-    .sort((a, b) => Number(b.match(mine)[1]) - Number(a.match(mine)[1]))
-    .slice(KEEP_BUNDLES);
-  for (const name of stale) gh("release", "delete-asset", OTA_TAG, name, "--yes");
 }
 
 // ---- app ----
@@ -341,7 +193,7 @@ function updaterKeyEnv() {
   const given = env.TAURI_SIGNING_PRIVATE_KEY;
   const file = path.join(keyDir(), "updater.key");
   if (!given && !fs.existsSync(file))
-    fail("no updater key: run `yarn ota keygen` or set TAURI_SIGNING_PRIVATE_KEY");
+    fail("no updater key: run `yarn updater keygen` or set TAURI_SIGNING_PRIVATE_KEY");
   return {
     TAURI_SIGNING_PRIVATE_KEY: given || file,
     TAURI_SIGNING_PRIVATE_KEY_PASSWORD: env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? "",
@@ -358,7 +210,7 @@ function findFiles(dir, pattern) {
 
 const BUNDLES = { windows: "nsis", linux: "appimage,deb" };
 
-const STORE_ONLY = `iOS, Android and macOS ship only through their stores and are never published as releases (AGENTS.md, "Platforms and Pricing"). \`yarn ota app\` builds Windows and Linux installers; run it on one of those systems.`;
+const STORE_ONLY = `iOS, Android and macOS ship only through their stores and are never published as releases (AGENTS.md, "Platforms and Pricing"). \`yarn updater app\` builds Windows and Linux installers; run it on one of those systems.`;
 
 function buildApp() {
   const triple = option("--target") ?? hostTriple();
@@ -398,7 +250,7 @@ function buildApp() {
       `the build left no signed updater artifact under ${bundleDir} (is TAURI_SIGNING_PRIVATE_KEY the key the config trusts?)`,
     );
 
-  const out = path.join(root, "release/ota", `app-${version}-${key}`);
+  const out = path.join(root, "release/updater", `app-${version}-${key}`);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   const extension = artifact.match(/(exe|AppImage)$/)[1];
@@ -413,8 +265,8 @@ function buildApp() {
 
 function publishApp() {
   const files = buildApp();
-  console.log(`ota: built ${files.map((file) => path.basename(file)).join(", ")}`);
-  if (flag("--dry-run")) return console.log("ota: dry run, nothing published");
+  console.log(`updater: built ${files.map((file) => path.basename(file)).join(", ")}`);
+  if (flag("--dry-run")) return console.log("updater: dry run, nothing published");
   const { title, notes } = changes();
   ensureRelease(`v${version}`, { title, notes: option("--notes") ?? notes });
   upload(`v${version}`, files);
@@ -427,7 +279,7 @@ function publishManifest() {
   const tag = `v${version}`;
   const listing =
     ghOutput("release", "view", tag, "--json", "assets") ??
-    fail(`there is no release ${tag}; run \`yarn ota app\` first`);
+    fail(`there is no release ${tag}; run \`yarn updater app\` first`);
   const assetNames = JSON.parse(listing).assets.map((asset) => asset.name);
   const signatures = new Map();
   for (const name of assetNames.filter((n) => n.endsWith(".sig")))
@@ -448,11 +300,11 @@ function publishManifest() {
   if (Object.keys(latest.platforms).length === 0)
     fail(`release ${tag} has no signed desktop installers`);
 
-  const out = path.join(root, "release/ota");
+  const out = path.join(root, "release/updater");
   fs.mkdirSync(out, { recursive: true });
   const file = path.join(out, "latest.json");
   fs.writeFileSync(file, `${JSON.stringify(latest, null, 2)}\n`);
-  console.log(`ota: latest.json covers ${Object.keys(latest.platforms).join(", ")}`);
+  console.log(`updater: latest.json covers ${Object.keys(latest.platforms).join(", ")}`);
   if (flag("--dry-run")) return;
   upload(tag, [file]);
 }
@@ -461,16 +313,10 @@ function publishManifest() {
 
 const commands = {
   keygen,
-  web: publishWeb,
   app: publishApp,
   manifest: publishManifest,
   notes: () => console.log(changes().notes),
-  all: () => {
-    publishWeb();
-    publishApp();
-  },
 };
 
 if (command in commands) commands[command]();
-else
-  fail(`unknown command "${command}". Usage: yarn ota keygen|web|app|manifest|notes|all [options]`);
+else fail(`unknown command "${command}". Usage: yarn updater keygen|app|manifest|notes [options]`);

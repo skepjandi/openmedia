@@ -436,8 +436,6 @@ export const el: Messages = {
   "settings.updatesCheck": "Έλεγχος για ενημερώσεις",
   "settings.updatesChecking": "Έλεγχος…",
   "settings.updatesCurrent": "Έχετε την τελευταία έκδοση.",
-  "settings.updatesStaged":
-    "Η ενημέρωση λήφθηκε. Θα ξεκινήσει την επόμενη φορά που θα ανοίξετε το OpenMedia.",
   "settings.updatesAppAvailable": "Το OpenMedia {version} είναι διαθέσιμο.",
   "settings.updatesInstall": "Εγκατάσταση και επανεκκίνηση",
   "settings.updatesInstalling": "Εγκατάσταση…",

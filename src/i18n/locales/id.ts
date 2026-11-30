@@ -423,8 +423,6 @@ export const id: Messages = {
   "settings.updatesCheck": "Periksa pembaruan",
   "settings.updatesChecking": "Memeriksa…",
   "settings.updatesCurrent": "Anda memakai versi terbaru.",
-  "settings.updatesStaged":
-    "Pembaruan telah diunduh. Pembaruan dimulai saat Anda membuka OpenMedia berikutnya.",
   "settings.updatesAppAvailable": "OpenMedia {version} tersedia.",
   "settings.updatesInstall": "Pasang dan mulai ulang",
   "settings.updatesInstalling": "Memasang…",

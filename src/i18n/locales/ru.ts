@@ -428,8 +428,6 @@ export const ru: Messages = {
   "settings.updatesCheck": "Проверить обновления",
   "settings.updatesChecking": "Проверка…",
   "settings.updatesCurrent": "У вас последняя версия.",
-  "settings.updatesStaged":
-    "Обновление загружено. Оно запустится при следующем открытии OpenMedia.",
   "settings.updatesAppAvailable": "Доступна OpenMedia {version}.",
   "settings.updatesInstall": "Установить и перезапустить",
   "settings.updatesInstalling": "Установка…",

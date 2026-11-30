@@ -340,14 +340,14 @@ function addDesktopChecks(desktop, add, has) {
       "Tauri downloads NSIS itself; the MSVC build tools and WebView2 runtime must be installed (https://v2.tauri.app/start/prerequisites/)",
     );
   const keyFile = path.join(
-    env.OPENMEDIA_OTA_KEY_DIR || path.join(os.homedir(), ".openmedia/ota"),
+    env.OPENMEDIA_UPDATER_KEY_DIR || path.join(os.homedir(), ".openmedia/updater"),
     "updater.key",
   );
   add(
     env.TAURI_SIGNING_PRIVATE_KEY || fs.existsSync(keyFile) ? "ok" : "fail",
     "updater signing key",
     env.TAURI_SIGNING_PRIVATE_KEY ? "TAURI_SIGNING_PRIVATE_KEY" : keyFile,
-    "run yarn ota keygen, or set TAURI_SIGNING_PRIVATE_KEY (and its password) in .env",
+    "run yarn updater keygen, or set TAURI_SIGNING_PRIVATE_KEY (and its password) in .env",
   );
 }
 
@@ -419,12 +419,12 @@ function build(targets, { buildNumber }) {
   const need = (value, what, fix) => value || fail(`${what} not found. ${fix}`);
 
   const desktop = (system) => () => {
-    run("node", ["scripts/ota.mjs", "app", "--dry-run"]);
-    const outputs = path.join(root, "release/ota");
+    run("node", ["scripts/updater.mjs", "app", "--dry-run"]);
+    const outputs = path.join(root, "release/updater");
     const built = fs
       .readdirSync(outputs)
       .filter((name) => name.startsWith(`app-${version}-${system}-`));
-    if (!built.length) fail(`the ${system} build left nothing under release/ota/`);
+    if (!built.length) fail(`the ${system} build left nothing under release/updater/`);
     for (const dir of built)
       for (const file of fs.readdirSync(path.join(outputs, dir)))
         produced.push(collect(path.join(outputs, dir, file), system));
@@ -529,7 +529,7 @@ function build(targets, { buildNumber }) {
     console.log(`\nrelease: built the free desktop installers:`);
     for (const file of desktopFiles) console.log(`  ${file}`);
     console.log(
-      `Nothing was uploaded. Publish them with a v${version} tag (yarn release github, CI builds and\nuploads Windows and Linux), or on this machine: yarn ota app (builds, uploads, refreshes latest.json).`,
+      `Nothing was uploaded. Publish them with a v${version} tag (yarn release github, CI builds and\nuploads Windows and Linux), or on this machine: yarn updater app (builds, uploads, refreshes latest.json).`,
     );
   }
 }
@@ -689,7 +689,7 @@ function publishToGithub() {
   git(["tag", "-a", tag, "-m", `OpenMedia ${version}`]);
   git(["push", "origin", tag]);
   console.log(
-    `release: pushed ${tag}. CI (.github/workflows/ota.yml) now builds and publishes the Windows and Linux installers and latest.json to the ${tag} GitHub release. No iOS, Android or macOS binary goes there.`,
+    `release: pushed ${tag}. CI (.github/workflows/release.yml) now builds and publishes the Windows and Linux installers and latest.json to the ${tag} GitHub release. No iOS, Android or macOS binary goes there.`,
   );
 }
 

@@ -1,0 +1,76 @@
+name: Release
+
+# Builds the Windows and Linux installers and publishes them with latest.json on the GitHub release
+# v<version> (marked latest). Every step is `yarn updater ...`, the same command you run on your
+# own machine when Actions minutes are short (docs/wiki/updates.md).
+#
+# Windows and Linux are the free platforms and the only ones published here. iOS, Android and
+# macOS ship through their stores; never add them to this workflow (AGENTS.md).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  app:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libssl-dev patchelf xdg-utils
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: yarn install --frozen-lockfile
+      - run: yarn updater app --no-manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          OPENMEDIA_SHARE_URL: ${{ secrets.OPENMEDIA_SHARE_URL }}
+
+  manifest:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/updater.mjs manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Mark the release latest and publish its notes
+        run: |
+          notes="$(mktemp)"
+          node scripts/updater.mjs notes > "$notes"
+          gh release edit "v$(node -p 'require("./src-tauri/tauri.conf.json").version')" --latest --notes-file "$notes"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -35,7 +35,6 @@ import { localeInfo } from "../i18n/locales";
 import { useT } from "../i18n/useT";
 import { PaywallSheet } from "../features/paywall/PaywallSheet";
 import { useEntitlementStore } from "../features/paywall/store";
-import { updates } from "../shared/ipc";
 import { DownloadToast } from "../features/downloads/DownloadToast";
 import { useDownloadEvents } from "../features/downloads/useDownloadEvents";
 
@@ -181,7 +180,6 @@ export function App() {
         return hideSplashWhen(() => splashDone(splashProgress()), useApp.subscribe);
       }, hideSplash)
       .then(() => {
-        void updates.confirm().catch(() => undefined);
         loadSecondary();
         void Promise.all([
           loadSettings(),

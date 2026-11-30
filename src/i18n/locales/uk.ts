@@ -429,8 +429,6 @@ export const uk: Messages = {
   "settings.updatesCheck": "Перевірити оновлення",
   "settings.updatesChecking": "Перевірка…",
   "settings.updatesCurrent": "У вас остання версія.",
-  "settings.updatesStaged":
-    "Оновлення завантажено. Воно запуститься під час наступного відкриття OpenMedia.",
   "settings.updatesAppAvailable": "Доступна OpenMedia {version}.",
   "settings.updatesInstall": "Установити й перезапустити",
   "settings.updatesInstalling": "Установлення…",
