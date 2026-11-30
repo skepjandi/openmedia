@@ -868,7 +868,7 @@ export const id: Messages = {
   "favorites.landingInvalid": "Halaman awal harus berupa halaman dari situs yang sama.",
   "favorites.pictureInPicture": "Video gambar-dalam-gambar",
   "favorites.pictureInPictureNote":
-    "Mati: video tetap di dalam halaman. Hidup: video yang sedang diputar mengambang di jendela kecil saat Anda meninggalkan aplikasi, dan Anda juga bisa mengambangkannya dari pemutarnya.",
+    "Mati: video situs ini tidak punya tombol gambar-dalam-gambar. Hidup: video tersebut dapat mengambang di jendela kecil dari tombol pemutarnya.",
   "fab.tabs": "Tab",
   "fab.show": "Tampilkan tombol mengambang",
   "tabs.title": "Tab",

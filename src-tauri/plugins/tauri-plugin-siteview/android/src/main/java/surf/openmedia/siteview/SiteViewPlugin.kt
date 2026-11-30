@@ -127,6 +127,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         var paintHandler: ScriptHandler? = null,
         /** True while the page is asked for as a desktop page: a desktop user agent and layout. */
         var desktop: Boolean = false,
+        /** True once the session is disposed: no delayed runnable may touch its view after that. */
+        var disposed: Boolean = false,
     )
 
     /** The layer under the shell that holds the page views and the backdrop behind them. */
@@ -182,6 +184,13 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     /** The sites (registrable domains) whose media keeps playing while hidden or in the background. */
     private var backgroundMediaSites: Set<String> = emptySet()
 
+    /** The session the background media service runs for, or none while it does not run. */
+    private var mediaServiceSession: String? = null
+
+    /** True while the service's notification is told its page is paused by the system's control. */
+    private var mediaServicePaused = false
+    /** The page the reader paused from the system's control while away, or none. */
+    private var pausedByControl: String? = null
     /** The sites (registrable domains) whose pages are asked for as a desktop page. */
     private var desktopSites: Set<String> = emptySet()
 
@@ -296,6 +305,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         }
 
         activity.registerComponentCallbacks(this)
+        // The background media service hands its pause and play back to the plugin, so the
+        // system's control runs a page's media through the same scripts the hold uses.
+        MediaPlaybackService.controlMedia = { id, play -> controlBackgroundMedia(id, play) }
         reportNotificationTap(activity.intent)
     }
 
@@ -662,7 +674,11 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     fun setBackgroundMedia(invoke: Invoke) {
         val args = invoke.parseArgs(SetBackgroundMediaArgs::class.java)
         backgroundMediaSites = args.sites.toSet()
+        // A page the reader paused keeps the service only while its site may still play on.
+        val paused = pausedByControl
+        if (paused != null && sessions[paused]?.scope !in backgroundMediaSites) pausedByControl = null
         refreshMedia()
+        refreshMediaService()
         invoke.resolve()
     }
 
@@ -852,8 +868,11 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             val shown = appForeground && !covered && session.id == activeId
             val pause = !shown && session.scope !in backgroundMediaSites
             // With the app in the background the view itself is paused as well, for what the
-            // script misses. It is paused after the script ran (a paused view may not run it), and
-            // resumed before the script that plays again.
+            // script misses. A paused view may not run the script, so the script is dispatched
+            // first and the view pause is scheduled apart from it, waiting only for the frames'
+            // moment: a page busy enough to drop the script must not leave its iframe media
+            // playing in the background. The view is always resumed before the script that
+            // plays again.
             val pauseView = pause && !appForeground
             if (!pauseView) setViewPaused(session, false)
             if (pause == session.mediaPaused) {
@@ -861,12 +880,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 continue
             }
             session.mediaPaused = pause
-            session.view.evaluateJavascript(if (pause) PAUSE_MEDIA_SCRIPT else RESUME_MEDIA_SCRIPT) {
-                // The frames get the word as a message; the view is paused once they have had it.
-                session.view.postDelayed({
-                    if (pauseView && !appForeground) setViewPaused(session, true)
-                }, FRAME_HOLD_SETTLE_MS)
-            }
+            session.view.evaluateJavascript(if (pause) PAUSE_MEDIA_SCRIPT else RESUME_MEDIA_SCRIPT, null)
+            if (pauseView) scheduleViewPause(session)
         }
         signInWindow?.let { if (appForeground) it.onResume() else it.onPause() }
     }
@@ -877,17 +892,135 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         if (paused) session.view.onPause() else session.view.onResume()
     }
 
+    /**
+     * Pauses the session's view a moment after the pause script was dispatched, so the frames
+     * have had their chance to receive the hold message first. The pause waits for no answer
+     * from the page: one busy enough to drop the script must not keep playing in the background.
+     */
+    private fun scheduleViewPause(session: Session) {
+        session.view.postDelayed({
+            if (!session.disposed && session.mediaPaused && !appForeground) setViewPaused(session, true)
+        }, FRAME_HOLD_SETTLE_MS)
+    }
+
+    /**
+     * Runs the pause script again on a page out of sight whose media is held. The hold is not a
+     * one-shot: media the page starts later (the feed's next video, a playlist, a fresh document
+     * after a reload) is paused the same way. The script holds only what is not held yet, so the
+     * resume still plays exactly what was held.
+     */
+    private fun repauseHeldMedia(session: Session) {
+        if (!session.mediaPaused || session.blocked || session.disposed) return
+        session.view.evaluateJavascript(PAUSE_MEDIA_SCRIPT, null)
+    }
+
     override fun onPause() {
         appForeground = false
         // A page's full screen does not survive the activity going to the background: the video
         // comes back zoomed over the shell with the app unresponsive. Leave it before pausing.
         hideFullScreen()
         refreshMedia()
+        tellPagesAway(true)
+        // Started here, while the app is still allowed to: Android 12 refuses a foreground
+        // service begun from the background.
+        refreshMediaService()
     }
 
     override fun onResume() {
         appForeground = true
         refreshMedia()
+        tellPagesAway(false)
+        releaseControlHold()
+        // In the foreground the activity itself keeps the process alive.
+        stopMediaService()
+    }
+
+    /**
+     * Tells every page whether the app is away, the way the iOS plugin does. While it is, a
+     * page's feed player must not restart a video the lock screen or a system window paused;
+     * coming back clears the word and wakes them. A closed page is frozen and needs none of it.
+     */
+    private fun tellPagesAway(away: Boolean) {
+        val script = if (away) AWAY_SCRIPT else RESUME_AWAY_SCRIPT
+        for (session in sessions.values) {
+            if (session.blocked) continue
+            session.view.evaluateJavascript(script, null)
+        }
+    }
+
+    /**
+     * Keeps the background media service in step with what is audible and with what the reader
+     * paused from the system's control. The service is for a page whose site may keep playing,
+     * that is audible or paused by that control, while the app is away — but it is started the
+     * moment such a page becomes audible, even in the foreground, because Android 12 forbids
+     * starting one from the background, so the activity's pause then only has to keep it
+     * running. It is stopped when the app is back ([onResume]) and when the last page closes.
+     */
+    private fun refreshMediaService() {
+        val pages = sessions.values.map {
+            MediaServicePage(it.id, it.scope, it.playing, it.blocked, it.id == pausedByControl)
+        }
+        mediaServicePage(appForeground, backgroundMediaSites, pages)?.let {
+            startMediaService(it)
+            return
+        }
+        // Nothing the service is for is with the app away; a page that became audible in the
+        // foreground still starts it early, for the pause that follows.
+        mediaServicePage(false, backgroundMediaSites, pages)?.let { startMediaService(it) }
+            ?: stopMediaService()
+    }
+
+    private fun startMediaService(page: MediaServicePage) {
+        if (page.session == mediaServiceSession && page.pausedByControl == mediaServicePaused) return
+        val session = sessions[page.session] ?: return
+        mediaServiceSession = page.session
+        mediaServicePaused = page.pausedByControl
+        val intent = Intent(activity, MediaPlaybackService::class.java)
+            .putExtra(MediaPlaybackService.EXTRA_SESSION, page.session)
+            .putExtra(MediaPlaybackService.EXTRA_TITLE, session.view.title ?: page.scope)
+            .putExtra(MediaPlaybackService.EXTRA_PAUSED, page.pausedByControl)
+        try {
+            ContextCompat.startForegroundService(activity, intent)
+        } catch (error: Exception) {
+            // Android 12 refuses a foreground service begun from the background and a vendor
+            // may refuse one at all: the page then plays on as it does today.
+            mediaServiceSession = null
+            mediaServicePaused = false
+        }
+    }
+
+    private fun stopMediaService() {
+        if (mediaServiceSession == null) return
+        mediaServiceSession = null
+        mediaServicePaused = false
+        activity.stopService(Intent(activity, MediaPlaybackService::class.java))
+    }
+
+    /**
+     * Plays or pauses the media of the page the system's control named, with the same scripts
+     * the hold uses. A pause makes the page the service's own — its control turns into Play —
+     * until the probe sees the page really playing again; a play then hands the page back.
+     */
+    private fun controlBackgroundMedia(id: String, play: Boolean) {
+        val session = sessions[id] ?: return
+        if (session.blocked) return
+        pausedByControl = if (play) pausedByControl else id
+        session.view.evaluateJavascript(if (play) RESUME_MEDIA_SCRIPT else PAUSE_MEDIA_SCRIPT, null)
+        refreshMediaService()
+    }
+
+    /**
+     * Coming back to the app after the reader paused a page from the system's control: the
+     * pause keeps standing, but the hold it made does not, or the feed player and the video
+     * controls would stay off for good. The word that the app is back went out first, so the
+     * feed player's wake-up ran with the hold still up and did not restart the video.
+     */
+    private fun releaseControlHold() {
+        val id = pausedByControl ?: return
+        pausedByControl = null
+        sessions[id]?.let {
+            if (!it.blocked) it.view.evaluateJavascript(CLEAR_HOLD_SCRIPT, null)
+        }
     }
 
     /**
@@ -974,11 +1107,11 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             finished = true
             block()
         }
-        activity.window.decorView.postDelayed({
-            finish { invoke.reject("the page did not answer in time") }
-        }, EVALUATE_TIMEOUT_MS)
+        val timeout = Runnable { finish { invoke.reject("the page did not answer in time") } }
+        activity.window.decorView.postDelayed(timeout, EVALUATE_TIMEOUT_MS)
         session.view.evaluateJavascript(args.script) { value ->
             activity.runOnUiThread {
+                activity.window.decorView.removeCallbacks(timeout)
                 finish {
                     if (value == null || value == "null") {
                         invoke.reject("the script returned no value")
@@ -1099,6 +1232,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     private fun dispose(session: Session) {
+        session.disposed = true
+        if (pausedByControl == session.id) pausedByControl = null
         if (signInOwner == session.id) closeSignInWindow()
         removeShield(session)
         session.scriptHandler?.remove()
@@ -1112,6 +1247,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         sessions.remove(session.id)
         if (activeId == session.id) activeId = null
         updateKeepScreenOn()
+        refreshMediaService()
     }
 
     private fun activeSession(): Session? = activeId?.let { sessions[it] }
@@ -1155,6 +1291,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     // MARK: Blocking
 
     private fun applyBlocked(blocked: Boolean, session: Session) {
+        if (blocked && pausedByControl == session.id) pausedByControl = null
         if (blocked) {
             rememberBlocked(session.id)
             session.blocked = true
@@ -1176,6 +1313,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (session.id == activeId && session.needsReload) show(session)
             refreshMedia()
         }
+        refreshMediaService()
     }
 
     /** Covers a closed page with a native shield that takes every touch and says why. */
@@ -1322,6 +1460,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
             override fun onPageCommitVisible(view: WebView, url: String) {
                 val session = sessionOf(view) ?: return
+                // A page that reloads while it is held gets a fresh document with no hold in it; the
+                // hold is put back before the page's own scripts can start media again.
+                repauseHeldMedia(session)
                 reveal(session)
             }
 
@@ -1892,9 +2033,15 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private fun probePlaying(session: Session) {
         session.view.evaluateJavascript(PLAYING_SCRIPT) { value ->
             val playing = value == "true"
+            // A held page that starts media again is paused once more; the hold does the rest.
+            if (playing) repauseHeldMedia(session)
+            // The page the reader paused from the system's control is really playing again:
+            // its pause is spent and the control turns back into Pause.
+            if (playing && pausedByControl == session.id) pausedByControl = null
             if (playing == session.playing) return@evaluateJavascript
             session.playing = playing
             sendState(session)
+            refreshMediaService()
         }
     }
 
@@ -2046,6 +2193,17 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 "try{if(f.contentDocument)tell(f.contentDocument)}catch(e){}" +
                 "try{f.contentWindow.postMessage({openmediaHold:false},'*')}catch(e){}})}" +
                 "tell(document);document.dispatchEvent(new Event('openmedia-resume'))})()"
+
+        /** Tells the page the app is away: its feed player then leaves a system pause alone. */
+        private const val AWAY_SCRIPT = "window.__openmediaAway=true"
+        private const val RESUME_AWAY_SCRIPT =
+            "window.__openmediaAway=false;document.dispatchEvent(new Event('openmedia-resume'))"
+
+        /**
+         * Clears a hold without playing what it held, so a pause the reader made from the
+         * system's control keeps standing once the app is back.
+         */
+        private const val CLEAR_HOLD_SCRIPT = "window.__openmediaHold=false;window.__openmediaPaused=[]"
 
         /**
          * In every frame but the top: pauses the frame's media when its parent says so and plays again

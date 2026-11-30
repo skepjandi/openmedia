@@ -876,7 +876,7 @@ export const nl: Messages = {
   "favorites.landingInvalid": "De startpagina moet een pagina van dezelfde site zijn.",
   "favorites.pictureInPicture": "Beeld-in-beeld-video",
   "favorites.pictureInPictureNote":
-    "Uit: video's blijven in de pagina. Aan: een lopende video zweeft in een klein venster als je de app verlaat, en je kunt hem ook via de speler laten zweven.",
+    "Uit: video's van deze site hebben geen beeld-in-beeld-knop. Aan: via de knop van de speler kun je ze in een klein venster laten zweven.",
   "fab.tabs": "Tabbladen",
   "fab.show": "Zwevende knop tonen",
   "tabs.title": "Tabbladen",

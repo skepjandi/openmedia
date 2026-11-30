@@ -859,7 +859,7 @@ export const ja: Messages = {
   "favorites.landingInvalid": "開始ページは同じサイトのページにしてください。",
   "favorites.pictureInPicture": "ピクチャインピクチャ動画",
   "favorites.pictureInPictureNote":
-    "オフ：動画はページ内にとどまります。オン：アプリを離れると、再生中の動画が小さなウィンドウで浮かび、プレーヤーからも浮かべられます。",
+    "オフ：このサイトの動画にはピクチャインピクチャのボタンがありません。オン：プレーヤーのボタンから小さなウィンドウで浮かべられます。",
   "fab.tabs": "タブ",
   "fab.show": "フローティングボタンを表示",
   "tabs.title": "タブ",

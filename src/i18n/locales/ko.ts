@@ -853,7 +853,7 @@ export const ko: Messages = {
   "favorites.landingInvalid": "시작 페이지는 같은 사이트의 페이지여야 합니다.",
   "favorites.pictureInPicture": "화면 속 화면 동영상",
   "favorites.pictureInPictureNote":
-    "끔: 동영상이 페이지 안에 머뭅니다. 켬: 앱을 나가면 재생 중인 동영상이 작은 창으로 떠 있고, 플레이어에서도 직접 띄울 수 있습니다.",
+    "끔: 이 사이트의 동영상에는 화면 속 화면 버튼이 없습니다. 켬: 플레이어의 버튼으로 작은 창에 띄울 수 있습니다.",
   "fab.tabs": "탭",
   "fab.show": "플로팅 버튼 표시",
   "tabs.title": "탭",

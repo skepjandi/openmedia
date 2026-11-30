@@ -1521,6 +1521,7 @@ describe("video controls", () => {
       home.appendChild(video as unknown as FakeElement);
       const page = load({
         ...options,
+        controls: { dragToMini: true, ...options.controls },
         videos: [video],
         current: video,
         pathname: "/watch",
@@ -1664,6 +1665,7 @@ describe("video controls", () => {
         videos: [video],
         current: video,
         pathname: "/embed/one",
+        controls: { dragToMini: true },
       });
       const touch = (y: number) => ({
         touches: [{ clientX: 200, clientY: y, screenX: 200, screenY: y }],
@@ -1688,6 +1690,7 @@ describe("video controls", () => {
         videos: [video],
         current: video,
         pathname: "/embed/one",
+        controls: { dragToMini: true },
       });
       const touch = {
         touches: [{ clientX: 200, clientY: 100, screenX: 200, screenY: 100 }],
@@ -1715,6 +1718,7 @@ describe("video controls", () => {
         videos: [video],
         current: video,
         pathname: "/embed/one",
+        controls: { dragToMini: true },
       });
       page.win("message", { source: {}, data: { om: "drag-ok", ok: true } });
       page.win("message", { source: page.parent, data: { om: "mini", on: true } });
@@ -1734,6 +1738,7 @@ describe("video controls", () => {
         current: null,
         frames: [frame],
         pathname: "/watch/one",
+        controls: { dragToMini: true },
       });
       const frameMessage = (data: Record<string, unknown>) =>
         page.win("message", { source: frame.contentWindow, data: { om: "x", ...data } });
@@ -1760,6 +1765,7 @@ describe("video controls", () => {
         current: null,
         frames: [frame],
         pathname: "/watch/one",
+        controls: { dragToMini: true },
       });
       const frameMessage = (data: Record<string, unknown>) =>
         page.win("message", { source: frame.contentWindow, data });

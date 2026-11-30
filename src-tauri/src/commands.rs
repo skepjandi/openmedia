@@ -573,8 +573,22 @@ pub async fn set_site_background_media(
 /// Tells the site views which sites may play in the background; the rest pause when hidden.
 pub(crate) fn push_background_media(app: &AppHandle, sites: Vec<String>) -> Result<()> {
     app.siteview()
-        .set_background_media(SetBackgroundMediaRequest { sites })?;
+        .set_background_media(SetBackgroundMediaRequest {
+            sites: offered(sites),
+        })?;
     Ok(())
+}
+
+/// iOS is given no sites: the app declares no `audio` background mode (App Review removed it), so
+/// iOS freezes it seconds after it is left and neither a page's media playing on out of sight nor
+/// a picture-in-picture window can be promised there. The shell shows no switch for either, and
+/// the saved lists stay as they are.
+fn offered(sites: Vec<String>) -> Vec<String> {
+    if cfg!(target_os = "ios") {
+        Vec::new()
+    } else {
+        sites
+    }
 }
 
 /// Lets a site's videos open in a picture-in-picture window, or stops it. Every site is off by
@@ -594,7 +608,9 @@ pub async fn set_site_picture_in_picture(
 /// Tells the site views which sites may use picture-in-picture; the rest cannot.
 pub(crate) fn push_picture_in_picture(app: &AppHandle, sites: Vec<String>) -> Result<()> {
     app.siteview()
-        .set_picture_in_picture(SetPictureInPictureRequest { sites })?;
+        .set_picture_in_picture(SetPictureInPictureRequest {
+            sites: offered(sites),
+        })?;
     Ok(())
 }
 

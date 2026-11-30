@@ -38,9 +38,12 @@ private let resumeMediaScript =
 private let pictureInPictureWorld = WKContentWorld.world(name: "openmedia.pip")
 /// Keeps a video from offering picture-in-picture unless its page's site is on the list in
 /// `window.__openmediaPip` (registrable domains). WebKit reads the `disablepictureinpicture`
-/// attribute, so every video gets it, and only the ones this script marked lose it again: a page
-/// that sets the attribute itself is left alone. `__openmediaPipApply` re-runs the check when the
-/// list changes. The host is the top page's, so a player in a frame follows the page around it.
+/// attribute, so every video gets it — also one inside an open shadow root, whose media events
+/// never reach the document — and only the ones this script marked lose it again: a page that
+/// sets the attribute itself is left alone. A video already in picture-in-picture is not
+/// touched, so a window the reader has open is not closed under them. `__openmediaPipApply`
+/// re-runs the check when the list changes. The host is the top page's, so a player in a frame
+/// follows the page around it.
 private let pictureInPictureGuardScript = """
   (function () {
     if (window.__openmediaPipApply) return;
@@ -58,11 +61,23 @@ private let pictureInPictureGuardScript = """
         return name === site || name.endsWith('.' + site);
       });
     }
+    // A web component keeps its player in an open shadow root, whose media events stay inside
+    // it, so the videos of the page are gathered by walking the tree, not only by its events.
+    function collect(root, found) {
+      var videos = root.querySelectorAll('video');
+      for (var i = 0; i < videos.length; i++) found.push(videos[i]);
+      var elements = root.querySelectorAll('*');
+      for (var j = 0; j < elements.length; j++) {
+        if (elements[j].shadowRoot) collect(elements[j].shadowRoot, found);
+      }
+    }
     function apply() {
       var ok = allowed();
-      var videos = document.querySelectorAll('video');
-      for (var i = 0; i < videos.length; i++) {
-        var video = videos[i];
+      var found = [];
+      collect(document, found);
+      for (var i = 0; i < found.length; i++) {
+        var video = found[i];
+        if (video.webkitPresentationMode === 'picture-in-picture') continue;
         if (ok) {
           if (marked.has(video)) {
             video.removeAttribute('disablepictureinpicture');
@@ -75,10 +90,19 @@ private let pictureInPictureGuardScript = """
       }
     }
     window.__openmediaPipApply = apply;
+    apply();
+    document.addEventListener('DOMContentLoaded', apply);
     // A video announces itself when it loads or plays; watching every mutation of a busy feed
     // for new ones cost more than it saved.
     document.addEventListener('play', apply, true);
     document.addEventListener('loadstart', apply, true);
+    document.addEventListener('loadedmetadata', apply, true);
+    document.addEventListener('canplay', apply, true);
+    // A quiet video in a shadow root announces nothing the document can hear, so a slow sweep
+    // catches the ones the events miss; it rests while the page is hidden.
+    setInterval(function () {
+      if (!document.hidden) apply();
+    }, 2500);
   })();
   """
 /// Floats the largest playing video that has sound, as leaving the app would for a player. Answers
@@ -706,10 +730,11 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     webview.scrollView.minimumZoomScale = 1
     webview.scrollView.maximumZoomScale = 1
     webview.scrollView.pinchGestureRecognizer?.isEnabled = false
-    // A web view's video floats in picture-in-picture, or plays on out of the app, only when the
-    // app's audio session is in the playback category (the audio background mode alone is not
-    // enough). Only the category is set here: WebKit activates the session when media plays, so
-    // other apps' music is not interrupted until then.
+    // The app declares no `audio` entry among its UIBackgroundModes, so the playback category
+    // only keeps in-app media behaving: media plays with the ringer switch on silent, and WebKit
+    // reports picture-in-picture support as it should. A page left for the background is
+    // suspended by `refreshMedia`. Only the category is set here: WebKit activates the session
+    // when media plays, so other apps' music is not interrupted until then.
     try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
     watchPlaying()
     NotificationCenter.default.addObserver(
@@ -748,6 +773,11 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     ) { [weak self] _ in
       self?.noteWindowOpen()
       self?.noteFullscreen()
+      // WebKit decides about automatic picture-in-picture as the app is left, before the page's
+      // guard could have swept a video that only now appeared.
+      if let id = self?.activeId, let session = self?.sessions[id] {
+        self?.reapplyPictureInPictureGuard(session)
+      }
       self?.enterPictureInPicture()
       self?.tellPagesAway(true)
     }
@@ -1103,6 +1133,15 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private func pictureInPictureListScript() -> String {
     let list = (try? JSONEncoder().encode(pictureInPictureSites.sorted())) ?? Data("[]".utf8)
     return "window.__openmediaPip=\(String(decoding: list, as: UTF8.self))"
+  }
+
+  /// Re-runs the page's picture-in-picture guard: after a float lifted the attribute for the one
+  /// video it floated, this is what puts it back. While a window is still up the guard leaves a
+  /// video in picture-in-picture alone, so a call made too early does no harm.
+  private func reapplyPictureInPictureGuard(_ session: Session) {
+    session.view.evaluateJavaScript(
+      "window.__openmediaPipApply&&window.__openmediaPipApply()",
+      in: nil, in: pictureInPictureWorld, completionHandler: nil)
   }
 
   /// Names the sites whose pages are asked for as a desktop page. Rust-only: the plugin registers
@@ -1534,6 +1573,9 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     if session.floatDetached {
       teardownView(session.view)
     } else {
+      // The float lifted the guard's attribute for the video; the window being closed, the
+      // page gets it back.
+      reapplyPictureInPictureGuard(session)
       refreshMedia()
     }
   }
@@ -1582,6 +1624,9 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       if afterLock { session.view.closeAllMediaPresentations {} }
       // A video that was in a native player can leave the page zoomed in.
       session.view.scrollView.setZoomScale(1, animated: false)
+      // A video floated for a navigation had the guard's attribute lifted for it; the window
+      // may be gone while the app was away.
+      self.reapplyPictureInPictureGuard(session)
       self.shell?.superview?.setNeedsLayout()
       self.focusActivePage()
       // A video that played as the screen locked can come back in a half-finished native player

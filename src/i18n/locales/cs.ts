@@ -864,7 +864,7 @@ export const cs: Messages = {
   "favorites.landingInvalid": "Úvodní stránka musí být stránkou stejného webu.",
   "favorites.pictureInPicture": "Video obraz v obraze",
   "favorites.pictureInPictureNote":
-    "Vypnuto: videa zůstávají ve stránce. Zapnuto: přehrávané video se při opuštění aplikace zobrazí v malém plovoucím okně a můžete ho tak zobrazit i z přehrávače.",
+    "Vypnuto: videa této stránky nemají tlačítko obraz v obraze. Zapnuto: z tlačítka přehrávače je můžete nechat plovouct v malém okně.",
   "fab.tabs": "Karty",
   "fab.show": "Zobrazit plovoucí tlačítko",
   "tabs.title": "Karty",

@@ -870,7 +870,7 @@ export const sv: Messages = {
   "favorites.landingInvalid": "Startsidan måste vara en sida på samma webbplats.",
   "favorites.pictureInPicture": "Bild-i-bild-video",
   "favorites.pictureInPictureNote":
-    "Av: videor stannar på sidan. På: en video som spelas flyter i ett litet fönster när du lämnar appen, och du kan även låta den flyta från spelaren.",
+    "Av: videorna på den här webbplatsen har ingen bild-i-bild-knapp. På: från spelarens knapp kan de flyta i ett litet fönster.",
   "fab.tabs": "Flikar",
   "fab.show": "Visa den flytande knappen",
   "tabs.title": "Flikar",

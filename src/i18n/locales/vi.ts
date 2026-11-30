@@ -859,7 +859,7 @@ export const vi: Messages = {
   "favorites.landingInvalid": "Trang đích phải là một trang của cùng trang web.",
   "favorites.pictureInPicture": "Video hình trong hình",
   "favorites.pictureInPictureNote":
-    "Tắt: video ở lại trong trang. Bật: video đang phát nổi trong cửa sổ nhỏ khi bạn rời ứng dụng, và bạn cũng có thể cho nổi từ trình phát.",
+    "Tắt: video của trang này không có nút hình trong hình. Bật: có thể cho nổi trong cửa sổ nhỏ từ nút của trình phát.",
   "fab.tabs": "Thẻ",
   "fab.show": "Hiện nút nổi",
   "tabs.title": "Thẻ",

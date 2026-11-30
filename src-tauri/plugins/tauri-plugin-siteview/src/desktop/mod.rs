@@ -89,6 +89,20 @@ const PICTURE_IN_PICTURE_SCRIPT: &str = "(function(){var v=document.querySelecto
 /// How long the page gets to say whether a video floats.
 const PICTURE_IN_PICTURE_WAIT: Duration = Duration::from_secs(1);
 
+/// Keeps a video of a page whose site is not on the picture-in-picture list from offering one:
+/// every such video carries `disablepictureinpicture`, so the web view's own PiP control and
+/// auto-PiP are unavailable. Runs in every frame of each view, so an embedded player is
+/// guarded too; no page or frame ever sees the list, only the answer for the page around it,
+/// handed down by the top frame. Appended to each view's own init script when the view is
+/// built, so a changed list never rebuilds a view: the top frame learns it as one boolean for
+/// its own site, re-sent after each load by the view's page-load callback and by `report`
+/// when the session's site changes.
+const PIP_GUARD_SCRIPT: &str = include_str!("pip_guard.js");
+/// Whether the guard runs at all. Only WebKit, on macOS, is known to honour
+/// `disablepictureinpicture`; elsewhere the script is not injected and nothing is told to a
+/// page, leaving picture-in-picture to the web view as before.
+const PIP_GUARD: bool = cfg!(target_os = "macos");
+
 /// What was last told to the shell about a session, so only changes are sent.
 #[derive(Debug, Clone, PartialEq)]
 struct Reported {
@@ -167,17 +181,43 @@ fn media_step(shown: bool, blocked: bool, keeps_playing: bool, paused: bool) -> 
     }
 }
 
-/// Whether a video of the page floats in a picture-in-picture window. A page that does not answer
-/// in time is taken as having none, so it is suspended like any other.
-fn in_picture_in_picture<R: Runtime>(webview: &Webview<R>) -> bool {
+/// Whether a session already on hold still stands where the hold was taken (hidden, its site
+/// not on the keep-playing list, not closed for the day), so the hold script is worth running
+/// again: a page can start media while hidden.
+fn reholds_media(shown: bool, blocked: bool, keeps_playing: bool) -> bool {
+    media_step(shown, blocked, keeps_playing, false) == Some(MediaStep::Pause)
+}
+
+/// What a page answered when asked whether a video floats in a picture-in-picture window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PipAnswer {
+    Floating,
+    NotFloating,
+    /// The page was too busy to answer in time. Suspending its web view could close a live
+    /// floating window, so a pause with this answer suspends nothing; the poller asks again.
+    NoAnswer,
+}
+
+/// Whether a pause may suspend the web view's own media, given the page's answer. Only a page
+/// that said no video floats may be suspended: a page that said nothing may have one.
+fn pip_allows_suspend(answer: PipAnswer) -> bool {
+    answer == PipAnswer::NotFloating
+}
+
+/// What the page says about a video floating in a picture-in-picture window.
+fn pip_answer<R: Runtime>(webview: &Webview<R>) -> PipAnswer {
     let (sender, receiver) = mpsc::channel();
     let asked = webview.eval_with_callback(PICTURE_IN_PICTURE_SCRIPT, move |answer| {
         let _ = sender.send(answer);
     });
-    asked.is_ok()
-        && receiver
-            .recv_timeout(PICTURE_IN_PICTURE_WAIT)
-            .is_ok_and(|answer| answer == "true")
+    if asked.is_err() {
+        return PipAnswer::NoAnswer;
+    }
+    match receiver.recv_timeout(PICTURE_IN_PICTURE_WAIT) {
+        Ok(answer) if answer == "true" => PipAnswer::Floating,
+        Ok(_) => PipAnswer::NotFloating,
+        Err(_) => PipAnswer::NoAnswer,
+    }
 }
 
 /// Everything a new web view needs.
@@ -215,7 +255,8 @@ struct Inner<R: Runtime> {
     state: Mutex<State<R>>,
     labels: AtomicU64,
     /// Held from deciding a media step to finishing it, so a pause and a resume decided in that
-    /// order also finish in that order; see `settle_media`.
+    /// order also finish in that order, and the poller re-taking a hold cannot interleave with
+    /// either; see `settle_media` and `rehold_media`.
     media_gate: Mutex<()>,
     /// Held for a whole `sync_views`: one that finds an overlay open takes a picture of the pages
     /// before hiding them, and another must not hide them meanwhile.
@@ -227,6 +268,10 @@ struct Inner<R: Runtime> {
     keyboard_given: AtomicU64,
     /// Drop windows a page opens that are no sign-in; set by every `open`.
     block_popups: Arc<AtomicBool>,
+    /// The sites whose videos may offer picture-in-picture, as registrable domains. Shared with
+    /// every view's page-load callback, which cannot reach the state lock; replaced by
+    /// `set_picture_in_picture`, which also tells the open pages.
+    pip_sites: Arc<Mutex<Vec<String>>>,
 }
 
 pub struct Siteview<R: Runtime> {
@@ -261,6 +306,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         focused: Mutex::new(None),
         keyboard_given: AtomicU64::new(0),
         block_popups: Arc::new(AtomicBool::new(true)),
+        pip_sites: Arc::new(Mutex::new(Vec::new())),
     });
     spawn_poller(Arc::downgrade(&inner))?;
     let tapped = app.clone();
@@ -295,6 +341,20 @@ fn allows_navigation(url: &Url) -> bool {
 fn scope_contains(scope: &str, host: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     host == scope || host.ends_with(&format!(".{scope}"))
+}
+
+/// Whether a host's site is on the picture-in-picture list: a listed site, or a subdomain of
+/// one, may offer floating videos; every other host is guarded.
+fn pip_allowed(sites: &[String], host: &str) -> bool {
+    sites.iter().any(|site| scope_contains(site, host))
+}
+
+/// What a page is told about picture-in-picture: one boolean for its own site, never the list,
+/// plus the call that has the guard act on it.
+fn pip_allowed_script(allowed: bool) -> String {
+    format!(
+        "window.__openmediaPipAllowed={allowed};if(window.__openmediaPipApply)window.__openmediaPipApply()"
+    )
 }
 
 /// Hosts, and their subdomains, that only identity providers and payment pages use.
@@ -485,10 +545,22 @@ impl<R: Runtime> Inner<R> {
         let downloading = Mutex::new(None::<PathBuf>);
         let page_track = Arc::clone(track);
         let title_track = Arc::clone(track);
+        let pip_sites = Arc::clone(&self.pip_sites);
         let mut builder = WebviewBuilder::new(label, WebviewUrl::External(url))
             .on_navigation(allows_navigation)
-            .on_page_load(move |_, payload| {
+            .on_page_load(move |webview, payload| {
                 page_track.set_loading(payload.event() == PageLoadEvent::Started);
+                // A new document lost `__openmediaPipAllowed`; say it again for this site.
+                if PIP_GUARD && payload.event() == PageLoadEvent::Finished {
+                    let allowed = {
+                        let sites = pip_sites.lock().unwrap_or_else(PoisonError::into_inner);
+                        payload
+                            .url()
+                            .host_str()
+                            .is_some_and(|host| pip_allowed(&sites, host))
+                    };
+                    let _ = webview.eval(pip_allowed_script(allowed));
+                }
             })
             .on_document_title_changed(move |_, title| title_track.set_title(&title))
             // A site never gets the camera, the microphone or the location: wry would otherwise
@@ -548,6 +620,9 @@ impl<R: Runtime> Inner<R> {
         builder = builder.initialization_script(POPUP_CLOSE_SCRIPT);
         if !script.is_empty() {
             builder = builder.initialization_script(script);
+        }
+        if PIP_GUARD {
+            builder = builder.initialization_script_for_all_frames(PIP_GUARD_SCRIPT);
         }
         let webview = window.add_child(
             builder,
@@ -698,19 +773,25 @@ impl<R: Runtime> Inner<R> {
     /// Does what `media_steps` recorded. The page's script pauses what its own document plays and
     /// is told it is on hold; the web view then suspends every frame's media as well, which reaches
     /// the iframes of a player, unless a video of the page floats in a picture-in-picture window
-    /// (suspending would close it). A resume undoes exactly the suspend that was made. Never on the
-    /// main thread: the page is asked for its answer.
+    /// (suspending would close it) or the page never said in time (suspending might, so the
+    /// session is left alone and `rehold_media` asks again while it stays paused). A pause whose
+    /// script never reached the page is taken out of `media_paused` again, so the next settle
+    /// decides it anew. A resume undoes exactly the suspend that was made. Never on the main
+    /// thread: the page is asked for its answer.
     fn apply_media(&self, steps: Vec<(String, Webview<R>, MediaStep)>) {
         for (id, webview, step) in steps {
             match step {
                 MediaStep::Pause => {
-                    let _ = webview.eval(PAUSE_MEDIA_SCRIPT);
-                    if in_picture_in_picture(&webview) {
+                    if webview.eval(PAUSE_MEDIA_SCRIPT).is_err() {
+                        self.state().media_paused.remove(&id);
                         continue;
                     }
-                    let suspend = self.state().native_suspended.insert(id);
-                    if suspend {
-                        let _ = platform::set_media_suspended(&webview, true);
+                    if !pip_allows_suspend(pip_answer(&webview)) {
+                        continue;
+                    }
+                    let suspend = self.state().native_suspended.insert(id.clone());
+                    if suspend && platform::set_media_suspended(&webview, true).is_err() {
+                        self.state().native_suspended.remove(&id);
                     }
                 }
                 MediaStep::Resume => {
@@ -750,6 +831,61 @@ impl<R: Runtime> Inner<R> {
             steps.push((id.clone(), session.webview.clone(), step));
         }
         steps
+    }
+
+    /// Runs on the poller's probe cadence, under the same gate as `settle_media`. The hold script
+    /// is a snapshot, so it runs again while a session still stands where its page was paused:
+    /// media a page starts while hidden (a recycled feed element, a queued autoplay) would
+    /// otherwise play on. The script is idempotent: it skips what it already holds and any
+    /// floating video. A pause whose picture-in-picture answer never came is asked again, and the
+    /// web view is suspended natively once the page says no video floats. Never on the main
+    /// thread: the page is asked for its answer.
+    fn rehold_media(&self) {
+        let _gate = self
+            .media_gate
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let mut held: Vec<(String, Webview<R>, bool)> = Vec::new();
+        {
+            let state = self.state();
+            for (id, session) in &state.sessions {
+                if !state.media_paused.contains(id) {
+                    continue;
+                }
+                let shown = Self::in_front(&state.panes, state.active.as_deref(), id)
+                    && !state.window_hidden
+                    && !state.covered;
+                let blocked = state.blocked.contains(id);
+                let scope = session
+                    .scope
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .clone();
+                if !reholds_media(shown, blocked, state.background_media.contains(&scope)) {
+                    continue;
+                }
+                held.push((
+                    id.clone(),
+                    session.webview.clone(),
+                    state.native_suspended.contains(id),
+                ));
+            }
+        }
+        for (id, webview, suspended) in held {
+            let _ = webview.eval(PAUSE_MEDIA_SCRIPT);
+            if suspended || !pip_allows_suspend(pip_answer(&webview)) {
+                continue;
+            }
+            let suspend = {
+                let mut state = self.state();
+                state.sessions.contains_key(&id)
+                    && state.media_paused.contains(&id)
+                    && state.native_suspended.insert(id.clone())
+            };
+            if suspend && platform::set_media_suspended(&webview, true).is_err() {
+                self.state().native_suspended.remove(&id);
+            }
+        }
     }
 
     /// Gives the keyboard to the page showing, or to the shell while an overlay is open: the page
@@ -929,6 +1065,9 @@ impl<R: Runtime> Inner<R> {
     fn poll(&self, probe_playing: bool) {
         self.follow_window();
         self.follow_keyboard();
+        if probe_playing {
+            self.rehold_media();
+        }
         let targets: Vec<(String, Webview<R>, Arc<Track>)> = self
             .state()
             .sessions
@@ -962,7 +1101,7 @@ impl<R: Runtime> Inner<R> {
             .title
             .map(|title| title.chars().take(MAX_REPORTED_TITLE_CHARS).collect());
         page.url = page.url.filter(|url| url.len() <= MAX_REPORTED_URL_BYTES);
-        let event = {
+        let (event, resend) = {
             let mut state = self.state();
             let Some(entry) = state.sessions.get_mut(session) else {
                 return;
@@ -971,10 +1110,13 @@ impl<R: Runtime> Inner<R> {
                 return;
             }
             let mut scope = entry.scope.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut scope_moved = false;
             if let Some(current) = page.url.as_deref().and_then(scope_of) {
+                scope_moved = *scope != current;
                 *scope = current;
             }
             let scope = scope.clone();
+            let resend = (PIP_GUARD && scope_moved).then(|| (entry.webview.clone(), scope.clone()));
             entry.painted |= !page.loading || entry.opened_at.elapsed() >= PAINT_FALLBACK;
             let reported = Reported {
                 page,
@@ -996,9 +1138,19 @@ impl<R: Runtime> Inner<R> {
                 scope: reported.scope.clone(),
             };
             entry.reported = Some(reported);
-            event
+            (event, resend)
         };
         let _ = self.app.emit(STATE_EVENT, event);
+        if let Some((webview, scope)) = resend {
+            let allowed = {
+                let sites = self
+                    .pip_sites
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner);
+                pip_allowed(&sites, &scope)
+            };
+            let _ = webview.eval(pip_allowed_script(allowed));
+        }
     }
 }
 
@@ -1289,9 +1441,41 @@ impl<R: Runtime> Siteview<R> {
         Ok(())
     }
 
-    /// macOS child webviews leave picture-in-picture to WebKit's own video controls, so the list
-    /// is accepted and not acted on.
-    pub fn set_picture_in_picture(&self, _request: SetPictureInPictureRequest) -> Result<()> {
+    /// Names the sites whose videos may offer picture-in-picture; on macOS every other page's
+    /// videos carry `disablepictureinpicture`, so the web view's own PiP control and auto-PiP
+    /// are unavailable on unlisted sites. The page only ever learns a boolean for its own site,
+    /// never the list. Told to the open pages at once, and to each new document by the view's
+    /// page-load callback. Elsewhere the list is only kept for when it is next asked for.
+    /// Rust-only: there is no command for it, so no webview can call it.
+    pub fn set_picture_in_picture(&self, request: SetPictureInPictureRequest) -> Result<()> {
+        let sends: Vec<(Webview<R>, String)> = if PIP_GUARD {
+            let state = self.inner.state();
+            state
+                .sessions
+                .values()
+                .map(|session| {
+                    let scope = session
+                        .scope
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .clone();
+                    (
+                        session.webview.clone(),
+                        pip_allowed_script(pip_allowed(&request.sites, &scope)),
+                    )
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        *self
+            .inner
+            .pip_sites
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = request.sites;
+        for (webview, script) in sends {
+            let _ = webview.eval(&script);
+        }
         Ok(())
     }
 
@@ -1402,6 +1586,40 @@ mod tests {
     fn a_closed_session_is_left_to_the_usage_block() {
         assert_eq!(media_step(false, true, false, false), None);
         assert_eq!(media_step(true, true, false, true), None);
+    }
+
+    #[test]
+    fn a_page_that_says_nothing_about_a_floating_video_is_never_suspended_natively() {
+        assert!(pip_allows_suspend(PipAnswer::NotFloating));
+        assert!(!pip_allows_suspend(PipAnswer::Floating));
+        assert!(!pip_allows_suspend(PipAnswer::NoAnswer));
+    }
+
+    #[test]
+    fn a_hold_is_taken_again_only_while_the_page_stays_out_of_sight() {
+        assert!(reholds_media(false, false, false));
+        assert!(!reholds_media(true, false, false));
+        assert!(!reholds_media(false, true, false));
+        assert!(!reholds_media(false, false, true));
+    }
+
+    #[test]
+    fn a_site_off_the_picture_in_picture_list_is_guarded_and_one_on_it_is_not() {
+        let sites = vec!["youtube.com".to_owned()];
+        assert!(pip_allowed(&sites, "youtube.com"));
+        assert!(pip_allowed(&sites, "m.youtube.com"));
+        assert!(!pip_allowed(&sites, "notyoutube.com"));
+        assert!(!pip_allowed(&sites, "youtube.com.evil.net"));
+        assert!(!pip_allowed(&sites, ""));
+    }
+
+    #[test]
+    fn the_page_is_told_one_boolean_for_its_own_site_and_never_the_list() {
+        for allowed in [true, false] {
+            let script = pip_allowed_script(allowed);
+            assert!(script.contains(&format!("window.__openmediaPipAllowed={allowed}")));
+            assert!(script.contains("window.__openmediaPipApply()"));
+        }
     }
 
     #[test]

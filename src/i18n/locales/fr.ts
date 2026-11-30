@@ -891,7 +891,7 @@ export const fr: Messages = {
   "favorites.landingInvalid": "La page d'accueil doit être une page du même site.",
   "favorites.pictureInPicture": "Vidéo en image dans l'image",
   "favorites.pictureInPictureNote":
-    "Désactivé : les vidéos restent dans la page. Activé : une vidéo en lecture flotte dans une petite fenêtre quand vous quittez l'app, et vous pouvez aussi la faire flotter depuis son lecteur.",
+    "Désactivé : les vidéos de ce site n'ont pas de bouton image dans l'image. Activé : elles peuvent flotter dans une petite fenêtre depuis le bouton du lecteur.",
   "fab.tabs": "Onglets",
   "fab.show": "Afficher le bouton flottant",
   "tabs.title": "Onglets",

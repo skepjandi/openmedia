@@ -868,7 +868,7 @@ export const tr: Messages = {
   "favorites.landingInvalid": "Açılış sayfası aynı sitenin bir sayfası olmalıdır.",
   "favorites.pictureInPicture": "Pencere içinde pencere video",
   "favorites.pictureInPictureNote":
-    "Kapalı: videolar sayfanın içinde kalır. Açık: oynayan video, uygulamadan çıktığınızda küçük bir yüzen pencerede kalır; oynatıcısından da yüzdürebilirsiniz.",
+    "Kapalı: bu sitenin videolarında pencere içinde pencere düğmesi yoktur. Açık: oynatıcının düğmesiyle küçük bir pencerede yüzdürülebilirler.",
   "fab.tabs": "Sekmeler",
   "fab.show": "Yüzen düğmeyi göster",
   "tabs.title": "Sekmeler",

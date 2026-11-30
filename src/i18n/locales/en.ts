@@ -860,7 +860,7 @@ export const en = {
   "favorites.landingInvalid": "The landing page must be a page of the same site.",
   "favorites.pictureInPicture": "Picture-in-picture video",
   "favorites.pictureInPictureNote":
-    "Off: videos stay in the page. On: a playing video floats in a small window when you leave the app, and you can float it from its player.",
+    "Off: this site's videos have no picture-in-picture button. On: they can float in a small window from the player's button.",
   "fab.tabs": "Tabs",
   "fab.show": "Show the floating button",
   "tabs.title": "Tabs",

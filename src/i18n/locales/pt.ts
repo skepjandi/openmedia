@@ -874,7 +874,7 @@ export const pt: Messages = {
   "favorites.landingInvalid": "A página inicial tem de ser uma página do mesmo site.",
   "favorites.pictureInPicture": "Vídeo em picture-in-picture",
   "favorites.pictureInPictureNote":
-    "Desativado: os vídeos ficam na página. Ativado: um vídeo em reprodução flutua em uma janela pequena ao sair do app, e você também pode fazê-lo flutuar pelo player.",
+    "Desativado: os vídeos deste site não têm botão de picture-in-picture. Ativado: podem flutuar em uma janela pequena pelo botão do player.",
   "fab.tabs": "Abas",
   "fab.show": "Mostrar o botão flutuante",
   "tabs.title": "Abas",

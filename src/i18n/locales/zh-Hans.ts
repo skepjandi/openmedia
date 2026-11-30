@@ -796,7 +796,7 @@ export const zhHans: Messages = {
   "favorites.landingInvalid": "起始页必须是同一网站的页面。",
   "favorites.pictureInPicture": "画中画视频",
   "favorites.pictureInPictureNote":
-    "关闭：视频留在页面内。开启：离开应用时，正在播放的视频会以小窗悬浮，也可以从播放器中手动悬浮。",
+    "关闭：此站点的视频没有画中画按钮。开启：可通过播放器的按钮让它们以小窗悬浮。",
   "fab.tabs": "标签页",
   "fab.show": "显示悬浮按钮",
   "tabs.title": "标签页",

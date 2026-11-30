@@ -800,7 +800,7 @@ export const zhHant: Messages = {
   "favorites.landingInvalid": "起始頁必須是同一網站的頁面。",
   "favorites.pictureInPicture": "子母畫面影片",
   "favorites.pictureInPictureNote":
-    "關閉：影片留在頁面內。開啟：離開 App 時，正在播放的影片會以小視窗浮動，也可以從播放器中手動浮動。",
+    "關閉：此網站的影片沒有子母畫面按鈕。開啟：可透過播放器的按鈕讓它們以小視窗浮動。",
   "fab.tabs": "分頁",
   "fab.show": "顯示懸浮按鈕",
   "tabs.title": "分頁",

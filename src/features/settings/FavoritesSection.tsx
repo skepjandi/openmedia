@@ -14,7 +14,7 @@ import type { Favorite, FavoriteInput, Folder, SiteSettings } from "../../shared
 import { overrideCount } from "../../shared/overrides";
 import { SiteTile } from "../../shared/SiteTile";
 import { siteOf } from "../../shared/site";
-import { isIos } from "../../shared/platform";
+import { isIos, isMac } from "../../shared/platform";
 import { normalizeWebUrl } from "../../shared/url";
 import { describeAddress } from "../history/address";
 import { MarginSlider } from "./MarginSlider";
@@ -476,8 +476,8 @@ function FavoriteEditor({
           <Switch label={t("favorites.notify")} checked={notify} onChange={setNotify} />
         </div>
       )}
-      {playsInBackground && <BackgroundMedia url={url} />}
-      {playsInBackground && isIos() && <PictureInPicture url={url} />}
+      {playsInBackground && !isIos() && <BackgroundMedia url={url} />}
+      {playsInBackground && isMac() && !isIos() && <PictureInPicture url={url} />}
       <SitePages initial={initial} video={playsInBackground} favoriteId={focusId} />
       {(problem ?? hint) && (
         <p className={`text-sm ${problem ? "text-accent" : "text-paper/55"}`}>{problem ?? hint}</p>
