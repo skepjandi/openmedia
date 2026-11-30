@@ -18,8 +18,8 @@ use crate::import::{
 };
 
 /// How many of the most visited addresses are read; the import keeps 100.
-const HISTORY_ROWS: usize = 5000;
-const LOGIN_ROWS: usize = 20_000;
+const HISTORY_ROWS: i64 = 5000;
+const LOGIN_ROWS: i64 = 20_000;
 
 /// Where one Chromium browser keeps its data on each system, and what guards its passwords.
 pub struct Def {

@@ -13,7 +13,7 @@ use crate::import::{
     parse::{self, Link},
 };
 
-const HISTORY_ROWS: usize = 5000;
+const HISTORY_ROWS: i64 = 5000;
 const MAX_DEPTH: usize = 32;
 
 pub fn read(folder: &Path) -> Result<Found> {
