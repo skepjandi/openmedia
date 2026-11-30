@@ -16,8 +16,8 @@ use crate::import::{
     parse::{self, Link},
 };
 
-const HISTORY_ROWS: usize = 5000;
-const BOOKMARK_ROWS: usize = 20_000;
+const HISTORY_ROWS: i64 = 5000;
+const BOOKMARK_ROWS: i64 = 20_000;
 
 /// The folders that hold Firefox profiles, one per way of installing it.
 pub fn profile_folders(roots: &Roots) -> Vec<PathBuf> {
