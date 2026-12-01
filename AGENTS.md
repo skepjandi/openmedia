@@ -14,6 +14,7 @@ OpenMedia is a Tauri v2 app (desktop + iOS + Android) that loads any website in 
 - Touching LLM providers, prompts, API keys, snapshot redaction? → read `docs/wiki/ai-assistant.md`
 - Touching webview creation, capabilities, IPC, secrets, anything a website can reach? → read `docs/wiki/security.md`
 - Touching anything platform-specific (iOS/Android plugin, desktop child webview)? → read `docs/wiki/platform-support.md`
+- Checking the macOS desktop build by hand (clicks, scrolls, site views) without using your own desktop? → `docs/wiki/vm-testing.md` (Tart VM; agents also have the `tart-vm-testing` skill)
 - Wondering why a decision was made or what the competition does? → `docs/wiki/roadmap.md` (decision log) and `docs/wiki/prior-art.md`
 
 If the wiki is wrong or missing, fix it first — then make your code change. See the wiki accuracy rule below.

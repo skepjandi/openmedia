@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### docs(wiki): testing the macOS desktop build in a Tart VM
+
+**Area:** `docs(wiki)`
+
+**Change:** New page [VM Testing](docs/wiki/vm-testing.md): how to boot a macOS VM headless, drive it with real pointer and keyboard input over VNC, find shell controls through the accessibility tree and send a debug `.app` in, without touching the host desktop; the input quirks measured on a macOS 27.2 guest and what a VM cannot show. `AGENTS.md` points to it.
+
 ### fix(siteview): pages can be clicked and scrolled again on macOS 27
 
 **Area:** `fix(siteview)`
