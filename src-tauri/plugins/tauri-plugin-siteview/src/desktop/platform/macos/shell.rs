@@ -6,8 +6,10 @@
 //! private `WKWebView` key, `drawsBackground`, the one Tauri's `macOSPrivateApi` sets), is kept
 //! above every page view, and answers `hitTest:` with nothing outside the interactive regions the
 //! shell reports, so AppKit offers the click to the page view underneath instead. Where AppKit
-//! does not ask that answer (macOS 27 does not, for clicks and scrolls), the shell passes the
-//! event on to the page under the pointer itself.
+//! does not ask that answer (macOS 27 does not, for clicks and scrolls), the page under the
+//! pointer is handed the events itself: a local event monitor gives it the presses, drags and
+//! releases before AppKit can drop them, and the shell passes on the scrolls and gestures it
+//! receives.
 
 use std::{
     cell::RefCell,
@@ -19,6 +21,7 @@ use std::{
     },
 };
 
+use block2::RcBlock;
 use objc2::{
     class, msg_send,
     rc::Retained,
@@ -123,6 +126,7 @@ const ROUTED: usize = 16;
 type EventHandler = unsafe extern "C-unwind" fn(*mut AnyObject, Sel, *mut AnyObject);
 static ROUTED_ORIGINALS: [OnceLock<Imp>; ROUTED] = [const { OnceLock::new() }; ROUTED];
 static ROUTED_HOOKED: Once = Once::new();
+static POINTER_MONITORED: Once = Once::new();
 
 thread_local! {
     /// The page that took the last press, so the drags and the release that follow reach it too.
@@ -254,6 +258,81 @@ extern "C-unwind" fn forward_event(this: *mut AnyObject, sel: Sel, event: *mut A
     }
 }
 
+/// The pointer events a page takes by `NSEventType`: the press, the drag and the release of each
+/// button, with the selector the page gets them under.
+fn pointer_event(kind: usize) -> Option<(Phase, Sel)> {
+    match kind {
+        1 => Some((Phase::Press, sel!(mouseDown:))),
+        2 => Some((Phase::Release, sel!(mouseUp:))),
+        3 => Some((Phase::Press, sel!(rightMouseDown:))),
+        4 => Some((Phase::Release, sel!(rightMouseUp:))),
+        6 => Some((Phase::Drag, sel!(mouseDragged:))),
+        7 => Some((Phase::Drag, sel!(rightMouseDragged:))),
+        25 => Some((Phase::Press, sel!(otherMouseDown:))),
+        26 => Some((Phase::Release, sel!(otherMouseUp:))),
+        27 => Some((Phase::Drag, sel!(otherMouseDragged:))),
+        _ => None,
+    }
+}
+
+/// Hands a pointer event of the shell's key window to the page under it. Returns whether a page
+/// took it, which means AppKit must not dispatch it.
+///
+/// # Safety
+/// `event` is a live `NSEvent`, and this runs on the main thread.
+unsafe fn take_pointer_event(event: *mut AnyObject) -> bool {
+    // SAFETY: reads of the event and of the shell's window; `route_to_page` has its own contract.
+    unsafe {
+        let shell = SHELL.load(Ordering::Acquire) as *mut AnyObject;
+        if shell.is_null() {
+            return false;
+        }
+        let kind: usize = MessageReceiver::send_message(&*event, Sel::register(c"type"), ());
+        let Some((phase, selector)) = pointer_event(kind) else {
+            return false;
+        };
+        let window: *mut AnyObject = msg_send![shell, window];
+        let event_window: *mut AnyObject = msg_send![&*event, window];
+        if window.is_null() || window != event_window {
+            return false;
+        }
+        let key: bool = msg_send![window, isKeyWindow];
+        key && route_to_page(shell, phase, selector, event)
+    }
+}
+
+/// Delivers the shell window's pointer presses, drags and releases to the page under them from a
+/// local event monitor, which runs before AppKit dispatches an event.
+///
+/// Dispatch alone dropped one press on macOS 27: after typing in a page's field, the first press
+/// on the page reached no view at all (no `mouseDown:` ran anywhere) while the shell sat under
+/// the pointer and the page held the keyboard. Pressing Escape or Tab first, or not typing,
+/// avoided it. A press the monitor hands over is never dispatched, and the shell's own
+/// `mouseDown:` hook stays for a press that comes while the window is not yet key.
+fn hook_pointer_events() {
+    POINTER_MONITORED.call_once(|| {
+        let handler = RcBlock::new(|event: *mut AnyObject| -> *mut AnyObject {
+            // SAFETY: AppKit hands a monitor a live event on the main thread.
+            if unsafe { take_pointer_event(event) } {
+                null_mut()
+            } else {
+                event
+            }
+        });
+        let mask = [1_u32, 2, 3, 4, 6, 7, 25, 26, 27]
+            .iter()
+            .fold(0_u64, |mask, kind| mask | 1 << kind);
+        // SAFETY: AppKit copies the block, and the monitor stays installed for the process.
+        unsafe {
+            let _: *mut AnyObject = msg_send![
+                class!(NSEvent),
+                addLocalMonitorForEventsMatchingMask: mask,
+                handler: &*handler
+            ];
+        }
+    });
+}
+
 /// Makes the shell hand on every click, drag and scroll that reaches it where it drew nothing.
 ///
 /// macOS 27 no longer asks a view class's `hitTest:` replacement added at run time: AppKit's own
@@ -294,6 +373,7 @@ pub fn prepare(view: &WKWebView) {
     SHELL.store(view as *const WKWebView as usize, Ordering::Release);
     hook_hit_test(view);
     hook_routed_events(view);
+    hook_pointer_events();
     // SAFETY: a KVC write of a boolean, and a re-add of the shell above its siblings, on the
     // main thread.
     unsafe {
