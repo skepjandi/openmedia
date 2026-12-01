@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(siteview): pages can be clicked and scrolled again on macOS 27
+
+**Area:** `fix(siteview)`
+
+**Change:** On macOS 27 the site view showed the page and answered hover, but nothing on it could be clicked and it could not be scrolled. AppKit 27 no longer asks the `hitTest:` replacement the shell installs when it routes a click, a drag or a scroll: a block in its hit-testing compatibility layer calls the original `WKWebView` implementation, which answers the shell (always topmost, transparent) for every point, so the shell took each event and swallowed it. `shell.rs` now also hooks the event methods (`mouseDown:`, `mouseDragged:`, `mouseUp:`, the right and other buttons, `scrollWheel:`, pinch, smart zoom, rotate, swipe, gesture begin and end) on the shell's class; an event that reaches the shell where the shell drew nothing is passed to the web view under the pointer, a press also gives that page the keyboard, and its drags and release follow it. Inside the shell's own regions (floating button, fan, command bar, sheets) nothing changes. `docs/wiki/platform-support.md` (The macOS site view) and the roadmap decision log describe the cause and what was checked.
+
+**Verified:** a debug `.app` (ad-hoc signed, frontend embedded, nothing installed or uploaded) in a Tart VM running macOS 27.2 (build 26B123; the reporting Mac runs 27.2.1) with real pointer events from the VM's VNC server. Before: every page counter stayed at 0 for clicks and wheel notches and the log showed `mouseDown:` and `scrollWheel:` arriving at the shell. After: two clicks gave `mousedown`, `mouseup` and `click` 2 each, eight wheel notches moved `scrollY` to 80, typing reached a field, a link click navigated, a drag selected text, a right click opened the page's context menu, the floating button still opened the command bar and a click on its backdrop closed it; on Wikipedia a link click navigated and the wheel scrolled, and on Apple Music a click on *Radio* changed the route. **Not verified:** macOS 26 and earlier, trackpad gestures (pinch, swipe, momentum), the cursor shape over a page, tiled windows, a signed or TestFlight build, and the Mac the report came from. In the VM, the next click after typing a real word into a page field reached no web view (a non-word string did not do this); the cause was not isolated.
+
 ### chore(updater): remove over-the-air web updates; keep desktop self-update
 
 **Area:** `chore(updater)`

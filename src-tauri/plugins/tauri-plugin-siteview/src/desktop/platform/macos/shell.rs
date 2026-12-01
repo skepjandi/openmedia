@@ -2,12 +2,15 @@
 //! touch (here a click) reaches the shell only where the shell says it has something, and the page
 //! everywhere else.
 //!
-//! Three things make that so on macOS. The shell web view stops painting its own background (a
+//! Four things make that so on macOS. The shell web view stops painting its own background (a
 //! private `WKWebView` key, `drawsBackground`, the one Tauri's `macOSPrivateApi` sets), is kept
 //! above every page view, and answers `hitTest:` with nothing outside the interactive regions the
-//! shell reports, so AppKit offers the click to the page view underneath instead.
+//! shell reports, so AppKit offers the click to the page view underneath instead. Where AppKit
+//! does not ask that answer (macOS 27 does not, for clicks and scrolls), the shell passes the
+//! event on to the page under the pointer itself.
 
 use std::{
+    cell::RefCell,
     mem::transmute,
     ptr::{null, null_mut},
     sync::{
@@ -17,8 +20,9 @@ use std::{
 };
 
 use objc2::{
-    msg_send,
-    runtime::{AnyObject, Imp, Sel},
+    class, msg_send,
+    rc::Retained,
+    runtime::{AnyObject, Bool, Imp, MessageReceiver, Sel},
     sel,
 };
 use objc2_foundation::{NSEdgeInsets, NSNumber, NSPoint, NSRect, NSString};
@@ -105,12 +109,191 @@ fn hook_hit_test(view: &WKWebView) {
     });
 }
 
+/// How an event relates to the others of its gesture: a press starts a sequence that its drags
+/// and its release belong to, and the rest stand alone.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Phase {
+    Press,
+    Drag,
+    Release,
+    Standalone,
+}
+
+const ROUTED: usize = 16;
+type EventHandler = unsafe extern "C-unwind" fn(*mut AnyObject, Sel, *mut AnyObject);
+static ROUTED_ORIGINALS: [OnceLock<Imp>; ROUTED] = [const { OnceLock::new() }; ROUTED];
+static ROUTED_HOOKED: Once = Once::new();
+
+thread_local! {
+    /// The page that took the last press, so the drags and the release that follow reach it too.
+    static CAPTURED: RefCell<Option<Retained<AnyObject>>> = const { RefCell::new(None) };
+}
+
+/// The events AppKit hands to the view it hit-tests under the pointer.
+fn routed_events() -> [(Sel, Phase); ROUTED] {
+    [
+        (sel!(mouseDown:), Phase::Press),
+        (sel!(mouseDragged:), Phase::Drag),
+        (sel!(mouseUp:), Phase::Release),
+        (sel!(rightMouseDown:), Phase::Press),
+        (sel!(rightMouseDragged:), Phase::Drag),
+        (sel!(rightMouseUp:), Phase::Release),
+        (sel!(otherMouseDown:), Phase::Press),
+        (sel!(otherMouseDragged:), Phase::Drag),
+        (sel!(otherMouseUp:), Phase::Release),
+        (sel!(scrollWheel:), Phase::Standalone),
+        (sel!(magnifyWithEvent:), Phase::Standalone),
+        (sel!(smartMagnifyWithEvent:), Phase::Standalone),
+        (sel!(rotateWithEvent:), Phase::Standalone),
+        (sel!(swipeWithEvent:), Phase::Standalone),
+        (sel!(beginGestureWithEvent:), Phase::Standalone),
+        (sel!(endGestureWithEvent:), Phase::Standalone),
+    ]
+}
+
+/// The web view, other than the shell, that is showing under the pointer of `event`: `None`
+/// where the shell drew something (it keeps the event) or no page is.
+///
+/// # Safety
+/// `shell` and `event` are live AppKit objects, and this runs on the main thread.
+unsafe fn page_under_pointer(
+    shell: *mut AnyObject,
+    event: *mut AnyObject,
+) -> Option<Retained<AnyObject>> {
+    // SAFETY: plain geometry and view-tree reads of live views; nothing is kept but a retain.
+    unsafe {
+        let location: NSPoint = msg_send![event, locationInWindow];
+        let parent: *mut AnyObject = msg_send![shell, superview];
+        if parent.is_null() {
+            return None;
+        }
+        let in_parent: NSPoint =
+            msg_send![parent, convertPoint: location, fromView: null::<AnyObject>()];
+        if shell_wants(shell, in_parent) {
+            return None;
+        }
+        let siblings: *mut AnyObject = msg_send![parent, subviews];
+        let count: usize = msg_send![siblings, count];
+        for position in (0..count).rev() {
+            let view: *mut AnyObject = msg_send![siblings, objectAtIndex: position];
+            let is_page: bool = msg_send![view, isKindOfClass: class!(WKWebView)];
+            let hidden: bool = msg_send![view, isHidden];
+            if view == shell || !is_page || hidden {
+                continue;
+            }
+            let local: NSPoint =
+                msg_send![view, convertPoint: location, fromView: null::<AnyObject>()];
+            let bounds: NSRect = msg_send![view, bounds];
+            if local.x >= 0.0
+                && local.y >= 0.0
+                && local.x <= bounds.size.width
+                && local.y <= bounds.size.height
+            {
+                return Retained::retain(view);
+            }
+        }
+        None
+    }
+}
+
+/// Gives an event the shell was handed to the page under the pointer, unless the shell drew
+/// something there. The press that picks a page also moves the keyboard to it, as a click on a
+/// page does anywhere else. Returns whether a page took the event.
+///
+/// # Safety
+/// `shell` and `event` are live AppKit objects, and this runs on the main thread.
+unsafe fn route_to_page(
+    shell: *mut AnyObject,
+    phase: Phase,
+    sel: Sel,
+    event: *mut AnyObject,
+) -> bool {
+    let page = match phase {
+        Phase::Drag | Phase::Release => CAPTURED.with(|captured| captured.borrow().clone()),
+        // SAFETY: the caller's guarantee.
+        Phase::Press | Phase::Standalone => unsafe { page_under_pointer(shell, event) },
+    };
+    if phase == Phase::Press {
+        CAPTURED.with(|captured| *captured.borrow_mut() = page.clone());
+    }
+    let Some(page) = page else {
+        return false;
+    };
+    // SAFETY: `page` is a live web view and `sel` takes one event, like every selector routed.
+    unsafe {
+        if phase == Phase::Press {
+            let window: *mut AnyObject = msg_send![&*page, window];
+            if !window.is_null() {
+                let _: Bool = msg_send![window, makeFirstResponder: &*page];
+            }
+        }
+        MessageReceiver::send_message::<_, ()>(&*page, sel, (event,));
+    }
+    if phase == Phase::Release {
+        CAPTURED.with(|captured| *captured.borrow_mut() = None);
+    }
+    true
+}
+
+extern "C-unwind" fn forward_event(this: *mut AnyObject, sel: Sel, event: *mut AnyObject) {
+    let events = routed_events();
+    let Some(index) = events.iter().position(|(routed, _)| *routed == sel) else {
+        return;
+    };
+    // SAFETY: AppKit delivers a live event to a live view on the main thread, and an original is
+    // the previous implementation of this very selector.
+    unsafe {
+        if this as usize == SHELL.load(Ordering::Acquire)
+            && route_to_page(this, events[index].1, sel, event)
+        {
+            return;
+        }
+        if let Some(original) = ROUTED_ORIGINALS[index].get() {
+            transmute::<Imp, EventHandler>(*original)(this, sel, event);
+        }
+    }
+}
+
+/// Makes the shell hand on every click, drag and scroll that reaches it where it drew nothing.
+///
+/// macOS 27 no longer asks a view class's `hitTest:` replacement added at run time: AppKit's own
+/// hit test calls the original `WKWebView` implementation, which answers the shell for every
+/// point, so the transparent shell took each event and the page under it never saw one. Pages
+/// share this class, so the replacement lets every view but the shell through.
+fn hook_routed_events(view: &WKWebView) {
+    ROUTED_HOOKED.call_once(|| {
+        // SAFETY: same pattern as `hook_hit_test`; each replacement has the signature of the
+        // event handler it replaces.
+        unsafe {
+            let object = &*(view as *const WKWebView).cast::<AnyObject>();
+            let class = object.class();
+            let replacement: Imp = transmute(forward_event as extern "C-unwind" fn(_, _, _));
+            for (original, (selector, _)) in ROUTED_ORIGINALS.iter().zip(routed_events()) {
+                let Some(method) = class.instance_method(selector) else {
+                    continue;
+                };
+                let _ = original.set(method.implementation());
+                let added = objc2::ffi::class_addMethod(
+                    (class as *const objc2::runtime::AnyClass).cast_mut(),
+                    selector,
+                    replacement,
+                    objc2::ffi::method_getTypeEncoding(method),
+                );
+                if !added.as_bool() {
+                    method.set_implementation(replacement);
+                }
+            }
+        }
+    });
+}
+
 /// Makes the shell transparent, filters its clicks and keeps it above every page view. Call it
 /// on the main thread with the shell's `WKWebView`, and again after every page view is added
 /// (a new view goes on top).
 pub fn prepare(view: &WKWebView) {
     SHELL.store(view as *const WKWebView as usize, Ordering::Release);
     hook_hit_test(view);
+    hook_routed_events(view);
     // SAFETY: a KVC write of a boolean, and a re-add of the shell above its siblings, on the
     // main thread.
     unsafe {
