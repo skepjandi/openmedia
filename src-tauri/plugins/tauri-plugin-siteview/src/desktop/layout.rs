@@ -81,6 +81,80 @@ pub fn corner_radius(hole: &Rect) -> f64 {
     }
 }
 
+/// How far outside a hole the colour that fills it is read, in logical pixels.
+#[cfg(any(windows, test))]
+const FILL_BAND: f64 = 8.0;
+
+/// Whether a point lies in `hole` grown by `grow` on every side, with the corners of radius `radius`.
+#[cfg(any(windows, test))]
+fn in_round_rect(x: f64, y: f64, hole: &Rect, radius: f64, grow: f64) -> bool {
+    let (half_width, half_height) = (hole.width / 2.0 + grow, hole.height / 2.0 + grow);
+    let (centre_x, centre_y) = (hole.x + hole.width / 2.0, hole.y + hole.height / 2.0);
+    let corner = radius + grow;
+    let beyond_x = ((x - centre_x).abs() - (half_width - corner)).max(0.0);
+    let beyond_y = ((y - centre_y).abs() - (half_height - corner)).max(0.0);
+    beyond_x * beyond_x + beyond_y * beyond_y <= corner * corner
+}
+
+/// Paints each hole of a picture of the page (BGRA, `width` by `height` device pixels) with the
+/// average colour just outside it. A picture of a page whose window has a hole holds what shows
+/// through the hole: the shell's own button, which then sat under the live one as a smaller ring
+/// with a dash of the hold's first moment. Holes are in the page's logical pixels, `scale` makes
+/// device pixels.
+#[cfg(any(windows, test))]
+pub fn fill_holes(
+    pixels: &mut [u8],
+    width: usize,
+    height: usize,
+    holes: &[(Rect, f64)],
+    scale: f64,
+) {
+    for (hole, radius) in holes {
+        let reach = hole.width.max(hole.height) / 2.0 + FILL_BAND + 1.0;
+        let (centre_x, centre_y) = (hole.x + hole.width / 2.0, hole.y + hole.height / 2.0);
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a window is far smaller than usize, and the bounds are clamped at zero"
+        )]
+        let (left, right, top, bottom) = (
+            (((centre_x - reach) * scale).floor().max(0.0)) as usize,
+            ((((centre_x + reach) * scale).ceil().max(0.0)) as usize).min(width),
+            (((centre_y - reach) * scale).floor().max(0.0)) as usize,
+            ((((centre_y + reach) * scale).ceil().max(0.0)) as usize).min(height),
+        );
+        let (mut sum, mut count) = ([0_u64; 3], 0_u64);
+        for row in top..bottom {
+            for column in left..right {
+                let (x, y) = (column as f64 / scale, row as f64 / scale);
+                if in_round_rect(x, y, hole, *radius, 0.0)
+                    || !in_round_rect(x, y, hole, *radius, FILL_BAND)
+                {
+                    continue;
+                }
+                let at = (row * width + column) * 4;
+                for (total, byte) in sum.iter_mut().zip(&pixels[at..at + 3]) {
+                    *total += u64::from(*byte);
+                }
+                count += 1;
+            }
+        }
+        if count == 0 {
+            continue;
+        }
+        let mean = sum.map(|total| u8::try_from(total / count).unwrap_or(u8::MAX));
+        for row in top..bottom {
+            for column in left..right {
+                let (x, y) = (column as f64 / scale, row as f64 / scale);
+                if in_round_rect(x, y, hole, *radius, 0.0) {
+                    let at = (row * width + column) * 4;
+                    pixels[at..at + 3].copy_from_slice(&mean);
+                }
+            }
+        }
+    }
+}
+
 /// How far a control's centre may move between two reports and still be the same control.
 const SAME_CENTRE: f64 = 3.0;
 
@@ -281,6 +355,40 @@ mod tests {
         let panel = region(0.0, 500.0, 700.0, 80.0);
         assert!(!pressed(&[panel], &[region(0.0, 490.0, 700.0, 100.0)]));
         assert!(!pressed(&[], &[rest]));
+    }
+
+    #[test]
+    fn a_hole_in_a_picture_is_painted_with_the_colour_round_it() {
+        let (width, height) = (40_usize, 40_usize);
+        let mut pixels = vec![0_u8; width * height * 4];
+        for pixel in pixels.as_chunks_mut::<4>().0 {
+            *pixel = [10, 20, 30, 255];
+        }
+        let hole = region(10.0, 10.0, 12.0, 12.0);
+        for row in 10..22 {
+            for column in 10..22 {
+                let at = (row * width + column) * 4;
+                pixels[at..at + 3].copy_from_slice(&[200, 100, 50]);
+            }
+        }
+        fill_holes(&mut pixels, width, height, &[(hole, 0.0)], 1.0);
+        let at = |column: usize, row: usize| (row * width + column) * 4;
+        assert_eq!(&pixels[at(16, 16)..at(16, 16) + 3], &[10, 20, 30]);
+        assert_eq!(&pixels[at(2, 2)..at(2, 2) + 3], &[10, 20, 30]);
+        assert_eq!(pixels[at(16, 16) + 3], 255);
+    }
+
+    #[test]
+    fn a_hole_outside_the_picture_changes_nothing() {
+        let mut pixels = vec![7_u8; 8 * 8 * 4];
+        fill_holes(
+            &mut pixels,
+            8,
+            8,
+            &[(region(100.0, 100.0, 12.0, 12.0), 6.0)],
+            1.0,
+        );
+        assert!(pixels.iter().all(|byte| *byte == 7));
     }
 
     #[test]

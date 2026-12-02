@@ -117,7 +117,7 @@ pub fn cut_holes<R: Runtime>(_page: &Webview<R>, _holes: &[Rect]) -> Result<()> 
 const CAPTURE_WAIT: Duration = Duration::from_secs(2);
 
 /// A JPEG of what the page shows now. Waits for the main thread, so it must not run on it.
-pub fn capture<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
+pub fn capture<R: Runtime>(page: &Webview<R>, _holes: &[Rect]) -> Result<Vec<u8>> {
     let (sender, receiver) = mpsc::channel();
     page.with_webview(move |platform| {
         platform.inner().snapshot(

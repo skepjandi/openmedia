@@ -124,6 +124,25 @@ input {
     0 0 0 1px rgb(2 22 105 / 0.12);
 }
 
+/* On Windows and Linux the page sits above the shell and the button shows through a hole 8 px
+   wider than it: a wide soft shadow was cut off along the hole's edge, as a hard gray ring. The
+   shadow stays inside the hole. */
+:root[data-platform="desktop"] .fab,
+:root[data-platform="desktop"] .fab-peek {
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.85),
+    inset 0 -1px 2px rgb(255 255 255 / 0.25),
+    0 1px 4px rgb(0 0 0 / 0.28),
+    0 0 0 1px rgb(2 22 105 / 0.12);
+}
+
+/* The browser's own focus ring (dark, with a white inner line) showed round the button after the
+   fan was closed with the keyboard. */
+.fab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* The hidden button's tab: it sticks out of the screen edge and slides in from it. Its glass rim
    is dropped on the edge side so it reads as growing out of the edge. */
 .fab-peek {
@@ -244,7 +263,15 @@ input {
   stroke-dashoffset: 0;
 }
 
+/* A dash of no length still draws its round cap: Chromium showed a dot at the top of the button
+   the moment the hold began (and, with a delay, before it). The ring appears with its first bit. */
 @keyframes ring-fill {
+  0% {
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
   to {
     stroke-dashoffset: 0;
   }

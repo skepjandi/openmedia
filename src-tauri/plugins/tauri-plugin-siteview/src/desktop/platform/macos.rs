@@ -58,7 +58,7 @@ pub fn cut_holes<R: Runtime>(_page: &Webview<R>, _holes: &[Rect]) -> Result<()> 
 }
 
 /// The shell draws over the live page here, so no picture of it is needed.
-pub fn capture<R: Runtime>(_page: &Webview<R>) -> Result<Vec<u8>> {
+pub fn capture<R: Runtime>(_page: &Webview<R>, _holes: &[Rect]) -> Result<Vec<u8>> {
     Err(Error::DesktopUnsupported("page capture"))
 }
 
