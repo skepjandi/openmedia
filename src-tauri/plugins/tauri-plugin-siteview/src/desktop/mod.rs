@@ -756,6 +756,12 @@ impl<R: Runtime> Inner<R> {
             .map(|view| view.window.and_then(layout::usable).or(rect))
             .collect();
         if backdrop_wanted && !backdrop {
+            // The shell paints the overlay's dimming under the page, and a hole showed it as a gray
+            // disc over the still-visible page until the picture was taken. With the holes closed
+            // the page covers the controls for that moment instead.
+            for view in views.iter().filter(|view| view.shown) {
+                let _ = platform::cut_holes(&view.webview, &[]);
+            }
             let shown = views
                 .iter()
                 .zip(&targets)

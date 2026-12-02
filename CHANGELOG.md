@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Holding the floating button opened the fan, but the page was not hidden until its picture was taken, and `CapturePreview` took about 1.5 s on a Windows 11 PC. Meanwhile the fan's dimming showed through the button's hole as a gray circle over a bright page, and the fan's buttons were hidden under the page. The page's window is now printed (`PrintWindow`, about 170 ms in the same test), and `CapturePreview` only answers where printing fails. Timed on the PC with the log of the Rust side; the hold was driven with real mouse input.
 
+### fix(fab): no gray disc over the button when an overlay opens on Windows
+
+**Area:** `fix(fab)`
+
+**Change:** A tap on the floating button (command bar) or the end of a hold (fan) showed the overlay's dimming through the button's hole, as a gray disc, until the page's picture was taken and the page hidden. The holes are now closed just before the picture is taken, so the page covers the button for that moment (about one frame) and the overlay then opens clean. Checked on the Windows PC with real mouse input and frame captures of a release build: tap, hold, and the button coming back after Escape. The button blinks out for that one frame.
+
 ### fix(fab): a window shape Windows refused is tried again
 
 **Area:** `fix(fab)`
