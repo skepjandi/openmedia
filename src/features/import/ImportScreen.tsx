@@ -12,6 +12,7 @@ import {
 } from "../../shared/ipc";
 import { SEARCH_ENGINES } from "../../shared/searchEngines";
 import { Switch } from "../settings/Switch";
+import { folderChoicesToOffer } from "./folderChoices";
 import { Group, GroupLabel, primaryBlockButton, quietBlockButton } from "../settings/ui";
 
 /** The largest file the shell reads; Rust refuses more than this as well. */
@@ -180,6 +181,7 @@ export function ImportScreen() {
     }
   };
 
+  const offeredFolders = folderChoicesToOffer(browsers, folderChoices);
   const nothingFound =
     preview !== null &&
     preview.bookmarks + preview.history + preview.passwords === 0 &&
@@ -214,11 +216,11 @@ export function ImportScreen() {
             <p className="px-1 text-xs text-paper/55">{t("import.accessNote")}</p>
           </div>
         )}
-        {browsers.length === 0 && folderChoices.length > 0 && (
+        {offeredFolders.length > 0 && (
           <div className="flex flex-col gap-2">
             <GroupLabel>{t("import.folderTitle")}</GroupLabel>
             <p className="px-1 text-xs leading-snug text-paper/65">{t("import.folderSteps")}</p>
-            {folderChoices.map((choice) => (
+            {offeredFolders.map((choice) => (
               <div key={choice.id} className="flex flex-col gap-1">
                 <button
                   type="button"
@@ -247,7 +249,7 @@ export function ImportScreen() {
           </div>
         )}
         <p className="text-sm leading-snug text-paper/65">
-          {t(browsers.length > 0 || folderChoices.length > 0 ? "import.orFiles" : "import.intro")}
+          {t(browsers.length > 0 || offeredFolders.length > 0 ? "import.orFiles" : "import.intro")}
         </p>
         <input
           ref={input}
