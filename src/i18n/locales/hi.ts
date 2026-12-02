@@ -487,11 +487,11 @@ export const hi: Messages = {
   "favorites.folderOpen": "फ़ोल्डर {name}",
   "favorites.folderNone": "कोई फ़ोल्डर नहीं",
   "favorites.folderManage": "फ़ोल्डर प्रबंधित करें",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "फ़ोल्डर",
   "folders.new": "नया फ़ोल्डर",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "अभी कोई फ़ोल्डर नहीं।",
   "folders.emptyFolder": "खाली",
   "folders.nameLabel": "फ़ोल्डर का नाम",
@@ -903,7 +903,6 @@ export const hi: Messages = {
   "tabs.number": "टैब {value}",
   "tabs.arrangeNote":
     "संख्याएँ टैब शॉर्टकट हैं। क्रम बदलने के लिए किसी साइट को दबाए रखकर खींचें, या तीरों का उपयोग करें।",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "हाल ही में बंद",
   "tabs.closedEmpty":
     "आप जो साइटें बंद करते हैं, या जिन्हें ऐप मेमोरी बचाने के लिए बंद करता है, वे ऐप बंद होने तक यहाँ दिखती हैं।",

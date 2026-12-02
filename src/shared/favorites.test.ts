@@ -9,7 +9,8 @@ import {
   folderChoices,
   folderNames,
   groupByFolder,
-  groupIntoFolder,
+  fileInFolder,
+  newFolderName,
   favoriteStartUrl,
   isFavoriteSite,
   quickAccess,
@@ -261,7 +262,7 @@ describe("folder management", () => {
   });
 });
 
-describe("groupIntoFolder", () => {
+describe("fileInFolder", () => {
   const favorite = (id: string, folder?: string): Favorite => ({
     id,
     name: id,
@@ -269,109 +270,64 @@ describe("groupIntoFolder", () => {
     notify: true,
     folder,
   });
-  const byName = (result: { favorites: FavoriteInput[] } | null) =>
-    Object.fromEntries((result?.favorites ?? []).map((f) => [f.name, f.folder ?? null]));
+  const folderOf = (result: FavoriteInput[] | null) =>
+    Object.fromEntries((result ?? []).map((f) => [f.name, f.folder ?? null]));
 
-  it("puts two loose favorites in a new folder", () => {
-    const result = groupIntoFolder(
-      [favorite("a"), favorite("b"), favorite("c")],
-      [],
+  it("files a favorite in a folder and leaves the others alone", () => {
+    const result = fileInFolder(
+      [favorite("a"), favorite("b", "Work")],
       { kind: "favorite", id: "a" },
-      { kind: "favorite", id: "b" },
-      "Folder",
+      "Work",
     );
-    expect(result?.folder).toBe("Folder");
-    expect(byName(result)).toEqual({ a: "Folder", b: "Folder", c: null });
+    expect(folderOf(result)).toEqual({ a: "Work", b: "Work" });
   });
 
-  it("does not reuse the name of an existing folder", () => {
-    const result = groupIntoFolder(
-      [favorite("a"), favorite("b"), favorite("c", "folder")],
-      [],
-      { kind: "favorite", id: "a" },
-      { kind: "favorite", id: "b" },
-      "Folder",
-    );
-    expect(result?.folder).toBe("Folder 2");
+  it("takes a favorite out of its folder with a blank name", () => {
+    const favorites = [favorite("a", "Work")];
+    expect(folderOf(fileInFolder(favorites, { kind: "favorite", id: "a" }, null))).toEqual({
+      a: null,
+    });
+    expect(folderOf(fileInFolder(favorites, { kind: "favorite", id: "a" }, "  "))).toEqual({
+      a: null,
+    });
   });
 
-  it("files a favorite dropped on a folder, or on a favorite in one, under that folder", () => {
-    const favorites = [favorite("a"), favorite("b", "Work"), favorite("c", "Work")];
-    const source = { kind: "favorite", id: "a" } as const;
-    const onFolder = groupIntoFolder(
-      favorites,
-      [],
-      source,
-      { kind: "folder", name: "Work" },
-      "Folder",
-    );
-    const onMember = groupIntoFolder(
-      favorites,
-      [],
-      source,
-      { kind: "favorite", id: "b" },
-      "Folder",
-    );
-    expect(byName(onFolder)).toEqual({ a: "Work", b: "Work", c: "Work" });
-    expect(byName(onMember)).toEqual(byName(onFolder));
+  it("changes nothing when the favorite is already there, whatever the case", () => {
+    const favorites = [favorite("a", "Work")];
+    expect(fileInFolder(favorites, { kind: "favorite", id: "a" }, " WORK ")).toBeNull();
+    expect(fileInFolder([favorite("a")], { kind: "favorite", id: "a" }, null)).toBeNull();
+    expect(fileInFolder(favorites, { kind: "favorite", id: "gone" }, "Work")).toBeNull();
   });
 
-  it("moves a favorite out of its folder onto the folder of the one it is dropped on", () => {
-    const favorites = [favorite("a", "Old"), favorite("b", "Work")];
-    const result = groupIntoFolder(
-      favorites,
-      [],
-      { kind: "favorite", id: "a" },
-      { kind: "favorite", id: "b" },
-      "Folder",
-    );
-    expect(byName(result)).toEqual({ a: "Work", b: "Work" });
-  });
-
-  it("changes nothing for a drop on itself or within its own folder", () => {
-    const favorites = [favorite("a", "Work"), favorite("b", "work")];
-    const a = { kind: "favorite", id: "a" } as const;
-    expect(groupIntoFolder(favorites, [], a, a, "Folder")).toBeNull();
-    expect(groupIntoFolder(favorites, [], a, { kind: "favorite", id: "b" }, "Folder")).toBeNull();
-    expect(
-      groupIntoFolder(favorites, [], a, { kind: "folder", name: "WORK" }, "Folder"),
-    ).toBeNull();
-  });
-
-  it("makes favorites of open pages that are not, at their site with the page as landing", () => {
-    const result = groupIntoFolder(
+  it("makes a favorite of an open page that is not one, at its site with the page as landing", () => {
+    const result = fileInFolder(
       [favorite("a")],
-      [],
-      { kind: "page", url: "https://news.test/world/1" },
-      { kind: "page", url: "https://mail.test/" },
-      "Folder",
+      { kind: "page", url: "https://news.test/w/1" },
+      "N",
     );
-    expect(result?.favorites.map((f) => [f.url, f.landing ?? null, f.folder])).toEqual([
-      ["https://a.test/", null, undefined],
-      ["https://news.test/", "https://news.test/world/1", "Folder"],
-      ["https://mail.test/", null, "Folder"],
+    expect(result?.map((f) => [f.url, f.landing ?? null, f.folder ?? null])).toEqual([
+      ["https://a.test/", null, null],
+      ["https://news.test/", "https://news.test/w/1", "N"],
     ]);
   });
 
   it("uses the favorite of a page's site, and ignores a page with no site", () => {
-    const favorites = [favorite("a"), favorite("b")];
-    const result = groupIntoFolder(
-      favorites,
-      [],
+    const result = fileInFolder(
+      [favorite("a")],
       { kind: "page", url: "https://a.test/inbox" },
-      { kind: "favorite", id: "b" },
-      "Folder",
+      "N",
     );
-    expect(result?.favorites).toHaveLength(2);
-    expect(byName(result)).toEqual({ a: "Folder", b: "Folder" });
-    expect(
-      groupIntoFolder(
-        favorites,
-        [],
-        { kind: "page", url: "about:blank" },
-        { kind: "favorite", id: "b" },
-        "Folder",
-      ),
-    ).toBeNull();
+    expect(result).toHaveLength(1);
+    expect(folderOf(result)).toEqual({ a: "N" });
+    expect(fileInFolder([favorite("a")], { kind: "page", url: "about:blank" }, "N")).toBeNull();
+  });
+});
+
+describe("newFolderName", () => {
+  it("takes the base name, then the first number no folder has", () => {
+    expect(newFolderName([], [], "Folder")).toBe("Folder");
+    expect(newFolderName([{ folder: "folder" }], [{ name: "Folder 2" }], "Folder")).toBe(
+      "Folder 3",
+    );
   });
 });

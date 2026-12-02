@@ -484,11 +484,11 @@ export const si: Messages = {
   "favorites.folderOpen": "ෆෝල්ඩරය {name}",
   "favorites.folderNone": "ෆෝල්ඩරයක් නැත",
   "favorites.folderManage": "ෆෝල්ඩර කළමනාකරණය",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "ෆෝල්ඩර",
   "folders.new": "නව ෆෝල්ඩරය",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "තවමත් ෆෝල්ඩර නැත.",
   "folders.emptyFolder": "හිස්",
   "folders.nameLabel": "ෆෝල්ඩරයේ නම",
@@ -903,7 +903,6 @@ export const si: Messages = {
   "tabs.number": "ටැබය {value}",
   "tabs.arrangeNote":
     "අංක යනු ටැබ කෙටිමං වේ. අනුපිළිවෙල වෙනස් කිරීමට අඩවියක් අල්ලාගෙන ඇදගන්න, නැතහොත් ඊතල භාවිත කරන්න.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "මෑතකදී වසා දැමූ",
   "tabs.closedEmpty":
     "ඔබ වසන අඩවි, හෝ මතකය ඉතිරි කිරීමට යෙදුම වසන අඩවි, යෙදුම වසන තුරු මෙහි පෙන්වයි.",

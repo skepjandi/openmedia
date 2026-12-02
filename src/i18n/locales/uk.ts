@@ -492,11 +492,11 @@ export const uk: Messages = {
   "favorites.folderOpen": "Папка {name}",
   "favorites.folderNone": "Без папки",
   "favorites.folderManage": "Керування папками",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Папки",
   "folders.new": "Нова папка",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Папок поки немає.",
   "folders.emptyFolder": "Порожньо",
   "folders.nameLabel": "Назва папки",
@@ -913,7 +913,6 @@ export const uk: Messages = {
   "tabs.number": "Вкладка {value}",
   "tabs.arrangeNote":
     "Номери — це гарячі клавіші вкладок. Щоб змінити порядок, утримуйте сайт і перетягніть його або скористайтеся стрілками.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Нещодавно закриті",
   "tabs.closedEmpty":
     "Сайти, які ви закрили або які застосунок закрив, щоб заощадити пам'ять, видно тут до виходу із застосунку.",

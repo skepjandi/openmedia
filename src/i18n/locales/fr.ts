@@ -501,11 +501,11 @@ export const fr: Messages = {
   "favorites.folderOpen": "Dossier {name}",
   "favorites.folderNone": "Aucun dossier",
   "favorites.folderManage": "Gérer les dossiers",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Dossiers",
   "folders.new": "Nouveau dossier",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Aucun dossier pour l'instant.",
   "folders.emptyFolder": "Vide",
   "folders.nameLabel": "Nom du dossier",
@@ -932,7 +932,6 @@ export const fr: Messages = {
   "tabs.number": "Onglet {value}",
   "tabs.arrangeNote":
     "Les numéros sont les raccourcis des onglets. Maintenez un site et faites-le glisser, ou utilisez les flèches, pour changer l'ordre.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Fermés récemment",
   "tabs.closedEmpty":
     "Les sites que vous fermez, ou que l'app ferme pour économiser la mémoire, restent ici jusqu'à la fermeture de l'app.",

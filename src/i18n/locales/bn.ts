@@ -479,11 +479,11 @@ export const bn: Messages = {
   "favorites.folderOpen": "ফোল্ডার {name}",
   "favorites.folderNone": "কোনো ফোল্ডার নয়",
   "favorites.folderManage": "ফোল্ডার পরিচালনা",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "ফোল্ডার",
   "folders.new": "নতুন ফোল্ডার",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "এখনও কোনো ফোল্ডার নেই।",
   "folders.emptyFolder": "খালি",
   "folders.nameLabel": "ফোল্ডারের নাম",
@@ -895,7 +895,6 @@ export const bn: Messages = {
   "tabs.number": "ট্যাব {value}",
   "tabs.arrangeNote":
     "সংখ্যাগুলো ট্যাবের শর্টকাট। ক্রম বদলাতে কোনো সাইট ধরে টানুন বা তীর ব্যবহার করুন।",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "সম্প্রতি বন্ধ করা",
   "tabs.closedEmpty":
     "আপনি যে সাইটগুলো বন্ধ করেন, বা মেমরি বাঁচাতে অ্যাপ যেগুলো বন্ধ করে, অ্যাপ বন্ধ না হওয়া পর্যন্ত এখানে থাকে।",

@@ -494,11 +494,11 @@ export const nl: Messages = {
   "favorites.folderOpen": "Map {name}",
   "favorites.folderNone": "Geen map",
   "favorites.folderManage": "Mappen beheren",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Mappen",
   "folders.new": "Nieuwe map",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Nog geen mappen.",
   "folders.emptyFolder": "Leeg",
   "folders.nameLabel": "Mapnaam",
@@ -918,7 +918,6 @@ export const nl: Messages = {
   "tabs.number": "Tabblad {value}",
   "tabs.arrangeNote":
     "De nummers zijn de sneltoetsen voor tabbladen. Houd een site ingedrukt en sleep, of gebruik de pijlen, om de volgorde te wijzigen.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Onlangs gesloten",
   "tabs.closedEmpty":
     "Sites die je sluit, of die de app sluit om geheugen te sparen, staan hier tot de app stopt.",

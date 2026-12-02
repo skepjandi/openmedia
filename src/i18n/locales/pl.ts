@@ -495,11 +495,11 @@ export const pl: Messages = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "Bez folderu",
   "favorites.folderManage": "Zarządzaj folderami",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Foldery",
   "folders.new": "Nowy folder",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Nie ma jeszcze folderów.",
   "folders.emptyFolder": "Pusty",
   "folders.nameLabel": "Nazwa folderu",
@@ -913,7 +913,6 @@ export const pl: Messages = {
   "tabs.number": "Karta {value}",
   "tabs.arrangeNote":
     "Numery to skróty kart. Przytrzymaj witrynę i przeciągnij lub użyj strzałek, aby zmienić kolejność.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Ostatnio zamknięte",
   "tabs.closedEmpty":
     "Strony, które zamkniesz lub które aplikacja zamknie, by oszczędzić pamięć, są tu do zamknięcia aplikacji.",

@@ -499,11 +499,11 @@ export const it: Messages = {
   "favorites.folderOpen": "Cartella {name}",
   "favorites.folderNone": "Nessuna cartella",
   "favorites.folderManage": "Gestisci cartelle",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Cartelle",
   "folders.new": "Nuova cartella",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Ancora nessuna cartella.",
   "folders.emptyFolder": "Vuota",
   "folders.nameLabel": "Nome della cartella",
@@ -921,7 +921,6 @@ export const it: Messages = {
   "tabs.number": "Scheda {value}",
   "tabs.arrangeNote":
     "I numeri sono le scorciatoie delle schede. Tieni premuto un sito e trascinalo, o usa le frecce, per cambiare l'ordine.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Chiusi di recente",
   "tabs.closedEmpty":
     "I siti che chiudi, o che l'app chiude per risparmiare memoria, restano qui finché l'app non viene chiusa.",

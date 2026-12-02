@@ -502,11 +502,11 @@ export const ta: Messages = {
   "favorites.folderOpen": "கோப்புறை {name}",
   "favorites.folderNone": "கோப்புறை இல்லை",
   "favorites.folderManage": "கோப்புறைகளை நிர்வகி",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "கோப்புறைகள்",
   "folders.new": "புதிய கோப்புறை",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "இன்னும் கோப்புறைகள் இல்லை.",
   "folders.emptyFolder": "காலி",
   "folders.nameLabel": "கோப்புறை பெயர்",
@@ -930,7 +930,6 @@ export const ta: Messages = {
   "tabs.number": "தாவல் {value}",
   "tabs.arrangeNote":
     "எண்கள் தாவல் குறுக்குவழிகள். வரிசையை மாற்ற தளத்தை அழுத்திப் பிடித்து இழுக்கவும், அல்லது அம்புகளைப் பயன்படுத்தவும்.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "சமீபத்தில் மூடியவை",
   "tabs.closedEmpty":
     "நீங்கள் மூடும் தளங்கள், அல்லது நினைவகத்தைச் சேமிக்க ஆப் மூடும் தளங்கள், ஆப் மூடப்படும் வரை இங்கே இருக்கும்.",

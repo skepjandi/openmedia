@@ -497,11 +497,11 @@ export const es: Messages = {
   "favorites.folderOpen": "Carpeta {name}",
   "favorites.folderNone": "Sin carpeta",
   "favorites.folderManage": "Gestionar carpetas",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Carpetas",
   "folders.new": "Nueva carpeta",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Aún no hay carpetas.",
   "folders.emptyFolder": "Vacía",
   "folders.nameLabel": "Nombre de la carpeta",
@@ -922,7 +922,6 @@ export const es: Messages = {
   "tabs.number": "Pestaña {value}",
   "tabs.arrangeNote":
     "Los números son los atajos de pestañas. Mantén pulsado un sitio y arrástralo, o usa las flechas, para cambiar el orden.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Cerrados recientemente",
   "tabs.closedEmpty":
     "Los sitios que cierras, o que la app cierra para ahorrar memoria, aparecen aquí hasta que se cierra la app.",

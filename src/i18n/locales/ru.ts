@@ -491,11 +491,11 @@ export const ru: Messages = {
   "favorites.folderOpen": "Папка {name}",
   "favorites.folderNone": "Без папки",
   "favorites.folderManage": "Управление папками",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Папки",
   "folders.new": "Новая папка",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Папок пока нет.",
   "folders.emptyFolder": "Пусто",
   "folders.nameLabel": "Название папки",
@@ -913,7 +913,6 @@ export const ru: Messages = {
   "tabs.number": "Вкладка {value}",
   "tabs.arrangeNote":
     "Номера — это горячие клавиши вкладок. Чтобы изменить порядок, удерживайте сайт и перетащите его или используйте стрелки.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Недавно закрытые",
   "tabs.closedEmpty":
     "Сайты, которые вы закрыли или которые приложение закрыло для экономии памяти, видны здесь до выхода из приложения.",

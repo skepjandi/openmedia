@@ -23,11 +23,6 @@ export function FavoritesSheet() {
       back
     >
       <FavoriteRows favorites={favorites} shown={favorites.map((_, index) => index)} />
-      {favorites.length > 1 && (
-        <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">
-          {t("favorites.groupNote")}
-        </p>
-      )}
     </Screen>
   );
 }
