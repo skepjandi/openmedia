@@ -459,6 +459,10 @@ export const fr: Messages = {
   "settings.startPageNote":
     "Ce que l'app ouvre au démarrage. Le changement s'applique au prochain lancement.",
 
+  "settings.commandBarMode": "La barre de commandes s'ouvre sur",
+  "settings.commandBarModeNote":
+    "Le type de saisie sélectionné à l'ouverture de la barre de commandes. Chat nécessite Pro ; sans Pro, la barre s'ouvre sur Auto.",
+
   "favorites.title": "Favoris",
   "favorites.note":
     "Gardez-en autant que vous voulez. Les {limit} premiers forment le menu d’accès rapide affiché en maintenant le bouton appuyé ; déplacez un favori vers le haut pour l’y placer.",

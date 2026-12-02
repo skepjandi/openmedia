@@ -441,6 +441,10 @@ export const ko: Messages = {
   "settings.startPageNote":
     "앱을 시작할 때 여는 페이지입니다. 변경 사항은 다음 실행부터 적용됩니다.",
 
+  "settings.commandBarMode": "명령 막대를 열 때 선택",
+  "settings.commandBarModeNote":
+    "명령 막대를 열 때 선택되어 있는 입력 유형입니다. 채팅은 Pro가 필요하며, Pro가 없으면 자동으로 열립니다.",
+
   "favorites.title": "즐겨찾기",
   "favorites.note":
     "원하는 만큼 담아 두세요. 처음 {limit}개는 버튼을 길게 누를 때 나오는 빠른 메뉴가 됩니다. 즐겨찾기를 위로 옮기면 그 자리에 들어갑니다.",

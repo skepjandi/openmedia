@@ -453,6 +453,10 @@ export const ro: Messages = {
   "settings.startPageNote":
     "Ce deschide aplicația la pornire. Schimbarea se aplică de la următoarea pornire.",
 
+  "settings.commandBarMode": "Bara de comenzi se deschide în",
+  "settings.commandBarModeNote":
+    "Tipul de intrare selectat când se deschide bara de comenzi. Chat necesită Pro; fără Pro, bara se deschide în Auto.",
+
   "favorites.title": "Favorite",
   "favorites.note":
     "Păstrează câte vrei. Primele {limit} formează meniul de acces rapid pe care îl obții ținând apăsat butonul; mută un favorit mai sus pentru a-l pune acolo.",

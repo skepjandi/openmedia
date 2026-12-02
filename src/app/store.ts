@@ -60,6 +60,7 @@ import {
   type SearchEngine,
   type SiteSettings,
   type SiteViewState,
+  type InputMode,
   type StartPage,
   type Theme,
   type ProfileInput,
@@ -391,6 +392,8 @@ export interface AppStore {
   setSearchEngine: (engine: SearchEngine) => Promise<void>;
   /** Picks what the app opens at launch. */
   setStartPage: (startPage: StartPage) => Promise<void>;
+  /** Picks what the command bar has selected when it opens. */
+  setCommandBarMode: (mode: InputMode) => Promise<void>;
   setAdBlock: (enabled: boolean) => Promise<void>;
   setBlockPopups: (enabled: boolean) => Promise<void>;
   setPreloadFavorites: (enabled: boolean) => Promise<void>;
@@ -1297,6 +1300,22 @@ export const useApp = create<AppStore>((set, get) => {
           state:
             current.state && previous !== undefined
               ? { ...current.state, searchEngine: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
+    setCommandBarMode: async (commandBarMode) => {
+      const previous = get().state?.commandBarMode;
+      set((current) => ({ state: current.state && { ...current.state, commandBarMode } }));
+      try {
+        await library.setCommandBarMode(commandBarMode);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, commandBarMode: previous }
               : current.state,
           error: appError(error),
         }));

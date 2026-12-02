@@ -446,6 +446,10 @@ export const cs: Messages = {
   "settings.startPageSearch": "Domovská stránka {engine}",
   "settings.startPageNote": "Co aplikace otevře při spuštění. Změna platí od příštího spuštění.",
 
+  "settings.commandBarMode": "Příkazový řádek se otevře v",
+  "settings.commandBarModeNote":
+    "Typ zadání vybraný při otevření příkazového řádku. Chat vyžaduje Pro; bez něj se řádek otevře v režimu Auto.",
+
   "favorites.title": "Oblíbené",
   "favorites.note":
     "Můžete mít, kolik chcete. Prvních {limit} tvoří nabídku rychlého přístupu, kterou zobrazíte podržením tlačítka; chcete-li oblíbenou stránku přidat do nabídky, posuňte ji nahoru.",

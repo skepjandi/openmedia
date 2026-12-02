@@ -95,6 +95,18 @@ impl SearchEngine {
     }
 }
 
+/// What the command bar has selected when it opens. Chat is the assistant, which is Pro: the
+/// shell opens in Auto instead while Pro is off, and the choice itself is kept.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CommandBarMode {
+    #[default]
+    Auto,
+    Link,
+    Search,
+    Chat,
+}
+
 /// What the app opens at launch.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -287,6 +299,8 @@ pub struct AppState {
     pub bookmark: Option<Bookmark>,
     /// What the app opens at launch.
     pub start_page: StartPage,
+    /// What the command bar has selected when it opens.
+    pub command_bar_mode: CommandBarMode,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -399,6 +413,9 @@ struct LibraryData {
     /// The last page until the user picks the search engine's home page.
     #[serde(default)]
     start_page: StartPage,
+    /// Auto until the user picks the mode the command bar opens in.
+    #[serde(default)]
+    command_bar_mode: CommandBarMode,
 }
 
 /// The user's favorites, page, theme and provider settings, persisted as one JSON file per
@@ -517,6 +534,7 @@ impl Library {
                 .clone()
                 .filter(|bookmark| parse_web_url(&bookmark.url).is_ok()),
             start_page: data.start_page,
+            command_bar_mode: data.command_bar_mode,
         })
     }
 
@@ -560,6 +578,12 @@ impl Library {
     pub fn set_start_page(&self, start_page: StartPage) -> Result<()> {
         let mut data = self.lock()?;
         data.start_page = start_page;
+        self.save(&data)
+    }
+
+    pub fn set_command_bar_mode(&self, mode: CommandBarMode) -> Result<()> {
+        let mut data = self.lock()?;
+        data.command_bar_mode = mode;
         self.save(&data)
     }
 
@@ -1314,6 +1338,7 @@ fn default_data() -> LibraryData {
         dark_sites: BTreeMap::new(),
         bookmark: None,
         start_page: StartPage::LastPage,
+        command_bar_mode: CommandBarMode::Auto,
         incognito_site_options: OptionChoices::new(),
         incognito_favorites: None,
         incognito_folders: Vec::new(),
@@ -1876,6 +1901,30 @@ mod tests {
         saved.as_object_mut().unwrap().remove("startPage");
         let data: LibraryData = serde_json::from_value(saved).unwrap();
         assert_eq!(data.start_page, StartPage::LastPage);
+    }
+
+    #[test]
+    fn the_command_bar_opens_in_auto_and_the_choice_persists() {
+        let (dir, library) = library();
+        assert_eq!(
+            library.state().unwrap().command_bar_mode,
+            CommandBarMode::Auto
+        );
+        library
+            .set_command_bar_mode(CommandBarMode::Search)
+            .unwrap();
+        assert_eq!(
+            reload(&dir).state().unwrap().command_bar_mode,
+            CommandBarMode::Search
+        );
+    }
+
+    #[test]
+    fn a_library_saved_before_the_command_bar_mode_opens_in_auto() {
+        let mut saved = serde_json::to_value(default_data()).unwrap();
+        saved.as_object_mut().unwrap().remove("commandBarMode");
+        let data: LibraryData = serde_json::from_value(saved).unwrap();
+        assert_eq!(data.command_bar_mode, CommandBarMode::Auto);
     }
 
     #[test]

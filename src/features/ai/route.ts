@@ -1,11 +1,10 @@
-import type { AiState, SearchEngine } from "../../shared/ipc";
+import type { AiState, InputMode, SearchEngine } from "../../shared/ipc";
 import { searchUrl } from "../../shared/searchEngines";
 import { normalizeWebUrl } from "../../shared/url";
 
 export const MAX_REQUEST_LENGTH = 400;
 
 /** What the user wants the bar to do with the text. `auto` decides from the text itself. */
-export type InputMode = "auto" | "link" | "search" | "chat";
 export const INPUT_MODES: readonly InputMode[] = ["auto", "link", "search", "chat"];
 
 export type Route =
@@ -28,6 +27,19 @@ export interface RouteContext {
   mode: InputMode;
   /** The engine a `search` route uses. */
   searchEngine: SearchEngine;
+}
+
+/**
+ * The mode the bar opens in: the one the user chose in Settings. Chat is the assistant, so
+ * without Pro it opens in Auto. In Auto, a site that already has a chat opens as that chat.
+ */
+export function openingMode(
+  preferred: InputMode,
+  context: { pro: boolean; siteHasChat: boolean },
+): InputMode {
+  if (preferred === "chat") return context.pro ? "chat" : "auto";
+  if (preferred === "auto" && context.siteHasChat) return "chat";
+  return preferred;
 }
 
 /** True when an active provider exists and has a key. */

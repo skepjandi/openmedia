@@ -445,6 +445,10 @@ export const hi: Messages = {
   "settings.startPageSearch": "{engine} का होम पेज",
   "settings.startPageNote": "ऐप शुरू होने पर क्या खोलता है। बदलाव अगली बार ऐप खोलने पर लागू होगा।",
 
+  "settings.commandBarMode": "कमांड बार इसमें खुलता है",
+  "settings.commandBarModeNote":
+    "कमांड बार खुलने पर चुना हुआ इनपुट का प्रकार। चैट के लिए Pro चाहिए; Pro के बिना बार ऑटो में खुलता है।",
+
   "favorites.title": "पसंदीदा",
   "favorites.note":
     "जितने चाहें रखें। पहले {limit} बटन दबाकर मिलने वाला त्वरित-पहुँच मेनू बनाते हैं; किसी पसंदीदा को ऊपर ले जाकर उसे वहाँ रखें।",

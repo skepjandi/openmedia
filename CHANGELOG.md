@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(settings): choose the mode the command bar opens in
+
+**Area:** `feat(settings)`
+
+**Change:** Settings > Browsing has a new "Command bar opens in" choice under Start page: Auto (the default, unchanged behavior), Link, Search or Chat. Stored in `library.json` as `commandBarMode` (`set_command_bar_mode`); a library saved before the setting opens in Auto. Chat is Pro: without Pro its row shows a crown and opens the paywall, and a saved Chat choice opens the bar in Auto until Pro is active. The bar now starts every opening from this mode instead of keeping the last one picked in it. Two new strings in all 29 locales, machine-drafted.
+
 ### docs(wiki): testing the macOS desktop build in a Tart VM
 
 **Area:** `docs(wiki)`

@@ -442,6 +442,10 @@ export const si: Messages = {
   "settings.startPageSearch": "{engine} මුල් පිටුව",
   "settings.startPageNote": "යෙදුම ආරම්භ වන විට විවෘත කරන දේ. වෙනස ඊළඟ ආරම්භයේ සිට ක්‍රියාත්මක වේ.",
 
+  "settings.commandBarMode": "විධාන තීරුව විවෘත වන්නේ",
+  "settings.commandBarModeNote":
+    "විධාන තීරුව විවෘත වන විට තෝරා ඇති ආදාන වර්ගය. චැට් සඳහා Pro අවශ්‍යයි; Pro නොමැති නම් තීරුව ස්වයං ලෙස විවෘත වේ.",
+
   "favorites.title": "ආදරණීය",
   "favorites.note":
     "ඔබට අවශ්‍ය තරම් තබාගන්න. පළමු {limit} යනු බොත්තය දිගු ඔබන විට ලැබෙන ඉක්මන් ප්‍රවේශ මෙනු වේ; ආදරණීයක් ඒ තුළට ඇති ලෙස ඉහළට ගමන් කරන්න.",

@@ -408,6 +408,10 @@ export const zhHans: Messages = {
   "settings.startPageSearch": "{engine} 主页",
   "settings.startPageNote": "应用启动时打开的页面。更改将在下次启动时生效。",
 
+  "settings.commandBarMode": "命令栏打开时的类型",
+  "settings.commandBarModeNote":
+    "打开命令栏时选中的输入类型。聊天需要 Pro；没有 Pro 时命令栏会以自动打开。",
+
   "favorites.title": "收藏",
   "favorites.note":
     "想存多少就存多少。前 {limit} 个会组成你长按按钮时出现的快捷菜单；把某个收藏上移即可放进这个菜单。",

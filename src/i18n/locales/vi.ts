@@ -442,6 +442,10 @@ export const vi: Messages = {
   "settings.startPageNote":
     "Trang ứng dụng mở khi khởi động. Thay đổi có hiệu lực từ lần mở tiếp theo.",
 
+  "settings.commandBarMode": "Thanh lệnh mở ở chế độ",
+  "settings.commandBarModeNote":
+    "Kiểu nhập được chọn khi thanh lệnh mở. Trò chuyện cần Pro; không có Pro, thanh sẽ mở ở chế độ Tự động.",
+
   "favorites.title": "Yêu thích",
   "favorites.note":
     "Thêm bao nhiêu cũng được. {limit} mục đầu là menu truy cập nhanh bạn mở bằng cách giữ nút; kéo một mục lên trên để đưa nó vào đó.",

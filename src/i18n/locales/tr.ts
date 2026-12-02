@@ -450,6 +450,10 @@ export const tr: Messages = {
   "settings.startPageNote":
     "Uygulamanın açılırken gösterdiği sayfa. Değişiklik bir sonraki açılışta geçerli olur.",
 
+  "settings.commandBarMode": "Komut çubuğu şununla açılır",
+  "settings.commandBarModeNote":
+    "Komut çubuğu açıldığında seçili olan giriş türü. Sohbet için Pro gerekir; Pro yoksa çubuk Otomatik ile açılır.",
+
   "favorites.title": "Favoriler",
   "favorites.note":
     "İstediğiniz kadar ekleyin. İlk {limit} tanesi, düğmeye basılı tuttuğunuzda açılan hızlı erişim menüsüdür; bir favoriyi yukarı taşıyarak oraya koyun.",

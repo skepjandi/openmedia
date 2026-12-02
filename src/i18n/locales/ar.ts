@@ -431,6 +431,10 @@ export const ar: Messages = {
   "settings.startPageSearch": "الصفحة الرئيسية لـ {engine}",
   "settings.startPageNote": "ما يفتحه التطبيق عند تشغيله. يسري التغيير من التشغيل التالي.",
 
+  "settings.commandBarMode": "يفتح شريط الأوامر على",
+  "settings.commandBarModeNote":
+    "نوع الإدخال المحدد عند فتح شريط الأوامر. الدردشة تتطلب Pro؛ وبدونه يفتح الشريط على تلقائي.",
+
   "favorites.title": "المفضلة",
   "favorites.note":
     "احتفظ بما تشاء. أول {limit} منها تشكّل قائمة الوصول السريع التي تظهر بالضغط المطول على الزر؛ ارفع أي مفضلة لتدخل إليها.",

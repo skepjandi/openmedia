@@ -450,6 +450,10 @@ export const sv: Messages = {
   "settings.startPageSearch": "Startsidan för {engine}",
   "settings.startPageNote": "Det appen öppnar när den startar. Ändringen gäller från nästa start.",
 
+  "settings.commandBarMode": "Kommandofältet öppnas i",
+  "settings.commandBarModeNote":
+    "Den inmatningstyp som är vald när kommandofältet öppnas. Chatt kräver Pro; utan Pro öppnas fältet i Auto.",
+
   "favorites.title": "Favoriter",
   "favorites.note":
     "Spara så många du vill. De första {limit} är snabbmenyn du får genom att hålla in knappen; flytta en favorit uppåt för att lägga den där.",

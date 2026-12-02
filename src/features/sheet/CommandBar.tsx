@@ -5,7 +5,7 @@ import { selectPage, selectQuickFavorites, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { displayHost, isFavoriteSite, toggleSiteFavorite } from "../../shared/favorites";
-import { siteView } from "../../shared/ipc";
+import { siteView, type InputMode } from "../../shared/ipc";
 import {
   ArrowIcon,
   BackIcon,
@@ -18,7 +18,7 @@ import {
 import { siteOf } from "../../shared/site";
 import { ChatPane } from "../ai/ChatPane";
 import { selectActiveChat, useChat } from "../ai/chatStore";
-import { INPUT_MODES, MAX_REQUEST_LENGTH, routeInput, type InputMode } from "../ai/route";
+import { INPUT_MODES, MAX_REQUEST_LENGTH, openingMode, routeInput } from "../ai/route";
 import { assistant as assistantIpc, type HubProposal } from "../ai/ipc";
 import { useEntitlementStore } from "../paywall/store";
 import { DEFAULT_SEARCH_ENGINE } from "../../shared/searchEngines";
@@ -37,6 +37,7 @@ export function CommandBar() {
   const openSearch = useApp((s) => s.openSearch);
   const isPro = useEntitlementStore((s) => s.status === "pro");
   const searchEngine = useApp((s) => s.state?.searchEngine ?? DEFAULT_SEARCH_ENGINE);
+  const preferredMode = useApp((s) => s.state?.commandBarMode ?? "auto");
   const incognito = useApp((s) => s.incognito.active);
   const favorites = useApp(selectQuickFavorites);
   const saveNormalFavorites = useApp((s) => s.saveFavorites);
@@ -53,7 +54,7 @@ export function CommandBar() {
   const desktop = useApp((s) => s.desktop);
   const [notice, setNotice] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
-  // The mode the user picked; `null` means automatic: a site that already has a chat is a chat.
+  // The mode the user picked since the bar opened; `null` means the one chosen in Settings.
   const [modeChoice, setModeChoice] = useState<InputMode | null>(null);
   // The bar's text lives in the store, so "Ask again" can hand the request back for editing.
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -75,7 +76,7 @@ export function CommandBar() {
   // A site that already has a chat opens the bar as a chat, so the next words continue it.
   const siteHasChat =
     (activeChat?.turns.length ?? 0) > 0 && activeChat?.domain === chatDomain && isPro;
-  const mode: InputMode = modeChoice ?? (siteHasChat ? "chat" : "auto");
+  const mode: InputMode = modeChoice ?? openingMode(preferredMode, { pro: isPro, siteHasChat });
   const chatVisible = !assistantIdle || (isPro && chatDomain !== null && mode === "chat");
 
   useEffect(() => {
@@ -86,11 +87,18 @@ export function CommandBar() {
     if (open && isPro) void loadChats();
   }, [open, isPro, loadChats]);
 
-  // A chat the user picked is shown whatever mode the bar was left in.
+  // Each opening starts from the mode chosen in Settings.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setModeChoice(null);
+  }
+
+  // A chat the user picked is shown whatever mode the bar opens in.
   const [seenResumed, setSeenResumed] = useState(resumedChats);
   if (seenResumed !== resumedChats) {
     setSeenResumed(resumedChats);
-    setModeChoice(null);
+    setModeChoice(isPro ? "chat" : null);
     setHistoryOpen(false);
   }
 

@@ -437,6 +437,10 @@ export const bn: Messages = {
   "settings.startPageSearch": "{engine}-এর হোম পেজ",
   "settings.startPageNote": "অ্যাপ চালু হলে যা খোলে। পরিবর্তনটি পরের বার চালু করলে কার্যকর হবে।",
 
+  "settings.commandBarMode": "কমান্ড বার খোলে",
+  "settings.commandBarModeNote":
+    "কমান্ড বার খোলার সময় নির্বাচিত ইনপুটের ধরন। চ্যাটের জন্য Pro লাগে; Pro ছাড়া বারটি স্বয়ংক্রিয়-এ খোলে।",
+
   "favorites.title": "পছন্দের তালিকা",
   "favorites.note":
     "যত খুশি রাখতে পারেন। বোতাম চেপে ধরলে যে দ্রুত অ্যাক্সেস মেনু পাবেন, তার প্রথম {limit}টি পছন্দ; কোনো পছন্দকে সেখানে রাখতে উপরে সরান।",

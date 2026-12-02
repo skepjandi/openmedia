@@ -449,6 +449,10 @@ export const ms: Messages = {
   "settings.startPageNote":
     "Perkara yang dibuka oleh apl apabila ia bermula. Perubahan berkuat kuasa pada pelancaran seterusnya.",
 
+  "settings.commandBarMode": "Bar arahan dibuka dalam",
+  "settings.commandBarModeNote":
+    "Jenis input yang dipilih apabila bar arahan dibuka. Sembang memerlukan Pro; tanpa Pro, bar dibuka dalam Auto.",
+
   "favorites.title": "Kegemaran",
   "favorites.note":
     "Simpan sebanyak mana yang anda suka. {limit} yang pertama ialah menu akses pantas yang anda dapat dengan menekan butang; naikkan kegemaran untuk memindahkannya ke sana.",

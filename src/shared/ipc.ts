@@ -127,6 +127,9 @@ export interface SiteDark {
 /** What the app opens at launch: the last page (else the first favorite), or the search engine's home page. */
 export type StartPage = "lastPage" | "searchHome";
 
+/** What the command bar's input type switch has selected: how typed text is routed. */
+export type InputMode = "auto" | "link" | "search" | "chat";
+
 export interface Favorite {
   id: string;
   name: string;
@@ -219,6 +222,8 @@ export interface AppState {
   darkSites: Record<string, SiteDark>;
   bookmark: Bookmark | null;
   startPage: StartPage;
+  /** What the command bar has selected when it opens; chat needs Pro, so Auto opens instead without it. */
+  commandBarMode: InputMode;
 }
 
 /** The page Rust already started loading at launch; the shell takes it over. */
@@ -680,6 +685,7 @@ export const library = {
   setSearchEngine: (engine: SearchEngine) => command("set_search_engine", { engine }),
   /** Applies from the next launch; see `start_url` in Rust. */
   setStartPage: (startPage: StartPage) => command("set_start_page", { startPage }),
+  setCommandBarMode: (mode: InputMode) => command("set_command_bar_mode", { mode }),
   /** Persists the choice and reloads the open page under it; see `set_ad_block` in Rust. */
   setAdBlock: (enabled: boolean) => command("set_ad_block", { enabled }),
   /** Persists the choice; pages opened afterwards use it. */

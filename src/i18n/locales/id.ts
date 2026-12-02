@@ -445,6 +445,10 @@ export const id: Messages = {
   "settings.startPageNote":
     "Yang dibuka aplikasi saat dimulai. Perubahan berlaku mulai peluncuran berikutnya.",
 
+  "settings.commandBarMode": "Bilah perintah terbuka di",
+  "settings.commandBarModeNote":
+    "Jenis input yang dipilih saat bilah perintah dibuka. Obrolan memerlukan Pro; tanpa Pro, bilah terbuka di Otomatis.",
+
   "favorites.title": "Favorit",
   "favorites.note":
     "Simpan sebanyak yang Anda suka. {limit} pertama adalah menu akses cepat yang muncul saat menahan tombol; naikkan sebuah favorit untuk memindahkannya ke sana.",
