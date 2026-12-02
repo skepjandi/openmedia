@@ -1,14 +1,19 @@
 import type { DetectedBrowser, FolderChoice } from "../../shared/ipc";
 
+export type FolderSection = "hidden" | "collapsed" | "open";
+
 /**
- * The browsers to offer by folder: every one the app cannot read directly. A browser the app
- * detected has its own button, but one it cannot reach (macOS keeps Chrome's and Firefox's
- * folders behind a permission even when others are found) still needs the picker.
+ * How the "choose a browser's folder" section shows. Every browser stays on offer, detected or
+ * not: detection only checks that a folder exists, and the system may still refuse to let the app
+ * read inside it (Safari's files, Chrome's or Firefox's folders behind a permission). The section
+ * opens when nothing was detected or a direct read failed, and stays a collapsed fallback
+ * otherwise.
  */
-export function folderChoicesToOffer(
+export function folderSection(
   detected: readonly DetectedBrowser[],
   choices: readonly FolderChoice[],
-): FolderChoice[] {
-  const direct = new Set(detected.map((browser) => browser.id));
-  return choices.filter((choice) => !direct.has(choice.id));
+  directReadFailed: boolean,
+): FolderSection {
+  if (choices.length === 0) return "hidden";
+  return detected.length === 0 || directReadFailed ? "open" : "collapsed";
 }

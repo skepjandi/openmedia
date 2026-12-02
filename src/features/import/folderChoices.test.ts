@@ -1,31 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { DetectedBrowser, FolderChoice } from "../../shared/ipc";
-import { folderChoicesToOffer } from "./folderChoices";
+import { folderSection } from "./folderChoices";
 
-const choice = (id: string): FolderChoice => ({ id, name: id, hint: `~/${id}` });
-const detected = (id: string): DetectedBrowser => ({
-  id,
-  name: id,
-  profiles: [{ id: "Default", name: "Default" }],
-});
-const all = ["chrome", "chromium", "firefox", "safari"].map(choice);
+const choices: FolderChoice[] = [{ id: "safari", name: "Safari", hint: "~/Library/Safari" }];
+const detected: DetectedBrowser[] = [
+  { id: "safari", name: "Safari", profiles: [{ id: "default", name: "Safari" }] },
+];
 
-describe("folderChoicesToOffer", () => {
-  it("offers every browser when none was detected", () => {
-    expect(folderChoicesToOffer([], all).map((c) => c.id)).toEqual([
-      "chrome",
-      "chromium",
-      "firefox",
-      "safari",
-    ]);
+describe("folderSection", () => {
+  it("is open when no browser was detected", () => {
+    expect(folderSection([], choices, false)).toBe("open");
   });
 
-  it("still offers the browsers that were not detected when others were", () => {
-    const offered = folderChoicesToOffer([detected("chromium"), detected("safari")], all);
-    expect(offered.map((c) => c.id)).toEqual(["chrome", "firefox"]);
+  it("stays available, collapsed, when browsers were detected", () => {
+    expect(folderSection(detected, choices, false)).toBe("collapsed");
   });
 
-  it("offers nothing where the system lists no folders", () => {
-    expect(folderChoicesToOffer([detected("chromium")], [])).toEqual([]);
+  it("opens when reading a detected browser failed", () => {
+    expect(folderSection(detected, choices, true)).toBe("open");
+  });
+
+  it("is hidden where the system lists no folders", () => {
+    expect(folderSection(detected, [], true)).toBe("hidden");
   });
 });
