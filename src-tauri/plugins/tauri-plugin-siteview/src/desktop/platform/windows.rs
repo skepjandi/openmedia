@@ -280,35 +280,47 @@ unsafe fn print_window(window: HWND) -> std::result::Result<Vec<u8>, String> {
         let screen = GetDC(None);
         let memory = CreateCompatibleDC(Some(screen));
         let bitmap = CreateCompatibleBitmap(screen, width, height);
-        let previous = SelectObject(memory, bitmap.into());
-        let printed =
-            PrintWindow(window, memory, PRINT_WINDOW_FLAGS(PW_RENDERFULLCONTENT)).as_bool();
-        let mut info = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER {
-                biSize: size_of::<BITMAPINFOHEADER>() as u32,
-                biWidth: width,
-                biHeight: -height,
-                biPlanes: 1,
-                biBitCount: 32,
-                biCompression: BI_RGB.0,
+        let copied = if screen.is_invalid() || memory.is_invalid() || bitmap.is_invalid() {
+            false
+        } else {
+            let previous = SelectObject(memory, bitmap.into());
+            let printed =
+                PrintWindow(window, memory, PRINT_WINDOW_FLAGS(PW_RENDERFULLCONTENT)).as_bool();
+            // `GetDIBits` refuses a bitmap that is selected into a device context.
+            SelectObject(memory, previous);
+            let mut info = BITMAPINFO {
+                bmiHeader: BITMAPINFOHEADER {
+                    biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                    biWidth: width,
+                    biHeight: -height,
+                    biPlanes: 1,
+                    biBitCount: 32,
+                    biCompression: BI_RGB.0,
+                    ..Default::default()
+                },
                 ..Default::default()
-            },
-            ..Default::default()
+            };
+            let rows_copied = GetDIBits(
+                memory,
+                bitmap,
+                0,
+                rows,
+                Some(pixels.as_mut_ptr().cast()),
+                &mut info,
+                DIB_RGB_COLORS,
+            );
+            printed && rows_copied != 0
         };
-        let copied = GetDIBits(
-            memory,
-            bitmap,
-            0,
-            rows,
-            Some(pixels.as_mut_ptr().cast()),
-            &mut info,
-            DIB_RGB_COLORS,
-        );
-        SelectObject(memory, previous);
-        let _ = DeleteObject(bitmap.into());
-        let _ = DeleteDC(memory);
-        ReleaseDC(None, screen);
-        printed && copied != 0
+        if !bitmap.is_invalid() {
+            let _ = DeleteObject(bitmap.into());
+        }
+        if !memory.is_invalid() {
+            let _ = DeleteDC(memory);
+        }
+        if !screen.is_invalid() {
+            ReleaseDC(None, screen);
+        }
+        copied
     };
     if !printed {
         return Err("the page could not be printed".into());
