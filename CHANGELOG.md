@@ -18,6 +18,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Tapping the button several times in a row showed the old gray circle for a frame or two each time the command bar opened again. Found with 10 taps in under 2 seconds, frame captures and a trace of the native side: (1) the picture of the page was taken anew at every press, and an overlay opening meanwhile waited behind it with the page still shown; a picture taken at a press or left by an overlay that just closed is now reused for 700 ms. (2) The page was shown again at the end of an overlay's closing while a tap was already opening the next one; it now stays hidden then. (3) The command bar's dimming appeared at once; on desktop it now fades in after 50 ms, by which time the page is hidden. Re-run on the PC: 10-tap bursts, mixed taps and holds, single taps, single holds: no gray circle.
 
+### fix(deps): cross-spawn and cookie updated for two security advisories
+
+**Area:** `fix(deps)`
+
+**Change:** `cross-spawn` 7.0.6 to 7.1.2 (a development tool that runs the linter; Windows batch-file command injection) and `cookie` 0.18.2 to 0.18.3 (private cookie nonces can repeat in forked processes; used by Tauri). The `glib` advisory stays: its fix is in gtk-rs 0.20, while Tauri's Linux stack uses 0.18 and has no newer release; OpenMedia does not use the affected `VariantStrIter`.
+
 ### fix(fab): the hold animation on Windows (stray ring and dash, hard shadow, black focus ring)
 
 **Area:** `fix(fab)`
