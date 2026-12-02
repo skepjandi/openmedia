@@ -468,11 +468,11 @@ export const th: Messages = {
   "favorites.folderOpen": "โฟลเดอร์ {name}",
   "favorites.folderNone": "ไม่มีโฟลเดอร์",
   "favorites.folderManage": "จัดการโฟลเดอร์",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "โฟลเดอร์",
   "folders.new": "โฟลเดอร์ใหม่",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "ยังไม่มีโฟลเดอร์",
   "folders.emptyFolder": "ว่าง",
   "folders.nameLabel": "ชื่อโฟลเดอร์",
@@ -870,7 +870,6 @@ export const th: Messages = {
   "tabs.number": "แท็บ {value}",
   "tabs.arrangeNote":
     "ตัวเลขคือคีย์ลัดของแท็บ กดค้างที่เว็บไซต์แล้วลาก หรือใช้ปุ่มลูกศรเพื่อเปลี่ยนลำดับ",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "ปิดล่าสุด",
   "tabs.closedEmpty":
     "เว็บไซต์ที่คุณปิด หรือที่แอปปิดเพื่อประหยัดหน่วยความจำ จะแสดงที่นี่จนกว่าแอปจะปิด",

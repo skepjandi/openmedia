@@ -489,11 +489,11 @@ export const cs: Messages = {
   "favorites.folderOpen": "Složka {name}",
   "favorites.folderNone": "Bez složky",
   "favorites.folderManage": "Spravovat složky",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Složky",
   "folders.new": "Nová složka",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Zatím žádné složky.",
   "folders.emptyFolder": "Prázdná",
   "folders.nameLabel": "Název složky",
@@ -906,7 +906,6 @@ export const cs: Messages = {
   "tabs.number": "Karta {value}",
   "tabs.arrangeNote":
     "Čísla odpovídají zkratkám karet. Pořadí změníte podržením a přetažením webu nebo šipkami.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Nedávno zavřené",
   "tabs.closedEmpty":
     "Weby, které zavřete nebo které aplikace zavře kvůli paměti, jsou tu, dokud aplikaci neukončíte.",

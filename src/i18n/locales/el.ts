@@ -501,11 +501,11 @@ export const el: Messages = {
   "favorites.folderOpen": "Φάκελος {name}",
   "favorites.folderNone": "Χωρίς φάκελο",
   "favorites.folderManage": "Διαχείριση φακέλων",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Φάκελοι",
   "folders.new": "Νέος φάκελος",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Δεν υπάρχουν φάκελοι ακόμη.",
   "folders.emptyFolder": "Κενός",
   "folders.nameLabel": "Όνομα φακέλου",
@@ -927,7 +927,6 @@ export const el: Messages = {
   "tabs.number": "Καρτέλα {value}",
   "tabs.arrangeNote":
     "Οι αριθμοί είναι οι συντομεύσεις καρτελών. Κρατήστε πατημένο έναν ιστότοπο και σύρετέ τον ή χρησιμοποιήστε τα βέλη για να αλλάξετε τη σειρά.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Έκλεισαν πρόσφατα",
   "tabs.closedEmpty":
     "Οι ιστότοποι που κλείνετε, ή που κλείνει η εφαρμογή για εξοικονόμηση μνήμης, εμφανίζονται εδώ μέχρι να κλείσει η εφαρμογή.",

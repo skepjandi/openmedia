@@ -487,11 +487,11 @@ export const id: Messages = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "Tanpa folder",
   "favorites.folderManage": "Kelola folder",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Folder",
   "folders.new": "Folder baru",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Belum ada folder.",
   "folders.emptyFolder": "Kosong",
   "folders.nameLabel": "Nama folder",
@@ -909,7 +909,6 @@ export const id: Messages = {
   "tabs.number": "Tab {value}",
   "tabs.arrangeNote":
     "Angka adalah pintasan tab. Tahan lalu seret situs, atau pakai tanda panah, untuk mengubah urutan.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Baru ditutup",
   "tabs.closedEmpty":
     "Situs yang Anda tutup, atau yang ditutup aplikasi untuk menghemat memori, tercantum di sini sampai aplikasi ditutup.",

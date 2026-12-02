@@ -496,11 +496,11 @@ export const pt: Messages = {
   "favorites.folderOpen": "Pasta {name}",
   "favorites.folderNone": "Sem pasta",
   "favorites.folderManage": "Gerir pastas",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Pastas",
   "folders.new": "Nova pasta",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Ainda não há pastas.",
   "folders.emptyFolder": "Vazia",
   "folders.nameLabel": "Nome da pasta",
@@ -915,7 +915,6 @@ export const pt: Messages = {
   "tabs.number": "Aba {value}",
   "tabs.arrangeNote":
     "Os números são os atalhos das abas. Mantenha um site pressionado e arraste, ou use as setas, para mudar a ordem.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Fechados recentemente",
   "tabs.closedEmpty":
     "Os sites que você fecha, ou que o app fecha para poupar memória, ficam aqui até o app ser fechado.",

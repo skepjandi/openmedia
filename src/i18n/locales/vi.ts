@@ -484,11 +484,11 @@ export const vi: Messages = {
   "favorites.folderOpen": "Thư mục {name}",
   "favorites.folderNone": "Không có thư mục",
   "favorites.folderManage": "Quản lý thư mục",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Thư mục",
   "folders.new": "Thư mục mới",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Chưa có thư mục nào.",
   "folders.emptyFolder": "Trống",
   "folders.nameLabel": "Tên thư mục",
@@ -900,7 +900,6 @@ export const vi: Messages = {
   "tabs.number": "Thẻ {value}",
   "tabs.arrangeNote":
     "Các số là phím tắt của thẻ. Nhấn giữ một trang rồi kéo, hoặc dùng mũi tên, để đổi thứ tự.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Đã đóng gần đây",
   "tabs.closedEmpty":
     "Các trang bạn đóng, hoặc ứng dụng đóng để tiết kiệm bộ nhớ, được liệt kê ở đây cho đến khi thoát ứng dụng.",

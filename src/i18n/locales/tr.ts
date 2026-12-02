@@ -492,11 +492,11 @@ export const tr: Messages = {
   "favorites.folderOpen": "Klasör {name}",
   "favorites.folderNone": "Klasör yok",
   "favorites.folderManage": "Klasörleri yönet",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Klasörler",
   "folders.new": "Yeni klasör",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Henüz klasör yok.",
   "folders.emptyFolder": "Boş",
   "folders.nameLabel": "Klasör adı",
@@ -910,7 +910,6 @@ export const tr: Messages = {
   "tabs.number": "Sekme {value}",
   "tabs.arrangeNote":
     "Numaralar sekme kısayollarıdır. Sırayı değiştirmek için bir siteye basılı tutup sürükleyin ya da okları kullanın.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Son kapatılanlar",
   "tabs.closedEmpty":
     "Kapattığınız ya da uygulamanın bellek kazanmak için kapattığı siteler, uygulama kapanana kadar burada listelenir.",

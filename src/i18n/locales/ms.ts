@@ -491,11 +491,11 @@ export const ms: Messages = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "Tiada folder",
   "favorites.folderManage": "Urus folder",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Folder",
   "folders.new": "Folder baharu",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "Belum ada folder.",
   "folders.emptyFolder": "Kosong",
   "folders.nameLabel": "Nama folder",
@@ -913,7 +913,6 @@ export const ms: Messages = {
   "tabs.number": "Tab {value}",
   "tabs.arrangeNote":
     "Nombor ialah pintasan tab. Tekan lama dan seret laman, atau gunakan anak panah, untuk menukar susunan.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Baru ditutup",
   "tabs.closedEmpty":
     "Laman yang anda tutup, atau yang ditutup oleh apl untuk menjimatkan memori, disenaraikan di sini sehingga apl ditutup.",

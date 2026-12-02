@@ -472,11 +472,11 @@ export const ar: Messages = {
   "favorites.folderOpen": "المجلد {name}",
   "favorites.folderNone": "بدون مجلد",
   "favorites.folderManage": "إدارة المجلدات",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "المجلدات",
   "folders.new": "مجلد جديد",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "لا توجد مجلدات بعد.",
   "folders.emptyFolder": "فارغ",
   "folders.nameLabel": "اسم المجلد",
@@ -874,7 +874,6 @@ export const ar: Messages = {
   "tabs.number": "علامة التبويب {value}",
   "tabs.arrangeNote":
     "الأرقام هي اختصارات علامات التبويب. اضغط مطولًا على موقع واسحبه، أو استخدم الأسهم، لتغيير الترتيب.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "المغلقة مؤخرًا",
   "tabs.closedEmpty":
     "المواقع التي تغلقها، أو التي يغلقها التطبيق لتوفير الذاكرة، تظهر هنا حتى يُغلق التطبيق.",

@@ -488,11 +488,11 @@ export const en = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "No folder",
   "favorites.folderManage": "Manage folders",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Folders",
   "folders.new": "New folder",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "No folders yet.",
   "folders.emptyFolder": "Empty",
   "folders.nameLabel": "Folder name",
@@ -901,7 +901,6 @@ export const en = {
   "tabs.number": "Tab {value}",
   "tabs.arrangeNote":
     "The numbers are the tab shortcuts. Hold a site and drag, or use the arrows, to change the order.",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Recently closed",
   "tabs.closedEmpty":
     "Sites you close, or that the app closes to save memory, are listed here until the app quits.",

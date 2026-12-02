@@ -485,11 +485,11 @@ export const ja: Messages = {
   "favorites.folderOpen": "フォルダ {name}",
   "favorites.folderNone": "フォルダなし",
   "favorites.folderManage": "フォルダを管理",
-  "favorites.groupNote":
-    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "フォルダ",
   "folders.new": "新しいフォルダ",
   "folders.defaultName": "Folder",
+  "folders.addToTitle": "Add {name} to a folder",
+  "folders.add": "Add",
   "folders.empty": "フォルダはまだありません。",
   "folders.emptyFolder": "空",
   "folders.nameLabel": "フォルダ名",
@@ -900,7 +900,6 @@ export const ja: Messages = {
   "tabs.number": "タブ {value}",
   "tabs.arrangeNote":
     "番号はタブのショートカットです。サイトを長押ししてドラッグするか、矢印で順番を変えられます。",
-  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "最近閉じたサイト",
   "tabs.closedEmpty":
     "閉じたサイトや、メモリ節約のためにアプリが閉じたサイトは、アプリを終了するまでここに表示されます。",

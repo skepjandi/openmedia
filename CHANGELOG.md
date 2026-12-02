@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(tabs): an Add to folder button instead of dragging sites onto each other
+
+**Area:** `fix(tabs)`
+
+**Change:** Dragging a site onto another to make a folder (#412) was unreliable and is removed, together with its hold-and-drag code. Every open tab and every favorite on the Tabs and Favorites screens now has a folder button that opens "Add to folder": pick an existing folder, type a name to start a new one (it proposes "Folder", "Folder 2", ...), or, for a favorite already in a folder, choose "No folder". An open tab filed this way becomes a favorite at its site with the page as its landing page. Tabs reorder with the arrows or by holding and dragging, as before #412. Two new strings in all 29 locales, English for now. Not driven on a device: the dialog and its buttons are checked by type, lint and logic tests (`fileInFolder`) only. PR #413.
+
 ### fix(fab): no titles beside the fan buttons
 
 **Area:** `fix(fab)`
