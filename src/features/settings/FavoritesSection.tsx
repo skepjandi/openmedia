@@ -434,7 +434,7 @@ function FavoriteEditor({
           { value: "", label: t("favorites.folderNone") },
           ...folders.map((entry) => ({
             value: entry.name,
-            label: entry.icon ? `${entry.icon} ${entry.name}` : entry.name,
+            label: entry.name,
           })),
         ]}
         onChange={(next) => {

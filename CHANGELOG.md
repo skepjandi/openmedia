@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(tabs): a Manage folders button on the Tabs page, and folder icons no longer print their name
+
+**Area:** `fix(tabs)`
+
+**Change:** The Tabs page has a *Manage folders* button under Quick access that opens the folders page (Back returns to Tabs; from Settings it still returns to Settings). A folder's icon is stored as a glyph name, so a folder with a chosen icon showed that name in front of its own ("money Work") in the Add to folder dialog and in the favorite editor's Folder picker. The dialog now draws the folder's tile, as the Tabs list does, and the picker shows the folder's name alone. Checked by type, lint and tests only, not on a device.
+
 ### fix(tabs): an Add to folder button instead of dragging sites onto each other
 
 **Area:** `fix(tabs)`
