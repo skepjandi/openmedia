@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### docs(readme): install from Scoop, apt and Flatpak
+
+**Area:** `docs(readme)`
+
+**Change:** The README lists the package managers OpenMedia is published through: a Scoop bucket (`skepjandi/scoop-openmedia`, updated by a workflow that checks for releases), a signed apt repository and a Flatpak repository (`skepjandi/openmedia-packages`, rebuilt from each release; both were installed from the published site in CI, and the Flatpak ran for 20 s under Xvfb). A winget submission is open in `microsoft/winget-pkgs` and not yet merged. Flathub is not used: it builds from source, and these repackage the release `.deb`.
+
 ### fix(fab): no gray circle for a second after the hold on Windows
 
 **Area:** `fix(fab)`
