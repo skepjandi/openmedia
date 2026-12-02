@@ -73,6 +73,9 @@ const BACKDROP_SETTLE: Duration = Duration::from_millis(60);
 /// fades out over the picture (200 ms and a frame).
 const BACKDROP_RELEASE: Duration = Duration::from_millis(260);
 /// How long a picture taken at a press stays on the shell when no overlay opens.
+/// How long a picture left by a closed overlay is as good as a new one: a press that comes right
+/// after the close opens its overlay over it, where a new picture would arrive too late.
+const KEPT_FRESH: Duration = Duration::from_millis(700);
 const PRECAPTURE_HOLD: Duration = Duration::from_millis(1500);
 /// A page that has not finished loading is still shown after this long.
 const PAINT_FALLBACK: Duration = Duration::from_millis(1500);
@@ -154,6 +157,12 @@ struct State<R: Runtime> {
     panes: Vec<Pane>,
     /// True while the shell shows pictures of the pages that an overlay hides (`Clearance::Cut`).
     backdrop: bool,
+    /// When the pictures on the shell were left by an overlay that closed, not taken at a press:
+    /// the page may have changed since, so an overlay opened without a press, a moment later than
+    /// `KEPT_FRESH`, takes new ones.
+    backdrop_kept: Option<Instant>,
+    /// When the pictures held for a coming overlay are taken away if none opened; see `precapture`.
+    backdrop_until: Option<Instant>,
     /// Whether an overlay was open when the views were last placed (`sync_views`).
     overlay: bool,
 }
@@ -315,6 +324,8 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
             covered: false,
             panes: Vec::new(),
             backdrop: false,
+            backdrop_kept: None,
+            backdrop_until: None,
             overlay: false,
         }),
         labels: AtomicU64::new(0),
@@ -681,11 +692,12 @@ impl<R: Runtime> Inner<R> {
     }
 
     /// Takes the pictures of the pages in front before an overlay asks for them, and keeps them on
-    /// the shell for `PRECAPTURE_HOLD`, or until an overlay opens and closes. The overlay then
-    /// finds them ready: the shell paints its dimming over a picture of the page instead of over
-    /// nothing, and the controls stay where they are. Does nothing while an overlay is open.
+    /// the shell for `PRECAPTURE_HOLD` (`expire_backdrop` takes them away), or until an overlay
+    /// opens and closes. The overlay then finds them ready: the shell paints its dimming over a
+    /// picture of the page instead of over nothing, and the controls stay where they are. Does
+    /// nothing while an overlay is open.
     fn precapture(&self) {
-        let taken = {
+        {
             let _serial = self
                 .sync_gate
                 .lock()
@@ -693,7 +705,6 @@ impl<R: Runtime> Inner<R> {
             let (pages, regions) = {
                 let state = self.state();
                 let open = state.covered
-                    || state.backdrop
                     || state
                         .rect
                         .and_then(layout::usable)
@@ -706,7 +717,7 @@ impl<R: Runtime> Inner<R> {
                 (pages, state.regions.clone())
             };
             self.precapturing.store(false, Ordering::SeqCst);
-            if pages.is_empty() {
+            if pages.is_empty() || self.picture_is_fresh() {
                 return;
             }
             // An overlay that finds no picture takes its own, so a press whose picture failed
@@ -718,21 +729,43 @@ impl<R: Runtime> Inner<R> {
                 let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
                 return;
             }
-            self.state().backdrop = true;
-            true
-        };
-        if taken {
-            std::thread::sleep(PRECAPTURE_HOLD);
-            let _serial = self
-                .sync_gate
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
             let mut state = self.state();
-            if state.backdrop && !state.overlay {
-                state.backdrop = false;
-                drop(state);
-                let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
-            }
+            state.backdrop = true;
+            state.backdrop_kept = None;
+            state.backdrop_until = Some(Instant::now() + PRECAPTURE_HOLD);
+        }
+    }
+
+    /// Whether the pictures on the shell are less than `KEPT_FRESH` old: taken at a press or left by
+    /// an overlay that just closed. Taking new ones holds the sync gate for a capture, and an overlay
+    /// that opens meanwhile waits behind it with the page still shown, where its dimming reaches
+    /// through the controls' holes as a gray disc: a quick second tap, a moment after the first.
+    fn picture_is_fresh(&self) -> bool {
+        let state = self.state();
+        state.backdrop
+            && state.backdrop_until.is_some_and(|until| {
+                PRECAPTURE_HOLD.saturating_sub(until.saturating_duration_since(Instant::now()))
+                    < KEPT_FRESH
+            })
+    }
+
+    /// Takes away pictures held for an overlay that did not open (or whose hold ran out after it
+    /// closed), once their time is up.
+    fn expire_backdrop(&self) {
+        let _serial = self
+            .sync_gate
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let mut state = self.state();
+        let due = state
+            .backdrop_until
+            .is_some_and(|until| until <= Instant::now());
+        if due && !state.overlay {
+            state.backdrop = false;
+            state.backdrop_kept = None;
+            state.backdrop_until = None;
+            drop(state);
+            let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
         }
     }
 
@@ -790,7 +823,7 @@ impl<R: Runtime> Inner<R> {
             .sync_gate
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let (rect, regions, overlay, covered, views, active, backdrop) = {
+        let (rect, regions, overlay, covered, views, active, backdrop, kept, was_open) = {
             let state = self.state();
             let rect = state.rect.and_then(layout::usable);
             let overlay = rect.is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
@@ -817,6 +850,8 @@ impl<R: Runtime> Inner<R> {
                 views,
                 state.active.clone(),
                 state.backdrop,
+                state.backdrop_kept,
+                state.overlay,
             )
         };
         self.settle_media();
@@ -834,7 +869,11 @@ impl<R: Runtime> Inner<R> {
             .iter()
             .map(|view| view.window.and_then(layout::usable).or(rect))
             .collect();
-        if backdrop_wanted && !backdrop {
+        // A picture left by the last overlay is trusted only when a press is about to take a new one
+        // (it replaces the old on the shell); an overlay with no press in front of it takes its own.
+        let stale = kept.is_some_and(|at| at.elapsed() >= KEPT_FRESH)
+            && !self.precapturing.load(Ordering::SeqCst);
+        if backdrop_wanted && (!backdrop || stale) {
             // The shell paints the overlay's dimming under the page, and a hole showed it as a gray
             // disc over the still-visible page until the picture was taken. With the holes closed
             // the page covers the controls for that moment instead.
@@ -852,6 +891,28 @@ impl<R: Runtime> Inner<R> {
             // The overlay's dimming fades out over the picture. The page stays hidden until it has:
             // shown at once, it left the fade visible through the controls' holes as a gray disc.
             std::thread::sleep(BACKDROP_RELEASE);
+            // A press that opened an overlay again while this waited has its dimming on the shell
+            // already, and a page shown now would let it through the controls' holes as a gray
+            // disc until the sync that follows hides the page again. So the pages stay hidden, and
+            // the state is that of an open overlay over the picture it never lost.
+            let reopened = platform::PRECAPTURE && was_open && {
+                let state = self.state();
+                state
+                    .rect
+                    .and_then(layout::usable)
+                    .is_some_and(|rect| layout::overlay_open(&rect, &state.regions))
+            };
+            if reopened {
+                {
+                    let mut state = self.state();
+                    state.backdrop = true;
+                    state.backdrop_kept = None;
+                    state.backdrop_until = None;
+                    state.overlay = true;
+                }
+                self.focus(MAIN_WINDOW);
+                return;
+            }
         }
         let mut front = None;
         for (view, target) in views.iter().zip(targets) {
@@ -878,13 +939,21 @@ impl<R: Runtime> Inner<R> {
                 front = Some(view.webview.label().to_owned());
             }
         }
-        if backdrop && !backdrop_wanted {
+        // Windows: the pictures stay on the shell a while after the overlay closed, as after a press.
+        // Another press right away then finds one under the overlay's dimming, where waiting for a
+        // new one (taken after this sync) showed the dimming through the controls' holes as a
+        // gray disc.
+        let keep =
+            platform::PRECAPTURE && was_open && backdrop && !backdrop_wanted && !shell_in_front;
+        if backdrop && !backdrop_wanted && !keep {
             std::thread::sleep(BACKDROP_SETTLE);
             let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
         }
         {
             let mut state = self.state();
-            state.backdrop = backdrop_wanted;
+            state.backdrop = backdrop_wanted || keep;
+            state.backdrop_kept = keep.then(Instant::now);
+            state.backdrop_until = keep.then(|| Instant::now() + PRECAPTURE_HOLD);
             state.overlay = overlay;
         }
         let focus = match front {
@@ -1225,6 +1294,7 @@ impl<R: Runtime> Inner<R> {
     }
 
     fn poll(&self, probe_playing: bool) {
+        self.expire_backdrop();
         self.follow_window();
         self.follow_keyboard();
         if probe_playing {

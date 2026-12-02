@@ -230,7 +230,7 @@ export function CommandBar() {
     <div
       data-hit={open ? "" : undefined}
       onPointerDown={closeSheet}
-      className={`fixed inset-0 z-40 ${open ? "desktop:bg-black/35" : "pointer-events-none"}`}
+      className={`fixed inset-0 z-40 desktop:transition-colors desktop:duration-150 ${open ? "desktop:bg-black/35 desktop:delay-50" : "pointer-events-none desktop:bg-black/0"}`}
     >
       <section
         ref={barRef}
