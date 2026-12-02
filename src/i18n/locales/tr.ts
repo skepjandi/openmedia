@@ -72,6 +72,15 @@ export const tr: Messages = {
     "Ya da başka bir tarayıcıdan dışa aktardığınız dosyaları seçin: yer imleri (HTML), geçmiş ve parolalar (CSV).",
   "import.locked":
     "Tarayıcınız {count} kayıtlı parolayı kilitli tuttuğu için okunamadı. Aktarmak için tarayıcının parola ayarlarından dışa aktarın ve aşağıdan dosyayı seçin.",
+  "import.folderTitle": "Tarayıcınızın klasörünü seçin",
+  "import.folderSteps":
+    "1. Aşağıdan tarayıcınıza dokunun. 2. Klasöründe bir pencere açılır: Aç'ı (veya Seç'i) tıklayın. Klasör bu cihazda okunur ve hiçbir yere gönderilmez.",
+  "import.folderMissing":
+    "Pencere başka bir yerde mi açıldı? Mac'te ⌘⇧G tuşlarına basın, Windows'ta adres çubuğunu tıklayın, Linux'ta Ctrl+L tuşlarına basın, yukarıda gösterilen yolu yapıştırıp Return tuşuna basın. Mac'te gizli klasörleri göstermek için ⌘⇧. tuşlarına basın.",
+  "import.folderPasswords":
+    "Kayıtlı parolalar bir klasörden okunamaz. Bunları tarayıcınızın parola ayarlarından dışa aktarın ve aşağıdan dosyayı seçin.",
+  "import.copyPath": "Yolu kopyala",
+  "import.copied": "Kopyalandı",
   "import.reading": "Okunuyor…",
   "import.tooLarge": "{name} içe aktarılamayacak kadar büyük.",
   "import.nothing":

@@ -73,6 +73,15 @@ export const sv: Messages = {
     "Eller välj filer du exporterat från en annan webbläsare: bokmärken (HTML), historik och lösenord (CSV).",
   "import.locked":
     "Din webbläsare håller {count} sparade lösenord låsta, så de gick inte att läsa. Exportera dem från webbläsarens lösenordsinställningar och välj filen nedan.",
+  "import.folderTitle": "Välj webbläsarens mapp",
+  "import.folderSteps":
+    "1. Tryck på din webbläsare nedan. 2. Ett fönster öppnas i dess mapp: klicka på Öppna (eller Välj). Mappen läses på den här enheten och ingenting skickas någonstans.",
+  "import.folderMissing":
+    "Öppnades fönstret någon annanstans? På Mac trycker du på ⌘⇧G, på Windows klickar du på adressfältet, på Linux trycker du på Ctrl+L, klistrar in sökvägen ovan och trycker på Return. På Mac visar ⌘⇧. dolda mappar.",
+  "import.folderPasswords":
+    "Sparade lösenord kan inte läsas från en mapp. Exportera dem från webbläsarens lösenordsinställningar och välj filen nedan.",
+  "import.copyPath": "Kopiera sökväg",
+  "import.copied": "Kopierat",
   "import.reading": "Läser…",
   "import.tooLarge": "{name} är för stor för att importeras.",
   "import.nothing":

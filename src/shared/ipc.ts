@@ -485,6 +485,13 @@ export interface ImportResult {
 }
 
 /** A browser found on this computer, with the profiles that hold data. */
+export interface FolderChoice {
+  id: string;
+  name: string;
+  /** Where the browser keeps its folder, as people write it (`~/Library/...`). */
+  hint: string;
+}
+
 export interface DetectedBrowser {
   id: string;
   name: string;
@@ -498,6 +505,10 @@ export const importer = {
   /** Reads one profile of a detected browser; the OS may ask to allow its saved passwords. */
   readBrowser: (browser: string, profile: string) =>
     invoke<ImportPreview>("import_from_browser", { browser, profile }),
+  /** Browsers whose folder can be chosen, with where each keeps it; empty on mobile. */
+  folderChoices: () => invoke<FolderChoice[]>("import_folder_choices"),
+  /** Opens the system's folder picker at the browser's folder; null when it is dismissed. */
+  readFolder: (browser: string) => invoke<ImportPreview | null>("import_from_folder", { browser }),
   /** Sends one exported file's text; answers with everything read so far. */
   read: (text: string) => invoke<ImportPreview>("import_read", { text }),
   cancel: () => command("import_cancel"),

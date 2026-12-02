@@ -80,6 +80,15 @@ export const en = {
     "Or choose files you exported from another browser: bookmarks (HTML), history and passwords (CSV).",
   "import.locked":
     "Your browser keeps {count} saved passwords locked, so they could not be read. To bring them over, export them from its password settings and choose the file below.",
+  "import.folderTitle": "Choose your browser's folder",
+  "import.folderSteps":
+    "1. Tap your browser below. 2. A window opens in its folder: click Open (or Choose). The folder is read on this device and nothing is sent anywhere.",
+  "import.folderMissing":
+    "Window opened somewhere else? On a Mac press ⌘⇧G, on Windows click the address bar, on Linux press Ctrl+L, paste the path shown above and press Return. On a Mac, ⌘⇧. shows hidden folders.",
+  "import.folderPasswords":
+    "Saved passwords cannot be read from a folder. Export them from your browser's password settings and choose the file below.",
+  "import.copyPath": "Copy path",
+  "import.copied": "Copied",
   "import.reading": "Reading…",
   "import.tooLarge": "{name} is too large to import.",
   "import.nothing":

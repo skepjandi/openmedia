@@ -73,6 +73,15 @@ export const it: Messages = {
     "Oppure scegli i file esportati da un altro browser: segnalibri (HTML), cronologia e password (CSV).",
   "import.locked":
     "Il tuo browser tiene bloccate {count} password salvate, quindi non è stato possibile leggerle. Per importarle, esportale dalle impostazioni password del browser e scegli il file qui sotto.",
+  "import.folderTitle": "Scegli la cartella del browser",
+  "import.folderSteps":
+    "1. Tocca il browser qui sotto. 2. Si apre una finestra nella sua cartella: fai clic su Apri (o Scegli). La cartella viene letta su questo dispositivo e non viene inviata da nessuna parte.",
+  "import.folderMissing":
+    "La finestra si è aperta altrove? Su Mac premi ⌘⇧G, su Windows fai clic sulla barra degli indirizzi, su Linux premi Ctrl+L, incolla il percorso mostrato sopra e premi Return. Su Mac, ⌘⇧. mostra le cartelle nascoste.",
+  "import.folderPasswords":
+    "Le password salvate non possono essere lette da una cartella. Esportale dalle impostazioni delle password del browser e scegli il file qui sotto.",
+  "import.copyPath": "Copia percorso",
+  "import.copied": "Copiato",
   "import.reading": "Lettura in corso…",
   "import.tooLarge": "{name} è troppo grande per essere importato.",
   "import.nothing":

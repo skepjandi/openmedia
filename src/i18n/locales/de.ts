@@ -68,6 +68,15 @@ export const de: Messages = {
     "Oder wähle Dateien, die du aus einem anderen Browser exportiert hast: Lesezeichen (HTML), Verlauf und Passwörter (CSV).",
   "import.locked":
     "Dein Browser hält {count} gespeicherte Passwörter gesperrt, daher konnten sie nicht gelesen werden. Exportiere sie in den Passwort-Einstellungen des Browsers und wähle unten die Datei.",
+  "import.folderTitle": "Ordner deines Browsers auswählen",
+  "import.folderSteps":
+    "1. Tippe unten auf deinen Browser. 2. Ein Fenster öffnet sich in seinem Ordner: Klicke auf Öffnen (oder Auswählen). Der Ordner wird auf diesem Gerät gelesen und nirgendwohin gesendet.",
+  "import.folderMissing":
+    "Fenster an anderer Stelle geöffnet? Drücke auf dem Mac ⌘⇧G, klicke unter Windows auf die Adressleiste oder drücke unter Linux Ctrl+L. Füge den oben angezeigten Pfad ein und drücke Return. Auf dem Mac zeigt ⌘⇧. versteckte Ordner an.",
+  "import.folderPasswords":
+    "Gespeicherte Passwörter können nicht aus einem Ordner gelesen werden. Exportiere sie in den Passworteinstellungen deines Browsers und wähle unten die Datei aus.",
+  "import.copyPath": "Pfad kopieren",
+  "import.copied": "Kopiert",
   "import.reading": "Wird gelesen…",
   "import.tooLarge": "{name} ist zu groß für den Import.",
   "import.nothing":

@@ -72,6 +72,15 @@ export const ko: Messages = {
     "또는 다른 브라우저에서 내보낸 파일(북마크 HTML, 방문 기록, 비밀번호 CSV)을 선택하세요.",
   "import.locked":
     "브라우저가 저장된 비밀번호 {count}개를 잠가 두어 읽을 수 없었습니다. 가져오려면 브라우저의 비밀번호 설정에서 내보낸 뒤 아래에서 그 파일을 선택하세요.",
+  "import.folderTitle": "브라우저 폴더 선택",
+  "import.folderSteps":
+    "1. 아래에서 브라우저를 탭하세요. 2. 해당 폴더에서 창이 열립니다. 열기(또는 선택)를 클릭하세요. 폴더는 이 기기에서 읽으며 어디에도 전송되지 않습니다.",
+  "import.folderMissing":
+    "창이 다른 곳에서 열렸나요? Mac에서는 ⌘⇧G를, Windows에서는 주소 표시줄을, Linux에서는 Ctrl+L을 사용한 뒤 위에 표시된 경로를 붙여넣고 Return을 누르세요. Mac에서는 ⌘⇧.로 숨겨진 폴더를 표시할 수 있습니다.",
+  "import.folderPasswords":
+    "저장된 비밀번호는 폴더에서 읽을 수 없습니다. 브라우저 비밀번호 설정에서 내보낸 다음 아래 파일을 선택하세요.",
+  "import.copyPath": "경로 복사",
+  "import.copied": "복사됨",
   "import.reading": "읽는 중…",
   "import.tooLarge": "{name}은(는) 너무 커서 가져올 수 없습니다.",
   "import.nothing":

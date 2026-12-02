@@ -69,6 +69,15 @@ export const vi: Messages = {
     "Hoặc chọn các tệp bạn đã xuất từ trình duyệt khác: dấu trang (HTML), lịch sử và mật khẩu (CSV).",
   "import.locked":
     "Trình duyệt của bạn khóa {count} mật khẩu đã lưu nên không đọc được. Để mang chúng sang, hãy xuất từ phần cài đặt mật khẩu của trình duyệt rồi chọn tệp bên dưới.",
+  "import.folderTitle": "Chọn thư mục của trình duyệt",
+  "import.folderSteps":
+    "1. Chạm vào trình duyệt bên dưới. 2. Trong cửa sổ mở tại thư mục của trình duyệt, nhấp Mở (hoặc Chọn). Thư mục được đọc trên thiết bị này và không có gì được gửi đi đâu cả.",
+  "import.folderMissing":
+    "Cửa sổ mở ở nơi khác? Trên Mac, nhấn ⌘⇧G; trên Windows, nhấp vào thanh địa chỉ; trên Linux, nhấn Ctrl+L. Dán đường dẫn hiển thị ở trên rồi nhấn Return. Trên Mac, ⌘⇧. hiển thị các thư mục ẩn.",
+  "import.folderPasswords":
+    "Không thể đọc mật khẩu đã lưu từ thư mục. Hãy xuất chúng trong phần cài đặt mật khẩu của trình duyệt rồi chọn tệp bên dưới.",
+  "import.copyPath": "Sao chép đường dẫn",
+  "import.copied": "Đã sao chép",
   "import.reading": "Đang đọc…",
   "import.tooLarge": "{name} quá lớn để nhập.",
   "import.nothing":

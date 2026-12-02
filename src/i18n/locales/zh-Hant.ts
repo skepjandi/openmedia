@@ -69,6 +69,15 @@ export const zhHant: Messages = {
   "import.orFiles": "或選擇你從其他瀏覽器匯出的檔案：書籤（HTML）、歷史記錄和密碼（CSV）。",
   "import.locked":
     "你的瀏覽器鎖定了 {count} 個已儲存的密碼，因此無法讀取。要匯入它們，請在瀏覽器的密碼設定中匯出，然後在下方選擇該檔案。",
+  "import.folderTitle": "選擇瀏覽器資料夾",
+  "import.folderSteps":
+    "1. 點按下方的瀏覽器。2. 在其資料夾中開啟的視窗裡，點選「開啟」（或「選擇」）。資料夾內容會在此裝置上讀取，不會傳送到任何地方。",
+  "import.folderMissing":
+    "視窗開啟在其他位置？在 Mac 上按 ⌘⇧G，在 Windows 上點選網址列，在 Linux 上按 Ctrl+L，接著貼上方顯示的路徑並按 Return。在 Mac 上，⌘⇧. 可顯示隱藏資料夾。",
+  "import.folderPasswords":
+    "無法從資料夾讀取已儲存的密碼。請在瀏覽器的密碼設定中匯出密碼，然後在下方選擇該檔案。",
+  "import.copyPath": "複製路徑",
+  "import.copied": "已複製",
   "import.reading": "正在讀取…",
   "import.tooLarge": "{name} 太大，無法匯入。",
   "import.nothing": "這些檔案中找不到書籤、記錄、密碼或搜尋引擎。",

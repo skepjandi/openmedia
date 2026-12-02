@@ -73,6 +73,15 @@ export const es: Messages = {
     "O elige archivos que exportaste de otro navegador: marcadores (HTML), historial y contraseñas (CSV).",
   "import.locked":
     "Tu navegador mantiene {count} contraseñas guardadas bloqueadas, así que no se pudieron leer. Para traerlas, expórtalas desde los ajustes de contraseñas del navegador y elige el archivo abajo.",
+  "import.folderTitle": "Elige la carpeta de tu navegador",
+  "import.folderSteps":
+    "1. Toca tu navegador abajo. 2. Se abrirá una ventana en su carpeta: haz clic en Abrir (o Elegir). La carpeta se lee en este dispositivo y no se envía a ninguna parte.",
+  "import.folderMissing":
+    "¿La ventana se abrió en otro sitio? En Mac, pulsa ⌘⇧G; en Windows, haz clic en la barra de direcciones; en Linux, pulsa Ctrl+L. Pega la ruta mostrada arriba y pulsa Return. En Mac, ⌘⇧. muestra las carpetas ocultas.",
+  "import.folderPasswords":
+    "No se pueden leer las contraseñas guardadas desde una carpeta. Expórtalas desde los ajustes de contraseñas de tu navegador y elige el archivo abajo.",
+  "import.copyPath": "Copiar ruta",
+  "import.copied": "Copiado",
   "import.reading": "Leyendo…",
   "import.tooLarge": "{name} es demasiado grande para importarlo.",
   "import.nothing":

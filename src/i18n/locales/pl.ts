@@ -73,6 +73,15 @@ export const pl: Messages = {
     "Albo wybierz pliki wyeksportowane z innej przeglądarki: zakładki (HTML), historię i hasła (CSV).",
   "import.locked":
     "Twoja przeglądarka trzyma zablokowane zapisane hasła ({count}), więc nie dało się ich odczytać. Aby je przenieść, wyeksportuj je w ustawieniach haseł przeglądarki i wybierz plik poniżej.",
+  "import.folderTitle": "Wybierz folder przeglądarki",
+  "import.folderSteps":
+    "1. Stuknij przeglądarkę poniżej. 2. Otworzy się okno w jej folderze: kliknij Otwórz (lub Wybierz). Folder jest odczytywany na tym urządzeniu i nic nie jest nigdzie wysyłane.",
+  "import.folderMissing":
+    "Okno otworzyło się gdzie indziej? Na Mac naciśnij ⌘⇧G, w Windows kliknij pasek adresu, a w Linux naciśnij Ctrl+L, wklej ścieżkę pokazaną powyżej i naciśnij Return. Na Mac skrót ⌘⇧. pokazuje ukryte foldery.",
+  "import.folderPasswords":
+    "Zapisanych haseł nie można odczytać z folderu. Wyeksportuj je w ustawieniach haseł przeglądarki i wybierz poniżej plik.",
+  "import.copyPath": "Kopiuj ścieżkę",
+  "import.copied": "Skopiowano",
   "import.reading": "Wczytywanie…",
   "import.tooLarge": "Plik {name} jest za duży, aby go zaimportować.",
   "import.nothing":

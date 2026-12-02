@@ -74,6 +74,15 @@ export const fr: Messages = {
     "Ou choisissez des fichiers exportés depuis un autre navigateur : favoris (HTML), historique et mots de passe (CSV).",
   "import.locked":
     "Votre navigateur garde {count} mots de passe enregistrés verrouillés ; ils n'ont pas pu être lus. Pour les importer, exportez-les depuis les réglages de mots de passe du navigateur et choisissez le fichier ci-dessous.",
+  "import.folderTitle": "Choisissez le dossier de votre navigateur",
+  "import.folderSteps":
+    "1. Touchez votre navigateur ci-dessous. 2. Une fenêtre s’ouvre dans son dossier : cliquez sur Ouvrir (ou Choisir). Le dossier est lu sur cet appareil et rien n’est envoyé ailleurs.",
+  "import.folderMissing":
+    "La fenêtre s’est ouverte ailleurs ? Sur Mac, appuyez sur ⌘⇧G ; sur Windows, cliquez sur la barre d’adresse ; sur Linux, appuyez sur Ctrl+L. Collez le chemin affiché ci-dessus et appuyez sur Return. Sur Mac, ⌘⇧. affiche les dossiers cachés.",
+  "import.folderPasswords":
+    "Les mots de passe enregistrés ne peuvent pas être lus depuis un dossier. Exportez-les depuis les réglages de mots de passe de votre navigateur et choisissez le fichier ci-dessous.",
+  "import.copyPath": "Copier le chemin",
+  "import.copied": "Copié",
   "import.reading": "Lecture…",
   "import.tooLarge": "{name} est trop volumineux pour être importé.",
   "import.nothing":

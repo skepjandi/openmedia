@@ -57,6 +57,9 @@ tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt", "sy
 # (iOS, Android, Mac App Store) are updated by their store and never compile this in.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = { version = "2", optional = true }
+# The native folder picker for importing from a browser's folder (`import_from_folder`). Rust opens it;
+# no capability gives a webview its commands.
+tauri-plugin-dialog = "2"
 
 # Reading another browser's own files (`import/browsers`): its SQLite databases (history, saved
 # logins, Firefox places) and the AES Chromium browsers use for saved passwords.

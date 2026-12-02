@@ -47,6 +47,24 @@ impl Roots {
     }
 }
 
+impl Roots {
+    /// The same folders with the home folder taken from outside the app's sandbox container
+    /// (`/Users/me/Library/Containers/<app>/Data` becomes `/Users/me`), so a folder picker can
+    /// start where the browser really keeps its data. Without a container it changes nothing.
+    pub fn outside_container(mut self) -> Self {
+        let real = self
+            .home
+            .to_str()
+            .and_then(|home| home.split_once("/Library/Containers/"))
+            .map(|(user, _)| PathBuf::from(user));
+        if let Some(real) = real {
+            self.config = real.join(".config");
+            self.home = real;
+        }
+        self
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Profile {
     pub id: String,
@@ -59,6 +77,93 @@ pub struct Detected {
     pub id: String,
     pub name: String,
     pub profiles: Vec<Profile>,
+}
+
+/// Where a browser keeps its profiles on this system, whether or not it is installed.
+pub struct Location {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub path: PathBuf,
+}
+
+pub fn locations(roots: &Roots) -> Vec<Location> {
+    let mut found: Vec<Location> = chromium::BROWSERS
+        .iter()
+        .filter_map(|def| {
+            Some(Location {
+                id: def.id,
+                name: def.name,
+                path: def.user_data_path(roots)?,
+            })
+        })
+        .collect();
+    if let Some(path) = firefox::profile_folders(roots).into_iter().next() {
+        found.push(Location {
+            id: FIREFOX.0,
+            name: FIREFOX.1,
+            path,
+        });
+    }
+    #[cfg(target_os = "macos")]
+    found.push(Location {
+        id: SAFARI.0,
+        name: SAFARI.1,
+        path: roots.home.join("Library/Safari"),
+    });
+    found
+}
+
+/// A browser the person can import from by choosing its folder, with where that folder is in words
+/// they can paste into the picker.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FolderChoice {
+    pub id: String,
+    pub name: String,
+    pub hint: String,
+}
+
+pub fn folder_choices(roots: &Roots) -> Vec<FolderChoice> {
+    locations(roots)
+        .into_iter()
+        .map(|location| FolderChoice {
+            id: location.id.into(),
+            name: location.name.into(),
+            hint: friendly_path(roots, &location.path),
+        })
+        .collect()
+}
+
+/// A path as people write it: `~/...` under the home folder, `%LOCALAPPDATA%\...` on Windows.
+fn friendly_path(roots: &Roots, path: &Path) -> String {
+    let under = |base: &Path, name: &str| {
+        path.strip_prefix(base)
+            .ok()
+            .map(|rest| format!("{name}/{}", rest.display()))
+    };
+    let named = if cfg!(target_os = "windows") {
+        roots
+            .local_app_data
+            .as_deref()
+            .and_then(|base| under(base, "%LOCALAPPDATA%"))
+            .or_else(|| {
+                roots
+                    .app_data
+                    .as_deref()
+                    .and_then(|base| under(base, "%APPDATA%"))
+            })
+            .map(|text| text.replace('/', "\\"))
+    } else {
+        under(&roots.home, "~")
+    };
+    named.unwrap_or_else(|| path.display().to_string())
+}
+
+/// The folder the picker opens in for one browser, when the browser is one this app knows.
+pub fn start_folder(roots: &Roots, browser: &str) -> Option<PathBuf> {
+    locations(roots)
+        .into_iter()
+        .find(|location| location.id == browser)
+        .map(|location| location.path)
 }
 
 /// Reads a small text file; `None` when it is absent, unreadable or larger than an import takes.
@@ -141,6 +246,71 @@ pub fn read(roots: &Roots, browser: &str, profile: &str) -> Result<Found> {
     Err(Error::Import("that browser was not found".into()))
 }
 
+/// Reads one folder the person picked in the system's folder picker: a Chromium user-data folder
+/// (every profile in it), a single Chromium profile, a Firefox profile or the folder of profiles,
+/// or Safari's folder. This is the route inside the stores' sandboxes, where the picked folder is
+/// the only one of another app's folders the system lets this app read. Saved passwords are not
+/// read from a folder: the key that opens them lives in a keychain the sandbox does not reach, so
+/// Chromium's are counted and the person is pointed at the browser's password export.
+///
+/// Each profile comes back with a name for it, which `ImportState::add` uses to count one
+/// profile once.
+pub fn read_folder(folder: &Path) -> Result<Vec<(String, Found)>> {
+    let named = |id: &str| format!("{}/{id}", folder.display());
+    #[cfg(target_os = "macos")]
+    if ["Bookmarks.plist", "History.db"]
+        .iter()
+        .any(|file| folder.join(file).is_file())
+    {
+        return Ok(vec![(named("safari"), safari::read(folder)?)]);
+    }
+    let chromium_profiles = chromium::profiles(folder);
+    if !chromium_profiles.is_empty() {
+        return chromium_profiles
+            .iter()
+            .map(|profile| {
+                let found = chromium::read(&folder.join(&profile.id), &NoKeys)?;
+                Ok((named(&profile.id), found))
+            })
+            .collect();
+    }
+    if ["Bookmarks", "History", "Login Data", "Preferences"]
+        .iter()
+        .any(|file| folder.join(file).is_file())
+    {
+        return Ok(vec![(named("profile"), chromium::read(folder, &NoKeys)?)]);
+    }
+    if folder.join("places.sqlite").is_file() {
+        return Ok(vec![(named("profile"), firefox::read(folder)?)]);
+    }
+    let firefox_profiles = firefox::profiles(folder);
+    if !firefox_profiles.is_empty() {
+        return firefox_profiles
+            .iter()
+            .map(|profile| {
+                Ok((
+                    named(&profile.id),
+                    firefox::read(&folder.join(&profile.id))?,
+                ))
+            })
+            .collect();
+    }
+    Err(Error::Import(
+        "that folder holds no browser profile; choose the browser's own folder or a profile in it"
+            .into(),
+    ))
+}
+
+/// The opener for a profile whose password key is out of reach: every sealed password is counted
+/// as one that could not be read.
+struct NoKeys;
+
+impl chromium::Opener for NoKeys {
+    fn open(&self, _sealed: &[u8]) -> Option<zeroize::Zeroizing<String>> {
+        None
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -157,5 +327,122 @@ mod tests {
         assert!(detect(&roots).is_empty());
         assert!(read(&roots, "chrome", "Default").is_err());
         assert!(read(&roots, "chrome", "../../etc").is_err());
+    }
+
+    fn roots_in(home: &Path) -> Roots {
+        Roots {
+            home: home.to_path_buf(),
+            config: home.join(".config"),
+            local_app_data: Some(home.join("Local")),
+            app_data: Some(home.join("Roaming")),
+        }
+    }
+
+    fn chromium_profile(path: &Path, url: &str) {
+        fs::create_dir_all(path).unwrap();
+        fs::write(
+            path.join("Bookmarks"),
+            format!(
+                r#"{{"roots":{{"bookmark_bar":{{"children":[{{"type":"url","name":"Site","url":"{url}"}}]}}}}}}"#
+            ),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn a_chromium_folder_gives_every_profile_and_a_single_profile_gives_itself() {
+        let dir = tempfile::tempdir().unwrap();
+        chromium_profile(&dir.path().join("Default"), "https://www.rust-lang.org/");
+        chromium_profile(&dir.path().join("Profile 1"), "https://www.reddit.com/");
+
+        let all = read_folder(dir.path()).unwrap();
+        assert_eq!(all.len(), 2);
+        assert!(all.iter().all(|(_, found)| found.bookmarks.len() == 1));
+        assert_ne!(all[0].0, all[1].0);
+
+        let one = read_folder(&dir.path().join("Profile 1")).unwrap();
+        assert_eq!(one.len(), 1);
+        assert_eq!(one[0].1.bookmarks[0].url, "https://www.reddit.com/");
+    }
+
+    #[test]
+    fn a_folder_never_opens_saved_passwords_and_counts_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let profile = dir.path().join("Default");
+        chromium_profile(&profile, "https://www.rust-lang.org/");
+        let logins = rusqlite::Connection::open(profile.join("Login Data")).unwrap();
+        logins
+            .execute_batch(
+                "CREATE TABLE logins (origin_url TEXT, username_value TEXT, password_value BLOB, blacklisted_by_user INTEGER);",
+            )
+            .unwrap();
+        logins
+            .execute(
+                "INSERT INTO logins VALUES ('https://a.example/', 'me', ?1, 0)",
+                [b"v10sealedsealedsealed".to_vec()],
+            )
+            .unwrap();
+        drop(logins);
+
+        let found = read_folder(dir.path()).unwrap().remove(0).1;
+        assert!(found.credentials.is_empty());
+        assert_eq!(found.unreadable_passwords, 1);
+    }
+
+    #[test]
+    fn a_firefox_profile_or_the_folder_of_profiles_is_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let profile = dir.path().join("ab12cd34.default-release");
+        fs::create_dir(&profile).unwrap();
+        let places = rusqlite::Connection::open(profile.join("places.sqlite")).unwrap();
+        places
+            .execute_batch(
+                "CREATE TABLE moz_places (id INTEGER PRIMARY KEY, url TEXT, title TEXT, visit_count INTEGER);
+                 CREATE TABLE moz_bookmarks (id INTEGER PRIMARY KEY, type INTEGER, fk INTEGER, title TEXT);
+                 INSERT INTO moz_places VALUES (1, 'https://www.reddit.com/', 'Reddit', 12);",
+            )
+            .unwrap();
+        drop(places);
+
+        assert_eq!(read_folder(dir.path()).unwrap().len(), 1);
+        assert_eq!(read_folder(&profile).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_folder_with_no_browser_in_it_says_so() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(read_folder(dir.path()).is_err());
+    }
+
+    #[test]
+    fn the_sandbox_container_is_looked_through_to_the_real_home() {
+        let inside = roots_in(Path::new("/Users/me/Library/Containers/app.example/Data"))
+            .outside_container();
+        assert_eq!(inside.home, Path::new("/Users/me"));
+        assert_eq!(inside.config, Path::new("/Users/me/.config"));
+        let plain = roots_in(Path::new("/Users/me")).outside_container();
+        assert_eq!(plain.home, Path::new("/Users/me"));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn folder_choices_name_where_each_browser_keeps_its_data() {
+        let choices = folder_choices(&roots_in(Path::new("/Users/me")));
+        let hint = |id: &str| choices.iter().find(|c| c.id == id).map(|c| c.hint.clone());
+        assert_eq!(
+            hint("chrome").as_deref(),
+            Some("~/Library/Application Support/Google/Chrome")
+        );
+        assert_eq!(hint("safari").as_deref(), Some("~/Library/Safari"));
+        assert_eq!(
+            start_folder(&roots_in(Path::new("/Users/me")), "chrome"),
+            Some(PathBuf::from(
+                "/Users/me/Library/Application Support/Google/Chrome"
+            ))
+        );
+        assert_eq!(
+            start_folder(&roots_in(Path::new("/Users/me")), "../etc"),
+            None
+        );
     }
 }
