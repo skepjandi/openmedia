@@ -3,7 +3,7 @@ import { selectLocale, selectQuickFavorites, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { QUICK_ACCESS_LIMIT, displayHost, quickAccess } from "../../shared/favorites";
 import { usage, type Favorite, type UsageReport } from "../../shared/ipc";
-import { PlusIcon, ReloadIcon } from "../../shared/icons";
+import { FolderIcon, PlusIcon, ReloadIcon } from "../../shared/icons";
 import { Screen } from "../../shared/Screen";
 import { useIconForUrl } from "../../shared/siteIcons";
 import { PlayingBadge } from "../../shared/PlayingBadge";
@@ -12,6 +12,7 @@ import { describeAddress } from "../history/address";
 import { formatDuration, localDay } from "../stats/format";
 import { Group, GroupLabel, primaryBlockButton, quietButton } from "../settings/ui";
 import { findFavoriteSession, type Session } from "../web/sessions";
+import { AddToFolderDialog } from "./AddToFolderDialog";
 import { FavoriteRows } from "./FavoriteRows";
 import { formatMs, secondsTodayFor, tabNumber } from "./tabs";
 import type { ClosedTab } from "./closedTabs";
@@ -56,6 +57,7 @@ function TabsPage() {
   const [report, setReport] = useState<UsageReport | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const [filing, setFiling] = useState<Session | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,6 +109,7 @@ function TabsPage() {
                   onClose={() => closeSession(session.id)}
                   onReset={() => resetSession(session.id)}
                   onMove={(toIndex) => moveSession(session.id, toIndex)}
+                  onAddToFolder={() => setFiling(session)}
                   onDragTarget={(toIndex) =>
                     setDrag(toIndex === null ? null : { from: index, to: toIndex })
                   }
@@ -197,6 +200,13 @@ function TabsPage() {
           )}
         </section>
       </div>
+      {filing && (
+        <AddToFolderDialog
+          source={{ kind: "page", url: filing.url ?? filing.openedUrl }}
+          name={filing.title?.trim() || displayHost(filing.url ?? filing.openedUrl)}
+          onClose={() => setFiling(null)}
+        />
+      )}
     </Screen>
   );
 }
@@ -266,6 +276,7 @@ interface OpenTabProps {
   onClose: () => void;
   onReset: () => void;
   onMove: (toIndex: number) => void;
+  onAddToFolder: () => void;
   onDragTarget: (toIndex: number | null) => void;
 }
 
@@ -290,6 +301,7 @@ function OpenTab({
   onClose,
   onReset,
   onMove,
+  onAddToFolder,
   onDragTarget,
 }: OpenTabProps) {
   const t = useT();
@@ -457,6 +469,14 @@ function OpenTab({
           </button>
         </span>
       )}
+      <button
+        type="button"
+        aria-label={t("folders.addToTitle", { name: title })}
+        onClick={onAddToFolder}
+        className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+      >
+        <FolderIcon size={18} />
+      </button>
       <button
         type="button"
         aria-label={t("tabs.resetOne", { name: title })}
