@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Holding the floating button opened the fan, but the page was not hidden until its picture was taken, and `CapturePreview` took about 1.5 s on a Windows 11 PC. Meanwhile the fan's dimming showed through the button's hole as a gray circle over a bright page, and the fan's buttons were hidden under the page. The page's window is now printed (`PrintWindow`, about 170 ms in the same test), and `CapturePreview` only answers where printing fails. Timed on the PC with the log of the Rust side; the hold was driven with real mouse input.
 
+### fix(fab): no gray circle when the floating button is tapped again at once (Windows)
+
+**Area:** `fix(fab)`
+
+**Change:** Tapping the button several times in a row showed the old gray circle for a frame or two each time the command bar opened again. Found with 10 taps in under 2 seconds, frame captures and a trace of the native side: (1) the picture of the page was taken anew at every press, and an overlay opening meanwhile waited behind it with the page still shown; a picture taken at a press or left by an overlay that just closed is now reused for 700 ms. (2) The page was shown again at the end of an overlay's closing while a tap was already opening the next one; it now stays hidden then. (3) The command bar's dimming appeared at once; on desktop it now fades in after 50 ms, by which time the page is hidden. Re-run on the PC: 10-tap bursts, mixed taps and holds, single taps, single holds: no gray circle.
+
 ### fix(fab): the hold animation on Windows (stray ring and dash, hard shadow, black focus ring)
 
 **Area:** `fix(fab)`
