@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Holding the floating button opened the fan, but the page was not hidden until its picture was taken, and `CapturePreview` took about 1.5 s on a Windows 11 PC. Meanwhile the fan's dimming showed through the button's hole as a gray circle over a bright page, and the fan's buttons were hidden under the page. The page's window is now printed (`PrintWindow`, about 170 ms in the same test), and `CapturePreview` only answers where printing fails. Timed on the PC with the log of the Rust side; the hold was driven with real mouse input.
 
+### fix(deps): cross-spawn and cookie updated for two security advisories
+
+**Area:** `fix(deps)`
+
+**Change:** `cross-spawn` 7.0.6 to 7.1.2 (a development tool that runs the linter; Windows batch-file command injection) and `cookie` 0.18.2 to 0.18.3 (private cookie nonces can repeat in forked processes; used by Tauri). The `glib` advisory stays: its fix is in gtk-rs 0.20, while Tauri's Linux stack uses 0.18 and has no newer release; OpenMedia does not use the affected `VariantStrIter`.
+
 ### fix(fab): the hold animation on Windows (stray ring and dash, hard shadow, black focus ring)
 
 **Area:** `fix(fab)`
