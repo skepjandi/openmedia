@@ -411,6 +411,10 @@ export const zhHant: Messages = {
   "settings.startPageSearch": "{engine} 首頁",
   "settings.startPageNote": "App 啟動時開啟的頁面。變更會在下次啟動時生效。",
 
+  "settings.commandBarMode": "命令列開啟時的類型",
+  "settings.commandBarModeNote":
+    "開啟命令列時選取的輸入類型。聊天需要 Pro；沒有 Pro 時命令列會以自動開啟。",
+
   "favorites.title": "我的最愛",
   "favorites.note":
     "想加多少都可以。前 {limit} 個會組成你長按按鈕時出現的快速選單；把某個我的最愛往上移就能放進去。",

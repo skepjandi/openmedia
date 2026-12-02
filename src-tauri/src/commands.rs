@@ -37,7 +37,8 @@ use crate::error::{Error, Result};
 use crate::find_in_page;
 use crate::incognito::Incognito;
 use crate::library::{
-    Bookmark, Favorite, FavoriteInput, Folder, Library, Mode, SearchEngine, StartPage, Theme,
+    Bookmark, CommandBarMode, Favorite, FavoriteInput, Folder, Library, Mode, SearchEngine,
+    StartPage, Theme,
 };
 use crate::recipes::{
     OptionValue, Recipe, Recipes,
@@ -241,6 +242,12 @@ pub fn set_search_engine(library: State<'_, Library>, engine: SearchEngine) -> R
 #[tauri::command]
 pub fn set_start_page(library: State<'_, Library>, start_page: StartPage) -> Result<()> {
     library.set_start_page(start_page)
+}
+
+/// Remembers what the command bar has selected when it opens: Auto, Link, Search or Chat.
+#[tauri::command]
+pub fn set_command_bar_mode(library: State<'_, Library>, mode: CommandBarMode) -> Result<()> {
+    library.set_command_bar_mode(mode)
 }
 
 /// Reads the local favicon cache without making a network request.

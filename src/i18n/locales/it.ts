@@ -456,6 +456,10 @@ export const it: Messages = {
   "settings.startPageSearch": "Home page di {engine}",
   "settings.startPageNote": "Cosa apre l'app all'avvio. La modifica vale dal prossimo avvio.",
 
+  "settings.commandBarMode": "La barra dei comandi si apre su",
+  "settings.commandBarModeNote":
+    "Il tipo di input selezionato all'apertura della barra dei comandi. Chat richiede Pro; senza Pro la barra si apre su Auto.",
+
   "favorites.title": "Preferiti",
   "favorites.note":
     "Tieni quanti preferisci. I primi {limit} compongono il menu di accesso rapido che compare tenendo premuto il pulsante; sposta un preferito in alto per inserirlo.",

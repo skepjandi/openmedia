@@ -442,6 +442,10 @@ export const ja: Messages = {
   "settings.startPageSearch": "{engine} のホームページ",
   "settings.startPageNote": "アプリの起動時に開くページです。変更は次回の起動から反映されます。",
 
+  "settings.commandBarMode": "コマンドバーを開いたときの種類",
+  "settings.commandBarModeNote":
+    "コマンドバーを開いたときに選択されている入力の種類です。チャットには Pro が必要で、Pro がない場合は自動で開きます。",
+
   "favorites.title": "お気に入り",
   "favorites.note":
     "好きなだけ追加できます。最初の {limit} 件はボタンを長押しすると表示されるクイックメニューになります。お気に入りを上へ動かせばそこに入ります。",

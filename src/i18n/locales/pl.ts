@@ -453,6 +453,10 @@ export const pl: Messages = {
   "settings.startPageNote":
     "Co aplikacja otwiera przy uruchomieniu. Zmiana działa od następnego uruchomienia.",
 
+  "settings.commandBarMode": "Pasek poleceń otwiera się w trybie",
+  "settings.commandBarModeNote":
+    "Rodzaj wpisu wybrany po otwarciu paska poleceń. Czat wymaga Pro; bez Pro pasek otwiera się w trybie Auto.",
+
   "favorites.title": "Ulubione",
   "favorites.note":
     "Możesz mieć ich dowolnie wiele. Pierwsze {limit} to menu szybkiego dostępu, które otwiera się po przytrzymaniu przycisku; przesuń ulubioną wyżej, aby się tam znalazła.",

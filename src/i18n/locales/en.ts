@@ -447,6 +447,10 @@ export const en = {
   "settings.startPageNote":
     "What the app opens when it starts. The change applies from the next launch.",
 
+  "settings.commandBarMode": "Command bar opens in",
+  "settings.commandBarModeNote":
+    "The input type selected when the command bar opens. Chat needs Pro; without it the bar opens in Auto.",
+
   "favorites.title": "Favorites",
   "favorites.note":
     "Keep as many as you like. The first {limit} are the quick-access menu you get by holding the button; move a favorite up to put it there.",

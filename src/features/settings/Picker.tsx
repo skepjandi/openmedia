@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useT } from "../../i18n/useT";
 import { useBackHandler } from "../back/useBackHandler";
-import { CheckIcon, CloseIcon } from "../../shared/icons";
+import { CheckIcon, CloseIcon, ProIcon } from "../../shared/icons";
 import { field } from "./ui";
 
 export interface PickerOption {
   value: string;
   label: string;
+  /** A Pro choice while Pro is off: shown with a crown; the caller decides what choosing it does. */
+  locked?: boolean;
 }
 
 interface PickerProps {
@@ -114,7 +116,10 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
         onClick={() => setOpen(true)}
         className={`${field} flex items-center justify-between gap-3 text-start`}
       >
-        <span className="truncate">{selected?.label ?? ""}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">{selected?.label ?? ""}</span>
+          {selected?.locked && <ProIcon size={12} />}
+        </span>
         <span aria-hidden="true" className="text-paper/45">
           ⌄
         </span>
@@ -171,7 +176,10 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
                       active ? "font-semibold text-accent" : "text-paper"
                     }`}
                   >
-                    <span className="truncate">{option.label}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate">{option.label}</span>
+                      {option.locked && <ProIcon size={12} />}
+                    </span>
                     {active && <CheckIcon />}
                   </button>
                 );

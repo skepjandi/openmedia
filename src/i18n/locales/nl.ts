@@ -452,6 +452,10 @@ export const nl: Messages = {
   "settings.startPageNote":
     "Wat de app opent bij het starten. De wijziging geldt vanaf de volgende start.",
 
+  "settings.commandBarMode": "Opdrachtbalk opent met",
+  "settings.commandBarModeNote":
+    "Het invoertype dat is geselecteerd wanneer de opdrachtbalk opent. Chat vereist Pro; zonder Pro opent de balk met Auto.",
+
   "favorites.title": "Favorieten",
   "favorites.note":
     "Bewaar er zoveel als je wilt. De eerste {limit} vormen het snelmenu dat je krijgt door de knop ingedrukt te houden; verplaats een favoriet omhoog om hem daar te zetten.",

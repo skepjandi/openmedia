@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { providerReady, routeInput, type RouteContext } from "./route";
+import { openingMode, providerReady, routeInput, type RouteContext } from "./route";
 import { searchUrl } from "../../shared/searchEngines";
 import type { AiState } from "../../shared/ipc";
 
@@ -170,5 +170,25 @@ describe("routeInput", () => {
         reason: "noProvider",
       });
     });
+  });
+});
+
+describe("openingMode", () => {
+  it("opens in the mode the user chose", () => {
+    for (const mode of ["auto", "link", "search"] as const) {
+      expect(openingMode(mode, { pro: false, siteHasChat: false })).toBe(mode);
+    }
+    expect(openingMode("chat", { pro: true, siteHasChat: false })).toBe("chat");
+  });
+
+  it("opens in Auto when Chat was chosen and Pro is off", () => {
+    expect(openingMode("chat", { pro: false, siteHasChat: false })).toBe("auto");
+    expect(openingMode("chat", { pro: false, siteHasChat: true })).toBe("auto");
+  });
+
+  it("continues a site's chat only from Auto", () => {
+    expect(openingMode("auto", { pro: true, siteHasChat: true })).toBe("chat");
+    expect(openingMode("link", { pro: true, siteHasChat: true })).toBe("link");
+    expect(openingMode("search", { pro: true, siteHasChat: true })).toBe("search");
   });
 });

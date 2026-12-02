@@ -183,6 +183,7 @@ pub fn run() {
             commands::set_bookmark,
             commands::clear_bookmark,
             commands::set_start_page,
+            commands::set_command_bar_mode,
             commands::refresh_icons,
             commands::get_icons,
             commands::open_site,

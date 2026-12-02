@@ -5,9 +5,11 @@ import type { MessageKey } from "../../i18n/messages";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { useChat } from "../ai/chatStore";
+import { INPUT_MODES } from "../ai/route";
+import { useEntitlementStore } from "../paywall/store";
 import { Screen } from "../../shared/Screen";
 import { useBackHandler } from "../back/useBackHandler";
-import type { SearchEngine, StartPage, Theme } from "../../shared/ipc";
+import type { InputMode, SearchEngine, StartPage, Theme } from "../../shared/ipc";
 import {
   DEFAULT_SEARCH_ENGINE,
   SEARCH_ENGINES,
@@ -370,6 +372,10 @@ function BrowsingSection() {
   const setPreloadFavorites = useApp((s) => s.setPreloadFavorites);
   const setSearchEngine = useApp((s) => s.setSearchEngine);
   const setStartPage = useApp((s) => s.setStartPage);
+  const commandBarMode = useApp((s) => s.state?.commandBarMode ?? "auto");
+  const setCommandBarMode = useApp((s) => s.setCommandBarMode);
+  const openSheet = useApp((s) => s.openSheet);
+  const isPro = useEntitlementStore((s) => s.status === "pro");
   const t = useT();
 
   return (
@@ -419,6 +425,25 @@ function BrowsingSection() {
             onChange={(next) => void setStartPage(next as StartPage)}
           />
           <div className="text-sm leading-snug text-paper/55">{t("settings.startPageNote")}</div>
+        </div>
+        <div className="flex flex-col gap-2 px-4 py-3.5">
+          <div className="text-xs text-paper/60">{t("settings.commandBarMode")}</div>
+          <Picker
+            label={t("settings.commandBarMode")}
+            value={commandBarMode}
+            options={INPUT_MODES.map((mode) => ({
+              value: mode,
+              label: t(`commandBar.mode.${mode}`),
+              locked: mode === "chat" && !isPro,
+            }))}
+            onChange={(next) => {
+              if (next === "chat" && !isPro) openSheet("paywall");
+              else void setCommandBarMode(next as InputMode);
+            }}
+          />
+          <div className="text-sm leading-snug text-paper/55">
+            {t("settings.commandBarModeNote")}
+          </div>
         </div>
       </Group>
     </Section>

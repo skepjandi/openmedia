@@ -450,6 +450,10 @@ export const de: Messages = {
   "settings.startPageNote":
     "Was die App beim Start öffnet. Die Änderung gilt ab dem nächsten Start.",
 
+  "settings.commandBarMode": "Befehlsleiste öffnet mit",
+  "settings.commandBarModeNote":
+    "Die Eingabeart, die beim Öffnen der Befehlsleiste ausgewählt ist. Chat erfordert Pro; ohne Pro öffnet die Leiste mit Auto.",
+
   "favorites.title": "Favoriten",
   "favorites.note":
     "Behalte so viele, wie du möchtest. Die ersten {limit} erscheinen im Schnellzugriffsmenü, das du durch Gedrückt halten der Schaltfläche öffnest. Ziehe einen Favoriten nach oben, um ihn dort einzutragen.",
