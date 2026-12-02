@@ -1440,6 +1440,12 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 ## 2026-12-02
 
+### chore(release): version 1.0.12
+
+**Area:** `chore(release)`
+
+**Change:** The app version is `1.0.12` (build 1042) in `package.json` and `src-tauri/tauri.conf.json`. Windows: no gray circle when the floating button is tapped again at once, a clean hold animation, and a plainer branded installer (#428, #431, #432). Security: `cross-spawn` and `cookie` updated (#430).
+
 ### chore(release): version 1.0.11
 
 **Area:** `chore(release)`
