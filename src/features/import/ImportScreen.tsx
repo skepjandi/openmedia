@@ -12,6 +12,7 @@ import {
 } from "../../shared/ipc";
 import { SEARCH_ENGINES } from "../../shared/searchEngines";
 import { Switch } from "../settings/Switch";
+import { folderSection } from "./folderChoices";
 import { Group, GroupLabel, primaryBlockButton, quietBlockButton } from "../settings/ui";
 
 /** The largest file the shell reads; Rust refuses more than this as well. */
@@ -61,6 +62,7 @@ export function ImportScreen() {
   const [reading, setReading] = useState<string | null>(null);
   const [folderChoices, setFolderChoices] = useState<FolderChoice[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
+  const [directFailed, setDirectFailed] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -102,6 +104,7 @@ export function ImportScreen() {
       setPreview(latest);
       setPicks((now) => now ?? defaultPicks(latest));
     } catch (failure) {
+      setDirectFailed(true);
       setError(describeError(failure, t));
     } finally {
       setBusy(false);
@@ -180,6 +183,7 @@ export function ImportScreen() {
     }
   };
 
+  const folders = folderSection(browsers, folderChoices, directFailed);
   const nothingFound =
     preview !== null &&
     preview.bookmarks + preview.history + preview.passwords === 0 &&
@@ -214,9 +218,11 @@ export function ImportScreen() {
             <p className="px-1 text-xs text-paper/55">{t("import.accessNote")}</p>
           </div>
         )}
-        {browsers.length === 0 && folderChoices.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <GroupLabel>{t("import.folderTitle")}</GroupLabel>
+        {folders !== "hidden" && (
+          <details key={folders} open={folders === "open"} className="flex flex-col gap-2">
+            <summary className="cursor-pointer">
+              <GroupLabel>{t("import.folderTitle")}</GroupLabel>
+            </summary>
             <p className="px-1 text-xs leading-snug text-paper/65">{t("import.folderSteps")}</p>
             {folderChoices.map((choice) => (
               <div key={choice.id} className="flex flex-col gap-1">
@@ -244,10 +250,10 @@ export function ImportScreen() {
             ))}
             <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderMissing")}</p>
             <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderPasswords")}</p>
-          </div>
+          </details>
         )}
         <p className="text-sm leading-snug text-paper/65">
-          {t(browsers.length > 0 || folderChoices.length > 0 ? "import.orFiles" : "import.intro")}
+          {t(browsers.length > 0 || folders !== "hidden" ? "import.orFiles" : "import.intro")}
         </p>
         <input
           ref={input}

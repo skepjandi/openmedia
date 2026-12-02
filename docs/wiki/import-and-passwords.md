@@ -5,7 +5,7 @@
 A person leaving another browser brings what it holds in one of three ways. Settings > *Import from another browser*:
 
 1. **Straight from the browser** (Windows, Linux and a macOS build that is not sandboxed, such as a debug build): the screen lists the browsers installed on this computer and their profiles; one tap reads the profile. Code: `src-tauri/src/import/browsers/`.
-2. **By choosing the browser's folder** (desktop builds where the first list is empty, which is the sandboxed Mac App Store and TestFlight build): the screen lists the browsers it knows, each with where it keeps its folder (`~/Library/Application Support/Google/Chrome` and so on, with a *Copy path* button). Tapping one opens the system's folder picker already in that folder; the person clicks *Open*. See [Choosing a folder](#choosing-a-folder).
+2. **By choosing the browser's folder** (desktop; open when nothing was detected or a direct read failed, which is the sandboxed Mac App Store and TestFlight build, and a collapsed fallback otherwise, because detection only checks that a folder exists and the system may still refuse to read inside it): the screen lists the browsers it knows, each with where it keeps its folder (`~/Library/Application Support/Google/Chrome` and so on, with a *Copy path* button). Tapping one opens the system's folder picker already in that folder; the person clicks *Open*. See [Choosing a folder](#choosing-a-folder).
 3. **By choosing the files that browser exports**: the same on every platform, including iOS, which cannot read another app's folders.
 
 All three feed the same pending state and the same preview, so everything under [The flow](#the-flow) applies to each.
