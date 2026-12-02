@@ -1422,6 +1422,12 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 ## 2026-12-02
 
+### chore(release): version 1.0.11
+
+**Area:** `chore(release)`
+
+**Change:** The app version is `1.0.11` (build 1041) in `package.json` and `src-tauri/tauri.conf.json`. Windows: the floating button no longer vanishes or leaves a white square while dragged, no gray circle shows as the fan or command bar opens or closes, and the hold animation has no stray ring, dash, hard shadow or dark focus ring. Linux: the button is drawn (#417, #418, #421, #422, #425-#428).
+
 ### chore(release): version 1.0.10
 
 **Area:** `chore(release)`
