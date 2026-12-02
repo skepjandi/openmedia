@@ -73,13 +73,14 @@ export function AddToFolderDialog({
       >
         <h2 className="truncate text-base font-semibold">{t("folders.addToTitle", { name })}</h2>
         <div className="flex min-h-0 flex-col overflow-y-auto">
-          {choices.map((folder) => {
+          {choices.map((folder, position) => {
             const here = folderKey(folder.name) === current;
             return (
               <button
                 key={folder.name}
                 type="button"
                 disabled={busy}
+                autoFocus={position === 0}
                 aria-current={here ? "true" : undefined}
                 onClick={() => void file(folder.name)}
                 className={OPTION}
@@ -114,6 +115,7 @@ export function AddToFolderDialog({
           <div className="flex gap-2">
             <input
               id="new-folder"
+              autoFocus={choices.length === 0}
               value={fresh}
               onChange={(event) => setFresh(event.target.value)}
               maxLength={MAX_FAVORITE_NAME_CHARS}
