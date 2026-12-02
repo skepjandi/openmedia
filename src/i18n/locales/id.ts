@@ -293,6 +293,15 @@ export const id: Messages = {
   "onboarding.step4Title": "Buat jadi milik Anda.",
   "onboarding.step4Body":
     "Seret tombol naik atau turun di tepi, atau dorong keluar tepi untuk menyembunyikannya; ketuk tab kecil untuk memunculkannya lagi. Tombol tetap di tempat kamu melepasnya. Ubah favorit di Pengaturan dan putar ulang panduan ini di sana kapan saja.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Apa yang Anda butuhkan di akses cepat?",
   "onboarding.quickBody":
     "Pilih situs yang paling sering Anda buka. OpenMedia menambahkan resep resminya dan menaruhnya di tombol Anda.",
@@ -478,8 +487,11 @@ export const id: Messages = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "Tanpa folder",
   "favorites.folderManage": "Kelola folder",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Folder",
   "folders.new": "Folder baru",
+  "folders.defaultName": "Folder",
   "folders.empty": "Belum ada folder.",
   "folders.emptyFolder": "Kosong",
   "folders.nameLabel": "Nama folder",
@@ -897,6 +909,7 @@ export const id: Messages = {
   "tabs.number": "Tab {value}",
   "tabs.arrangeNote":
     "Angka adalah pintasan tab. Tahan lalu seret situs, atau pakai tanda panah, untuk mengubah urutan.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Baru ditutup",
   "tabs.closedEmpty":
     "Situs yang Anda tutup, atau yang ditutup aplikasi untuk menghemat memori, tercantum di sini sampai aplikasi ditutup.",
@@ -1050,7 +1063,7 @@ export const id: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Umum",

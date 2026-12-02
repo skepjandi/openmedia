@@ -290,6 +290,15 @@ export const bn: Messages = {
   "onboarding.step4Title": "নিজের মতো করে সাজান।",
   "onboarding.step4Body":
     "বোতামটি প্রান্ত বরাবর ওপরে-নিচে টানুন, বা প্রান্তের বাইরে ঠেলে লুকিয়ে ফেলুন; ফিরিয়ে আনতে ছোট ট্যাবে ট্যাপ করুন। যেখানে ছাড়বেন সেখানেই থাকবে। সেটিংসে প্রিয় বদলান এবং যেকোনো সময় সেখান থেকে এই গাইড আবার দেখুন।",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "দ্রুত অ্যাক্সেসে আপনার কী কী দরকার?",
   "onboarding.quickBody":
     "যে সাইটগুলো আপনি সবচেয়ে বেশি খোলেন সেগুলো বেছে নিন। OpenMedia তাদের অফিশিয়াল রেসিপি যোগ করে আপনার বোতামে রেখে দেবে।",
@@ -470,8 +479,11 @@ export const bn: Messages = {
   "favorites.folderOpen": "ফোল্ডার {name}",
   "favorites.folderNone": "কোনো ফোল্ডার নয়",
   "favorites.folderManage": "ফোল্ডার পরিচালনা",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "ফোল্ডার",
   "folders.new": "নতুন ফোল্ডার",
+  "folders.defaultName": "Folder",
   "folders.empty": "এখনও কোনো ফোল্ডার নেই।",
   "folders.emptyFolder": "খালি",
   "folders.nameLabel": "ফোল্ডারের নাম",
@@ -883,6 +895,7 @@ export const bn: Messages = {
   "tabs.number": "ট্যাব {value}",
   "tabs.arrangeNote":
     "সংখ্যাগুলো ট্যাবের শর্টকাট। ক্রম বদলাতে কোনো সাইট ধরে টানুন বা তীর ব্যবহার করুন।",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "সম্প্রতি বন্ধ করা",
   "tabs.closedEmpty":
     "আপনি যে সাইটগুলো বন্ধ করেন, বা মেমরি বাঁচাতে অ্যাপ যেগুলো বন্ধ করে, অ্যাপ বন্ধ না হওয়া পর্যন্ত এখানে থাকে।",
@@ -1033,7 +1046,7 @@ export const bn: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "সাধারণ",

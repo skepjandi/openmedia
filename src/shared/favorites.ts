@@ -1,4 +1,4 @@
-import type { FavoriteInput, Folder } from "./ipc";
+import type { Favorite, FavoriteInput, Folder } from "./ipc";
 import { siteOf } from "./site";
 
 /** How many favorites the floating button fans out. The rest stay in Settings. */
@@ -197,6 +197,75 @@ export function deleteFolder(
     ),
     folders: folders.filter((folder) => folderKey(folder.name) !== key),
   };
+}
+
+/** What is dragged onto something to be filed with it: a favorite, or a page that is open. */
+export type GroupSource = { kind: "favorite"; id: string } | { kind: "page"; url: string };
+
+/** What it is dropped on: a favorite, a folder, or a page that is open. */
+export type GroupTarget = GroupSource | { kind: "folder"; name: string };
+
+/** `base`, or `base 2`, `base 3`… the first that no folder already has. */
+export function newFolderName(
+  favorites: readonly { folder?: string | null }[],
+  folders: readonly Folder[],
+  base: string,
+): string {
+  const taken = new Set(folderChoices(favorites, folders).map((folder) => folderKey(folder.name)));
+  let name = base;
+  for (let n = 2; taken.has(folderKey(name)); n += 1) name = `${base} ${n}`;
+  return name;
+}
+
+/**
+ * The favorites once `source` is dropped on `target`, and the folder they share. Dropped on a
+ * folder, the source joins it. Dropped on a favorite, both go into that favorite's folder, or
+ * into the source's own, or into a new folder named `base` when neither is filed. A page that is
+ * not a favorite yet becomes one at its site, with the page as its landing page; one whose site
+ * already is a favorite uses that favorite. Null when nothing would change.
+ */
+export function groupIntoFolder(
+  favorites: readonly Favorite[],
+  folders: readonly Folder[],
+  source: GroupSource,
+  target: GroupTarget,
+  base: string,
+): { favorites: FavoriteInput[]; folder: string } | null {
+  const next: FavoriteInput[] = favorites.map(asInput);
+  const indexOf = (ref: GroupSource): number | null => {
+    if (ref.kind === "favorite") {
+      const index = favorites.findIndex((favorite) => favorite.id === ref.id);
+      return index < 0 ? null : index;
+    }
+    const site = siteOf(ref.url);
+    if (site === null) return null;
+    const known = next.findIndex((favorite) => siteOf(favorite.url) === site);
+    if (known >= 0) return known;
+    const root = `${new URL(ref.url).origin}/`;
+    next.push({
+      name: favoriteName(ref.url),
+      url: root,
+      landing: ref.url === root ? null : ref.url,
+    });
+    return next.length - 1;
+  };
+  const from = indexOf(source);
+  const to = target.kind === "folder" ? null : indexOf(target);
+  if (from === null || (target.kind !== "folder" && to === null) || from === to) return null;
+  const filed = (index: number | null) =>
+    index === null ? "" : (next[index].folder?.trim() ?? "");
+  const folder =
+    target.kind === "folder"
+      ? target.name.trim()
+      : filed(to) || filed(from) || newFolderName(next, folders, base);
+  if (!folder) return null;
+  const key = folderKey(folder);
+  const unchanged = [from, to].every(
+    (index) => index === null || folderKey(next[index].folder) === key,
+  );
+  if (unchanged) return null;
+  for (const index of [from, to]) if (index !== null) next[index] = { ...next[index], folder };
+  return { favorites: next, folder };
 }
 
 /** The address a new session of a favorite starts at: its landing page when it has one, else its address. */

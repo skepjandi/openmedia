@@ -1,5 +1,5 @@
 import { isLibraryAction } from "./actionList";
-import { normalizeSequence, splitSequence, worksWhileTyping } from "./chord";
+import { isReservedChord, normalizeSequence, splitSequence, worksWhileTyping } from "./chord";
 import { profileBindings, profileOwnActions, profileTakesCounts, type Profile } from "./presets";
 
 /** The bindings a person chose, by action id. An entry replaces every default that action had. */
@@ -72,6 +72,23 @@ export function conflictsOf(
     if (clash) found.push(other);
   }
   return found;
+}
+
+/** Why a recorded shortcut cannot be given to an action: the system owns it, or other actions already use it. */
+export type BindingCheck =
+  | { ok: true }
+  | { ok: false; reason: "reserved" }
+  | { ok: false; reason: "conflict"; with: string[] };
+
+/** Whether `sequence` may be added to action `id`. A shortcut another action uses is refused, never taken over. */
+export function checkBinding(
+  bindings: ReadonlyMap<string, readonly string[]>,
+  id: string,
+  sequence: string,
+): BindingCheck {
+  if (isReservedChord(sequence)) return { ok: false, reason: "reserved" };
+  const clashes = conflictsOf(bindings, id, sequence);
+  return clashes.length > 0 ? { ok: false, reason: "conflict", with: clashes } : { ok: true };
 }
 
 interface Node {

@@ -301,6 +301,15 @@ export const pl: Messages = {
   "onboarding.step4Title": "Dopasuj do siebie.",
   "onboarding.step4Body":
     "Przeciągnij przycisk w górę lub w dół wzdłuż krawędzi albo wypchnij go poza krawędź, by go schować; dotknij małej zakładki, by go przywrócić. Zostaje tam, gdzie go puścisz. Ulubione zmienisz w Ustawieniach, gdzie możesz też w każdej chwili odtworzyć ten przewodnik.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Czego potrzebujesz w szybkim dostępie?",
   "onboarding.quickBody":
     "Wybierz witryny, które otwierasz najczęściej. OpenMedia doda ich oficjalne przepisy i umieści je na Twoim przycisku.",
@@ -486,8 +495,11 @@ export const pl: Messages = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "Bez folderu",
   "favorites.folderManage": "Zarządzaj folderami",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Foldery",
   "folders.new": "Nowy folder",
+  "folders.defaultName": "Folder",
   "folders.empty": "Nie ma jeszcze folderów.",
   "folders.emptyFolder": "Pusty",
   "folders.nameLabel": "Nazwa folderu",
@@ -901,6 +913,7 @@ export const pl: Messages = {
   "tabs.number": "Karta {value}",
   "tabs.arrangeNote":
     "Numery to skróty kart. Przytrzymaj witrynę i przeciągnij lub użyj strzałek, aby zmienić kolejność.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Ostatnio zamknięte",
   "tabs.closedEmpty":
     "Strony, które zamkniesz lub które aplikacja zamknie, by oszczędzić pamięć, są tu do zamknięcia aplikacji.",
@@ -1053,7 +1066,7 @@ export const pl: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Ogólne",

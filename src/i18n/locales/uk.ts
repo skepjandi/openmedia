@@ -299,6 +299,15 @@ export const uk: Messages = {
   "onboarding.step4Title": "Зробіть його своїм.",
   "onboarding.step4Body":
     "Перетягуйте кнопку вгору чи вниз уздовж краю або засуньте її за край, щоб сховати; торкніться маленького язичка, щоб повернути. Вона лишається там, де ви її відпустили. Змінюйте вибране в Налаштуваннях і вмикайте цей посібник знову там же.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Що вам потрібно під рукою?",
   "onboarding.quickBody":
     "Виберіть сайти, які відкриваєте найчастіше. OpenMedia додасть їхні офіційні рецепти й розмістить їх на вашій кнопці.",
@@ -483,8 +492,11 @@ export const uk: Messages = {
   "favorites.folderOpen": "Папка {name}",
   "favorites.folderNone": "Без папки",
   "favorites.folderManage": "Керування папками",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Папки",
   "folders.new": "Нова папка",
+  "folders.defaultName": "Folder",
   "folders.empty": "Папок поки немає.",
   "folders.emptyFolder": "Порожньо",
   "folders.nameLabel": "Назва папки",
@@ -901,6 +913,7 @@ export const uk: Messages = {
   "tabs.number": "Вкладка {value}",
   "tabs.arrangeNote":
     "Номери — це гарячі клавіші вкладок. Щоб змінити порядок, утримуйте сайт і перетягніть його або скористайтеся стрілками.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Нещодавно закриті",
   "tabs.closedEmpty":
     "Сайти, які ви закрили або які застосунок закрив, щоб заощадити пам'ять, видно тут до виходу із застосунку.",
@@ -1055,7 +1068,7 @@ export const uk: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Загальні",

@@ -282,6 +282,15 @@ export const th: Messages = {
   "onboarding.step4Title": "ปรับให้เป็นของคุณ",
   "onboarding.step4Body":
     "ลากปุ่มขึ้นหรือลงตามขอบ หรือดันออกนอกขอบเพื่อซ่อน แตะแถบเล็กเพื่อเรียกกลับมา ปุ่มจะอยู่ตรงที่คุณปล่อย เปลี่ยนรายการโปรดในการตั้งค่า และเล่นคู่มือนี้ซ้ำได้จากที่นั่นทุกเมื่อ",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "คุณต้องการอะไรในการเข้าถึงด่วน?",
   "onboarding.quickBody":
     "เลือกเว็บไซต์ที่คุณเปิดบ่อยที่สุด OpenMedia จะเพิ่มสูตรทางการของเว็บไซต์เหล่านั้นและวางไว้บนปุ่มของคุณ",
@@ -459,8 +468,11 @@ export const th: Messages = {
   "favorites.folderOpen": "โฟลเดอร์ {name}",
   "favorites.folderNone": "ไม่มีโฟลเดอร์",
   "favorites.folderManage": "จัดการโฟลเดอร์",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "โฟลเดอร์",
   "folders.new": "โฟลเดอร์ใหม่",
+  "folders.defaultName": "Folder",
   "folders.empty": "ยังไม่มีโฟลเดอร์",
   "folders.emptyFolder": "ว่าง",
   "folders.nameLabel": "ชื่อโฟลเดอร์",
@@ -858,6 +870,7 @@ export const th: Messages = {
   "tabs.number": "แท็บ {value}",
   "tabs.arrangeNote":
     "ตัวเลขคือคีย์ลัดของแท็บ กดค้างที่เว็บไซต์แล้วลาก หรือใช้ปุ่มลูกศรเพื่อเปลี่ยนลำดับ",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "ปิดล่าสุด",
   "tabs.closedEmpty":
     "เว็บไซต์ที่คุณปิด หรือที่แอปปิดเพื่อประหยัดหน่วยความจำ จะแสดงที่นี่จนกว่าแอปจะปิด",
@@ -1005,7 +1018,7 @@ export const th: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "ทั่วไป",

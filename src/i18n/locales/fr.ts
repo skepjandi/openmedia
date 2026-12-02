@@ -305,6 +305,15 @@ export const fr: Messages = {
   "onboarding.step4Title": "Faites-le vôtre.",
   "onboarding.step4Body":
     "Faites glisser le bouton le long du bord, ou poussez-le hors du bord pour le ranger ; touchez la petite languette pour le ramener. Il reste où vous le laissez. Changez vos favoris dans Réglages, où vous pouvez aussi revoir ce guide à tout moment.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Que vous faut-il en accès rapide ?",
   "onboarding.quickBody":
     "Choisissez les sites que vous ouvrez le plus. OpenMedia ajoute leurs recettes officielles et les place sur votre bouton.",
@@ -492,8 +501,11 @@ export const fr: Messages = {
   "favorites.folderOpen": "Dossier {name}",
   "favorites.folderNone": "Aucun dossier",
   "favorites.folderManage": "Gérer les dossiers",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Dossiers",
   "folders.new": "Nouveau dossier",
+  "folders.defaultName": "Folder",
   "folders.empty": "Aucun dossier pour l'instant.",
   "folders.emptyFolder": "Vide",
   "folders.nameLabel": "Nom du dossier",
@@ -920,6 +932,7 @@ export const fr: Messages = {
   "tabs.number": "Onglet {value}",
   "tabs.arrangeNote":
     "Les numéros sont les raccourcis des onglets. Maintenez un site et faites-le glisser, ou utilisez les flèches, pour changer l'ordre.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Fermés récemment",
   "tabs.closedEmpty":
     "Les sites que vous fermez, ou que l'app ferme pour économiser la mémoire, restent ici jusqu'à la fermeture de l'app.",
@@ -1075,7 +1088,7 @@ export const fr: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Général",

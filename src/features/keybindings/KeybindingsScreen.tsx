@@ -8,8 +8,8 @@ import { NavRow } from "../settings/SiteParts";
 import { Switch } from "../settings/Switch";
 import { Group, field, quietButton } from "../settings/ui";
 import { GROUP_ORDER, GROUP_TITLES, type ActionInfo } from "./actionList";
-import { chordFromEvent, formatSequence, isReservedChord } from "./chord";
-import { conflictsOf } from "./keymap";
+import { chordFromEvent, formatSequence } from "./chord";
+import { checkBinding } from "./keymap";
 import { PROFILES, type Profile } from "./presets";
 import { useKeybindings } from "./store";
 import { useBindings } from "./useBindings";
@@ -96,6 +96,7 @@ interface ActionRowProps {
   sequences: readonly string[];
   changed: boolean;
   recording: boolean;
+  problem: string | null;
   onRecord: () => void;
   onRecorded: (sequence: string) => void;
   onCancel: () => void;
@@ -108,6 +109,7 @@ function ActionRow({
   sequences,
   changed,
   recording,
+  problem,
   onRecord,
   onRecorded,
   onCancel,
@@ -152,6 +154,11 @@ function ActionRow({
           </button>
         )}
       </span>
+      {problem && !recording && (
+        <p role="alert" className="basis-full text-sm text-danger">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }
@@ -168,21 +175,27 @@ export function KeybindingsScreen() {
   const mac = isMac();
   const [query, setQuery] = useState("");
   const [recordingId, setRecordingId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ id: string; message: string } | null>(null);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 
   if (!open) return null;
 
   const accept = (id: string) => (sequence: string) => {
     setRecordingId(null);
-    if (!sequence.includes(" ") && isReservedChord(sequence)) {
-      setNotice(t("keys.reserved", { keys: formatSequence(sequence, mac) }));
+    const check = checkBinding(bindings, id, sequence);
+    if (!check.ok) {
+      const keys = formatSequence(sequence, mac);
+      const message =
+        check.reason === "reserved"
+          ? t("keys.reserved", { keys })
+          : t("keys.conflict", {
+              keys,
+              name: check.with.map((other) => byId.get(other)?.label ?? other).join(", "),
+            });
+      setProblem({ id, message });
       return;
     }
-    const clashes = conflictsOf(bindings, id, sequence).map(
-      (other) => byId.get(other)?.label ?? other,
-    );
-    setNotice(clashes.length > 0 ? t("keys.conflict", { name: clashes.join(", ") }) : null);
+    setProblem(null);
     setBinding(id, [...new Set([...(bindings.get(id) ?? []), sequence])]);
   };
 
@@ -229,11 +242,6 @@ export function KeybindingsScreen() {
           spellCheck={false}
           className={field}
         />
-        {notice && (
-          <p role="status" className="px-1 text-sm text-accent">
-            {notice}
-          </p>
-        )}
         {GROUP_ORDER.map((group) => {
           const infos = actions.filter((info) => info.group === group && visible(info));
           if (infos.length === 0) return null;
@@ -254,7 +262,11 @@ export function KeybindingsScreen() {
                     sequences={bindings.get(info.id) ?? []}
                     changed={info.id in overrides}
                     recording={recordingId === info.id}
-                    onRecord={() => setRecordingId(info.id)}
+                    problem={problem?.id === info.id ? problem.message : null}
+                    onRecord={() => {
+                      setProblem(null);
+                      setRecordingId(info.id);
+                    }}
                     onRecorded={accept(info.id)}
                     onCancel={() => setRecordingId(null)}
                     onRemove={(sequence) =>

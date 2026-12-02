@@ -296,6 +296,15 @@ export const ja: Messages = {
   "onboarding.step4Title": "自分好みに。",
   "onboarding.step4Body":
     "ボタンを端に沿って上下にドラッグするか、端の外へ押し出すと隠れます。小さなタブをタップすると戻ります。離した場所に留まります。お気に入りは設定で変更でき、このガイドも設定からいつでも見直せます。",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "クイックアクセスに何が必要ですか？",
   "onboarding.quickBody":
     "よく開くサイトを選んでください。OpenMedia が公式レシピを追加し、ボタンに置きます。",
@@ -476,8 +485,11 @@ export const ja: Messages = {
   "favorites.folderOpen": "フォルダ {name}",
   "favorites.folderNone": "フォルダなし",
   "favorites.folderManage": "フォルダを管理",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "フォルダ",
   "folders.new": "新しいフォルダ",
+  "folders.defaultName": "Folder",
   "folders.empty": "フォルダはまだありません。",
   "folders.emptyFolder": "空",
   "folders.nameLabel": "フォルダ名",
@@ -888,6 +900,7 @@ export const ja: Messages = {
   "tabs.number": "タブ {value}",
   "tabs.arrangeNote":
     "番号はタブのショートカットです。サイトを長押ししてドラッグするか、矢印で順番を変えられます。",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "最近閉じたサイト",
   "tabs.closedEmpty":
     "閉じたサイトや、メモリ節約のためにアプリが閉じたサイトは、アプリを終了するまでここに表示されます。",
@@ -1041,7 +1054,7 @@ export const ja: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "一般",

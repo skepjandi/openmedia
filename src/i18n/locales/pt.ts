@@ -302,6 +302,15 @@ export const pt: Messages = {
   "onboarding.step4Title": "Deixe-o do seu jeito.",
   "onboarding.step4Body":
     "Arraste o botão para cima ou para baixo na borda, ou empurre-o para fora da borda para escondê-lo; toque na aba pequena para trazê-lo de volta. Ele fica onde você soltar. Mude seus favoritos em Ajustes e reveja este guia lá quando quiser.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "O que você precisa no acesso rápido?",
   "onboarding.quickBody":
     "Escolha os sites que você mais abre. O OpenMedia adiciona as receitas oficiais deles e as coloca no seu botão.",
@@ -487,8 +496,11 @@ export const pt: Messages = {
   "favorites.folderOpen": "Pasta {name}",
   "favorites.folderNone": "Sem pasta",
   "favorites.folderManage": "Gerir pastas",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Pastas",
   "folders.new": "Nova pasta",
+  "folders.defaultName": "Folder",
   "folders.empty": "Ainda não há pastas.",
   "folders.emptyFolder": "Vazia",
   "folders.nameLabel": "Nome da pasta",
@@ -903,6 +915,7 @@ export const pt: Messages = {
   "tabs.number": "Aba {value}",
   "tabs.arrangeNote":
     "Os números são os atalhos das abas. Mantenha um site pressionado e arraste, ou use as setas, para mudar a ordem.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Fechados recentemente",
   "tabs.closedEmpty":
     "Os sites que você fecha, ou que o app fecha para poupar memória, ficam aqui até o app ser fechado.",
@@ -1057,7 +1070,7 @@ export const pt: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Geral",

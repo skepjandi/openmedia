@@ -300,6 +300,15 @@ export const tr: Messages = {
   "onboarding.step4Title": "Kendi halinize getirin.",
   "onboarding.step4Body":
     "Düğmeyi kenar boyunca yukarı veya aşağı sürükleyin ya da gizlemek için kenarın dışına itin; geri getirmek için küçük sekmeye dokunun. Bıraktığınız yerde kalır. Sık kullanılanları Ayarlar’da değiştirin ve bu rehberi oradan istediğiniz zaman yeniden oynatın.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Hızlı erişimde neye ihtiyacınız var?",
   "onboarding.quickBody":
     "En çok açtığınız siteleri seçin. OpenMedia bunların resmi tariflerini ekler ve düğmenize yerleştirir.",
@@ -483,8 +492,11 @@ export const tr: Messages = {
   "favorites.folderOpen": "Klasör {name}",
   "favorites.folderNone": "Klasör yok",
   "favorites.folderManage": "Klasörleri yönet",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Klasörler",
   "folders.new": "Yeni klasör",
+  "folders.defaultName": "Folder",
   "folders.empty": "Henüz klasör yok.",
   "folders.emptyFolder": "Boş",
   "folders.nameLabel": "Klasör adı",
@@ -898,6 +910,7 @@ export const tr: Messages = {
   "tabs.number": "Sekme {value}",
   "tabs.arrangeNote":
     "Numaralar sekme kısayollarıdır. Sırayı değiştirmek için bir siteye basılı tutup sürükleyin ya da okları kullanın.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Son kapatılanlar",
   "tabs.closedEmpty":
     "Kapattığınız ya da uygulamanın bellek kazanmak için kapattığı siteler, uygulama kapanana kadar burada listelenir.",
@@ -1051,7 +1064,7 @@ export const tr: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Genel",

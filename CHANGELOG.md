@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** The fan no longer draws a text title beside its buttons. The incognito button's "tap to leave" title ran into the title of the site button next to it; the favorite, folder and open-tab titles are gone with it. Every button keeps its accessible name. The `fab.leaveIncognitoHint` string is removed from all locales.
 
+### feat(desktop): keyboard-first onboarding, shortcut conflicts refused, drag a site onto another to make a folder
+
+**Area:** `feat(desktop)`
+
+**Change:** (1) Keyboard shortcuts: recording keys that another action already uses, or that begin or continue another action's sequence, now shows an error under that row and leaves the bindings alone; before, the new keys were taken from the other action and ran the new one. Chords the system owns show the same kind of error. (2) The first-run guide on desktop opens with three keyboard-first steps (the browser is keyboard first, the shortcuts you reach for with the keys now bound, Standard, Vim and Emacs key sets) before the floating-button steps; phones keep the old guide. (3) On the Tabs and Favorites screens, hold a site and drop it onto another site or a folder to put them in a folder: a loose pair becomes a new "Folder" (renamed in Settings > Folders), a site dropped on a folder, or on a favorite in one, joins it. An open tab dropped this way becomes a favorite at its site with the page as its landing page, as saving windows as a folder does. Open tabs still reorder by dragging toward the top or bottom of a neighbor; the middle of a row groups. New strings are English in all 29 locales, not yet translated. Not run on a device: the drag gestures (covered by logic tests of `groupIntoFolder` only, not driven with a pointer, including the tap after a drop), and recording a `Mod` chord another action uses (the menu bar is silenced while recording, `checkBinding` is unit tested; the Command key is also unreliable over VNC in the Tart VM). PR #412.
+
 ### feat(import): redesigned import screen, and Dia
 
 **Area:** `feat(import)`
