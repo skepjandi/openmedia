@@ -305,6 +305,15 @@ export const ta: Messages = {
   "onboarding.step4Title": "உங்களுக்குரியதாக மாற்றுங்கள்.",
   "onboarding.step4Body":
     "பொத்தானை விளிம்பில் மேலும் கீழும் இழுக்கவும், அல்லது விளிம்புக்கு வெளியே தள்ளி மறைக்கவும்; மீண்டும் கொண்டுவர சிறிய தாவலைத் தட்டவும். நீங்கள் விடும் இடத்திலேயே இருக்கும். அமைப்புகளில் பிடித்தவற்றை மாற்றி, இந்த வழிகாட்டியை அங்கே எப்போது வேண்டுமானாலும் மீண்டும் காணலாம்.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "விரைவு அணுகலில் உனக்கு என்ன வேண்டும்?",
   "onboarding.quickBody":
     "நீ அதிகம் திறக்கும் தளங்களைத் தேர்ந்தெடு. OpenMedia அவற்றின் அதிகாரப்பூர்வ ரெசிபிகளைச் சேர்த்து உன் பொத்தானில் வைக்கும்.",
@@ -493,8 +502,11 @@ export const ta: Messages = {
   "favorites.folderOpen": "கோப்புறை {name}",
   "favorites.folderNone": "கோப்புறை இல்லை",
   "favorites.folderManage": "கோப்புறைகளை நிர்வகி",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "கோப்புறைகள்",
   "folders.new": "புதிய கோப்புறை",
+  "folders.defaultName": "Folder",
   "folders.empty": "இன்னும் கோப்புறைகள் இல்லை.",
   "folders.emptyFolder": "காலி",
   "folders.nameLabel": "கோப்புறை பெயர்",
@@ -918,6 +930,7 @@ export const ta: Messages = {
   "tabs.number": "தாவல் {value}",
   "tabs.arrangeNote":
     "எண்கள் தாவல் குறுக்குவழிகள். வரிசையை மாற்ற தளத்தை அழுத்திப் பிடித்து இழுக்கவும், அல்லது அம்புகளைப் பயன்படுத்தவும்.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "சமீபத்தில் மூடியவை",
   "tabs.closedEmpty":
     "நீங்கள் மூடும் தளங்கள், அல்லது நினைவகத்தைச் சேமிக்க ஆப் மூடும் தளங்கள், ஆப் மூடப்படும் வரை இங்கே இருக்கும்.",
@@ -1073,7 +1086,7 @@ export const ta: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "பொது",

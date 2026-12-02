@@ -296,6 +296,15 @@ export const de: Messages = {
   "onboarding.step4Title": "Mach es zu deinem.",
   "onboarding.step4Body":
     "Zieh die Taste am Rand nach oben oder unten, oder schieb sie über den Rand, um sie zu verstecken; tippe auf den kleinen Reiter, um sie zurückzuholen. Sie bleibt, wo du sie lässt. Ändere deine Favoriten in den Einstellungen und spiele diese Anleitung dort jederzeit erneut ab.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Was brauchst du im Schnellzugriff?",
   "onboarding.quickBody":
     "Wähle die Websites, die du am häufigsten öffnest. OpenMedia fügt ihre offiziellen Rezepte hinzu und legt sie auf deine Schaltfläche.",
@@ -484,8 +493,11 @@ export const de: Messages = {
   "favorites.folderOpen": "Ordner {name}",
   "favorites.folderNone": "Kein Ordner",
   "favorites.folderManage": "Ordner verwalten",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Ordner",
   "folders.new": "Neuer Ordner",
+  "folders.defaultName": "Folder",
   "folders.empty": "Noch keine Ordner.",
   "folders.emptyFolder": "Leer",
   "folders.nameLabel": "Ordnername",
@@ -916,6 +928,7 @@ export const de: Messages = {
   "tabs.number": "Tab {value}",
   "tabs.arrangeNote":
     "Die Nummern sind die Tab-Kürzel. Halte eine Seite gedrückt und ziehe sie, oder nutze die Pfeile, um die Reihenfolge zu ändern.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Kürzlich geschlossen",
   "tabs.closedEmpty":
     "Seiten, die du schließt oder die die App schließt, um Speicher zu sparen, stehen hier, bis die App beendet wird.",
@@ -1072,7 +1085,7 @@ export const de: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Allgemein",

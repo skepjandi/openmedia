@@ -288,6 +288,15 @@ export const ar: Messages = {
   "onboarding.step4Title": "اجعله على ذوقك.",
   "onboarding.step4Body":
     "اسحب الزر صعودًا أو نزولًا على الحافة، أو ادفعه خارجها لإخفائه؛ اضغط اللسان الصغير لإعادته. يبقى حيث تتركه. غيّر مفضلتك في الإعدادات وأعد تشغيل هذا الدليل منها في أي وقت.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "ماذا تحتاج في الوصول السريع؟",
   "onboarding.quickBody":
     "اختر المواقع التي تفتحها أكثر. يضيف OpenMedia وصفاتها الرسمية ويضعها على زرك.",
@@ -463,8 +472,11 @@ export const ar: Messages = {
   "favorites.folderOpen": "المجلد {name}",
   "favorites.folderNone": "بدون مجلد",
   "favorites.folderManage": "إدارة المجلدات",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "المجلدات",
   "folders.new": "مجلد جديد",
+  "folders.defaultName": "Folder",
   "folders.empty": "لا توجد مجلدات بعد.",
   "folders.emptyFolder": "فارغ",
   "folders.nameLabel": "اسم المجلد",
@@ -862,6 +874,7 @@ export const ar: Messages = {
   "tabs.number": "علامة التبويب {value}",
   "tabs.arrangeNote":
     "الأرقام هي اختصارات علامات التبويب. اضغط مطولًا على موقع واسحبه، أو استخدم الأسهم، لتغيير الترتيب.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "المغلقة مؤخرًا",
   "tabs.closedEmpty":
     "المواقع التي تغلقها، أو التي يغلقها التطبيق لتوفير الذاكرة، تظهر هنا حتى يُغلق التطبيق.",
@@ -1009,7 +1022,7 @@ export const ar: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "عام",

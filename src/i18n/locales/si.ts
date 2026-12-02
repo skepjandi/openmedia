@@ -293,6 +293,15 @@ export const si: Messages = {
   "onboarding.step4Title": "ඔබගේ අතට ගැළපෙන කරන්න.",
   "onboarding.step4Body":
     "බොත්තම ඉවුර දිගේ ඉහළට හෝ පහළට ඇදීමෙන්, නැතහොත් ඉවුරෙන් පිටතට තල්ලු කිරීමෙන් සඟවන්න; එය ආපසු ගැනීමට කුඩා ටැබය තට්ටු කරන්න. ඔබ අත්හරින තැනම පවතී. සැකසුම්වල ප්‍රියතම වෙනස් කර, මෙම මඟ පෙන්වීම එතැනින් ඕනෑම වේලාවක නැවත බලන්න.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "ඉක්මන් ප්‍රවේශයේ ඔබට අවශ්‍ය කුමක්ද?",
   "onboarding.quickBody":
     "ඔබ වැඩිපුරම විවෘත කරන අඩවි තෝරන්න. OpenMedia ඒවායේ නිල ක්‍රම එකතු කර ඔබගේ බොත්තමේ තබයි.",
@@ -475,8 +484,11 @@ export const si: Messages = {
   "favorites.folderOpen": "ෆෝල්ඩරය {name}",
   "favorites.folderNone": "ෆෝල්ඩරයක් නැත",
   "favorites.folderManage": "ෆෝල්ඩර කළමනාකරණය",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "ෆෝල්ඩර",
   "folders.new": "නව ෆෝල්ඩරය",
+  "folders.defaultName": "Folder",
   "folders.empty": "තවමත් ෆෝල්ඩර නැත.",
   "folders.emptyFolder": "හිස්",
   "folders.nameLabel": "ෆෝල්ඩරයේ නම",
@@ -891,6 +903,7 @@ export const si: Messages = {
   "tabs.number": "ටැබය {value}",
   "tabs.arrangeNote":
     "අංක යනු ටැබ කෙටිමං වේ. අනුපිළිවෙල වෙනස් කිරීමට අඩවියක් අල්ලාගෙන ඇදගන්න, නැතහොත් ඊතල භාවිත කරන්න.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "මෑතකදී වසා දැමූ",
   "tabs.closedEmpty":
     "ඔබ වසන අඩවි, හෝ මතකය ඉතිරි කිරීමට යෙදුම වසන අඩවි, යෙදුම වසන තුරු මෙහි පෙන්වයි.",
@@ -1041,7 +1054,7 @@ export const si: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "සාමාන්‍ය",

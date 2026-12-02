@@ -303,6 +303,15 @@ export const it: Messages = {
   "onboarding.step4Title": "Rendilo tuo.",
   "onboarding.step4Body":
     "Trascina il pulsante su o giù lungo il bordo, oppure spingilo fuori dal bordo per nasconderlo; tocca la linguetta per riportarlo. Resta dove lo lasci. Cambia i preferiti in Impostazioni e rivedi questa guida lì quando vuoi.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Cosa ti serve nell’accesso rapido?",
   "onboarding.quickBody":
     "Scegli i siti che apri più spesso. OpenMedia aggiunge le loro ricette ufficiali e le mette sul tuo pulsante.",
@@ -490,8 +499,11 @@ export const it: Messages = {
   "favorites.folderOpen": "Cartella {name}",
   "favorites.folderNone": "Nessuna cartella",
   "favorites.folderManage": "Gestisci cartelle",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Cartelle",
   "folders.new": "Nuova cartella",
+  "folders.defaultName": "Folder",
   "folders.empty": "Ancora nessuna cartella.",
   "folders.emptyFolder": "Vuota",
   "folders.nameLabel": "Nome della cartella",
@@ -909,6 +921,7 @@ export const it: Messages = {
   "tabs.number": "Scheda {value}",
   "tabs.arrangeNote":
     "I numeri sono le scorciatoie delle schede. Tieni premuto un sito e trascinalo, o usa le frecce, per cambiare l'ordine.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Chiusi di recente",
   "tabs.closedEmpty":
     "I siti che chiudi, o che l'app chiude per risparmiare memoria, restano qui finché l'app non viene chiusa.",
@@ -1063,7 +1076,7 @@ export const it: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Generali",

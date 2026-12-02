@@ -292,6 +292,15 @@ export const vi: Messages = {
   "onboarding.step4Title": "Tùy chỉnh theo ý bạn.",
   "onboarding.step4Body":
     "Kéo nút lên hoặc xuống dọc mép, hoặc đẩy ra ngoài mép để giấu; chạm vào thẻ nhỏ để đưa lại. Nút ở nguyên chỗ bạn thả. Đổi mục yêu thích trong Cài đặt và xem lại hướng dẫn này ở đó bất cứ lúc nào.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Bạn cần gì trong truy cập nhanh?",
   "onboarding.quickBody":
     "Chọn những trang bạn mở nhiều nhất. OpenMedia sẽ thêm các công thức chính thức của chúng và đặt vào nút của bạn.",
@@ -475,8 +484,11 @@ export const vi: Messages = {
   "favorites.folderOpen": "Thư mục {name}",
   "favorites.folderNone": "Không có thư mục",
   "favorites.folderManage": "Quản lý thư mục",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Thư mục",
   "folders.new": "Thư mục mới",
+  "folders.defaultName": "Folder",
   "folders.empty": "Chưa có thư mục nào.",
   "folders.emptyFolder": "Trống",
   "folders.nameLabel": "Tên thư mục",
@@ -888,6 +900,7 @@ export const vi: Messages = {
   "tabs.number": "Thẻ {value}",
   "tabs.arrangeNote":
     "Các số là phím tắt của thẻ. Nhấn giữ một trang rồi kéo, hoặc dùng mũi tên, để đổi thứ tự.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Đã đóng gần đây",
   "tabs.closedEmpty":
     "Các trang bạn đóng, hoặc ứng dụng đóng để tiết kiệm bộ nhớ, được liệt kê ở đây cho đến khi thoát ứng dụng.",
@@ -1039,7 +1052,7 @@ export const vi: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Chung",

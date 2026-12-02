@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ACTIONS, folderActionId, libraryActions } from "./actionList";
-import { conflictsOf, effectiveBindings, Matcher, type Press } from "./keymap";
+import { checkBinding, conflictsOf, effectiveBindings, Matcher, type Press } from "./keymap";
 import { PROFILES, profileBindings } from "./presets";
 
 const run = (action: string, count = 1): Press => ({ kind: "run", action, count });
@@ -107,6 +107,38 @@ describe("conflictsOf", () => {
       expect.arrayContaining(["view.top", "nav.history"]),
     );
     expect(conflictsOf(bindings, "nav.back", "Mod+l")).toEqual(["nav.address"]);
+  });
+});
+
+describe("checkBinding", () => {
+  const bindings = effectiveBindings("vim", {}, true);
+
+  it("refuses keys another action uses, and names that action", () => {
+    expect(checkBinding(bindings, "nav.back", "Mod+l")).toEqual({
+      ok: false,
+      reason: "conflict",
+      with: ["nav.address"],
+    });
+  });
+
+  it("refuses keys that begin or continue another action's sequence", () => {
+    expect(checkBinding(bindings, "nav.back", "g")).toMatchObject({
+      ok: false,
+      reason: "conflict",
+    });
+    expect(checkBinding(bindings, "nav.back", "g g g")).toMatchObject({
+      ok: false,
+      reason: "conflict",
+    });
+  });
+
+  it("refuses chords the system owns", () => {
+    expect(checkBinding(bindings, "nav.back", "Mod+c")).toEqual({ ok: false, reason: "reserved" });
+  });
+
+  it("accepts free keys, and keys the action already has", () => {
+    expect(checkBinding(bindings, "nav.back", "Mod+Alt+j")).toEqual({ ok: true });
+    expect(checkBinding(bindings, "nav.address", "Mod+l")).toEqual({ ok: true });
   });
 });
 

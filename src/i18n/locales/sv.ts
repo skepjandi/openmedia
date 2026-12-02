@@ -299,6 +299,15 @@ export const sv: Messages = {
   "onboarding.step4Title": "Gör den till din.",
   "onboarding.step4Body":
     "Dra knappen upp eller ned längs kanten, eller skjut den utanför kanten för att gömma den; tryck på den lilla fliken för att ta fram den igen. Den stannar där du släpper den. Ändra dina favoriter i Inställningar och spela upp den här guiden igen där när du vill.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Vad behöver du i snabbåtkomsten?",
   "onboarding.quickBody":
     "Välj de webbplatser du öppnar mest. OpenMedia lägger till deras officiella recept och placerar dem på din knapp.",
@@ -483,8 +492,11 @@ export const sv: Messages = {
   "favorites.folderOpen": "Mapp {name}",
   "favorites.folderNone": "Ingen mapp",
   "favorites.folderManage": "Hantera mappar",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Mappar",
   "folders.new": "Ny mapp",
+  "folders.defaultName": "Folder",
   "folders.empty": "Inga mappar än.",
   "folders.emptyFolder": "Tom",
   "folders.nameLabel": "Mappnamn",
@@ -899,6 +911,7 @@ export const sv: Messages = {
   "tabs.number": "Flik {value}",
   "tabs.arrangeNote":
     "Siffrorna är flikgenvägarna. Håll ned en webbplats och dra, eller använd pilarna, för att ändra ordningen.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Nyligen stängda",
   "tabs.closedEmpty":
     "Webbplatser du stänger, eller som appen stänger för att spara minne, visas här tills appen avslutas.",
@@ -1052,7 +1065,7 @@ export const sv: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Allmänt",

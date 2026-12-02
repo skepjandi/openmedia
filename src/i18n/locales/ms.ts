@@ -296,6 +296,15 @@ export const ms: Messages = {
   "onboarding.step4Title": "Jadikan milik anda.",
   "onboarding.step4Body":
     "Seret butang ke atas atau bawah di tepi, atau tolak keluar tepi untuk menyembunyikannya; ketik tab kecil untuk membawanya kembali. Ia kekal di tempat anda lepaskan. Tukar kegemaran dalam Tetapan dan mainkan semula panduan ini di sana bila-bila masa.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Apa yang anda perlukan dalam akses pantas?",
   "onboarding.quickBody":
     "Pilih laman yang paling kerap anda buka. OpenMedia menambah resipi rasminya dan meletakkannya pada butang anda.",
@@ -482,8 +491,11 @@ export const ms: Messages = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "Tiada folder",
   "favorites.folderManage": "Urus folder",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Folder",
   "folders.new": "Folder baharu",
+  "folders.defaultName": "Folder",
   "folders.empty": "Belum ada folder.",
   "folders.emptyFolder": "Kosong",
   "folders.nameLabel": "Nama folder",
@@ -901,6 +913,7 @@ export const ms: Messages = {
   "tabs.number": "Tab {value}",
   "tabs.arrangeNote":
     "Nombor ialah pintasan tab. Tekan lama dan seret laman, atau gunakan anak panah, untuk menukar susunan.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Baru ditutup",
   "tabs.closedEmpty":
     "Laman yang anda tutup, atau yang ditutup oleh apl untuk menjimatkan memori, disenaraikan di sini sehingga apl ditutup.",
@@ -1054,7 +1067,7 @@ export const ms: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Am",

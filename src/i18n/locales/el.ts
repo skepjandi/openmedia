@@ -305,6 +305,15 @@ export const el: Messages = {
   "onboarding.step4Title": "Φτιάξτε το δικό σας.",
   "onboarding.step4Body":
     "Σύρε το κουμπί πάνω ή κάτω στην άκρη, ή ώθησέ το έξω από την άκρη για να κρυφτεί· πάτα τη μικρή καρτέλα για να επιστρέψει. Μένει όπου το αφήσεις. Άλλαξε τα αγαπημένα στις Ρυθμίσεις και ξαναδές αυτόν τον οδηγό όποτε θέλεις.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Τι χρειάζεστε στη γρήγορη πρόσβαση;",
   "onboarding.quickBody":
     "Διαλέξτε τους ιστότοπους που ανοίγετε συχνότερα. Το OpenMedia προσθέτει τις επίσημες συνταγές τους και τις βάζει στο κουμπί σας.",
@@ -492,8 +501,11 @@ export const el: Messages = {
   "favorites.folderOpen": "Φάκελος {name}",
   "favorites.folderNone": "Χωρίς φάκελο",
   "favorites.folderManage": "Διαχείριση φακέλων",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Φάκελοι",
   "folders.new": "Νέος φάκελος",
+  "folders.defaultName": "Folder",
   "folders.empty": "Δεν υπάρχουν φάκελοι ακόμη.",
   "folders.emptyFolder": "Κενός",
   "folders.nameLabel": "Όνομα φακέλου",
@@ -915,6 +927,7 @@ export const el: Messages = {
   "tabs.number": "Καρτέλα {value}",
   "tabs.arrangeNote":
     "Οι αριθμοί είναι οι συντομεύσεις καρτελών. Κρατήστε πατημένο έναν ιστότοπο και σύρετέ τον ή χρησιμοποιήστε τα βέλη για να αλλάξετε τη σειρά.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Έκλεισαν πρόσφατα",
   "tabs.closedEmpty":
     "Οι ιστότοποι που κλείνετε, ή που κλείνει η εφαρμογή για εξοικονόμηση μνήμης, εμφανίζονται εδώ μέχρι να κλείσει η εφαρμογή.",
@@ -1071,7 +1084,7 @@ export const el: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Γενικά",

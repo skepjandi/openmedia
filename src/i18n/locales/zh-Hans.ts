@@ -271,6 +271,15 @@ export const zhHans: Messages = {
   "onboarding.step4Title": "按你的习惯来。",
   "onboarding.step4Body":
     "沿边缘上下拖动按钮，或将它推出边缘以收起；点按小标签可让它回来。它会停在你放开的位置。在设置中更改收藏，并可随时在那里重新查看本指南。",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "你想把什么放进快捷入口？",
   "onboarding.quickBody":
     "选择你最常打开的网站。OpenMedia 会添加它们的官方配方，并放到你的按钮上。",
@@ -440,8 +449,11 @@ export const zhHans: Messages = {
   "favorites.folderOpen": "文件夹 {name}",
   "favorites.folderNone": "无文件夹",
   "favorites.folderManage": "管理文件夹",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "文件夹",
   "folders.new": "新建文件夹",
+  "folders.defaultName": "Folder",
   "folders.empty": "还没有文件夹。",
   "folders.emptyFolder": "空",
   "folders.nameLabel": "文件夹名称",
@@ -824,6 +836,7 @@ export const zhHans: Messages = {
   "tabs.moveDown": "将 {name} 下移",
   "tabs.number": "标签页 {value}",
   "tabs.arrangeNote": "数字即标签页快捷键。长按网站并拖动，或使用箭头，即可调整顺序。",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "最近关闭",
   "tabs.closedEmpty": "你关闭的网站，或应用为节省内存而关闭的网站，会列在这里，直到应用退出。",
   "tabs.closedAgo": "{value}关闭",
@@ -964,7 +977,7 @@ export const zhHans: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "常规",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { selectLocale, selectQuickFavorites, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { QUICK_ACCESS_LIMIT, displayHost, quickAccess } from "../../shared/favorites";
@@ -13,13 +13,13 @@ import { formatDuration, localDay } from "../stats/format";
 import { Group, GroupLabel, primaryBlockButton, quietButton } from "../settings/ui";
 import { findFavoriteSession, type Session } from "../web/sessions";
 import { FavoriteRows } from "./FavoriteRows";
+import { tabDropKey, useGroupInto } from "./groupDrop";
+import { dropKeyAt, useDropHover, useHoldDrag, useIsDropTarget } from "./holdDrag";
 import { formatMs, secondsTodayFor, tabNumber } from "./tabs";
 import type { ClosedTab } from "./closedTabs";
 
-/** How long a press has to stay put before the row lifts and can be dragged. */
-const HOLD_MS = 350;
-/** How far a press may wander before the hold is given up and the page scrolls instead. */
-const HOLD_SLOP_PX = 8;
+/** How much of a row's height, around its middle, files a dropped site with it instead of reordering. */
+const GROUP_ZONE = 0.5;
 
 const NO_HISTORY: string[] = [];
 /** How many recent addresses the Tabs screen shows; the History screen has them all. */
@@ -50,6 +50,7 @@ function TabsPage() {
   const resetSession = useApp((s) => s.resetSession);
   const closeOtherSessions = useApp((s) => s.closeOtherSessions);
   const moveSession = useApp((s) => s.moveSession);
+  const groupInto = useGroupInto();
   const closedTabs = useApp((s) => s.closedTabs);
   const reopenClosedTab = useApp((s) => s.reopenClosedTab);
   const t = useT();
@@ -107,6 +108,10 @@ function TabsPage() {
                   onClose={() => closeSession(session.id)}
                   onReset={() => resetSession(session.id)}
                   onMove={(toIndex) => moveSession(session.id, toIndex)}
+                  onGroup={(targetKey) => {
+                    const url = session.url ?? session.openedUrl;
+                    void groupInto({ kind: "page", url }, targetKey);
+                  }}
                   onDragTarget={(toIndex) =>
                     setDrag(toIndex === null ? null : { from: index, to: toIndex })
                   }
@@ -122,7 +127,7 @@ function TabsPage() {
           <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">{t("tabs.closeNote")}</p>
           {tabs.length > 1 && (
             <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">
-              {t("tabs.arrangeNote")}
+              {t("tabs.arrangeNote")} {t("tabs.groupNote")}
             </p>
           )}
         </section>
@@ -155,6 +160,11 @@ function TabsPage() {
               favorites={favorites}
               shown={quickAccess(favorites).map((_, index) => index)}
             />
+          )}
+          {favorites.length > 1 && (
+            <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">
+              {t("favorites.groupNote")}
+            </p>
           )}
           {favorites.length > QUICK_ACCESS_LIMIT && (
             <button
@@ -266,15 +276,8 @@ interface OpenTabProps {
   onClose: () => void;
   onReset: () => void;
   onMove: (toIndex: number) => void;
+  onGroup: (targetKey: string) => void;
   onDragTarget: (toIndex: number | null) => void;
-}
-
-interface Press {
-  pointerId: number;
-  startX: number;
-  startY: number;
-  armed: boolean;
-  timer: number;
 }
 
 function OpenTab({
@@ -290,6 +293,7 @@ function OpenTab({
   onClose,
   onReset,
   onMove,
+  onGroup,
   onDragTarget,
 }: OpenTabProps) {
   const t = useT();
@@ -301,10 +305,8 @@ function OpenTab({
   const idleMs = now - session.lastUsed;
   const number = tabNumber(index);
   const rowRef = useRef<HTMLDivElement>(null);
-  const press = useRef<Press | null>(null);
-  const suppressClick = useRef(false);
-  const [lifted, setLifted] = useState(false);
-  const [offset, setOffset] = useState(0);
+  const dropKey = tabDropKey(session.id);
+  const dropTarget = useIsDropTarget(dropKey);
   const stats = [
     session.paintMs !== null ? t("tabs.statPaint", { value: formatMs(session.paintMs) }) : null,
     session.loadMs !== null ? t("tabs.statLoad", { value: formatMs(session.loadMs) }) : null,
@@ -312,106 +314,50 @@ function OpenTab({
     active ? t("tabs.statShowing") : t("tabs.statIdle", { value: relativeAge(idleMs, locale) }),
   ].filter((part): part is string => part !== null);
 
-  useEffect(() => {
-    if (!lifted) return;
-    const keepStill = (event: TouchEvent) => event.preventDefault();
-    window.addEventListener("touchmove", keepStill, { passive: false });
-    return () => window.removeEventListener("touchmove", keepStill);
-  }, [lifted]);
-
-  useEffect(
-    () => () => {
-      if (press.current) window.clearTimeout(press.current.timer);
-    },
-    [],
-  );
-
   const targetFor = (dy: number) => {
     const height = rowRef.current?.offsetHeight ?? 1;
     return Math.min(Math.max(index + Math.round(dy / height), 0), count - 1);
   };
 
-  const endPress = () => {
-    if (press.current) window.clearTimeout(press.current.timer);
-    press.current = null;
-    setLifted(false);
-    setOffset(0);
-    onDragTarget(null);
-  };
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0 || count < 2) return;
-    const target = event.currentTarget;
-    const pointerId = event.pointerId;
-    const timer = window.setTimeout(() => {
-      if (!press.current) return;
-      press.current.armed = true;
-      target.setPointerCapture(pointerId);
-      setLifted(true);
-    }, HOLD_MS);
-    press.current = {
-      pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      armed: false,
-      timer,
-    };
-  };
-
-  const onPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const current = press.current;
-    if (!current || event.pointerId !== current.pointerId) return;
-    const dy = event.clientY - current.startY;
-    if (!current.armed) {
-      if (Math.hypot(event.clientX - current.startX, dy) > HOLD_SLOP_PX) {
-        window.clearTimeout(current.timer);
-        press.current = null;
+  const { lifted, offset, guardClick, handlers } = useHoldDrag({
+    enabled: true,
+    onDrag: (point, start) => {
+      const group = dropKeyAt(point.x, point.y, dropKey, GROUP_ZONE);
+      useDropHover.getState().setOver(group);
+      onDragTarget(group === null && count > 1 ? targetFor(point.y - start.y) : null);
+    },
+    onDrop: (point, start) => {
+      const group = dropKeyAt(point.x, point.y, dropKey, GROUP_ZONE);
+      if (group !== null) {
+        onGroup(group);
+        return;
       }
-      return;
-    }
-    setOffset(dy);
-    onDragTarget(targetFor(dy));
-  };
-
-  const onPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const current = press.current;
-    if (!current || event.pointerId !== current.pointerId) return;
-    if (current.armed) {
-      suppressClick.current = true;
-      const to = targetFor(event.clientY - current.startY);
-      if (to !== index) onMove(to);
-    }
-    endPress();
-  };
-
-  const onClick = () => {
-    if (suppressClick.current) {
-      suppressClick.current = false;
-      return;
-    }
-    onOpen();
-  };
+      const to = targetFor(point.y - start.y);
+      if (count > 1 && to !== index) onMove(to);
+    },
+    onEnd: () => {
+      useDropHover.getState().setOver(null);
+      onDragTarget(null);
+    },
+  });
 
   return (
     <div
       ref={rowRef}
+      data-drop-key={dropKey}
       data-lifted={lifted ? "true" : undefined}
       style={lifted ? { transform: `translateY(${offset}px) scale(1.02)` } : undefined}
       className={`relative flex items-center transition-[transform,box-shadow] duration-150 ${
         lifted ? "z-10 rounded-xl bg-ink shadow-2xl shadow-black/50" : ""
-      } ${dropMark === "before" ? "border-t-2 border-t-paper" : ""} ${
+      } ${dropTarget ? "rounded-xl bg-accent/15 ring-2 ring-inset ring-accent" : ""} ${dropMark === "before" ? "border-t-2 border-t-paper" : ""} ${
         dropMark === "after" ? "border-b-2 border-b-paper" : ""
       }`}
     >
       <button
         type="button"
         aria-current={active ? "page" : undefined}
-        onClick={onClick}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={endPress}
-        onContextMenu={(event) => event.preventDefault()}
+        onClick={guardClick(onOpen)}
+        {...handlers}
         className="flex min-w-0 flex-1 select-none items-center gap-3 px-4 py-3 text-start aria-[current=page]:bg-paper/[0.08] active:bg-paper/[0.06]"
       >
         <span

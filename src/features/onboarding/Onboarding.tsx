@@ -4,6 +4,7 @@ import logoMark from "../../assets/logo-mark.svg";
 import { useT } from "../../i18n/useT";
 import type { MessageKey } from "../../i18n/messages";
 import { QUICK_ACCESS_LIMIT } from "../../shared/favorites";
+import { isMac } from "../../shared/platform";
 import {
   ChevronLeftIcon,
   HistoryIcon,
@@ -13,6 +14,8 @@ import {
   TabsIcon,
 } from "../../shared/icons";
 import { useBackHandler } from "../back/useBackHandler";
+import { formatSequence } from "../keybindings/chord";
+import { useBindings } from "../keybindings/useBindings";
 import { onboarding } from "../library/ipc";
 import { ProfileAvatar } from "../profiles/ProfileAvatar";
 import { QuickAccessStep, type OptionsState } from "./QuickAccessStep";
@@ -132,18 +135,85 @@ function DragVisual() {
   );
 }
 
+function Keys({ sequence }: { sequence: string }) {
+  return (
+    <kbd className="rounded-lg border border-hair bg-paper/[0.06] px-2.5 py-1 font-sans text-sm">
+      {formatSequence(sequence, isMac())}
+    </kbd>
+  );
+}
+
+/** The actions a person reaches for first, with the keys that run them now. */
+const SHOWN_ACTIONS = [
+  "app.palette",
+  "nav.address",
+  "nav.newTab",
+  "tab.switcher",
+  "page.find",
+  "nav.keybindings",
+];
+
+function KeysVisual() {
+  const { byId, bindings } = useBindings();
+  return (
+    <ul className="flex w-72 flex-col gap-2">
+      {SHOWN_ACTIONS.map((id) => {
+        const sequence = bindings.get(id)?.[0];
+        return sequence ? (
+          <li
+            key={id}
+            className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
+          >
+            <span className="min-w-0 truncate text-sm text-paper/80">{byId.get(id)?.label}</span>
+            <Keys sequence={sequence} />
+          </li>
+        ) : null;
+      })}
+    </ul>
+  );
+}
+
+/** A taste of each key set, as the keys are written in the shortcuts list. */
+const PROFILE_SAMPLES: { name: MessageKey; keys: string[] }[] = [
+  { name: "keys.profileStandard", keys: ["Mod+t", "Mod+l"] },
+  { name: "keys.profileVim", keys: ["j", "g g"] },
+  { name: "keys.profileEmacs", keys: ["Ctrl+n", "Ctrl+x b"] },
+];
+
+function KeyProfilesVisual() {
+  const t = useT();
+  return (
+    <ul className="flex w-72 flex-col gap-2">
+      {PROFILE_SAMPLES.map((profile) => (
+        <li
+          key={profile.name}
+          className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
+        >
+          <span className="text-base font-medium">{t(profile.name)}</span>
+          <span className="flex gap-1.5">
+            {profile.keys.map((sequence) => (
+              <Keys key={sequence} sequence={sequence} />
+            ))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface Step {
   title: MessageKey;
   body: MessageKey;
   visual: ReactNode;
 }
 
-const STEPS: Step[] = [
-  {
-    title: "onboarding.step1Title",
-    body: "onboarding.step1Body",
-    visual: <BrandVisual />,
-  },
+const BRAND_STEP: Step = {
+  title: "onboarding.step1Title",
+  body: "onboarding.step1Body",
+  visual: <BrandVisual />,
+};
+
+const BUTTON_STEPS: Step[] = [
   {
     title: "onboarding.step2Title",
     body: "onboarding.step2Body",
@@ -161,9 +231,27 @@ const STEPS: Step[] = [
   },
 ];
 
-const QUICK_STEP = STEPS.length;
-const LIBRARY_STEP = STEPS.length + 1;
-const STEP_COUNT = STEPS.length + 2;
+const PHONE_STEPS: Step[] = [BRAND_STEP, ...BUTTON_STEPS];
+
+/** On a computer the keyboard comes first, and the button is the way for a mouse. */
+const DESKTOP_STEPS: Step[] = [
+  {
+    title: "onboarding.step1KeysTitle",
+    body: "onboarding.step1KeysBody",
+    visual: <BrandVisual />,
+  },
+  {
+    title: "onboarding.keysTitle",
+    body: "onboarding.keysBody",
+    visual: <KeysVisual />,
+  },
+  {
+    title: "onboarding.keysProfileTitle",
+    body: "onboarding.keysProfileBody",
+    visual: <KeyProfilesVisual />,
+  },
+  ...BUTTON_STEPS,
+];
 
 const LIBRARY_POINTS: MessageKey[] = [
   "onboarding.libraryOfficial",
@@ -181,9 +269,13 @@ export function Onboarding() {
 
 function OnboardingBody() {
   const finishGuide = useApp((s) => s.finishGuide);
+  const desktop = useApp((s) => s.desktop);
   const loadSites = useApp((s) => s.loadSites);
   const reloadFavorites = useApp((s) => s.reloadFavorites);
   const t = useT();
+  const steps = desktop ? DESKTOP_STEPS : PHONE_STEPS;
+  const quickStep = steps.length;
+  const stepCount = steps.length + 2;
   const [index, setIndex] = useState(0);
   const [reachedQuick, setReachedQuick] = useState(false);
   const [options, setOptions] = useState<OptionsState>({ status: "loading" });
@@ -212,13 +304,13 @@ function OnboardingBody() {
 
   const go = (next: number) => {
     setIndex(next);
-    if (next >= QUICK_STEP) setReachedQuick(true);
+    if (next >= quickStep) setReachedQuick(true);
   };
 
-  const quick = index === QUICK_STEP;
-  const libraryStep = index === LIBRARY_STEP;
-  const step = index < STEPS.length ? STEPS[index] : null;
-  const last = index === STEP_COUNT - 1;
+  const quick = index === quickStep;
+  const libraryStep = index === quickStep + 1;
+  const step = index < steps.length ? steps[index] : null;
+  const last = index === stepCount - 1;
   const limit = QUICK_ACCESS_LIMIT;
 
   const finish = async () => {
@@ -279,7 +371,7 @@ function OnboardingBody() {
         <div className="flex min-h-0 flex-1 flex-col gap-4 pb-4">
           <div>
             <p className="text-xs tracking-[0.22em] text-accent uppercase">
-              {index + 1} / {STEP_COUNT}
+              {index + 1} / {stepCount}
             </p>
             <h1 className="mt-2 text-3xl leading-[1.05] font-semibold tracking-tight">
               {t("onboarding.quickTitle")}
@@ -304,7 +396,7 @@ function OnboardingBody() {
         <div className="flex min-h-0 flex-1 flex-col justify-center gap-4 overflow-y-auto">
           <div>
             <p className="text-xs tracking-[0.22em] text-accent uppercase">
-              {index + 1} / {STEP_COUNT}
+              {index + 1} / {stepCount}
             </p>
             <h1 className="mt-2 text-4xl leading-[1.05] font-semibold tracking-tight">
               {t("onboarding.libraryTitle")}
@@ -335,7 +427,7 @@ function OnboardingBody() {
       {step && (
         <div className="min-h-44">
           <p className="text-xs tracking-[0.22em] text-accent uppercase">
-            {index + 1} / {STEP_COUNT}
+            {index + 1} / {stepCount}
           </p>
           <h1 className="mt-2 text-4xl leading-[1.05] font-semibold tracking-tight">
             {t(step.title)}
@@ -346,7 +438,7 @@ function OnboardingBody() {
 
       <div className="mt-6 flex items-center justify-between">
         <div className="flex gap-2" aria-hidden="true">
-          {Array.from({ length: STEP_COUNT }, (_, i) => (
+          {Array.from({ length: stepCount }, (_, i) => (
             <span
               key={i}
               className={`h-1.5 rounded-full transition-all duration-300 ${

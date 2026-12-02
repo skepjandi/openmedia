@@ -299,6 +299,15 @@ export const nl: Messages = {
   "onboarding.step4Title": "Maak het van jou.",
   "onboarding.step4Body":
     "Sleep de knop langs de rand omhoog of omlaag, of duw hem voorbij de rand om hem weg te stoppen; tik op het kleine tabje om hem terug te halen. Hij blijft waar je hem loslaat. Wijzig je favorieten in Instellingen en speel deze gids daar op elk moment opnieuw af.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Wat heb je nodig in snelle toegang?",
   "onboarding.quickBody":
     "Kies de sites die je het vaakst opent. OpenMedia voegt hun officiële recepten toe en zet ze op je knop.",
@@ -485,8 +494,11 @@ export const nl: Messages = {
   "favorites.folderOpen": "Map {name}",
   "favorites.folderNone": "Geen map",
   "favorites.folderManage": "Mappen beheren",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Mappen",
   "folders.new": "Nieuwe map",
+  "folders.defaultName": "Folder",
   "folders.empty": "Nog geen mappen.",
   "folders.emptyFolder": "Leeg",
   "folders.nameLabel": "Mapnaam",
@@ -906,6 +918,7 @@ export const nl: Messages = {
   "tabs.number": "Tabblad {value}",
   "tabs.arrangeNote":
     "De nummers zijn de sneltoetsen voor tabbladen. Houd een site ingedrukt en sleep, of gebruik de pijlen, om de volgorde te wijzigen.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Onlangs gesloten",
   "tabs.closedEmpty":
     "Sites die je sluit, of die de app sluit om geheugen te sparen, staan hier tot de app stopt.",
@@ -1060,7 +1073,7 @@ export const nl: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Algemeen",

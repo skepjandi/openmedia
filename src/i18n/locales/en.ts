@@ -298,6 +298,15 @@ export const en = {
   "onboarding.step4Title": "Make it yours.",
   "onboarding.step4Body":
     "Drag the button up or down an edge, or push it off the edge to tuck it away; tap the small tab to bring it back. It stays where you leave it. Change your favorites in Settings, and replay this guide there any time.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "What do you need in quick access?",
   "onboarding.quickBody":
     "Pick the sites you open most. OpenMedia adds their official recipes and puts them on your button.",
@@ -479,8 +488,11 @@ export const en = {
   "favorites.folderOpen": "Folder {name}",
   "favorites.folderNone": "No folder",
   "favorites.folderManage": "Manage folders",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Folders",
   "folders.new": "New folder",
+  "folders.defaultName": "Folder",
   "folders.empty": "No folders yet.",
   "folders.emptyFolder": "Empty",
   "folders.nameLabel": "Folder name",
@@ -889,6 +901,7 @@ export const en = {
   "tabs.number": "Tab {value}",
   "tabs.arrangeNote":
     "The numbers are the tab shortcuts. Hold a site and drag, or use the arrows, to change the order.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Recently closed",
   "tabs.closedEmpty":
     "Sites you close, or that the app closes to save memory, are listed here until the app quits.",
@@ -1037,7 +1050,7 @@ export const en = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "General",

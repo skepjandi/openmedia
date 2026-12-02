@@ -272,6 +272,15 @@ export const zhHant: Messages = {
   "onboarding.step4Title": "照你的習慣來。",
   "onboarding.step4Body":
     "沿邊緣上下拖曳按鈕，或將它推出邊緣以收起；點一下小標籤即可讓它回來。它會停在你放開的位置。在設定中更改收藏，並可隨時在那裡重新觀看本指南。",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "你想把什麼放進快速存取？",
   "onboarding.quickBody":
     "選擇你最常開啟的網站。OpenMedia 會加入它們的官方配方，並放到你的按鈕上。",
@@ -443,8 +452,11 @@ export const zhHant: Messages = {
   "favorites.folderOpen": "資料夾 {name}",
   "favorites.folderNone": "無資料夾",
   "favorites.folderManage": "管理資料夾",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "資料夾",
   "folders.new": "新增資料夾",
+  "folders.defaultName": "Folder",
   "folders.empty": "還沒有資料夾。",
   "folders.emptyFolder": "空",
   "folders.nameLabel": "資料夾名稱",
@@ -828,6 +840,7 @@ export const zhHant: Messages = {
   "tabs.moveDown": "將 {name} 下移",
   "tabs.number": "分頁 {value}",
   "tabs.arrangeNote": "數字即分頁快速鍵。長按網站並拖曳，或使用箭頭，即可調整順序。",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "最近關閉",
   "tabs.closedEmpty": "你關閉的網站，或 App 為節省記憶體而關閉的網站，會列在這裡，直到 App 結束。",
   "tabs.closedAgo": "{value}關閉",
@@ -968,7 +981,7 @@ export const zhHant: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "一般",

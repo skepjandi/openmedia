@@ -292,6 +292,15 @@ export const ko: Messages = {
   "onboarding.step4Title": "내 방식대로.",
   "onboarding.step4Body":
     "버튼을 가장자리를 따라 위아래로 끌거나 가장자리 밖으로 밀어 숨기세요. 작은 탭을 탭하면 다시 나타납니다. 놓은 자리에 그대로 있습니다. 즐겨찾기는 설정에서 바꾸고, 이 가이드도 설정에서 언제든 다시 볼 수 있습니다.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "빠른 실행에 무엇이 필요하세요?",
   "onboarding.quickBody":
     "가장 자주 여는 사이트를 고르세요. OpenMedia가 공식 레시피를 추가하고 버튼에 올려 둡니다.",
@@ -474,8 +483,11 @@ export const ko: Messages = {
   "favorites.folderOpen": "폴더 {name}",
   "favorites.folderNone": "폴더 없음",
   "favorites.folderManage": "폴더 관리",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "폴더",
   "folders.new": "새 폴더",
+  "folders.defaultName": "Folder",
   "folders.empty": "아직 폴더가 없습니다.",
   "folders.emptyFolder": "비어 있음",
   "folders.nameLabel": "폴더 이름",
@@ -882,6 +894,7 @@ export const ko: Messages = {
   "tabs.number": "탭 {value}",
   "tabs.arrangeNote":
     "번호는 탭 단축키입니다. 사이트를 길게 눌러 끌거나 화살표를 사용해 순서를 바꾸세요.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "최근에 닫은 사이트",
   "tabs.closedEmpty":
     "직접 닫았거나 메모리를 아끼려고 앱이 닫은 사이트가 앱을 종료할 때까지 여기에 표시됩니다.",
@@ -1030,7 +1043,7 @@ export const ko: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "일반",

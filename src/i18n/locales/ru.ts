@@ -299,6 +299,15 @@ export const ru: Messages = {
   "onboarding.step4Title": "Сделайте его своим.",
   "onboarding.step4Body":
     "Перетаскивайте кнопку вверх и вниз вдоль края или сдвиньте её за край, чтобы спрятать; нажмите на маленький язычок, чтобы вернуть. Она остаётся там, где вы её отпустили. Меняйте избранное в Настройках и включайте это руководство снова там же.",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "Что вам нужно в быстром доступе?",
   "onboarding.quickBody":
     "Выберите сайты, которые вы открываете чаще всего. OpenMedia добавит их официальные рецепты и поместит их на вашу кнопку.",
@@ -482,8 +491,11 @@ export const ru: Messages = {
   "favorites.folderOpen": "Папка {name}",
   "favorites.folderNone": "Без папки",
   "favorites.folderManage": "Управление папками",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "Папки",
   "folders.new": "Новая папка",
+  "folders.defaultName": "Folder",
   "folders.empty": "Папок пока нет.",
   "folders.emptyFolder": "Пусто",
   "folders.nameLabel": "Название папки",
@@ -901,6 +913,7 @@ export const ru: Messages = {
   "tabs.number": "Вкладка {value}",
   "tabs.arrangeNote":
     "Номера — это горячие клавиши вкладок. Чтобы изменить порядок, удерживайте сайт и перетащите его или используйте стрелки.",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "Недавно закрытые",
   "tabs.closedEmpty":
     "Сайты, которые вы закрыли или которые приложение закрыло для экономии памяти, видны здесь до выхода из приложения.",
@@ -1055,7 +1068,7 @@ export const ru: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "Общие",

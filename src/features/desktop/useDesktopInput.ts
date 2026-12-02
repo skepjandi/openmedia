@@ -40,12 +40,14 @@ function menuShortcuts(
 /**
  * Desktop keyboard input: every bound key runs its action, whether the shell has the keyboard
  * (here) or the page does (through the menu bar, which sees the key first). Turned off in
- * Settings, only Escape still dismisses what is open, as Back does on mobile.
+ * Settings, only Escape still dismisses what is open, as Back does on mobile. While a shortcut
+ * is recorded the menu bar gives up its keys, so they reach the recorder instead of running.
  */
 export function useDesktopInput() {
   const desktop = useApp((s) => s.desktop);
   const enabled = useKeybindings((s) => s.enabled);
   const profile = useKeybindings((s) => s.profile);
+  const capturing = useKeybindings((s) => s.capturing);
   const mac = isMac();
   const { actions, byId, bindings } = useBindings();
 
@@ -56,13 +58,14 @@ export function useDesktopInput() {
   useEffect(() => {
     if (!desktop) return;
     void keyboard
-      .setMenuShortcuts(enabled ? menuShortcuts(actions, bindings) : [])
+      .setMenuShortcuts(enabled && !capturing ? menuShortcuts(actions, bindings) : [])
       .catch(() => undefined);
-  }, [desktop, enabled, actions, bindings]);
+  }, [desktop, enabled, capturing, actions, bindings]);
 
   useEffect(() => {
     if (!desktop || !enabled) return;
     const unlisten = keyboard.onMenuAction((id) => {
+      if (useKeybindings.getState().capturing) return;
       void runAction(id.split("#")[0], 1, "menu");
     });
     return () => void unlisten.then((stop) => stop());

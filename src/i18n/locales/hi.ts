@@ -295,6 +295,15 @@ export const hi: Messages = {
   "onboarding.step4Title": "इसे अपना बनाएँ।",
   "onboarding.step4Body":
     "बटन को किनारे पर ऊपर-नीचे खींचें, या किनारे से बाहर धकेलकर छिपा दें; वापस लाने के लिए छोटे टैब पर टैप करें। जहाँ छोड़ेंगे वहीं रहेगा। सेटिंग में पसंदीदा बदलें और वहीं से यह गाइड कभी भी फिर देखें।",
+  "onboarding.step1KeysTitle": "The keyboard-first browser.",
+  "onboarding.step1KeysBody":
+    "OpenMedia opens real websites, quietly hides what you did not ask for, and puts every action on a key. Your hands never have to leave the keyboard.",
+  "onboarding.keysTitle": "Everything has a key.",
+  "onboarding.keysBody":
+    "Open the command palette from anywhere and run any action by name. Go to the address bar, switch tabs by number and find text on a page without reaching for the mouse.",
+  "onboarding.keysProfileTitle": "Your keys, your way.",
+  "onboarding.keysProfileBody":
+    "Start from Standard, Vim or Emacs keys, then give any action any chord or sequence in Settings, Keyboard shortcuts. A shortcut another action already uses is refused, so nothing runs by surprise.",
   "onboarding.quickTitle": "क्विक एक्सेस में आपको क्या चाहिए?",
   "onboarding.quickBody":
     "आप जो साइटें सबसे ज़्यादा खोलते हैं, उन्हें चुनें। OpenMedia उनकी आधिकारिक रेसिपी जोड़ देता है और उन्हें आपके बटन पर रख देता है।",
@@ -478,8 +487,11 @@ export const hi: Messages = {
   "favorites.folderOpen": "फ़ोल्डर {name}",
   "favorites.folderNone": "कोई फ़ोल्डर नहीं",
   "favorites.folderManage": "फ़ोल्डर प्रबंधित करें",
+  "favorites.groupNote":
+    "Hold a site and drop it onto another site or a folder to put them in a folder.",
   "folders.title": "फ़ोल्डर",
   "folders.new": "नया फ़ोल्डर",
+  "folders.defaultName": "Folder",
   "folders.empty": "अभी कोई फ़ोल्डर नहीं।",
   "folders.emptyFolder": "खाली",
   "folders.nameLabel": "फ़ोल्डर का नाम",
@@ -891,6 +903,7 @@ export const hi: Messages = {
   "tabs.number": "टैब {value}",
   "tabs.arrangeNote":
     "संख्याएँ टैब शॉर्टकट हैं। क्रम बदलने के लिए किसी साइट को दबाए रखकर खींचें, या तीरों का उपयोग करें।",
+  "tabs.groupNote": "Drop a site onto another to put them in a folder.",
   "tabs.recentlyClosed": "हाल ही में बंद",
   "tabs.closedEmpty":
     "आप जो साइटें बंद करते हैं, या जिन्हें ऐप मेमोरी बचाने के लिए बंद करता है, वे ऐप बंद होने तक यहाँ दिखती हैं।",
@@ -1044,7 +1057,7 @@ export const hi: Messages = {
   "keys.reset": "Reset",
   "keys.resetAll": "Reset all shortcuts",
   "keys.reserved": "{keys} belongs to the system and cannot be used",
-  "keys.conflict": "Overlaps with {name}; these keys now run this action",
+  "keys.conflict": "{keys} is already used by {name}. Remove it there first, or choose other keys.",
   "keys.palette": "Search actions",
   "keys.paletteEmpty": "No action matches",
   "settings.navGeneral": "सामान्य",
