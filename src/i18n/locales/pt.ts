@@ -73,6 +73,15 @@ export const pt: Messages = {
     "Ou escolha ficheiros exportados de outro navegador: marcadores (HTML), histórico e palavras-passe (CSV).",
   "import.locked":
     "O seu navegador mantém {count} palavras-passe guardadas bloqueadas, por isso não foi possível lê-las. Para as trazer, exporte-as nas definições de palavras-passe do navegador e escolha o ficheiro abaixo.",
+  "import.folderTitle": "Escolha a pasta do seu navegador",
+  "import.folderSteps":
+    "1. Toque no seu navegador abaixo. 2. Abre-se uma janela na respetiva pasta: clique em Abrir (ou Escolher). A pasta é lida neste dispositivo e nada é enviado para lado nenhum.",
+  "import.folderMissing":
+    "A janela abriu noutro local? Num Mac, prima ⌘⇧G; no Windows, clique na barra de endereço; no Linux, prima Ctrl+L. Cole o caminho apresentado acima e prima Return. Num Mac, ⌘⇧. mostra as pastas ocultas.",
+  "import.folderPasswords":
+    "As palavras-passe guardadas não podem ser lidas a partir de uma pasta. Exporte-as nas definições de palavras-passe do navegador e escolha o ficheiro abaixo.",
+  "import.copyPath": "Copiar caminho",
+  "import.copied": "Copiado",
   "import.reading": "Lendo…",
   "import.tooLarge": "{name} é grande demais para importar.",
   "import.nothing":

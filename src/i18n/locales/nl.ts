@@ -72,6 +72,15 @@ export const nl: Messages = {
     "Of kies bestanden die je uit een andere browser hebt geëxporteerd: bladwijzers (HTML), geschiedenis en wachtwoorden (CSV).",
   "import.locked":
     "Je browser houdt {count} opgeslagen wachtwoorden vergrendeld, dus ze konden niet worden gelezen. Exporteer ze via de wachtwoordinstellingen van de browser en kies hieronder het bestand.",
+  "import.folderTitle": "Kies de map van je browser",
+  "import.folderSteps":
+    "1. Tik hieronder op je browser. 2. Er opent een venster in de map: klik op Openen (of Kiezen). De map wordt op dit apparaat gelezen en er wordt niets ergens naartoe verzonden.",
+  "import.folderMissing":
+    "Opent het venster ergens anders? Druk op een Mac op ⌘⇧G, klik in Windows op de adresbalk of druk in Linux op Ctrl+L, plak het hierboven weergegeven pad en druk op Return. Op een Mac toont ⌘⇧. verborgen mappen.",
+  "import.folderPasswords":
+    "Opgeslagen wachtwoorden kunnen niet uit een map worden gelezen. Exporteer ze via de wachtwoordinstellingen van je browser en kies hieronder het bestand.",
+  "import.copyPath": "Pad kopiëren",
+  "import.copied": "Gekopieerd",
   "import.reading": "Lezen…",
   "import.tooLarge": "{name} is te groot om te importeren.",
   "import.nothing":

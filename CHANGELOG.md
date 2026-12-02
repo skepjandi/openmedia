@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(import): choose a browser's folder when the app cannot see it
+
+**Area:** `feat(import)`
+
+**Change:** The Mac App Store and TestFlight build is sandboxed, so the list of browsers it can read directly is empty. Settings > Import from another browser now also lists the known browsers with where each keeps its folder and a *Copy path* button; tapping one opens the system's folder picker in that folder (`import_from_folder`, `import_folder_choices`, `browsers::read_folder`), and the folder's bookmarks, history and search engine go into the same preview. Passwords are not read from a folder (counted, with the browser's CSV export as the way in). Desktop only. Selected-folder access under the real sandbox entitlements, and Safari under macOS privacy protection, are not verified.
+
 ### feat(settings): choose the mode the command bar opens in
 
 **Area:** `feat(settings)`

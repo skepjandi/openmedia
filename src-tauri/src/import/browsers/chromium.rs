@@ -108,8 +108,8 @@ pub trait Opener {
 }
 
 impl Def {
-    /// The user-data folder on this system, when this browser exists on it.
-    pub fn user_data(&self, roots: &Roots) -> Option<PathBuf> {
+    /// Where the user-data folder is on this system, whether or not it exists.
+    pub fn user_data_path(&self, roots: &Roots) -> Option<PathBuf> {
         let (relative, base) = if cfg!(target_os = "macos") {
             (self.mac, roots.home.join("Library/Application Support"))
         } else if cfg!(target_os = "windows") {
@@ -117,8 +117,12 @@ impl Def {
         } else {
             (self.linux, roots.config.clone())
         };
-        let folder = base.join(relative?);
-        folder.is_dir().then_some(folder)
+        Some(base.join(relative?))
+    }
+
+    /// The user-data folder on this system, when this browser exists on it.
+    pub fn user_data(&self, roots: &Roots) -> Option<PathBuf> {
+        self.user_data_path(roots).filter(|folder| folder.is_dir())
     }
 }
 

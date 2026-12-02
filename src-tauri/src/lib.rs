@@ -46,6 +46,8 @@ pub fn run() {
     #[cfg(all(desktop, feature = "self-update"))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_dialog::init());
+    #[cfg(desktop)]
     let builder = builder.on_menu_event(desktop_menu::handle);
     builder
         .setup(|app| {
@@ -220,6 +222,8 @@ pub fn run() {
             commands::clear_site_data,
             import_commands::import_browsers,
             import_commands::import_from_browser,
+            import_commands::import_from_folder,
+            import_commands::import_folder_choices,
             import_commands::import_read,
             import_commands::import_cancel,
             import_commands::import_apply,

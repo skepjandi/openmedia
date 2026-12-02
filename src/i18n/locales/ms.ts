@@ -69,6 +69,15 @@ export const ms: Messages = {
     "Atau pilih fail yang anda eksport daripada pelayar lain: penanda halaman (HTML), sejarah dan kata laluan (CSV).",
   "import.locked":
     "Pelayar anda mengunci {count} kata laluan tersimpan, jadi ia tidak dapat dibaca. Untuk membawanya, eksport daripada tetapan kata laluan pelayar dan pilih failnya di bawah.",
+  "import.folderTitle": "Pilih folder pelayar anda",
+  "import.folderSteps":
+    "1. Ketik pelayar anda di bawah. 2. Tetingkap akan terbuka dalam foldernya: klik Buka (atau Pilih). Folder dibaca pada peranti ini dan tiada apa-apa dihantar ke mana-mana.",
+  "import.folderMissing":
+    "Tetingkap terbuka di tempat lain? Pada Mac tekan ⌘⇧G, pada Windows klik bar alamat, pada Linux tekan Ctrl+L, tampal laluan yang ditunjukkan di atas dan tekan Return. Pada Mac, ⌘⇧. memaparkan folder tersembunyi.",
+  "import.folderPasswords":
+    "Kata laluan tersimpan tidak boleh dibaca daripada folder. Eksport kata laluan daripada tetapan kata laluan pelayar anda dan pilih fail di bawah.",
+  "import.copyPath": "Salin laluan",
+  "import.copied": "Disalin",
   "import.reading": "Membaca…",
   "import.tooLarge": "{name} terlalu besar untuk diimport.",
   "import.nothing":

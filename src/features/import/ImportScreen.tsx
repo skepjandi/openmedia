@@ -6,6 +6,7 @@ import { Screen } from "../../shared/Screen";
 import {
   importer,
   type DetectedBrowser,
+  type FolderChoice,
   type ImportPreview,
   type ImportResult,
 } from "../../shared/ipc";
@@ -58,6 +59,8 @@ export function ImportScreen() {
   const [result, setResult] = useState<ImportResult | null>(null);
   const [browsers, setBrowsers] = useState<DetectedBrowser[]>([]);
   const [reading, setReading] = useState<string | null>(null);
+  const [folderChoices, setFolderChoices] = useState<FolderChoice[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -66,6 +69,10 @@ export function ImportScreen() {
       .browsers()
       .then((found) => current && setBrowsers(found))
       .catch(() => current && setBrowsers([]));
+    importer
+      .folderChoices()
+      .then((found) => current && setFolderChoices(found))
+      .catch(() => current && setFolderChoices([]));
     return () => {
       current = false;
     };
@@ -100,6 +107,32 @@ export function ImportScreen() {
       setBusy(false);
       setReading(null);
     }
+  };
+
+  const readFolder = async (choice: FolderChoice) => {
+    setBusy(true);
+    setReading(choice.name);
+    setError(null);
+    setResult(null);
+    try {
+      const latest = await importer.readFolder(choice.id);
+      if (latest) {
+        setPreview(latest);
+        setPicks((now) => now ?? defaultPicks(latest));
+      }
+    } catch (failure) {
+      setError(describeError(failure, t));
+    } finally {
+      setBusy(false);
+      setReading(null);
+    }
+  };
+
+  const copyPath = (choice: FolderChoice) => {
+    void navigator.clipboard
+      .writeText(choice.hint)
+      .then(() => setCopied(choice.id))
+      .catch(() => {});
   };
 
   const readFiles = async (files: FileList) => {
@@ -181,8 +214,40 @@ export function ImportScreen() {
             <p className="px-1 text-xs text-paper/55">{t("import.accessNote")}</p>
           </div>
         )}
+        {browsers.length === 0 && folderChoices.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <GroupLabel>{t("import.folderTitle")}</GroupLabel>
+            <p className="px-1 text-xs leading-snug text-paper/65">{t("import.folderSteps")}</p>
+            {folderChoices.map((choice) => (
+              <div key={choice.id} className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  disabled={busy}
+                  className={quietBlockButton}
+                  onClick={() => void readFolder(choice)}
+                >
+                  {reading === choice.name
+                    ? t("import.readingFrom", { browser: choice.name })
+                    : choice.name}
+                </button>
+                <div className="flex items-center justify-between gap-2 px-1 text-xs text-paper/55">
+                  <code className="min-w-0 break-all">{choice.hint}</code>
+                  <button
+                    type="button"
+                    className="shrink-0 underline"
+                    onClick={() => copyPath(choice)}
+                  >
+                    {t(copied === choice.id ? "import.copied" : "import.copyPath")}
+                  </button>
+                </div>
+              </div>
+            ))}
+            <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderMissing")}</p>
+            <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderPasswords")}</p>
+          </div>
+        )}
         <p className="text-sm leading-snug text-paper/65">
-          {t(browsers.length > 0 ? "import.orFiles" : "import.intro")}
+          {t(browsers.length > 0 || folderChoices.length > 0 ? "import.orFiles" : "import.intro")}
         </p>
         <input
           ref={input}

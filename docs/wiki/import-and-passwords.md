@@ -1,13 +1,14 @@
 # Import and the password vault
 
-> **Status: Implemented; not run on a device.** Code: `src-tauri/src/import/` (`parse.rs`, `mod.rs`, `browsers/`), `vault.rs`, `fill.rs` + `fill.js`, `import_commands.rs`; shell: `features/import/ImportScreen.tsx`, `features/passwords/PasswordsScreen.tsx`, the Fill button in `features/sheet/PageTools.tsx`.
+> **Status: Implemented; not run on a device.** Code: `src-tauri/src/import/` (`parse.rs`, `mod.rs`, `browsers/`; `browsers::read_folder` for a chosen folder), `vault.rs`, `fill.rs` + `fill.js`, `import_commands.rs`; shell: `features/import/ImportScreen.tsx`, `features/passwords/PasswordsScreen.tsx`, the Fill button in `features/sheet/PageTools.tsx`.
 
-A person leaving another browser brings what it holds in one of two ways. Settings > *Import from another browser*:
+A person leaving another browser brings what it holds in one of three ways. Settings > *Import from another browser*:
 
-1. **Straight from the browser** (Windows, Linux and the directly distributed macOS build): the screen lists the browsers installed on this computer and their profiles; one tap reads the profile. Code: `src-tauri/src/import/browsers/`.
-2. **By choosing the files that browser exports**: the same on every platform, including sandboxed iOS and the Mac App Store build, which cannot read another app's folders (there the first list is empty and only this path shows).
+1. **Straight from the browser** (Windows, Linux and a macOS build that is not sandboxed, such as a debug build): the screen lists the browsers installed on this computer and their profiles; one tap reads the profile. Code: `src-tauri/src/import/browsers/`.
+2. **By choosing the browser's folder** (desktop builds where the first list is empty, which is the sandboxed Mac App Store and TestFlight build): the screen lists the browsers it knows, each with where it keeps its folder (`~/Library/Application Support/Google/Chrome` and so on, with a *Copy path* button). Tapping one opens the system's folder picker already in that folder; the person clicks *Open*. See [Choosing a folder](#choosing-a-folder).
+3. **By choosing the files that browser exports**: the same on every platform, including iOS, which cannot read another app's folders.
 
-Both feed the same pending state and the same preview, so everything under [The flow](#the-flow) applies to either.
+All three feed the same pending state and the same preview, so everything under [The flow](#the-flow) applies to each.
 
 ## Reading a browser directly
 
@@ -20,6 +21,14 @@ Both feed the same pending state and the same preview, so everything under [The 
 | Safari (macOS) | `Bookmarks.plist`, `History.db`; macOS needs Full Disk Access for the app, and the error says so | Not read (system Keychain); Safari's own export covers them |
 
 Databases are copied with their write-ahead log to a private temporary folder, read there and deleted (`sqlite.rs`), so a running browser's lock never matters and the original is never opened. The OS key is fetched only when a profile has logins, held in `Zeroizing` memory and dropped with the read. Blobs the app cannot open (Chrome's newer app-bound `v20` format) are counted as locked, never guessed. Choosing the same profile twice counts once (`ImportState::add` keeps the sources read). Nothing is sent anywhere (invariant 1).
+
+## Choosing a folder
+
+The sandbox lets an app read only what the person chooses through the system's own picker. `import_folder_choices` lists the known browsers with their folder as people write it (`friendly_path`; on a sandboxed Mac the home folder is read through the container path to the real one, `Roots::outside_container`). `import_from_folder(browser?)` runs in Rust: it opens the picker (`tauri-plugin-dialog`, `blocking_pick_folder`, starting in the chosen browser's folder when the id is one `locations` lists), takes the path from the picker and calls `browsers::read_folder`. Nothing the shell sends is used as a path, and no capability gives a webview the dialog plugin's commands.
+
+`read_folder` accepts, by what is in the folder: Safari's folder (`Bookmarks.plist` or `History.db`), a Chromium user-data folder (every profile in it), a single Chromium profile, a Firefox profile, or the folder of Firefox profiles; anything else is an error that asks for the browser's own folder. It reads bookmarks, history and the search engine as the direct route does. **Saved passwords are never opened from a folder**: Chromium's key sits in a keychain the sandbox does not reach, so they are counted as locked and the preview points at the browser's password export (CSV).
+
+**Not verified.** The code and its unit tests (temporary folders for each browser shape) pass, but selected-folder access has not been run in an app signed with the real sandbox entitlements: whether the picker's grant covers a Chromium profile, and whether macOS privacy protection (TCC) lets the app read Safari's folder, is untested. The Tart VM runs debug builds only ([VM testing](./vm-testing.md)). Check a TestFlight build before relying on it.
 
 ## What is read
 
@@ -60,4 +69,4 @@ Limits: the page can read what was filled, as with any autofill; a Mac, Windows 
 
 ## Not done
 
-Open tabs, extensions, cookies and sessions from the other browser are not imported (a session cannot be moved between browsers). Direct reading is not available where the system keeps other apps' folders out of reach (iOS, the stores' sandboxes); Firefox's and Safari's saved logins and Chrome's `v20` app-bound logins are not read directly and come through the browser's own password export.
+Open tabs, extensions, cookies and sessions from the other browser are not imported (a session cannot be moved between browsers). Direct reading is not available where the system keeps other apps' folders out of reach (iOS, the stores' sandboxes; the sandboxed Mac uses the chosen folder above, and iOS the exported files); Firefox's and Safari's saved logins and Chrome's `v20` app-bound logins are not read directly and come through the browser's own password export.

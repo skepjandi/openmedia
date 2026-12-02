@@ -69,6 +69,15 @@ export const id: Messages = {
     "Atau pilih berkas yang Anda ekspor dari browser lain: bookmark (HTML), riwayat, dan kata sandi (CSV).",
   "import.locked":
     "Browser Anda mengunci {count} kata sandi tersimpan sehingga tidak dapat dibaca. Untuk membawanya, ekspor dari pengaturan kata sandi browser lalu pilih berkasnya di bawah.",
+  "import.folderTitle": "Pilih folder browser Anda",
+  "import.folderSteps":
+    "1. Ketuk browser Anda di bawah. 2. Jendela akan terbuka di foldernya: klik Buka (atau Pilih). Folder dibaca di perangkat ini dan tidak dikirim ke mana pun.",
+  "import.folderMissing":
+    "Jendela terbuka di tempat lain? Di Mac tekan ⌘⇧G, di Windows klik bilah alamat, di Linux tekan Ctrl+L, tempel jalur yang ditampilkan di atas lalu tekan Return. Di Mac, ⌘⇧. menampilkan folder tersembunyi.",
+  "import.folderPasswords":
+    "Kata sandi tersimpan tidak dapat dibaca dari folder. Ekspor dari pengaturan kata sandi browser Anda lalu pilih file di bawah.",
+  "import.copyPath": "Salin jalur",
+  "import.copied": "Disalin",
   "import.reading": "Membaca…",
   "import.tooLarge": "{name} terlalu besar untuk diimpor.",
   "import.nothing":

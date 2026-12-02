@@ -72,6 +72,15 @@ export const ro: Messages = {
     "Sau alege fișiere exportate din alt browser: marcaje (HTML), istoric și parole (CSV).",
   "import.locked":
     "Browserul tău ține blocate {count} parole salvate, așa că nu au putut fi citite. Ca să le aduci, exportă-le din setările de parole ale browserului și alege fișierul mai jos.",
+  "import.folderTitle": "Alege folderul browserului",
+  "import.folderSteps":
+    "1. Atinge browserul de mai jos. 2. Se deschide o fereastră în folderul lui: apasă Deschide (sau Alege). Folderul este citit pe acest dispozitiv și nu se trimite nimic nicăieri.",
+  "import.folderMissing":
+    "Fereastra s-a deschis în altă parte? Pe Mac apasă ⌘⇧G, în Windows apasă pe bara de adrese, iar în Linux apasă Ctrl+L, lipește calea afișată mai sus și apasă Return. Pe Mac, ⌘⇧. afișează folderele ascunse.",
+  "import.folderPasswords":
+    "Parolele salvate nu pot fi citite dintr-un folder. Exportă-le din setările pentru parole ale browserului și alege fișierul de mai jos.",
+  "import.copyPath": "Copiază calea",
+  "import.copied": "Copiat",
   "import.reading": "Se citește…",
   "import.tooLarge": "{name} este prea mare pentru a fi importat.",
   "import.nothing":

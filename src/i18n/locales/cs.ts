@@ -73,6 +73,15 @@ export const cs: Messages = {
     "Nebo vyberte soubory exportované z jiného prohlížeče: záložky (HTML), historii a hesla (CSV).",
   "import.locked":
     "Váš prohlížeč drží {count} uložených hesel zamčených, takže je nešlo přečíst. Chcete-li je přenést, exportujte je v nastavení hesel prohlížeče a níže vyberte soubor.",
+  "import.folderTitle": "Vyberte složku prohlížeče",
+  "import.folderSteps":
+    "1. Klepněte níže na svůj prohlížeč. 2. Otevře se okno v jeho složce: klikněte na Otevřít (nebo Vybrat). Složka se čte v tomto zařízení a nikam se neodesílá.",
+  "import.folderMissing":
+    "Otevřelo se okno jinde? Na Mac stiskněte ⌘⇧G, ve Windows klikněte na adresní řádek, v Linuxu stiskněte Ctrl+L, vložte výše uvedenou cestu a stiskněte Return. Na Mac zobrazí ⌘⇧. skryté složky.",
+  "import.folderPasswords":
+    "Uložená hesla nelze ze složky přečíst. Exportujte je v nastavení hesel prohlížeče a níže vyberte soubor.",
+  "import.copyPath": "Kopírovat cestu",
+  "import.copied": "Zkopírováno",
   "import.reading": "Čtení…",
   "import.tooLarge": "Soubor {name} je pro import příliš velký.",
   "import.nothing":

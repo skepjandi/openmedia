@@ -125,6 +125,69 @@ pub async fn import_from_browser(
     }
 }
 
+/// The browsers whose folder the person can choose, with where each keeps its data. Empty on
+/// mobile, which has no folders to choose.
+#[cfg(desktop)]
+#[tauri::command]
+pub fn import_folder_choices() -> Vec<import::browsers::FolderChoice> {
+    import::browsers::Roots::from_env()
+        .map(|roots| import::browsers::folder_choices(&roots.outside_container()))
+        .unwrap_or_default()
+}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+pub fn import_folder_choices() -> Vec<serde_json::Value> {
+    Vec::new()
+}
+
+/// Opens the system's folder picker and reads the browser folder the person chooses, the route
+/// that works inside the stores' sandboxes. `None` when the picker is dismissed. Rust opens the
+/// picker and takes the path from it: nothing the shell sends is used as a path.
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn import_from_folder(
+    app: AppHandle,
+    state: State<'_, ImportState>,
+    browser: Option<String>,
+) -> Result<Option<Preview>> {
+    use tauri_plugin_dialog::DialogExt;
+    let found = tokio::task::spawn_blocking(move || {
+        let start = browser.as_deref().and_then(|id| {
+            let roots = import::browsers::Roots::from_env()?.outside_container();
+            import::browsers::start_folder(&roots, id)
+        });
+        let mut dialog = app.dialog().file();
+        if let Some(start) = start {
+            dialog = dialog.set_directory(start);
+        }
+        let Some(picked) = dialog.blocking_pick_folder() else {
+            return Ok(None);
+        };
+        let folder = picked
+            .into_path()
+            .map_err(|_| Error::Import("could not use that folder".into()))?;
+        import::browsers::read_folder(&folder).map(Some)
+    })
+    .await
+    .map_err(|_| Error::Import("could not read that folder".into()))??;
+    let Some(profiles) = found else {
+        return Ok(None);
+    };
+    for (source, profile) in profiles {
+        state.add(Some(&source), profile)?;
+    }
+    state.preview(&official()).map(Some)
+}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+pub async fn import_from_folder(_browser: Option<String>) -> Result<Option<Preview>> {
+    Err(Error::Import(
+        "choosing a browser folder is not available on this device".into(),
+    ))
+}
+
 /// Forgets every pending file.
 #[tauri::command]
 pub fn import_cancel(state: State<'_, ImportState>) {

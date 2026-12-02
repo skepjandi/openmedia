@@ -68,6 +68,15 @@ export const zhHans: Messages = {
   "import.orFiles": "或选择你从其他浏览器导出的文件：书签（HTML）、历史记录和密码（CSV）。",
   "import.locked":
     "你的浏览器锁定了 {count} 个已保存的密码，因此无法读取。要导入它们，请在浏览器的密码设置中导出，然后在下方选择该文件。",
+  "import.folderTitle": "选择浏览器文件夹",
+  "import.folderSteps":
+    "1. 点按下方的浏览器。2. 在其文件夹中打开的窗口里，点击“打开”（或“选择”）。文件夹内容会在此设备上读取，不会发送到任何地方。",
+  "import.folderMissing":
+    "窗口打开在其他位置？在 Mac 上按 ⌘⇧G，在 Windows 上点击地址栏，在 Linux 上按 Ctrl+L，然后粘贴上方显示的路径并按 Return。在 Mac 上，⌘⇧. 可显示隐藏文件夹。",
+  "import.folderPasswords":
+    "无法从文件夹读取已保存的密码。请在浏览器的密码设置中导出密码，然后在下方选择该文件。",
+  "import.copyPath": "复制路径",
+  "import.copied": "已复制",
   "import.reading": "正在读取…",
   "import.tooLarge": "{name} 太大，无法导入。",
   "import.nothing": "这些文件中没有找到书签、历史、密码或搜索引擎。",
