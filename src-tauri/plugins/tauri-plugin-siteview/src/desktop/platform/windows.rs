@@ -237,11 +237,19 @@ const JPEG_QUALITY: u8 = 80;
 /// The window is printed (tens of milliseconds). `CapturePreview` took about 1.5 s on a Windows 11
 /// PC, and the fan's dimming showed through the floating button's hole over the still-visible page
 /// meanwhile, so it only answers where printing fails.
-pub fn capture<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
-    capture_printed(page).or_else(|_| capture_preview(page))
+///
+/// `holes` are where the page has holes (its own logical pixels): printing shows the shell through
+/// them, so they are painted over with the colour round them.
+pub fn capture<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<Vec<u8>> {
+    capture_printed(page, holes).or_else(|_| capture_preview(page))
 }
 
-fn capture_printed<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
+fn capture_printed<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<Vec<u8>> {
+    let scale = page.window().scale_factor()?;
+    let shapes: Vec<(Rect, f64)> = holes
+        .iter()
+        .map(|hole| (*hole, layout::corner_radius(hole)))
+        .collect();
     let (sender, receiver) = mpsc::channel();
     page.with_webview(move |platform| {
         let mut container = HWND::default();
@@ -252,7 +260,7 @@ fn capture_printed<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
                 .controller()
                 .ParentWindow(&mut container)
                 .map_err(|error| error.to_string())
-                .and_then(|()| print_window(container))
+                .and_then(|()| print_window(container, &shapes, scale))
         };
         let _ = sender.send(picture);
     })?;
@@ -266,7 +274,11 @@ fn capture_printed<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
 ///
 /// # Safety
 /// `window` is a live window of this process.
-unsafe fn print_window(window: HWND) -> std::result::Result<Vec<u8>, String> {
+unsafe fn print_window(
+    window: HWND,
+    holes: &[(Rect, f64)],
+    scale: f64,
+) -> std::result::Result<Vec<u8>, String> {
     let mut rect = RECT::default();
     // SAFETY: `rect` is a local the call fills.
     unsafe { GetClientRect(window, &mut rect) }.map_err(|error| error.to_string())?;
@@ -330,6 +342,7 @@ unsafe fn print_window(window: HWND) -> std::result::Result<Vec<u8>, String> {
     if !printed {
         return Err("the page could not be printed".into());
     }
+    layout::fill_holes(&mut pixels, columns as usize, rows as usize, holes, scale);
     let (pixels, _) = pixels.as_chunks::<4>();
     let rgb: Vec<u8> = pixels
         .iter()

@@ -690,7 +690,7 @@ impl<R: Runtime> Inner<R> {
                 .sync_gate
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner);
-            let pages = {
+            let (pages, regions) = {
                 let state = self.state();
                 let open = state.covered
                     || state.backdrop
@@ -698,11 +698,12 @@ impl<R: Runtime> Inner<R> {
                         .rect
                         .and_then(layout::usable)
                         .is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
-                if open {
+                let pages = if open {
                     Vec::new()
                 } else {
                     Self::pages_in_front(&state)
-                }
+                };
+                (pages, state.regions.clone())
             };
             self.precapturing.store(false, Ordering::SeqCst);
             if pages.is_empty() {
@@ -710,7 +711,10 @@ impl<R: Runtime> Inner<R> {
             }
             // An overlay that finds no picture takes its own, so a press whose picture failed
             // (or came only for some pages) leaves nothing behind.
-            if !self.show_backdrop(pages.iter().map(|(webview, rect)| (webview, *rect))) {
+            if !self.show_backdrop(
+                pages.iter().map(|(webview, rect)| (webview, *rect)),
+                &regions,
+            ) {
                 let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
                 return;
             }
@@ -842,7 +846,7 @@ impl<R: Runtime> Inner<R> {
                 .zip(&targets)
                 .filter(|(view, _)| view.shown)
                 .filter_map(|(view, target)| Some((&view.webview, (*target)?)));
-            self.show_backdrop(shown);
+            self.show_backdrop(shown, &[]);
         }
         if backdrop && !backdrop_wanted {
             // The overlay's dimming fades out over the picture. The page stays hidden until it has:
@@ -893,12 +897,16 @@ impl<R: Runtime> Inner<R> {
     /// Hands the shell a picture of each page about to be hidden, and gives it a moment to paint
     /// them, so the overlay opens over the page instead of over an empty window. A page that
     /// cannot be pictured is simply left out. True when every page was pictured.
-    fn show_backdrop<'a>(&self, pages: impl Iterator<Item = (&'a Webview<R>, Rect)>) -> bool {
+    fn show_backdrop<'a>(
+        &self,
+        pages: impl Iterator<Item = (&'a Webview<R>, Rect)>,
+        regions: &[Rect],
+    ) -> bool {
         let mut wanted = 0;
         let shots: Vec<BackdropShot> = pages
             .inspect(|_| wanted += 1)
             .filter_map(|(webview, rect)| {
-                let picture = platform::capture(webview).ok()?;
+                let picture = platform::capture(webview, &layout::holes(&rect, regions)).ok()?;
                 Some(BackdropShot {
                     image: format!("data:image/jpeg;base64,{}", STANDARD.encode(picture)),
                     rect,

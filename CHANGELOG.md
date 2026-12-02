@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Holding the floating button opened the fan, but the page was not hidden until its picture was taken, and `CapturePreview` took about 1.5 s on a Windows 11 PC. Meanwhile the fan's dimming showed through the button's hole as a gray circle over a bright page, and the fan's buttons were hidden under the page. The page's window is now printed (`PrintWindow`, about 170 ms in the same test), and `CapturePreview` only answers where printing fails. Timed on the PC with the log of the Rust side; the hold was driven with real mouse input.
 
+### fix(fab): the hold animation on Windows (stray ring and dash, hard shadow, black focus ring)
+
+**Area:** `fix(fab)`
+
+**Change:** Four glitches in the floating button's hold, found by frame captures on the Windows PC. (1) A smaller ring and a short blue dash showed inside the live ring: the picture of the page taken at the press held the shell's own button (printing a window with a hole shows what shows through it), and it sat under the live, larger button. The holes are now painted over in the picture with the colour round them (`layout::fill_holes`, unit-tested). (2) A dot appeared at the top of the ring as the hold began: a zero-length dash still draws its round cap in Chromium; the ring now fades in with its first bit. (3) The soft shadow was cut off along the hole's edge as a hard gray ring: on Windows and Linux (`data-platform="desktop"`) the shadow stays inside the hole. (4) The browser's dark focus ring showed after the fan was closed with the keyboard; the button now has an accent focus ring. Checked frame by frame on the PC: hold, fan open, close with Escape.
+
 ### fix(fab): a press whose page picture failed leaves nothing for the overlay to rely on
 
 **Area:** `fix(fab)`

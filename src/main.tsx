@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { prefetchStartup } from "./shared/ipc";
-import { isAndroid } from "./shared/platform";
+import { isAndroid, isStorelessDesktop } from "./shared/platform";
 import { App } from "./app/App";
 import "./index.css";
 
@@ -9,6 +9,7 @@ import "./index.css";
 prefetchStartup();
 
 if (isAndroid()) document.documentElement.dataset.platform = "android";
+else if (isStorelessDesktop()) document.documentElement.dataset.platform = "desktop";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
