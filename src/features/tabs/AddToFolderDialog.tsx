@@ -9,7 +9,7 @@ import {
   newFolderName,
   type FolderSource,
 } from "../../shared/favorites";
-import { FolderIcon } from "../../shared/icons";
+import { FolderTile } from "../../shared/FolderTile";
 import { useBackHandler } from "../back/useBackHandler";
 
 const OPTION =
@@ -85,9 +85,12 @@ export function AddToFolderDialog({
                 onClick={() => void file(folder.name)}
                 className={OPTION}
               >
-                <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center">
-                  {folder.icon || <FolderIcon size={18} />}
-                </span>
+                <FolderTile
+                  icon={folder.icon}
+                  members={favorites.filter(
+                    (favorite) => folderKey(favorite.folder) === folderKey(folder.name),
+                  )}
+                />
                 <span className="min-w-0 flex-1 truncate">{folder.name}</span>
                 {here && (
                   <span aria-hidden="true" className="text-accent">

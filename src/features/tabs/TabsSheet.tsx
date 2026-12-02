@@ -39,6 +39,7 @@ export function TabsSheet() {
 function TabsPage() {
   const closeSheet = useApp((s) => s.closeSheet);
   const openSheet = useApp((s) => s.openSheet);
+  const incognito = useApp((s) => s.incognito.active);
   const sessions = useApp((s) => s.sessions);
   const activeId = useApp((s) => s.activeId);
   const blankTab = useApp((s) => s.blankTab);
@@ -159,15 +160,20 @@ function TabsPage() {
               shown={quickAccess(favorites).map((_, index) => index)}
             />
           )}
-          {favorites.length > QUICK_ACCESS_LIMIT && (
+          <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => openSheet("favorites")}
-              className={`mt-3 ${quietButton}`}
+              onClick={() => openSheet(incognito ? "incognito-folders" : "folders")}
+              className={quietButton}
             >
-              {t("favorites.more", { count: favorites.length - QUICK_ACCESS_LIMIT })}
+              {t("favorites.folderManage")}
             </button>
-          )}
+            {favorites.length > QUICK_ACCESS_LIMIT && (
+              <button type="button" onClick={() => openSheet("favorites")} className={quietButton}>
+                {t("favorites.more", { count: favorites.length - QUICK_ACCESS_LIMIT })}
+              </button>
+            )}
+          </div>
         </section>
 
         <section>
