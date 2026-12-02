@@ -1396,7 +1396,7 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **Area:** `chore(release)`
 
-**Change:** The app version is `1.0.10` (build 1033) in `package.json` and `src-tauri/tauri.conf.json`. Windows and Linux: the floating button no longer vanishes or leaves a white square while it is held or dragged on Windows, and it is drawn on Linux (#417, #418).
+**Change:** The app version is `1.0.10` (build 1040) in `package.json` and `src-tauri/tauri.conf.json`. Windows and Linux: the floating button no longer vanishes or leaves a white square while it is held or dragged on Windows, and it is drawn on Linux (#417, #418).
 
 ### chore(release): version 1.0.9
 
