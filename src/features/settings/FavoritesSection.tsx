@@ -22,6 +22,7 @@ import { NavRow } from "./SiteParts";
 import { MAX_FAVORITE_NAME } from "./presets";
 import { Switch } from "./Switch";
 import { Group, GroupLabel, Section, field, primaryButton, quietButton } from "./ui";
+import { Picker } from "./Picker";
 
 /**
  * The favorites list is as long as the user likes; the first few are the quick-access menu that
@@ -426,22 +427,21 @@ function FavoriteEditor({
           setUrl(event.target.value);
         }}
       />
-      <select
-        aria-label={t("favorites.folderLabel")}
-        className={field}
+      <Picker
+        label={t("favorites.folderLabel")}
         value={folders.find((entry) => folderKey(entry.name) === folderKey(folder))?.name ?? ""}
-        onChange={(event) => {
+        options={[
+          { value: "", label: t("favorites.folderNone") },
+          ...folders.map((entry) => ({
+            value: entry.name,
+            label: entry.icon ? `${entry.icon} ${entry.name}` : entry.name,
+          })),
+        ]}
+        onChange={(next) => {
           setProblem(null);
-          setFolder(event.target.value);
+          setFolder(next);
         }}
-      >
-        <option value="">{t("favorites.folderNone")}</option>
-        {folders.map((entry) => (
-          <option key={entry.name} value={entry.name}>
-            {entry.icon ? `${entry.icon} ${entry.name}` : entry.name}
-          </option>
-        ))}
-      </select>
+      />
       <div className="flex flex-col gap-1.5">
         <div className="text-sm font-medium">{t("favorites.landingLabel")}</div>
         <p className="text-sm leading-snug text-paper/55">{t("favorites.landingNote")}</p>
