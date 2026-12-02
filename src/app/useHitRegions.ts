@@ -1,8 +1,12 @@
 import { useEffect } from "react";
 import { siteView, type Rect } from "../shared/ipc";
-import { createRegionReporter } from "./regionReporter";
+import { isStorelessDesktop } from "../shared/platform";
+import { createFollower, createRegionReporter } from "./regionReporter";
 
 const TOUCH_PADDING = 8;
+
+/** Longer than any transition of a shell control, so a transition is followed to its end. */
+const FOLLOW_MS = 800;
 
 /** What `data-hit="tight"` asks for: the element's own box, with no padding round it. */
 const TIGHT = "tight";
@@ -48,6 +52,20 @@ export function useHitRegions() {
       sync();
     };
 
+    // Windows and Linux cut the page around these rectangles, so a control that grows through a
+    // transition must have them follow it frame by frame, not jump when it ends.
+    const follower = createFollower(
+      () => reporter.report(measureRegions()),
+      {
+        request: (callback) => requestAnimationFrame(callback),
+        cancel: (id) => cancelAnimationFrame(id),
+        now: () => performance.now(),
+      },
+      FOLLOW_MS,
+    );
+    const followTransitions = isStorelessDesktop();
+    if (followTransitions) window.addEventListener("transitionrun", follower.start, true);
+
     const observer = new MutationObserver(sync);
     observer.observe(document.body, { subtree: true, childList: true, attributes: true });
     for (const type of ["resize", "transitionend", "transitioncancel", "animationend"]) {
@@ -58,6 +76,8 @@ export function useHitRegions() {
     sync();
     return () => {
       cancelAnimationFrame(frame);
+      follower.stop();
+      if (followTransitions) window.removeEventListener("transitionrun", follower.start, true);
       document.removeEventListener("visibilitychange", resync);
       window.removeEventListener("focus", resync);
       observer.disconnect();

@@ -1,7 +1,11 @@
 //! Windows: WebView2 through its COM interface, for what Tauri's webview API does not expose. The
 //! calls run on the main thread and are waited for, so none may run on it.
 
-use std::{sync::mpsc, time::Duration};
+use std::{
+    collections::HashMap,
+    sync::{LazyLock, Mutex, PoisonError, mpsc},
+    time::Duration,
+};
 
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Webview};
 use webview2_com::{
@@ -17,8 +21,8 @@ use windows::{
     Win32::{
         Foundation::{HGLOBAL, HWND},
         Graphics::Gdi::{
-            CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, HRGN, RGN_DIFF,
-            SetWindowRgn,
+            CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, HRGN, RDW_ALLCHILDREN,
+            RDW_INVALIDATE, RGN_DIFF, RedrawWindow, SetWindowRgn,
         },
         System::{
             Com::{
@@ -104,16 +108,49 @@ pub const CLEARANCE: Clearance = Clearance::Cut;
 /// A region taller and wider than any window, the start of every page's shape.
 const WHOLE: i32 = 1 << 15;
 
+/// What was last given to each page view, by label.
+type Given<T> = LazyLock<Mutex<HashMap<String, T>>>;
+
+/// The holes (page coordinates, logical pixels) and display scale each page view was last given.
+/// Giving a window the shape or size it already has still makes it repaint, and the shell sends
+/// its controls' places many times a second while the floating button is dragged.
+static SHAPES: Given<(Vec<Rect>, f64)> = LazyLock::new(|| Mutex::new(HashMap::new()));
+/// The bounds (window coordinates, logical pixels) and display scale each page view last took.
+static PLACES: Given<(Rect, f64)> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// Records `now` for `label` and says whether it differs from what was recorded before.
+fn changed<T: PartialEq>(cache: &Mutex<HashMap<String, T>>, label: &str, now: T) -> bool {
+    let mut cache = cache.lock().unwrap_or_else(PoisonError::into_inner);
+    if cache.get(label) == Some(&now) {
+        return false;
+    }
+    cache.insert(label.to_owned(), now);
+    true
+}
+
+/// Drops what was recorded for `label`, so the next call goes through: the call that was to apply
+/// it failed.
+fn forget<T>(cache: &Mutex<HashMap<String, T>>, label: &str) {
+    cache
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .remove(label);
+}
+
 /// Cuts `holes` (the page's own coordinates, logical pixels) out of the page view, so the shell
 /// below shows and takes the clicks there. The system keeps the region it is given. No holes gives
-/// the page its whole window back. It does not wait for the main thread.
+/// the page its whole window back. It does not wait for the main thread, and does nothing when the
+/// page already has these holes.
 pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
     let scale = page.window().scale_factor()?;
+    if !changed(&SHAPES, page.label(), (holes.to_vec(), scale)) {
+        return Ok(());
+    }
     let holes: Vec<(Rect, f64)> = holes
         .iter()
         .map(|hole| (*hole, layout::corner_radius(hole)))
         .collect();
-    Ok(page.with_webview(move |platform| {
+    let queued = page.with_webview(move |platform| {
         let mut container = HWND::default();
         // SAFETY: the controller is alive for the duration of this main-thread call, and the
         // container window it reports is the page's own.
@@ -122,8 +159,19 @@ pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
                 return;
             }
             SetWindowRgn(container, holed(&holes, scale), true);
+            // What the new shape exposes of the page, and of what lies under it, is drawn again.
+            let _ = RedrawWindow(
+                Some(container),
+                None,
+                None,
+                RDW_INVALIDATE | RDW_ALLCHILDREN,
+            );
         }
-    })?)
+    });
+    if queued.is_err() {
+        forget(&SHAPES, page.label());
+    }
+    Ok(queued?)
 }
 
 /// The window shape with every hole cut out; `None` when there is none to cut.
@@ -223,10 +271,18 @@ fn read_stream(stream: &IStream) -> windows::core::Result<Vec<u8>> {
 
 /// Puts the page view at `bounds` (window coordinates, logical pixels).
 pub fn place<R: Runtime>(_shell: &Webview<R>, page: &Webview<R>, bounds: Rect) -> Result<()> {
-    Ok(page.set_bounds(tauri::Rect {
+    let scale = page.window().scale_factor()?;
+    if !changed(&PLACES, page.label(), (bounds, scale)) {
+        return Ok(());
+    }
+    let placed = page.set_bounds(tauri::Rect {
         position: LogicalPosition::new(bounds.x, bounds.y).into(),
         size: LogicalSize::new(bounds.width, bounds.height).into(),
-    })?)
+    });
+    if placed.is_err() {
+        forget(&PLACES, page.label());
+    }
+    Ok(placed?)
 }
 
 /// Asks the PC's owner to prove they are present, with Windows Hello (face, fingerprint or PIN).
