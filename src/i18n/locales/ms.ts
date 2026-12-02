@@ -500,7 +500,6 @@ export const ms: Messages = {
 
   "fab.incognito": "Inkognito",
   "fab.leaveIncognito": "Keluar dari inkognito",
-  "fab.leaveIncognitoHint": "Inkognito · ketik untuk keluar",
   "incognito.authReason": "Tukar ke kegemaran inkognito",
   "incognito.unlockReason": "Tunjukkan tetapan inkognito anda",
   "incognito.favoritesTitle": "Kegemaran inkognito",

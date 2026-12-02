@@ -500,7 +500,6 @@ export const ru: Messages = {
 
   "fab.incognito": "Инкогнито",
   "fab.leaveIncognito": "Выйти из инкогнито",
-  "fab.leaveIncognitoHint": "Инкогнито · нажмите, чтобы выйти",
   "incognito.authReason": "Перейти к избранному инкогнито",
   "incognito.unlockReason": "Показать настройки инкогнито",
   "incognito.favoritesTitle": "Избранное инкогнито",

@@ -504,7 +504,6 @@ export const pl: Messages = {
 
   "fab.incognito": "Incognito",
   "fab.leaveIncognito": "Wyjdź z incognito",
-  "fab.leaveIncognitoHint": "Incognito · dotknij, aby wyjść",
   "incognito.authReason": "Przełącz na ulubione incognito",
   "incognito.unlockReason": "Pokaż ustawienia incognito",
   "incognito.favoritesTitle": "Ulubione incognito",

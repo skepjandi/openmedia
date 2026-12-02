@@ -488,7 +488,6 @@ export const bn: Messages = {
 
   "fab.incognito": "ইনকগনিটো",
   "fab.leaveIncognito": "ইনকগনিটো থেকে বের হন",
-  "fab.leaveIncognitoHint": "ইনকগনিটো · বের হতে ট্যাপ করুন",
   "incognito.authReason": "ইনকগনিটো পছন্দে যান",
   "incognito.unlockReason": "আপনার ইনকগনিটো সেটিংস দেখান",
   "incognito.favoritesTitle": "ইনকগনিটো পছন্দ",

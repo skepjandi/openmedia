@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(fab): no titles beside the fan buttons
+
+**Area:** `fix(fab)`
+
+**Change:** The fan no longer draws a text title beside its buttons. The incognito button's "tap to leave" title ran into the title of the site button next to it; the favorite, folder and open-tab titles are gone with it. Every button keeps its accessible name. The `fab.leaveIncognitoHint` string is removed from all locales.
+
 ### feat(import): redesigned import screen, and Dia
 
 **Area:** `feat(import)`

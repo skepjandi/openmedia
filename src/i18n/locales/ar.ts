@@ -481,7 +481,6 @@ export const ar: Messages = {
 
   "fab.incognito": "التصفح الخفي",
   "fab.leaveIncognito": "الخروج من التصفح الخفي",
-  "fab.leaveIncognitoHint": "التصفح الخفي · المس للخروج",
   "incognito.authReason": "التبديل إلى المفضلة الخفية",
   "incognito.unlockReason": "عرض إعداداتك الخفية",
   "incognito.favoritesTitle": "المفضلة الخفية",

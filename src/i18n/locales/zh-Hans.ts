@@ -458,7 +458,6 @@ export const zhHans: Messages = {
 
   "fab.incognito": "无痕模式",
   "fab.leaveIncognito": "退出无痕模式",
-  "fab.leaveIncognitoHint": "无痕模式 · 点按退出",
   "incognito.authReason": "切换到无痕收藏",
   "incognito.unlockReason": "显示你的无痕设置",
   "incognito.favoritesTitle": "无痕收藏",

@@ -492,7 +492,6 @@ export const ko: Messages = {
 
   "fab.incognito": "시크릿",
   "fab.leaveIncognito": "시크릿 종료",
-  "fab.leaveIncognitoHint": "시크릿 · 탭하여 종료",
   "incognito.authReason": "시크릿 즐겨찾기로 전환",
   "incognito.unlockReason": "시크릿 설정 보기",
   "incognito.favoritesTitle": "시크릿 즐겨찾기",

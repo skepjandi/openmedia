@@ -494,7 +494,6 @@ export const ja: Messages = {
 
   "fab.incognito": "シークレット",
   "fab.leaveIncognito": "シークレットを終了",
-  "fab.leaveIncognitoHint": "シークレット · タップして終了",
   "incognito.authReason": "シークレットのお気に入りに切り替え",
   "incognito.unlockReason": "シークレット設定を表示",
   "incognito.favoritesTitle": "シークレットのお気に入り",

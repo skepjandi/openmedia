@@ -72,7 +72,6 @@ import {
   toolSlots,
   type DialItem,
   type DialSlot,
-  type Edge,
   type FanTarget,
   type Point,
 } from "./geometry";
@@ -187,8 +186,6 @@ interface Entry {
   section: number;
   label: string;
   content: ReactNode;
-  /** Text beside the button, on the side away from the screen edge. */
-  caption?: string;
   /** The button is a switch that is on; it turns solid. */
   active?: boolean;
   pressed?: boolean;
@@ -250,7 +247,6 @@ interface DialButtonProps {
   count: number;
   /** Where the floating button is: closed, every item sits on it. */
   origin: Point;
-  edge: Edge;
   fanOpen: boolean;
   hovered: boolean;
   turn: "drag" | "snap" | null;
@@ -274,7 +270,6 @@ function DialButton({
   index,
   count,
   origin,
-  edge,
   fanOpen,
   hovered,
   turn,
@@ -385,17 +380,6 @@ function DialButton({
       } ${hovered && !entry.site && !entry.active ? "text-accent" : ""} ${entry.className ?? "text-white"}`}
     >
       {entry.content}
-      {entry.caption && (
-        <span
-          className={`pointer-events-none absolute top-1/2 max-w-[38vw] -translate-y-1/2 truncate text-[11px] font-medium tracking-[0.14em] whitespace-nowrap text-white uppercase [text-shadow:0_1px_6px_rgb(0_0_0/0.7)] ${
-            edge === "left"
-              ? "left-full ml-3 text-start rtl:text-end"
-              : "right-full mr-3 text-end rtl:text-start"
-          }`}
-        >
-          {entry.caption}
-        </span>
-      )}
       {(hold || carry) && (
         <svg className="fab-ring" viewBox="0 0 64 64" aria-hidden="true">
           <circle cx="32" cy="32" r="31" pathLength="1" />
@@ -639,7 +623,6 @@ function FloatingButton() {
           : t("fab.openFavorite", { name }),
         playing[index],
       ),
-      caption: favorite?.name,
       site: true,
       className: "text-lg font-medium text-white",
       content: (
@@ -672,7 +655,6 @@ function FloatingButton() {
           : t("favorites.folderOpen", { name: item.name }),
         folderPlaying,
       ),
-      caption: item.name,
       site: true,
       className: "text-white",
       content: (
@@ -724,7 +706,6 @@ function FloatingButton() {
       size: FAVORITE_SIZE,
       section: OPEN,
       label: labelled(t("fab.openFavorite", { name }), session.playing),
-      caption: name,
       site: true,
       className: "text-lg font-medium text-white",
       content: (
@@ -814,7 +795,6 @@ function FloatingButton() {
       active: incognito.active,
       pressed: incognito.active,
       busy: incognito.busy,
-      caption: incognito.active ? t("fab.leaveIncognitoHint") : undefined,
       className: `${incognito.active ? "" : "text-white"} ${incognito.busy ? "animate-pulse" : ""}`,
       content: (
         <>
@@ -1232,7 +1212,6 @@ function FloatingButton() {
           index={index}
           count={entries.length}
           origin={center}
-          edge={position.edge}
           fanOpen={fanOpen}
           hovered={sameTarget(hover, entry.target)}
           turn={turn}

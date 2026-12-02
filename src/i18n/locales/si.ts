@@ -493,7 +493,6 @@ export const si: Messages = {
 
   "fab.incognito": "ගුප්ත මාදිලිය",
   "fab.leaveIncognito": "ගුප්ත මාදිලියෙන් ඉවත් වන්න",
-  "fab.leaveIncognitoHint": "ගුප්ත මාදිලිය · ඉවත් වීමට තට්ටු කරන්න",
   "incognito.authReason": "ගුප්ත ප්‍රියතම වෙත මාරු වන්න",
   "incognito.unlockReason": "ඔබේ ගුප්ත සැකසුම් පෙන්වන්න",
   "incognito.favoritesTitle": "ගුප්ත ප්‍රියතම",

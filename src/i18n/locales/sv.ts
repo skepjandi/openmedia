@@ -501,7 +501,6 @@ export const sv: Messages = {
 
   "fab.incognito": "Inkognito",
   "fab.leaveIncognito": "Lämna inkognito",
-  "fab.leaveIncognitoHint": "Inkognito · tryck för att lämna",
   "incognito.authReason": "Byt till inkognitofavoriter",
   "incognito.unlockReason": "Visa dina inkognitoinställningar",
   "incognito.favoritesTitle": "Inkognitofavoriter",

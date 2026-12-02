@@ -461,7 +461,6 @@ export const zhHant: Messages = {
 
   "fab.incognito": "無痕模式",
   "fab.leaveIncognito": "離開無痕模式",
-  "fab.leaveIncognitoHint": "無痕模式 · 點一下離開",
   "incognito.authReason": "切換到無痕最愛",
   "incognito.unlockReason": "顯示你的無痕設定",
   "incognito.favoritesTitle": "無痕最愛",

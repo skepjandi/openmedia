@@ -501,7 +501,6 @@ export const tr: Messages = {
 
   "fab.incognito": "Gizli",
   "fab.leaveIncognito": "Gizli moddan çık",
-  "fab.leaveIncognitoHint": "Gizli · çıkmak için dokunun",
   "incognito.authReason": "Gizli favorilere geç",
   "incognito.unlockReason": "Gizli ayarlarınızı göster",
   "incognito.favoritesTitle": "Gizli favoriler",

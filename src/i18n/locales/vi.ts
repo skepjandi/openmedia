@@ -493,7 +493,6 @@ export const vi: Messages = {
 
   "fab.incognito": "Ẩn danh",
   "fab.leaveIncognito": "Thoát chế độ ẩn danh",
-  "fab.leaveIncognitoHint": "Ẩn danh · chạm để thoát",
   "incognito.authReason": "Chuyển sang mục yêu thích ẩn danh",
   "incognito.unlockReason": "Hiện cài đặt ẩn danh",
   "incognito.favoritesTitle": "Mục yêu thích ẩn danh",

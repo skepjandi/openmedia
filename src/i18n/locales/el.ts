@@ -510,7 +510,6 @@ export const el: Messages = {
 
   "fab.incognito": "Ανώνυμη περιήγηση",
   "fab.leaveIncognito": "Έξοδος από την ανώνυμη περιήγηση",
-  "fab.leaveIncognitoHint": "Ανώνυμη περιήγηση · πατήστε για έξοδο",
   "incognito.authReason": "Αλλαγή σε ανώνυμα αγαπημένα",
   "incognito.unlockReason": "Εμφάνιση των ανώνυμων ρυθμίσεων",
   "incognito.favoritesTitle": "Ανώνυμα αγαπημένα",
