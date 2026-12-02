@@ -19,11 +19,14 @@ use windows::{
         UserConsentVerificationResult, UserConsentVerifier, UserConsentVerifierAvailability,
     },
     Win32::{
-        Foundation::{HGLOBAL, HWND},
+        Foundation::{HGLOBAL, HWND, RECT},
         Graphics::Gdi::{
-            CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, HRGN, RDW_ALLCHILDREN,
-            RDW_INVALIDATE, RGN_DIFF, RedrawWindow, SetWindowRgn,
+            BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CombineRgn, CreateCompatibleBitmap,
+            CreateCompatibleDC, CreateRectRgn, CreateRoundRectRgn, DIB_RGB_COLORS, DeleteDC,
+            DeleteObject, GetDC, GetDIBits, HRGN, RDW_ALLCHILDREN, RDW_INVALIDATE, RGN_DIFF,
+            RedrawWindow, ReleaseDC, SelectObject, SetWindowRgn,
         },
+        Storage::Xps::{PRINT_WINDOW_FLAGS, PrintWindow},
         System::{
             Com::{
                 IStream, STATFLAG_NONAME, STATSTG, STREAM_SEEK_SET,
@@ -31,6 +34,7 @@ use windows::{
             },
             WinRT::IUserConsentVerifierInterop,
         },
+        UI::WindowsAndMessaging::GetClientRect,
     },
     core::{BOOL, HSTRING},
 };
@@ -217,9 +221,113 @@ unsafe fn holed(holes: &[(Rect, f64)], scale: f64) -> Option<HRGN> {
 /// How long to wait for the web view to hand over a picture.
 const CAPTURE_WAIT: Duration = Duration::from_secs(2);
 
+/// `PrintWindow` flag: draw what the system composes, not only what the window paints itself.
+const PW_RENDERFULLCONTENT: u32 = 2;
+/// Quality of the picture of a hidden page; it sits under the dimming.
+const JPEG_QUALITY: u8 = 80;
+
 /// A JPEG of what the page shows now. Waits for the main thread, so it must not run on it; a page
 /// that is hidden has nothing to give.
+///
+/// The window is printed (tens of milliseconds). `CapturePreview` took about 1.5 s on a Windows 11
+/// PC, and the fan's dimming showed through the floating button's hole over the still-visible page
+/// meanwhile, so it only answers where printing fails.
 pub fn capture<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
+    capture_printed(page).or_else(|_| capture_preview(page))
+}
+
+fn capture_printed<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
+    let (sender, receiver) = mpsc::channel();
+    page.with_webview(move |platform| {
+        let mut container = HWND::default();
+        // SAFETY: the controller is alive for the duration of this main-thread call, and the
+        // container window it reports is the page's own.
+        let picture = unsafe {
+            platform
+                .controller()
+                .ParentWindow(&mut container)
+                .map_err(|error| error.to_string())
+                .and_then(|()| print_window(container))
+        };
+        let _ = sender.send(picture);
+    })?;
+    receiver
+        .recv_timeout(CAPTURE_WAIT)
+        .map_err(|_| Error::PageTimeout)?
+        .map_err(Error::Native)
+}
+
+/// A JPEG of `window` as the system composes it, content of other processes' surfaces included.
+///
+/// # Safety
+/// `window` is a live window of this process.
+unsafe fn print_window(window: HWND) -> std::result::Result<Vec<u8>, String> {
+    let mut rect = RECT::default();
+    // SAFETY: `rect` is a local the call fills.
+    unsafe { GetClientRect(window, &mut rect) }.map_err(|error| error.to_string())?;
+    let (width, height) = (rect.right - rect.left, rect.bottom - rect.top);
+    let (columns, rows) = (
+        u32::try_from(width).map_err(|error| error.to_string())?,
+        u32::try_from(height).map_err(|error| error.to_string())?,
+    );
+    if columns == 0 || rows == 0 {
+        return Err("the page has no size".into());
+    }
+    let mut pixels = vec![0_u8; columns as usize * rows as usize * 4];
+    // SAFETY: every object made here is released before returning, and `pixels` holds the
+    // `width * height * 4` bytes `GetDIBits` writes for a top-down 32-bit bitmap.
+    let printed = unsafe {
+        let screen = GetDC(None);
+        let memory = CreateCompatibleDC(Some(screen));
+        let bitmap = CreateCompatibleBitmap(screen, width, height);
+        let previous = SelectObject(memory, bitmap.into());
+        let printed =
+            PrintWindow(window, memory, PRINT_WINDOW_FLAGS(PW_RENDERFULLCONTENT)).as_bool();
+        let mut info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: width,
+                biHeight: -height,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let copied = GetDIBits(
+            memory,
+            bitmap,
+            0,
+            rows,
+            Some(pixels.as_mut_ptr().cast()),
+            &mut info,
+            DIB_RGB_COLORS,
+        );
+        SelectObject(memory, previous);
+        let _ = DeleteObject(bitmap.into());
+        let _ = DeleteDC(memory);
+        ReleaseDC(None, screen);
+        printed && copied != 0
+    };
+    if !printed {
+        return Err("the page could not be printed".into());
+    }
+    let (pixels, _) = pixels.as_chunks::<4>();
+    let rgb: Vec<u8> = pixels
+        .iter()
+        .flat_map(|[blue, green, red, _]| [*red, *green, *blue])
+        .collect();
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, JPEG_QUALITY)
+        .encode(&rgb, columns, rows, image::ExtendedColorType::Rgb8)
+        .map_err(|error| error.to_string())?;
+    Ok(jpeg)
+}
+
+/// A JPEG from the web view's own `CapturePreview`; slow, but the web view's own word for what it
+/// shows.
+fn capture_preview<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
     let (sender, receiver) = mpsc::channel();
     page.with_webview(move |platform| {
         let failed = sender.clone();
