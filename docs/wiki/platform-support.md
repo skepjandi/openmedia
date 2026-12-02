@@ -315,6 +315,8 @@ The same module as the Mac (`desktop/mod.rs`): one Tauri child webview per sessi
 
 **Linux.** Tauri packs every web view of a window into one vertical box and ignores their positions, so `platform/linux.rs` moves the shell's `WebKitWebView` into a `GtkOverlay` with a `GtkFixed` layer on top (empty areas let clicks through) and moves each page view into that layer at the rectangle it is given. The owner check runs `pkexec true`, PolicyKit's own prompt (an administrator's password); a system without `pkexec` fails closed.
 
+**Windows installer.** The NSIS installer uses `src-tauri/nsis/installer.nsi`, a copy of the template of the Tauri CLI in `yarn.lock` (2.12.6) with three changes: no welcome, license or folder page (it opens on the progress bar, installs per user, and jumps to the finish page, which offers "Run OpenMedia" and a desktop shortcut), the log hidden behind "Show details", and `nsis/sidebar.bmp` (164x314) and `nsis/header.bmp` (150x57) from `tauri.conf.json`. An existing install still gets NSIS's "Already installed" page first. When `@tauri-apps/cli` is upgraded, take its new `installer.nsi` and apply the same three changes, or the build can fail on a variable the old copy does not know.
+
 **Gaps, all on Windows and Linux:**
 
 - Network request blocking (the Safari content rule lists) is not applied; cosmetic and scriptlet rules are.

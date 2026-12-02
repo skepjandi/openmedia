@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(windows): a plainer, branded installer
+
+**Area:** `feat(windows)`
+
+**Change:** The Windows installer no longer asks you to click through a welcome page, a license page and a folder page: it opens on a progress bar, installs for the current user, and ends on a finish page with the OpenMedia sidebar, "Run OpenMedia" and a desktop shortcut. Its header and sidebar carry the OpenMedia mark. Built and clicked through on a Windows PC.
+
 ### fix(fab): no gray circle for a second after the hold on Windows
 
 **Area:** `fix(fab)`

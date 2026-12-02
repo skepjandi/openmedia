@@ -48,6 +48,10 @@
     },
     "windows": {
       "nsis": {
+        "template": "nsis/installer.nsi",
+        "headerImage": "nsis/header.bmp",
+        "sidebarImage": "nsis/sidebar.bmp",
+        "installerIcon": "icons/icon.ico",
         "installMode": "currentUser",
         "languages": ["English"],
         "displayLanguageSelector": false
