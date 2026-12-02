@@ -15,7 +15,7 @@ use tauri::{AppHandle, Runtime, Webview};
 use webkit2gtk::WebViewExt;
 
 use super::Clearance;
-use crate::{Error, Rect, Result, desktop::layout};
+use crate::{Error, Rect, Result};
 
 /// How long to wait for the main thread. It only has to answer between two events.
 const MAIN_THREAD_WAIT: Duration = Duration::from_secs(3);
@@ -99,75 +99,14 @@ fn pages_layer(widget: &gtk::Widget) -> Option<gtk::Fixed> {
     search(&widget.toplevel()?)
 }
 
-/// The page keeps its size with holes where the controls are, or is trimmed when this display
-/// cannot shape a window (`cut_holes` says so).
+/// A hole cannot be cut (`cut_holes` fails), so the page is trimmed around each control instead.
 pub const CLEARANCE: Clearance = Clearance::Cut;
 
-/// The widest a hole's row of pixels is cut; a window is far smaller.
-const WHOLE: i32 = 1 << 15;
-
-/// Cuts `holes` (the page's own coordinates, logical pixels) out of the page view's window, so the
-/// shell below shows and takes the clicks there. Fails where that cannot be done (a Wayland
-/// session, which ignores window shapes, or a web view with no window of its own), and the caller
-/// trims the page instead. No holes gives the page its whole window back.
-pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
-    let holes: Vec<(Rect, f64)> = holes
-        .iter()
-        .map(|hole| (*hole, layout::corner_radius(hole)))
-        .collect();
-    with_view(page, move |view| {
-        let widget: &gtk::Widget = view.upcast_ref();
-        let x11 = gtk::gdk::Display::default()
-            .is_some_and(|display| display.type_().name() == "GdkX11Display");
-        let window = widget.window().filter(|window| {
-            widget.has_window()
-                && widget.toplevel().and_then(|top| top.window()) != Some(window.clone())
-        });
-        let (true, Some(window)) = (x11, window) else {
-            return Err(Error::DesktopUnsupported("cutting holes in a page"));
-        };
-        if holes.is_empty() {
-            window.shape_combine_region(None, 0, 0);
-        } else {
-            window.shape_combine_region(Some(&holed(&holes)), 0, 0);
-        }
-        Ok(())
-    })?
-}
-
-/// A region that is everything but the holes. A round hole is cut one row of pixels at a time.
-fn holed(holes: &[(Rect, f64)]) -> gtk::cairo::Region {
-    use gtk::cairo::{RectangleInt, Region};
-    let region = Region::create_rectangle(&RectangleInt::new(0, 0, WHOLE, WHOLE));
-    for (hole, radius) in holes {
-        #[allow(
-            clippy::cast_possible_truncation,
-            reason = "a window is far smaller than i32"
-        )]
-        let (left, top, width, height) = (
-            hole.x.round() as i32,
-            hole.y.round() as i32,
-            hole.width.round() as i32,
-            hole.height.round() as i32,
-        );
-        for row in 0..height {
-            let from_edge = f64::from(row.min(height - 1 - row)) + 0.5;
-            let inset = if from_edge < *radius {
-                radius - (radius * radius - (radius - from_edge).powi(2)).sqrt()
-            } else {
-                0.0
-            };
-            #[allow(clippy::cast_possible_truncation, reason = "an inset is a few pixels")]
-            let inset = inset.round() as i32;
-            let _ = region.subtract_rectangle(&RectangleInt::new(
-                left + inset,
-                top + row,
-                (width - 2 * inset).max(0),
-                1,
-            ));
-        }
-    }
-    region
+/// Fails: GTK paints a page view over the shell whatever shape its window was given (the shape only
+/// decides where clicks go), so a hole cut in it left the floating button covered and still
+/// clickable. The caller trims the page around the control instead (`layout::fit_page`).
+pub fn cut_holes<R: Runtime>(_page: &Webview<R>, _holes: &[Rect]) -> Result<()> {
+    Err(Error::DesktopUnsupported("cutting holes in a page"))
 }
 
 /// How long to wait for the web view to hand over a picture.

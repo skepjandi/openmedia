@@ -4,10 +4,10 @@
 //! On macOS the shell is the window's own webview, kept above the page views and transparent, as
 //! on mobile: it reports the rectangle the page takes (`set_rect`) and the regions where it wants
 //! clicks (`set_interactive_regions`); everywhere else a click goes to the page below. On Windows
-//! and Linux a web view cannot be made click-through, so the page sits above the shell: it keeps
-//! its size and has a hole cut where each region is (`layout::holes`), or, where a hole cannot be
-//! cut (a Wayland session), it is fitted around the regions (`layout::fit_page`). While an overlay
-//! such as a sheet is open it is hidden, and the shell shows a picture of it meanwhile. What differs per system
+//! a web view cannot be made click-through, so the page sits above the shell: it keeps its size
+//! and has a hole cut where each region is (`layout::holes`). On Linux a hole cannot be cut, so
+//! the page is fitted around the regions (`layout::fit_page`). While an overlay such as a sheet is
+//! open it is hidden, and the shell shows a picture of it meanwhile. What differs per system
 //! lives in [`platform`].
 //!
 //! Tauri's webview API has no navigation state, so a poll thread reads it (from the `WKWebView`
@@ -646,13 +646,12 @@ impl<R: Runtime> Inner<R> {
         }
     }
 
-    /// Moves the holes of the pages in front to follow the shell's controls, when that is all that
-    /// changed: no view is shown, hidden or moved, so the media, the keyboard and the pictures of
+    /// Follows the shell's controls with the pages in front, when that is all that changed: no view
+    /// is shown, hidden or moved to another window, so the media, the keyboard and the pictures of
     /// the pages are left alone. Dragging the floating button reports its place every frame, and a
     /// whole `sync_views` for each report made the hole trail the button, so the page covered it.
-    /// False when the views need a whole `sync_views`: an overlay opened or closed, or a hole could
-    /// not be cut.
-    fn sync_holes(&self) -> bool {
+    /// False when the views need a whole `sync_views`: an overlay opened or closed.
+    fn sync_clearance(&self) -> bool {
         let _serial = self
             .sync_gate
             .lock()
@@ -682,9 +681,26 @@ impl<R: Runtime> Inner<R> {
             }
             (state.regions.clone(), pages)
         };
-        pages.iter().all(|(webview, target)| {
-            platform::cut_holes(webview, &layout::holes(target, &regions)).is_ok()
-        })
+        for (webview, target) in &pages {
+            if platform::cut_holes(webview, &layout::holes(target, &regions)).is_ok() {
+                continue;
+            }
+            let shell = self.app.get_webview(MAIN_WINDOW);
+            let (Some(shell), Ok(frame)) = (shell, self.shell_frame()) else {
+                return false;
+            };
+            let fitted = layout::fit_page(target, &regions);
+            let _ = platform::place(&shell, webview, within(frame, fitted));
+        }
+        true
+    }
+
+    /// Follows the shell's controls: the pages alone where that is enough, every view otherwise
+    /// (and always where the shell is above the page, which has nothing to keep clear of).
+    fn follow_controls(&self) {
+        if platform::CLEARANCE != Clearance::Cut || !self.sync_clearance() {
+            self.sync_views();
+        }
     }
 
     /// Puts every view where it belongs: the windows of the layout (or the active session when
@@ -1314,9 +1330,7 @@ impl<R: Runtime> Siteview<R> {
     pub fn set_interactive_regions(&self, request: SetInteractiveRegionsRequest) -> Result<()> {
         platform::set_regions(request.regions.clone());
         self.inner.state().regions = request.regions;
-        if platform::CLEARANCE != Clearance::Cut || !self.inner.sync_holes() {
-            self.inner.sync_views();
-        }
+        self.inner.follow_controls();
         Ok(())
     }
 

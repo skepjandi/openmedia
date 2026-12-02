@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { siteView, type Rect } from "../shared/ipc";
-import { isStorelessDesktop } from "../shared/platform";
+import { isWindows } from "../shared/platform";
 import { createFollower, createRegionReporter } from "./regionReporter";
 
 const TOUCH_PADDING = 8;
@@ -52,8 +52,9 @@ export function useHitRegions() {
       sync();
     };
 
-    // Windows and Linux cut the page around these rectangles, so a control that grows through a
-    // transition must have them follow it frame by frame, not jump when it ends.
+    // Windows cuts holes in the page at these rectangles, so a control that grows through a
+    // transition must have them follow it frame by frame, not jump when it ends. (Linux trims the
+    // page around them, and following would lay the page out again on every frame.)
     const follower = createFollower(
       () => reporter.report(measureRegions()),
       {
@@ -63,7 +64,7 @@ export function useHitRegions() {
       },
       FOLLOW_MS,
     );
-    const followTransitions = isStorelessDesktop();
+    const followTransitions = isWindows();
     if (followTransitions) window.addEventListener("transitionrun", follower.start, true);
 
     const observer = new MutationObserver(sync);
