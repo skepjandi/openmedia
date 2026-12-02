@@ -10,8 +10,10 @@ import {
   type ImportPreview,
   type ImportResult,
 } from "../../shared/ipc";
+import { DownIcon } from "../../shared/icons";
 import { SEARCH_ENGINES } from "../../shared/searchEngines";
 import { Switch } from "../settings/Switch";
+import { DetectedRows, FolderRows } from "./BrowserRows";
 import { folderSection } from "./folderChoices";
 import { Group, GroupLabel, primaryBlockButton, quietBlockButton } from "../settings/ui";
 
@@ -196,88 +198,78 @@ export function ImportScreen() {
     <Screen title={t("import.title")} closeLabel={t("common.back")} onClose={close} back>
       <div className="flex flex-col gap-6">
         {browsers.length > 0 && (
-          <div className="flex flex-col gap-2">
+          <section className="flex flex-col gap-2">
             <GroupLabel>{t("import.direct")}</GroupLabel>
-            {browsers.flatMap((browser) =>
-              browser.profiles.map((profile) => (
-                <button
-                  key={`${browser.id}/${profile.id}`}
-                  type="button"
-                  disabled={busy}
-                  className={quietBlockButton}
-                  onClick={() => void readBrowser(browser, profile)}
-                >
-                  {reading === browser.name
-                    ? t("import.readingFrom", { browser: browser.name })
-                    : browser.profiles.length > 1
-                      ? `${browser.name} · ${profile.name}`
-                      : browser.name}
-                </button>
-              )),
-            )}
-            <p className="px-1 text-xs text-paper/55">{t("import.accessNote")}</p>
-          </div>
+            <Group>
+              <DetectedRows
+                browsers={browsers}
+                busy={busy}
+                reading={reading}
+                onRead={(browser, profile) => void readBrowser(browser, profile)}
+              />
+            </Group>
+            <p className="px-1 text-xs leading-snug text-paper/55">{t("import.accessNote")}</p>
+          </section>
         )}
         {folders !== "hidden" && (
-          <details key={folders} open={folders === "open"} className="flex flex-col gap-2">
-            <summary className="cursor-pointer">
+          <details key={folders} open={folders === "open"} className="group flex flex-col gap-2">
+            <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg [&::-webkit-details-marker]:hidden">
               <GroupLabel>{t("import.folderTitle")}</GroupLabel>
+              <span
+                aria-hidden="true"
+                className="pe-1 text-paper/45 transition-transform duration-200 group-open:rotate-180"
+              >
+                <DownIcon />
+              </span>
             </summary>
-            <p className="px-1 text-xs leading-snug text-paper/65">{t("import.folderSteps")}</p>
-            {folderChoices.map((choice) => (
-              <div key={choice.id} className="flex flex-col gap-1">
-                <button
-                  type="button"
-                  disabled={busy}
-                  className={quietBlockButton}
-                  onClick={() => void readFolder(choice)}
-                >
-                  {reading === choice.name
-                    ? t("import.readingFrom", { browser: choice.name })
-                    : choice.name}
-                </button>
-                <div className="flex items-center justify-between gap-2 px-1 text-xs text-paper/55">
-                  <code className="min-w-0 break-all">{choice.hint}</code>
-                  <button
-                    type="button"
-                    className="shrink-0 underline"
-                    onClick={() => copyPath(choice)}
-                  >
-                    {t(copied === choice.id ? "import.copied" : "import.copyPath")}
-                  </button>
-                </div>
-              </div>
-            ))}
+            <p className="rounded-xl bg-paper/[0.04] px-3.5 py-2.5 text-[13px] leading-snug text-paper/70">
+              {t("import.folderSteps")}
+            </p>
+            <Group>
+              <FolderRows
+                choices={folderChoices}
+                busy={busy}
+                reading={reading}
+                copied={copied}
+                onPick={(choice) => void readFolder(choice)}
+                onCopy={copyPath}
+              />
+            </Group>
             <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderMissing")}</p>
             <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderPasswords")}</p>
           </details>
         )}
-        <p className="text-sm leading-snug text-paper/65">
-          {t(browsers.length > 0 || folders !== "hidden" ? "import.orFiles" : "import.intro")}
-        </p>
-        <input
-          ref={input}
-          type="file"
-          multiple
-          accept=".html,.htm,.json,.csv,.txt,text/html,application/json,text/csv,text/plain"
-          className="hidden"
-          onChange={(event) => event.target.files && void readFiles(event.target.files)}
-        />
-        <button
-          type="button"
-          disabled={busy}
-          className={quietBlockButton}
-          onClick={() => input.current?.click()}
-        >
-          {t(busy ? "import.reading" : preview ? "import.chooseMore" : "import.choose")}
-        </button>
+        <section className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-hair px-4 py-5 text-center">
+          <p className="max-w-prose text-sm leading-snug text-paper/65">
+            {t(browsers.length > 0 || folders !== "hidden" ? "import.orFiles" : "import.intro")}
+          </p>
+          <input
+            ref={input}
+            type="file"
+            multiple
+            accept=".html,.htm,.json,.csv,.txt,text/html,application/json,text/csv,text/plain"
+            className="hidden"
+            onChange={(event) => event.target.files && void readFiles(event.target.files)}
+          />
+          <button
+            type="button"
+            disabled={busy}
+            className={`${quietBlockButton} max-w-xs`}
+            onClick={() => input.current?.click()}
+          >
+            {t(busy ? "import.reading" : preview ? "import.chooseMore" : "import.choose")}
+          </button>
+        </section>
         {error && (
-          <p role="alert" className="text-sm text-error">
+          <p
+            role="alert"
+            className="rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm leading-snug text-danger"
+          >
             {error}
           </p>
         )}
         {preview && preview.unreadablePasswords > 0 && (
-          <p className="text-sm text-paper/65">
+          <p className="rounded-xl bg-warn/10 px-3.5 py-2.5 text-sm leading-snug text-warn">
             {t("import.locked", { count: preview.unreadablePasswords })}
           </p>
         )}

@@ -435,6 +435,10 @@ mod tests {
         );
         assert_eq!(hint("safari").as_deref(), Some("~/Library/Safari"));
         assert_eq!(
+            hint("dia").as_deref(),
+            Some("~/Library/Application Support/Dia/User Data")
+        );
+        assert_eq!(
             start_folder(&roots_in(Path::new("/Users/me")), "chrome"),
             Some(PathBuf::from(
                 "/Users/me/Library/Application Support/Google/Chrome"
@@ -444,5 +448,34 @@ mod tests {
             start_folder(&roots_in(Path::new("/Users/me")), "../etc"),
             None
         );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn dia_is_detected_read_and_offered_as_a_folder() {
+        let home = tempfile::tempdir().unwrap();
+        let roots = roots_in(home.path());
+        let user_data = home
+            .path()
+            .join("Library/Application Support/Dia/User Data");
+        chromium_profile(&user_data.join("Default"), "https://www.rust-lang.org/");
+        chromium_profile(&user_data.join("Profile 1"), "https://www.reddit.com/");
+
+        let detected = detect(&roots);
+        let dia = detected.iter().find(|entry| entry.id == "dia").unwrap();
+        assert_eq!(dia.name, "Dia");
+        let profiles: Vec<&str> = dia.profiles.iter().map(|p| p.id.as_str()).collect();
+        assert_eq!(profiles, ["Default", "Profile 1"]);
+
+        let found = read(&roots, "dia", "Profile 1").unwrap();
+        assert_eq!(found.bookmarks[0].url, "https://www.reddit.com/");
+        assert!(read(&roots, "dia", "Profile 9").is_err());
+
+        let folder = folder_choices(&roots)
+            .into_iter()
+            .find(|choice| choice.id == "dia")
+            .unwrap();
+        assert_eq!(folder.hint, "~/Library/Application Support/Dia/User Data");
+        assert_eq!(read_folder(&user_data).unwrap().len(), 2);
     }
 }

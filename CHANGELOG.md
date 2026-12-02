@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(import): redesigned import screen, and Dia
+
+**Area:** `feat(import)`
+
+**Change:** Settings > Import from another browser lists browsers as rows in grouped cards (initial tile, name, folder path on one line, *Copy path* chip, arrow) instead of stacked pill buttons with loose text, folds the folder help into a collapsible section with a proper disclosure arrow, and puts the file picker in its own dashed card. Errors and the locked-passwords notice are tinted notes (the error text was using an undefined color). Dia (macOS) is now a known Chromium browser: it is detected, its folder is offered in the picker (`~/Library/Application Support/Dia/User Data`) and its saved logins are read through the `Dia Safe Storage` Keychain item. Layout checked by type and lint only, not on a device.
+
 ### feat(import): choose a browser's folder when the app cannot see it
 
 **Area:** `feat(import)`

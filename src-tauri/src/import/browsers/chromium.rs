@@ -1,4 +1,4 @@
-//! Chromium-based browsers (Chrome, Edge, Brave, Vivaldi, Arc, Chromium): a user-data folder with
+//! Chromium-based browsers (Chrome, Edge, Brave, Vivaldi, Arc, Dia, Chromium): a user-data folder with
 //! one folder per profile, each holding a `Bookmarks` JSON, a `Preferences` JSON, a `History`
 //! database and a `Login Data` database whose passwords are sealed by the OS (`os_key.rs`).
 
@@ -38,7 +38,7 @@ pub struct Def {
     pub secret_app: &'static str,
 }
 
-pub const BROWSERS: [Def; 6] = [
+pub const BROWSERS: [Def; 7] = [
     Def {
         id: "chrome",
         name: "Google Chrome",
@@ -86,6 +86,16 @@ pub const BROWSERS: [Def; 6] = [
         windows: None,
         linux: None,
         keychain: ("Arc Safe Storage", "Arc"),
+        #[cfg(target_os = "linux")]
+        secret_app: "chromium",
+    },
+    Def {
+        id: "dia",
+        name: "Dia",
+        mac: Some("Dia/User Data"),
+        windows: None,
+        linux: None,
+        keychain: ("Dia Safe Storage", "Dia"),
         #[cfg(target_os = "linux")]
         secret_app: "chromium",
     },
