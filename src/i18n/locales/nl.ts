@@ -503,7 +503,6 @@ export const nl: Messages = {
 
   "fab.incognito": "Incognito",
   "fab.leaveIncognito": "Incognito verlaten",
-  "fab.leaveIncognitoHint": "Incognito · tik om te verlaten",
   "incognito.authReason": "Naar incognitofavorieten wisselen",
   "incognito.unlockReason": "Je incognito-instellingen tonen",
   "incognito.favoritesTitle": "Incognitofavorieten",

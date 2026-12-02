@@ -497,7 +497,6 @@ export const ur: Messages = {
 
   "fab.incognito": "پوشیدہ براؤزنگ",
   "fab.leaveIncognito": "پوشیدہ براؤزنگ سے نکلیں",
-  "fab.leaveIncognitoHint": "پوشیدہ براؤزنگ · نکلنے کے لیے ٹیپ کریں",
   "incognito.authReason": "پوشیدہ پسندیدہ پر جائیں",
   "incognito.unlockReason": "اپنی پوشیدہ ترتیبات دکھائیں",
   "incognito.favoritesTitle": "پوشیدہ پسندیدہ",

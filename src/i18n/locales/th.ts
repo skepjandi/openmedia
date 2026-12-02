@@ -477,7 +477,6 @@ export const th: Messages = {
 
   "fab.incognito": "ไม่ระบุตัวตน",
   "fab.leaveIncognito": "ออกจากโหมดไม่ระบุตัวตน",
-  "fab.leaveIncognitoHint": "ไม่ระบุตัวตน · แตะเพื่อออก",
   "incognito.authReason": "สลับไปรายการโปรดแบบไม่ระบุตัวตน",
   "incognito.unlockReason": "แสดงการตั้งค่าแบบไม่ระบุตัวตน",
   "incognito.favoritesTitle": "รายการโปรดแบบไม่ระบุตัวตน",

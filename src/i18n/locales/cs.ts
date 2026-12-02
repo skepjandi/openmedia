@@ -498,7 +498,6 @@ export const cs: Messages = {
 
   "fab.incognito": "Anonymní režim",
   "fab.leaveIncognito": "Opustit anonymní režim",
-  "fab.leaveIncognitoHint": "Anonymní režim · klepnutím opustíte",
   "incognito.authReason": "Přepnout na anonymní oblíbené",
   "incognito.unlockReason": "Zobrazit anonymní nastavení",
   "incognito.favoritesTitle": "Anonymní oblíbené",

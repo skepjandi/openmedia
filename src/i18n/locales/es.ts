@@ -506,7 +506,6 @@ export const es: Messages = {
 
   "fab.incognito": "Incógnito",
   "fab.leaveIncognito": "Salir de incógnito",
-  "fab.leaveIncognitoHint": "Incógnito · toca para salir",
   "incognito.authReason": "Cambiar a favoritos incógnito",
   "incognito.unlockReason": "Mostrar tus ajustes incógnito",
   "incognito.favoritesTitle": "Favoritos incógnito",

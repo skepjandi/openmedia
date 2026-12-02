@@ -510,7 +510,6 @@ export const fr: Messages = {
 
   "fab.incognito": "Navigation privée",
   "fab.leaveIncognito": "Quitter la navigation privée",
-  "fab.leaveIncognitoHint": "Navigation privée · touchez pour quitter",
   "incognito.authReason": "Passer aux favoris privés",
   "incognito.unlockReason": "Afficher vos réglages privés",
   "incognito.favoritesTitle": "Favoris privés",

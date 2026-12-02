@@ -504,7 +504,6 @@ export const ro: Messages = {
 
   "fab.incognito": "Incognito",
   "fab.leaveIncognito": "Ieși din incognito",
-  "fab.leaveIncognitoHint": "Incognito · atinge pentru a ieși",
   "incognito.authReason": "Treci la favoritele incognito",
   "incognito.unlockReason": "Arată setările incognito",
   "incognito.favoritesTitle": "Favorite incognito",

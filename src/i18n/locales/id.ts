@@ -496,7 +496,6 @@ export const id: Messages = {
 
   "fab.incognito": "Penyamaran",
   "fab.leaveIncognito": "Keluar dari penyamaran",
-  "fab.leaveIncognitoHint": "Penyamaran · ketuk untuk keluar",
   "incognito.authReason": "Beralih ke favorit penyamaran",
   "incognito.unlockReason": "Tampilkan pengaturan penyamaran",
   "incognito.favoritesTitle": "Favorit penyamaran",

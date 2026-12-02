@@ -505,7 +505,6 @@ export const pt: Messages = {
 
   "fab.incognito": "Anônimo",
   "fab.leaveIncognito": "Sair do modo anônimo",
-  "fab.leaveIncognitoHint": "Anônimo · toque para sair",
   "incognito.authReason": "Mudar para favoritos anônimos",
   "incognito.unlockReason": "Mostrar suas configurações anônimas",
   "incognito.favoritesTitle": "Favoritos anônimos",

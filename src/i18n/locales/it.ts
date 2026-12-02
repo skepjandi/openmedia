@@ -508,7 +508,6 @@ export const it: Messages = {
 
   "fab.incognito": "Incognito",
   "fab.leaveIncognito": "Esci da incognito",
-  "fab.leaveIncognitoHint": "Incognito · tocca per uscire",
   "incognito.authReason": "Passa ai preferiti incognito",
   "incognito.unlockReason": "Mostra le tue impostazioni incognito",
   "incognito.favoritesTitle": "Preferiti incognito",

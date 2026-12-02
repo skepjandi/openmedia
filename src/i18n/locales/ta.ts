@@ -511,7 +511,6 @@ export const ta: Messages = {
 
   "fab.incognito": "மறைநிலை",
   "fab.leaveIncognito": "மறைநிலையிலிருந்து வெளியேறு",
-  "fab.leaveIncognitoHint": "மறைநிலை · வெளியேற தட்டவும்",
   "incognito.authReason": "மறைநிலை பிடித்தவற்றுக்கு மாறு",
   "incognito.unlockReason": "உங்கள் மறைநிலை அமைப்புகளைக் காட்டு",
   "incognito.favoritesTitle": "மறைநிலை பிடித்தவை",

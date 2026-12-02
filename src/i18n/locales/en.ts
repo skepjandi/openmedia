@@ -497,7 +497,6 @@ export const en = {
 
   "fab.incognito": "Incognito",
   "fab.leaveIncognito": "Leave incognito",
-  "fab.leaveIncognitoHint": "Incognito · tap to leave",
   "incognito.authReason": "Switch to incognito favorites",
   "incognito.unlockReason": "Show your incognito settings",
   "incognito.favoritesTitle": "Incognito favorites",

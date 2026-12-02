@@ -501,7 +501,6 @@ export const uk: Messages = {
 
   "fab.incognito": "Інкогніто",
   "fab.leaveIncognito": "Вийти з інкогніто",
-  "fab.leaveIncognitoHint": "Інкогніто · торкніться, щоб вийти",
   "incognito.authReason": "Перейти до вибраного інкогніто",
   "incognito.unlockReason": "Показати налаштування інкогніто",
   "incognito.favoritesTitle": "Вибране інкогніто",

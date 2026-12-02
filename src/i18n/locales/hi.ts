@@ -496,7 +496,6 @@ export const hi: Messages = {
 
   "fab.incognito": "गुप्त मोड",
   "fab.leaveIncognito": "गुप्त मोड से बाहर निकलें",
-  "fab.leaveIncognitoHint": "गुप्त मोड · बाहर निकलने के लिए टैप करें",
   "incognito.authReason": "गुप्त पसंदीदा पर जाएँ",
   "incognito.unlockReason": "अपनी गुप्त सेटिंग्स दिखाएँ",
   "incognito.favoritesTitle": "गुप्त पसंदीदा",
