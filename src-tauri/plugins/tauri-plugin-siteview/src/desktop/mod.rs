@@ -167,6 +167,12 @@ struct BackdropShot {
     rect: Rect,
 }
 
+/// Whether every one of `pages` pages has a picture: an overlay may rely on a picture taken
+/// earlier only if none is missing.
+fn pictured_all(shots: usize, pages: usize) -> bool {
+    pages > 0 && shots == pages
+}
+
 /// What a page's media needs when its visibility changes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MediaStep {
@@ -702,7 +708,12 @@ impl<R: Runtime> Inner<R> {
             if pages.is_empty() {
                 return;
             }
-            self.show_backdrop(pages.iter().map(|(webview, rect)| (webview, *rect)));
+            // An overlay that finds no picture takes its own, so a press whose picture failed
+            // (or came only for some pages) leaves nothing behind.
+            if !self.show_backdrop(pages.iter().map(|(webview, rect)| (webview, *rect))) {
+                let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
+                return;
+            }
             self.state().backdrop = true;
             true
         };
@@ -881,9 +892,11 @@ impl<R: Runtime> Inner<R> {
 
     /// Hands the shell a picture of each page about to be hidden, and gives it a moment to paint
     /// them, so the overlay opens over the page instead of over an empty window. A page that
-    /// cannot be pictured is simply left out.
-    fn show_backdrop<'a>(&self, pages: impl Iterator<Item = (&'a Webview<R>, Rect)>) {
+    /// cannot be pictured is simply left out. True when every page was pictured.
+    fn show_backdrop<'a>(&self, pages: impl Iterator<Item = (&'a Webview<R>, Rect)>) -> bool {
+        let mut wanted = 0;
         let shots: Vec<BackdropShot> = pages
+            .inspect(|_| wanted += 1)
             .filter_map(|(webview, rect)| {
                 let picture = platform::capture(webview).ok()?;
                 Some(BackdropShot {
@@ -892,8 +905,10 @@ impl<R: Runtime> Inner<R> {
                 })
             })
             .collect();
+        let complete = pictured_all(shots.len(), wanted);
         let _ = self.app.emit(BACKDROP_EVENT, shots);
         std::thread::sleep(BACKDROP_SETTLE);
+        complete
     }
 
     /// Decides what each session's media needs and does it. The decision and the work happen under
@@ -1822,6 +1837,14 @@ mod tests {
             Some("bbc.co.uk".into())
         );
         assert_eq!(scope_of("about:blank"), None);
+    }
+
+    #[test]
+    fn a_picture_taken_early_is_relied_on_only_when_no_page_lacks_one() {
+        assert!(pictured_all(2, 2));
+        assert!(!pictured_all(1, 2));
+        assert!(!pictured_all(0, 1));
+        assert!(!pictured_all(0, 0));
     }
 
     #[test]

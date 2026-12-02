@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Holding the floating button opened the fan, but the page was not hidden until its picture was taken, and `CapturePreview` took about 1.5 s on a Windows 11 PC. Meanwhile the fan's dimming showed through the button's hole as a gray circle over a bright page, and the fan's buttons were hidden under the page. The page's window is now printed (`PrintWindow`, about 170 ms in the same test), and `CapturePreview` only answers where printing fails. Timed on the PC with the log of the Rust side; the hold was driven with real mouse input.
 
+### fix(fab): a press whose page picture failed leaves nothing for the overlay to rely on
+
+**Area:** `fix(fab)`
+
+**Change:** The picture taken when the floating button is pressed was counted as ready even when no page (or only some) could be pictured, so the overlay then skipped its own capture and hid the page over nothing. It now counts only when every page in front was pictured; otherwise the shell's pictures are cleared and the overlay takes its own, as before. The rule is a unit test (`pictured_all`); a real capture failure was not forced on the Windows PC.
+
 ### fix(fab): the button stays and no gray disc shows as an overlay opens or closes on Windows
 
 **Area:** `fix(fab)`
