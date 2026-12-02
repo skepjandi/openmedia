@@ -24,6 +24,28 @@ OpenMedia is an open-source mobile browser built with Tauri, Rust, React, and Ty
 - Optional AI recipe assistant using a provider and API key you choose.
 - Separate site web views with isolated profile storage.
 
+## Install (Windows and Linux)
+
+Installers are on the [latest release](https://github.com/skepjandi/openmedia/releases/latest). Package managers:
+
+```powershell
+# Windows, Scoop
+scoop bucket add openmedia https://github.com/skepjandi/scoop-openmedia
+scoop install openmedia
+```
+
+```sh
+# Debian, Ubuntu (x86_64)
+curl -fsSL https://skepjandi.github.io/openmedia-packages/apt/openmedia.gpg | sudo tee /usr/share/keyrings/openmedia.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/openmedia.gpg] https://skepjandi.github.io/openmedia-packages/apt stable main" | sudo tee /etc/apt/sources.list.d/openmedia.list
+sudo apt update && sudo apt install open-media
+
+# Flatpak (x86_64)
+flatpak install --user https://skepjandi.github.io/openmedia-packages/flatpak/surf.openmedia.OpenMedia.flatpakref
+```
+
+The apt and Flatpak repositories are built from each release by [openmedia-packages](https://github.com/skepjandi/openmedia-packages) and signed with its key. winget is pending review.
+
 ## Status
 
 iOS is the verified platform. Android Kotlin site-view and billing code and an Android bundle build path exist, but Android device/emulator behavior and a signed Play release are not verified. macOS has site views (a child webview beside the shell, with trackpad gestures and shortcuts, run by hand on one Mac in debug builds); Windows and Linux do not. See [platform support](docs/wiki/platform-support.md).
