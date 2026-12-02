@@ -108,7 +108,7 @@ pub const CLEARANCE: Clearance = Clearance::Cut;
 /// A region taller and wider than any window, the start of every page's shape.
 const WHOLE: i32 = 1 << 15;
 
-/// What was last given to each page view, by label.
+/// What was last applied to each page view, by label.
 type Given<T> = LazyLock<Mutex<HashMap<String, T>>>;
 
 /// The holes (page coordinates, logical pixels) and display scale each page view was last given.
@@ -118,23 +118,22 @@ static SHAPES: Given<(Vec<Rect>, f64)> = LazyLock::new(|| Mutex::new(HashMap::ne
 /// The bounds (window coordinates, logical pixels) and display scale each page view last took.
 static PLACES: Given<(Rect, f64)> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
-/// Records `now` for `label` and says whether it differs from what was recorded before.
-fn changed<T: PartialEq>(cache: &Mutex<HashMap<String, T>>, label: &str, now: T) -> bool {
-    let mut cache = cache.lock().unwrap_or_else(PoisonError::into_inner);
-    if cache.get(label) == Some(&now) {
-        return false;
-    }
-    cache.insert(label.to_owned(), now);
-    true
-}
-
-/// Drops what was recorded for `label`, so the next call goes through: the call that was to apply
-/// it failed.
-fn forget<T>(cache: &Mutex<HashMap<String, T>>, label: &str) {
+/// Whether `now` is what was last applied to `label`.
+fn is_current<T: PartialEq>(cache: &Mutex<HashMap<String, T>>, label: &str, now: &T) -> bool {
     cache
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
-        .remove(label);
+        .get(label)
+        == Some(now)
+}
+
+/// Records that `now` was applied to `label`. Only after the system accepted it: a call that
+/// failed must be tried again.
+fn remember<T>(cache: &Mutex<HashMap<String, T>>, label: &str, now: T) {
+    cache
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(label.to_owned(), now);
 }
 
 /// Cuts `holes` (the page's own coordinates, logical pixels) out of the page view, so the shell
@@ -143,22 +142,31 @@ fn forget<T>(cache: &Mutex<HashMap<String, T>>, label: &str) {
 /// page already has these holes.
 pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
     let scale = page.window().scale_factor()?;
-    if !changed(&SHAPES, page.label(), (holes.to_vec(), scale)) {
+    let now = (holes.to_vec(), scale);
+    if is_current(&SHAPES, page.label(), &now) {
         return Ok(());
     }
-    let holes: Vec<(Rect, f64)> = holes
+    let label = page.label().to_owned();
+    let shapes: Vec<(Rect, f64)> = holes
         .iter()
         .map(|hole| (*hole, layout::corner_radius(hole)))
         .collect();
-    let queued = page.with_webview(move |platform| {
+    Ok(page.with_webview(move |platform| {
         let mut container = HWND::default();
         // SAFETY: the controller is alive for the duration of this main-thread call, and the
-        // container window it reports is the page's own.
+        // container window it reports is the page's own. A region the system did not take is
+        // still ours, so it is deleted.
         unsafe {
             if platform.controller().ParentWindow(&mut container).is_err() {
                 return;
             }
-            SetWindowRgn(container, holed(&holes, scale), true);
+            let region = holed(&shapes, scale);
+            if SetWindowRgn(container, region, true) == 0 {
+                if let Some(region) = region {
+                    let _ = DeleteObject(region.into());
+                }
+                return;
+            }
             // What the new shape exposes of the page, and of what lies under it, is drawn again.
             let _ = RedrawWindow(
                 Some(container),
@@ -167,11 +175,8 @@ pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
                 RDW_INVALIDATE | RDW_ALLCHILDREN,
             );
         }
-    });
-    if queued.is_err() {
-        forget(&SHAPES, page.label());
-    }
-    Ok(queued?)
+        remember(&SHAPES, &label, now);
+    })?)
 }
 
 /// The window shape with every hole cut out; `None` when there is none to cut.
@@ -271,18 +276,16 @@ fn read_stream(stream: &IStream) -> windows::core::Result<Vec<u8>> {
 
 /// Puts the page view at `bounds` (window coordinates, logical pixels).
 pub fn place<R: Runtime>(_shell: &Webview<R>, page: &Webview<R>, bounds: Rect) -> Result<()> {
-    let scale = page.window().scale_factor()?;
-    if !changed(&PLACES, page.label(), (bounds, scale)) {
+    let now = (bounds, page.window().scale_factor()?);
+    if is_current(&PLACES, page.label(), &now) {
         return Ok(());
     }
-    let placed = page.set_bounds(tauri::Rect {
+    page.set_bounds(tauri::Rect {
         position: LogicalPosition::new(bounds.x, bounds.y).into(),
         size: LogicalSize::new(bounds.width, bounds.height).into(),
-    });
-    if placed.is_err() {
-        forget(&PLACES, page.label());
-    }
-    Ok(placed?)
+    })?;
+    remember(&PLACES, page.label(), now);
+    Ok(())
 }
 
 /// Asks the PC's owner to prove they are present, with Windows Hello (face, fingerprint or PIN).

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(fab): a window shape Windows refused is tried again
+
+**Area:** `fix(fab)`
+
+**Change:** Windows remembers the hole shape it gave each page so an unchanged one is not applied again. It was remembered before the main thread applied it, so a shape the system refused (or a window it could not find) was skipped from then on and the floating button stayed covered. It is now recorded only after `SetWindowRgn` accepted it, and a region the system refused is deleted. Checked by clippy on the Windows target, not on a Windows machine.
+
 ### fix(fab): the floating button no longer vanishes or leaves a white square on Windows, and is drawn on Linux
 
 **Area:** `fix(fab)`
