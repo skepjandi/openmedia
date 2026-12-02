@@ -64,7 +64,6 @@ pub fn holes(page: &Rect, regions: &[Rect]) -> Vec<Rect> {
 /// The largest button, in logical pixels in both directions, whose hole is cut round. The floating
 /// button held (64 px grown by 1.3, plus 8 px of touch padding on each side) is 99.2 px across and
 /// must still be round: a rounded square there showed the shell's white in its four corners.
-#[cfg(any(windows, test))]
 const ROUND_LIMIT: f64 = 104.0;
 /// The corner of a hole for a panel too big to be a button.
 #[cfg(any(windows, test))]
@@ -80,6 +79,25 @@ pub fn corner_radius(hole: &Rect) -> f64 {
     } else {
         PANEL_CORNER.min(shortest / 2.0)
     }
+}
+
+/// How far a control's centre may move between two reports and still be the same control.
+const SAME_CENTRE: f64 = 3.0;
+
+/// Whether a control the size of a button grew between two reports of the shell's regions: the
+/// floating button is pressed (and grows) before it opens the fan or the command bar.
+pub fn pressed(before: &[Rect], now: &[Rect]) -> bool {
+    let centre = |rect: &Rect| (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
+    now.iter().any(|region| {
+        let (x, y) = centre(region);
+        region.width.max(region.height) <= ROUND_LIMIT
+            && before.iter().any(|old| {
+                let (old_x, old_y) = centre(old);
+                (x - old_x).abs() <= SAME_CENTRE
+                    && (y - old_y).abs() <= SAME_CENTRE
+                    && region.width > old.width + 1.0
+            })
+    })
 }
 
 /// The least of the page a view may keep when making room for the shell's controls.
@@ -246,6 +264,23 @@ mod tests {
     fn the_floating_button_held_is_still_cut_round() {
         let held = region(0.0, 0.0, 64.0 * 1.3 + 16.0, 64.0 * 1.3 + 16.0);
         assert_eq!(corner_radius(&held), held.width / 2.0);
+    }
+
+    #[test]
+    fn a_button_that_grows_in_place_is_pressed() {
+        let rest = region(700.0, 300.0, 80.0, 80.0);
+        assert!(pressed(&[rest], &[region(699.0, 299.0, 82.0, 82.0)]));
+        assert!(!pressed(&[rest], &[rest]));
+        assert!(!pressed(&[rest], &[region(700.0, 300.0, 79.0, 79.0)]));
+    }
+
+    #[test]
+    fn a_button_that_moves_or_a_panel_that_grows_is_not_pressed() {
+        let rest = region(700.0, 300.0, 80.0, 80.0);
+        assert!(!pressed(&[rest], &[region(740.0, 330.0, 82.0, 82.0)]));
+        let panel = region(0.0, 500.0, 700.0, 80.0);
+        assert!(!pressed(&[panel], &[region(0.0, 490.0, 700.0, 100.0)]));
+        assert!(!pressed(&[], &[rest]));
     }
 
     #[test]

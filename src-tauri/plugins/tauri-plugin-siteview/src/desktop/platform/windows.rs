@@ -109,6 +109,11 @@ pub fn prepare_shell<R: Runtime>(_shell: &Webview<R>) -> Result<()> {
 /// The page sits above the shell at full size with a hole where each control is.
 pub const CLEARANCE: Clearance = Clearance::Cut;
 
+/// A picture of the page is taken when a control is pressed, so the overlay it opens finds one
+/// ready: taking it then, `PrintWindow` and the JPEG, took long enough for the overlay's dimming
+/// to show as a gray disc through the control's hole, or for the control to blink out.
+pub const PRECAPTURE: bool = true;
+
 /// A region taller and wider than any window, the start of every page's shape.
 const WHOLE: i32 = 1 << 15;
 

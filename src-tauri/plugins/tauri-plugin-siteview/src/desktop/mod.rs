@@ -69,6 +69,11 @@ const POLL_INTERVAL: Duration = Duration::from_millis(400);
 /// How long the shell is given to paint the pictures of the pages before they are hidden, and
 /// before the pictures are taken away once the pages are back.
 const BACKDROP_SETTLE: Duration = Duration::from_millis(60);
+/// How long the page stays hidden behind its picture once its overlay closed: the overlay's dimming
+/// fades out over the picture (200 ms and a frame).
+const BACKDROP_RELEASE: Duration = Duration::from_millis(260);
+/// How long a picture taken at a press stays on the shell when no overlay opens.
+const PRECAPTURE_HOLD: Duration = Duration::from_millis(1500);
 /// A page that has not finished loading is still shown after this long.
 const PAINT_FALLBACK: Duration = Duration::from_millis(1500);
 const EVALUATE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -268,6 +273,9 @@ struct Inner<R: Runtime> {
     /// Counts the times the keyboard was given to a window on purpose (by the shell, or by a
     /// sync). A click read from the system is only believed if none happened since it was read.
     keyboard_given: AtomicU64,
+    /// True from the moment a control press asks for a backdrop picture until it is taken, so a
+    /// press that reports its growth every frame asks once.
+    precapturing: AtomicBool,
     /// Drop windows a page opens that are no sign-in; set by every `open`.
     block_popups: Arc<AtomicBool>,
     /// The sites whose videos may offer picture-in-picture, as registrable domains. Shared with
@@ -308,6 +316,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         sync_gate: Mutex::new(()),
         focused: Mutex::new(None),
         keyboard_given: AtomicU64::new(0),
+        precapturing: AtomicBool::new(false),
         block_popups: Arc::new(AtomicBool::new(true)),
         pip_sites: Arc::new(Mutex::new(Vec::new())),
     });
@@ -646,6 +655,72 @@ impl<R: Runtime> Inner<R> {
         }
     }
 
+    /// The pages showing in front, each with the rectangle it takes.
+    fn pages_in_front(state: &State<R>) -> Vec<(Webview<R>, Rect)> {
+        let rect = state.rect.and_then(layout::usable);
+        let mut pages = Vec::new();
+        for (id, session) in &state.sessions {
+            let shown = Self::in_front(&state.panes, state.active.as_deref(), id)
+                && !state.blocked.contains(id);
+            let window = state
+                .panes
+                .iter()
+                .find(|pane| pane.session == *id)
+                .map(|pane| pane.rect);
+            if let (true, Some(target)) = (shown, window.and_then(layout::usable).or(rect)) {
+                pages.push((session.webview.clone(), target));
+            }
+        }
+        pages
+    }
+
+    /// Takes the pictures of the pages in front before an overlay asks for them, and keeps them on
+    /// the shell for `PRECAPTURE_HOLD`, or until an overlay opens and closes. The overlay then
+    /// finds them ready: the shell paints its dimming over a picture of the page instead of over
+    /// nothing, and the controls stay where they are. Does nothing while an overlay is open.
+    fn precapture(&self) {
+        let taken = {
+            let _serial = self
+                .sync_gate
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            let pages = {
+                let state = self.state();
+                let open = state.covered
+                    || state.backdrop
+                    || state
+                        .rect
+                        .and_then(layout::usable)
+                        .is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
+                if open {
+                    Vec::new()
+                } else {
+                    Self::pages_in_front(&state)
+                }
+            };
+            self.precapturing.store(false, Ordering::SeqCst);
+            if pages.is_empty() {
+                return;
+            }
+            self.show_backdrop(pages.iter().map(|(webview, rect)| (webview, *rect)));
+            self.state().backdrop = true;
+            true
+        };
+        if taken {
+            std::thread::sleep(PRECAPTURE_HOLD);
+            let _serial = self
+                .sync_gate
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            let mut state = self.state();
+            if state.backdrop && !state.overlay {
+                state.backdrop = false;
+                drop(state);
+                let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
+            }
+        }
+    }
+
     /// Follows the shell's controls with the pages in front, when that is all that changed: no view
     /// is shown, hidden or moved to another window, so the media, the keyboard and the pictures of
     /// the pages are left alone. Dragging the floating button reports its place every frame, and a
@@ -663,22 +738,11 @@ impl<R: Runtime> Inner<R> {
             if overlay != state.overlay {
                 return false;
             }
-            let mut pages = Vec::new();
-            if !overlay && !state.covered {
-                for (id, session) in &state.sessions {
-                    let shown = Self::in_front(&state.panes, state.active.as_deref(), id)
-                        && !state.blocked.contains(id);
-                    let window = state
-                        .panes
-                        .iter()
-                        .find(|pane| pane.session == *id)
-                        .map(|pane| pane.rect);
-                    if let (true, Some(target)) = (shown, window.and_then(layout::usable).or(rect))
-                    {
-                        pages.push((session.webview.clone(), target));
-                    }
-                }
-            }
+            let pages = if overlay || state.covered {
+                Vec::new()
+            } else {
+                Self::pages_in_front(&state)
+            };
             (state.regions.clone(), pages)
         };
         for (webview, target) in &pages {
@@ -768,6 +832,11 @@ impl<R: Runtime> Inner<R> {
                 .filter(|(view, _)| view.shown)
                 .filter_map(|(view, target)| Some((&view.webview, (*target)?)));
             self.show_backdrop(shown);
+        }
+        if backdrop && !backdrop_wanted {
+            // The overlay's dimming fades out over the picture. The page stays hidden until it has:
+            // shown at once, it left the fade visible through the controls' holes as a gray disc.
+            std::thread::sleep(BACKDROP_RELEASE);
         }
         let mut front = None;
         for (view, target) in views.iter().zip(targets) {
@@ -1335,8 +1404,22 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn set_interactive_regions(&self, request: SetInteractiveRegionsRequest) -> Result<()> {
         platform::set_regions(request.regions.clone());
-        self.inner.state().regions = request.regions;
+        let pressed = {
+            let mut state = self.inner.state();
+            let pressed = platform::PRECAPTURE && layout::pressed(&state.regions, &request.regions);
+            state.regions = request.regions;
+            pressed
+        };
         self.inner.follow_controls();
+        if pressed && !self.inner.precapturing.swap(true, Ordering::SeqCst) {
+            let inner = Arc::clone(&self.inner);
+            let started = std::thread::Builder::new()
+                .name("siteview-backdrop".into())
+                .spawn(move || inner.precapture());
+            if started.is_err() {
+                self.inner.precapturing.store(false, Ordering::SeqCst);
+            }
+        }
         Ok(())
     }
 
