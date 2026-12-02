@@ -4,10 +4,10 @@
 //! On macOS the shell is the window's own webview, kept above the page views and transparent, as
 //! on mobile: it reports the rectangle the page takes (`set_rect`) and the regions where it wants
 //! clicks (`set_interactive_regions`); everywhere else a click goes to the page below. On Windows
-//! and Linux a web view cannot be made click-through, so the page sits above the shell: it keeps
-//! its size and has a hole cut where each region is (`layout::holes`), or, where a hole cannot be
-//! cut (a Wayland session), it is fitted around the regions (`layout::fit_page`). While an overlay
-//! such as a sheet is open it is hidden, and the shell shows a picture of it meanwhile. What differs per system
+//! a web view cannot be made click-through, so the page sits above the shell: it keeps its size
+//! and has a hole cut where each region is (`layout::holes`). On Linux a hole cannot be cut, so
+//! the page is fitted around the regions (`layout::fit_page`). While an overlay such as a sheet is
+//! open it is hidden, and the shell shows a picture of it meanwhile. What differs per system
 //! lives in [`platform`].
 //!
 //! Tauri's webview API has no navigation state, so a poll thread reads it (from the `WKWebView`
@@ -149,6 +149,8 @@ struct State<R: Runtime> {
     panes: Vec<Pane>,
     /// True while the shell shows pictures of the pages that an overlay hides (`Clearance::Cut`).
     backdrop: bool,
+    /// Whether an overlay was open when the views were last placed (`sync_views`).
+    overlay: bool,
 }
 
 /// A picture of a page for the shell to draw where the page was, under an overlay.
@@ -299,6 +301,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
             covered: false,
             panes: Vec::new(),
             backdrop: false,
+            overlay: false,
         }),
         labels: AtomicU64::new(0),
         media_gate: Mutex::new(()),
@@ -643,6 +646,63 @@ impl<R: Runtime> Inner<R> {
         }
     }
 
+    /// Follows the shell's controls with the pages in front, when that is all that changed: no view
+    /// is shown, hidden or moved to another window, so the media, the keyboard and the pictures of
+    /// the pages are left alone. Dragging the floating button reports its place every frame, and a
+    /// whole `sync_views` for each report made the hole trail the button, so the page covered it.
+    /// False when the views need a whole `sync_views`: an overlay opened or closed.
+    fn sync_clearance(&self) -> bool {
+        let _serial = self
+            .sync_gate
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let (regions, pages) = {
+            let state = self.state();
+            let rect = state.rect.and_then(layout::usable);
+            let overlay = rect.is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
+            if overlay != state.overlay {
+                return false;
+            }
+            let mut pages = Vec::new();
+            if !overlay && !state.covered {
+                for (id, session) in &state.sessions {
+                    let shown = Self::in_front(&state.panes, state.active.as_deref(), id)
+                        && !state.blocked.contains(id);
+                    let window = state
+                        .panes
+                        .iter()
+                        .find(|pane| pane.session == *id)
+                        .map(|pane| pane.rect);
+                    if let (true, Some(target)) = (shown, window.and_then(layout::usable).or(rect))
+                    {
+                        pages.push((session.webview.clone(), target));
+                    }
+                }
+            }
+            (state.regions.clone(), pages)
+        };
+        for (webview, target) in &pages {
+            if platform::cut_holes(webview, &layout::holes(target, &regions)).is_ok() {
+                continue;
+            }
+            let shell = self.app.get_webview(MAIN_WINDOW);
+            let (Some(shell), Ok(frame)) = (shell, self.shell_frame()) else {
+                return false;
+            };
+            let fitted = layout::fit_page(target, &regions);
+            let _ = platform::place(&shell, webview, within(frame, fitted));
+        }
+        true
+    }
+
+    /// Follows the shell's controls: the pages alone where that is enough, every view otherwise
+    /// (and always where the shell is above the page, which has nothing to keep clear of).
+    fn follow_controls(&self) {
+        if platform::CLEARANCE != Clearance::Cut || !self.sync_clearance() {
+            self.sync_views();
+        }
+    }
+
     /// Puts every view where it belongs: the windows of the layout (or the active session when
     /// there is none) visible, each at its own rectangle, unless the shell covers them or the
     /// session is closed for the day; the rest hidden.
@@ -732,7 +792,11 @@ impl<R: Runtime> Inner<R> {
             std::thread::sleep(BACKDROP_SETTLE);
             let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
         }
-        self.state().backdrop = backdrop_wanted;
+        {
+            let mut state = self.state();
+            state.backdrop = backdrop_wanted;
+            state.overlay = overlay;
+        }
         let focus = match front {
             Some(label) if !overlay => label,
             _ => MAIN_WINDOW.to_owned(),
@@ -1266,7 +1330,7 @@ impl<R: Runtime> Siteview<R> {
     pub fn set_interactive_regions(&self, request: SetInteractiveRegionsRequest) -> Result<()> {
         platform::set_regions(request.regions.clone());
         self.inner.state().regions = request.regions;
-        self.inner.sync_views();
+        self.inner.follow_controls();
         Ok(())
     }
 

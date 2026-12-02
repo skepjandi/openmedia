@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(fab): the floating button no longer vanishes or leaves a white square on Windows, and is drawn on Linux
+
+**Area:** `fix(fab)`
+
+**Change:** On Windows the page sits above the shell with a hole cut where the floating button is, and the hole trailed the button. While it was dragged or held, the page covered it and the old hole showed the shell's white. Three causes: a held button's hole (99 px) was past the limit for a round hole and was cut as a rounded square with white corners; every report of the button's place ran a whole view sync (media, keyboard, view placement) instead of only moving the holes; and the hole was measured when the hold's grow transition started and ended, not during it. The holes now follow the button every frame of a transition, only the holes move while nothing else changes, and Windows no longer re-applies a window shape or size it already has. On Linux, run in a SteamOS VM (X11 under Xvfb), the button was never drawn at rest: the page view's window shape only decides where clicks go, GTK still painted the page over the button. Linux now trims the page around the button, as it already did on Wayland, and the shape code is removed. macOS, iOS and Android are untouched. Checked by type, lint, unit tests, a Windows cross-compile with clippy and, for Linux, by running the app in the VM; not on a Windows machine.
+
 ### fix(tabs): a Manage folders button on the Tabs page, and folder icons no longer print their name
 
 **Area:** `fix(tabs)`
