@@ -41,6 +41,9 @@ pub const USER_AGENT: Option<&str> = Some(
 /// under it at full size (see `shell.rs`).
 pub const CLEARANCE: Clearance = Clearance::ClickThrough;
 
+/// The shell draws over the live page, so no picture is taken.
+pub const PRECAPTURE: bool = false;
+
 /// Safari content rule lists block requests inside the web view.
 pub const APPLIES_RULE_LISTS: bool = true;
 
