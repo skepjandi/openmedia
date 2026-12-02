@@ -12,7 +12,7 @@ All three feed the same pending state and the same preview, so everything under 
 
 ## Reading a browser directly
 
-`import_browsers` lists what `browsers::detect` finds from the user's folders: Chromium browsers (Chrome, Edge, Brave, Vivaldi, Arc, Chromium: `Default` and `Profile N`, named from `Local State`), Firefox profiles (those with a `places.sqlite`) and, on macOS, Safari. `import_from_browser(browser, profile)` accepts only ids that detection lists; nothing the shell sends is used as a path.
+`import_browsers` lists what `browsers::detect` finds from the user's folders: Chromium browsers (Chrome, Edge, Brave, Vivaldi, Arc, Dia (macOS), Chromium: `Default` and `Profile N`, named from `Local State`), Firefox profiles (those with a `places.sqlite`) and, on macOS, Safari. `import_from_browser(browser, profile)` accepts only ids that detection lists; nothing the shell sends is used as a path.
 
 | Browser | Bookmarks, history, search engine | Saved logins |
 |---|---|---|
