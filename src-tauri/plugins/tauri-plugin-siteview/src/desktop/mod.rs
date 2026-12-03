@@ -885,7 +885,7 @@ impl<R: Runtime> Inner<R> {
                 .zip(&targets)
                 .filter(|(view, _)| view.shown)
                 .filter_map(|(view, target)| Some((&view.webview, (*target)?)));
-            self.show_backdrop(shown, &[]);
+            self.show_backdrop(shown, if platform::TRIMS_PAGE { &regions } else { &[] });
         }
         if backdrop && !backdrop_wanted {
             // The overlay's dimming fades out over the picture. The page stays hidden until it has:
@@ -980,7 +980,7 @@ impl<R: Runtime> Inner<R> {
                 let picture = platform::capture(webview, &layout::holes(&rect, regions)).ok()?;
                 Some(BackdropShot {
                     image: format!("data:image/jpeg;base64,{}", STANDARD.encode(picture)),
-                    rect,
+                    rect: platform::placed(rect, regions),
                 })
             })
             .collect();

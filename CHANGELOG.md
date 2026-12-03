@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(fab): the page picture is taken at the press on Linux too, and the page keeps its width
+
+**Area:** `fix(fab)`
+
+**Change:** Linux took the picture of the page the overlay dims on demand, after the overlay had opened, so the dimming showed over a strip of the window before the page was under it (a hold showed only the button's column gray first). It is now taken when the button is pressed, as on Windows, and drawn where the trimmed page is rather than stretched over the whole page area. The trim also lands on an 8 px grid, so the half pixel by which a held button's centre differs from its resting one no longer changes the page's width. Checked in a Plasma session in a VM, frame by frame: a hold now dims the whole window at once. A quick tap, which leaves no time to take the picture before the command bar opens, is unchanged: the dimming still takes about four frames to appear.
+
 ### fix(fab): the page no longer reflows when the floating button is pressed on Linux
 
 **Area:** `fix(fab)`
