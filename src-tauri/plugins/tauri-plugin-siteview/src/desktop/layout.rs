@@ -208,6 +208,10 @@ fn cuts(fit: &Rect, region: &Rect) -> [Rect; 4] {
     ]
 }
 
+/// The grid, in logical pixels, a steadied control's edges are put on.
+#[cfg(any(target_os = "linux", test))]
+const STEADY_GRID: f64 = 8.0;
+
 /// The regions a trimmed page is fitted around: a control the size of a button is taken at the
 /// size it has held (`ROUND_LIMIT` across, round its centre), so the floating button growing in
 /// place as it is pressed does not shrink the page, and the page does not reflow under it.
@@ -219,14 +223,29 @@ pub fn steady(regions: &[Rect]) -> Vec<Rect> {
             if region.width.max(region.height) > ROUND_LIMIT {
                 return *region;
             }
+            // On a grid, so the half pixel by which a grown button's centre may differ from its
+            // resting one does not move the edge a pixel.
+            let on_grid = |edge: f64| (edge / STEADY_GRID).round() * STEADY_GRID;
             Rect {
-                x: region.x + region.width / 2.0 - ROUND_LIMIT / 2.0,
-                y: region.y + region.height / 2.0 - ROUND_LIMIT / 2.0,
+                x: on_grid(region.x + region.width / 2.0 - ROUND_LIMIT / 2.0),
+                y: on_grid(region.y + region.height / 2.0 - ROUND_LIMIT / 2.0),
                 width: ROUND_LIMIT,
                 height: ROUND_LIMIT,
             }
         })
         .collect()
+}
+
+/// Where a trimmed page sits given the shell's regions now: the controls the page is fitted
+/// around, without the sheets and backdrops that cover the whole window (those hide the page).
+#[cfg(any(target_os = "linux", test))]
+pub fn trimmed(page: &Rect, regions: &[Rect]) -> Rect {
+    let controls: Vec<Rect> = regions
+        .iter()
+        .filter(|region| !overlay_open(page, std::slice::from_ref(region)))
+        .copied()
+        .collect();
+    fit_page(page, &steady(&controls))
 }
 
 /// Where a page view can sit so the shell's controls stay reachable. A web view on Windows or
@@ -440,5 +459,26 @@ mod tests {
     fn a_panel_is_left_as_big_as_it_is_when_steadied() {
         let panel = region(12.0, 520.0, 776.0, 76.0);
         assert_eq!(steady(&[panel]), vec![panel]);
+    }
+
+    #[test]
+    fn a_trimmed_page_ignores_a_sheet_that_covers_the_window() {
+        let button = region(712.0, 415.0, 80.0, 80.0);
+        let sheet = region(-8.0, -8.0, 816.0, 616.0);
+        assert_eq!(trimmed(&PAGE, &[button, sheet]), trimmed(&PAGE, &[button]));
+        assert!(trimmed(&PAGE, &[button]).width < PAGE.width);
+    }
+
+    #[test]
+    fn a_half_pixel_of_difference_in_the_centre_leaves_the_fitted_page_as_it_was() {
+        let a = [region(1012.0, 446.0, 80.0, 80.0)];
+        let b = [region(1002.0, 436.0, 99.0, 99.0)];
+        let wide = Rect {
+            x: 0.0,
+            y: 0.0,
+            width: 1100.0,
+            height: 735.0,
+        };
+        assert_eq!(fit_page(&wide, &steady(&a)), fit_page(&wide, &steady(&b)));
     }
 }

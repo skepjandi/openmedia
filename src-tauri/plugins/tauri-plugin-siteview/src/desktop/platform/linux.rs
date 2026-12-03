@@ -102,9 +102,9 @@ fn pages_layer(widget: &gtk::Widget) -> Option<gtk::Fixed> {
 /// A hole cannot be cut (`cut_holes` fails), so the page is trimmed around each control instead.
 pub const CLEARANCE: Clearance = Clearance::Cut;
 
-/// The page is trimmed around a control here, so nothing shows through a hole; no picture is
-/// taken before an overlay asks for one.
-pub const PRECAPTURE: bool = false;
+/// A picture of the page is taken when a control is pressed, so the overlay it opens finds one
+/// ready: taking it then took long enough for the overlay's dimming to show over an empty page.
+pub const PRECAPTURE: bool = true;
 
 /// Fails: GTK paints a page view over the shell whatever shape its window was given (the shape only
 /// decides where clicks go), so a hole cut in it left the floating button covered and still

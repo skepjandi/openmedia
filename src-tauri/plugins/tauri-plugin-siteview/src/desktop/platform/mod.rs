@@ -59,6 +59,24 @@ pub fn steady_regions(regions: &[crate::Rect]) -> Vec<crate::Rect> {
     }
 }
 
+/// Whether the page is made smaller around the shell's controls (Linux), rather than cut or
+/// left under a transparent shell.
+pub const TRIMS_PAGE: bool = cfg!(target_os = "linux");
+
+/// Where a page sits on screen, given the shell's regions: its own rectangle, or what is left of it
+/// once trimmed around the controls.
+pub fn placed(page: crate::Rect, regions: &[crate::Rect]) -> crate::Rect {
+    #[cfg(target_os = "linux")]
+    {
+        super::layout::trimmed(&page, regions)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = regions;
+        page
+    }
+}
+
 /// What the web view knows about its page.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PageSnapshot {
