@@ -208,6 +208,27 @@ fn cuts(fit: &Rect, region: &Rect) -> [Rect; 4] {
     ]
 }
 
+/// The regions a trimmed page is fitted around: a control the size of a button is taken at the
+/// size it has held (`ROUND_LIMIT` across, round its centre), so the floating button growing in
+/// place as it is pressed does not shrink the page, and the page does not reflow under it.
+#[cfg(any(target_os = "linux", test))]
+pub fn steady(regions: &[Rect]) -> Vec<Rect> {
+    regions
+        .iter()
+        .map(|region| {
+            if region.width.max(region.height) > ROUND_LIMIT {
+                return *region;
+            }
+            Rect {
+                x: region.x + region.width / 2.0 - ROUND_LIMIT / 2.0,
+                y: region.y + region.height / 2.0 - ROUND_LIMIT / 2.0,
+                width: ROUND_LIMIT,
+                height: ROUND_LIMIT,
+            }
+        })
+        .collect()
+}
+
 /// Where a page view can sit so the shell's controls stay reachable. A web view on Windows or
 /// Linux cannot let clicks through to what lies under it, so it would bury every control the
 /// shell floats over the page. Each region that touches the page is cut out by trimming the one
@@ -403,5 +424,21 @@ mod tests {
             ),
             region(0.0, 0.0, 720.0, 520.0)
         );
+    }
+
+    #[test]
+    fn a_button_pressed_and_grown_in_place_leaves_the_fitted_page_as_it_was() {
+        let at_rest = [region(712.0, 415.0, 80.0, 80.0)];
+        let held = [region(702.5, 405.5, 99.0, 99.0)];
+        assert_eq!(
+            fit_page(&PAGE, &steady(&at_rest)),
+            fit_page(&PAGE, &steady(&held))
+        );
+    }
+
+    #[test]
+    fn a_panel_is_left_as_big_as_it_is_when_steadied() {
+        let panel = region(12.0, 520.0, 776.0, 76.0);
+        assert_eq!(steady(&[panel]), vec![panel]);
     }
 }

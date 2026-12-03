@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(fab): the page no longer reflows when the floating button is pressed on Linux
+
+**Area:** `fix(fab)`
+
+**Change:** On Linux the page is made narrower around the floating button so the button stays reachable, and the page was fitted to the button's size at that moment: pressing the button made it grow, so the page shrank by about 10 px and reflowed at every tap and hold. The page is now fitted around the size the button has held (`layout::steady`), so a press changes nothing. Measured on a Plasma session in a VM with the page's own viewport: 712 px wide at rest, 702 px during a hold before; 700 px throughout after. Dragging the button still moves the trimmed area and reflows the page; the layout work for that is not done.
+
 ### feat(windows): a plainer, branded installer
 
 **Area:** `feat(windows)`

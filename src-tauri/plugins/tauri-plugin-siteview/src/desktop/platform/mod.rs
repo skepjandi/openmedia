@@ -46,6 +46,19 @@ pub enum Clearance {
     Cut,
 }
 
+/// The regions a page that is trimmed (`layout::fit_page`) is fitted around: on Linux the floating
+/// button is taken at the size it has held, so pressing it does not reflow the page.
+pub fn steady_regions(regions: &[crate::Rect]) -> Vec<crate::Rect> {
+    #[cfg(target_os = "linux")]
+    {
+        super::layout::steady(regions)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        regions.to_vec()
+    }
+}
+
 /// What the web view knows about its page.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PageSnapshot {

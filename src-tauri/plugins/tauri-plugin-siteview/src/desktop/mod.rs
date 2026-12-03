@@ -801,7 +801,7 @@ impl<R: Runtime> Inner<R> {
             let (Some(shell), Ok(frame)) = (shell, self.shell_frame()) else {
                 return false;
             };
-            let fitted = layout::fit_page(target, &regions);
+            let fitted = layout::fit_page(target, &platform::steady_regions(&regions));
             let _ = platform::place(&shell, webview, within(frame, fitted));
         }
         true
@@ -923,7 +923,9 @@ impl<R: Runtime> Inner<R> {
                         let holes = layout::holes(&target, &regions);
                         match platform::cut_holes(&view.webview, &holes) {
                             Ok(()) => target,
-                            Err(_) => layout::fit_page(&target, &regions),
+                            Err(_) => {
+                                layout::fit_page(&target, &platform::steady_regions(&regions))
+                            }
                         }
                     }
                 };
