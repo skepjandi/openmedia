@@ -49,6 +49,14 @@ const SCREEN_PADDING = 6;
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
+/** Keep a dragged button visible even when its pointer leaves the viewport. */
+export function clampDragPosition(point: Point, viewport: Size): Point {
+  return {
+    x: clamp(point.x, 0, viewport.width),
+    y: clamp(point.y, 0, viewport.height),
+  };
+}
+
 export function separateVerticalPosition(
   y: number,
   blockerY: number,

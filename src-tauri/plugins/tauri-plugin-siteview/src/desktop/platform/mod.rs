@@ -38,43 +38,12 @@ pub use linux::*;
 pub enum Clearance {
     /// The shell is above the page, transparent, and lets clicks outside its controls through.
     ClickThrough,
-    /// The page sits above the shell at full size with a hole cut where each control is
-    /// (`layout::holes`), so a control never moves the page. Where a hole cannot be cut
-    /// (`cut_holes` fails) the page is trimmed around the control instead (`layout::fit_page`). A
-    /// sheet or backdrop that dims the page cannot be drawn over it, so the shell shows a picture
-    /// of the page under it (`capture`).
+    /// A control never moves the page, which keeps its full size: Windows cuts a hole in the page
+    /// where each control is (`layout::holes`), and Linux shapes the shell above the page to the
+    /// controls (`shape_shell`). Where a hole cannot be cut (`cut_holes` fails) the page is trimmed
+    /// around the control instead (`layout::fit_page`). A sheet or backdrop that dims the page
+    /// cannot be drawn over it, so the shell shows a picture of the page under it (`capture`).
     Cut,
-}
-
-/// The regions a page that is trimmed (`layout::fit_page`) is fitted around: on Linux the floating
-/// button is taken at the size it has held, so pressing it does not reflow the page.
-pub fn steady_regions(regions: &[crate::Rect]) -> Vec<crate::Rect> {
-    #[cfg(target_os = "linux")]
-    {
-        super::layout::steady(regions)
-    }
-    #[cfg(not(target_os = "linux"))]
-    {
-        regions.to_vec()
-    }
-}
-
-/// Whether the page is made smaller around the shell's controls (Linux), rather than cut or
-/// left under a transparent shell.
-pub const TRIMS_PAGE: bool = cfg!(target_os = "linux");
-
-/// Where a page sits on screen, given the shell's regions: its own rectangle, or what is left of it
-/// once trimmed around the controls.
-pub fn placed(page: crate::Rect, regions: &[crate::Rect]) -> crate::Rect {
-    #[cfg(target_os = "linux")]
-    {
-        super::layout::trimmed(&page, regions)
-    }
-    #[cfg(not(target_os = "linux"))]
-    {
-        let _ = regions;
-        page
-    }
 }
 
 /// What the web view knows about its page.
