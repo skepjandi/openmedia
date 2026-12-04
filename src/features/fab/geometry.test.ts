@@ -6,6 +6,7 @@ import {
   FAVORITE_SIZE,
   HOLD_SCALE,
   SETTINGS_SIZE,
+  clampDragPosition,
   clampRotation,
   dialMaxRotation,
   dialSlots,
@@ -336,6 +337,17 @@ describe("dialTargetAt", () => {
 
   it("returns null away from every item", () => {
     expect(dialTargetAt({ x: 380, y: 10 }, slots)).toBeNull();
+  });
+});
+
+describe("clampDragPosition", () => {
+  it("keeps the button visible when dragged beyond any viewport edge", () => {
+    expect(clampDragPosition({ x: -100, y: -100 }, phone)).toEqual({ x: 0, y: 0 });
+    expect(clampDragPosition({ x: 600, y: 1000 }, phone)).toEqual({
+      x: phone.width,
+      y: phone.height,
+    });
+    expect(clampDragPosition({ x: 100, y: 300 }, phone)).toEqual({ x: 100, y: 300 });
   });
 });
 

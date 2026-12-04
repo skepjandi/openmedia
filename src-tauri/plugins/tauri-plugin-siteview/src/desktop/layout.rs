@@ -66,12 +66,12 @@ pub fn holes(page: &Rect, regions: &[Rect]) -> Vec<Rect> {
 /// must still be round: a rounded square there showed the shell's white in its four corners.
 const ROUND_LIMIT: f64 = 104.0;
 /// The corner of a hole for a panel too big to be a button.
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "linux", test))]
 const PANEL_CORNER: f64 = 16.0;
 
 /// The corner radius a hole is cut with. The shell reports boxes, not shapes, and a square hole
 /// round a round button would show the shell's own background in its corners.
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "linux", test))]
 pub fn corner_radius(hole: &Rect) -> f64 {
     let shortest = hole.width.min(hole.height);
     if hole.width.max(hole.height) <= ROUND_LIMIT {
@@ -208,44 +208,43 @@ fn cuts(fit: &Rect, region: &Rect) -> [Rect; 4] {
     ]
 }
 
-/// The grid, in logical pixels, a steadied control's edges are put on.
+/// The rows of a rounded rectangle, one pixel high each: the rectangles a region of that shape is
+/// the union of. A round button is shaped this way, a corner at a time, because a region is made
+/// of rectangles.
 #[cfg(any(target_os = "linux", test))]
-const STEADY_GRID: f64 = 8.0;
-
-/// The regions a trimmed page is fitted around: a control the size of a button is taken at the
-/// size it has held (`ROUND_LIMIT` across, round its centre), so the floating button growing in
-/// place as it is pressed does not shrink the page, and the page does not reflow under it.
-#[cfg(any(target_os = "linux", test))]
-pub fn steady(regions: &[Rect]) -> Vec<Rect> {
-    regions
-        .iter()
-        .map(|region| {
-            if region.width.max(region.height) > ROUND_LIMIT {
-                return *region;
-            }
-            // On a grid, so the half pixel by which a grown button's centre may differ from its
-            // resting one does not move the edge a pixel.
-            let on_grid = |edge: f64| (edge / STEADY_GRID).round() * STEADY_GRID;
-            Rect {
-                x: on_grid(region.x + region.width / 2.0 - ROUND_LIMIT / 2.0),
-                y: on_grid(region.y + region.height / 2.0 - ROUND_LIMIT / 2.0),
-                width: ROUND_LIMIT,
-                height: ROUND_LIMIT,
-            }
+pub fn rounded_rows(hole: &Rect, radius: f64) -> Vec<(i32, i32, i32, i32)> {
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a window is far smaller than i32, and an inset is a few pixels"
+    )]
+    let (left, top, width, height) = (
+        hole.x.round() as i32,
+        hole.y.round() as i32,
+        hole.width.round() as i32,
+        hole.height.round() as i32,
+    );
+    (0..height)
+        .map(|row| {
+            let from_edge = f64::from(row.min(height - 1 - row)) + 0.5;
+            let inset = if from_edge < radius {
+                radius - (radius * radius - (radius - from_edge).powi(2)).sqrt()
+            } else {
+                0.0
+            };
+            #[allow(clippy::cast_possible_truncation, reason = "an inset is a few pixels")]
+            let inset = inset.round() as i32;
+            (left + inset, top + row, (width - 2 * inset).max(0), 1)
         })
         .collect()
 }
 
-/// Where a trimmed page sits given the shell's regions now: the controls the page is fitted
-/// around, without the sheets and backdrops that cover the whole window (those hide the page).
+/// What the shell may show over the pages, as rounded rectangles: each of its controls.
 #[cfg(any(target_os = "linux", test))]
-pub fn trimmed(page: &Rect, regions: &[Rect]) -> Rect {
-    let controls: Vec<Rect> = regions
+pub fn shell_shape(regions: &[Rect]) -> Vec<(Rect, f64)> {
+    regions
         .iter()
-        .filter(|region| !overlay_open(page, std::slice::from_ref(region)))
-        .copied()
-        .collect();
-    fit_page(page, &steady(&controls))
+        .map(|region| (*region, corner_radius(region)))
+        .collect()
 }
 
 /// Where a page view can sit so the shell's controls stay reachable. A web view on Windows or
@@ -446,39 +445,24 @@ mod tests {
     }
 
     #[test]
-    fn a_button_pressed_and_grown_in_place_leaves_the_fitted_page_as_it_was() {
-        let at_rest = [region(712.0, 415.0, 80.0, 80.0)];
-        let held = [region(702.5, 405.5, 99.0, 99.0)];
+    fn a_round_button_is_shaped_with_narrower_rows_at_its_top_and_bottom() {
+        let button = region(10.0, 20.0, 80.0, 80.0);
+        let rows = rounded_rows(&button, corner_radius(&button));
+        assert_eq!(rows.len(), 80);
+        let (top_x, _, top_width, _) = rows[0];
+        let (middle_x, _, middle_width, _) = rows[40];
+        assert!(top_width < 20 && top_x > 10 + 20);
+        assert_eq!((middle_x, middle_width), (10, 80));
+        assert_eq!(rows[0].2, rows[79].2);
+    }
+
+    #[test]
+    fn the_shell_is_shaped_to_each_control_with_its_corner() {
+        let button = region(0.0, 0.0, 80.0, 80.0);
+        let panel = region(0.0, 100.0, 600.0, 60.0);
         assert_eq!(
-            fit_page(&PAGE, &steady(&at_rest)),
-            fit_page(&PAGE, &steady(&held))
+            shell_shape(&[button, panel]),
+            vec![(button, 40.0), (panel, PANEL_CORNER)]
         );
-    }
-
-    #[test]
-    fn a_panel_is_left_as_big_as_it_is_when_steadied() {
-        let panel = region(12.0, 520.0, 776.0, 76.0);
-        assert_eq!(steady(&[panel]), vec![panel]);
-    }
-
-    #[test]
-    fn a_trimmed_page_ignores_a_sheet_that_covers_the_window() {
-        let button = region(712.0, 415.0, 80.0, 80.0);
-        let sheet = region(-8.0, -8.0, 816.0, 616.0);
-        assert_eq!(trimmed(&PAGE, &[button, sheet]), trimmed(&PAGE, &[button]));
-        assert!(trimmed(&PAGE, &[button]).width < PAGE.width);
-    }
-
-    #[test]
-    fn a_half_pixel_of_difference_in_the_centre_leaves_the_fitted_page_as_it_was() {
-        let a = [region(1012.0, 446.0, 80.0, 80.0)];
-        let b = [region(1002.0, 436.0, 99.0, 99.0)];
-        let wide = Rect {
-            x: 0.0,
-            y: 0.0,
-            width: 1100.0,
-            height: 735.0,
-        };
-        assert_eq!(fit_page(&wide, &steady(&a)), fit_page(&wide, &steady(&b)));
     }
 }

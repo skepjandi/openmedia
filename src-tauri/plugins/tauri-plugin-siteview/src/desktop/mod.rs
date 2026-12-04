@@ -801,15 +801,56 @@ impl<R: Runtime> Inner<R> {
             let (Some(shell), Ok(frame)) = (shell, self.shell_frame()) else {
                 return false;
             };
-            let fitted = layout::fit_page(target, &platform::steady_regions(&regions));
+            let fitted = layout::fit_page(target, &regions);
             let _ = platform::place(&shell, webview, within(frame, fitted));
         }
+        self.shape_shell();
         true
     }
+
+    /// Shapes the shell to its controls (Linux), or leaves it whole while it has to show more: an
+    /// overlay is open (or was, until the pages are back), the shell covers the page with one of
+    /// its own, or no page is in front. Dimming and sheets are the shell's, over a picture of the
+    /// page, so the shell must be whole before the pages are hidden and until they are shown.
+    #[cfg(target_os = "linux")]
+    fn shape_shell(&self) {
+        let shape = {
+            let state = self.state();
+            let rect = state.rect.and_then(layout::usable);
+            let overlay_now = rect.is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
+            let whole = state.covered
+                || state.overlay
+                || overlay_now
+                || Self::pages_in_front(&state).is_empty();
+            (!whole).then(|| layout::shell_shape(&state.regions))
+        };
+        if let Some(shell) = self.app.get_webview(MAIN_WINDOW) {
+            let _ = platform::shape_shell(&shell, shape.as_deref());
+        }
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn shape_shell(&self) {}
 
     /// Follows the shell's controls: the pages alone where that is enough, every view otherwise
     /// (and always where the shell is above the page, which has nothing to keep clear of).
     fn follow_controls(&self) {
+        #[cfg(target_os = "linux")]
+        {
+            let unchanged = {
+                let state = self.state();
+                let overlay = state
+                    .rect
+                    .and_then(layout::usable)
+                    .is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
+                overlay == state.overlay
+            };
+            if unchanged {
+                // The page snapshot can take the sync gate; it must not stall the moving shape.
+                self.shape_shell();
+                return;
+            }
+        }
         if platform::CLEARANCE != Clearance::Cut || !self.sync_clearance() {
             self.sync_views();
         }
@@ -854,6 +895,9 @@ impl<R: Runtime> Inner<R> {
                 state.overlay,
             )
         };
+        if covered || overlay {
+            self.shape_shell();
+        }
         self.settle_media();
         // Without click-through the page would hide whatever the shell draws over it: it steps
         // aside for an overlay or a page of the shell's own, and keeps clear of the small controls.
@@ -885,7 +929,7 @@ impl<R: Runtime> Inner<R> {
                 .zip(&targets)
                 .filter(|(view, _)| view.shown)
                 .filter_map(|(view, target)| Some((&view.webview, (*target)?)));
-            self.show_backdrop(shown, if platform::TRIMS_PAGE { &regions } else { &[] });
+            self.show_backdrop(shown, &[]);
         }
         if backdrop && !backdrop_wanted {
             // The overlay's dimming fades out over the picture. The page stays hidden until it has:
@@ -923,9 +967,7 @@ impl<R: Runtime> Inner<R> {
                         let holes = layout::holes(&target, &regions);
                         match platform::cut_holes(&view.webview, &holes) {
                             Ok(()) => target,
-                            Err(_) => {
-                                layout::fit_page(&target, &platform::steady_regions(&regions))
-                            }
+                            Err(_) => layout::fit_page(&target, &regions),
                         }
                     }
                 };
@@ -951,6 +993,9 @@ impl<R: Runtime> Inner<R> {
             std::thread::sleep(BACKDROP_SETTLE);
             let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
         }
+        if let Some(shell) = &shell {
+            let _ = platform::prepare_shell(shell);
+        }
         {
             let mut state = self.state();
             state.backdrop = backdrop_wanted || keep;
@@ -958,6 +1003,7 @@ impl<R: Runtime> Inner<R> {
             state.backdrop_until = keep.then(|| Instant::now() + PRECAPTURE_HOLD);
             state.overlay = overlay;
         }
+        self.shape_shell();
         let focus = match front {
             Some(label) if !overlay => label,
             _ => MAIN_WINDOW.to_owned(),
@@ -980,7 +1026,7 @@ impl<R: Runtime> Inner<R> {
                 let picture = platform::capture(webview, &layout::holes(&rect, regions)).ok()?;
                 Some(BackdropShot {
                     image: format!("data:image/jpeg;base64,{}", STANDARD.encode(picture)),
-                    rect: platform::placed(rect, regions),
+                    rect,
                 })
             })
             .collect();
@@ -1498,6 +1544,8 @@ impl<R: Runtime> Siteview<R> {
     }
 
     pub fn set_interactive_regions(&self, request: SetInteractiveRegionsRequest) -> Result<()> {
+        #[cfg(target_os = "linux")]
+        platform::set_drag_region(request.drag_region);
         platform::set_regions(request.regions.clone());
         let pressed = {
             let mut state = self.inner.state();

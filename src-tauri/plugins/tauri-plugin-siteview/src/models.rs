@@ -120,6 +120,8 @@ pub struct SetLayoutRequest {
 #[derive(Debug, Clone, Deserialize)]
 pub struct SetInteractiveRegionsRequest {
     pub regions: Vec<Rect>,
+    #[serde(rename = "dragRegion")]
+    pub drag_region: Option<Rect>,
 }
 
 /// Whether the shell covers the page in front with a page of its own (a new tab), so that none of

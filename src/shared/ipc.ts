@@ -811,8 +811,8 @@ export const siteView = {
   /** Divides the page area into windows; an empty list puts one page back over all of it. */
   setLayout: (panes: { session: string; rect: Rect }[]) =>
     command("plugin:siteview|set_layout", { request: { panes } }),
-  setInteractiveRegions: (regions: Rect[]) =>
-    command("plugin:siteview|set_interactive_regions", { request: { regions } }),
+  setInteractiveRegions: (regions: Rect[], dragRegion?: Rect) =>
+    command("plugin:siteview|set_interactive_regions", { request: { regions, dragRegion } }),
   setColorScheme: (scheme: Theme) =>
     command("plugin:siteview|set_color_scheme", { request: { scheme } }),
   /** A page of the shell's own (a new tab) covers the page in front: its media is held. */

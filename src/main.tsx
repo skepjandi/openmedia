@@ -9,7 +9,10 @@ import "./index.css";
 prefetchStartup();
 
 if (isAndroid()) document.documentElement.dataset.platform = "android";
-else if (isStorelessDesktop()) document.documentElement.dataset.platform = "desktop";
+else if (isStorelessDesktop()) {
+  document.documentElement.dataset.platform = "desktop";
+  if (/Linux/.test(navigator.userAgent)) document.documentElement.dataset.linux = "true";
+}
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");

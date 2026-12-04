@@ -6,6 +6,24 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(linux): keep the edge handle visible
+
+**Area:** `fix(linux)`
+
+**Change:** The floating button stays visible while being dragged beyond the edge, so it can be tucked and restored without resizing the window.
+
+### fix(linux): keep the floating button visible while moving
+
+**Area:** `fix(linux)`
+
+**Change:** Moving or holding the floating button no longer waits for a page picture before its visible area follows the button.
+
+### fix(linux): keep the live page visible and interactive
+
+**Area:** `fix(linux)`
+
+**Change:** Fix stale page content and misplaced clicks when switching pages on Linux with X11. The current page now remains visible and usable without opening the floating button first.
+
 ### fix(fab): the page picture is taken at the press on Linux too, and the page keeps its width
 
 **Area:** `fix(fab)`

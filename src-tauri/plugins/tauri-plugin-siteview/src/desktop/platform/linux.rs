@@ -1,21 +1,30 @@
 //! Linux: WebKitGTK through its GTK widget, for what Tauri's webview API does not expose.
 //!
 //! Tauri packs every web view of a window into one vertical box, so a second web view would take
-//! its share of the height instead of floating over the shell. The shell is therefore moved into a
-//! `GtkOverlay` whose top layer is a `GtkFixed` (empty areas let clicks through), and each page
-//! view is moved into that layer at the rectangle the shell asked for. Everything else about the
-//! page (loading, scripts, popups, downloads, profiles) is still Tauri's.
+//! its share of the height instead of floating over the shell. The page views are therefore moved
+//! into a `GtkFixed` that is the main child of a `GtkOverlay`, each at the rectangle the shell
+//! asked for, and the shell becomes the overlay above it, shaped to its controls (`shape_shell`):
+//! where the shell has no shape the page shows and takes the clicks. The page keeps its full size,
+//! so a control moving over it never reflows it. (A shell transparent over its whole area does not
+//! work: WebKit repaints only what changed, and a window beside it painting over the rest erases
+//! what it left. Inside a shape that is only the control, every frame covers it.) Everything else
+//! about the page (loading, scripts, popups, downloads, profiles) is still Tauri's.
 //!
 //! The calls run on the main thread and are waited for, so none may run on it.
 
-use std::{process::Command, sync::mpsc, time::Duration};
+use std::{
+    cell::RefCell,
+    process::Command,
+    sync::{Mutex, PoisonError, mpsc},
+    time::Duration,
+};
 
 use gtk::prelude::*;
 use tauri::{AppHandle, Runtime, Webview};
 use webkit2gtk::WebViewExt;
 
 use super::Clearance;
-use crate::{Error, Rect, Result};
+use crate::{Error, Rect, Result, desktop::layout};
 
 /// How long to wait for the main thread. It only has to answer between two events.
 const MAIN_THREAD_WAIT: Duration = Duration::from_secs(3);
@@ -53,8 +62,51 @@ pub fn go_forward<R: Runtime>(webview: &Webview<R>) -> Result<()> {
     with_view(webview, |view| view.go_forward())
 }
 
-/// Moves the shell's web view into an overlay with an empty layer above it for the pages. Safe to
-/// repeat: a shell that is already in its overlay is left alone.
+/// What the shell is shaped to (`None`: nothing, it shows whole), kept for a shell whose window
+/// does not exist yet, or is made again.
+static SHELL_SHAPE: Mutex<Option<Option<Vec<(Rect, f64)>>>> = Mutex::new(None);
+
+static DRAG_REGION: Mutex<Option<Rect>> = Mutex::new(None);
+
+#[derive(Clone, Copy)]
+struct PointerDrag {
+    start: (f64, f64),
+    current: (f64, f64),
+    moved: bool,
+}
+
+impl PointerDrag {
+    fn advance(&mut self, x: f64, y: f64) -> bool {
+        self.current = (x, y);
+        self.moved |= (x - self.start.0).hypot(y - self.start.1) > 8.0;
+        self.moved
+    }
+
+    fn place(self, rect: &mut Rect) {
+        rect.x = self.current.0 - rect.width / 2.0;
+        rect.y = self.current.1 - rect.height / 2.0;
+    }
+}
+
+thread_local! {
+    static POINTER_DRAG: RefCell<Option<PointerDrag>> = const { RefCell::new(None) };
+}
+
+pub fn set_drag_region(region: Option<Rect>) {
+    *DRAG_REGION.lock().unwrap_or_else(PoisonError::into_inner) = region;
+}
+
+/// What the shell's window was last given, which is not what it was last told when it had no window
+/// to give it to. Only the main thread touches the window, and this.
+static SHELL_SHAPED: Mutex<Option<Option<Vec<gtk::cairo::RectangleInt>>>> = Mutex::new(None);
+
+
+/// The side of a rectangle that is certainly larger than a window.
+const WHOLE: i32 = 1 << 15;
+
+/// Moves the shell's web view into an overlay above a layer for the pages. Safe to repeat: a shell
+/// that is already in its overlay is left alone, and put above the pages again (showing a page
+/// raises its window over the shell's).
 pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
     with_view(shell, |view| {
         let widget: &gtk::Widget = view.upcast_ref();
@@ -62,6 +114,8 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
             .parent()
             .and_then(|parent| parent.downcast::<gtk::Box>().ok())
         else {
+            raise_shell(widget);
+            apply_stored_shape(widget, false);
             return;
         };
         let position = container
@@ -74,13 +128,158 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
         let pages = gtk::Fixed::new();
         pages.set_widget_name(PAGES_LAYER);
         container.remove(view);
-        overlay.add(view);
-        overlay.add_overlay(&pages);
-        overlay.set_overlay_pass_through(&pages, true);
+        overlay.add(&pages);
+        overlay.add_overlay(view);
+        overlay.set_overlay_pass_through(view, true);
+        view.set_background_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 0.0));
+        view.connect_size_allocate(|view, _| apply_stored_shape(view.upcast_ref(), true));
+        view.connect_map(|view| apply_stored_shape(view.upcast_ref(), true));
+        view.connect_button_press_event(|_, event| {
+            POINTER_DRAG.with(|drag| *drag.borrow_mut() = None);
+            let (x, y) = event.position();
+            let region = *DRAG_REGION.lock().unwrap_or_else(PoisonError::into_inner);
+            if event.button() == 1
+                && region.is_some_and(|r| {
+                    x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height
+                })
+            {
+                POINTER_DRAG.with(|drag| {
+                    *drag.borrow_mut() = Some(PointerDrag {
+                        start: (x, y),
+                        current: (x, y),
+                        moved: false,
+                    });
+                });
+            }
+            gtk::glib::Propagation::Proceed
+        });
+        view.connect_motion_notify_event(|view, event| {
+            let (x, y) = event.position();
+            let moved = POINTER_DRAG.with(|drag| {
+                let mut drag = drag.borrow_mut();
+                if let Some(drag) = drag.as_mut() {
+                    drag.advance(x, y)
+                } else {
+                    false
+                }
+            });
+            if moved {
+                apply_stored_shape(view.upcast_ref(), false);
+            }
+            gtk::glib::Propagation::Proceed
+        });
+        view.connect_button_release_event(|view, _| {
+            POINTER_DRAG.with(|drag| *drag.borrow_mut() = None);
+            apply_stored_shape(view.upcast_ref(), false);
+            gtk::glib::Propagation::Proceed
+        });
+        view.connect_grab_broken_event(|view, _| {
+            POINTER_DRAG.with(|drag| *drag.borrow_mut() = None);
+            apply_stored_shape(view.upcast_ref(), false);
+            gtk::glib::Propagation::Proceed
+        });
         container.pack_start(&overlay, true, true, 0);
         container.reorder_child(&overlay, position);
         overlay.show_all();
+        apply_stored_shape(widget, true);
     })
+}
+/// Puts the shell's windows above the page views'.
+fn raise_shell(shell: &gtk::Widget) {
+    if let Some(window) = shell.window() {
+        if let Some(parent) = window
+            .parent()
+            .filter(|parent| parent.window_type() != gtk::gdk::WindowType::Toplevel)
+        {
+            parent.raise();
+        }
+        window.raise();
+    }
+}
+
+
+/// Shapes the shell to `shape` (rounded rectangles, in the shell's logical pixels), or leaves it
+/// whole with `None`: the page under it shows, and takes the clicks, wherever the shell has no
+/// shape. Called for every change of the shell's controls.
+pub fn shape_shell<R: Runtime>(shell: &Webview<R>, shape: Option<&[(Rect, f64)]>) -> Result<()> {
+    *SHELL_SHAPE.lock().unwrap_or_else(PoisonError::into_inner) =
+        Some(shape.map(<[(Rect, f64)]>::to_vec));
+    with_view(shell, |view| apply_stored_shape(view.upcast_ref(), false))
+}
+
+/// Shapes the shell again with what it was last told: a shell prepared before its window existed
+/// (or one whose window was made again) had none to shape.
+fn apply_stored_shape(shell: &gtk::Widget, force: bool) {
+    let stored = SHELL_SHAPE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    let Some(mut shape) = stored else {
+        return;
+    };
+    let region = *DRAG_REGION.lock().unwrap_or_else(PoisonError::into_inner);
+    let pointer = POINTER_DRAG.with(|drag| *drag.borrow());
+    if let (Some(shapes), Some(region), Some(pointer)) = (&mut shape, region, pointer)
+        && pointer.moved
+        && let Some((rect, radius)) = shapes.iter().find(|(rect, _)| *rect == region).copied()
+    {
+        // Keep the last painted location until WebKit catches up with the native pointer.
+        let mut predicted = rect;
+        pointer.place(&mut predicted);
+        shapes.push((predicted, radius));
+    }
+    let shape = shape.map(|shapes| {
+        shapes
+            .iter()
+            .flat_map(|(rect, radius)| layout::rounded_rows(rect, *radius))
+            .map(|(x, y, width, height)| gtk::cairo::RectangleInt::new(x, y, width, height))
+            .collect::<Vec<_>>()
+    });
+    let mut shaped = SHELL_SHAPED.lock().unwrap_or_else(PoisonError::into_inner);
+    if !force && shaped.as_ref() == Some(&shape) {
+        return;
+    }
+    if apply_shape(shell, shape.as_deref()) {
+        *shaped = Some(shape);
+    }
+}
+
+
+/// Gives the window the shell draws into its shape, for what is drawn and for where clicks land,
+/// if the shell is in its overlay.
+fn apply_shape(shell: &gtk::Widget, shape: Option<&[gtk::cairo::RectangleInt]>) -> bool {
+    let in_overlay = shell
+        .parent()
+        .is_some_and(|parent| parent.is::<gtk::Overlay>());
+    let window = shell
+        .window()
+        .and_then(|window| window.parent())
+        .filter(|window| window.window_type() != gtk::gdk::WindowType::Toplevel);
+    let (true, Some(window)) = (in_overlay, window) else {
+        return false;
+    };
+    // The webview's client-side window only shapes input; its native parent clips painting too.
+    if !window.ensure_native() {
+        return false;
+    }
+    match shape {
+        Some(rectangles) => {
+            let region = gtk::cairo::Region::create_rectangles(rectangles);
+            window.shape_combine_region(Some(&region), 0, 0);
+            window.input_shape_combine_region(&region, 0, 0);
+        }
+        None => {
+            let whole = gtk::cairo::Region::create_rectangle(&gtk::cairo::RectangleInt::new(
+                0, 0, WHOLE, WHOLE,
+            ));
+            window.shape_combine_region(None, 0, 0);
+            window.input_shape_combine_region(&whole, 0, 0);
+        }
+    }
+    if let Some(layers) = shell.parent() {
+        layers.queue_draw();
+    }
+    true
 }
 
 /// The pages layer inside the window `widget` is in.
@@ -99,18 +298,16 @@ fn pages_layer(widget: &gtk::Widget) -> Option<gtk::Fixed> {
     search(&widget.toplevel()?)
 }
 
-/// A hole cannot be cut (`cut_holes` fails), so the page is trimmed around each control instead.
+/// The page keeps its full size under a shell shaped to the controls (`shape_shell`).
 pub const CLEARANCE: Clearance = Clearance::Cut;
 
 /// A picture of the page is taken when a control is pressed, so the overlay it opens finds one
 /// ready: taking it then took long enough for the overlay's dimming to show over an empty page.
 pub const PRECAPTURE: bool = true;
 
-/// Fails: GTK paints a page view over the shell whatever shape its window was given (the shape only
-/// decides where clicks go), so a hole cut in it left the floating button covered and still
-/// clickable. The caller trims the page around the control instead (`layout::fit_page`).
+/// The shell is shaped to the controls instead (`shape_shell`), so the page needs no holes.
 pub fn cut_holes<R: Runtime>(_page: &Webview<R>, _holes: &[Rect]) -> Result<()> {
-    Err(Error::DesktopUnsupported("cutting holes in a page"))
+    Ok(())
 }
 
 /// How long to wait for the web view to hand over a picture.
@@ -223,6 +420,25 @@ pub fn authenticate<R: Runtime>(_app: &AppHandle<R>, _reason: &str) -> Result<bo
 mod tests {
     use super::*;
     use gtk::cairo::{Context, Format, ImageSurface};
+
+    #[test]
+    fn dragging_keeps_the_visible_button_centered_under_the_pointer() {
+        let mut drag = PointerDrag {
+            start: (100.0, 100.0),
+            current: (100.0, 100.0),
+            moved: false,
+        };
+        assert!(!drag.advance(108.0, 100.0));
+        assert!(drag.advance(109.0, 100.0));
+        let mut rect = Rect {
+            x: 60.0,
+            y: 60.0,
+            width: 80.0,
+            height: 80.0,
+        };
+        drag.place(&mut rect);
+        assert_eq!((rect.x, rect.y), (69.0, 60.0));
+    }
 
     #[test]
     fn a_snapshot_that_is_still_held_elsewhere_becomes_a_jpeg_of_its_pixels() {

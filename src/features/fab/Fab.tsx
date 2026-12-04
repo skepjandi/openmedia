@@ -56,6 +56,7 @@ import {
   TECH_DETECTOR_SIZE,
   TOOL_STEP,
   TOUCHABLE_OPACITY,
+  clampDragPosition,
   clampRotation,
   dialSlots,
   dialTargetAt,
@@ -536,7 +537,12 @@ function FloatingButton() {
     return { quickItems: quick, openTabs: open, restItems: rest };
   }, [favorites, usable, sessions, sites, activeId]);
 
-  const center: Point = gesture.phase === "dragging" ? gesture.position : resting;
+  const center: Point =
+    gesture.phase === "dragging"
+      ? document.documentElement.dataset.linux === "true"
+        ? clampDragPosition(gesture.position, viewport)
+        : gesture.position
+      : resting;
   const fanOpen = gesture.phase === "fan";
   const hover = gesture.phase === "fan" ? gesture.hover : null;
 
@@ -1287,7 +1293,7 @@ function FloatingButton() {
 
       <button
         type="button"
-        data-hit={hidden || tucked ? undefined : ""}
+        data-hit={hidden || tucked ? undefined : "fab"}
         data-hold={holdState}
         tabIndex={tucked ? -1 : undefined}
         aria-hidden={tucked || undefined}

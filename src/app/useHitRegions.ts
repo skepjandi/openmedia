@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { siteView, type Rect } from "../shared/ipc";
-import { isWindows } from "../shared/platform";
+import { isStorelessDesktop } from "../shared/platform";
 import { createFollower, createRegionReporter } from "./regionReporter";
 
 const TOUCH_PADDING = 8;
@@ -11,21 +11,22 @@ const FOLLOW_MS = 800;
 /** What `data-hit="tight"` asks for: the element's own box, with no padding round it. */
 const TIGHT = "tight";
 
+function measureRegion(element: HTMLElement): Rect | null {
+  const box = element.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) return null;
+  const padding = element.dataset.hit === TIGHT ? 0 : TOUCH_PADDING;
+  return {
+    x: box.x - padding,
+    y: box.y - padding,
+    width: box.width + 2 * padding,
+    height: box.height + 2 * padding,
+  };
+}
+
 function measureRegions(): Rect[] {
   return Array.from(document.querySelectorAll<HTMLElement>("[data-hit]")).flatMap((element) => {
-    const box = element.getBoundingClientRect();
-    if (box.width <= 0 || box.height <= 0) return [];
-    // A window's title strip and the handle between windows sit against a page, which must keep
-    // every pixel of its own edge (its scroll bar included).
-    const padding = element.dataset.hit === TIGHT ? 0 : TOUCH_PADDING;
-    return [
-      {
-        x: box.x - padding,
-        y: box.y - padding,
-        width: box.width + 2 * padding,
-        height: box.height + 2 * padding,
-      },
-    ];
+    const region = measureRegion(element);
+    return region ? [region] : [];
   });
 }
 
@@ -37,7 +38,13 @@ function measureRegions(): Rect[] {
 export function useHitRegions() {
   useEffect(() => {
     let frame = 0;
-    const reporter = createRegionReporter((regions) => siteView.setInteractiveRegions(regions));
+    const reporter = createRegionReporter((regions) => {
+      const fab = document.querySelector<HTMLElement>('[data-hit="fab"]');
+      return siteView.setInteractiveRegions(
+        regions,
+        fab ? (measureRegion(fab) ?? undefined) : undefined,
+      );
+    });
 
     const sync = () => {
       cancelAnimationFrame(frame);
@@ -52,9 +59,9 @@ export function useHitRegions() {
       sync();
     };
 
-    // Windows cuts holes in the page at these rectangles, so a control that grows through a
-    // transition must have them follow it frame by frame, not jump when it ends. (Linux trims the
-    // page around them, and following would lay the page out again on every frame.)
+    // Windows cuts holes in the page at these rectangles and Linux shapes the shell to them, so a
+    // control that grows through a transition must have them follow it frame by frame, not jump
+    // when it ends.
     const follower = createFollower(
       () => reporter.report(measureRegions()),
       {
@@ -64,8 +71,14 @@ export function useHitRegions() {
       },
       FOLLOW_MS,
     );
-    const followTransitions = isWindows();
+    const followTransitions = isStorelessDesktop();
+    const followPeek = (event: Event) => {
+      if (event.target instanceof Element && event.target.classList.contains("fab-peek")) {
+        follower.start();
+      }
+    };
     if (followTransitions) window.addEventListener("transitionrun", follower.start, true);
+    if (followTransitions) window.addEventListener("animationstart", followPeek, true);
 
     const observer = new MutationObserver(sync);
     observer.observe(document.body, { subtree: true, childList: true, attributes: true });
@@ -79,6 +92,7 @@ export function useHitRegions() {
       cancelAnimationFrame(frame);
       follower.stop();
       if (followTransitions) window.removeEventListener("transitionrun", follower.start, true);
+      if (followTransitions) window.removeEventListener("animationstart", followPeek, true);
       document.removeEventListener("visibilitychange", resync);
       window.removeEventListener("focus", resync);
       observer.disconnect();
