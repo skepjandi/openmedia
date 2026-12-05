@@ -186,6 +186,7 @@ mod tests {
             schedule: Schedule { every_minutes: 15 },
             retention: Default::default(),
             meta: Default::default(),
+            widget: None,
         }
     }
 
