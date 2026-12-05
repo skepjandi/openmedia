@@ -5,10 +5,31 @@
   "version": "1.0.0",
   "source": { "kind": "http", "url": "https://open.er-api.com/v6/latest/USD", "format": "json" },
   "extract": [
-    { "name": "lkr", "label": "USD in LKR", "from": { "kind": "path", "path": "rates.LKR" }, "parse": { "kind": "number", "min": 0 }, "unit": "LKR" },
-    { "name": "eur", "label": "USD in EUR", "from": { "kind": "path", "path": "rates.EUR" }, "parse": { "kind": "number", "min": 0 }, "unit": "EUR" },
-    { "name": "gbp", "label": "USD in GBP", "from": { "kind": "path", "path": "rates.GBP" }, "parse": { "kind": "number", "min": 0 }, "unit": "GBP" }
+    {
+      "name": "lkr",
+      "label": "USD in LKR",
+      "from": { "kind": "path", "path": "rates.LKR" },
+      "parse": { "kind": "number", "min": 0 },
+      "unit": "LKR"
+    },
+    {
+      "name": "eur",
+      "label": "USD in EUR",
+      "from": { "kind": "path", "path": "rates.EUR" },
+      "parse": { "kind": "number", "min": 0 },
+      "unit": "EUR"
+    },
+    {
+      "name": "gbp",
+      "label": "USD in GBP",
+      "from": { "kind": "path", "path": "rates.GBP" },
+      "parse": { "kind": "number", "min": 0 },
+      "unit": "GBP"
+    }
   ],
   "schedule": { "everyMinutes": 60 },
-  "meta": { "summary": "How many rupees, euros and pounds one US dollar buys.", "homepage": "https://www.exchangerate-api.com/docs/free" }
+  "meta": {
+    "summary": "How many rupees, euros and pounds one US dollar buys.",
+    "homepage": "https://www.exchangerate-api.com/docs/free"
+  }
 }
