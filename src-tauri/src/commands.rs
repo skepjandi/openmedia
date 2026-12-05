@@ -768,6 +768,17 @@ pub fn set_bookmark_button(library: State<'_, Library>, enabled: bool) -> Result
     library.set_bookmark_button(enabled)
 }
 
+/// Hides or shows one of the floating button's fan buttons. Settings cannot be hidden. The shell
+/// draws the fan.
+#[tauri::command]
+pub fn set_fan_button_hidden(
+    library: State<'_, Library>,
+    button: String,
+    hidden: bool,
+) -> Result<()> {
+    library.set_fan_button_hidden(&button, hidden)
+}
+
 /// Shows or hides the technology detector on the floating button's fan. The shell draws it.
 #[tauri::command]
 pub fn set_tech_detector(library: State<'_, Library>, enabled: bool) -> Result<()> {

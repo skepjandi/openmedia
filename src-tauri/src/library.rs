@@ -35,6 +35,11 @@ const MAX_ICON_CHARS: usize = 200_000;
 const MAX_ICONS: usize = 200;
 /// Enough to clear a home indicator and a tab bar; more would leave no page to look at.
 pub const MAX_BOTTOM_MARGIN: u32 = 200;
+/// The fan buttons that have no switch of their own and can be hidden (the `tool` kinds in
+/// `Fab.tsx`). Settings is absent: it is the way back to these switches.
+const FAN_BUTTONS: [&str; 6] = [
+    "stats", "tabs", "history", "profiles", "controls", "darkMode",
+];
 const ICON_PREFIX: &str = "data:image/png;base64,";
 
 const YOUTUBE_FAVORITE: (&str, &str) = ("YouTube", "https://m.youtube.com/");
@@ -282,6 +287,8 @@ pub struct AppState {
     pub tech_detector: bool,
     /// Whether the floating button's fan shows the bookmark button. On by default.
     pub bookmark_button: bool,
+    /// The fan's buttons the user hid (see `FAN_BUTTONS`). Settings is never among them.
+    pub fan_hidden: Vec<String>,
     /// Show the exact AI payload and ask before sending it.
     pub ai_preview: bool,
     /// The language the user picked, as a BCP 47 tag. `None` follows the device's language.
@@ -371,6 +378,9 @@ struct LibraryData {
     /// On by default: the fan shows the bookmark button.
     #[serde(default = "enabled")]
     bookmark_button: bool,
+    /// Empty by default: the fan buttons the user hid.
+    #[serde(default)]
+    fan_hidden: BTreeSet<String>,
     /// On by default: the assistant shows what it will send and waits for the user.
     #[serde(default = "enabled")]
     ai_preview: bool,
@@ -521,6 +531,7 @@ impl Library {
             color_picker: data.color_picker,
             tech_detector: data.tech_detector,
             bookmark_button: data.bookmark_button,
+            fan_hidden: data.fan_hidden.iter().cloned().collect(),
             ai_preview: data.ai_preview,
             locale: data.locale.clone(),
             search_engine: data.search_engine,
@@ -882,6 +893,20 @@ impl Library {
     pub fn set_bookmark_button(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.bookmark_button = enabled;
+        self.save(&data)
+    }
+
+    /// Hides or shows one of the fan's buttons. `button` must be one of `FAN_BUTTONS`.
+    pub fn set_fan_button_hidden(&self, button: &str, hidden: bool) -> Result<()> {
+        if !FAN_BUTTONS.contains(&button) {
+            return Err(Error::UnknownFanButton);
+        }
+        let mut data = self.lock()?;
+        if hidden {
+            data.fan_hidden.insert(button.to_owned());
+        } else {
+            data.fan_hidden.remove(button);
+        }
         self.save(&data)
     }
 
@@ -1325,6 +1350,7 @@ fn default_data() -> LibraryData {
         color_picker: false,
         tech_detector: false,
         bookmark_button: true,
+        fan_hidden: BTreeSet::new(),
         ai_preview: true,
         icons: BTreeMap::new(),
         history: Vec::new(),
@@ -2457,6 +2483,26 @@ mod tests {
         library.set_tech_detector(true).unwrap();
         let state = reload(&dir).state().unwrap();
         assert!(state.color_picker && state.tech_detector);
+    }
+
+    #[test]
+    fn fan_buttons_can_be_hidden_and_shown_again_but_settings_cannot() {
+        let (dir, library) = library();
+        assert!(library.state().unwrap().fan_hidden.is_empty());
+        library.set_fan_button_hidden("tabs", true).unwrap();
+        library.set_fan_button_hidden("darkMode", true).unwrap();
+        assert_eq!(
+            reload(&dir).state().unwrap().fan_hidden,
+            ["darkMode", "tabs"]
+        );
+        library.set_fan_button_hidden("tabs", false).unwrap();
+        assert_eq!(reload(&dir).state().unwrap().fan_hidden, ["darkMode"]);
+        for fixed in ["settings", "incognito"] {
+            assert!(matches!(
+                library.set_fan_button_hidden(fixed, true),
+                Err(Error::UnknownFanButton)
+            ));
+        }
     }
 
     #[test]

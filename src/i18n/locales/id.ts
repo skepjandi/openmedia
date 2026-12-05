@@ -345,6 +345,9 @@ export const id: Messages = {
   "settings.backButton": "Tombol kembali mengambang",
   "settings.backButtonNote":
     "Selalu tampil. Menutup Pengaturan dan lembar lain lebih dulu, lalu mundur di halaman.",
+  "settings.fanButtons": "Menu tombol mengambang",
+  "settings.fanButtonsNote":
+    "Pilih tombol mana yang muncul saat Anda menahan tombol mengambang. Pengaturan selalu tetap ada.",
   "settings.colorPicker": "Pemilih warna",
   "settings.colorPickerNote":
     "Menambahkan pemilih warna ke tombol mengambang. Ketuk, seret lingkaran ke atas warna, lalu terima untuk membacanya.",

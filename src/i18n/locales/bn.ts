@@ -336,6 +336,9 @@ export const bn: Messages = {
   "settings.backButton": "ভাসমান ব্যাক বোতাম",
   "settings.backButtonNote":
     "সবসময় দেখা যায়। আগে সেটিংস ও অন্যান্য পাতা বন্ধ করে, তারপর পেজে পিছনে যায়।",
+  "settings.fanButtons": "ভাসমান বোতামের মেনু",
+  "settings.fanButtonsNote":
+    "ভাসমান বোতাম চেপে ধরলে কোন বোতামগুলো দেখাবে তা বেছে নিন। সেটিংস সবসময় থাকবে।",
   "settings.colorPicker": "রঙ বাছাইকারী",
   "settings.colorPickerNote":
     "ভাসমান বোতামে একটি রঙ বাছাইকারী যোগ করে। এটি চাপুন, বৃত্তটি কোনো রঙের উপর টেনে আনুন, তারপর রঙটি পড়তে গ্রহণ করুন।",

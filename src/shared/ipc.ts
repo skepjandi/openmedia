@@ -9,6 +9,17 @@ export type SearchEngine =
   "duckDuckGo" | "google" | "bing" | "brave" | "ecosia" | "startpage" | "yahoo";
 
 /** A reading font for pages and the app: `off` leaves each page's own. */
+/** The fan buttons Settings can hide. Settings and Incognito are not among them. */
+export const FAN_BUTTON_KEYS = [
+  "stats",
+  "tabs",
+  "history",
+  "profiles",
+  "controls",
+  "darkMode",
+] as const;
+export type FanButtonKey = (typeof FAN_BUTTON_KEYS)[number];
+
 export type ReadingFont = "off" | "opendyslexic" | "hyperlegible";
 
 /** A pastel laid over the page to cut glare. */
@@ -209,6 +220,8 @@ export interface AppState {
   techDetector: boolean;
   /** The bookmark button on the fan. On unless the user turned it off. */
   bookmarkButton: boolean;
+  /** The fan buttons (`FanButtonKey`) the user hid. Settings is never one of them. */
+  fanHidden: FanButtonKey[];
   aiPreview: boolean;
   /** The language the user picked, as a BCP 47 tag; null follows the device's language. */
   locale: string | null;
@@ -757,6 +770,8 @@ export const library = {
   setColorPicker: (enabled: boolean) => command("set_color_picker", { enabled }),
   setTechDetector: (enabled: boolean) => command("set_tech_detector", { enabled }),
   setBookmarkButton: (enabled: boolean) => command("set_bookmark_button", { enabled }),
+  setFanButtonHidden: (button: FanButtonKey, hidden: boolean) =>
+    command("set_fan_button_hidden", { button, hidden }),
   setAccessibility: (accessibility: Accessibility) =>
     command("set_accessibility", { accessibility }),
   setVideoControls: (videoControls: VideoControls) =>

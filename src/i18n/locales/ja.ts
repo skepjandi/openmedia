@@ -346,6 +346,9 @@ export const ja: Messages = {
   "settings.backButton": "フローティング戻るボタン",
   "settings.backButtonNote":
     "常に表示されます。まず設定などのシートを閉じ、その後ページを戻ります。",
+  "settings.fanButtons": "フローティングボタンのメニュー",
+  "settings.fanButtonsNote":
+    "フローティングボタンを長押ししたときに表示するボタンを選びます。設定は常に表示されます。",
   "settings.colorPicker": "カラーピッカー",
   "settings.colorPickerNote":
     "フローティングボタンにカラーピッカーを追加します。タップして円を色の上までドラッグし、決定すると色を読み取れます。",

@@ -349,6 +349,9 @@ export const cs: Messages = {
   "settings.backButton": "Plovoucí tlačítko Zpět",
   "settings.backButtonNote":
     "Vždy viditelné. Nejdřív zavře Nastavení a další panely, potom se vrátí na předchozí stránku.",
+  "settings.fanButtons": "Nabídka plovoucího tlačítka",
+  "settings.fanButtonsNote":
+    "Vyberte, která tlačítka se zobrazí po podržení plovoucího tlačítka. Nastavení zůstává vždy.",
   "settings.colorPicker": "Výběr barvy",
   "settings.colorPickerNote":
     "Přidá na plovoucí tlačítko výběr barvy. Klepněte na něj, přetáhněte kruh na barvu a potvrďte její přečtení.",

@@ -355,6 +355,9 @@ export const it: Messages = {
   "settings.backButton": "Pulsante Indietro fluttuante",
   "settings.backButtonNote":
     "Sempre visibile. Chiude prima Impostazioni e gli altri pannelli, poi torna indietro nella pagina.",
+  "settings.fanButtons": "Menu del pulsante flottante",
+  "settings.fanButtonsNote":
+    "Scegli quali pulsanti compaiono quando tieni premuto il pulsante flottante. Impostazioni resta sempre.",
   "settings.colorPicker": "Selettore colore",
   "settings.colorPickerNote":
     "Aggiunge un selettore colore al pulsante mobile. Toccalo, trascina il cerchio su un colore e accetta per leggerlo.",

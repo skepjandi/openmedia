@@ -352,6 +352,9 @@ export const ro: Messages = {
   "settings.backButton": "Buton Înapoi plutitor",
   "settings.backButtonNote":
     "Mereu vizibil. Închide mai întâi Setările și alte panouri, apoi revine în pagină.",
+  "settings.fanButtons": "Meniul butonului plutitor",
+  "settings.fanButtonsNote":
+    "Alege ce butoane apar când ții apăsat butonul plutitor. Setările rămân mereu.",
   "settings.colorPicker": "Selector de culoare",
   "settings.colorPickerNote":
     "Adaugă un selector de culoare pe butonul plutitor. Atinge-l, trage cercul peste o culoare și acceptă pentru a o citi.",

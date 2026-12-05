@@ -348,6 +348,9 @@ export const en = {
   "settings.backButton": "Floating back button",
   "settings.backButtonNote":
     "Always shown. Closes Settings and other sheets first, then goes back in the page.",
+  "settings.fanButtons": "Floating button menu",
+  "settings.fanButtonsNote":
+    "Choose which buttons appear when you hold the floating button. Settings always stays.",
   "settings.colorPicker": "Color picker",
   "settings.colorPickerNote":
     "Adds a color picker to the floating button. Tap it, drag the circle over a color, then accept to read it.",

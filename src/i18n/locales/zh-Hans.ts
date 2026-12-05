@@ -317,6 +317,8 @@ export const zhHans: Messages = {
     "已拦截指向 {host} 的弹窗或重定向。如果登录或付款失败，请在设置中关闭“拦截弹窗和重定向”。",
   "settings.backButton": "悬浮返回按钮",
   "settings.backButtonNote": "始终显示。先关闭设置等面板，再在页面中后退。",
+  "settings.fanButtons": "悬浮按钮菜单",
+  "settings.fanButtonsNote": "选择长按悬浮按钮时显示哪些按钮。设置始终保留。",
   "settings.colorPicker": "取色器",
   "settings.colorPickerNote":
     "在悬浮按钮上添加取色器。点按后将圆圈拖到某种颜色上，接受即可读取该颜色。",

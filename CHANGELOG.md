@@ -11,6 +11,23 @@ All notable changes to OpenMedia are documented here.
 **Area:** `feat(collectors)`
 
 **Change:** Collectors read values from a public HTTPS address or a page while the app is open (every 15 minutes at the shortest), keep the history in a per-profile SQLite file and show it in a Collectors screen, on the start page and, when the user allows it, inside the site's own page. Four official collectors ship (Bitcoin, Ethereum, USD rates, EUR to USD). Pro adds collectors the assistant writes (with a test run before saving), more active collectors, CSV/JSON export and sinks (HTTPS POST, PostgreSQL, MySQL). The assistant can attach other open tabs for one chat. Community collectors arrive through a reviewed pull request like recipes. Nothing is sent to a server of ours.
+### fix(settings): the Open GitHub button stays on one line
+
+**Area:** `fix(settings)`
+
+**Change:** In Settings > Report an issue the *Open GitHub* button wrapped onto two lines beside the note. It no longer shrinks or wraps; the note takes the squeeze.
+
+### feat(settings): one titled section for the fan's switches
+
+**Area:** `feat(settings)`
+
+**Change:** Settings > Controls now groups the Bookmarks, Color picker and Technology detector switches with the new fan button switches under one *Floating button menu* title, with a note saying what the switches do (`settings.fanButtons`, `settings.fanButtonsNote`, machine-drafted in all locales). `docs/wiki/ui-design.md` updated.
+
+### feat(fab): hide any fan button in Settings
+
+**Area:** `feat(fab)`
+
+**Change:** Settings > Controls gains a switch for each of the floating button's fan buttons that had none: Usage, Tabs, History, Profiles, Video controls and Dark mode. Settings and Incognito cannot be hidden. The choice is stored as `fanHidden` (`set_fan_button_hidden`, names checked in Rust). `docs/wiki/ui-design.md` updated.
 
 ### feat(recipes): reviewed community recipes are exempt from the script policy
 

@@ -354,6 +354,9 @@ export const pt: Messages = {
   "settings.backButton": "Botão de voltar flutuante",
   "settings.backButtonNote":
     "Sempre visível. Fecha primeiro as Definições e outras folhas e depois volta na página.",
+  "settings.fanButtons": "Menu do botão flutuante",
+  "settings.fanButtonsNote":
+    "Escolha quais botões aparecem ao manter o botão flutuante pressionado. Ajustes sempre permanece.",
   "settings.colorPicker": "Seletor de cor",
   "settings.colorPickerNote":
     "Adiciona um seletor de cor ao botão flutuante. Toque nele, arraste o círculo sobre uma cor e aceite para lê-la.",

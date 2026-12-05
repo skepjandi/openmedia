@@ -348,6 +348,9 @@ export const ms: Messages = {
   "settings.backButton": "Butang kembali terapung",
   "settings.backButtonNote":
     "Sentiasa dipaparkan. Menutup Tetapan dan helaian lain dahulu, kemudian kembali dalam halaman.",
+  "settings.fanButtons": "Menu butang terapung",
+  "settings.fanButtonsNote":
+    "Pilih butang yang muncul apabila anda menahan butang terapung. Tetapan sentiasa kekal.",
   "settings.colorPicker": "Pemilih warna",
   "settings.colorPickerNote":
     "Menambah pemilih warna pada butang terapung. Ketik, seret bulatan ke atas warna, kemudian terima untuk membacanya.",

@@ -9,7 +9,14 @@ import { INPUT_MODES } from "../ai/route";
 import { useEntitlementStore } from "../paywall/store";
 import { Screen } from "../../shared/Screen";
 import { useBackHandler } from "../back/useBackHandler";
-import type { InputMode, SearchEngine, StartPage, Theme } from "../../shared/ipc";
+import {
+  FAN_BUTTON_KEYS,
+  type FanButtonKey,
+  type InputMode,
+  type SearchEngine,
+  type StartPage,
+  type Theme,
+} from "../../shared/ipc";
 import {
   DEFAULT_SEARCH_ENGINE,
   SEARCH_ENGINES,
@@ -171,8 +178,17 @@ function CategoryPanel({
   }
 }
 
+const FAN_BUTTON_LABELS: Record<FanButtonKey, MessageKey> = {
+  stats: "fab.usage",
+  tabs: "fab.tabs",
+  history: "fab.history",
+  profiles: "fab.profiles",
+  controls: "settings.videoControls",
+  darkMode: "settings.darkMode",
+};
+
 /**
- * Turns the optional buttons on the floating button's fan on or off. The color picker and technology detector are off until chosen; the bookmark button is on.
+ * Turns the buttons on the floating button's fan on or off. The color picker and technology detector are off until chosen; the others are on. Settings and Incognito are not here: they always stay.
  */
 function FanButtonSwitches() {
   const colorPicker = useApp((s) => s.state?.colorPicker ?? false);
@@ -181,28 +197,40 @@ function FanButtonSwitches() {
   const setBookmarkButton = useApp((s) => s.setBookmarkButton);
   const setColorPicker = useApp((s) => s.setColorPicker);
   const setTechDetector = useApp((s) => s.setTechDetector);
+  const fanHidden = useApp((s) => s.state?.fanHidden);
+  const setFanButtonHidden = useApp((s) => s.setFanButtonHidden);
   const t = useT();
   return (
-    <Group>
-      <Switch
-        label={t("settings.colorPicker")}
-        description={t("settings.colorPickerNote")}
-        checked={colorPicker}
-        onChange={(on) => void setColorPicker(on)}
-      />
-      <Switch
-        label={t("settings.techDetector")}
-        description={t("settings.techDetectorNote")}
-        checked={techDetector}
-        onChange={(on) => void setTechDetector(on)}
-      />
-      <Switch
-        label={t("bookmark.title")}
-        description={t("settings.bookmarkButtonNote")}
-        checked={bookmarkButton}
-        onChange={(on) => void setBookmarkButton(on)}
-      />
-    </Group>
+    <Section title={t("settings.fanButtons")} note={t("settings.fanButtonsNote")}>
+      <Group>
+        {FAN_BUTTON_KEYS.map((key) => (
+          <Switch
+            key={key}
+            label={t(FAN_BUTTON_LABELS[key])}
+            checked={!fanHidden?.includes(key)}
+            onChange={(on) => void setFanButtonHidden(key, !on)}
+          />
+        ))}
+        <Switch
+          label={t("bookmark.title")}
+          description={t("settings.bookmarkButtonNote")}
+          checked={bookmarkButton}
+          onChange={(on) => void setBookmarkButton(on)}
+        />
+        <Switch
+          label={t("settings.colorPicker")}
+          description={t("settings.colorPickerNote")}
+          checked={colorPicker}
+          onChange={(on) => void setColorPicker(on)}
+        />
+        <Switch
+          label={t("settings.techDetector")}
+          description={t("settings.techDetectorNote")}
+          checked={techDetector}
+          onChange={(on) => void setTechDetector(on)}
+        />
+      </Group>
+    </Section>
   );
 }
 

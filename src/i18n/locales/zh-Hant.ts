@@ -319,6 +319,8 @@ export const zhHant: Messages = {
     "已封鎖前往 {host} 的彈出視窗或重新導向。若登入或付款失敗，請在設定中關閉「封鎖彈出視窗與重新導向」。",
   "settings.backButton": "浮動返回按鈕",
   "settings.backButtonNote": "一律顯示。先關閉設定等面板，再在頁面中返回。",
+  "settings.fanButtons": "浮動按鈕選單",
+  "settings.fanButtonsNote": "選擇長按浮動按鈕時顯示哪些按鈕。設定一律保留。",
   "settings.colorPicker": "取色器",
   "settings.colorPickerNote":
     "在浮動按鈕上加入取色器。點一下後將圓圈拖到某種顏色上，接受即可讀取該顏色。",

@@ -358,6 +358,9 @@ export const fr: Messages = {
   "settings.backButton": "Bouton de retour flottant",
   "settings.backButtonNote":
     "Toujours visible. Elle ferme d'abord les Réglages et les autres feuilles, puis revient en arrière dans la page.",
+  "settings.fanButtons": "Menu du bouton flottant",
+  "settings.fanButtonsNote":
+    "Choisissez les boutons qui apparaissent quand vous maintenez le bouton flottant. Réglages reste toujours.",
   "settings.colorPicker": "Sélecteur de couleur",
   "settings.colorPickerNote":
     "Ajoute un sélecteur de couleur au bouton flottant. Touchez-le, faites glisser le cercle sur une couleur, puis acceptez pour la lire.",
