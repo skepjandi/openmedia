@@ -18,7 +18,8 @@ pub enum Value {
 }
 
 /// One named value read in a run.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Reading {
     pub field: String,
     pub value: Value,

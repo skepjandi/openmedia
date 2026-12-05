@@ -29,6 +29,16 @@ pub use store::{Latest, Row, Sample, State};
 use crate::error::{Error, Result};
 use bundled::Channel;
 use store::Store;
+pub(crate) fn extract_body(collector: &schema::Collector, body: &str) -> Result<Vec<Reading>> {
+    extract::from_body(collector, body)
+}
+
+pub(crate) fn extract_page(
+    collector: &schema::Collector,
+    raws: &[Option<String>],
+) -> Result<Vec<Reading>> {
+    extract::from_page(collector, raws)
+}
 
 /// Collectors a free profile may have switched on at once, and a Pro one.
 pub const FREE_ACTIVE_CAP: u32 = 3;

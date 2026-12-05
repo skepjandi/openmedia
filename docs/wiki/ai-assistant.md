@@ -247,3 +247,24 @@ kind, `answer`, with `summary` (the reply, at most 600 characters) and `links` (
   paths), so it can point to where something is but cannot read page content that redaction
   removes.
 
+
+## Collector authoring
+
+`ai::collector_authoring::propose(json, runtime, pro)` parses model output with
+`Collector::parse(..., Trust::Reviewed)`, replaces the supplied id with `local.<slug>`, validates
+the collector, and performs a test run through `Runtime::http` or `Runtime::page`. Its preview
+contains the validated collector, contacted hosts, script code with the same scanner findings as
+recipe-script previews, and extracted readings. `accept(preview, collectors, pro)` saves the local
+collector and enables it. Nothing is saved by proposal.
+
+The core validation/test-run functions exist, but provider command wiring, repair proposals, and
+shell preview/accept UI are not implemented yet. The collector system prompt contract is in
+`ai::collector_authoring::system_prompt`.
+
+## Attached tabs
+
+The tab-selector backend is not implemented. Rust lacks a cross-platform cache/API that lists
+currently open native site sessions; the boot state retains only the launch session. The app must
+not treat shell-owned session events as authoritative. A Rust-only native session-list API is
+required before tabs can be listed, attached for a chat, snapshotted independently, or dropped
+when closed. Existing recipe requests therefore remain scoped to the current tab.

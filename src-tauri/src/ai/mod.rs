@@ -1,3 +1,4 @@
+pub mod collector_authoring;
 pub mod activity;
 pub mod agent;
 pub mod anthropic;

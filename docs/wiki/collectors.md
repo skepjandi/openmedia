@@ -1,6 +1,6 @@
 # Collectors
 
-> **Status: Design.** Nothing here exists in code yet. This page is the plan for the collector feature: declarative recipes' sibling that reads values from pages on a schedule, stores them on the device and feeds widgets. When the code lands, the PR flips this banner and replaces intent with fact.
+> **Status: Partial implementation.** Collector core, runtime, storage and scheduler code exist, as does the core of assistant proposal validation and test-run preview (`src-tauri/src/ai/collector_authoring.rs`). Provider/shell authoring integration and the tab selector remain incomplete; phase status below records their blockers.
 
 ## What it is
 
@@ -94,6 +94,11 @@ The assistant today reads only the open tab. The selector adds more, with a bigg
 - Grants last for the chat session, are dropped when a tab closes and are never saved.
 - The selector is authoring context. A collector is bound to a URL pattern, never to a tab.
 
+**Implementation status:** the selector is not implemented. Rust currently has no cross-platform
+open-session cache: the boot state retains only the launch session, and the siteview plugin has no
+Rust-only session-list API shared by desktop and mobile. Do not build this from shell-owned events;
+the backend needs that native API before it can list or attach tabs safely.
+
 ## Sharing and the library
 
 Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a pull request; the Worker validates against the collector schema (a new validator, same role as for recipes) and never receives collected data. Library UI mirrors the recipe library (tags, status, update when the bundled version is higher). Official collectors need a fixture (a saved DOM or JSON response) and a test that extraction yields the expected value.
@@ -113,8 +118,8 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 1 | Core, `http` only | `collectors/` module in Rust: schema, validator, SQLite store, scheduler with floors and health, `collectors/official` bundle loader, 3 to 5 official collectors with fixtures | `cargo test` for schema, validator refusal cases (templating, non-HTTPS, below-floor interval), extraction vs fixtures, store retention |
 | 2 | Start-page widget and library UI | Shell widget (value + sparkline), library list, enable/disable, host disclosure, broken badge | Works on desktop, iOS, Android; no value shown for a failed sample |
 | 3 | Page collectors | Off-screen webview in the siteview plugin (desktop child webview, iOS and Android native), extractor script, `wait_for`, profile binding | Run on at least three unrelated sites per platform, plus a site that lacks the element (collector fails cleanly) |
-| 4 | Assistant authoring (Pro) | Proposal flow with a test run and extracted-value preview, local collectors, repair proposals | Validator rejects every untrusted-output case; nothing runs before accept |
-| 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | Test with a hostile tab trying to read a second one |
+| 4 | Assistant authoring (Pro) | `ai::collector_authoring::propose` validates assistant output as `Trust::Reviewed`, assigns a `local.<slug>` id, and runs the collector through `Runtime::{http,page}` before returning its collector, contacted hosts, script code and powers, and readings; `accept` saves and enables | **Partial:** core validation and test-run preview are implemented; provider command wiring, repair flow and shell preview/accept UI remain |
+| 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | **Blocked:** requires a Rust-only, cross-platform open-session cache/list API; test with a hostile tab trying to read a second one |
 | 6 | Pro outputs | CSV/JSON export; HTTPS POST sink; direct database sinks (Postgres first, then MySQL) with credentials in the secure store, TLS required, write-only to a table the user names, desktop first and mobile once the driver size and connection behavior are proven | Sinks never receive `sensitive` fields unless the user ticks them; a failed connection never loses a sample (queued locally) |
 | 7 | Injected widgets | Same-host rule, `sensitive` flag, shadow-DOM render for style isolation, literals at document start | A widget shows only authorized, non-sensitive same-host values; a `sensitive` value is never rendered; a cross-host value renders only after the confirmation naming the site. Values rendered in a page are disclosed to it by design, so there is no test that the page cannot read them |
 | 8 | Community path | Collector schema in the Worker, `collectors/community/`, contributor docs, CI | A shared collector becomes a reviewable pull request |
