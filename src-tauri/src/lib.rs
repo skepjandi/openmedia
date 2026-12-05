@@ -122,6 +122,7 @@ pub fn run() {
             app.manage(ai::hub::Hubs::default());
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
             app.manage(entitlement::Entitlement::from_build());
+            let _ = collectors::widget_export::refresh(app.handle());
             entitlement::start(app.handle());
             collectors::commands::start(app.handle());
             Ok(())
@@ -221,6 +222,7 @@ pub fn run() {
             collectors::commands::collectors_tick,
             collectors::commands::collectors_history,
             collectors::commands::collectors_clear_history,
+            collectors::commands::widgets_snapshot,
             collectors::commands::collectors_remove_local,
             collectors::commands::collectors_export,
             collectors::commands::collector_sinks_list,

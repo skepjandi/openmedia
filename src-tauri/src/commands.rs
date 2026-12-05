@@ -1425,12 +1425,15 @@ pub async fn collector_repair(
 
 #[tauri::command]
 pub fn collector_accept(
+    app: AppHandle,
     collectors: State<'_, Collectors>,
     proposals: State<'_, CollectorProposals>,
     entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<()> {
-    proposals.accept(id, &collectors, entitlement.require_pro().is_ok())
+    proposals.accept(id, &collectors, entitlement.require_pro().is_ok())?;
+    let _ = crate::collectors::widget_export::refresh(&app);
+    Ok(())
 }
 
 #[tauri::command]
