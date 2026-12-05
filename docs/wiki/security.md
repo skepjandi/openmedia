@@ -26,7 +26,7 @@ The site view loads third-party code we do not control, and our injected engine 
 
 ## Invariants
 
-1. **Keys never leave Rust.** Not to the shell, not to a site view, not to logs.
+1. **Keys never leave Rust.** Not to the shell, not to a site view, not to logs. The only network destinations remain the sites the user opens, user-configured LLM endpoints, selected downloads and sharing services; collector sinks are not implemented.
 2. **Site views have no general IPC.** No capability grants a site-view webview access to Tauri core, plugins, filesystem, shell, http, or store commands. The shell itself is not granted the plugin's `open`; pages are opened by Rust (`open_session`, reached through the app's `open_site` and `adopt_boot_session`, and by Core itself at launch), which attaches the recipe script and rule lists.
 3. **The bridge is write-only and low-privilege.** The only thing a site view can invoke is "deliver this message to Core", where Core treats it as untrusted data and the message set cannot trigger actions (it can't open files, read keys, or call the LLM).
 4. **AI output and bundled recipes are untrusted** and validated before use ([Recipe Format](./recipe-format.md#validation-rust-before-anything-reaches-a-webview)).
@@ -61,6 +61,7 @@ Tauri has reportedly had an advisory where remote-origin iframes could reach IPC
 - **Where it is read:** Rust reads the key for provider connection tests and AI requests; it is not sent back to the shell. Requests disable redirects, build no URL containing the key, and map failures to fixed messages that never include a header or body. Base URLs must be HTTPS, or HTTP to this device for local models, with no credentials, query or fragment.
 - **Known gap:** the shell never receives a masked tail of the key. Showing a tail would mean reading the key for display, so the UI shows "Key saved" only. The request holds a zeroizing key in Rust for the duration of a call.
 - Desktop (Keychain / Credential Manager / Secret Service) secret storage is not implemented. The third-party Tauri plugins for this (`tauri-plugin-keyring` and others) were not adopted; the in-repo trait keeps that choice open.
+**Collector export:** Export text is returned only to the trusted shell after a Pro check. Sensitive fields are excluded by default; CSV text values beginning with `=`, `+`, `-` or `@` are prefixed with an apostrophe.
 - Optional biometric gate to *reveal/replace* the key (not required for use). Not built.
 - Backups: ensure the secure-store item is excluded from cloud backup where the platform allows.
 

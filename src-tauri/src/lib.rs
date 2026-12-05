@@ -206,6 +206,7 @@ pub fn run() {
             collectors::commands::collectors_history,
             collectors::commands::collectors_clear_history,
             collectors::commands::collectors_remove_local,
+            collectors::commands::collectors_export,
             recipe_library::library_list,
             recipe_library::library_preview,
             recipe_library::recipe_preview,

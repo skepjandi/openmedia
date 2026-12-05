@@ -13,6 +13,7 @@ mod fetch;
 mod page;
 pub mod schema;
 mod store;
+mod outputs;
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -248,6 +249,10 @@ impl Collectors {
         self.store().clear_history(id)
     }
 
+
+    pub fn rows_without_sensitive(&self, id: &str, include_sensitive: bool) -> Result<Vec<Row>> {
+        outputs::rows_without_sensitive(self, id, include_sensitive)
+    }
     pub fn rows(&self, id: &str) -> Result<Vec<Row>> {
         self.known(id)?;
         self.store().rows(id)

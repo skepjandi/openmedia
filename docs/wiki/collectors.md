@@ -1,6 +1,6 @@
 # Collectors
 
-> **Status: Design.** Nothing here exists in code yet. This page is the plan for the collector feature: declarative recipes' sibling that reads values from pages on a schedule, stores them on the device and feeds widgets. When the code lands, the PR flips this banner and replaces intent with fact.
+> **Status: Implemented in part.** The collector core and CSV/JSON export serializer are implemented in `src-tauri/src/collectors/`; phase 6 sinks are not yet implemented.
 
 ## What it is
 
@@ -115,7 +115,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 3 | Page collectors | Off-screen webview in the siteview plugin (desktop child webview, iOS and Android native), extractor script, `wait_for`, profile binding | Run on at least three unrelated sites per platform, plus a site that lacks the element (collector fails cleanly) |
 | 4 | Assistant authoring (Pro) | Proposal flow with a test run and extracted-value preview, local collectors, repair proposals | Validator rejects every untrusted-output case; nothing runs before accept |
 | 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | Test with a hostile tab trying to read a second one |
-| 6 | Pro outputs | CSV/JSON export; HTTPS POST sink; direct database sinks (Postgres first, then MySQL) with credentials in the secure store, TLS required, write-only to a table the user names, desktop first and mobile once the driver size and connection behavior are proven | Sinks never receive `sensitive` fields unless the user ticks them; a failed connection never loses a sample (queued locally) |
+| 6 | Pro outputs | CSV/JSON export through `collectors_export` (`collectors/commands.rs`, `collectors/outputs.rs`); HTTPS POST and database sinks remain planned | Export omits sensitive fields by default and neutralizes spreadsheet formulas in text values |
 | 7 | Injected widgets | Same-host rule, `sensitive` flag, shadow-DOM render for style isolation, literals at document start | A widget shows only authorized, non-sensitive same-host values; a `sensitive` value is never rendered; a cross-host value renders only after the confirmation naming the site. Values rendered in a page are disclosed to it by design, so there is no test that the page cannot read them |
 | 8 | Community path | Collector schema in the Worker, `collectors/community/`, contributor docs, CI | A shared collector becomes a reviewable pull request |
 

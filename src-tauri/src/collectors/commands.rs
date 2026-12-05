@@ -144,3 +144,17 @@ pub fn collectors_remove_local(
     announce(&app, &[id]);
     Ok(())
 }
+
+/// Returns a Pro export as text for the shell to save or share.
+#[tauri::command]
+pub fn collectors_export(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+    format: String,
+    include_sensitive: bool,
+) -> Result<String> {
+    entitlement.require_pro()?;
+    let rows = collectors.rows_without_sensitive(&id, include_sensitive)?;
+    super::outputs::export(&rows, &format)
+}
