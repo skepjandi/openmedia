@@ -43,6 +43,7 @@ describe("pages opened from Settings", () => {
 
   it.each([
     "library",
+    "collector-library",
     "share-recipe",
     "more-favorites",
     "incognito-more-favorites",
