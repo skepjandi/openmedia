@@ -41,7 +41,6 @@ export function CollectorsScreen() {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<Collector[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [showDashboards, setShowDashboards] = useState(false);
   const [history, setHistory] = useState<Record<string, HistorySample[]>>({});
   const [error, setError] = useState("");
   const refresh = useCallback(
@@ -110,7 +109,7 @@ export function CollectorsScreen() {
   }
   if (!open) return null;
   return (
-    <Screen title={showDashboards ? t("dashboards.title") : t("collectors.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
+    <Screen title={t("collectors.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
       {error && (
         <p
           role="alert"
@@ -119,10 +118,7 @@ export function CollectorsScreen() {
           {error === "pro-required" ? t("collectors.proRequired") : error}
         </p>
       )}
-      <button type="button" className="mb-4 rounded-lg border border-hair px-3 py-2 text-sm" onClick={() => setShowDashboards((value) => !value)}>
-        {showDashboards ? t("common.back") : t("dashboards.library")}
-      </button>
-      {showDashboards ? <DashboardsLibraryTab /> : detail ? (
+      {detail ? (
         <div className="space-y-4">
           <button type="button" className="text-sm text-paper/60" onClick={() => setSelected(null)}>
             ← {t("common.back")}

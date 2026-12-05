@@ -44,6 +44,7 @@ const loadSettings = () => import("../features/settings/SettingsScreen");
 const loadStats = () => import("../features/stats/StatsSheet");
 const loadOnboarding = () => import("../features/onboarding/Onboarding");
 const loadRecipes = () => import("../features/settings/RecipesScreen");
+const loadLibrary = () => import("../features/library/LibraryScreen");
 const loadCollectors = () => import("../features/collectors/CollectorsScreen");
 const loadCollectorLibrary = () => import("../features/collectors/CollectorLibraryScreen");
 const loadShareRecipe = () => import("../features/library/ShareRecipeScreen");

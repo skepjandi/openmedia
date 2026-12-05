@@ -1,1 +1,10 @@
-{"schema":1,"id":"market.official.dashboard-ticker-list","name":"Ticker list","version":"1.0.0","collectors":["market.official.bitcoin","market.official.ethereum","market.official.eur-usd"],"html":"<main><h1>Market ticker</h1><ul><li>Bitcoin <strong>{{market.official.bitcoin.usd}}</strong></li><li>Ethereum <strong>{{market.official.ethereum.usd}}</strong></li><li>Euro / USD <strong>{{market.official.eur-usd.usd}}</strong></li></ul></main>","css":"body{font-family:system-ui;padding:1rem}ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;padding:.7rem;border-bottom:1px solid #888}","meta":{"summary":"A compact list of market values."}}
+{
+  "schema": 1,
+  "id": "market.official.dashboard-ticker-list",
+  "name": "Ticker list",
+  "version": "1.0.0",
+  "collectors": ["market.official.bitcoin", "market.official.ethereum", "market.official.eur-usd"],
+  "html": "<main><h1>Market ticker</h1><ul><li>Bitcoin <strong>{{market.official.bitcoin.usd}}</strong></li><li>Ethereum <strong>{{market.official.ethereum.usd}}</strong></li><li>Euro / USD <strong>{{market.official.eur-usd.usd}}</strong></li></ul></main>",
+  "css": "body{font-family:system-ui;padding:1rem}ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;padding:.7rem;border-bottom:1px solid #888}",
+  "meta": { "summary": "A compact list of market values." }
+}

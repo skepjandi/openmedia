@@ -832,7 +832,11 @@ export const useApp = create<AppStore>((set, get) => {
       set((current) => ({ ...showSheet(current, "settings"), settingsStart: category })),
     clearSettingsStart: () => set({ settingsStart: null }),
     openNewTab: () => {
-      set((current) => ({ ...showSheet(current, "assistant"), blankTab: true, activeDashboardId: null }));
+      set((current) => ({
+        ...showSheet(current, "assistant"),
+        blankTab: true,
+        activeDashboardId: null,
+      }));
     },
     clearFavoriteFocus: () => set({ focusFavoriteId: null }),
     openSiteSheet: (sheet, site, name, favoriteId) => {
