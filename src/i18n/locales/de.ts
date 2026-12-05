@@ -349,6 +349,9 @@ export const de: Messages = {
   "settings.backButton": "Schwebende Zurück-Taste",
   "settings.backButtonNote":
     "Immer sichtbar. Schließt zuerst die Einstellungen und andere Ansichten, danach geht es auf der Seite zurück.",
+  "settings.fanButtons": "Menü des schwebenden Buttons",
+  "settings.fanButtonsNote":
+    "Wähle, welche Buttons erscheinen, wenn du den schwebenden Button gedrückt hältst. Einstellungen bleibt immer.",
   "settings.colorPicker": "Farbwähler",
   "settings.colorPickerNote":
     "Fügt dem schwebenden Button einen Farbwähler hinzu. Tippe ihn an, ziehe den Kreis über eine Farbe und übernimm sie, um sie zu lesen.",

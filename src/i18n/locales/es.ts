@@ -354,6 +354,9 @@ export const es: Messages = {
   "settings.backButton": "Botón de retroceso flotante",
   "settings.backButtonNote":
     "Siempre visible. Primero cierra Ajustes y otras hojas, y después retrocede en la página.",
+  "settings.fanButtons": "Menú del botón flotante",
+  "settings.fanButtonsNote":
+    "Elige qué botones aparecen al mantener pulsado el botón flotante. Ajustes siempre se queda.",
   "settings.colorPicker": "Selector de color",
   "settings.colorPickerNote":
     "Añade un selector de color al botón flotante. Tócalo, arrastra el círculo sobre un color y acepta para leerlo.",

@@ -199,8 +199,22 @@ function FanButtonSwitches() {
   const setFanButtonHidden = useApp((s) => s.setFanButtonHidden);
   const t = useT();
   return (
-    <>
+    <Section title={t("settings.fanButtons")} note={t("settings.fanButtonsNote")}>
       <Group>
+        {FAN_BUTTON_KEYS.map((key) => (
+          <Switch
+            key={key}
+            label={t(FAN_BUTTON_LABELS[key])}
+            checked={!fanHidden?.includes(key)}
+            onChange={(on) => void setFanButtonHidden(key, !on)}
+          />
+        ))}
+        <Switch
+          label={t("bookmark.title")}
+          description={t("settings.bookmarkButtonNote")}
+          checked={bookmarkButton}
+          onChange={(on) => void setBookmarkButton(on)}
+        />
         <Switch
           label={t("settings.colorPicker")}
           description={t("settings.colorPickerNote")}
@@ -213,24 +227,8 @@ function FanButtonSwitches() {
           checked={techDetector}
           onChange={(on) => void setTechDetector(on)}
         />
-        <Switch
-          label={t("bookmark.title")}
-          description={t("settings.bookmarkButtonNote")}
-          checked={bookmarkButton}
-          onChange={(on) => void setBookmarkButton(on)}
-        />
       </Group>
-      <Group>
-        {FAN_BUTTON_KEYS.map((key) => (
-          <Switch
-            key={key}
-            label={t(FAN_BUTTON_LABELS[key])}
-            checked={!fanHidden?.includes(key)}
-            onChange={(on) => void setFanButtonHidden(key, !on)}
-          />
-        ))}
-      </Group>
-    </>
+    </Section>
   );
 }
 

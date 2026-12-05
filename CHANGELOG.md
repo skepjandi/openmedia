@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(settings): one titled section for the fan's switches
+
+**Area:** `feat(settings)`
+
+**Change:** Settings > Controls now groups the Bookmarks, Color picker and Technology detector switches with the new fan button switches under one *Floating button menu* title, with a note saying what the switches do (`settings.fanButtons`, `settings.fanButtonsNote`, machine-drafted in all locales). `docs/wiki/ui-design.md` updated.
+
 ### feat(fab): hide any fan button in Settings
 
 **Area:** `feat(fab)`

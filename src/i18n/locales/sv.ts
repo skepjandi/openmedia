@@ -351,6 +351,9 @@ export const sv: Messages = {
   "settings.backButton": "Flytande bakåtknapp",
   "settings.backButtonNote":
     "Alltid synlig. Stänger först Inställningar och andra vyer, och går sedan bakåt på sidan.",
+  "settings.fanButtons": "Den flytande knappens meny",
+  "settings.fanButtonsNote":
+    "Välj vilka knappar som visas när du håller in den flytande knappen. Inställningar finns alltid kvar.",
   "settings.colorPicker": "Färgväljare",
   "settings.colorPickerNote":
     "Lägger till en färgväljare på den flytande knappen. Tryck på den, dra cirkeln över en färg och godkänn för att läsa av den.",
