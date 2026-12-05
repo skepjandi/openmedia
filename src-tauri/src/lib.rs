@@ -109,8 +109,17 @@ pub fn run() {
             usage.retire_public_suffix_sites(&app.state::<library::Library>().favorite_hosts()?)?;
             app.manage(usage);
             app.manage(ai::agent::Agent::default());
+            app.manage(ai::collector_authoring::Proposals::default());
+            app.manage(ai::tabs::Grants::default());
+            let app_handle = app.handle().clone();
+            tauri::Listener::listen(app, "siteview:closed", move |event| {
+                if let Ok(session) = serde_json::from_str::<String>(event.payload()) {
+                    app_handle
+                        .state::<ai::tabs::Grants>()
+                        .close_session(&session);
+                }
+            });
             app.manage(ai::hub::Hubs::default());
-            app.manage(stores.chats);
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
             app.manage(entitlement::Entitlement::from_build());
             entitlement::start(app.handle());
@@ -271,7 +280,14 @@ pub fn run() {
             commands::set_ai_preview,
             commands::ai_prepare,
             commands::ai_send,
+            commands::collector_propose,
+            commands::collector_repair,
+            commands::collector_accept,
+            commands::collector_discard,
             commands::ai_accept,
+            commands::collector_tabs_list,
+            commands::collector_tabs_attach,
+            commands::collector_tabs_end,
             commands::ai_reject,
             commands::ai_hub_build,
             commands::ai_hub_accept,

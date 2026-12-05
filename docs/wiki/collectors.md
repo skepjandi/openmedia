@@ -94,10 +94,12 @@ The assistant today reads only the open tab. The selector adds more, with a bigg
 - Grants last for the chat session, are dropped when a tab closes and are never saved.
 - The selector is authoring context. A collector is bound to a URL pattern, never to a tab.
 
-**Implementation status:** the selector is not implemented. Rust currently has no cross-platform
-open-session cache: the boot state retains only the launch session, and the siteview plugin has no
-Rust-only session-list API shared by desktop and mobile. Do not build this from shell-owned events;
-the backend needs that native API before it can list or attach tabs safely.
+**Implementation status:** the native session-list API is exposed by `tauri-plugin-siteview`
+on desktop and mobile; `commands::collector_tabs_list` and `collector_tabs_attach` expose only
+sessions in the active profile. `ai::tabs::Grants` stores explicit per-chat selections in memory;
+the `siteview:closed` event drops a closed session, and `collector_tabs_end` drops a chat's grants.
+`ai_prepare` and collector proposal commands independently snapshot and redact each selected tab.
+This is backend support; no shell selector UI is implemented yet.
 
 ## Sharing and the library
 

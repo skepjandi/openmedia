@@ -12,6 +12,7 @@ pub mod prompt;
 pub mod provider;
 pub mod redact;
 pub mod snapshot;
+pub mod tabs;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

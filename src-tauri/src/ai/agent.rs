@@ -18,7 +18,7 @@ use super::{
     activity::{Activity, StepKind, StepStatus},
     inspect,
     patch::{self, Patch, PatchRule},
-    prompt::{self, EarlierTurn, Prompt, PromptInput, RepairNote, RuleFailure},
+    prompt::{self, AttachedTab, EarlierTurn, Prompt, PromptInput, RepairNote, RuleFailure},
     provider::ToolDefinition,
     redact,
     snapshot::{self, Snapshot},
@@ -291,6 +291,7 @@ pub struct Job {
     pub base: Option<Recipe>,
     pub option_states: BTreeMap<String, OptionValue>,
     pub earlier: Vec<EarlierTurn>,
+    pub attached_tabs: Vec<AttachedTab>,
     pub snapshot: Snapshot,
     pub patch: Option<Patch>,
     /// Names this job in the page it was prepared on; see [`ensure_same_page`].
@@ -357,6 +358,7 @@ pub struct PrepareInput<F: FnOnce(&str, &str) -> RecipeContext> {
     pub provider: ProviderConfig,
     /// The earlier requests of the chat this one continues; only the user's words and outcomes.
     pub earlier: Vec<EarlierTurn>,
+    pub attached_tabs: Vec<AttachedTab>,
     /// Given the page's host and path.
     pub context: F,
 }
@@ -381,6 +383,7 @@ fn build_prompt(
         recipe: job.base.as_ref(),
         option_states: &job.option_states,
         snapshot,
+        attached_tabs: &job.attached_tabs,
         playbook: prompt::site_section(&snapshot.host),
         repair,
         earlier: &job.earlier,
@@ -413,6 +416,7 @@ pub fn prepare<F: FnOnce(&str, &str) -> RecipeContext>(
         base: context.base,
         option_states: context.option_states,
         earlier: input.earlier,
+        attached_tabs: input.attached_tabs,
         snapshot,
         patch: None,
         page_token,
@@ -925,6 +929,7 @@ mod tests {
             request: "hide the promo".into(),
             provider: provider(),
             earlier: Vec::new(),
+            attached_tabs: Vec::new(),
             context: move |_: &str, _: &str| RecipeContext {
                 base,
                 option_states: BTreeMap::new(),

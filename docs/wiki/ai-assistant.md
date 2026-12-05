@@ -257,14 +257,19 @@ contains the validated collector, contacted hosts, script code with the same sca
 recipe-script previews, and extracted readings. `accept(preview, collectors, pro)` saves the local
 collector and enables it. Nothing is saved by proposal.
 
-The core validation/test-run functions exist, but provider command wiring, repair proposals, and
-shell preview/accept UI are not implemented yet. The collector system prompt contract is in
-`ai::collector_authoring::system_prompt`.
+The shell commands `collector_propose`, `collector_repair`, `collector_accept` and
+`collector_discard` wire the provider, test-run preview and accept lifecycle. Repair is limited to
+broken local collectors and asks for the same collector id. `collector_propose` and
+`collector_repair` take an optional `chatId`; proposals remain in Rust memory until accepted or
+discarded. The shell preview/accept UI is not implemented yet. The collector system prompt
+contract is in `ai::collector_authoring::system_prompt`.
 
 ## Attached tabs
 
-The tab-selector backend is not implemented. Rust lacks a cross-platform cache/API that lists
-currently open native site sessions; the boot state retains only the launch session. The app must
-not treat shell-owned session events as authoritative. A Rust-only native session-list API is
-required before tabs can be listed, attached for a chat, snapshotted independently, or dropped
-when closed. Existing recipe requests therefore remain scoped to the current tab.
+`collector_tabs_list` returns native site sessions in the active profile;
+`collector_tabs_attach(chatId, sessionIds)` grants explicit, read-only attachment for that chat.
+`collector_tabs_end(chatId)` clears its grants, and `siteview:closed` drops grants for a closed
+session. `ai_prepare` carries an optional `chatId`; collector proposals do too. The current tab
+remains the default, and each attached tab gets an independent redacted snapshot included in the
+request preview. Snapshot content is untrusted and cannot add attachments. Grants are in-memory
+only; no shell selector UI is implemented yet.
