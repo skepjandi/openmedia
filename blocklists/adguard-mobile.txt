@@ -594,7 +594,6 @@
 ||ssp.otm-r.com^
 ||networksdk.ssacdn.com^
 ||ms*.applvn.com^
-||tapsell.ir^
 ||jioads.akamaized.net^
 ||ajdivotdelbloab24.jio.com^
 ||adxcorp.kr^
@@ -2737,8 +2736,6 @@ jmty.jp##li.p-articles-list-item:has(> .c-ad-rectangle)
 jmty.jp##.c-ad-rectangle__indeed
 oricon.co.jp##.block-recommend-list > ul > li.item:has(> a[href^="https://www.oricon.co.jp/pj/"] > div > div > p.text-s:contains(（PR）))
 automaton-media.com##.cd-bk
-zoomit.ir##.w-full[class*="hidden"][class*="empty"]
-zoomit.ir##div[class^="AdvertisingStickyMobile"]
 dic.pixiv.net##div[class="h-\[100px\]"]
 dic.pixiv.net##div[class="h-\[50px\]"]
 dic.pixiv.net##div.h-\[250px\]:has(> div[style^="display: block;"] > iframe[data-uid])
