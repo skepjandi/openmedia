@@ -10,10 +10,11 @@ pub mod bundled;
 pub mod commands;
 mod extract;
 mod fetch;
+mod outputs;
 mod page;
 pub mod schema;
+mod sinks;
 mod store;
-mod outputs;
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -25,7 +26,7 @@ use serde::Serialize;
 
 pub use extract::Reading;
 use schema::{Collector, Locate, Source, Trust};
-pub use store::{Latest, Row, Sample, State};
+pub use store::{Latest, OutboxRow, Row, Sample, SinkConfig, SinkState, State};
 
 use crate::error::{Error, Result};
 use bundled::Channel;
@@ -40,18 +41,47 @@ const SAME_HOST_GAP: Duration = Duration::from_secs(2);
 pub fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX))
+        .map_or(0, |elapsed| {
+            i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX)
+        })
 }
 
 /// What a collector run needs from the outside world.
 pub trait Runtime: Sync {
     fn http(&self, url: &str) -> impl Future<Output = Result<String>> + Send;
-    /// Loads the page of a `page` collector in its profile and returns one raw string per
-    /// `extract` entry, in order, `None` where the element is missing.
+    /// Loads the page of a `page` collector and returns one raw string per extraction entry.
     fn page(
         &self,
         collector: &Collector,
     ) -> impl Future<Output = Result<Vec<Option<String>>>> + Send;
+    async fn sink_secret(&self, _id: uuid::Uuid) -> Result<zeroize::Zeroizing<String>> {
+        Err(Error::Collector("sink credentials are unavailable".into()))
+    }
+    async fn sink_send(&self, _sink: &SinkState, _rows: &[OutboxRow], _secret: &str) -> Result<()> {
+        Err(Error::Collector("sink delivery is unavailable".into()))
+    }
+    async fn sink_test(&self, _sink: &SinkConfig, _secret: &str) -> Result<()> {
+        Err(Error::Collector(
+            "sink connection test is unavailable".into(),
+        ))
+    }
+}
+
+impl<T: Runtime> sinks::Transport for T {
+    async fn secret(&self, id: uuid::Uuid) -> Result<zeroize::Zeroizing<String>> {
+        self.sink_secret(id).await
+    }
+    async fn send(
+        &self,
+        sink: &store::SinkState,
+        rows: &[store::OutboxRow],
+        secret: &str,
+    ) -> Result<()> {
+        self.sink_send(sink, rows, secret).await
+    }
+    async fn test(&self, sink: &store::SinkConfig, secret: &str) -> Result<()> {
+        self.sink_test(sink, secret).await
+    }
 }
 
 /// Where a collector came from.
@@ -138,7 +168,10 @@ impl Collectors {
     /// A collector by id: a bundled one, else one the user's assistant wrote.
     pub fn collector(&self, id: &str) -> Result<Option<(Collector, Origin)>> {
         if let Some(bundled) = bundled::find(id) {
-            return Ok(Some((bundled.collector.clone(), Origin::Bundled(bundled.channel))));
+            return Ok(Some((
+                bundled.collector.clone(),
+                Origin::Bundled(bundled.channel),
+            )));
         }
         let Some(text) = self.store().local(id)? else {
             return Ok(None);
@@ -178,7 +211,13 @@ impl Collectors {
             .collect()
     }
 
-    fn item_of(&self, collector: Collector, origin: Origin, state: State, pro: bool) -> Result<Item> {
+    fn item_of(
+        &self,
+        collector: Collector,
+        origin: Origin,
+        state: State,
+        pro: bool,
+    ) -> Result<Item> {
         let latest = self.store().latest(&collector.id)?;
         let source = match collector.source {
             Source::Http { .. } => "http",
@@ -189,7 +228,10 @@ impl Collectors {
             .iter()
             .map(|extract| Field {
                 name: extract.name.clone(),
-                label: extract.label.clone().unwrap_or_else(|| extract.name.clone()),
+                label: extract
+                    .label
+                    .clone()
+                    .unwrap_or_else(|| extract.name.clone()),
                 unit: extract.unit.clone(),
                 sensitive: extract.sensitive,
             })
@@ -249,7 +291,6 @@ impl Collectors {
         self.store().clear_history(id)
     }
 
-
     pub fn rows_without_sensitive(&self, id: &str, include_sensitive: bool) -> Result<Vec<Row>> {
         outputs::rows_without_sensitive(self, id, include_sensitive)
     }
@@ -264,7 +305,9 @@ impl Collectors {
             return Err(Error::ProRequired);
         }
         if !collector.id.starts_with(schema::LOCAL_ID_PREFIX) {
-            return Err(Error::Collector("a local collector id starts with local.".into()));
+            return Err(Error::Collector(
+                "a local collector id starts with local.".into(),
+            ));
         }
         collector.validate(Trust::Reviewed)?;
         self.store()
@@ -273,7 +316,9 @@ impl Collectors {
 
     pub fn remove_local(&self, id: &str) -> Result<()> {
         if !id.starts_with(schema::LOCAL_ID_PREFIX) {
-            return Err(Error::Collector("only a local collector can be removed".into()));
+            return Err(Error::Collector(
+                "only a local collector can be removed".into(),
+            ));
         }
         self.store().remove_local(id)
     }
@@ -287,6 +332,48 @@ impl Collectors {
         self.store().set_show_on_page(id, show)
     }
 
+    pub fn sinks(&self) -> Result<Vec<store::SinkState>> {
+        self.store().sinks()
+    }
+
+    pub fn validate_sink_config(&self, config: &SinkConfig) -> Result<()> {
+        let (collector, _) = self.known(&config.collector_id)?;
+        sinks::validate_config(config)?;
+        if config.fields.iter().any(|field| {
+            !collector
+                .extract
+                .iter()
+                .any(|extract| extract.name == *field)
+        }) {
+            return Err(Error::Collector(
+                "sink field selection contains an unknown field".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn save_sink(&self, config: &SinkConfig, secret_id: uuid::Uuid) -> Result<()> {
+        self.validate_sink_config(config)?;
+        self.store().save_sink(config, secret_id)
+    }
+
+    pub fn sink_secret(&self, id: uuid::Uuid) -> Result<Option<uuid::Uuid>> {
+        self.store().sink_secret(id)
+    }
+
+    pub fn delete_sink(&self, id: uuid::Uuid) -> Result<Option<uuid::Uuid>> {
+        self.store().delete_sink(id)
+    }
+
+    pub async fn test_sink<R: Runtime>(
+        &self,
+        config: &store::SinkConfig,
+        secret: &str,
+        runtime: &R,
+    ) -> Result<()> {
+        runtime.sink_test(config, secret).await
+    }
+
     /// Runs one collector now, whatever its schedule says.
     pub async fn run<R: Runtime>(&self, id: &str, runtime: &R, pro: bool, now: i64) -> Result<()> {
         let (collector, origin) = self.known(id)?;
@@ -296,12 +383,12 @@ impl Collectors {
         self.run_collector(&collector, runtime, now).await
     }
 
-    /// Runs every collector that is due, one after the other, and returns their ids. A tick that
-    /// finds another one running does nothing.
+    /// Runs due collectors once and delivers pending output on every tick.
     pub async fn tick<R: Runtime>(&self, runtime: &R, pro: bool, now: i64) -> Result<Vec<String>> {
         let Ok(_guard) = self.ticking.try_lock() else {
             return Ok(Vec::new());
         };
+        self.deliver_sinks(runtime, now).await?;
         let due = self.store().due(now)?;
         let mut ran = Vec::new();
         let mut last_host: Option<String> = None;
@@ -317,25 +404,60 @@ impl Collectors {
                 tokio::time::sleep(SAME_HOST_GAP).await;
             }
             last_host = hosts.into_iter().next();
-            // A failed run is recorded against the collector; the tick goes on to the next one.
             let _ = self.run_collector(&collector, runtime, now).await;
             ran.push(id);
         }
         Ok(ran)
     }
 
-    async fn run_collector<R: Runtime>(&self, collector: &Collector, runtime: &R, now: i64) -> Result<()> {
+    async fn run_collector<R: Runtime>(
+        &self,
+        collector: &Collector,
+        runtime: &R,
+        now: i64,
+    ) -> Result<()> {
         let every = collector.schedule.every_minutes;
         match self.read(collector, runtime).await {
-            Ok(readings) => self
-                .store()
-                .record(&collector.id, &readings, now, every, &collector.retention),
+            Ok(readings) => {
+                self.store()
+                    .record(&collector.id, &readings, now, every, &collector.retention)?;
+                let sensitive: Vec<String> = collector
+                    .extract
+                    .iter()
+                    .filter(|field| field.sensitive)
+                    .map(|field| field.name.clone())
+                    .collect();
+                self.store()
+                    .enqueue(&collector.id, &readings, &sensitive, now)?;
+                self.deliver_sinks(runtime, now).await
+            }
             Err(error) => {
                 self.store()
                     .record_failure(&collector.id, &error.to_string(), now, every)?;
                 Err(error)
             }
         }
+    }
+
+    async fn deliver_sinks<R: Runtime>(&self, runtime: &R, now: i64) -> Result<()> {
+        let sinks = self.store().sinks()?;
+        for sink in sinks
+            .into_iter()
+            .filter(|sink| sink.enabled && sink.retry_at <= now)
+        {
+            let rows = self.store().outbox(sink.config.id, sinks::OUTBOX_BATCH)?;
+            if rows.is_empty() {
+                continue;
+            }
+            if sinks::deliver_one(&sink, &rows, runtime).await.is_ok() {
+                self.store()
+                    .outbox_success(sink.config.id, rows.last().map_or(0, |row| row.sequence))?;
+            } else {
+                self.store()
+                    .outbox_failure(sink.config.id, now, "Sink delivery failed")?;
+            }
+        }
+        Ok(())
     }
 
     async fn read<R: Runtime>(&self, collector: &Collector, runtime: &R) -> Result<Vec<Reading>> {
@@ -407,13 +529,25 @@ mod tests {
     async fn a_tick_runs_only_what_is_due_and_stores_the_values() {
         let collectors = collectors();
         let fake = Fake::ok(BODY);
-        assert!(collectors.tick(&fake, true, 1_000).await.unwrap().is_empty());
+        assert!(
+            collectors
+                .tick(&fake, true, 1_000)
+                .await
+                .unwrap()
+                .is_empty()
+        );
         collectors.set_enabled(BTC, true, true, 1_000).unwrap();
         assert_eq!(collectors.tick(&fake, true, 1_000).await.unwrap(), [BTC]);
         let latest = collectors.items(true).unwrap();
         let item = latest.iter().find(|item| item.id == BTC).unwrap();
         assert_eq!(item.latest.len(), 3);
-        assert!(collectors.tick(&fake, true, 1_100).await.unwrap().is_empty());
+        assert!(
+            collectors
+                .tick(&fake, true, 1_100)
+                .await
+                .unwrap()
+                .is_empty()
+        );
         assert_eq!(fake.calls.lock().unwrap().len(), 1);
         let later = 1_000 + 15 * 60;
         assert_eq!(collectors.tick(&fake, true, later).await.unwrap(), [BTC]);
@@ -433,10 +567,19 @@ mod tests {
         let state = collectors.state(BTC).unwrap();
         assert!(state.paused);
         assert!(state.last_error.is_some());
-        assert!(collectors.tick(&fake, true, at + 10_000).await.unwrap().is_empty());
+        assert!(
+            collectors
+                .tick(&fake, true, at + 10_000)
+                .await
+                .unwrap()
+                .is_empty()
+        );
         collectors.resume(BTC, at + 10_000).unwrap();
         *fake.body.lock().unwrap() = Ok(BODY.to_owned());
-        assert_eq!(collectors.tick(&fake, true, at + 10_000).await.unwrap(), [BTC]);
+        assert_eq!(
+            collectors.tick(&fake, true, at + 10_000).await.unwrap(),
+            [BTC]
+        );
         assert_eq!(collectors.state(BTC).unwrap().failures, 0);
     }
 
@@ -475,15 +618,31 @@ mod tests {
     async fn local_collectors_need_pro_to_be_saved_enabled_and_run() {
         let collectors = collectors();
         let mine = local("local.mine");
-        assert!(matches!(collectors.save_local(&mine, false), Err(Error::ProRequired)));
+        assert!(matches!(
+            collectors.save_local(&mine, false),
+            Err(Error::ProRequired)
+        ));
         collectors.save_local(&mine, true).unwrap();
-        assert!(collectors.set_enabled("local.mine", true, false, 0).is_err());
+        assert!(
+            collectors
+                .set_enabled("local.mine", true, false, 0)
+                .is_err()
+        );
         collectors.set_enabled("local.mine", true, true, 0).unwrap();
         let fake = Fake::ok(r#"{"v": 4}"#);
         assert!(collectors.tick(&fake, false, 0).await.unwrap().is_empty());
-        assert_eq!(collectors.tick(&fake, true, 0).await.unwrap(), ["local.mine"]);
+        assert_eq!(
+            collectors.tick(&fake, true, 0).await.unwrap(),
+            ["local.mine"]
+        );
         let items = collectors.items(false).unwrap();
-        assert!(!items.iter().find(|i| i.id == "local.mine").unwrap().available);
+        assert!(
+            !items
+                .iter()
+                .find(|i| i.id == "local.mine")
+                .unwrap()
+                .available
+        );
         collectors.remove_local("local.mine").unwrap();
         assert!(collectors.collector("local.mine").unwrap().is_none());
         assert!(collectors.remove_local(BTC).is_err());

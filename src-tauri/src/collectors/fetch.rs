@@ -40,7 +40,10 @@ pub async fn get(url: &str) -> Result<String> {
         .map_err(|error| Error::Collector(format!("the network client failed: {error}")))?;
     let mut response = client
         .get(url)
-        .header(header::ACCEPT, "application/json, text/plain;q=0.9, */*;q=0.1")
+        .header(
+            header::ACCEPT,
+            "application/json, text/plain;q=0.9, */*;q=0.1",
+        )
         .send()
         .await
         .map_err(|_| failure("the address could not be reached"))?;

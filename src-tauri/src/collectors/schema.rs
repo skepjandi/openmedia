@@ -395,7 +395,8 @@ impl Collector {
             return Err(invalid("the summary or author has unsafe text".into()));
         }
         if let Some(homepage) = &meta.homepage {
-            let parsed = Url::parse(homepage).map_err(|_| invalid("homepage is not a URL".into()))?;
+            let parsed =
+                Url::parse(homepage).map_err(|_| invalid("homepage is not a URL".into()))?;
             if parsed.scheme() != "https" || homepage.len() > MAX_URL_CHARS {
                 return Err(invalid("the homepage is an HTTPS address".into()));
             }
@@ -670,7 +671,10 @@ mod tests {
                 r#"{"kind": "number", "min": 0}"#,
                 &format!(r#"{{"kind": "regex", "pattern": {pattern:?}, "group": 2}}"#),
             );
-            assert!(Collector::parse(&text, Trust::Reviewed).is_err(), "{pattern}");
+            assert!(
+                Collector::parse(&text, Trust::Reviewed).is_err(),
+                "{pattern}"
+            );
         }
     }
 }

@@ -7,5 +7,7 @@ use super::schema::Collector;
 use crate::error::{Error, Result};
 
 pub async fn read(_app: &AppHandle, _collector: &Collector) -> Result<Vec<Option<String>>> {
-    Err(Error::Collector("page collectors are not available yet".into()))
+    Err(Error::Collector(
+        "page collectors are not available yet".into(),
+    ))
 }

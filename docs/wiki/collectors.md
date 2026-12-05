@@ -100,7 +100,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 
 ## Invariant amendments (to land with the code, in `AGENTS.md` and `security.md`)
 
-- **Invariant 1:** new network destinations, only while a collector the user enabled is due: the host of each enabled `http` collector (HTTPS GET, cookie-free, no identifiers), plus the pages of `page` collectors, which are sites the user already chose. Pro sinks send only to an address the user entered.
+- **Invariant 1:** enabled `http` collectors contact their source host with HTTPS GET; page collectors load only the user's configured pages. Pro sinks contact the user-configured HTTPS POST endpoint or a PostgreSQL/MySQL host with TLS, and send only selected fields from enabled collectors.
 - **Invariant 7:** a scheduled read the user enabled is not unasked automation; collectors still cannot click, navigate or submit.
 - **Invariant 3:** collected data is reachable from a site webview only through an injected widget under the same-host rule above.
 - **Invariant 2:** sink credentials live in the OS secure store, read in Rust only.
@@ -115,7 +115,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 3 | Page collectors | Off-screen webview in the siteview plugin (desktop child webview, iOS and Android native), extractor script, `wait_for`, profile binding | Run on at least three unrelated sites per platform, plus a site that lacks the element (collector fails cleanly) |
 | 4 | Assistant authoring (Pro) | Proposal flow with a test run and extracted-value preview, local collectors, repair proposals | Validator rejects every untrusted-output case; nothing runs before accept |
 | 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | Test with a hostile tab trying to read a second one |
-| 6 | Pro outputs | CSV/JSON export through `collectors_export` (`collectors/commands.rs`, `collectors/outputs.rs`); HTTPS POST and database sinks remain planned | Export omits sensitive fields by default and neutralizes spreadsheet formulas in text values |
+| 6 | Pro outputs | `collectors_export` returns CSV/JSON; `collector_sinks_list`, `collector_sink_save`, `collector_sink_delete`, and `collector_sink_test` manage HTTPS POST, PostgreSQL, and MySQL sinks. `collectors/store.rs` schema v2 persists non-secret sink config and an outbox; delivery retries with backoff and drops oldest rows after 10,000, recording the count. PostgreSQL and MySQL use SQLx with rustls on desktop; mobile supports HTTPS only. | Sensitive fields are excluded unless explicitly included; DB table identifiers are validated and values are parameter-bound; credentials stay in `SecretStore`. |
 | 7 | Injected widgets | Same-host rule, `sensitive` flag, shadow-DOM render for style isolation, literals at document start | A widget shows only authorized, non-sensitive same-host values; a `sensitive` value is never rendered; a cross-host value renders only after the confirmation naming the site. Values rendered in a page are disclosed to it by design, so there is no test that the page cannot read them |
 | 8 | Community path | Collector schema in the Worker, `collectors/community/`, contributor docs, CI | A shared collector becomes a reviewable pull request |
 
