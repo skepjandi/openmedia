@@ -8,11 +8,11 @@
 
 pub mod bundled;
 pub mod commands;
+pub mod dashboard;
 mod extract;
 mod fetch;
 mod outputs;
 mod page;
-pub mod dashboard;
 pub mod schema;
 mod sinks;
 mod store;
@@ -332,7 +332,9 @@ impl Collectors {
 
     pub fn dashboard_delete_local(&self, id: &str) -> Result<()> {
         if !id.starts_with("local.") {
-            return Err(Error::Collector("only local dashboards can be deleted".into()));
+            return Err(Error::Collector(
+                "only local dashboards can be deleted".into(),
+            ));
         }
         self.store().dashboard_delete_local(id)
     }
@@ -349,9 +351,20 @@ impl Collectors {
             .extract
             .iter()
             .filter(|field| !field.sensitive)
-            .map(|field| Ok((field.name.clone(), self.store().history(id, &field.name, 500)?)))
+            .map(|field| {
+                Ok((
+                    field.name.clone(),
+                    self.store().history(id, &field.name, 500)?,
+                ))
+            })
             .collect::<Result<HashMap<_, _>>>()?;
-        Ok(Some((collector, origin, state.enabled, state.failures > 0 || state.paused, samples)))
+        Ok(Some((
+            collector,
+            origin,
+            state.enabled,
+            state.failures > 0 || state.paused,
+            samples,
+        )))
     }
 
     pub fn clear_history(&self, id: &str) -> Result<()> {

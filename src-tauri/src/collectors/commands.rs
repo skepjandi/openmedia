@@ -96,12 +96,17 @@ pub fn start(app: &AppHandle) {
 }
 
 #[tauri::command]
-pub fn dashboards_list(collectors: State<'_, Collectors>) -> Result<Vec<super::dashboard::LibraryItem>> {
+pub fn dashboards_list(
+    collectors: State<'_, Collectors>,
+) -> Result<Vec<super::dashboard::LibraryItem>> {
     super::dashboard::list(&collectors)
 }
 
 #[tauri::command]
-pub fn dashboard_render(collectors: State<'_, Collectors>, id: String) -> Result<super::dashboard::RenderResult> {
+pub fn dashboard_render(
+    collectors: State<'_, Collectors>,
+    id: String,
+) -> Result<super::dashboard::RenderResult> {
     super::dashboard::render(&collectors, &id, now())
 }
 

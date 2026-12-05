@@ -36,8 +36,9 @@ pub enum Origin {
 
 impl Dashboard {
     pub fn parse(json: &str) -> crate::error::Result<Self> {
-        let dashboard: Self = serde_json::from_str(json)
-            .map_err(|error| crate::error::Error::Collector(format!("invalid dashboard: {error}")))?;
+        let dashboard: Self = serde_json::from_str(json).map_err(|error| {
+            crate::error::Error::Collector(format!("invalid dashboard: {error}"))
+        })?;
         super::validate::validate(&dashboard)?;
         Ok(dashboard)
     }

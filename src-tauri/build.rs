@@ -94,11 +94,17 @@ fn embed_dashboards() {
             .flatten()
             .flatten()
             .map(|entry| entry.path())
-            .filter(|path| path.extension().is_some_and(|extension| extension == "json"))
+            .filter(|path| {
+                path.extension()
+                    .is_some_and(|extension| extension == "json")
+            })
             .collect();
         files.sort();
         for path in files {
-            let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+            let name = path
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default();
             let absolute = fs::canonicalize(&path).unwrap_or(path);
             entries.push_str(&format!(
                 "    File {{ origin: Origin::{channel}, name: {name:?}, text: include_str!({:?}) }},\n",

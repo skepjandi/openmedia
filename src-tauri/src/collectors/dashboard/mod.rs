@@ -3,7 +3,6 @@ pub mod render;
 pub mod schema;
 pub mod validate;
 
-
 use render::CollectorView;
 use schema::{Dashboard, Origin};
 
@@ -29,40 +28,70 @@ pub struct RenderResult {
 }
 
 pub fn list(collectors: &Collectors) -> Result<Vec<LibraryItem>> {
-    let mut items: Vec<LibraryItem> = bundled::all().iter().map(|item| LibraryItem {
-        id: item.dashboard.id.clone(), name: item.dashboard.name.clone(), summary: item.dashboard.meta.summary.clone(),
-        origin: match item.origin { Origin::Official => "official", Origin::Community => "community", Origin::Local => "local" },
-        collectors: item.dashboard.collectors.clone(),
-    }).collect();
+    let mut items: Vec<LibraryItem> = bundled::all()
+        .iter()
+        .map(|item| LibraryItem {
+            id: item.dashboard.id.clone(),
+            name: item.dashboard.name.clone(),
+            summary: item.dashboard.meta.summary.clone(),
+            origin: match item.origin {
+                Origin::Official => "official",
+                Origin::Community => "community",
+                Origin::Local => "local",
+            },
+            collectors: item.dashboard.collectors.clone(),
+        })
+        .collect();
     for dashboard in collectors.dashboard_locals()? {
-        items.push(LibraryItem { id: dashboard.id, name: dashboard.name, summary: dashboard.meta.summary,
-            origin: "local", collectors: dashboard.collectors });
+        items.push(LibraryItem {
+            id: dashboard.id,
+            name: dashboard.name,
+            summary: dashboard.meta.summary,
+            origin: "local",
+            collectors: dashboard.collectors,
+        });
     }
     Ok(items)
 }
 
 pub fn render(collectors: &Collectors, id: &str, now: i64) -> Result<RenderResult> {
-    let dashboard = find(collectors, id)?.ok_or_else(|| Error::Collector("no such dashboard".into()))?;
+    let dashboard =
+        find(collectors, id)?.ok_or_else(|| Error::Collector("no such dashboard".into()))?;
     let mut missing = Vec::new();
     let mut view = Vec::new();
     for collector_id in &dashboard.collectors {
         match collectors.dashboard_view(collector_id)? {
             Some((item, origin, enabled, failed, samples)) => {
                 let _ = origin;
-                view.push(CollectorView { collector: item, enabled, failed, samples });
-                if !enabled { missing.push(collector_id.clone()); }
+                view.push(CollectorView {
+                    collector: item,
+                    enabled,
+                    failed,
+                    samples,
+                });
+                if !enabled {
+                    missing.push(collector_id.clone());
+                }
             }
             None => missing.push(collector_id.clone()),
         }
     }
     let html = render::render(&dashboard, &view, now).html;
-    Ok(RenderResult { html, collectors: dashboard.collectors, missing })
+    Ok(RenderResult {
+        html,
+        collectors: dashboard.collectors,
+        missing,
+    })
 }
 
 pub fn save_local(collectors: &Collectors, dashboard: Dashboard, pro: bool) -> Result<()> {
-    if !pro { return Err(Error::Collector("local dashboards require Pro".into())); }
+    if !pro {
+        return Err(Error::Collector("local dashboards require Pro".into()));
+    }
     validate::validate(&dashboard)?;
-    if !dashboard.id.starts_with("local.") { return Err(Error::Collector("local dashboard id required".into())); }
+    if !dashboard.id.starts_with("local.") {
+        return Err(Error::Collector("local dashboard id required".into()));
+    }
     let json = serde_json::to_string(&dashboard)?;
     collectors.dashboard_save_local(&dashboard.id, &json)
 }
@@ -72,16 +101,27 @@ pub fn delete_local(collectors: &Collectors, id: &str) -> Result<()> {
 }
 
 pub fn duplicate(collectors: &Collectors, id: &str, pro: bool) -> Result<Dashboard> {
-    if !pro { return Err(Error::Collector("local dashboards require Pro".into())); }
-    let mut dashboard = find(collectors, id)?.ok_or_else(|| Error::Collector("no such dashboard".into()))?;
-    let slug = dashboard.id.rsplit('.').next().unwrap_or("dashboard").to_owned();
+    if !pro {
+        return Err(Error::Collector("local dashboards require Pro".into()));
+    }
+    let mut dashboard =
+        find(collectors, id)?.ok_or_else(|| Error::Collector("no such dashboard".into()))?;
+    let slug = dashboard
+        .id
+        .rsplit('.')
+        .next()
+        .unwrap_or("dashboard")
+        .to_owned();
     dashboard.id = format!("local.{slug}");
     dashboard.name = format!("{} copy", dashboard.name);
     if collectors.dashboard_local(&dashboard.id)?.is_some() {
         let mut suffix = 2;
         loop {
             let candidate = format!("local.{slug}-{suffix}");
-            if collectors.dashboard_local(&candidate)?.is_none() { dashboard.id = candidate; break; }
+            if collectors.dashboard_local(&candidate)?.is_none() {
+                dashboard.id = candidate;
+                break;
+            }
             suffix += 1;
         }
     }
@@ -90,7 +130,8 @@ pub fn duplicate(collectors: &Collectors, id: &str, pro: bool) -> Result<Dashboa
 }
 
 fn find(collectors: &Collectors, id: &str) -> Result<Option<Dashboard>> {
-    if let Some(item) = bundled::find(id) { return Ok(Some(item.dashboard.clone())); }
+    if let Some(item) = bundled::find(id) {
+        return Ok(Some(item.dashboard.clone()));
+    }
     collectors.dashboard_local(id)
 }
-

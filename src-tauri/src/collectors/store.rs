@@ -527,7 +527,9 @@ impl Store {
 
     pub fn dashboard_local(&self, id: &str) -> Result<Option<String>> {
         self.connection()
-            .query_row("SELECT json FROM dashboards WHERE id = ?1", [id], |row| row.get(0))
+            .query_row("SELECT json FROM dashboards WHERE id = ?1", [id], |row| {
+                row.get(0)
+            })
             .optional()
             .map_err(sql)
     }
