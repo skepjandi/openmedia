@@ -251,7 +251,7 @@ mod tests {
     #[test]
     fn page_readings_need_every_value_present() {
         let text = r#"{"schema":1,"id":"local.p","name":"P","version":"1.0.0",
-            "source":{"kind":"page","match":["https://shop.example.com/*"]},
+            "source":{"kind":"page","match":["https://shop.example.com/*"],"url":"https://shop.example.com/item"},
             "extract":[{"name":"price","from":{"kind":"css","css":".p"},"parse":{"kind":"number"}}],
             "schedule":{"everyMinutes":60}}"#;
         let collector = Collector::parse(text, Trust::Untrusted).unwrap();

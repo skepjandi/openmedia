@@ -66,6 +66,9 @@ pub enum Source {
     Page {
         #[serde(rename = "match")]
         matches: Vec<String>,
+        /// A concrete address to load. Required because patterns may contain wildcards.
+        #[serde(default)]
+        url: Option<String>,
         #[serde(default)]
         wait_for: Option<String>,
         #[serde(default = "default_timeout")]
@@ -276,6 +279,7 @@ impl Collector {
             Source::Http { url, .. } => validate_public_url(url),
             Source::Page {
                 matches,
+                url,
                 wait_for,
                 timeout_ms,
             } => {
@@ -289,6 +293,20 @@ impl Collector {
                         return Err(invalid(format!("match pattern is not HTTPS: {pattern}")));
                     }
                     Matcher::parse(pattern)?;
+                }
+                let url = url
+                    .as_deref()
+                    .ok_or_else(|| invalid("a page collector needs a concrete HTTPS url".into()))?;
+                validate_public_url(url)?;
+                let parsed_url = Url::parse(url)
+                    .map_err(|_| invalid("page collector url is not a URL".into()))?;
+                if !matches.iter().any(|pattern| {
+                    Matcher::parse(pattern)
+                        .is_ok_and(|matcher| matcher.matches(&parsed_url))
+                }) {
+                    return Err(invalid(
+                        "the page collector url must be covered by a match pattern".into(),
+                    ));
                 }
                 if let Some(selector) = wait_for {
                     validate_selector(selector)?;
@@ -584,7 +602,7 @@ mod tests {
         format!(
             r#"{{
             "schema": 1, "id": "local.shop", "name": "Shop", "version": "1.0.0",
-            "source": {{"kind": "page", "match": ["https://shop.example.com/item/*"], "waitFor": ".price"}},
+            "source": {{"kind": "page", "match": ["https://shop.example.com/item/*"], "url": "https://shop.example.com/item/widget", "waitFor": ".price"}},
             "extract": [{{"name": "price", "from": {code}, "parse": {{"kind": "number"}}}}],
             "schedule": {{"everyMinutes": 60}}
         }}"#
@@ -655,6 +673,25 @@ mod tests {
         assert!(Collector::parse(&page(escaping), Trust::Reviewed).is_err());
     }
 
+
+    #[test]
+    fn page_url_is_required_public_https_and_covered_by_a_match() {
+        let valid = page(r#"{"kind": "css", "css": ".price"}"#);
+        assert!(Collector::parse(&valid, Trust::Untrusted).is_ok());
+        for url in [
+            "http://shop.example.com/item/widget",
+            "https://127.0.0.1/item/widget",
+            "https://other.example.com/item/widget",
+        ] {
+            let invalid = valid.replace("https://shop.example.com/item/widget", url);
+            assert!(Collector::parse(&invalid, Trust::Untrusted).is_err(), "{url}");
+        }
+        let missing = valid.replace(
+            r#", "url": "https://shop.example.com/item/widget""#,
+            "",
+        );
+        assert!(Collector::parse(&missing, Trust::Untrusted).is_err());
+    }
     #[test]
     fn a_page_collector_reads_with_a_selector_and_an_attribute() {
         let css = r#"{"kind": "css", "css": ".price", "attr": "content"}"#;

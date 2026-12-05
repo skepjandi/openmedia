@@ -274,6 +274,7 @@ fn within(frame: Rect, rect: Rect) -> Rect {
 
 struct Inner<R: Runtime> {
     app: AppHandle<R>,
+    backgrounds: Mutex<HashMap<String, Webview<R>>>,
     state: Mutex<State<R>>,
     labels: AtomicU64,
     /// Held from deciding a media step to finishing it, so a pause and a resume decided in that
@@ -328,6 +329,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
             backdrop_until: None,
             overlay: false,
         }),
+        backgrounds: Mutex::new(HashMap::new()),
         labels: AtomicU64::new(0),
         media_gate: Mutex::new(()),
         sync_gate: Mutex::new(()),
@@ -1841,6 +1843,112 @@ impl<R: Runtime> Siteview<R> {
         let json: String =
             serde_json::from_str(&answer).map_err(|_| Error::BridgeMessageInvalid)?;
         check_evaluate_result(json)
+    }
+
+    pub fn list_sessions(&self) -> Vec<SessionInfo> {
+        let state = self.inner.state();
+        let mut sessions: Vec<_> = state
+            .sessions
+            .iter()
+            .filter_map(|(id, session)| {
+                let url = session
+                    .reported
+                    .as_ref()
+                    .and_then(|reported| reported.page.url.clone())
+                    .unwrap_or_else(|| session.opened_url.clone());
+                let host = Url::parse(&url)
+                    .ok()
+                    .and_then(|parsed| parsed.host_str().map(str::to_owned))?;
+                Some(SessionInfo {
+                    session: id.clone(),
+                    url,
+                    host,
+                    title: session
+                        .reported
+                        .as_ref()
+                        .and_then(|reported| reported.page.title.clone()),
+                    profile: session.profile.to_string(),
+                    active: state.active.as_deref() == Some(id),
+                    background: false,
+                })
+            })
+            .collect();
+        sessions.sort_by(|left, right| left.session.cmp(&right.session));
+        sessions
+    }
+
+    /// Creates a temporary hidden webview in the supplied profile's store. It has no recipe
+    /// script, bridge, active-session state, or layout entry.
+    pub fn open_background(&self, request: BackgroundRequest) -> Result<String> {
+        let session = uuid::Uuid::new_v4().to_string();
+        let profile = parse_profile_id(&request.profile)?;
+        let url = parse_web_url(&request.url)?;
+        if !(1_000..=30_000).contains(&request.timeout_ms) {
+            return Err(Error::InvalidBackgroundTimeout);
+        }
+        let mut backgrounds = self
+            .inner
+            .backgrounds
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if !backgrounds.is_empty() {
+            return Err(Error::InvalidSession);
+        }
+        let window = self.inner.window()?;
+        let label = format!("collector-{session}");
+        let builder = WebviewBuilder::new(&label, WebviewUrl::External(url));
+        let builder = platform::configure_profile(builder, &self.inner.profiles_dir()?, profile);
+        let view = window.add_child(
+            builder,
+            LogicalPosition::new(-10_000.0, -10_000.0),
+            LogicalSize::new(1.0, 1.0),
+        )?;
+        view.hide()?;
+        backgrounds.insert(session.clone(), view);
+        Ok(session)
+    }
+
+    pub fn evaluate_in(&self, session: &str, request: EvaluateRequest) -> Result<String> {
+        parse_session_id(session)?;
+        let webview = self
+            .inner
+            .backgrounds
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(session)
+            .cloned()
+            .or_else(|| {
+                self.inner
+                    .state()
+                    .sessions
+                    .get(session)
+                    .map(|entry| entry.webview.clone())
+            })
+            .ok_or(Error::UnknownSession)?;
+        let script = wrap_evaluate_script(&request.script)?;
+        let (sender, receiver) = mpsc::channel();
+        webview.eval_with_callback(script, move |answer| {
+            let _ = sender.send(answer);
+        })?;
+        let answer = receiver
+            .recv_timeout(EVALUATE_TIMEOUT)
+            .map_err(|_| Error::PageTimeout)?;
+        let json: String =
+            serde_json::from_str(&answer).map_err(|_| Error::BridgeMessageInvalid)?;
+        check_evaluate_result(json)
+    }
+
+    pub fn close_background(&self, session: &str) -> Result<()> {
+        parse_session_id(session)?;
+        let view = self
+            .inner
+            .backgrounds
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(session)
+            .ok_or(Error::UnknownSession)?;
+        view.close()?;
+        Ok(())
     }
 
     /// The color the active page shows at a point of its viewport. Rust-only like `evaluate`.

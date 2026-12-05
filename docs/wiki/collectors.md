@@ -1,6 +1,6 @@
 # Collectors
 
-> **Status: Design.** Nothing here exists in code yet. This page is the plan for the collector feature: declarative recipes' sibling that reads values from pages on a schedule, stores them on the device and feeds widgets. When the code lands, the PR flips this banner and replaces intent with fact.
+> **Status: Implemented in part.** HTTP collectors, scheduling, per-profile storage, and validation live under `src-tauri/src/collectors/`. Page URL validation and extraction-script generation are in `schema.rs` and `page.rs`; desktop loading is wired through the Rust-only SiteView API. Native iOS/Android paths are implemented but unverified.
 
 ## What it is
 
@@ -42,7 +42,7 @@ There is no catalogue server and no cloud copy. Collected data never leaves the 
 }
 ```
 
-A `page` source replaces `url`/`format` with `match` patterns, a `wait_for` selector (with timeout) and `extract` entries that use `css` plus `text` or `attr` instead of `path`.
+A `page` source replaces `url`/`format` with `match` patterns, a concrete `url` to load, a `wait_for` selector (with timeout) and `extract` entries that use `css` plus `text` or `attr` instead of `path`. The concrete URL must be a public HTTPS address covered by at least one `match` pattern, even when the pattern contains wildcards.
 
 Rules:
 
@@ -72,7 +72,7 @@ flowchart LR
 ```
 
 - **Scheduler** (Rust): a table of collectors with `next_due`; runs on foreground and on a timer while open. One collector at a time per host.
-- **Page collectors** load the page in an off-screen webview bound to the collector's profile (cookies stay in that profile, invariant 8). This is a `SiteView` contract addition, so it needs the desktop child-webview path and the mobile plugin path. The extractor is an injected script written by the app, not by the collector.
+- **Page collectors:** `page.rs::read` polls document readiness and `wait_for`, then evaluates a fixed extractor. It opens a 1×1 hidden SiteView using the active profile's cookie store and closes it on success or failure. The temporary view has no recipe injection, bridge handler, or popup path; collectors therefore read the unmodified page DOM without normal recipe/ad-block effects.
 - **`http` collectors** need no webview and run on every platform from Rust.
 
 ## Widgets
@@ -112,7 +112,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 0 | Spec | This page reviewed; invariant amendments drafted; decision log entry | Maintainer sign-off |
 | 1 | Core, `http` only | `collectors/` module in Rust: schema, validator, SQLite store, scheduler with floors and health, `collectors/official` bundle loader, 3 to 5 official collectors with fixtures | `cargo test` for schema, validator refusal cases (templating, non-HTTPS, below-floor interval), extraction vs fixtures, store retention |
 | 2 | Start-page widget and library UI | Shell widget (value + sparkline), library list, enable/disable, host disclosure, broken badge | Works on desktop, iOS, Android; no value shown for a failed sample |
-| 3 | Page collectors | Off-screen webview in the siteview plugin (desktop child webview, iOS and Android native), extractor script, `wait_for`, profile binding | Run on at least three unrelated sites per platform, plus a site that lacks the element (collector fails cleanly) |
+| 3 | Page collectors | Off-screen webview in the siteview plugin, extractor script, `wait_for`, profile binding | Rust runtime and desktop plugin path implemented; native iOS/Android paths are present but unverified; phase exit criteria not yet met |
 | 4 | Assistant authoring (Pro) | Proposal flow with a test run and extracted-value preview, local collectors, repair proposals | Validator rejects every untrusted-output case; nothing runs before accept |
 | 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | Test with a hostile tab trying to read a second one |
 | 6 | Pro outputs | CSV/JSON export; HTTPS POST sink; direct database sinks (Postgres first, then MySQL) with credentials in the secure store, TLS required, write-only to a table the user names, desktop first and mobile once the driver size and connection behavior are proven | Sinks never receive `sensitive` fields unless the user ticks them; a failed connection never loses a sample (queued locally) |
