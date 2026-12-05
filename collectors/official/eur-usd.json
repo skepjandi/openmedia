@@ -3,10 +3,23 @@
   "id": "market.official.eur-usd",
   "name": "Euro in US dollars",
   "version": "1.0.0",
-  "source": { "kind": "http", "url": "https://api.frankfurter.app/latest?from=EUR&to=USD", "format": "json" },
+  "source": {
+    "kind": "http",
+    "url": "https://api.frankfurter.app/latest?from=EUR&to=USD",
+    "format": "json"
+  },
   "extract": [
-    { "name": "usd", "label": "EUR in USD", "from": { "kind": "path", "path": "rates.USD" }, "parse": { "kind": "number", "min": 0 }, "unit": "USD" }
+    {
+      "name": "usd",
+      "label": "EUR in USD",
+      "from": { "kind": "path", "path": "rates.USD" },
+      "parse": { "kind": "number", "min": 0 },
+      "unit": "USD"
+    }
   ],
   "schedule": { "everyMinutes": 60 },
-  "meta": { "summary": "The European Central Bank's euro to US dollar reference rate.", "homepage": "https://www.frankfurter.app" }
+  "meta": {
+    "summary": "The European Central Bank's euro to US dollar reference rate.",
+    "homepage": "https://www.frankfurter.app"
+  }
 }

@@ -36,19 +36,48 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
     android_secrets::install(handle.clone());
 
     let app = app.clone();
+    let sessions = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
+    let event_sessions = std::sync::Arc::clone(&sessions);
     let events = Channel::new(move |body| {
         if let InvokeResponseBody::Json(json) = body {
-            dispatch_event(&app, &json);
+            dispatch_event(&app, &event_sessions, &json);
         }
         Ok(())
     });
-    Ok(Siteview { handle, events })
+    Ok(Siteview { handle, events, sessions })
 }
 
-fn dispatch_event<R: Runtime>(app: &AppHandle<R>, json: &str) {
+fn dispatch_event<R: Runtime>(
+    app: &AppHandle<R>,
+    sessions: &std::sync::Mutex<std::collections::HashMap<String, SessionInfo>>,
+    json: &str,
+) {
     let Ok(event) = serde_json::from_str::<SiteViewEvent>(json) else {
         return;
     };
+    {
+        let mut cache = sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        match &event {
+            SiteViewEvent::State { session, url, title, .. } => {
+                if let Some(info) = cache.get_mut(session) {
+                    if let Some(url) = url {
+                        info.url = url.clone();
+                        info.host = url::Url::parse(url)
+                            .ok()
+                            .and_then(|parsed| parsed.host_str().map(str::to_owned))
+                            .unwrap_or_default();
+                    }
+                    info.title = title.clone();
+                }
+            }
+            SiteViewEvent::Closed { session } => {
+                cache.remove(session);
+            }
+            _ => {}
+        }
+    }
     let _ = match event {
         SiteViewEvent::State { .. } => app.emit(STATE_EVENT, event),
         SiteViewEvent::Closed { session } => app.emit(CLOSED_EVENT, session),
@@ -69,6 +98,7 @@ fn dispatch_event<R: Runtime>(app: &AppHandle<R>, json: &str) {
 pub struct Siteview<R: Runtime> {
     handle: PluginHandle<R>,
     events: Channel<serde_json::Value>,
+    sessions: std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, SessionInfo>>>,
 }
 
 #[derive(serde::Serialize)]
@@ -87,24 +117,114 @@ impl<R: Runtime> Siteview<R> {
     }
 
     pub fn open(&self, request: OpenRequest) -> Result<()> {
-        self.run(
+        self.run::<()>(
             "open",
             OpenPayload {
                 request: &request,
                 on_event: &self.events,
             },
+        )?;
+        let parsed = parse_web_url(&request.url)?;
+        let mut sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for session in sessions.values_mut() {
+            session.active = false;
+        }
+        sessions.insert(
+            request.session.clone(),
+            SessionInfo {
+                session: request.session,
+                url: parsed.to_string(),
+                host: parsed.host_str().unwrap_or_default().to_owned(),
+                title: None,
+                profile: parse_profile_id(&request.profile)?.to_string(),
+                active: true,
+                background: false,
+            },
+        );
+        Ok(())
+    }
+
+
+    pub fn list_sessions(&self) -> Vec<SessionInfo> {
+        let mut result: Vec<_> = self
+            .sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .filter(|session| !session.background)
+            .cloned()
+            .collect();
+        result.sort_by(|left, right| left.session.cmp(&right.session));
+        result
+    }
+    /// Opens one temporary profile-bound collector view. Rust-only: this is not a Tauri command.
+    pub fn open_background(&self, request: BackgroundRequest) -> Result<String> {
+        parse_profile_id(&request.profile)?;
+        parse_web_url(&request.url)?;
+        if !(1_000..=30_000).contains(&request.timeout_ms) {
+            return Err(Error::InvalidBackgroundTimeout);
+        }
+        let session = uuid::Uuid::new_v4().to_string();
+        self.run::<()>(
+            "openBackground",
+            serde_json::json!({
+                "session": session,
+                "profile": request.profile,
+                "url": request.url,
+                "timeoutMs": request.timeout_ms,
+            }),
+        )?;
+        Ok(session)
+    }
+
+    pub fn evaluate_in(&self, session: &str, request: EvaluateRequest) -> Result<String> {
+        parse_session_id(session)?;
+        let script = wrap_evaluate_script(&request.script)?;
+        let response: EvaluateResponse = self.run(
+            "evaluateIn",
+            serde_json::json!({ "session": session, "script": script, "pageWorld": request.page_world }),
+        )?;
+        check_evaluate_result(response.json)
+    }
+
+    pub fn close_background(&self, session: &str) -> Result<()> {
+        parse_session_id(session)?;
+        self.run(
+            "closeBackground",
+            serde_json::json!({ "session": session }),
         )
     }
 
     pub fn activate(&self, request: SessionRequest) -> Result<()> {
-        self.run(
+        let id = request.session;
+        self.run::<()>(
             "activate",
-            serde_json::json!({ "session": request.session }),
-        )
+            serde_json::json!({ "session": id }),
+        )?;
+        let mut sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for session in sessions.values_mut() {
+            session.active = session.session == id;
+        }
+        Ok(())
     }
 
     pub fn close(&self, request: SessionRequest) -> Result<()> {
-        self.run("close", serde_json::json!({ "session": request.session }))
+        let id = request.session;
+        self.run::<()>(
+            "close",
+            serde_json::json!({ "session": id }),
+        )?;
+        self.sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&id);
+        Ok(())
     }
 
     pub fn set_rect(&self, request: SetRectRequest) -> Result<()> {

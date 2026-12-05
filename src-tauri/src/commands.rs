@@ -353,12 +353,17 @@ pub(crate) async fn open_session(
             Theme::Dark => ColorScheme::Dark,
         },
     });
+    let document_start_script = format!(
+        "{}\n{}",
+        current_script(app, &library, &recipes)?,
+        app.state::<Collectors>().widget_script(&url)?
+    );
     app.siteview().open(OpenRequest {
         session,
         profile: library.profile_id()?.to_string(),
         url,
         rect,
-        document_start_script: Some(current_script(app, &library, &recipes)?),
+        document_start_script: Some(document_start_script),
         ad_block_scriptlet,
         ad_block_enabled,
         block_popups: library.popup_blocking_enabled()?,

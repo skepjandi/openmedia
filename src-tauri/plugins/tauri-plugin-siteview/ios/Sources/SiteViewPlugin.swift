@@ -339,6 +339,19 @@ class SessionArgs: Decodable {
   let session: String
 }
 
+class BackgroundArgs: Decodable {
+  let session: String
+  let profile: String
+  let url: String
+  let timeoutMs: Int
+}
+
+class BackgroundEvaluateArgs: Decodable {
+  let session: String
+  let script: String
+  let pageWorld: Bool
+}
+
 class NotifyArgs: Decodable {
   let session: String
   let title: String
@@ -654,6 +667,7 @@ final class TouchRouter: UIView {
 class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotificationCenterDelegate {
   private var shell: WKWebView?
   private var sessions: [String: Session] = [:]
+  private var backgroundViews: [String: WKWebView] = [:]
   private var activeId: String?
   private var router: TouchRouter?
   private var events: Channel?
@@ -1956,6 +1970,63 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
           }
         }
       }
+    }
+  }
+
+  @objc public func openBackground(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(BackgroundArgs.self)
+    guard let profile = UUID(uuidString: args.profile), let url = webURL(args.url),
+      (1_000...30_000).contains(args.timeoutMs)
+    else {
+      invoke.reject("invalid background collector request")
+      return
+    }
+    DispatchQueue.main.async {
+      guard self.backgroundViews.isEmpty else {
+        invoke.reject("a background collector is already running")
+        return
+      }
+      let configuration = WKWebViewConfiguration()
+      configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: profile)
+      let view = WKWebView(frame: .zero, configuration: configuration)
+
+      self.backgroundViews[args.session] = view
+      view.load(URLRequest(url: url))
+      invoke.resolve()
+    }
+  }
+
+  @objc public func evaluateIn(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(BackgroundEvaluateArgs.self)
+    DispatchQueue.main.async {
+      guard let view = self.backgroundViews[args.session] ?? self.sessions[args.session]?.view else {
+        invoke.reject("unknown site view")
+        return
+      }
+      view.evaluateJavaScript(args.script, in: nil, in: args.pageWorld ? .page : .defaultClient) { result in
+        DispatchQueue.main.async {
+          guard case .success(let value) = result, let json = value as? String,
+            json.utf8.count <= evaluateMaxBytes
+          else {
+            invoke.reject("the background page could not be evaluated")
+            return
+          }
+          invoke.resolve(["json": json])
+        }
+      }
+    }
+  }
+
+  @objc public func closeBackground(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(SessionArgs.self)
+    DispatchQueue.main.async {
+      guard let view = self.backgroundViews.removeValue(forKey: args.session) else {
+        invoke.resolve()
+        return
+      }
+      view.stopLoading()
+      view.navigationDelegate = nil
+      invoke.resolve()
     }
   }
 

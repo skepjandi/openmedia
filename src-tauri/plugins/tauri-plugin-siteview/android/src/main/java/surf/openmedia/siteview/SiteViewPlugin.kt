@@ -180,6 +180,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         java.util.Collections.synchronizedMap(LinkedHashMap())
     @Volatile private var loadedRulePaths: List<String>? = null
     private var activeId: String? = null
+    private val backgroundViews: MutableMap<String, WebView> = java.util.Collections.synchronizedMap(HashMap())
 
     /** The sites (registrable domains) whose media keeps playing while hidden or in the background. */
     private var backgroundMediaSites: Set<String> = emptySet()
@@ -1132,6 +1133,80 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 }
             }
         }
+    }
+
+
+    @Command
+    fun openBackground(invoke: Invoke) {
+        val args = invoke.parseArgs(BackgroundArgs::class.java)
+        val uri = Uri.parse(args.url)
+        if (uri.scheme != "https" || args.timeoutMs !in 1_000..30_000) {
+            invoke.reject("invalid background collector request")
+            return
+        }
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            invoke.reject(OUTDATED_WEBVIEW)
+            return
+        }
+        if (backgroundViews.isNotEmpty()) {
+            invoke.reject("a background collector is already running")
+            return
+        }
+        val view = WebView(activity)
+        try {
+            ProfileStore.getInstance().getOrCreateProfile(args.profile)
+            WebViewCompat.setProfile(view, args.profile)
+        } catch (_: Exception) {
+            view.destroy()
+            invoke.reject("the site profile could not be opened")
+            return
+        }
+        view.settings.javaScriptEnabled = true
+        view.settings.domStorageEnabled = true
+        view.settings.javaScriptCanOpenWindowsAutomatically = false
+        view.settings.setSupportMultipleWindows(false)
+        view.webViewClient = WebViewClient()
+        view.alpha = 0f
+        view.isClickable = false
+        backgroundViews[args.session] = view
+        (pageLayer ?: activity.window.decorView as? ViewGroup)?.addView(
+            view,
+            ViewGroup.LayoutParams(1, 1),
+        )
+        view.loadUrl(args.url)
+        invoke.resolve()
+    }
+
+    @Command
+    fun evaluateIn(invoke: Invoke) {
+        val args = invoke.parseArgs(BackgroundEvaluateArgs::class.java)
+        val view = backgroundViews[args.session] ?: sessions[args.session]?.view
+        if (view == null) {
+            invoke.reject("unknown site view")
+            return
+        }
+        view.evaluateJavascript(args.script) { value ->
+            val text = runCatching { JSONArray("[$value]").getString(0) }.getOrNull()
+            if (text == null || text.toByteArray(Charsets.UTF_8).size > EVALUATE_MAX_BYTES) {
+                invoke.reject("the background page could not be evaluated")
+            } else {
+                val payload = JSObject()
+                payload.put("json", text)
+                invoke.resolve(payload)
+            }
+        }
+    }
+
+    @Command
+    fun closeBackground(invoke: Invoke) {
+        val args = invoke.parseArgs(SessionArgs::class.java)
+        backgroundViews.remove(args.session)?.let { view ->
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.stopLoading()
+            view.removeAllViews()
+            view.destroy()
+        }
+        invoke.resolve()
     }
 
     /**

@@ -53,6 +53,30 @@ pub struct Collector {
     pub retention: Retention,
     #[serde(default)]
     pub meta: Meta,
+    #[serde(default)]
+    pub widget: Option<Widget>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Widget {
+    pub field: String,
+    pub label: String,
+    pub placement: WidgetPlacement,
+    #[serde(default)]
+    pub selector: Option<String>,
+    #[serde(rename = "on")]
+    pub on: Vec<String>,
+    #[serde(default)]
+    pub cross_host: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum WidgetPlacement {
+    Badge,
+    Corner,
+    InlineAfter,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -66,6 +90,9 @@ pub enum Source {
     Page {
         #[serde(rename = "match")]
         matches: Vec<String>,
+        /// A concrete address to load. Required because patterns may contain wildcards.
+        #[serde(default)]
+        url: Option<String>,
         #[serde(default)]
         wait_for: Option<String>,
         #[serde(default = "default_timeout")]
@@ -228,6 +255,9 @@ impl Collector {
             )));
         }
         self.validate_identity()?;
+        if trust == Trust::Untrusted && self.id.starts_with("market.official.") {
+            return Err(invalid("an untrusted collector may not use an official id".into()));
+        }
         self.validate_source()?;
         self.validate_extracts(trust)?;
         if !(MIN_INTERVAL_MINUTES..=MAX_INTERVAL_MINUTES).contains(&self.schedule.every_minutes) {
@@ -241,7 +271,60 @@ impl Collector {
         {
             return Err(invalid("retention is outside its limits".into()));
         }
-        self.validate_meta()
+        self.validate_meta()?;
+        self.validate_widget()
+    }
+
+    fn validate_widget(&self) -> Result<()> {
+        let Some(widget) = &self.widget else {
+            return Ok(());
+        };
+        let field_exists = self.extract.iter().any(|field| field.name == widget.field);
+        if !field_exists || !is_plain_text(&widget.label, 24) || widget.on.is_empty() {
+            return Err(invalid(
+                "the widget needs a known field, short label and page patterns".into(),
+            ));
+        }
+        match (widget.placement, widget.selector.as_deref()) {
+            (WidgetPlacement::InlineAfter, Some(selector)) => validate_selector(selector)?,
+            (WidgetPlacement::InlineAfter, None) => {
+                return Err(invalid("an inline-after widget needs a selector".into()));
+            }
+            (_, Some(_)) => {
+                return Err(invalid("only inline-after widgets have a selector".into()));
+            }
+            (_, None) => {}
+        }
+        let source_hosts: Vec<String> = match &self.source {
+            Source::Http { url, .. } => Url::parse(url)
+                .ok()
+                .and_then(|url| url.host_str().map(str::to_owned))
+                .into_iter()
+                .collect(),
+            Source::Page { matches, .. } => {
+                matches.iter().filter_map(|p| Self::host_of(p)).collect()
+            }
+        };
+        for pattern in &widget.on {
+            if !pattern.starts_with("https://") || pattern.len() > MAX_PATTERN_CHARS {
+                return Err(invalid(format!(
+                    "widget page pattern is not HTTPS: {pattern}"
+                )));
+            }
+            Matcher::parse(pattern)?;
+            let host = Self::host_of(pattern)
+                .ok_or_else(|| invalid("widget page pattern has no host".into()))?;
+            if !widget.cross_host
+                && !source_hosts
+                    .iter()
+                    .any(|source| Self::host_pattern_covers(source, &host))
+            {
+                return Err(invalid(
+                    "cross-host widgets must be explicitly enabled".into(),
+                ));
+            }
+        }
+        Ok(())
     }
 
     fn validate_identity(&self) -> Result<()> {
@@ -276,6 +359,7 @@ impl Collector {
             Source::Http { url, .. } => validate_public_url(url),
             Source::Page {
                 matches,
+                url,
                 wait_for,
                 timeout_ms,
             } => {
@@ -289,6 +373,19 @@ impl Collector {
                         return Err(invalid(format!("match pattern is not HTTPS: {pattern}")));
                     }
                     Matcher::parse(pattern)?;
+                }
+                let url = url
+                    .as_deref()
+                    .ok_or_else(|| invalid("a page collector needs a concrete HTTPS url".into()))?;
+                validate_public_url(url)?;
+                let parsed_url = Url::parse(url)
+                    .map_err(|_| invalid("page collector url is not a URL".into()))?;
+                if !matches.iter().any(|pattern| {
+                    Matcher::parse(pattern).is_ok_and(|matcher| matcher.matches(&parsed_url))
+                }) {
+                    return Err(invalid(
+                        "the page collector url must be covered by a match pattern".into(),
+                    ));
                 }
                 if let Some(selector) = wait_for {
                     validate_selector(selector)?;
@@ -395,7 +492,8 @@ impl Collector {
             return Err(invalid("the summary or author has unsafe text".into()));
         }
         if let Some(homepage) = &meta.homepage {
-            let parsed = Url::parse(homepage).map_err(|_| invalid("homepage is not a URL".into()))?;
+            let parsed =
+                Url::parse(homepage).map_err(|_| invalid("homepage is not a URL".into()))?;
             if parsed.scheme() != "https" || homepage.len() > MAX_URL_CHARS {
                 return Err(invalid("the homepage is an HTTPS address".into()));
             }
@@ -424,6 +522,25 @@ impl Collector {
         }
     }
 
+    pub(crate) fn host_of(pattern: &str) -> Option<String> {
+        pattern
+            .strip_prefix("https://")?
+            .split('/')
+            .next()
+            .map(str::to_ascii_lowercase)
+    }
+
+    fn host_pattern_covers(source: &str, page: &str) -> bool {
+        match source.strip_prefix("*.") {
+            Some(suffix) => {
+                page == suffix
+                    || page
+                        .strip_suffix(suffix)
+                        .is_some_and(|prefix| prefix.ends_with('.'))
+            }
+            None => source == "*" || source == page,
+        }
+    }
     pub fn has_script(&self) -> bool {
         self.extract
             .iter()
@@ -584,7 +701,7 @@ mod tests {
         format!(
             r#"{{
             "schema": 1, "id": "local.shop", "name": "Shop", "version": "1.0.0",
-            "source": {{"kind": "page", "match": ["https://shop.example.com/item/*"], "waitFor": ".price"}},
+            "source": {{"kind": "page", "match": ["https://shop.example.com/item/*"], "url": "https://shop.example.com/item/widget", "waitFor": ".price"}},
             "extract": [{{"name": "price", "from": {code}, "parse": {{"kind": "number"}}}}],
             "schedule": {{"everyMinutes": 60}}
         }}"#
@@ -656,6 +773,24 @@ mod tests {
     }
 
     #[test]
+    fn page_url_is_required_public_https_and_covered_by_a_match() {
+        let valid = page(r#"{"kind": "css", "css": ".price"}"#);
+        assert!(Collector::parse(&valid, Trust::Untrusted).is_ok());
+        for url in [
+            "http://shop.example.com/item/widget",
+            "https://127.0.0.1/item/widget",
+            "https://other.example.com/item/widget",
+        ] {
+            let invalid = valid.replace("https://shop.example.com/item/widget", url);
+            assert!(
+                Collector::parse(&invalid, Trust::Untrusted).is_err(),
+                "{url}"
+            );
+        }
+        let missing = valid.replace(r#", "url": "https://shop.example.com/item/widget""#, "");
+        assert!(Collector::parse(&missing, Trust::Untrusted).is_err());
+    }
+    #[test]
     fn a_page_collector_reads_with_a_selector_and_an_attribute() {
         let css = r#"{"kind": "css", "css": ".price", "attr": "content"}"#;
         assert!(Collector::parse(&page(css), Trust::Untrusted).is_ok());
@@ -670,7 +805,41 @@ mod tests {
                 r#"{"kind": "number", "min": 0}"#,
                 &format!(r#"{{"kind": "regex", "pattern": {pattern:?}, "group": 2}}"#),
             );
-            assert!(Collector::parse(&text, Trust::Reviewed).is_err(), "{pattern}");
+            assert!(
+                Collector::parse(&text, Trust::Reviewed).is_err(),
+                "{pattern}"
+            );
         }
     }
+
+    #[test]
+    fn inline_widget_placement_requires_a_valid_selector() {
+        let widget = r#""widget":{"field":"price","label":"Price","placement":"inline-after","selector":".price","on":["https://api.example.com/*"]}"#;
+        let text = HTTP.replace(
+            r#""schedule": {"everyMinutes": 30}"#,
+            &format!(r#""schedule": {{"everyMinutes": 30}}, {widget}"#),
+        );
+        assert!(Collector::parse(&text, Trust::Untrusted).is_ok());
+        let invalid = text.replace(r#""selector":".price""#, r#""selector":"[""#);
+        assert!(Collector::parse(&invalid, Trust::Untrusted).is_err());
+    }
+
+    #[test]
+    fn shared_collector_vectors_match_untrusted_validation() {
+        #[derive(Deserialize)]
+        struct Vector {
+            name: String,
+            accept: bool,
+            collector: serde_json::Value,
+        }
+
+        let vectors: Vec<Vector> =
+            serde_json::from_str(include_str!("../../../shared/collector-vectors.json"))
+                .expect("collector vectors are valid JSON");
+        for vector in vectors {
+            let result = Collector::parse(&vector.collector.to_string(), Trust::Untrusted);
+            assert_eq!(result.is_ok(), vector.accept, "{}", vector.name);
+        }
+    }
+
 }

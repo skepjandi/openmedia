@@ -3,7 +3,10 @@
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::schema::Collector;
-use super::{Collectors, Item, Runtime, Sample, fetch, now};
+use super::{
+    Collectors, Item, OutboxRow, Runtime, Sample, SinkConfig, SinkState, fetch, now,
+    sinks::Transport,
+};
 use crate::entitlement::Entitlement;
 use crate::error::Result;
 
@@ -33,6 +36,31 @@ impl Runtime for NetRuntime {
         let collector = collector.clone();
         async move { super::page::read(&app, &collector).await }
     }
+    async fn sink_secret(&self, id: uuid::Uuid) -> Result<zeroize::Zeroizing<String>> {
+        self.app
+            .state::<crate::commands::Secrets>()
+            .0
+            .get(id)?
+            .ok_or_else(|| crate::error::Error::Collector("sink credential is missing".into()))
+    }
+
+    async fn sink_send(&self, sink: &SinkState, rows: &[OutboxRow], secret: &str) -> Result<()> {
+        let secrets = self.app.state::<crate::commands::Secrets>();
+        super::sinks::NetworkTransport {
+            secrets: secrets.0.as_ref(),
+        }
+        .send(sink, rows, secret)
+        .await
+    }
+
+    async fn sink_test(&self, sink: &SinkConfig, secret: &str) -> Result<()> {
+        let secrets = self.app.state::<crate::commands::Secrets>();
+        super::sinks::NetworkTransport {
+            secrets: secrets.0.as_ref(),
+        }
+        .test(sink, secret)
+        .await
+    }
 }
 
 fn announce(app: &AppHandle, ids: &[String]) {
@@ -44,7 +72,9 @@ fn announce(app: &AppHandle, ids: &[String]) {
 pub async fn run_due(app: &AppHandle) -> Result<Vec<String>> {
     let collectors = app.state::<Collectors>();
     let pro = is_pro(&app.state::<Entitlement>());
-    let ran = collectors.tick(&NetRuntime { app: app.clone() }, pro, now()).await?;
+    let ran = collectors
+        .tick(&NetRuntime { app: app.clone() }, pro, now())
+        .await?;
     announce(app, &ran);
     Ok(ran)
 }
@@ -79,6 +109,31 @@ pub fn collectors_set_enabled(
     enabled: bool,
 ) -> Result<()> {
     collectors.set_enabled(&id, enabled, is_pro(&entitlement), now())?;
+    announce(&app, &[id]);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn collectors_set_show_on_page(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    id: String,
+    show: bool,
+) -> Result<()> {
+    collectors.set_show_on_page(&id, show)?;
+    announce(&app, &[id]);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn collectors_widget_ack_host(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    id: String,
+    host: String,
+    ack: bool,
+) -> Result<()> {
+    collectors.set_widget_ack_host(&id, &host, ack)?;
     announce(&app, &[id]);
     Ok(())
 }
@@ -143,4 +198,84 @@ pub fn collectors_remove_local(
     collectors.remove_local(&id)?;
     announce(&app, &[id]);
     Ok(())
+}
+
+/// Returns a Pro export as text for the shell to save or share.
+#[tauri::command]
+pub fn collectors_export(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+    format: String,
+    include_sensitive: bool,
+) -> Result<String> {
+    entitlement.require_pro()?;
+    let rows = collectors.rows_without_sensitive(&id, include_sensitive)?;
+    super::outputs::export(&rows, &format)
+}
+
+#[tauri::command]
+pub fn collector_sinks_list(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+) -> Result<Vec<SinkState>> {
+    entitlement.require_pro()?;
+    collectors.sinks()
+}
+
+#[tauri::command]
+pub fn collector_sink_save(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    secrets: State<'_, crate::commands::Secrets>,
+    config: SinkConfig,
+    credential: String,
+) -> Result<()> {
+    entitlement.require_pro()?;
+    #[cfg(any(target_os = "ios", target_os = "android"))]
+    if config.kind != super::store::SinkKind::Http {
+        return Err(crate::error::Error::Collector(
+            "database sinks are unavailable on mobile".into(),
+        ));
+    }
+    collectors.validate_sink_config(&config)?;
+    let secret_id = collectors
+        .sink_secret(config.id)?
+        .unwrap_or_else(super::sinks::new_secret_id);
+    secrets.0.set(secret_id, &credential)?;
+    collectors.save_sink(&config, secret_id)
+}
+
+#[tauri::command]
+pub fn collector_sink_delete(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    secrets: State<'_, crate::commands::Secrets>,
+    id: uuid::Uuid,
+) -> Result<()> {
+    entitlement.require_pro()?;
+    if let Some(secret_id) = collectors.delete_sink(id)? {
+        secrets.0.delete(secret_id)?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn collector_sink_test(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    config: SinkConfig,
+    credential: String,
+) -> Result<()> {
+    entitlement.require_pro()?;
+    #[cfg(any(target_os = "ios", target_os = "android"))]
+    if config.kind != super::store::SinkKind::Http {
+        return Err(crate::error::Error::Collector(
+            "database sinks are unavailable on mobile".into(),
+        ));
+    }
+    super::sinks::validate_config(&config)?;
+    let runtime = NetRuntime { app };
+    collectors.test_sink(&config, &credential, &runtime).await
 }

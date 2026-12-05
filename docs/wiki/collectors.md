@@ -1,6 +1,6 @@
 # Collectors
 
-> **Status: Partial implementation.** Collector core, runtime, storage and scheduler code exist, as does the core of assistant proposal validation and test-run preview (`src-tauri/src/ai/collector_authoring.rs`). Provider/shell authoring integration and the tab selector remain incomplete; phase status below records their blockers.
+> **Status: Implemented in part.** Collector core, `http` and `page` sources, per-profile storage, scheduler, injected widgets, outputs, and community sharing are implemented under `src-tauri/src/collectors/`; native iOS and Android page paths are present but unverified. Assistant collector proposal validation, test-run preview, and provider command wiring are implemented; the shell preview/accept UI status is recorded below. Remaining phase exit criteria are marked below.
 
 ## What it is
 
@@ -42,7 +42,7 @@ There is no catalogue server and no cloud copy. Collected data never leaves the 
 }
 ```
 
-A `page` source replaces `url`/`format` with `match` patterns, a `wait_for` selector (with timeout) and `extract` entries that use `css` plus `text` or `attr` instead of `path`.
+A `page` source replaces `url`/`format` with `match` patterns, a concrete `url` to load, a `wait_for` selector (with timeout) and `extract` entries that use `css` plus `text` or `attr` instead of `path`. The concrete URL must be a public HTTPS address covered by at least one `match` pattern, even when the pattern contains wildcards.
 
 Rules:
 
@@ -72,18 +72,17 @@ flowchart LR
 ```
 
 - **Scheduler** (Rust): a table of collectors with `next_due`; runs on foreground and on a timer while open. One collector at a time per host.
-- **Page collectors** load the page in an off-screen webview bound to the collector's profile (cookies stay in that profile, invariant 8). This is a `SiteView` contract addition, so it needs the desktop child-webview path and the mobile plugin path. The extractor is an injected script written by the app, not by the collector.
+- **Page collectors:** `page.rs::read` polls document readiness and `wait_for`, then evaluates a fixed extractor. It opens a 1×1 hidden SiteView using the active profile's cookie store and closes it on success or failure. The temporary view has no recipe injection, bridge handler, or popup path; collectors therefore read the unmodified page DOM without normal recipe/ad-block effects.
 - **`http` collectors** need no webview and run on every platform from Rust.
 
 ## Widgets
 
-- **Start-page widget (first).** Rendered in the app shell from the store. No site is involved.
-- **Injected widget (later).** A widget placed in a site's own page. A closed shadow DOM only isolates styles; it does **not** hide values from the site. Anything rendered there is disclosed to that site, so:
-  - default **same host only**: a widget on `store.example` may only show collectors whose `match` host is `store.example`;
-  - a collector field may be flagged `sensitive` (anything from account or logged-in pages); a sensitive field is never injected, only shown in the shell;
-  - cross-host display needs a per-widget confirmation naming the site that will see the value, and official collectors ship with it off;
-  - "show on page" is a separate switch from "collect";
-  - values are written into the injected script as literals at document start; the widget has no IPC, no bridge read, and nothing the page can call returns collector data; no live updates after load.
+- **Start-page widget.** The shell may render collector values from the profile store; no site is involved.
+- **Injected widget (implemented).** `Collector.widget` in `src-tauri/src/collectors/schema.rs` selects a field, short label, placement (`badge`, `corner`, `inline-after`), optional inline selector, `on` page patterns, and whether cross-host display is permitted. Inline selectors pass the recipe selector validator.
+- `collectors_list` returns the widget declaration and acknowledged-host list in its `Item` DTO so the shell can explain the field and named destination before confirmation.
+- `collectors_set_show_on_page(id, show)` is independent of collection. `collectors_widget_ack_host(id, host, ack)` stores a host-specific cross-host consent in the profile's collector store (schema migration v3).
+- The app-owned `src-tauri/src/collectors/widget.js` is injected as part of the document-start script. Values are embedded as escaped literals; the renderer uses a closed shadow root for style isolation and `textContent` only. It has no IPC, bridge read, callable data API, or live update.
+- **Disclosure is intentional:** closed shadow DOM does not hide values from the site. Anything rendered into a page is disclosed to that page.
 
 ## Agent: tab selector
 
@@ -103,13 +102,13 @@ This is backend support; no shell selector UI is implemented yet.
 
 ## Sharing and the library
 
-Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a pull request; the Worker validates against the collector schema (a new validator, same role as for recipes) and never receives collected data. Library UI mirrors the recipe library (tags, status, update when the bundled version is higher). Official collectors need a fixture (a saved DOM or JSON response) and a test that extraction yields the expected value.
+The app previews and submits only the collector definition through `collectors_share_preview` and `collectors_share_start`. The Worker validates it with `src/collector-validate.ts`, opens a GitHub pull request for `collectors/community/<slug>.json`, and never receives collected readings, history or profile data. `shared/collector-vectors.json` is tested by both Rust and Worker validators. Shared submissions cannot include `script` extraction; a maintainer may still review a directly opened PR containing one.
 
-## Invariant amendments (to land with the code, in `AGENTS.md` and `security.md`)
+## Invariant amendments
 
-- **Invariant 1:** new network destinations, only while a collector the user enabled is due: the host of each enabled `http` collector (HTTPS GET, cookie-free, no identifiers), plus the pages of `page` collectors, which are sites the user already chose. Pro sinks send only to an address the user entered.
+- **Invariant 1:** enabled `http` collectors contact their source host with HTTPS GET; page collectors load only the user's configured pages. Pro sinks contact the user-configured HTTPS POST endpoint or a PostgreSQL/MySQL host with TLS, and send only selected fields from enabled collectors.
 - **Invariant 7:** a scheduled read the user enabled is not unasked automation; collectors still cannot click, navigate or submit.
-- **Invariant 3:** collected data is reachable from a site webview only through an injected widget under the same-host rule above.
+- **Invariant 3:** a site can observe values rendered in its own page. Collector widgets disclose only non-sensitive values, on declared page patterns, on the collector's own host by default; a different host sees a value only after a per-widget confirmation naming that host. The widget introduces no IPC, bridge read or callable data API.
 - **Invariant 2:** sink credentials live in the OS secure store, read in Rust only.
 
 ## Phases
@@ -119,12 +118,12 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 0 | Spec | This page reviewed; invariant amendments drafted; decision log entry | Maintainer sign-off |
 | 1 | Core, `http` only | `collectors/` module in Rust: schema, validator, SQLite store, scheduler with floors and health, `collectors/official` bundle loader, 3 to 5 official collectors with fixtures | `cargo test` for schema, validator refusal cases (templating, non-HTTPS, below-floor interval), extraction vs fixtures, store retention |
 | 2 | Start-page widget and library UI | Shell widget (value + sparkline), library list, enable/disable, host disclosure, broken badge | Works on desktop, iOS, Android; no value shown for a failed sample |
-| 3 | Page collectors | Off-screen webview in the siteview plugin (desktop child webview, iOS and Android native), extractor script, `wait_for`, profile binding | Run on at least three unrelated sites per platform, plus a site that lacks the element (collector fails cleanly) |
-| 4 | Assistant authoring (Pro) | `ai::collector_authoring::propose` validates assistant output as `Trust::Reviewed`, assigns a `local.<slug>` id, and runs the collector through `Runtime::{http,page}` before returning its collector, contacted hosts, script code and powers, and readings; `accept` saves and enables | **Partial:** core validation and test-run preview are implemented; provider command wiring, repair flow and shell preview/accept UI remain |
-| 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | **Blocked:** requires a Rust-only, cross-platform open-session cache/list API; test with a hostile tab trying to read a second one |
-| 6 | Pro outputs | CSV/JSON export; HTTPS POST sink; direct database sinks (Postgres first, then MySQL) with credentials in the secure store, TLS required, write-only to a table the user names, desktop first and mobile once the driver size and connection behavior are proven | Sinks never receive `sensitive` fields unless the user ticks them; a failed connection never loses a sample (queued locally) |
-| 7 | Injected widgets | Same-host rule, `sensitive` flag, shadow-DOM render for style isolation, literals at document start | A widget shows only authorized, non-sensitive same-host values; a `sensitive` value is never rendered; a cross-host value renders only after the confirmation naming the site. Values rendered in a page are disclosed to it by design, so there is no test that the page cannot read them |
-| 8 | Community path | Collector schema in the Worker, `collectors/community/`, contributor docs, CI | A shared collector becomes a reviewable pull request |
+| 3 | Page collectors | Off-screen webview in the siteview plugin, extractor script, `wait_for`, profile binding | Rust runtime and desktop plugin path implemented; native iOS/Android paths are present but unverified; phase exit criteria not yet met |
+| 4 | Assistant authoring (Pro) | `ai::collector_authoring` validates model output as `Trust::Reviewed`, forces `local.<slug>` ids, test-runs via `Runtime::{http,page}`, and returns a preview with hosts, script powers and readings; `collector_propose`, `collector_repair`, `collector_accept`, `collector_discard` are wired | Validator and fake-runtime test-run previews pass; provider commands and shell UI status need verification after slice integration |
+| 5 | Tab selector | Native tab list, explicit per-chat grants, independent redacted snapshots in recipe and collector previews | Backend commands and shell integration; grants are memory-only and drop on tab/chat close; test hostile snapshot content cannot attach another tab |
+| 6 | Pro outputs | `collectors_export` returns CSV/JSON; `collector_sinks_list`, `collector_sink_save`, `collector_sink_delete`, and `collector_sink_test` manage HTTPS POST, PostgreSQL, and MySQL sinks. `collectors/store.rs` schema v2 persists non-secret sink config and an outbox; delivery retries with backoff and drops oldest rows after 10,000, recording the count. PostgreSQL and MySQL use SQLx with rustls on desktop; mobile supports HTTPS only. | Sensitive fields are excluded unless explicitly included; DB table identifiers are validated and values are parameter-bound; credentials stay in `SecretStore`. |
+| 7 | Injected widgets — **Implemented** | Same-host by default; non-sensitive field selection; per-host cross-host acknowledgment; shadow-DOM renderer; escaped literals at document start | Rust script-generation tests cover host authorization, sensitive omission, opt-out and literal escaping. Values rendered in a page are disclosed to it by design; no test claims otherwise |
+| 8 | Community path — Implemented | `src-tauri/src/share/` sends the user-reviewed collector definition; `src/collector-validate.ts` validates it and opens a PR at `collectors/community/<slug>.json`; `.github/workflows/collectors.yml`, `shared/collector-vectors.json` and the contributor guide enforce the contract | Shared definitions become reviewable PRs; the Worker never receives readings |
 
 ## Not in scope
 
