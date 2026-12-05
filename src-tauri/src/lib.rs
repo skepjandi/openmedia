@@ -2,6 +2,7 @@ mod accessibility;
 mod ad_block;
 mod ai;
 mod boot;
+mod collectors;
 mod color_pick;
 mod commands;
 mod dark_mode;
@@ -92,6 +93,7 @@ pub fn run() {
             )?;
             app.manage(downloads);
             app.manage(stores.recipes);
+            app.manage(stores.collectors);
             app.manage(share::Shares::from_build());
             let ad_block = ad_block::AdBlock::bundled(app.path().app_cache_dir()?.join("ad-block"));
             app.manage(ad_block.clone());
@@ -112,6 +114,7 @@ pub fn run() {
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
             app.manage(entitlement::Entitlement::from_build());
             entitlement::start(app.handle());
+            collectors::commands::start(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -195,6 +198,14 @@ pub fn run() {
             commands::set_preload_favorites,
             commands::get_sites,
             commands::set_site_option,
+            collectors::commands::collectors_list,
+            collectors::commands::collectors_set_enabled,
+            collectors::commands::collectors_resume,
+            collectors::commands::collectors_run,
+            collectors::commands::collectors_tick,
+            collectors::commands::collectors_history,
+            collectors::commands::collectors_clear_history,
+            collectors::commands::collectors_remove_local,
             recipe_library::library_list,
             recipe_library::library_preview,
             recipe_library::recipe_preview,

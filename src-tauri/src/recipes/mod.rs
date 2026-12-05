@@ -1,13 +1,13 @@
 pub mod bundled;
 mod compile;
 mod crowd;
-mod matcher;
+pub(crate) mod matcher;
 mod performance;
 mod prune;
 mod route;
 mod schema;
 pub mod script_policy;
-mod selector;
+pub(crate) mod selector;
 mod share;
 
 pub use compile::{OptionChoices, page_script};
