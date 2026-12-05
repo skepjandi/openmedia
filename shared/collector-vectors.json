@@ -32,6 +32,7 @@
       "source": {
         "kind": "page",
         "match": ["https://example.com/products/*"],
+        "url": "https://example.com/products/widget",
         "waitFor": "main .price",
         "timeoutMs": 10000
       },
@@ -168,6 +169,484 @@
         }
       ],
       "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "valid-widget-inline-after",
+    "accept": true,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widget",
+      "name": "Example Widget",
+      "version": "1.0.0",
+      "source": {
+        "kind": "page",
+        "match": ["https://example.com/products/*"],
+        "url": "https://example.com/products/widget"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "css", "css": ".price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "inline-after",
+        "selector": ".price",
+        "on": ["https://example.com/products/*"]
+      }
+    }
+  },
+  {
+    "name": "valid-widget-badge",
+    "accept": true,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.badge",
+      "name": "Example Badge",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "on": ["https://api.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "valid-widget-corner",
+    "accept": true,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.corner",
+      "name": "Example Corner",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "corner",
+        "on": ["https://api.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "valid-widget-cross-host",
+    "accept": true,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.crosshost",
+      "name": "Example Cross Host",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "on": ["https://shop.example.com/*"],
+        "crossHost": true
+      }
+    }
+  },
+  {
+    "name": "invalid-page-url-missing",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.missingurl",
+      "name": "Missing URL",
+      "version": "1.0.0",
+      "source": { "kind": "page", "match": ["https://example.com/*"] },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "css", "css": ".price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "invalid-page-url-uncovered",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.uncovered",
+      "name": "Uncovered URL",
+      "version": "1.0.0",
+      "source": {
+        "kind": "page",
+        "match": ["https://example.com/products/*"],
+        "url": "https://example.com/private/item"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "css", "css": ".price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "invalid-page-url-private",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.privatepage",
+      "name": "Private Page",
+      "version": "1.0.0",
+      "source": {
+        "kind": "page",
+        "match": ["https://127.0.0.1/*"],
+        "url": "https://127.0.0.1/price"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "css", "css": ".price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "invalid-widget-unknown-field",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetfield",
+      "name": "Widget Field",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "missing",
+        "label": "Price",
+        "placement": "badge",
+        "on": ["https://api.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-extra-field",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetextra",
+      "name": "Widget Extra",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "on": ["https://api.example.com/*"],
+        "unexpected": true
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-empty-on",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetempty",
+      "name": "Widget Empty",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "on": []
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-inline-without-selector",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetselector",
+      "name": "Widget Selector",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "inline-after",
+        "on": ["https://api.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-selector-on-badge",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetbadge",
+      "name": "Widget Badge",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "selector": ".price",
+        "on": ["https://api.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-selector-subset",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetcss",
+      "name": "Widget CSS",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "inline-after",
+        "selector": "{price}",
+        "on": ["https://api.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-cross-host",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetcrosshost",
+      "name": "Widget Cross Host",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "on": ["https://shop.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-on-pattern",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetpattern",
+      "name": "Widget Pattern",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "on": ["http://api.example.com/*"],
+        "crossHost": true
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-label-too-long",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetlabel",
+      "name": "Widget Label",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "1234567890123456789012345",
+        "placement": "badge",
+        "on": ["https://api.example.com/*"]
+      }
+    }
+  },
+  {
+    "name": "invalid-widget-cross-host-type",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.widgetcrosshosttype",
+      "name": "Widget Cross Host Type",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/price",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "widget": {
+        "field": "price",
+        "label": "Price",
+        "placement": "badge",
+        "on": ["https://api.example.com/*"],
+        "crossHost": "true"
+      }
     }
   }
 ]
