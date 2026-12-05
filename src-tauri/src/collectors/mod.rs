@@ -1035,6 +1035,197 @@ mod tests {
     }
 
     #[tokio::test]
+    #[ignore = "requires local TLS and plaintext MySQL-compatible servers"]
+    async fn live_mysql_sink_tls_delivery_and_retry() {
+        use crate::secrets::SecretStore;
+        use std::{fs, process::Command};
+
+        use sqlx::{
+            Connection,
+            mysql::{MySqlConnectOptions, MySqlConnection, MySqlSslMode},
+        };
+
+        fn env(name: &str) -> String {
+            std::env::var(name).unwrap_or_else(|_| panic!("{name} must be set for this test"))
+        }
+
+        fn options(
+            host: &str,
+            port: u16,
+            database: &str,
+            username: &str,
+            password: &str,
+        ) -> MySqlConnectOptions {
+            MySqlConnectOptions::new()
+                .host(host)
+                .port(port)
+                .database(database)
+                .username(username)
+                .password(password)
+                .ssl_mode(MySqlSslMode::Required)
+        }
+
+        let host = env("OPENMEDIA_TEST_MYSQL_HOST");
+        let port = env("OPENMEDIA_TEST_MYSQL_PORT").parse().unwrap();
+        let database = env("OPENMEDIA_TEST_MYSQL_DATABASE");
+        let username = env("OPENMEDIA_TEST_MYSQL_USERNAME");
+        let password = env("OPENMEDIA_TEST_MYSQL_PASSWORD");
+        let plaintext_port = env("OPENMEDIA_TEST_MYSQL_PLAINTEXT_PORT").parse().unwrap();
+        let container = env("OPENMEDIA_TEST_MYSQL_CONTAINER");
+        let table = format!("collector_sink_{}", uuid::Uuid::new_v4().simple());
+        let mut connection =
+            MySqlConnection::connect_with(&options(&host, port, &database, &username, &password))
+                .await
+                .unwrap();
+        sqlx::query(&format!(
+            "CREATE TABLE `{table}` (collector_id text, field text, at bigint, num double, text text)"
+        ))
+        .execute(&mut connection)
+        .await
+        .unwrap();
+        connection.close().await.unwrap();
+
+        let secrets = crate::secrets::MemoryStore::default();
+        let secret_id = uuid::Uuid::new_v4();
+        secrets.set(secret_id, &password).unwrap();
+        let runtime = LivePostgresRuntime {
+            secrets,
+            body: r#"{"bitcoin":{"lkr":20654321,"usd":67890.5,"eur":62100.25}}"#,
+        };
+        let temp_dir = tempfile::tempdir().unwrap();
+        let db_path = temp_dir.path().join("collectors.db");
+        let collectors = Collectors::with(Store::open(&db_path).unwrap());
+        let config = SinkConfig {
+            id: uuid::Uuid::new_v4(),
+            collector_id: BTC.to_owned(),
+            kind: store::SinkKind::Mysql,
+            host: host.clone(),
+            port,
+            database: database.clone(),
+            username: username.clone(),
+            table: table.clone(),
+            fields: vec!["usd".into()],
+            include_sensitive: false,
+            header_name: None,
+        };
+
+        collectors.save_sink(&config, secret_id).unwrap();
+        assert_eq!(collectors.sinks().unwrap().len(), 1);
+        collectors
+            .test_sink(&config, &password, &runtime)
+            .await
+            .unwrap();
+        let mut plaintext = config.clone();
+        plaintext.port = plaintext_port;
+        let error = collectors
+            .test_sink(&plaintext, &password, &runtime)
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(!error.contains(&password));
+        assert!(error.contains("database sink connection failed"));
+
+        let mut hostile = config.clone();
+        hostile.table = "samples; DROP TABLE users".into();
+        assert!(collectors.save_sink(&hostile, secret_id).is_err());
+
+        collectors.run(BTC, &runtime, true, 1_000).await.unwrap();
+        let mut connection =
+            MySqlConnection::connect_with(&options(&host, port, &database, &username, &password))
+                .await
+                .unwrap();
+        let rows = sqlx::query_as::<_, (String, String, i64, Option<f64>, Option<String>)>(
+            &format!("SELECT collector_id, field, at, num, text FROM `{table}` ORDER BY at"),
+        )
+        .fetch_all(&mut connection)
+        .await
+        .unwrap();
+        connection.close().await.unwrap();
+        assert_eq!(
+            rows,
+            [(BTC.to_owned(), "usd".to_owned(), 1_000, Some(67890.5), None)]
+        );
+        assert!(collectors.store().outbox(config.id, 10).unwrap().is_empty());
+
+        let stop = Command::new("docker")
+            .args(["stop", "--timeout", "5", &container])
+            .status()
+            .unwrap();
+        assert!(stop.success());
+        collectors.run(BTC, &runtime, true, 1_001).await.unwrap();
+        let failed = collectors.sinks().unwrap().remove(0);
+        assert_eq!(failed.last_error.as_deref(), Some("Sink delivery failed"));
+        assert!(!failed.last_error.unwrap().contains(&password));
+        assert_eq!(failed.retry_at, 1_021);
+        assert_eq!(collectors.store().outbox(config.id, 10).unwrap().len(), 1);
+        collectors.tick(&runtime, true, 1_020).await.unwrap();
+        assert_eq!(collectors.store().outbox(config.id, 10).unwrap().len(), 1);
+
+        let start = Command::new("docker")
+            .args(["start", &container])
+            .status()
+            .unwrap();
+        assert!(start.success());
+        let mut online = false;
+        for _ in 0..60 {
+            if collectors
+                .test_sink(&config, &password, &runtime)
+                .await
+                .is_ok()
+            {
+                online = true;
+                break;
+            }
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        assert!(online, "MySQL did not become ready after restart");
+        collectors.tick(&runtime, true, 1_021).await.unwrap();
+        assert!(collectors.store().outbox(config.id, 10).unwrap().is_empty());
+        let mut connection =
+            MySqlConnection::connect_with(&options(&host, port, &database, &username, &password))
+                .await
+                .unwrap();
+        let rows = sqlx::query_as::<_, (String, String, i64, Option<f64>, Option<String>)>(
+            &format!("SELECT collector_id, field, at, num, text FROM `{table}` ORDER BY at"),
+        )
+        .fetch_all(&mut connection)
+        .await
+        .unwrap();
+        connection.close().await.unwrap();
+        assert_eq!(
+            rows,
+            [
+                (BTC.to_owned(), "usd".to_owned(), 1_000, Some(67890.5), None),
+                (BTC.to_owned(), "usd".to_owned(), 1_001, Some(67890.5), None),
+            ]
+        );
+
+        for entry in fs::read_dir(db_path.parent().unwrap()).unwrap() {
+            let bytes = fs::read(entry.unwrap().path()).unwrap();
+            assert!(!String::from_utf8_lossy(&bytes).contains(&password));
+        }
+        let logs = Command::new("docker")
+            .args(["logs", &container])
+            .output()
+            .unwrap();
+        let logs = format!(
+            "{}{}",
+            String::from_utf8_lossy(&logs.stdout),
+            String::from_utf8_lossy(&logs.stderr)
+        );
+        assert!(!logs.contains(&password));
+        assert!(
+            !collectors.sinks().unwrap()[0]
+                .last_error
+                .as_deref()
+                .unwrap_or_default()
+                .contains(&password)
+        );
+        collectors.delete_sink(config.id).unwrap();
+        assert!(collectors.sinks().unwrap().is_empty());
+        runtime.secrets.delete(secret_id).unwrap();
+    }
+    #[tokio::test]
     #[ignore = "requires a local HTTPS server with a self-signed certificate"]
     async fn live_https_sink_rejects_self_signed_certificate() {
         use crate::secrets::SecretStore;
