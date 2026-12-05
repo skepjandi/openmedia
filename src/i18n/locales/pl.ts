@@ -353,6 +353,9 @@ export const pl: Messages = {
   "settings.backButton": "Pływający przycisk wstecz",
   "settings.backButtonNote":
     "Zawsze widoczny. Najpierw zamyka Ustawienia i inne panele, a potem cofa na stronie.",
+  "settings.fanButtons": "Menu pływającego przycisku",
+  "settings.fanButtonsNote":
+    "Wybierz, które przyciski pojawiają się po przytrzymaniu pływającego przycisku. Ustawienia zawsze zostają.",
   "settings.colorPicker": "Próbnik kolorów",
   "settings.colorPickerNote":
     "Dodaje próbnik kolorów do pływającego przycisku. Dotknij go, przeciągnij okrąg na kolor i zaakceptuj, aby go odczytać.",

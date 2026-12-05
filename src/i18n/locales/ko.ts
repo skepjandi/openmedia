@@ -343,6 +343,9 @@ export const ko: Messages = {
   "settings.backButton": "플로팅 뒤로 가기 버튼",
   "settings.backButtonNote":
     "항상 표시됩니다. 설정 등 시트를 먼저 닫고, 그다음 페이지에서 뒤로 갑니다.",
+  "settings.fanButtons": "플로팅 버튼 메뉴",
+  "settings.fanButtonsNote":
+    "플로팅 버튼을 길게 누를 때 표시할 버튼을 고르세요. 설정은 항상 남아 있습니다.",
   "settings.colorPicker": "색상 선택기",
   "settings.colorPickerNote":
     "플로팅 버튼에 색상 선택기를 추가합니다. 탭한 다음 원을 색상 위로 드래그하고 수락하면 색상을 읽습니다.",

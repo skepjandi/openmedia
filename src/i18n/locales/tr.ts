@@ -351,6 +351,9 @@ export const tr: Messages = {
   "settings.backButton": "Yüzen geri düğmesi",
   "settings.backButtonNote":
     "Her zaman görünür. Önce Ayarlar ve diğer sayfaları kapatır, sonra sayfada geri gider.",
+  "settings.fanButtons": "Yüzen düğme menüsü",
+  "settings.fanButtonsNote":
+    "Yüzen düğmeye basılı tuttuğunuzda hangi düğmelerin görüneceğini seçin. Ayarlar her zaman kalır.",
   "settings.colorPicker": "Renk seçici",
   "settings.colorPickerNote":
     "Yüzen düğmeye bir renk seçici ekler. Dokunun, daireyi bir rengin üzerine sürükleyin ve rengi okumak için kabul edin.",

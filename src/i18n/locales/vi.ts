@@ -343,6 +343,8 @@ export const vi: Messages = {
   "settings.backButton": "Nút quay lại nổi",
   "settings.backButtonNote":
     "Luôn hiển thị. Đóng Cài đặt và các bảng khác trước, sau đó quay lại trong trang.",
+  "settings.fanButtons": "Menu nút nổi",
+  "settings.fanButtonsNote": "Chọn nút nào hiện ra khi bạn giữ nút nổi. Cài đặt luôn được giữ lại.",
   "settings.colorPicker": "Công cụ chọn màu",
   "settings.colorPickerNote":
     "Thêm công cụ chọn màu vào nút nổi. Chạm vào, kéo vòng tròn lên một màu rồi chấp nhận để đọc màu đó.",

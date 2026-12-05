@@ -351,6 +351,9 @@ export const nl: Messages = {
   "settings.backButton": "Zwevende terugknop",
   "settings.backButtonNote":
     "Altijd zichtbaar. Sluit eerst Instellingen en andere schermen, en gaat daarna terug in de pagina.",
+  "settings.fanButtons": "Menu van de zwevende knop",
+  "settings.fanButtonsNote":
+    "Kies welke knoppen verschijnen als je de zwevende knop ingedrukt houdt. Instellingen blijft altijd staan.",
   "settings.colorPicker": "Kleurkiezer",
   "settings.colorPickerNote":
     "Voegt een kleurkiezer toe aan de zwevende knop. Tik erop, sleep de cirkel over een kleur en accepteer om de kleur te lezen.",
