@@ -6,6 +6,7 @@ import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { useChat } from "../ai/chatStore";
 import { INPUT_MODES } from "../ai/route";
+import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Screen } from "../../shared/Screen";
 import { useBackHandler } from "../back/useBackHandler";
@@ -124,6 +125,7 @@ function CategoryPanel({
     case "general":
       return (
         <>
+          <ProRow />
           <ProfilesLink />
           <AppearanceSection />
           <LanguageSection />
