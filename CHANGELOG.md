@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(settings): the Open GitHub button stays on one line
+
+**Area:** `fix(settings)`
+
+**Change:** In Settings > Report an issue the *Open GitHub* button wrapped onto two lines beside the note. It no longer shrinks or wraps; the note takes the squeeze.
+
 ### feat(settings): one titled section for the fan's switches
 
 **Area:** `feat(settings)`
