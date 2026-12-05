@@ -1,6 +1,6 @@
 # Collectors
 
-> **Status: Implemented.** The collector core, `http` and `page` sources, per-profile storage, scheduler, injected widgets, Pro outputs (export and sinks), assistant authoring, the tab selector, the shell UI and community sharing are implemented (`src-tauri/src/collectors/`, `src-tauri/src/ai/collector_authoring.rs`, `src-tauri/src/ai/tabs.rs`, `src/features/collectors/`, `openmedia-worker/src/collector-validate.ts`). Verified by unit tests and the shared validator vectors; the iOS and Android page-runtime paths and every on-device behavior (hidden page view, PostgreSQL/MySQL against a real server, widgets on real sites) have not been run on a device.
+> **Status: Implemented in code, exit criteria not yet met.** The collector core, `http` and `page` sources, per-profile storage, scheduler, injected widgets, Pro outputs (export and sinks), assistant authoring, the tab selector, the shell UI and community sharing are written (`src-tauri/src/collectors/`, `src-tauri/src/ai/collector_authoring.rs`, `src-tauri/src/ai/tabs.rs`, `src/features/collectors/`, `openmedia-worker/src/collector-validate.ts`) and covered by unit tests, the shared validator vectors and the Linux and Windows CI builds. They have **not** been run as an app: invariant 9 (three unrelated sites plus one without the element, on each platform) is unmet for page collectors and injected widgets; the Android and iOS native code was not compiled when this page was first written (see the verification record at the end of this page); PostgreSQL and MySQL sinks have not met a real server. Do not ship this in a store build until the verification record shows those runs.
 
 ## What it is
 
@@ -118,8 +118,8 @@ The app previews and submits only the collector definition through `collectors_s
 |---|---|---|---|
 | 0 | Spec | This page reviewed; invariant amendments drafted; decision log entry | Maintainer sign-off |
 | 1 | Core, `http` only | `collectors/` module in Rust: schema, validator, SQLite store, scheduler with floors and health, `collectors/official` bundle loader, 3 to 5 official collectors with fixtures | `cargo test` for schema, validator refusal cases (templating, non-HTTPS, below-floor interval), extraction vs fixtures, store retention |
-| 2 | Start-page widget and library UI | Shell widget (value + sparkline), library list, enable/disable, host disclosure, broken badge | Works on desktop, iOS, Android; no value shown for a failed sample |
-| 3 | Page collectors | Off-screen webview in the siteview plugin, extractor script, `wait_for`, profile binding | Rust runtime, desktop plugin path and extractor tests (including a DOM fixture, `collectors/fixtures/page-reading.html`) pass; the native iOS and Android paths are written to the plugin's existing patterns and have not been built or run on a device |
+| 2 | Start-page widget and library UI | Shell widget (value + sparkline), library list, enable/disable, host disclosure, broken badge | Works on desktop, iOS, Android; no value shown for a failed sample. **Not yet run on any platform.** |
+| 3 | Page collectors | Off-screen webview in the siteview plugin, extractor script, `wait_for`, profile binding | Rust runtime, desktop plugin path and extractor tests (including a DOM fixture, `collectors/fixtures/page-reading.html`) pass. **Unmet:** a run on three unrelated sites plus one without the element on each platform; the native iOS and Android paths were not compiled |
 | 4 | Assistant authoring (Pro) | `ai::collector_authoring` validates model output as `Trust::Reviewed`, forces `local.<slug>` ids, test-runs via `Runtime::{http,page}`, and returns a preview with hosts, script powers and readings; `collector_propose`, `collector_repair`, `collector_accept`, `collector_discard` are wired | Validator rejections and fake-runtime test-run previews pass; the shell shows the preview with Accept and Discard |
 | 5 | Tab selector | Native tab list, explicit per-chat grants, independent redacted snapshots in recipe and collector previews | Grants are memory-only and drop on tab/chat close; a test shows hostile snapshot content cannot attach another tab; the composer shows chips and the `+` picker |
 | 6 | Pro outputs | `collectors_export` returns CSV/JSON; `collector_sinks_list`, `collector_sink_save`, `collector_sink_delete`, and `collector_sink_test` manage HTTPS POST, PostgreSQL, and MySQL sinks. `collectors/store.rs` schema v2 persists non-secret sink config and an outbox; delivery retries with backoff and drops oldest rows after 10,000, recording the count. PostgreSQL and MySQL use SQLx with rustls on desktop; mobile supports HTTPS only. | Sensitive fields are excluded unless explicitly included; DB table identifiers are validated and values are parameter-bound; credentials stay in `SecretStore`. |
@@ -138,3 +138,20 @@ The app previews and submits only the collector definition through `collectors_s
 2. **Active collector cap:** 3 on a free profile, 25 on Pro (`FREE_ACTIVE_CAP`, `PRO_ACTIVE_CAP`).
 3. **Page collectors in the free library:** allowed. The library ships only `http` collectors until a page collector has a fixture that proves stable, but nothing in the tiers forbids a bundled `page` one.
 4. **Retention:** 365 days and 20 000 samples per field by default (`Retention`), capped at 3650 days and 100 000 samples; export is the way to keep data longer.
+
+## Verification record
+
+What has actually been run, so the status banner can be trusted. Update a row only with an observed result.
+
+| Item | Result |
+|---|---|
+| `yarn ts:check`, `lint`, `format:check`, `test`; `yarn check:rust` (fmt, clippy `-D warnings`, 728 lib tests, plugin tests) | Passed on the integration branch before merge (PR #455) |
+| CI: desktop builds on Ubuntu and Windows, CodeQL | Passed on PR #455 |
+| Worker validator (`openmedia-worker` PR #18): `yarn test` and `yarn check` | Passed (388 tests); not merged or deployed |
+| Android: Kotlin and Rust compile of the background view | Not run when merged |
+| iOS: Swift and Rust compile of the background view | Not run when merged |
+| macOS desktop app in the VM: bitcoin collector sample, Collectors screen, start-page widget | Not run when merged |
+| Page collectors on three unrelated sites plus one without the element (invariant 9) | Not run when merged |
+| Injected widget: same-host render, other host blocked until confirmed | Not run when merged |
+| PostgreSQL and MySQL sinks against a real server | Not run |
+| Assistant tab selector in the shell | Not run when merged |
