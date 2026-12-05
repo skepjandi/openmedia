@@ -872,4 +872,288 @@ mod tests {
                 .is_empty()
         );
     }
+    #[tokio::test]
+    #[ignore = "requires disposable TLS and plaintext PostgreSQL clusters"]
+    async fn live_postgres_sink_tls_delivery_and_retry() {
+        use crate::secrets::SecretStore;
+        use std::{fs, process::Command};
+
+        use sqlx::{
+            Connection,
+            postgres::{PgConnectOptions, PgConnection, PgSslMode},
+        };
+
+        fn env(name: &str) -> String {
+            std::env::var(name).unwrap_or_else(|_| panic!("{name} must be set for this test"))
+        }
+
+        fn options(
+            host: &str,
+            port: u16,
+            database: &str,
+            username: &str,
+            password: &str,
+        ) -> PgConnectOptions {
+            PgConnectOptions::new()
+                .host(host)
+                .port(port)
+                .database(database)
+                .username(username)
+                .password(password)
+                .ssl_mode(PgSslMode::Require)
+        }
+
+        let host = env("OPENMEDIA_TEST_PG_HOST");
+        let port = env("OPENMEDIA_TEST_PG_PORT").parse().unwrap();
+        let database = env("OPENMEDIA_TEST_PG_DATABASE");
+        let username = env("OPENMEDIA_TEST_PG_USERNAME");
+        let password = env("OPENMEDIA_TEST_PG_PASSWORD");
+        let pg_ctl = env("OPENMEDIA_TEST_PG_CTL");
+        let data_dir = env("OPENMEDIA_TEST_PG_DATA");
+        let plaintext_port = env("OPENMEDIA_TEST_PG_PLAINTEXT_PORT").parse().unwrap();
+        let table = format!("collector_sink_{}", uuid::Uuid::new_v4().simple());
+        let mut connection =
+            PgConnection::connect_with(&options(&host, port, &database, &username, &password))
+                .await
+                .unwrap();
+        sqlx::query(&format!(
+            "CREATE TABLE \"{table}\" (collector_id text, field text, at bigint, num double precision, text text)"
+        ))
+        .execute(&mut connection)
+        .await
+        .unwrap();
+        connection.close().await.unwrap();
+
+        let secrets = crate::secrets::MemoryStore::default();
+        let secret_id = uuid::Uuid::new_v4();
+        secrets.set(secret_id, &password).unwrap();
+        let runtime = LivePostgresRuntime {
+            secrets,
+            body: r#"{"bitcoin":{"lkr":20654321,"usd":67890.5,"eur":62100.25}}"#,
+        };
+        let temp_dir = tempfile::tempdir().unwrap();
+        let db_path = temp_dir.path().join("collectors.db");
+        let collectors = Collectors::with(Store::open(&db_path).unwrap());
+        let config = SinkConfig {
+            id: uuid::Uuid::new_v4(),
+            collector_id: BTC.to_owned(),
+            kind: store::SinkKind::Postgres,
+            host: host.clone(),
+            port,
+            database: database.clone(),
+            username: username.clone(),
+            table: table.clone(),
+            fields: vec!["usd".into()],
+            include_sensitive: false,
+            header_name: None,
+        };
+
+        collectors.save_sink(&config, secret_id).unwrap();
+        assert_eq!(collectors.sinks().unwrap().len(), 1);
+        collectors
+            .test_sink(&config, &password, &runtime)
+            .await
+            .unwrap();
+        let mut plaintext = config.clone();
+        plaintext.port = plaintext_port;
+        let error = collectors
+            .test_sink(&plaintext, &password, &runtime)
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(!error.contains(&password));
+        assert!(error.contains("database sink connection failed"));
+
+        collectors.run(BTC, &runtime, true, 1_000).await.unwrap();
+        let mut connection = connection_for_pg(&host, port, &database, &username, &password).await;
+        let rows = sqlx::query_as::<_, (String, String, i64, Option<f64>, Option<String>)>(
+            &format!("SELECT collector_id, field, at, num, text FROM \"{table}\" ORDER BY at"),
+        )
+        .fetch_all(&mut connection)
+        .await
+        .unwrap();
+        connection.close().await.unwrap();
+        assert_eq!(
+            rows,
+            [(BTC.to_owned(), "usd".to_owned(), 1_000, Some(67890.5), None)]
+        );
+        assert!(collectors.store().outbox(config.id, 10).unwrap().is_empty());
+
+        let stop = Command::new(&pg_ctl)
+            .args(["-D", &data_dir, "stop", "-m", "fast"])
+            .status()
+            .unwrap();
+        assert!(stop.success());
+        collectors.run(BTC, &runtime, true, 1_001).await.unwrap();
+        let failed = collectors.sinks().unwrap().remove(0);
+        assert_eq!(failed.last_error.as_deref(), Some("Sink delivery failed"));
+        assert!(!failed.last_error.unwrap().contains(&password));
+        assert_eq!(failed.retry_at, 1_021);
+        assert_eq!(collectors.store().outbox(config.id, 10).unwrap().len(), 1);
+        collectors.tick(&runtime, true, 1_020).await.unwrap();
+        assert_eq!(collectors.store().outbox(config.id, 10).unwrap().len(), 1);
+
+        let start = Command::new(&pg_ctl)
+            .args(["-D", &data_dir, "start", "-l"])
+            .arg(format!("{data_dir}/live-sink-test.log"))
+            .status()
+            .unwrap();
+        assert!(start.success());
+        collectors.tick(&runtime, true, 1_021).await.unwrap();
+        assert!(collectors.store().outbox(config.id, 10).unwrap().is_empty());
+        let mut connection =
+            PgConnection::connect_with(&options(&host, port, &database, &username, &password))
+                .await
+                .unwrap();
+        let rows = sqlx::query_as::<_, (String, String, i64, Option<f64>, Option<String>)>(
+            &format!("SELECT collector_id, field, at, num, text FROM \"{table}\" ORDER BY at"),
+        )
+        .fetch_all(&mut connection)
+        .await
+        .unwrap();
+        assert_eq!(
+            rows,
+            [
+                (BTC.to_owned(), "usd".to_owned(), 1_000, Some(67890.5), None),
+                (BTC.to_owned(), "usd".to_owned(), 1_001, Some(67890.5), None),
+            ]
+        );
+        connection.close().await.unwrap();
+
+        for entry in fs::read_dir(db_path.parent().unwrap()).unwrap() {
+            let bytes = fs::read(entry.unwrap().path()).unwrap();
+            assert!(!String::from_utf8_lossy(&bytes).contains(&password));
+        }
+        for log in ["server.log", "live-sink-test.log"] {
+            let contents = fs::read_to_string(format!("{data_dir}/{log}")).unwrap();
+            assert!(!contents.contains(&password));
+        }
+        assert!(sinks::validate_identifier("valid_table"));
+        assert!(!sinks::validate_identifier("samples; DROP TABLE users"));
+        collectors.delete_sink(config.id).unwrap();
+        assert!(collectors.sinks().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    #[ignore = "requires a local HTTPS server with a self-signed certificate"]
+    async fn live_https_sink_rejects_self_signed_certificate() {
+        use crate::secrets::SecretStore;
+
+        let endpoint = std::env::var("OPENMEDIA_TEST_HTTPS_URL")
+            .expect("OPENMEDIA_TEST_HTTPS_URL must point to the local TLS test server");
+        let secret = std::env::var("OPENMEDIA_TEST_HTTP_SECRET")
+            .expect("OPENMEDIA_TEST_HTTP_SECRET must be set for this test");
+        let secrets = crate::secrets::MemoryStore::default();
+        let secret_id = uuid::Uuid::new_v4();
+        secrets.set(secret_id, &secret).unwrap();
+        let runtime = LivePostgresRuntime {
+            secrets,
+            body: r#"{"bitcoin":{"lkr":20654321,"usd":67890.5,"eur":62100.25}}"#,
+        };
+        let collectors = Collectors::with(Store::in_memory().unwrap());
+        let config = SinkConfig {
+            id: uuid::Uuid::new_v4(),
+            collector_id: BTC.to_owned(),
+            kind: store::SinkKind::Http,
+            host: endpoint,
+            port: 443,
+            database: String::new(),
+            username: String::new(),
+            table: "samples".into(),
+            fields: vec!["usd".into()],
+            include_sensitive: false,
+            header_name: Some("Authorization".into()),
+        };
+
+        collectors.save_sink(&config, secret_id).unwrap();
+        let error = collectors
+            .test_sink(&config, &secret, &runtime)
+            .await
+            .unwrap_err()
+            .to_string();
+        assert_eq!(error, "collector: sink connection failed");
+        assert!(!error.contains(&secret));
+        collectors.run(BTC, &runtime, true, 1_000).await.unwrap();
+        assert_eq!(collectors.store().outbox(config.id, 10).unwrap().len(), 1);
+        let state = collectors.sinks().unwrap().remove(0);
+        assert_eq!(state.last_error.as_deref(), Some("Sink delivery failed"));
+        assert!(!state.last_error.unwrap().contains(&secret));
+    }
+
+    struct LivePostgresRuntime {
+        secrets: crate::secrets::MemoryStore,
+        body: &'static str,
+    }
+
+    impl Runtime for LivePostgresRuntime {
+        fn http(&self, _url: &str) -> impl Future<Output = Result<String>> + Send {
+            async move { Ok(self.body.to_owned()) }
+        }
+
+        async fn page(&self, _collector: &Collector) -> Result<Vec<Option<String>>> {
+            Err(Error::Collector("unused in live sink test".into()))
+        }
+
+        async fn sink_secret(&self, id: uuid::Uuid) -> Result<zeroize::Zeroizing<String>> {
+            sinks::Transport::secret(
+                &sinks::NetworkTransport {
+                    secrets: &self.secrets,
+                },
+                id,
+            )
+            .await
+        }
+
+        async fn sink_send(
+            &self,
+            sink: &SinkState,
+            rows: &[OutboxRow],
+            secret: &str,
+        ) -> Result<()> {
+            sinks::Transport::send(
+                &sinks::NetworkTransport {
+                    secrets: &self.secrets,
+                },
+                sink,
+                rows,
+                secret,
+            )
+            .await
+        }
+
+        async fn sink_test(&self, sink: &SinkConfig, secret: &str) -> Result<()> {
+            sinks::Transport::test(
+                &sinks::NetworkTransport {
+                    secrets: &self.secrets,
+                },
+                sink,
+                secret,
+            )
+            .await
+        }
+    }
+
+    async fn connection_for_pg(
+        host: &str,
+        port: u16,
+        database: &str,
+        username: &str,
+        password: &str,
+    ) -> sqlx::postgres::PgConnection {
+        use sqlx::{
+            Connection,
+            postgres::{PgConnectOptions, PgConnection, PgSslMode},
+        };
+        PgConnection::connect_with(
+            &PgConnectOptions::new()
+                .host(host)
+                .port(port)
+                .database(database)
+                .username(username)
+                .password(password)
+                .ssl_mode(PgSslMode::Require),
+        )
+        .await
+        .unwrap()
+    }
 }
