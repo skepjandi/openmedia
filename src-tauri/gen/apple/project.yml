@@ -3,6 +3,9 @@ options:
   bundleIdPrefix: surf.openmedia
   deploymentTarget:
     iOS: 17.0
+packages:
+  OpenMediaWidgetCore:
+    path: ../../widget-core
 fileGroups: [../../src]
 configs:
   debug: debug
@@ -63,6 +66,8 @@ targets:
         CFBundleVersion: "1000"
     entitlements:
       path: openmedia_iOS/openmedia_iOS.entitlements
+      properties:
+        com.apple.security.application-groups: [group.surf.openmedia.widgets]
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full
@@ -78,6 +83,8 @@ targets:
         EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
       groups: [app]
     dependencies:
+      - target: OpenMediaWidgets
+        embed: true
       - framework: libapp.a
         embed: false
       - sdk: CoreGraphics.framework
@@ -95,3 +102,28 @@ targets:
         outputFiles:
           - $(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a
           - $(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a
+  OpenMediaWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+        excludes: ["Info.plist", "**/*.entitlements"]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/OpenMediaWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.surf.openmedia.widgets]
+    settings:
+      base:
+        PRODUCT_NAME: OpenMediaWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: surf.openmedia.widgets
+        IPHONEOS_DEPLOYMENT_TARGET: 17.0
+        CODE_SIGN_ENTITLEMENTS: Widgets/OpenMediaWidgets.entitlements
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    dependencies:
+      - package: OpenMediaWidgetCore

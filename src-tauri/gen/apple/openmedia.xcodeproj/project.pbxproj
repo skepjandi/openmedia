@@ -11,8 +11,11 @@
 		2CEECF30BE8D9CBB6F7D4C58 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 29CB551477E74CFF7D681537 /* assets */; };
 		373CE0B1E6E54A7B58E62624 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 03F84850CE7192771EB6F423 /* CoreGraphics.framework */; };
 		4199EFBE9B111CD3AEEB1CA4 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1106BE9ADD6589F62562D7 /* UIKit.framework */; };
+		5487A5D92B58E410B0241431 /* OpenMediaWidgetCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8B49C28049258ADF61FC3D7F /* OpenMediaWidgetCore */; };
+		5649E8CC35D2201BA2B4A7AC /* OpenMediaWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C9C184F55064A29A25BC5139 /* OpenMediaWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		56614CD5C9242B55D5CCA81B /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000242794AFA0C9F9D262951 /* MetalKit.framework */; };
 		5BB43D8ABE9EC6663E5F0DB8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D38DA4692871279D69C8ED3C /* PrivacyInfo.xcprivacy */; };
+		765A133D797CF15F7F15041A /* OpenMediaWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1E23FCEFDCFB92E6238AA3 /* OpenMediaWidgets.swift */; };
 		978BFEA2068081B9CFBC61D8 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 390C71DBFC98B6A8F624BF6C /* Security.framework */; };
 		A64C4B85F2D339EBA4AEFEBD /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9647D6D61C0A2F2414887DA8 /* Metal.framework */; };
 		B1C48093E9F8A726121E53F1 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A31D95E0B1AC6FFC9632E3B2 /* LaunchScreen.storyboard */; };
@@ -22,56 +25,179 @@
 		FEC824B5ABC7324394ED9BE5 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7B04080C0C1580D4E7943AB0 /* WebKit.framework */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		A6AFA583B8B685C030B604C0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 881050E421561E2564F87DA2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7839290B30331DA9CB2C6974;
+			remoteInfo = OpenMediaWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CB69269BA1B0EA4448988DE3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5649E8CC35D2201BA2B4A7AC /* OpenMediaWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		000242794AFA0C9F9D262951 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
 		03F84850CE7192771EB6F423 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		04FC49664953E17F701FE82A /* model.rs */ = {isa = PBXFileReference; path = model.rs; sourceTree = "<group>"; };
 		088EE82783F7D0CD64F724E1 /* openmedia_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = openmedia_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A213C6D76A9A5EB01BBC643 /* chromium.rs */ = {isa = PBXFileReference; path = chromium.rs; sourceTree = "<group>"; };
+		0A6D3D13180A0118D8AB9A38 /* AtkinsonHyperlegible-Regular.woff2 */ = {isa = PBXFileReference; path = "AtkinsonHyperlegible-Regular.woff2"; sourceTree = "<group>"; };
+		0B7253CAC502D51F956E2ECD /* schedule.rs */ = {isa = PBXFileReference; path = schedule.rs; sourceTree = "<group>"; };
+		0D35E1B2E110E58F10D117ED /* tech_detect.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = tech_detect.js; sourceTree = "<group>"; };
+		10383B97B8FE5ECDEF58A514 /* manager.rs */ = {isa = PBXFileReference; path = manager.rs; sourceTree = "<group>"; };
+		12A58B36679339927C95B66C /* fetch.rs */ = {isa = PBXFileReference; path = fetch.rs; sourceTree = "<group>"; };
+		15BAA6BF31F304DEAF93840E /* store.rs */ = {isa = PBXFileReference; path = store.rs; sourceTree = "<group>"; };
 		18BA83F789B14D958A6B180D /* snapshot.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = snapshot.js; sourceTree = "<group>"; };
 		1CDA6806160D9FBB24141E2A /* openmedia_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = openmedia_iOS.entitlements; sourceTree = "<group>"; };
 		1D07DE68847C39CB017E2B63 /* incognito.rs */ = {isa = PBXFileReference; path = incognito.rs; sourceTree = "<group>"; };
 		1D8591ADC9F2CAEC82FD42A4 /* provider.rs */ = {isa = PBXFileReference; path = provider.rs; sourceTree = "<group>"; };
+		1ED92686C53375E07F9E87C1 /* firefox.rs */ = {isa = PBXFileReference; path = firefox.rs; sourceTree = "<group>"; };
+		1FDCA1980182AF150C70D5A9 /* parse.rs */ = {isa = PBXFileReference; path = parse.rs; sourceTree = "<group>"; };
+		217CE563387EB4B94D5DD6C2 /* collector_authoring.rs */ = {isa = PBXFileReference; path = collector_authoring.rs; sourceTree = "<group>"; };
+		2214CF56DF3102AD4B9F3978 /* commands.rs */ = {isa = PBXFileReference; path = commands.rs; sourceTree = "<group>"; };
 		24BBF754AC29E8CD902C68B5 /* usage_commands.rs */ = {isa = PBXFileReference; path = usage_commands.rs; sourceTree = "<group>"; };
+		25E1A57AF51DDD779501D100 /* self_update.rs */ = {isa = PBXFileReference; path = self_update.rs; sourceTree = "<group>"; };
 		29CB551477E74CFF7D681537 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
 		2B0291CDA53FCB483932A533 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		2B9E3A7D8973A5CBF662A339 /* prune.rs */ = {isa = PBXFileReference; path = prune.rs; sourceTree = "<group>"; };
 		2BCFE00B27B3EEF7492B2E89 /* boot.rs */ = {isa = PBXFileReference; path = boot.rs; sourceTree = "<group>"; };
+		2C4F1DE55FA4F8AB41A04081 /* profiles.rs */ = {isa = PBXFileReference; path = profiles.rs; sourceTree = "<group>"; };
 		2C869DF8B2B053970A203714 /* agent.rs */ = {isa = PBXFileReference; path = agent.rs; sourceTree = "<group>"; };
 		2CAE24D83DF7BBD429F173FE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2DDB2911D933FABC8950F429 /* find_in_page.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = find_in_page.js; sourceTree = "<group>"; };
 		2FBA7E766B4901CA8E5F1F8B /* patch.rs */ = {isa = PBXFileReference; path = patch.rs; sourceTree = "<group>"; };
+		31824F4AF403AF6AA2962D50 /* sniff.rs */ = {isa = PBXFileReference; path = sniff.rs; sourceTree = "<group>"; };
 		32131D9D5623BE9BE8E170A1 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		3298648A736D7142083ED639 /* link_clean.rs */ = {isa = PBXFileReference; path = link_clean.rs; sourceTree = "<group>"; };
+		338082EC8F5C088CF424B2EC /* sinks.rs */ = {isa = PBXFileReference; path = sinks.rs; sourceTree = "<group>"; };
 		36A5B86CDF0A47374D536050 /* snapshot.rs */ = {isa = PBXFileReference; path = snapshot.rs; sourceTree = "<group>"; };
+		37B4DE91871D6BB0C6EE82B8 /* tabs.rs */ = {isa = PBXFileReference; path = tabs.rs; sourceTree = "<group>"; };
+		381A3E721B2CC61559A6082F /* route_redirect.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = route_redirect.js; sourceTree = "<group>"; };
 		390C71DBFC98B6A8F624BF6C /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		3D37F4CCD1E5AF9939028657 /* video_controls.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = video_controls.js; sourceTree = "<group>"; };
+		3D5F38D959F8DAB93BE398E3 /* widget-core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "widget-core"; path = "../../widget-core"; sourceTree = SOURCE_ROOT; };
+		3F30C81D07917D43943900A5 /* prune_runtime.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = prune_runtime.js; sourceTree = "<group>"; };
 		4051E8863082CECDC18A98CF /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		406CD3C709C6D3ACB31F3605 /* sqlite.rs */ = {isa = PBXFileReference; path = sqlite.rs; sourceTree = "<group>"; };
 		46221CAE6F0DF4C3EA09DD5A /* sites.rs */ = {isa = PBXFileReference; path = sites.rs; sourceTree = "<group>"; };
 		4A4CA00457E2D523FFF03373 /* error.rs */ = {isa = PBXFileReference; path = error.rs; sourceTree = "<group>"; };
+		4C83E92ADD33714A7237092D /* widget.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = widget.js; sourceTree = "<group>"; };
 		4D1106BE9ADD6589F62562D7 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		4DDE91E418E15EE48608F333 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		504DA4BC21CAB341664801FA /* os_key.rs */ = {isa = PBXFileReference; path = os_key.rs; sourceTree = "<group>"; };
+		58C1FAF1D928F66F2F3CC2D9 /* AtkinsonHyperlegible-Bold.woff2 */ = {isa = PBXFileReference; path = "AtkinsonHyperlegible-Bold.woff2"; sourceTree = "<group>"; };
+		58D47CC3D78D30C2D716E1A6 /* hub.rs */ = {isa = PBXFileReference; path = hub.rs; sourceTree = "<group>"; };
+		58DBB9F4A14D2CD90AFF2350 /* page_scroll.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = page_scroll.js; sourceTree = "<group>"; };
+		5E15E866262EC9ED925BE830 /* OpenDyslexic-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OpenDyslexic-OFL.txt"; sourceTree = "<group>"; };
+		5E2507EB8302FA9D681B42CF /* keyboard.rs */ = {isa = PBXFileReference; path = keyboard.rs; sourceTree = "<group>"; };
+		609D32FE59D2E4B5C837D31A /* desktop_menu.rs */ = {isa = PBXFileReference; path = desktop_menu.rs; sourceTree = "<group>"; };
+		66109B00B549E9E00B9D3BEA /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		6A1B91548483595234C770B0 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		6BD460E323EFA076E8C59172 /* recipe_library.rs */ = {isa = PBXFileReference; path = recipe_library.rs; sourceTree = "<group>"; };
 		6C52A698F9A645CCAA9EA4F9 /* compile.rs */ = {isa = PBXFileReference; path = compile.rs; sourceTree = "<group>"; };
+		6F4B1F9A49AE8F3EF5F24D49 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		7019BD7918EF585BA41E6E71 /* bundled.rs */ = {isa = PBXFileReference; path = bundled.rs; sourceTree = "<group>"; };
+		7301A4E9B7E1B34FC919F54E /* crowd_data.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = crowd_data.js; sourceTree = "<group>"; };
+		73EA761F8029D109890221FD /* tests.rs */ = {isa = PBXFileReference; path = tests.rs; sourceTree = "<group>"; };
+		77CE48AC2DC2A54C547E480A /* pattern.rs */ = {isa = PBXFileReference; path = pattern.rs; sourceTree = "<group>"; };
+		7A36A044B79406A1C99A4DBC /* video_detectors.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = video_detectors.js; sourceTree = "<group>"; };
 		7B04080C0C1580D4E7943AB0 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		7B26B1AEC84B694468D4F4A6 /* openai.rs */ = {isa = PBXFileReference; path = openai.rs; sourceTree = "<group>"; };
+		7B9221A3C3D06332EA4F0135 /* feed_player.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = feed_player.js; sourceTree = "<group>"; };
+		7C16FB03748A1A04C64CE3A2 /* bundled.rs */ = {isa = PBXFileReference; path = bundled.rs; sourceTree = "<group>"; };
 		7E979FDBF2C5A61459CC2097 /* schema.rs */ = {isa = PBXFileReference; path = schema.rs; sourceTree = "<group>"; };
 		7F5E1D86AA68B8605245ADB4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		80BC802BB3E63E225DCD33F0 /* sniff.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = sniff.js; sourceTree = "<group>"; };
 		80BD2E168FE98A12DD9B59D7 /* ad_block.rs */ = {isa = PBXFileReference; path = ad_block.rs; sourceTree = "<group>"; };
+		80CB7EC871117E185CDE27F3 /* client.rs */ = {isa = PBXFileReference; path = client.rs; sourceTree = "<group>"; };
+		8540EF3D67F542DF7DF98701 /* OpenDyslexic-Regular.woff2 */ = {isa = PBXFileReference; path = "OpenDyslexic-Regular.woff2"; sourceTree = "<group>"; };
+		88152401EFFFB062DD5EB23A /* usage_lock.rs */ = {isa = PBXFileReference; path = usage_lock.rs; sourceTree = "<group>"; };
+		8FD8D17C738099076B45DD6E /* page.rs */ = {isa = PBXFileReference; path = page.rs; sourceTree = "<group>"; };
+		90C7D69FAA4FC07C7685BFCA /* commands.rs */ = {isa = PBXFileReference; path = commands.rs; sourceTree = "<group>"; };
+		93F09DCC8D1A8D07913B9597 /* fill.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = fill.js; sourceTree = "<group>"; };
+		958D28115009CCDCD6A3FB63 /* crypto.rs */ = {isa = PBXFileReference; path = crypto.rs; sourceTree = "<group>"; };
 		9647D6D61C0A2F2414887DA8 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		98302C3822EBAAF70F4541A9 /* commands.rs */ = {isa = PBXFileReference; path = commands.rs; sourceTree = "<group>"; };
+		98D20201092B64814A5669DC /* tech_detect.rs */ = {isa = PBXFileReference; path = tech_detect.rs; sourceTree = "<group>"; };
+		9C2637713F91C627ED57999D /* import_commands.rs */ = {isa = PBXFileReference; path = import_commands.rs; sourceTree = "<group>"; };
+		9D010DA7FC141B7CB797353A /* vault.rs */ = {isa = PBXFileReference; path = vault.rs; sourceTree = "<group>"; };
 		9E90AC9395279EF2DA63D93B /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		9F1E23FCEFDCFB92E6238AA3 /* OpenMediaWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMediaWidgets.swift; sourceTree = "<group>"; };
+		A3142E0AE66E8B978CBCCB32 /* script_policy.rs */ = {isa = PBXFileReference; path = script_policy.rs; sourceTree = "<group>"; };
 		A31D95E0B1AC6FFC9632E3B2 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		A36A4ED7B5589DFBF8F98D3F /* page.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = page.js; sourceTree = "<group>"; };
+		A3B88AF8349E95DEEDA5B07F /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		A44220FF66BCB4BA4E100638 /* widget.rs */ = {isa = PBXFileReference; path = widget.rs; sourceTree = "<group>"; };
+		A9FC471DE8C5E880AB3BD923 /* tests.rs */ = {isa = PBXFileReference; path = tests.rs; sourceTree = "<group>"; };
+		AFA1AA56E6B8E7FB7454D3E2 /* tiles.rs */ = {isa = PBXFileReference; path = tiles.rs; sourceTree = "<group>"; };
+		AFEC787BE4190BF1A485F770 /* settings.rs */ = {isa = PBXFileReference; path = settings.rs; sourceTree = "<group>"; };
 		B011789A2FA2C4B2665913E0 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		B4602A2154A09927A4D43ADC /* route.rs */ = {isa = PBXFileReference; path = route.rs; sourceTree = "<group>"; };
 		B8DFD2ABC0CF47243450B22E /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		BC575E4AEBBB494C6907B0E4 /* secrets.rs */ = {isa = PBXFileReference; path = secrets.rs; sourceTree = "<group>"; };
+		BDF04DA578ADE26865E5012C /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		BE34C62C29DDFCC784C5C787 /* share.rs */ = {isa = PBXFileReference; path = share.rs; sourceTree = "<group>"; };
+		C0BE3C8CFC8403830BBE2004 /* page.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = page.js; sourceTree = "<group>"; };
+		C179AC96EAAAA50FDFD9DB23 /* extract.rs */ = {isa = PBXFileReference; path = extract.rs; sourceTree = "<group>"; };
+		C691A633C1AE5F5045CA5569 /* find_in_page.rs */ = {isa = PBXFileReference; path = find_in_page.rs; sourceTree = "<group>"; };
 		C968C59DE80B7FEB71CAE7E2 /* entitlement.rs */ = {isa = PBXFileReference; path = entitlement.rs; sourceTree = "<group>"; };
+		C9C184F55064A29A25BC5139 /* OpenMediaWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OpenMediaWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC690001C6F4B554EFF4E8AB /* naming.rs */ = {isa = PBXFileReference; path = naming.rs; sourceTree = "<group>"; };
+		D1736E8DF6C83D1AFBD767D7 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		D1CFB084D7F9892EFD7A1A1D /* matcher.rs */ = {isa = PBXFileReference; path = matcher.rs; sourceTree = "<group>"; };
+		D24123C4F48B223AD697244D /* inspect.rs */ = {isa = PBXFileReference; path = inspect.rs; sourceTree = "<group>"; };
 		D2842A6BBBCEBE8EF59318D5 /* prompt.rs */ = {isa = PBXFileReference; path = prompt.rs; sourceTree = "<group>"; };
 		D38DA4692871279D69C8ED3C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D583A6A1F07B2B2939CF9BCF /* kind.rs */ = {isa = PBXFileReference; path = kind.rs; sourceTree = "<group>"; };
 		D668D0119399BAE7C501BA7A /* connection.rs */ = {isa = PBXFileReference; path = connection.rs; sourceTree = "<group>"; };
+		D6D73C6BADB1722D393F11FB /* activity.rs */ = {isa = PBXFileReference; path = activity.rs; sourceTree = "<group>"; };
+		D97DC3FE66EB3EC88BFBB489 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		DB834F7D064C02B25C21ECA3 /* AtkinsonHyperlegible-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "AtkinsonHyperlegible-OFL.txt"; sourceTree = "<group>"; };
+		DD7DAF7C5CCE51262C608BEE /* chats.rs */ = {isa = PBXFileReference; path = chats.rs; sourceTree = "<group>"; };
+		DEDC29FEB2940821E002739B /* color_pick.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = color_pick.js; sourceTree = "<group>"; };
+		E26D363ACEF327DE3E8673A7 /* video_controls.rs */ = {isa = PBXFileReference; path = video_controls.rs; sourceTree = "<group>"; };
+		E3DC31858F7965A63C58E688 /* transfer.rs */ = {isa = PBXFileReference; path = transfer.rs; sourceTree = "<group>"; };
+		E956EE05F5801630CCA546E8 /* schema.rs */ = {isa = PBXFileReference; path = schema.rs; sourceTree = "<group>"; };
+		EB50EED6A9B4E6E867ADCA9E /* thumbnail.rs */ = {isa = PBXFileReference; path = thumbnail.rs; sourceTree = "<group>"; };
 		EBDDCDB63F12336A23A05D0D /* anthropic.rs */ = {isa = PBXFileReference; path = anthropic.rs; sourceTree = "<group>"; };
 		EC8780B49AFA07C394CC506D /* selector.rs */ = {isa = PBXFileReference; path = selector.rs; sourceTree = "<group>"; };
+		EDE51D838901C06F6FE58069 /* outputs.rs */ = {isa = PBXFileReference; path = outputs.rs; sourceTree = "<group>"; };
+		F16ACE9F7EF2CECB8A32031E /* video_menu.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = video_menu.js; sourceTree = "<group>"; };
+		F2465A81424805CA77D6B4B7 /* fill.rs */ = {isa = PBXFileReference; path = fill.rs; sourceTree = "<group>"; };
 		F3F19C879C99E2F8D2B866B8 /* redact.rs */ = {isa = PBXFileReference; path = redact.rs; sourceTree = "<group>"; };
+		F52B7DA21F75D8635CE30307 /* crowd.rs */ = {isa = PBXFileReference; path = crowd.rs; sourceTree = "<group>"; };
 		F550E413AE7E914B55EB5F3F /* usage.rs */ = {isa = PBXFileReference; path = usage.rs; sourceTree = "<group>"; };
 		F7CB636816595F956CA6E9D7 /* commands.rs */ = {isa = PBXFileReference; path = commands.rs; sourceTree = "<group>"; };
 		F954AED7C9E2AC269223DF76 /* library.rs */ = {isa = PBXFileReference; path = library.rs; sourceTree = "<group>"; };
 		F9A59F45B21A9FEDF7D128BB /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		FA2716D22A960ED3B380B219 /* color_pick.rs */ = {isa = PBXFileReference; path = color_pick.rs; sourceTree = "<group>"; };
+		FCDC13EB43B2410E7DAE2118 /* safari.rs */ = {isa = PBXFileReference; path = safari.rs; sourceTree = "<group>"; };
+		FD0FC0C7F276BA700D79FDF4 /* performance.rs */ = {isa = PBXFileReference; path = performance.rs; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C2A47284DA5EA9A0A8A42B3D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5487A5D92B58E410B0241431 /* OpenMediaWidgetCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D4334FD6C7B82913E9BF62F9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -95,19 +221,53 @@
 			children = (
 				80BD2E168FE98A12DD9B59D7 /* ad_block.rs */,
 				2BCFE00B27B3EEF7492B2E89 /* boot.rs */,
+				DEDC29FEB2940821E002739B /* color_pick.js */,
+				FA2716D22A960ED3B380B219 /* color_pick.rs */,
 				F7CB636816595F956CA6E9D7 /* commands.rs */,
+				7301A4E9B7E1B34FC919F54E /* crowd_data.js */,
+				609D32FE59D2E4B5C837D31A /* desktop_menu.rs */,
 				C968C59DE80B7FEB71CAE7E2 /* entitlement.rs */,
 				4A4CA00457E2D523FFF03373 /* error.rs */,
+				7B9221A3C3D06332EA4F0135 /* feed_player.js */,
+				93F09DCC8D1A8D07913B9597 /* fill.js */,
+				F2465A81424805CA77D6B4B7 /* fill.rs */,
+				2DDB2911D933FABC8950F429 /* find_in_page.js */,
+				C691A633C1AE5F5045CA5569 /* find_in_page.rs */,
+				9C2637713F91C627ED57999D /* import_commands.rs */,
 				1D07DE68847C39CB017E2B63 /* incognito.rs */,
+				5E2507EB8302FA9D681B42CF /* keyboard.rs */,
 				4051E8863082CECDC18A98CF /* lib.rs */,
 				F954AED7C9E2AC269223DF76 /* library.rs */,
+				3298648A736D7142083ED639 /* link_clean.rs */,
 				B8DFD2ABC0CF47243450B22E /* main.rs */,
+				58DBB9F4A14D2CD90AFF2350 /* page_scroll.js */,
+				2C4F1DE55FA4F8AB41A04081 /* profiles.rs */,
+				3F30C81D07917D43943900A5 /* prune_runtime.js */,
+				6BD460E323EFA076E8C59172 /* recipe_library.rs */,
+				381A3E721B2CC61559A6082F /* route_redirect.js */,
+				0B7253CAC502D51F956E2ECD /* schedule.rs */,
 				BC575E4AEBBB494C6907B0E4 /* secrets.rs */,
+				25E1A57AF51DDD779501D100 /* self_update.rs */,
 				46221CAE6F0DF4C3EA09DD5A /* sites.rs */,
+				0D35E1B2E110E58F10D117ED /* tech_detect.js */,
+				98D20201092B64814A5669DC /* tech_detect.rs */,
+				AFA1AA56E6B8E7FB7454D3E2 /* tiles.rs */,
 				24BBF754AC29E8CD902C68B5 /* usage_commands.rs */,
+				88152401EFFFB062DD5EB23A /* usage_lock.rs */,
 				F550E413AE7E914B55EB5F3F /* usage.rs */,
+				9D010DA7FC141B7CB797353A /* vault.rs */,
+				3D37F4CCD1E5AF9939028657 /* video_controls.js */,
+				E26D363ACEF327DE3E8673A7 /* video_controls.rs */,
+				7A36A044B79406A1C99A4DBC /* video_detectors.js */,
+				F16ACE9F7EF2CECB8A32031E /* video_menu.js */,
+				9E1917224E698530B35AA5E8 /* accessibility */,
 				69E4051D694034E43B8E2A8F /* ai */,
+				EEACF28CE156EE3144B5112B /* collectors */,
+				FA3B798E89425D06112A0EEE /* dark_mode */,
+				D5BFD030C5EEF7C93016BEC0 /* downloads */,
+				89EA8F0D499748226A71273B /* import */,
 				A63247807CB97A4DA109669B /* recipes */,
+				F401A5EC477334E982D37144 /* share */,
 			);
 			name = src;
 			path = ../../src;
@@ -128,12 +288,37 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		2535E59B5BDD911718922A2C /* fonts */ = {
+			isa = PBXGroup;
+			children = (
+				58C1FAF1D928F66F2F3CC2D9 /* AtkinsonHyperlegible-Bold.woff2 */,
+				DB834F7D064C02B25C21ECA3 /* AtkinsonHyperlegible-OFL.txt */,
+				0A6D3D13180A0118D8AB9A38 /* AtkinsonHyperlegible-Regular.woff2 */,
+				5E15E866262EC9ED925BE830 /* OpenDyslexic-OFL.txt */,
+				8540EF3D67F542DF7DF98701 /* OpenDyslexic-Regular.woff2 */,
+			);
+			path = fonts;
+			sourceTree = "<group>";
+		};
+		31D0B9F13E2DD9AE7D5B0DB5 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				3D5F38D959F8DAB93BE398E3 /* widget-core */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
 		69E4051D694034E43B8E2A8F /* ai */ = {
 			isa = PBXGroup;
 			children = (
+				D6D73C6BADB1722D393F11FB /* activity.rs */,
 				2C869DF8B2B053970A203714 /* agent.rs */,
 				EBDDCDB63F12336A23A05D0D /* anthropic.rs */,
+				DD7DAF7C5CCE51262C608BEE /* chats.rs */,
+				217CE563387EB4B94D5DD6C2 /* collector_authoring.rs */,
 				D668D0119399BAE7C501BA7A /* connection.rs */,
+				58D47CC3D78D30C2D716E1A6 /* hub.rs */,
+				D24123C4F48B223AD697244D /* inspect.rs */,
 				32131D9D5623BE9BE8E170A1 /* mod.rs */,
 				7B26B1AEC84B694468D4F4A6 /* openai.rs */,
 				2FBA7E766B4901CA8E5F1F8B /* patch.rs */,
@@ -142,6 +327,7 @@
 				F3F19C879C99E2F8D2B866B8 /* redact.rs */,
 				18BA83F789B14D958A6B180D /* snapshot.js */,
 				36A5B86CDF0A47374D536050 /* snapshot.rs */,
+				37B4DE91871D6BB0C6EE82B8 /* tabs.rs */,
 			);
 			path = ai;
 			sourceTree = "<group>";
@@ -165,10 +351,31 @@
 			path = openmedia_iOS;
 			sourceTree = "<group>";
 		};
+		89EA8F0D499748226A71273B /* import */ = {
+			isa = PBXGroup;
+			children = (
+				A3B88AF8349E95DEEDA5B07F /* mod.rs */,
+				1FDCA1980182AF150C70D5A9 /* parse.rs */,
+				DCB61A5C0E9A74F8FD3F3807 /* browsers */,
+			);
+			path = import;
+			sourceTree = "<group>";
+		};
+		9E1917224E698530B35AA5E8 /* accessibility */ = {
+			isa = PBXGroup;
+			children = (
+				6F4B1F9A49AE8F3EF5F24D49 /* mod.rs */,
+				A36A4ED7B5589DFBF8F98D3F /* page.js */,
+				2535E59B5BDD911718922A2C /* fonts */,
+			);
+			path = accessibility;
+			sourceTree = "<group>";
+		};
 		A111DAD4450719EA32BD6639 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				088EE82783F7D0CD64F724E1 /* openmedia_iOS.app */,
+				C9C184F55064A29A25BC5139 /* OpenMediaWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -181,8 +388,10 @@
 				A31D95E0B1AC6FFC9632E3B2 /* LaunchScreen.storyboard */,
 				EE07BDFE0179EBC1B70F3FB5 /* Externals */,
 				7DB2DF21554A29A412154A05 /* openmedia_iOS */,
+				31D0B9F13E2DD9AE7D5B0DB5 /* Packages */,
 				E2B6A24E7DD4F72C92A8E214 /* Sources */,
 				10F7C5C2820BDD5929EA520F /* src */,
+				CA94CE056D11A9EECDF86F58 /* Widgets */,
 				21640771B496507632DD48FF /* Frameworks */,
 				A111DAD4450719EA32BD6639 /* Products */,
 			);
@@ -191,13 +400,62 @@
 		A63247807CB97A4DA109669B /* recipes */ = {
 			isa = PBXGroup;
 			children = (
+				7019BD7918EF585BA41E6E71 /* bundled.rs */,
 				6C52A698F9A645CCAA9EA4F9 /* compile.rs */,
+				F52B7DA21F75D8635CE30307 /* crowd.rs */,
 				D1CFB084D7F9892EFD7A1A1D /* matcher.rs */,
 				2B0291CDA53FCB483932A533 /* mod.rs */,
+				FD0FC0C7F276BA700D79FDF4 /* performance.rs */,
+				2B9E3A7D8973A5CBF662A339 /* prune.rs */,
+				B4602A2154A09927A4D43ADC /* route.rs */,
 				7E979FDBF2C5A61459CC2097 /* schema.rs */,
+				A3142E0AE66E8B978CBCCB32 /* script_policy.rs */,
 				EC8780B49AFA07C394CC506D /* selector.rs */,
+				BE34C62C29DDFCC784C5C787 /* share.rs */,
 			);
 			path = recipes;
+			sourceTree = "<group>";
+		};
+		CA94CE056D11A9EECDF86F58 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				9F1E23FCEFDCFB92E6238AA3 /* OpenMediaWidgets.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		D5BFD030C5EEF7C93016BEC0 /* downloads */ = {
+			isa = PBXGroup;
+			children = (
+				90C7D69FAA4FC07C7685BFCA /* commands.rs */,
+				D583A6A1F07B2B2939CF9BCF /* kind.rs */,
+				10383B97B8FE5ECDEF58A514 /* manager.rs */,
+				BDF04DA578ADE26865E5012C /* mod.rs */,
+				04FC49664953E17F701FE82A /* model.rs */,
+				CC690001C6F4B554EFF4E8AB /* naming.rs */,
+				77CE48AC2DC2A54C547E480A /* pattern.rs */,
+				AFEC787BE4190BF1A485F770 /* settings.rs */,
+				80BC802BB3E63E225DCD33F0 /* sniff.js */,
+				31824F4AF403AF6AA2962D50 /* sniff.rs */,
+				A9FC471DE8C5E880AB3BD923 /* tests.rs */,
+				EB50EED6A9B4E6E867ADCA9E /* thumbnail.rs */,
+				E3DC31858F7965A63C58E688 /* transfer.rs */,
+			);
+			path = downloads;
+			sourceTree = "<group>";
+		};
+		DCB61A5C0E9A74F8FD3F3807 /* browsers */ = {
+			isa = PBXGroup;
+			children = (
+				0A213C6D76A9A5EB01BBC643 /* chromium.rs */,
+				958D28115009CCDCD6A3FB63 /* crypto.rs */,
+				1ED92686C53375E07F9E87C1 /* firefox.rs */,
+				D97DC3FE66EB3EC88BFBB489 /* mod.rs */,
+				504DA4BC21CAB341664801FA /* os_key.rs */,
+				FCDC13EB43B2410E7DAE2118 /* safari.rs */,
+				406CD3C709C6D3ACB31F3605 /* sqlite.rs */,
+			);
+			path = browsers;
 			sourceTree = "<group>";
 		};
 		E2B6A24E7DD4F72C92A8E214 /* Sources */ = {
@@ -215,6 +473,45 @@
 			path = Externals;
 			sourceTree = "<group>";
 		};
+		EEACF28CE156EE3144B5112B /* collectors */ = {
+			isa = PBXGroup;
+			children = (
+				7C16FB03748A1A04C64CE3A2 /* bundled.rs */,
+				98302C3822EBAAF70F4541A9 /* commands.rs */,
+				C179AC96EAAAA50FDFD9DB23 /* extract.rs */,
+				12A58B36679339927C95B66C /* fetch.rs */,
+				D1736E8DF6C83D1AFBD767D7 /* mod.rs */,
+				EDE51D838901C06F6FE58069 /* outputs.rs */,
+				8FD8D17C738099076B45DD6E /* page.rs */,
+				E956EE05F5801630CCA546E8 /* schema.rs */,
+				338082EC8F5C088CF424B2EC /* sinks.rs */,
+				15BAA6BF31F304DEAF93840E /* store.rs */,
+				4C83E92ADD33714A7237092D /* widget.js */,
+				A44220FF66BCB4BA4E100638 /* widget.rs */,
+			);
+			path = collectors;
+			sourceTree = "<group>";
+		};
+		F401A5EC477334E982D37144 /* share */ = {
+			isa = PBXGroup;
+			children = (
+				80CB7EC871117E185CDE27F3 /* client.rs */,
+				2214CF56DF3102AD4B9F3978 /* commands.rs */,
+				66109B00B549E9E00B9D3BEA /* mod.rs */,
+				73EA761F8029D109890221FD /* tests.rs */,
+			);
+			path = share;
+			sourceTree = "<group>";
+		};
+		FA3B798E89425D06112A0EEE /* dark_mode */ = {
+			isa = PBXGroup;
+			children = (
+				4DDE91E418E15EE48608F333 /* mod.rs */,
+				C0BE3C8CFC8403830BBE2004 /* page.js */,
+			);
+			path = dark_mode;
+			sourceTree = "<group>";
+		};
 		FEFA3648114A8EF0394C44D9 /* bindings */ = {
 			isa = PBXGroup;
 			children = (
@@ -223,23 +520,28 @@
 			path = bindings;
 			sourceTree = "<group>";
 		};
-		"TEMP_32B1C111-B1E2-4324-8249-BD6C6D92CFF2" /* arm64 */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = arm64;
-			sourceTree = "<group>";
-		};
-		"TEMP_9129B621-638F-4572-862C-FBE90E4248D7" /* x86_64 */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = x86_64;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		7839290B30331DA9CB2C6974 /* OpenMediaWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CC86D9C19179B42B712800C2 /* Build configuration list for PBXNativeTarget "OpenMediaWidgets" */;
+			buildPhases = (
+				A5CC3360FD9DD4942499FBC6 /* Sources */,
+				C2A47284DA5EA9A0A8A42B3D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenMediaWidgets;
+			packageProductDependencies = (
+				8B49C28049258ADF61FC3D7F /* OpenMediaWidgetCore */,
+			);
+			productName = OpenMediaWidgets;
+			productReference = C9C184F55064A29A25BC5139 /* OpenMediaWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		DB979B5A5B9017D993F28727 /* openmedia_iOS */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 375870D37005304B5795D19C /* Build configuration list for PBXNativeTarget "openmedia_iOS" */;
@@ -248,10 +550,12 @@
 				6DFD5B4A21947AC4086770D3 /* Sources */,
 				4947305CC1040D72ED17A213 /* Resources */,
 				D4334FD6C7B82913E9BF62F9 /* Frameworks */,
+				CB69269BA1B0EA4448988DE3 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0FA1D58910AAA4B8655A0ADD /* PBXTargetDependency */,
 			);
 			name = openmedia_iOS;
 			packageProductDependencies = (
@@ -280,12 +584,16 @@
 			);
 			mainGroup = A467CD1865CDD3BCBDAE8DA2;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				60AC45FD37106CFC3E77EC06 /* XCLocalSwiftPackageReference "../../widget-core" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A111DAD4450719EA32BD6639 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				DB979B5A5B9017D993F28727 /* openmedia_iOS */,
+				7839290B30331DA9CB2C6974 /* OpenMediaWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -337,7 +645,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A5CC3360FD9DD4942499FBC6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				765A133D797CF15F7F15041A /* OpenMediaWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0FA1D58910AAA4B8655A0ADD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7839290B30331DA9CB2C6974 /* OpenMediaWidgets */;
+			targetProxy = A6AFA583B8B685C030B604C0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		10CB5CE1DB647217ACA27220 /* release */ = {
@@ -420,11 +744,10 @@
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = surf.openmedia;
-				PRODUCT_NAME = "OpenMedia";
+				PRODUCT_NAME = OpenMedia;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
-				DEVELOPMENT_TEAM = "9TQQM37823";
 			};
 			name = release;
 		};
@@ -452,11 +775,10 @@
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = surf.openmedia;
-				PRODUCT_NAME = "OpenMedia";
+				PRODUCT_NAME = OpenMedia;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
-				DEVELOPMENT_TEAM = "9TQQM37823";
 			};
 			name = debug;
 		};
@@ -523,6 +845,46 @@
 			};
 			name = debug;
 		};
+		733F8F850F963916F9E3EBC7 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widgets/OpenMediaWidgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = surf.openmedia.widgets;
+				PRODUCT_NAME = OpenMediaWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = release;
+		};
+		8422FF243AFA6CB5B75DEDF9 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widgets/OpenMediaWidgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = surf.openmedia.widgets;
+				PRODUCT_NAME = OpenMediaWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -544,7 +906,30 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = debug;
 		};
+		CC86D9C19179B42B712800C2 /* Build configuration list for PBXNativeTarget "OpenMediaWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8422FF243AFA6CB5B75DEDF9 /* debug */,
+				733F8F850F963916F9E3EBC7 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		60AC45FD37106CFC3E77EC06 /* XCLocalSwiftPackageReference "../../widget-core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../widget-core";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8B49C28049258ADF61FC3D7F /* OpenMediaWidgetCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OpenMediaWidgetCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 881050E421561E2564F87DA2 /* Project object */;
 }

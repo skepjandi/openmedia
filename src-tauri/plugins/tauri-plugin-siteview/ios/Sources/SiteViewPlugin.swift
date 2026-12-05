@@ -654,16 +654,13 @@ final class TouchRouter: UIView {
   }
 }
 
+private struct WriteWidgetSnapshotArgs: Decodable {
+  let json: String
+}
+
+private let widgetAppGroup = "group.surf.openmedia.widgets"
+
 /// Hosts native WKWebViews *below* the Tauri shell webview, one per session, only one visible. The
-/// shell is transparent and draws the floating controls; the shell owns layout and reports the
-/// site rectangle. Site views never receive Tauri IPC, only the write-only `openmedia` bridge.
-///
-/// A session never leaves its domain: a main-frame navigation outside it is cancelled and shown in
-/// a popup browser (`SFSafariViewController`, which shares nothing with the profile's data store).
-/// A window the page opens with `window.open` is different: it is a sign-in window (Google,
-/// Apple), and it has to live inside the app, sharing the profile's cookies, or the token it
-/// carries never reaches the page. Which sessions to keep alive is the shell's decision; this
-/// class only opens, shows and closes.
 class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotificationCenterDelegate {
   private var shell: WKWebView?
   private var sessions: [String: Session] = [:]
@@ -819,6 +816,22 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
   // MARK: Commands
+
+  @objc public func writeWidgetSnapshot(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(WriteWidgetSnapshotArgs.self)
+    guard let container = FileManager.default.containerURL(
+      forSecurityApplicationGroupIdentifier: widgetAppGroup
+    ) else {
+      invoke.reject("widget app group is unavailable")
+      return
+    }
+    do {
+      try Data(args.json.utf8).write(to: container.appendingPathComponent("collectors-widget.json"), options: .atomic)
+      invoke.resolve()
+    } catch {
+      invoke.reject("could not save widget data")
+    }
+  }
 
   /// Creates the session's view, shows it, and keeps every other session alive but hidden. The
   /// view starts loading at once, even before the shell's own view is in the window (the first page

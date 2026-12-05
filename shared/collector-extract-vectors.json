@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {"name":"number-dot-grouping","body":"$1,234.50 USD","from":{"kind":"body"},"parse":{"kind":"number","decimal":"dot"},"expected":1234.5},
+    {"name":"number-comma-grouping","body":"1.234,50 EUR","from":{"kind":"body"},"parse":{"kind":"number","decimal":"comma"},"expected":1234.5},
+    {"name":"number-leading-decimal","body":".75 kg","from":{"kind":"body"},"parse":{"kind":"number"},"expected":0.75},
+    {"name":"number-apostrophe-grouping","body":"1'234.5","from":{"kind":"body"},"parse":{"kind":"number"},"expected":1234.5},
+    {"name":"number-negative","body":"-12.5 degrees","from":{"kind":"body"},"parse":{"kind":"number"},"expected":-12.5},
+    {"name":"number-prefix-noise","body":"USD 12.5","from":{"kind":"body"},"parse":{"kind":"number"},"expected":12.5},
+    {"name":"number-no-number","body":"unknown","from":{"kind":"body"},"parse":{"kind":"number"},"failure":true},
+    {"name":"number-two-decimals","body":"1.2.3","from":{"kind":"body"},"parse":{"kind":"number"},"failure":true},
+    {"name":"number-out-of-range-min","body":"-1","from":{"kind":"body"},"parse":{"kind":"number","min":0},"failure":true},
+    {"name":"number-out-of-range-max","body":"101","from":{"kind":"body"},"parse":{"kind":"number","max":100},"failure":true},
+    {"name":"json-nested-path","body":"{\"data\":{\"price\":12.5}}","from":{"kind":"path","path":"data.price"},"parse":{"kind":"number"},"expected":12.5},
+    {"name":"json-array-index","body":"{\"items\":[{\"price\":7}]} ","from":{"kind":"path","path":"items[0].price"},"parse":{"kind":"number"},"expected":7.0},
+    {"name":"json-multiple-array-indexes","body":"{\"groups\":[{\"values\":[\"ok\"]}]} ","from":{"kind":"path","path":"groups[0].values[0]"},"parse":{"kind":"text"},"expected":"ok"},
+    {"name":"json-missing-index","body":"{\"items\":[1]}","from":{"kind":"path","path":"items[1]"},"parse":{"kind":"number"},"failure":true},
+    {"name":"json-invalid-index","body":"{\"items\":[1]}","from":{"kind":"path","path":"items[x]"},"parse":{"kind":"number"},"failure":true},
+    {"name":"json-object-not-scalar","body":"{\"data\":{\"value\":{}}}","from":{"kind":"path","path":"data.value"},"parse":{"kind":"text"},"failure":true},
+    {"name":"json-invalid-body","body":"{oops","from":{"kind":"path","path":"x"},"parse":{"kind":"number"},"failure":true},
+    {"name":"text-collapse-whitespace","body":"  hello\n  world  ","from":{"kind":"body"},"parse":{"kind":"text"},"expected":"hello world"},
+    {"name":"text-empty","body":" \n ","from":{"kind":"body"},"parse":{"kind":"text"},"failure":true},
+    {"name":"text-max-chars","body":"12345","from":{"kind":"body"},"parse":{"kind":"text","maxChars":4},"failure":true},
+    {"name":"regex-capture-text","body":"Price: $12.50","from":{"kind":"body"},"parse":{"kind":"regex","pattern":"Price: \\$([0-9.]+)","group":1},"expected":"12.50"},
+    {"name":"regex-capture-number","body":"Price: $12.50","from":{"kind":"body"},"parse":{"kind":"regex","pattern":"Price: \\$([0-9.]+)","group":1,"number":true},"expected":12.5},
+    {"name":"regex-no-match","body":"nothing","from":{"kind":"body"},"parse":{"kind":"regex","pattern":"(\\d+)","group":1},"failure":true},
+    {"name":"regex-missing-group","body":"12","from":{"kind":"body"},"parse":{"kind":"regex","pattern":"(\\d+)","group":2},"failure":true},
+    {"name":"regex-invalid-pattern","body":"12","from":{"kind":"body"},"parse":{"kind":"regex","pattern":"[","group":1},"failure":true}
+  ]
+}
