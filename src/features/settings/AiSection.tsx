@@ -3,13 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 import { appError, useApp } from "../../app/store";
 import type { Translate } from "../../i18n/translate";
 import { useT } from "../../i18n/useT";
-import { ForwardIcon, ProIcon, PlusIcon } from "../../shared/icons";
+import { PlusIcon } from "../../shared/icons";
 import { ai, type AiState, type Provider, type ProviderKind } from "../../shared/ipc";
 import { secretStoreName } from "../../shared/platform";
 import { Picker } from "./Picker";
 import { PRESETS } from "./presets";
 import { Switch } from "./Switch";
 import { Group, Section, field, quietButton } from "./ui";
+import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 
 interface Draft {
@@ -84,7 +85,6 @@ export function AiSection() {
 
   const preview = useApp((s) => s.state?.aiPreview ?? true);
   const setAiPreview = useApp((s) => s.setAiPreview);
-  const openSheet = useApp((state) => state.openSheet);
   const isPro = useEntitlementStore((state) => state.status === "pro");
 
   return (
@@ -93,26 +93,7 @@ export function AiSection() {
       <div className="pb-3">
         <GuideLink slug="connect-ai" />
       </div>
-      {!isPro && (
-        <button
-          type="button"
-          onClick={() => openSheet("paywall")}
-          className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-hair bg-paper/[0.04] px-4 py-3.5 text-start active:bg-paper/[0.08]"
-        >
-          <span className="pro-badge grid size-9 shrink-0 place-items-center rounded-full">
-            <ProIcon size={16} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-base font-medium">{t("paywall.title")}</span>
-            <span className="block text-sm leading-snug text-paper/55">
-              {t("paywall.subtitle")}
-            </span>
-          </span>
-          <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
-            <ForwardIcon />
-          </span>
-        </button>
-      )}
+      <ProRow className="mb-3" />
       {state && state.providers.length > 0 && (
         <Group>
           {state.providers.map((p) => (

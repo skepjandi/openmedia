@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
+import { ProRow } from "../paywall/ProRow";
 import {
   DatabaseIcon,
   ForwardIcon,
@@ -126,6 +127,7 @@ export function SettingsIndex({ onOpen }: { onOpen: (category: SettingsCategory)
 
   return (
     <nav aria-label={t("settings.title")} className="flex flex-col gap-2.5">
+      <ProRow className="mb-1" />
       {SETTINGS_CATEGORIES.map((category) => (
         <button
           key={category.id}
