@@ -44,6 +44,8 @@ pub enum Error {
     UsageLocked,
     #[error("invalid chat: {0}")]
     InvalidChat(&'static str),
+    #[error("no such fan button, or it cannot be hidden")]
+    UnknownFanButton,
     #[error("no such site option")]
     UnknownOption,
     #[error(transparent)]
