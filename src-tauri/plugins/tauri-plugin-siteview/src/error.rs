@@ -61,6 +61,9 @@ pub enum Error {
     #[error("the page did not answer in time")]
     PageTimeout,
     #[cfg(desktop)]
+    #[error("the page did not start loading in time")]
+    PageLoadTimeout,
+    #[cfg(desktop)]
     #[error("the site view failed: {0}")]
     Webview(#[from] tauri::Error),
     #[cfg(desktop)]

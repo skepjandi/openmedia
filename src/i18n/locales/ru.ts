@@ -1179,6 +1179,7 @@ export const ru: Messages = {
   "collectors.broken": "Не работает",
   "collectors.resume": "Возобновить",
   "collectors.proRequired": "Для этого локального сборщика требуется Pro.",
+  "collectors.exportProRequired": "Экспорт доступен в Pro.",
   "collectors.search": "Поиск сборщиков",
   "collectors.noCollectors": "Нет доступных сборщиков.",
   "collectors.showOnStartPage": "Показывать на стартовой странице",

@@ -1181,6 +1181,7 @@ export const pt: Messages = {
   "collectors.broken": "Com falha",
   "collectors.resume": "Retomar",
   "collectors.proRequired": "Este coletor local requer o Pro.",
+  "collectors.exportProRequired": "A exportação é um recurso do Pro.",
   "collectors.search": "Pesquisar coletores",
   "collectors.noCollectors": "Não há coletores disponíveis.",
   "collectors.showOnStartPage": "Mostrar na página inicial",

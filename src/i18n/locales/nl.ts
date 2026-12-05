@@ -1185,6 +1185,7 @@ export const nl: Messages = {
   "collectors.broken": "Defect",
   "collectors.resume": "Hervatten",
   "collectors.proRequired": "Voor deze lokale verzamelaar is Pro vereist.",
+  "collectors.exportProRequired": "Exporteren is een Pro-functie.",
   "collectors.search": "Verzamelaars zoeken",
   "collectors.noCollectors": "Geen verzamelaars beschikbaar.",
   "collectors.showOnStartPage": "Op startpagina tonen",

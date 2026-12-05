@@ -1200,6 +1200,7 @@ export const fr: Messages = {
   "collectors.broken": "En panne",
   "collectors.resume": "Reprendre",
   "collectors.proRequired": "Pro est nécessaire pour ce collecteur local.",
+  "collectors.exportProRequired": "L'export est une fonctionnalité Pro.",
   "collectors.search": "Rechercher des collecteurs",
   "collectors.noCollectors": "Aucun collecteur disponible.",
   "collectors.showOnStartPage": "Afficher sur la page de démarrage",

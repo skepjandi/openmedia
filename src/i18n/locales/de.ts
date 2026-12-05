@@ -1197,6 +1197,7 @@ export const de: Messages = {
   "collectors.broken": "Defekt",
   "collectors.resume": "Fortsetzen",
   "collectors.proRequired": "Für diesen lokalen Sammler ist Pro erforderlich.",
+  "collectors.exportProRequired": "Der Export ist eine Pro-Funktion.",
   "collectors.search": "Sammler suchen",
   "collectors.noCollectors": "Keine Sammler verfügbar.",
   "collectors.showOnStartPage": "Auf der Startseite anzeigen",

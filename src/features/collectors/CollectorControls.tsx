@@ -84,7 +84,7 @@ export function CollectorControls({ item, onChange }: { item: Collector; onChang
   return (
     <section className="space-y-4 border-t border-hair pt-4">
       {!isPro ? (
-        <p className="text-sm text-paper/55">{t("collectors.proRequired")}</p>
+        <p className="text-sm text-paper/55">{t("collectors.exportProRequired")}</p>
       ) : (
         <>
           <div className="space-y-2">

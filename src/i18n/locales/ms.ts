@@ -1178,6 +1178,7 @@ export const ms: Messages = {
   "collectors.broken": "Rosak",
   "collectors.resume": "Sambung semula",
   "collectors.proRequired": "Pro diperlukan untuk pengumpul setempat ini.",
+  "collectors.exportProRequired": "Eksport ialah ciri Pro.",
   "collectors.search": "Cari pengumpul",
   "collectors.noCollectors": "Tiada pengumpul tersedia.",
   "collectors.showOnStartPage": "Tunjukkan pada halaman mula",

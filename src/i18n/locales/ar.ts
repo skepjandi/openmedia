@@ -1126,6 +1126,7 @@ export const ar: Messages = {
   "collectors.broken": "معطّل",
   "collectors.resume": "استئناف",
   "collectors.proRequired": "يلزم Pro لاستخدام جامع البيانات المحلي هذا.",
+  "collectors.exportProRequired": "التصدير ميزة من Pro.",
   "collectors.search": "البحث في جامعي البيانات",
   "collectors.noCollectors": "لا تتوفر جامعات بيانات.",
   "collectors.showOnStartPage": "إظهار في صفحة البدء",

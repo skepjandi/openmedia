@@ -1195,6 +1195,7 @@ export const el: Messages = {
   "collectors.broken": "Χαλασμένος",
   "collectors.resume": "Συνέχιση",
   "collectors.proRequired": "Απαιτείται Pro για αυτόν τον τοπικό συλλέκτη.",
+  "collectors.exportProRequired": "Η εξαγωγή είναι δυνατότητα Pro.",
   "collectors.search": "Αναζήτηση συλλεκτών",
   "collectors.noCollectors": "Δεν υπάρχουν διαθέσιμοι συλλέκτες.",
   "collectors.showOnStartPage": "Εμφάνιση στην αρχική σελίδα",

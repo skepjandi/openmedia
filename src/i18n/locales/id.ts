@@ -1175,6 +1175,7 @@ export const id: Messages = {
   "collectors.broken": "Rusak",
   "collectors.resume": "Lanjutkan",
   "collectors.proRequired": "Pro diperlukan untuk kolektor lokal ini.",
+  "collectors.exportProRequired": "Ekspor adalah fitur Pro.",
   "collectors.search": "Cari kolektor",
   "collectors.noCollectors": "Tidak ada kolektor yang tersedia.",
   "collectors.showOnStartPage": "Tampilkan di halaman awal",

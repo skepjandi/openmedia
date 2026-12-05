@@ -1167,6 +1167,7 @@ export const ur: Messages = {
   "collectors.broken": "خراب",
   "collectors.resume": "جاری رکھیں",
   "collectors.proRequired": "اس مقامی ڈیٹا جمع کرنے والے کے لیے Pro درکار ہے۔",
+  "collectors.exportProRequired": "ایکسپورٹ ایک Pro فیچر ہے۔",
   "collectors.search": "ڈیٹا جمع کرنے والوں میں تلاش کریں",
   "collectors.noCollectors": "کوئی ڈیٹا جمع کرنے والا دستیاب نہیں۔",
   "collectors.showOnStartPage": "ابتدائی صفحے پر دکھائیں",

@@ -1085,6 +1085,7 @@ export const zhHans: Messages = {
   "collectors.broken": "已损坏",
   "collectors.resume": "继续",
   "collectors.proRequired": "此本地采集器需要 Pro。",
+  "collectors.exportProRequired": "导出是 Pro 功能。",
   "collectors.search": "搜索采集器",
   "collectors.noCollectors": "没有可用的采集器。",
   "collectors.showOnStartPage": "在起始页显示",

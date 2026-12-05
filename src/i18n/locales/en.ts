@@ -1161,6 +1161,7 @@ export const en = {
   "collectors.broken": "Broken",
   "collectors.resume": "Resume",
   "collectors.proRequired": "Pro is required for this local collector.",
+  "collectors.exportProRequired": "Export is a Pro feature.",
   "collectors.search": "Search collectors",
   "collectors.noCollectors": "No collectors available.",
   "collectors.showOnStartPage": "Show on start page",

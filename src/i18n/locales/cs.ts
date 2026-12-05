@@ -1169,6 +1169,7 @@ export const cs: Messages = {
   "collectors.broken": "Nefunkční",
   "collectors.resume": "Pokračovat",
   "collectors.proRequired": "Tento místní sběrač vyžaduje Pro.",
+  "collectors.exportProRequired": "Export je funkce Pro.",
   "collectors.search": "Hledat sběrače",
   "collectors.noCollectors": "Nejsou k dispozici žádné sběrače.",
   "collectors.showOnStartPage": "Zobrazit na úvodní stránce",

@@ -1153,6 +1153,7 @@ export const ko: Messages = {
   "collectors.broken": "오류 발생",
   "collectors.resume": "다시 시작",
   "collectors.proRequired": "이 로컬 수집기를 사용하려면 Pro가 필요합니다.",
+  "collectors.exportProRequired": "내보내기는 Pro 기능입니다.",
   "collectors.search": "수집기 검색",
   "collectors.noCollectors": "사용 가능한 수집기가 없습니다.",
   "collectors.showOnStartPage": "시작 페이지에 표시",

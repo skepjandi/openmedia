@@ -63,12 +63,15 @@ pub async fn read(app: &AppHandle, collector: &Collector) -> Result<Vec<Option<S
         .active()?
         .to_string();
     let view = app.siteview();
-    let session = view
-        .open_background(tauri_plugin_siteview::BackgroundRequest {
-            profile,
-            url: url.clone(),
-            timeout_ms: *timeout_ms,
-        })
+    let open_app = app.clone();
+    let request = tauri_plugin_siteview::BackgroundRequest {
+        profile,
+        url: url.clone(),
+        timeout_ms: *timeout_ms,
+    };
+    let session = tokio::task::spawn_blocking(move || open_app.siteview().open_background(request))
+        .await
+        .map_err(|error| Error::Collector(error.to_string()))?
         .map_err(|error| Error::Collector(error.to_string()))?;
     let page = BackgroundPage {
         app: app.clone(),

@@ -1162,6 +1162,7 @@ export const vi: Messages = {
   "collectors.broken": "Bị lỗi",
   "collectors.resume": "Tiếp tục",
   "collectors.proRequired": "Cần có Pro để dùng bộ thu thập cục bộ này.",
+  "collectors.exportProRequired": "Xuất dữ liệu là tính năng Pro.",
   "collectors.search": "Tìm bộ thu thập",
   "collectors.noCollectors": "Không có bộ thu thập nào.",
   "collectors.showOnStartPage": "Hiện trên trang bắt đầu",

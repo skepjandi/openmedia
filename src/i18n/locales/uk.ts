@@ -1179,6 +1179,7 @@ export const uk: Messages = {
   "collectors.broken": "Не працює",
   "collectors.resume": "Продовжити",
   "collectors.proRequired": "Для цього локального збирача потрібен Pro.",
+  "collectors.exportProRequired": "Експорт доступний у Pro.",
   "collectors.search": "Шукати збирачі",
   "collectors.noCollectors": "Немає доступних збирачів.",
   "collectors.showOnStartPage": "Показувати на стартовій сторінці",

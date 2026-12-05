@@ -1189,6 +1189,7 @@ export const ro: Messages = {
   "collectors.broken": "Defect",
   "collectors.resume": "Reia",
   "collectors.proRequired": "Acest colector local necesită Pro.",
+  "collectors.exportProRequired": "Exportul este o funcție Pro.",
   "collectors.search": "Caută colectoare",
   "collectors.noCollectors": "Nu există colectoare disponibile.",
   "collectors.showOnStartPage": "Afișează pe pagina de pornire",

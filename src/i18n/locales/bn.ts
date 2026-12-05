@@ -1137,6 +1137,7 @@ export const bn: Messages = {
   "collectors.broken": "ত্রুটিপূর্ণ",
   "collectors.resume": "পুনরায় শুরু করুন",
   "collectors.proRequired": "এই স্থানীয় তথ্যসংগ্রাহকটি ব্যবহার করতে Pro প্রয়োজন।",
+  "collectors.exportProRequired": "এক্সপোর্ট একটি Pro ফিচার।",
   "collectors.search": "তথ্যসংগ্রাহক খুঁজুন",
   "collectors.noCollectors": "কোনো তথ্যসংগ্রাহক উপলভ্য নেই।",
   "collectors.showOnStartPage": "শুরুর পাতায় দেখান",
