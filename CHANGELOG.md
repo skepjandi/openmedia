@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): hidden page collectors read again on macOS
+
+**Area:** `fix(collectors)`
+
+**Change:** Page collectors (for example "Example heading") failed with "the page did not answer in time" because the hidden page was asked to run its read before it had started loading. The read now waits for the page to start loading, and a page that never starts fails with "the page did not start loading in time". The page read also no longer blocks the async runtime.
+
 ### feat(collectors): read values on a schedule, keep them on the device and show them in widgets
 
 **Area:** `feat(collectors)`
