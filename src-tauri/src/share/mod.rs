@@ -264,6 +264,66 @@ pub async fn start(
     Ok(created.id)
 }
 
+/// Starts a reviewed community collector share from a local collector definition only.
+pub fn collector_share_preview(
+    collectors: &crate::collectors::Collectors,
+    collector_id: &str,
+) -> Result<String> {
+    let (mut collector, _) = collectors
+        .collector(collector_id)?
+        .filter(|(_, origin)| *origin == crate::collectors::Origin::Local)
+        .ok_or_else(|| Error::Share("Only collectors you made yourself can be shared.".into()))?;
+    collector.id = new_id(&collector.name);
+    validate_collector_share(&collector)?;
+    Ok(serde_json::to_string_pretty(&collector)?)
+}
+
+pub async fn start_collector(
+    shares: &Shares,
+    store: &dyn SecretStore,
+    collector_json: &str,
+    open: impl FnOnce(&str) -> Result<()>,
+) -> Result<String> {
+    let worker = shares.worker()?;
+    let collector = crate::collectors::schema::Collector::parse(
+        collector_json,
+        crate::collectors::schema::Trust::Untrusted,
+    )
+    .map_err(not_shareable)?;
+    validate_collector_share(&collector)?;
+    let body = serde_json::to_vec(&serde_json::json!({ "collector": collector }))?;
+    if body.len() > MAX_RECIPE_BYTES {
+        return Err(Error::Share(messages::INVALID.into()));
+    }
+    let remember = remembered(store);
+    let created = worker
+        .create_collector(body, remember.as_ref().map(|account| account.token.as_str()))
+        .await?;
+    shares.insert(created.id.clone(), created.poll_token);
+    if let Some(login_url) = created.login_url
+        && open(login_url.as_str()).is_err()
+    {
+        shares.cancel(&created.id);
+        return Err(Error::Share(messages::BROWSER.into()));
+    }
+    Ok(created.id)
+}
+
+fn validate_collector_share(collector: &crate::collectors::schema::Collector) -> Result<()> {
+    if !collector.id.starts_with(MARKET_PREFIX)
+        || collector.id.starts_with("market.official.")
+        || collector.meta.summary.as_deref().is_none_or(str::is_empty)
+        || collector.meta.homepage.as_deref().is_none_or(str::is_empty)
+    {
+        return Err(Error::Share(
+            "A community collector needs a market id, summary and HTTPS homepage.".into(),
+        ));
+    }
+    collector
+        .validate(crate::collectors::schema::Trust::Untrusted)
+        .map_err(not_shareable)
+}
+
 /// The JSON the service gets: the recipe under its new `market.` id, and the summary.
 fn request_body(recipes: &Recipes, recipe_id: &str, summary: &str) -> Result<Vec<u8>> {
     let mut recipe = recipes

@@ -82,9 +82,26 @@ impl Worker {
 
     /// `remember` is the token from an earlier sign-in; the service may then skip the sign-in.
     pub async fn create(&self, body: Vec<u8>, remember: Option<&str>) -> Result<Created> {
+        self.create_at("v1/shares", body, remember).await
+    }
+
+    pub async fn create_collector(
+        &self,
+        body: Vec<u8>,
+        remember: Option<&str>,
+    ) -> Result<Created> {
+        self.create_at("v1/collectors", body, remember).await
+    }
+
+    async fn create_at(
+        &self,
+        path: &str,
+        body: Vec<u8>,
+        remember: Option<&str>,
+    ) -> Result<Created> {
         let mut request = self
             .http
-            .post(self.endpoint("v1/shares")?)
+            .post(self.endpoint(path)?)
             .header("content-type", "application/json")
             .body(body);
         if let Some(token) = remember {

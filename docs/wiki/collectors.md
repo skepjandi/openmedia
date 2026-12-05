@@ -95,7 +95,7 @@ The assistant today reads only the open tab. The selector adds more, with a bigg
 
 ## Sharing and the library
 
-Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a pull request; the Worker validates against the collector schema (a new validator, same role as for recipes) and never receives collected data. Library UI mirrors the recipe library (tags, status, update when the bundled version is higher). Official collectors need a fixture (a saved DOM or JSON response) and a test that extraction yields the expected value.
+The app previews and submits only the collector definition through `collectors_share_preview` and `collectors_share_start`. The Worker validates it with `src/collector-validate.ts`, opens a GitHub pull request for `collectors/community/<slug>.json`, and never receives collected readings, history or profile data. `shared/collector-vectors.json` is tested by both Rust and Worker validators. Shared submissions cannot include `script` extraction; a maintainer may still review a directly opened PR containing one.
 
 ## Invariant amendments
 
@@ -116,7 +116,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | Test with a hostile tab trying to read a second one |
 | 6 | Pro outputs | `collectors_export` returns CSV/JSON; `collector_sinks_list`, `collector_sink_save`, `collector_sink_delete`, and `collector_sink_test` manage HTTPS POST, PostgreSQL, and MySQL sinks. `collectors/store.rs` schema v2 persists non-secret sink config and an outbox; delivery retries with backoff and drops oldest rows after 10,000, recording the count. PostgreSQL and MySQL use SQLx with rustls on desktop; mobile supports HTTPS only. | Sensitive fields are excluded unless explicitly included; DB table identifiers are validated and values are parameter-bound; credentials stay in `SecretStore`. |
 | 7 | Injected widgets — **Implemented** | Same-host by default; non-sensitive field selection; per-host cross-host acknowledgment; shadow-DOM renderer; escaped literals at document start | Rust script-generation tests cover host authorization, sensitive omission, opt-out and literal escaping. Values rendered in a page are disclosed to it by design; no test claims otherwise |
-| 8 | Community path | Collector schema in the Worker, `collectors/community/`, contributor docs, CI | A shared collector becomes a reviewable pull request |
+| 8 | Community path — Implemented | `src-tauri/src/share/` sends the user-reviewed collector definition; `src/collector-validate.ts` validates it and opens a PR at `collectors/community/<slug>.json`; `.github/workflows/collectors.yml`, `shared/collector-vectors.json` and the contributor guide enforce the contract | Shared definitions become reviewable PRs; the Worker never receives readings |
 
 ## Not in scope
 

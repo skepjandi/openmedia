@@ -1,0 +1,173 @@
+[
+  {
+    "name": "valid-http",
+    "accept": true,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.price",
+      "name": "Example Price",
+      "version": "1.0.0",
+      "source": { "kind": "http", "url": "https://api.example.com/v1/price", "format": "json" },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "data.items[0].price" },
+          "parse": { "kind": "number", "min": 0 },
+          "unit": "USD"
+        }
+      ],
+      "schedule": { "everyMinutes": 15 },
+      "retention": { "days": 365, "maxSamples": 20000 },
+      "meta": { "summary": "Example public price", "homepage": "https://example.com" }
+    }
+  },
+  {
+    "name": "valid-page",
+    "accept": true,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.page",
+      "name": "Example page",
+      "version": "2.0.1",
+      "source": {
+        "kind": "page",
+        "match": ["https://example.com/products/*"],
+        "waitFor": "main .price",
+        "timeoutMs": 10000
+      },
+      "extract": [
+        {
+          "name": "price",
+          "label": "Price",
+          "from": { "kind": "css", "css": "main .price", "attr": "content" },
+          "parse": {
+            "kind": "regex",
+            "pattern": "([0-9]+(?:\\.[0-9]+)?)",
+            "group": 1,
+            "number": true
+          },
+          "sensitive": false
+        }
+      ],
+      "schedule": { "everyMinutes": 60 }
+    }
+  },
+  {
+    "name": "invalid-schema",
+    "accept": false,
+    "collector": {
+      "schema": 2,
+      "id": "market.example.bad",
+      "name": "Name",
+      "version": "1.0.0",
+      "source": { "kind": "http", "url": "https://api.example.com/price", "format": "json" },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "invalid-private-url",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.bad",
+      "name": "Name",
+      "version": "1.0.0",
+      "source": { "kind": "http", "url": "https://127.0.0.1/price", "format": "json" },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "invalid-interval",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.bad",
+      "name": "Name",
+      "version": "1.0.0",
+      "source": { "kind": "http", "url": "https://api.example.com/price", "format": "json" },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 14 }
+    }
+  },
+  {
+    "name": "invalid-script",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.bad",
+      "name": "Name",
+      "version": "1.0.0",
+      "source": { "kind": "page", "match": ["https://example.com/*"] },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "script", "code": "return 42;" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "invalid-templating",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.example.bad",
+      "name": "Name",
+      "version": "1.0.0",
+      "source": {
+        "kind": "http",
+        "url": "https://api.example.com/value/{price}",
+        "format": "json"
+      },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  },
+  {
+    "name": "invalid-official-id",
+    "accept": false,
+    "collector": {
+      "schema": 1,
+      "id": "market.official.example",
+      "name": "Name",
+      "version": "1.0.0",
+      "source": { "kind": "http", "url": "https://api.example.com/price", "format": "json" },
+      "extract": [
+        {
+          "name": "price",
+          "from": { "kind": "path", "path": "price" },
+          "parse": { "kind": "number" }
+        }
+      ],
+      "schedule": { "everyMinutes": 15 }
+    }
+  }
+]

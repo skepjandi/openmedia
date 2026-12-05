@@ -255,6 +255,9 @@ impl Collector {
             )));
         }
         self.validate_identity()?;
+        if trust == Trust::Untrusted && self.id.starts_with("market.official.") {
+            return Err(invalid("an untrusted collector may not use an official id".into()));
+        }
         self.validate_source()?;
         self.validate_extracts(trust)?;
         if !(MIN_INTERVAL_MINUTES..=MAX_INTERVAL_MINUTES).contains(&self.schedule.every_minutes) {
@@ -820,4 +823,23 @@ mod tests {
         let invalid = text.replace(r#""selector":".price""#, r#""selector":"[""#);
         assert!(Collector::parse(&invalid, Trust::Untrusted).is_err());
     }
+
+    #[test]
+    fn shared_collector_vectors_match_untrusted_validation() {
+        #[derive(Deserialize)]
+        struct Vector {
+            name: String,
+            accept: bool,
+            collector: serde_json::Value,
+        }
+
+        let vectors: Vec<Vector> =
+            serde_json::from_str(include_str!("../../../shared/collector-vectors.json"))
+                .expect("collector vectors are valid JSON");
+        for vector in vectors {
+            let result = Collector::parse(&vector.collector.to_string(), Trust::Untrusted);
+            assert_eq!(result.is_ok(), vector.accept, "{}", vector.name);
+        }
+    }
+
 }
