@@ -30,6 +30,7 @@ import {
   quickAccess,
 } from "../../shared/favorites";
 import type { Favorite } from "../../shared/ipc";
+import { withoutHiddenTools } from "./hiddenTools";
 import { DARK_MODE_DEFAULT, darkActiveFor } from "../../shared/darkMode";
 import { siteOf } from "../../shared/site";
 import { iconForUrl, useIconCache } from "../../shared/siteIcons";
@@ -429,6 +430,7 @@ function FloatingButton() {
   const bookmark = useApp((s) => s.state?.bookmark ?? null);
   const hasPage = useApp((s) => s.activeId !== null);
   const bookmarkButtonOn = useApp((s) => s.state?.bookmarkButton ?? true);
+  const fanHidden = useApp((s) => s.state?.fanHidden);
   const saveBookmark = useApp((s) => s.saveBookmark);
   const removeBookmark = useApp((s) => s.removeBookmark);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -764,104 +766,110 @@ function FloatingButton() {
 
   // Top to bottom, as the page column reads; a column running upward from the button lists the
   // other way round.
-  const pageTop: Entry[] = [
-    tool(
-      "stats",
-      STATS_SIZE,
-      t("fab.usage"),
-      <>
-        <StatsIcon />
-        {!isPro && (
-          <span className="pro-badge absolute -end-1.5 -top-1.5 z-10 grid size-5 place-items-center rounded-full">
-            <ProIcon size={12} />
-          </span>
-        )}
-      </>,
-    ),
-    tool("tabs", TABS_SIZE, t("fab.tabs"), <TabsIcon />),
-    ...(bookmarkButtonOn ? [bookmarkTool] : []),
-    tool("history", HISTORY_SIZE, t("fab.history"), <HistoryIcon />),
-    tool(
-      "profiles",
-      PROFILES_SIZE,
-      activeProfile
-        ? t("fab.profilesActive", { name: shownProfile(activeProfile, t).name })
-        : t("fab.profiles"),
-      <ProfileAvatar profile={activeProfile} size={20} />,
-    ),
-    tool("settings", SETTINGS_SIZE, t("fab.settings"), <SlidersIcon />),
-  ];
-  const switchTools: Entry[] = [
-    {
-      lane: "tools",
-      target: { kind: "incognito" },
-      size: INCOGNITO_SIZE,
-      section: QUICK,
-      label: t(incognito.active ? "fab.leaveIncognito" : "fab.incognito"),
-      active: incognito.active,
-      pressed: incognito.active,
-      busy: incognito.busy,
-      className: `${incognito.active ? "" : "text-white"} ${incognito.busy ? "animate-pulse" : ""}`,
-      content: (
+  const pageTop: Entry[] = withoutHiddenTools(
+    [
+      tool(
+        "stats",
+        STATS_SIZE,
+        t("fab.usage"),
         <>
-          <IncognitoIcon active={incognito.active} />
-          {!incognito.active && (
-            <span className="absolute -end-1.5 -top-1.5 z-10 grid size-5 place-items-center rounded-full border border-white/70 bg-black/80 text-white">
-              <BiometricIcon size={12} />
+          <StatsIcon />
+          {!isPro && (
+            <span className="pro-badge absolute -end-1.5 -top-1.5 z-10 grid size-5 place-items-center rounded-full">
+              <ProIcon size={12} />
             </span>
           )}
-        </>
+        </>,
       ),
-    },
-    {
-      lane: "tools",
-      target: { kind: "controls" },
-      size: CONTROLS_SIZE,
-      section: QUICK,
-      label: t("fab.videoControls"),
-      active: controlsOn,
-      pressed: controlsOn,
-      content: <VideoControlsIcon on={controlsOn} />,
-      charging: controlsCharging,
-    },
-    {
-      lane: "tools",
-      target: { kind: "darkMode" },
-      size: DARK_MODE_SIZE,
-      section: QUICK,
-      label: t(pageSite ? "fab.darkModeSite" : "fab.darkMode"),
-      active: darkOn,
-      pressed: darkOn,
-      content: <MoonIcon on={darkOn} />,
-      charging: darkCharging,
-    },
-    ...(colorPickerOn
-      ? [tool("colorPicker", COLOR_PICKER_SIZE, t("fab.colorPicker"), <ColorPickerIcon />)]
-      : []),
-    ...(techDetectorOn
-      ? [tool("techDetector", TECH_DETECTOR_SIZE, t("fab.techDetector"), <TechIcon />)]
-      : []),
-    ...(downloadsOn
-      ? [
-          tool(
-            "downloads",
-            DOWNLOADS_SIZE,
-            t("fab.downloads"),
-            <>
-              <DownloadIcon />
-              {downloadsBadge > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-semibold text-on-accent"
-                >
-                  {downloadsBadge}
-                </span>
-              )}
-            </>,
-          ),
-        ]
-      : []),
-  ];
+      tool("tabs", TABS_SIZE, t("fab.tabs"), <TabsIcon />),
+      ...(bookmarkButtonOn ? [bookmarkTool] : []),
+      tool("history", HISTORY_SIZE, t("fab.history"), <HistoryIcon />),
+      tool(
+        "profiles",
+        PROFILES_SIZE,
+        activeProfile
+          ? t("fab.profilesActive", { name: shownProfile(activeProfile, t).name })
+          : t("fab.profiles"),
+        <ProfileAvatar profile={activeProfile} size={20} />,
+      ),
+      tool("settings", SETTINGS_SIZE, t("fab.settings"), <SlidersIcon />),
+    ],
+    fanHidden,
+  );
+  const switchTools: Entry[] = withoutHiddenTools(
+    [
+      {
+        lane: "tools",
+        target: { kind: "incognito" },
+        size: INCOGNITO_SIZE,
+        section: QUICK,
+        label: t(incognito.active ? "fab.leaveIncognito" : "fab.incognito"),
+        active: incognito.active,
+        pressed: incognito.active,
+        busy: incognito.busy,
+        className: `${incognito.active ? "" : "text-white"} ${incognito.busy ? "animate-pulse" : ""}`,
+        content: (
+          <>
+            <IncognitoIcon active={incognito.active} />
+            {!incognito.active && (
+              <span className="absolute -end-1.5 -top-1.5 z-10 grid size-5 place-items-center rounded-full border border-white/70 bg-black/80 text-white">
+                <BiometricIcon size={12} />
+              </span>
+            )}
+          </>
+        ),
+      },
+      {
+        lane: "tools",
+        target: { kind: "controls" },
+        size: CONTROLS_SIZE,
+        section: QUICK,
+        label: t("fab.videoControls"),
+        active: controlsOn,
+        pressed: controlsOn,
+        content: <VideoControlsIcon on={controlsOn} />,
+        charging: controlsCharging,
+      },
+      {
+        lane: "tools",
+        target: { kind: "darkMode" },
+        size: DARK_MODE_SIZE,
+        section: QUICK,
+        label: t(pageSite ? "fab.darkModeSite" : "fab.darkMode"),
+        active: darkOn,
+        pressed: darkOn,
+        content: <MoonIcon on={darkOn} />,
+        charging: darkCharging,
+      },
+      ...(colorPickerOn
+        ? [tool("colorPicker", COLOR_PICKER_SIZE, t("fab.colorPicker"), <ColorPickerIcon />)]
+        : []),
+      ...(techDetectorOn
+        ? [tool("techDetector", TECH_DETECTOR_SIZE, t("fab.techDetector"), <TechIcon />)]
+        : []),
+      ...(downloadsOn
+        ? [
+            tool(
+              "downloads",
+              DOWNLOADS_SIZE,
+              t("fab.downloads"),
+              <>
+                <DownloadIcon />
+                {downloadsBadge > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-semibold text-on-accent"
+                  >
+                    {downloadsBadge}
+                  </span>
+                )}
+              </>,
+            ),
+          ]
+        : []),
+    ],
+    fanHidden,
+  );
   const ringEntries: Entry[] = [
     ...quickItems.map((item) => itemEntry(item, QUICK)),
     ...openTabs.map(tabEntry),

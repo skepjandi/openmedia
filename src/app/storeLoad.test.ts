@@ -30,6 +30,7 @@ const startup = {
   colorPicker: true,
   techDetector: true,
   bookmarkButton: true,
+  fanHidden: [],
   aiPreview: true,
   locale: "en",
   searchEngine: "google",

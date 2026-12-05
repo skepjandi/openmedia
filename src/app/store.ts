@@ -53,6 +53,7 @@ import {
   type VideoControls,
   type AiState,
   type AppState,
+  type FanButtonKey,
   type Favorite,
   type FavoriteInput,
   type Folder,
@@ -409,6 +410,7 @@ export interface AppStore {
   /** Shows or hides the technology detector on the floating button's fan. */
   setTechDetector: (enabled: boolean) => Promise<void>;
   setBookmarkButton: (enabled: boolean) => Promise<void>;
+  setFanButtonHidden: (button: FanButtonKey, hidden: boolean) => Promise<void>;
   /** The technologies panel: being read, or listed; null while closed. */
   tech: TechState | null;
   /** Reads the page in front and opens the panel. */
@@ -1520,6 +1522,24 @@ export const useApp = create<AppStore>((set, get) => {
           state:
             current.state && previous !== undefined
               ? { ...current.state, bookmarkButton: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
+    setFanButtonHidden: async (button, hidden) => {
+      const previous = get().state?.fanHidden;
+      const next = (previous ?? []).filter((key) => key !== button);
+      if (hidden) next.push(button);
+      set((current) => ({ state: current.state && { ...current.state, fanHidden: next } }));
+      try {
+        await library.setFanButtonHidden(button, hidden);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, fanHidden: previous }
               : current.state,
           error: appError(error),
         }));

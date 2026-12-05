@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(fab): hide any fan button in Settings
+
+**Area:** `feat(fab)`
+
+**Change:** Settings > Controls gains a switch for each of the floating button's fan buttons that had none: Usage, Tabs, History, Profiles, Video controls and Dark mode. Settings and Incognito cannot be hidden. The choice is stored as `fanHidden` (`set_fan_button_hidden`, names checked in Rust). `docs/wiki/ui-design.md` updated.
+
 ### feat(recipes): reviewed community recipes are exempt from the script policy
 
 **Area:** `feat(recipes)`
