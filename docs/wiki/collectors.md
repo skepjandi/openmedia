@@ -157,7 +157,7 @@ A **dashboard** is a page made from collector data. It is a data file, not code:
 
 | # | Phase | Contents |
 |---|---|---|
-| 9 | Rename and library | Settings section rename (all locales), collector library screen, remove the start-page widget and its preference |
+| 9 | Rename and library — **Implemented** | Settings section rename (all locales), collector library screen with a dashboards tab, and removal of the start-page widget and its preference |
 | 10 | Dashboards core — implemented | Schema/validator, renderer, four bundled templates and fake-store tests, migration v4, shell-only commands, sandboxed dashboard tab/library preview, enable prompt, shared Rust conformance vectors. Verify with `cargo test --lib collectors::dashboard::`; dashboard tabs create no native site view. |
 | 11 | Builder and assistant | Local dashboards, editor with live preview and binding picker, assistant authoring and repair |
 | 12 | Phone widgets | Android App Widget and iOS WidgetKit with shared data, native extraction, background refresh, widget configuration UI, extraction conformance vectors |

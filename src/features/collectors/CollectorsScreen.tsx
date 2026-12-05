@@ -5,8 +5,6 @@ import { Screen } from "../../shared/Screen";
 import { collectors, type Collector, type HistorySample } from "./ipc";
 import { CollectorControls } from "./CollectorControls";
 import { CollectorAuthoring } from "./CollectorAuthoring";
-import { DashboardsLibraryTab } from "./DashboardsLibraryTab";
-import { setCollectorShown, shownCollectorIds } from "./widgetPreferences";
 import {
   collectorError,
   firstNumericField,
@@ -176,14 +174,6 @@ export function CollectorsScreen() {
           {detail.origin === "local" && (detail.paused || detail.failures > 0) && (
             <CollectorAuthoring chatId={null} repairId={detail.id} />
           )}
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={shownCollectorIds().includes(detail.id)}
-              onChange={(event) => setCollectorShown(detail.id, event.currentTarget.checked)}
-            />
-            {t("collectors.showOnStartPage")}
-          </label>
           {detail.fields.map((field) => (
             <section key={field.name} className="rounded-xl border border-hair p-3">
               <div className="font-medium">{field.label}</div>

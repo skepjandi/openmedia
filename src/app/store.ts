@@ -125,6 +125,7 @@ export type Sheet =
   | "passwords"
   | "recipes"
   | "collectors"
+  | "collector-library"
   | "incognito-recipes"
   | "more-favorites"
   | "incognito-more-favorites"
@@ -158,6 +159,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "folders",
   "incognito-folders",
   "library",
+  "collector-library",
   "share-recipe",
   "paywall",
   "video-controls",
