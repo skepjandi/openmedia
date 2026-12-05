@@ -17,6 +17,7 @@ import { LimitCover } from "../stats/UsageGuard";
 import { contains } from "../tiling/layout";
 import { TileLayer } from "../tiling/TileLayer";
 
+import { DashboardLayer } from "../collectors/DashboardLayer";
 /** How often idle and surplus hidden sessions are swept. */
 const SWEEP_MS = 60_000;
 
@@ -221,6 +222,7 @@ export function WebLayer() {
             </div>
           )}
           <TileLayer slot={slot} />
+          <DashboardLayer />
           <LimitCover />
           <PauseCover />
         </div>

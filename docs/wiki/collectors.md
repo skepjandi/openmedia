@@ -107,7 +107,7 @@ The app previews and submits only the collector definition through `collectors_s
 
 ## Collector library, dashboards and phone widgets (design, v2)
 
-> **Status: Design.** The shell's start-page widget (cards on the blank tab) is superseded by what follows: the app has no home screen to put it on, so it is removed. This section is the contract for the replacement; update it to facts as each phase lands.
+> **Status: Phase 10 dashboards core implemented.** Local editing/assistant authoring, dashboard favorites and sharing remain design work. The shell's start-page widget (cards on the blank tab) is superseded because the app has no home screen; it is removed.
 
 ### Navigation and library
 
@@ -131,12 +131,12 @@ A **dashboard** is a page made from collector data. It is a data file, not code:
 }
 ```
 
-- **HTML + CSS with bindings**, for freedom of layout. Bindings are filled in by Rust, never by script: `{{<collector id>.<field>}}` (value with unit, escaped), `{{age:<id>}}` (how old the last sample is), `{{spark:<id>.<field>:<n>}}` and `{{chart:<id>.<field>:<n>}}` (inline SVG drawn by Rust from the last *n* samples), `{{table:<id>.<field>:<n>}}` (a plain table of recent samples). A failed or missing value renders as a visible "no data" marker, never a stale value shown as fresh. `sensitive` fields are never bound.
-- **No script, no network, no forms.** The validator refuses `<script>`, event-handler attributes, `<iframe>`, `<object>`, `<embed>`, `<form>`, `<link>`, `<meta http-equiv>`, `javascript:` and any `url()`/`@import` or external address in HTML or CSS (only `data:` images that are not SVG documents are refused too: no images at all in v1). Size limits apply (HTML 64 KiB, CSS 32 KiB).
-- **Rendering is isolated.** The shell shows a dashboard in a sandboxed iframe (`sandbox=""`, `srcdoc`, a CSP of `default-src 'none'; style-src 'unsafe-inline'`), so it cannot run code, load anything or reach the app. The app, not the dashboard, reads the store.
-- **Templates:** a few bundled dashboards (single value, ticker list, price history, comparison) double as starting points. The user can duplicate any dashboard into an editable local one: an HTML/CSS editor with a live preview, a binding picker and a template chooser. The assistant can write one (same proposal, test-render preview and accept flow as collector authoring, Pro for local ones).
-- **Opens as a tab** in the tab strip, next to site tabs (a shell-rendered tab with no native site view), and can be added as a favorite. Dashboards that refer to a collector that is not switched on show a one-tap "turn on" prompt.
-- **Sharing:** the same reviewed pull-request path as collectors (`dashboards/community/`), with a Worker validator that mirrors the Rust one and shared conformance vectors.
+- **HTML + CSS with bindings**, validated in `src-tauri/src/collectors/dashboard/validate.rs`: strict allowlisted tokenizer, schema 1, `market.`/`local.` ids, 1–8 collector references, HTML 64 KiB and CSS 32 KiB. Rust fills `{{<collector id>.<field>}}` with an escaped locale-neutral value and unit, `{{age:<id>}}`, `{{spark:<id>.<field>:<n>}}`, `{{chart:<id>.<field>:<n>}}` (inline SVG), and `{{table:<id>.<field>:<n>}}`. Failed, disabled, absent or sensitive fields render as "no data"; readings older than three intervals are marked stale.
+- **No script, no network, no forms.** The validator refuses markup outside the structural/text allowlist, event-handler and other non-allowlisted attributes, active/external CSS, external addresses, images and HTML/CSS control or bidi characters.
+- **Rendering is isolated.** `src/features/collectors/DashboardLayer.tsx` uses an iframe with `sandbox=""` and `srcdoc`. Rust emits a strict CSP (`default-src 'none'; style-src 'unsafe-inline'`); no script, network, form, or app IPC is available to the frame.
+- **Bundled templates:** `dashboards/official/` contains single-value, ticker-list, price-history and comparison-table examples. Each renders in Rust tests against `dashboards/fixtures/store.json`.
+- **Storage and shell commands:** local JSON lives in the profile collector SQLite store, additive schema migration v4 (`dashboards` table). Shell-only commands are `dashboards_list()`, `dashboard_render(id)`, `dashboard_save_local(dashboard)`, `dashboard_delete_local(id)` and `dashboard_duplicate(id)`. Saving/duplicating a local dashboard requires Pro. The tab is shell-rendered and creates no native site view; disabled referenced collectors show an enable action. The current favorite model accepts site URLs only, so dashboards are not favorites.
+- **Not in Phase 10:** local dashboard editing/assistant authoring, dashboard sharing and Worker validation remain in phases 11 and 13.
 
 ### Phone home-screen widgets (Android App Widget, iOS WidgetKit)
 
@@ -158,7 +158,7 @@ A **dashboard** is a page made from collector data. It is a data file, not code:
 | # | Phase | Contents |
 |---|---|---|
 | 9 | Rename and library | Settings section rename (all locales), collector library screen, remove the start-page widget and its preference |
-| 10 | Dashboards core | Schema and validator, Rust renderer (bindings, SVG sparkline/chart/table), bundled templates, sandboxed iframe, dashboard tab and favorites, shared vectors |
+| 10 | Dashboards core — implemented | Schema/validator, renderer, four bundled templates and fake-store tests, migration v4, shell-only commands, sandboxed dashboard tab/library preview, enable prompt, shared Rust conformance vectors. Verify with `cargo test --lib collectors::dashboard::`; dashboard tabs create no native site view. |
 | 11 | Builder and assistant | Local dashboards, editor with live preview and binding picker, assistant authoring and repair |
 | 12 | Phone widgets | Android App Widget and iOS WidgetKit with shared data, native extraction, background refresh, widget configuration UI, extraction conformance vectors |
 | 13 | Community path for dashboards | Worker validator, share flow, CI, contributor docs |

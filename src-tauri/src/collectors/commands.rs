@@ -93,6 +93,39 @@ pub fn start(app: &AppHandle) {
 }
 
 #[tauri::command]
+pub fn dashboards_list(collectors: State<'_, Collectors>) -> Result<Vec<super::dashboard::LibraryItem>> {
+    super::dashboard::list(&collectors)
+}
+
+#[tauri::command]
+pub fn dashboard_render(collectors: State<'_, Collectors>, id: String) -> Result<super::dashboard::RenderResult> {
+    super::dashboard::render(&collectors, &id, now())
+}
+
+#[tauri::command]
+pub fn dashboard_save_local(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    dashboard: super::dashboard::schema::Dashboard,
+) -> Result<()> {
+    super::dashboard::save_local(&collectors, dashboard, is_pro(&entitlement))
+}
+
+#[tauri::command]
+pub fn dashboard_delete_local(collectors: State<'_, Collectors>, id: String) -> Result<()> {
+    super::dashboard::delete_local(&collectors, &id)
+}
+
+#[tauri::command]
+pub fn dashboard_duplicate(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<super::dashboard::schema::Dashboard> {
+    super::dashboard::duplicate(&collectors, &id, is_pro(&entitlement))
+}
+
+#[tauri::command]
 pub fn collectors_list(
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,

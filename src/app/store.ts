@@ -224,6 +224,11 @@ export interface IncognitoState {
   busy: boolean;
 }
 
+export interface DashboardTab {
+  id: string;
+  name: string;
+}
+
 export interface AppStore {
   state: AppState | null;
   /** Every profile and the one in use; null until the startup state arrives. */
@@ -248,6 +253,8 @@ export interface AppStore {
   recipeFocus: string | null;
   onboardingOpen: boolean;
   sessions: Session[];
+  dashboardTabs: DashboardTab[];
+  activeDashboardId: string | null;
   activeId: string | null;
   /** An empty page covers the open sessions until the user opens or picks one. */
   blankTab: boolean;
@@ -319,6 +326,8 @@ export interface AppStore {
   openChat: (chat: ChatSession, url?: string) => void;
   /** Shows a live session by id, for example the one a notification was tapped for. */
   openSession: (id: string) => void;
+  openDashboardTab: (id: string, name: string) => void;
+  closeDashboardTab: (id: string) => void;
   /** Ends one live session. Favorites and history are untouched; the last open site stays. */
   /** Back in the page; once it has no history of its own, the page saved from before a restart. */
   goBack: () => Promise<void>;
@@ -629,6 +638,7 @@ export const useApp = create<AppStore>((set, get) => {
         newSession(id, source, url, now, hubId, restoredBack),
       ],
       activeId: id,
+      activeDashboardId: null,
       blankTab: false,
       sheet: "none",
       // A page opened from an empty tab starts over; elsewhere it takes the window in front.
@@ -656,6 +666,7 @@ export const useApp = create<AppStore>((set, get) => {
     set((current) => ({
       sessions: markUsed(markUsed(current.sessions, previousId, now), id, now),
       activeId: id,
+      activeDashboardId: null,
       blankTab: false,
       sheet: "none",
       layout: place(current.layout, previousId, id, current.tileIntent),
@@ -761,6 +772,8 @@ export const useApp = create<AppStore>((set, get) => {
     sheetSiteFavoriteId: null,
     onboardingOpen: false,
     sessions: [],
+    dashboardTabs: [],
+    activeDashboardId: null,
     activeId: null,
     blankTab: false,
     layout: null,
@@ -817,7 +830,7 @@ export const useApp = create<AppStore>((set, get) => {
       set((current) => ({ ...showSheet(current, "settings"), settingsStart: category })),
     clearSettingsStart: () => set({ settingsStart: null }),
     openNewTab: () => {
-      set((current) => ({ ...showSheet(current, "assistant"), blankTab: true }));
+      set((current) => ({ ...showSheet(current, "assistant"), blankTab: true, activeDashboardId: null }));
     },
     clearFavoriteFocus: () => set({ focusFavoriteId: null }),
     openSiteSheet: (sheet, site, name, favoriteId) => {
@@ -908,8 +921,25 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     openSession: (id) => {
-      if (get().sessions.some((session) => session.id === id)) switchTo(id);
+      if (get().dashboardTabs.some((tab) => tab.id === id)) {
+        set({ activeDashboardId: id, blankTab: true, sheet: "none" });
+      } else if (get().sessions.some((session) => session.id === id)) switchTo(id);
     },
+    openDashboardTab: (id, name) =>
+      set((current) => ({
+        dashboardTabs: current.dashboardTabs.some((tab) => tab.id === id)
+          ? current.dashboardTabs
+          : [...current.dashboardTabs, { id, name }],
+        activeDashboardId: id,
+        blankTab: true,
+        sheet: "none",
+      })),
+    closeDashboardTab: (id) =>
+      set((current) => ({
+        dashboardTabs: current.dashboardTabs.filter((tab) => tab.id !== id),
+        activeDashboardId: current.activeDashboardId === id ? null : current.activeDashboardId,
+        blankTab: current.activeDashboardId === id ? current.activeId === null : current.blankTab,
+      })),
 
     goBack: async () => {
       const page = selectPage(get());
@@ -925,6 +955,10 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     closeSession: (id) => {
+      if (get().dashboardTabs.some((tab) => tab.id === id)) {
+        get().closeDashboardTab(id);
+        return;
+      }
       const { sessions, activeId, layout } = get();
       if (!sessions.some((session) => session.id === id)) return;
       const tiled = layout !== null && contains(layout, id);

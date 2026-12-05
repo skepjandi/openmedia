@@ -43,6 +43,7 @@ function TabsPage() {
   const sessions = useApp((s) => s.sessions);
   const activeId = useApp((s) => s.activeId);
   const blankTab = useApp((s) => s.blankTab);
+  const dashboardTabs = useApp((s) => s.dashboardTabs);
   const openNewTab = useApp((s) => s.openNewTab);
   const favorites = useApp(selectQuickFavorites);
   const history = useApp((s) => s.state?.history) ?? NO_HISTORY;
@@ -124,6 +125,26 @@ function TabsPage() {
             </button>
           )}
           <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">{t("tabs.closeNote")}</p>
+          {dashboardTabs.length > 0 && (
+            <div className="mt-4">
+              <GroupLabel>{t("dashboards.title")}</GroupLabel>
+              <Group>
+                {dashboardTabs.map((dashboard) => (
+                  <div key={dashboard.id} className="flex items-center gap-3 px-3 py-2">
+                    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 text-accent">
+                      <path d="M2 3h16v14H2zM5 13l3-4 3 2 4-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                    <button type="button" className="min-w-0 flex-1 truncate text-left" onClick={() => openSession(dashboard.id)}>
+                      {dashboard.name}
+                    </button>
+                    <button type="button" className={quietButton} aria-label={`${t("tabs.close")}: ${dashboard.name}`} onClick={() => closeSession(dashboard.id)}>
+                      {t("tabs.close")}
+                    </button>
+                  </div>
+                ))}
+              </Group>
+            </div>
+          )}
           {tabs.length > 1 && (
             <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">
               {t("tabs.arrangeNote")}

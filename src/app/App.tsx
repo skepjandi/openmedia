@@ -147,7 +147,7 @@ export function App() {
   const theme = useApp((s) => s.state?.theme ?? "system");
   const locale = useApp(selectLocale);
   const incognito = useApp((s) => s.incognito.active);
-  const startPageVisible = useApp((state) => selectPage(state) === null && !state.onboardingOpen);
+  const startPageVisible = useApp((state) => selectPage(state) === null && state.activeDashboardId === null && !state.onboardingOpen);
   const t = useT();
   const accessibility = useApp((s) => s.state?.accessibility ?? ACCESSIBILITY_OFF);
   const [idle, setIdle] = useState(false);

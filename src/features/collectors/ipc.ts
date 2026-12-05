@@ -92,6 +92,26 @@ export interface HistorySample {
   at: number;
   value: number | string;
 }
+
+export interface DashboardItem {
+  id: string;
+  name: string;
+  summary: string;
+  origin: "official" | "community" | "local";
+  collectors: string[];
+}
+export interface DashboardRender {
+  html: string;
+  collectors: string[];
+  missing: string[];
+}
+
+export const dashboards = {
+  list: () => invoke<DashboardItem[]>("dashboards_list"),
+  render: (id: string) => invoke<DashboardRender>("dashboard_render", { id }),
+  duplicate: (id: string) => invoke<unknown>("dashboard_duplicate", { id }),
+  deleteLocal: (id: string) => invoke<unknown>("dashboard_delete_local", { id }),
+};
 export const collectors = {
   list: () => invoke<Collector[]>("collectors_list"),
   setEnabled: (id: string, enabled: boolean) =>

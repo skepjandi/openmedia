@@ -118,6 +118,14 @@ after navigation. No test claims page-side confidentiality: the values are discl
 This preserves invariant 3 by adding no site-to-native path; it narrows disclosure to the user's
 explicitly selected fields, sites and cross-host confirmations.
 
+### Dashboards
+
+Dashboard definitions are untrusted data, never executable code. Rust validates them before rendering with a strict HTML element/attribute allowlist, a closed binding grammar and CSS checks. Collector text is escaped, sensitive fields are omitted, and missing, disabled or failed data is rendered as a visible marker. The Rust renderer owns every SVG/HTML binding output.
+
+The shell displays the result only in `iframe sandbox=""` using `srcdoc`. The frame receives no script permission, same-origin permission, forms, network sources or Tauri capability. Rust adds `default-src 'none'; style-src 'unsafe-inline'` to the generated document so even an overlooked asset URL cannot load. The frame cannot read the collector store; only the trusted shell invokes `dashboard_render` and passes its returned HTML as `srcdoc`.
+
+Dashboard commands (`dashboards_list`, `dashboard_render`, `dashboard_save_local`, `dashboard_delete_local`, `dashboard_duplicate`) are shell-only, under the same capability boundary as other app commands. A dashboard tab is an app-shell iframe; opening it creates no site-view webview.
+
 ## Ad blocking
 
 Blocking combines WebKit content rule lists (network/CSS rules) with URL-matched filter-list
