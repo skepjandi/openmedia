@@ -77,7 +77,7 @@ flowchart LR
 
 ## Widgets
 
-- **Start-page widget.** The shell may render collector values from the profile store; no site is involved.
+- **Start-page widget (removed).** The shell has no home screen to place it on; see the dashboards design below.
 - **Injected widget (implemented).** `Collector.widget` in `src-tauri/src/collectors/schema.rs` selects a field, short label, placement (`badge`, `corner`, `inline-after`), optional inline selector, `on` page patterns, and whether cross-host display is permitted. Inline selectors pass the recipe selector validator.
 - `collectors_list` returns the widget declaration and acknowledged-host list in its `Item` DTO so the shell can explain the field and named destination before confirmation.
 - `collectors_set_show_on_page(id, show)` is independent of collection. `collectors_widget_ack_host(id, host, ack)` stores a host-specific cross-host consent in the profile's collector store (schema migration v3).
@@ -104,6 +104,64 @@ each tab separately (`src/features/collectors/`).
 ## Sharing and the library
 
 The app previews and submits only the collector definition through `collectors_share_preview` and `collectors_share_start`. The Worker validates it with `src/collector-validate.ts`, opens a GitHub pull request for `collectors/community/<slug>.json`, and never receives collected readings, history or profile data. `shared/collector-vectors.json` is tested by both Rust and Worker validators. Page collectors require a concrete public HTTPS `source.url` covered by a `source.match`; optional widgets are checked against the Rust field, placement, selector, page-pattern and cross-host rules. Shared submissions cannot include `script` extraction; a maintainer may still review a directly opened PR containing one.
+
+## Collector library, dashboards and phone widgets (design, v2)
+
+> **Status: Design.** The shell's start-page widget (cards on the blank tab) is superseded by what follows: the app has no home screen to put it on, so it is removed. This section is the contract for the replacement; update it to facts as each phase lands.
+
+### Navigation and library
+
+- The Settings section "Sites and recipes" is renamed **Sites, recipes and collectors**.
+- A **Collector library** opens from it, built like the recipe library: official and community collectors and dashboards, source/type/status filters, search, a detail view that shows exactly what a collector reads (hosts, fields, schedule, script if any) before it is switched on, and the same Pro and cap rules as today. Bundled content only; no catalogue server.
+
+### Dashboards
+
+A **dashboard** is a page made from collector data. It is a data file, not code:
+
+```json
+{
+  "schema": 1,
+  "id": "market.official.crypto-board",
+  "name": "Crypto board",
+  "version": "1.0.0",
+  "collectors": ["market.official.bitcoin", "market.official.ethereum"],
+  "html": "<main class=\"grid\"><h1>Crypto</h1><section><h2>Bitcoin</h2><p class=\"big\">{{market.official.bitcoin.usd}}</p>{{spark:market.official.bitcoin.usd:30}}</section></main>",
+  "css": ".grid{display:grid;gap:1rem}.big{font-size:2rem}",
+  "meta": { "summary": "Bitcoin and Ethereum at a glance", "homepage": "https://example.com" }
+}
+```
+
+- **HTML + CSS with bindings**, for freedom of layout. Bindings are filled in by Rust, never by script: `{{<collector id>.<field>}}` (value with unit, escaped), `{{age:<id>}}` (how old the last sample is), `{{spark:<id>.<field>:<n>}}` and `{{chart:<id>.<field>:<n>}}` (inline SVG drawn by Rust from the last *n* samples), `{{table:<id>.<field>:<n>}}` (a plain table of recent samples). A failed or missing value renders as a visible "no data" marker, never a stale value shown as fresh. `sensitive` fields are never bound.
+- **No script, no network, no forms.** The validator refuses `<script>`, event-handler attributes, `<iframe>`, `<object>`, `<embed>`, `<form>`, `<link>`, `<meta http-equiv>`, `javascript:` and any `url()`/`@import` or external address in HTML or CSS (only `data:` images that are not SVG documents are refused too: no images at all in v1). Size limits apply (HTML 64 KiB, CSS 32 KiB).
+- **Rendering is isolated.** The shell shows a dashboard in a sandboxed iframe (`sandbox=""`, `srcdoc`, a CSP of `default-src 'none'; style-src 'unsafe-inline'`), so it cannot run code, load anything or reach the app. The app, not the dashboard, reads the store.
+- **Templates:** a few bundled dashboards (single value, ticker list, price history, comparison) double as starting points. The user can duplicate any dashboard into an editable local one: an HTML/CSS editor with a live preview, a binding picker and a template chooser. The assistant can write one (same proposal, test-render preview and accept flow as collector authoring, Pro for local ones).
+- **Opens as a tab** in the tab strip, next to site tabs (a shell-rendered tab with no native site view), and can be added as a favorite. Dashboards that refer to a collector that is not switched on show a one-tap "turn on" prompt.
+- **Sharing:** the same reviewed pull-request path as collectors (`dashboards/community/`), with a Worker validator that mirrors the Rust one and shared conformance vectors.
+
+### Phone home-screen widgets (Android App Widget, iOS WidgetKit)
+
+- Native widgets cannot show HTML, so a widget is a **native template** bound to one collector field or a short list of fields: value, value + sparkline, a small list. The user picks the collector, the fields and the template when adding the widget.
+- **Data sharing is local:** the app writes the latest samples, short history and the `http` source definition of each widget-bound collector to storage only the widget can read (iOS App Group, Android app-private files read by the widget). Nothing leaves the device through this.
+- **Background refresh (decision):** the widget refreshes **public `http` collectors by itself** through the OS scheduler (Android WorkManager, iOS WidgetKit timeline), at about 15 to 30 minutes at best and never guaranteed. This reverses the earlier "no mobile background collection" decision for `http` collectors only. The widget fetches under the same rules as the app: HTTPS GET, no cookies, no referrer, response size cap, the 15 minute floor, and it extracts with the same grammar (JSON path, number/text/regex parse, ranges). The extraction grammar is therefore implemented in Rust, Kotlin and Swift and held together by shared conformance vectors (`shared/collector-extract-vectors.json`).
+- **`page` collectors cannot refresh in a widget** (they need a webview): a widget bound to one shows the last values the app saved, and says how old they are.
+- A widget bound to a collector that was switched off, deleted or lost shows a clear "open OpenMedia" state, not an old value without an age.
+- **Pro:** widgets bound to library collectors are free; widgets bound to local collectors follow the local-collector Pro rule.
+
+### Invariant impact
+
+- Invariant 1: the widget's own fetch contacts the same hosts the user already enabled in the app, under the same rules; no new destination.
+- Invariant 3: dashboards run in a sandbox with no script, no network and no IPC; the app writes the data into the HTML.
+- Invariant 7: a widget's scheduled read is the same user-enabled read, never an action on a page.
+
+### Phases (v2)
+
+| # | Phase | Contents |
+|---|---|---|
+| 9 | Rename and library | Settings section rename (all locales), collector library screen, remove the start-page widget and its preference |
+| 10 | Dashboards core | Schema and validator, Rust renderer (bindings, SVG sparkline/chart/table), bundled templates, sandboxed iframe, dashboard tab and favorites, shared vectors |
+| 11 | Builder and assistant | Local dashboards, editor with live preview and binding picker, assistant authoring and repair |
+| 12 | Phone widgets | Android App Widget and iOS WidgetKit with shared data, native extraction, background refresh, widget configuration UI, extraction conformance vectors |
+| 13 | Community path for dashboards | Worker validator, share flow, CI, contributor docs |
 
 ## Invariant amendments
 
