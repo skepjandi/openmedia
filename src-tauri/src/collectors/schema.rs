@@ -256,7 +256,9 @@ impl Collector {
         }
         self.validate_identity()?;
         if trust == Trust::Untrusted && self.id.starts_with("market.official.") {
-            return Err(invalid("an untrusted collector may not use an official id".into()));
+            return Err(invalid(
+                "an untrusted collector may not use an official id".into(),
+            ));
         }
         self.validate_source()?;
         self.validate_extracts(trust)?;
@@ -841,5 +843,4 @@ mod tests {
             assert_eq!(result.is_ok(), vector.accept, "{}", vector.name);
         }
     }
-
 }

@@ -99,12 +99,9 @@ pub async fn collectors_share_start(
     secrets: State<'_, Secrets>,
     collector_json: String,
 ) -> Result<StartedShare> {
-    let id = super::start_collector(
-        &shares,
-        secrets.0.as_ref(),
-        &collector_json,
-        |url| open_in_browser(&app, url),
-    )
+    let id = super::start_collector(&shares, secrets.0.as_ref(), &collector_json, |url| {
+        open_in_browser(&app, url)
+    })
     .await?;
     Ok(StartedShare { id })
 }

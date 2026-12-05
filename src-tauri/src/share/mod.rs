@@ -297,7 +297,10 @@ pub async fn start_collector(
     }
     let remember = remembered(store);
     let created = worker
-        .create_collector(body, remember.as_ref().map(|account| account.token.as_str()))
+        .create_collector(
+            body,
+            remember.as_ref().map(|account| account.token.as_str()),
+        )
         .await?;
     shares.insert(created.id.clone(), created.poll_token);
     if let Some(login_url) = created.login_url

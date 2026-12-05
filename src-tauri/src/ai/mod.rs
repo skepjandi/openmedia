@@ -1,8 +1,8 @@
-pub mod collector_authoring;
 pub mod activity;
 pub mod agent;
 pub mod anthropic;
 pub mod chats;
+pub mod collector_authoring;
 pub mod connection;
 pub mod hub;
 pub mod inspect;

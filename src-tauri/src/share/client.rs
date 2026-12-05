@@ -85,11 +85,7 @@ impl Worker {
         self.create_at("v1/shares", body, remember).await
     }
 
-    pub async fn create_collector(
-        &self,
-        body: Vec<u8>,
-        remember: Option<&str>,
-    ) -> Result<Created> {
+    pub async fn create_collector(&self, body: Vec<u8>, remember: Option<&str>) -> Result<Created> {
         self.create_at("v1/collectors", body, remember).await
     }
 
