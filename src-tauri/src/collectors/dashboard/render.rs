@@ -249,10 +249,20 @@ mod tests {
             failed: false,
             samples: HashMap::from([(
                 "usd".into(),
-                vec![Sample {
-                    at: 900,
-                    value: Value::Text("<script>\" {{".into()),
-                }],
+                vec![
+                    Sample {
+                        at: 800,
+                        value: Value::Number(1.0),
+                    },
+                    Sample {
+                        at: 850,
+                        value: Value::Number(2.0),
+                    },
+                    Sample {
+                        at: 900,
+                        value: Value::Text("<script>\" {{".into()),
+                    },
+                ],
             )]),
         };
         let output = render(&dashboard(), &[view], 901).html;
