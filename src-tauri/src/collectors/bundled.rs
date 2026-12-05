@@ -116,6 +116,7 @@ mod tests {
     use std::path::Path;
 
     use super::super::extract::{Value, from_body};
+    use super::super::schema::Source;
     use super::*;
 
     #[test]
@@ -160,6 +161,9 @@ mod tests {
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../collectors/fixtures");
         for bundled in all() {
             let collector = &bundled.collector;
+            if !matches!(collector.source, Source::Http { .. }) {
+                continue;
+            }
             let slug = collector
                 .id
                 .rsplit('.')

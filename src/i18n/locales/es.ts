@@ -1188,6 +1188,7 @@ export const es: Messages = {
   "collectors.broken": "Averiado",
   "collectors.resume": "Reanudar",
   "collectors.proRequired": "Se necesita Pro para este recopilador local.",
+  "collectors.exportProRequired": "La exportación es una función de Pro.",
   "collectors.search": "Buscar recopiladores",
   "collectors.noCollectors": "No hay recopiladores disponibles.",
   "collectors.showOnStartPage": "Mostrar en la página de inicio",

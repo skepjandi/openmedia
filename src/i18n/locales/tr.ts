@@ -1175,6 +1175,7 @@ export const tr: Messages = {
   "collectors.broken": "Bozuk",
   "collectors.resume": "Sürdür",
   "collectors.proRequired": "Bu yerel toplayıcı için Pro gerekir.",
+  "collectors.exportProRequired": "Dışa aktarma bir Pro özelliğidir.",
   "collectors.search": "Toplayıcılarda ara",
   "collectors.noCollectors": "Kullanılabilir toplayıcı yok.",
   "collectors.showOnStartPage": "Başlangıç sayfasında göster",

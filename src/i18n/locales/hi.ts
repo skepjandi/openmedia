@@ -1121,6 +1121,7 @@ export const hi: Messages = {
   "collectors.broken": "खराब",
   "collectors.resume": "फिर शुरू करें",
   "collectors.proRequired": "इस स्थानीय डेटा संग्रहक के लिए Pro आवश्यक है।",
+  "collectors.exportProRequired": "निर्यात एक Pro सुविधा है।",
   "collectors.search": "डेटा संग्रहक खोजें",
   "collectors.noCollectors": "कोई डेटा संग्रहक उपलब्ध नहीं है।",
   "collectors.showOnStartPage": "शुरुआती पृष्ठ पर दिखाएँ",

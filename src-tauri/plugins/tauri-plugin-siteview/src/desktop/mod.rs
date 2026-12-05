@@ -1905,8 +1905,14 @@ impl<R: Runtime> Siteview<R> {
         }
         let window = self.inner.window()?;
         let label = format!("collector-{session}");
+        let (loaded_sender, loaded_receiver) = mpsc::channel::<()>();
         let builder = WebviewBuilder::new(&label, WebviewUrl::External(url))
             .on_navigation(allows_background_navigation)
+            .on_page_load(move |_, payload| {
+                if payload.event() == PageLoadEvent::Started {
+                    let _ = loaded_sender.send(());
+                }
+            })
             .on_new_window(|_, _| NewWindowResponse::Deny)
             .on_permission_request(|_, _| PermissionResponse::Deny)
             .on_download(|_, _| false);
@@ -1917,6 +1923,13 @@ impl<R: Runtime> Siteview<R> {
             LogicalSize::new(1.0, 1.0),
         )?;
         view.hide()?;
+        if loaded_receiver
+            .recv_timeout(Duration::from_millis(u64::from(request.timeout_ms)))
+            .is_err()
+        {
+            view.close()?;
+            return Err(Error::PageLoadTimeout);
+        }
         backgrounds.insert(session.clone(), view);
         Ok(session)
     }

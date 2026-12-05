@@ -1171,6 +1171,7 @@ export const ta: Messages = {
   "collectors.broken": "செயலிழந்தது",
   "collectors.resume": "மீண்டும் தொடங்கு",
   "collectors.proRequired": "இந்த உள்ளூர் சேகரிப்பானுக்கு Pro தேவை.",
+  "collectors.exportProRequired": "ஏற்றுமதி ஒரு Pro அம்சம்.",
   "collectors.search": "சேகரிப்பான்களைத் தேடு",
   "collectors.noCollectors": "சேகரிப்பான்கள் எதுவும் இல்லை.",
   "collectors.showOnStartPage": "தொடக்கப் பக்கத்தில் காட்டு",

@@ -1177,6 +1177,7 @@ export const pl: Messages = {
   "collectors.broken": "Uszkodzony",
   "collectors.resume": "Wznów",
   "collectors.proRequired": "Ten lokalny kolektor wymaga planu Pro.",
+  "collectors.exportProRequired": "Eksport to funkcja planu Pro.",
   "collectors.search": "Szukaj kolektorów",
   "collectors.noCollectors": "Brak dostępnych kolektorów.",
   "collectors.showOnStartPage": "Pokaż na stronie startowej",

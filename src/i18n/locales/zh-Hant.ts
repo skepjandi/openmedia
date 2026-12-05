@@ -1089,6 +1089,7 @@ export const zhHant: Messages = {
   "collectors.broken": "已損毀",
   "collectors.resume": "繼續",
   "collectors.proRequired": "此本機收集器需要 Pro。",
+  "collectors.exportProRequired": "匯出是 Pro 功能。",
   "collectors.search": "搜尋收集器",
   "collectors.noCollectors": "沒有可用的收集器。",
   "collectors.showOnStartPage": "在起始頁顯示",

@@ -1187,6 +1187,7 @@ export const it: Messages = {
   "collectors.broken": "Non funzionante",
   "collectors.resume": "Riprendi",
   "collectors.proRequired": "Per questo raccoglitore locale è necessario Pro.",
+  "collectors.exportProRequired": "L'esportazione è una funzionalità Pro.",
   "collectors.search": "Cerca raccoglitori",
   "collectors.noCollectors": "Nessun raccoglitore disponibile.",
   "collectors.showOnStartPage": "Mostra nella pagina iniziale",

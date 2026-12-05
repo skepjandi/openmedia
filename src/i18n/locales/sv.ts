@@ -1176,6 +1176,7 @@ export const sv: Messages = {
   "collectors.broken": "Trasig",
   "collectors.resume": "Återuppta",
   "collectors.proRequired": "Pro krävs för den här lokala insamlaren.",
+  "collectors.exportProRequired": "Export är en Pro-funktion.",
   "collectors.search": "Sök insamlare",
   "collectors.noCollectors": "Inga insamlare är tillgängliga.",
   "collectors.showOnStartPage": "Visa på startsidan",

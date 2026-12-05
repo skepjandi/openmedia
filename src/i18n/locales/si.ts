@@ -1119,6 +1119,7 @@ export const si: Messages = {
   "collectors.broken": "බිඳ වැටී ඇත",
   "collectors.resume": "නැවත ආරම්භ කරන්න",
   "collectors.proRequired": "මෙම දේශීය දත්ත රැස්කරන්නා සඳහා Pro අවශ්‍යයි.",
+  "collectors.exportProRequired": "නිර්යාත කිරීම Pro විශේෂාංගයකි.",
   "collectors.search": "දත්ත රැස්කරන්නන් සොයන්න",
   "collectors.noCollectors": "දත්ත රැස්කරන්නන් කිසිවක් නොමැත.",
   "collectors.showOnStartPage": "ආරම්භක පිටුවේ පෙන්වන්න",

@@ -150,8 +150,9 @@ What has actually been run, so the status banner can be trusted. Update a row on
 | Worker validator (`openmedia-worker` PR #18): `yarn test` and `yarn check` | Passed (388 tests); not merged or deployed |
 | Android: Kotlin and Rust compile of the background view | Not run when merged |
 | iOS: Swift and Rust compile of the background view | Not run when merged |
-| macOS desktop app in the VM: bitcoin collector sample, Collectors screen, start-page widget | Not run when merged |
-| Page collectors on three unrelated sites plus one without the element (invariant 9) | Not run when merged |
-| Injected widget: same-host render, other host blocked until confirmed | Not run when merged |
+| macOS desktop app in the VM (Pro build; ad-hoc signed debug build with four temporary community fixtures): `market.official.bitcoin` samples stored over five runs; Collectors detail screen reached through Settings > Sites and recipes; example.com badge rendered after the user turned on "Show on page" | Observed on `fix/collectors-page-desktop`. Start-page widget rendering not observed. Pro entitlement of the build not confirmed |
+| Page collectors on three unrelated sites plus one without the element (invariant 9), macOS only | Partly observed: example.com, en.wikipedia.org and news.ycombinator.com each stored samples or matched; a missing-element fixture paused with `missing was not found on the page`. Not run on iOS, Android, Windows or Linux |
+| Injected widget: same-host render, other host blocked until confirmed, macOS only | Partly observed: badge "Example: Example Domain" on example.com; no badge on en.wikipedia.org or news.ycombinator.com. The confirmed-host acknowledgement path was not run. Not run on other platforms |
+| Scheduled page read never clicks, submits or navigates (invariant 7), macOS only | Forced read of the news.ycombinator.com page collector: before and after accessibility trees and screenshots matched except the clock. The accessibility tree does not show the hidden webview, so absence of a webview is not proven |
 | PostgreSQL and MySQL sinks against a real server | Not run |
-| Assistant tab selector in the shell | Not run when merged |
+| Assistant tab selector in the shell | Not run. On the macOS VM the floating button and the address field did not open the assistant panel |

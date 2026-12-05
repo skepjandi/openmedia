@@ -1164,6 +1164,7 @@ export const ja: Messages = {
   "collectors.broken": "破損",
   "collectors.resume": "再開",
   "collectors.proRequired": "このローカルコレクターにはProが必要です。",
+  "collectors.exportProRequired": "エクスポートはPro機能です。",
   "collectors.search": "コレクターを検索",
   "collectors.noCollectors": "利用可能なコレクターはありません。",
   "collectors.showOnStartPage": "スタートページに表示",

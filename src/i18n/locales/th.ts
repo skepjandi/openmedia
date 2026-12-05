@@ -1087,6 +1087,7 @@ export const th: Messages = {
   "collectors.broken": "ใช้งานไม่ได้",
   "collectors.resume": "ทำงานต่อ",
   "collectors.proRequired": "ตัวรวบรวมข้อมูลในเครื่องนี้ต้องใช้ Pro",
+  "collectors.exportProRequired": "การส่งออกเป็นฟีเจอร์ของ Pro",
   "collectors.search": "ค้นหาตัวรวบรวมข้อมูล",
   "collectors.noCollectors": "ไม่มีตัวรวบรวมข้อมูล",
   "collectors.showOnStartPage": "แสดงในหน้าเริ่มต้น",
