@@ -218,6 +218,8 @@ pub fn run() {
             share::commands::share_status,
             share::commands::share_open,
             share::commands::share_cancel,
+            share::commands::collectors_share_preview,
+            share::commands::collectors_share_start,
             share::commands::share_account,
             share::commands::share_sign_out,
             commands::set_bottom_margin,

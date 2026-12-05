@@ -3,12 +3,37 @@
   "id": "market.official.bitcoin",
   "name": "Bitcoin price",
   "version": "1.0.0",
-  "source": { "kind": "http", "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=lkr,usd,eur", "format": "json" },
+  "source": {
+    "kind": "http",
+    "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=lkr,usd,eur",
+    "format": "json"
+  },
   "extract": [
-    { "name": "lkr", "label": "Bitcoin in LKR", "from": { "kind": "path", "path": "bitcoin.lkr" }, "parse": { "kind": "number", "min": 0 }, "unit": "LKR" },
-    { "name": "usd", "label": "Bitcoin in USD", "from": { "kind": "path", "path": "bitcoin.usd" }, "parse": { "kind": "number", "min": 0 }, "unit": "USD" },
-    { "name": "eur", "label": "Bitcoin in EUR", "from": { "kind": "path", "path": "bitcoin.eur" }, "parse": { "kind": "number", "min": 0 }, "unit": "EUR" }
+    {
+      "name": "lkr",
+      "label": "Bitcoin in LKR",
+      "from": { "kind": "path", "path": "bitcoin.lkr" },
+      "parse": { "kind": "number", "min": 0 },
+      "unit": "LKR"
+    },
+    {
+      "name": "usd",
+      "label": "Bitcoin in USD",
+      "from": { "kind": "path", "path": "bitcoin.usd" },
+      "parse": { "kind": "number", "min": 0 },
+      "unit": "USD"
+    },
+    {
+      "name": "eur",
+      "label": "Bitcoin in EUR",
+      "from": { "kind": "path", "path": "bitcoin.eur" },
+      "parse": { "kind": "number", "min": 0 },
+      "unit": "EUR"
+    }
   ],
   "schedule": { "everyMinutes": 15 },
-  "meta": { "summary": "Bitcoin against the Sri Lankan rupee, US dollar and euro.", "homepage": "https://www.coingecko.com/en/coins/bitcoin" }
+  "meta": {
+    "summary": "Bitcoin against the Sri Lankan rupee, US dollar and euro.",
+    "homepage": "https://www.coingecko.com/en/coins/bitcoin"
+  }
 }
