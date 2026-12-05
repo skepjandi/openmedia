@@ -84,6 +84,31 @@ pub fn collectors_set_enabled(
 }
 
 #[tauri::command]
+pub fn collectors_set_show_on_page(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    id: String,
+    show: bool,
+) -> Result<()> {
+    collectors.set_show_on_page(&id, show)?;
+    announce(&app, &[id]);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn collectors_widget_ack_host(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    id: String,
+    host: String,
+    ack: bool,
+) -> Result<()> {
+    collectors.set_widget_ack_host(&id, &host, ack)?;
+    announce(&app, &[id]);
+    Ok(())
+}
+
+#[tauri::command]
 pub fn collectors_resume(
     app: AppHandle,
     collectors: State<'_, Collectors>,

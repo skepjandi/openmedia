@@ -98,6 +98,24 @@ A `prune` rule ([Recipe Format](./recipe-format.md#the-prune-rule)) may be in an
 
 
 
+### Collector widgets
+
+Collector widgets intentionally disclose selected data to the page that displays them. A closed
+shadow root isolates styling; it is not a confidentiality boundary. The widget's values are
+document-start literals in the page's JavaScript realm, and the site can observe rendered content.
+This is acceptable only for non-sensitive fields: fields marked `sensitive` are never rendered.
+
+By default Rust includes a value only on a widget's declared `on` patterns whose host is covered
+by the collector's source host. A cross-host widget must opt into cross-host display in its
+validated definition, and the profile must separately acknowledge each destination host by name.
+The opt-out (`show_on_page`) is independent from collection.
+
+The app-owned renderer (`src-tauri/src/collectors/widget.js`) uses `textContent`; collector data
+never supplies code or markup. The widget has no IPC, bridge read, callable data API or live update
+after navigation. No test claims page-side confidentiality: the values are disclosed by design.
+This preserves invariant 3 by adding no site-to-native path; it narrows disclosure to the user's
+explicitly selected fields, sites and cross-host confirmations.
+
 ## Ad blocking
 
 Blocking combines WebKit content rule lists (network/CSS rules) with URL-matched filter-list
