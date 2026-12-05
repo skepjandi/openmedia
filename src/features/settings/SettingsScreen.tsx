@@ -25,6 +25,7 @@ import { FavoritesSection } from "./FavoritesSection";
 import { IncognitoFavoritesSection, IncognitoRecipesLink } from "./IncognitoSections";
 import { LibraryLinks } from "../library/Links";
 import { RecipesLink } from "./RecipesScreen";
+import { CollectorsLink } from "../collectors/CollectorsLink";
 import { Switch } from "./Switch";
 import { ReportIssueSection } from "./ReportIssueSection";
 import { UpdatesSection } from "./UpdatesSection";
@@ -146,6 +147,7 @@ function CategoryPanel({
           <FavoritesSection />
           <BookmarkSection />
           <RecipesLink />
+          <CollectorsLink />
           <LibraryLinks />
         </>
       );
