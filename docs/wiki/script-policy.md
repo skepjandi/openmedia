@@ -1,15 +1,16 @@
 # Script Policy
 
-> **Status: Implemented in the app (Rust) and the Worker; not production-verified.** This page is the contract for `script` rules and for the scanner that decides which scripts bundled community recipes and imports may carry. Two implementations must agree with it: Rust (`src-tauri/src/recipes/script_policy.rs`) and the Worker (`src/scan.ts` in `openmedia-worker`). The tables live in `shared/script-policy/policy.json` and the conformance cases in `shared/script-policy/vectors.json`; both repos carry a copy and both test suites run every case.
+> **Status: Implemented in the app (Rust) and the Worker; not production-verified.** This page is the contract for `script` rules and for the scanner that decides which scripts shared and imported recipes may carry. Bundled recipes, official and community, are reviewed in a pull request and are exempt from it. Two implementations must agree with it: Rust (`src-tauri/src/recipes/script_policy.rs`) and the Worker (`src/scan.ts` in `openmedia-worker`). The tables live in `shared/script-policy/policy.json` and the conformance cases in `shared/script-policy/vectors.json`; both repos carry a copy and both test suites run every case.
 
-## Three tiers
+## Tiers
 
 | Where the recipe comes from | Script rules | Who checks | Why |
 |---|---|---|---|
 | The user's own assistant (`origin: ai`), saved after the user accepts the preview | **Any JavaScript.** Nothing is refused. The proposal shows the code and a plain list of the powers it uses (network, storage, navigation, automation…) before the user accepts | The user, looking at the preview. The scanner only *reports* | The user asked for it, on their own device and session |
-| A shared recipe in the share Worker (before the pull request) and in CI | Only scripts that pass the policy below. Anything else is rejected before a pull request is opened, and the reply names the findings | The Worker, automatically, then a maintainer | A merged script ships in the app and runs in strangers' logged-in sessions |
-| Bundled community recipe (`origin: imported`) | The same policy, enforced in Rust when the recipe is parsed. A script that fails is refused, never run | Rust | The app does not trust a file because of where it came from |
-| Official recipe (`recipes/official/`, parsed as `imported`) | **Exempt from the policy**: only the size limits and the shape check apply, so a script may click, navigate within the site and watch the page. It still cannot be shared, and the Worker still holds every shared recipe to the policy | A maintainer, in the pull request that adds it | Official recipes are written and reviewed by the maintainers and ship inside the app; the community channel is empty, so nothing else needs the restriction |
+| A shared recipe in the share Worker (before the pull request) and in CI | Only scripts that pass the policy below. Anything else is rejected before a pull request is opened, and the reply names the findings. A pull request opened directly on GitHub skips the Worker; the maintainer's review is then the only control | The Worker, automatically, then a maintainer | The Worker is a pre-filter on what strangers submit through the app; the merge decision stays with the maintainer |
+| A recipe about to be shared, or an imported one (`origin: imported`, not from the bundled library) | The same policy, enforced in Rust when the recipe is parsed. A script that fails is refused, never run | Rust | The app does not trust a file because of where it came from |
+| Bundled community recipe (`recipes/community/`, parsed as `imported` with `Source::Community`) | **Exempt from the policy**: only the size limits and the shape check apply, so a script may click, navigate within the site and watch the page. It still may not carry the crowd rules (`sponsorBlock`, `dislikeCount`), which leave the device | A maintainer, in the pull request that adds it | Every file is merged by a maintainer who reads its code, and it ships inside the app and is never downloaded. The review, not the scanner, is the control |
+| Official recipe (`recipes/official/`, parsed as `imported` with `Source::Official`) | **Exempt from the policy**, and the only kind that may also carry the crowd rules | A maintainer, in the pull request that adds it | Official recipes are written and reviewed by the maintainers and ship inside the app |
 
 The policy exists to make one promise: **a script that passes cannot send data anywhere.** It has no network API, no storage or cookie API, no navigation, no dynamic code, no way to build markup, and no way to click, submit or type for the user. It can read and restyle the page it runs on, and add small widgets of its own.
 
@@ -125,7 +126,7 @@ So the policy promise (a script that passes cannot send data anywhere) is unchan
 
 ## Changing the policy
 
-The policy is code that ships with the app, so a release can make it stricter. An installed recipe that no longer passes is skipped when the recipes load (`Recipes::load` skips every invalid file; the file stays on disk), so it stops running and the app still starts. Making the policy looser is a security change: both repos, a `version` bump in `policy.json`, new vectors, and the Worker and CI updated before a recipe that needs the new rule is merged, because the app re-checks every bundled recipe.
+The policy is code that ships with the app, so a release can make it stricter. An installed recipe that no longer passes is skipped when the recipes load (`Recipes::load` skips every invalid file; the file stays on disk), so it stops running and the app still starts. Making the policy looser is a security change: both repos, a `version` bump in `policy.json`, new vectors, and the Worker and CI updated before a recipe that needs the new rule is merged. Bundled recipes are not re-checked against the policy, so the review is what stops a script that sends data out; a saved copy of a community recipe keeps its exemption only while the whole recipe is exactly the bundled one.
 
 ## Conformance
 

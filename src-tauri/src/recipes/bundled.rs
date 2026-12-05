@@ -259,10 +259,9 @@ pub fn parse_all(files: &[File]) -> Vec<Result<Bundled>> {
 }
 
 fn parse_one(file: &File) -> Result<Bundled> {
-    let source = if file.channel == Channel::Official {
-        Source::Official
-    } else {
-        Source::Bundled
+    let source = match file.channel {
+        Channel::Official => Source::Official,
+        Channel::Community => Source::Community,
     };
     let recipe = share::parse_shared(file.text.as_bytes(), source)
         .map_err(|error| problem(file, &error.to_string()))?;
@@ -434,7 +433,7 @@ mod tests {
     }
 
     #[test]
-    fn a_script_that_breaks_the_policy_is_refused_and_one_inside_it_is_not() {
+    fn a_community_script_is_exempt_from_the_policy_but_not_from_the_shape_check() {
         let script = |code: &str| {
             format!(
                 r#",{{"id":"s","label":"Tidy","type":"script","code":{}}}"#,
@@ -455,9 +454,18 @@ mod tests {
                     &script("for (const e of document.querySelectorAll('.x')) e.hidden = true;"),
                 ),
             ),
+            file(
+                Channel::Community,
+                "broken.json",
+                recipe_text("market.broken", &script("}); evil(); (function(){")),
+            ),
         ];
         let results = parse_all(&files);
-        assert!(results[0].is_err());
+        match &results[0] {
+            Ok(bundled) => assert!(has_script(&bundled.recipe)),
+            Err(error) => panic!("{error}"),
+        }
+        assert!(results[2].is_err());
         match &results[1] {
             Ok(bundled) => assert!(has_script(&bundled.recipe)),
             Err(error) => panic!("{error}"),

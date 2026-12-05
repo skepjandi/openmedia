@@ -25,5 +25,6 @@ jobs:
         with:
           workspaces: src-tauri
       # Parses every bundled recipe (official and community) as an imported one, which runs the
-      # recipe validator and the script policy, and checks the id and directory rules.
+      # recipe validator, and checks the id and directory rules. Bundled scripts are reviewed in
+      # the pull request, not scanned against the script policy.
       - run: cargo test --manifest-path src-tauri/Cargo.toml -p openmedia --lib recipes::

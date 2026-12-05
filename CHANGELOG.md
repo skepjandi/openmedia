@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(recipes): reviewed community recipes are exempt from the script policy
+
+**Area:** `feat(recipes)`
+
+**Change:** Bundled community recipes may carry scripts that click and navigate and `videoMenu` rules, as official ones do. Only official recipes may carry `sponsorBlock` and `dislikeCount`. Shared and imported recipes are still held to the script policy. The change is in the app only; the share Worker still scans shared submissions.
+
 ### fix(linux): keep the edge handle visible
 
 **Area:** `fix(linux)`
