@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use super::schema::{Dashboard, Origin};
 
-struct File {
+pub(super) struct File {
     origin: Origin,
     name: &'static str,
     text: &'static str,

@@ -1343,8 +1343,8 @@ mod tests {
     }
 
     impl Runtime for LivePostgresRuntime {
-        fn http(&self, _url: &str) -> impl Future<Output = Result<String>> + Send {
-            async move { Ok(self.body.to_owned()) }
+        async fn http(&self, _url: &str) -> Result<String> {
+            Ok(self.body.to_owned())
         }
 
         async fn page(&self, _collector: &Collector) -> Result<Vec<Option<String>>> {

@@ -147,10 +147,10 @@ pub fn validate(dashboard: &Dashboard) -> Result<()> {
     if dashboard.meta.summary.chars().count() > 140 || controls(&dashboard.meta.summary) {
         return Err(invalid("invalid summary"));
     }
-    if let Some(homepage) = &dashboard.meta.homepage {
-        if !homepage.starts_with("https://") || controls(homepage) || homepage.contains('@') {
-            return Err(invalid("homepage must be a public https address"));
-        }
+    if let Some(homepage) = &dashboard.meta.homepage
+        && (!homepage.starts_with("https://") || controls(homepage) || homepage.contains('@'))
+    {
+        return Err(invalid("homepage must be a public https address"));
     }
     Ok(())
 }
@@ -260,10 +260,10 @@ fn decode_html_entities(text: &str) -> String {
             rest = tail;
             continue;
         }
-        if let Ok(code) = u32::from_str_radix(&digits[..count], radix) {
-            if let Some(ch) = char::from_u32(code) {
-                decoded.push(ch);
-            }
+        if let Ok(code) = u32::from_str_radix(&digits[..count], radix)
+            && let Some(ch) = char::from_u32(code)
+        {
+            decoded.push(ch);
         }
         let consumed = count + usize::from(digits.as_bytes().get(count) == Some(&b';'));
         rest = &digits[consumed..];
@@ -390,10 +390,10 @@ fn decode_css_escapes(css: &str) -> String {
                 decoded.push(next);
             }
         } else {
-            if let Ok(code) = u32::from_str_radix(&digits, 16) {
-                if let Some(value) = char::from_u32(code) {
-                    decoded.push(value);
-                }
+            if let Ok(code) = u32::from_str_radix(&digits, 16)
+                && let Some(value) = char::from_u32(code)
+            {
+                decoded.push(value);
             }
             if chars.peek().is_some_and(|next| next.is_whitespace()) {
                 chars.next();
