@@ -359,14 +359,17 @@ export const el: Messages = {
   "settings.fanButtons": "Μενού του πλωτού κουμπιού",
   "settings.fanButtonsNote":
     "Επιλέξτε ποια κουμπιά εμφανίζονται όταν κρατάτε πατημένο το πλωτό κουμπί. Οι Ρυθμίσεις μένουν πάντα.",
+  "settings.fanBrowsing": "Περιήγηση",
+  "settings.fanBrowsingNote":
+    "Γρήγορη πρόσβαση σε χρήση, ανοιχτές καρτέλες, ιστορικό, προφίλ και σελιδοδείκτες.",
+  "settings.fanPage": "Εργαλεία σελίδας",
+  "settings.fanPageNote": "Εργαλεία που δρουν στη σελίδα που βλέπετε.",
   "settings.colorPicker": "Επιλογέας χρώματος",
   "settings.colorPickerNote":
     "Προσθέτει έναν επιλογέα χρώματος στο πλωτό κουμπί. Πατήστε τον, σύρετε τον κύκλο πάνω σε ένα χρώμα και αποδεχτείτε για να το διαβάσετε.",
   "settings.techDetector": "Ανιχνευτής τεχνολογιών",
   "settings.techDetectorNote":
     "Προσθέτει ένα κουμπί στο αιωρούμενο κουμπί που εμφανίζει τις τεχνολογίες της σελίδας: frameworks, CMS, αναλυτικά και άλλα.",
-  "settings.bookmarkButtonNote":
-    "Εμφανίζει το κουμπί σελιδοδείκτη στη βεντάλια του κινητού κουμπιού.",
   "colorPicker.hint": "Σύρετε τον κύκλο πάνω σε ένα χρώμα και πατήστε Αποδοχή.",
   "colorPicker.accept": "Αποδοχή",
   "colorPicker.copyRgb": "Αντιγραφή RGB",

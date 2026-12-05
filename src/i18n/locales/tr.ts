@@ -354,13 +354,17 @@ export const tr: Messages = {
   "settings.fanButtons": "Yüzen düğme menüsü",
   "settings.fanButtonsNote":
     "Yüzen düğmeye basılı tuttuğunuzda hangi düğmelerin görüneceğini seçin. Ayarlar her zaman kalır.",
+  "settings.fanBrowsing": "Gezinme",
+  "settings.fanBrowsingNote":
+    "Kullanım, açık sekmeler, geçmiş, profiller ve yer imlerine hızlı erişim.",
+  "settings.fanPage": "Sayfa araçları",
+  "settings.fanPageNote": "Görüntülediğiniz sayfada çalışan araçlar.",
   "settings.colorPicker": "Renk seçici",
   "settings.colorPickerNote":
     "Yüzen düğmeye bir renk seçici ekler. Dokunun, daireyi bir rengin üzerine sürükleyin ve rengi okumak için kabul edin.",
   "settings.techDetector": "Teknoloji algılayıcı",
   "settings.techDetectorNote":
     "Kayan düğmeye, sayfanın teknolojilerini listeleyen bir düğme ekler: çerçeveler, CMS, analitik ve daha fazlası.",
-  "settings.bookmarkButtonNote": "Yüzen düğmenin yelpazesinde yer imi düğmesini gösterir.",
   "colorPicker.hint": "Daireyi bir rengin üzerine sürükleyin, ardından Kabul et'e dokunun.",
   "colorPicker.accept": "Kabul et",
   "colorPicker.copyRgb": "RGB'yi kopyala",

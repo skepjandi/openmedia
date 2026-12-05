@@ -349,13 +349,17 @@ export const ja: Messages = {
   "settings.fanButtons": "フローティングボタンのメニュー",
   "settings.fanButtonsNote":
     "フローティングボタンを長押ししたときに表示するボタンを選びます。設定は常に表示されます。",
+  "settings.fanBrowsing": "閲覧",
+  "settings.fanBrowsingNote":
+    "使用状況、開いているタブ、履歴、プロファイル、ブックマークにすばやくアクセスします。",
+  "settings.fanPage": "ページツール",
+  "settings.fanPageNote": "表示中のページに作用するツールです。",
   "settings.colorPicker": "カラーピッカー",
   "settings.colorPickerNote":
     "フローティングボタンにカラーピッカーを追加します。タップして円を色の上までドラッグし、決定すると色を読み取れます。",
   "settings.techDetector": "技術検出",
   "settings.techDetectorNote":
     "フローティングボタンに、ページで使われている技術（フレームワーク、CMS、アナリティクスなど）を一覧表示するボタンを追加します。",
-  "settings.bookmarkButtonNote": "フローティングボタンのファンにブックマークボタンを表示します。",
   "colorPicker.hint": "円を色の上までドラッグして、「決定」をタップします。",
   "colorPicker.accept": "決定",
   "colorPicker.copyRgb": "RGBをコピー",

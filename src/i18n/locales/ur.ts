@@ -349,13 +349,16 @@ export const ur: Messages = {
   "settings.fanButtons": "تیرتے بٹن کا مینو",
   "settings.fanButtonsNote":
     "منتخب کریں کہ تیرتے بٹن کو دبائے رکھنے پر کون سے بٹن دکھائی دیں۔ ترتیبات ہمیشہ رہتی ہیں۔",
+  "settings.fanBrowsing": "براؤزنگ",
+  "settings.fanBrowsingNote": "استعمال، کھلے ٹیبز، ہسٹری، پروفائلز اور بک مارکس تک فوری رسائی۔",
+  "settings.fanPage": "صفحے کے ٹولز",
+  "settings.fanPageNote": "وہ ٹولز جو آپ کے دیکھے جانے والے صفحے پر کام کرتے ہیں۔",
   "settings.colorPicker": "رنگ منتخب کنندہ",
   "settings.colorPickerNote":
     "تیرتے بٹن میں رنگ منتخب کار شامل کرتا ہے۔ اسے ٹیپ کریں، دائرے کو کسی رنگ پر گھسیٹیں، پھر رنگ پڑھنے کے لیے قبول کریں۔",
   "settings.techDetector": "ٹیکنالوجی ڈیٹیکٹر",
   "settings.techDetectorNote":
     "تیرتے بٹن میں ایک بٹن شامل کرتا ہے جو صفحے کی ٹیکنالوجیز کی فہرست دکھاتا ہے: فریم ورک، CMS، اینالیٹکس اور مزید۔",
-  "settings.bookmarkButtonNote": "تیرتے بٹن کے پنکھے میں بُک مارک بٹن دکھاتا ہے۔",
   "colorPicker.hint": "دائرے کو کسی رنگ پر گھسیٹیں، پھر قبول کریں پر ٹیپ کریں۔",
   "colorPicker.accept": "قبول کریں",
   "colorPicker.copyRgb": "RGB کاپی کریں",

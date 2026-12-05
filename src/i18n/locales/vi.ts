@@ -345,13 +345,17 @@ export const vi: Messages = {
     "Luôn hiển thị. Đóng Cài đặt và các bảng khác trước, sau đó quay lại trong trang.",
   "settings.fanButtons": "Menu nút nổi",
   "settings.fanButtonsNote": "Chọn nút nào hiện ra khi bạn giữ nút nổi. Cài đặt luôn được giữ lại.",
+  "settings.fanBrowsing": "Duyệt web",
+  "settings.fanBrowsingNote":
+    "Truy cập nhanh vào mức dùng, tab đang mở, lịch sử, hồ sơ và dấu trang.",
+  "settings.fanPage": "Công cụ trang",
+  "settings.fanPageNote": "Công cụ tác động lên trang bạn đang xem.",
   "settings.colorPicker": "Công cụ chọn màu",
   "settings.colorPickerNote":
     "Thêm công cụ chọn màu vào nút nổi. Chạm vào, kéo vòng tròn lên một màu rồi chấp nhận để đọc màu đó.",
   "settings.techDetector": "Trình phát hiện công nghệ",
   "settings.techDetectorNote":
     "Thêm một nút vào nút nổi, liệt kê các công nghệ của trang: framework, CMS, phân tích và hơn thế nữa.",
-  "settings.bookmarkButtonNote": "Hiện nút dấu trang trong quạt của nút nổi.",
   "colorPicker.hint": "Kéo vòng tròn lên một màu, rồi chạm Chấp nhận.",
   "colorPicker.accept": "Chấp nhận",
   "colorPicker.copyRgb": "Sao chép RGB",

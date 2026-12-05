@@ -354,13 +354,17 @@ export const nl: Messages = {
   "settings.fanButtons": "Menu van de zwevende knop",
   "settings.fanButtonsNote":
     "Kies welke knoppen verschijnen als je de zwevende knop ingedrukt houdt. Instellingen blijft altijd staan.",
+  "settings.fanBrowsing": "Browsen",
+  "settings.fanBrowsingNote":
+    "Snel naar gebruik, open tabbladen, geschiedenis, profielen en bladwijzers.",
+  "settings.fanPage": "Paginahulpmiddelen",
+  "settings.fanPageNote": "Hulpmiddelen die werken op de pagina die je bekijkt.",
   "settings.colorPicker": "Kleurkiezer",
   "settings.colorPickerNote":
     "Voegt een kleurkiezer toe aan de zwevende knop. Tik erop, sleep de cirkel over een kleur en accepteer om de kleur te lezen.",
   "settings.techDetector": "Technologiedetector",
   "settings.techDetectorNote":
     "Voegt een knop toe aan de zwevende knop die de technologieën van een pagina toont: frameworks, CMS, analytics en meer.",
-  "settings.bookmarkButtonNote": "Toont de bladwijzerknop in de waaier van de zwevende knop.",
   "colorPicker.hint": "Sleep de cirkel over een kleur en tik op Accepteren.",
   "colorPicker.accept": "Accepteren",
   "colorPicker.copyRgb": "RGB kopiëren",

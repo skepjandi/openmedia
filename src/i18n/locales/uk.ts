@@ -354,13 +354,17 @@ export const uk: Messages = {
   "settings.fanButtons": "Меню плаваючої кнопки",
   "settings.fanButtonsNote":
     "Виберіть, які кнопки з’являються, коли утримуєте плаваючу кнопку. Налаштування залишаються завжди.",
+  "settings.fanBrowsing": "Перегляд",
+  "settings.fanBrowsingNote":
+    "Швидкий доступ до використання, відкритих вкладок, історії, профілів і закладок.",
+  "settings.fanPage": "Інструменти сторінки",
+  "settings.fanPageNote": "Інструменти, що діють на відкриту сторінку.",
   "settings.colorPicker": "Піпетка",
   "settings.colorPickerNote":
     "Додає піпетку на плаваючу кнопку. Натисніть її, перетягніть коло на потрібний колір і прийміть, щоб зчитати його.",
   "settings.techDetector": "Визначення технологій",
   "settings.techDetectorNote":
     "Додає до плаваючої кнопки кнопку зі списком технологій сторінки: фреймворки, CMS, аналітика тощо.",
-  "settings.bookmarkButtonNote": "Показує кнопку закладки у віялі плаваючої кнопки.",
   "colorPicker.hint": "Перетягніть коло на потрібний колір і натисніть «Прийняти».",
   "colorPicker.accept": "Прийняти",
   "colorPicker.copyRgb": "Копіювати RGB",

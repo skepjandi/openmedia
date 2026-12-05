@@ -351,13 +351,17 @@ export const ms: Messages = {
   "settings.fanButtons": "Menu butang terapung",
   "settings.fanButtonsNote":
     "Pilih butang yang muncul apabila anda menahan butang terapung. Tetapan sentiasa kekal.",
+  "settings.fanBrowsing": "Penyemakan imbas",
+  "settings.fanBrowsingNote":
+    "Akses pantas kepada penggunaan, tab terbuka, sejarah, profil dan penanda buku.",
+  "settings.fanPage": "Alat halaman",
+  "settings.fanPageNote": "Alat yang bertindak pada halaman yang anda lihat.",
   "settings.colorPicker": "Pemilih warna",
   "settings.colorPickerNote":
     "Menambah pemilih warna pada butang terapung. Ketik, seret bulatan ke atas warna, kemudian terima untuk membacanya.",
   "settings.techDetector": "Pengesan teknologi",
   "settings.techDetectorNote":
     "Menambah butang pada butang terapung yang menyenaraikan teknologi halaman: rangka kerja, CMS, analitik dan banyak lagi.",
-  "settings.bookmarkButtonNote": "Memaparkan butang penanda buku pada kipas butang terapung.",
   "colorPicker.hint": "Seret bulatan ke atas warna, kemudian ketik Terima.",
   "colorPicker.accept": "Terima",
   "colorPicker.copyRgb": "Salin RGB",

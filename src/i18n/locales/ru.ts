@@ -354,13 +354,17 @@ export const ru: Messages = {
   "settings.fanButtons": "Меню плавающей кнопки",
   "settings.fanButtonsNote":
     "Выберите, какие кнопки появляются при удержании плавающей кнопки. Настройки остаются всегда.",
+  "settings.fanBrowsing": "Просмотр",
+  "settings.fanBrowsingNote":
+    "Быстрый доступ к использованию, открытым вкладкам, истории, профилям и закладкам.",
+  "settings.fanPage": "Инструменты страницы",
+  "settings.fanPageNote": "Инструменты, которые действуют на открытую страницу.",
   "settings.colorPicker": "Пипетка",
   "settings.colorPickerNote":
     "Добавляет пипетку на плавающую кнопку. Нажмите её, перетащите круг на нужный цвет и примите, чтобы считать его.",
   "settings.techDetector": "Определение технологий",
   "settings.techDetectorNote":
     "Добавляет в плавающую кнопку кнопку со списком технологий страницы: фреймворки, CMS, аналитика и другое.",
-  "settings.bookmarkButtonNote": "Показывает кнопку закладки в веере плавающей кнопки.",
   "colorPicker.hint": "Перетащите круг на нужный цвет и нажмите «Принять».",
   "colorPicker.accept": "Принять",
   "colorPicker.copyRgb": "Копировать RGB",

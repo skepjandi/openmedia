@@ -339,13 +339,16 @@ export const bn: Messages = {
   "settings.fanButtons": "ভাসমান বোতামের মেনু",
   "settings.fanButtonsNote":
     "ভাসমান বোতাম চেপে ধরলে কোন বোতামগুলো দেখাবে তা বেছে নিন। সেটিংস সবসময় থাকবে।",
+  "settings.fanBrowsing": "ব্রাউজিং",
+  "settings.fanBrowsingNote": "ব্যবহার, খোলা ট্যাব, ইতিহাস, প্রোফাইল ও বুকমার্কে দ্রুত যাওয়ার বোতাম।",
+  "settings.fanPage": "পেজ টুল",
+  "settings.fanPageNote": "যে পেজ দেখছেন তার উপর কাজ করে এমন টুল।",
   "settings.colorPicker": "রঙ বাছাইকারী",
   "settings.colorPickerNote":
     "ভাসমান বোতামে একটি রঙ বাছাইকারী যোগ করে। এটি চাপুন, বৃত্তটি কোনো রঙের উপর টেনে আনুন, তারপর রঙটি পড়তে গ্রহণ করুন।",
   "settings.techDetector": "প্রযুক্তি শনাক্তকারী",
   "settings.techDetectorNote":
     "ভাসমান বোতামে একটি বোতাম যোগ করে, যা পেজ তৈরিতে ব্যবহৃত প্রযুক্তি দেখায়: ফ্রেমওয়ার্ক, CMS, অ্যানালিটিক্স ইত্যাদি।",
-  "settings.bookmarkButtonNote": "ভাসমান বোতামের পাখায় বুকমার্ক বোতাম দেখায়।",
   "colorPicker.hint": "বৃত্তটি কোনো রঙের উপর টেনে আনুন, তারপর গ্রহণ করুন চাপুন।",
   "colorPicker.accept": "গ্রহণ করুন",
   "colorPicker.copyRgb": "RGB কপি করুন",

@@ -150,6 +150,11 @@ export function LockedSection({
 }
 
 /** A small label above a group, for blocks inside a section. */
-export function GroupLabel({ children }: { children: ReactNode }) {
-  return <h3 className="px-1 pt-1 pb-2 text-[13px] font-medium text-paper/60">{children}</h3>;
+export function GroupLabel({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="px-1 pt-1 pb-2">
+      <h3 className="text-[13px] font-medium text-paper/60">{children}</h3>
+      {note && <p className="mt-0.5 text-xs leading-snug text-paper/45">{note}</p>}
+    </div>
+  );
 }

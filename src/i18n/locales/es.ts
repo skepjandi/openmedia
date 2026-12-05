@@ -357,13 +357,17 @@ export const es: Messages = {
   "settings.fanButtons": "Menú del botón flotante",
   "settings.fanButtonsNote":
     "Elige qué botones aparecen al mantener pulsado el botón flotante. Ajustes siempre se queda.",
+  "settings.fanBrowsing": "Navegación",
+  "settings.fanBrowsingNote":
+    "Acceso rápido al uso, las pestañas abiertas, el historial, los perfiles y los marcadores.",
+  "settings.fanPage": "Herramientas de página",
+  "settings.fanPageNote": "Herramientas que actúan sobre la página que estás viendo.",
   "settings.colorPicker": "Selector de color",
   "settings.colorPickerNote":
     "Añade un selector de color al botón flotante. Tócalo, arrastra el círculo sobre un color y acepta para leerlo.",
   "settings.techDetector": "Detector de tecnologías",
   "settings.techDetectorNote":
     "Añade un botón al botón flotante que muestra las tecnologías de la página: frameworks, CMS, analítica y más.",
-  "settings.bookmarkButtonNote": "Muestra el botón de marcador en el abanico del botón flotante.",
   "colorPicker.hint": "Arrastra el círculo sobre un color y toca Aceptar.",
   "colorPicker.accept": "Aceptar",
   "colorPicker.copyRgb": "Copiar RGB",

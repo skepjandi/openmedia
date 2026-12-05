@@ -355,13 +355,17 @@ export const ro: Messages = {
   "settings.fanButtons": "Meniul butonului plutitor",
   "settings.fanButtonsNote":
     "Alege ce butoane apar când ții apăsat butonul plutitor. Setările rămân mereu.",
+  "settings.fanBrowsing": "Navigare",
+  "settings.fanBrowsingNote":
+    "Acces rapid la utilizare, file deschise, istoric, profiluri și marcaje.",
+  "settings.fanPage": "Instrumente pentru pagină",
+  "settings.fanPageNote": "Instrumente care acționează asupra paginii pe care o vezi.",
   "settings.colorPicker": "Selector de culoare",
   "settings.colorPickerNote":
     "Adaugă un selector de culoare pe butonul plutitor. Atinge-l, trage cercul peste o culoare și acceptă pentru a o citi.",
   "settings.techDetector": "Detector de tehnologii",
   "settings.techDetectorNote":
     "Adaugă un buton la butonul plutitor care listează tehnologiile paginii: framework-uri, CMS, analiză și altele.",
-  "settings.bookmarkButtonNote": "Afișează butonul de marcaj în evantaiul butonului plutitor.",
   "colorPicker.hint": "Trage cercul peste o culoare, apoi atinge Acceptă.",
   "colorPicker.accept": "Acceptă",
   "colorPicker.copyRgb": "Copiază RGB",

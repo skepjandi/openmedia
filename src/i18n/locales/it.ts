@@ -358,14 +358,17 @@ export const it: Messages = {
   "settings.fanButtons": "Menu del pulsante flottante",
   "settings.fanButtonsNote":
     "Scegli quali pulsanti compaiono quando tieni premuto il pulsante flottante. Impostazioni resta sempre.",
+  "settings.fanBrowsing": "Navigazione",
+  "settings.fanBrowsingNote":
+    "Accesso rapido a utilizzo, schede aperte, cronologia, profili e segnalibri.",
+  "settings.fanPage": "Strumenti pagina",
+  "settings.fanPageNote": "Strumenti che agiscono sulla pagina che stai guardando.",
   "settings.colorPicker": "Selettore colore",
   "settings.colorPickerNote":
     "Aggiunge un selettore colore al pulsante mobile. Toccalo, trascina il cerchio su un colore e accetta per leggerlo.",
   "settings.techDetector": "Rilevatore di tecnologie",
   "settings.techDetectorNote":
     "Aggiunge un pulsante al pulsante flottante che elenca le tecnologie della pagina: framework, CMS, analytics e altro.",
-  "settings.bookmarkButtonNote":
-    "Mostra il pulsante segnalibro nel ventaglio del pulsante flottante.",
   "colorPicker.hint": "Trascina il cerchio su un colore, poi tocca Accetta.",
   "colorPicker.accept": "Accetta",
   "colorPicker.copyRgb": "Copia RGB",

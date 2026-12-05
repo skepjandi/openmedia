@@ -332,13 +332,16 @@ export const si: Messages = {
   "settings.backButtonNote": "සැම විටම පෙනේ. මුලින් සැකසුම් සහ වෙනත් තිර වසා, පසුව පිටුවේ ආපසු යයි.",
   "settings.fanButtons": "පාවෙන බොත්තම් මෙනුව",
   "settings.fanButtonsNote": "පාවෙන බොත්තම ඔබාගෙන සිටින විට පෙන්විය යුතු බොත්තම් තෝරන්න. සැකසුම් සැමවිටම පවතී.",
+  "settings.fanBrowsing": "පිරික්සීම",
+  "settings.fanBrowsingNote": "භාවිතය, විවෘත ටැබ, ඉතිහාසය, පැතිකඩ සහ පිටු සලකුණු වෙත ඉක්මන් ප්‍රවේශය.",
+  "settings.fanPage": "පිටු මෙවලම්",
+  "settings.fanPageNote": "ඔබ බලන පිටුවට බලපාන මෙවලම්.",
   "settings.colorPicker": "වර්ණ තෝරකය",
   "settings.colorPickerNote":
     "පාවෙන බොත්තමට වර්ණ තෝරකයක් එක් කරයි. එය ඔබා, වෘත්තය වර්ණයක් මතට ඇදගෙන ගොස්, එය කියවීමට පිළිගන්න.",
   "settings.techDetector": "තාක්ෂණ අනාවරකය",
   "settings.techDetectorNote":
     "පිටුවේ භාවිත තාක්ෂණ (රාමු, CMS, විශ්ලේෂණ ආදිය) ලැයිස්තුගත කරන බොත්තමක් පාවෙන බොත්තමට එක් කරයි.",
-  "settings.bookmarkButtonNote": "පාවෙන බොත්තමේ විදුලි පංකාවේ පිටුසන් බොත්තම පෙන්වයි.",
   "colorPicker.hint": "වෘත්තය වර්ණයක් මතට ඇදගෙන ගොස් පිළිගන්න ඔබන්න.",
   "colorPicker.accept": "පිළිගන්න",
   "colorPicker.copyRgb": "RGB පිටපත් කරන්න",

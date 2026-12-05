@@ -321,13 +321,16 @@ export const zhHant: Messages = {
   "settings.backButtonNote": "一律顯示。先關閉設定等面板，再在頁面中返回。",
   "settings.fanButtons": "浮動按鈕選單",
   "settings.fanButtonsNote": "選擇長按浮動按鈕時顯示哪些按鈕。設定一律保留。",
+  "settings.fanBrowsing": "瀏覽",
+  "settings.fanBrowsingNote": "快速存取用量、已開啟的分頁、記錄、設定檔和書籤。",
+  "settings.fanPage": "頁面工具",
+  "settings.fanPageNote": "作用於目前所看頁面的工具。",
   "settings.colorPicker": "取色器",
   "settings.colorPickerNote":
     "在浮動按鈕上加入取色器。點一下後將圓圈拖到某種顏色上，接受即可讀取該顏色。",
   "settings.techDetector": "技術偵測器",
   "settings.techDetectorNote":
     "在浮動按鈕中新增一個按鈕，列出頁面使用的技術：框架、CMS、分析工具等。",
-  "settings.bookmarkButtonNote": "在浮動按鈕的扇形選單中顯示書籤按鈕。",
   "colorPicker.hint": "將圓圈拖到某種顏色上，然後點一下「接受」。",
   "colorPicker.accept": "接受",
   "colorPicker.copyRgb": "拷貝 RGB",
