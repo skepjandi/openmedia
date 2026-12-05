@@ -352,13 +352,17 @@ export const de: Messages = {
   "settings.fanButtons": "Menü des schwebenden Buttons",
   "settings.fanButtonsNote":
     "Wähle, welche Buttons erscheinen, wenn du den schwebenden Button gedrückt hältst. Einstellungen bleibt immer.",
+  "settings.fanBrowsing": "Surfen",
+  "settings.fanBrowsingNote":
+    "Schneller Zugriff auf Nutzung, offene Tabs, Verlauf, Profile und Lesezeichen.",
+  "settings.fanPage": "Seitenwerkzeuge",
+  "settings.fanPageNote": "Werkzeuge, die auf die gerade angezeigte Seite wirken.",
   "settings.colorPicker": "Farbwähler",
   "settings.colorPickerNote":
     "Fügt dem schwebenden Button einen Farbwähler hinzu. Tippe ihn an, ziehe den Kreis über eine Farbe und übernimm sie, um sie zu lesen.",
   "settings.techDetector": "Technologie-Erkennung",
   "settings.techDetectorNote":
     "Fügt dem schwebenden Button eine Schaltfläche hinzu, die die Technologien der Seite auflistet: Frameworks, CMS, Analytics und mehr.",
-  "settings.bookmarkButtonNote": "Zeigt den Lesezeichen-Button im Fächer des schwebenden Buttons.",
   "colorPicker.hint": "Ziehe den Kreis über eine Farbe und tippe dann auf Übernehmen.",
   "colorPicker.accept": "Übernehmen",
   "colorPicker.copyRgb": "RGB kopieren",

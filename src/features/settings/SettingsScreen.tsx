@@ -11,7 +11,6 @@ import { useEntitlementStore } from "../paywall/store";
 import { Screen } from "../../shared/Screen";
 import { useBackHandler } from "../back/useBackHandler";
 import {
-  FAN_BUTTON_KEYS,
   type FanButtonKey,
   type InputMode,
   type SearchEngine,
@@ -41,7 +40,7 @@ import { Picker } from "./Picker";
 import { NavRow } from "./SiteParts";
 import { FloatingButtonSection } from "./FloatingButtonSection";
 import { SettingsIndex, SettingsNav, categoryLabel, type SettingsCategory } from "./SettingsNav";
-import { Group, Section, primaryButton, quietButton } from "./ui";
+import { Group, GroupLabel, Section, primaryButton, quietButton } from "./ui";
 
 export function SettingsScreen() {
   const open = useApp(selectSettingsOpen);
@@ -189,6 +188,9 @@ const FAN_BUTTON_LABELS: Record<FanButtonKey, MessageKey> = {
   darkMode: "settings.darkMode",
 };
 
+const BROWSING_KEYS: FanButtonKey[] = ["stats", "tabs", "history", "profiles"];
+const PAGE_KEYS: FanButtonKey[] = ["controls", "darkMode"];
+
 /**
  * Turns the buttons on the floating button's fan on or off. The color picker and technology detector are off until chosen; the others are on. Settings and Incognito are not here: they always stay.
  */
@@ -202,23 +204,29 @@ function FanButtonSwitches() {
   const fanHidden = useApp((s) => s.state?.fanHidden);
   const setFanButtonHidden = useApp((s) => s.setFanButtonHidden);
   const t = useT();
+  const fanSwitch = (key: FanButtonKey) => (
+    <Switch
+      key={key}
+      label={t(FAN_BUTTON_LABELS[key])}
+      checked={!fanHidden?.includes(key)}
+      onChange={(on) => void setFanButtonHidden(key, !on)}
+    />
+  );
   return (
     <Section title={t("settings.fanButtons")} note={t("settings.fanButtonsNote")}>
+      <GroupLabel note={t("settings.fanBrowsingNote")}>{t("settings.fanBrowsing")}</GroupLabel>
       <Group>
-        {FAN_BUTTON_KEYS.map((key) => (
-          <Switch
-            key={key}
-            label={t(FAN_BUTTON_LABELS[key])}
-            checked={!fanHidden?.includes(key)}
-            onChange={(on) => void setFanButtonHidden(key, !on)}
-          />
-        ))}
+        {BROWSING_KEYS.map(fanSwitch)}
         <Switch
           label={t("bookmark.title")}
-          description={t("settings.bookmarkButtonNote")}
           checked={bookmarkButton}
           onChange={(on) => void setBookmarkButton(on)}
         />
+      </Group>
+      <div className="h-5" />
+      <GroupLabel note={t("settings.fanPageNote")}>{t("settings.fanPage")}</GroupLabel>
+      <Group>
+        {PAGE_KEYS.map(fanSwitch)}
         <Switch
           label={t("settings.colorPicker")}
           description={t("settings.colorPickerNote")}

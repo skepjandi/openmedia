@@ -356,13 +356,17 @@ export const pl: Messages = {
   "settings.fanButtons": "Menu pływającego przycisku",
   "settings.fanButtonsNote":
     "Wybierz, które przyciski pojawiają się po przytrzymaniu pływającego przycisku. Ustawienia zawsze zostają.",
+  "settings.fanBrowsing": "Przeglądanie",
+  "settings.fanBrowsingNote":
+    "Szybki dostęp do użycia, otwartych kart, historii, profili i zakładek.",
+  "settings.fanPage": "Narzędzia strony",
+  "settings.fanPageNote": "Narzędzia działające na oglądanej stronie.",
   "settings.colorPicker": "Próbnik kolorów",
   "settings.colorPickerNote":
     "Dodaje próbnik kolorów do pływającego przycisku. Dotknij go, przeciągnij okrąg na kolor i zaakceptuj, aby go odczytać.",
   "settings.techDetector": "Wykrywacz technologii",
   "settings.techDetectorNote":
     "Dodaje przycisk do pływającego przycisku, który wyświetla technologie strony: frameworki, CMS, analitykę i inne.",
-  "settings.bookmarkButtonNote": "Pokazuje przycisk zakładki w wachlarzu pływającego przycisku.",
   "colorPicker.hint": "Przeciągnij okrąg na kolor, a potem dotknij Zaakceptuj.",
   "colorPicker.accept": "Zaakceptuj",
   "colorPicker.copyRgb": "Kopiuj RGB",

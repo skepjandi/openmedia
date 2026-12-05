@@ -319,13 +319,16 @@ export const zhHans: Messages = {
   "settings.backButtonNote": "始终显示。先关闭设置等面板，再在页面中后退。",
   "settings.fanButtons": "悬浮按钮菜单",
   "settings.fanButtonsNote": "选择长按悬浮按钮时显示哪些按钮。设置始终保留。",
+  "settings.fanBrowsing": "浏览",
+  "settings.fanBrowsingNote": "快速访问用量、已打开的标签页、历史记录、配置文件和书签。",
+  "settings.fanPage": "页面工具",
+  "settings.fanPageNote": "作用于当前所看页面的工具。",
   "settings.colorPicker": "取色器",
   "settings.colorPickerNote":
     "在悬浮按钮上添加取色器。点按后将圆圈拖到某种颜色上，接受即可读取该颜色。",
   "settings.techDetector": "技术检测器",
   "settings.techDetectorNote":
     "在悬浮按钮中添加一个按钮，列出页面使用的技术：框架、CMS、分析工具等。",
-  "settings.bookmarkButtonNote": "在悬浮按钮的扇形菜单中显示书签按钮。",
   "colorPicker.hint": "将圆圈拖到某种颜色上，然后点按“接受”。",
   "colorPicker.accept": "接受",
   "colorPicker.copyRgb": "复制 RGB",

@@ -357,13 +357,16 @@ export const pt: Messages = {
   "settings.fanButtons": "Menu do botão flutuante",
   "settings.fanButtonsNote":
     "Escolha quais botões aparecem ao manter o botão flutuante pressionado. Ajustes sempre permanece.",
+  "settings.fanBrowsing": "Navegação",
+  "settings.fanBrowsingNote": "Acesso rápido a uso, abas abertas, histórico, perfis e favoritos.",
+  "settings.fanPage": "Ferramentas da página",
+  "settings.fanPageNote": "Ferramentas que atuam na página que você está vendo.",
   "settings.colorPicker": "Seletor de cor",
   "settings.colorPickerNote":
     "Adiciona um seletor de cor ao botão flutuante. Toque nele, arraste o círculo sobre uma cor e aceite para lê-la.",
   "settings.techDetector": "Detetor de tecnologias",
   "settings.techDetectorNote":
     "Adiciona um botão ao botão flutuante que lista as tecnologias da página: frameworks, CMS, análise e mais.",
-  "settings.bookmarkButtonNote": "Mostra o botão de favorito no leque do botão flutuante.",
   "colorPicker.hint": "Arraste o círculo sobre uma cor e toque em Aceitar.",
   "colorPicker.accept": "Aceitar",
   "colorPicker.copyRgb": "Copiar RGB",

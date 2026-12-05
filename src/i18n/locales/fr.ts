@@ -361,13 +361,17 @@ export const fr: Messages = {
   "settings.fanButtons": "Menu du bouton flottant",
   "settings.fanButtonsNote":
     "Choisissez les boutons qui apparaissent quand vous maintenez le bouton flottant. Réglages reste toujours.",
+  "settings.fanBrowsing": "Navigation",
+  "settings.fanBrowsingNote":
+    "Accès rapide à l'utilisation, aux onglets ouverts, à l'historique, aux profils et aux favoris.",
+  "settings.fanPage": "Outils de page",
+  "settings.fanPageNote": "Outils qui agissent sur la page affichée.",
   "settings.colorPicker": "Sélecteur de couleur",
   "settings.colorPickerNote":
     "Ajoute un sélecteur de couleur au bouton flottant. Touchez-le, faites glisser le cercle sur une couleur, puis acceptez pour la lire.",
   "settings.techDetector": "Détecteur de technologies",
   "settings.techDetectorNote":
     "Ajoute un bouton au bouton flottant qui liste les technologies d'une page : frameworks, CMS, analytique et plus.",
-  "settings.bookmarkButtonNote": "Affiche le bouton de signet dans l'éventail du bouton flottant.",
   "colorPicker.hint": "Faites glisser le cercle sur une couleur, puis touchez Accepter.",
   "colorPicker.accept": "Accepter",
   "colorPicker.copyRgb": "Copier le RVB",

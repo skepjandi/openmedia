@@ -346,13 +346,16 @@ export const ko: Messages = {
   "settings.fanButtons": "플로팅 버튼 메뉴",
   "settings.fanButtonsNote":
     "플로팅 버튼을 길게 누를 때 표시할 버튼을 고르세요. 설정은 항상 남아 있습니다.",
+  "settings.fanBrowsing": "탐색",
+  "settings.fanBrowsingNote": "사용량, 열린 탭, 기록, 프로필, 북마크에 빠르게 접근합니다.",
+  "settings.fanPage": "페이지 도구",
+  "settings.fanPageNote": "보고 있는 페이지에 작용하는 도구입니다.",
   "settings.colorPicker": "색상 선택기",
   "settings.colorPickerNote":
     "플로팅 버튼에 색상 선택기를 추가합니다. 탭한 다음 원을 색상 위로 드래그하고 수락하면 색상을 읽습니다.",
   "settings.techDetector": "기술 감지기",
   "settings.techDetectorNote":
     "플로팅 버튼에 페이지에 사용된 기술(프레임워크, CMS, 분석 등)을 보여 주는 버튼을 추가합니다.",
-  "settings.bookmarkButtonNote": "플로팅 버튼의 부채꼴에 북마크 버튼을 표시합니다.",
   "colorPicker.hint": "원을 색상 위로 드래그한 다음 수락을 탭하세요.",
   "colorPicker.accept": "수락",
   "colorPicker.copyRgb": "RGB 복사",

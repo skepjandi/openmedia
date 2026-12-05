@@ -348,13 +348,17 @@ export const id: Messages = {
   "settings.fanButtons": "Menu tombol mengambang",
   "settings.fanButtonsNote":
     "Pilih tombol mana yang muncul saat Anda menahan tombol mengambang. Pengaturan selalu tetap ada.",
+  "settings.fanBrowsing": "Penjelajahan",
+  "settings.fanBrowsingNote":
+    "Akses cepat ke penggunaan, tab terbuka, riwayat, profil, dan markah.",
+  "settings.fanPage": "Alat halaman",
+  "settings.fanPageNote": "Alat yang bekerja pada halaman yang sedang Anda lihat.",
   "settings.colorPicker": "Pemilih warna",
   "settings.colorPickerNote":
     "Menambahkan pemilih warna ke tombol mengambang. Ketuk, seret lingkaran ke atas warna, lalu terima untuk membacanya.",
   "settings.techDetector": "Pendeteksi teknologi",
   "settings.techDetectorNote":
     "Menambahkan tombol ke tombol mengambang yang mencantumkan teknologi halaman: framework, CMS, analitik, dan lainnya.",
-  "settings.bookmarkButtonNote": "Menampilkan tombol markah di kipas tombol mengambang.",
   "colorPicker.hint": "Seret lingkaran ke atas warna, lalu ketuk Terima.",
   "colorPicker.accept": "Terima",
   "colorPicker.copyRgb": "Salin RGB",

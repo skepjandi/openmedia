@@ -331,13 +331,16 @@ export const hi: Messages = {
   "settings.backButtonNote": "हमेशा दिखता है। पहले सेटिंग और दूसरी शीट बंद करता है, फिर पेज में पीछे जाता है।",
   "settings.fanButtons": "फ़्लोटिंग बटन मेनू",
   "settings.fanButtonsNote": "चुनें कि फ़्लोटिंग बटन को दबाए रखने पर कौन-से बटन दिखें। सेटिंग्स हमेशा रहती है।",
+  "settings.fanBrowsing": "ब्राउज़िंग",
+  "settings.fanBrowsingNote": "उपयोग, खुले टैब, इतिहास, प्रोफ़ाइल और बुकमार्क तक त्वरित पहुँच।",
+  "settings.fanPage": "पेज टूल",
+  "settings.fanPageNote": "वे टूल जो आपके देखे जा रहे पेज पर काम करते हैं।",
   "settings.colorPicker": "रंग चुनने वाला",
   "settings.colorPickerNote":
     "फ़्लोटिंग बटन में रंग चयनकर्ता जोड़ता है। इसे टैप करें, घेरे को किसी रंग पर खींचें, फिर रंग पढ़ने के लिए स्वीकार करें।",
   "settings.techDetector": "टेक्नोलॉजी डिटेक्टर",
   "settings.techDetectorNote":
     "फ्लोटिंग बटन में एक बटन जोड़ता है जो पेज में उपयोग हुई टेक्नोलॉजी दिखाता है: फ्रेमवर्क, CMS, एनालिटिक्स और बहुत कुछ।",
-  "settings.bookmarkButtonNote": "फ़्लोटिंग बटन के पंखे में बुकमार्क बटन दिखाता है।",
   "colorPicker.hint": "घेरे को किसी रंग पर खींचें, फिर स्वीकार करें पर टैप करें।",
   "colorPicker.accept": "स्वीकार करें",
   "colorPicker.copyRgb": "RGB कॉपी करें",

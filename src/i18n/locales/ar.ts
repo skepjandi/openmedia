@@ -338,13 +338,17 @@ export const ar: Messages = {
   "settings.fanButtons": "قائمة الزر العائم",
   "settings.fanButtonsNote":
     "اختر الأزرار التي تظهر عند الضغط مطولًا على الزر العائم. تبقى الإعدادات دائمًا.",
+  "settings.fanBrowsing": "التصفح",
+  "settings.fanBrowsingNote":
+    "وصول سريع إلى الاستخدام والتبويبات المفتوحة والسجل والملفات الشخصية والإشارات المرجعية.",
+  "settings.fanPage": "أدوات الصفحة",
+  "settings.fanPageNote": "أدوات تعمل على الصفحة التي تعرضها.",
   "settings.colorPicker": "منتقي الألوان",
   "settings.colorPickerNote":
     "يضيف منتقي ألوان إلى الزر العائم. اضغط عليه، ثم اسحب الدائرة فوق لون وقبِل لقراءته.",
   "settings.techDetector": "كاشف التقنيات",
   "settings.techDetectorNote":
     "يضيف زرًا إلى الزر العائم يعرض التقنيات التي بُنيت بها الصفحة: أطر العمل، أنظمة إدارة المحتوى، التحليلات والمزيد.",
-  "settings.bookmarkButtonNote": "يعرض زر الإشارة المرجعية في مروحة الزر العائم.",
   "colorPicker.hint": "اسحب الدائرة فوق لون، ثم اضغط قبول.",
   "colorPicker.accept": "قبول",
   "colorPicker.copyRgb": "نسخ RGB",

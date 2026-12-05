@@ -352,13 +352,17 @@ export const cs: Messages = {
   "settings.fanButtons": "Nabídka plovoucího tlačítka",
   "settings.fanButtonsNote":
     "Vyberte, která tlačítka se zobrazí po podržení plovoucího tlačítka. Nastavení zůstává vždy.",
+  "settings.fanBrowsing": "Procházení",
+  "settings.fanBrowsingNote":
+    "Rychlý přístup k využití, otevřeným kartám, historii, profilům a záložkám.",
+  "settings.fanPage": "Nástroje stránky",
+  "settings.fanPageNote": "Nástroje, které působí na stránku, kterou si prohlížíte.",
   "settings.colorPicker": "Výběr barvy",
   "settings.colorPickerNote":
     "Přidá na plovoucí tlačítko výběr barvy. Klepněte na něj, přetáhněte kruh na barvu a potvrďte její přečtení.",
   "settings.techDetector": "Detektor technologií",
   "settings.techDetectorNote":
     "Přidá k plovoucímu tlačítku tlačítko, které zobrazí technologie použité na stránce: frameworky, CMS, analytiku a další.",
-  "settings.bookmarkButtonNote": "Zobrazí tlačítko záložky ve vějíři plovoucího tlačítka.",
   "colorPicker.hint": "Přetáhněte kruh na barvu a klepněte na Přijmout.",
   "colorPicker.accept": "Přijmout",
   "colorPicker.copyRgb": "Kopírovat RGB",

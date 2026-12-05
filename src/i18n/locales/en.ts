@@ -351,13 +351,17 @@ export const en = {
   "settings.fanButtons": "Floating button menu",
   "settings.fanButtonsNote":
     "Choose which buttons appear when you hold the floating button. Settings always stays.",
+  "settings.fanBrowsing": "Browsing",
+  "settings.fanBrowsingNote":
+    "Quick access to your usage, open tabs, history, profiles and bookmarks.",
+  "settings.fanPage": "Page tools",
+  "settings.fanPageNote": "Tools that act on the page you are viewing.",
   "settings.colorPicker": "Color picker",
   "settings.colorPickerNote":
     "Adds a color picker to the floating button. Tap it, drag the circle over a color, then accept to read it.",
   "settings.techDetector": "Technology detector",
   "settings.techDetectorNote":
     "Adds a button to the floating button that lists the technologies a page is built with: frameworks, CMS, analytics and more.",
-  "settings.bookmarkButtonNote": "Shows the bookmark button on the floating button's fan.",
   "colorPicker.hint": "Drag the circle over a color, then tap Accept.",
   "colorPicker.accept": "Accept",
   "colorPicker.copyRgb": "Copy RGB",

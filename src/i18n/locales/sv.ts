@@ -354,13 +354,17 @@ export const sv: Messages = {
   "settings.fanButtons": "Den flytande knappens meny",
   "settings.fanButtonsNote":
     "Välj vilka knappar som visas när du håller in den flytande knappen. Inställningar finns alltid kvar.",
+  "settings.fanBrowsing": "Surfning",
+  "settings.fanBrowsingNote":
+    "Snabb åtkomst till användning, öppna flikar, historik, profiler och bokmärken.",
+  "settings.fanPage": "Sidverktyg",
+  "settings.fanPageNote": "Verktyg som verkar på sidan du tittar på.",
   "settings.colorPicker": "Färgväljare",
   "settings.colorPickerNote":
     "Lägger till en färgväljare på den flytande knappen. Tryck på den, dra cirkeln över en färg och godkänn för att läsa av den.",
   "settings.techDetector": "Teknikdetektor",
   "settings.techDetectorNote":
     "Lägger till en knapp i den flytande knappen som listar sidans teknik: ramverk, CMS, analys och mer.",
-  "settings.bookmarkButtonNote": "Visar bokmärkesknappen i den flytande knappens solfjäder.",
   "colorPicker.hint": "Dra cirkeln över en färg och tryck sedan på Godkänn.",
   "colorPicker.accept": "Godkänn",
   "colorPicker.copyRgb": "Kopiera RGB",
