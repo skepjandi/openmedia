@@ -99,7 +99,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 
 ## Invariant amendments
 
-- **Invariant 1:** new network destinations, only while a collector the user enabled is due: the host of each enabled `http` collector (HTTPS GET, cookie-free, no identifiers), plus the pages of `page` collectors, which are sites the user already chose. Pro sinks send only to an address the user entered.
+- **Invariant 1:** enabled `http` collectors contact their source host with HTTPS GET; page collectors load only the user's configured pages. Pro sinks contact the user-configured HTTPS POST endpoint or a PostgreSQL/MySQL host with TLS, and send only selected fields from enabled collectors.
 - **Invariant 7:** a scheduled read the user enabled is not unasked automation; collectors still cannot click, navigate or submit.
 - **Invariant 3:** a site can observe values rendered in its own page. Collector widgets disclose only non-sensitive values, on declared page patterns, on the collector's own host by default; a different host sees a value only after a per-widget confirmation naming that host. The widget introduces no IPC, bridge read or callable data API.
 - **Invariant 2:** sink credentials live in the OS secure store, read in Rust only.
@@ -114,7 +114,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 3 | Page collectors | Off-screen webview in the siteview plugin, extractor script, `wait_for`, profile binding | Rust runtime and desktop plugin path implemented; native iOS/Android paths are present but unverified; phase exit criteria not yet met |
 | 4 | Assistant authoring (Pro) | Proposal flow with a test run and extracted-value preview, local collectors, repair proposals | Validator rejects every untrusted-output case; nothing runs before accept |
 | 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | Test with a hostile tab trying to read a second one |
-| 6 | Pro outputs | CSV/JSON export; HTTPS POST sink; direct database sinks (Postgres first, then MySQL) with credentials in the secure store, TLS required, write-only to a table the user names, desktop first and mobile once the driver size and connection behavior are proven | Sinks never receive `sensitive` fields unless the user ticks them; a failed connection never loses a sample (queued locally) |
+| 6 | Pro outputs | `collectors_export` returns CSV/JSON; `collector_sinks_list`, `collector_sink_save`, `collector_sink_delete`, and `collector_sink_test` manage HTTPS POST, PostgreSQL, and MySQL sinks. `collectors/store.rs` schema v2 persists non-secret sink config and an outbox; delivery retries with backoff and drops oldest rows after 10,000, recording the count. PostgreSQL and MySQL use SQLx with rustls on desktop; mobile supports HTTPS only. | Sensitive fields are excluded unless explicitly included; DB table identifiers are validated and values are parameter-bound; credentials stay in `SecretStore`. |
 | 7 | Injected widgets — **Implemented** | Same-host by default; non-sensitive field selection; per-host cross-host acknowledgment; shadow-DOM renderer; escaped literals at document start | Rust script-generation tests cover host authorization, sensitive omission, opt-out and literal escaping. Values rendered in a page are disclosed to it by design; no test claims otherwise |
 | 8 | Community path | Collector schema in the Worker, `collectors/community/`, contributor docs, CI | A shared collector becomes a reviewable pull request |
 

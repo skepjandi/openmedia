@@ -15,6 +15,7 @@ use crate::error::{Error, Result};
 pub const MAX_FAILURES: u32 = 5;
 const SCHEMA_VERSION: i64 = 3;
 
+pub const OUTBOX_CAP: i64 = 10_000;
 pub struct Store {
     connection: Mutex<Connection>,
 }
@@ -63,6 +64,51 @@ fn sql(error: rusqlite::Error) -> Error {
     Error::Collector(format!("the collector store failed: {error}"))
 }
 
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SinkConfig {
+    pub id: uuid::Uuid,
+    pub collector_id: String,
+    pub kind: SinkKind,
+    pub host: String,
+    pub port: u16,
+    pub database: String,
+    pub username: String,
+    pub table: String,
+    pub fields: Vec<String>,
+    pub include_sensitive: bool,
+    pub header_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, serde::Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SinkKind {
+    Http,
+    Postgres,
+    Mysql,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SinkState {
+    pub config: SinkConfig,
+    pub enabled: bool,
+    pub last_error: Option<String>,
+    pub retry_at: i64,
+    pub dropped_count: i64,
+    #[serde(skip)]
+    pub secret_id: uuid::Uuid,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct OutboxRow {
+    pub sequence: i64,
+    pub collector_id: String,
+    pub field: String,
+    pub at: i64,
+    pub value: Value,
+    pub attempts: u32,
+}
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent() {
@@ -111,6 +157,44 @@ impl Store {
                         json TEXT NOT NULL
                     );
                     PRAGMA user_version = 1;",
+                )
+                .map_err(sql)?;
+        }
+        if version < 2 {
+            connection
+                .execute_batch(
+                    "CREATE TABLE sinks (
+                    id TEXT PRIMARY KEY,
+                    collector_id TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    host TEXT NOT NULL,
+                    port INTEGER NOT NULL,
+                    database_name TEXT NOT NULL,
+                    username TEXT NOT NULL,
+                    table_name TEXT NOT NULL,
+                    fields_json TEXT NOT NULL,
+                    include_sensitive INTEGER NOT NULL DEFAULT 0,
+                    secret_id TEXT NOT NULL,
+                    header_name TEXT,
+                    enabled INTEGER NOT NULL DEFAULT 1,
+                    last_error TEXT,
+                    retry_at INTEGER NOT NULL DEFAULT 0,
+                    dropped_count INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX sinks_by_collector ON sinks (collector_id);
+                CREATE TABLE outbox (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                    sink_id TEXT NOT NULL,
+                    collector_id TEXT NOT NULL,
+                    field TEXT NOT NULL,
+                    at INTEGER NOT NULL,
+                    num REAL,
+                    text TEXT,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    FOREIGN KEY(sink_id) REFERENCES sinks(id) ON DELETE CASCADE
+                );
+                CREATE INDEX outbox_by_sink ON outbox (sink_id, sequence);
+                PRAGMA user_version = 2;",
                 )
                 .map_err(sql)?;
         }
@@ -428,6 +512,276 @@ impl Store {
             .execute("DELETE FROM samples WHERE id = ?1", [id])
             .map_err(sql)?;
         Ok(())
+    }
+}
+
+impl Store {
+    pub fn save_sink(&self, config: &SinkConfig, secret_id: uuid::Uuid) -> Result<()> {
+        let fields = serde_json::to_string(&config.fields)?;
+        self.connection()
+            .execute(
+                "INSERT INTO sinks (id, collector_id, kind, host, port, database_name, username,
+             table_name, fields_json, include_sensitive, secret_id, header_name)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+             ON CONFLICT(id) DO UPDATE SET collector_id=?2, kind=?3, host=?4, port=?5,
+             database_name=?6, username=?7, table_name=?8, fields_json=?9,
+             include_sensitive=?10, secret_id=?11, header_name=?12",
+                params![
+                    config.id.to_string(),
+                    config.collector_id,
+                    sink_kind(config.kind),
+                    config.host,
+                    config.port,
+                    config.database,
+                    config.username,
+                    config.table,
+                    fields,
+                    config.include_sensitive,
+                    secret_id.to_string(),
+                    config.header_name
+                ],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+
+    pub fn sinks(&self) -> Result<Vec<SinkState>> {
+        let connection = self.connection();
+        let mut statement = connection.prepare(
+            "SELECT id, collector_id, kind, host, port, database_name, username, table_name,
+             fields_json, include_sensitive, header_name, enabled, last_error, retry_at, dropped_count,
+             secret_id FROM sinks ORDER BY collector_id, id",
+        ).map_err(sql)?;
+        let rows = statement
+            .query_map([], |row| {
+                let kind: String = row.get(2)?;
+                let id: String = row.get(0)?;
+                let fields: String = row.get(8)?;
+                Ok((
+                    SinkConfig {
+                        id: uuid::Uuid::parse_str(&id).unwrap_or_default(),
+                        collector_id: row.get(1)?,
+                        kind: parse_sink_kind(&kind).unwrap_or(SinkKind::Http),
+                        host: row.get(3)?,
+                        port: row.get(4)?,
+                        database: row.get(5)?,
+                        username: row.get(6)?,
+                        table: row.get(7)?,
+                        fields: serde_json::from_str(&fields).unwrap_or_default(),
+                        include_sensitive: row.get(9)?,
+                        header_name: row.get(10)?,
+                    },
+                    row.get(11)?,
+                    row.get(12)?,
+                    row.get(13)?,
+                    row.get(14)?,
+                    row.get::<_, String>(15)?,
+                ))
+            })
+            .map_err(sql)?;
+        let mut sinks = Vec::new();
+        for row in rows {
+            let (config, enabled, last_error, retry_at, dropped_count, secret_id) =
+                row.map_err(sql)?;
+            sinks.push(SinkState {
+                config,
+                enabled,
+                last_error,
+                retry_at,
+                dropped_count,
+                secret_id: uuid::Uuid::parse_str(&secret_id).unwrap_or_default(),
+            });
+        }
+        Ok(sinks)
+    }
+
+    pub fn sink_secret(&self, id: uuid::Uuid) -> Result<Option<uuid::Uuid>> {
+        self.connection()
+            .query_row(
+                "SELECT secret_id FROM sinks WHERE id=?1",
+                [id.to_string()],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()
+            .map_err(sql)?
+            .map(|value| {
+                uuid::Uuid::parse_str(&value)
+                    .map_err(|_| Error::Collector("sink secret reference is invalid".into()))
+            })
+            .transpose()
+    }
+
+    pub fn delete_sink(&self, id: uuid::Uuid) -> Result<Option<uuid::Uuid>> {
+        let mut connection = self.connection();
+        let transaction = connection.transaction().map_err(sql)?;
+        let secret: Option<String> = transaction
+            .query_row(
+                "SELECT secret_id FROM sinks WHERE id=?1",
+                [id.to_string()],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(sql)?;
+        transaction
+            .execute("DELETE FROM outbox WHERE sink_id=?1", [id.to_string()])
+            .map_err(sql)?;
+        transaction
+            .execute("DELETE FROM sinks WHERE id=?1", [id.to_string()])
+            .map_err(sql)?;
+        transaction.commit().map_err(sql)?;
+        secret
+            .map(|value| {
+                uuid::Uuid::parse_str(&value)
+                    .map_err(|_| Error::Collector("sink secret reference is invalid".into()))
+            })
+            .transpose()
+    }
+
+    pub fn enqueue(
+        &self,
+        collector_id: &str,
+        readings: &[Reading],
+        sensitive: &[String],
+        at: i64,
+    ) -> Result<()> {
+        let mut connection = self.connection();
+        let transaction = connection.transaction().map_err(sql)?;
+        let mut sinks = transaction.prepare(
+            "SELECT id, fields_json, include_sensitive FROM sinks WHERE collector_id=?1 AND enabled=1"
+        ).map_err(sql)?;
+        let configs = sinks
+            .query_map([collector_id], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, bool>(2)?,
+                ))
+            })
+            .map_err(sql)?
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(sql)?;
+        drop(sinks);
+        for (sink_id, fields, include_sensitive) in configs {
+            let selected: Vec<String> = serde_json::from_str(&fields).unwrap_or_default();
+            for reading in readings
+                .iter()
+                .filter(|reading| {
+                    selected.is_empty() || selected.iter().any(|field| field == &reading.field)
+                })
+                .filter(|reading| include_sensitive || !sensitive.contains(&reading.field))
+            {
+                let (num, text) = match &reading.value {
+                    Value::Number(value) => (Some(*value), None),
+                    Value::Text(value) => (None, Some(value.as_str())),
+                };
+                transaction
+                    .execute(
+                        "INSERT INTO outbox (sink_id, collector_id, field, at, num, text)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                        params![sink_id, collector_id, reading.field, at, num, text],
+                    )
+                    .map_err(sql)?;
+            }
+        }
+        let excess: i64 = transaction
+            .query_row(
+                "SELECT MAX(COUNT(*) - ?1, 0) FROM outbox",
+                [OUTBOX_CAP],
+                |row| row.get(0),
+            )
+            .map_err(sql)?;
+        if excess > 0 {
+            transaction
+                .execute(
+                    "UPDATE sinks SET dropped_count=dropped_count + (
+                    SELECT COUNT(*) FROM outbox WHERE sequence IN (
+                      SELECT sequence FROM outbox ORDER BY sequence LIMIT ?1) AND sink_id=sinks.id
+                 ), last_error='Outbox limit dropped oldest queued samples'",
+                    [excess],
+                )
+                .map_err(sql)?;
+            transaction.execute("DELETE FROM outbox WHERE sequence IN (SELECT sequence FROM outbox ORDER BY sequence LIMIT ?1)", [excess]).map_err(sql)?;
+        }
+        transaction.commit().map_err(sql)
+    }
+
+    pub fn outbox(&self, sink_id: uuid::Uuid, limit: u32) -> Result<Vec<OutboxRow>> {
+        let connection = self.connection();
+        let mut statement = connection
+            .prepare(
+                "SELECT sequence, collector_id, field, at, num, text, attempts FROM outbox
+             WHERE sink_id=?1 ORDER BY sequence LIMIT ?2",
+            )
+            .map_err(sql)?;
+        statement
+            .query_map(params![sink_id.to_string(), limit], |row| {
+                Ok(OutboxRow {
+                    sequence: row.get(0)?,
+                    collector_id: row.get(1)?,
+                    field: row.get(2)?,
+                    at: row.get(3)?,
+                    value: value_of(row.get(4)?, row.get(5)?),
+                    attempts: row.get(6)?,
+                })
+            })
+            .map_err(sql)?
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(sql)
+    }
+
+    pub fn outbox_success(&self, sink_id: uuid::Uuid, through: i64) -> Result<()> {
+        self.connection()
+            .execute(
+                "DELETE FROM outbox WHERE sink_id=?1 AND sequence<=?2",
+                params![sink_id.to_string(), through],
+            )
+            .map_err(sql)?;
+        self.connection()
+            .execute(
+                "UPDATE sinks SET last_error=NULL, retry_at=0 WHERE id=?1",
+                [sink_id.to_string()],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+
+    pub fn outbox_failure(&self, sink_id: uuid::Uuid, now: i64, message: &str) -> Result<()> {
+        let connection = self.connection();
+        connection
+            .execute(
+                "UPDATE outbox SET attempts=attempts+1 WHERE sink_id=?1",
+                [sink_id.to_string()],
+            )
+            .map_err(sql)?;
+        connection
+            .execute(
+                "UPDATE sinks SET last_error=?2, retry_at=?3 + MIN(21600, 10 * (1 << MIN(
+              COALESCE((SELECT MAX(attempts) FROM outbox WHERE sink_id=?1), 1), 11))) WHERE id=?1",
+                params![
+                    sink_id.to_string(),
+                    message.chars().take(160).collect::<String>(),
+                    now
+                ],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+}
+
+fn sink_kind(kind: SinkKind) -> &'static str {
+    match kind {
+        SinkKind::Http => "http",
+        SinkKind::Postgres => "postgres",
+        SinkKind::Mysql => "mysql",
+    }
+}
+
+fn parse_sink_kind(kind: &str) -> Option<SinkKind> {
+    match kind {
+        "http" => Some(SinkKind::Http),
+        "postgres" => Some(SinkKind::Postgres),
+        "mysql" => Some(SinkKind::Mysql),
+        _ => None,
     }
 }
 
