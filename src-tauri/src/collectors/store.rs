@@ -134,17 +134,17 @@ impl Store {
     }
 
     pub fn state(&self, id: &str) -> Result<State> {
-        Ok(read_state(&self.connection(), id)?.unwrap_or_else(|| State {
-            id: id.to_owned(),
-            ..State::default()
-        }))
+        Ok(
+            read_state(&self.connection(), id)?.unwrap_or_else(|| State {
+                id: id.to_owned(),
+                ..State::default()
+            }),
+        )
     }
 
     pub fn states(&self) -> Result<Vec<State>> {
         let connection = self.connection();
-        let mut statement = connection
-            .prepare(STATE_SELECT)
-            .map_err(sql)?;
+        let mut statement = connection.prepare(STATE_SELECT).map_err(sql)?;
         let rows = statement
             .query_map([], state_of)
             .map_err(sql)?
@@ -299,7 +299,13 @@ impl Store {
                  ON CONFLICT(id) DO UPDATE SET last_run = ?2, next_due = ?3,
                    failures = failures + 1, last_error = ?4,
                    paused = CASE WHEN failures + 1 >= ?5 THEN 1 ELSE 0 END",
-                params![id, at, at + i64::from(every_minutes) * 60, message, MAX_FAILURES],
+                params![
+                    id,
+                    at,
+                    at + i64::from(every_minutes) * 60,
+                    message,
+                    MAX_FAILURES
+                ],
             )
             .map_err(sql)?;
         Ok(())
@@ -353,9 +359,7 @@ impl Store {
     pub fn rows(&self, id: &str) -> Result<Vec<Row>> {
         let connection = self.connection();
         let mut statement = connection
-            .prepare(
-                "SELECT field, at, num, text FROM samples WHERE id = ?1 ORDER BY at, rowid",
-            )
+            .prepare("SELECT field, at, num, text FROM samples WHERE id = ?1 ORDER BY at, rowid")
             .map_err(sql)?;
         statement
             .query_map([id], |row| {
@@ -396,7 +400,9 @@ impl Store {
 
     pub fn local(&self, id: &str) -> Result<Option<String>> {
         self.connection()
-            .query_row("SELECT json FROM local WHERE id = ?1", [id], |row| row.get(0))
+            .query_row("SELECT json FROM local WHERE id = ?1", [id], |row| {
+                row.get(0)
+            })
             .optional()
             .map_err(sql)
     }
@@ -484,7 +490,13 @@ mod tests {
         store.set_enabled("a", true, 100).unwrap();
         assert_eq!(store.due(100).unwrap(), ["a"]);
         store
-            .record("a", &[reading("price", 5.0)], 100, 30, &Retention::default())
+            .record(
+                "a",
+                &[reading("price", 5.0)],
+                100,
+                30,
+                &Retention::default(),
+            )
             .unwrap();
         assert!(store.due(100 + 29 * 60).unwrap().is_empty());
         assert_eq!(store.due(100 + 30 * 60).unwrap(), ["a"]);
@@ -498,7 +510,13 @@ mod tests {
         let store = Store::in_memory().unwrap();
         for (at, price) in [(10, 1.0), (20, 2.0), (30, 3.0)] {
             store
-                .record("a", &[reading("price", price)], at, 15, &Retention::default())
+                .record(
+                    "a",
+                    &[reading("price", price)],
+                    at,
+                    15,
+                    &Retention::default(),
+                )
                 .unwrap();
         }
         let history = store.history("a", "price", 2).unwrap();
@@ -532,7 +550,9 @@ mod tests {
         let store = Store::in_memory().unwrap();
         store.set_enabled("a", true, 0).unwrap();
         for attempt in 1..=MAX_FAILURES {
-            store.record_failure("a", "boom", i64::from(attempt), 15).unwrap();
+            store
+                .record_failure("a", "boom", i64::from(attempt), 15)
+                .unwrap();
         }
         let state = store.state("a").unwrap();
         assert!(state.paused);
@@ -557,7 +577,13 @@ mod tests {
         let store = Store::in_memory().unwrap();
         store.save_local("local.a", "{}").unwrap();
         store
-            .record("local.a", &[reading("p", 1.0)], 1, 15, &Retention::default())
+            .record(
+                "local.a",
+                &[reading("p", 1.0)],
+                1,
+                15,
+                &Retention::default(),
+            )
             .unwrap();
         store.set_enabled("local.a", true, 1).unwrap();
         store.set_enabled("local.a", false, 2).unwrap();

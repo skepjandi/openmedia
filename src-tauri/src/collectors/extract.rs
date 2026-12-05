@@ -45,8 +45,9 @@ pub fn from_body(collector: &Collector, body: &str) -> Result<Vec<Reading>> {
         .iter()
         .map(|extract| {
             let raw = match (&extract.from, &json) {
-                (Locate::Path { path }, Some(json)) => json_text(json, path)
-                    .ok_or_else(|| failure(format!("{} is missing from the response", extract.name)))?,
+                (Locate::Path { path }, Some(json)) => json_text(json, path).ok_or_else(|| {
+                    failure(format!("{} is missing from the response", extract.name))
+                })?,
                 (Locate::Body, None) => body.to_owned(),
                 _ => return Err(failure(format!("{} cannot be read here", extract.name))),
             };
@@ -59,7 +60,9 @@ pub fn from_body(collector: &Collector, body: &str) -> Result<Vec<Reading>> {
 /// `extract` entry in order. A missing element is a failure for that run.
 pub fn from_page(collector: &Collector, raws: &[Option<String>]) -> Result<Vec<Reading>> {
     if raws.len() != collector.extract.len() {
-        return Err(failure("the page returned the wrong number of values".into()));
+        return Err(failure(
+            "the page returned the wrong number of values".into(),
+        ));
     }
     collector
         .extract
@@ -67,7 +70,10 @@ pub fn from_page(collector: &Collector, raws: &[Option<String>]) -> Result<Vec<R
         .zip(raws)
         .map(|(extract, raw)| match raw {
             Some(raw) => reading(extract, raw),
-            None => Err(failure(format!("{} was not found on the page", extract.name))),
+            None => Err(failure(format!(
+                "{} was not found on the page",
+                extract.name
+            ))),
         })
         .collect()
 }
@@ -231,7 +237,13 @@ mod tests {
             r#"{"name":"price","from":{"kind":"path","path":"price"},"parse":{"kind":"number","min":1,"max":10}}"#,
             "json",
         );
-        for body in [r#"{}"#, r#"{"price":"free"}"#, r#"{"price":0.5}"#, r#"{"price":11}"#, "not json"] {
+        for body in [
+            r#"{}"#,
+            r#"{"price":"free"}"#,
+            r#"{"price":0.5}"#,
+            r#"{"price":11}"#,
+            "not json",
+        ] {
             assert!(from_body(&collector, body).is_err(), "{body}");
         }
         assert!(from_body(&collector, r#"{"price":5}"#).is_ok());

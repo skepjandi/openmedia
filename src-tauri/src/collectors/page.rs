@@ -24,7 +24,9 @@ pub async fn read(app: &AppHandle, collector: &Collector) -> Result<Vec<Option<S
         ..
     } = &collector.source
     else {
-        return Err(Error::Collector("page collector has no concrete url".into()));
+        return Err(Error::Collector(
+            "page collector has no concrete url".into(),
+        ));
     };
     let profiles = app.state::<crate::profiles::Profiles>();
     let profile = profiles.active()?.to_string();
@@ -223,7 +225,7 @@ mod tests {
 
     #[test]
     fn css_reading_matches_fixture_selector_semantics() {
-        let html = include_str!("../../collectors/fixtures/page-reading.html");
+        let html = include_str!("../../../collectors/fixtures/page-reading.html");
         let document = scraper::Html::parse_document(html);
         let text_selector = scraper::Selector::parse(".price").unwrap();
         let first = document.select(&text_selector).next().unwrap();

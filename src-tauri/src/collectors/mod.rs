@@ -12,8 +12,8 @@ mod extract;
 mod fetch;
 mod page;
 pub mod schema;
-mod widget;
 mod store;
+mod widget;
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -21,10 +21,10 @@ use std::path::PathBuf;
 use std::sync::{PoisonError, RwLock, RwLockReadGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use serde::Serialize;
 use crate::recipes::matcher::Matcher;
 pub use extract::Reading;
 use schema::{Collector, Locate, Source, Trust};
+use serde::Serialize;
 pub use store::{Latest, Row, Sample, State};
 
 use crate::error::{Error, Result};
@@ -40,7 +40,9 @@ const SAME_HOST_GAP: Duration = Duration::from_secs(2);
 pub fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX))
+        .map_or(0, |elapsed| {
+            i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX)
+        })
 }
 
 /// What a collector run needs from the outside world.
@@ -140,7 +142,10 @@ impl Collectors {
     /// A collector by id: a bundled one, else one the user's assistant wrote.
     pub fn collector(&self, id: &str) -> Result<Option<(Collector, Origin)>> {
         if let Some(bundled) = bundled::find(id) {
-            return Ok(Some((bundled.collector.clone(), Origin::Bundled(bundled.channel))));
+            return Ok(Some((
+                bundled.collector.clone(),
+                Origin::Bundled(bundled.channel),
+            )));
         }
         let Some(text) = self.store().local(id)? else {
             return Ok(None);
@@ -180,7 +185,13 @@ impl Collectors {
             .collect()
     }
 
-    fn item_of(&self, collector: Collector, origin: Origin, state: State, pro: bool) -> Result<Item> {
+    fn item_of(
+        &self,
+        collector: Collector,
+        origin: Origin,
+        state: State,
+        pro: bool,
+    ) -> Result<Item> {
         let latest = self.store().latest(&collector.id)?;
         let source = match collector.source {
             Source::Http { .. } => "http",
@@ -191,7 +202,10 @@ impl Collectors {
             .iter()
             .map(|extract| Field {
                 name: extract.name.clone(),
-                label: extract.label.clone().unwrap_or_else(|| extract.name.clone()),
+                label: extract
+                    .label
+                    .clone()
+                    .unwrap_or_else(|| extract.name.clone()),
                 unit: extract.unit.clone(),
                 sensitive: extract.sensitive,
             })
@@ -264,7 +278,9 @@ impl Collectors {
             return Err(Error::ProRequired);
         }
         if !collector.id.starts_with(schema::LOCAL_ID_PREFIX) {
-            return Err(Error::Collector("a local collector id starts with local.".into()));
+            return Err(Error::Collector(
+                "a local collector id starts with local.".into(),
+            ));
         }
         collector.validate(Trust::Reviewed)?;
         self.store()
@@ -273,7 +289,9 @@ impl Collectors {
 
     pub fn remove_local(&self, id: &str) -> Result<()> {
         if !id.starts_with(schema::LOCAL_ID_PREFIX) {
-            return Err(Error::Collector("only a local collector can be removed".into()));
+            return Err(Error::Collector(
+                "only a local collector can be removed".into(),
+            ));
         }
         self.store().remove_local(id)
     }
@@ -299,12 +317,16 @@ impl Collectors {
             .filter(|canonical| canonical == host);
         if !widget.cross_host
             || canonical_host.is_none()
-            || !widget.on.iter().any(|pattern| Matcher::parse(pattern).is_ok_and(|matcher| {
-                regex::Regex::new(&matcher.host).is_ok_and(|regex| regex.is_match(host))
-            }))
+            || !widget.on.iter().any(|pattern| {
+                Matcher::parse(pattern).is_ok_and(|matcher| {
+                    regex::Regex::new(&matcher.host).is_ok_and(|regex| regex.is_match(host))
+                })
+            })
             || source_host_matches(&collector, host)
         {
-            return Err(Error::Collector("the host is not a cross-host widget site".into()));
+            return Err(Error::Collector(
+                "the host is not a cross-host widget site".into(),
+            ));
         }
         self.store().set_cross_host_ack(id, host, ack)
     }
@@ -314,9 +336,16 @@ impl Collectors {
             return Ok(String::new());
         };
         let host = url.host_str().unwrap_or_default();
-        let states: HashMap<String, State> = self.store().states()?.into_iter()
-            .map(|state| (state.id.clone(), state)).collect();
-        let mut collectors: Vec<Collector> = bundled::all().iter().map(|item| item.collector.clone()).collect();
+        let states: HashMap<String, State> = self
+            .store()
+            .states()?
+            .into_iter()
+            .map(|state| (state.id.clone(), state))
+            .collect();
+        let mut collectors: Vec<Collector> = bundled::all()
+            .iter()
+            .map(|item| item.collector.clone())
+            .collect();
         for text in self.store().locals()? {
             if let Ok(collector) = Collector::parse(&text, Trust::Reviewed) {
                 collectors.push(collector);
@@ -324,22 +353,38 @@ impl Collectors {
         }
         let mut widgets = Vec::new();
         for collector in collectors {
-            let Some(widget) = collector.widget.as_ref() else { continue };
-            let Some(state) = states.get(&collector.id) else { continue };
-            if !state.show_on_page || !widget.on.iter().any(|pattern| {
-                Matcher::parse(pattern).is_ok_and(|matcher| matcher.matches(&url))
-            }) {
+            let Some(widget) = collector.widget.as_ref() else {
+                continue;
+            };
+            let Some(state) = states.get(&collector.id) else {
+                continue;
+            };
+            if !state.show_on_page
+                || !widget.on.iter().any(|pattern| {
+                    Matcher::parse(pattern).is_ok_and(|matcher| matcher.matches(&url))
+                })
+            {
                 continue;
             }
             let same_host = source_host_matches(&collector, host);
             if !same_host && !state.cross_host_ack.iter().any(|ack| ack == host) {
                 continue;
             }
-            let Some(field) = collector.extract.iter().find(|field| field.name == widget.field && !field.sensitive) else {
+            let Some(field) = collector
+                .extract
+                .iter()
+                .find(|field| field.name == widget.field && !field.sensitive)
+            else {
                 continue;
             };
-            let Some(latest) = self.store().latest(&collector.id)?.into_iter()
-                .find(|latest| latest.field == field.name) else { continue };
+            let Some(latest) = self
+                .store()
+                .latest(&collector.id)?
+                .into_iter()
+                .find(|latest| latest.field == field.name)
+            else {
+                continue;
+            };
             let value = match latest.value {
                 extract::Value::Number(number) => number.to_string(),
                 extract::Value::Text(text) => text,
@@ -397,12 +442,18 @@ impl Collectors {
         Ok(ran)
     }
 
-    async fn run_collector<R: Runtime>(&self, collector: &Collector, runtime: &R, now: i64) -> Result<()> {
+    async fn run_collector<R: Runtime>(
+        &self,
+        collector: &Collector,
+        runtime: &R,
+        now: i64,
+    ) -> Result<()> {
         let every = collector.schedule.every_minutes;
         match self.read(collector, runtime).await {
-            Ok(readings) => self
-                .store()
-                .record(&collector.id, &readings, now, every, &collector.retention),
+            Ok(readings) => {
+                self.store()
+                    .record(&collector.id, &readings, now, every, &collector.retention)
+            }
             Err(error) => {
                 self.store()
                     .record_failure(&collector.id, &error.to_string(), now, every)?;
@@ -494,13 +545,25 @@ mod tests {
     async fn a_tick_runs_only_what_is_due_and_stores_the_values() {
         let collectors = collectors();
         let fake = Fake::ok(BODY);
-        assert!(collectors.tick(&fake, true, 1_000).await.unwrap().is_empty());
+        assert!(
+            collectors
+                .tick(&fake, true, 1_000)
+                .await
+                .unwrap()
+                .is_empty()
+        );
         collectors.set_enabled(BTC, true, true, 1_000).unwrap();
         assert_eq!(collectors.tick(&fake, true, 1_000).await.unwrap(), [BTC]);
         let latest = collectors.items(true).unwrap();
         let item = latest.iter().find(|item| item.id == BTC).unwrap();
         assert_eq!(item.latest.len(), 3);
-        assert!(collectors.tick(&fake, true, 1_100).await.unwrap().is_empty());
+        assert!(
+            collectors
+                .tick(&fake, true, 1_100)
+                .await
+                .unwrap()
+                .is_empty()
+        );
         assert_eq!(fake.calls.lock().unwrap().len(), 1);
         let later = 1_000 + 15 * 60;
         assert_eq!(collectors.tick(&fake, true, later).await.unwrap(), [BTC]);
@@ -520,10 +583,19 @@ mod tests {
         let state = collectors.state(BTC).unwrap();
         assert!(state.paused);
         assert!(state.last_error.is_some());
-        assert!(collectors.tick(&fake, true, at + 10_000).await.unwrap().is_empty());
+        assert!(
+            collectors
+                .tick(&fake, true, at + 10_000)
+                .await
+                .unwrap()
+                .is_empty()
+        );
         collectors.resume(BTC, at + 10_000).unwrap();
         *fake.body.lock().unwrap() = Ok(BODY.to_owned());
-        assert_eq!(collectors.tick(&fake, true, at + 10_000).await.unwrap(), [BTC]);
+        assert_eq!(
+            collectors.tick(&fake, true, at + 10_000).await.unwrap(),
+            [BTC]
+        );
         assert_eq!(collectors.state(BTC).unwrap().failures, 0);
     }
 
@@ -562,15 +634,31 @@ mod tests {
     async fn local_collectors_need_pro_to_be_saved_enabled_and_run() {
         let collectors = collectors();
         let mine = local("local.mine");
-        assert!(matches!(collectors.save_local(&mine, false), Err(Error::ProRequired)));
+        assert!(matches!(
+            collectors.save_local(&mine, false),
+            Err(Error::ProRequired)
+        ));
         collectors.save_local(&mine, true).unwrap();
-        assert!(collectors.set_enabled("local.mine", true, false, 0).is_err());
+        assert!(
+            collectors
+                .set_enabled("local.mine", true, false, 0)
+                .is_err()
+        );
         collectors.set_enabled("local.mine", true, true, 0).unwrap();
         let fake = Fake::ok(r#"{"v": 4}"#);
         assert!(collectors.tick(&fake, false, 0).await.unwrap().is_empty());
-        assert_eq!(collectors.tick(&fake, true, 0).await.unwrap(), ["local.mine"]);
+        assert_eq!(
+            collectors.tick(&fake, true, 0).await.unwrap(),
+            ["local.mine"]
+        );
         let items = collectors.items(false).unwrap();
-        assert!(!items.iter().find(|i| i.id == "local.mine").unwrap().available);
+        assert!(
+            !items
+                .iter()
+                .find(|i| i.id == "local.mine")
+                .unwrap()
+                .available
+        );
         collectors.remove_local("local.mine").unwrap();
         assert!(collectors.collector("local.mine").unwrap().is_none());
         assert!(collectors.remove_local(BTC).is_err());
@@ -600,40 +688,75 @@ mod tests {
 
     fn seed_widget(collectors: &Collectors, id: &str, value: &str) {
         collectors.store().set_show_on_page(id, true).unwrap();
-        collectors.store().record(
-            id,
-            &[Reading {
-                field: if id == "local.secret" { "secret" } else { "price" }.into(),
-                value: extract::Value::Text(value.into()),
-            }],
-            1,
-            30,
-            &schema::Retention::default(),
-        ).unwrap();
+        collectors
+            .store()
+            .record(
+                id,
+                &[Reading {
+                    field: if id == "local.secret" {
+                        "secret"
+                    } else {
+                        "price"
+                    }
+                    .into(),
+                    value: extract::Value::Text(value.into()),
+                }],
+                1,
+                30,
+                &schema::Retention::default(),
+            )
+            .unwrap();
     }
 
     #[test]
     fn page_widget_shows_only_same_host_non_sensitive_values_unless_that_host_is_acknowledged() {
         let collectors = collectors();
-        for (id, field, sensitive) in [("local.safe", "price", false), ("local.secret", "secret", true)] {
+        for (id, field, sensitive) in [
+            ("local.safe", "price", false),
+            ("local.secret", "secret", true),
+        ] {
             let collector = widget_collector(id.strip_prefix("local.").unwrap(), field, sensitive);
-            collectors.store().save_local(id, &serde_json::to_string(&collector).unwrap()).unwrap();
+            collectors
+                .store()
+                .save_local(id, &serde_json::to_string(&collector).unwrap())
+                .unwrap();
         }
         seed_widget(&collectors, "local.safe", "42.50");
         seed_widget(&collectors, "local.secret", "private-token");
 
-        let same_host = collectors.widget_script("https://store.example.com/item").unwrap();
+        let same_host = collectors
+            .widget_script("https://store.example.com/item")
+            .unwrap();
         assert!(same_host.contains("42.50"));
         assert!(!same_host.contains("private-token"));
-        assert!(collectors.widget_script("https://shop.example.com/item").unwrap().is_empty());
+        assert!(
+            collectors
+                .widget_script("https://shop.example.com/item")
+                .unwrap()
+                .is_empty()
+        );
 
-        collectors.set_widget_ack_host("local.safe", "shop.example.com", true).unwrap();
-        let acknowledged = collectors.widget_script("https://shop.example.com/item").unwrap();
+        collectors
+            .set_widget_ack_host("local.safe", "shop.example.com", true)
+            .unwrap();
+        let acknowledged = collectors
+            .widget_script("https://shop.example.com/item")
+            .unwrap();
         assert!(acknowledged.contains("42.50"));
         assert!(!acknowledged.contains("private-token"));
-        assert!(collectors.widget_script("https://other.example.net/item").unwrap().is_empty());
+        assert!(
+            collectors
+                .widget_script("https://other.example.net/item")
+                .unwrap()
+                .is_empty()
+        );
 
         collectors.set_show_on_page("local.safe", false).unwrap();
-        assert!(collectors.widget_script("https://store.example.com/item").unwrap().is_empty());
+        assert!(
+            collectors
+                .widget_script("https://store.example.com/item")
+                .unwrap()
+                .is_empty()
+        );
     }
 }

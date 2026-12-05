@@ -84,7 +84,10 @@ fn parse_text(channel: Channel, name: &str, text: &str) -> Result<Bundled> {
         .strip_prefix(channel.id_prefix())
         .map(|rest| format!("{rest}.json"));
     if expected.as_deref() != Some(name) {
-        return Err(problem(name, "the file is not named after the collector id"));
+        return Err(problem(
+            name,
+            "the file is not named after the collector id",
+        ));
     }
     if collector.meta.summary.is_none() || collector.meta.homepage.is_none() {
         return Err(problem(
@@ -163,12 +166,21 @@ mod tests {
                 .unwrap_or_default()
                 .to_owned();
             let path = fixtures.join(format!("{slug}.json"));
-            let body = std::fs::read_to_string(&path)
-                .unwrap_or_else(|_| panic!("collector {} has no fixture {}", collector.id, path.display()));
+            let body = std::fs::read_to_string(&path).unwrap_or_else(|_| {
+                panic!(
+                    "collector {} has no fixture {}",
+                    collector.id,
+                    path.display()
+                )
+            });
             let readings = from_body(collector, &body)
                 .unwrap_or_else(|error| panic!("{}: {error}", collector.id));
             assert_eq!(readings.len(), collector.extract.len());
-            assert!(readings.iter().all(|r| matches!(r.value, Value::Number(n) if n > 0.0)));
+            assert!(
+                readings
+                    .iter()
+                    .all(|r| matches!(r.value, Value::Number(n) if n > 0.0))
+            );
         }
     }
 }

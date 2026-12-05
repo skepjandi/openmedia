@@ -44,7 +44,9 @@ fn announce(app: &AppHandle, ids: &[String]) {
 pub async fn run_due(app: &AppHandle) -> Result<Vec<String>> {
     let collectors = app.state::<Collectors>();
     let pro = is_pro(&app.state::<Entitlement>());
-    let ran = collectors.tick(&NetRuntime { app: app.clone() }, pro, now()).await?;
+    let ran = collectors
+        .tick(&NetRuntime { app: app.clone() }, pro, now())
+        .await?;
     announce(app, &ran);
     Ok(ran)
 }

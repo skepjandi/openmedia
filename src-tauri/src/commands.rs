@@ -30,6 +30,7 @@ use crate::ai::{
     validate_key,
 };
 use crate::boot::{Boot, Startup};
+use crate::collectors::Collectors;
 use crate::color_pick;
 use crate::dark_mode::{DarkMode, SiteDark};
 use crate::entitlement::Entitlement;
@@ -45,7 +46,6 @@ use crate::recipes::{
     bundled::{self, SearchHit},
 };
 use crate::secrets::SecretStore;
-use crate::collectors::Collectors;
 use crate::sites::{self, SiteSettings};
 use crate::tech_detect;
 use crate::usage::{Usage, UsageReport};
