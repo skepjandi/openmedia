@@ -3,12 +3,15 @@ const EVENT = "collectors:widget-preferences";
 export function shownCollectorIds(): string[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(value) && value.every(id => typeof id === "string") ? value : [];
-  } catch { return []; }
+    return Array.isArray(value) && value.every((id) => typeof id === "string") ? value : [];
+  } catch {
+    return [];
+  }
 }
 export function setCollectorShown(id: string, shown: boolean): void {
   const ids = new Set(shownCollectorIds());
-  if (shown) ids.add(id); else ids.delete(id);
+  if (shown) ids.add(id);
+  else ids.delete(id);
   localStorage.setItem(KEY, JSON.stringify([...ids]));
   window.dispatchEvent(new Event(EVENT));
 }

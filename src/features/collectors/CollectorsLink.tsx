@@ -4,7 +4,22 @@ import { ForwardIcon } from "../../shared/icons";
 import { Group } from "../settings/ui";
 
 export function CollectorsLink() {
-  const openSheet = useApp(state => state.openSheet);
+  const openSheet = useApp((state) => state.openSheet);
   const t = useT();
-  return <Group><button type="button" onClick={() => openSheet("collectors")} className="flex w-full items-center gap-3 px-4 py-3.5 text-start active:bg-paper/[0.05]"><span className="min-w-0 flex-1"><span className="block text-base font-medium">{t("collectors.title")}</span></span><span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100"><ForwardIcon /></span></button></Group>;
+  return (
+    <Group>
+      <button
+        type="button"
+        onClick={() => openSheet("collectors")}
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-start active:bg-paper/[0.05]"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-medium">{t("collectors.title")}</span>
+        </span>
+        <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+          <ForwardIcon />
+        </span>
+      </button>
+    </Group>
+  );
 }
