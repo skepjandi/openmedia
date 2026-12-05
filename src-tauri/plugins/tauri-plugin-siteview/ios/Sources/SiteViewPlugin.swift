@@ -668,6 +668,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private var shell: WKWebView?
   private var sessions: [String: Session] = [:]
   private var backgroundViews: [String: WKWebView] = [:]
+  private var backgroundGuard: BackgroundViewGuard?
   private var activeId: String?
   private var router: TouchRouter?
   private var events: Channel?
@@ -1973,9 +1974,26 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
+  /// The hidden collector view shares the profile's cookies, so it loads only https and opens no windows.
+  private final class BackgroundViewGuard: NSObject, WKNavigationDelegate, WKUIDelegate {
+    func webView(
+      _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
+      decisionHandler(navigationAction.request.url?.scheme?.lowercased() == "https" ? .allow : .cancel)
+    }
+
+    func webView(
+      _ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+      for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+      nil
+    }
+  }
+
   @objc public func openBackground(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(BackgroundArgs.self)
-    guard let profile = UUID(uuidString: args.profile), let url = webURL(args.url),
+    guard let profile = UUID(uuidString: args.profile), let url = webURL(args.url), url.scheme == "https",
       (1_000...30_000).contains(args.timeoutMs)
     else {
       invoke.reject("invalid background collector request")
@@ -1990,6 +2008,10 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: profile)
       let view = WKWebView(frame: .zero, configuration: configuration)
 
+      let guardian = BackgroundViewGuard()
+      view.navigationDelegate = guardian
+      view.uiDelegate = guardian
+      self.backgroundGuard = guardian
       self.backgroundViews[args.session] = view
       view.load(URLRequest(url: url))
       invoke.resolve()
@@ -2026,6 +2048,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
       view.stopLoading()
       view.navigationDelegate = nil
+      self.backgroundGuard = nil
       invoke.resolve()
     }
   }

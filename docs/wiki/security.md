@@ -152,7 +152,10 @@ The plugin's `evaluate` and `sample_color` are Rust-only: no Tauri command, no p
 `page.rs::read` uses the Rust-only `siteview` methods `open_background`, `evaluate_in` and
 `close_background`. The temporary view uses the selected profile's data store, has no recipe or
 ad-block injection, no bridge handler, no popup handling, and is destroyed after the read or error.
-Its result goes from native evaluation to Rust; there is no page-callable result channel. `evaluate_in`
+Its navigation is https-only, so other schemes are refused and a redirect to another https host is
+followed. It opens no new windows: the desktop view denies new-window, permission and download
+requests, and the Android and iOS views refuse non-https navigation and create no window. Its result
+goes from native evaluation to Rust; there is no page-callable result channel. `evaluate_in`
 is likewise Rust-only when used with ordinary sessions for explicit app-side reads.
 
 ## Downloads
