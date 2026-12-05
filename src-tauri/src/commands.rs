@@ -1134,6 +1134,7 @@ pub struct ChatRequest {
 
 /// Reads the page and builds what would be sent; nothing leaves the device. Async for the same
 /// reason as `open_site`.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn ai_prepare(
     app: AppHandle,
@@ -1253,6 +1254,7 @@ fn redacted_page_snapshot(page: &impl Page) -> Result<Snapshot> {
     tabs::read_snapshot(page)
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn create_collector_proposal(
     app: &AppHandle,
     library: &Library,
@@ -1340,6 +1342,7 @@ async fn create_collector_proposal(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn collector_propose(
     app: AppHandle,
@@ -1365,6 +1368,7 @@ pub async fn collector_propose(
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn collector_repair(
     app: AppHandle,

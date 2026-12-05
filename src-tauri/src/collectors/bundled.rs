@@ -16,6 +16,7 @@ pub const OFFICIAL_ID_PREFIX: &str = "market.official.";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Channel {
     Official,
+    #[allow(dead_code)] // Generated bundle lists construct this when community files are present.
     Community,
 }
 

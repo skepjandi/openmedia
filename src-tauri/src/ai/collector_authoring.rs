@@ -274,18 +274,14 @@ fn slug(name: &str) -> String {
 mod tests {
     use super::*;
     use crate::collectors::Runtime;
-    use std::future::Future;
 
     struct FakeRuntime;
     impl Runtime for FakeRuntime {
-        fn http(&self, _url: &str) -> impl Future<Output = Result<String>> + Send {
-            async { Ok(r#"{"price":42}"#.into()) }
+        async fn http(&self, _url: &str) -> Result<String> {
+            Ok(r#"{"price":42}"#.into())
         }
-        fn page(
-            &self,
-            _collector: &Collector,
-        ) -> impl Future<Output = Result<Vec<Option<String>>>> + Send {
-            async { Ok(vec![Some("42".into())]) }
+        async fn page(&self, _collector: &Collector) -> Result<Vec<Option<String>>> {
+            Ok(vec![Some("42".into())])
         }
     }
 
@@ -307,7 +303,7 @@ mod tests {
         let json = JSON
             .replace(
                 r#"{"kind":"http","url":"https://api.example.com/price","format":"json"}"#,
-                r#"{"kind":"page","match":["https://shop.example/*"],"waitFor":null,"timeoutMs":10000}"#,
+                r#"{"kind":"page","match":["https://shop.example/*"],"url":"https://shop.example/product","waitFor":null,"timeoutMs":10000}"#,
             )
             .replace(r#"{"kind":"path","path":"price"}"#, r#"{"kind":"css","css":"body","attr":null}"#);
         let preview = propose(&json, &FakeRuntime, true)

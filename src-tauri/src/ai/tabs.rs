@@ -9,7 +9,6 @@ use crate::ai::{
     snapshot::{self, Snapshot},
 };
 use crate::error::{Error, Result};
-use serde::Serialize;
 use uuid::Uuid;
 
 pub fn read_snapshot(page: &impl Page) -> Result<Snapshot> {
@@ -17,14 +16,6 @@ pub fn read_snapshot(page: &impl Page) -> Result<Snapshot> {
     let mut snapshot = snapshot::parse_snapshot(&raw)?;
     redact::redact(&mut snapshot);
     Ok(snapshot)
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TabSummary {
-    pub id: String,
-    pub title: Option<String>,
-    pub host: String,
 }
 
 #[derive(Default)]
