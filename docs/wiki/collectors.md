@@ -1,6 +1,6 @@
 # Collectors
 
-> **Status: Design.** Nothing here exists in code yet. This page is the plan for the collector feature: declarative recipes' sibling that reads values from pages on a schedule, stores them on the device and feeds widgets. When the code lands, the PR flips this banner and replaces intent with fact.
+> **Status: Partially implemented.** The Rust collector core and injected page widgets are implemented; remaining phases are still design. This page records implemented behavior and the planned work.
 
 ## What it is
 
@@ -77,13 +77,12 @@ flowchart LR
 
 ## Widgets
 
-- **Start-page widget (first).** Rendered in the app shell from the store. No site is involved.
-- **Injected widget (later).** A widget placed in a site's own page. A closed shadow DOM only isolates styles; it does **not** hide values from the site. Anything rendered there is disclosed to that site, so:
-  - default **same host only**: a widget on `store.example` may only show collectors whose `match` host is `store.example`;
-  - a collector field may be flagged `sensitive` (anything from account or logged-in pages); a sensitive field is never injected, only shown in the shell;
-  - cross-host display needs a per-widget confirmation naming the site that will see the value, and official collectors ship with it off;
-  - "show on page" is a separate switch from "collect";
-  - values are written into the injected script as literals at document start; the widget has no IPC, no bridge read, and nothing the page can call returns collector data; no live updates after load.
+- **Start-page widget.** The shell may render collector values from the profile store; no site is involved.
+- **Injected widget (implemented).** `Collector.widget` in `src-tauri/src/collectors/schema.rs` selects a field, short label, placement (`badge`, `corner`, `inline-after`), optional inline selector, `on` page patterns, and whether cross-host display is permitted. Inline selectors pass the recipe selector validator.
+- `collectors_list` returns the widget declaration and acknowledged-host list in its `Item` DTO so the shell can explain the field and named destination before confirmation.
+- `collectors_set_show_on_page(id, show)` is independent of collection. `collectors_widget_ack_host(id, host, ack)` stores a host-specific cross-host consent in the profile's collector store (schema migration v3).
+- The app-owned `src-tauri/src/collectors/widget.js` is injected as part of the document-start script. Values are embedded as escaped literals; the renderer uses a closed shadow root for style isolation and `textContent` only. It has no IPC, bridge read, callable data API, or live update.
+- **Disclosure is intentional:** closed shadow DOM does not hide values from the site. Anything rendered into a page is disclosed to that page.
 
 ## Agent: tab selector
 
@@ -98,11 +97,11 @@ The assistant today reads only the open tab. The selector adds more, with a bigg
 
 Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a pull request; the Worker validates against the collector schema (a new validator, same role as for recipes) and never receives collected data. Library UI mirrors the recipe library (tags, status, update when the bundled version is higher). Official collectors need a fixture (a saved DOM or JSON response) and a test that extraction yields the expected value.
 
-## Invariant amendments (to land with the code, in `AGENTS.md` and `security.md`)
+## Invariant amendments
 
 - **Invariant 1:** new network destinations, only while a collector the user enabled is due: the host of each enabled `http` collector (HTTPS GET, cookie-free, no identifiers), plus the pages of `page` collectors, which are sites the user already chose. Pro sinks send only to an address the user entered.
 - **Invariant 7:** a scheduled read the user enabled is not unasked automation; collectors still cannot click, navigate or submit.
-- **Invariant 3:** collected data is reachable from a site webview only through an injected widget under the same-host rule above.
+- **Invariant 3:** a site can observe values rendered in its own page. Collector widgets disclose only non-sensitive values, on declared page patterns, on the collector's own host by default; a different host sees a value only after a per-widget confirmation naming that host. The widget introduces no IPC, bridge read or callable data API.
 - **Invariant 2:** sink credentials live in the OS secure store, read in Rust only.
 
 ## Phases
@@ -116,7 +115,7 @@ Same pipeline as recipes: *Share on GitHub* through the existing Worker opens a 
 | 4 | Assistant authoring (Pro) | Proposal flow with a test run and extracted-value preview, local collectors, repair proposals | Validator rejects every untrusted-output case; nothing runs before accept |
 | 5 | Tab selector | Chips, `+` picker, per-tab redaction preview, session-scoped grants | Test with a hostile tab trying to read a second one |
 | 6 | Pro outputs | CSV/JSON export; HTTPS POST sink; direct database sinks (Postgres first, then MySQL) with credentials in the secure store, TLS required, write-only to a table the user names, desktop first and mobile once the driver size and connection behavior are proven | Sinks never receive `sensitive` fields unless the user ticks them; a failed connection never loses a sample (queued locally) |
-| 7 | Injected widgets | Same-host rule, `sensitive` flag, shadow-DOM render for style isolation, literals at document start | A widget shows only authorized, non-sensitive same-host values; a `sensitive` value is never rendered; a cross-host value renders only after the confirmation naming the site. Values rendered in a page are disclosed to it by design, so there is no test that the page cannot read them |
+| 7 | Injected widgets — **Implemented** | Same-host by default; non-sensitive field selection; per-host cross-host acknowledgment; shadow-DOM renderer; escaped literals at document start | Rust script-generation tests cover host authorization, sensitive omission, opt-out and literal escaping. Values rendered in a page are disclosed to it by design; no test claims otherwise |
 | 8 | Community path | Collector schema in the Worker, `collectors/community/`, contributor docs, CI | A shared collector becomes a reviewable pull request |
 
 ## Not in scope

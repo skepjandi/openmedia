@@ -13,7 +13,7 @@ use crate::error::{Error, Result};
 
 /// After this many failed runs in a row a collector pauses until the user resumes it.
 pub const MAX_FAILURES: u32 = 5;
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 3;
 
 pub struct Store {
     connection: Mutex<Connection>,
@@ -31,6 +31,7 @@ pub struct State {
     pub paused: bool,
     pub last_error: Option<String>,
     pub show_on_page: bool,
+    pub cross_host_ack: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -113,6 +114,14 @@ impl Store {
                 )
                 .map_err(sql)?;
         }
+        if version < 3 {
+            connection
+                .execute_batch(
+                    "ALTER TABLE state ADD COLUMN cross_host_ack TEXT NOT NULL DEFAULT '[]';
+                     PRAGMA user_version = 3;",
+                )
+                .map_err(sql)?;
+        }
         Ok(Self {
             connection: Mutex::new(connection),
         })
@@ -174,6 +183,27 @@ impl Store {
                 "INSERT INTO state (id, show_on_page) VALUES (?1, ?2)
                  ON CONFLICT(id) DO UPDATE SET show_on_page = ?2",
                 params![id, show],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+
+    pub fn set_cross_host_ack(&self, id: &str, host: &str, ack: bool) -> Result<()> {
+        let mut hosts = self.state(id)?.cross_host_ack;
+        if ack {
+            if !hosts.iter().any(|saved| saved == host) {
+                hosts.push(host.to_owned());
+                hosts.sort();
+            }
+        } else {
+            hosts.retain(|saved| saved != host);
+        }
+        let json = serde_json::to_string(&hosts)?;
+        self.connection()
+            .execute(
+                "INSERT INTO state (id, cross_host_ack) VALUES (?1, ?2)
+                 ON CONFLICT(id) DO UPDATE SET cross_host_ack = ?2",
+                params![id, json],
             )
             .map_err(sql)?;
         Ok(())
@@ -396,7 +426,7 @@ impl Store {
 }
 
 const STATE_SELECT: &str = "SELECT id, enabled, last_run, next_due, failures, paused, last_error,
-    show_on_page FROM state ORDER BY id";
+    show_on_page, cross_host_ack FROM state ORDER BY id";
 
 fn state_of(row: &rusqlite::Row<'_>) -> rusqlite::Result<State> {
     Ok(State {
@@ -408,6 +438,13 @@ fn state_of(row: &rusqlite::Row<'_>) -> rusqlite::Result<State> {
         paused: row.get(5)?,
         last_error: row.get(6)?,
         show_on_page: row.get(7)?,
+        cross_host_ack: serde_json::from_str(&row.get::<_, String>(8)?).map_err(|error| {
+            rusqlite::Error::FromSqlConversionFailure(
+                8,
+                rusqlite::types::Type::Text,
+                Box::new(error),
+            )
+        })?,
     })
 }
 
@@ -415,7 +452,7 @@ fn read_state(connection: &Connection, id: &str) -> Result<Option<State>> {
     connection
         .query_row(
             "SELECT id, enabled, last_run, next_due, failures, paused, last_error,
-             show_on_page FROM state WHERE id = ?1",
+             show_on_page, cross_host_ack FROM state WHERE id = ?1",
             [id],
             state_of,
         )

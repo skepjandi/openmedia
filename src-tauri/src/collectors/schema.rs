@@ -53,6 +53,30 @@ pub struct Collector {
     pub retention: Retention,
     #[serde(default)]
     pub meta: Meta,
+    #[serde(default)]
+    pub widget: Option<Widget>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Widget {
+    pub field: String,
+    pub label: String,
+    pub placement: WidgetPlacement,
+    #[serde(default)]
+    pub selector: Option<String>,
+    #[serde(rename = "on")]
+    pub on: Vec<String>,
+    #[serde(default)]
+    pub cross_host: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum WidgetPlacement {
+    Badge,
+    Corner,
+    InlineAfter,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -241,7 +265,45 @@ impl Collector {
         {
             return Err(invalid("retention is outside its limits".into()));
         }
-        self.validate_meta()
+        self.validate_meta()?;
+        self.validate_widget()
+    }
+
+    fn validate_widget(&self) -> Result<()> {
+        let Some(widget) = &self.widget else {
+            return Ok(());
+        };
+        let field_exists = self.extract.iter().any(|field| field.name == widget.field);
+        if !field_exists || !is_plain_text(&widget.label, 24) || widget.on.is_empty() {
+            return Err(invalid("the widget needs a known field, short label and page patterns".into()));
+        }
+        match (widget.placement, widget.selector.as_deref()) {
+            (WidgetPlacement::InlineAfter, Some(selector)) => validate_selector(selector)?,
+            (WidgetPlacement::InlineAfter, None) => {
+                return Err(invalid("an inline-after widget needs a selector".into()));
+            }
+            (_, Some(_)) => return Err(invalid("only inline-after widgets have a selector".into())),
+            (_, None) => {}
+        }
+        let source_hosts: Vec<String> = match &self.source {
+            Source::Http { url, .. } => Url::parse(url)
+                .ok()
+                .and_then(|url| url.host_str().map(str::to_owned))
+                .into_iter()
+                .collect(),
+            Source::Page { matches, .. } => matches.iter().filter_map(|p| Self::host_of(p)).collect(),
+        };
+        for pattern in &widget.on {
+            if !pattern.starts_with("https://") || pattern.len() > MAX_PATTERN_CHARS {
+                return Err(invalid(format!("widget page pattern is not HTTPS: {pattern}")));
+            }
+            Matcher::parse(pattern)?;
+            let host = Self::host_of(pattern).ok_or_else(|| invalid("widget page pattern has no host".into()))?;
+            if !widget.cross_host && !source_hosts.iter().any(|source| Self::host_pattern_covers(source, &host)) {
+                return Err(invalid("cross-host widgets must be explicitly enabled".into()));
+            }
+        }
+        Ok(())
     }
 
     fn validate_identity(&self) -> Result<()> {
@@ -424,6 +486,21 @@ impl Collector {
         }
     }
 
+
+    pub(crate) fn host_of(pattern: &str) -> Option<String> {
+        pattern
+            .strip_prefix("https://")?
+            .split('/')
+            .next()
+            .map(str::to_ascii_lowercase)
+    }
+
+    fn host_pattern_covers(source: &str, page: &str) -> bool {
+        match source.strip_prefix("*.") {
+            Some(suffix) => page == suffix || page.strip_suffix(suffix).is_some_and(|prefix| prefix.ends_with('.')),
+            None => source == "*" || source == page,
+        }
+    }
     pub fn has_script(&self) -> bool {
         self.extract
             .iter()
@@ -672,5 +749,17 @@ mod tests {
             );
             assert!(Collector::parse(&text, Trust::Reviewed).is_err(), "{pattern}");
         }
+    }
+
+    #[test]
+    fn inline_widget_placement_requires_a_valid_selector() {
+        let widget = r#""widget":{"field":"price","label":"Price","placement":"inline-after","selector":".price","on":["https://api.example.com/*"]}"#;
+        let text = HTTP.replace(
+            r#""schedule": {"everyMinutes": 30}"#,
+            &format!(r#""schedule": {{"everyMinutes": 30}}, {widget}"#),
+        );
+        assert!(Collector::parse(&text, Trust::Untrusted).is_ok());
+        let invalid = text.replace(r#""selector":".price""#, r#""selector":"[""#);
+        assert!(Collector::parse(&invalid, Trust::Untrusted).is_err());
     }
 }

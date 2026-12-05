@@ -200,6 +200,8 @@ pub fn run() {
             commands::set_site_option,
             collectors::commands::collectors_list,
             collectors::commands::collectors_set_enabled,
+            collectors::commands::collectors_set_show_on_page,
+            collectors::commands::collectors_widget_ack_host,
             collectors::commands::collectors_resume,
             collectors::commands::collectors_run,
             collectors::commands::collectors_tick,

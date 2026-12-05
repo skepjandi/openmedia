@@ -12,6 +12,7 @@ mod extract;
 mod fetch;
 mod page;
 pub mod schema;
+mod widget;
 mod store;
 
 use std::collections::HashMap;
@@ -21,7 +22,7 @@ use std::sync::{PoisonError, RwLock, RwLockReadGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
-
+use crate::recipes::matcher::Matcher;
 pub use extract::Reading;
 use schema::{Collector, Locate, Source, Trust};
 pub use store::{Latest, Row, Sample, State};
@@ -93,6 +94,7 @@ pub struct Item {
     pub hosts: Vec<String>,
     pub every_minutes: u32,
     pub has_script: bool,
+    pub widget: Option<schema::Widget>,
     pub fields: Vec<Field>,
     pub enabled: bool,
     pub last_run: Option<i64>,
@@ -100,6 +102,7 @@ pub struct Item {
     pub paused: bool,
     pub last_error: Option<String>,
     pub show_on_page: bool,
+    pub cross_host_ack: Vec<String>,
     pub latest: Vec<Latest>,
     /// False for a local collector while the profile is not Pro.
     pub available: bool,
@@ -201,6 +204,7 @@ impl Collectors {
             homepage: collector.meta.homepage.clone(),
             origin: origin.label(),
             source,
+            widget: collector.widget.clone(),
             fields,
             enabled: state.enabled,
             last_run: state.last_run,
@@ -208,6 +212,7 @@ impl Collectors {
             paused: state.paused,
             last_error: state.last_error,
             show_on_page: state.show_on_page,
+            cross_host_ack: state.cross_host_ack,
             latest,
             available: origin != Origin::Local || pro,
             id: collector.id,
@@ -282,6 +287,79 @@ impl Collectors {
         self.store().set_show_on_page(id, show)
     }
 
+    pub fn set_widget_ack_host(&self, id: &str, host: &str, ack: bool) -> Result<()> {
+        let (collector, _) = self.known(id)?;
+        let widget = collector
+            .widget
+            .as_ref()
+            .ok_or_else(|| Error::Collector("this collector has no page widget".into()))?;
+        let canonical_host = url::Url::parse(&format!("https://{host}/"))
+            .ok()
+            .and_then(|url| url.host_str().map(str::to_owned))
+            .filter(|canonical| canonical == host);
+        if !widget.cross_host
+            || canonical_host.is_none()
+            || !widget.on.iter().any(|pattern| Matcher::parse(pattern).is_ok_and(|matcher| {
+                regex::Regex::new(&matcher.host).is_ok_and(|regex| regex.is_match(host))
+            }))
+            || source_host_matches(&collector, host)
+        {
+            return Err(Error::Collector("the host is not a cross-host widget site".into()));
+        }
+        self.store().set_cross_host_ack(id, host, ack)
+    }
+
+    pub fn widget_script(&self, address: &str) -> Result<String> {
+        let Ok(url) = url::Url::parse(address) else {
+            return Ok(String::new());
+        };
+        let host = url.host_str().unwrap_or_default();
+        let states: HashMap<String, State> = self.store().states()?.into_iter()
+            .map(|state| (state.id.clone(), state)).collect();
+        let mut collectors: Vec<Collector> = bundled::all().iter().map(|item| item.collector.clone()).collect();
+        for text in self.store().locals()? {
+            if let Ok(collector) = Collector::parse(&text, Trust::Reviewed) {
+                collectors.push(collector);
+            }
+        }
+        let mut widgets = Vec::new();
+        for collector in collectors {
+            let Some(widget) = collector.widget.as_ref() else { continue };
+            let Some(state) = states.get(&collector.id) else { continue };
+            if !state.show_on_page || !widget.on.iter().any(|pattern| {
+                Matcher::parse(pattern).is_ok_and(|matcher| matcher.matches(&url))
+            }) {
+                continue;
+            }
+            let same_host = source_host_matches(&collector, host);
+            if !same_host && !state.cross_host_ack.iter().any(|ack| ack == host) {
+                continue;
+            }
+            let Some(field) = collector.extract.iter().find(|field| field.name == widget.field && !field.sensitive) else {
+                continue;
+            };
+            let Some(latest) = self.store().latest(&collector.id)?.into_iter()
+                .find(|latest| latest.field == field.name) else { continue };
+            let value = match latest.value {
+                extract::Value::Number(number) => number.to_string(),
+                extract::Value::Text(text) => text,
+            };
+            let placement = match widget.placement {
+                schema::WidgetPlacement::Badge => "badge",
+                schema::WidgetPlacement::Corner => "corner",
+                schema::WidgetPlacement::InlineAfter => "inline-after",
+            };
+            widgets.push(widget::PageWidget {
+                label: widget.label.clone(),
+                value,
+                unit: field.unit.clone(),
+                placement,
+                selector: widget.selector.clone(),
+            });
+        }
+        widget::page_script(&widgets)
+    }
+
     /// Runs one collector now, whatever its schedule says.
     pub async fn run<R: Runtime>(&self, id: &str, runtime: &R, pro: bool, now: i64) -> Result<()> {
         let (collector, origin) = self.known(id)?;
@@ -344,6 +422,20 @@ impl Collectors {
                 extract::from_page(collector, &raws)
             }
         }
+    }
+}
+
+fn source_host_matches(collector: &Collector, host: &str) -> bool {
+    match &collector.source {
+        Source::Http { url, .. } => url::Url::parse(url)
+            .ok()
+            .and_then(|url| url.host_str().map(str::to_owned))
+            .is_some_and(|source_host| source_host == host),
+        Source::Page { matches, .. } => matches.iter().any(|pattern| {
+            Matcher::parse(pattern).is_ok_and(|matcher| {
+                regex::Regex::new(&matcher.host).is_ok_and(|host_regex| host_regex.is_match(host))
+            })
+        }),
     }
 }
 
@@ -490,5 +582,58 @@ mod tests {
         let mut mine = local("local.mine");
         mine.id = "market.mine".into();
         assert!(collectors.save_local(&mine, true).is_err());
+    }
+
+    fn widget_collector(id: &str, field: &str, sensitive: bool) -> Collector {
+        let source_field = if sensitive { "secret" } else { field };
+        let json = format!(
+            r#"{{
+                "schema":1,"id":"local.{id}","name":"Widget test","version":"1.0.0",
+                "source":{{"kind":"http","url":"https://store.example.com/data","format":"text"}},
+                "extract":[{{"name":"{source_field}","from":{{"kind":"body"}},"parse":{{"kind":"text"}},"sensitive":{sensitive}}}],
+                "schedule":{{"everyMinutes":30}},
+                "widget":{{"field":"{source_field}","label":"Price","placement":"badge","on":["https://store.example.com/*","https://shop.example.com/*","https://other.example.net/*"],"crossHost":true}}
+            }}"#
+        );
+        Collector::parse(&json, Trust::Reviewed).expect("valid test widget")
+    }
+
+    fn seed_widget(collectors: &Collectors, id: &str, value: &str) {
+        collectors.store().set_show_on_page(id, true).unwrap();
+        collectors.store().record(
+            id,
+            &[Reading {
+                field: if id == "local.secret" { "secret" } else { "price" }.into(),
+                value: extract::Value::Text(value.into()),
+            }],
+            1,
+            30,
+            &schema::Retention::default(),
+        ).unwrap();
+    }
+
+    #[test]
+    fn page_widget_shows_only_same_host_non_sensitive_values_unless_that_host_is_acknowledged() {
+        let collectors = collectors();
+        for (id, field, sensitive) in [("local.safe", "price", false), ("local.secret", "secret", true)] {
+            let collector = widget_collector(id.strip_prefix("local.").unwrap(), field, sensitive);
+            collectors.store().save_local(id, &serde_json::to_string(&collector).unwrap()).unwrap();
+        }
+        seed_widget(&collectors, "local.safe", "42.50");
+        seed_widget(&collectors, "local.secret", "private-token");
+
+        let same_host = collectors.widget_script("https://store.example.com/item").unwrap();
+        assert!(same_host.contains("42.50"));
+        assert!(!same_host.contains("private-token"));
+        assert!(collectors.widget_script("https://shop.example.com/item").unwrap().is_empty());
+
+        collectors.set_widget_ack_host("local.safe", "shop.example.com", true).unwrap();
+        let acknowledged = collectors.widget_script("https://shop.example.com/item").unwrap();
+        assert!(acknowledged.contains("42.50"));
+        assert!(!acknowledged.contains("private-token"));
+        assert!(collectors.widget_script("https://other.example.net/item").unwrap().is_empty());
+
+        collectors.set_show_on_page("local.safe", false).unwrap();
+        assert!(collectors.widget_script("https://store.example.com/item").unwrap().is_empty());
     }
 }
