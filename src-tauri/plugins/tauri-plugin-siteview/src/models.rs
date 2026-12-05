@@ -66,6 +66,27 @@ pub struct SessionRequest {
     pub session: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionInfo {
+    pub session: String,
+    pub url: String,
+    pub host: String,
+    pub title: Option<String>,
+    pub profile: String,
+    pub active: bool,
+    pub background: bool,
+}
+
+/// A temporary, Rust-only webview used for a read-only collector run.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundRequest {
+    pub profile: String,
+    pub url: String,
+    pub timeout_ms: u32,
+}
+
 /// A local notification for a hidden session. The text is the app's own (a favorite's name and a
 /// fixed phrase), never taken from the page; tapping it reports `session` back to the shell.
 #[derive(Debug, Clone, Deserialize)]

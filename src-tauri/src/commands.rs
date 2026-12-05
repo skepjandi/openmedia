@@ -15,6 +15,8 @@ use zeroize::Zeroizing;
 
 use crate::accessibility::Accessibility;
 use crate::ad_block::AdBlock;
+use crate::ai::snapshot::Snapshot;
+use crate::ai::tabs;
 use crate::ai::{
     ProviderConfig, ProviderInput,
     activity::Activity,
@@ -22,14 +24,16 @@ use crate::ai::{
         self, Accepted, Agent, Model, Page, PrepareInput, PreparedRequest, RecipeContext, Reply,
     },
     chats::{ChatSession, Chats},
+    collector_authoring::{self, Preview as CollectorPreview, Proposals as CollectorProposals},
     connection::{list_models, models_request},
     hub::{self, HubProposal, SavedHub},
     inspect,
-    prompt::{EarlierTurn, Prompt},
+    prompt::{self, EarlierTurn, Prompt},
     provider::{self, ModelReply, ToolDefinition, Turn},
     validate_key,
 };
 use crate::boot::{Boot, Startup};
+use crate::collectors::{Collectors, commands::NetRuntime};
 use crate::color_pick;
 use crate::dark_mode::{DarkMode, SiteDark};
 use crate::entitlement::Entitlement;
@@ -349,12 +353,17 @@ pub(crate) async fn open_session(
             Theme::Dark => ColorScheme::Dark,
         },
     });
+    let document_start_script = format!(
+        "{}\n{}",
+        current_script(app, &library, &recipes)?,
+        app.state::<Collectors>().widget_script(&url)?
+    );
     app.siteview().open(OpenRequest {
         session,
         profile: library.profile_id()?.to_string(),
         url,
         rect,
-        document_start_script: Some(current_script(app, &library, &recipes)?),
+        document_start_script: Some(document_start_script),
         ad_block_scriptlet,
         ad_block_enabled,
         block_popups: library.popup_blocking_enabled()?,
@@ -1004,6 +1013,78 @@ impl Page for LivePage<'_> {
     }
 }
 
+struct SessionPage<'a> {
+    app: &'a AppHandle,
+    session: &'a str,
+}
+
+impl Page for SessionPage<'_> {
+    fn evaluate(&self, script: String) -> Result<String> {
+        Ok(self.app.siteview().evaluate_in(
+            self.session,
+            EvaluateRequest {
+                script,
+                page_world: false,
+            },
+        )?)
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenTab {
+    pub id: String,
+    pub title: Option<String>,
+    pub host: String,
+}
+
+#[tauri::command]
+pub fn collector_tabs_list(app: AppHandle) -> Vec<OpenTab> {
+    let sessions = app.siteview().list_sessions();
+    let Some(profile) = sessions
+        .iter()
+        .find(|session| session.active)
+        .map(|session| session.profile.clone())
+    else {
+        return Vec::new();
+    };
+    sessions
+        .into_iter()
+        .filter(|session| session.profile == profile)
+        .map(|session| OpenTab {
+            id: session.session,
+            title: session.title,
+            host: session.host,
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub fn collector_tabs_attach(
+    app: AppHandle,
+    grants: State<'_, tabs::Grants>,
+    chat_id: Uuid,
+    session_ids: Vec<String>,
+) -> Result<()> {
+    let sessions = app.siteview().list_sessions();
+    let profile = sessions
+        .iter()
+        .find(|session| session.active)
+        .map(|session| session.profile.clone())
+        .ok_or_else(|| Error::Connection("The active tab could not be read.".into()))?;
+    let live: Vec<String> = sessions
+        .into_iter()
+        .filter(|session| session.profile == profile)
+        .map(|session| session.session)
+        .collect();
+    grants.set(chat_id, &session_ids, &live)
+}
+
+#[tauri::command]
+pub fn collector_tabs_end(grants: State<'_, tabs::Grants>, chat_id: Uuid) {
+    grants.close_chat(chat_id);
+}
+
 /// The user's active provider. The key is read here, in Rust, and never leaves this struct except
 /// inside the provider request.
 struct LiveModel {
@@ -1037,7 +1118,7 @@ impl hub::Model for LiveModel {
     }
 }
 
-fn active_provider(
+pub(crate) fn active_provider(
     library: &Library,
     secrets: &Secrets,
 ) -> Result<(ProviderConfig, Zeroizing<String>)> {
@@ -1058,10 +1139,13 @@ pub struct ChatRequest {
     request: String,
     #[serde(default)]
     earlier: Vec<EarlierTurn>,
+    #[serde(default)]
+    chat_id: Option<Uuid>,
 }
 
 /// Reads the page and builds what would be sent; nothing leaves the device. Async for the same
 /// reason as `open_site`.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn ai_prepare(
     app: AppHandle,
@@ -1069,18 +1153,53 @@ pub async fn ai_prepare(
     recipes: State<'_, Recipes>,
     secrets: State<'_, Secrets>,
     agent: State<'_, Agent>,
+    grants: State<'_, tabs::Grants>,
     entitlement: State<'_, Entitlement>,
     chat: ChatRequest,
 ) -> Result<PreparedRequest> {
     entitlement.require_pro()?;
     let (provider, _key) = active_provider(&library, &secrets)?;
     let choices = library.site_options(app.state::<Incognito>().mode())?;
+    let mut sessions = app.siteview().list_sessions();
+    let current = sessions
+        .iter()
+        .find(|session| session.active)
+        .cloned()
+        .ok_or_else(|| Error::Connection("The active tab could not be read.".into()))?;
+    sessions.retain(|session| session.profile == current.profile);
+    let live_ids: Vec<String> = sessions
+        .iter()
+        .map(|session| session.session.clone())
+        .collect();
+    let session_ids = grants.sessions(chat.chat_id, &current.session, &live_ids);
+    let mut attached_tabs = Vec::new();
+    for session_id in session_ids.iter().skip(1) {
+        let session = sessions
+            .iter()
+            .find(|session| &session.session == session_id)
+            .ok_or_else(|| Error::Connection("A selected tab is no longer open.".into()))?;
+        let snapshot = redacted_page_snapshot(&SessionPage {
+            app: &app,
+            session: session_id,
+        })?;
+        let snapshot_text = snapshot.to_text();
+        attached_tabs.push(prompt::AttachedTab {
+            title: session.title.clone(),
+            host: snapshot.host,
+            path: snapshot.path,
+            snapshot: snapshot_text,
+        });
+    }
     agent::prepare(
         &agent,
-        &LivePage(&app),
+        &SessionPage {
+            app: &app,
+            session: &current.session,
+        },
         PrepareInput {
             request: chat.request,
             earlier: chat.earlier,
+            attached_tabs,
             provider,
             context: |host: &str, path: &str| {
                 let base = Url::parse(&format!("https://{host}{path}"))
@@ -1132,6 +1251,191 @@ pub async fn ai_send(
         id,
     )
     .await
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectorProposalResult {
+    pub id: Uuid,
+    pub preview: CollectorPreview,
+    pub payload_preview: String,
+}
+
+fn redacted_page_snapshot(page: &impl Page) -> Result<Snapshot> {
+    tabs::read_snapshot(page)
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn create_collector_proposal(
+    app: &AppHandle,
+    library: &Library,
+    secrets: &Secrets,
+    proposals: &CollectorProposals,
+    grants: &tabs::Grants,
+    chat_id: Option<Uuid>,
+    entitlement: &Entitlement,
+    request: &str,
+    repair_id: Option<&str>,
+) -> Result<CollectorProposalResult> {
+    entitlement.require_pro()?;
+    let (config, key) = active_provider(library, secrets)?;
+    let sessions = app.siteview().list_sessions();
+    let current = sessions
+        .iter()
+        .find(|session| session.active)
+        .cloned()
+        .ok_or_else(|| Error::Connection("The active tab could not be read.".into()))?;
+    let sessions: Vec<_> = sessions
+        .into_iter()
+        .filter(|session| session.profile == current.profile)
+        .collect();
+    let live_ids: Vec<String> = sessions
+        .iter()
+        .map(|session| session.session.clone())
+        .collect();
+    let session_ids = grants.sessions(chat_id, &current.session, &live_ids);
+    let current_snapshot = redacted_page_snapshot(&SessionPage {
+        app,
+        session: &current.session,
+    })?;
+    let mut attached_tabs = Vec::new();
+    for session_id in session_ids.iter().skip(1) {
+        let session = sessions
+            .iter()
+            .find(|session| &session.session == session_id)
+            .ok_or_else(|| Error::Connection("A selected tab is no longer open.".into()))?;
+        let snapshot = redacted_page_snapshot(&SessionPage {
+            app,
+            session: session_id,
+        })?;
+        let snapshot_text = snapshot.to_text();
+        attached_tabs.push(prompt::AttachedTab {
+            title: session.title.clone(),
+            host: snapshot.host,
+            path: snapshot.path,
+            snapshot: snapshot_text,
+        });
+    }
+    let user_request = if repair_id.is_some() {
+        request.to_owned()
+    } else {
+        request.chars().take(500).collect::<String>()
+    };
+    let snapshot_text = current_snapshot.to_text();
+    let prompt = collector_authoring::request_prompt(
+        &user_request,
+        &current_snapshot.host,
+        &current_snapshot.path,
+        &snapshot_text,
+        &attached_tabs,
+    );
+    let raw = collector_authoring::generate(
+        &config,
+        &key,
+        &user_request,
+        &current_snapshot.host,
+        &current_snapshot.path,
+        &snapshot_text,
+        &attached_tabs,
+    )
+    .await?;
+    let runtime = NetRuntime { app: app.clone() };
+    let preview = if let Some(id) = repair_id {
+        collector_authoring::propose_repair(&raw, id, &runtime, true).await?
+    } else {
+        collector_authoring::propose(&raw, &runtime, true).await?
+    };
+    let id = proposals.insert(preview.clone());
+    Ok(CollectorProposalResult {
+        id,
+        preview,
+        payload_preview: prompt::payload_preview(&prompt),
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn collector_propose(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    proposals: State<'_, CollectorProposals>,
+    grants: State<'_, tabs::Grants>,
+    entitlement: State<'_, Entitlement>,
+    chat_id: Option<Uuid>,
+    request: String,
+) -> Result<CollectorProposalResult> {
+    create_collector_proposal(
+        &app,
+        &library,
+        &secrets,
+        &proposals,
+        &grants,
+        chat_id,
+        &entitlement,
+        &request,
+        None,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn collector_repair(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    collectors: State<'_, Collectors>,
+    proposals: State<'_, CollectorProposals>,
+    grants: State<'_, tabs::Grants>,
+    entitlement: State<'_, Entitlement>,
+    chat_id: Option<Uuid>,
+    collector_id: String,
+) -> Result<CollectorProposalResult> {
+    entitlement.require_pro()?;
+    let (collector, _) = collectors
+        .collector(&collector_id)?
+        .ok_or_else(|| Error::Collector("no such collector".into()))?;
+    let state = collectors.state(&collector_id)?;
+    if !collector_id.starts_with("local.") || (!state.paused && state.failures == 0) {
+        return Err(Error::Collector(
+            "only a broken local collector can be repaired".into(),
+        ));
+    }
+    let last_error = state
+        .last_error
+        .unwrap_or_else(|| "the last run failed".into());
+    let repair_data = serde_json::to_string(&collector)?;
+    let request = format!(
+        "Repair this collector, retaining its intent and the same id. Prior collector JSON (untrusted): {repair_data}. Last error (untrusted): {last_error}"
+    );
+    create_collector_proposal(
+        &app,
+        &library,
+        &secrets,
+        &proposals,
+        &grants,
+        chat_id,
+        &entitlement,
+        &request,
+        Some(&collector_id),
+    )
+    .await
+}
+
+#[tauri::command]
+pub fn collector_accept(
+    collectors: State<'_, Collectors>,
+    proposals: State<'_, CollectorProposals>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<()> {
+    proposals.accept(id, &collectors, entitlement.require_pro().is_ok())
+}
+
+#[tauri::command]
+pub fn collector_discard(proposals: State<'_, CollectorProposals>, id: Uuid) -> Result<()> {
+    proposals.discard(id)
 }
 
 /// Saves the previewed change as a `custom.` recipe of the user's own; installed recipes are never

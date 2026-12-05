@@ -11,6 +11,7 @@ const BUILD_KEYS: [&str; 5] = [
 fn main() {
     forward_build_keys();
     embed_recipes();
+    embed_collectors();
     link_swift_runtime();
     align_android_pages();
     tauri_build::build()
@@ -39,6 +40,44 @@ fn forward_build_keys() {
             value = value.or_else(|| read("OPENMEDIA_RC_KEY_IOS"));
         }
         println!("cargo:rustc-env={name}={}", value.unwrap_or_default());
+    }
+}
+
+/// Lists the bundled collector files for `src/collectors/bundled.rs`: every
+/// `collectors/official/*.json` and `collectors/community/*.json`, in name order.
+fn embed_collectors() {
+    let root = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap_or_default()).join("../collectors");
+    let mut entries = String::from("pub const FILES: &[File] = &[\n");
+    for (directory, channel) in [("official", "Official"), ("community", "Community")] {
+        let dir = root.join(directory);
+        println!("cargo:rerun-if-changed={}", dir.display());
+        let mut files: Vec<_> = fs::read_dir(&dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.extension()
+                    .is_some_and(|extension| extension == "json")
+            })
+            .collect();
+        files.sort();
+        for path in files {
+            let name = path
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let absolute = fs::canonicalize(&path).unwrap_or(path);
+            entries.push_str(&format!(
+                "    File {{ channel: Channel::{channel}, name: {name:?}, text: include_str!({:?}) }},\n",
+                absolute.to_string_lossy()
+            ));
+        }
+    }
+    entries.push_str("];\n");
+    let out = Path::new(&env::var("OUT_DIR").unwrap_or_default()).join("bundled_collectors.rs");
+    if let Err(error) = fs::write(&out, entries) {
+        panic!("could not write {}: {error}", out.display());
     }
 }
 

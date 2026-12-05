@@ -14,3 +14,4 @@ blocklists/brave-resources.json
 blocklists/brave-clean-urls.json
 blocklists/brave-debounce.json
 blocklists/brave-query-filter.json
+collectors/fixtures

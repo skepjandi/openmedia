@@ -117,6 +117,16 @@ A single black or white frame at the moment a new page is revealed remained afte
 - **iOS 17 is the minimum.** `forIdentifier:` is iOS 17+, and the Tauri iOS template defaults to 15, so `tauri.conf.json` sets `bundle.iOS.minimumSystemVersion` to 17.0. This resolves the roadmap's open question on older iOS versions.
 - Android requires `MULTI_PROFILE` and `WEB_MESSAGE_LISTENER` at runtime; Kotlin implements these checks and has no single-profile fallback. Device/emulator behavior remains unverified.
 
+## Page collectors (phase 3)
+
+`page.rs::read` calls the Rust-only SiteView runtime. Desktop creates a 1×1 child webview at an
+off-screen position, bound to the requested profile and kept outside session layout and focus.
+iOS creates an unattached WKWebView using `WKWebsiteDataStore(forIdentifier:)`; Android creates a
+1×1 WebView attached with the requested `ProfileStore` profile. These views have no recipe scripts,
+ad-blocking injection, bridge handler or popup handler. Rust evaluates `document.readyState`, polls
+`wait_for`, and evaluates the extractor before closing the view. Desktop behavior is implemented;
+iOS and Android code is present but not compiled or device-verified in this slice.
+
 ## Short-form video feeds (iOS)
 
 Found on the iPhone 17 Pro Max simulator (iOS 26.5, Instagram logged in, three bugs in order of cost).

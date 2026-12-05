@@ -7,6 +7,7 @@ import { savedFor } from "./chat";
 import { ChatHistory } from "./ChatHistory";
 import { ChatLog } from "./ChatLog";
 import { selectActiveChat, useChat } from "./chatStore";
+import { CollectorAuthoring } from "../collectors/CollectorAuthoring";
 
 const tool =
   "grid size-9 place-items-center rounded-full text-paper/70 disabled:opacity-25 aria-pressed:bg-paper/[0.1] aria-pressed:text-paper";
@@ -112,6 +113,7 @@ export function ChatPane({
         ) : (
           <>
             <ChatLog turns={active?.turns ?? []} liveTurnId={liveTurnId} />
+            <CollectorAuthoring key={activeId ?? "new-chat"} chatId={activeId} />
             <AssistantPanel state={assistant} />
             {empty && (
               <p className="px-2 py-3 text-center text-sm text-paper/55">

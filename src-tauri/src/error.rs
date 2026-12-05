@@ -64,6 +64,8 @@ pub enum Error {
     UnsupportedVersion(u32),
     #[error("invalid recipe: {0}")]
     Recipe(String),
+    #[error("collector: {0}")]
+    Collector(String),
     #[error("recipe library: {0}")]
     Library(String),
     #[error("{0}")]

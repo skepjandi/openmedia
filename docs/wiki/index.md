@@ -35,6 +35,7 @@ OpenMedia is a Tauri v2 app for browsing websites in native web views and custom
 | [Roadmap](./roadmap.md) | Phased build plan with exit criteria, spikes, decision log, risks |
 | [Recipe Library and Sharing](./recipe-library.md) | The bundled recipes, adding and updating them, and sharing a recipe as a GitHub pull request through the Worker: flow, limits, privacy, threat model |
 | [Script Policy](./script-policy.md) | The `script` rule contract: the trust tiers, the default-deny subset of JavaScript that shared and imported recipes may run (bundled recipes are reviewed instead), finding codes, conformance vectors |
+| [Collectors](./collectors.md) | Design for scheduled, on-device collectors, their widgets, the assistant tab selector and the phased plan |
 | [Development Guide](./development-guide.md) | Toolchain, commands, and conventions |
 | [VM Testing](./vm-testing.md) | Driving the macOS desktop build in a Tart virtual machine without touching the host desktop: boot, input, accessibility tree, limits |
 | [Updates](./updates.md) | Desktop self-update for the Windows and Linux builds, published by `yarn updater` or GitHub Actions |

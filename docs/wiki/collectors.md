@@ -1,0 +1,140 @@
+# Collectors
+
+> **Status: Implemented.** The collector core, `http` and `page` sources, per-profile storage, scheduler, injected widgets, Pro outputs (export and sinks), assistant authoring, the tab selector, the shell UI and community sharing are implemented (`src-tauri/src/collectors/`, `src-tauri/src/ai/collector_authoring.rs`, `src-tauri/src/ai/tabs.rs`, `src/features/collectors/`, `openmedia-worker/src/collector-validate.ts`). Verified by unit tests and the shared validator vectors; the iOS and Android page-runtime paths and every on-device behavior (hidden page view, PostgreSQL/MySQL against a real server, widgets on real sites) have not been run on a device.
+
+## What it is
+
+A **collector** reads values from a page (or a public JSON address) on a schedule the user sets, keeps the history on the device and exposes it to widgets and to export. Examples: a live Bitcoin price in LKR on the start page, or the price history of a store item shown next to the price on the store's own page.
+
+Collectors are data, like recipes: a small validated file, parsed in Rust, never code. They come from three places, the same tiers as recipes:
+
+| Tier | Where it lives | Who checks | Who may use it |
+|---|---|---|---|
+| Official | `collectors/official/`, bundled | Maintainer, in the pull request; DOM fixture test required | Everyone |
+| Community | `collectors/community/`, bundled | Maintainer, in the pull request | Everyone |
+| Local | `<app_data>/collectors/`, written by the user's assistant after the user accepts a test-run preview | The user | Pro (macOS, iOS, Android); free on Windows and Linux |
+
+There is no catalogue server and no cloud copy. Collected data never leaves the device except through a Pro export or a sink the user configured.
+
+## Decisions already taken
+
+1. **Storage is local, for everyone.** A per-profile SQLite file (`rusqlite` with `bundled` is already a dependency). No account, no database of ours, no worker role. This keeps invariants 1 and 8.
+2. **Pro gates authoring and outputs, not storage.** Free: library collectors, local history, start-page widgets. Pro: collectors the assistant writes, more active collectors and shorter intervals, export, sinks. Windows and Linux are forced Pro (`Entitlement::from_build`) and get no paywall UI.
+3. **Run on open, no back-fill.** When the app comes to the foreground, each due collector runs once. A live price cannot be reconstructed for the hours the app was closed; the history shows the gap. Background collection is out of scope (iOS `BGTaskScheduler` is opportunistic and cannot hold a page; Android WorkManager has a 15 minute floor and a flaky headless WebView). Desktop runs while the app is open.
+4. **Collectors read; they never act.** No click, submit, navigation or typing from the format itself. A page collector extracts from the page it loaded.
+5. **Scripts follow the recipe tiers.** A `page` collector's `extract` entry may be a `script` (a function body that returns values) when the collector is bundled (`collectors/official/`, `collectors/community/`: reviewed in a pull request, exempt from the script policy, as for recipes since 2026-12-05) or is a local one the user's assistant wrote and the user accepted after seeing the code and its powers. Anything else gets only declarative extraction. Review is the control for bundled scripts; the output of a script is still validated like any extracted value, and invariant 1 still holds (a script never sends data anywhere).
+
+## Format (schema 1)
+
+```json
+{
+  "schema": 1,
+  "id": "market.official.bitcoin",
+  "name": "Bitcoin price",
+  "version": "1.0.0",
+  "source": { "kind": "http", "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=lkr", "format": "json" },
+  "extract": [
+    { "name": "lkr", "label": "Bitcoin in LKR", "from": { "kind": "path", "path": "bitcoin.lkr" }, "parse": { "kind": "number", "min": 0 }, "unit": "LKR" }
+  ],
+  "schedule": { "everyMinutes": 15 },
+  "retention": { "days": 365, "maxSamples": 20000 },
+  "meta": { "summary": "Bitcoin against the Sri Lankan rupee.", "homepage": "https://www.coingecko.com/en/coins/bitcoin" }
+}
+```
+
+A `page` source replaces `url`/`format` with `match` patterns, a concrete `url` to load, a `wait_for` selector (with timeout) and `extract` entries that use `css` plus `text` or `attr` instead of `path`. The concrete URL must be a public HTTPS address covered by at least one `match` pattern, even when the pattern contains wildcards.
+
+Rules:
+
+- **Closed grammar, `deny_unknown_fields`.** `parse` is one of `number` (with optional locale, currency symbol stripping, min/max), `text` (max length) or `regex` with a fixed safe subset.
+- **No templating.** A URL is a literal. A collected value can never be put into a request (that would be an exfiltration channel).
+- **`http` sources:** HTTPS only, GET only, cookie-free and referrer-free from Rust (as downloads do), one request per run, a response size cap, a host shown to the user before they enable it (it learns the device's IP).
+- **Floors in Rust, not overridable:** minimum interval (15 minutes), one run per collector per foreground, a per-host rate limit, a cap on active collectors per tier.
+- **Validation of values:** a sample that does not parse or is out of range is a failure, never stored.
+- **Health:** last success, consecutive failures; auto-pause after N failures and show a "broken" badge. The assistant can propose a repair, as it does for recipes.
+- **Versioning:** schema bump plus migration; saved history keeps loading.
+
+## Runtime
+
+```mermaid
+flowchart LR
+  A[App foreground] --> B[Scheduler: which collectors are due]
+  B --> C{source}
+  C -- http --> D[Rust GET, cookie-free]
+  C -- page --> E[Hidden webview in the collector's profile]
+  E --> F[Extractor: css/attr/text, parse]
+  D --> G[Parse path, validate]
+  F --> G
+  G --> H[(SQLite per profile)]
+  H --> I[Start-page widget]
+  H --> J[Injected widget, same host only]
+  H --> K[Pro: export or sink]
+```
+
+- **Scheduler** (Rust): a table of collectors with `next_due`; runs on foreground and on a timer while open. One collector at a time per host.
+- **Page collectors:** `page.rs::read` polls document readiness and `wait_for`, then evaluates a fixed extractor. It opens a 1×1 hidden SiteView using the active profile's cookie store and closes it on success or failure. The temporary view has no recipe injection, bridge handler, or popup path; collectors therefore read the unmodified page DOM without normal recipe/ad-block effects.
+- **`http` collectors** need no webview and run on every platform from Rust.
+
+## Widgets
+
+- **Start-page widget.** The shell may render collector values from the profile store; no site is involved.
+- **Injected widget (implemented).** `Collector.widget` in `src-tauri/src/collectors/schema.rs` selects a field, short label, placement (`badge`, `corner`, `inline-after`), optional inline selector, `on` page patterns, and whether cross-host display is permitted. Inline selectors pass the recipe selector validator.
+- `collectors_list` returns the widget declaration and acknowledged-host list in its `Item` DTO so the shell can explain the field and named destination before confirmation.
+- `collectors_set_show_on_page(id, show)` is independent of collection. `collectors_widget_ack_host(id, host, ack)` stores a host-specific cross-host consent in the profile's collector store (schema migration v3).
+- The app-owned `src-tauri/src/collectors/widget.js` is injected as part of the document-start script. Values are embedded as escaped literals; the renderer uses a closed shadow root for style isolation and `textContent` only. It has no IPC, bridge read, callable data API, or live update.
+- **Disclosure is intentional:** closed shadow DOM does not hide values from the site. Anything rendered into a page is disclosed to that page.
+
+## Agent: tab selector
+
+The assistant today reads only the open tab. The selector adds more, with a bigger prompt-injection surface (a hostile tab can try to steer the assistant at another tab and the model provider receives both).
+
+- Default is the current tab. The `+` button lists open tabs; each added tab shows as a chip and is never attached automatically.
+- Read-only snapshots, redacted per tab (invariant 6); the preview of what is sent lists each tab.
+- Grants last for the chat session, are dropped when a tab closes and are never saved.
+- The selector is authoring context. A collector is bound to a URL pattern, never to a tab.
+
+**Implementation:** the native session-list API is exposed by `tauri-plugin-siteview`
+on desktop and mobile; `commands::collector_tabs_list` and `collector_tabs_attach` expose only
+sessions in the active profile. `ai::tabs::Grants` stores explicit per-chat selections in memory;
+the `siteview:closed` event drops a closed session, and `collector_tabs_end` drops a chat's grants.
+`ai_prepare` and collector proposal commands independently snapshot and redact each selected tab.
+The assistant composer shows the attached tabs as chips with a `+` picker, and the preview lists
+each tab separately (`src/features/collectors/`).
+
+## Sharing and the library
+
+The app previews and submits only the collector definition through `collectors_share_preview` and `collectors_share_start`. The Worker validates it with `src/collector-validate.ts`, opens a GitHub pull request for `collectors/community/<slug>.json`, and never receives collected readings, history or profile data. `shared/collector-vectors.json` is tested by both Rust and Worker validators. Page collectors require a concrete public HTTPS `source.url` covered by a `source.match`; optional widgets are checked against the Rust field, placement, selector, page-pattern and cross-host rules. Shared submissions cannot include `script` extraction; a maintainer may still review a directly opened PR containing one.
+
+## Invariant amendments
+
+- **Invariant 1:** enabled `http` collectors contact their source host with HTTPS GET; page collectors load only the user's configured pages. Pro sinks contact the user-configured HTTPS POST endpoint or a PostgreSQL/MySQL host with TLS, and send only selected fields from enabled collectors.
+- **Invariant 7:** a scheduled read the user enabled is not unasked automation; collectors still cannot click, navigate or submit.
+- **Invariant 3:** a site can observe values rendered in its own page. Collector widgets disclose only non-sensitive values, on declared page patterns, on the collector's own host by default; a different host sees a value only after a per-widget confirmation naming that host. The widget introduces no IPC, bridge read or callable data API.
+- **Invariant 2:** sink credentials live in the OS secure store, read in Rust only.
+
+## Phases
+
+| # | Phase | Contents | Exit criteria |
+|---|---|---|---|
+| 0 | Spec | This page reviewed; invariant amendments drafted; decision log entry | Maintainer sign-off |
+| 1 | Core, `http` only | `collectors/` module in Rust: schema, validator, SQLite store, scheduler with floors and health, `collectors/official` bundle loader, 3 to 5 official collectors with fixtures | `cargo test` for schema, validator refusal cases (templating, non-HTTPS, below-floor interval), extraction vs fixtures, store retention |
+| 2 | Start-page widget and library UI | Shell widget (value + sparkline), library list, enable/disable, host disclosure, broken badge | Works on desktop, iOS, Android; no value shown for a failed sample |
+| 3 | Page collectors | Off-screen webview in the siteview plugin, extractor script, `wait_for`, profile binding | Rust runtime, desktop plugin path and extractor tests (including a DOM fixture, `collectors/fixtures/page-reading.html`) pass; the native iOS and Android paths are written to the plugin's existing patterns and have not been built or run on a device |
+| 4 | Assistant authoring (Pro) | `ai::collector_authoring` validates model output as `Trust::Reviewed`, forces `local.<slug>` ids, test-runs via `Runtime::{http,page}`, and returns a preview with hosts, script powers and readings; `collector_propose`, `collector_repair`, `collector_accept`, `collector_discard` are wired | Validator rejections and fake-runtime test-run previews pass; the shell shows the preview with Accept and Discard |
+| 5 | Tab selector | Native tab list, explicit per-chat grants, independent redacted snapshots in recipe and collector previews | Grants are memory-only and drop on tab/chat close; a test shows hostile snapshot content cannot attach another tab; the composer shows chips and the `+` picker |
+| 6 | Pro outputs | `collectors_export` returns CSV/JSON; `collector_sinks_list`, `collector_sink_save`, `collector_sink_delete`, and `collector_sink_test` manage HTTPS POST, PostgreSQL, and MySQL sinks. `collectors/store.rs` schema v2 persists non-secret sink config and an outbox; delivery retries with backoff and drops oldest rows after 10,000, recording the count. PostgreSQL and MySQL use SQLx with rustls on desktop; mobile supports HTTPS only. | Sensitive fields are excluded unless explicitly included; DB table identifiers are validated and values are parameter-bound; credentials stay in `SecretStore`. |
+| 7 | Injected widgets — **Implemented** | Same-host by default; non-sensitive field selection; per-host cross-host acknowledgment; shadow-DOM renderer; escaped literals at document start | Rust script-generation tests cover host authorization, sensitive omission, opt-out and literal escaping. Values rendered in a page are disclosed to it by design; no test claims otherwise |
+| 8 | Community path — Implemented | `src-tauri/src/share/` sends the user-reviewed collector definition; `src/collector-validate.ts` validates it and opens a PR at `collectors/community/<slug>.json`; `.github/workflows/collectors.yml`, `shared/collector-vectors.json` and the contributor guide enforce the contract | Shared definitions become reviewable PRs; the Worker never receives readings |
+
+## Not in scope
+
+- Cloud storage, accounts or sync. If sync is ever wanted it is a separate Pro design with end-to-end encryption and an anonymous install token, and needs its own invariant 1 amendment.
+- Background collection on mobile.
+- Public-feed collectors run by our Worker (BTC price history from before install). A possible later addition: read-only, no per-user data, no identifiers.
+
+## Decisions on the open questions
+
+1. **Minimum interval:** 15 minutes for every tier (`MIN_INTERVAL_MINUTES`).
+2. **Active collector cap:** 3 on a free profile, 25 on Pro (`FREE_ACTIVE_CAP`, `PRO_ACTIVE_CAP`).
+3. **Page collectors in the free library:** allowed. The library ships only `http` collectors until a page collector has a fixture that proves stable, but nothing in the tiers forbids a bundled `page` one.
+4. **Retention:** 365 days and 20 000 samples per field by default (`Retention`), capped at 3650 days and 100 000 samples; export is the way to keep data longer.

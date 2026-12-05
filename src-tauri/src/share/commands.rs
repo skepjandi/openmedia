@@ -82,3 +82,26 @@ pub fn share_open(app: AppHandle, shares: State<'_, Shares>, id: String) -> Resu
 pub fn share_cancel(shares: State<'_, Shares>, id: String) {
     shares.cancel(&id);
 }
+
+/// Returns the exact collector definition that will be submitted; readings and history are not part of it.
+#[tauri::command]
+pub fn collectors_share_preview(
+    collectors: State<'_, crate::collectors::Collectors>,
+    collector_id: String,
+) -> Result<String> {
+    super::collector_share_preview(&collectors, &collector_id)
+}
+
+#[tauri::command]
+pub async fn collectors_share_start(
+    app: AppHandle,
+    shares: State<'_, Shares>,
+    secrets: State<'_, Secrets>,
+    collector_json: String,
+) -> Result<StartedShare> {
+    let id = super::start_collector(&shares, secrets.0.as_ref(), &collector_json, |url| {
+        open_in_browser(&app, url)
+    })
+    .await?;
+    Ok(StartedShare { id })
+}

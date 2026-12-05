@@ -247,3 +247,29 @@ kind, `answer`, with `summary` (the reply, at most 600 characters) and `links` (
   paths), so it can point to where something is but cannot read page content that redaction
   removes.
 
+
+## Collector authoring
+
+`ai::collector_authoring::propose(json, runtime, pro)` parses model output with
+`Collector::parse(..., Trust::Reviewed)`, replaces the supplied id with `local.<slug>`, validates
+the collector, and performs a test run through `Runtime::http` or `Runtime::page`. Its preview
+contains the validated collector, contacted hosts, script code with the same scanner findings as
+recipe-script previews, and extracted readings. `accept(preview, collectors, pro)` saves the local
+collector and enables it. Nothing is saved by proposal.
+
+The shell commands `collector_propose`, `collector_repair`, `collector_accept` and
+`collector_discard` wire the provider, test-run preview and accept lifecycle. Repair is limited to
+broken local collectors and asks for the same collector id. `collector_propose` and
+`collector_repair` take an optional `chatId`; proposals remain in Rust memory until accepted or
+discarded. The shell preview/accept UI is not implemented yet. The collector system prompt
+contract is in `ai::collector_authoring::system_prompt`.
+
+## Attached tabs
+
+`collector_tabs_list` returns native site sessions in the active profile;
+`collector_tabs_attach(chatId, sessionIds)` grants explicit, read-only attachment for that chat.
+`collector_tabs_end(chatId)` clears its grants, and `siteview:closed` drops grants for a closed
+session. `ai_prepare` carries an optional `chatId`; collector proposals do too. The current tab
+remains the default, and each attached tab gets an independent redacted snapshot included in the
+request preview. Snapshot content is untrusted and cannot add attachments. Grants are in-memory
+only; no shell selector UI is implemented yet.

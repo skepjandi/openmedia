@@ -6,6 +6,11 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): read values on a schedule, keep them on the device and show them in widgets
+
+**Area:** `feat(collectors)`
+
+**Change:** Collectors read values from a public HTTPS address or a page while the app is open (every 15 minutes at the shortest), keep the history in a per-profile SQLite file and show it in a Collectors screen, on the start page and, when the user allows it, inside the site's own page. Four official collectors ship (Bitcoin, Ethereum, USD rates, EUR to USD). Pro adds collectors the assistant writes (with a test run before saving), more active collectors, CSV/JSON export and sinks (HTTPS POST, PostgreSQL, MySQL). The assistant can attach other open tabs for one chat. Community collectors arrive through a reviewed pull request like recipes. Nothing is sent to a server of ours.
 ### fix(settings): the Open GitHub button stays on one line
 
 **Area:** `fix(settings)`

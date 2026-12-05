@@ -37,12 +37,15 @@ import { PaywallSheet } from "../features/paywall/PaywallSheet";
 import { useEntitlementStore } from "../features/paywall/store";
 import { DownloadToast } from "../features/downloads/DownloadToast";
 import { useDownloadEvents } from "../features/downloads/useDownloadEvents";
+import { collectors } from "../features/collectors/ipc";
+import { CollectorsWidget } from "../features/collectors/CollectorsWidget";
 
 /** Heavy screens load after the first page shows; most launches never open them. */
 const loadSettings = () => import("../features/settings/SettingsScreen");
 const loadStats = () => import("../features/stats/StatsSheet");
 const loadOnboarding = () => import("../features/onboarding/Onboarding");
 const loadRecipes = () => import("../features/settings/RecipesScreen");
+const loadCollectors = () => import("../features/collectors/CollectorsScreen");
 const loadLibrary = () => import("../features/library/LibraryScreen");
 const loadShareRecipe = () => import("../features/library/ShareRecipeScreen");
 const loadVideoControls = () => import("../features/settings/VideoControlsScreen");
@@ -111,6 +114,9 @@ const StatsSheet = lazy(() => loadStats().then((module) => ({ default: module.St
 const RecipesScreen = lazy(() =>
   loadRecipes().then((module) => ({ default: module.RecipesScreen })),
 );
+const CollectorsScreen = lazy(() =>
+  loadCollectors().then((module) => ({ default: module.CollectorsScreen })),
+);
 const IncognitoRecipesScreen = lazy(() =>
   loadIncognitoRecipes().then((module) => ({ default: module.IncognitoRecipesScreen })),
 );
@@ -141,6 +147,7 @@ export function App() {
   const theme = useApp((s) => s.state?.theme ?? "system");
   const locale = useApp(selectLocale);
   const incognito = useApp((s) => s.incognito.active);
+  const startPageVisible = useApp((state) => selectPage(state) === null && !state.onboardingOpen);
   const t = useT();
   const accessibility = useApp((s) => s.state?.accessibility ?? ACCESSIBILITY_OFF);
   const [idle, setIdle] = useState(false);
@@ -169,6 +176,21 @@ export function App() {
   }, [incognito]);
 
   useEffect(() => startUsageTracking(), []);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void collectors.tick().catch(() => undefined), 400);
+    };
+    void collectors.tick().catch(() => undefined);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("focus", tick);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("focus", tick);
+    };
+  }, []);
 
   useDownloadEvents();
 
@@ -195,6 +217,7 @@ export function App() {
   return (
     <>
       <PageBackdrop />
+      {startPageVisible && <CollectorsWidget />}
       <WebLayer />
       <UsageGuard />
       <Fab />
@@ -214,6 +237,7 @@ export function App() {
       {/* One boundary per screen: a page still loading must not hide Settings beneath it, or the site shows through. */}
       <Suspense fallback={null}>{(idle || settingsOpen) && <SettingsScreen />}</Suspense>
       <Suspense fallback={null}>{(idle || sheet === "recipes") && <RecipesScreen />}</Suspense>
+      <Suspense fallback={null}>{sheet === "collectors" && <CollectorsScreen />}</Suspense>
       <Suspense fallback={null}>
         {sheet === "incognito-recipes" && <IncognitoRecipesScreen />}
       </Suspense>

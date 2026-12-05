@@ -43,6 +43,21 @@ class SessionArgs {
 }
 
 @InvokeArg
+class BackgroundArgs {
+    var session: String = ""
+    var profile: String = ""
+    var url: String = ""
+    var timeoutMs: Int = 0
+}
+
+@InvokeArg
+class BackgroundEvaluateArgs {
+    var session: String = ""
+    var script: String = ""
+    var pageWorld: Boolean = false
+}
+
+@InvokeArg
 class NotifyArgs {
     var session: String = ""
     var title: String = ""

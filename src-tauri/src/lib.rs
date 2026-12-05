@@ -2,6 +2,7 @@ mod accessibility;
 mod ad_block;
 mod ai;
 mod boot;
+mod collectors;
 mod color_pick;
 mod commands;
 mod dark_mode;
@@ -92,6 +93,7 @@ pub fn run() {
             )?;
             app.manage(downloads);
             app.manage(stores.recipes);
+            app.manage(stores.collectors);
             app.manage(share::Shares::from_build());
             let ad_block = ad_block::AdBlock::bundled(app.path().app_cache_dir()?.join("ad-block"));
             app.manage(ad_block.clone());
@@ -107,11 +109,21 @@ pub fn run() {
             usage.retire_public_suffix_sites(&app.state::<library::Library>().favorite_hosts()?)?;
             app.manage(usage);
             app.manage(ai::agent::Agent::default());
+            app.manage(ai::collector_authoring::Proposals::default());
+            app.manage(ai::tabs::Grants::default());
+            let app_handle = app.handle().clone();
+            tauri::Listener::listen(app, "siteview:closed", move |event| {
+                if let Ok(session) = serde_json::from_str::<String>(event.payload()) {
+                    app_handle
+                        .state::<ai::tabs::Grants>()
+                        .close_session(&session);
+                }
+            });
             app.manage(ai::hub::Hubs::default());
-            app.manage(stores.chats);
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
             app.manage(entitlement::Entitlement::from_build());
             entitlement::start(app.handle());
+            collectors::commands::start(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -195,6 +207,21 @@ pub fn run() {
             commands::set_preload_favorites,
             commands::get_sites,
             commands::set_site_option,
+            collectors::commands::collectors_list,
+            collectors::commands::collectors_set_enabled,
+            collectors::commands::collectors_set_show_on_page,
+            collectors::commands::collectors_widget_ack_host,
+            collectors::commands::collectors_resume,
+            collectors::commands::collectors_run,
+            collectors::commands::collectors_tick,
+            collectors::commands::collectors_history,
+            collectors::commands::collectors_clear_history,
+            collectors::commands::collectors_remove_local,
+            collectors::commands::collectors_export,
+            collectors::commands::collector_sinks_list,
+            collectors::commands::collector_sink_save,
+            collectors::commands::collector_sink_delete,
+            collectors::commands::collector_sink_test,
             recipe_library::library_list,
             recipe_library::library_preview,
             recipe_library::recipe_preview,
@@ -207,6 +234,8 @@ pub fn run() {
             share::commands::share_status,
             share::commands::share_open,
             share::commands::share_cancel,
+            share::commands::collectors_share_preview,
+            share::commands::collectors_share_start,
             share::commands::share_account,
             share::commands::share_sign_out,
             commands::set_bottom_margin,
@@ -261,7 +290,14 @@ pub fn run() {
             commands::set_ai_preview,
             commands::ai_prepare,
             commands::ai_send,
+            commands::collector_propose,
+            commands::collector_repair,
+            commands::collector_accept,
+            commands::collector_discard,
             commands::ai_accept,
+            commands::collector_tabs_list,
+            commands::collector_tabs_attach,
+            commands::collector_tabs_end,
             commands::ai_reject,
             commands::ai_hub_build,
             commands::ai_hub_accept,

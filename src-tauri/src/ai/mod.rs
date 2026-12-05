@@ -2,6 +2,7 @@ pub mod activity;
 pub mod agent;
 pub mod anthropic;
 pub mod chats;
+pub mod collector_authoring;
 pub mod connection;
 pub mod hub;
 pub mod inspect;
@@ -11,6 +12,7 @@ pub mod prompt;
 pub mod provider;
 pub mod redact;
 pub mod snapshot;
+pub mod tabs;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

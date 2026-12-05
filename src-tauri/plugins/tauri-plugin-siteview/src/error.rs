@@ -12,6 +12,8 @@ pub enum Error {
     ProfileInUse,
     #[error("invalid profile id")]
     InvalidProfile,
+    #[error("collector timeout must be between 1000 and 30000 milliseconds")]
+    InvalidBackgroundTimeout,
     #[error("invalid session id")]
     InvalidSession,
     #[error("the notification text is empty or longer than {0} characters")]

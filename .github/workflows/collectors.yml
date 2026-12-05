@@ -1,0 +1,28 @@
+name: Collectors
+
+on:
+  pull_request:
+    paths:
+      - "collectors/**"
+      - "shared/collector-vectors.json"
+      - "src-tauri/src/collectors/**"
+      - ".github/workflows/collectors.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collectors-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: cargo test --manifest-path src-tauri/Cargo.toml -p openmedia --lib collectors::

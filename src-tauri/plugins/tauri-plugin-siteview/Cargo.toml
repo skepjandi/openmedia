@@ -15,7 +15,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 url = "2"
-uuid = "1"
+uuid = { version = "1", features = ["v4"] }
 
 # Desktop site views are Tauri child webviews, which sit behind the `unstable` feature.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]

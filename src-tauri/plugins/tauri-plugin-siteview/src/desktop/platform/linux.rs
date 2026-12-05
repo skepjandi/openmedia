@@ -100,7 +100,6 @@ pub fn set_drag_region(region: Option<Rect>) {
 /// to give it to. Only the main thread touches the window, and this.
 static SHELL_SHAPED: Mutex<Option<Option<Vec<gtk::cairo::RectangleInt>>>> = Mutex::new(None);
 
-
 /// The side of a rectangle that is certainly larger than a window.
 const WHOLE: i32 = 1 << 15;
 
@@ -197,7 +196,6 @@ fn raise_shell(shell: &gtk::Widget) {
     }
 }
 
-
 /// Shapes the shell to `shape` (rounded rectangles, in the shell's logical pixels), or leaves it
 /// whole with `None`: the page under it shows, and takes the clicks, wherever the shell has no
 /// shape. Called for every change of the shell's controls.
@@ -243,7 +241,6 @@ fn apply_stored_shape(shell: &gtk::Widget, force: bool) {
         *shaped = Some(shape);
     }
 }
-
 
 /// Gives the window the shell draws into its shape, for what is drawn and for where clicks land,
 /// if the shell is in its overlay.
