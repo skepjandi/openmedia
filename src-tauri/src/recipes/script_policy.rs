@@ -1,4 +1,4 @@
-//! The script policy: which `script` rules a shared recipe (bundled, community or imported) may carry. The
+//! The script policy: which `script` rules a shared or imported recipe may carry (bundled official and community recipes are exempt; a maintainer reviews them). The
 //! contract is `docs/wiki/script-policy.md`; the tables are `shared/script-policy/policy.json`.
 //!
 //! The scanner parses the exact wrapped text the page runs with oxc, serializes the tree to ESTree

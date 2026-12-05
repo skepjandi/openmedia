@@ -13,6 +13,26 @@ use super::selector::{targets_page_root, validate_declarations, validate_selecto
 use super::share::is_plain_text;
 use crate::error::{Error, Result};
 
+/// How far a recipe's source is trusted. The maintainers review every bundled recipe in a pull
+/// request; only the official ones may also ask a public service about the video.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Trust {
+    /// Shared, imported or about to be shared: held to the script policy, no `videoMenu`, no crowd
+    /// rules.
+    Untrusted,
+    /// A bundled community recipe, reviewed in a pull request: scripts are not held to the script
+    /// policy and `videoMenu` is allowed, but the rules that leave the device are not.
+    Community,
+    /// An official recipe: everything the community tier may do, plus the crowd rules.
+    Official,
+}
+
+impl Trust {
+    fn reviewed(self) -> bool {
+        self != Self::Untrusted
+    }
+}
+
 pub const SCHEMA_VERSION: u32 = 1;
 const MAX_RULES: usize = 200;
 const MAX_OPTIONS: usize = 40;
@@ -535,13 +555,14 @@ impl Recipe {
     }
 
     pub(super) fn validate(&self) -> Result<()> {
-        self.validate_with(false)
+        self.validate_with(Trust::Untrusted)
     }
 
-    /// `official`: the recipe is one the maintainers ship (reviewed in a pull request). It may
-    /// carry `videoMenu` rules and scripts that are not held to the script policy (they may click,
-    /// navigate and watch the page); every other imported recipe may not.
-    pub(super) fn validate_with(&self, official: bool) -> Result<()> {
+    /// A reviewed recipe (`Trust::Community` or `Trust::Official`) may carry `videoMenu` rules and
+    /// scripts that are not held to the script policy (they may click, navigate within the site
+    /// and watch the page); only an official one may carry the crowd rules. Every other imported
+    /// recipe may carry none of these.
+    pub(super) fn validate_with(&self, trust: Trust) -> Result<()> {
         if self.schema != SCHEMA_VERSION {
             return Err(Error::Recipe(format!(
                 "recipe {} uses unsupported schema {}",
@@ -626,7 +647,7 @@ impl Recipe {
                         )));
                     }
                 }
-                Rule::Script { id, code, .. } => self.validate_script(id, code, official)?,
+                Rule::Script { id, code, .. } => self.validate_script(id, code, trust)?,
                 Rule::VideoMenu {
                     id,
                     title,
@@ -636,7 +657,7 @@ impl Recipe {
                     close,
                     ..
                 } => {
-                    if self.origin == Origin::Imported && !official {
+                    if self.origin == Origin::Imported && !trust.reviewed() {
                         return Err(Error::Recipe(format!(
                             "video menu {id} clicks the site's own controls, which a shared recipe cannot"
                         )));
@@ -653,7 +674,7 @@ impl Recipe {
                     categories,
                     ..
                 } => {
-                    self.require_official(id, official)?;
+                    self.require_official(id, trust)?;
                     crowd::validate_sponsor_block(id, video_id, categories)?;
                 }
                 Rule::DislikeCount {
@@ -662,7 +683,7 @@ impl Recipe {
                     target,
                     ..
                 } => {
-                    self.require_official(id, official)?;
+                    self.require_official(id, trust)?;
                     crowd::validate_dislike_count(id, video_id, target)?;
                 }
                 Rule::Dark {
@@ -677,7 +698,7 @@ impl Recipe {
         Ok(())
     }
 
-    fn validate_script(&self, id: &str, code: &str, official: bool) -> Result<()> {
+    fn validate_script(&self, id: &str, code: &str, trust: Trust) -> Result<()> {
         let refuse = |reason: &str| Error::Recipe(format!("script rule {id} {reason}"));
         if code.trim().is_empty() {
             return Err(refuse("has no code"));
@@ -688,7 +709,7 @@ impl Recipe {
         if !is_script_text(code) {
             return Err(refuse("has characters that cannot be shown safely"));
         }
-        if self.origin == Origin::Imported && !official {
+        if self.origin == Origin::Imported && !trust.reviewed() {
             let findings = script_policy::scan(code);
             if !findings.is_empty() {
                 return Err(refuse(&format!("is refused: {}", describe(&findings))));
@@ -731,8 +752,8 @@ impl Recipe {
 
     /// The rules that ask a public service about the video leave the device, so only the
     /// maintainers' reviewed recipes may carry them.
-    fn require_official(&self, id: &str, official: bool) -> Result<()> {
-        if self.origin == Origin::Imported && !official {
+    fn require_official(&self, id: &str, trust: Trust) -> Result<()> {
+        if self.origin == Origin::Imported && trust != Trust::Official {
             return Err(Error::Recipe(format!(
                 "rule {id} asks a public service about the video, which a shared recipe cannot"
             )));

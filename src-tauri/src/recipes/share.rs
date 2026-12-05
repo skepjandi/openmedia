@@ -8,10 +8,11 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use url::Url;
 
+use super::bundled::{self, Channel, OFFICIAL_ID_PREFIX};
 use super::crowd::VideoId;
 use super::matcher::Matcher;
 use super::prune;
-use super::schema::{Origin, Recipe, Rule};
+use super::schema::{Origin, Recipe, Rule, Trust};
 use crate::error::{Error, Result};
 
 /// Recipes installed by earlier versions that accepted pasted bundles are saved under this prefix.
@@ -33,12 +34,17 @@ const MAX_MATCH_PATTERNS: usize = 20;
 /// Where a recipe came from. It decides how the id is treated.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
-    /// A recipe of the bundled library (official or community), or one about to be shared: the id
-    /// must be `market.` and is kept.
+    /// A recipe about to be shared: the id must be `market.` and is kept. It is held to the
+    /// script policy, as is anything else that did not come from the bundled library.
     Bundled,
     /// A recipe of the official bundled library: the maintainers' own, which may carry `videoMenu`
-    /// rules. Only the bundled loader uses this.
+    /// rules, scripts outside the script policy and the crowd rules. Only the bundled loader uses
+    /// this.
     Official,
+    /// A recipe of the bundled community library, reviewed in a pull request: it may carry
+    /// `videoMenu` rules and scripts outside the script policy, but not the crowd rules. Only the
+    /// bundled loader uses this.
+    Community,
     /// One of our own saved files: the id must already be under `imported.` (written by an
     /// earlier version) or `market.`.
     Stored,
@@ -110,20 +116,49 @@ fn parse_value(value: serde_json::Value, source: Source) -> Result<Recipe> {
         serde_json::from_value(value).map_err(|e| Error::Recipe(e.to_string()))?;
     recipe.origin = Origin::Imported;
     recipe.id = shared_id(source, &recipe.id)?;
-    // Installed copies of official recipes are ones this app wrote from its own bundle.
-    let official = source == Source::Official
-        || (source == Source::Stored && recipe.id.starts_with(super::bundled::OFFICIAL_ID_PREFIX));
-    recipe.validate_with(official)?;
+    recipe.validate_with(trust_of(source, &recipe))?;
     check_shared(&recipe)?;
     Ok(recipe)
+}
+
+/// What the source of a recipe lets it carry. A saved copy of a library recipe is one this app
+/// wrote from its own bundle: an official one by its id, a community one only while the whole
+/// recipe (match patterns, options, rules, hub) is still exactly the bundled one, so a changed or
+/// replaced file falls back to the script policy.
+fn trust_of(source: Source, recipe: &Recipe) -> Trust {
+    match source {
+        Source::Official => Trust::Official,
+        Source::Community => Trust::Community,
+        Source::Bundled => Trust::Untrusted,
+        Source::Stored if recipe.id.starts_with(OFFICIAL_ID_PREFIX) => Trust::Official,
+        Source::Stored => {
+            let reviewed = bundled::find(&recipe.id)
+                .filter(|bundled| bundled.channel == Channel::Community)
+                .is_some_and(|bundled| is_same_recipe(&bundled.recipe, recipe));
+            if reviewed {
+                Trust::Community
+            } else {
+                Trust::Untrusted
+            }
+        }
+    }
+}
+
+fn is_same_recipe(reviewed: &Recipe, saved: &Recipe) -> bool {
+    match (serde_json::to_value(reviewed), serde_json::to_value(saved)) {
+        (Ok(reviewed), Ok(saved)) => reviewed == saved,
+        _ => false,
+    }
 }
 
 fn shared_id(source: Source, id: &str) -> Result<String> {
     let has_prefix = id.starts_with(IMPORTED_PREFIX) || id.starts_with(MARKET_PREFIX);
     let id = match source {
-        Source::Bundled | Source::Official if id.starts_with(MARKET_PREFIX) => id.to_owned(),
+        Source::Bundled | Source::Official | Source::Community if id.starts_with(MARKET_PREFIX) => {
+            id.to_owned()
+        }
         Source::Stored if has_prefix => id.to_owned(),
-        Source::Bundled | Source::Official | Source::Stored => {
+        Source::Bundled | Source::Official | Source::Community | Source::Stored => {
             return Err(Error::Recipe(format!("recipe id {id} is not allowed here")));
         }
     };
@@ -722,5 +757,48 @@ mod tests {
         assert!(parse_shared(official.as_bytes(), Source::Official).is_ok());
         assert!(parse_shared(json.as_bytes(), Source::Bundled).is_err());
         assert!(parse_shared(official.as_bytes(), Source::Stored).is_ok());
+    }
+
+    const CLICKING: &str = "const tab = document.querySelector('[role=tab]'); if (tab) tab.click(); window.location.replace('/following');";
+
+    #[test]
+    fn a_bundled_community_recipe_may_carry_a_script_that_clicks_and_navigates() {
+        let json = script_recipe(CLICKING);
+        assert!(parse_shared(json.as_bytes(), Source::Community).is_ok());
+        assert!(parse_shared(json.as_bytes(), Source::Bundled).is_err());
+    }
+
+    #[test]
+    fn a_bundled_community_recipe_still_keeps_the_script_shape_check() {
+        let json = script_recipe("}); evil(); (function(){");
+        assert!(parse_shared(json.as_bytes(), Source::Community).is_err());
+    }
+
+    #[test]
+    fn a_saved_copy_of_a_recipe_that_is_not_bundled_gets_no_exemption() {
+        let json = script_recipe(CLICKING);
+        assert!(parse_shared(json.as_bytes(), Source::Stored).is_err());
+    }
+
+    #[test]
+    fn a_saved_copy_with_a_changed_match_is_not_the_reviewed_recipe() {
+        let reviewed = parse_shared(script_recipe(CLICKING).as_bytes(), Source::Community).unwrap();
+        assert!(is_same_recipe(&reviewed, &reviewed.clone()));
+        let mut widened = reviewed.clone();
+        widened.matches.push("https://*/*".to_owned());
+        assert!(!is_same_recipe(&reviewed, &widened));
+    }
+
+    #[test]
+    fn only_an_official_recipe_may_ask_a_public_service_about_the_video() {
+        let json = recipe_json("market.calm", "").replace(
+            r#""type": "hide", "option": "shorts",
+                            "target": {"css": ".shelf"}"#,
+            r#""type": "sponsorBlock", "option": "shorts",
+                            "videoId": {"query": "v"}, "categories": ["sponsor"]"#,
+        );
+        assert!(parse_shared(json.as_bytes(), Source::Official).is_ok());
+        assert!(parse_shared(json.as_bytes(), Source::Community).is_err());
+        assert!(parse_shared(json.as_bytes(), Source::Bundled).is_err());
     }
 }
