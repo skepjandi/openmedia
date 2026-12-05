@@ -72,7 +72,7 @@ flowchart LR
 ```
 
 - **Scheduler** (Rust): a table of collectors with `next_due`; runs on foreground and on a timer while open. One collector at a time per host.
-- **Page collectors:** `page.rs::read` polls document readiness and `wait_for`, then evaluates a fixed extractor. It opens a 1×1 hidden SiteView using the active profile's cookie store and closes it on success or failure. The temporary view has no recipe injection, bridge handler, or popup path; collectors therefore read the unmodified page DOM without normal recipe/ad-block effects.
+- **Page collectors:** `page.rs::read` polls document readiness and `wait_for`, then evaluates a fixed extractor. It opens a 1×1 hidden SiteView using the active profile's cookie store and closes it once on success or failure. One deadline (`timeout_ms`) covers the readiness poll, the selector wait and the extraction; each blocking view call runs off the async runtime and is cut off at that deadline. The temporary view has no recipe injection, bridge handler, or popup path, and it loads only https: it opens no windows and, on desktop, grants no permissions and saves no downloads. Android and iOS refuse non-https navigation and create no windows in their native delegates. Collectors therefore read the unmodified page DOM without normal recipe/ad-block effects.
 - **`http` collectors** need no webview and run on every platform from Rust.
 
 ## Widgets

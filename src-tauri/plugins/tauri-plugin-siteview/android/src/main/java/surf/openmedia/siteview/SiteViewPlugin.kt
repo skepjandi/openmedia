@@ -1165,7 +1165,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         view.settings.domStorageEnabled = true
         view.settings.javaScriptCanOpenWindowsAutomatically = false
         view.settings.setSupportMultipleWindows(false)
-        view.webViewClient = WebViewClient()
+        view.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(webView: WebView, request: WebResourceRequest): Boolean =
+                !request.url.scheme.equals("https", ignoreCase = true)
+        }
         view.alpha = 0f
         view.isClickable = false
         backgroundViews[args.session] = view

@@ -369,6 +369,12 @@ fn allows_navigation(url: &Url) -> bool {
     url.as_str() != POPUP_CLOSE_URL && matches!(url.scheme(), "http" | "https" | "about")
 }
 
+/// The hidden collector view loads only https, unlike a site view, which also loads `http` and
+/// `about:` frames. A redirect to another https host is allowed; every other scheme is refused.
+fn allows_background_navigation(url: &Url) -> bool {
+    url.scheme() == "https"
+}
+
 fn scope_contains(scope: &str, host: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     host == scope || host.ends_with(&format!(".{scope}"))
@@ -1878,7 +1884,10 @@ impl<R: Runtime> Siteview<R> {
     }
 
     /// Creates a temporary hidden webview in the supplied profile's store. It has no recipe
-    /// script, bridge, active-session state, or layout entry.
+    /// script, bridge, active-session state, or layout entry. Its profile holds the user's
+    /// cookies, so it keeps the navigation, popup, permission and download guards of a site view
+    /// without the page scripts: it loads only https, opens no windows, grants no permissions
+    /// and saves no downloads.
     pub fn open_background(&self, request: BackgroundRequest) -> Result<String> {
         let session = uuid::Uuid::new_v4().to_string();
         let profile = parse_profile_id(&request.profile)?;
@@ -1896,7 +1905,11 @@ impl<R: Runtime> Siteview<R> {
         }
         let window = self.inner.window()?;
         let label = format!("collector-{session}");
-        let builder = WebviewBuilder::new(&label, WebviewUrl::External(url));
+        let builder = WebviewBuilder::new(&label, WebviewUrl::External(url))
+            .on_navigation(allows_background_navigation)
+            .on_new_window(|_, _| NewWindowResponse::Deny)
+            .on_permission_request(|_, _| PermissionResponse::Deny)
+            .on_download(|_, _| false);
         let builder = platform::configure_profile(builder, &self.inner.profiles_dir()?, profile);
         let view = window.add_child(
             builder,
@@ -1966,6 +1979,19 @@ impl<R: Runtime> Siteview<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_hidden_collector_page_loads_only_https() {
+        let allowed = |url: &str| allows_background_navigation(&Url::parse(url).unwrap());
+        assert!(allowed("https://example.com/prices"));
+        assert!(allowed("https://login.example.org/redirect?next=/prices"));
+        assert!(!allowed("http://example.com/prices"));
+        assert!(!allowed("about:blank"));
+        assert!(!allowed("data:text/html,<p>hi</p>"));
+        assert!(!allowed("blob:https://example.com/0c4f"));
+        assert!(!allowed("mailto:someone@example.com"));
+        assert!(!allowed("openmedia-popup-close://close"));
+    }
 
     #[test]
     fn a_hidden_page_pauses_unless_its_site_plays_on_and_a_shown_one_resumes() {
