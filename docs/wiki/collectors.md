@@ -147,6 +147,14 @@ A **dashboard** is a page made from collector data. It is a data file, not code:
 - A widget bound to a collector that was switched off, deleted or lost shows a clear "open OpenMedia" state, not an old value without an age.
 - **Pro:** widgets bound to library collectors are free; widgets bound to local collectors follow the local-collector Pro rule.
 
+#### Android/iOS snapshot format (`collectors-widget.json`, schema 1)
+
+The app writes a device-private JSON snapshot containing every widget-eligible collector. Its top-level shape is `{ "schema": 1, "generatedAt": 1730000000, "collectors": [...] }`; timestamps are Unix seconds. Each collector has `id`, `name`, `enabled`, `available`, `source` (`{ "kind": "http", "url": "...", "format": "json" }`, `{ "kind": "http", "url": "...", "format": "text" }`, or `{ "kind": "page" }`), `extract` (HTTP `path`/`body` extraction definitions), and `fields`.
+
+Each `fields` entry has `name`, `label`, nullable `unit`, its `parse` definition, `latest` (null or `{ "field", "at", "value" }`), and `history` (up to 30 `{ "at", "value" }` samples, oldest first). `value` is a JSON number or string. Sensitive fields are absent from both `extract` and `fields`; local collectors are absent for non-Pro users. Disabled or unavailable collectors remain represented so a native widget can show the Open OpenMedia state instead of stale data.
+
+On Android this file is in the app-private files directory. The widget's WorkManager job replaces samples in the same file after successful HTTPS extraction; it never sends snapshot contents to a service.
+
 ### Invariant impact
 
 - Invariant 1: the widget's own fetch contacts the same hosts the user already enabled in the app, under the same rules; no new destination.

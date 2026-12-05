@@ -240,7 +240,7 @@
       },
       "parse": {
         "kind": "regex",
-        "pattern": "Price: \\\\$([0-9.]+)",
+        "pattern": "Price: \\$([0-9.]+)",
         "group": 1
       },
       "expected": "12.50"
@@ -253,7 +253,7 @@
       },
       "parse": {
         "kind": "regex",
-        "pattern": "Price: \\\\$([0-9.]+)",
+        "pattern": "Price: \\$([0-9.]+)",
         "group": 1,
         "number": true
       },

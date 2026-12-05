@@ -273,4 +273,53 @@ mod tests {
         assert!(from_page(&collector, &[None]).is_err());
         assert!(from_page(&collector, &[]).is_err());
     }
+
+    #[test]
+    fn shared_extraction_vectors_match() {
+        #[derive(Deserialize)]
+        struct Vector {
+            name: String,
+            body: String,
+            from: Locate,
+            parse: Parse,
+            expected: Option<serde_json::Value>,
+            failure: Option<bool>,
+        }
+        #[derive(Deserialize)]
+        struct Vectors {
+            cases: Vec<Vector>,
+        }
+        let vectors: Vectors = serde_json::from_str(include_str!(
+            "../../../shared/collector-extract-vectors.json"
+        ))
+        .unwrap();
+        for vector in vectors.cases {
+            let value = match vector.from {
+                Locate::Body => parse_value(&vector.body, &vector.parse),
+                Locate::Path { path } => serde_json::from_str::<serde_json::Value>(&vector.body)
+                    .map_err(|_| "invalid JSON".to_owned())
+                    .and_then(|json| {
+                        json_text(&json, &path)
+                            .ok_or_else(|| "path missing".to_owned())
+                            .and_then(|raw| parse_value(&raw, &vector.parse))
+                    }),
+                _ => panic!("unsupported vector source in {}", vector.name),
+            };
+            if vector.failure.unwrap_or(false) {
+                assert!(value.is_err(), "{} should fail", vector.name);
+                continue;
+            }
+            let expected = vector.expected.unwrap();
+            let actual = value.unwrap_or_else(|error| panic!("{}: {error}", vector.name));
+            match (actual, expected) {
+                (Value::Number(actual), expected) => {
+                    assert_eq!(actual, expected.as_f64().unwrap(), "{}", vector.name)
+                }
+                (Value::Text(actual), expected) => {
+                    assert_eq!(actual, expected.as_str().unwrap(), "{}", vector.name)
+                }
+            }
+        }
+    }
+
 }

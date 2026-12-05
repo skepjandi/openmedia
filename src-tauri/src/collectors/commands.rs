@@ -76,6 +76,9 @@ pub async fn run_due(app: &AppHandle) -> Result<Vec<String>> {
         .tick(&NetRuntime { app: app.clone() }, pro, now())
         .await?;
     announce(app, &ran);
+    if !ran.is_empty() {
+        let _ = super::widget_export::refresh(app);
+    }
     Ok(ran)
 }
 
@@ -110,6 +113,7 @@ pub fn collectors_set_enabled(
 ) -> Result<()> {
     collectors.set_enabled(&id, enabled, is_pro(&entitlement), now())?;
     announce(&app, &[id]);
+    let _ = super::widget_export::refresh(&app);
     Ok(())
 }
 
@@ -159,6 +163,9 @@ pub async fn collectors_run(app: AppHandle, id: String) -> Result<()> {
         .run(&id, &NetRuntime { app: app.clone() }, pro, now())
         .await;
     announce(&app, &[id]);
+    if outcome.is_ok() {
+        let _ = super::widget_export::refresh(&app);
+    }
     outcome
 }
 
@@ -197,6 +204,7 @@ pub fn collectors_remove_local(
 ) -> Result<()> {
     collectors.remove_local(&id)?;
     announce(&app, &[id]);
+    let _ = super::widget_export::refresh(&app);
     Ok(())
 }
 
@@ -278,4 +286,12 @@ pub async fn collector_sink_test(
     super::sinks::validate_config(&config)?;
     let runtime = NetRuntime { app };
     collectors.test_sink(&config, &credential, &runtime).await
+}
+
+#[tauri::command]
+pub fn widgets_snapshot(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+) -> Result<String> {
+    super::widget_export::snapshot(&collectors, is_pro(&entitlement))
 }

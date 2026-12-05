@@ -63,6 +63,8 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.util.concurrent.Executors
 
+private data class WidgetSnapshotArgs(val json: String)
+
 internal fun activeAdBlockScriptlet(
     scriptlet: String?,
     enabled: Boolean,
@@ -712,6 +714,21 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             }
             invoke.resolve()
         }
+    }
+
+    @Command
+    fun writeWidgetSnapshot(invoke: Invoke) {
+        runCatching {
+            val args = invoke.parseArgs(WidgetSnapshotArgs::class.java)
+            require(JSONObject(args.json).getInt("schema") == 1)
+            val destination = java.io.File(activity.filesDir, "collectors-widget.json")
+            val temporary = java.io.File(activity.filesDir, "collectors-widget.json.tmp")
+            temporary.writeText(args.json)
+            check(temporary.renameTo(destination))
+            CollectorWidgetProvider.schedule(activity)
+            CollectorWidgetProvider.refresh(activity)
+        }.onSuccess { invoke.resolve() }
+            .onFailure { invoke.reject(it.message ?: "widget snapshot write failed") }
     }
 
     /**

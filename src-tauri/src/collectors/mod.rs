@@ -16,6 +16,7 @@ pub mod schema;
 mod sinks;
 mod store;
 mod widget;
+pub mod widget_export;
 
 use std::collections::HashMap;
 use std::future::Future;
