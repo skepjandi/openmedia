@@ -36,15 +36,15 @@
     ],
     "iOS": {
       "minimumSystemVersion": "17.0",
-      "bundleVersion": "1043"
+      "bundleVersion": "1045"
     },
     "macOS": {
       "minimumSystemVersion": "14.0",
-      "bundleVersion": "1043"
+      "bundleVersion": "1045"
     },
     "android": {
       "minSdkVersion": 24,
-      "versionCode": 1043
+      "versionCode": 1045
     },
     "windows": {
       "nsis": {
