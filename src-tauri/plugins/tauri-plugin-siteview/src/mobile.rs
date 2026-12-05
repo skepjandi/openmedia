@@ -44,7 +44,11 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         }
         Ok(())
     });
-    Ok(Siteview { handle, events, sessions })
+    Ok(Siteview {
+        handle,
+        events,
+        sessions,
+    })
 }
 
 fn dispatch_event<R: Runtime>(
@@ -60,7 +64,12 @@ fn dispatch_event<R: Runtime>(
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         match &event {
-            SiteViewEvent::State { session, url, title, .. } => {
+            SiteViewEvent::State {
+                session,
+                url,
+                title,
+                ..
+            } => {
                 if let Some(info) = cache.get_mut(session) {
                     if let Some(url) = url {
                         info.url = url.clone();
@@ -147,7 +156,6 @@ impl<R: Runtime> Siteview<R> {
         Ok(())
     }
 
-
     pub fn list_sessions(&self) -> Vec<SessionInfo> {
         let mut result: Vec<_> = self
             .sessions
@@ -192,18 +200,12 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn close_background(&self, session: &str) -> Result<()> {
         parse_session_id(session)?;
-        self.run(
-            "closeBackground",
-            serde_json::json!({ "session": session }),
-        )
+        self.run("closeBackground", serde_json::json!({ "session": session }))
     }
 
     pub fn activate(&self, request: SessionRequest) -> Result<()> {
         let id = request.session;
-        self.run::<()>(
-            "activate",
-            serde_json::json!({ "session": id }),
-        )?;
+        self.run::<()>("activate", serde_json::json!({ "session": id }))?;
         let mut sessions = self
             .sessions
             .lock()
@@ -216,10 +218,7 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn close(&self, request: SessionRequest) -> Result<()> {
         let id = request.session;
-        self.run::<()>(
-            "close",
-            serde_json::json!({ "session": id }),
-        )?;
+        self.run::<()>("close", serde_json::json!({ "session": id }))?;
         self.sessions
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
