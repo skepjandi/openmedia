@@ -1360,6 +1360,7 @@ pub struct DashboardProposalResult {
     preview: crate::ai::dashboard_authoring::DashboardPreview,
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn create_dashboard_proposal(
     library: &Library,
     secrets: &Secrets,
@@ -1445,6 +1446,7 @@ async fn create_dashboard_proposal(
     Ok(DashboardProposalResult { id, preview })
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn dashboard_propose(
     library: State<'_, Library>,
@@ -1470,6 +1472,7 @@ pub async fn dashboard_propose(
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn dashboard_repair(
     library: State<'_, Library>,
