@@ -105,25 +105,3 @@ pub async fn collectors_share_start(
     .await?;
     Ok(StartedShare { id })
 }
-
-#[tauri::command]
-pub fn dashboards_share_preview(
-    collectors: State<'_, crate::collectors::Collectors>,
-    dashboard_id: String,
-) -> Result<String> {
-    super::dashboard_share_preview(&collectors, &dashboard_id)
-}
-
-#[tauri::command]
-pub async fn dashboards_share_start(
-    app: AppHandle,
-    shares: State<'_, Shares>,
-    secrets: State<'_, Secrets>,
-    dashboard_json: String,
-) -> Result<StartedShare> {
-    let id = super::start_dashboard(&shares, secrets.0.as_ref(), &dashboard_json, |url| {
-        open_in_browser(&app, url)
-    })
-    .await?;
-    Ok(StartedShare { id })
-}

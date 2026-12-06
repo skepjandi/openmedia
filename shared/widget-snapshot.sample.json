@@ -1,0 +1,153 @@
+{
+  "schema": 2,
+  "generatedAt": 1790000000,
+  "default": { "collectorId": "market.official.nanotek-lk", "widgetId": "drops" },
+  "widgets": [
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek price tracker",
+      "widgetId": "summary",
+      "name": "Store summary",
+      "template": "metrics",
+      "status": "ok",
+      "updatedAt": 1789990000,
+      "nextRunAt": 1790076400,
+      "headline": null,
+      "spark": null,
+      "tiles": [
+        {
+          "label": "Products",
+          "value": "2,022",
+          "unit": null,
+          "delta": { "text": "+3", "tone": "neutral" }
+        },
+        {
+          "label": "In stock",
+          "value": "1,410",
+          "unit": null,
+          "delta": { "text": "-12", "tone": "bad" }
+        },
+        {
+          "label": "Average price",
+          "value": "68,400",
+          "unit": "LKR",
+          "delta": { "text": "-0.8%", "tone": "good" }
+        }
+      ],
+      "rows": null
+    },
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek price tracker",
+      "widgetId": "drops",
+      "name": "Biggest price drops",
+      "template": "list",
+      "status": "ok",
+      "updatedAt": 1789990000,
+      "nextRunAt": 1790076400,
+      "headline": null,
+      "spark": null,
+      "tiles": null,
+      "rows": [
+        {
+          "title": "ASUS Dual GeForce RTX 5060 8GB OC GDDR7",
+          "subtitle": "Graphics Card",
+          "value": "199,000 LKR",
+          "delta": { "text": "-6.1%", "tone": "good" }
+        },
+        {
+          "title": "LENOVO 120 WIRED USB MOUSE",
+          "subtitle": "Keyboard,Mouse & Gamepad (Controller)",
+          "value": "1,400 LKR",
+          "delta": { "text": "-6.7%", "tone": "good" }
+        },
+        {
+          "title": "Logitech DRIVING FORCE SHIFTER",
+          "subtitle": null,
+          "value": "21,500 LKR",
+          "delta": { "text": "-27.1%", "tone": "good" }
+        }
+      ]
+    },
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek price tracker",
+      "widgetId": "avg",
+      "name": "Average price",
+      "template": "spark",
+      "status": "stale",
+      "updatedAt": 1789000000,
+      "nextRunAt": 1790076400,
+      "headline": {
+        "label": "Average price",
+        "value": "68,400",
+        "unit": "LKR",
+        "delta": { "text": "-0.8%", "tone": "good" }
+      },
+      "spark": [69100, 69000, 68950, 68700, 68650, 68400],
+      "tiles": null,
+      "rows": null
+    },
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek price tracker",
+      "widgetId": "stock",
+      "name": "In stock now",
+      "template": "stat",
+      "status": "ok",
+      "updatedAt": 1789990000,
+      "nextRunAt": null,
+      "headline": {
+        "label": "In stock",
+        "value": "1,410",
+        "unit": null,
+        "delta": { "text": "-12", "tone": "bad" }
+      },
+      "spark": null,
+      "tiles": null,
+      "rows": null
+    },
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek price tracker",
+      "widgetId": "watch",
+      "name": "My watchlist",
+      "template": "watchlist",
+      "status": "empty",
+      "updatedAt": 1789990000,
+      "nextRunAt": 1790076400,
+      "headline": null,
+      "spark": null,
+      "tiles": null,
+      "rows": []
+    },
+    {
+      "collectorId": "market.example.crypto",
+      "collectorName": "Crypto board",
+      "widgetId": "btc",
+      "name": "Bitcoin",
+      "template": "stat",
+      "status": "off",
+      "updatedAt": null,
+      "nextRunAt": null,
+      "headline": null,
+      "spark": null,
+      "tiles": null,
+      "rows": null
+    },
+    {
+      "collectorId": "local.jobs",
+      "collectorName": "Job board",
+      "widgetId": "new",
+      "name": "New postings",
+      "template": "list",
+      "status": "error",
+      "updatedAt": 1789000000,
+      "nextRunAt": null,
+      "headline": null,
+      "spark": null,
+      "tiles": null,
+      "rows": null
+    }
+  ]
+}

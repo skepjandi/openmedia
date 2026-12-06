@@ -16,7 +16,7 @@ use crate::error::{Error, Result};
 
 const MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
 /// A tool answer is cut to this many characters before it goes back to the provider.
-const MAX_TOOL_RESULT_CHARS: usize = 8 * 1024;
+const MAX_TOOL_RESULT_CHARS: usize = 20 * 1024;
 /// The most tool calls one answer may ask for.
 pub(super) const MAX_TOOL_CALLS: usize = 32;
 /// Providers take tool names of letters, digits, `_` and `-` only.

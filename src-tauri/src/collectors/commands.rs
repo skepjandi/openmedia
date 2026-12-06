@@ -1,47 +1,82 @@
 //! The shell's commands for collectors. Shell-only: no capability gives a site view any of them.
 
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
+use uuid::Uuid;
 
+use super::dashboard::{self, Ctx, DashboardPage, ItemDetail, PanelOut, TableCtx};
+use super::engine::Progress;
+use super::preview::Previews;
 use super::schema::Collector;
+use super::sinks::Transport;
 use super::{
-    Collectors, Item, OutboxRow, Runtime, Sample, SinkConfig, SinkState, fetch, now,
-    sinks::Transport,
+    Collectors, ExportFormat, ExportScope, Fetched, Item, OutboxRow, RunReport, Runtime,
+    SinkConfig, SinkState, fetch, now, render, widgets,
 };
 use crate::entitlement::Entitlement;
-use crate::error::Result;
+use crate::error::{Error, Result};
 
 pub const CHANGED_EVENT: &str = "collectors:changed";
+pub const PROGRESS_EVENT: &str = "collectors:progress";
 
 fn is_pro(entitlement: &Entitlement) -> bool {
     entitlement.require_pro().is_ok()
 }
 
-/// The production runtime: `http` collectors read from Rust, `page` collectors through the
-/// siteview plugin.
+/// The production runtime: pages are fetched from Rust, rendered ones through the siteview plugin.
 pub struct NetRuntime {
     pub app: AppHandle,
 }
 
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ProgressEvent<'a> {
+    id: &'a str,
+    requests: u32,
+    max_requests: u32,
+    records: u32,
+}
+
 impl Runtime for NetRuntime {
-    fn http(&self, url: &str) -> impl Future<Output = Result<String>> + Send {
-        let url = url.to_owned();
+    fn get(&self, url: &url::Url) -> impl Future<Output = Result<Fetched>> + Send {
+        let url = url.clone();
         async move { fetch::get(&url).await }
     }
 
-    fn page(
+    fn render(
         &self,
-        collector: &Collector,
-    ) -> impl Future<Output = Result<Vec<Option<String>>>> + Send {
+        url: &url::Url,
+        wait_for: Option<&str>,
+        timeout_ms: u32,
+    ) -> impl Future<Output = Result<Fetched>> + Send {
         let app = self.app.clone();
-        let collector = collector.clone();
-        async move { super::page::read(&app, &collector).await }
+        let url = url.clone();
+        let wait_for = wait_for.map(str::to_owned);
+        async move { render::render(&app, &url, wait_for.as_deref(), timeout_ms).await }
     }
-    async fn sink_secret(&self, id: uuid::Uuid) -> Result<zeroize::Zeroizing<String>> {
+
+    fn pause(&self, delay: std::time::Duration) -> impl Future<Output = ()> + Send {
+        tokio::time::sleep(delay)
+    }
+
+    fn progress(&self, collector_id: &str, progress: Progress) {
+        let _ = self.app.emit(
+            PROGRESS_EVENT,
+            ProgressEvent {
+                id: collector_id,
+                requests: progress.requests,
+                max_requests: progress.max_requests,
+                records: progress.records,
+            },
+        );
+    }
+
+    async fn sink_secret(&self, id: Uuid) -> Result<zeroize::Zeroizing<String>> {
         self.app
             .state::<crate::commands::Secrets>()
             .0
             .get(id)?
-            .ok_or_else(|| crate::error::Error::Collector("sink credential is missing".into()))
+            .ok_or_else(|| Error::Collector("sink credential is missing".into()))
     }
 
     async fn sink_send(&self, sink: &SinkState, rows: &[OutboxRow], secret: &str) -> Result<()> {
@@ -69,15 +104,42 @@ fn announce(app: &AppHandle, ids: &[String]) {
     }
 }
 
+/// Rewrites the file the home-screen widgets read. Only phones have widgets.
+pub fn refresh_widgets(app: &AppHandle) {
+    #[cfg(mobile)]
+    {
+        use tauri_plugin_siteview::SiteviewExt;
+        let pro = is_pro(&app.state::<Entitlement>());
+        let collectors = app.state::<Collectors>();
+        if let Ok(snapshot) = collectors.widget_snapshot(pro, now())
+            && let Ok(json) = serde_json::to_string(&snapshot)
+        {
+            let _ = app.siteview().write_widget_snapshot(json);
+        }
+    }
+    #[cfg(not(mobile))]
+    let _ = app;
+}
+
+/// Everything that follows a change to collector data: tell the shell, redraw widgets, send the
+/// queued rows to the user's sinks.
+async fn after_change(app: &AppHandle, ids: &[String]) {
+    announce(app, ids);
+    refresh_widgets(app);
+    let _ = app
+        .state::<Collectors>()
+        .deliver_sinks(&NetRuntime { app: app.clone() })
+        .await;
+}
+
 pub async fn run_due(app: &AppHandle) -> Result<Vec<String>> {
     let collectors = app.state::<Collectors>();
     let pro = is_pro(&app.state::<Entitlement>());
     let ran = collectors
-        .tick(&NetRuntime { app: app.clone() }, pro, now())
+        .run_due(&NetRuntime { app: app.clone() }, pro)
         .await?;
-    announce(app, &ran);
     if !ran.is_empty() {
-        let _ = super::widget_export::refresh(app);
+        after_change(app, &ran).await;
     }
     Ok(ran)
 }
@@ -96,68 +158,38 @@ pub fn start(app: &AppHandle) {
 }
 
 #[tauri::command]
-pub fn dashboards_list(
-    collectors: State<'_, Collectors>,
-) -> Result<Vec<super::dashboard::LibraryItem>> {
-    super::dashboard::list(&collectors)
-}
-
-#[tauri::command]
-pub fn dashboard_render(
-    collectors: State<'_, Collectors>,
-    id: String,
-) -> Result<super::dashboard::RenderResult> {
-    super::dashboard::render(&collectors, &id, now())
-}
-
-#[tauri::command]
-pub fn dashboard_get(
-    collectors: State<'_, Collectors>,
-    id: String,
-) -> Result<super::dashboard::schema::Dashboard> {
-    super::dashboard::get(&collectors, &id)
-}
-
-#[tauri::command]
-pub fn dashboard_preview(
-    collectors: State<'_, Collectors>,
-    draft: super::dashboard::schema::Dashboard,
-) -> super::dashboard::PreviewResult {
-    super::dashboard::preview(&collectors, draft, now())
-}
-#[tauri::command]
-pub fn dashboard_save_local(
-    collectors: State<'_, Collectors>,
-    entitlement: State<'_, Entitlement>,
-    dashboard: super::dashboard::schema::Dashboard,
-) -> Result<()> {
-    super::dashboard::save_local(&collectors, dashboard, is_pro(&entitlement))
-}
-
-#[tauri::command]
-pub fn dashboard_delete_local(collectors: State<'_, Collectors>, id: String) -> Result<()> {
-    super::dashboard::delete_local(&collectors, &id)
-}
-
-#[tauri::command]
-pub fn dashboard_duplicate(
-    collectors: State<'_, Collectors>,
-    entitlement: State<'_, Entitlement>,
-    id: String,
-) -> Result<super::dashboard::schema::Dashboard> {
-    super::dashboard::duplicate(&collectors, &id, is_pro(&entitlement))
-}
-
-#[tauri::command]
 pub fn collectors_list(
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,
 ) -> Result<Vec<Item>> {
-    collectors.items(is_pro(&entitlement))
+    collectors.items(is_pro(&entitlement), now())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectorDetail {
+    definition: Collector,
+    item: Item,
 }
 
 #[tauri::command]
-pub fn collectors_set_enabled(
+pub fn collector_get(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<CollectorDetail> {
+    let pro = is_pro(&entitlement);
+    let entry = collectors
+        .entry(&id)?
+        .ok_or_else(|| Error::Collector("no such collector".into()))?;
+    Ok(CollectorDetail {
+        item: collectors.item_for(&id, pro, now())?,
+        definition: entry.collector,
+    })
+}
+
+#[tauri::command]
+pub async fn collector_set_enabled(
     app: AppHandle,
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,
@@ -165,61 +197,44 @@ pub fn collectors_set_enabled(
     enabled: bool,
 ) -> Result<()> {
     collectors.set_enabled(&id, enabled, is_pro(&entitlement), now())?;
-    announce(&app, &[id]);
-    let _ = super::widget_export::refresh(&app);
-    Ok(())
-}
-
-#[tauri::command]
-pub fn collectors_set_show_on_page(
-    app: AppHandle,
-    collectors: State<'_, Collectors>,
-    id: String,
-    show: bool,
-) -> Result<()> {
-    collectors.set_show_on_page(&id, show)?;
-    announce(&app, &[id]);
-    Ok(())
-}
-
-#[tauri::command]
-pub fn collectors_widget_ack_host(
-    app: AppHandle,
-    collectors: State<'_, Collectors>,
-    id: String,
-    host: String,
-    ack: bool,
-) -> Result<()> {
-    collectors.set_widget_ack_host(&id, &host, ack)?;
-    announce(&app, &[id]);
-    Ok(())
-}
-
-#[tauri::command]
-pub fn collectors_resume(
-    app: AppHandle,
-    collectors: State<'_, Collectors>,
-    id: String,
-) -> Result<()> {
-    collectors.resume(&id, now())?;
-    announce(&app, &[id]);
-    Ok(())
-}
-
-/// Runs one collector now and reports the outcome: a failed run is an error with its reason, and
-/// is also recorded against the collector.
-#[tauri::command]
-pub async fn collectors_run(app: AppHandle, id: String) -> Result<()> {
-    let collectors = app.state::<Collectors>();
-    let pro = is_pro(&app.state::<Entitlement>());
-    let outcome = collectors
-        .run(&id, &NetRuntime { app: app.clone() }, pro, now())
-        .await;
-    announce(&app, &[id]);
-    if outcome.is_ok() {
-        let _ = super::widget_export::refresh(&app);
+    announce(&app, std::slice::from_ref(&id));
+    refresh_widgets(&app);
+    if enabled {
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            let _ = run_due(&app).await;
+        });
     }
-    outcome
+    Ok(())
+}
+
+#[tauri::command]
+pub fn collector_set_interval(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+    minutes: u32,
+) -> Result<()> {
+    collectors.set_interval(&id, minutes, is_pro(&entitlement), now())?;
+    announce(&app, std::slice::from_ref(&id));
+    Ok(())
+}
+
+/// Runs one collector now and reports the outcome: a failed run is an error with its reason, and is
+/// also recorded against the collector.
+#[tauri::command]
+pub async fn collector_run(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<RunReport> {
+    let result = collectors
+        .run(&NetRuntime { app: app.clone() }, &id, is_pro(&entitlement))
+        .await;
+    after_change(&app, std::slice::from_ref(&id)).await;
+    result
 }
 
 /// Called when the shell comes to the foreground.
@@ -229,50 +244,183 @@ pub async fn collectors_tick(app: AppHandle) -> Result<Vec<String>> {
 }
 
 #[tauri::command]
-pub fn collectors_history(
-    collectors: State<'_, Collectors>,
-    id: String,
-    field: String,
-    limit: u32,
-) -> Result<Vec<Sample>> {
-    collectors.history(&id, &field, limit)
-}
-
-#[tauri::command]
-pub fn collectors_clear_history(
+pub fn collector_resume(
     app: AppHandle,
     collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
     id: String,
 ) -> Result<()> {
-    collectors.clear_history(&id)?;
-    announce(&app, &[id]);
+    collectors.resume(&id, is_pro(&entitlement), now())?;
+    announce(&app, std::slice::from_ref(&id));
     Ok(())
 }
 
 #[tauri::command]
-pub fn collectors_remove_local(
+pub fn collector_clear_data(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<()> {
+    collectors.clear_data(&id, is_pro(&entitlement))?;
+    announce(&app, std::slice::from_ref(&id));
+    refresh_widgets(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn collector_remove(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    secrets: State<'_, crate::commands::Secrets>,
+    id: String,
+) -> Result<()> {
+    for secret in collectors.remove_local(&id)? {
+        secrets.0.delete(secret)?;
+    }
+    announce(&app, std::slice::from_ref(&id));
+    refresh_widgets(&app);
+    Ok(())
+}
+
+#[derive(Serialize)]
+pub struct Forked {
+    id: String,
+}
+
+#[tauri::command]
+pub fn collector_fork(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<Forked> {
+    let new_id = collectors.fork(&id, is_pro(&entitlement))?;
+    announce(&app, &[id, new_id.clone()]);
+    Ok(Forked { id: new_id })
+}
+
+/// Where a dashboard reads its data: a collector, or a proposal's throwaway test data.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Target {
+    Collector { id: String },
+    Proposal { id: Uuid },
+}
+
+#[tauri::command]
+pub fn dashboard_page(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    previews: State<'_, Previews>,
+    target: Target,
+    page_id: Option<String>,
+) -> Result<DashboardPage> {
+    match target {
+        Target::Collector { id } => {
+            collectors.dashboard_page(&id, page_id.as_deref(), is_pro(&entitlement), now())
+        }
+        Target::Proposal { id } => {
+            let preview = previews
+                .get(id)
+                .ok_or_else(|| Error::Collector("that proposal expired".into()))?;
+            dashboard::page(
+                &Ctx {
+                    store: &preview.store,
+                    collector: &preview.collector,
+                    state: &preview.state,
+                    now: now(),
+                },
+                page_id.as_deref(),
+            )
+        }
+    }
+}
+
+#[tauri::command]
+pub fn dashboard_panel(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    previews: State<'_, Previews>,
+    target: Target,
+    panel_id: String,
+    ctx: Option<TableCtx>,
+) -> Result<PanelOut> {
+    let table = ctx.unwrap_or_default();
+    match target {
+        Target::Collector { id } => {
+            collectors.dashboard_panel(&id, &panel_id, &table, is_pro(&entitlement), now())
+        }
+        Target::Proposal { id } => {
+            let preview = previews
+                .get(id)
+                .ok_or_else(|| Error::Collector("that proposal expired".into()))?;
+            dashboard::panel(
+                &Ctx {
+                    store: &preview.store,
+                    collector: &preview.collector,
+                    state: &preview.state,
+                    now: now(),
+                },
+                &panel_id,
+                &table,
+            )
+        }
+    }
+}
+
+#[tauri::command]
+pub fn item_detail(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    previews: State<'_, Previews>,
+    target: Target,
+    key: String,
+) -> Result<ItemDetail> {
+    match target {
+        Target::Collector { id } => collectors.item_detail(&id, &key, is_pro(&entitlement), now()),
+        Target::Proposal { id } => {
+            let preview = previews
+                .get(id)
+                .ok_or_else(|| Error::Collector("that proposal expired".into()))?;
+            dashboard::item_detail(
+                &Ctx {
+                    store: &preview.store,
+                    collector: &preview.collector,
+                    state: &preview.state,
+                    now: now(),
+                },
+                &key,
+            )
+        }
+    }
+}
+
+#[tauri::command]
+pub fn item_watch(
     app: AppHandle,
     collectors: State<'_, Collectors>,
     id: String,
+    key: String,
+    watched: bool,
 ) -> Result<()> {
-    collectors.remove_local(&id)?;
-    announce(&app, &[id]);
-    let _ = super::widget_export::refresh(&app);
+    collectors.set_watched(&id, &key, watched, now())?;
+    announce(&app, std::slice::from_ref(&id));
+    refresh_widgets(&app);
     Ok(())
 }
 
 /// Returns a Pro export as text for the shell to save or share.
 #[tauri::command]
-pub fn collectors_export(
+pub fn collector_export(
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,
     id: String,
-    format: String,
+    scope: ExportScope,
+    format: ExportFormat,
     include_sensitive: bool,
 ) -> Result<String> {
-    entitlement.require_pro()?;
-    let rows = collectors.rows_without_sensitive(&id, include_sensitive)?;
-    super::outputs::export(&rows, &format)
+    collectors.export(&id, scope, format, include_sensitive, is_pro(&entitlement))
 }
 
 #[tauri::command]
@@ -295,14 +443,13 @@ pub fn collector_sink_save(
     entitlement.require_pro()?;
     #[cfg(any(target_os = "ios", target_os = "android"))]
     if config.kind != super::store::SinkKind::Http {
-        return Err(crate::error::Error::Collector(
+        return Err(Error::Collector(
             "database sinks are unavailable on mobile".into(),
         ));
     }
-    collectors.validate_sink_config(&config)?;
     let secret_id = collectors
         .sink_secret(config.id)?
-        .unwrap_or_else(super::sinks::new_secret_id);
+        .unwrap_or_else(super::new_secret_id);
     secrets.0.set(secret_id, &credential)?;
     collectors.save_sink(&config, secret_id)
 }
@@ -312,7 +459,7 @@ pub fn collector_sink_delete(
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,
     secrets: State<'_, crate::commands::Secrets>,
-    id: uuid::Uuid,
+    id: Uuid,
 ) -> Result<()> {
     entitlement.require_pro()?;
     if let Some(secret_id) = collectors.delete_sink(id)? {
@@ -332,19 +479,71 @@ pub async fn collector_sink_test(
     entitlement.require_pro()?;
     #[cfg(any(target_os = "ios", target_os = "android"))]
     if config.kind != super::store::SinkKind::Http {
-        return Err(crate::error::Error::Collector(
+        return Err(Error::Collector(
             "database sinks are unavailable on mobile".into(),
         ));
     }
-    super::sinks::validate_config(&config)?;
-    let runtime = NetRuntime { app };
-    collectors.test_sink(&config, &credential, &runtime).await
+    collectors
+        .test_sink(&config, &credential, &NetRuntime { app })
+        .await
 }
 
 #[tauri::command]
-pub fn widgets_snapshot(
+pub fn widgets_list(
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,
-) -> Result<String> {
-    super::widget_export::snapshot(&collectors, is_pro(&entitlement))
+) -> Result<widgets::Snapshot> {
+    collectors.widget_snapshot(is_pro(&entitlement), now())
+}
+
+#[tauri::command]
+pub fn widgets_set_default(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    collector_id: String,
+    widget_id: String,
+) -> Result<()> {
+    collectors.set_default_widget(&collector_id, &widget_id, is_pro(&entitlement))?;
+    refresh_widgets(&app);
+    Ok(())
+}
+
+/// Asks the launcher to pin one widget to the home screen. Only Android can; elsewhere the shell
+/// shows the platform's own steps.
+#[tauri::command]
+pub fn widgets_pin(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    collector_id: String,
+    widget_id: String,
+) -> Result<()> {
+    let entry = collectors
+        .entry(&collector_id)?
+        .filter(|entry| entry.available(is_pro(&entitlement)))
+        .ok_or_else(|| Error::Collector("no such collector".into()))?;
+    if !entry
+        .collector
+        .widgets
+        .iter()
+        .any(|widget| widget.id == widget_id)
+    {
+        return Err(Error::Collector("no such widget".into()));
+    }
+    refresh_widgets(&app);
+    pin_widget(&app, &collector_id, &widget_id)
+}
+
+#[cfg(target_os = "android")]
+fn pin_widget(app: &AppHandle, collector_id: &str, widget_id: &str) -> Result<()> {
+    use tauri_plugin_siteview::SiteviewExt;
+    app.siteview()
+        .pin_collector_widget(collector_id.to_owned(), widget_id.to_owned())
+        .map_err(|_| Error::Collector("unsupported".into()))
+}
+
+#[cfg(not(target_os = "android"))]
+fn pin_widget(_app: &AppHandle, _collector_id: &str, _widget_id: &str) -> Result<()> {
+    Err(Error::Collector("unsupported".into()))
 }

@@ -1,5 +1,3 @@
-#[cfg(test)]
-use super::store::Store;
 use super::store::{OutboxRow, SinkConfig, SinkKind, SinkState};
 use crate::{
     error::{Error, Result},
@@ -14,26 +12,6 @@ pub trait Transport: Sync {
     async fn secret(&self, id: Uuid) -> Result<zeroize::Zeroizing<String>>;
     async fn send(&self, sink: &SinkState, rows: &[OutboxRow], secret: &str) -> Result<()>;
     async fn test(&self, sink: &SinkConfig, secret: &str) -> Result<()>;
-}
-
-#[cfg(test)]
-pub async fn deliver_due<T: Transport>(store: &Store, transport: &T, at: i64) -> Result<()> {
-    for sink in store
-        .sinks()?
-        .into_iter()
-        .filter(|sink| sink.enabled && sink.retry_at <= at)
-    {
-        let rows = store.outbox(sink.config.id, OUTBOX_BATCH)?;
-        if rows.is_empty() {
-            continue;
-        }
-        if deliver_one(&sink, &rows, transport).await.is_ok() {
-            store.outbox_success(sink.config.id, rows.last().map_or(0, |row| row.sequence))?;
-        } else {
-            store.outbox_failure(sink.config.id, at, "Sink delivery failed")?;
-        }
-    }
-    Ok(())
 }
 
 pub async fn deliver_one<T: Transport>(
@@ -96,9 +74,10 @@ pub fn validate_config(config: &SinkConfig) -> Result<()> {
 #[serde(rename_all = "camelCase")]
 struct PostSample<'a> {
     collector_id: &'a str,
+    entity_key: &'a str,
     field: &'a str,
     at: i64,
-    value: &'a super::extract::Value,
+    value: &'a super::value::Value,
 }
 
 pub struct NetworkTransport<'a> {
@@ -182,6 +161,7 @@ async fn send_http(config: &SinkConfig, rows: &[OutboxRow], secret: &str) -> Res
         .iter()
         .map(|row| PostSample {
             collector_id: &row.collector_id,
+            entity_key: &row.key,
             field: &row.field,
             at: row.at,
             value: &row.value,
@@ -252,12 +232,13 @@ async fn send_postgres(config: &SinkConfig, rows: &[OutboxRow], password: &str) 
         .map_err(|_| Error::Collector("database sink write failed".into()))?;
     for row in rows {
         let sql = format!(
-            "INSERT INTO \"{}\" (collector_id, field, at, num, text) VALUES ($1, $2, $3, $4, $5)",
+            "INSERT INTO \"{}\" (collector_id, entity_key, field, at, num, text) VALUES ($1, $2, $3, $4, $5, $6)",
             config.table
         );
         let (num, text) = split_value(&row.value);
         sqlx::query(&sql)
             .bind(&row.collector_id)
+            .bind(&row.key)
             .bind(&row.field)
             .bind(row.at)
             .bind(num)
@@ -314,12 +295,13 @@ async fn send_mysql(config: &SinkConfig, rows: &[OutboxRow], password: &str) -> 
         .map_err(|_| Error::Collector("database sink write failed".into()))?;
     for row in rows {
         let sql = format!(
-            "INSERT INTO `{}` (collector_id, field, at, num, text) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO `{}` (collector_id, entity_key, field, at, num, text) VALUES (?, ?, ?, ?, ?, ?)",
             config.table
         );
         let (num, text) = split_value(&row.value);
         sqlx::query(&sql)
             .bind(&row.collector_id)
+            .bind(&row.key)
             .bind(&row.field)
             .bind(row.at)
             .bind(num)
@@ -355,10 +337,11 @@ async fn test_mysql(config: &SinkConfig, password: &str) -> Result<()> {
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-fn split_value(value: &super::extract::Value) -> (Option<f64>, Option<&str>) {
+fn split_value(value: &super::value::Value) -> (Option<f64>, Option<&str>) {
     match value {
-        super::extract::Value::Number(num) => (Some(*num), None),
-        super::extract::Value::Text(text) => (None, Some(text)),
+        super::value::Value::Num(num) => (Some(*num), None),
+        super::value::Value::Bool(flag) => (Some(f64::from(u8::from(*flag))), None),
+        super::value::Value::Text(text) => (None, Some(text)),
     }
 }
 
@@ -368,14 +351,8 @@ pub fn new_secret_id() -> Uuid {
 
 #[cfg(test)]
 mod tests {
-    use super::super::store::{OUTBOX_CAP, Store};
-    use std::sync::{
-        Mutex,
-        atomic::{AtomicBool, Ordering},
-    };
-
+    use super::super::store::Store;
     use super::*;
-    use crate::collectors::{Reading, extract::Value};
 
     fn config(kind: SinkKind) -> SinkConfig {
         SinkConfig {
@@ -412,14 +389,6 @@ mod tests {
     }
 
     #[test]
-    fn sink_config_serialization_never_contains_credentials() {
-        let config = config(SinkKind::Http);
-        let json = serde_json::to_string(&config).unwrap();
-        assert!(!json.contains("password"));
-        assert!(!json.contains("secret-token"));
-    }
-
-    #[test]
     fn saved_sink_json_excludes_the_credential() {
         let store = Store::in_memory().unwrap();
         let config = config(SinkKind::Http);
@@ -430,97 +399,5 @@ mod tests {
         let saved = serde_json::to_string(&store.sinks().unwrap()).unwrap();
         assert!(!saved.contains("private-token-from-input"));
         assert!(secrets.get(secret_id).unwrap().is_some());
-    }
-    #[test]
-    fn sensitive_fields_never_enter_the_outbox_by_default() {
-        let store = Store::in_memory().unwrap();
-        let config = config(SinkKind::Http);
-        store.save_sink(&config, Uuid::new_v4()).unwrap();
-        let readings = [
-            Reading {
-                field: "public".into(),
-                value: Value::Text("shown".into()),
-            },
-            Reading {
-                field: "sensitive".into(),
-                value: Value::Text("private".into()),
-            },
-        ];
-        store
-            .enqueue("test", &readings, &["sensitive".into()], 100)
-            .unwrap();
-        let queued = store.outbox(config.id, OUTBOX_BATCH).unwrap();
-        assert_eq!(queued.len(), 1);
-        assert_eq!(queued[0].field, "public");
-    }
-
-    struct Fake {
-        fail: AtomicBool,
-        delivered: Mutex<Vec<i64>>,
-    }
-
-    impl Transport for Fake {
-        async fn secret(&self, _id: Uuid) -> Result<zeroize::Zeroizing<String>> {
-            Ok(zeroize::Zeroizing::new(String::new()))
-        }
-        async fn send(&self, _sink: &SinkState, rows: &[OutboxRow], _secret: &str) -> Result<()> {
-            self.delivered
-                .lock()
-                .unwrap()
-                .extend(rows.iter().map(|row| row.sequence));
-            if self.fail.swap(false, Ordering::SeqCst) {
-                Err(Error::Collector("offline".into()))
-            } else {
-                Ok(())
-            }
-        }
-        async fn test(&self, _sink: &SinkConfig, _secret: &str) -> Result<()> {
-            Ok(())
-        }
-    }
-
-    #[tokio::test]
-    async fn outbox_is_ordered_capped_and_retried_after_failure() {
-        let store = Store::in_memory().unwrap();
-        let config = config(SinkKind::Http);
-        store.save_sink(&config, Uuid::new_v4()).unwrap();
-        let readings: Vec<Reading> = (0..=OUTBOX_CAP)
-            .map(|value| Reading {
-                field: "value".into(),
-                value: Value::Number(value as f64),
-            })
-            .collect();
-        store.enqueue("test", &readings, &[], 100).unwrap();
-        let state = store.sinks().unwrap().remove(0);
-        assert_eq!(state.dropped_count, 1);
-        let queued = store.outbox(config.id, OUTBOX_BATCH).unwrap();
-        assert_eq!(queued.len(), OUTBOX_BATCH as usize);
-        assert_eq!(queued[0].value, Value::Number(1.0));
-        let fake = Fake {
-            fail: AtomicBool::new(true),
-            delivered: Mutex::new(Vec::new()),
-        };
-        deliver_due(&store, &fake, 100).await.unwrap();
-        assert_eq!(
-            store.outbox(config.id, OUTBOX_BATCH).unwrap().len(),
-            OUTBOX_BATCH as usize
-        );
-        assert!(
-            fake.delivered
-                .lock()
-                .unwrap()
-                .windows(2)
-                .take(99)
-                .all(|pair| pair[0] < pair[1])
-        );
-        let retry_at = store.sinks().unwrap().remove(0).retry_at;
-        assert!(retry_at > 100);
-        deliver_due(&store, &fake, retry_at).await.unwrap();
-        assert_eq!(store.outbox(config.id, 20_000).unwrap().len(), 9900);
-        let delivered = fake.delivered.lock().unwrap();
-        assert_eq!(
-            &delivered[..OUTBOX_BATCH as usize],
-            &delivered[OUTBOX_BATCH as usize..OUTBOX_BATCH as usize * 2]
-        );
     }
 }

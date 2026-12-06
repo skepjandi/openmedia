@@ -1,0 +1,446 @@
+{
+  "schema": 2,
+  "id": "market.official.nanotek-lk",
+  "name": "Nanotek price tracker",
+  "version": "1.0.0",
+  "meta": {
+    "summary": "Price and stock history for every product on nanotek.lk, a computer shop in Sri Lanka.",
+    "homepage": "https://www.nanotek.lk/",
+    "tags": ["shopping", "prices", "sri-lanka"]
+  },
+  "source": {
+    "hosts": ["www.nanotek.lk"],
+    "delayMs": 400,
+    "maxRequests": 260,
+    "minRecords": 300,
+    "steps": [
+      {
+        "id": "categories",
+        "from": "seed",
+        "urls": ["https://www.nanotek.lk/"],
+        "format": "html",
+        "links": {
+          "css": "a[href*='/category/']",
+          "attr": "href",
+          "match": "^https://www\\.nanotek\\.lk/category/[a-z0-9-]+$",
+          "limit": 60
+        }
+      },
+      {
+        "id": "products",
+        "from": "categories",
+        "format": "html",
+        "paginate": { "next": { "css": "a[rel=next]", "attr": "href" }, "maxPages": 40 },
+        "records": {
+          "css": "li.ty-catPage-productListItem",
+          "extract": {
+            "id": { "css": "button[data-product-id]", "attr": "data-product-id" },
+            "name": { "css": ".ty-productBlock-title h1" },
+            "category": {
+              "css": ".ty-productBlock-cat",
+              "parse": [{ "op": "regex", "pattern": "^([^|]+)" }, { "op": "trim" }],
+              "optional": true
+            },
+            "price": {
+              "css": ".ty-productBlock-price-retail",
+              "parse": [{ "op": "number" }],
+              "optional": true
+            },
+            "list_price": {
+              "css": ".ty-productBlock-price-prev span",
+              "parse": [{ "op": "number" }],
+              "optional": true
+            },
+            "stock": {
+              "css": ".ty-productBlock-specialMsg span",
+              "parse": [
+                {
+                  "op": "map",
+                  "cases": [
+                    { "contains": "out of stock", "to": "Out of stock" },
+                    { "contains": "in stock", "to": "In stock" },
+                    { "contains": "pre order", "to": "Pre-order" },
+                    { "contains": "pre-order", "to": "Pre-order" },
+                    { "startsWith": "eta", "to": "Arriving" },
+                    { "contains": "contact", "to": "Ask for price" }
+                  ],
+                  "default": "Other"
+                }
+              ],
+              "optional": true
+            },
+            "url": { "css": "a", "attr": "href" },
+            "image": { "css": ".ty-productBlock-imgHolder img", "attr": "src", "optional": true }
+          }
+        }
+      }
+    ]
+  },
+  "record": {
+    "key": "id",
+    "title": "name",
+    "fields": [
+      { "name": "id", "type": "text", "label": "Product ID" },
+      { "name": "name", "type": "text", "label": "Product" },
+      { "name": "category", "type": "text", "label": "Category" },
+      {
+        "name": "price",
+        "type": "number",
+        "label": "Price",
+        "unit": "LKR",
+        "format": "money",
+        "track": true,
+        "goodWhen": "down"
+      },
+      {
+        "name": "list_price",
+        "type": "number",
+        "label": "List price",
+        "unit": "LKR",
+        "format": "money"
+      },
+      { "name": "stock", "type": "text", "label": "Stock", "track": true },
+      { "name": "url", "type": "url", "label": "Shop page" },
+      { "name": "image", "type": "image", "label": "Picture" }
+    ]
+  },
+  "schedule": { "everyMinutes": 1440 },
+  "retention": { "days": 730 },
+  "metrics": [
+    { "id": "items", "label": "Products", "agg": "count" },
+    {
+      "id": "in_stock",
+      "label": "In stock",
+      "agg": "count",
+      "where": [{ "field": "stock", "op": "eq", "value": "In stock" }]
+    },
+    {
+      "id": "on_offer",
+      "label": "On offer",
+      "agg": "count",
+      "where": [{ "field": "list_price", "op": "gt", "value": 0 }]
+    },
+    {
+      "id": "avg_price",
+      "label": "Average price",
+      "agg": "avg",
+      "field": "price",
+      "unit": "LKR",
+      "format": "money",
+      "where": [{ "field": "price", "op": "gt", "value": 0 }],
+      "goodWhen": "down"
+    },
+    {
+      "id": "median_price",
+      "label": "Median price",
+      "agg": "median",
+      "field": "price",
+      "unit": "LKR",
+      "format": "money",
+      "where": [{ "field": "price", "op": "gt", "value": 0 }],
+      "goodWhen": "down"
+    },
+    {
+      "id": "avg_by_category",
+      "label": "Average price",
+      "agg": "avg",
+      "field": "price",
+      "groupBy": "category",
+      "groupLimit": 6,
+      "unit": "LKR",
+      "format": "money",
+      "where": [{ "field": "price", "op": "gt", "value": 0 }]
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "panels": [
+          { "id": "products", "type": "stat", "title": "Products", "metric": "items", "span": 3 },
+          {
+            "id": "in-stock",
+            "type": "stat",
+            "title": "In stock",
+            "metric": "in_stock",
+            "goodWhen": "up",
+            "span": 3
+          },
+          {
+            "id": "on-offer",
+            "type": "stat",
+            "title": "On offer",
+            "metric": "on_offer",
+            "span": 3
+          },
+          {
+            "id": "avg-price",
+            "type": "stat",
+            "title": "Average price",
+            "metric": "avg_price",
+            "span": 3
+          },
+          {
+            "id": "drops-week",
+            "type": "ranking",
+            "title": "Biggest price drops this week",
+            "field": "price",
+            "rank": "dropPct",
+            "window": "7d",
+            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "lowest-now",
+            "type": "ranking",
+            "title": "At their lowest price ever",
+            "hint": "Items whose price is the lowest this app has recorded for them.",
+            "field": "price",
+            "rank": "atLow",
+            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "price-trend",
+            "type": "chart",
+            "title": "Average and median price",
+            "kind": "line",
+            "metrics": ["avg_price", "median_price"],
+            "range": "90d",
+            "span": 6
+          },
+          {
+            "id": "catalogue-size",
+            "type": "chart",
+            "title": "Products and stock",
+            "kind": "line",
+            "metrics": ["items", "in_stock"],
+            "range": "90d",
+            "span": 6
+          },
+          {
+            "id": "by-category",
+            "type": "bars",
+            "title": "Products by category",
+            "groupBy": "category",
+            "agg": "count",
+            "limit": 12,
+            "span": 6
+          },
+          {
+            "id": "price-by-category",
+            "type": "bars",
+            "title": "Average price by category",
+            "groupBy": "category",
+            "agg": "avg",
+            "field": "price",
+            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "limit": 12,
+            "span": 6
+          },
+          {
+            "id": "price-spread",
+            "type": "histogram",
+            "title": "How products are priced",
+            "hint": "Prices from LKR 500 to over 2 million, so the bars are on a log scale.",
+            "field": "price",
+            "bins": 12,
+            "scale": "log",
+            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "span": 12
+          }
+        ]
+      },
+      {
+        "id": "moves",
+        "title": "Price moves",
+        "panels": [
+          {
+            "id": "category-trend",
+            "type": "chart",
+            "title": "Average price by category over time",
+            "kind": "line",
+            "metrics": ["avg_by_category"],
+            "range": "90d",
+            "groupLimit": 6
+          },
+          {
+            "id": "drops-month",
+            "type": "ranking",
+            "title": "Biggest drops this month",
+            "field": "price",
+            "rank": "dropPct",
+            "window": "30d",
+            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "limit": 15,
+            "span": 6
+          },
+          {
+            "id": "rises-month",
+            "type": "ranking",
+            "title": "Biggest rises this month",
+            "field": "price",
+            "rank": "risePct",
+            "window": "30d",
+            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "limit": 15,
+            "span": 6
+          },
+          {
+            "id": "price-feed",
+            "type": "events",
+            "title": "Latest price changes",
+            "kinds": ["changed"],
+            "field": "price",
+            "window": "7d",
+            "limit": 30,
+            "span": 6
+          },
+          {
+            "id": "most-changed",
+            "type": "ranking",
+            "title": "Prices that change most",
+            "field": "price",
+            "rank": "mostChanges",
+            "window": "90d",
+            "limit": 15,
+            "span": 6
+          }
+        ]
+      },
+      {
+        "id": "stock",
+        "title": "Stock",
+        "panels": [
+          {
+            "id": "stock-status",
+            "type": "bars",
+            "title": "Stock status",
+            "groupBy": "stock",
+            "agg": "count",
+            "span": 4
+          },
+          {
+            "id": "stock-trend",
+            "type": "chart",
+            "title": "In stock over time",
+            "kind": "area",
+            "metrics": ["in_stock"],
+            "range": "90d",
+            "span": 8
+          },
+          {
+            "id": "stock-feed",
+            "type": "events",
+            "title": "Back in stock and sold out",
+            "kinds": ["changed"],
+            "field": "stock",
+            "window": "7d",
+            "limit": 30,
+            "span": 6
+          },
+          {
+            "id": "arrivals",
+            "type": "events",
+            "title": "New products and returns",
+            "kinds": ["new", "back"],
+            "window": "30d",
+            "limit": 30,
+            "span": 6
+          },
+          {
+            "id": "withdrawn",
+            "type": "events",
+            "title": "No longer listed",
+            "kinds": ["gone"],
+            "window": "30d",
+            "limit": 20,
+            "span": 12
+          }
+        ]
+      },
+      {
+        "id": "catalogue",
+        "title": "Catalogue",
+        "panels": [
+          {
+            "id": "all-products",
+            "type": "table",
+            "title": "Every product",
+            "hint": "Tap a product for its full price history.",
+            "columns": [
+              "image",
+              { "field": "name", "label": "Product" },
+              "category",
+              "price",
+              { "kind": "trend", "field": "price", "label": "Trend" },
+              { "kind": "change", "field": "price", "label": "Last change" },
+              "stock",
+              { "kind": "min", "field": "price", "label": "Lowest" },
+              { "kind": "max", "field": "price", "label": "Highest" }
+            ],
+            "sort": { "field": "name", "dir": "asc" },
+            "pageSize": 25,
+            "search": true,
+            "facets": ["category", "stock"]
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "title": "Collection",
+        "panels": [
+          { "id": "about", "type": "info", "title": "This collector", "span": 5 },
+          { "id": "history", "type": "runs", "title": "Recent runs", "limit": 12, "span": 7 }
+        ]
+      }
+    ],
+    "item": { "chart": ["price"], "facts": ["category", "stock", "price", "list_price", "url"] }
+  },
+  "widgets": [
+    {
+      "id": "drops",
+      "name": "Biggest price drops",
+      "description": "The products that got cheapest this week.",
+      "template": "list",
+      "source": {
+        "ranking": {
+          "field": "price",
+          "rank": "dropPct",
+          "window": "7d",
+          "where": [{ "field": "price", "op": "gt", "value": 0 }],
+          "limit": 8
+        }
+      },
+      "limit": 6
+    },
+    {
+      "id": "watch",
+      "name": "My watchlist",
+      "description": "Current price of the products you watch.",
+      "template": "watchlist",
+      "field": "price",
+      "limit": 6
+    },
+    {
+      "id": "summary",
+      "name": "Store summary",
+      "template": "metrics",
+      "tiles": [
+        { "metric": "items", "label": "Products" },
+        { "metric": "in_stock", "label": "In stock" },
+        { "metric": "avg_price", "label": "Average price" }
+      ]
+    },
+    {
+      "id": "average",
+      "name": "Average price",
+      "template": "spark",
+      "metric": "avg_price",
+      "range": "30d"
+    }
+  ]
+}
