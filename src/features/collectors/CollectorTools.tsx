@@ -4,7 +4,11 @@ import { useT } from "../../i18n/useT";
 import { useEntitlementStore } from "../paywall/store";
 import { collectors } from "./ipc";
 import type { SinkConfig, SinkKind, SinkState } from "./types";
-import { field, primaryButton, quietButton } from "../settings/ui";
+import { Screen } from "../../shared/Screen";
+import { Picker } from "../settings/Picker";
+import { Segmented } from "../settings/Segmented";
+import { Switch } from "../settings/Switch";
+import { field, Group, primaryBlockButton, quietBlockButton, quietButton } from "../settings/ui";
 
 export function CollectorTools({
   collectorId,
@@ -81,86 +85,85 @@ export function CollectorTools({
     openSheet("paywall");
     return false;
   }
+  const blankSink = (): SinkConfig => ({
+    id: crypto.randomUUID(),
+    collectorId,
+    kind: "http",
+    host: "",
+    port: 443,
+    database: "",
+    username: "",
+    table: "",
+    fields: [],
+    includeSensitive: false,
+    headerName: null,
+  });
+  const caption = "block space-y-1.5 text-sm text-paper/60";
   return (
-    <section
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="collector-tools-title"
-      className="absolute inset-0 z-40 overflow-auto bg-ink p-4 text-paper"
-    >
-      <div className="mx-auto max-w-2xl space-y-4">
-        <header className="flex items-center justify-between">
-          <h2 id="collector-tools-title" className="text-xl font-semibold">
-            {t("collectors.toolsTitle")}
-          </h2>
-          <button className="min-h-11 rounded-xl border border-hair px-4" onClick={onClose}>
-            {t("collectors.close")}
-          </button>
-        </header>
+    <Screen title={t("collectors.toolsTitle")} closeLabel={t("common.back")} onClose={onClose} back>
+      <div className="space-y-5">
+        {error && (
+          <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm text-danger">
+            {error}
+          </p>
+        )}
         {!pro ? (
-          <section className="rounded-2xl border border-hair p-4">
-            <p>{t("collectors.toolsPro")}</p>
-            <button
-              className={`${primaryButton} min-h-11 mt-3`}
-              onClick={() => openSheet("paywall")}
-            >
+          <div className="space-y-3">
+            <p className="text-paper/75">{t("collectors.toolsPro")}</p>
+            <button className={`${primaryBlockButton}`} onClick={() => openSheet("paywall")}>
               {t("collectors.seePlans")}
             </button>
-          </section>
+          </div>
         ) : (
           <>
-            <nav className="flex gap-2">
-              <button
-                className={`min-h-11 rounded-xl px-4 ${panel === "export" ? "bg-accent text-on-accent" : "border border-hair"}`}
-                onClick={() => setPanel("export")}
-              >
-                {t("collectors.export")}
-              </button>
-              <button
-                className={`min-h-11 rounded-xl px-4 ${panel === "sinks" ? "bg-accent text-on-accent" : "border border-hair"}`}
-                onClick={() => {
-                  setPanel("sinks");
-                  void refreshSinks();
-                }}
-              >
-                {t("collectors.sinks")}
-              </button>
-            </nav>
+            <Segmented
+              label={t("collectors.toolsTitle")}
+              value={panel}
+              options={[
+                { value: "export", label: t("collectors.export") },
+                { value: "sinks", label: t("collectors.sinks") },
+              ]}
+              onChange={(next) => {
+                setPanel(next);
+                if (next === "sinks") void refreshSinks();
+              }}
+            />
             {panel === "export" ? (
-              <div className="space-y-3 rounded-2xl border border-hair p-4">
-                <label className="block">
-                  {t("collectors.exportScope")}
-                  <select
-                    className="ml-2 min-h-11 rounded-lg border border-hair bg-ink px-2"
+              <div className="space-y-4">
+                <div className={caption}>
+                  <span>{t("collectors.exportScope")}</span>
+                  <Segmented
+                    label={t("collectors.exportScope")}
                     value={scope}
-                    onChange={(event) => setScope(event.target.value as "items" | "history")}
-                  >
-                    <option value="items">{t("collectors.items")}</option>
-                    <option value="history">{t("collectors.history")}</option>
-                  </select>
-                </label>
-                <label className="block">
-                  {t("collectors.exportFormat")}
-                  <select
-                    className="ml-2 min-h-11 rounded-lg border border-hair bg-ink px-2"
-                    value={format}
-                    onChange={(event) => setFormat(event.target.value as "csv" | "json")}
-                  >
-                    <option value="csv">CSV</option>
-                    <option value="json">JSON</option>
-                  </select>
-                </label>
-                <label className="flex min-h-11 items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={includeSensitive}
-                    onChange={(event) => setIncludeSensitive(event.target.checked)}
+                    options={[
+                      { value: "items", label: t("collectors.items") },
+                      { value: "history", label: t("collectors.history") },
+                    ]}
+                    onChange={setScope}
                   />
-                  {t("collectors.includeSensitive")}
-                </label>
+                </div>
+                <div className={caption}>
+                  <span>{t("collectors.exportFormat")}</span>
+                  <Segmented
+                    label={t("collectors.exportFormat")}
+                    value={format}
+                    options={[
+                      { value: "csv", label: "CSV" },
+                      { value: "json", label: "JSON" },
+                    ]}
+                    onChange={setFormat}
+                  />
+                </div>
+                <Group>
+                  <Switch
+                    label={t("collectors.includeSensitive")}
+                    checked={includeSensitive}
+                    onChange={setIncludeSensitive}
+                  />
+                </Group>
                 <button
                   disabled={busy}
-                  className={`${primaryButton} min-h-11 disabled:opacity-50`}
+                  className={primaryBlockButton}
                   onClick={() => {
                     if (requirePro())
                       void perform(async () =>
@@ -178,10 +181,10 @@ export function CollectorTools({
                       aria-label={t("collectors.export")}
                       readOnly
                       value={output}
-                      className="min-h-48 w-full rounded-xl border border-hair bg-transparent p-3 font-mono text-xs"
+                      className={`${field} min-h-48 font-mono text-xs`}
                     />
                     <button
-                      className="min-h-11 rounded-xl border border-hair px-4"
+                      className={quietBlockButton}
                       onClick={() =>
                         void navigator.clipboard
                           .writeText(output)
@@ -194,49 +197,53 @@ export function CollectorTools({
                 )}
               </div>
             ) : (
-              <div className="space-y-4 rounded-2xl border border-hair p-4">
-                <ul className="divide-y divide-hair">
-                  {sinks.map((sink) => (
-                    <li
-                      key={sink.config.id}
-                      className="flex flex-wrap items-center justify-between gap-2 py-3"
-                    >
-                      <span>
-                        {sink.config.kind} · {sink.config.host} ·{" "}
-                        {sink.enabled
-                          ? t("collectors.enabledStatus")
-                          : t("collectors.disabledStatus")}
-                        {sink.lastError && (
-                          <span className="block text-sm text-danger">{sink.lastError}</span>
-                        )}
-                      </span>
-                      <div className="flex gap-2">
-                        <button
-                          className={`${quietButton} min-h-11`}
-                          onClick={() => {
-                            setConfig(sink.config);
-                            setCredential("");
-                          }}
-                        >
-                          {t("common.edit")}
-                        </button>
-                        <button
-                          className={`${quietButton} min-h-11`}
-                          onClick={() =>
-                            void perform(async () => {
-                              await collectors.sinkDelete(sink.config.id);
-                              await refreshSinks();
-                            })
-                          }
-                        >
-                          {t("collectors.remove")}
-                        </button>
+              <div className="space-y-5">
+                {sinks.length > 0 && (
+                  <Group>
+                    {sinks.map((sink) => (
+                      <div
+                        key={sink.config.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+                      >
+                        <span className="min-w-0 text-base">
+                          {sink.config.kind} · {sink.config.host}
+                          <span className="block text-sm text-paper/55">
+                            {sink.enabled
+                              ? t("collectors.enabledStatus")
+                              : t("collectors.disabledStatus")}
+                          </span>
+                          {sink.lastError && (
+                            <span className="block text-sm text-danger">{sink.lastError}</span>
+                          )}
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            className={`${quietButton} min-h-11`}
+                            onClick={() => {
+                              setConfig(sink.config);
+                              setCredential("");
+                            }}
+                          >
+                            {t("common.edit")}
+                          </button>
+                          <button
+                            className={`${quietButton} min-h-11`}
+                            onClick={() =>
+                              void perform(async () => {
+                                await collectors.sinkDelete(sink.config.id);
+                                await refreshSinks();
+                              })
+                            }
+                          >
+                            {t("collectors.remove")}
+                          </button>
+                        </div>
                       </div>
-                    </li>
-                  ))}
-                </ul>
+                    ))}
+                  </Group>
+                )}
                 <form
-                  className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                  className="space-y-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     if (!requirePro()) return;
@@ -247,20 +254,19 @@ export function CollectorTools({
                     });
                   }}
                 >
-                  <label>
-                    {t("collectors.transport")}
-                    <select
-                      className="mt-1 min-h-11 w-full rounded-lg border border-hair bg-ink px-2"
+                  <div className={caption}>
+                    <span>{t("collectors.transport")}</span>
+                    <Picker
+                      label={t("collectors.transport")}
                       value={config.kind}
-                      onChange={(event) =>
-                        setConfig({ ...config, kind: event.target.value as SinkKind })
-                      }
-                    >
-                      <option value="http">HTTP</option>
-                      <option value="postgres">Postgres</option>
-                      <option value="mysql">MySQL</option>
-                    </select>
-                  </label>
+                      options={[
+                        { value: "http", label: "HTTP" },
+                        { value: "postgres", label: "Postgres" },
+                        { value: "mysql", label: "MySQL" },
+                      ]}
+                      onChange={(kind) => setConfig({ ...config, kind: kind as SinkKind })}
+                    />
+                  </div>
                   {(
                     [
                       ["host", "collectors.host"],
@@ -271,10 +277,10 @@ export function CollectorTools({
                       ["headerName", "collectors.headerName"],
                     ] as const
                   ).map(([key, label]) => (
-                    <label key={key}>
-                      {t(label)}
+                    <label key={key} className={caption}>
+                      <span>{t(label)}</span>
                       <input
-                        className={`${field} min-h-11 mt-1 w-full`}
+                        className={field}
                         value={config[key] ?? ""}
                         type={key === "port" ? "number" : "text"}
                         onChange={(event) =>
@@ -291,48 +297,45 @@ export function CollectorTools({
                       />
                     </label>
                   ))}
-                  <label className="sm:col-span-2">
-                    {t("collectors.fields")}
+                  <label className={caption}>
+                    <span>{t("collectors.fields")}</span>
                     <input
-                      className={`${field} min-h-11 mt-1 w-full`}
+                      className={field}
                       value={config.fields.join(", ")}
                       onChange={(event) =>
                         setConfig({
                           ...config,
                           fields: event.target.value
                             .split(",")
-                            .map((field) => field.trim())
+                            .map((name) => name.trim())
                             .filter(Boolean),
                         })
                       }
                     />
                   </label>
-                  <label className="sm:col-span-2">
-                    {t("collectors.credential")}
+                  <label className={caption}>
+                    <span>{t("collectors.credential")}</span>
                     <input
-                      className={`${field} min-h-11 mt-1 w-full`}
+                      className={field}
                       type="password"
                       autoComplete="new-password"
                       value={credential}
                       onChange={(event) => setCredential(event.target.value)}
                     />
                   </label>
-                  <label className="flex min-h-11 items-center gap-2 sm:col-span-2">
-                    <input
-                      type="checkbox"
+                  <Group>
+                    <Switch
+                      label={t("collectors.includeSensitive")}
                       checked={config.includeSensitive}
-                      onChange={(event) =>
-                        setConfig({ ...config, includeSensitive: event.target.checked })
-                      }
+                      onChange={(checked) => setConfig({ ...config, includeSensitive: checked })}
                     />
-                    {t("collectors.includeSensitive")}
-                  </label>
-                  <div className="flex gap-2 sm:col-span-2">
-                    <button className={`${primaryButton} min-h-11`} type="submit">
+                  </Group>
+                  <div className="space-y-2">
+                    <button className={primaryBlockButton} type="submit">
                       {t("collectors.saveSink")}
                     </button>
                     <button
-                      className="min-h-11 rounded-xl border border-hair px-4"
+                      className={quietBlockButton}
                       type="button"
                       onClick={() =>
                         void perform(async () =>
@@ -343,23 +346,9 @@ export function CollectorTools({
                       {t("collectors.testSink")}
                     </button>
                     <button
-                      className="min-h-11 rounded-xl border border-hair px-4"
+                      className={quietBlockButton}
                       type="button"
-                      onClick={() =>
-                        setConfig({
-                          id: crypto.randomUUID(),
-                          collectorId,
-                          kind: "http",
-                          host: "",
-                          port: 443,
-                          database: "",
-                          username: "",
-                          table: "",
-                          fields: [],
-                          includeSensitive: false,
-                          headerName: null,
-                        })
-                      }
+                      onClick={() => setConfig(blankSink())}
                     >
                       {t("collectors.newSink")}
                     </button>
@@ -369,12 +358,7 @@ export function CollectorTools({
             )}
           </>
         )}
-        {error && (
-          <p role="alert" className="rounded-xl border border-danger/40 p-3">
-            {error}
-          </p>
-        )}
       </div>
-    </section>
+    </Screen>
   );
 }

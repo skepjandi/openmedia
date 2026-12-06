@@ -2,6 +2,8 @@ import { useState } from "react";
 import { selectLocale, useApp } from "../../../app/store";
 import { useT } from "../../../i18n/useT";
 import { library } from "../../../shared/ipc";
+import { Picker } from "../../settings/Picker";
+import { quietButton } from "../../settings/ui";
 import type { Cell, Column, PanelContext, PanelResult } from "../types";
 import {
   chartTicks,
@@ -46,11 +48,7 @@ export function Panel({
         <h2 className="font-medium">{result.title}</h2>
         <p className="text-sm text-paper/75">{result.message}</p>
         {onRetry && (
-          <button
-            type="button"
-            className="min-h-11 rounded-xl border border-hair px-3 text-sm font-medium hover:bg-ink/[.06] focus-visible:outline-2 focus-visible:outline-accent"
-            onClick={onRetry}
-          >
+          <button type="button" className={`${quietButton} min-h-11`} onClick={onRetry}>
             {t("common.retry")}
           </button>
         )}
@@ -211,7 +209,7 @@ export function Panel({
       <div className="min-w-0">
         <h2 className="font-medium">{result.title}</h2>
         {result.searchable && (
-          <label className="sticky top-[52px] z-[1] my-2 flex min-h-11 items-center gap-2 rounded-xl border border-hair bg-ink px-3">
+          <label className="sticky top-[calc(var(--safe-top)+76px)] z-[1] my-2 flex min-h-11 items-center gap-2 rounded-xl border border-hair bg-[color-mix(in_srgb,var(--color-paper)_5%,var(--color-ink))] px-3 focus-within:border-accent">
             <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-paper/60" aria-hidden="true">
               <circle
                 cx="10.8"
@@ -286,46 +284,19 @@ export function Panel({
           ))}
         </div>
         <div className="relative mt-2 flex gap-2 sm:hidden">
-          <details className="relative min-w-0 flex-1">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-hair bg-ink px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent">
-              <span className="truncate">
-                {t("collectors.sortBy")}:{" "}
-                {result.columns.find((column) => column.field === sort?.field)?.label ??
-                  result.columns.find((column) => column.sortable && column.field)?.label}
-              </span>
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4 w-4 shrink-0 text-paper/65"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 7h16M7 12h10m-7 5h4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </summary>
-            <div className="absolute left-0 right-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-hair bg-ink p-1 shadow-lg">
-              {result.columns
+          <div className="min-w-0 flex-1">
+            <Picker
+              label={t("collectors.sortBy")}
+              value={sort?.field ?? ""}
+              options={result.columns
                 .filter((column) => column.sortable && column.field)
-                .map((column) => (
-                  <button
-                    type="button"
-                    key={column.field}
-                    aria-pressed={sort?.field === column.field}
-                    className="min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-ink/[.06] focus-visible:outline-2 focus-visible:outline-accent"
-                    onClick={() => changeSort(column.field ?? "")}
-                  >
-                    {column.label}
-                  </button>
-                ))}
-            </div>
-          </details>
+                .map((column) => ({ value: column.field ?? "", label: column.label }))}
+              onChange={changeSort}
+            />
+          </div>
           <button
             type="button"
-            className="grid min-h-11 w-11 shrink-0 place-items-center rounded-xl border border-hair bg-ink"
+            className="grid min-h-11 w-11 shrink-0 place-items-center rounded-xl border border-hair bg-paper/[0.05]"
             aria-label={
               sort?.dir === "asc" ? t("collectors.sortDescending") : t("collectors.sortAscending")
             }
@@ -455,7 +426,7 @@ export function Panel({
           </span>
           <div className="flex gap-2">
             <button
-              className="min-h-11 rounded-lg border border-hair px-3 disabled:opacity-50"
+              className={`${quietButton} min-h-11`}
               disabled={offset <= 0}
               onClick={() => {
                 const next = pageOffset(offset, result.pageSize, -1);
@@ -466,7 +437,7 @@ export function Panel({
               {t("collectors.pagePrevious")}
             </button>
             <button
-              className="min-h-11 rounded-lg border border-hair px-3 disabled:opacity-50"
+              className={`${quietButton} min-h-11`}
               disabled={offset + result.pageSize >= result.total}
               onClick={() => {
                 const next = pageOffset(offset, result.pageSize, 1);

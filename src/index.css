@@ -621,15 +621,6 @@ svg {
   display: none;
 }
 
-/* Dashboard selects sit on paper-toned surfaces, so native menus follow that surface's scheme. */
-:root[data-theme="dark"] .collector-select {
-  color-scheme: light;
-}
-
-:root[data-theme="light"] .collector-select {
-  color-scheme: dark;
-}
-
 @container (max-width: 639px) {
   .collector-panel-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -149,7 +149,7 @@ export function CollectorsScreen() {
           {t("collectors.createAssistant")}
         </button>
         {error && (
-          <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm">
+          <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm text-danger">
             {error}
           </p>
         )}

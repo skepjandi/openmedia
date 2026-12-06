@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
+import { Picker } from "../settings/Picker";
 import { collectors } from "./ipc";
 import { useEntitlementStore } from "../paywall/store";
 import { Panel } from "./panels";
@@ -19,7 +20,7 @@ import type {
   PanelContext,
   Proposal,
 } from "./types";
-import { primaryButton, quietButton } from "../settings/ui";
+import { field, primaryBlockButton, primaryButton, quietButton } from "../settings/ui";
 
 export function CollectorAssistantScreen() {
   const open = useApp((state) => state.sheet === "collector-assistant");
@@ -180,7 +181,10 @@ export function CollectorAssistantScreen() {
                 </p>
               ))}
               {steps.length > 0 && (
-                <details open={working} className="rounded-xl border border-hair px-3">
+                <details
+                  open={working}
+                  className="rounded-2xl border border-hair bg-paper/[0.04] px-4"
+                >
                   <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
                     {t("collectors.assistant.steps")}
                   </summary>
@@ -214,12 +218,15 @@ export function CollectorAssistantScreen() {
               )}
             </div>
             {error && (
-              <p role="alert" className="rounded-xl border border-danger/40 p-3">
+              <p
+                role="alert"
+                className="rounded-xl border border-danger/40 p-3 text-sm text-danger"
+              >
                 {error}
               </p>
             )}
             {preview && (
-              <section className="rounded-xl border border-hair p-3">
+              <section className="rounded-2xl border border-hair bg-paper/[0.04] p-4">
                 <p>{t("collectors.previewTokens", { count: preview.tokenEstimate })}</p>
                 <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs">
                   {preview.payload}
@@ -244,13 +251,13 @@ export function CollectorAssistantScreen() {
                       aria-label={t("collectors.askForChanges")}
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
-                      className="min-h-11 min-w-0 flex-1 rounded-xl border border-hair bg-transparent px-3"
+                      className={field}
                       placeholder={t("collectors.askForChanges")}
                     />
                     <button
                       aria-label={t("collectors.send")}
                       disabled={working}
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent disabled:opacity-50"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent disabled:opacity-40"
                       onClick={() => void send()}
                     >
                       <ArrowIcon />
@@ -258,7 +265,7 @@ export function CollectorAssistantScreen() {
                   </div>
                   <div className="flex gap-2">
                     <button
-                      className="min-h-11 flex-1 rounded-full bg-accent px-4 font-medium text-on-accent"
+                      className={`${primaryBlockButton} flex-1`}
                       onClick={() => void accept()}
                     >
                       {t("collectors.accept")}
@@ -292,33 +299,25 @@ export function CollectorAssistantScreen() {
                         value={url ?? activeUrl ?? ""}
                         onChange={(event) => setUrl(event.target.value)}
                         placeholder={t("collectors.assistantPageAddress")}
-                        className="min-h-11 w-full rounded-xl border border-hair bg-transparent px-3"
+                        className={field}
                       />
-                      <label className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-hair px-3">
-                        {t("collectors.attachOpenTab")}
-                        <select
-                          aria-label={t("collectors.attachOpenTab")}
-                          className="min-w-0 flex-1 bg-transparent"
-                          value=""
-                          onChange={(event) => {
-                            const id = event.target.value;
-                            if (id && !attached.includes(id)) {
-                              const next = [...attached, id];
-                              setAttached(next);
-                              void collectors
-                                .tabsAttach(chatId, next)
-                                .catch((reason: unknown) => setError(appError(reason)));
-                            }
-                          }}
-                        >
-                          <option value="">{t("collectors.chooseTab")}</option>
-                          {tabs.map((tab) => (
-                            <option key={tab.id} value={tab.id}>
-                              {tab.title ?? tab.host}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      <Picker
+                        label={t("collectors.attachOpenTab")}
+                        value=""
+                        options={[
+                          { value: "", label: t("collectors.chooseTab") },
+                          ...tabs.map((tab) => ({ value: tab.id, label: tab.title ?? tab.host })),
+                        ]}
+                        onChange={(id) => {
+                          if (id && !attached.includes(id)) {
+                            const next = [...attached, id];
+                            setAttached(next);
+                            void collectors
+                              .tabsAttach(chatId, next)
+                              .catch((reason: unknown) => setError(appError(reason)));
+                          }
+                        }}
+                      />
                     </div>
                   </details>
                   <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
@@ -327,12 +326,12 @@ export function CollectorAssistantScreen() {
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
                       rows={2}
-                      className="min-h-24 w-full min-w-0 flex-1 rounded-xl border border-hair bg-transparent p-3"
+                      className={`${field} min-h-24 flex-1`}
                       placeholder={t("collectors.assistantPrompt")}
                     />
                     <button
                       disabled={working}
-                      className="min-h-11 w-full rounded-full bg-accent px-5 text-on-accent disabled:opacity-50 sm:w-auto"
+                      className={`${primaryButton} min-h-11 sm:w-auto`}
                       onClick={() => void send()}
                     >
                       {working ? t("collectors.assistant.working") : t("collectors.send")}
@@ -419,7 +418,11 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
         </span>
         {proposal.test.partial && <span>{t("collectors.proposal.testPartial")}</span>}
       </p>
-      {proposal.test.error && <p role="alert">{proposal.test.error}</p>}
+      {proposal.test.error && (
+        <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm text-danger">
+          {proposal.test.error}
+        </p>
+      )}
       {proposal.warnings.map((warning) => (
         <p key={warning} className="text-sm text-warn">
           {warning}
@@ -479,7 +482,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
                 key={panel.id}
                 data-stat-tile={panel.result.type === "stat" && panel.span <= 4}
                 style={{ gridColumn: `span ${panel.span}` }}
-                className="rounded-xl border border-hair p-3"
+                className="rounded-2xl border border-hair bg-surface p-4"
               >
                 <Panel
                   result={panel.result}
@@ -491,7 +494,11 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
           </div>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
       {item && <ItemDetailView item={item} onClose={() => setItem(null)} />}
     </section>
   );

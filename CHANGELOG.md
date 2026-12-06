@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): the dashboard, tools and share screens match the rest of the app
+
+**Area:** `fix(collectors)`
+
+**Change:** A collector's dashboard now has the same header as other pages, and its menu, interval choice and remove confirmation are bottom sheets like the ones in Settings. Export and sinks are a full page with the usual switches and choices instead of a custom overlay, sharing a collector from the dashboard opens the guided Share a collector page, and inputs, selects, notices and cards across the collector screens use the app's shared styles.
+
 ### fix(collectors): Turn on reacts, and the collector buttons match the rest of the app
 
 **Area:** `fix(collectors)`
