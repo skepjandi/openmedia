@@ -19,6 +19,9 @@ export const sv: Messages = {
   "dashboards.duplicate": "Duplicera för redigering",
   "dashboards.empty": "Inga instrumentpaneler tillgängliga.",
   "dashboards.preview": "Förhandsgranskning",
+  "dashboards.share": "Dela instrumentpanel",
+  "dashboards.shareWhatSent":
+    "Endast instrumentpanelens definition skickas – aldrig insamlade avläsningar eller historik.",
   "common.delete": "Ta bort",
   "common.clear": "Rensa",
   "common.openSettings": "Öppna inställningar",

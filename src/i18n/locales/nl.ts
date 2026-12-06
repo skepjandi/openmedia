@@ -18,6 +18,9 @@ export const nl: Messages = {
   "dashboards.duplicate": "Dupliceren om te bewerken",
   "dashboards.empty": "Geen dashboards beschikbaar.",
   "dashboards.preview": "Voorbeeld",
+  "dashboards.share": "Dashboard delen",
+  "dashboards.shareWhatSent":
+    "Alleen de dashboarddefinitie wordt verstuurd, nooit verzamelde metingen of geschiedenis.",
   "common.delete": "Verwijderen",
   "common.clear": "Wissen",
   "common.openSettings": "Instellingen openen",

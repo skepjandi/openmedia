@@ -19,6 +19,9 @@ export const fr: Messages = {
   "dashboards.duplicate": "Dupliquer pour modifier",
   "dashboards.empty": "Aucun tableau de bord disponible.",
   "dashboards.preview": "Aperçu",
+  "dashboards.share": "Partager le tableau de bord",
+  "dashboards.shareWhatSent":
+    "Seule la définition du tableau de bord est envoyée, jamais les relevés ni l’historique collectés.",
   "common.delete": "Supprimer",
   "common.clear": "Effacer",
   "common.openSettings": "Ouvrir les réglages",

@@ -107,7 +107,7 @@ The app previews and submits only the collector definition through `collectors_s
 
 ## Collector library, dashboards and phone widgets (design, v2)
 
-> **Status: Phase 11 builder and assistant authoring implemented.** Dashboard sharing remains design work.
+> **Status: Phases 10, 11 and 13 implemented** (dashboards core, builder and assistant authoring, community sharing). Dashboard favorites remain design work.
 
 ### Navigation and library
 
@@ -169,7 +169,7 @@ On Android this file is in the app-private files directory. The widget's WorkMan
 | 10 | Dashboards core — implemented | Schema/validator, renderer, four bundled templates and fake-store tests, migration v4, shell-only commands, sandboxed dashboard tab/library preview, enable prompt, shared Rust conformance vectors. Verify with `cargo test --lib collectors::dashboard::`; dashboard tabs create no native site view. |
 | 11 | Builder and assistant — implemented | Local dashboard editor, unsaved live preview, binding/template pickers, local save/delete, and assistant propose/repair/accept/discard flow |
 | 12 | Phone widgets | Android App Widget and iOS WidgetKit with shared data, native extraction, background refresh, widget configuration UI, extraction conformance vectors |
-| 13 | Community path for dashboards | Worker validator, share flow, CI, contributor docs |
+| 13 | Community path for dashboards — **Implemented** | `dashboards_share_preview()` returns the exact definition; `dashboards_share_start(dashboard_json)` validates in Rust and sends only that definition through the existing GitHub sign-in/poll flow. The Worker validates and opens a PR at `dashboards/community/<slug>.json`; `.github/workflows/dashboards.yml`, `shared/dashboard-vectors.json` and the contributor guide enforce the contract. No collected data is sent. |
 
 ## Invariant amendments
 

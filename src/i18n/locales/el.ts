@@ -19,6 +19,9 @@ export const el: Messages = {
   "dashboards.duplicate": "Αντιγραφή για επεξεργασία",
   "dashboards.empty": "Δεν υπάρχουν διαθέσιμοι πίνακες ελέγχου.",
   "dashboards.preview": "Προεπισκόπηση",
+  "dashboards.share": "Κοινή χρήση πίνακα ελέγχου",
+  "dashboards.shareWhatSent":
+    "Στέλνεται μόνο ο ορισμός του πίνακα ελέγχου, ποτέ μετρήσεις ή ιστορικό.",
   "common.delete": "Διαγραφή",
   "common.clear": "Εκκαθάριση",
   "common.openSettings": "Άνοιγμα ρυθμίσεων",

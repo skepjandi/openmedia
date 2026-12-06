@@ -19,6 +19,9 @@ export const it: Messages = {
   "dashboards.duplicate": "Duplica per modificare",
   "dashboards.empty": "Nessun dashboard disponibile.",
   "dashboards.preview": "Anteprima",
+  "dashboards.share": "Condividi dashboard",
+  "dashboards.shareWhatSent":
+    "Viene inviata solo la definizione della dashboard, mai letture o cronologia raccolte.",
   "common.delete": "Elimina",
   "common.clear": "Cancella",
   "common.openSettings": "Apri Impostazioni",

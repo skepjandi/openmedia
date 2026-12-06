@@ -28,6 +28,7 @@ use crate::recipes::{
     bundled, is_plain_text,
 };
 use crate::secrets::SecretStore;
+const DASHBOARD_SHARE_MAX_BYTES: usize = 128 * 1024;
 
 /// The sentences people read. Written here; nothing the service says is ever shown.
 pub(crate) mod messages {
@@ -276,6 +277,68 @@ pub fn collector_share_preview(
     collector.id = new_id(&collector.name);
     validate_collector_share(&collector)?;
     Ok(serde_json::to_string_pretty(&collector)?)
+}
+
+/// A share preview contains only the reviewed dashboard definition, with its community id.
+pub fn dashboard_share_preview(
+    collectors: &crate::collectors::Collectors,
+    dashboard_id: &str,
+) -> Result<String> {
+    let mut dashboard = collectors
+        .dashboard_local(dashboard_id)?
+        .filter(|dashboard| dashboard.id.starts_with("local."))
+        .ok_or_else(|| Error::Share("Only dashboards you made yourself can be shared.".into()))?;
+    dashboard.id = new_id(&dashboard.name);
+    validate_dashboard_share(&dashboard)?;
+    Ok(serde_json::to_string_pretty(&dashboard)?)
+}
+
+pub async fn start_dashboard(
+    shares: &Shares,
+    store: &dyn SecretStore,
+    dashboard_json: &str,
+    open: impl FnOnce(&str) -> Result<()>,
+) -> Result<String> {
+    let worker = shares.worker()?;
+    let dashboard: crate::collectors::dashboard::schema::Dashboard =
+        serde_json::from_str(dashboard_json).map_err(|_| {
+            Error::Share("This dashboard cannot be shared yet: invalid JSON".into())
+        })?;
+    validate_dashboard_share(&dashboard)?;
+    let body = serde_json::to_vec(&serde_json::json!({ "dashboard": dashboard }))?;
+    if body.len() > DASHBOARD_SHARE_MAX_BYTES {
+        return Err(Error::Share(messages::INVALID.into()));
+    }
+    let remember = remembered(store);
+    let created = worker
+        .create_dashboard(
+            body,
+            remember.as_ref().map(|account| account.token.as_str()),
+        )
+        .await?;
+    shares.insert(created.id.clone(), created.poll_token);
+    if let Some(login_url) = created.login_url
+        && open(login_url.as_str()).is_err()
+    {
+        shares.cancel(&created.id);
+        return Err(Error::Share(messages::BROWSER.into()));
+    }
+    Ok(created.id)
+}
+
+fn validate_dashboard_share(
+    dashboard: &crate::collectors::dashboard::schema::Dashboard,
+) -> Result<()> {
+    crate::collectors::dashboard::validate::validate_community(dashboard)
+        .map_err(not_shareable_dashboard)
+}
+
+fn not_shareable_dashboard(error: Error) -> Error {
+    let findings = match error {
+        Error::Collector(text) => text,
+        other => other.to_string(),
+    };
+    Error::Share(format!("This dashboard cannot be shared yet: {findings}"))
 }
 
 pub async fn start_collector(

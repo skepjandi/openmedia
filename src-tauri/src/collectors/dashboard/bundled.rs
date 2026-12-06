@@ -22,7 +22,12 @@ pub fn all() -> &'static [Bundled] {
             .filter_map(|file| {
                 let _ = file.name;
                 let parsed = serde_json::from_str::<Dashboard>(file.text).ok()?;
-                super::validate::validate(&parsed).ok()?;
+                let validation = if file.origin == Origin::Community {
+                    super::validate::validate_community(&parsed)
+                } else {
+                    super::validate::validate(&parsed)
+                };
+                validation.ok()?;
                 Some(Bundled {
                     dashboard: parsed,
                     origin: file.origin,
@@ -125,6 +130,17 @@ mod tests {
                 dashboards[..index]
                     .iter()
                     .all(|previous| previous.dashboard.id != item.dashboard.id)
+            );
+        }
+    }
+    #[test]
+    fn every_community_dashboard_has_a_non_official_id_summary_and_homepage() {
+        for file in FILES.iter().filter(|file| file.origin == Origin::Community) {
+            let dashboard: Dashboard = serde_json::from_str(file.text).unwrap();
+            assert!(
+                crate::collectors::dashboard::validate::validate_community(&dashboard).is_ok(),
+                "{}",
+                file.name
             );
         }
     }

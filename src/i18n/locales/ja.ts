@@ -18,6 +18,9 @@ export const ja: Messages = {
   "dashboards.duplicate": "編集用に複製",
   "dashboards.empty": "利用できるダッシュボードはありません。",
   "dashboards.preview": "プレビュー",
+  "dashboards.share": "ダッシュボードを共有",
+  "dashboards.shareWhatSent":
+    "送信されるのはダッシュボードの定義のみです。収集した測定値や履歴は送信されません。",
   "common.delete": "削除",
   "common.clear": "消去",
   "common.openSettings": "設定を開く",

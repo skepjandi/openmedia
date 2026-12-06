@@ -15,6 +15,9 @@ export const ms: Messages = {
   "dashboards.duplicate": "Duplikasi untuk edit",
   "dashboards.empty": "Tiada papan pemuka tersedia.",
   "dashboards.preview": "Pratonton",
+  "dashboards.share": "Kongsi papan pemuka",
+  "dashboards.shareWhatSent":
+    "Hanya definisi papan pemuka dihantar—bukan bacaan atau sejarah yang dikumpulkan.",
   "common.delete": "Padam",
   "common.clear": "Kosongkan",
   "common.openSettings": "Buka Tetapan",

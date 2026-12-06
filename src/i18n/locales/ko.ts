@@ -18,6 +18,9 @@ export const ko: Messages = {
   "dashboards.duplicate": "편집용으로 복제",
   "dashboards.empty": "사용 가능한 대시보드가 없습니다.",
   "dashboards.preview": "미리보기",
+  "dashboards.share": "대시보드 공유",
+  "dashboards.shareWhatSent":
+    "대시보드 정의만 전송되며 수집한 측정값이나 기록은 전송되지 않습니다.",
   "common.delete": "삭제",
   "common.clear": "지우기",
   "common.openSettings": "설정 열기",

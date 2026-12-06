@@ -18,6 +18,9 @@ export const ur: Messages = {
   "dashboards.duplicate": "ترمیم کے لیے نقل بنائیں",
   "dashboards.empty": "کوئی ڈیش بورڈ دستیاب نہیں۔",
   "dashboards.preview": "پیش منظر",
+  "dashboards.share": "ڈیش بورڈ شیئر کریں",
+  "dashboards.shareWhatSent":
+    "صرف ڈیش بورڈ کی تعریف بھیجی جاتی ہے—جمع کردہ ریڈنگز یا تاریخ کبھی نہیں۔",
   "common.delete": "حذف کریں",
   "common.clear": "صاف کریں",
   "common.openSettings": "ترتیبات کھولیں",

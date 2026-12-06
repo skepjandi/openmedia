@@ -15,6 +15,8 @@ export const th: Messages = {
   "dashboards.duplicate": "ทำสำเนาเพื่อแก้ไข",
   "dashboards.empty": "ไม่มีแดชบอร์ดที่ใช้ได้",
   "dashboards.preview": "ตัวอย่าง",
+  "dashboards.share": "แชร์แดชบอร์ด",
+  "dashboards.shareWhatSent": "ส่งเฉพาะคำจำกัดความของแดชบอร์ดเท่านั้น ไม่ส่งข้อมูลที่รวบรวมหรือประวัติ",
   "common.delete": "ลบ",
   "common.clear": "ล้าง",
   "common.openSettings": "เปิดการตั้งค่า",

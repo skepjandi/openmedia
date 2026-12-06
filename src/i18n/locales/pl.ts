@@ -19,6 +19,9 @@ export const pl: Messages = {
   "dashboards.duplicate": "Duplikuj do edycji",
   "dashboards.empty": "Brak dostępnych paneli.",
   "dashboards.preview": "Podgląd",
+  "dashboards.share": "Udostępnij pulpit",
+  "dashboards.shareWhatSent":
+    "Wysyłana jest tylko definicja pulpitu — nigdy zebrane odczyty ani historia.",
   "common.delete": "Usuń",
   "common.clear": "Wyczyść",
   "common.openSettings": "Otwórz Ustawienia",

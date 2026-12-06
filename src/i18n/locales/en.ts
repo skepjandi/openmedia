@@ -24,6 +24,9 @@ export const en = {
   "dashboards.duplicate": "Duplicate to edit",
   "dashboards.empty": "No dashboards available.",
   "dashboards.preview": "Preview",
+  "dashboards.share": "Share dashboard",
+  "dashboards.shareWhatSent":
+    "Only the dashboard definition is sent—never collected readings or history.",
   "common.delete": "Delete",
   "common.clear": "Clear",
   "common.openSettings": "Open Settings",
