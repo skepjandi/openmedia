@@ -696,6 +696,12 @@ export const sv: Messages = {
 
   "shareRecipe.linkNote": "Skicka ett av dina recept till alla via GitHub",
   "shareRecipe.link": "Dela ett recept",
+  "shareCollector.link": "Dela en insamlare",
+  "shareCollector.linkNote": "Skicka en av dina insamlare till alla via GitHub",
+  "shareCollector.title": "Dela din insamlare med alla",
+  "shareCollector.none": "Du har inga egna insamlare ännu.",
+  "shareCollector.pick": "Din insamlare",
+  "shareCollector.definition": "Det som skickas",
   "share.none": "Du har inga egna recept ännu.",
   "share.github.title": "Dela ditt recept med alla",
   "share.github.recipe": "Ditt recept",

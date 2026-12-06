@@ -689,6 +689,12 @@ export const cs: Messages = {
 
   "shareRecipe.linkNote": "Pošlete jeden ze svých receptů všem přes GitHub",
   "shareRecipe.link": "Sdílet recept",
+  "shareCollector.link": "Sdílet sběrač",
+  "shareCollector.linkNote": "Pošlete jeden ze svých sběračů všem přes GitHub",
+  "shareCollector.title": "Sdílejte svůj sběrač se všemi",
+  "shareCollector.none": "Zatím nemáte žádné vlastní sběrače.",
+  "shareCollector.pick": "Váš sběrač",
+  "shareCollector.definition": "Co se odešle",
   "share.none": "Zatím nemáte žádné vlastní recepty.",
   "share.github.title": "Sdílejte svůj recept se všemi",
   "share.github.recipe": "Váš recept",

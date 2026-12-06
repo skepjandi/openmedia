@@ -688,6 +688,12 @@ export const en = {
 
   "shareRecipe.linkNote": "Send one of your recipes to everyone, using GitHub",
   "shareRecipe.link": "Share a recipe",
+  "shareCollector.link": "Share a collector",
+  "shareCollector.linkNote": "Send one of your collectors to everyone, using GitHub",
+  "shareCollector.title": "Share your collector with everyone",
+  "shareCollector.none": "You have no collectors of your own yet.",
+  "shareCollector.pick": "Your collector",
+  "shareCollector.definition": "What will be sent",
   "share.none": "You have no recipes of your own yet.",
   "share.github.title": "Share your recipe with everyone",
   "share.github.recipe": "Your recipe",

@@ -671,6 +671,12 @@ export const bn: Messages = {
 
   "shareRecipe.linkNote": "আপনার একটি রেসিপি GitHub ব্যবহার করে সবার কাছে পাঠান",
   "shareRecipe.link": "একটি রেসিপি শেয়ার করুন",
+  "shareCollector.link": "একটি তথ্যসংগ্রাহক শেয়ার করুন",
+  "shareCollector.linkNote": "GitHub ব্যবহার করে আপনার একটি তথ্যসংগ্রাহক সবার কাছে পাঠান",
+  "shareCollector.title": "আপনার তথ্যসংগ্রাহক সবার সঙ্গে শেয়ার করুন",
+  "shareCollector.none": "আপনার নিজের কোনো তথ্যসংগ্রাহক এখনও নেই।",
+  "shareCollector.pick": "আপনার তথ্যসংগ্রাহক",
+  "shareCollector.definition": "যা পাঠানো হবে",
   "share.none": "আপনার নিজের কোনো রেসিপি এখনও নেই।",
   "share.github.title": "আপনার রেসিপি সবার সঙ্গে শেয়ার করুন",
   "share.github.recipe": "আপনার রেসিপি",

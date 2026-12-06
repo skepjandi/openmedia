@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useApp } from "../../app/store";
 import { Chevron } from "../../shared/Chevron";
+import { ForwardIcon } from "../../shared/icons";
 import { BiometricIcon } from "../incognito/BiometricIcon";
 
 export const field =
@@ -50,6 +51,33 @@ export function Section({ title, note, children }: SectionProps) {
       {children}
       {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/50">{note}</p>}
     </section>
+  );
+}
+
+/** A row of a Group that opens another page: a name, an optional line under it, and a chevron. */
+export function LinkRow({
+  title,
+  note,
+  onClick,
+}: {
+  title: string;
+  note?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-11 w-full items-center gap-3 px-4 py-3.5 text-start active:bg-paper/[0.05]"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-medium">{title}</span>
+        {note && <span className="block text-sm text-paper/55">{note}</span>}
+      </span>
+      <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+        <ForwardIcon />
+      </span>
+    </button>
   );
 }
 

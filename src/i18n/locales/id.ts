@@ -690,6 +690,12 @@ export const id: Messages = {
 
   "shareRecipe.linkNote": "Kirim salah satu resep Anda ke semua orang lewat GitHub",
   "shareRecipe.link": "Bagikan resep",
+  "shareCollector.link": "Bagikan kolektor",
+  "shareCollector.linkNote": "Kirim salah satu kolektor Anda ke semua orang lewat GitHub",
+  "shareCollector.title": "Bagikan kolektor Anda ke semua orang",
+  "shareCollector.none": "Anda belum punya kolektor sendiri.",
+  "shareCollector.pick": "Kolektor Anda",
+  "shareCollector.definition": "Yang akan dikirim",
   "share.none": "Anda belum punya resep buatan sendiri.",
   "share.github.title": "Bagikan resep Anda dengan semua orang",
   "share.github.recipe": "Resep Anda",

@@ -693,6 +693,12 @@ export const tr: Messages = {
 
   "shareRecipe.linkNote": "Tariflerinizden birini GitHub ile herkese gönderin",
   "shareRecipe.link": "Bir tarif paylaşın",
+  "shareCollector.link": "Bir veri toplayıcıyı paylaş",
+  "shareCollector.linkNote": "Veri toplayıcılarından birini GitHub ile herkese gönder",
+  "shareCollector.title": "Veri toplayıcını herkesle paylaş",
+  "shareCollector.none": "Henüz kendi veri toplayıcın yok.",
+  "shareCollector.pick": "Veri toplayıcın",
+  "shareCollector.definition": "Gönderilecek olan",
   "share.none": "Henüz kendi tarifiniz yok.",
   "share.github.title": "Tarifini herkesle paylaş",
   "share.github.recipe": "Tarifin",

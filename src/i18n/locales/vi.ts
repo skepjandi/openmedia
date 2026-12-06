@@ -682,6 +682,12 @@ export const vi: Messages = {
 
   "shareRecipe.linkNote": "Gửi một công thức của bạn đến mọi người qua GitHub",
   "shareRecipe.link": "Chia sẻ công thức",
+  "shareCollector.link": "Chia sẻ bộ thu thập dữ liệu",
+  "shareCollector.linkNote": "Gửi một bộ thu thập dữ liệu của bạn cho mọi người qua GitHub",
+  "shareCollector.title": "Chia sẻ bộ thu thập dữ liệu của bạn với mọi người",
+  "shareCollector.none": "Bạn chưa có bộ thu thập dữ liệu nào của riêng mình.",
+  "shareCollector.pick": "Bộ thu thập của bạn",
+  "shareCollector.definition": "Nội dung sẽ được gửi",
   "share.none": "Bạn chưa có công thức riêng nào.",
   "share.github.title": "Chia sẻ công thức của bạn với mọi người",
   "share.github.recipe": "Công thức của bạn",

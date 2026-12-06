@@ -45,6 +45,7 @@ describe("pages opened from Settings", () => {
     "library",
     "collector-library",
     "share-recipe",
+    "share-collector",
     "more-favorites",
     "incognito-more-favorites",
     "folders",

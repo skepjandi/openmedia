@@ -694,6 +694,12 @@ export const ta: Messages = {
 
   "shareRecipe.linkNote": "உன் ரெசிபிகளில் ஒன்றை GitHub மூலம் எல்லோருக்கும் அனுப்பு",
   "shareRecipe.link": "ரெசிபியைப் பகிர்",
+  "shareCollector.link": "சேகரிப்பானைப் பகிரவும்",
+  "shareCollector.linkNote": "GitHub மூலம் உங்கள் சேகரிப்பான்களில் ஒன்றை அனைவருக்கும் அனுப்பவும்",
+  "shareCollector.title": "உங்கள் சேகரிப்பானை அனைவருடனும் பகிரவும்",
+  "shareCollector.none": "உங்களுக்கென சேகரிப்பான்கள் இன்னும் இல்லை.",
+  "shareCollector.pick": "உங்கள் சேகரிப்பான்",
+  "shareCollector.definition": "அனுப்பப்படுவது",
   "share.none": "உனக்கு இன்னும் சொந்த ரெசிபிகள் இல்லை.",
   "share.github.title": "உன் ரெசிபியை எல்லோருடனும் பகிர்",
   "share.github.recipe": "உன் ரெசிபி",

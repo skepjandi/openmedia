@@ -696,6 +696,12 @@ export const nl: Messages = {
 
   "shareRecipe.linkNote": "Stuur een van je recepten via GitHub naar iedereen",
   "shareRecipe.link": "Deel een recept",
+  "shareCollector.link": "Een verzamelaar delen",
+  "shareCollector.linkNote": "Stuur een van je verzamelaars naar iedereen, via GitHub",
+  "shareCollector.title": "Deel je verzamelaar met iedereen",
+  "shareCollector.none": "Je hebt nog geen eigen verzamelaars.",
+  "shareCollector.pick": "Je verzamelaar",
+  "shareCollector.definition": "Wat er wordt verstuurd",
   "share.none": "Je hebt nog geen eigen recepten.",
   "share.github.title": "Deel je recept met iedereen",
   "share.github.recipe": "Je recept",

@@ -662,6 +662,12 @@ export const hi: Messages = {
 
   "shareRecipe.linkNote": "अपनी कोई रेसिपी GitHub से सबको भेजें",
   "shareRecipe.link": "रेसिपी साझा करें",
+  "shareCollector.link": "डेटा संग्रहक साझा करें",
+  "shareCollector.linkNote": "GitHub के ज़रिए अपना कोई डेटा संग्रहक सबको भेजें",
+  "shareCollector.title": "अपना डेटा संग्रहक सबके साथ साझा करें",
+  "shareCollector.none": "आपके पास अभी अपना कोई डेटा संग्रहक नहीं है।",
+  "shareCollector.pick": "आपका डेटा संग्रहक",
+  "shareCollector.definition": "क्या भेजा जाएगा",
   "share.none": "आपके पास अभी अपनी कोई रेसिपी नहीं है।",
   "share.github.title": "अपनी रेसिपी सबके साथ साझा करें",
   "share.github.recipe": "आपकी रेसिपी",

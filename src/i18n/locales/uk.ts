@@ -694,6 +694,12 @@ export const uk: Messages = {
 
   "shareRecipe.linkNote": "Надішліть один зі своїх рецептів усім через GitHub",
   "shareRecipe.link": "Поділитися рецептом",
+  "shareCollector.link": "Поділитися збирачем даних",
+  "shareCollector.linkNote": "Надішліть один зі своїх збирачів даних усім через GitHub",
+  "shareCollector.title": "Поділіться своїм збирачем даних з усіма",
+  "shareCollector.none": "У вас ще немає власних збирачів даних.",
+  "shareCollector.pick": "Ваш збирач даних",
+  "shareCollector.definition": "Що буде надіслано",
   "share.none": "У вас ще немає власних рецептів.",
   "share.github.title": "Поділіться своїм рецептом з усіма",
   "share.github.recipe": "Ваш рецепт",

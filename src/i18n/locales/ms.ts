@@ -693,6 +693,12 @@ export const ms: Messages = {
 
   "shareRecipe.linkNote": "Hantar salah satu resipi anda kepada semua orang menggunakan GitHub",
   "shareRecipe.link": "Kongsi resipi",
+  "shareCollector.link": "Kongsi pengumpul",
+  "shareCollector.linkNote": "Hantar salah satu pengumpul anda kepada semua orang melalui GitHub",
+  "shareCollector.title": "Kongsi pengumpul anda dengan semua orang",
+  "shareCollector.none": "Anda belum mempunyai pengumpul sendiri.",
+  "shareCollector.pick": "Pengumpul anda",
+  "shareCollector.definition": "Apa yang akan dihantar",
   "share.none": "Anda belum mempunyai resipi sendiri.",
   "share.github.title": "Kongsi resipi anda dengan semua orang",
   "share.github.recipe": "Resipi anda",

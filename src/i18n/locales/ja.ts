@@ -684,6 +684,12 @@ export const ja: Messages = {
 
   "shareRecipe.linkNote": "自分のレシピを GitHub でみんなに送れます",
   "shareRecipe.link": "レシピを共有",
+  "shareCollector.link": "コレクターを共有",
+  "shareCollector.linkNote": "GitHub を使って、自分のコレクターを全員に送ります",
+  "shareCollector.title": "コレクターをみんなと共有",
+  "shareCollector.none": "自分のコレクターはまだありません。",
+  "shareCollector.pick": "あなたのコレクター",
+  "shareCollector.definition": "送信される内容",
   "share.none": "自分のレシピはまだありません。",
   "share.github.title": "みんなにレシピを共有する",
   "share.github.recipe": "あなたのレシピ",

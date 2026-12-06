@@ -694,6 +694,12 @@ export const ru: Messages = {
 
   "shareRecipe.linkNote": "Отправьте один из ваших рецептов всем через GitHub",
   "shareRecipe.link": "Поделиться рецептом",
+  "shareCollector.link": "Поделиться сборщиком",
+  "shareCollector.linkNote": "Отправьте один из своих сборщиков всем через GitHub",
+  "shareCollector.title": "Поделитесь своим сборщиком со всеми",
+  "shareCollector.none": "У вас пока нет собственных сборщиков.",
+  "shareCollector.pick": "Ваш сборщик",
+  "shareCollector.definition": "Что будет отправлено",
   "share.none": "У вас пока нет собственных рецептов.",
   "share.github.title": "Поделитесь своим рецептом со всеми",
   "share.github.recipe": "Ваш рецепт",
