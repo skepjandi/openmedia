@@ -59,10 +59,9 @@ describe("collector display and paging logic", () => {
     expect(sparklinePath([0, 10])).toBe("M0,32 L100,0");
   });
   it("adds explicit signs to tone-only deltas without changing signed values", () => {
-    expect(signedDelta("12", "good")).toBe("+12");
-    expect(signedDelta("12", "bad")).toBe("−12");
-    expect(signedDelta("-12", "good")).toBe("-12");
-    expect(signedDelta("unchanged", "neutral")).toBe("unchanged");
+    expect(signedDelta("-12")).toBe("-12");
+    expect(signedDelta("+12")).toBe("+12");
+    expect(signedDelta("unchanged")).toBe("unchanged");
   });
   it("clamps spans and page offsets", () => {
     expect(panelSpan(5, true)).toBe(12);

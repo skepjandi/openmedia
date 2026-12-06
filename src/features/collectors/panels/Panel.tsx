@@ -9,7 +9,6 @@ import {
   pageOffset,
   relativeTimeLabel,
   scaleChartPoints,
-  signedDelta,
   sparklinePath,
   statDeltaParts,
   statValueClass,
@@ -544,7 +543,7 @@ export function Panel({
                           <span className="flex shrink-0 flex-col items-end gap-1">
                             {row.deltaText && (
                               <span className={`text-xs font-medium ${toneClass}`}>
-                                {signedDelta(row.deltaText, row.tone)}
+                                {row.deltaText}
                               </span>
                             )}
                             <time
@@ -598,7 +597,7 @@ export function Panel({
                 <span
                   className={`mt-0.5 shrink-0 rounded-full border border-hair px-2 py-1 text-xs ${row.tone === "good" ? "text-good" : row.tone === "bad" ? "text-danger" : "text-paper/75"}`}
                 >
-                  {signedDelta(row.deltaText, row.tone)}
+                  {row.deltaText}
                 </span>
               </button>
             </li>
@@ -837,7 +836,7 @@ function renderCell(cell: Cell, column: Column | undefined, compact = false) {
           cell.tone === "good" ? "text-good" : cell.tone === "bad" ? "text-danger" : "text-paper/70"
         }
       >
-        {signedDelta(cell.abs, cell.tone)} {cell.pct}
+        {cell.abs} {cell.pct}
       </span>
     );
   if (typeof cell === "string" && column?.kind === "image")

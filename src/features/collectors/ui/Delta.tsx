@@ -1,4 +1,3 @@
-import { signedDelta } from "../logic";
 import type { Delta as DeltaValue, Tone } from "../types";
 
 export function Delta({
@@ -36,7 +35,7 @@ export function Delta({
           strokeLinejoin="round"
         />
       </svg>
-      {signedDelta(value, mood)}
+      {value}
     </span>
   );
 }

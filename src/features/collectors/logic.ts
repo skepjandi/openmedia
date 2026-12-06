@@ -90,9 +90,9 @@ export function safeHttpUrl(value: string): string | null {
     return null;
   }
 }
-export function signedDelta(text: string, tone: "good" | "bad" | "neutral"): string {
-  if (/^[+\-−]/.test(text.trimStart()) || tone === "neutral") return text;
-  return `${tone === "good" ? "+" : "−"}${text}`;
+/** The delta as Rust formatted it. The sign is the value's own; tone only says whether it is good news. */
+export function signedDelta(text: string): string {
+  return text;
 }
 export function statValueClass(value: string): string {
   if (value.length > 12) return "text-lg";
