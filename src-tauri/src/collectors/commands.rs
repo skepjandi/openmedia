@@ -111,6 +111,21 @@ pub fn dashboard_render(
 }
 
 #[tauri::command]
+pub fn dashboard_get(
+    collectors: State<'_, Collectors>,
+    id: String,
+) -> Result<super::dashboard::schema::Dashboard> {
+    super::dashboard::get(&collectors, &id)
+}
+
+#[tauri::command]
+pub fn dashboard_preview(
+    collectors: State<'_, Collectors>,
+    draft: super::dashboard::schema::Dashboard,
+) -> super::dashboard::PreviewResult {
+    super::dashboard::preview(&collectors, draft, now())
+}
+#[tauri::command]
 pub fn dashboard_save_local(
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,

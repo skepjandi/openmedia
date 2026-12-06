@@ -27,6 +27,15 @@ pub struct RenderResult {
     pub missing: Vec<String>,
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewResult {
+    pub html: String,
+    pub errors: Vec<String>,
+    pub collectors: Vec<String>,
+    pub missing: Vec<String>,
+}
+
 pub fn list(collectors: &Collectors) -> Result<Vec<LibraryItem>> {
     let mut items: Vec<LibraryItem> = bundled::all()
         .iter()
@@ -54,15 +63,47 @@ pub fn list(collectors: &Collectors) -> Result<Vec<LibraryItem>> {
     Ok(items)
 }
 
+pub fn get(collectors: &Collectors, id: &str) -> Result<Dashboard> {
+    find(collectors, id)?.ok_or_else(|| Error::Collector("no such dashboard".into()))
+}
+
 pub fn render(collectors: &Collectors, id: &str, now: i64) -> Result<RenderResult> {
     let dashboard =
         find(collectors, id)?.ok_or_else(|| Error::Collector("no such dashboard".into()))?;
+    render_draft(collectors, &dashboard, now)
+}
+
+pub fn preview(collectors: &Collectors, dashboard: Dashboard, now: i64) -> PreviewResult {
+    if let Err(error) = validate::validate(&dashboard) {
+        return PreviewResult {
+            html: String::new(),
+            errors: vec![error.to_string()],
+            collectors: dashboard.collectors,
+            missing: Vec::new(),
+        };
+    }
+    match render_draft(collectors, &dashboard, now) {
+        Ok(result) => PreviewResult {
+            html: result.html,
+            errors: Vec::new(),
+            collectors: result.collectors,
+            missing: result.missing,
+        },
+        Err(error) => PreviewResult {
+            html: String::new(),
+            errors: vec![error.to_string()],
+            collectors: dashboard.collectors,
+            missing: Vec::new(),
+        },
+    }
+}
+
+fn render_draft(collectors: &Collectors, dashboard: &Dashboard, now: i64) -> Result<RenderResult> {
     let mut missing = Vec::new();
     let mut view = Vec::new();
     for collector_id in &dashboard.collectors {
         match collectors.dashboard_view(collector_id)? {
-            Some((item, origin, enabled, failed, samples)) => {
-                let _ = origin;
+            Some((item, _origin, enabled, failed, samples)) => {
                 view.push(CollectorView {
                     collector: item,
                     enabled,
@@ -76,10 +117,9 @@ pub fn render(collectors: &Collectors, id: &str, now: i64) -> Result<RenderResul
             None => missing.push(collector_id.clone()),
         }
     }
-    let html = render::render(&dashboard, &view, now).html;
     Ok(RenderResult {
-        html,
-        collectors: dashboard.collectors,
+        html: render::render(dashboard, &view, now).html,
+        collectors: dashboard.collectors.clone(),
         missing,
     })
 }

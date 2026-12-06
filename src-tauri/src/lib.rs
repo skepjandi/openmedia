@@ -94,6 +94,7 @@ pub fn run() {
             app.manage(downloads);
             app.manage(stores.recipes);
             app.manage(stores.collectors);
+            app.manage(ai::dashboard_authoring::Proposals::default());
             app.manage(share::Shares::from_build());
             let ad_block = ad_block::AdBlock::bundled(app.path().app_cache_dir()?.join("ad-block"));
             app.manage(ad_block.clone());
@@ -209,7 +210,9 @@ pub fn run() {
             commands::get_sites,
             commands::set_site_option,
             collectors::commands::dashboards_list,
+            collectors::commands::dashboard_get,
             collectors::commands::dashboard_render,
+            collectors::commands::dashboard_preview,
             collectors::commands::dashboard_save_local,
             collectors::commands::dashboard_delete_local,
             collectors::commands::dashboard_duplicate,
@@ -299,6 +302,10 @@ pub fn run() {
             commands::ai_send,
             commands::collector_propose,
             commands::collector_repair,
+            commands::dashboard_propose,
+            commands::dashboard_repair,
+            commands::dashboard_accept,
+            commands::dashboard_discard,
             commands::collector_accept,
             commands::collector_discard,
             commands::ai_accept,

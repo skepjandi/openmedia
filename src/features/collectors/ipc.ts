@@ -105,11 +105,38 @@ export interface DashboardRender {
   collectors: string[];
   missing: string[];
 }
-
+export interface Dashboard {
+  schema: number;
+  id: string;
+  name: string;
+  version: string;
+  collectors: string[];
+  html: string;
+  css: string;
+  meta: { summary: string; homepage: string | null };
+}
+export interface DashboardPreview extends DashboardRender {
+  errors: string[];
+}
+export interface DashboardProposal {
+  id: string;
+  preview: { dashboard: Dashboard; html: string; collectors: string[]; off: string[] };
+}
+export const dashboardAuthoring = {
+  propose: (request: string, attached: string[], chatContext: string) =>
+    invoke<DashboardProposal>("dashboard_propose", { request, attached, chatContext }),
+  repair: (id: string, attached: string[], chatContext: string) =>
+    invoke<DashboardProposal>("dashboard_repair", { id, attached, chatContext }),
+  accept: (id: string) => invoke<unknown>("dashboard_accept", { id }),
+  discard: (id: string) => invoke<unknown>("dashboard_discard", { id }),
+};
 export const dashboards = {
   list: () => invoke<DashboardItem[]>("dashboards_list"),
+  get: (id: string) => invoke<Dashboard>("dashboard_get", { id }),
   render: (id: string) => invoke<DashboardRender>("dashboard_render", { id }),
-  duplicate: (id: string) => invoke<unknown>("dashboard_duplicate", { id }),
+  preview: (draft: Dashboard) => invoke<DashboardPreview>("dashboard_preview", { draft }),
+  save: (dashboard: Dashboard) => invoke<unknown>("dashboard_save_local", { dashboard }),
+  duplicate: (id: string) => invoke<Dashboard>("dashboard_duplicate", { id }),
   deleteLocal: (id: string) => invoke<unknown>("dashboard_delete_local", { id }),
 };
 export const collectors = {

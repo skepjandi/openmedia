@@ -107,7 +107,7 @@ The app previews and submits only the collector definition through `collectors_s
 
 ## Collector library, dashboards and phone widgets (design, v2)
 
-> **Status: Phase 10 dashboards core implemented.** Local editing/assistant authoring, dashboard favorites and sharing remain design work. The shell's start-page widget (cards on the blank tab) is superseded because the app has no home screen; it is removed.
+> **Status: Phase 11 builder and assistant authoring implemented.** Dashboard sharing remains design work.
 
 ### Navigation and library
 
@@ -135,8 +135,8 @@ A **dashboard** is a page made from collector data. It is a data file, not code:
 - **No script, no network, no forms.** The validator refuses markup outside the structural/text allowlist, event-handler and other non-allowlisted attributes, active/external CSS, external addresses, images and HTML/CSS control or bidi characters.
 - **Rendering is isolated.** `src/features/collectors/DashboardLayer.tsx` uses an iframe with `sandbox=""` and `srcdoc`. Rust emits a strict CSP (`default-src 'none'; style-src 'unsafe-inline'`); no script, network, form, or app IPC is available to the frame.
 - **Bundled templates:** `dashboards/official/` contains single-value, ticker-list, price-history and comparison-table examples. Each renders in Rust tests against `dashboards/fixtures/store.json`.
-- **Storage and shell commands:** local JSON lives in the profile collector SQLite store, additive schema migration v4 (`dashboards` table). Shell-only commands are `dashboards_list()`, `dashboard_render(id)`, `dashboard_save_local(dashboard)`, `dashboard_delete_local(id)` and `dashboard_duplicate(id)`. Saving/duplicating a local dashboard requires Pro. The tab is shell-rendered and creates no native site view; disabled referenced collectors show an enable action. The current favorite model accepts site URLs only, so dashboards are not favorites.
-- **Not in Phase 10:** local dashboard editing/assistant authoring, dashboard sharing and Worker validation remain in phases 11 and 13.
+- **Storage and shell commands:** local JSON lives in the profile collector SQLite store, additive schema migration v4 (`dashboards` table). Shell-only commands are `dashboards_list()`, `dashboard_get(id)`, `dashboard_render(id)`, `dashboard_preview(draft)`, `dashboard_save_local(dashboard)`, `dashboard_delete_local(id)` and `dashboard_duplicate(id)`. Saving/duplicating a local dashboard requires Pro. The tab is shell-rendered and creates no native site view; disabled referenced collectors show an enable action. The current favorite model accepts site URLs only, so dashboards are not favorites.
+- **Builder (Phase 11):** `dashboard_preview(draft)` validates an unsaved draft and renders it against the active profile's real collector store; invalid drafts return validator errors without HTML. The preview remains in the same empty-sandbox iframe as dashboard tabs.
 
 ### Phone home-screen widgets (Android App Widget, iOS WidgetKit)
 
@@ -167,7 +167,7 @@ On Android this file is in the app-private files directory. The widget's WorkMan
 |---|---|---|
 | 9 | Rename and library — **Implemented** | Settings section rename (all locales), collector library screen with a dashboards tab, and removal of the start-page widget and its preference |
 | 10 | Dashboards core — implemented | Schema/validator, renderer, four bundled templates and fake-store tests, migration v4, shell-only commands, sandboxed dashboard tab/library preview, enable prompt, shared Rust conformance vectors. Verify with `cargo test --lib collectors::dashboard::`; dashboard tabs create no native site view. |
-| 11 | Builder and assistant | Local dashboards, editor with live preview and binding picker, assistant authoring and repair |
+| 11 | Builder and assistant — implemented | Local dashboard editor, unsaved live preview, binding/template pickers, local save/delete, and assistant propose/repair/accept/discard flow |
 | 12 | Phone widgets | Android App Widget and iOS WidgetKit with shared data, native extraction, background refresh, widget configuration UI, extraction conformance vectors |
 | 13 | Community path for dashboards | Worker validator, share flow, CI, contributor docs |
 

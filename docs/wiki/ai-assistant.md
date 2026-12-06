@@ -264,6 +264,10 @@ broken local collectors and asks for the same collector id. `collector_propose` 
 discarded. The shell preview/accept UI is not implemented yet. The collector system prompt
 contract is in `ai::collector_authoring::system_prompt`.
 
+## Dashboard authoring
+
+`ai::dashboard_authoring` validates and previews dashboard model output against the real dashboard validator and the active profile's collector store. `dashboard_propose(request, chatContext, attached)`, `dashboard_repair(id, attached, chatContext)`, `dashboard_accept(id)` and `dashboard_discard(id)` are Pro-gated where they author or save. The prompt receives enabled attached collector IDs and field names, labels, units and sensitivity flags, never readings. Output is untrusted, references are limited to the explicitly attached enabled collectors, IDs are forced into `local.<slug>`, and valid previews render in a sandboxed iframe. Nothing is saved until `dashboard_accept`.
+
 ## Attached tabs
 
 `collector_tabs_list` returns native site sessions in the active profile;

@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
-import { dashboards, collectors, type Collector, type DashboardRender } from "./ipc";
+import {
+  dashboards,
+  collectors,
+  type Collector,
+  type DashboardItem,
+  type DashboardRender,
+  type Dashboard,
+} from "./ipc";
+import { DashboardEditor } from "./DashboardEditor";
+import { useEntitlementStore } from "../paywall/store";
 
 export function DashboardLayer() {
   const activeId = useApp((state) => state.activeDashboardId);
@@ -11,6 +20,15 @@ export function DashboardLayer() {
   const [items, setItems] = useState<Collector[]>([]);
   const [error, setError] = useState<string | null>(null);
   const t = useT();
+  const isPro = useEntitlementStore((state) => state.status === "pro");
+  const [templates, setTemplates] = useState<DashboardItem[]>([]);
+  const [editing, setEditing] = useState<Dashboard | null>(null);
+  useEffect(() => {
+    void dashboards
+      .list()
+      .then(setTemplates)
+      .catch((reason: unknown) => setError(String(reason)));
+  }, []);
 
   useEffect(() => {
     if (!tab) return;
@@ -47,6 +65,20 @@ export function DashboardLayer() {
     <section className="pointer-events-auto absolute inset-0 z-20 flex flex-col bg-paper text-ink">
       <header className="flex min-h-12 items-center justify-between border-b border-ink/10 px-4">
         <h1 className="truncate font-semibold">{tab.name}</h1>
+        {isPro && (
+          <button
+            type="button"
+            className="rounded bg-accent px-3 py-2 text-sm text-ink"
+            onClick={() =>
+              void dashboards
+                .duplicate(tab.id)
+                .then(setEditing)
+                .catch((reason: unknown) => setError(String(reason)))
+            }
+          >
+            {t("dashboards.duplicate")}
+          </button>
+        )}
         <button
           type="button"
           className="rounded px-3 py-2 focus-visible:outline focus-visible:outline-2"
@@ -107,6 +139,17 @@ export function DashboardLayer() {
         >
           {error ?? t("collectors.title")}
         </div>
+      )}
+      {editing && (
+        <DashboardEditor
+          draft={editing}
+          templates={templates}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void dashboards.render(tab.id).then(setRendered);
+          }}
+        />
       )}
     </section>
   );

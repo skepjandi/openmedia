@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../../app/store";
-import { dashboards, type DashboardItem, type DashboardRender } from "./ipc";
+import { dashboards, type Dashboard, type DashboardItem, type DashboardRender } from "./ipc";
 import { useT } from "../../i18n/useT";
+import { DashboardEditor } from "./DashboardEditor";
+import { useEntitlementStore } from "../paywall/store";
 
 export function DashboardsLibraryTab() {
   const t = useT();
+  const isPro = useEntitlementStore((state) => state.status === "pro");
+  const [editing, setEditing] = useState<Dashboard | null>(null);
   const openTab = useApp((state) => state.openDashboardTab);
   const [items, setItems] = useState<DashboardItem[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -45,12 +49,12 @@ export function DashboardsLibraryTab() {
   }, [selected]);
 
   const current = items.find((item) => item.id === selected);
-  const duplicate = async () => {
-    if (!current) return;
+  const duplicate = async (id = current?.id) => {
+    if (!id) return;
     try {
-      const copy = (await dashboards.duplicate(current.id)) as { id: string; name: string };
+      const copy = await dashboards.duplicate(id);
       setItems(await dashboards.list());
-      openTab(copy.id, copy.name);
+      setEditing(copy);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     }
@@ -59,6 +63,17 @@ export function DashboardsLibraryTab() {
   return (
     <section className="grid min-h-0 grid-cols-1 gap-4 p-4 md:grid-cols-[17rem_minmax(0,1fr)]">
       <div className="min-h-0 overflow-y-auto">
+        <button
+          type="button"
+          className="mb-3 rounded-md bg-accent px-3 py-2 text-sm text-ink"
+          disabled={!isPro}
+          onClick={() => {
+            const first = items.find((item) => item.origin !== "local");
+            if (first) void duplicate(first.id);
+          }}
+        >
+          New dashboard
+        </button>
         <h2 className="mb-3 text-lg font-semibold">{t("dashboards.title")}</h2>
         <div className="flex flex-col gap-2">
           {items.map((item) => (
@@ -118,6 +133,23 @@ export function DashboardsLibraryTab() {
           />
         )}
       </div>
+      {editing && (
+        <DashboardEditor
+          draft={editing}
+          templates={items}
+          onClose={() => setEditing(null)}
+          onSaved={(saved) => {
+            setEditing(null);
+            setItems((all) =>
+              all.map((item) =>
+                item.id === saved.id
+                  ? { ...item, name: saved.name, summary: saved.meta.summary }
+                  : item,
+              ),
+            );
+          }}
+        />
+      )}
     </section>
   );
 }

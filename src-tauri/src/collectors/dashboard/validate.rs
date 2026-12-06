@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::error::{Error, Result};
 
@@ -95,6 +95,20 @@ fn controls(text: &str) -> bool {
 }
 
 pub fn validate(dashboard: &Dashboard) -> Result<()> {
+    validate_inner(dashboard, None)
+}
+
+pub fn validate_with_fields(
+    dashboard: &Dashboard,
+    fields: &HashMap<String, HashMap<String, bool>>,
+) -> Result<()> {
+    validate_inner(dashboard, Some(fields))
+}
+
+fn validate_inner(
+    dashboard: &Dashboard,
+    fields: Option<&HashMap<String, HashMap<String, bool>>>,
+) -> Result<()> {
     if dashboard.schema != SCHEMA_VERSION {
         return Err(invalid("unsupported schema"));
     }
@@ -142,7 +156,7 @@ pub fn validate(dashboard: &Dashboard) -> Result<()> {
     if controls(&lower_html) {
         return Err(invalid("encoded control or bidi character"));
     }
-    validate_html(&dashboard.html, &listed)?;
+    validate_html(&dashboard.html, &listed, fields)?;
     validate_css(&dashboard.css)?;
     if dashboard.meta.summary.chars().count() > 140 || controls(&dashboard.meta.summary) {
         return Err(invalid("invalid summary"));
@@ -155,7 +169,11 @@ pub fn validate(dashboard: &Dashboard) -> Result<()> {
     Ok(())
 }
 
-fn validate_html(html: &str, listed: &HashSet<&str>) -> Result<()> {
+fn validate_html(
+    html: &str,
+    listed: &HashSet<&str>,
+    fields: Option<&HashMap<String, HashMap<String, bool>>>,
+) -> Result<()> {
     let decoded = decode_html_entities(html);
     if ["javascript:", "http:", "https:", "data:", "//"]
         .iter()
@@ -169,7 +187,7 @@ fn validate_html(html: &str, listed: &HashSet<&str>) -> Result<()> {
         let remaining = &html[cursor..];
         if !remaining.starts_with('<') {
             let end = remaining.find('<').unwrap_or(remaining.len());
-            validate_bindings(&remaining[..end], listed)?;
+            validate_bindings(&remaining[..end], listed, fields)?;
             cursor += end;
             continue;
         }
@@ -319,7 +337,11 @@ fn validate_attributes(mut attrs: &str) -> Result<()> {
     Ok(())
 }
 
-fn validate_bindings(text: &str, listed: &HashSet<&str>) -> Result<()> {
+fn validate_bindings(
+    text: &str,
+    listed: &HashSet<&str>,
+    fields: Option<&HashMap<String, HashMap<String, bool>>>,
+) -> Result<()> {
     let mut remaining = text;
     while let Some(start) = remaining.find("{{") {
         remaining = &remaining[start..];
@@ -327,11 +349,21 @@ fn validate_bindings(text: &str, listed: &HashSet<&str>) -> Result<()> {
             .find("}}")
             .ok_or_else(|| invalid("unclosed binding"))?;
         let binding = &remaining[..end + 2];
-        let Some((id, _field, _count)) = parse_binding(binding) else {
+        let Some((id, field, _count)) = parse_binding(binding) else {
             return Err(invalid("invalid binding"));
         };
         if !listed.contains(id) {
             return Err(invalid("binding refers to an unlisted collector"));
+        }
+        if let Some(fields) = fields {
+            let known = fields
+                .get(id)
+                .ok_or_else(|| invalid("binding refers to an unknown collector"))?;
+            if let Some(field) = field
+                && known.get(field).is_none_or(|sensitive| *sensitive)
+            {
+                return Err(invalid("binding refers to an unknown or sensitive field"));
+            }
         }
         remaining = &remaining[end + 2..];
     }
@@ -487,6 +519,24 @@ mod tests {
         for entry in vectors["reject"].as_array().unwrap() {
             let dashboard: Dashboard = serde_json::from_value(entry["dashboard"].clone()).unwrap();
             assert!(validate(&dashboard).is_err(), "{}", entry["name"]);
+        }
+    }
+
+    #[test]
+    fn bindings_require_existing_non_sensitive_fields_when_inventory_is_supplied() {
+        let mut fields = HashMap::new();
+        fields.insert(
+            "market.official.prices".to_owned(),
+            HashMap::from([("usd".to_owned(), false), ("private".to_owned(), true)]),
+        );
+        let good = dashboard("<main>{{market.official.prices.usd}}</main>", "");
+        assert!(validate_with_fields(&good, &fields).is_ok());
+        for html in [
+            "<main>{{market.official.prices.unknown}}</main>",
+            "<main>{{market.official.prices.private}}</main>",
+            "<main>{{age:market.other.missing}}</main>",
+        ] {
+            assert!(validate_with_fields(&dashboard(html, ""), &fields).is_err());
         }
     }
 }
