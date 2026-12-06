@@ -59,7 +59,8 @@ const buttons = () => Array.from(host.querySelectorAll<HTMLButtonElement>("butto
 const buttonNamed = (text: string) =>
   buttons().find((button) => button.textContent?.includes(text));
 const sendButton = () => buttonNamed("share.github.continue") ?? buttonNamed("share.github.send");
-const select = () => host.querySelector("select") as HTMLSelectElement;
+const select = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]');
+const choices = () => Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -78,7 +79,12 @@ beforeEach(() => {
   mocks.account.mockResolvedValue(null);
   mocks.status.mockResolvedValue({ state: "waiting" });
   mocks.cancel.mockResolvedValue(undefined);
-  useApp.setState({ sheet: "share-collector", sheetParent: "settings", sites: [] });
+  useApp.setState({
+    sheet: "share-collector",
+    sheetParent: "settings",
+    sites: [],
+    shareCollectorId: null,
+  });
 });
 
 afterEach(async () => {
@@ -93,9 +99,20 @@ describe("ShareCollectorScreen", () => {
     await render(createElement(ShareCollectorScreen));
     await settle();
 
-    const options = Array.from(select().options).map((option) => option.value);
-    expect(options).toEqual(["mine-1", "mine-2"]);
+    await act(async () => select()?.click());
+    expect(choices().map((choice) => choice.textContent)).toEqual(["name-mine-1", "name-mine-2"]);
+    await act(async () => select()?.click());
     expect(host.querySelector("pre")?.textContent).toBe(definitionOf("mine-1"));
+  });
+
+  it("starts on the collector it was opened from and sends that one", async () => {
+    useApp.setState({ shareCollectorId: "mine-2" });
+    await render(createElement(ShareCollectorScreen));
+    await settle();
+
+    expect(host.querySelector("pre")?.textContent).toBe(definitionOf("mine-2"));
+    await act(async () => sendButton()?.click());
+    expect(mocks.shareStart).toHaveBeenCalledWith(definitionOf("mine-2"));
   });
 
   it("sends exactly the previewed definition", async () => {
@@ -112,10 +129,8 @@ describe("ShareCollectorScreen", () => {
     await render(createElement(ShareCollectorScreen));
     await settle();
 
-    await act(async () => {
-      select().value = "mine-2";
-      select().dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    await act(async () => select()?.click());
+    await act(async () => choices()[1]?.click());
     await settle();
     expect(host.querySelector("pre")?.textContent).toBe(definitionOf("mine-2"));
 
@@ -140,7 +155,7 @@ describe("ShareCollectorScreen", () => {
     await settle();
 
     expect(host.textContent).toContain("shareCollector.none");
-    expect(host.querySelector("select")).toBeNull();
+    expect(select()).toBeNull();
     expect(sendButton()).toBeUndefined();
   });
 

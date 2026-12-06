@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
+import { Picker } from "../settings/Picker";
 import { AccountRow, ShareProgress, useShareAccount } from "../library/ShareParts";
 import { useShare } from "../library/shareFlow";
-import { field, primaryBlockButton } from "../settings/ui";
+import { primaryBlockButton } from "../settings/ui";
 import { collectors } from "./ipc";
 import type { CollectorItem } from "./types";
 
@@ -35,6 +36,7 @@ function CollectorShareFlow() {
   const { flow, begin, cancel, reset } = useShare();
   const account = useShareAccount(flow.phase === "done");
   const [own, setOwn] = useState<CollectorItem[] | null>(null);
+  const startId = useApp((s) => s.shareCollectorId);
   const [collectorId, setCollectorId] = useState("");
   const [preview, setPreview] = useState<{ id: string; json: string } | null>(null);
   const [error, setError] = useState("");
@@ -48,13 +50,15 @@ function CollectorShareFlow() {
         if (stale) return;
         const local = items.filter((item) => item.origin === "local");
         setOwn(local);
-        setCollectorId((current) => current || (local[0]?.id ?? ""));
+        setCollectorId(
+          (current) => current || (local.find((item) => item.id === startId) ?? local[0])?.id || "",
+        );
       })
       .catch((failure: unknown) => !stale && setError(String(failure)));
     return () => {
       stale = true;
     };
-  }, []);
+  }, [startId]);
 
   useEffect(() => {
     if (collectorId === "") return;
@@ -83,20 +87,15 @@ function CollectorShareFlow() {
     <section className="mx-auto flex w-full max-w-xl flex-col gap-5">
       {form && (
         <>
-          <label className="flex flex-col gap-2 text-sm font-medium text-paper/80">
+          <div className="flex flex-col gap-2 text-sm font-medium text-paper/80">
             {t("shareCollector.pick")}
-            <select
+            <Picker
+              label={t("shareCollector.pick")}
               value={collectorId}
-              onChange={(event) => setCollectorId(event.target.value)}
-              className={field}
-            >
-              {own.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={own.map((item) => ({ value: item.id, label: item.name }))}
+              onChange={setCollectorId}
+            />
+          </div>
           {definition && (
             <div className="flex flex-col gap-2 text-sm font-medium text-paper/80">
               {t("shareCollector.definition")}

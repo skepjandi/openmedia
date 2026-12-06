@@ -6,7 +6,7 @@ import { CheckIcon } from "../../shared/icons";
 import { collectors } from "./ipc";
 import type { Collector, CollectorItem } from "./types";
 import { formatInterval, libraryOriginKey, widgetTemplateKey } from "./logic";
-import { Group, primaryBlockButton, quietButton } from "../settings/ui";
+import { field, Group, primaryBlockButton, quietButton } from "../settings/ui";
 
 export function CollectorLibraryScreen() {
   const open = useApp((state) => state.sheet === "collector-library");
@@ -65,7 +65,7 @@ export function CollectorLibraryScreen() {
   }
   const tags = [...new Set(items.flatMap((item) => item.tags))].sort();
   const errorNotice = error && (
-    <p role="alert" className="rounded-xl border border-danger/40 p-3">
+    <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm text-danger">
       {error}
     </p>
   );
@@ -86,7 +86,7 @@ export function CollectorLibraryScreen() {
             <input
               aria-label={t("collectors.search")}
               placeholder={t("collectors.search")}
-              className="min-h-11 flex-1 rounded-xl border border-hair bg-transparent px-3"
+              className={field}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -196,7 +196,7 @@ export function CollectorLibraryScreen() {
                   {pending === detail.id ? t("collectors.turningOn") : t("collectors.turnOn")}
                 </button>
               )}
-              <details className="rounded-xl border border-hair px-4">
+              <details className="rounded-2xl border border-hair bg-paper/[0.04] px-4">
                 <summary className="flex min-h-11 cursor-pointer items-center font-medium">
                   {t("collectors.library.hosts")}
                 </summary>

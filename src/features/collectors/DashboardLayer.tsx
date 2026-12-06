@@ -1,7 +1,7 @@
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { appError, selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
-import { useShare } from "../library/shareFlow";
 import { collectors } from "./ipc";
 import { CollectorTools } from "./CollectorTools";
 import type { CollectorItem, DashboardPage, ItemDetail, PanelContext } from "./types";
@@ -15,13 +15,16 @@ import {
 import { ItemDetailView } from "./ItemDetailView";
 
 import { Panel } from "./panels/Panel";
-import { primaryButton } from "../settings/ui";
+import { BottomSheet } from "../settings/Picker";
+import { dangerButton, field, primaryButton, quietButton } from "../settings/ui";
+import { BackIcon, CheckIcon, ReloadIcon } from "../../shared/icons";
 export function DashboardLayer() {
   const id = useApp((state) => state.activeDashboardId);
   const tab = useApp((state) => state.dashboardTabs.find((entry) => entry.id === id));
   const close = useApp((state) => state.closeDashboardTab);
   const openSheet = useApp((state) => state.openSheet);
   const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
+  const openShareCollector = useApp((state) => state.openShareCollector);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
   const t = useT();
   const locale = useApp(selectLocale);
@@ -37,12 +40,11 @@ export function DashboardLayer() {
   const target = useMemo(() => (tab ? { kind: "collector" as const, id: tab.id } : null), [tab]);
   const [item, setItem] = useState<ItemDetail | null>(null);
   const [tools, setTools] = useState<"export" | "sinks" | null>(null);
-  const [customAsked, setCustomAsked] = useState(false);
-  const [typedMinutes, setTypedMinutes] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [intervalOpen, setIntervalOpen] = useState(false);
+  const menuList = useRef<HTMLDivElement>(null);
   const tabListRef = useRef<HTMLElement | null>(null);
-  const [shareJson, setShareJson] = useState<string | null>(null);
   const [removeConfirm, setRemoveConfirm] = useState(false);
-  const { flow, begin, cancel } = useShare();
   const status = collector ? collectorStatus(collector) : "off";
   const statusLabel =
     status === "running"
@@ -98,21 +100,7 @@ export function DashboardLayer() {
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }, [page?.page.id]);
-  const customInterval =
-    customAsked ||
-    (collector !== null &&
-      !INTERVAL_PRESETS.some((minutes) => minutes === collector.intervalMinutes));
-  const customMinutes = typedMinutes ?? String(collector?.intervalMinutes ?? "");
   if (!tab || !target) return null;
-  const availableIntervals = INTERVAL_PRESETS.filter(
-    (minutes) => minutes >= (collector?.minMinutes ?? 15),
-  );
-  const selectedInterval = collector?.intervalMinutes ?? 15;
-  const intervalValue = availableIntervals.includes(
-    selectedInterval as (typeof INTERVAL_PRESETS)[number],
-  )
-    ? String(selectedInterval)
-    : "custom";
   const currentTab = tab;
   const currentTarget = target;
   async function runNow() {
@@ -154,239 +142,216 @@ export function DashboardLayer() {
       });
     }
   }
-  const overflowItems = [
-    { label: t("collectors.widgets"), action: () => openSheet("collector-widgets") },
-    { label: t("collectors.export"), action: () => setTools("export") },
-    { label: t("collectors.sinks"), action: () => setTools("sinks") },
+  const running = collector?.running === true;
+  const ring = Math.min(
+    progress?.requests ?? 0,
+    progress?.maxRequests ?? collector?.maxRequests ?? 1,
+  );
+  const ringTotal = Math.max(progress?.maxRequests ?? collector?.maxRequests ?? 1, 1);
+  const act = (task: Promise<unknown>) => {
+    setMenuOpen(false);
+    task.then(refresh).catch((reason: unknown) => setError(appError(reason)));
+  };
+  const toggleLabel = collector?.paused
+    ? t("collectors.resume")
+    : collector?.enabled
+      ? t("collectors.pause")
+      : t("collectors.turnOn");
+  const menuRows: { label: string; value?: string; danger?: boolean; onSelect: () => void }[] = [
+    { label: t("collectors.runNow"), onSelect: () => void runNow().then(() => setMenuOpen(false)) },
     {
-      label: t("collectors.share"),
-      action: () =>
-        void collectors
-          .sharePreview(tab.id)
-          .then(setShareJson)
-          .catch((reason: unknown) => setError(appError(reason))),
+      label: toggleLabel,
+      onSelect: () =>
+        act(
+          collector?.paused
+            ? collectors.resume(tab.id)
+            : collectors.setEnabled(tab.id, !collector?.enabled),
+        ),
     },
-    { label: t("collectors.editAssistant"), action: () => openCollectorAssistant(tab.id) },
+    {
+      label: t("collectors.interval"),
+      value: formatInterval(collector?.intervalMinutes ?? 15),
+      onSelect: () => {
+        setMenuOpen(false);
+        setIntervalOpen(true);
+      },
+    },
+    {
+      label: t("collectors.widgets"),
+      onSelect: () => {
+        setMenuOpen(false);
+        openSheet("collector-widgets");
+      },
+    },
+    {
+      label: t("collectors.export"),
+      onSelect: () => {
+        setMenuOpen(false);
+        setTools("export");
+      },
+    },
+    {
+      label: t("collectors.sinks"),
+      onSelect: () => {
+        setMenuOpen(false);
+        setTools("sinks");
+      },
+    },
+    {
+      label: t("collectors.editAssistant"),
+      onSelect: () => {
+        setMenuOpen(false);
+        openCollectorAssistant(tab.id);
+      },
+    },
     {
       label: t("collectors.fork"),
-      action: () =>
+      onSelect: () => {
+        setMenuOpen(false);
         void collectors
           .fork(tab.id)
           .then((forked) => openDashboardTab(forked.id, `${tab.name} copy`))
-          .catch((reason: unknown) => setError(appError(reason))),
+          .catch((reason: unknown) => setError(appError(reason)));
+      },
     },
+    ...(collector?.origin === "local"
+      ? [
+          {
+            label: t("collectors.share"),
+            onSelect: () => {
+              setMenuOpen(false);
+              openShareCollector(tab.id);
+            },
+          },
+        ]
+      : []),
+    { label: t("collectors.clearData"), onSelect: () => act(collectors.clearData(tab.id)) },
     {
-      label: t("collectors.clearData"),
-      action: () =>
-        void collectors
-          .clearData(tab.id)
-          .then(refresh)
-          .catch((reason: unknown) => setError(appError(reason))),
+      label: t("collectors.remove"),
+      danger: true,
+      onSelect: () => {
+        setMenuOpen(false);
+        setRemoveConfirm(true);
+      },
     },
-    { label: t("collectors.remove"), action: () => setRemoveConfirm(true) },
   ];
+  const roundButton =
+    "grid size-10 shrink-0 place-items-center rounded-full bg-paper/[0.08] text-paper/80 hover:bg-paper/[0.14] active:bg-paper/[0.16] desktop:size-9 desktop:rounded-lg";
   return (
     <section className="pointer-events-auto absolute inset-0 z-20 flex flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper">
-      <header className="sticky top-0 z-10 border-b border-hair bg-ink/95 px-4 backdrop-blur">
-        <div className="mx-auto flex min-h-[52px] max-w-6xl items-center gap-2">
+      <header className="sticky top-0 z-10 border-b border-hair bg-ink/60 px-4 pt-[calc(var(--safe-top)+12px)] pb-3 backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
           <button
+            type="button"
             aria-label={t("common.back")}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-ink/[.06] focus-visible:outline-2 focus-visible:outline-accent"
+            className={roundButton}
             onClick={() => close(tab.id)}
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-              <path
-                d="m15 18-6-6 6-6M9 12h11"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <span className="rtl:-scale-x-100">
+              <BackIcon />
+            </span>
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-semibold">{tab.name}</h1>
-            <p className="truncate text-xs text-paper/65">
+            <h1 className="truncate text-[1.375rem] leading-none font-semibold tracking-tight">
+              {tab.name}
+            </h1>
+            <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-paper/55">
               <span
                 role="img"
                 aria-label={statusLabel}
-                className={`mr-1.5 inline-block h-2 w-2 rounded-full ${status === "broken" || status === "failed" ? "bg-danger" : status === "partial" ? "bg-warn" : status === "running" ? "bg-accent" : status === "ok" ? "bg-good" : "bg-ink/40"}`}
+                className={`inline-block size-2 shrink-0 rounded-full ${status === "broken" || status === "failed" ? "bg-danger" : status === "partial" ? "bg-warn" : status === "running" ? "bg-accent" : status === "ok" ? "bg-good" : "bg-paper/40"}`}
               />
-              {collector?.running
-                ? statusLabel
-                : collector?.lastRun
-                  ? `${t("collectors.widgetUpdated", { time: relativeTimeLabel(collector.lastRun, locale) })}`
-                  : statusLabel}
+              <span className="truncate">
+                {running
+                  ? statusLabel
+                  : collector?.lastRun
+                    ? t("collectors.widgetUpdated", {
+                        time: relativeTimeLabel(collector.lastRun, locale),
+                      })
+                    : statusLabel}
+              </span>
             </p>
           </div>
           <button
+            type="button"
             aria-label={t("collectors.runNow")}
             title={t("collectors.runNow")}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-ink/[.06] focus-visible:outline-2 focus-visible:outline-accent"
+            className={`${roundButton} relative`}
             onClick={() => void runNow()}
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-              {collector?.running && (
-                <>
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeOpacity=".18"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeDasharray={`${(Math.min(progress?.requests ?? 0, progress?.maxRequests ?? collector.maxRequests) / Math.max(progress?.maxRequests ?? collector.maxRequests, 1)) * 62.8} 62.8`}
-                    transform="rotate(-90 12 12)"
-                  />
-                </>
-              )}
-              <path
-                d="M20 7v5h-5M4.8 9a7.5 7.5 0 0 1 13-2L20 12M4 17v-5h5m10.2 3a7.5 7.5 0 0 1-13 2L4 12"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <ReloadIcon />
+            {running && (
+              <svg
+                viewBox="0 0 24 24"
+                className="absolute inset-0 m-auto size-9"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  className="text-accent"
+                  strokeDasharray={`${(ring / ringTotal) * 62.8} 62.8`}
+                  transform="rotate(-90 12 12)"
+                />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label={t("collectors.more")}
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            className={roundButton}
+            onClick={() => setMenuOpen(true)}
+          >
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+              <circle cx="19" cy="12" r="1.6" fill="currentColor" />
             </svg>
           </button>
-          <details className="relative shrink-0">
-            <summary
-              aria-label={t("collectors.more")}
-              className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-xl border border-hair hover:bg-ink/[.06] focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-                <circle cx="5" cy="12" r="1.5" fill="currentColor" />
-                <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                <circle cx="19" cy="12" r="1.5" fill="currentColor" />
-              </svg>
-            </summary>
-            <div className="absolute right-0 z-30 mt-1 max-h-[min(70vh,32rem)] min-w-56 overflow-y-auto rounded-xl border border-hair bg-ink p-2 shadow-xl">
-              <button
-                className="min-h-11 w-full rounded-lg px-3 text-left hover:bg-ink/[.06]"
-                onClick={() => void runNow()}
-              >
-                {t("collectors.runNow")}
-              </button>
-              <label className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-1 text-sm">
-                <span className="min-w-0">
-                  {t("collectors.interval")}
-                  {collector?.nextDue && (
-                    <span className="block truncate text-xs text-paper/65">
-                      {t("collectors.nextRun", {
-                        time: relativeTimeLabel(collector.nextDue, locale),
-                      })}
-                    </span>
-                  )}
-                  <span className="block truncate text-xs text-paper/65">
-                    {t("collectors.intervalFloor", {
-                      interval: formatInterval(collector?.minMinutes ?? 15),
-                    })}
-                  </span>
-                </span>
-                <select
-                  aria-label={t("collectors.interval")}
-                  className="min-h-11 max-w-32 rounded-lg border border-hair bg-ink px-2 text-paper"
-                  value={intervalValue}
-                  onChange={(event) => {
-                    if (event.target.value === "custom") {
-                      setCustomAsked(true);
-                    } else {
-                      setCustomAsked(false);
-                      void collectors
-                        .setInterval(tab.id, Number(event.target.value))
-                        .then(refresh)
-                        .catch((reason: unknown) => setError(appError(reason)));
-                    }
-                  }}
-                >
-                  {availableIntervals.map((minutes) => (
-                    <option key={minutes} value={minutes}>
-                      {formatInterval(minutes)}
-                    </option>
-                  ))}
-                  <option value="custom">{t("collectors.customInterval")}</option>
-                </select>
-              </label>
-              {customInterval && (
-                <form
-                  className="space-y-2 px-3 pb-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const minutes = Number(customMinutes);
-                    if (!Number.isInteger(minutes) || minutes < (collector?.minMinutes ?? 15))
-                      return;
-                    void collectors
-                      .setInterval(tab.id, minutes)
-                      .then(refresh)
-                      .catch((reason: unknown) => setError(appError(reason)));
-                  }}
-                >
-                  <label className="block text-xs text-paper/70">
-                    {t("collectors.customInterval")}
-                    <input
-                      type="number"
-                      required
-                      min={collector?.minMinutes ?? 15}
-                      step={1}
-                      value={customMinutes}
-                      onChange={(event) => setTypedMinutes(event.target.value)}
-                      className="mt-1 min-h-11 w-full rounded-lg border border-hair bg-ink px-3 text-sm text-paper"
-                    />
-                  </label>
-                  <button
-                    type="submit"
-                    className="min-h-11 rounded-lg bg-accent px-3 text-sm text-on-accent"
-                  >
-                    {t("common.save")}
-                  </button>
-                </form>
-              )}
-              <button
-                className="min-h-11 w-full rounded-lg px-3 text-left hover:bg-ink/[.06]"
-                onClick={() =>
-                  void (
-                    collector?.paused
-                      ? collectors.resume(tab.id)
-                      : collectors.setEnabled(tab.id, !collector?.enabled)
-                  )
-                    .then(refresh)
-                    .catch((reason: unknown) => setError(appError(reason)))
-                }
-              >
-                {collector?.paused
-                  ? t("collectors.resume")
-                  : collector?.enabled
-                    ? t("collectors.pause")
-                    : t("collectors.enable")}
-              </button>
-              {overflowItems
-                .filter((entry) => entry.label !== t("collectors.widgets"))
-                .map((entry) => (
-                  <button
-                    key={entry.label}
-                    className={`min-h-11 w-full rounded-lg px-3 text-left hover:bg-ink/[.06] ${entry.label === t("collectors.remove") ? "text-danger" : ""}`}
-                    onClick={entry.action}
-                  >
-                    {entry.label}
-                  </button>
-                ))}
-            </div>
-          </details>
         </div>
       </header>
+      {menuOpen && (
+        <BottomSheet label={tab.name} onClose={() => setMenuOpen(false)} list={menuList}>
+          <div
+            ref={menuList}
+            className="divide-y divide-hair overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+12px)]"
+          >
+            {menuRows.map((row) => (
+              <button
+                key={row.label}
+                type="button"
+                onClick={row.onSelect}
+                className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-start text-base hover:bg-paper/[0.06] active:bg-paper/[0.08] desktop:py-2.5 desktop:text-[15px] ${row.danger ? "text-danger" : "text-paper"}`}
+              >
+                <span className="truncate">{row.label}</span>
+                {row.value && <span className="shrink-0 text-sm text-paper/55">{row.value}</span>}
+              </button>
+            ))}
+          </div>
+        </BottomSheet>
+      )}
+      {intervalOpen && (
+        <IntervalSheet
+          minMinutes={collector?.minMinutes ?? 15}
+          current={collector?.intervalMinutes ?? 15}
+          onClose={() => setIntervalOpen(false)}
+          onPick={(minutes) => {
+            setIntervalOpen(false);
+            act(collectors.setInterval(tab.id, minutes));
+          }}
+        />
+      )}
       {error && (
-        <p role="alert" className="p-4 text-danger">
+        <p
+          role="alert"
+          className="mx-4 mt-4 rounded-xl border border-danger/40 p-3 text-sm text-danger"
+        >
           {error}
         </p>
       )}
@@ -400,7 +365,7 @@ export function DashboardLayer() {
             aria-label={t("collectors.dashboardTabs")}
             id="collector-page-tabs"
             role="tablist"
-            className="collector-tabs flex h-11 snap-x snap-mandatory gap-6 overflow-x-auto whitespace-nowrap border-b border-hair"
+            className="collector-tabs -mx-4 flex h-11 snap-x snap-mandatory gap-6 overflow-x-auto whitespace-nowrap border-b border-hair px-4"
           >
             {page.pages.map((entry) => (
               <button
@@ -435,93 +400,124 @@ export function DashboardLayer() {
           </div>
         </main>
       )}
-      {item && (
-        <ItemDetailView
-          item={item}
-          onClose={() => setItem(null)}
-          onWatch={() =>
-            void collectors
-              .itemWatch(item.collectorId, item.key, !item.watched)
-              .then(() => openItem(item.key))
-              .catch((reason: unknown) => setError(appError(reason)))
-          }
-        />
-      )}
-      {tools && (
-        <CollectorTools collectorId={tab.id} initialPanel={tools} onClose={() => setTools(null)} />
-      )}
-      {shareJson && (
-        <section
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("collectors.share")}
-          className="absolute inset-0 z-40 overflow-auto bg-ink p-4 text-paper"
+      {item &&
+        createPortal(
+          <ItemDetailView
+            item={item}
+            onClose={() => setItem(null)}
+            onWatch={() =>
+              void collectors
+                .itemWatch(item.collectorId, item.key, !item.watched)
+                .then(() => openItem(item.key))
+                .catch((reason: unknown) => setError(appError(reason)))
+            }
+          />,
+          document.body,
+        )}
+      {tools &&
+        createPortal(
+          <CollectorTools
+            collectorId={tab.id}
+            initialPanel={tools}
+            onClose={() => setTools(null)}
+          />,
+          document.body,
+        )}
+      {removeConfirm && (
+        <BottomSheet
+          label={t("collectors.removeConfirm", { name: tab.name })}
+          onClose={() => setRemoveConfirm(false)}
+          list={menuList}
         >
-          <div className="mx-auto max-w-2xl space-y-3 rounded-2xl border border-hair p-4">
-            <h2 className="font-semibold">{t("collectors.share")}</h2>
-            <p>{t("collectors.shareDisclosure")}</p>
-            <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-paper/[.05] p-3 text-xs">
-              {shareJson}
-            </pre>
+          <div className="flex flex-col gap-2 px-5 pt-2 pb-[calc(var(--safe-bottom)+20px)]">
             <button
-              className={`${primaryButton} min-h-11`}
-              onClick={() => begin(() => collectors.shareStart(shareJson))}
+              type="button"
+              className={`${dangerButton} min-h-11`}
+              onClick={() =>
+                void collectors
+                  .remove(tab.id)
+                  .then(() => close(tab.id))
+                  .catch((reason: unknown) => setError(appError(reason)))
+              }
             >
-              {t("collectors.shareStart")}
+              {t("common.remove")}
             </button>
-            <p aria-live="polite">
-              {flow.phase === "polling"
-                ? t("collectors.sharePending")
-                : flow.phase === "done"
-                  ? (flow.prUrl ?? t("collectors.shareDone"))
-                  : flow.phase === "failed"
-                    ? (flow.error ?? flow.errorCode ?? "")
-                    : flow.phase === "refused"
-                      ? flow.message
-                      : ""}
-            </p>
             <button
-              className="min-h-11 rounded-xl border border-hair px-4"
-              onClick={() => {
-                cancel();
-                setShareJson(null);
-              }}
+              type="button"
+              className={`${quietButton} min-h-11`}
+              onClick={() => setRemoveConfirm(false)}
             >
               {t("common.cancel")}
             </button>
           </div>
-        </section>
-      )}
-      {removeConfirm && (
-        <section
-          role="alertdialog"
-          aria-modal="true"
-          className="absolute inset-0 z-40 grid place-items-center bg-ink/40 p-4"
-        >
-          <div className="max-w-md rounded-2xl bg-ink p-5 text-paper">
-            <h2 className="font-semibold">{t("collectors.removeConfirm", { name: tab.name })}</h2>
-            <div className="mt-4 flex gap-2">
-              <button
-                className="min-h-11 rounded-xl bg-danger px-4 text-white"
-                onClick={() =>
-                  void collectors
-                    .remove(tab.id)
-                    .then(() => close(tab.id))
-                    .catch((reason: unknown) => setError(appError(reason)))
-                }
-              >
-                {t("common.remove")}
-              </button>
-              <button
-                className="min-h-11 rounded-xl border border-hair px-4"
-                onClick={() => setRemoveConfirm(false)}
-              >
-                {t("common.cancel")}
-              </button>
-            </div>
-          </div>
-        </section>
+        </BottomSheet>
       )}
     </section>
+  );
+}
+
+/** The choice of how often a collector reads: the presets it may use, or a number of minutes. */
+function IntervalSheet({
+  minMinutes,
+  current,
+  onClose,
+  onPick,
+}: {
+  minMinutes: number;
+  current: number;
+  onClose: () => void;
+  onPick: (minutes: number) => void;
+}) {
+  const t = useT();
+  const list = useRef<HTMLDivElement>(null);
+  const presets = INTERVAL_PRESETS.filter((minutes) => minutes >= minMinutes);
+  const custom = !presets.some((minutes) => minutes === current);
+  const [typed, setTyped] = useState(custom ? String(current) : "");
+  const minutes = Number(typed);
+  const valid = Number.isInteger(minutes) && minutes >= minMinutes;
+  return (
+    <BottomSheet label={t("collectors.interval")} onClose={onClose} list={list}>
+      <div
+        ref={list}
+        className="divide-y divide-hair overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+12px)]"
+      >
+        <p className="px-5 py-3 text-sm text-paper/55">
+          {t("collectors.intervalFloor", { interval: formatInterval(minMinutes) })}
+        </p>
+        {presets.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => onPick(preset)}
+            className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-start text-base hover:bg-paper/[0.06] active:bg-paper/[0.08] desktop:py-2.5 desktop:text-[15px] ${preset === current ? "font-semibold text-accent" : "text-paper"}`}
+          >
+            {formatInterval(preset)}
+            {preset === current && <CheckIcon />}
+          </button>
+        ))}
+        <form
+          className="flex items-center gap-2 px-5 py-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (valid) onPick(minutes);
+          }}
+        >
+          <input
+            type="number"
+            inputMode="numeric"
+            aria-label={t("collectors.customInterval")}
+            placeholder={t("collectors.customInterval")}
+            min={minMinutes}
+            step={1}
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            className={field}
+          />
+          <button type="submit" disabled={!valid} className={`${primaryButton} min-h-11 shrink-0`}>
+            {t("common.save")}
+          </button>
+        </form>
+      </div>
+    </BottomSheet>
   );
 }

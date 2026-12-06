@@ -6,7 +6,7 @@ import { groupEventsByDay, relativeTimeLabel, safeHttpUrl } from "./logic";
 import type { ItemDetail } from "./types";
 import { EventMark } from "./ui/EventMark";
 import { ChartPanel } from "./panels/Panel";
-import { primaryButton } from "../settings/ui";
+import { primaryButton, quietButton } from "../settings/ui";
 
 export function ItemDetailView({
   item,
@@ -52,7 +52,7 @@ export function ItemDetailView({
               <button
                 type="button"
                 aria-pressed={item.watched}
-                className="min-h-11 rounded-xl border border-hair px-4 focus-visible:outline-2 focus-visible:outline-accent"
+                className={`${quietButton} min-h-11 focus-visible:outline-2 focus-visible:outline-accent`}
                 onClick={onWatch}
               >
                 {item.watched ? t("collectors.unwatch") : t("collectors.watch")}
