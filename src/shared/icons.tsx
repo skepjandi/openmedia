@@ -218,6 +218,17 @@ export const TechIcon = () => (
   </Icon>
 );
 
+/** Collectors: a dashboard of three rising bars over a baseline. */
+export const CollectorsIcon = () => (
+  <Icon>
+    <path d="M4 20h16" />
+    <path d="M7 20v-6" />
+    <path d="M12 20V8" />
+    <path d="M17 20v-9" />
+    <path d="M6 7l4-3 3 2 5-3" />
+  </Icon>
+);
+
 /** Pro: a crown. Marks what the paywall unlocks. */
 export const ProIcon = ({ size }: { size?: number }) => (
   <Icon size={size}>

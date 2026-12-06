@@ -204,6 +204,8 @@ const PAGE_KEYS: FanButtonKey[] = ["controls", "darkMode"];
 function FanButtonSwitches() {
   const colorPicker = useApp((s) => s.state?.colorPicker ?? false);
   const techDetector = useApp((s) => s.state?.techDetector ?? false);
+  const collectorsButton = useApp((s) => s.state?.collectorsButton ?? false);
+  const setCollectorsButton = useApp((s) => s.setCollectorsButton);
   const bookmarkButton = useApp((s) => s.state?.bookmarkButton ?? true);
   const setBookmarkButton = useApp((s) => s.setBookmarkButton);
   const setColorPicker = useApp((s) => s.setColorPicker);
@@ -245,6 +247,12 @@ function FanButtonSwitches() {
           description={t("settings.techDetectorNote")}
           checked={techDetector}
           onChange={(on) => void setTechDetector(on)}
+        />
+        <Switch
+          label={t("settings.collectorsButton")}
+          description={t("settings.collectorsButtonNote")}
+          checked={collectorsButton}
+          onChange={(on) => void setCollectorsButton(on)}
         />
       </Group>
     </Section>

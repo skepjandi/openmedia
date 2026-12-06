@@ -238,7 +238,7 @@ Written after every change to collector data or state, to the app-private files 
 }
 ```
 
-`status`: `ok`, `stale` (older than three intervals), `off` (collector switched off), `error` (paused or last run failed), `empty` (no data yet or empty watchlist). `headline` is set for `stat`, `spark`; `spark` for `spark`; `tiles` for `metrics`; `rows` for `list` and `watchlist`. `tone`: `good`, `bad`, `neutral`. Sensitive fields never appear. `default` may be null. A widget of a collector the user may not use (a local one without Pro) is omitted.
+`status`: `ok`, `stale` (older than three intervals), `off` (collector switched off), `error` (paused or last run failed), `empty` (no data yet or empty watchlist). `headline` is set for `stat`, `spark`; `spark` for `spark`; `tiles` for `metrics`; `rows` for `list` and `watchlist`. `tone`: `good`, `bad`, `neutral`. Sensitive fields never appear. `default` is the user's choice when it still exists; otherwise Rust picks the first widget with data (`ok` or `stale`), else the first of an enabled collector, else the first of all, so a widget placed before any choice is made shows something useful. It is null only when no widget exists. A widget of a collector the user may not use (a local one without Pro) is omitted.
 
 ## Agent
 

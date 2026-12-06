@@ -55,6 +55,7 @@ import {
   STATS_SIZE,
   TABS_SIZE,
   TECH_DETECTOR_SIZE,
+  COLLECTORS_SIZE,
   TOOL_STEP,
   TOUCHABLE_OPACITY,
   clampDragPosition,
@@ -99,6 +100,7 @@ import {
   ColorPickerIcon,
   DownloadIcon,
   TechIcon,
+  CollectorsIcon,
   HistoryIcon,
   IncognitoIcon,
   MoonIcon,
@@ -420,6 +422,7 @@ function FloatingButton() {
   const openSiteSheet = useApp((s) => s.openSiteSheet);
   const colorPickerOn = useApp((s) => s.state?.colorPicker ?? false);
   const techDetectorOn = useApp((s) => s.state?.techDetector ?? false);
+  const collectorsOn = useApp((s) => s.state?.collectorsButton ?? false);
   const downloadsOn = useDownloadsStore((s) => s.settings?.button ?? true);
   const downloadsBadge = useDownloadsStore((s) => s.active + s.unseen);
   const startTechDetect = useApp((s) => s.startTechDetect);
@@ -598,6 +601,7 @@ function FloatingButton() {
       void (incognito.active ? exitIncognito() : enterIncognito());
     else if (target.kind === "colorPicker") void startColorPick();
     else if (target.kind === "techDetector") void startTechDetect();
+    else if (target.kind === "collectors") openSheet("collectors");
     else if (target.kind === "downloads") openSheet("downloads");
     else if (target.kind === "bookmark") {
       if (canBookmark && bookmarked) setConfirmRemove(true);
@@ -739,6 +743,7 @@ function FloatingButton() {
       | "settings"
       | "colorPicker"
       | "techDetector"
+      | "collectors"
       | "downloads"
       | "bookmark",
     size: number,
@@ -846,6 +851,9 @@ function FloatingButton() {
         : []),
       ...(techDetectorOn
         ? [tool("techDetector", TECH_DETECTOR_SIZE, t("fab.techDetector"), <TechIcon />)]
+        : []),
+      ...(collectorsOn
+        ? [tool("collectors", COLLECTORS_SIZE, t("fab.collectors"), <CollectorsIcon />)]
         : []),
       ...(downloadsOn
         ? [

@@ -46,7 +46,12 @@ export const SETTINGS_CATEGORIES: readonly CategoryInfo[] = [
     id: "controls",
     label: "settings.navControls",
     icon: <ToggleIcon />,
-    parts: ["settings.colorPicker", "settings.techDetector", "settings.accessibility"],
+    parts: [
+      "settings.colorPicker",
+      "settings.techDetector",
+      "settings.collectorsButton",
+      "settings.accessibility",
+    ],
   },
   {
     id: "sites",
