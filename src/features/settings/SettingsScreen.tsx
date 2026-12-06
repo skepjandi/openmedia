@@ -78,38 +78,48 @@ export function SettingsScreen() {
   useBackHandler(open && onSettingsPage && !desktop && category !== null, backToList);
   if (!open) return null;
 
-  if (category === null) {
-    return (
-      <Screen title={t("settings.title")} closeLabel={t("settings.close")} onClose={closeSheet}>
-        <SettingsIndex onOpen={pick} />
-      </Screen>
-    );
-  }
-
-  const panel = <CategoryPanel category={category} incognitoChildOpen={incognitoChildOpen} />;
   if (desktop) {
+    const shown = category ?? "general";
     return (
       <Screen
         title={t("settings.title")}
         closeLabel={t("settings.close")}
         onClose={closeSheet}
-        sidebar={<SettingsNav value={category} onChange={pick} />}
+        inert={!onSettingsPage}
+        sidebar={<SettingsNav value={shown} onChange={pick} />}
       >
-        <div className="flex flex-col gap-10">{panel}</div>
+        <div className="flex flex-col gap-10">
+          <CategoryPanel category={shown} incognitoChildOpen={incognitoChildOpen} />
+        </div>
       </Screen>
     );
   }
 
+  // The list stays under an open part, so the back swipe drags the part off a page, not off the site.
   return (
-    <Screen
-      title={t(categoryLabel(category))}
-      closeLabel={t("common.back")}
-      onClose={backToList}
-      back
-      pageKey={category}
-    >
-      <div className="flex flex-col gap-6">{panel}</div>
-    </Screen>
+    <>
+      <Screen
+        title={t("settings.title")}
+        closeLabel={t("settings.close")}
+        onClose={closeSheet}
+        inert={category !== null || !onSettingsPage}
+      >
+        <SettingsIndex onOpen={pick} />
+      </Screen>
+      {category !== null && (
+        <Screen
+          title={t(categoryLabel(category))}
+          closeLabel={t("common.back")}
+          onClose={backToList}
+          inert={!onSettingsPage}
+          back
+        >
+          <div className="flex flex-col gap-6">
+            <CategoryPanel category={category} incognitoChildOpen={incognitoChildOpen} />
+          </div>
+        </Screen>
+      )}
+    </>
   );
 }
 

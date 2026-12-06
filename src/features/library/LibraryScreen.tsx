@@ -27,7 +27,6 @@ import {
 import {
   PAGE_SIZE,
   activeTags,
-  backTarget,
   defaultFilter,
   indexItems,
   knownTags,
@@ -88,20 +87,21 @@ function LibraryBody() {
     void refresh();
   }, [refresh]);
 
-  const back = () => {
-    const target = backTarget(view);
-    if (target === "close") closeSheet();
-    else setView(target);
-  };
-
   const openItem = useCallback((item: LibraryItem) => setView({ kind: "detail", id: item.id }), []);
 
   const detailItem =
     view.kind === "detail" ? listing?.items.find((item) => item.id === view.id) : undefined;
 
+  // The list stays under an open recipe, so the back swipe drags the recipe off a page, not off the site.
   return (
-    <Screen title={t("library.title")} closeLabel={t("common.back")} onClose={back} back>
-      {view.kind === "list" && (
+    <>
+      <Screen
+        title={t("library.title")}
+        closeLabel={t("common.back")}
+        onClose={closeSheet}
+        back
+        inert={view.kind === "detail"}
+      >
         <ListView
           listing={listing}
           filter={filter}
@@ -116,20 +116,28 @@ function LibraryBody() {
           }}
           onOpen={openItem}
         />
+      </Screen>
+      {view.kind === "detail" && (
+        <Screen
+          title={t("library.title")}
+          closeLabel={t("common.back")}
+          onClose={() => setView({ kind: "list" })}
+          back
+        >
+          {detailItem ? (
+            <DetailView
+              item={detailItem}
+              onChanged={async () => {
+                await refresh();
+                setView({ kind: "list" });
+              }}
+            />
+          ) : (
+            <p className="px-1 text-sm text-paper/55">{t("library.loading")}</p>
+          )}
+        </Screen>
       )}
-      {view.kind === "detail" && detailItem && (
-        <DetailView
-          item={detailItem}
-          onChanged={async () => {
-            await refresh();
-            setView({ kind: "list" });
-          }}
-        />
-      )}
-      {view.kind === "detail" && !detailItem && (
-        <p className="px-1 text-sm text-paper/55">{t("library.loading")}</p>
-      )}
-    </Screen>
+    </>
   );
 }
 

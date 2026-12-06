@@ -9,19 +9,14 @@ import { FavoriteRows } from "./FavoriteRows";
  */
 export function FavoritesSheet() {
   const open = useApp((s) => s.sheet === "favorites");
-  const openSheet = useApp((s) => s.openSheet);
+  const closeSheet = useApp((s) => s.closeSheet);
   const favorites = useApp(selectQuickFavorites);
   const t = useT();
 
   if (!open) return null;
 
   return (
-    <Screen
-      title={t("favorites.title")}
-      closeLabel={t("common.back")}
-      onClose={() => openSheet("tabs")}
-      back
-    >
+    <Screen title={t("favorites.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
       <FavoriteRows favorites={favorites} shown={favorites.map((_, index) => index)} />
     </Screen>
   );

@@ -60,9 +60,19 @@ The splash is sized and centred with `100lvh`, not the layout viewport: on iOS t
 
 The splash is drawn by `index.html` itself, with the logo and the stylesheet inlined by the Vite plugin `inlineFirstPaint`, so it is on screen with the first HTML instead of after two more requests.
 
+## Pages stack, so the back swipe never shows the site
+
+The edge swipe (`useEdgeSwipeBack`, inside `shared/Screen.tsx`) drags the top page off the screen and then calls its `onClose`. Whatever is uncovered must be the page Back will land on, never the site. So a page the user can step back from is never swapped in place; the page it came from stays mounted under it, `inert` (no touches, no focus), as its own `Screen`:
+
+- Settings: the list under an open part (`SettingsScreen`).
+- Pages opened from Settings or from Tabs: `sheetParent` (`"settings"`, `"tabs"` or `"none"`) records the page a child was opened from; `closeSheet` returns to it and `selectSettingsOpen` / `selectTabsOpen` keep that parent mounted. Tabs children are Favorites, History, Folders and Incognito folders (`TABS_CHILDREN` in `store.ts`); `TabsSheet` mounts before them in `App.tsx` so they stack above it.
+- A list and its detail inside one page: the recipe library (`LibraryScreen`) and the collector library (`CollectorLibraryScreen`).
+
+A new page with a step inside it follows the same rule: two `Screen`s, the earlier one `inert`, never one `Screen` whose content changes. `features/back/pageStack.test.ts` drags, cancels and commits real touch events against these stacks.
+
 ## Settings
 
-Settings is split into seven parts: General, Browsing, Controls, Sites and recipes, Incognito, AI assistant, Data and help (`SETTINGS_CATEGORIES` in `SettingsNav.tsx`). On a phone the first page is a list of the parts (`SettingsIndex`: an icon, the name, and under it the names of what is inside); a tap opens that part as its own page with a back arrow, and Back (the arrow, the edge swipe, Android's back) returns to the list, which Back or the cross then closes. Each part is short, so its blocks (`Section`: a quiet label over the card, the note under it) do not fold away. Reopening Settings starts on the list again. On desktop the parts are a sidebar and the page opens on General. Incognito favorites stay the one locked section (`LockedSection`). Normal and Incognito Recipes each open their own page. Settings and History share the `shared/Screen.tsx` page frame.
+Settings is split into seven parts: General, Browsing, Controls, Sites and recipes, Incognito, AI assistant, Data and help (`SETTINGS_CATEGORIES` in `SettingsNav.tsx`). On a phone the first page is a list of the parts (`SettingsIndex`: an icon, the name, and under it the names of what is inside); a tap opens that part as its own page with a back arrow, drawn over the list (which stays mounted, `inert`, underneath) so the edge swipe drags the part off a page and never shows the site behind; Back (the arrow, the edge swipe, Android's back) returns to the list, which Back or the cross then closes. Each part is short, so its blocks (`Section`: a quiet label over the card, the note under it) do not fold away. Reopening Settings starts on the list again. On desktop the parts are a sidebar and the page opens on General. Incognito favorites stay the one locked section (`LockedSection`). Normal and Incognito Recipes each open their own page. Settings and History share the `shared/Screen.tsx` page frame.
 
 Pages opened from Settings (Recipes, Incognito Recipes, Recipe library, Share, and the paywall) sit on top of it. Closing a page returns to Settings on the part it was opened from, with its scroll position intact; Incognito favorites are cleared and relocked when entering or leaving the Incognito Recipes page.
 

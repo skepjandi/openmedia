@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { LibraryItem, LibraryTag } from "./ipc";
 import {
   activeTags,
-  backTarget,
   defaultFilter,
   facetCount,
   facetCounts,
@@ -226,13 +225,6 @@ describe("tag filter", () => {
   it("ignores tags the app does not know", () => {
     expect(knownTags(["mobile", "beta", "official", "hub"])).toEqual(["official", "mobile", "hub"]);
     expect(knownTags(["video", "mobile", "music"])).toEqual(["mobile", "music", "video"]);
-  });
-});
-
-describe("backTarget", () => {
-  it("returns every page to the list and closes from the list", () => {
-    expect(backTarget({ kind: "detail", id: "x" })).toEqual({ kind: "list" });
-    expect(backTarget({ kind: "list" })).toBe("close");
   });
 });
 
