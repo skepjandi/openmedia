@@ -95,7 +95,7 @@ export const suggestedSummary = (name: string): string =>
  */
 export function useShare(): {
   flow: ShareFlow;
-  begin: (recipeId: string, summary: string) => void;
+  begin: (startShare: () => Promise<{ id: string }>) => void;
   /** Stops waiting and tells Rust to drop the share. */
   cancel: () => void;
   reset: () => void;
@@ -147,10 +147,9 @@ export function useShare(): {
   }, [polledId, send]);
 
   const begin = useCallback(
-    (recipeId: string, summary: string) => {
+    (startShare: () => Promise<{ id: string }>) => {
       send({ type: "start" });
-      share
-        .start(recipeId, summary)
+      startShare()
         .then(({ id }) => send({ type: "started", id }))
         .catch((failure: unknown) =>
           send({

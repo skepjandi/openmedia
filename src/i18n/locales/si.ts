@@ -18,6 +18,8 @@ export const si: Messages = {
   "dashboards.duplicate": "සංස්කරණය සඳහා පිටපත් කරන්න",
   "dashboards.empty": "උපකරණ පුවරු නොමැත.",
   "dashboards.preview": "පෙරදසුන",
+  "dashboards.share": "උපකරණ පුවරුව බෙදාගන්න",
+  "dashboards.shareWhatSent": "යවන්නේ උපකරණ පුවරුවේ අර්ථ දැක්වීම පමණි—එකතු කළ කියවීම් හෝ ඉතිහාසය කිසිවිටෙක නොවේ.",
   "common.delete": "මකන්න",
   "common.clear": "මකන්න",
   "common.openSettings": "සැකසුම් විවෘත කරන්න",

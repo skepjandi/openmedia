@@ -18,6 +18,9 @@ export const tr: Messages = {
   "dashboards.duplicate": "Düzenlemek için çoğalt",
   "dashboards.empty": "Kullanılabilir pano yok.",
   "dashboards.preview": "Önizleme",
+  "dashboards.share": "Kontrol panelini paylaş",
+  "dashboards.shareWhatSent":
+    "Yalnızca kontrol paneli tanımı gönderilir; toplanan ölçümler veya geçmiş asla gönderilmez.",
   "common.delete": "Sil",
   "common.clear": "Temizle",
   "common.openSettings": "Ayarları aç",

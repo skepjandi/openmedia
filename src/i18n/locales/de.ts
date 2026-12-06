@@ -15,6 +15,9 @@ export const de: Messages = {
   "dashboards.duplicate": "Zum Bearbeiten duplizieren",
   "dashboards.empty": "Keine Dashboards verfügbar.",
   "dashboards.preview": "Vorschau",
+  "dashboards.share": "Dashboard teilen",
+  "dashboards.shareWhatSent":
+    "Es wird nur die Dashboard-Definition gesendet, niemals erfasste Messwerte oder der Verlauf.",
   "common.delete": "Löschen",
   "common.clear": "Löschen",
   "common.openSettings": "Einstellungen öffnen",

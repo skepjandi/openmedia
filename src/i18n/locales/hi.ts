@@ -15,6 +15,8 @@ export const hi: Messages = {
   "dashboards.duplicate": "संपादन के लिए डुप्लिकेट करें",
   "dashboards.empty": "कोई डैशबोर्ड उपलब्ध नहीं है।",
   "dashboards.preview": "पूर्वावलोकन",
+  "dashboards.share": "डैशबोर्ड साझा करें",
+  "dashboards.shareWhatSent": "केवल डैशबोर्ड की परिभाषा भेजी जाती है—एकत्रित रीडिंग या इतिहास कभी नहीं।",
   "common.delete": "हटाएँ",
   "common.clear": "मिटाएँ",
   "common.openSettings": "सेटिंग्स खोलें",

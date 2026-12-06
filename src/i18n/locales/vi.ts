@@ -15,6 +15,9 @@ export const vi: Messages = {
   "dashboards.duplicate": "Sao chép để chỉnh sửa",
   "dashboards.empty": "Không có bảng điều khiển nào.",
   "dashboards.preview": "Xem trước",
+  "dashboards.share": "Chia sẻ bảng điều khiển",
+  "dashboards.shareWhatSent":
+    "Chỉ gửi định nghĩa bảng điều khiển, không bao giờ gửi dữ liệu đo hoặc lịch sử đã thu thập.",
   "common.delete": "Xóa",
   "common.clear": "Xóa",
   "common.openSettings": "Mở Cài đặt",

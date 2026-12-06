@@ -18,6 +18,8 @@ export const zhHant: Messages = {
   "dashboards.duplicate": "複製以編輯",
   "dashboards.empty": "沒有可用的儀表板。",
   "dashboards.preview": "預覽",
+  "dashboards.share": "分享儀表板",
+  "dashboards.shareWhatSent": "僅傳送儀表板定義，不會傳送收集的資料或歷史記錄。",
   "common.delete": "刪除",
   "common.clear": "清除",
   "common.openSettings": "開啟設定",

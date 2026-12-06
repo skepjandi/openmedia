@@ -15,6 +15,9 @@ export const id: Messages = {
   "dashboards.duplicate": "Duplikat untuk diedit",
   "dashboards.empty": "Tidak ada dasbor yang tersedia.",
   "dashboards.preview": "Pratinjau",
+  "dashboards.share": "Bagikan dasbor",
+  "dashboards.shareWhatSent":
+    "Hanya definisi dasbor yang dikirim—bukan data pembacaan atau riwayat yang dikumpulkan.",
   "common.delete": "Hapus",
   "common.clear": "Hapus",
   "common.openSettings": "Buka Pengaturan",

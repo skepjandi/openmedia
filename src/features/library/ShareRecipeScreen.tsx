@@ -102,7 +102,7 @@ function GithubFlow() {
           <button
             type="button"
             disabled={!ready}
-            onClick={() => begin(recipeId, summaryToSend(summary) ?? "")}
+            onClick={() => begin(() => share.start(recipeId, summaryToSend(summary) ?? ""))}
             className={primaryBlockButton}
           >
             {t(account.login ? "share.github.send" : "share.github.continue")}

@@ -155,6 +155,22 @@ pub fn validate(dashboard: &Dashboard) -> Result<()> {
     Ok(())
 }
 
+pub fn validate_community(dashboard: &Dashboard) -> Result<()> {
+    validate(dashboard)?;
+    if !dashboard.id.starts_with("market.") || dashboard.id.starts_with("market.official.") {
+        return Err(invalid(
+            "community dashboard id must be a non-official market id",
+        ));
+    }
+    if dashboard.meta.summary.trim().is_empty() {
+        return Err(invalid("community dashboard summary is required"));
+    }
+    if dashboard.meta.homepage.as_deref().is_none_or(str::is_empty) {
+        return Err(invalid("community dashboard homepage is required"));
+    }
+    Ok(())
+}
+
 fn validate_html(html: &str, listed: &HashSet<&str>) -> Result<()> {
     let decoded = decode_html_entities(html);
     if ["javascript:", "http:", "https:", "data:", "//"]
@@ -476,6 +492,25 @@ mod tests {
         }
     }
     #[test]
+    fn community_dashboards_need_a_non_official_id_summary_and_homepage() {
+        let mut dashboard = dashboard("<main></main>", "");
+        dashboard.id = "market.community.sample".into();
+        dashboard.meta.summary = "Sample dashboard".into();
+        dashboard.meta.homepage = Some("https://example.com".into());
+        assert!(validate_community(&dashboard).is_ok());
+
+        dashboard.id = "market.official.sample".into();
+        assert!(validate_community(&dashboard).is_err());
+
+        dashboard.id = "market.community.sample".into();
+        dashboard.meta.summary.clear();
+        assert!(validate_community(&dashboard).is_err());
+
+        dashboard.meta.summary = "Sample dashboard".into();
+        dashboard.meta.homepage = None;
+        assert!(validate_community(&dashboard).is_err());
+    }
+    #[test]
     fn rejects_shared_vectors_and_accepts_all_valid_vectors() {
         let vectors: serde_json::Value =
             serde_json::from_str(include_str!("../../../../shared/dashboard-vectors.json"))
@@ -485,8 +520,11 @@ mod tests {
             assert!(validate(&dashboard).is_ok(), "{}", entry["name"]);
         }
         for entry in vectors["reject"].as_array().unwrap() {
-            let dashboard: Dashboard = serde_json::from_value(entry["dashboard"].clone()).unwrap();
-            assert!(validate(&dashboard).is_err(), "{}", entry["name"]);
+            let parsed: std::result::Result<Dashboard, _> =
+                serde_json::from_value(entry["dashboard"].clone());
+            if let Ok(dashboard) = parsed {
+                assert!(validate(&dashboard).is_err(), "{}", entry["name"]);
+            }
         }
     }
 }

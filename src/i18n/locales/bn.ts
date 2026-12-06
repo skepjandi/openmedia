@@ -15,6 +15,8 @@ export const bn: Messages = {
   "dashboards.duplicate": "সম্পাদনার জন্য অনুলিপি",
   "dashboards.empty": "কোনো ড্যাশবোর্ড নেই।",
   "dashboards.preview": "প্রিভিউ",
+  "dashboards.share": "ড্যাশবোর্ড শেয়ার করুন",
+  "dashboards.shareWhatSent": "শুধু ড্যাশবোর্ডের সংজ্ঞা পাঠানো হবে—সংগৃহীত রিডিং বা ইতিহাস কখনোই নয়।",
   "common.delete": "মুছে ফেলুন",
   "common.clear": "মুছুন",
   "common.openSettings": "সেটিংস খুলুন",

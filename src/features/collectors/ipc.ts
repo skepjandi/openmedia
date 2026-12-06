@@ -111,6 +111,10 @@ export const dashboards = {
   render: (id: string) => invoke<DashboardRender>("dashboard_render", { id }),
   duplicate: (id: string) => invoke<unknown>("dashboard_duplicate", { id }),
   deleteLocal: (id: string) => invoke<unknown>("dashboard_delete_local", { id }),
+  sharePreview: (dashboardId: string) =>
+    invoke<string>("dashboards_share_preview", { dashboardId }),
+  shareStart: (dashboardJson: string) =>
+    invoke<{ id: string }>("dashboards_share_start", { dashboardJson }),
 };
 export const collectors = {
   list: () => invoke<Collector[]>("collectors_list"),

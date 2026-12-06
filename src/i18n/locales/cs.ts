@@ -19,6 +19,9 @@ export const cs: Messages = {
   "dashboards.duplicate": "Duplikovat k úpravám",
   "dashboards.empty": "Žádné přehledy nejsou k dispozici.",
   "dashboards.preview": "Náhled",
+  "dashboards.share": "Sdílet panel",
+  "dashboards.shareWhatSent":
+    "Odesílá se pouze definice panelu, nikdy shromážděná měření ani historie.",
   "common.delete": "Smazat",
   "common.clear": "Vymazat",
   "common.openSettings": "Otevřít Nastavení",

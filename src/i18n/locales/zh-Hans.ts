@@ -18,6 +18,8 @@ export const zhHans: Messages = {
   "dashboards.duplicate": "复制以编辑",
   "dashboards.empty": "没有可用的仪表盘。",
   "dashboards.preview": "预览",
+  "dashboards.share": "分享仪表板",
+  "dashboards.shareWhatSent": "仅发送仪表板定义，不会发送收集的数据或历史记录。",
   "common.delete": "删除",
   "common.clear": "清除",
   "common.openSettings": "打开设置",

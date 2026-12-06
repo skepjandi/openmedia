@@ -107,7 +107,7 @@ The app previews and submits only the collector definition through `collectors_s
 
 ## Collector library, dashboards and phone widgets (design, v2)
 
-> **Status: Phase 10 dashboards core implemented.** Local editing/assistant authoring, dashboard favorites and sharing remain design work. The shell's start-page widget (cards on the blank tab) is superseded because the app has no home screen; it is removed.
+> **Status: Phases 10 and 13 dashboards core and community path implemented.** Local editing/assistant authoring and dashboard favorites remain design work. The shell's start-page widget (cards on the blank tab) is superseded because the app has no home screen; it is removed.
 
 ### Navigation and library
 
@@ -136,7 +136,7 @@ A **dashboard** is a page made from collector data. It is a data file, not code:
 - **Rendering is isolated.** `src/features/collectors/DashboardLayer.tsx` uses an iframe with `sandbox=""` and `srcdoc`. Rust emits a strict CSP (`default-src 'none'; style-src 'unsafe-inline'`); no script, network, form, or app IPC is available to the frame.
 - **Bundled templates:** `dashboards/official/` contains single-value, ticker-list, price-history and comparison-table examples. Each renders in Rust tests against `dashboards/fixtures/store.json`.
 - **Storage and shell commands:** local JSON lives in the profile collector SQLite store, additive schema migration v4 (`dashboards` table). Shell-only commands are `dashboards_list()`, `dashboard_render(id)`, `dashboard_save_local(dashboard)`, `dashboard_delete_local(id)` and `dashboard_duplicate(id)`. Saving/duplicating a local dashboard requires Pro. The tab is shell-rendered and creates no native site view; disabled referenced collectors show an enable action. The current favorite model accepts site URLs only, so dashboards are not favorites.
-- **Not in Phase 10:** local dashboard editing/assistant authoring, dashboard sharing and Worker validation remain in phases 11 and 13.
+- **Not in Phase 10:** local dashboard editing/assistant authoring remain in phase 11; phone widgets are phase 12; dashboard sharing and Worker validation are implemented in phase 13.
 
 ### Phone home-screen widgets (Android App Widget, iOS WidgetKit)
 
@@ -169,7 +169,7 @@ On Android this file is in the app-private files directory. The widget's WorkMan
 | 10 | Dashboards core — implemented | Schema/validator, renderer, four bundled templates and fake-store tests, migration v4, shell-only commands, sandboxed dashboard tab/library preview, enable prompt, shared Rust conformance vectors. Verify with `cargo test --lib collectors::dashboard::`; dashboard tabs create no native site view. |
 | 11 | Builder and assistant | Local dashboards, editor with live preview and binding picker, assistant authoring and repair |
 | 12 | Phone widgets | Android App Widget and iOS WidgetKit with shared data, native extraction, background refresh, widget configuration UI, extraction conformance vectors |
-| 13 | Community path for dashboards | Worker validator, share flow, CI, contributor docs |
+| 13 | Community path for dashboards — **Implemented** | `dashboards_share_preview()` returns the exact definition; `dashboards_share_start(dashboard_json)` validates in Rust and sends only that definition through the existing GitHub sign-in/poll flow. The Worker validates and opens a PR at `dashboards/community/<slug>.json`; `.github/workflows/dashboards.yml`, `shared/dashboard-vectors.json` and the contributor guide enforce the contract. No collected data is sent. |
 
 ## Invariant amendments
 

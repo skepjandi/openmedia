@@ -26,6 +26,12 @@ yarn verify   # ts:check, lint, format:check, test, cargo fmt, clippy -D warning
 
 **By hand:** add `collectors/community/<slug>.json` with id `market.<slug>`, a `meta.summary` (1–140 plain characters) and an HTTPS `meta.homepage`. HTTP collectors also require a scrubbed response fixture at `collectors/fixtures/<slug>.json`; page collectors do not, but must set a concrete public HTTPS `source.url` covered by a `source.match` pattern. Optional widgets must reference an extracted field, use a supported placement and valid `on` patterns, and set `crossHost: true` to display outside the source hosts. The collector must pass `.github/workflows/collectors.yml`. Reviewers check that it reads only the values its summary describes, every contacted host is appropriate, and no script sends data anywhere or exposes sensitive data. Shared submissions cannot include scripts; a maintainer may review a directly opened PR containing one.
 
+## Adding a dashboard
+
+**In the app:** preview a local dashboard and choose **Share dashboard**. The preview is exactly the dashboard definition sent to the Worker; collected readings, history and profile data are never included. The Worker opens a reviewable pull request.
+
+**By hand:** add `dashboards/community/<slug>.json` with a non-official `market.<slug>` id, a non-empty `meta.summary` (up to 140 characters) and an HTTPS `meta.homepage`. It must pass `.github/workflows/dashboards.yml`. Reviewers check that it displays only data from its listed collectors, has no external references or executable behavior, and uses accessible text and labels.
+
 ## License
 
 By contributing you agree your contributions are licensed under [MPL-2.0](LICENSE). Each source file is covered by the license via the repository `LICENSE`; no per-file header is required.

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useApp } from "../../app/store";
 import { dashboards, type DashboardItem, type DashboardRender } from "./ipc";
 import { useT } from "../../i18n/useT";
+import { useShare, errorKey } from "../library/shareFlow";
+import { share } from "../library/ipc";
 
 export function DashboardsLibraryTab() {
   const t = useT();
@@ -10,6 +12,8 @@ export function DashboardsLibraryTab() {
   const [selected, setSelected] = useState<string | null>(null);
   const [preview, setPreview] = useState<DashboardRender | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [shareDefinition, setShareDefinition] = useState<string | null>(null);
+  const { flow, begin, cancel, reset } = useShare();
 
   useEffect(() => {
     let cancelled = false;
@@ -68,6 +72,8 @@ export function DashboardsLibraryTab() {
               onClick={() => {
                 setSelected(item.id);
                 setError(null);
+                setShareDefinition(null);
+                reset();
               }}
               aria-pressed={selected === item.id}
               className="rounded-lg border border-paper/15 p-3 text-left aria-pressed:border-accent focus-visible:outline focus-visible:outline-2"
@@ -102,8 +108,101 @@ export function DashboardsLibraryTab() {
                 {t("dashboards.duplicate")}
               </button>
             )}
+            {current?.origin === "local" && flow.phase === "idle" && shareDefinition === null && (
+              <button
+                type="button"
+                className="rounded-md border border-paper/20 px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2"
+                onClick={() =>
+                  void dashboards
+                    .sharePreview(current.id)
+                    .then(setShareDefinition)
+                    .catch((reason: unknown) =>
+                      setError(reason instanceof Error ? reason.message : String(reason)),
+                    )
+                }
+              >
+                {t("dashboards.share")}
+              </button>
+            )}
           </div>
         </div>
+        {shareDefinition !== null && (
+          <div className="space-y-3 border-b border-paper/10 p-3">
+            <p className="text-sm text-paper/70">{t("dashboards.shareWhatSent")}</p>
+            <pre className="max-h-48 overflow-auto rounded-xl border border-paper/10 p-3 text-xs">
+              {shareDefinition}
+            </pre>
+            {flow.phase === "idle" && (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="rounded-md bg-accent px-3 py-2 text-sm text-ink"
+                  onClick={() => begin(() => dashboards.shareStart(shareDefinition))}
+                >
+                  {t("collectors.shareStart")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-md px-3 py-2 text-sm"
+                  onClick={() => {
+                    setShareDefinition(null);
+                    reset();
+                  }}
+                >
+                  {t("common.cancel")}
+                </button>
+              </div>
+            )}
+            {flow.phase === "starting" && <p role="status">{t("dashboards.shareWhatSent")}</p>}
+            {flow.phase === "polling" && (
+              <div className="flex items-center gap-3" role="status">
+                <p>
+                  {flow.status?.state === "working"
+                    ? t("dashboards.shareWhatSent")
+                    : t("share.github.waiting")}
+                </p>
+                <button type="button" onClick={cancel}>
+                  {t("common.cancel")}
+                </button>
+              </div>
+            )}
+            {flow.phase === "done" && (
+              <div className="flex flex-wrap items-center gap-2">
+                <p role="status">{t("share.github.afterReview")}</p>
+                {flow.prUrl && (
+                  <button type="button" onClick={() => void share.open(flow.id)}>
+                    {t("share.github.see")}
+                  </button>
+                )}
+                <button type="button" onClick={reset}>
+                  {t("common.done")}
+                </button>
+              </div>
+            )}
+            {(flow.phase === "failed" || flow.phase === "timeout") && (
+              <div role="alert" className="space-y-2">
+                <p>
+                  {flow.phase === "timeout"
+                    ? t("share.github.error.timeout")
+                    : flow.errorCode === "invalid" && flow.error
+                      ? flow.error
+                      : t(errorKey(flow.errorCode))}
+                </p>
+                <button type="button" onClick={reset}>
+                  {t("share.github.tryAgain")}
+                </button>
+              </div>
+            )}
+            {flow.phase === "refused" && (
+              <div role="alert" className="flex items-center gap-2">
+                <p>{flow.message}</p>
+                <button type="button" onClick={reset}>
+                  {t("share.github.tryAgain")}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {error && (
           <p className="p-3 text-sm text-red-300" role="alert">
             {error}

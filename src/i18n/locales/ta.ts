@@ -19,6 +19,9 @@ export const ta: Messages = {
   "dashboards.duplicate": "திருத்த நகலெடு",
   "dashboards.empty": "டாஷ்போர்டுகள் இல்லை.",
   "dashboards.preview": "முன்னோட்டம்",
+  "dashboards.share": "டாஷ்போர்டைப் பகிரவும்",
+  "dashboards.shareWhatSent":
+    "டாஷ்போர்டின் வரையறை மட்டுமே அனுப்பப்படும்—சேகரிக்கப்பட்ட அளவீடுகள் அல்லது வரலாறு ஒருபோதும் அனுப்பப்படாது.",
   "common.delete": "நீக்கு",
   "common.clear": "அழி",
   "common.openSettings": "அமைப்புகளைத் திற",

@@ -19,6 +19,9 @@ export const pt: Messages = {
   "dashboards.duplicate": "Duplicar para editar",
   "dashboards.empty": "Nenhum painel disponível.",
   "dashboards.preview": "Pré-visualização",
+  "dashboards.share": "Partilhar painel",
+  "dashboards.shareWhatSent":
+    "Só é enviada a definição do painel — nunca as leituras ou o histórico recolhidos.",
   "common.delete": "Excluir",
   "common.clear": "Limpar",
   "common.openSettings": "Abrir Configurações",

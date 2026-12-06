@@ -18,6 +18,9 @@ export const ro: Messages = {
   "dashboards.duplicate": "Duplică pentru editare",
   "dashboards.empty": "Nu există tablouri de bord disponibile.",
   "dashboards.preview": "Previzualizare",
+  "dashboards.share": "Partajează tabloul de bord",
+  "dashboards.shareWhatSent":
+    "Se trimite doar definiția tabloului de bord, niciodată valorile sau istoricul colectate.",
   "common.delete": "Șterge",
   "common.clear": "Șterge",
   "common.openSettings": "Deschide Setările",

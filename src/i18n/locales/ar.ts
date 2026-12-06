@@ -18,6 +18,9 @@ export const ar: Messages = {
   "dashboards.duplicate": "نسخة للتحرير",
   "dashboards.empty": "لا تتوفر لوحات معلومات.",
   "dashboards.preview": "معاينة",
+  "dashboards.share": "مشاركة لوحة المعلومات",
+  "dashboards.shareWhatSent":
+    "يُرسل تعريف لوحة المعلومات فقط، ولا تُرسل القراءات أو السجلّات المُجمّعة.",
   "common.delete": "حذف",
   "common.clear": "مسح",
   "common.openSettings": "فتح الإعدادات",

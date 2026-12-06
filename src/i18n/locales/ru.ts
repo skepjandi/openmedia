@@ -18,6 +18,9 @@ export const ru: Messages = {
   "dashboards.duplicate": "Создать копию для редактирования",
   "dashboards.empty": "Нет доступных панелей.",
   "dashboards.preview": "Предпросмотр",
+  "dashboards.share": "Поделиться панелью",
+  "dashboards.shareWhatSent":
+    "Отправляется только описание панели — собранные данные и история не передаются.",
   "common.delete": "Удалить",
   "common.clear": "Очистить",
   "common.openSettings": "Открыть настройки",

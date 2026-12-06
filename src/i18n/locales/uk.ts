@@ -18,6 +18,9 @@ export const uk: Messages = {
   "dashboards.duplicate": "Створити копію для редагування",
   "dashboards.empty": "Немає доступних панелей.",
   "dashboards.preview": "Попередній перегляд",
+  "dashboards.share": "Поділитися панеллю",
+  "dashboards.shareWhatSent":
+    "Надсилається лише визначення панелі — зібрані показники та історія не передаються.",
   "common.delete": "Видалити",
   "common.clear": "Очистити",
   "common.openSettings": "Відкрити налаштування",
