@@ -1,333 +1,196 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
-import { collectors, type Collector } from "./ipc";
-import { collectorError } from "./logic";
-import {
-  collectorLibraryStatus,
-  filterCollectors,
-  type CollectorLibraryFilters,
-} from "./libraryLogic";
-import { DashboardsLibraryTab } from "./DashboardsLibraryTab";
-
-const DEFAULT_FILTERS: CollectorLibraryFilters = {
-  origin: "all",
-  source: "all",
-  status: "all",
-  query: "",
-};
+import { collectors } from "./ipc";
+import type { Collector, CollectorItem } from "./types";
+import { formatInterval } from "./logic";
 
 export function CollectorLibraryScreen() {
   const open = useApp((state) => state.sheet === "collector-library");
-  return open ? <CollectorLibraryBody /> : null;
-}
-
-function CollectorLibraryBody() {
-  const closeSheet = useApp((state) => state.closeSheet);
-  const openSheet = useApp((state) => state.openSheet);
+  const close = useApp((state) => state.closeSheet);
+  const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
   const t = useT();
-  const [items, setItems] = useState<Collector[]>([]);
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [items, setItems] = useState<CollectorItem[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [tab, setTab] = useState<"collectors" | "dashboards">("collectors");
-  const [error, setError] = useState("");
-  const refresh = useCallback(
-    () =>
-      collectors
-        .list()
-        .then((next) => {
-          setItems(next);
-          setError("");
-        })
-        .catch((reason: unknown) => setError(String(reason))),
-    [],
+  const [detailState, setDetailState] = useState<{ id: string; definition: Collector } | null>(
+    null,
   );
-
+  const [query, setQuery] = useState("");
+  const [tag, setTag] = useState("");
+  const [origin, setOrigin] = useState("all");
+  const [error, setError] = useState("");
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const detail = items.find((item) => item.id === selected);
-  const visible = useMemo(() => filterCollectors(items, filters), [items, filters]);
-
-  async function toggle(item: Collector) {
-    if (!item.enabled) {
-      const disclosure =
-        `${t("collectors.contacts")} ${item.hosts.join(", ")}; ${t("collectors.addressNotice")}` +
-        (item.hasScript ? ` ${t("collectors.scriptNotice")}` : "");
-      if (!window.confirm(disclosure)) return;
-    }
+    if (open)
+      void collectors
+        .list()
+        .then(setItems)
+        .catch((reason: unknown) => setError(String(reason)));
+  }, [open]);
+  useEffect(() => {
+    if (selected)
+      void collectors
+        .get(selected)
+        .then(({ definition }) => setDetailState({ id: selected, definition }))
+        .catch((reason: unknown) => setError(String(reason)));
+  }, [selected]);
+  const detail = detailState?.id === selected ? detailState.definition : null;
+  const filtered = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          (origin === "all" || item.origin === origin) &&
+          (!tag || item.tags.includes(tag)) &&
+          `${item.name} ${item.summary} ${item.tags.join(" ")}`
+            .toLowerCase()
+            .includes(query.toLowerCase()),
+      ),
+    [items, origin, tag, query],
+  );
+  if (!open) return null;
+  async function enable(item: CollectorItem) {
     try {
-      await collectors.setEnabled(item.id, !item.enabled);
       setError("");
-      await refresh();
+      await collectors.setEnabled(item.id, true);
+      setItems(await collectors.list());
     } catch (reason) {
-      setError(collectorError(String(reason)));
+      setError(String(reason));
     }
   }
-
-  const notice = error && (
-    <p role="alert" className="mb-3 rounded-xl border border-red-400/40 p-3 text-sm text-red-300">
-      {error === "pro-required" ? t("collectors.proRequired") : error}
-    </p>
-  );
-
-  // The list stays under an open detail, so the back swipe drags the detail off a page, not off the site.
+  const tags = [...new Set(items.flatMap((item) => item.tags))].sort();
   return (
-    <>
-      <Screen
-        title={t("collectors.library.title")}
-        closeLabel={t("common.back")}
-        onClose={closeSheet}
-        back
-        pageKey={tab}
-        inert={detail !== undefined}
-      >
-        <div
-          className="mb-5 inline-flex rounded-xl border border-hair p-1"
-          role="tablist"
-          aria-label={t("collectors.library.title")}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "collectors"}
-            onClick={() => setTab("collectors")}
-            className={`rounded-lg px-3 py-2 text-sm ${
-              tab === "collectors" ? "bg-paper/10 text-paper" : "text-paper/60"
-            }`}
-          >
-            {t("collectors.title")}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "dashboards"}
-            onClick={() => setTab("dashboards")}
-            className={`rounded-lg px-3 py-2 text-sm ${
-              tab === "dashboards" ? "bg-paper/10 text-paper" : "text-paper/60"
-            }`}
-          >
-            {t("collectors.library.dashboards")}
-          </button>
-        </div>
-        {notice}
-        {tab === "collectors" && (
-          <>
-            <button
-              type="button"
-              className="mb-4 text-sm text-accent"
-              onClick={() => openSheet("collectors")}
-            >
-              {t("collectors.library.manage")}
-            </button>
-            <input
-              type="search"
-              value={filters.query}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, query: event.currentTarget.value }))
-              }
-              placeholder={t("collectors.search")}
-              aria-label={t("collectors.search")}
-              className="mb-3 w-full rounded-xl border border-hair bg-paper/[0.04] px-3 py-2 text-sm"
-            />
-            <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <FilterSelect
-                label={t("library.filterKind.origin")}
-                value={filters.origin}
-                onChange={(value) =>
-                  setFilters((current) => ({
-                    ...current,
-                    origin: value as CollectorLibraryFilters["origin"],
-                  }))
-                }
-              >
-                <option value="all">{t("collectors.library.all")}</option>
-                <option value="official">{t("collectors.origin.official")}</option>
-                <option value="community">{t("collectors.origin.community")}</option>
-                <option value="local">{t("collectors.origin.local")}</option>
-              </FilterSelect>
-              <FilterSelect
-                label={t("library.filterKind.type")}
-                value={filters.source}
-                onChange={(value) =>
-                  setFilters((current) => ({
-                    ...current,
-                    source: value as CollectorLibraryFilters["source"],
-                  }))
-                }
-              >
-                <option value="all">{t("collectors.library.all")}</option>
-                <option value="http">{t("collectors.library.http")}</option>
-                <option value="page">{t("collectors.library.page")}</option>
-              </FilterSelect>
-              <FilterSelect
-                label={t("library.filterKind.status")}
-                value={filters.status}
-                onChange={(value) =>
-                  setFilters((current) => ({
-                    ...current,
-                    status: value as CollectorLibraryFilters["status"],
-                  }))
-                }
-              >
-                <option value="all">{t("collectors.library.all")}</option>
-                <option value="not-on">{t("collectors.library.notOn")}</option>
-                <option value="on">{t("collectors.library.on")}</option>
-                <option value="broken">{t("collectors.broken")}</option>
-              </FilterSelect>
-            </div>
-            {visible.length === 0 ? (
-              <p className="px-1 text-sm text-paper/60">
-                {items.length ? t("library.noMatch") : t("collectors.noCollectors")}
-              </p>
-            ) : (
-              <div className="divide-y divide-hair">
-                {visible.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelected(item.id)}
-                    className="flex w-full items-start gap-3 py-4 text-start"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{item.name}</span>
-                      <span className="mt-1 block text-sm text-paper/60">{item.summary}</span>
-                      <span className="mt-2 block text-xs text-paper/45">
-                        {item.hosts.join(", ")}
-                      </span>
-                    </span>
-                    <span className="shrink-0 rounded-full border border-hair px-2 py-1 text-[10px] uppercase text-paper/55">
-                      {t(`collectors.origin.${item.origin}`)}
-                    </span>
-                    <span className="shrink-0 rounded-full border border-hair px-2 py-1 text-[10px] uppercase text-paper/55">
-                      {item.source === "http"
-                        ? t("collectors.library.http")
-                        : t("collectors.library.page")}
-                    </span>
-                    <span
-                      className={`shrink-0 text-xs ${
-                        collectorLibraryStatus(item) === "broken" ? "text-red-300" : "text-paper/55"
-                      }`}
-                    >
-                      {collectorLibraryStatus(item) === "broken"
-                        ? t("collectors.broken")
-                        : t(
-                            collectorLibraryStatus(item) === "on"
-                              ? "collectors.library.on"
-                              : "collectors.library.notOn",
-                          )}
-                    </span>
-                  </button>
-                ))}
+    <Screen
+      title={detail?.name ?? t("collectors.library.title")}
+      closeLabel={t("common.back")}
+      onClose={() => (selected ? setSelected(null) : close())}
+      back
+      pageKey={selected ?? "library"}
+    >
+      <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
+        {error && (
+          <p role="alert" className="rounded-xl border border-danger/40 p-3">
+            {error}
+          </p>
+        )}
+        {detail ? (
+          <section className="space-y-4 rounded-2xl border border-hair p-5">
+            <p>{detail.meta.summary}</p>
+            <h2 className="font-semibold">{t("collectors.library.hosts")}</h2>
+            <p>{detail.source.hosts.join(", ")}</p>
+            <p className="text-sm text-paper/65">{t("collectors.addressNotice")}</p>
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <dt className="text-paper/60">{t("collectors.requestsPerRun")}</dt>
+                <dd>{detail.source.maxRequests}</dd>
               </div>
-            )}
+              <div>
+                <dt className="text-paper/60">{t("collectors.renderedPageRequired")}</dt>
+                <dd>
+                  {detail.source.steps.some((step) => !!step.render)
+                    ? t("collectors.library.yes")
+                    : t("collectors.library.no")}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-paper/60">{t("collectors.defaultInterval")}</dt>
+                <dd>{formatInterval(detail.schedule.everyMinutes)}</dd>
+              </div>
+            </dl>
+            <h2 className="font-semibold">{t("collectors.library.fields")}</h2>
+            <ul className="divide-y divide-hair">
+              {detail.record.fields.map((field) => (
+                <li key={field.name} className="flex justify-between py-2">
+                  <span>
+                    {field.label} <span className="text-xs text-paper/60">{field.type}</span>
+                  </span>
+                  <span className="text-xs">
+                    {field.track ? t("collectors.tracked") : t("collectors.notTracked")}
+                    {field.sensitive ? ` · ${t("collectors.library.sensitive")}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <h2 className="font-semibold">{t("collectors.pagesAndWidgets")}</h2>
+            <ul>
+              {detail.dashboard.pages.map((page) => (
+                <li key={page.id}>
+                  {page.title} · {t("collectors.pageCount", { count: page.panels.length })}
+                </li>
+              ))}
+            </ul>
+            <ul>
+              {detail.widgets.map((widget) => (
+                <li key={widget.id}>
+                  {widget.name} · {widget.template}
+                </li>
+              ))}
+            </ul>
+            <button
+              className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+              onClick={() => {
+                const item = items.find((entry) => entry.id === detail.id);
+                if (item) void enable(item);
+              }}
+            >
+              {t("collectors.enableCollector")}
+            </button>
+          </section>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <input
+                aria-label={t("collectors.search")}
+                placeholder={t("collectors.search")}
+                className="min-h-11 flex-1 rounded-xl border border-hair bg-transparent px-3"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <label className="flex min-h-11 items-center gap-2">
+                Origin
+                <select
+                  className="min-h-11 rounded-xl border border-hair bg-paper px-2"
+                  value={origin}
+                  onChange={(event) => setOrigin(event.target.value)}
+                >
+                  <option value="all">All</option>
+                  {["official", "community", "local"].map((entry) => (
+                    <option key={entry}>{entry}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((entry) => (
+                <button
+                  key={entry}
+                  onClick={() => setTag(tag === entry ? "" : entry)}
+                  className={`min-h-11 rounded-full border px-3 ${tag === entry ? "border-accent bg-accent text-on-accent" : "border-hair"}`}
+                >
+                  {entry}
+                </button>
+              ))}
+            </div>
+            {filtered.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setSelected(item.id)}
+                className="block w-full rounded-2xl border border-hair p-4 text-left"
+              >
+                <span className="font-semibold">{item.name}</span>
+                <span className="ml-2 text-xs text-paper/60">{item.origin}</span>
+                <p className="mt-1 text-sm text-paper/65">{item.summary}</p>
+                <p className="mt-2 text-xs">{item.tags.join(" · ")}</p>
+              </button>
+            ))}
+            <button
+              className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+              onClick={() => openCollectorAssistant()}
+            >
+              {t("collectors.createAssistant")}
+            </button>
           </>
         )}
-        {tab === "dashboards" && <DashboardsLibraryTab />}
-      </Screen>
-      {detail && (
-        <Screen
-          title={detail.name}
-          closeLabel={t("common.back")}
-          onClose={() => setSelected(null)}
-          back
-        >
-          {notice}
-          <CollectorDetail item={detail} onToggle={() => void toggle(detail)} />
-        </Screen>
-      )}
-    </>
-  );
-}
-
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <label className="flex min-w-0 flex-col gap-1 text-xs text-paper/55">
-      {label}
-      <select
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        className="w-full rounded-xl border border-hair bg-paper/[0.04] px-3 py-2 text-sm text-paper"
-      >
-        {children}
-      </select>
-    </label>
-  );
-}
-
-function CollectorDetail({ item, onToggle }: { item: Collector; onToggle: () => void }) {
-  const t = useT();
-  return (
-    <div className="space-y-5">
-      <div>
-        <p className="text-sm leading-relaxed text-paper/70">{item.summary}</p>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-paper/55">
-          <span>{t(`collectors.origin.${item.origin}`)}</span>
-          <span>·</span>
-          <span>
-            {item.source === "http" ? t("collectors.library.http") : t("collectors.library.page")}
-          </span>
-        </div>
-      </div>
-      <dl className="space-y-4">
-        <div>
-          <dt className="text-sm font-medium">{t("collectors.library.hosts")}</dt>
-          <dd className="mt-1 break-words text-sm text-paper/65">{item.hosts.join(", ")}</dd>
-        </div>
-        <div>
-          <dt className="text-sm font-medium">{t("collectors.library.fields")}</dt>
-          <dd className="mt-1 space-y-1 text-sm text-paper/65">
-            {item.fields.map((field) => (
-              <div key={field.name}>
-                {field.label}
-                {field.name !== field.label ? ` (${field.name})` : ""}
-                {field.unit ? ` (${field.unit})` : ""}
-                {field.sensitive ? ` · ${t("collectors.library.sensitive")}` : ""}
-              </div>
-            ))}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-sm font-medium">{t("collectors.library.schedule")}</dt>
-          <dd className="mt-1 text-sm text-paper/65">
-            {item.everyMinutes} {t("collectors.library.minutes")}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-sm font-medium">{t("collectors.library.script")}</dt>
-          <dd className="mt-1 text-sm text-paper/65">
-            {t(item.hasScript ? "collectors.library.yes" : "collectors.library.no")}
-          </dd>
-        </div>
-      </dl>
-      {!item.available && item.origin === "local" && (
-        <p className="text-sm text-paper/60">{t("collectors.proRequired")}</p>
-      )}
-      <label className="flex items-center gap-3 border-t border-hair pt-4 text-sm">
-        <input
-          type="checkbox"
-          checked={item.enabled}
-          disabled={!item.enabled && !item.available && item.origin === "local"}
-          aria-label={t(item.enabled ? "collectors.disable" : "collectors.enabled", {
-            name: item.name,
-          })}
-          onChange={onToggle}
-        />
-        {t(item.enabled ? "collectors.library.on" : "collectors.library.notOn")}
-      </label>
-    </div>
+      </main>
+    </Screen>
   );
 }

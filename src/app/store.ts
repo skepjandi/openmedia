@@ -124,9 +124,11 @@ export type Sheet =
   | "import"
   | "passwords"
   | "recipes"
+  | "incognito-recipes"
   | "collectors"
   | "collector-library"
-  | "incognito-recipes"
+  | "collector-assistant"
+  | "collector-widgets"
   | "more-favorites"
   | "incognito-more-favorites"
   | "folders"
@@ -153,6 +155,8 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "passwords",
   "recipes",
   "collectors",
+  "collector-assistant",
+  "collector-widgets",
   "incognito-recipes",
   "more-favorites",
   "incognito-more-favorites",
@@ -260,6 +264,7 @@ export interface AppStore {
   sheet: Sheet;
   /** Where closing a child page of Settings or Tabs returns to; `none` for every other sheet. */
   sheetParent: SheetParent;
+  collectorEditId: string | null;
   /** The favorite whose editor Settings expands and scrolls into view, consumed once by the favorites list. */
   focusFavoriteId: string | null;
   /** The site (registrable domain) the open site page is about; null when none is open. */
@@ -345,6 +350,7 @@ export interface AppStore {
   openChat: (chat: ChatSession, url?: string) => void;
   /** Shows a live session by id, for example the one a notification was tapped for. */
   openSession: (id: string) => void;
+  openCollectorAssistant: (editId?: string) => void;
   openDashboardTab: (id: string, name: string) => void;
   closeDashboardTab: (id: string) => void;
   /** Ends one live session. Favorites and history are untouched; the last open site stays. */
@@ -784,12 +790,13 @@ export const useApp = create<AppStore>((set, get) => {
     error: null,
     sheet: "none",
     sheetParent: "none",
+    onboardingOpen: false,
     recipeFocus: null,
     focusFavoriteId: null,
     sheetSite: null,
     sheetSiteName: null,
     sheetSiteFavoriteId: null,
-    onboardingOpen: false,
+    collectorEditId: null,
     sessions: [],
     dashboardTabs: [],
     activeDashboardId: null,
@@ -844,6 +851,11 @@ export const useApp = create<AppStore>((set, get) => {
       const isPro = useEntitlementStore.getState().status === "pro";
       set((current) => showSheet(current, !isPro && sheet === "stats" ? "paywall" : sheet));
     },
+    openCollectorAssistant: (editId) =>
+      set((current) => ({
+        ...showSheet(current, "collector-assistant"),
+        collectorEditId: editId ?? null,
+      })),
     settingsStart: null,
     openSettingsAt: (category) =>
       set((current) => ({ ...showSheet(current, "settings"), settingsStart: category })),
@@ -878,6 +890,7 @@ export const useApp = create<AppStore>((set, get) => {
           sheetSite: null,
           sheetSiteName: null,
           sheetSiteFavoriteId: null,
+          collectorEditId: null,
           ...(focus && current.sheetSiteFavoriteId
             ? { focusFavoriteId: current.sheetSiteFavoriteId }
             : {}),

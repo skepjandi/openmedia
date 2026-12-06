@@ -32,7 +32,7 @@ import { FavoritesSection } from "./FavoritesSection";
 import { IncognitoFavoritesSection, IncognitoRecipesLink } from "./IncognitoSections";
 import { LibraryLinks } from "../library/Links";
 import { RecipesLink } from "./RecipesScreen";
-import { CollectorsLink } from "../collectors/CollectorsLink";
+import { CollectorsLink, CollectorWidgetsLink } from "../collectors/CollectorsLink";
 import { CollectorLibraryLink } from "../collectors/CollectorLibraryLink";
 import { Switch } from "./Switch";
 import { ReportIssueSection } from "./ReportIssueSection";
@@ -168,6 +168,7 @@ function CategoryPanel({
           <RecipesLink />
           <CollectorLibraryLink />
           <CollectorsLink />
+          <CollectorWidgetsLink />
           <LibraryLinks />
         </>
       );

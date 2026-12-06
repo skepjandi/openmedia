@@ -57,6 +57,7 @@ export const SETTINGS_CATEGORIES: readonly CategoryInfo[] = [
       "recipes.title",
       "collectors.library.title",
       "collectors.title",
+      "collectors.widgets",
       "library.title",
     ],
   },

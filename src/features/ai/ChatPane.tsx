@@ -7,8 +7,6 @@ import { savedFor } from "./chat";
 import { ChatHistory } from "./ChatHistory";
 import { ChatLog } from "./ChatLog";
 import { selectActiveChat, useChat } from "./chatStore";
-import { CollectorAuthoring } from "../collectors/CollectorAuthoring";
-import { DashboardAuthoring } from "../collectors/DashboardAuthoring";
 
 const tool =
   "grid size-9 place-items-center rounded-full text-paper/70 disabled:opacity-25 aria-pressed:bg-paper/[0.1] aria-pressed:text-paper";
@@ -36,6 +34,7 @@ export function ChatPane({
   const resume = useChat((s) => s.resume);
   const remove = useChat((s) => s.remove);
   const openSheet = useApp((s) => s.openSheet);
+  const openCollectorAssistant = useApp((s) => s.openCollectorAssistant);
   const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -43,11 +42,6 @@ export function ChatPane({
   const liveTurnId = idle ? null : assistant.turnId;
   const site = active?.domain ?? domain ?? "";
   const turnCount = active?.turns.length ?? 0;
-  const dashboardContext = JSON.stringify(
-    active?.turns
-      .slice(-4)
-      .map((turn) => ({ request: turn.request, outcome: turn.outcome.status })) ?? [],
-  );
   const stepCount = idle ? 0 : assistant.steps.length;
 
   useEffect(() => {
@@ -101,6 +95,13 @@ export function ChatPane({
             </button>
           </div>
         )}
+        <button
+          type="button"
+          className="min-h-11 rounded-xl border border-hair px-3 text-sm"
+          onClick={() => openCollectorAssistant()}
+        >
+          {t("collectors.collectFromSite")}
+        </button>
       </div>
       <div
         ref={scroller}
@@ -119,8 +120,6 @@ export function ChatPane({
         ) : (
           <>
             <ChatLog turns={active?.turns ?? []} liveTurnId={liveTurnId} />
-            <CollectorAuthoring key={activeId ?? "new-chat"} chatId={activeId} />
-            <DashboardAuthoring chatContext={dashboardContext} />
             <AssistantPanel state={assistant} />
             {empty && (
               <p className="px-2 py-3 text-center text-sm text-paper/55">

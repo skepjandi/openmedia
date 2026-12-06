@@ -598,6 +598,33 @@ svg {
   display: none;
 }
 
+/* Dashboard selects sit on paper-toned surfaces, so native menus follow that surface's scheme. */
+:root[data-theme="dark"] .collector-select {
+  color-scheme: light;
+}
+
+:root[data-theme="light"] .collector-select {
+  color-scheme: dark;
+}
+
+@container (max-width: 639px) {
+  .collector-panel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .collector-panel-grid > article {
+    grid-column: span 2 !important;
+  }
+
+  .collector-panel-grid > article[data-stat-tile="true"] {
+    grid-column: span 1 !important;
+  }
+}
+
+.pointer-events-auto :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
 /* Duration sliders: a filled track and a thumb big enough for a finger. `--fill` is set inline. */
 .range {
   -webkit-appearance: none;

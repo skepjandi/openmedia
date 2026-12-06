@@ -1,0 +1,361 @@
+export type Origin = "official" | "community" | "local";
+export type Delta = { text: string; tone: "good" | "bad" | "neutral" };
+export interface CollectorItem {
+  id: string;
+  name: string;
+  summary: string;
+  homepage: string | null;
+  version: string;
+  tags: string[];
+  origin: Origin;
+  hosts: string[];
+  maxRequests: number;
+  hasRender: boolean;
+  defaultMinutes: number;
+  minMinutes: number;
+  intervalMinutes: number;
+  enabled: boolean;
+  available: boolean;
+  running: boolean;
+  lastRun: number | null;
+  nextDue: number | null;
+  lastStatus: "ok" | "partial" | "failed" | null;
+  failures: number;
+  paused: boolean;
+  lastError: string | null;
+  itemCount: number;
+  watchCount: number;
+  runCount: number;
+  firstRun: number | null;
+  sparkline: number[];
+  headline: { label: string; value: string; delta: Delta | null } | null;
+  pages: { id: string; title: string }[];
+  widgets: { id: string; name: string; template: string }[];
+  fields: {
+    name: string;
+    label: string;
+    type: string;
+    unit: string | null;
+    track: boolean;
+    sensitive: boolean;
+  }[];
+}
+export interface Extract {
+  css?: string;
+  attr?: string;
+  path?: string;
+  context?: string;
+  pageUrl?: boolean;
+  const?: string | number | boolean;
+  parse?: { op: string; [key: string]: unknown }[];
+  optional?: boolean;
+  default?: string | number | boolean;
+}
+export interface CollectorFieldDef {
+  name: string;
+  type: "text" | "number" | "bool" | "url" | "image";
+  label: string;
+  unit?: string;
+  format?: "plain" | "money" | "percent" | "compact";
+  sensitive?: boolean;
+  track?: boolean;
+}
+export interface CollectorStep {
+  id: string;
+  from: "seed" | string;
+  urls?: string[];
+  format: "html" | "json";
+  links?: { css?: string; attr?: string; path?: string; match?: string; limit: number };
+  paginate?: { next?: Extract; param?: string; start?: number; maxPages: number };
+  context?: Record<string, Extract>;
+  render?: { waitFor: string; timeoutMs: number };
+  records?: { css?: string; path?: string; extract: Record<string, Extract> };
+}
+export interface CollectorMetric {
+  id: string;
+  label: string;
+  agg: string;
+  field?: string;
+  groupBy?: string;
+  groupLimit?: number;
+  unit?: string;
+  format?: string;
+  where?: Predicate[];
+}
+export interface Predicate {
+  field: string;
+  op: string;
+  value?: unknown;
+}
+export interface DashboardPanelDef {
+  id: string;
+  type: string;
+  title: string;
+  span?: number;
+  hint?: string;
+  [key: string]: unknown;
+}
+export interface DashboardPageDef {
+  id: string;
+  title: string;
+  panels: DashboardPanelDef[];
+}
+export interface Collector {
+  schema: 2;
+  id: string;
+  name: string;
+  version: string;
+  meta: { summary: string; homepage?: string; tags?: string[] };
+  source: {
+    hosts: string[];
+    delayMs?: number;
+    maxRequests: number;
+    minRecords?: number;
+    maxItems?: number;
+    steps: CollectorStep[];
+  };
+  record: { key: string; title?: string; fields: CollectorFieldDef[] };
+  schedule: { everyMinutes: number };
+  retention?: { days: number };
+  metrics: CollectorMetric[];
+  dashboard: { pages: DashboardPageDef[]; item?: { chart?: string[]; facts?: string[] } };
+  widgets: WidgetDefinition[];
+}
+export interface WidgetDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  template: "stat" | "spark" | "metrics" | "list" | "watchlist";
+  [key: string]: unknown;
+}
+export type DashboardTarget = { kind: "collector" | "proposal"; id: string };
+export interface DashboardPage {
+  collectorId: string;
+  page: { id: string; title: string };
+  pages: { id: string; title: string }[];
+  generatedAt: number;
+  stale: boolean;
+  panels: { id: string; span: number; hint: string | null; result: PanelResult }[];
+}
+export type Tone = "good" | "bad" | "neutral";
+export interface Column {
+  field: string | null;
+  label: string;
+  kind:
+    | "text"
+    | "number"
+    | "money"
+    | "percent"
+    | "link"
+    | "image"
+    | "badge"
+    | "trend"
+    | "change"
+    | "date";
+  align: "start" | "end";
+  sortable: boolean;
+}
+export type Cell =
+  string | number | boolean | null | number[] | { abs: string; pct: string | null; tone: Tone };
+export interface RankRow {
+  key: string;
+  title: string;
+  subtitle: string | null;
+  image: string | null;
+  value: string;
+  from: string;
+  deltaText: string;
+  tone: Tone;
+  at: number;
+}
+export interface EventRow {
+  key: string;
+  title: string;
+  kind: string;
+  field: string | null;
+  old: string | null;
+  new: string | null;
+  deltaText: string | null;
+  tone: Tone;
+  at: number;
+  image: string | null;
+}
+export interface RunRow {
+  at: number;
+  durationMs: number;
+  status: string;
+  requests: number;
+  records: number;
+  new: number;
+  changed: number;
+  gone: number;
+  error: string | null;
+}
+export type PanelResult =
+  | {
+      type: "stat";
+      title: string;
+      value: string | null;
+      label: string | null;
+      delta: Delta | null;
+      spark: number[];
+    }
+  | {
+      type: "chart";
+      title: string;
+      kind: "line" | "area" | "bar";
+      unit: string | null;
+      format: string;
+      series: { label: string; points: [number, number][] }[];
+    }
+  | {
+      type: "bars";
+      title: string;
+      unit: string | null;
+      format: string;
+      rows: { label: string; text: string; value: number; count: number }[];
+    }
+  | {
+      type: "histogram";
+      title: string;
+      unit: string | null;
+      format: string;
+      bins: { from: number; to: number; count: number }[];
+    }
+  | {
+      type: "table";
+      title: string;
+      columns: Column[];
+      rows: { key: string; cells: Cell[] }[];
+      total: number;
+      offset: number;
+      pageSize: number;
+      facets: { field: string; label: string; options: { value: string; count: number }[] }[];
+      searchable: boolean;
+      sort: { field: string; dir: "asc" | "desc" } | null;
+    }
+  | { type: "ranking"; title: string; rows: RankRow[] }
+  | { type: "events"; title: string; rows: EventRow[] }
+  | { type: "runs"; title: string; rows: RunRow[] }
+  | { type: "info"; title: string; rows: { label: string; value: string }[] }
+  | { type: "text"; title: string; body: string }
+  | { type: "error"; title: string; message: string };
+export interface ItemDetail {
+  collectorId: string;
+  key: string;
+  title: string;
+  subtitle: string | null;
+  image: string | null;
+  link: string | null;
+  watched: boolean;
+  firstSeen: number;
+  lastSeen: number;
+  gone: boolean;
+  facts: { label: string; value: string }[];
+  series: {
+    field: string;
+    label: string;
+    unit: string | null;
+    format: string;
+    points: [number, number][];
+    first: string | null;
+    latest: string | null;
+    min: string | null;
+    max: string | null;
+    changes: number;
+  }[];
+  events: EventRow[];
+}
+export interface PanelContext {
+  search?: string;
+  sort?: { field: string; dir: "asc" | "desc" };
+  facets?: Record<string, string>;
+  offset?: number;
+}
+export interface WidgetEntry {
+  collectorId: string;
+  collectorName: string;
+  widgetId: string;
+  name: string;
+  template: WidgetDefinition["template"];
+  status: "ok" | "stale" | "off" | "error" | "empty";
+  updatedAt: number | null;
+  nextRunAt: number | null;
+  headline: { label: string; value: string; unit: string | null; delta: Delta | null } | null;
+  spark: number[];
+  tiles: { label: string; value: string; unit: string | null; delta: Delta | null }[];
+  rows: { title: string; subtitle: string | null; value: string; delta: Delta | null }[];
+}
+export interface WidgetSnapshot {
+  schema: number;
+  generatedAt: number;
+  widgets: WidgetEntry[];
+  default: { collectorId: string; widgetId: string } | null;
+}
+export interface AuthorRequest {
+  chatId: string;
+  message: string;
+  editId: string | null;
+  tabIds: string[];
+  url: string | null;
+}
+export interface Proposal {
+  id: string;
+  collector: Collector;
+  editOf: string | null;
+  summary: string;
+  hosts: string[];
+  test: {
+    ok: boolean;
+    requests: number;
+    records: number;
+    skipped: number;
+    partial: boolean;
+    notes: string[];
+    error: string | null;
+  };
+  pages: { id: string; title: string }[];
+  widgets: WidgetEntry[];
+  warnings: string[];
+}
+export interface AuthorReply {
+  chatId: string;
+  text: string;
+  proposal: Proposal | null;
+}
+export interface ShareStart {
+  id: string;
+}
+export type SinkKind = "http" | "postgres" | "mysql";
+export interface SinkConfig {
+  id: string;
+  collectorId: string;
+  kind: SinkKind;
+  host: string;
+  port: number;
+  database: string;
+  username: string;
+  table: string;
+  fields: string[];
+  includeSensitive: boolean;
+  headerName: string | null;
+}
+export interface SinkState {
+  config: SinkConfig;
+  enabled: boolean;
+  lastError: string | null;
+  retryAt: number;
+  droppedCount: number;
+}
+export interface AuthorStep {
+  id: string;
+  chatId: string;
+  label: string;
+  status: "running" | "done" | "failed";
+  detail: string | null;
+}
+export interface CollectorTab {
+  id: string;
+  title: string | null;
+  host: string;
+}

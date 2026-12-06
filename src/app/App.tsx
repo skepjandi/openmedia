@@ -47,6 +47,8 @@ const loadRecipes = () => import("../features/settings/RecipesScreen");
 const loadLibrary = () => import("../features/library/LibraryScreen");
 const loadCollectors = () => import("../features/collectors/CollectorsScreen");
 const loadCollectorLibrary = () => import("../features/collectors/CollectorLibraryScreen");
+const loadCollectorAssistant = () => import("../features/collectors/CollectorAssistantScreen");
+const loadCollectorWidgets = () => import("../features/collectors/WidgetsScreen");
 const loadShareRecipe = () => import("../features/library/ShareRecipeScreen");
 const loadVideoControls = () => import("../features/settings/VideoControlsScreen");
 const loadDarkMode = () => import("../features/settings/DarkModeScreen");
@@ -119,6 +121,12 @@ const CollectorsScreen = lazy(() =>
 );
 const CollectorLibraryScreen = lazy(() =>
   loadCollectorLibrary().then((module) => ({ default: module.CollectorLibraryScreen })),
+);
+const CollectorAssistantScreen = lazy(() =>
+  loadCollectorAssistant().then((module) => ({ default: module.CollectorAssistantScreen })),
+);
+const CollectorWidgetsScreen = lazy(() =>
+  loadCollectorWidgets().then((module) => ({ default: module.WidgetsScreen })),
 );
 const IncognitoRecipesScreen = lazy(() =>
   loadIncognitoRecipes().then((module) => ({ default: module.IncognitoRecipesScreen })),
@@ -243,6 +251,12 @@ export function App() {
       <Suspense fallback={null}>{sheet === "collectors" && <CollectorsScreen />}</Suspense>
       <Suspense fallback={null}>
         {sheet === "collector-library" && <CollectorLibraryScreen />}
+      </Suspense>
+      <Suspense fallback={null}>
+        {sheet === "collector-assistant" && <CollectorAssistantScreen />}
+      </Suspense>
+      <Suspense fallback={null}>
+        {sheet === "collector-widgets" && <CollectorWidgetsScreen />}
       </Suspense>
       <Suspense fallback={null}>
         {sheet === "incognito-recipes" && <IncognitoRecipesScreen />}

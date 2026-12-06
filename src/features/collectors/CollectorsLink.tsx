@@ -23,3 +23,22 @@ export function CollectorsLink() {
     </Group>
   );
 }
+export function CollectorWidgetsLink() {
+  const openSheet = useApp((state) => state.openSheet);
+  return (
+    <Group>
+      <button
+        type="button"
+        onClick={() => openSheet("collector-widgets")}
+        className="flex min-h-11 w-full items-center gap-3 px-4 py-3.5 text-start active:bg-paper/[0.05]"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-medium">Widgets</span>
+        </span>
+        <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+          <ForwardIcon />
+        </span>
+      </button>
+    </Group>
+  );
+}
