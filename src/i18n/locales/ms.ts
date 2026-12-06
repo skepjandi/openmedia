@@ -1375,4 +1375,7 @@ export const ms: Messages = {
   "collectors.library.origin.official": "Rasmi",
   "collectors.library.origin.community": "Komuniti",
   "collectors.library.origin.local": "Pada peranti ini",
+  "collectors.turnOn": "Dayakan",
+  "collectors.turnedOn": "Dihidupkan",
+  "collectors.turningOn": "Mendayakan…",
 };

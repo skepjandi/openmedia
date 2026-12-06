@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { selectLocale, useApp } from "../../app/store";
+import { appError, selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { useShare } from "../library/shareFlow";
 import { collectors } from "./ipc";
@@ -15,6 +15,7 @@ import {
 import { ItemDetailView } from "./ItemDetailView";
 
 import { Panel } from "./panels/Panel";
+import { primaryButton } from "../settings/ui";
 export function DashboardLayer() {
   const id = useApp((state) => state.activeDashboardId);
   const tab = useApp((state) => state.dashboardTabs.find((entry) => entry.id === id));
@@ -70,7 +71,7 @@ export function DashboardLayer() {
       setCollector(nextCollector.item);
       setError("");
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }, [tab, target, pageId]);
   useEffect(() => {
@@ -119,7 +120,7 @@ export function DashboardLayer() {
       setError("");
       await collectors.run(currentTab.id);
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
   async function openItem(key: string) {
@@ -127,7 +128,7 @@ export function DashboardLayer() {
       setError("");
       setItem(await collectors.itemDetail(currentTarget, key));
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
   async function changePanel(panelId: string, ctx: PanelContext) {
@@ -144,7 +145,7 @@ export function DashboardLayer() {
           },
       );
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     } finally {
       setLoadingPanels((current) => {
         const next = new Set(current);
@@ -163,7 +164,7 @@ export function DashboardLayer() {
         void collectors
           .sharePreview(tab.id)
           .then(setShareJson)
-          .catch((reason: unknown) => setError(String(reason))),
+          .catch((reason: unknown) => setError(appError(reason))),
     },
     { label: t("collectors.editAssistant"), action: () => openCollectorAssistant(tab.id) },
     {
@@ -172,7 +173,7 @@ export function DashboardLayer() {
         void collectors
           .fork(tab.id)
           .then((forked) => openDashboardTab(forked.id, `${tab.name} copy`))
-          .catch((reason: unknown) => setError(String(reason))),
+          .catch((reason: unknown) => setError(appError(reason))),
     },
     {
       label: t("collectors.clearData"),
@@ -180,7 +181,7 @@ export function DashboardLayer() {
         void collectors
           .clearData(tab.id)
           .then(refresh)
-          .catch((reason: unknown) => setError(String(reason))),
+          .catch((reason: unknown) => setError(appError(reason))),
     },
     { label: t("collectors.remove"), action: () => setRemoveConfirm(true) },
   ];
@@ -305,7 +306,7 @@ export function DashboardLayer() {
                       void collectors
                         .setInterval(tab.id, Number(event.target.value))
                         .then(refresh)
-                        .catch((reason: unknown) => setError(String(reason)));
+                        .catch((reason: unknown) => setError(appError(reason)));
                     }
                   }}
                 >
@@ -328,7 +329,7 @@ export function DashboardLayer() {
                     void collectors
                       .setInterval(tab.id, minutes)
                       .then(refresh)
-                      .catch((reason: unknown) => setError(String(reason)));
+                      .catch((reason: unknown) => setError(appError(reason)));
                   }}
                 >
                   <label className="block text-xs text-paper/70">
@@ -360,7 +361,7 @@ export function DashboardLayer() {
                       : collectors.setEnabled(tab.id, !collector?.enabled)
                   )
                     .then(refresh)
-                    .catch((reason: unknown) => setError(String(reason)))
+                    .catch((reason: unknown) => setError(appError(reason)))
                 }
               >
                 {collector?.paused
@@ -442,7 +443,7 @@ export function DashboardLayer() {
             void collectors
               .itemWatch(item.collectorId, item.key, !item.watched)
               .then(() => openItem(item.key))
-              .catch((reason: unknown) => setError(String(reason)))
+              .catch((reason: unknown) => setError(appError(reason)))
           }
         />
       )}
@@ -463,7 +464,7 @@ export function DashboardLayer() {
               {shareJson}
             </pre>
             <button
-              className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+              className={`${primaryButton} min-h-11`}
               onClick={() => begin(() => collectors.shareStart(shareJson))}
             >
               {t("collectors.shareStart")}
@@ -506,7 +507,7 @@ export function DashboardLayer() {
                   void collectors
                     .remove(tab.id)
                     .then(() => close(tab.id))
-                    .catch((reason: unknown) => setError(String(reason)))
+                    .catch((reason: unknown) => setError(appError(reason)))
                 }
               >
                 {t("common.remove")}

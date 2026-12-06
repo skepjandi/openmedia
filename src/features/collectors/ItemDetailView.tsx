@@ -6,6 +6,7 @@ import { groupEventsByDay, relativeTimeLabel, safeHttpUrl } from "./logic";
 import type { ItemDetail } from "./types";
 import { EventMark } from "./ui/EventMark";
 import { ChartPanel } from "./panels/Panel";
+import { primaryButton } from "../settings/ui";
 
 export function ItemDetailView({
   item,
@@ -60,7 +61,7 @@ export function ItemDetailView({
             {shopUrl && (
               <button
                 type="button"
-                className="min-h-11 rounded-xl bg-accent px-4 text-on-accent focus-visible:outline-2 focus-visible:outline-accent"
+                className={`${primaryButton} min-h-11 focus-visible:outline-2 focus-visible:outline-accent`}
                 onClick={() => void library.openExternal(shopUrl).catch(() => undefined)}
               >
                 {t("collectors.openShopPage")}

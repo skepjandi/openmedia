@@ -1358,4 +1358,7 @@ export const vi: Messages = {
   "collectors.library.origin.official": "Chính thức",
   "collectors.library.origin.community": "Cộng đồng",
   "collectors.library.origin.local": "Trên thiết bị này",
+  "collectors.turnOn": "Bật",
+  "collectors.turnedOn": "Đã bật",
+  "collectors.turningOn": "Đang bật…",
 };

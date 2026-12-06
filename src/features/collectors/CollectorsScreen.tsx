@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { selectLocale, useApp } from "../../app/store";
+import { appError, selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
-import { Group, LinkRow, primaryBlockButton, Section } from "../settings/ui";
+import { Group, LinkRow, Section, primaryBlockButton, quietButton } from "../settings/ui";
 import { collectors } from "./ipc";
 import type { CollectorItem } from "./types";
 import { collectorStatus, relativeTime } from "./logic";
@@ -26,7 +26,7 @@ export function CollectorsScreen() {
       collectors
         .list()
         .then(setItems)
-        .catch((reason: unknown) => setError(String(reason))),
+        .catch((reason: unknown) => setError(appError(reason))),
     [],
   );
   useEffect(() => {
@@ -49,7 +49,7 @@ export function CollectorsScreen() {
       await collectors.setEnabled(item.id, enabled);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
 
@@ -125,12 +125,12 @@ export function CollectorsScreen() {
             {(item.paused || errorLine) && (
               <button
                 type="button"
-                className="min-h-11 shrink-0 rounded-full border border-hair px-3 text-sm"
+                className={`${quietButton} min-h-11 shrink-0`}
                 onClick={() =>
                   void collectors
                     .resume(item.id)
                     .then(refresh)
-                    .catch((reason: unknown) => setError(String(reason)))
+                    .catch((reason: unknown) => setError(appError(reason)))
                 }
               >
                 {t("collectors.resume")}

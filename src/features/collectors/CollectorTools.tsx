@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useApp } from "../../app/store";
+import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { useEntitlementStore } from "../paywall/store";
 import { collectors } from "./ipc";
 import type { SinkConfig, SinkKind, SinkState } from "./types";
+import { field, primaryButton, quietButton } from "../settings/ui";
 
 export function CollectorTools({
   collectorId,
@@ -46,7 +47,7 @@ export function CollectorTools({
         (await collectors.sinksList()).filter((sink) => sink.config.collectorId === collectorId),
       );
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
   useEffect(() => {
@@ -58,7 +59,7 @@ export function CollectorTools({
         if (active) setSinks(all.filter((sink) => sink.config.collectorId === collectorId));
       })
       .catch((reason: unknown) => {
-        if (active) setError(String(reason));
+        if (active) setError(appError(reason));
       });
     return () => {
       active = false;
@@ -70,7 +71,7 @@ export function CollectorTools({
     try {
       await action();
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     } finally {
       setBusy(false);
     }
@@ -100,7 +101,7 @@ export function CollectorTools({
           <section className="rounded-2xl border border-hair p-4">
             <p>{t("collectors.toolsPro")}</p>
             <button
-              className="mt-3 min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+              className={`${primaryButton} min-h-11 mt-3`}
               onClick={() => openSheet("paywall")}
             >
               {t("collectors.seePlans")}
@@ -159,7 +160,7 @@ export function CollectorTools({
                 </label>
                 <button
                   disabled={busy}
-                  className="min-h-11 rounded-xl bg-accent px-4 text-on-accent disabled:opacity-50"
+                  className={`${primaryButton} min-h-11 disabled:opacity-50`}
                   onClick={() => {
                     if (requirePro())
                       void perform(async () =>
@@ -184,7 +185,7 @@ export function CollectorTools({
                       onClick={() =>
                         void navigator.clipboard
                           .writeText(output)
-                          .catch((reason: unknown) => setError(String(reason)))
+                          .catch((reason: unknown) => setError(appError(reason)))
                       }
                     >
                       {t("collectors.copyExport")}
@@ -211,7 +212,7 @@ export function CollectorTools({
                       </span>
                       <div className="flex gap-2">
                         <button
-                          className="min-h-11 rounded-lg border border-hair px-3"
+                          className={`${quietButton} min-h-11`}
                           onClick={() => {
                             setConfig(sink.config);
                             setCredential("");
@@ -220,7 +221,7 @@ export function CollectorTools({
                           {t("common.edit")}
                         </button>
                         <button
-                          className="min-h-11 rounded-lg border border-hair px-3"
+                          className={`${quietButton} min-h-11`}
                           onClick={() =>
                             void perform(async () => {
                               await collectors.sinkDelete(sink.config.id);
@@ -273,7 +274,7 @@ export function CollectorTools({
                     <label key={key}>
                       {t(label)}
                       <input
-                        className="mt-1 min-h-11 w-full rounded-lg border border-hair bg-transparent px-3"
+                        className={`${field} min-h-11 mt-1 w-full`}
                         value={config[key] ?? ""}
                         type={key === "port" ? "number" : "text"}
                         onChange={(event) =>
@@ -293,7 +294,7 @@ export function CollectorTools({
                   <label className="sm:col-span-2">
                     {t("collectors.fields")}
                     <input
-                      className="mt-1 min-h-11 w-full rounded-lg border border-hair bg-transparent px-3"
+                      className={`${field} min-h-11 mt-1 w-full`}
                       value={config.fields.join(", ")}
                       onChange={(event) =>
                         setConfig({
@@ -309,7 +310,7 @@ export function CollectorTools({
                   <label className="sm:col-span-2">
                     {t("collectors.credential")}
                     <input
-                      className="mt-1 min-h-11 w-full rounded-lg border border-hair bg-transparent px-3"
+                      className={`${field} min-h-11 mt-1 w-full`}
                       type="password"
                       autoComplete="new-password"
                       value={credential}
@@ -327,10 +328,7 @@ export function CollectorTools({
                     {t("collectors.includeSensitive")}
                   </label>
                   <div className="flex gap-2 sm:col-span-2">
-                    <button
-                      className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
-                      type="submit"
-                    >
+                    <button className={`${primaryButton} min-h-11`} type="submit">
                       {t("collectors.saveSink")}
                     </button>
                     <button

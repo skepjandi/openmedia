@@ -1397,4 +1397,7 @@ export const el: Messages = {
   "collectors.library.origin.official": "Επίσημο",
   "collectors.library.origin.community": "Κοινότητα",
   "collectors.library.origin.local": "Σε αυτήν τη συσκευή",
+  "collectors.turnOn": "Ενεργοποίηση",
+  "collectors.turnedOn": "Ενεργό",
+  "collectors.turningOn": "Ενεργοποίηση…",
 };

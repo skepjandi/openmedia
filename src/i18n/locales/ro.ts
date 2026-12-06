@@ -1365,4 +1365,7 @@ export const ro: Messages = {
   "collectors.library.origin.official": "Oficial",
   "collectors.library.origin.community": "Comunitate",
   "collectors.library.origin.local": "Pe acest dispozitiv",
+  "collectors.turnOn": "Activează",
+  "collectors.turnedOn": "Activat",
+  "collectors.turningOn": "Se activează…",
 };

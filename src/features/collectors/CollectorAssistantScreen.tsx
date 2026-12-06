@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useApp } from "../../app/store";
+import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { collectors } from "./ipc";
@@ -19,6 +19,7 @@ import type {
   PanelContext,
   Proposal,
 } from "./types";
+import { primaryButton, quietButton } from "../settings/ui";
 
 export function CollectorAssistantScreen() {
   const open = useApp((state) => state.sheet === "collector-assistant");
@@ -57,7 +58,7 @@ export function CollectorAssistantScreen() {
     void collectors
       .tabsList()
       .then(setTabs)
-      .catch((reason: unknown) => setError(String(reason)));
+      .catch((reason: unknown) => setError(appError(reason)));
     const stepListener = collectors.onAuthorStepFor(chatId, (step) =>
       setSteps((current) => [...current.filter((entry) => entry.id !== step.id), step]),
     );
@@ -86,7 +87,7 @@ export function CollectorAssistantScreen() {
       }
       await sendRequest();
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
   async function sendRequest() {
@@ -111,7 +112,7 @@ export function CollectorAssistantScreen() {
       setUrl(null);
       close();
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
   return (
@@ -129,10 +130,7 @@ export function CollectorAssistantScreen() {
           <section className="rounded-2xl border border-hair p-5">
             <h2 className="font-semibold">{t("collectors.assistant")}</h2>
             <p className="my-3 text-sm text-paper/65">{t("collectors.assistantPro")}</p>
-            <button
-              className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
-              onClick={() => openSheet("paywall")}
-            >
+            <button className={`${primaryButton} min-h-11`} onClick={() => openSheet("paywall")}>
               {t("collectors.assistant")}
             </button>
           </section>
@@ -141,7 +139,7 @@ export function CollectorAssistantScreen() {
             <h2 className="font-semibold">{t("ai.providerLabel")}</h2>
             <p className="my-3 text-sm text-paper/65">{t("collectors.assistantProviderSetup")}</p>
             <button
-              className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+              className={`${primaryButton} min-h-11`}
               onClick={() => openSettingsAt("assistant")}
             >
               {t("common.openSettings")}
@@ -164,7 +162,7 @@ export function CollectorAssistantScreen() {
                     ].map((example) => (
                       <button
                         key={example}
-                        className="min-h-11 rounded-full border border-hair px-3 text-sm hover:bg-paper/[.05]"
+                        className={`${quietButton} min-h-11 hover:bg-paper/[.05]`}
                         onClick={() => setMessage(example)}
                       >
                         {example}
@@ -227,10 +225,10 @@ export function CollectorAssistantScreen() {
                   {preview.payload}
                 </pre>
                 <button
-                  className="mt-3 min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+                  className={`${primaryButton} min-h-11 mt-3`}
                   onClick={() => {
                     setPreview(null);
-                    void sendRequest().catch((reason: unknown) => setError(String(reason)));
+                    void sendRequest().catch((reason: unknown) => setError(appError(reason)));
                   }}
                 >
                   {t("collectors.send")}
@@ -266,12 +264,12 @@ export function CollectorAssistantScreen() {
                       {t("collectors.accept")}
                     </button>
                     <button
-                      className="min-h-11 shrink-0 rounded-full border border-hair px-4"
+                      className={`${quietButton} min-h-11 shrink-0`}
                       onClick={() =>
                         void collectors
                           .authorDiscard(proposal.id)
                           .then(() => setProposal(null))
-                          .catch((reason: unknown) => setError(String(reason)))
+                          .catch((reason: unknown) => setError(appError(reason)))
                       }
                     >
                       {t("collectors.discard")}
@@ -309,7 +307,7 @@ export function CollectorAssistantScreen() {
                               setAttached(next);
                               void collectors
                                 .tabsAttach(chatId, next)
-                                .catch((reason: unknown) => setError(String(reason)));
+                                .catch((reason: unknown) => setError(appError(reason)));
                             }
                           }}
                         >
@@ -363,7 +361,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
         if (live) setPage(next);
       })
       .catch((reason: unknown) => {
-        if (live) setError(String(reason));
+        if (live) setError(appError(reason));
       });
     return () => {
       live = false;
@@ -373,7 +371,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
     try {
       setItem(await collectors.itemDetail({ kind: "proposal", id: proposal.id }, key));
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
   async function changePanel(panelId: string, context: PanelContext) {
@@ -393,7 +391,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
           },
       );
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason));
     }
   }
   return (

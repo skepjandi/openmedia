@@ -1315,4 +1315,7 @@ export const hi: Messages = {
   "collectors.library.origin.official": "आधिकारिक",
   "collectors.library.origin.community": "समुदाय",
   "collectors.library.origin.local": "इस डिवाइस पर",
+  "collectors.turnOn": "चालू करें",
+  "collectors.turnedOn": "चालू",
+  "collectors.turningOn": "चालू किया जा रहा है…",
 };

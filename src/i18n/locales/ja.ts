@@ -1362,4 +1362,7 @@ export const ja: Messages = {
   "collectors.library.origin.official": "公式",
   "collectors.library.origin.community": "コミュニティ",
   "collectors.library.origin.local": "このデバイス上",
+  "collectors.turnOn": "有効にする",
+  "collectors.turnedOn": "オン",
+  "collectors.turningOn": "有効にしています…",
 };

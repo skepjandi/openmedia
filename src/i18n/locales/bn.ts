@@ -1330,4 +1330,7 @@ export const bn: Messages = {
   "collectors.library.origin.official": "অফিশিয়াল",
   "collectors.library.origin.community": "কমিউনিটি",
   "collectors.library.origin.local": "এই ডিভাইসে",
+  "collectors.turnOn": "চালু করুন",
+  "collectors.turnedOn": "চালু",
+  "collectors.turningOn": "চালু করা হচ্ছে…",
 };

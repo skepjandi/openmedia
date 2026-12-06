@@ -1310,4 +1310,7 @@ export const si: Messages = {
   "collectors.library.origin.official": "නිල",
   "collectors.library.origin.community": "ප්‍රජාව",
   "collectors.library.origin.local": "මෙම උපාංගයේ",
+  "collectors.turnOn": "සබල කරන්න",
+  "collectors.turnedOn": "ක්‍රියාත්මකයි",
+  "collectors.turningOn": "සබල කරමින්…",
 };

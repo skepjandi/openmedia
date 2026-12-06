@@ -1383,4 +1383,7 @@ export const it: Messages = {
   "collectors.library.origin.official": "Ufficiale",
   "collectors.library.origin.community": "Community",
   "collectors.library.origin.local": "Su questo dispositivo",
+  "collectors.turnOn": "Attiva",
+  "collectors.turnedOn": "Attivato",
+  "collectors.turningOn": "Attivazione…",
 };
