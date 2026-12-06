@@ -224,7 +224,6 @@ impl<R: Runtime> State<'_, R> {
         self.crawl.failed_requests += 1;
         self.crawl.complete = false;
         let message = error.to_string();
-        let message = message.strip_prefix("collector: ").unwrap_or(&message);
         self.crawl.note(format!("{}: {message}", short(url)));
     }
 

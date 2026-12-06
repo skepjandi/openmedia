@@ -480,10 +480,7 @@ fn render_panel(
         let message = error.to_string();
         PanelResult::Error {
             title: panel.title.clone(),
-            message: message
-                .strip_prefix("collector: ")
-                .unwrap_or(&message)
-                .to_owned(),
+            message,
         }
     });
     PanelOut {
