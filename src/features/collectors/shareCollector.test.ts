@@ -79,7 +79,12 @@ beforeEach(() => {
   mocks.account.mockResolvedValue(null);
   mocks.status.mockResolvedValue({ state: "waiting" });
   mocks.cancel.mockResolvedValue(undefined);
-  useApp.setState({ sheet: "share-collector", sheetParent: "settings", sites: [] });
+  useApp.setState({
+    sheet: "share-collector",
+    sheetParent: "settings",
+    sites: [],
+    shareCollectorId: null,
+  });
 });
 
 afterEach(async () => {
@@ -98,6 +103,16 @@ describe("ShareCollectorScreen", () => {
     expect(choices().map((choice) => choice.textContent)).toEqual(["name-mine-1", "name-mine-2"]);
     await act(async () => select()?.click());
     expect(host.querySelector("pre")?.textContent).toBe(definitionOf("mine-1"));
+  });
+
+  it("starts on the collector it was opened from and sends that one", async () => {
+    useApp.setState({ shareCollectorId: "mine-2" });
+    await render(createElement(ShareCollectorScreen));
+    await settle();
+
+    expect(host.querySelector("pre")?.textContent).toBe(definitionOf("mine-2"));
+    await act(async () => sendButton()?.click());
+    expect(mocks.shareStart).toHaveBeenCalledWith(definitionOf("mine-2"));
   });
 
   it("sends exactly the previewed definition", async () => {

@@ -267,6 +267,8 @@ export interface AppStore {
   /** Where closing a child page of Settings or Tabs returns to; `none` for every other sheet. */
   sheetParent: SheetParent;
   collectorEditId: string | null;
+  /** The collector the Share a collector page starts on, when it was opened from that collector. */
+  shareCollectorId: string | null;
   /** The favorite whose editor Settings expands and scrolls into view, consumed once by the favorites list. */
   focusFavoriteId: string | null;
   /** The site (registrable domain) the open site page is about; null when none is open. */
@@ -353,6 +355,7 @@ export interface AppStore {
   /** Shows a live session by id, for example the one a notification was tapped for. */
   openSession: (id: string) => void;
   openCollectorAssistant: (editId?: string) => void;
+  openShareCollector: (id: string) => void;
   openDashboardTab: (id: string, name: string) => void;
   closeDashboardTab: (id: string) => void;
   /** Ends one live session. Favorites and history are untouched; the last open site stays. */
@@ -801,6 +804,7 @@ export const useApp = create<AppStore>((set, get) => {
     sheetSiteName: null,
     sheetSiteFavoriteId: null,
     collectorEditId: null,
+    shareCollectorId: null,
     sessions: [],
     dashboardTabs: [],
     activeDashboardId: null,
@@ -860,6 +864,8 @@ export const useApp = create<AppStore>((set, get) => {
         ...showSheet(current, "collector-assistant"),
         collectorEditId: editId ?? null,
       })),
+    openShareCollector: (id) =>
+      set((current) => ({ ...showSheet(current, "share-collector"), shareCollectorId: id })),
     settingsStart: null,
     openSettingsAt: (category) =>
       set((current) => ({ ...showSheet(current, "settings"), settingsStart: category })),
@@ -895,6 +901,7 @@ export const useApp = create<AppStore>((set, get) => {
           sheetSiteName: null,
           sheetSiteFavoriteId: null,
           collectorEditId: null,
+          shareCollectorId: null,
           ...(focus && current.sheetSiteFavoriteId
             ? { focusFavoriteId: current.sheetSiteFavoriteId }
             : {}),

@@ -24,6 +24,7 @@ export function DashboardLayer() {
   const close = useApp((state) => state.closeDashboardTab);
   const openSheet = useApp((state) => state.openSheet);
   const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
+  const openShareCollector = useApp((state) => state.openShareCollector);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
   const t = useT();
   const locale = useApp(selectLocale);
@@ -219,7 +220,7 @@ export function DashboardLayer() {
             label: t("collectors.share"),
             onSelect: () => {
               setMenuOpen(false);
-              openSheet("share-collector");
+              openShareCollector(tab.id);
             },
           },
         ]

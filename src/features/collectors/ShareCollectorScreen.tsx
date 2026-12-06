@@ -36,6 +36,7 @@ function CollectorShareFlow() {
   const { flow, begin, cancel, reset } = useShare();
   const account = useShareAccount(flow.phase === "done");
   const [own, setOwn] = useState<CollectorItem[] | null>(null);
+  const startId = useApp((s) => s.shareCollectorId);
   const [collectorId, setCollectorId] = useState("");
   const [preview, setPreview] = useState<{ id: string; json: string } | null>(null);
   const [error, setError] = useState("");
@@ -49,13 +50,15 @@ function CollectorShareFlow() {
         if (stale) return;
         const local = items.filter((item) => item.origin === "local");
         setOwn(local);
-        setCollectorId((current) => current || (local[0]?.id ?? ""));
+        setCollectorId(
+          (current) => current || (local.find((item) => item.id === startId) ?? local[0])?.id || "",
+        );
       })
       .catch((failure: unknown) => !stale && setError(String(failure)));
     return () => {
       stale = true;
     };
-  }, []);
+  }, [startId]);
 
   useEffect(() => {
     if (collectorId === "") return;
