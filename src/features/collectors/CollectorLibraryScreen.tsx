@@ -58,7 +58,7 @@ export function CollectorLibraryScreen() {
       await collectors.setEnabled(item.id, true);
       setItems(await collectors.list());
     } catch (reason) {
-      setError(appError(reason).replace(/^collector: /, ""));
+      setError(appError(reason));
     } finally {
       setPending(null);
     }

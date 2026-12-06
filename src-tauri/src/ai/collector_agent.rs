@@ -466,10 +466,7 @@ impl<R: Runtime> Session<'_, R> {
         let fetched = match fetched {
             Ok(fetched) => fetched,
             Err(error) => {
-                return failed(format!(
-                    "could not read the page: {}",
-                    error.to_string().trim_start_matches("collector: ")
-                ));
+                return failed(format!("could not read the page: {}", error));
             }
         };
         if let Some(host) = fetched.url.host_str() {
@@ -533,10 +530,7 @@ impl<R: Runtime> Session<'_, R> {
         let collector = match Collector::parse(&definition.to_string()) {
             Ok(collector) => collector,
             Err(error) => {
-                return failed(format!(
-                    "validation failed: {}",
-                    error.to_string().trim_start_matches("collector: ")
-                ));
+                return failed(format!("validation failed: {}", error));
             }
         };
         if let Some(problem) = self
@@ -606,10 +600,7 @@ impl<R: Runtime> Session<'_, R> {
                     collector,
                 })),
             },
-            Err(error) => failed(format!(
-                "validation failed: {}",
-                error.to_string().trim_start_matches("collector: ")
-            )),
+            Err(error) => failed(format!("validation failed: {}", error)),
         }
     }
 }
