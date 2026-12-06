@@ -11,7 +11,7 @@
 | Page content in the site view | Private messages, personal feeds |
 | Recipes | Integrity: a malicious recipe could hide warnings, mislead, or redirect |
 | App-shell IPC | A route from a website into native capabilities |
-| Share Worker session (recipe or collector definition, hashed tokens, result) | Held for at most 15 minutes while a GitHub login completes; never a GitHub token, collected readings, or purchase identifier |
+| Share Worker session (recipe, collector or dashboard definition, hashed tokens, result) | Held for at most 15 minutes while a GitHub login completes; never a GitHub token, collected readings, history or purchase identifier |
 | Share Worker remember token (SHA-256, GitHub login and id) / app-side token | Worker: 90 days or until *Sign out*; app: OS secure store, read only in Rust, never sent to the shell (the shell sees the login name only). Lets a returning user share without a browser sign-in |
 
 ## Trust boundaries
@@ -32,7 +32,8 @@ The site view loads third-party code we do not control, and our injected engine 
 4. **AI output and bundled recipes are untrusted** and validated before use ([Recipe Format](./recipe-format.md#validation-rust-before-anything-reaches-a-webview)).
 5. **Scripts are tiered by who wrote them.** The assistant may write any script for the user's own recipe, but the user sees the code and the powers it uses first and nothing runs before they accept. A script that comes from outside (an imported or shared recipe) runs only if it passes the [Script Policy](./script-policy.md), which Rust enforces on every `imported` recipe before it is saved or compiled; the share Worker and CI check it again before a pull request is opened or merged. The exemption is the bundled library, `recipes/official/` and `recipes/community/`: every file there is reviewed line by line in a pull request, ships inside the app and is never downloaded, so its scripts get only the size and shape checks and may click, navigate within the site and watch the page. The review, not the scanner, is what stops one from sending data out. Only the official directory may also carry the crowd rules, because those leave the device.
 6. **Profile isolation.** Each profile has its own cookie/storage store, named by the profile's id; the user may have several ([Profiles](./profiles.md)). The shell webview has none of their data. Deleting a profile erases its store through a Rust-only plugin method (`remove_profile`, no command or permission), and its vault and assistant keys from the OS secure store.
-7. **No telemetry; one small server.** The only server of ours is the share Worker ([Recipe Library and Sharing](./recipe-library.md)). It is reached only when the user taps *Share on GitHub*, only from Rust, and it is treated as untrusted by the app: the app sends it one recipe or collector definition the user chose and gets back a session id, a poll token and a pull-request address it validates strictly. Collector shares contain no collected readings, history, profile data or credentials. The Worker uses the user's GitHub login only to say who submitted the pull request and creates it with its own GitHub App token, so it never holds a user write token. Recipes and collectors are never downloaded at runtime; they ship inside the app. No purchase identifier, device token or AI key ever reaches it.
+7. **No telemetry; one small server.** The only server of ours is the share Worker ([Recipe Library and Sharing](./recipe-library.md)). It is reached only when the user taps *Share on GitHub* or *Share dashboard*, only from Rust, and it is treated as untrusted by the app: the app sends one recipe, collector or dashboard definition the user chose and gets back a session id, a poll token and a pull-request address it validates strictly. Collector and dashboard shares contain no collected readings, history, profile data or credentials. The Worker uses the user's GitHub login only to say who submitted the pull request and creates it with its own GitHub App token, so it never holds a user write token. Recipes, collectors and dashboards are never downloaded at runtime; they ship inside the app. No purchase identifier, device token or AI key ever reaches it.
+Dashboard definitions are data, not code. Community submissions are validated in both the app and Worker, and their HTML/CSS is rendered only inside the sandboxed shell iframe described above. The Worker receives the selected definition only; it never receives the readings, history or profile data used to render it.
 8. **Redact before send; preview by default.**
 
 ## The bridge
@@ -117,6 +118,14 @@ never supplies code or markup. The widget has no IPC, bridge read, callable data
 after navigation. No test claims page-side confidentiality: the values are disclosed by design.
 This preserves invariant 3 by adding no site-to-native path; it narrows disclosure to the user's
 explicitly selected fields, sites and cross-host confirmations.
+
+### Dashboards
+
+Dashboard definitions are untrusted data, never executable code. Rust validates them before rendering with a strict HTML element/attribute allowlist, a closed binding grammar and CSS checks. Collector text is escaped, sensitive fields are omitted, and missing, disabled or failed data is rendered as a visible marker. The Rust renderer owns every SVG/HTML binding output.
+
+The shell displays the result only in `iframe sandbox=""` using `srcdoc`. The frame receives no script permission, same-origin permission, forms, network sources or Tauri capability. Rust adds `default-src 'none'; style-src 'unsafe-inline'` to the generated document so even an overlooked asset URL cannot load. The frame cannot read the collector store; only the trusted shell invokes `dashboard_render` and passes its returned HTML as `srcdoc`.
+
+Dashboard commands (`dashboards_list`, `dashboard_render`, `dashboard_save_local`, `dashboard_delete_local`, `dashboard_duplicate`) are shell-only, under the same capability boundary as other app commands. A dashboard tab is an app-shell iframe; opening it creates no site-view webview.
 
 ## Ad blocking
 

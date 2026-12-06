@@ -1,0 +1,17 @@
+<resources>
+    <string name="widget_title">OpenMedia collector</string>
+    <string name="widget_open_app">Open OpenMedia</string>
+    <string name="widget_just_now">Updated just now</string>
+    <string name="widget_age_minutes">Updated %1$d min ago</string>
+    <string name="widget_no_collectors">Enable a collector in OpenMedia before adding a widget.</string>
+    <string name="widget_choose_collector">Choose collector</string>
+    <string name="widget_choose_template">Choose widget template</string>
+    <string name="widget_choose_field">Choose field</string>
+    <string name="widget_choose_fields">Choose up to four fields</string>
+    <string name="widget_sparkline_description">Recent collector values</string>
+    <string-array name="widget_templates">
+        <item>Value</item>
+        <item>Value + sparkline</item>
+        <item>Small list</item>
+    </string-array>
+</resources>

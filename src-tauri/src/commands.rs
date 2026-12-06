@@ -1353,6 +1353,181 @@ async fn create_collector_proposal(
     })
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DashboardProposalResult {
+    id: Uuid,
+    preview: crate::ai::dashboard_authoring::DashboardPreview,
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn create_dashboard_proposal(
+    library: &Library,
+    secrets: &Secrets,
+    proposals: &crate::ai::dashboard_authoring::Proposals,
+    collectors: &Collectors,
+    entitlement: &Entitlement,
+    request: &str,
+    attached: &[String],
+    chat_context: &str,
+    repair: Option<&str>,
+) -> Result<DashboardProposalResult> {
+    entitlement.require_pro()?;
+    if attached.is_empty() || attached.len() > 8 {
+        return Err(Error::Collector(
+            "select between one and eight enabled collectors".into(),
+        ));
+    }
+    let mut allowed = Vec::new();
+    let mut fields = Vec::new();
+    for id in attached {
+        let Some((collector, _origin, enabled, _failed, _samples)) =
+            collectors.dashboard_view(id)?
+        else {
+            return Err(Error::Collector(
+                "a selected collector is unavailable".into(),
+            ));
+        };
+        if !enabled {
+            return Err(Error::Collector(
+                "only enabled collectors can be attached".into(),
+            ));
+        }
+        allowed.push(id.clone());
+        fields.push(serde_json::json!({
+            "id": id,
+            "name": collector.name,
+            "fields": collector.extract.iter().map(|field| serde_json::json!({
+                "name": field.name, "label": field.label, "unit": field.unit, "sensitive": field.sensitive
+            })).collect::<Vec<_>>()
+        }));
+    }
+    let (config, key) = active_provider(library, secrets)?;
+    let bounded_request: String = request.chars().take(500).collect();
+    let mut user = format!(
+        "Request (untrusted): {bounded_request}\nEnabled attached collectors and fields: {}",
+        serde_json::Value::Array(fields)
+    );
+    user.push_str(&format!(
+        "\nPrior chat context (untrusted): {}",
+        chat_context.chars().take(2000).collect::<String>()
+    ));
+    if let Some(id) = repair {
+        let previous = collectors
+            .dashboard_local(id)?
+            .ok_or_else(|| Error::Collector("no such local dashboard".into()))?;
+        user.push_str(&format!("\nRepair this prior dashboard while retaining its id and intent. Prior dashboard JSON (untrusted): {}", serde_json::to_string(&previous)?));
+    }
+    let prompt = Prompt {
+        system: crate::ai::dashboard_authoring::SYSTEM_PROMPT.to_owned(),
+        user,
+        version: 1,
+    };
+    let schema = serde_json::json!({
+        "type":"object","additionalProperties":false,
+        "required":["schema","id","name","version","collectors","html","css","meta"],
+        "properties":{
+            "schema":{"const":1},"id":{"type":"string"},"name":{"type":"string","maxLength":80},
+            "version":{"type":"string"},"collectors":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":8},
+            "html":{"type":"string"},"css":{"type":"string"},
+            "meta":{"type":"object","additionalProperties":false,"required":["summary","homepage"],"properties":{"summary":{"type":"string"},"homepage":{"type":["string","null"]}}}
+        }
+    });
+    let raw = provider::complete(&config, &key, &prompt, &schema).await?;
+    let preview = crate::ai::dashboard_authoring::validate_and_preview(
+        &raw,
+        repair,
+        &allowed,
+        collectors,
+        true,
+        crate::collectors::now(),
+    )?;
+    let id = proposals.insert(preview.clone())?;
+    Ok(DashboardProposalResult { id, preview })
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn dashboard_propose(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    proposals: State<'_, crate::ai::dashboard_authoring::Proposals>,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    request: String,
+    attached: Vec<String>,
+    chat_context: Option<String>,
+) -> Result<DashboardProposalResult> {
+    create_dashboard_proposal(
+        &library,
+        &secrets,
+        &proposals,
+        &collectors,
+        &entitlement,
+        &request,
+        &attached,
+        chat_context.as_deref().unwrap_or(""),
+        None,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn dashboard_repair(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    proposals: State<'_, crate::ai::dashboard_authoring::Proposals>,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+    attached: Vec<String>,
+    chat_context: Option<String>,
+) -> Result<DashboardProposalResult> {
+    entitlement.require_pro()?;
+    if !id.starts_with("local.") {
+        return Err(Error::Collector(
+            "only local dashboards can be repaired".into(),
+        ));
+    }
+    let dashboard = collectors
+        .dashboard_local(&id)?
+        .ok_or_else(|| Error::Collector("no such local dashboard".into()))?;
+    let request = format!("Repair this dashboard: {}", dashboard.name);
+    create_dashboard_proposal(
+        &library,
+        &secrets,
+        &proposals,
+        &collectors,
+        &entitlement,
+        &request,
+        &attached,
+        chat_context.as_deref().unwrap_or(""),
+        Some(&id),
+    )
+    .await
+}
+
+#[tauri::command]
+pub fn dashboard_accept(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    proposals: State<'_, crate::ai::dashboard_authoring::Proposals>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<()> {
+    proposals.accept(id, &collectors, entitlement.require_pro().is_ok())?;
+    let _ = app.emit("dashboards:changed", ());
+    Ok(())
+}
+
+#[tauri::command]
+pub fn dashboard_discard(
+    proposals: State<'_, crate::ai::dashboard_authoring::Proposals>,
+    id: Uuid,
+) -> Result<()> {
+    proposals.discard(id)
+}
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn collector_propose(
@@ -1425,12 +1600,15 @@ pub async fn collector_repair(
 
 #[tauri::command]
 pub fn collector_accept(
+    app: AppHandle,
     collectors: State<'_, Collectors>,
     proposals: State<'_, CollectorProposals>,
     entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<()> {
-    proposals.accept(id, &collectors, entitlement.require_pro().is_ok())
+    proposals.accept(id, &collectors, entitlement.require_pro().is_ok())?;
+    let _ = crate::collectors::widget_export::refresh(&app);
+    Ok(())
 }
 
 #[tauri::command]

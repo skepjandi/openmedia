@@ -8,6 +8,7 @@
 
 pub mod bundled;
 pub mod commands;
+pub mod dashboard;
 mod extract;
 mod fetch;
 mod outputs;
@@ -16,6 +17,7 @@ pub mod schema;
 mod sinks;
 mod store;
 mod widget;
+pub mod widget_export;
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -299,6 +301,70 @@ impl Collectors {
 
     pub fn history(&self, id: &str, field: &str, limit: u32) -> Result<Vec<Sample>> {
         self.store().history(id, field, limit.min(5_000))
+    }
+
+    pub fn dashboard_save_local(&self, id: &str, json: &str) -> Result<()> {
+        self.store().dashboard_save_local(id, json)
+    }
+
+    pub fn dashboard_local(&self, id: &str) -> Result<Option<dashboard::schema::Dashboard>> {
+        self.store()
+            .dashboard_local(id)?
+            .map(|json| {
+                let dashboard: dashboard::schema::Dashboard = serde_json::from_str(&json)?;
+                dashboard::validate::validate(&dashboard)?;
+                Ok(dashboard)
+            })
+            .transpose()
+    }
+
+    pub fn dashboard_locals(&self) -> Result<Vec<dashboard::schema::Dashboard>> {
+        self.store()
+            .dashboard_locals()?
+            .into_iter()
+            .map(|json| {
+                let dashboard: dashboard::schema::Dashboard = serde_json::from_str(&json)?;
+                dashboard::validate::validate(&dashboard)?;
+                Ok(dashboard)
+            })
+            .collect()
+    }
+
+    pub fn dashboard_delete_local(&self, id: &str) -> Result<()> {
+        if !id.starts_with("local.") {
+            return Err(Error::Collector(
+                "only local dashboards can be deleted".into(),
+            ));
+        }
+        self.store().dashboard_delete_local(id)
+    }
+
+    pub fn dashboard_view(
+        &self,
+        id: &str,
+    ) -> Result<Option<(Collector, Origin, bool, bool, HashMap<String, Vec<Sample>>)>> {
+        let Some((collector, origin)) = self.collector(id)? else {
+            return Ok(None);
+        };
+        let state = self.store().state(id)?;
+        let samples = collector
+            .extract
+            .iter()
+            .filter(|field| !field.sensitive)
+            .map(|field| {
+                Ok((
+                    field.name.clone(),
+                    self.store().history(id, &field.name, 500)?,
+                ))
+            })
+            .collect::<Result<HashMap<_, _>>>()?;
+        Ok(Some((
+            collector,
+            origin,
+            state.enabled,
+            state.failures > 0 || state.paused,
+            samples,
+        )))
     }
 
     pub fn clear_history(&self, id: &str) -> Result<()> {
@@ -1277,8 +1343,8 @@ mod tests {
     }
 
     impl Runtime for LivePostgresRuntime {
-        fn http(&self, _url: &str) -> impl Future<Output = Result<String>> + Send {
-            async move { Ok(self.body.to_owned()) }
+        async fn http(&self, _url: &str) -> Result<String> {
+            Ok(self.body.to_owned())
         }
 
         async fn page(&self, _collector: &Collector) -> Result<Vec<Option<String>>> {

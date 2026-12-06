@@ -4,6 +4,7 @@ pub mod anthropic;
 pub mod chats;
 pub mod collector_authoring;
 pub mod connection;
+pub mod dashboard_authoring;
 pub mod hub;
 pub mod inspect;
 pub mod openai;

@@ -76,6 +76,9 @@ pub async fn run_due(app: &AppHandle) -> Result<Vec<String>> {
         .tick(&NetRuntime { app: app.clone() }, pro, now())
         .await?;
     announce(app, &ran);
+    if !ran.is_empty() {
+        let _ = super::widget_export::refresh(app);
+    }
     Ok(ran)
 }
 
@@ -90,6 +93,59 @@ pub fn start(app: &AppHandle) {
             let _ = run_due(&app).await;
         }
     });
+}
+
+#[tauri::command]
+pub fn dashboards_list(
+    collectors: State<'_, Collectors>,
+) -> Result<Vec<super::dashboard::LibraryItem>> {
+    super::dashboard::list(&collectors)
+}
+
+#[tauri::command]
+pub fn dashboard_render(
+    collectors: State<'_, Collectors>,
+    id: String,
+) -> Result<super::dashboard::RenderResult> {
+    super::dashboard::render(&collectors, &id, now())
+}
+
+#[tauri::command]
+pub fn dashboard_get(
+    collectors: State<'_, Collectors>,
+    id: String,
+) -> Result<super::dashboard::schema::Dashboard> {
+    super::dashboard::get(&collectors, &id)
+}
+
+#[tauri::command]
+pub fn dashboard_preview(
+    collectors: State<'_, Collectors>,
+    draft: super::dashboard::schema::Dashboard,
+) -> super::dashboard::PreviewResult {
+    super::dashboard::preview(&collectors, draft, now())
+}
+#[tauri::command]
+pub fn dashboard_save_local(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    dashboard: super::dashboard::schema::Dashboard,
+) -> Result<()> {
+    super::dashboard::save_local(&collectors, dashboard, is_pro(&entitlement))
+}
+
+#[tauri::command]
+pub fn dashboard_delete_local(collectors: State<'_, Collectors>, id: String) -> Result<()> {
+    super::dashboard::delete_local(&collectors, &id)
+}
+
+#[tauri::command]
+pub fn dashboard_duplicate(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<super::dashboard::schema::Dashboard> {
+    super::dashboard::duplicate(&collectors, &id, is_pro(&entitlement))
 }
 
 #[tauri::command]
@@ -110,6 +166,7 @@ pub fn collectors_set_enabled(
 ) -> Result<()> {
     collectors.set_enabled(&id, enabled, is_pro(&entitlement), now())?;
     announce(&app, &[id]);
+    let _ = super::widget_export::refresh(&app);
     Ok(())
 }
 
@@ -159,6 +216,9 @@ pub async fn collectors_run(app: AppHandle, id: String) -> Result<()> {
         .run(&id, &NetRuntime { app: app.clone() }, pro, now())
         .await;
     announce(&app, &[id]);
+    if outcome.is_ok() {
+        let _ = super::widget_export::refresh(&app);
+    }
     outcome
 }
 
@@ -197,6 +257,7 @@ pub fn collectors_remove_local(
 ) -> Result<()> {
     collectors.remove_local(&id)?;
     announce(&app, &[id]);
+    let _ = super::widget_export::refresh(&app);
     Ok(())
 }
 
@@ -278,4 +339,12 @@ pub async fn collector_sink_test(
     super::sinks::validate_config(&config)?;
     let runtime = NetRuntime { app };
     collectors.test_sink(&config, &credential, &runtime).await
+}
+
+#[tauri::command]
+pub fn widgets_snapshot(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+) -> Result<String> {
+    super::widget_export::snapshot(&collectors, is_pro(&entitlement))
 }

@@ -275,6 +275,10 @@ impl<R: Runtime> Siteview<R> {
             }),
         )
     }
+    /// Writes the collector snapshot to the platform's private widget-readable storage.
+    pub fn write_widget_snapshot(&self, json: String) -> Result<()> {
+        self.run("writeWidgetSnapshot", serde_json::json!({ "json": json }))
+    }
 }
 
 impl<R: Runtime> Siteview<R> {

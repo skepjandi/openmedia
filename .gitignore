@@ -217,3 +217,5 @@ opendesigner/
 
 # macOS
 .DS_Store
+
+src-tauri/widget-core/.build/

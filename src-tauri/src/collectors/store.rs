@@ -13,7 +13,7 @@ use crate::error::{Error, Result};
 
 /// After this many failed runs in a row a collector pauses until the user resumes it.
 pub const MAX_FAILURES: u32 = 5;
-const SCHEMA_VERSION: i64 = 3;
+const SCHEMA_VERSION: i64 = 4;
 
 pub const OUTBOX_CAP: i64 = 10_000;
 pub struct Store {
@@ -203,6 +203,17 @@ impl Store {
                 .execute_batch(
                     "ALTER TABLE state ADD COLUMN cross_host_ack TEXT NOT NULL DEFAULT '[]';
                      PRAGMA user_version = 3;",
+                )
+                .map_err(sql)?;
+        }
+        if version < 4 {
+            connection
+                .execute_batch(
+                    "CREATE TABLE dashboards (
+                        id TEXT PRIMARY KEY,
+                        json TEXT NOT NULL
+                    );
+                    PRAGMA user_version = 4;",
                 )
                 .map_err(sql)?;
         }
@@ -489,6 +500,45 @@ impl Store {
             })
             .optional()
             .map_err(sql)
+    }
+
+    pub fn dashboard_save_local(&self, id: &str, json: &str) -> Result<()> {
+        self.connection()
+            .execute(
+                "INSERT INTO dashboards (id, json) VALUES (?1, ?2)
+                 ON CONFLICT(id) DO UPDATE SET json = ?2",
+                params![id, json],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+
+    pub fn dashboard_locals(&self) -> Result<Vec<String>> {
+        let connection = self.connection();
+        let mut statement = connection
+            .prepare("SELECT json FROM dashboards ORDER BY id")
+            .map_err(sql)?;
+        statement
+            .query_map([], |row| row.get(0))
+            .map_err(sql)?
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(sql)
+    }
+
+    pub fn dashboard_local(&self, id: &str) -> Result<Option<String>> {
+        self.connection()
+            .query_row("SELECT json FROM dashboards WHERE id = ?1", [id], |row| {
+                row.get(0)
+            })
+            .optional()
+            .map_err(sql)
+    }
+
+    pub fn dashboard_delete_local(&self, id: &str) -> Result<()> {
+        self.connection()
+            .execute("DELETE FROM dashboards WHERE id = ?1", [id])
+            .map_err(sql)?;
+        Ok(())
     }
 
     /// Removes a local collector with its state and every sample.

@@ -38,15 +38,15 @@ import { useEntitlementStore } from "../features/paywall/store";
 import { DownloadToast } from "../features/downloads/DownloadToast";
 import { useDownloadEvents } from "../features/downloads/useDownloadEvents";
 import { collectors } from "../features/collectors/ipc";
-import { CollectorsWidget } from "../features/collectors/CollectorsWidget";
 
 /** Heavy screens load after the first page shows; most launches never open them. */
 const loadSettings = () => import("../features/settings/SettingsScreen");
 const loadStats = () => import("../features/stats/StatsSheet");
 const loadOnboarding = () => import("../features/onboarding/Onboarding");
 const loadRecipes = () => import("../features/settings/RecipesScreen");
-const loadCollectors = () => import("../features/collectors/CollectorsScreen");
 const loadLibrary = () => import("../features/library/LibraryScreen");
+const loadCollectors = () => import("../features/collectors/CollectorsScreen");
+const loadCollectorLibrary = () => import("../features/collectors/CollectorLibraryScreen");
 const loadShareRecipe = () => import("../features/library/ShareRecipeScreen");
 const loadVideoControls = () => import("../features/settings/VideoControlsScreen");
 const loadDarkMode = () => import("../features/settings/DarkModeScreen");
@@ -117,6 +117,9 @@ const RecipesScreen = lazy(() =>
 const CollectorsScreen = lazy(() =>
   loadCollectors().then((module) => ({ default: module.CollectorsScreen })),
 );
+const CollectorLibraryScreen = lazy(() =>
+  loadCollectorLibrary().then((module) => ({ default: module.CollectorLibraryScreen })),
+);
 const IncognitoRecipesScreen = lazy(() =>
   loadIncognitoRecipes().then((module) => ({ default: module.IncognitoRecipesScreen })),
 );
@@ -147,7 +150,6 @@ export function App() {
   const theme = useApp((s) => s.state?.theme ?? "system");
   const locale = useApp(selectLocale);
   const incognito = useApp((s) => s.incognito.active);
-  const startPageVisible = useApp((state) => selectPage(state) === null && !state.onboardingOpen);
   const t = useT();
   const accessibility = useApp((s) => s.state?.accessibility ?? ACCESSIBILITY_OFF);
   const [idle, setIdle] = useState(false);
@@ -208,6 +210,7 @@ export function App() {
           loadStats(),
           loadRecipes(),
           loadLibrary(),
+          loadCollectorLibrary(),
           loadIncognitoRecipes(),
         ]);
         setIdle(true);
@@ -217,7 +220,6 @@ export function App() {
   return (
     <>
       <PageBackdrop />
-      {startPageVisible && <CollectorsWidget />}
       <WebLayer />
       <UsageGuard />
       <Fab />
@@ -238,6 +240,9 @@ export function App() {
       <Suspense fallback={null}>{(idle || settingsOpen) && <SettingsScreen />}</Suspense>
       <Suspense fallback={null}>{(idle || sheet === "recipes") && <RecipesScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "collectors" && <CollectorsScreen />}</Suspense>
+      <Suspense fallback={null}>
+        {sheet === "collector-library" && <CollectorLibraryScreen />}
+      </Suspense>
       <Suspense fallback={null}>
         {sheet === "incognito-recipes" && <IncognitoRecipesScreen />}
       </Suspense>

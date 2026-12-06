@@ -92,6 +92,57 @@ export interface HistorySample {
   at: number;
   value: number | string;
 }
+
+export interface DashboardItem {
+  id: string;
+  name: string;
+  summary: string;
+  origin: "official" | "community" | "local";
+  collectors: string[];
+}
+export interface DashboardRender {
+  html: string;
+  collectors: string[];
+  missing: string[];
+}
+export interface Dashboard {
+  schema: number;
+  id: string;
+  name: string;
+  version: string;
+  collectors: string[];
+  html: string;
+  css: string;
+  meta: { summary: string; homepage: string | null };
+}
+export interface DashboardPreview extends DashboardRender {
+  errors: string[];
+}
+export interface DashboardProposal {
+  id: string;
+  preview: { dashboard: Dashboard; html: string; collectors: string[]; off: string[] };
+}
+export const dashboardAuthoring = {
+  propose: (request: string, attached: string[], chatContext: string) =>
+    invoke<DashboardProposal>("dashboard_propose", { request, attached, chatContext }),
+  repair: (id: string, attached: string[], chatContext: string) =>
+    invoke<DashboardProposal>("dashboard_repair", { id, attached, chatContext }),
+  accept: (id: string) => invoke<unknown>("dashboard_accept", { id }),
+  discard: (id: string) => invoke<unknown>("dashboard_discard", { id }),
+};
+export const dashboards = {
+  list: () => invoke<DashboardItem[]>("dashboards_list"),
+  get: (id: string) => invoke<Dashboard>("dashboard_get", { id }),
+  render: (id: string) => invoke<DashboardRender>("dashboard_render", { id }),
+  preview: (draft: Dashboard) => invoke<DashboardPreview>("dashboard_preview", { draft }),
+  save: (dashboard: Dashboard) => invoke<unknown>("dashboard_save_local", { dashboard }),
+  duplicate: (id: string) => invoke<Dashboard>("dashboard_duplicate", { id }),
+  deleteLocal: (id: string) => invoke<unknown>("dashboard_delete_local", { id }),
+  sharePreview: (dashboardId: string) =>
+    invoke<string>("dashboards_share_preview", { dashboardId }),
+  shareStart: (dashboardJson: string) =>
+    invoke<{ id: string }>("dashboards_share_start", { dashboardJson }),
+};
 export const collectors = {
   list: () => invoke<Collector[]>("collectors_list"),
   setEnabled: (id: string, enabled: boolean) =>

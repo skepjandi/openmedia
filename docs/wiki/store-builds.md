@@ -29,6 +29,13 @@ Before a release, configure the RevenueCat keys and live HTTPS privacy/terms URL
 
 The app ships `src-tauri/gen/apple/openmedia_iOS/PrivacyInfo.xcprivacy` declaring the required-reason APIs the binary links (file timestamps `C617.1`, UserDefaults `CA92.1`; found with `nm -u` on a release build). Re-check with `nm -u` and update it when a dependency changes. `Info.plist` sets `ITSAppUsesNonExemptEncryption` to `false` (HTTPS only, no custom cryptography); the account holder must confirm that answer applies before the first upload. The privacy nutrition label in App Store Connect is separate and still manual (RevenueCat's anonymous purchase data, the user-initiated AI snapshot).
 
+The iOS XcodeGen source (`src-tauri/gen/apple/project.yml`) also defines the `OpenMediaWidgets`
+WidgetKit app-extension target (iOS 17+), embedded in `openmedia_iOS`. The app and extension share
+`group.surf.openmedia.widgets`; before distribution, enable that App Group for both bundle IDs in
+the Apple Developer portal and include it in both provisioning profiles. The extension reads
+`collectors-widget.json` from that container. App Group provisioning and signing are not exercised
+by the unsigned simulator build.
+
 ## Releasing: `yarn release`
 
 One CLI does the whole release. Everything it needs is discovered, so there is nothing to export or remember. Releasing is for maintainers who hold the store accounts and signing material; contributors never need it (`yarn build` and `yarn tauri dev` build unsigned, and nothing here is required to send a PR).

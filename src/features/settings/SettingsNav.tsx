@@ -52,7 +52,13 @@ export const SETTINGS_CATEGORIES: readonly CategoryInfo[] = [
     id: "sites",
     label: "settings.navSites",
     icon: <TilesIcon />,
-    parts: ["favorites.title", "recipes.title", "library.title"],
+    parts: [
+      "favorites.title",
+      "recipes.title",
+      "collectors.library.title",
+      "collectors.title",
+      "library.title",
+    ],
   },
   {
     id: "incognito",

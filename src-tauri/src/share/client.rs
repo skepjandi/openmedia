@@ -89,6 +89,10 @@ impl Worker {
         self.create_at("v1/collectors", body, remember).await
     }
 
+    pub async fn create_dashboard(&self, body: Vec<u8>, remember: Option<&str>) -> Result<Created> {
+        self.create_at("v1/dashboards", body, remember).await
+    }
+
     async fn create_at(
         &self,
         path: &str,
