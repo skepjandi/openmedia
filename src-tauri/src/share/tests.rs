@@ -215,64 +215,44 @@ fn a_share_sends_the_recipe_opens_the_sign_in_and_returns_only_the_id() {
     assert!(!request.contains(POLL_TOKEN));
 }
 #[test]
-fn a_dashboard_share_posts_only_the_validated_dashboard_definition() {
-    let dashboard = crate::collectors::dashboard::schema::Dashboard {
-        schema: 1,
-        id: "market.community-dashboard".into(),
-        name: "Community dashboard".into(),
-        version: "1.0.0".into(),
-        collectors: vec!["market.official.sample".into()],
-        html: "<main><p>{{market.official.sample.value}}</p></main>".into(),
-        css: String::new(),
-        meta: crate::collectors::dashboard::schema::Meta {
-            summary: "Sample data".into(),
-            homepage: Some("https://example.com".into()),
-        },
-    };
-    let server = Server::start_with(|port| routes(&[("POST /v1/dashboards", 201, created(port))]));
-    let result = run(start_dashboard(
+fn a_collector_share_posts_only_the_validated_definition() {
+    let server = Server::start_with(|port| routes(&[("POST /v1/collectors", 201, created(port))]));
+    let result = run(start_collector(
         &server.shares(),
         &MemoryStore::default(),
-        &serde_json::to_string(&dashboard).unwrap(),
+        &crate::collectors::tests::minimal_json("market.price-board"),
         |_| Ok(()),
     ));
     assert_eq!(result.unwrap(), SHARE_ID);
-    let request = server.hits().pop().expect("dashboard request");
-    assert!(request.starts_with("post /v1/dashboards "));
+    let request = server.hits().pop().expect("collector request");
+    assert!(request.starts_with("post /v1/collectors "));
     let body: serde_json::Value =
         serde_json::from_str(request.split_once("\r\n\r\n").unwrap().1).unwrap();
     assert_eq!(body.as_object().unwrap().len(), 1);
-    assert_eq!(body["dashboard"]["id"], "market.community-dashboard");
+    assert_eq!(body["collector"]["id"], "market.price-board");
     assert!(body.get("readings").is_none());
     assert!(body.get("history").is_none());
 }
+
 #[test]
-fn an_invalid_dashboard_is_refused_before_anything_is_sent() {
+fn a_collector_that_is_not_valid_or_not_shareable_is_refused_before_anything_is_sent() {
     let server = silent();
-    let mut dashboard = crate::collectors::dashboard::schema::Dashboard {
-        schema: 1,
-        id: "market.community-dashboard".into(),
-        name: "Community dashboard".into(),
-        version: "1.0.0".into(),
-        collectors: vec!["market.official.sample".into()],
-        html: "<main><p>{{market.official.sample.value}}</p></main>".into(),
-        css: String::new(),
-        meta: crate::collectors::dashboard::schema::Meta {
-            summary: "Sample data".into(),
-            homepage: Some("https://example.com".into()),
-        },
-    };
-    dashboard.html = "<script>fetch('https://example.com')</script>".into();
-    let result = run(start_dashboard(
-        &server.shares(),
-        &MemoryStore::default(),
-        &serde_json::to_string(&dashboard).unwrap(),
-        |_| Ok(()),
-    ));
-    assert!(result.is_err());
+    for json in [
+        crate::collectors::tests::minimal_json("local.price-board"),
+        crate::collectors::tests::minimal_json("market.official.price-board"),
+        crate::collectors::tests::minimal_json("market.price-board")
+            .replace("\"hosts\"", "\"hostz\""),
+    ] {
+        let result = run(start_collector(
+            &server.shares(),
+            &MemoryStore::default(),
+            &json,
+            |_| Ok(()),
+        ));
+        assert!(result.is_err());
+    }
     assert!(server.hits().is_empty());
 }
-
 #[test]
 fn a_status_follows_the_share_and_keeps_only_a_real_pull_request_address() {
     let done = format!(
@@ -724,33 +704,4 @@ fn signing_out_works_when_the_service_cannot_be_reached() {
     let store = remembering("ada-l");
     run(sign_out(&shares, &store)).unwrap();
     assert_eq!(account(&store), None);
-}
-#[test]
-fn a_dashboard_share_requires_a_community_id_summary_and_homepage() {
-    let dashboard = crate::collectors::dashboard::schema::Dashboard {
-        schema: 1,
-        id: "market.community-dashboard".into(),
-        name: "Community dashboard".into(),
-        version: "1.0.0".into(),
-        collectors: vec!["market.official.sample".into()],
-        html: "<main><p>{{market.official.sample.value}}</p></main>".into(),
-        css: String::new(),
-        meta: crate::collectors::dashboard::schema::Meta {
-            summary: "Sample data".into(),
-            homepage: Some("https://example.com".into()),
-        },
-    };
-    assert!(validate_dashboard_share(&dashboard).is_ok());
-
-    let mut invalid = dashboard.clone();
-    invalid.id = "market.official.dashboard".into();
-    assert!(validate_dashboard_share(&invalid).is_err());
-
-    let mut invalid = dashboard.clone();
-    invalid.meta.summary.clear();
-    assert!(validate_dashboard_share(&invalid).is_err());
-
-    let mut invalid = dashboard.clone();
-    invalid.meta.homepage = None;
-    assert!(validate_dashboard_share(&invalid).is_err());
 }

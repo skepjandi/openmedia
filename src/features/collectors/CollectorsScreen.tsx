@@ -1,302 +1,328 @@
 import { useCallback, useEffect, useState } from "react";
-import { selectLocale, useApp } from "../../app/store";
+import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
-import { collectors, type Collector, type HistorySample } from "./ipc";
-import { CollectorControls } from "./CollectorControls";
-import { CollectorAuthoring } from "./CollectorAuthoring";
+import { useShare } from "../library/shareFlow";
+import { collectors } from "./ipc";
+import type { CollectorItem } from "./types";
 import {
-  collectorError,
-  firstNumericField,
-  formatValue,
-  relativeAge,
-  sortCollectors,
+  collectorStatus,
+  formatInterval,
+  INTERVAL_PRESETS,
+  relativeTime,
   sparklinePath,
 } from "./logic";
-
-function Sparkline({ samples }: { samples: HistorySample[] }) {
-  const path = sparklinePath(
-    samples
-      .filter((sample) => typeof sample.value === "number")
-      .map((sample) => Number(sample.value)),
-  );
-  return path ? (
-    <svg aria-hidden="true" viewBox="0 0 96 28" className="h-7 w-24 overflow-visible text-accent">
-      <path
-        d={path}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  ) : null;
-}
 
 export function CollectorsScreen() {
   const open = useApp((state) => state.sheet === "collectors");
   const closeSheet = useApp((state) => state.closeSheet);
+  const openSheet = useApp((state) => state.openSheet);
+  const openDashboardTab = useApp((state) => state.openDashboardTab);
+  const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
   const t = useT();
-  const locale = useApp(selectLocale);
-  const [query, setQuery] = useState("");
-  const [items, setItems] = useState<Collector[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [history, setHistory] = useState<Record<string, HistorySample[]>>({});
+  const { flow, begin, cancel } = useShare();
+  const [shareJson, setShareJson] = useState<string | null>(null);
+  const [customIntervals, setCustomIntervals] = useState<Record<string, string>>({});
+  const [items, setItems] = useState<CollectorItem[]>([]);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState<
+    Record<string, { requests: number; maxRequests: number; records: number }>
+  >({});
+  async function previewShare(id: string) {
+    try {
+      setError("");
+      setShareJson(await collectors.sharePreview(id));
+    } catch (reason) {
+      setError(String(reason));
+    }
+  }
   const refresh = useCallback(
     () =>
       collectors
         .list()
-        .then((next) => {
-          setItems(next);
-          for (const item of next) {
-            const field = firstNumericField(item);
-            if (field) {
-              void collectors
-                .history(item.id, field, 20)
-                .then((samples) =>
-                  setHistory((current) => ({ ...current, [`${item.id}:${field}`]: samples })),
-                )
-                .catch((reason) => setError(String(reason)));
-            }
-          }
-        })
-        .catch((reason) => setError(String(reason))),
+        .then(setItems)
+        .catch((reason: unknown) => setError(String(reason))),
     [],
   );
   useEffect(() => {
     if (!open) return;
     void refresh();
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        void collectors
-          .tick()
-          .then(refresh)
-          .catch(() => undefined);
-      }, 400);
-    };
-    const visibility = () => {
-      if (document.visibilityState === "visible") tick();
-    };
-    const unlisten = collectors.onChanged(() => void refresh());
-    document.addEventListener("visibilitychange", visibility);
-    window.addEventListener("focus", tick);
+    const changed = collectors.onChanged(() => void refresh());
+    const running = collectors.onProgress((event) =>
+      setProgress((current) => ({ ...current, [event.id]: event })),
+    );
     return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("focus", tick);
-      void unlisten.then((stop) => stop());
+      void changed.then((stop) => stop());
+      void running.then((stop) => stop());
     };
   }, [open, refresh]);
-  const detail = items.find((item) => item.id === selected);
-  const loadHistory = useCallback(async (item: Collector, field: string, limit = 20) => {
-    const data = await collectors.history(item.id, field, limit);
-    setHistory((current) => ({ ...current, [`${item.id}:${field}`]: data }));
-  }, []);
-  async function enable(item: Collector) {
-    if (item.enabled) return collectors.setEnabled(item.id, false).then(refresh);
-    const disclosure = `${t("collectors.contacts")} ${item.hosts.join(", ")}; ${t("collectors.addressNotice")}${item.hasScript ? ` ${t("collectors.scriptNotice")}` : ""}`;
-    if (!window.confirm(disclosure)) return;
+  if (!open) return null;
+  async function act(action: () => Promise<unknown>) {
     try {
-      await collectors.setEnabled(item.id, true);
       setError("");
+      await action();
       await refresh();
     } catch (reason) {
-      setError(collectorError(String(reason)));
+      setError(String(reason));
     }
   }
-  if (!open) return null;
   return (
     <Screen title={t("collectors.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
-      {error && (
-        <p
-          role="alert"
-          className="mb-3 rounded-xl border border-red-400/40 p-3 text-sm text-red-300"
-        >
-          {error === "pro-required" ? t("collectors.proRequired") : error}
-        </p>
-      )}
-      {detail ? (
-        <div className="space-y-4">
-          <button type="button" className="text-sm text-paper/60" onClick={() => setSelected(null)}>
-            ← {t("common.back")}
-          </button>
-          <h2 className="text-xl font-semibold">{detail.name}</h2>
-          <p className="text-sm text-paper/60">{detail.summary}</p>
-          {detail.hasScript && (
-            <p className="text-sm text-paper/60">{t("collectors.scriptNotice")}</p>
-          )}
-          {detail.widget && (
-            <section className="space-y-2 rounded-xl border border-hair p-3">
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={detail.showOnPage}
-                  onChange={(event) =>
-                    void collectors
-                      .setShowOnPage(detail.id, event.currentTarget.checked)
-                      .then(refresh)
-                      .catch((reason) => setError(String(reason)))
-                  }
-                />
-                {t("collectors.showOnPage")}
-              </label>
-              <p className="text-xs text-paper/55">
-                {t("collectors.pageDisclosure")} {t("collectors.sensitiveNeverShown")}
-              </p>
-              {detail.widget.on.map((host) => (
-                <label key={host} className="flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
-                    checked={detail.crossHostAck.includes(host)}
-                    onChange={(event) => {
-                      const ack = event.currentTarget.checked;
-                      if (ack && !window.confirm(`${t("collectors.pageValueVisible")} ${host}.`))
-                        return;
-                      void collectors
-                        .acknowledgeHost(detail.id, host, ack)
-                        .then(refresh)
-                        .catch((reason) => setError(String(reason)));
-                    }}
-                  />
-                  {t("collectors.acknowledgeHost", { host })}
-                </label>
-              ))}
-            </section>
-          )}
-          <CollectorControls item={detail} onChange={() => void refresh()} />
-          {detail.origin === "local" && (detail.paused || detail.failures > 0) && (
-            <CollectorAuthoring chatId={null} repairId={detail.id} />
-          )}
-          {detail.fields.map((field) => (
-            <section key={field.name} className="rounded-xl border border-hair p-3">
-              <div className="font-medium">{field.label}</div>
+      <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
+        {error && (
+          <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm">
+            {error}
+          </p>
+        )}
+        {!items.length ? (
+          <section className="rounded-2xl border border-hair p-6">
+            <h2 className="text-lg font-semibold">{t("collectors.noCollectors")}</h2>
+            <p className="mt-2 text-paper/65">{t("collectors.emptyCopy")}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
               <button
-                type="button"
-                className="mt-2 text-sm text-accent"
-                onClick={() => void loadHistory(detail, field.name)}
+                className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+                onClick={() => openSheet("collector-library")}
               >
-                {t("collectors.history")}
+                {t("collectors.library.title")}
               </button>
-              <Sparkline samples={history[`${detail.id}:${field.name}`] ?? []} />
-              {(history[`${detail.id}:${field.name}`] ?? []).slice(-20).map((sample, i) => (
-                <div
-                  key={`${sample.at}-${i}`}
-                  className="flex justify-between text-xs text-paper/60"
-                >
-                  <span>{formatValue(sample.value, field.unit, locale)}</span>
-                  <span>{relativeAge(sample.at, Date.now(), locale)}</span>
-                </div>
-              ))}
-            </section>
-          ))}
-          <div className="flex flex-wrap gap-2">
-            <button
-              className="rounded-lg border border-hair px-3 py-2"
-              onClick={() =>
-                void collectors
-                  .run(detail.id)
-                  .then(refresh)
-                  .catch((reason) => setError(collectorError(String(reason))))
-              }
-            >
-              {t("collectors.runNow")}
-            </button>
-            <button
-              className="rounded-lg border border-hair px-3 py-2"
-              onClick={() => void collectors.clearHistory(detail.id).then(refresh)}
-            >
-              {t("collectors.clearHistory")}
-            </button>
-            {detail.origin === "local" && (
               <button
-                className="rounded-lg border border-red-400/40 px-3 py-2 text-red-300"
-                onClick={() =>
-                  void collectors.removeLocal(detail.id).then(() => {
-                    setSelected(null);
-                    return refresh();
+                className="min-h-11 rounded-xl border border-hair px-4"
+                onClick={() => openCollectorAssistant()}
+              >
+                {t("collectors.createAssistant")}
+              </button>
+            </div>
+          </section>
+        ) : (
+          items.map((item) => {
+            const status = collectorStatus(item);
+            const statusLabel =
+              status === "running" && item.running
+                ? t("collectors.statusRunning", {
+                    requests: progress[item.id]?.requests ?? 0,
+                    maxRequests: progress[item.id]?.maxRequests ?? item.maxRequests,
                   })
-                }
-              >
-                {t("collectors.remove")}
-              </button>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {items.length > 8 && (
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              placeholder={t("collectors.search")}
-              className="mb-3 w-full rounded-xl border border-hair bg-paper/[0.04] px-3 py-2 text-sm"
-            />
-          )}
-          {sortCollectors(
-            items.filter((item) =>
-              `${item.name} ${item.summary}`.toLowerCase().includes(query.toLowerCase()),
-            ),
-          ).map((item) => (
-            <article key={item.id} className="rounded-2xl border border-hair bg-paper/[0.03] p-4">
-              <div className="flex items-start gap-3">
-                <button
-                  className="min-w-0 flex-1 text-start"
-                  onClick={() => {
-                    setSelected(item.id);
-                    for (const field of item.fields)
-                      if (!field.sensitive) void loadHistory(item, field.name);
-                  }}
-                >
-                  <span className="font-medium">{item.name}</span>
-                  <span className="mt-1 block text-sm text-paper/55">{item.summary}</span>
-                </button>
-                <span className="rounded-full border border-hair px-2 py-1 text-[10px] uppercase text-paper/55">
-                  {t(`collectors.origin.${item.origin}`)}
-                </span>
-                <input
-                  aria-label={t("collectors.enabled", { name: item.name })}
-                  type="checkbox"
-                  checked={item.enabled}
-                  onChange={() => void enable(item)}
-                />
-              </div>
-              {item.paused || item.failures > 0 ? (
-                <div className="mt-2 text-xs text-red-300">
-                  {t("collectors.broken")}: {item.lastError ?? item.failures}
+                : status === "running"
+                  ? t("collectors.statusOk")
+                  : status === "partial"
+                    ? t("collectors.statusPartial")
+                    : status === "failed"
+                      ? t("collectors.statusFailed")
+                      : status === "broken"
+                        ? t("collectors.statusBroken")
+                        : status === "off"
+                          ? t("collectors.statusOff")
+                          : t("collectors.statusOk");
+            const custom =
+              customIntervals[item.id] !== undefined ||
+              !INTERVAL_PRESETS.some((minutes) => minutes === item.intervalMinutes);
+            return (
+              <article key={item.id} className="rounded-2xl border border-hair p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-semibold">{item.name}</h2>
+                    <p className="mt-1 text-sm text-paper/65">{item.summary}</p>
+                  </div>
+                  <span className="rounded-full border border-hair px-3 py-1 text-xs">
+                    {statusLabel}
+                  </span>
                 </div>
-              ) : null}
-              <div className="mt-3 flex items-center justify-between gap-3">
-                {item.latest.map((sample) => {
-                  const field = item.fields.find((candidate) => candidate.name === sample.field);
-                  return (
-                    <span key={sample.field} className="text-sm">
-                      {field?.label}: {formatValue(sample.value, field?.unit, locale)}{" "}
-                      <small className="text-paper/45">
-                        {relativeAge(sample.at, Date.now(), locale)}
-                      </small>
-                    </span>
-                  );
-                })}
-                <Sparkline samples={history[`${item.id}:${firstNumericField(item)}`] ?? []} />
-              </div>
-              {(item.paused || item.failures > 0) && (
-                <button
-                  className="mt-2 text-sm text-accent"
-                  onClick={() => void collectors.resume(item.id).then(refresh)}
-                >
-                  {t("collectors.resume")}
-                </button>
-              )}
-              {item.origin === "local" && !item.available && (
-                <p className="mt-2 text-xs text-paper/50">{t("collectors.proRequired")}</p>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
+                <div className="mt-4 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs text-paper/60">
+                      {item.headline?.label ?? t("collectors.items")}
+                    </p>
+                    <p className="text-2xl font-semibold">
+                      {item.headline?.value ?? item.itemCount}
+                      <span className="ml-2 text-sm">{item.headline?.delta?.text}</span>
+                    </p>
+                  </div>
+                  <svg
+                    viewBox="0 0 100 32"
+                    className="h-9 w-28 text-accent"
+                    role="img"
+                    aria-label={t("collectors.trend", { count: item.sparkline.length })}
+                  >
+                    <path
+                      d={sparklinePath(item.sparkline)}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                </div>
+                <p className="mt-3 text-xs text-paper/60">
+                  {t("collectors.itemCount", { count: item.itemCount })} ·{" "}
+                  {t("collectors.lastRun", { time: relativeTime(item.lastRun) })} ·{" "}
+                  {t("collectors.nextRun", { time: relativeTime(item.nextDue) })} ·{" "}
+                  {t("collectors.interval")}: {formatInterval(item.intervalMinutes)} (
+                  {t("collectors.intervalFloor", { interval: formatInterval(item.minMinutes) })})
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+                    onClick={() => openDashboardTab(item.id, item.name)}
+                  >
+                    {t("collectors.openDashboard")}
+                  </button>
+                  <button
+                    className="min-h-11 rounded-xl border border-hair px-4"
+                    onClick={() => void act(() => collectors.run(item.id))}
+                  >
+                    {t("collectors.runNow")}
+                  </button>
+                  <button
+                    className="min-h-11 rounded-xl border border-hair px-4"
+                    onClick={() => void act(() => collectors.setEnabled(item.id, !item.enabled))}
+                  >
+                    {item.enabled
+                      ? t("collectors.pause")
+                      : t("collectors.enabled", { name: item.name })}
+                  </button>
+                  {item.paused && (
+                    <button
+                      className="min-h-11 rounded-xl border border-hair px-4"
+                      onClick={() => void act(() => collectors.resume(item.id))}
+                    >
+                      {t("collectors.resume")}
+                    </button>
+                  )}
+                  <label className="flex min-h-11 items-center gap-2 rounded-xl border border-hair px-3 text-sm">
+                    {t("collectors.interval")}
+                    <select
+                      aria-label={`${t("collectors.interval")} ${item.name}`}
+                      className="bg-transparent"
+                      value={custom ? "custom" : item.intervalMinutes}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        if (value === "custom")
+                          setCustomIntervals((current) => ({
+                            ...current,
+                            [item.id]: String(item.intervalMinutes),
+                          }));
+                        else {
+                          setCustomIntervals((current) =>
+                            Object.fromEntries(
+                              Object.entries(current).filter(([id]) => id !== item.id),
+                            ),
+                          );
+                          void act(() => collectors.setInterval(item.id, Number(value)));
+                        }
+                      }}
+                    >
+                      {INTERVAL_PRESETS.filter((minutes) => minutes >= item.minMinutes).map(
+                        (minutes) => (
+                          <option key={minutes} value={minutes}>
+                            {formatInterval(minutes)}
+                          </option>
+                        ),
+                      )}
+                      <option value="custom">{t("collectors.customMinutes")}</option>
+                    </select>
+                    {custom && (
+                      <input
+                        aria-label={`${t("collectors.customMinutes")} ${item.name}`}
+                        className="w-20 bg-transparent"
+                        type="number"
+                        min={item.minMinutes}
+                        value={customIntervals[item.id] ?? String(item.intervalMinutes)}
+                        onChange={(event) =>
+                          setCustomIntervals((current) => ({
+                            ...current,
+                            [item.id]: event.target.value,
+                          }))
+                        }
+                        onBlur={(event) => {
+                          const minutes = Number(event.target.value);
+                          if (Number.isInteger(minutes) && minutes >= item.minMinutes)
+                            void act(() => collectors.setInterval(item.id, minutes));
+                        }}
+                      />
+                    )}
+                  </label>
+                  <button
+                    className="min-h-11 rounded-xl border border-hair px-4"
+                    onClick={() => void act(() => collectors.clearData(item.id))}
+                  >
+                    {t("collectors.clearData")}
+                  </button>
+                  <button
+                    className="min-h-11 rounded-xl border border-hair px-4"
+                    onClick={() =>
+                      void act(() =>
+                        collectors
+                          .fork(item.id)
+                          .then((forked) => openDashboardTab(forked.id, `${item.name} copy`)),
+                      )
+                    }
+                  >
+                    {t("collectors.fork")}
+                  </button>
+                  {item.origin === "local" && (
+                    <>
+                      <button
+                        className="min-h-11 rounded-xl border border-hair px-4"
+                        onClick={() => openCollectorAssistant(item.id)}
+                      >
+                        {t("collectors.editAssistant")}
+                      </button>
+                      <button
+                        className="min-h-11 rounded-xl border border-hair px-4"
+                        onClick={() => void previewShare(item.id)}
+                      >
+                        {t("collectors.share")}
+                      </button>
+                      <button
+                        className="min-h-11 rounded-xl border border-danger/40 px-4"
+                        onClick={() => {
+                          if (window.confirm(t("collectors.removeConfirm", { name: item.name })))
+                            void act(() => collectors.remove(item.id));
+                        }}
+                      >
+                        {t("common.remove")}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        )}
+        {shareJson && (
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("collectors.share")}
+            className="rounded-2xl border border-accent/50 p-4"
+          >
+            <h2 className="font-semibold">{t("collectors.share")}</h2>
+            <p className="my-2 text-sm text-paper/65">{t("collectors.shareDisclosure")}</p>
+            <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[.04] p-3 text-xs">
+              {shareJson}
+            </pre>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+                onClick={() => begin(() => collectors.shareStart(shareJson))}
+              >
+                {t("collectors.shareStart")}
+              </button>
+              <button
+                className="min-h-11 rounded-xl border border-hair px-4"
+                onClick={() => {
+                  cancel();
+                  setShareJson(null);
+                }}
+              >
+                {t("common.cancel")}
+              </button>
+              <span aria-live="polite" className="self-center text-sm">
+                {flow.phase === "done" ? flow.prUrl : flow.phase}
+              </span>
+            </div>
+          </section>
+        )}
+      </div>
     </Screen>
   );
 }

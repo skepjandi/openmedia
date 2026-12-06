@@ -1,0 +1,177 @@
+//! The shell's commands for the collector assistant. Shell-only, Pro-gated, and every model call goes
+//! through Rust: the key is read here and nowhere else.
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, State};
+use tauri_plugin_siteview::SiteviewExt;
+use uuid::Uuid;
+
+use super::ProviderConfig;
+use super::collector_agent::{self, AuthorReply, AuthorRequest, Authoring, Brain, Context, Step};
+use super::prompt::AttachedTab;
+use super::provider::{self, ModelReply, ToolDefinition, Turn};
+use crate::collectors::Collectors;
+use crate::collectors::commands::{self as collector_commands, NetRuntime};
+use crate::collectors::preview::Previews;
+use crate::commands::{Secrets, SessionPage, active_provider, redacted_page_snapshot};
+use crate::entitlement::Entitlement;
+use crate::error::{Error, Result};
+use crate::library::Library;
+
+pub const STEP_EVENT: &str = "collector-author:step";
+const MAX_ATTACHED_TABS: usize = 3;
+/// Bytes the provider adds around the messages: the tool definitions.
+const TOOL_OVERHEAD_TOKENS: usize = 700;
+
+struct ProviderBrain {
+    config: ProviderConfig,
+    key: zeroize::Zeroizing<String>,
+}
+
+impl Brain for ProviderBrain {
+    fn step(
+        &self,
+        system: &str,
+        tools: &[ToolDefinition],
+        turns: &[Turn],
+    ) -> impl Future<Output = Result<ModelReply>> + Send {
+        let (system, tools, turns) = (system.to_owned(), tools.to_vec(), turns.to_vec());
+        async move {
+            provider::complete_with_tools(&self.config, &self.key, &system, &tools, &turns).await
+        }
+    }
+}
+
+/// Reads and redacts the tabs the user attached. Only tabs of the profile in use qualify.
+fn attached_tabs(app: &AppHandle, tab_ids: &[String]) -> Result<Vec<AttachedTab>> {
+    if tab_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut sessions = app.siteview().list_sessions();
+    let profile = sessions
+        .iter()
+        .find(|session| session.active)
+        .map(|session| session.profile.clone())
+        .ok_or_else(|| Error::Connection("The active tab could not be read.".into()))?;
+    sessions.retain(|session| session.profile == profile);
+    let mut tabs_read = Vec::new();
+    for id in tab_ids.iter().take(MAX_ATTACHED_TABS) {
+        let session = sessions
+            .iter()
+            .find(|session| &session.session == id)
+            .ok_or_else(|| Error::Connection("A selected tab is no longer open.".into()))?;
+        let snapshot = redacted_page_snapshot(&SessionPage { app, session: id })?;
+        let text = snapshot.to_text();
+        tabs_read.push(AttachedTab {
+            title: session.title.clone(),
+            host: snapshot.host,
+            path: snapshot.path,
+            snapshot: text,
+        });
+    }
+    Ok(tabs_read)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn collector_author_send(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    entitlement: State<'_, Entitlement>,
+    collectors: State<'_, Collectors>,
+    previews: State<'_, Previews>,
+    authoring: State<'_, Authoring>,
+    request: AuthorRequest,
+) -> Result<AuthorReply> {
+    entitlement.require_pro()?;
+    let (config, key) = active_provider(&library, &secrets)?;
+    let attached = attached_tabs(&app, &request.tab_ids)?;
+    let emitter = app.clone();
+    let on_step = move |step: Step| {
+        let _ = emitter.emit(STEP_EVENT, step);
+    };
+    let runtime = NetRuntime { app: app.clone() };
+    let brain = ProviderBrain { config, key };
+    let ctx = Context {
+        runtime: &runtime,
+        brain: &brain,
+        collectors: &collectors,
+        previews: &previews,
+        authoring: &authoring,
+        pro: true,
+        on_step: &on_step,
+    };
+    collector_agent::send(&ctx, &request, &attached).await
+}
+
+#[derive(Serialize)]
+pub struct Accepted {
+    id: String,
+}
+
+#[tauri::command]
+pub fn collector_author_accept(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    previews: State<'_, Previews>,
+    authoring: State<'_, Authoring>,
+    entitlement: State<'_, Entitlement>,
+    proposal_id: Uuid,
+) -> Result<Accepted> {
+    let pro = entitlement.require_pro().is_ok();
+    let id = collector_agent::accept(&collectors, &previews, &authoring, proposal_id, pro)?;
+    let _ = app.emit(collector_commands::CHANGED_EVENT, vec![id.clone()]);
+    collector_commands::refresh_widgets(&app);
+    let runner = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let _ = collector_commands::run_due(&runner).await;
+    });
+    Ok(Accepted { id })
+}
+
+#[tauri::command]
+pub fn collector_author_discard(
+    previews: State<'_, Previews>,
+    authoring: State<'_, Authoring>,
+    proposal_id: Uuid,
+) {
+    collector_agent::discard(&previews, &authoring, proposal_id);
+}
+
+#[tauri::command]
+pub fn collector_author_reset(authoring: State<'_, Authoring>, chat_id: String) {
+    authoring.reset(&chat_id);
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PayloadPreview {
+    payload: String,
+    token_estimate: u32,
+}
+
+/// What the first model call would carry, for the *preview before send* setting. Nothing leaves.
+#[tauri::command]
+pub fn collector_author_preview(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    authoring: State<'_, Authoring>,
+    entitlement: State<'_, Entitlement>,
+    request: AuthorRequest,
+) -> Result<PayloadPreview> {
+    let pro = entitlement.require_pro().is_ok();
+    if !pro {
+        return Err(Error::ProRequired);
+    }
+    let attached = attached_tabs(&app, &request.tab_ids)?;
+    let payload =
+        collector_agent::preview_payload(&authoring, &collectors, pro, &request, &attached)?;
+    let bytes = collector_agent::system_prompt().len() + payload.len();
+    let token_estimate =
+        u32::try_from(bytes.div_ceil(4) + TOOL_OVERHEAD_TOKENS).unwrap_or(u32::MAX);
+    Ok(PayloadPreview {
+        payload,
+        token_estimate,
+    })
+}

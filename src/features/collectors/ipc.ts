@@ -1,185 +1,123 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type {
+  AuthorReply,
+  AuthorRequest,
+  AuthorStep,
+  Collector,
+  CollectorItem,
+  CollectorTab,
+  DashboardPage,
+  DashboardTarget,
+  ItemDetail,
+  PanelContext,
+  PanelResult,
+  SinkConfig,
+  SinkState,
+  ShareStart,
+  WidgetSnapshot,
+} from "./types";
 
-export type SinkKind = "http" | "postgres" | "mysql";
-export interface SinkConfig {
-  id: string;
-  collectorId: string;
-  kind: SinkKind;
-  host: string;
-  port: number;
-  database: string;
-  username: string;
-  table: string;
-  fields: string[];
-  includeSensitive: boolean;
-  headerName: string | null;
-}
-export interface SinkState {
-  config: SinkConfig;
-  enabled: boolean;
-  lastError: string | null;
-  retryAt: number;
-  droppedCount: number;
-}
-export interface OpenTab {
-  id: string;
-  title: string | null;
-  host: string;
-}
-export interface CollectorProposal {
-  id: string;
-  payloadPreview: string;
-  preview: {
-    collector: {
-      id: string;
-      name: string;
-      version: string;
-      source: unknown;
-      extract: { name: string; label: string | null; unit: string | null; sensitive: boolean }[];
-      schedule: unknown;
-      meta: { summary: string; homepage: string | null };
-    };
-    hosts: string[];
-    scripts: { code: string; powers: { code: string; message: string; line: number }[] }[];
-    readings: { field: string; value: number | string }[];
-    failureReason: string | null;
-  };
-}
-
-export interface CollectorField {
-  name: string;
-  label: string;
-  unit: string | null;
-  sensitive: boolean;
-}
-export interface CollectorSample {
-  field: string;
-  at: number;
-  value: number | string;
-}
-export interface Collector {
-  id: string;
-  name: string;
-  summary: string;
-  homepage: string | null;
-  version: string;
-  origin: "official" | "community" | "local";
-  source: "http" | "page";
-  hosts: string[];
-  everyMinutes: number;
-  hasScript: boolean;
-  widget: {
-    field: string;
-    label: string;
-    placement: string;
-    selector: string | null;
-    on: string[];
-    crossHost: boolean;
-  } | null;
-  crossHostAck: string[];
-  fields: CollectorField[];
-  enabled: boolean;
-  lastRun: number | null;
-  failures: number;
-  paused: boolean;
-  lastError: string | null;
-  showOnPage: boolean;
-  latest: CollectorSample[];
-  available: boolean;
-}
-export interface HistorySample {
-  at: number;
-  value: number | string;
-}
-
-export interface DashboardItem {
-  id: string;
-  name: string;
-  summary: string;
-  origin: "official" | "community" | "local";
-  collectors: string[];
-}
-export interface DashboardRender {
-  html: string;
-  collectors: string[];
-  missing: string[];
-}
-export interface Dashboard {
-  schema: number;
-  id: string;
-  name: string;
-  version: string;
-  collectors: string[];
-  html: string;
-  css: string;
-  meta: { summary: string; homepage: string | null };
-}
-export interface DashboardPreview extends DashboardRender {
-  errors: string[];
-}
-export interface DashboardProposal {
-  id: string;
-  preview: { dashboard: Dashboard; html: string; collectors: string[]; off: string[] };
-}
-export const dashboardAuthoring = {
-  propose: (request: string, attached: string[], chatContext: string) =>
-    invoke<DashboardProposal>("dashboard_propose", { request, attached, chatContext }),
-  repair: (id: string, attached: string[], chatContext: string) =>
-    invoke<DashboardProposal>("dashboard_repair", { id, attached, chatContext }),
-  accept: (id: string) => invoke<unknown>("dashboard_accept", { id }),
-  discard: (id: string) => invoke<unknown>("dashboard_discard", { id }),
-};
-export const dashboards = {
-  list: () => invoke<DashboardItem[]>("dashboards_list"),
-  get: (id: string) => invoke<Dashboard>("dashboard_get", { id }),
-  render: (id: string) => invoke<DashboardRender>("dashboard_render", { id }),
-  preview: (draft: Dashboard) => invoke<DashboardPreview>("dashboard_preview", { draft }),
-  save: (dashboard: Dashboard) => invoke<unknown>("dashboard_save_local", { dashboard }),
-  duplicate: (id: string) => invoke<Dashboard>("dashboard_duplicate", { id }),
-  deleteLocal: (id: string) => invoke<unknown>("dashboard_delete_local", { id }),
-  sharePreview: (dashboardId: string) =>
-    invoke<string>("dashboards_share_preview", { dashboardId }),
-  shareStart: (dashboardJson: string) =>
-    invoke<{ id: string }>("dashboards_share_start", { dashboardJson }),
-};
 export const collectors = {
-  list: () => invoke<Collector[]>("collectors_list"),
+  list: () => invoke<CollectorItem[]>("collectors_list"),
+  get: (id: string) =>
+    invoke<{ definition: Collector; item: CollectorItem }>("collector_get", { id }),
   setEnabled: (id: string, enabled: boolean) =>
-    invoke<unknown>("collectors_set_enabled", { id, enabled }),
-  setShowOnPage: (id: string, show: boolean) =>
-    invoke<unknown>("collectors_set_show_on_page", { id, show }),
-  acknowledgeHost: (id: string, host: string, ack: boolean) =>
-    invoke<unknown>("collectors_widget_ack_host", { id, host, ack }),
-  resume: (id: string) => invoke<unknown>("collectors_resume", { id }),
-  run: (id: string) => invoke<unknown>("collectors_run", { id }),
+    invoke<null>("collector_set_enabled", { id, enabled }),
+  setInterval: (id: string, minutes: number) =>
+    invoke<null>("collector_set_interval", { id, minutes }),
+  run: (id: string) =>
+    invoke<{
+      status: string;
+      requests: number;
+      records: number;
+      new: number;
+      changed: number;
+      gone: number;
+    }>("collector_run", { id }),
   tick: () => invoke<string[]>("collectors_tick"),
-  history: (id: string, field: string, limit: number) =>
-    invoke<HistorySample[]>("collectors_history", { id, field, limit }),
-  clearHistory: (id: string) => invoke<unknown>("collectors_clear_history", { id }),
-  removeLocal: (id: string) => invoke<unknown>("collectors_remove_local", { id }),
-  export: (id: string, format: "csv" | "json", includeSensitive: boolean) =>
-    invoke<string>("collectors_export", { id, format, includeSensitive }),
+  resume: (id: string) => invoke<null>("collector_resume", { id }),
+  clearData: (id: string) => invoke<null>("collector_clear_data", { id }),
+  remove: (id: string) => invoke<null>("collector_remove", { id }),
+  fork: (id: string) => invoke<{ id: string }>("collector_fork", { id }),
+  dashboardPage: (target: DashboardTarget, pageId?: string) =>
+    invoke<DashboardPage>("dashboard_page", { target, pageId }),
+  dashboardPanel: (target: DashboardTarget, panelId: string, ctx: PanelContext) =>
+    invoke<PanelResult>("dashboard_panel", { target, panelId, ctx }),
+  itemDetail: (target: DashboardTarget, key: string) =>
+    invoke<ItemDetail>("item_detail", { target, key }),
+  itemWatch: (id: string, key: string, watched: boolean) =>
+    invoke<null>("item_watch", { id, key, watched }),
+  export: (
+    id: string,
+    scope: "items" | "history",
+    format: "csv" | "json",
+    includeSensitive: boolean,
+  ) => invoke<string>("collector_export", { id, scope, format, includeSensitive }),
   sinksList: () => invoke<SinkState[]>("collector_sinks_list"),
   sinkSave: (config: SinkConfig, credential: string) =>
-    invoke<unknown>("collector_sink_save", { config, credential }),
-  sinkDelete: (id: string) => invoke<unknown>("collector_sink_delete", { id }),
+    invoke<null>("collector_sink_save", { config, credential }),
+  sinkDelete: (id: string) => invoke<null>("collector_sink_delete", { id }),
   sinkTest: (config: SinkConfig, credential: string) =>
-    invoke<unknown>("collector_sink_test", { config, credential }),
+    invoke<null>("collector_sink_test", { config, credential }),
+  widgetsList: () => invoke<WidgetSnapshot>("widgets_list"),
+  widgetsSetDefault: (collectorId: string, widgetId: string) =>
+    invoke<null>("widgets_set_default", { collectorId, widgetId }),
+  widgetsPin: (collectorId: string, widgetId: string) =>
+    invoke<null>("widgets_pin", { collectorId, widgetId }),
   sharePreview: (collectorId: string) =>
     invoke<string>("collectors_share_preview", { collectorId }),
   shareStart: (collectorJson: string) =>
-    invoke<{ id: string }>("collectors_share_start", { collectorJson }),
-  tabsList: () => invoke<OpenTab[]>("collector_tabs_list"),
+    invoke<ShareStart>("collectors_share_start", { collectorJson }),
+  tabsList: () => invoke<CollectorTab[]>("collector_tabs_list"),
   tabsAttach: (chatId: string, sessionIds: string[]) =>
-    invoke<unknown>("collector_tabs_attach", { chatId, sessionIds }),
-  tabsEnd: (chatId: string) => invoke<unknown>("collector_tabs_end", { chatId }),
-  propose: (request: string, chatId: string | null) =>
-    invoke<CollectorProposal>("collector_propose", { request, chatId }),
-  repair: (collectorId: string, chatId: string | null) =>
-    invoke<CollectorProposal>("collector_repair", { collectorId, chatId }),
-  accept: (id: string) => invoke<unknown>("collector_accept", { id }),
-  discard: (id: string) => invoke<unknown>("collector_discard", { id }),
+    invoke<null>("collector_tabs_attach", { chatId, sessionIds }),
+  tabsEnd: (chatId: string) => invoke<null>("collector_tabs_end", { chatId }),
+  authorSend: (request: AuthorRequest) => invoke<AuthorReply>("collector_author_send", { request }),
+  authorAccept: (proposalId: string) =>
+    invoke<{ id: string }>("collector_author_accept", { proposalId }),
+  authorDiscard: (proposalId: string) => invoke<null>("collector_author_discard", { proposalId }),
+  authorReset: (chatId: string) => invoke<null>("collector_author_reset", { chatId }),
+  authorPreview: (request: AuthorRequest) =>
+    invoke<{ payload: string; tokenEstimate: number }>("collector_author_preview", { request }),
   onChanged: (handler: (ids: string[]) => void): Promise<UnlistenFn> =>
     listen<string[]>("collectors:changed", (event) => handler(event.payload)),
+  onProgress: (
+    handler: (progress: {
+      id: string;
+      requests: number;
+      maxRequests: number;
+      records: number;
+    }) => void,
+  ): Promise<UnlistenFn> =>
+    listen<{ id: string; requests: number; maxRequests: number; records: number }>(
+      "collectors:progress",
+      (event) => handler(event.payload),
+    ),
+  onAuthorStep: (handler: (step: AuthorStep) => void): Promise<UnlistenFn> =>
+    listen<AuthorStep>("collector-author:step", (event) => handler(event.payload)),
+  onAuthorStepFor: async (chatId: string, handler: (step: AuthorStep) => void) => {
+    const unlisten = await listen<AuthorStep>("collector-author:step", (event) => {
+      if (event.payload.chatId === chatId) handler(event.payload);
+    });
+    return unlisten;
+  },
 };
+export type {
+  AuthorReply,
+  AuthorRequest,
+  AuthorStep,
+  Collector,
+  CollectorItem,
+  CollectorTab,
+  DashboardPage,
+  DashboardTarget,
+  ItemDetail,
+  PanelContext,
+  PanelResult,
+  Proposal,
+  SinkConfig,
+  SinkState,
+  ShareStart,
+  WidgetSnapshot,
+} from "./types";

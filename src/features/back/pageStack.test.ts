@@ -171,24 +171,18 @@ const collector = {
   id: "btc",
   name: "Bitcoin price",
   summary: "The price",
-  homepage: null,
-  version: "1",
   origin: "official",
-  source: "http",
-  hosts: ["api.example.com"],
-  everyMinutes: 15,
-  hasScript: false,
-  widget: null,
-  crossHostAck: [],
-  fields: [],
-  enabled: false,
-  lastRun: null,
-  failures: 0,
-  paused: false,
-  lastError: null,
-  showOnPage: false,
-  latest: [],
-  available: true,
+  tags: ["finance"],
+};
+
+const collectorDefinition = {
+  name: "Bitcoin price",
+  meta: { summary: "The price", tags: ["finance"] },
+  source: { hosts: ["api.example.com"], maxRequests: 1, steps: [] },
+  schedule: { everyMinutes: 60 },
+  record: { fields: [] },
+  dashboard: { pages: [] },
+  widgets: [],
 };
 
 const openRow = (name: string) => {
@@ -199,13 +193,25 @@ const openRow = (name: string) => {
 };
 
 describe.each([
-  { sheet: "library", listing: ["library_list", { items: [recipe] }], row: recipe.name },
-  { sheet: "collector-library", listing: ["collectors_list", [collector]], row: collector.name },
-] as const)("a detail opened inside the $sheet page", ({ sheet, listing, row }) => {
+  {
+    sheet: "library",
+    listing: ["library_list", { items: [recipe] }],
+    row: recipe.name,
+    extra: {},
+  },
+  {
+    sheet: "collector-library",
+    listing: ["collectors_list", [collector]],
+    row: collector.name,
+    extra: { collector_get: { definition: collectorDefinition, item: collector } },
+  },
+] as const)("a detail opened inside the $sheet page", ({ sheet, listing, row, extra }) => {
   beforeEach(async () => {
     answers[listing[0]] = listing[1];
+    Object.assign(answers, extra);
     await act(async () => useApp.getState().openSheet(sheet));
     openRow(row);
+    await act(async () => undefined);
   });
 
   it("is a second page over the list, which stays mounted but untouchable", () => {

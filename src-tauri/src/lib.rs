@@ -94,7 +94,7 @@ pub fn run() {
             app.manage(downloads);
             app.manage(stores.recipes);
             app.manage(stores.collectors);
-            app.manage(ai::dashboard_authoring::Proposals::default());
+            app.manage(collectors::preview::Previews::default());
             app.manage(share::Shares::from_build());
             let ad_block = ad_block::AdBlock::bundled(app.path().app_cache_dir()?.join("ad-block"));
             app.manage(ad_block.clone());
@@ -110,7 +110,7 @@ pub fn run() {
             usage.retire_public_suffix_sites(&app.state::<library::Library>().favorite_hosts()?)?;
             app.manage(usage);
             app.manage(ai::agent::Agent::default());
-            app.manage(ai::collector_authoring::Proposals::default());
+            app.manage(ai::collector_agent::Authoring::default());
             app.manage(ai::tabs::Grants::default());
             let app_handle = app.handle().clone();
             tauri::Listener::listen(app, "siteview:closed", move |event| {
@@ -123,7 +123,7 @@ pub fn run() {
             app.manage(ai::hub::Hubs::default());
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
             app.manage(entitlement::Entitlement::from_build());
-            let _ = collectors::widget_export::refresh(app.handle());
+            collectors::commands::refresh_widgets(app.handle());
             entitlement::start(app.handle());
             collectors::commands::start(app.handle());
             Ok(())
@@ -209,29 +209,28 @@ pub fn run() {
             commands::set_preload_favorites,
             commands::get_sites,
             commands::set_site_option,
-            collectors::commands::dashboards_list,
-            collectors::commands::dashboard_get,
-            collectors::commands::dashboard_render,
-            collectors::commands::dashboard_preview,
-            collectors::commands::dashboard_save_local,
-            collectors::commands::dashboard_delete_local,
-            collectors::commands::dashboard_duplicate,
             collectors::commands::collectors_list,
-            collectors::commands::collectors_set_enabled,
-            collectors::commands::collectors_set_show_on_page,
-            collectors::commands::collectors_widget_ack_host,
-            collectors::commands::collectors_resume,
-            collectors::commands::collectors_run,
+            collectors::commands::collector_get,
+            collectors::commands::collector_set_enabled,
+            collectors::commands::collector_set_interval,
+            collectors::commands::collector_run,
             collectors::commands::collectors_tick,
-            collectors::commands::collectors_history,
-            collectors::commands::collectors_clear_history,
-            collectors::commands::widgets_snapshot,
-            collectors::commands::collectors_remove_local,
-            collectors::commands::collectors_export,
+            collectors::commands::collector_resume,
+            collectors::commands::collector_clear_data,
+            collectors::commands::collector_remove,
+            collectors::commands::collector_fork,
+            collectors::commands::dashboard_page,
+            collectors::commands::dashboard_panel,
+            collectors::commands::item_detail,
+            collectors::commands::item_watch,
+            collectors::commands::collector_export,
             collectors::commands::collector_sinks_list,
             collectors::commands::collector_sink_save,
             collectors::commands::collector_sink_delete,
             collectors::commands::collector_sink_test,
+            collectors::commands::widgets_list,
+            collectors::commands::widgets_set_default,
+            collectors::commands::widgets_pin,
             recipe_library::library_list,
             recipe_library::library_preview,
             recipe_library::recipe_preview,
@@ -246,8 +245,6 @@ pub fn run() {
             share::commands::share_cancel,
             share::commands::collectors_share_preview,
             share::commands::collectors_share_start,
-            share::commands::dashboards_share_preview,
-            share::commands::dashboards_share_start,
             share::commands::share_account,
             share::commands::share_sign_out,
             commands::set_bottom_margin,
@@ -301,15 +298,12 @@ pub fn run() {
             commands::ai_test,
             commands::set_ai_preview,
             commands::ai_prepare,
+            ai::collector_commands::collector_author_send,
+            ai::collector_commands::collector_author_accept,
+            ai::collector_commands::collector_author_discard,
+            ai::collector_commands::collector_author_reset,
+            ai::collector_commands::collector_author_preview,
             commands::ai_send,
-            commands::collector_propose,
-            commands::collector_repair,
-            commands::dashboard_propose,
-            commands::dashboard_repair,
-            commands::dashboard_accept,
-            commands::dashboard_discard,
-            commands::collector_accept,
-            commands::collector_discard,
             commands::ai_accept,
             commands::collector_tabs_list,
             commands::collector_tabs_attach,

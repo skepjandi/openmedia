@@ -279,6 +279,12 @@ impl<R: Runtime> Siteview<R> {
     pub fn write_widget_snapshot(&self, json: String) -> Result<()> {
         self.run("writeWidgetSnapshot", serde_json::json!({ "json": json }))
     }
+    pub fn pin_collector_widget(&self, collector_id: String, widget_id: String) -> Result<()> {
+        self.run(
+            "pinCollectorWidget",
+            serde_json::json!({ "collectorId": collector_id, "widgetId": widget_id }),
+        )
+    }
 }
 
 impl<R: Runtime> Siteview<R> {

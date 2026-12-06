@@ -1,247 +1,398 @@
 # Collectors
 
-> **Status: Implemented in code, exit criteria not yet met.** The collector core, `http` and `page` sources, per-profile storage, scheduler, injected widgets, Pro outputs (export and sinks), assistant authoring, the tab selector, the shell UI and community sharing are written (`src-tauri/src/collectors/`, `src-tauri/src/ai/collector_authoring.rs`, `src-tauri/src/ai/tabs.rs`, `src/features/collectors/`, `openmedia-worker/src/collector-validate.ts`) and covered by unit tests, the shared validator vectors and the Linux and Windows CI builds. They have **not** been run as an app: invariant 9 (three unrelated sites plus one without the element, on each platform) is unmet for page collectors and injected widgets; the Android and iOS native code was not compiled when this page was first written (see the verification record at the end of this page); PostgreSQL and MySQL sinks have not met a real server. Do not ship this in a store build until the verification record shows those runs.
+> **Status: Rebuilt (v3, schema 2).** This page replaces the first collector design (single-value readings, injected page widgets, HTML dashboards). Nothing from that design is kept except the Pro sink transports, the share Worker hand-off and the native plugin plumbing. The verification record at the end says what has and has not been run.
 
 ## What it is
 
-A **collector** reads values from a page (or a public JSON address) on a schedule the user sets, keeps the history on the device and exposes it to widgets and to export. Examples: a live Bitcoin price in LKR on the start page, or the price history of a store item shown next to the price on the store's own page.
+A **collector** is a data scraper that lives in the app like a recipe does. It reads a website or an API **while the app is open**, on an interval the user picks (every 15 minutes up to every 30 days, for example every 5 hours or every 24 hours), keeps what it reads on the device, and shows it as its own **dashboard**: charts, tables, rankings, a feed of what changed, and a page for every item with its full history. Examples: every product on a computer shop with its price history, a crypto price board, a job board's new postings.
 
-Collectors are data, like recipes: a small validated file, parsed in Rust, never code. They come from three places, the same tiers as recipes:
+Every collector is one JSON file with six parts: `source` (where and how to read), `record` (what an item is), `metrics` (aggregates kept per run), `dashboard` (what to show), `widgets` (what a phone home-screen widget shows) and `schedule`. Like recipes, collectors are **data, not code**: a closed grammar, parsed and validated in Rust, no script.
 
 | Tier | Where it lives | Who checks | Who may use it |
 |---|---|---|---|
-| Official | `collectors/official/`, bundled | Maintainer, in the pull request; DOM fixture test required | Everyone |
-| Community | `collectors/community/`, bundled | Maintainer, in the pull request | Everyone |
-| Local | `<app_data>/collectors/`, written by the user's assistant after the user accepts a test-run preview | The user | Pro (macOS, iOS, Android); free on Windows and Linux |
+| Official | `collectors/official/`, bundled in the app | Maintainer, in the pull request; fixture test required | Everyone |
+| Community | `collectors/community/`, bundled in the app | Maintainer, in the pull request | Everyone |
+| Local | the profile's `collectors.db`, written after the user accepts the assistant's preview | The user | Pro on iOS, Android and macOS; free on Windows and Linux |
 
-There is no catalogue server and no cloud copy. Collected data never leaves the device except through a Pro export or a sink the user configured.
+There is no catalogue server. A shared collector reaches everyone through a reviewed pull request and the next release. Collected data never leaves the device except through a Pro sink the user configured or a Pro export.
 
-## Decisions already taken
+## Decisions
 
-1. **Storage is local, for everyone.** A per-profile SQLite file (`rusqlite` with `bundled` is already a dependency). No account, no database of ours, no worker role. This keeps invariants 1 and 8.
-2. **Pro gates authoring and outputs, not storage.** Free: library collectors, local history, start-page widgets. Pro: collectors the assistant writes, more active collectors and shorter intervals, export, sinks. Windows and Linux are forced Pro (`Entitlement::from_build`) and get no paywall UI.
-3. **Run on open, no back-fill.** When the app comes to the foreground, each due collector runs once. A live price cannot be reconstructed for the hours the app was closed; the history shows the gap. Background collection is out of scope (iOS `BGTaskScheduler` is opportunistic and cannot hold a page; Android WorkManager has a 15 minute floor and a flaky headless WebView). Desktop runs while the app is open.
-4. **Collectors read; they never act.** No click, submit, navigation or typing from the format itself. A page collector extracts from the page it loaded.
-5. **Scripts follow the recipe tiers.** A `page` collector's `extract` entry may be a `script` (a function body that returns values) when the collector is bundled (`collectors/official/`, `collectors/community/`: reviewed in a pull request, exempt from the script policy, as for recipes since 2026-12-05) or is a local one the user's assistant wrote and the user accepted after seeing the code and its powers. Anything else gets only declarative extraction. Review is the control for bundled scripts; the output of a script is still validated like any extracted value, and invariant 1 still holds (a script never sends data anywhere).
+1. **Local storage, for everyone.** One SQLite file per profile (`collectors.db`). No account, no database of ours.
+2. **Collect only while the app is open.** A timer ticks once a minute while the app runs and the shell asks for a tick when it comes to the foreground; every due collector runs once, with no back-fill. There is no background collection on any platform. Home-screen widgets show the last data the app saved and say how old it is.
+3. **Pro gates authoring, forking, export, sinks and the active cap.** Free: library collectors (3 active), dashboards, watchlists, widgets, a custom interval. Pro: the assistant writes and edits collectors, 25 active, export, sinks. Windows and Linux are forced Pro (`Entitlement::from_build`) and show no paywall UI.
+4. **Collectors read; they never act.** No click, submit, typing or form post. A crawl follows only links the page offers, on the hosts the collector declared.
+5. **No script.** Extraction is CSS selectors and JSON paths plus a closed list of transforms. The assistant has full freedom inside the grammar (any number of steps, fields, metrics, panels and widgets) and none outside it.
+6. **Changes, not copies.** The store keeps each item's latest values, a row only when a tracked field changes, and a per-run summary. A 2,000-item shop scanned daily costs a few thousand rows a month.
+7. **Politeness is enforced in Rust**, not by the collector: a request floor of 250 ms between requests, a run budget, one crawl at a time, the 15 minute interval floor (60 minutes for a crawl of more than three requests), a retry that honours `Retry-After`.
 
-## Format (schema 1)
+## Format (schema 2)
+
+The complete first official collector is `collectors/official/nanotek-lk.json` (Nanotek, a computer shop in Sri Lanka: ~2,000 products, price history per item). It is the reference example for the assistant and is embedded in its prompt.
 
 ```json
 {
-  "schema": 1,
-  "id": "market.official.bitcoin",
-  "name": "Bitcoin price",
+  "schema": 2,
+  "id": "market.official.nanotek-lk",
+  "name": "Nanotek price tracker",
   "version": "1.0.0",
-  "source": { "kind": "http", "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=lkr", "format": "json" },
-  "extract": [
-    { "name": "lkr", "label": "Bitcoin in LKR", "from": { "kind": "path", "path": "bitcoin.lkr" }, "parse": { "kind": "number", "min": 0 }, "unit": "LKR" }
-  ],
-  "schedule": { "everyMinutes": 15 },
-  "retention": { "days": 365, "maxSamples": 20000 },
-  "meta": { "summary": "Bitcoin against the Sri Lankan rupee.", "homepage": "https://www.coingecko.com/en/coins/bitcoin" }
+  "meta": { "summary": "Price and stock history for every product on nanotek.lk.", "homepage": "https://www.nanotek.lk/", "tags": ["shopping", "prices"] },
+  "source": { "hosts": ["www.nanotek.lk"], "delayMs": 400, "maxRequests": 320, "minRecords": 100, "steps": [ ... ] },
+  "record": { "key": "id", "title": "name", "fields": [ ... ] },
+  "schedule": { "everyMinutes": 1440 },
+  "retention": { "days": 730 },
+  "metrics": [ ... ],
+  "dashboard": { "pages": [ ... ], "item": { ... } },
+  "widgets": [ ... ]
 }
 ```
 
-A `page` source replaces `url`/`format` with `match` patterns, a concrete `url` to load, a `wait_for` selector (with timeout) and `extract` entries that use `css` plus `text` or `attr` instead of `path`. The concrete URL must be a public HTTPS address covered by at least one `match` pattern, even when the pattern contains wildcards.
+Ids: `market.official.<slug>` (bundled, official), `market.<slug>` (bundled, community), `local.<slug>` (the user's). Names ≤ 60 chars, `meta.summary` 1 to 140 characters (required for shared collectors), `meta.homepage` an HTTPS URL (required for shared collectors). Every object is `deny_unknown_fields`.
 
-Rules:
+### `source`: a small crawl
 
-- **Closed grammar, `deny_unknown_fields`.** `parse` is one of `number` (with optional locale, currency symbol stripping, min/max), `text` (max length) or `regex` with a fixed safe subset.
-- **No templating.** A URL is a literal. A collected value can never be put into a request (that would be an exfiltration channel).
-- **`http` sources:** HTTPS only, GET only, cookie-free and referrer-free from Rust (as downloads do), one request per run, a response size cap, a host shown to the user before they enable it (it learns the device's IP).
-- **Floors in Rust, not overridable:** minimum interval (15 minutes), one run per collector per foreground, a per-host rate limit, a cap on active collectors per tier.
-- **Validation of values:** a sample that does not parse or is out of range is a failure, never stored.
-- **Health:** last success, consecutive failures; auto-pause after N failures and show a "broken" badge. The assistant can propose a repair, as it does for recipes.
-- **Versioning:** schema bump plus migration; saved history keeps loading.
+```json
+{
+  "hosts": ["www.nanotek.lk"],
+  "delayMs": 400,
+  "maxRequests": 320,
+  "minRecords": 100,
+  "steps": [
+    { "id": "categories", "from": "seed", "urls": ["https://www.nanotek.lk/"], "format": "html",
+      "links": { "css": "a[href*='/category/']", "attr": "href", "match": "/category/[a-z0-9-]+$", "limit": 60 } },
+    { "id": "products", "from": "categories", "format": "html",
+      "paginate": { "next": { "css": "a[rel=next]", "attr": "href" }, "maxPages": 40 },
+      "records": { "css": "li.ty-catPage-productListItem", "extract": { "id": { "css": "button[data-product-id]", "attr": "data-product-id" }, "...": "..." } } }
+  ]
+}
+```
+
+- `hosts`: 1 to 4 lower-case hostnames. Every request URL must be HTTPS and on one of them, checked in Rust for seed URLs, discovered links and pagination alike. They are shown to the user before the collector is switched on (the host sees the device's address).
+- `delayMs` (250 to 5000, default 400), `maxRequests` (1 to 1000: the run's hard budget; a run that hits it is `partial`), `minRecords` (default 1: fewer records fails the run, the guard against a layout change).
+- `steps` (1 to 6) run in order. A step's input is `from: "seed"` (its literal `urls`, 1 to 20) or the URLs another earlier step's `links` produced. A step may have `links`, `records` or both.
+- `format`: `html` (CSS selectors, parsed with `scraper`) or `json` (paths).
+- `links` (`css`+`attr` for HTML, `path` for JSON; optional `match` regex that must match the resolved URL; `limit` ≤ 500): URLs for later steps. Resolved against the page URL, fragment removed, de-duplicated, host-checked.
+- `paginate`: `{ "next": <Extract>, "maxPages": 1..100 }` follows the next-page URL the page offers, or `{ "param": "page", "start": 1, "maxPages": N }` appends `?page=N` with a counter (never collected data). Stops at a page with no records, no next link or a 404.
+- `context`: named page-level values (`"context": {"category": {"css":"h1"}}`) read once per page and available to its records as `{"context":"category"}`.
+- `render` (HTML only): `{ "waitFor": "css", "timeoutMs": 15000 }` loads the page in a hidden webview of the active profile (cookies and all; it can read pages the user is logged in to) and parses the rendered DOM with the same selectors. Available on macOS, iOS and Android; Windows and Linux fail the run with "this collector needs a rendered page".
+- `records`: `css` (HTML) or `path` (JSON, one record per array element, `[*]` allowed) selects record elements; `extract` maps each field name in `record.fields` to an **Extract**. Each record is scoped to its element.
+
+**Extract** (exactly one locator):
+
+| Locator | Meaning |
+|---|---|
+| `{"css": "sel", "attr": "href"}` | first match under the record (or the document for `context`/`links`); `attr` omitted means the element's text, whitespace collapsed. `url` and `image` fields are resolved against the page URL |
+| `{"path": "a.b[0].c"}` | JSON path under the record (dot keys, `[n]`, `["quoted"]`; `[*]` only in `records.path` and `links.path`) |
+| `{"context": "name"}` | a value from the step's `context` |
+| `{"pageUrl": true}` | the URL of the page being read |
+| `{"const": 1}` | a literal |
+
+Plus `parse` (an ordered list of ops), `optional` (a missing value leaves the field empty instead of skipping the record) and `default` (a literal used when empty).
+
+**Parse ops** (`{"op": ...}`): `trim`, `collapse`, `lower`, `upper`; `number` (`decimal`: `dot` or `comma`, optional `min`, `max`; strips currency and thousands separators: `"199,000 LKR"` → `199000`); `regex` (`pattern`, `group`; the `regex` crate, linear time, ≤ 200 characters); `replace` (`from`, `to`, literal); `map` (`cases`: `[{"contains"|"equals"|"startsWith": "text", "to": <json>}]`, `default`; case-insensitive; `to` may be text, number or bool, which is how `bool` fields are made). The last op's result must fit the field's `type`.
+
+A record whose key or required field cannot be extracted is skipped and counted. If more than half the records on a run are skipped, the run fails with "the page layout may have changed".
+
+### `record`
+
+```json
+{
+  "key": "id",
+  "title": "name",
+  "fields": [
+    { "name": "id", "type": "text", "label": "Product ID" },
+    { "name": "name", "type": "text", "label": "Product" },
+    { "name": "category", "type": "text", "label": "Category" },
+    { "name": "price", "type": "number", "label": "Price", "unit": "LKR", "format": "money", "track": true },
+    { "name": "stock", "type": "text", "label": "Stock", "track": true },
+    { "name": "url", "type": "url", "label": "Page" },
+    { "name": "image", "type": "image", "label": "Image" }
+  ]
+}
+```
+
+- `key`: the field that identifies an item across runs (stringified). `title`: the field shown as the item's name (default `key`).
+- Field `name` matches `^[a-z][a-z0-9_]{0,31}$`; at most 24 fields. `type`: `text`, `number`, `bool`, `url`, `image`. `label`, `unit` (shown after numbers; for `money` an ISO code or symbol), `format` (`plain`, `money`, `percent`, `compact`), `sensitive` (excluded from share, export, sinks, widgets and the assistant's samples), `goodWhen` (`up` or `down`: which direction of change is good news, for the color of a change; a price is `down`), and `track`.
+- `track: true` keeps a history row when the value changes (at most 8 tracked fields; `text`, `number` and `bool` only). Untracked fields hold only their latest value.
+
+### `metrics`: aggregates kept every run
+
+```json
+{ "id": "avg_price_by_category", "label": "Average price by category", "agg": "avg", "field": "price", "groupBy": "category", "groupLimit": 12, "unit": "LKR", "format": "money" }
+```
+
+`agg`: `count`, `sum`, `avg`, `min`, `max`, `median`, `distinct`. `field` is required except for `count`. `where` is a list of predicates (AND). `groupBy` (a text field) keeps one value per group, up to `groupLimit` (≤ 20, largest first). Computed over the items present in a complete run and stored per run; charts and stat panels read them. At most 24. The ids `_items`, `_new`, `_changed`, `_gone`, `_requests`, `_durationMs` always exist (from the run summary).
+
+**Predicate:** `{ "field": "stock", "op": "eq", "value": "in_stock" }`; ops `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `in` (value is a list), `exists`, `missing`. The field is a record field.
+
+### `dashboard`
+
+```json
+{ "pages": [ { "id": "overview", "title": "Overview", "panels": [ { "id": "items", "type": "stat", "title": "Products", "metric": "items", "span": 3 } ] } ],
+  "item": { "chart": ["price"], "facts": ["category", "stock", "url"] } }
+```
+
+1 to 6 pages, at most 16 panels per page and 40 in all. Panel ids and page ids match `^[a-z][a-z0-9-]{0,31}$` and are unique. Every panel has `type`, `title`, optional `span` (1 to 12 columns of a 12-column grid; default 12; the shell collapses to one column on phones) and optional `hint` (one line of help, ≤ 140 chars). Every panel evaluates on its own: one that fails shows its message and does not break the page.
+
+| `type` | Fields | Shows |
+|---|---|---|
+| `stat` | `metric` (an ungrouped metric; `compare`: bool, default true; `goodWhen`: `up`\|`down`) or live `agg`, `field`, `where`; `format` | One number, the change from the previous run, a sparkline |
+| `chart` | `kind` (`line`\|`area`\|`bar`), `metrics` (1 to 4 metric ids), `range` (`7d`,`30d`,`90d`,`1y`,`all`), `groupLimit` | Metric history; grouped metrics draw one series per group |
+| `bars` | `groupBy`, `agg`, `field`, `where`, `order` (`value`\|`label`), `dir` (`asc`\|`desc`), `limit` (≤ 30) | Horizontal bars over current items |
+| `histogram` | `field`, `bins` (3 to 30), `scale` (`linear`\|`log`, for prices spread over orders of magnitude), `where` | Distribution of a number field |
+| `table` | `columns`, `where`, `sort` (`{field,dir}`), `pageSize` (≤ 50), `search` (bool, default true), `facets` (≤ 3 text fields) | Searchable, sortable, paged items; a tap opens the item page |
+| `ranking` | `field`, `rank` (`dropPct`\|`risePct`\|`dropAbs`\|`riseAbs`\|`atLow`\|`atHigh`\|`mostChanges`), `window` (`1d`,`7d`,`30d`,`90d`), `where`, `limit` (≤ 25) | Items ranked by how a tracked field moved over the window |
+| `events` | `kinds` (`new`,`changed`,`gone`,`back`), `field`, `direction` (`up`\|`down`), `window`, `where`, `limit` (≤ 50) | A feed of what happened |
+| `runs` | `limit` (≤ 30) | Recent runs: when, how long, records, changes, errors |
+| `info` | none | Hosts, interval, last and next run, counts |
+| `text` | `body` (plain text, ≤ 1000 chars) | A note |
+
+**Table columns:** a field name, or `{ "field": "price", "label": "Now", "kind": ... }` where `kind` is one of `trend` (sparkline of a tracked field), `change` (last change, absolute and percent), `min`, `max`, `changes` (count) for tracked fields, or `firstSeen`, `lastSeen`. A column without `kind` renders by the field's type (`image` as a thumbnail, `url` as a link, `number` with unit and format). Sortable: any record field, `firstSeen`, `lastSeen`.
+
+`ranking` is computed from the history rows: for each item the value at the start of the window (the newest row at or before it; an item first recorded inside the window is compared with its first recorded value) against the current value. `atLow`/`atHigh` list items whose current value equals their lowest/highest recorded value and that have recorded at least two distinct values, sorted by the distance from the other extreme.
+
+**Item page.** Every item has a page without being declared: its fields, a history chart of each tracked number field with first, latest, lowest, highest and number of changes, and the item's events. `dashboard.item.chart` (tracked fields to chart, default all numbers) and `dashboard.item.facts` (fields listed, default all non-sensitive) tune it. The user can **watch** an item; watched items feed the `watchlist` widget and are listed first on the item feed.
+
+### `widgets`: phone home-screen widgets
+
+A widget definition picks one of five native templates and binds it to collector data. Native widgets draw only what Rust precomputed into the widget snapshot (below), so Rust, Kotlin and Swift share no query logic.
+
+| `template` | Fields | Layout |
+|---|---|---|
+| `stat` | `metric` | One big number, label, change since the previous run |
+| `spark` | `metric`, `range` (`7d`,`30d`,`90d`) | Number plus a sparkline |
+| `metrics` | `tiles`: 2 to 4 of `{ "metric", "label" }` | A grid of numbers |
+| `list` | `source`: `{ "ranking": <ranking fields> }` or `{ "events": <events fields> }`, `limit` (≤ 8) | Ranked rows with title, value and change |
+| `watchlist` | `field` (tracked number), `limit` (≤ 8) | The user's watched items with current value and change |
+
+Every widget has `id` (unique in the collector, ≤ 4 per collector), `name` (what the user sees in the picker), optional `description`. Which widget a home-screen widget shows is the **user's choice**: Android asks when the widget is placed; iOS offers the list when the widget is edited; the app's Widgets screen also sets a default and (Android) pins one. The assistant decides which widgets a collector offers and can edit them when the user asks.
+
+### `schedule` and `retention`
+
+`schedule.everyMinutes` is the author's default; the user can pick another interval per collector (presets 15 m, 30 m, 1 h, 2 h, 3 h, 5 h, 6 h, 12 h, 24 h, 48 h, 7 d, or a custom number of minutes). The floor is 15 minutes, 60 for a collector whose `maxRequests` is above 3; the ceiling is 43 200. `retention.days` (90 to 3650, default 730) prunes history rows, events and metric points older than that, but always keeps the newest row of every tracked field. At most 50,000 items per collector (`maxItems`, set it in `source` if needed, default 20,000); more records than that fails the run.
 
 ## Runtime
 
 ```mermaid
 flowchart LR
-  A[App foreground] --> B[Scheduler: which collectors are due]
-  B --> C{source}
-  C -- http --> D[Rust GET, cookie-free]
-  C -- page --> E[Hidden webview in the collector's profile]
-  E --> F[Extractor: css/attr/text, parse]
-  D --> G[Parse path, validate]
-  F --> G
-  G --> H[(SQLite per profile)]
-  H --> I[Start-page widget]
-  H --> J[Injected widget, same host only]
-  H --> K[Pro: export or sink]
+  T[Timer tick / foreground] --> D{Due collectors}
+  D --> R[Runner: one crawl at a time]
+  R --> F[Fetch: HTTPS GET, cookie-free, size cap, retry]
+  R --> V[Render: hidden webview]
+  F --> P[Parse: css / json path / ops]
+  V --> P
+  P --> S[(SQLite per profile)]
+  S --> M[Metrics + events]
+  M --> U[Dashboard queries]
+  M --> W[Widget snapshot file]
+  M --> K[Pro: outbox to sinks]
 ```
 
-- **Scheduler** (Rust): a table of collectors with `next_due`; runs on foreground and on a timer while open. One collector at a time per host.
-- **Page collectors:** `page.rs::read` polls document readiness and `wait_for`, then evaluates a fixed extractor. It opens a 1×1 hidden SiteView using the active profile's cookie store and closes it once on success or failure. One deadline (`timeout_ms`) covers the readiness poll, the selector wait and the extraction; each blocking view call runs off the async runtime and is cut off at that deadline. The temporary view has no recipe injection, bridge handler, or popup path, and it loads only https: it opens no windows and, on desktop, grants no permissions and saves no downloads. Android and iOS refuse non-https navigation and create no windows in their native delegates. Collectors therefore read the unmodified page DOM without normal recipe/ad-block effects.
-- **`http` collectors** need no webview and run on every platform from Rust.
+- **Scheduler** (`collectors::run_due`): runs due, enabled, unpaused collectors one after another; `next_due = finished + interval`. A manual *Run now* ignores the schedule but not the floors. One run per collector at a time.
+- **Run outcome:** `ok` (all requests fine), `partial` (some requests failed or the budget ended: records are stored, items are *not* marked gone), `failed` (nothing usable: first request failed, fewer than `minRecords`, or layout guard tripped). Three consecutive failures pause the collector with a *Broken* badge; *Resume* and *Repair with the assistant* are offered. Every run writes a `runs` row.
+- **First run is the baseline:** `new` events are not emitted for the first successful run, so the feed is not flooded with the whole catalogue.
+- **Gone / back:** an item absent from a complete run is marked gone (event `gone`) and returns with event `back`.
+- **Progress:** `collectors:progress` events (`{ id, requests, maxRequests, records }`) while a crawl runs; `collectors:changed` (`string[]`) when data, state or definitions changed.
 
-## Widgets
+### Store (`collectors.db`, schema version 10)
 
-- **Start-page widget (removed).** The shell has no home screen to place it on; see the dashboards design below.
-- **Injected widget (implemented).** `Collector.widget` in `src-tauri/src/collectors/schema.rs` selects a field, short label, placement (`badge`, `corner`, `inline-after`), optional inline selector, `on` page patterns, and whether cross-host display is permitted. Inline selectors pass the recipe selector validator.
-- `collectors_list` returns the widget declaration and acknowledged-host list in its `Item` DTO so the shell can explain the field and named destination before confirmation.
-- `collectors_set_show_on_page(id, show)` is independent of collection. `collectors_widget_ack_host(id, host, ack)` stores a host-specific cross-host consent in the profile's collector store (schema migration v3).
-- The app-owned `src-tauri/src/collectors/widget.js` is injected as part of the document-start script. Values are embedded as escaped literals; the renderer uses a closed shadow root for style isolation and `textContent` only. It has no IPC, bridge read, callable data API, or live update.
-- **Disclosure is intentional:** closed shadow DOM does not hide values from the site. Anything rendered into a page is disclosed to that page.
+| Table | Holds |
+|---|---|
+| `defs` | local collector definitions (JSON) |
+| `state` | per collector: enabled, interval override, last run, next due, failures, paused, last error, widget default |
+| `runs` | one row per run: times, status, requests, records, new, changed, gone, skipped, error |
+| `items` | per collector and key: first seen, last seen, gone, latest values (JSON) |
+| `obs` | change history: collector, key, field, at, numeric value, text value |
+| `events` | `new`, `changed`, `gone`, `back` with field, old, new, delta |
+| `metrics` | per run metric values (and group) |
+| `watch` | watched items |
+| `sinks`, `outbox` | Pro sinks and their delivery queue |
 
-## Agent: tab selector
+A database from the first collector design (no `defs` table) is deleted and recreated when opened; it held only cached readings of public values. Sink configurations are not migrated.
 
-The assistant today reads only the open tab. The selector adds more, with a bigger prompt-injection surface (a hostile tab can try to steer the assistant at another tab and the model provider receives both).
+## Widget snapshot (`collectors-widget.json`, schema 2)
 
-- Default is the current tab. The `+` button lists open tabs; each added tab shows as a chip and is never attached automatically.
-- Read-only snapshots, redacted per tab (invariant 6); the preview of what is sent lists each tab.
-- Grants last for the chat session, are dropped when a tab closes and are never saved.
-- The selector is authoring context. A collector is bound to a URL pattern, never to a tab.
-
-**Implementation:** the native session-list API is exposed by `tauri-plugin-siteview`
-on desktop and mobile; `commands::collector_tabs_list` and `collector_tabs_attach` expose only
-sessions in the active profile. `ai::tabs::Grants` stores explicit per-chat selections in memory;
-the `siteview:closed` event drops a closed session, and `collector_tabs_end` drops a chat's grants.
-`ai_prepare` and collector proposal commands independently snapshot and redact each selected tab.
-The assistant composer shows the attached tabs as chips with a `+` picker, and the preview lists
-each tab separately (`src/features/collectors/`).
-
-## Sharing and the library
-
-The app previews and submits only the collector definition through `collectors_share_preview` and `collectors_share_start`. The Worker validates it with `src/collector-validate.ts`, opens a GitHub pull request for `collectors/community/<slug>.json`, and never receives collected readings, history or profile data. `shared/collector-vectors.json` is tested by both Rust and Worker validators. Page collectors require a concrete public HTTPS `source.url` covered by a `source.match`; optional widgets are checked against the Rust field, placement, selector, page-pattern and cross-host rules. Shared submissions cannot include `script` extraction; a maintainer may still review a directly opened PR containing one.
-
-## Collector library, dashboards and phone widgets (design, v2)
-
-> **Status: Phases 10, 11 and 13 implemented** (dashboards core, builder and assistant authoring, community sharing). Dashboard favorites remain design work.
-
-### Navigation and library
-
-- The Settings section "Sites and recipes" is renamed **Sites, recipes and collectors**.
-- A **Collector library** opens from it, built like the recipe library: official and community collectors and dashboards, source/type/status filters, search, a detail view that shows exactly what a collector reads (hosts, fields, schedule, script if any) before it is switched on, and the same Pro and cap rules as today. Bundled content only; no catalogue server.
-
-### Dashboards
-
-A **dashboard** is a page made from collector data. It is a data file, not code:
+Written after every change to collector data or state, to the app-private files directory (Android), the App Group (iOS) or the app data directory (desktop, unused). Timestamps are Unix seconds. Strings are already formatted by Rust (thousands separators, units, signed percents); native code only lays them out.
 
 ```json
 {
-  "schema": 1,
-  "id": "market.official.crypto-board",
-  "name": "Crypto board",
-  "version": "1.0.0",
-  "collectors": ["market.official.bitcoin", "market.official.ethereum"],
-  "html": "<main class=\"grid\"><h1>Crypto</h1><section><h2>Bitcoin</h2><p class=\"big\">{{market.official.bitcoin.usd}}</p>{{spark:market.official.bitcoin.usd:30}}</section></main>",
-  "css": ".grid{display:grid;gap:1rem}.big{font-size:2rem}",
-  "meta": { "summary": "Bitcoin and Ethereum at a glance", "homepage": "https://example.com" }
+  "schema": 2,
+  "generatedAt": 1790000000,
+  "default": { "collectorId": "market.official.nanotek-lk", "widgetId": "drops" },
+  "widgets": [
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek price tracker",
+      "widgetId": "drops",
+      "name": "Biggest price drops",
+      "template": "list",
+      "status": "ok",
+      "updatedAt": 1789990000,
+      "nextRunAt": 1790076400,
+      "headline": { "label": "Products", "value": "2,022", "unit": null, "delta": { "text": "+3", "tone": "neutral" } },
+      "spark": [1, 2, 3],
+      "tiles": [ { "label": "In stock", "value": "1,410", "unit": null, "delta": { "text": "-12", "tone": "bad" } } ],
+      "rows": [ { "title": "ASUS Dual RTX 5060", "subtitle": "Graphics Card", "value": "199,000 LKR", "delta": { "text": "-6.1%", "tone": "good" } } ]
+    }
+  ]
 }
 ```
 
-- **HTML + CSS with bindings**, validated in `src-tauri/src/collectors/dashboard/validate.rs`: strict allowlisted tokenizer, schema 1, `market.`/`local.` ids, 1–8 collector references, HTML 64 KiB and CSS 32 KiB. Rust fills `{{<collector id>.<field>}}` with an escaped locale-neutral value and unit, `{{age:<id>}}`, `{{spark:<id>.<field>:<n>}}`, `{{chart:<id>.<field>:<n>}}` (inline SVG), and `{{table:<id>.<field>:<n>}}`. Failed, disabled, absent or sensitive fields render as "no data"; readings older than three intervals are marked stale.
-- **No script, no network, no forms.** The validator refuses markup outside the structural/text allowlist, event-handler and other non-allowlisted attributes, active/external CSS, external addresses, images and HTML/CSS control or bidi characters.
-- **Rendering is isolated.** `src/features/collectors/DashboardLayer.tsx` uses an iframe with `sandbox=""` and `srcdoc`. Rust emits a strict CSP (`default-src 'none'; style-src 'unsafe-inline'`); no script, network, form, or app IPC is available to the frame.
-- **Bundled templates:** `dashboards/official/` contains single-value, ticker-list, price-history and comparison-table examples. Each renders in Rust tests against `dashboards/fixtures/store.json`.
-- **Storage and shell commands:** local JSON lives in the profile collector SQLite store, additive schema migration v4 (`dashboards` table). Shell-only commands are `dashboards_list()`, `dashboard_get(id)`, `dashboard_render(id)`, `dashboard_preview(draft)`, `dashboard_save_local(dashboard)`, `dashboard_delete_local(id)` and `dashboard_duplicate(id)`. Saving/duplicating a local dashboard requires Pro. The tab is shell-rendered and creates no native site view; disabled referenced collectors show an enable action. The current favorite model accepts site URLs only, so dashboards are not favorites.
-- **Builder (Phase 11):** `dashboard_preview(draft)` validates an unsaved draft and renders it against the active profile's real collector store; invalid drafts return validator errors without HTML. The preview remains in the same empty-sandbox iframe as dashboard tabs.
+`status`: `ok`, `stale` (older than three intervals), `off` (collector switched off), `error` (paused or last run failed), `empty` (no data yet or empty watchlist). `headline` is set for `stat`, `spark`; `spark` for `spark`; `tiles` for `metrics`; `rows` for `list` and `watchlist`. `tone`: `good`, `bad`, `neutral`. Sensitive fields never appear. `default` may be null. A widget of a collector the user may not use (a local one without Pro) is omitted.
 
-### Phone home-screen widgets (Android App Widget, iOS WidgetKit)
+## Agent
 
-- Native widgets cannot show HTML, so a widget is a **native template** bound to one collector field or a short list of fields: value, value + sparkline, a small list. The user picks the collector, the fields and the template when adding the widget.
-- **Data sharing is local:** the app writes the latest samples, short history and the `http` source definition of each widget-bound collector to storage only the widget can read (iOS App Group, Android app-private files read by the widget). Nothing leaves the device through this.
-- **Background refresh (decision):** the widget refreshes **public `http` collectors by itself** through the OS scheduler (Android WorkManager, iOS WidgetKit timeline), at about 15 to 30 minutes at best and never guaranteed. This reverses the earlier "no mobile background collection" decision for `http` collectors only. The widget fetches under the same rules as the app: HTTPS GET, no cookies, no referrer, response size cap, the 15 minute floor, and it extracts with the same grammar (JSON path, number/text/regex parse, ranges). The extraction grammar is therefore implemented in Rust, Kotlin and Swift and held together by shared conformance vectors (`shared/collector-extract-vectors.json`).
-- **`page` collectors cannot refresh in a widget** (they need a webview): a widget bound to one shows the last values the app saved, and says how old they are.
-- A widget bound to a collector that was switched off, deleted or lost shows a clear "open OpenMedia" state, not an old value without an age.
-- **Pro:** widgets bound to library collectors are free; widgets bound to local collectors follow the local-collector Pro rule.
+The assistant authors and edits collectors in a dedicated **Collector assistant** screen (not the page chat). Details and the tool contract are in [AI Assistant: collectors](./ai-assistant.md#collectors). Its knowledge is written down in `docs/wiki/collector-playbook.md`, compiled into the app, plus the complete official collector as a worked example. Rust validates every answer against schema 2 as untrusted input, test-runs it within a small budget (3 pages per step, 12 requests) and returns a preview (a rendered dashboard over the test data, the widgets, the hosts, the first records). Nothing is saved or scheduled before **Accept**. Editing a bundled collector first makes a local copy (`local.<slug>`, history cloned, original switched off) so the original keeps updating with releases.
 
-#### Android/iOS snapshot format (`collectors-widget.json`, schema 1)
+## Sharing and the library
 
-The app writes a device-private JSON snapshot containing every widget-eligible collector. Its top-level shape is `{ "schema": 1, "generatedAt": 1730000000, "collectors": [...] }`; timestamps are Unix seconds. Each collector has `id`, `name`, `enabled`, `available`, `source` (`{ "kind": "http", "url": "...", "format": "json" }`, `{ "kind": "http", "url": "...", "format": "text" }`, or `{ "kind": "page" }`), `extract` (HTTP `path`/`body` extraction definitions), and `fields`.
+The Collector library (Settings → Sites, recipes and collectors → Collector library) lists official and community collectors: search, tag filter, a detail view that shows exactly what a collector reads (hosts, steps, fields, interval, requests per run) before it is switched on. A local collector can be shared: the app previews the exact JSON, and *Share on GitHub* sends only that definition to the share Worker, which validates it and opens a pull request adding `collectors/community/<slug>.json`. No readings, history, profile data or sink credentials are part of it. The assistant never shares on its own.
 
-Each `fields` entry has `name`, `label`, nullable `unit`, its `parse` definition, `latest` (null or `{ "field", "at", "value" }`), and `history` (up to 30 `{ "at", "value" }` samples, oldest first). `value` is a JSON number or string. Sensitive fields are absent from both `extract` and `fields`; local collectors are absent for non-Pro users. Disabled or unavailable collectors remain represented so a native widget can show the Open OpenMedia state instead of stale data.
+## Pro outputs
 
-On Android this file is in the app-private files directory. The widget's WorkManager job replaces samples in the same file after successful HTTPS extraction; it never sends snapshot contents to a service.
+- **Export** (`collector_export`): `items` (current values) or `history` (every change row) as CSV or JSON; sensitive fields only when the user ticks them; formula-leading cells are neutralised in CSV.
+- **Sinks**: HTTPS POST, PostgreSQL, MySQL. Credentials only in the OS secure store. Each stored change row and each new item is queued and delivered as `(collector_id, entity_key, field, at, num, text)`; for a database the table must already exist with those columns. Delivery retries with backoff and drops the oldest rows after 10,000 queued, recording the count. Database sinks are desktop-only (TLS required); mobile supports HTTPS POST.
 
-### Invariant impact
+## Shell contract
 
-- Invariant 1: the widget's own fetch contacts the same hosts the user already enabled in the app, under the same rules; no new destination.
-- Invariant 3: dashboards run in a sandbox with no script, no network and no IPC; the app writes the data into the HTML.
-- Invariant 7: a widget's scheduled read is the same user-enabled read, never an action on a page.
+All commands are shell-only (no capability gives a site view any of them). Types are in `src/features/collectors/types.ts` and mirror the Rust DTOs in `src-tauri/src/collectors/`. Events: `collectors:changed` (`string[]` of ids), `collectors:progress`.
 
-### Phases (v2)
+```ts
+type Origin = "official" | "community" | "local";
+interface CollectorItem {            // collectors_list()
+  id: string; name: string; summary: string; homepage: string | null; version: string; tags: string[];
+  origin: Origin; hosts: string[]; maxRequests: number; hasRender: boolean;
+  defaultMinutes: number; minMinutes: number; intervalMinutes: number;       // effective
+  enabled: boolean; available: boolean;                                       // false: local without Pro
+  running: boolean; lastRun: number | null; nextDue: number | null;
+  lastStatus: "ok" | "partial" | "failed" | null; failures: number; paused: boolean; lastError: string | null;
+  itemCount: number; watchCount: number; runCount: number; firstRun: number | null;
+  sparkline: number[];               // the first `stat`/`spark` metric's recent values, for list cards
+  headline: { label: string; value: string; delta: Delta | null } | null;
+  pages: { id: string; title: string }[]; widgets: { id: string; name: string; template: string }[];
+  fields: { name: string; label: string; type: string; unit: string | null; track: boolean; sensitive: boolean }[];
+}
+interface Delta { text: string; tone: "good" | "bad" | "neutral" }
+```
 
-| # | Phase | Contents |
-|---|---|---|
-| 9 | Rename and library — **Implemented** | Settings section rename (all locales), collector library screen with a dashboards tab, and removal of the start-page widget and its preference |
-| 10 | Dashboards core — implemented | Schema/validator, renderer, four bundled templates and fake-store tests, migration v4, shell-only commands, sandboxed dashboard tab/library preview, enable prompt, shared Rust conformance vectors. Verify with `cargo test --lib collectors::dashboard::`; dashboard tabs create no native site view. |
-| 11 | Builder and assistant — implemented | Local dashboard editor, unsaved live preview, binding/template pickers, local save/delete, and assistant propose/repair/accept/discard flow |
-| 12 | Phone widgets | Android App Widget and iOS WidgetKit with shared data, native extraction, background refresh, widget configuration UI, extraction conformance vectors |
-| 13 | Community path for dashboards — **Implemented** | `dashboards_share_preview()` returns the exact definition; `dashboards_share_start(dashboard_json)` validates in Rust and sends only that definition through the existing GitHub sign-in/poll flow. The Worker validates and opens a PR at `dashboards/community/<slug>.json`; `.github/workflows/dashboards.yml`, `shared/dashboard-vectors.json` and the contributor guide enforce the contract. No collected data is sent. |
+| Command | Result |
+|---|---|
+| `collectors_list()` | `CollectorItem[]` |
+| `collector_get(id)` | `{ definition: Collector, item: CollectorItem }` |
+| `collector_set_enabled(id, enabled)` | enforces the active cap and Pro rule; enabling schedules a first run now |
+| `collector_set_interval(id, minutes)` | floors enforced |
+| `collector_run(id)` | runs now; rejects with the failure reason |
+| `collectors_tick()` | `string[]` ids that ran |
+| `collector_resume(id)`, `collector_clear_data(id)`, `collector_remove(id)` | resume a paused collector; delete data; delete a local collector and its data |
+| `collector_fork(id)` | `{ id }` a local copy with cloned history (Pro) |
+| `dashboard_page(target, pageId?)` | `DashboardPage` (every panel evaluated) |
+| `dashboard_panel(target, panelId, ctx)` | `PanelResult` for one panel with `ctx = { search?, sort?, facets?, offset? }` (table paging) |
+| `item_detail(target, key)` | `ItemDetail` |
+| `item_watch(id, key, watched)` | |
+| `collector_export(id, scope, format, includeSensitive)` | text (Pro) |
+| `collector_sinks_list/save/delete/test` | Pro sinks (as before) |
+| `widgets_list()` | `WidgetEntry[]` (the snapshot's `widgets` plus `default`) |
+| `widgets_set_default(collectorId, widgetId)` | |
+| `widgets_pin(collectorId, widgetId)` | Android: asks the launcher to pin one; elsewhere `unsupported` |
+| `collectors_share_preview(id)`, `collectors_share_start(json)` | the share flow |
+| `collector_author_*` | the assistant (see AI Assistant) |
 
-## Invariant amendments
+`target` is `{ "kind": "collector", "id": "..." }` or `{ "kind": "proposal", "id": "<uuid>" }`: a proposal's test data lives in an in-memory store held by Rust until accepted or discarded, so previews use the same renderer.
 
-- **Invariant 1:** enabled `http` collectors contact their source host with HTTPS GET; page collectors load only the user's configured pages. Pro sinks contact the user-configured HTTPS POST endpoint or a PostgreSQL/MySQL host with TLS, and send only selected fields from enabled collectors.
-- **Invariant 7:** a scheduled read the user enabled is not unasked automation; collectors still cannot click, navigate or submit.
-- **Invariant 3:** a site can observe values rendered in its own page. Collector widgets disclose only non-sensitive values, on declared page patterns, on the collector's own host by default; a different host sees a value only after a per-widget confirmation naming that host. The widget introduces no IPC, bridge read or callable data API.
-- **Invariant 2:** sink credentials live in the OS secure store, read in Rust only.
+```ts
+interface DashboardPage { collectorId: string; page: { id: string; title: string }; pages: { id: string; title: string }[];
+  generatedAt: number; stale: boolean; panels: { id: string; span: number; hint: string | null; result: PanelResult }[] }
+type PanelResult =
+  | { type: "stat"; title: string; value: string | null; label: string | null; delta: Delta | null; spark: number[] }
+  | { type: "chart"; title: string; kind: "line" | "area" | "bar"; unit: string | null; format: string; series: { label: string; points: [number, number][] }[] }
+  | { type: "bars"; title: string; unit: string | null; format: string; rows: { label: string; value: number; count: number }[] }
+  | { type: "histogram"; title: string; unit: string | null; format: string; bins: { from: number; to: number; count: number }[] }
+  | { type: "table"; title: string; columns: Column[]; rows: { key: string; cells: Cell[] }[]; total: number; offset: number; pageSize: number; facets: { field: string; label: string; options: { value: string; count: number }[] }[]; searchable: boolean }
+  | { type: "ranking"; title: string; rows: RankRow[] }
+  | { type: "events"; title: string; rows: EventRow[] }
+  | { type: "runs"; title: string; rows: RunRow[] }
+  | { type: "info"; title: string; rows: { label: string; value: string }[] }
+  | { type: "text"; title: string; body: string }
+  | { type: "error"; title: string; message: string };
+```
+
+`Column = { field: string | null; label: string; kind: "text"|"number"|"money"|"percent"|"link"|"image"|"badge"|"trend"|"change"|"date"; align: "start"|"end"; sortable: boolean }`. `Cell` is `string | number | boolean | null | number[]` (trend) or `{ abs: string; pct: string | null; tone }` (change). `RankRow = { key, title, subtitle, image, value (string), from (string), deltaText, tone, at }`. `EventRow = { key, title, kind, field, old, new, deltaText, tone, at, image }`. `RunRow = { at, durationMs, status, requests, records, new, changed, gone, error }`. `ItemDetail = { collectorId, key, title, subtitle, image, link, watched, firstSeen, lastSeen, gone, facts: { label, value }[], series: { field, label, unit, format, points: [number, number][], first, latest, min, max, changes }[], events: EventRow[] }`. Numbers meant for display are formatted by Rust (`"199,000 LKR"`); numbers meant for drawing are raw.
+
+## Assistant contract
+
+The shell talks to the collector assistant with these commands (Pro, an active provider with a key). The assistant keeps each `chatId`'s messages and last proposal in Rust memory only; nothing is saved before **Accept**.
+
+```ts
+interface AuthorRequest {
+  chatId: string;            // uuid chosen by the shell for this conversation
+  message: string;           // what the user wants, or a follow-up ("show only drops in the widget")
+  editId: string | null;     // an existing collector to change (a bundled one is forked first on Accept)
+  tabIds: string[];          // open tabs the user attached (redacted snapshots, read-only)
+  url: string | null;        // a page the user points at (the open tab's address, or typed)
+}
+interface AuthorReply {
+  chatId: string;
+  text: string;              // the assistant's message to show
+  proposal: Proposal | null; // null when the assistant only asked a question or explained
+}
+interface Proposal {
+  id: string;                // uuid
+  collector: Collector;      // the exact JSON that will be saved
+  editOf: string | null;     // collector id this changes; for a bundled one Accept forks it
+  summary: string;           // what changed or what it does, in one or two sentences
+  hosts: string[];           // what it will contact
+  test: { ok: boolean; requests: number; records: number; skipped: number; partial: boolean;
+          notes: string[]; error: string | null };
+  pages: { id: string; title: string }[];
+  widgets: WidgetEntry[];    // rendered from the test data
+  warnings: string[];
+}
+```
+
+| Command | Result |
+|---|---|
+| `collector_author_send(request: AuthorRequest)` | `AuthorReply`; runs the tool loop and emits `collector-author:step` events while it works |
+| `collector_author_accept(proposalId)` | `{ id }` of the saved collector (a fork's new id when a bundled one was edited); enables it and runs it once |
+| `collector_author_discard(proposalId)` | drops the proposal |
+| `collector_author_reset(chatId)` | forgets the conversation |
+| `collector_author_preview(request: AuthorRequest)` | `{ payload: string; tokenEstimate: number }`: what the first model call would carry (the request, the attached context), for the *preview before send* setting |
+
+Step events are `{ chatId: string; id: string; kind: "read" | "test" | "think" | "check"; label: string; status: "running" | "done" | "failed"; detail: string | null }`. A proposal's dashboard is rendered with `dashboard_page({ kind: "proposal", id }, pageId)`, `dashboard_panel` and `item_detail` against the test data held in memory. `WidgetEntry` is one element of the widget snapshot's `widgets` array.
+
+## Security and invariants
+
+- **Invariant 1** (destinations): an enabled collector contacts only the hosts it declared, by HTTPS GET, cookie-free and referrer-free from Rust (a `render` step uses the profile's webview store and loads only the declared hosts over HTTPS). The assistant's *fetch page* tool is the same GET.
+- **Invariant 2:** sink credentials live only in the OS secure store.
+- **Invariant 3:** nothing here is reachable from a site webview. There are no injected widgets any more.
+- **Invariant 4:** a collector from outside (assistant, share, import) is untrusted input and must pass the validator; there is no script to refuse. The bundled library is reviewed in a pull request.
+- **Invariant 7:** a scheduled read the user switched on is not unasked automation; it never clicks, submits or types, and follows only links the page offers on the declared hosts.
+- **Dashboards are native.** They render from typed results in the shell; there is no HTML from a collector anywhere. Text that came from a site is rendered as text.
+- **Not in scope:** cloud sync, background collection, a catalogue server, on-page widgets.
 
 ## Phases
 
-| # | Phase | Contents | Exit criteria |
-|---|---|---|---|
-| 0 | Spec | This page reviewed; invariant amendments drafted; decision log entry | Maintainer sign-off |
-| 1 | Core, `http` only | `collectors/` module in Rust: schema, validator, SQLite store, scheduler with floors and health, `collectors/official` bundle loader, 3 to 5 official collectors with fixtures | `cargo test` for schema, validator refusal cases (templating, non-HTTPS, below-floor interval), extraction vs fixtures, store retention |
-| 2 | Start-page widget and library UI | Shell widget (value + sparkline), library list, enable/disable, host disclosure, broken badge | Works on desktop, iOS, Android; no value shown for a failed sample. **Not yet run on any platform.** |
-| 3 | Page collectors | Off-screen webview in the siteview plugin, extractor script, `wait_for`, profile binding | Rust runtime, desktop plugin path and extractor tests (including a DOM fixture, `collectors/fixtures/page-reading.html`) pass. **Unmet:** a run on three unrelated sites plus one without the element on each platform; the native iOS and Android paths were not compiled |
-| 4 | Assistant authoring (Pro) | `ai::collector_authoring` validates model output as `Trust::Reviewed`, forces `local.<slug>` ids, test-runs via `Runtime::{http,page}`, and returns a preview with hosts, script powers and readings; `collector_propose`, `collector_repair`, `collector_accept`, `collector_discard` are wired | Validator rejections and fake-runtime test-run previews pass; the shell shows the preview with Accept and Discard |
-| 5 | Tab selector | Native tab list, explicit per-chat grants, independent redacted snapshots in recipe and collector previews | Grants are memory-only and drop on tab/chat close; a test shows hostile snapshot content cannot attach another tab; the composer shows chips and the `+` picker |
-| 6 | Pro outputs | `collectors_export` returns CSV/JSON; `collector_sinks_list`, `collector_sink_save`, `collector_sink_delete`, and `collector_sink_test` manage HTTPS POST, PostgreSQL, and MySQL sinks. `collectors/store.rs` schema v2 persists non-secret sink config and an outbox; delivery retries with backoff and drops oldest rows after 10,000, recording the count. PostgreSQL and MySQL use SQLx with rustls on desktop; mobile supports HTTPS only. | Sensitive fields are excluded unless explicitly included; DB table identifiers are validated and values are parameter-bound; credentials stay in `SecretStore`. |
-| 7 | Injected widgets — **Implemented** | Same-host by default; non-sensitive field selection; per-host cross-host acknowledgment; shadow-DOM renderer; escaped literals at document start | Rust script-generation tests cover host authorization, sensitive omission, opt-out and literal escaping. Values rendered in a page are disclosed to it by design; no test claims otherwise |
-| 8 | Community path — Implemented | `src-tauri/src/share/` sends the user-reviewed collector definition; `src/collector-validate.ts` validates it and opens a PR at `collectors/community/<slug>.json`; `.github/workflows/collectors.yml`, `shared/collector-vectors.json` and the contributor guide enforce the contract | Shared definitions become reviewable PRs; the Worker never receives readings |
-
-## Not in scope
-
-- Cloud storage, accounts or sync. If sync is ever wanted it is a separate Pro design with end-to-end encryption and an anonymous install token, and needs its own invariant 1 amendment.
-- Background collection for `page` collectors on mobile; the home-screen widget refreshes only public `http` collectors.
-- Public-feed collectors run by our Worker (BTC price history from before install). A possible later addition: read-only, no per-user data, no identifiers.
-
-## Decisions on the open questions
-
-1. **Minimum interval:** 15 minutes for every tier (`MIN_INTERVAL_MINUTES`).
-2. **Active collector cap:** 3 on a free profile, 25 on Pro (`FREE_ACTIVE_CAP`, `PRO_ACTIVE_CAP`).
-3. **Page collectors in the free library:** allowed. The library ships only `http` collectors until a page collector has a fixture that proves stable, but nothing in the tiers forbids a bundled `page` one.
-4. **Retention:** 365 days and 20 000 samples per field by default (`Retention`), capped at 3650 days and 100 000 samples; export is the way to keep data longer.
+| # | Phase | State |
+|---|---|---|
+| 1 | Rust core: schema, validator, crawl engine, store, runner, queries, widget snapshot | Implemented, unit-tested against fixtures |
+| 2 | Official collector `nanotek-lk` with fixtures | Implemented; a live run is recorded below |
+| 3 | Shell: library, collector screen, dashboard renderer, item page, widgets screen, interval and sinks | Implemented |
+| 4 | Assistant: playbook, tool loop, preview, accept, edit | Implemented |
+| 5 | Native widgets (Android App Widget, iOS WidgetKit) | Implemented; compiled, not run on a device |
+| 6 | Community share (Worker validator) | App side implemented; the Worker change is a separate repository |
 
 ## Verification record
 
-What has actually been run, so the status banner can be trusted. Update a row only with an observed result.
+Update a row only with an observed result.
 
 | Item | Result |
 |---|---|
-| `yarn ts:check`, `lint`, `format:check`, `test`; `yarn check:rust` (fmt, clippy `-D warnings`, 728 lib tests, plugin tests) | Passed on the integration branch before merge (PR #455) |
-| CI: desktop builds on Ubuntu and Windows, CodeQL | Passed on PR #455 |
-| Worker validator (`openmedia-worker` PR #18): `yarn test` and `yarn check` | Passed (388 tests); merged. Its Cloudflare preview-build check was failing on this PR and on earlier merged PRs; deployment of the new route was not confirmed |
-| Android: Kotlin and Rust compile of the background view | `cargo check` for `aarch64-linux-android` (plugin and app) and Gradle `:tauri-plugin-siteview:compileDebugKotlin` passed after fixing a reserved-name error (PR #458). Not run in an emulator |
-| iOS: Swift and Rust compile of the background view | `cargo check` for `aarch64-apple-ios-sim` (plugin and app, `IPHONEOS_DEPLOYMENT_TARGET=17.0`) passed, and `xcodebuild -scheme tauri-plugin-siteview -destination 'generic/platform=iOS Simulator' build` of the plugin package on current main printed `BUILD SUCCEEDED`. Not run in a simulator |
-| Android native widgets | Passed from `src-tauri/gen/android`: `:tauri-plugin-siteview:compileDebugKotlin`, `testDebugUnitTest` (37 tests, including `WidgetExtractionTest` 1/1 against the classpath `shared/collector-extract-vectors.json`), `processDebugManifest` and `mergeDebugResources`; Gradle printed `BUILD SUCCESSFUL in 36s`. The merged manifest contains the provider/config activity and the merged resources include the widget provider XML, layout and preview drawable. Not run on a device or emulator. |
-| iOS widget-core vectors | `swift test` in `src-tauri/widget-core`: 1 test, 0 failures; `testSharedVectors` passed. |
-| iOS WidgetKit extension | `xcodebuild -project openmedia.xcodeproj -scheme OpenMediaWidgets -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/nv-dd CODE_SIGNING_ALLOWED=NO build`: `** BUILD SUCCEEDED **`. Used a temporary shared scheme targeting only the extension; no simulator runtime test. |
-| XcodeGen project sync | `xcodegen generate` found the committed `openmedia.xcodeproj/project.pbxproj` stale against `project.yml`; regeneration added missing collector/dashboard source references. |
-| Full iOS app, simulator/debug | `cargo build --target aarch64-apple-ios-sim` finished in 2m 09s. `tauri ios build --debug --target aarch64-sim --no-sign` produced `src-tauri/gen/apple/build/arm64-sim/OpenMedia.app`. Build warned that the widget extension's `CFBundleShortVersionString` is `1.0` while the containing app is `1.0.13`; investigate before store submission. No simulator/device launch. |
-| macOS desktop app in the VM (Pro build; ad-hoc signed debug build with four temporary community fixtures): `market.official.bitcoin` samples stored over five runs; Collectors detail screen reached through Settings > Sites and recipes; example.com badge rendered after the user turned on "Show on page" | Observed on `fix/collectors-page-desktop`. Start-page widget rendering not observed. Pro entitlement of the build not confirmed |
-| Page collectors on three unrelated sites plus one without the element (invariant 9), macOS only | Partly observed: example.com, en.wikipedia.org and news.ycombinator.com each stored samples or matched; a missing-element fixture paused with `missing was not found on the page`. Not run on iOS, Android, Windows or Linux |
-| Injected widget: same-host render, other host blocked until confirmed, macOS only | Partly observed: badge "Example: Example Domain" on example.com; no badge on en.wikipedia.org or news.ycombinator.com. The confirmed-host acknowledgement path was not run. Not run on other platforms |
-| Scheduled page read never clicks, submits or navigates (invariant 7), macOS only | Forced read of the news.ycombinator.com page collector: before and after accessibility trees and screenshots matched except the clock. The accessibility tree does not show the hidden webview, so absence of a webview is not proven |
-| PostgreSQL sink against local PostgreSQL 14 TLS and plaintext clusters | Passed on macOS with `cargo test -p openmedia --lib collectors::tests::live_ -- --ignored --nocapture --test-threads=1`: save/list/test, ordered inserts, no-TLS refusal, outage retention and backoff retry after restart, outbox drain, password absent from `collectors.db`, PostgreSQL logs and error text, hostile identifier rejection, and delete. |
-| MySQL sink against a local MariaDB 11.4 TLS server (MySQL protocol) | Passed on macOS with `cargo test -p openmedia --lib collectors::tests::live_mysql_sink_tls_delivery_and_retry -- --ignored --exact --nocapture`: TLS required, plaintext-server refusal, ordered inserts, connection loss with backoff retry and recovery, outbox drain, password absent from `collectors.db`, Docker logs and errors, hostile identifier rejection, and delete. |
-| HTTPS POST sink against local self-signed TLS server | Passed in the same focused test command: rustls rejected the certificate for both sink test and delivery; sanitized error text contained no password and the outbox retained the sample. |
-| Assistant tab selector in the shell | Observed on macOS (Pro debug build, clean frontend): Chat mode opens the chat pane; the `+` picker lists open tabs, attaching one shows a removable chip, and removing it restores the `+` entry; the payload preview text reads that it is exactly what will be sent. Not verified: separate per-tab sections in the preview (its text was truncated in the accessibility tree). A dummy provider entry, deleted afterwards, was needed to reach the preview; nothing was sent |
-| Start-page widget | Removed (the shell has no home screen to put it on); replaced by dashboards. The row's earlier observation no longer applies |
-| Pro Export (CSV/JSON, formula neutralization) and Sinks screens in the UI | Not run in the app. The export serializer and sink logic are unit-tested and the sinks were exercised live (rows above) |
-| Cross-host widget confirmation and revoke | Not run: no bundled collector has a `widget` section and the bundle used could not be rebuilt with a test one |
-| Invariant 9 (multi-site page collectors and widgets) | NOT RUN across platforms: Android ran Bitcoin only; no three-site matrix/no-element case. Windows/Linux page collectors and widgets were not run. On iOS only a simulator snapshot was inspected, not a live app run |
-| macOS frontend bundle startup (Tart, macOS 27.2) | A build from a worktree with separately installed `node_modules` embedded `index-CNW4IulE.js` and remained on the splash screen. A clean build with `node_modules` symlinked to the main checkout reached the Google Search home page; source trees were identical. A later debug build from `origin/main` (`d81c235`) was built, copied, signed, and launched, but its post-launch UI was not checked |
-| v2 (library, dashboards, builder, widgets, community share): `yarn ts:check`, `lint`, `format:check`, `test` (984) | Passed on the integration branch before merge (PR #469) |
-| v2 Rust: `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings` (with the pre-existing Linux `type_complexity` lint and `dead_code` allowed), `cargo test --workspace` on Ubuntu | Passed in a CI run on the merged branch before merge (run 47588503081). Local runs were not possible (disk) |
-| Widget extraction parity (Rust, Kotlin, Swift) | The Rust test and `swift test` (macOS runner, `widget-core`) consume `shared/collector-extract-vectors.json` and passed. The Kotlin JVM test was written but not run |
-| Android widget runtime (debug build, `Medium_Phone` AVD) | **PASS:** `yarn build android` produced a debug APK; `adb install` and app launch succeeded. The Bitcoin detail screen showed `On` after its API disclosure prompt was accepted. **FAIL:** The launcher picker listed OpenMedia 2×1, but adding it opened the config activity with “Enable a collector in OpenMedia before adding a widget.” No `collectors-widget.json` was present in app-private files. **NOT RUN:** widget rendering, scheduled refresh, offline/stale state and page-collector behavior. |
-| iOS WidgetKit runtime (iPhone 18 Pro Max, iOS 27.2) | **PARTIAL:** The App Group container and `collectors-widget.json` were observed; its Bitcoin entry had `enabled: false` and stored LKR/USD/EUR samples. **NOT RUN:** no home-screen widget was added or rendered; UI driving was blocked by the installed idb version's missing Xcode 27 `SimulatorKit.framework` and `computer.control.acquire` returning `no-ui`. |
-| Collector library and Bitcoin enable flow (macOS, Tart 27.2) | PASS: Settings read “Sites, recipes and collectors”; Collectors/Dashboards tabs and Official/Community/Local source filters were visible. Bitcoin detail showed LKR/USD/EUR fields before enablement; after enabling, the control read “Disable Bitcoin price”, and the guest database had a sample for each field |
-| Dashboards: library, tab, and builder (macOS, Tart 27.2) | PARTIAL: opened all four official templates; Price history and Single value showed Bitcoin at 43807 USD, and Ticker list showed Bitcoin at 43807 USD plus “Ethereum no data” and “Euro / USD no data” while those collectors were off. The comparison template opened, but rendered values were not confirmed. Duplicated Ticker list, edited name/HTML, inserted Bitcoin USD via the binding picker, and saw 43807 USD in live preview. Script-tag, onclick-attribute, and external-URL drafts were rejected with validation errors; saved the draft but did not reopen/delete it. Sandbox isolation, stale state, and complete off-state behavior were not verified |
-| Dashboard assistant: propose, preview, accept, repair | NOT RUN in the app |
-| Pro entitlement shown in UI | NOT CONFIRMED; the latest build used the debug `pro` override, but its post-launch UI was not inspected |
-| Pro Export CSV/JSON, Sinks UI/HTTPS POST, and dashboard share preview | NOT RUN in the app; no export, sink request, or share preview was exercised |
-| Dashboard and collector share routes in the Worker | `yarn test` and `yarn check` passed (394 tests); PRs merged; deployment and a real share through GitHub not exercised |
+| Rust: `cargo test --workspace` (collectors core, store, dashboards, widgets, preview, assistant, share, conformance vectors) | Passed in this change; the collectors suite runs against saved copies of real pages, no network |
+| Rust: `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --check` | Clean |
+| Live run of `market.official.nanotek-lk` against https://www.nanotek.lk/ (ignored test `collectors::tests::live`) | First run: 182 requests, 2,022 products, 210 s, every dashboard page evaluates without a panel error. An immediate second run: 182 requests, 2,022 records, 0 new, 0 changed, 0 gone |
+| Playbook examples (Lobsters feed, CoinGecko board, Nanotek) | Each ` ```json collector ` block parses and validates (`playbook_examples_are_valid_collectors`); the Lobsters and CoinGecko selectors and paths were checked against the live markup and API response when written, but they were not run end to end |
+| Assistant tool loop | Tested with a scripted model against the Nanotek fixtures: inspect, query, test, submit, repair after an invalid answer, id forcing, fork on accept, host provenance, rendered-read restriction, masked values, tool refusals. **Not run against a live model provider** |
+| Shell: dashboard, item page, widgets screen, library, assistant screen | Rendered in a browser at 430 px and 1280 px, light and dark, from real JSON produced by the Rust core (a temporary harness, removed). `yarn ts:check`, `yarn lint`, `yarn vitest run` pass. **Not run inside the Tauri app on a device** |
+| Android widgets | `./gradlew` unit tests (37, including the snapshot reader) and the debug build pass. Not run on a device or emulator |
+| iOS widgets | `swift test` for `OpenMediaWidgetCore` and a `swiftc -typecheck` of `OpenMediaWidgets.swift` against the iOS 17 simulator SDK pass. The full Xcode scheme was not built; not run on a device |
+| Share Worker | The schema-2 validator and the shared conformance vectors pass in the Worker repository (`yarn test`). Not deployed |
+| Platform matrix (invariant 9) | The collector engine reads HTTPS pages and JSON on every platform through the same Rust code; rendered pages need the hidden webview (macOS, iOS, Android only). Only macOS desktop code paths compile and test locally; Windows, Linux, iOS and Android runs are the maintainers' |

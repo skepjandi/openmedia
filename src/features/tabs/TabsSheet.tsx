@@ -129,7 +129,7 @@ function TabsPage({ covered }: { covered: boolean }) {
           <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">{t("tabs.closeNote")}</p>
           {dashboardTabs.length > 0 && (
             <div className="mt-4">
-              <GroupLabel>{t("dashboards.title")}</GroupLabel>
+              <GroupLabel>{t("collectors.dashboardTabs")}</GroupLabel>
               <Group>
                 {dashboardTabs.map((dashboard) => (
                   <div key={dashboard.id} className="flex items-center gap-3 px-3 py-2">

@@ -1,0 +1,66 @@
+import Foundation
+
+public struct WidgetSnapshot: Codable, Sendable {
+    public struct Choice: Codable, Hashable, Sendable {
+        public let collectorId: String
+        public let widgetId: String
+
+        public init(collectorId: String, widgetId: String) {
+            self.collectorId = collectorId
+            self.widgetId = widgetId
+        }
+    }
+
+    public let schema: Int
+    public let generatedAt: Int64
+    public let `default`: Choice?
+    public let widgets: [Widget]
+
+    public func selection(_ choice: Choice?) -> Widget? {
+        guard let choice = choice ?? `default` else { return nil }
+        return widgets.first { $0.collectorId == choice.collectorId && $0.widgetId == choice.widgetId }
+    }
+}
+
+public struct Widget: Codable, Identifiable, Sendable {
+    public struct Delta: Codable, Sendable {
+        public let text: String
+        public let tone: String
+    }
+
+    public struct Headline: Codable, Sendable {
+        public let label: String
+        public let value: String
+        public let unit: String?
+        public let delta: Delta?
+    }
+
+    public struct Tile: Codable, Sendable {
+        public let label: String
+        public let value: String
+        public let unit: String?
+        public let delta: Delta?
+    }
+
+    public struct Row: Codable, Sendable {
+        public let title: String
+        public let subtitle: String?
+        public let value: String?
+        public let delta: Delta?
+    }
+
+    public let collectorId: String
+    public let collectorName: String
+    public let widgetId: String
+    public let name: String
+    public let template: String
+    public let status: String
+    public let updatedAt: Int64?
+    public let nextRunAt: Int64?
+    public let headline: Headline?
+    public let spark: [Double]?
+    public let tiles: [Tile]?
+    public let rows: [Row]?
+
+    public var id: String { "\(collectorId):\(widgetId)" }
+}

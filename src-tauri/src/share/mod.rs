@@ -28,7 +28,8 @@ use crate::recipes::{
     bundled, is_plain_text,
 };
 use crate::secrets::SecretStore;
-const DASHBOARD_SHARE_MAX_BYTES: usize = 128 * 1024;
+
+const MAX_COLLECTOR_BYTES: usize = 192 * 1024;
 
 /// The sentences people read. Written here; nothing the service says is ever shown.
 pub(crate) mod messages {
@@ -265,80 +266,20 @@ pub async fn start(
     Ok(created.id)
 }
 
-/// Starts a reviewed community collector share from a local collector definition only.
+/// The exact collector definition that would be submitted: the user's own collector under a
+/// community id. Readings, history and sinks are not part of it.
 pub fn collector_share_preview(
     collectors: &crate::collectors::Collectors,
     collector_id: &str,
 ) -> Result<String> {
-    let (mut collector, _) = collectors
-        .collector(collector_id)?
-        .filter(|(_, origin)| *origin == crate::collectors::Origin::Local)
+    let mut collector = collectors
+        .entry(collector_id)?
+        .filter(|entry| entry.origin == crate::collectors::Origin::Local)
+        .map(|entry| entry.collector)
         .ok_or_else(|| Error::Share("Only collectors you made yourself can be shared.".into()))?;
     collector.id = new_id(&collector.name);
-    validate_collector_share(&collector)?;
+    collector.validate_for_share().map_err(not_shareable)?;
     Ok(serde_json::to_string_pretty(&collector)?)
-}
-
-/// A share preview contains only the reviewed dashboard definition, with its community id.
-pub fn dashboard_share_preview(
-    collectors: &crate::collectors::Collectors,
-    dashboard_id: &str,
-) -> Result<String> {
-    let mut dashboard = collectors
-        .dashboard_local(dashboard_id)?
-        .filter(|dashboard| dashboard.id.starts_with("local."))
-        .ok_or_else(|| Error::Share("Only dashboards you made yourself can be shared.".into()))?;
-    dashboard.id = new_id(&dashboard.name);
-    validate_dashboard_share(&dashboard)?;
-    Ok(serde_json::to_string_pretty(&dashboard)?)
-}
-
-pub async fn start_dashboard(
-    shares: &Shares,
-    store: &dyn SecretStore,
-    dashboard_json: &str,
-    open: impl FnOnce(&str) -> Result<()>,
-) -> Result<String> {
-    let worker = shares.worker()?;
-    let dashboard: crate::collectors::dashboard::schema::Dashboard =
-        serde_json::from_str(dashboard_json).map_err(|_| {
-            Error::Share("This dashboard cannot be shared yet: invalid JSON".into())
-        })?;
-    validate_dashboard_share(&dashboard)?;
-    let body = serde_json::to_vec(&serde_json::json!({ "dashboard": dashboard }))?;
-    if body.len() > DASHBOARD_SHARE_MAX_BYTES {
-        return Err(Error::Share(messages::INVALID.into()));
-    }
-    let remember = remembered(store);
-    let created = worker
-        .create_dashboard(
-            body,
-            remember.as_ref().map(|account| account.token.as_str()),
-        )
-        .await?;
-    shares.insert(created.id.clone(), created.poll_token);
-    if let Some(login_url) = created.login_url
-        && open(login_url.as_str()).is_err()
-    {
-        shares.cancel(&created.id);
-        return Err(Error::Share(messages::BROWSER.into()));
-    }
-    Ok(created.id)
-}
-
-fn validate_dashboard_share(
-    dashboard: &crate::collectors::dashboard::schema::Dashboard,
-) -> Result<()> {
-    crate::collectors::dashboard::validate::validate_community(dashboard)
-        .map_err(not_shareable_dashboard)
-}
-
-fn not_shareable_dashboard(error: Error) -> Error {
-    let findings = match error {
-        Error::Collector(text) => text,
-        other => other.to_string(),
-    };
-    Error::Share(format!("This dashboard cannot be shared yet: {findings}"))
 }
 
 pub async fn start_collector(
@@ -348,14 +289,11 @@ pub async fn start_collector(
     open: impl FnOnce(&str) -> Result<()>,
 ) -> Result<String> {
     let worker = shares.worker()?;
-    let collector = crate::collectors::schema::Collector::parse(
-        collector_json,
-        crate::collectors::schema::Trust::Untrusted,
-    )
-    .map_err(not_shareable)?;
-    validate_collector_share(&collector)?;
+    let collector =
+        crate::collectors::schema::Collector::parse(collector_json).map_err(not_shareable)?;
+    collector.validate_for_share().map_err(not_shareable)?;
     let body = serde_json::to_vec(&serde_json::json!({ "collector": collector }))?;
-    if body.len() > MAX_RECIPE_BYTES {
+    if body.len() > MAX_COLLECTOR_BYTES {
         return Err(Error::Share(messages::INVALID.into()));
     }
     let remember = remembered(store);
@@ -373,21 +311,6 @@ pub async fn start_collector(
         return Err(Error::Share(messages::BROWSER.into()));
     }
     Ok(created.id)
-}
-
-fn validate_collector_share(collector: &crate::collectors::schema::Collector) -> Result<()> {
-    if !collector.id.starts_with(MARKET_PREFIX)
-        || collector.id.starts_with("market.official.")
-        || collector.meta.summary.as_deref().is_none_or(str::is_empty)
-        || collector.meta.homepage.as_deref().is_none_or(str::is_empty)
-    {
-        return Err(Error::Share(
-            "A community collector needs a market id, summary and HTTPS homepage.".into(),
-        ));
-    }
-    collector
-        .validate(crate::collectors::schema::Trust::Untrusted)
-        .map_err(not_shareable)
 }
 
 /// The JSON the service gets: the recipe under its new `market.` id, and the summary.

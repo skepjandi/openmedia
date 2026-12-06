@@ -14,29 +14,17 @@ All notable changes to OpenMedia are documented here.
 
 **Verified:** Vitest with jsdom (a new dev dependency) drags, cancels and commits real touch events on each stack (`pageStack.test.ts`); the store tests cover the parent of each Tabs child. **Not verified:** on an iOS or Android device.
 
-### feat(collectors): share community dashboards
+### feat(collectors): rebuilt as data scrapers with dashboards, widgets and an assistant
 
 **Area:** `feat(collectors)`
 
-**Change:** Local dashboards can be previewed and submitted as a reviewed pull request. Only the validated dashboard definition is sent; collector readings, history and profile data stay on device. The app and Worker share dashboard validation vectors.
+**Change:** Collectors are rebuilt from scratch. A collector is now a small crawl of a site or API (HTML selectors or JSON paths, no script) that runs while the app is open on an interval the user picks (15 minutes to 30 days), keeps only the changes to the fields it tracks, and shows them on its own dashboard: stats, trend charts, rankings of the biggest drops, a feed of what changed, a searchable catalogue and a page with the full history of every item (watch an item to follow it). Phone widgets (Android App Widget, iOS WidgetKit; stat, sparkline, metrics, ranked list and watchlist templates) draw a snapshot the app writes, and the user chooses which collector a widget shows. The in-built assistant writes and edits whole collectors, dashboards and widgets: it fetches and tests against the real site, shows a preview of the dashboard over the test data, and saves nothing until the user accepts (Pro). The first official collector tracks every product and price on nanotek.lk. Pro keeps export and sinks to the user's own HTTPS endpoint or PostgreSQL/MySQL database. Local collectors can be shared as a pull request; only the definition is sent. Removed: single-value `http`/`page` collectors, on-page widgets, HTML dashboards, the start-page widget and native widget extraction. Existing collector data is cleared on first open; sink settings are not carried over.
 
 ### feat(settings): Floating button menu split into Browsing and Page tools
 
 **Area:** `feat(settings)`
 
 **Change:** Settings > Controls > Floating button menu now has two titled groups, each with a short description: *Browsing* (Usage, Tabs, History, Profiles, Bookmarks) and *Page tools* (Video controls, Dark mode, Color picker, Technology detector). The Bookmarks row note is gone, covered by the group description (`settings.fanBrowsing`, `settings.fanPage` and their `Note` keys, machine-drafted in all locales). `GroupLabel` takes an optional `note`.
-
-### fix(collectors): hidden page collectors read again on macOS
-
-**Area:** `fix(collectors)`
-
-**Change:** Page collectors (for example "Example heading") failed with "the page did not answer in time" because the hidden page was asked to run its read before it had started loading. The read now waits for the page to start loading, and a page that never starts fails with "the page did not start loading in time". The page read also no longer blocks the async runtime.
-
-### feat(collectors): read values on a schedule, keep them on the device and show them in widgets
-
-**Area:** `feat(collectors)`
-
-**Change:** Collectors read values from a public HTTPS address or a page while the app is open (every 15 minutes at the shortest), keep the history in a per-profile SQLite file and show it in a Collectors screen, on the start page and, when the user allows it, inside the site's own page. Four official collectors ship (Bitcoin, Ethereum, USD rates, EUR to USD). Pro adds collectors the assistant writes (with a test run before saving), more active collectors, CSV/JSON export and sinks (HTTPS POST, PostgreSQL, MySQL). The assistant can attach other open tabs for one chat. Community collectors arrive through a reviewed pull request like recipes. Nothing is sent to a server of ours.
 
 ### fix(settings): an OpenMedia Pro row on the first page of Settings
 

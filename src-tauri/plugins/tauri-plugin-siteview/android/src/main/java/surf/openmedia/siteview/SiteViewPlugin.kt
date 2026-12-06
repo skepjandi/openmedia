@@ -1,5 +1,7 @@
 package surf.openmedia.siteview
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -64,6 +66,7 @@ import java.io.ByteArrayInputStream
 import java.util.concurrent.Executors
 
 private data class WidgetSnapshotArgs(val json: String)
+private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
 
 internal fun activeAdBlockScriptlet(
     scriptlet: String?,
@@ -720,15 +723,31 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     fun writeWidgetSnapshot(invoke: Invoke) {
         runCatching {
             val args = invoke.parseArgs(WidgetSnapshotArgs::class.java)
-            require(JSONObject(args.json).getInt("schema") == 1)
-            val destination = java.io.File(activity.filesDir, "collectors-widget.json")
-            val temporary = java.io.File(activity.filesDir, "collectors-widget.json.tmp")
+            WidgetSnapshot.parse(args.json)
+            val destination = java.io.File(activity.filesDir, SNAPSHOT_FILE)
+            val temporary = java.io.File(activity.filesDir, "$SNAPSHOT_FILE.tmp")
             temporary.writeText(args.json)
             check(temporary.renameTo(destination))
-            CollectorWidgetProvider.schedule(activity)
             CollectorWidgetProvider.refresh(activity)
         }.onSuccess { invoke.resolve() }
             .onFailure { invoke.reject(it.message ?: "widget snapshot write failed") }
+    }
+
+    @Command
+    fun pinCollectorWidget(invoke: Invoke) {
+        runCatching {
+            val args = invoke.parseArgs(PinWidgetArgs::class.java)
+            val snapshot = WidgetSnapshot.parse(java.io.File(activity.filesDir, SNAPSHOT_FILE).readText())
+            require(snapshot.widgets.any { it.collectorId == args.collectorId && it.widgetId == args.widgetId }) { "widget choice not found" }
+            check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { "unsupported" }
+            val manager = AppWidgetManager.getInstance(activity)
+            check(manager.isRequestPinAppWidgetSupported) { "unsupported" }
+            activity.getSharedPreferences("collector-widgets", Context.MODE_PRIVATE).edit()
+                .putString("pending.collector", args.collectorId).putString("pending.widget", args.widgetId).apply()
+            val callback = PendingIntent.getBroadcast(activity, 0, Intent(activity, CollectorWidgetProvider::class.java).setAction("surf.openmedia.siteview.PIN_WIDGET"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            check(manager.requestPinAppWidget(ComponentName(activity, CollectorWidgetProvider::class.java), null, callback)) { "unsupported" }
+        }.onSuccess { invoke.resolve() }
+            .onFailure { invoke.reject(it.message ?: "unsupported") }
     }
 
     /**

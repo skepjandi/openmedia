@@ -1,0 +1,464 @@
+//! The widget snapshot: everything a phone home-screen widget shows, precomputed here and formatted
+//! as text, so the Android and iOS widgets only lay it out. Schema: `docs/wiki/collectors.md`.
+
+use rusqlite::Connection;
+use serde::{Deserialize, Serialize};
+
+use super::Entry;
+use super::dashboard::{self, Ctx, ItemView};
+use super::fmt::{self, Tone};
+use super::query::{self, Sql};
+use super::schema::{Collector, Display, FieldDef, Range, Widget, WidgetTemplate};
+use super::store::{State, Store};
+use super::value::Value;
+use crate::error::Result;
+
+pub const SNAPSHOT_SCHEMA: u32 = 2;
+const DEFAULT_ROWS: u32 = 5;
+const DEFAULT_SPARK_DAYS: i64 = 30;
+pub const DEFAULT_META: &str = "widget_default";
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WidgetRef {
+    pub collector_id: String,
+    pub widget_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Change {
+    pub text: String,
+    pub tone: Tone,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Headline {
+    pub label: String,
+    pub value: String,
+    pub unit: Option<String>,
+    pub delta: Option<Change>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WidgetTile {
+    pub label: String,
+    pub value: String,
+    pub unit: Option<String>,
+    pub delta: Option<Change>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WidgetRow {
+    pub title: String,
+    pub subtitle: Option<String>,
+    pub value: String,
+    pub delta: Option<Change>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Status {
+    Ok,
+    Stale,
+    Off,
+    Error,
+    Empty,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WidgetEntry {
+    pub collector_id: String,
+    pub collector_name: String,
+    pub widget_id: String,
+    pub name: String,
+    pub template: String,
+    pub status: Status,
+    pub updated_at: Option<i64>,
+    pub next_run_at: Option<i64>,
+    pub headline: Option<Headline>,
+    pub spark: Option<Vec<f64>>,
+    pub tiles: Option<Vec<WidgetTile>>,
+    pub rows: Option<Vec<WidgetRow>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Snapshot {
+    pub schema: u32,
+    pub generated_at: i64,
+    pub default: Option<WidgetRef>,
+    pub widgets: Vec<WidgetEntry>,
+}
+
+pub fn template_name(template: WidgetTemplate) -> &'static str {
+    match template {
+        WidgetTemplate::Stat => "stat",
+        WidgetTemplate::Spark => "spark",
+        WidgetTemplate::Metrics => "metrics",
+        WidgetTemplate::List => "list",
+        WidgetTemplate::Watchlist => "watchlist",
+    }
+}
+
+/// The snapshot for every widget of every collector the profile may use.
+pub fn snapshot(store: &Store, entries: &[Entry], now: i64) -> Result<Snapshot> {
+    let mut widgets = Vec::new();
+    for entry in entries {
+        let state = store.state(&entry.collector.id)?;
+        for widget in &entry.collector.widgets {
+            widgets.push(entry_for(store, &entry.collector, &state, widget, now)?);
+        }
+    }
+    let default = store.meta(DEFAULT_META)?.and_then(|text| {
+        let (collector_id, widget_id) = text.split_once('|')?;
+        widgets
+            .iter()
+            .any(|entry| entry.collector_id == collector_id && entry.widget_id == widget_id)
+            .then(|| WidgetRef {
+                collector_id: collector_id.to_owned(),
+                widget_id: widget_id.to_owned(),
+            })
+    });
+    Ok(Snapshot {
+        schema: SNAPSHOT_SCHEMA,
+        generated_at: now,
+        default,
+        widgets,
+    })
+}
+
+fn entry_for(
+    store: &Store,
+    collector: &Collector,
+    state: &State,
+    widget: &Widget,
+    now: i64,
+) -> Result<WidgetEntry> {
+    let ctx = Ctx {
+        store,
+        collector,
+        state,
+        now,
+    };
+    let connection = store.conn();
+    let mut entry = WidgetEntry {
+        collector_id: collector.id.clone(),
+        collector_name: collector.name.clone(),
+        widget_id: widget.id.clone(),
+        name: widget.name.clone(),
+        template: template_name(widget.template).to_owned(),
+        status: Status::Empty,
+        updated_at: state.last_run,
+        next_run_at: (state.enabled && !state.paused).then_some(state.next_due.max(now)),
+        headline: None,
+        spark: None,
+        tiles: None,
+        rows: None,
+    };
+    let filled = fill(&ctx, &connection, widget, &mut entry)?;
+    entry.status = status_of(&ctx, filled);
+    Ok(entry)
+}
+
+fn status_of(ctx: &Ctx<'_>, filled: bool) -> Status {
+    let state = ctx.state;
+    if !state.enabled {
+        Status::Off
+    } else if state.paused || state.last_status.as_deref() == Some("failed") {
+        Status::Error
+    } else if !filled {
+        Status::Empty
+    } else if dashboard::is_stale(ctx.collector, state, ctx.now) {
+        Status::Stale
+    } else {
+        Status::Ok
+    }
+}
+
+fn sensitive(collector: &Collector, field: &str) -> bool {
+    collector.field(field).is_some_and(|field| field.sensitive)
+}
+
+/// Fills the part of `entry` the template uses; `false` when there is nothing to show yet.
+fn fill(
+    ctx: &Ctx<'_>,
+    connection: &Connection,
+    widget: &Widget,
+    entry: &mut WidgetEntry,
+) -> Result<bool> {
+    match widget.template {
+        WidgetTemplate::Stat | WidgetTemplate::Spark => {
+            let days = widget
+                .range
+                .and_then(Range::seconds)
+                .map_or(DEFAULT_SPARK_DAYS, |seconds| seconds / 86_400);
+            let since = ctx.now - days * 86_400;
+            let metric = widget.metric.as_deref().unwrap_or_default();
+            let Some((headline, values)) = metric_headline(ctx, connection, metric, since)? else {
+                return Ok(false);
+            };
+            entry.headline = Some(headline);
+            if widget.template == WidgetTemplate::Spark {
+                entry.spark = Some(values);
+            }
+            Ok(true)
+        }
+        WidgetTemplate::Metrics => {
+            let mut tiles = Vec::new();
+            for tile in &widget.tiles {
+                if let Some((headline, _)) = metric_headline(ctx, connection, &tile.metric, 0)? {
+                    tiles.push(WidgetTile {
+                        label: tile.label.clone().unwrap_or(headline.label),
+                        value: headline.value,
+                        unit: headline.unit,
+                        delta: headline.delta,
+                    });
+                }
+            }
+            let filled = !tiles.is_empty();
+            entry.tiles = Some(tiles);
+            Ok(filled)
+        }
+        WidgetTemplate::List => {
+            let limit = widget.limit.unwrap_or(DEFAULT_ROWS);
+            let rows = list_rows(ctx, connection, widget, limit)?;
+            let filled = !rows.is_empty();
+            entry.rows = Some(rows);
+            Ok(filled)
+        }
+        WidgetTemplate::Watchlist => {
+            let rows = watch_rows(ctx, connection, widget)?;
+            let filled = !rows.is_empty();
+            entry.rows = Some(rows);
+            Ok(filled)
+        }
+    }
+}
+
+fn metric_headline(
+    ctx: &Ctx<'_>,
+    connection: &Connection,
+    id: &str,
+    since: i64,
+) -> Result<Option<(Headline, Vec<f64>)>> {
+    let collector = ctx.collector;
+    let metric = collector.metric(id);
+    if metric.is_some_and(|metric| {
+        metric
+            .field
+            .as_deref()
+            .is_some_and(|field| sensitive(collector, field))
+    }) {
+        return Ok(None);
+    }
+    let series = query::metric_series(connection, &collector.id, id, None)?;
+    let Some((_, points)) = series.first() else {
+        return Ok(None);
+    };
+    let all: Vec<f64> = points.iter().map(|(_, value)| *value).collect();
+    let Some(current) = all.last().copied() else {
+        return Ok(None);
+    };
+    let display = metric.and_then(|metric| metric.format);
+    let unit = metric.and_then(|metric| metric.unit.as_deref());
+    let good_when = metric.and_then(|metric| metric.good_when);
+    let delta = match all.as_slice() {
+        [.., previous, last] if (last - previous).abs() > 1e-9 => {
+            let change = last - previous;
+            let percent_form = unit.is_some() || display == Some(Display::Money);
+            Some(Change {
+                text: if percent_form && *previous != 0.0 {
+                    fmt::signed_percent(change * 100.0 / previous)
+                } else {
+                    fmt::signed(change, display, None)
+                },
+                tone: fmt::tone(change, good_when),
+            })
+        }
+        _ => None,
+    };
+    let spark = points
+        .iter()
+        .filter(|(at, _)| *at >= since)
+        .map(|(_, value)| *value)
+        .collect::<Vec<_>>();
+    let label = metric.map_or_else(
+        || id.trim_start_matches('_').to_owned(),
+        |metric| metric.label.clone(),
+    );
+    Ok(Some((
+        Headline {
+            label,
+            value: fmt::number(current, display, None),
+            unit: unit.map(str::to_owned),
+            delta,
+        },
+        spark,
+    )))
+}
+
+fn row_value(field: &FieldDef, value: f64) -> String {
+    fmt::number(value, field.format, field.unit.as_deref())
+}
+
+fn list_rows(
+    ctx: &Ctx<'_>,
+    connection: &Connection,
+    widget: &Widget,
+    limit: u32,
+) -> Result<Vec<WidgetRow>> {
+    let collector = ctx.collector;
+    let view = ItemView { collector };
+    let Some(source) = &widget.source else {
+        return Ok(Vec::new());
+    };
+    if let Some(ranking) = &source.ranking {
+        let Some(field) = collector
+            .field(&ranking.field)
+            .filter(|field| !field.sensitive)
+        else {
+            return Ok(Vec::new());
+        };
+        let movements = query::ranking(
+            connection,
+            collector,
+            &ranking.field,
+            ranking.rank,
+            ranking.window.seconds(),
+            ctx.now,
+            &ranking.conditions,
+            limit,
+        )?;
+        return Ok(movements
+            .iter()
+            .map(|movement| {
+                let row = dashboard::movement_row(ctx, &field.name, ranking.rank, movement);
+                WidgetRow {
+                    title: row.title,
+                    subtitle: row.subtitle,
+                    value: row.value,
+                    delta: row.delta_text.map(|text| Change {
+                        text,
+                        tone: row.tone,
+                    }),
+                }
+            })
+            .collect());
+    }
+    let Some(events) = &source.events else {
+        return Ok(Vec::new());
+    };
+    if events
+        .field
+        .as_deref()
+        .is_some_and(|field| sensitive(collector, field))
+    {
+        return Ok(Vec::new());
+    }
+    let rising = events
+        .direction
+        .map(|direction| direction == super::schema::Direction::Up);
+    let found = query::events(
+        connection,
+        collector,
+        &events.kinds,
+        events.field.as_deref(),
+        rising,
+        ctx.now - events.window.seconds(),
+        &events.conditions,
+        None,
+        limit,
+    )?;
+    Ok(found
+        .iter()
+        .map(|event| {
+            let row = dashboard::event_row(ctx, event);
+            WidgetRow {
+                subtitle: view.subtitle(&event.latest),
+                title: row.title,
+                value: row.new.unwrap_or_else(|| kind_label(row.kind).to_owned()),
+                delta: row.delta_text.map(|text| Change {
+                    text,
+                    tone: row.tone,
+                }),
+            }
+        })
+        .collect())
+}
+
+fn kind_label(kind: &str) -> &'static str {
+    match kind {
+        "new" => "New",
+        "gone" => "Gone",
+        "back" => "Back",
+        _ => "Changed",
+    }
+}
+
+fn watch_rows(ctx: &Ctx<'_>, connection: &Connection, widget: &Widget) -> Result<Vec<WidgetRow>> {
+    let collector = ctx.collector;
+    let Some(field) = widget
+        .field
+        .as_deref()
+        .and_then(|name| collector.field(name))
+        .filter(|field| !field.sensitive)
+    else {
+        return Ok(Vec::new());
+    };
+    let view = ItemView { collector };
+    let mut select = Sql::new(
+        "SELECT i.key, i.latest FROM watch w JOIN items i ON i.collector = w.collector AND i.key = w.key WHERE w.collector =",
+    );
+    select.bind(collector.id.clone());
+    select
+        .push(" ORDER BY w.added, w.key LIMIT")
+        .bind(i64::from(widget.limit.unwrap_or(DEFAULT_ROWS)));
+    let items = select.rows(connection, |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            serde_json::from_str::<serde_json::Value>(&row.get::<_, String>(1)?)
+                .unwrap_or_default(),
+        ))
+    })?;
+    let mut rows = Vec::new();
+    for (key, latest) in items {
+        let Some(current) = latest
+            .get(&field.name)
+            .and_then(Value::from_json)
+            .and_then(|value| value.as_f64())
+        else {
+            continue;
+        };
+        let history = query::events(
+            connection,
+            collector,
+            &[super::schema::EventKind::Changed],
+            Some(&field.name),
+            None,
+            0,
+            &[],
+            Some(&key),
+            1,
+        )?;
+        let delta = history
+            .first()
+            .and_then(|event| match (&event.old, &event.new) {
+                (Some(Value::Num(old)), Some(Value::Num(new))) if *old != 0.0 => {
+                    let change = new - old;
+                    Some(Change {
+                        text: fmt::signed_percent(change * 100.0 / old),
+                        tone: fmt::tone(change, field.good_when),
+                    })
+                }
+                _ => None,
+            });
+        rows.push(WidgetRow {
+            title: view.title(&latest, &key),
+            subtitle: view.subtitle(&latest),
+            value: row_value(field, current),
+            delta,
+        });
+    }
+    Ok(rows)
+}

@@ -1,77 +1,57 @@
 import { describe, expect, it } from "vitest";
 import {
-  collectorError,
-  firstNumericField,
-  formatValue,
-  relativeAge,
-  sortCollectors,
+  collectorStatus,
+  formatInterval,
+  pageOffset,
+  panelSpan,
+  relativeTime,
   sparklinePath,
+  signedDelta,
+  safeHttpUrl,
 } from "./logic";
-import type { Collector } from "./ipc";
 
-const collector = (id: string, enabled: boolean, name = id): Collector => ({
-  id,
-  name,
-  summary: "",
-  homepage: null,
-  version: "1",
-  origin: "official",
-  source: "http",
-  hosts: [],
-  everyMinutes: 30,
-  hasScript: false,
-  widget: null,
-  crossHostAck: [],
-  fields: [],
-  enabled,
-  lastRun: null,
-  failures: 0,
-  paused: false,
-  lastError: null,
-  showOnPage: false,
-  latest: [],
-  available: true,
+describe("collector external URLs", () => {
+  it("accepts only absolute HTTP URLs", () => {
+    expect(safeHttpUrl("https://example.test/product")).toBe("https://example.test/product");
+    expect(safeHttpUrl("javascript:alert(1)")).toBeNull();
+    expect(safeHttpUrl("not a URL")).toBeNull();
+  });
 });
 
-describe("collector display logic", () => {
-  it("formats finite numbers by locale and keeps units literal", () => {
-    expect(formatValue(1234.5, "USD", "en-US")).toBe("1,234.5 USD");
-    expect(formatValue("12.5", "€", "de-DE")).toBe("12.5 €");
+describe("collector display and paging logic", () => {
+  it("formats minute, hour, and day intervals", () => {
+    expect(formatInterval(15)).toBe("15 min");
+    expect(formatInterval(90)).toBe("1 h 30 min");
+    expect(formatInterval(1440)).toBe("1 d");
   });
-  it("formats relative ages with localized units and clamps future samples", () => {
-    expect(relativeAge(100, 100_000, "en")).toBe("now");
-    expect(relativeAge(1, 3_601_000, "en")).toBe("1 hr. ago");
-    expect(relativeAge(500, 100_000, "en")).toBe("now");
+  it("formats past and future timestamps", () => {
+    expect(relativeTime(0, 60_000)).toBe("1m ago");
+    expect(relativeTime(120, 60_000)).toBe("in 1m");
+    expect(relativeTime(null, 0)).toBe("—");
   });
-  it("builds safe paths for empty, one-point, flat, and NaN-containing data", () => {
+  it("produces an accessible chart path for flat and changing data", () => {
     expect(sparklinePath([])).toBe("");
-    expect(sparklinePath([1])).toBe("");
-    expect(sparklinePath([2, 2])).toBe("M0.00,28.00 L96.00,28.00");
-    expect(sparklinePath([1, Number.NaN, 3])).toBe("M0.00,28.00 L96.00,0.00");
+    expect(sparklinePath([3, 3])).toBe("M0,32 L100,32");
+    expect(sparklinePath([0, 10])).toBe("M0,32 L100,0");
   });
-  it("sorts enabled collectors first and then alphabetically", () => {
+  it("adds explicit signs to tone-only deltas without changing signed values", () => {
+    expect(signedDelta("12", "good")).toBe("+12");
+    expect(signedDelta("12", "bad")).toBe("−12");
+    expect(signedDelta("-12", "good")).toBe("-12");
+    expect(signedDelta("unchanged", "neutral")).toBe("unchanged");
+  });
+  it("clamps spans and page offsets", () => {
+    expect(panelSpan(5, true)).toBe(12);
+    expect(panelSpan(20, false)).toBe(12);
+    expect(pageOffset(0, 20, -1)).toBe(0);
+    expect(pageOffset(20, 10, 1)).toBe(30);
+  });
+  it("prioritizes running and broken state", () => {
     expect(
-      sortCollectors([
-        collector("b", false),
-        collector("c", true, "Zed"),
-        collector("a", true, "Alpha"),
-      ]).map((item) => item.id),
-    ).toEqual(["a", "c", "b"]);
-  });
-  it("maps collector and Pro errors", () => {
-    expect(collectorError("collector: host unavailable")).toBe("host unavailable");
-    expect(collectorError("pro-required")).toBe("pro-required");
-  });
-  it("selects the first non-sensitive numeric field", () => {
-    const item = collector("x", true);
-    item.fields = [
-      { name: "private", label: "Private", unit: null, sensitive: true },
-      { name: "price", label: "Price", unit: null, sensitive: false },
-    ];
-    item.latest = [
-      { field: "private", at: 1, value: 4 },
-      { field: "price", at: 1, value: 5 },
-    ];
-    expect(firstNumericField(item)).toBe("price");
+      collectorStatus({ running: true, paused: true, lastStatus: "failed", enabled: false }),
+    ).toBe("running");
+    expect(collectorStatus({ running: false, paused: true, lastStatus: null, enabled: true })).toBe(
+      "broken",
+    );
   });
 });

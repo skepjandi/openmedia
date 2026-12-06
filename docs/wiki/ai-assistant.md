@@ -248,32 +248,37 @@ kind, `answer`, with `summary` (the reply, at most 600 characters) and `links` (
   removes.
 
 
-## Collector authoring
+## Collectors
 
-`ai::collector_authoring::propose(json, runtime, pro)` parses model output with
-`Collector::parse(..., Trust::Reviewed)`, replaces the supplied id with `local.<slug>`, validates
-the collector, and performs a test run through `Runtime::http` or `Runtime::page`. Its preview
-contains the validated collector, contacted hosts, script code with the same scanner findings as
-recipe-script previews, and extracted readings. `accept(preview, collectors, pro)` saves the local
-collector and enables it. Nothing is saved by proposal.
+> Status: Implemented. Code: `src-tauri/src/ai/collector_agent.rs` (the loop, tools, validation, accept), `collector_agent/prune.rs` (page outlines), `collector_commands.rs` (shell commands, provider, attached tabs). Knowledge: [collector-playbook.md](./collector-playbook.md), compiled into the system prompt together with the exact JSON of the official Nanotek collector. Format and shell contract: [Collectors](./collectors.md#assistant-contract).
 
-The shell commands `collector_propose`, `collector_repair`, `collector_accept` and
-`collector_discard` wire the provider, test-run preview and accept lifecycle. Repair is limited to
-broken local collectors and asks for the same collector id. `collector_propose` and
-`collector_repair` take an optional `chatId`; proposals remain in Rust memory until accepted or
-discarded. The shell preview/accept UI is not implemented yet. The collector system prompt
-contract is in `ai::collector_authoring::system_prompt`.
+The **Collector assistant** is its own screen and its own flow, separate from the page chat. The user says what data they want ("track the price of every laptop on this shop", "add a page for the cheapest items", "make the widget show only drops"); the assistant looks at the real site, writes **one complete collector** (source, record, metrics, a dashboard of 3 to 5 pages, 2 to 4 widgets), tests it, and returns a proposal. It has full freedom inside the closed grammar and none outside it: there is no script to write.
 
-## Dashboard authoring
+**The model loop.** `collector_author_send` builds the first message (the user's words, the page they pointed at, the earlier turns of this chat, the collector being changed, the tabs they attached) and runs a tool loop with `provider::complete_with_tools`: at most 18 tool calls, 10 pages fetched, 6 test runs and 3 submissions per request; tool results are cut at 20 KiB.
 
-`ai::dashboard_authoring` validates and previews dashboard model output against the real dashboard validator and the active profile's collector store. `dashboard_propose(request, chatContext, attached)`, `dashboard_repair(id, attached, chatContext)`, `dashboard_accept(id)` and `dashboard_discard(id)` are Pro-gated where they author or save. The prompt receives enabled attached collector IDs and field names, labels, units and sensitivity flags, never readings. Output is untrusted, references are limited to the explicitly attached enabled collectors, IDs are forced into `local.<slug>`, and valid previews render in a sandboxed iframe. Nothing is saved until `dashboard_accept`.
+| Tool | What it does | Guard rails |
+|---|---|---|
+| `fetch_page(url, render?)` | HTTPS GET from Rust (cookie-free; same fetcher as collectors), returns an outline: scripts, styles and SVG removed, repeated siblings shortened to two examples, real text and `data-*` attributes kept, JSON-LD included, JSON pretty-printed with arrays cut to three items | `https` only, no credentials or ports, public hosts only (`host_is_public` plus the fetcher's DNS guard), 400 ms between fetches. `render: true` loads the page in the hidden webview of the active profile (so it can see a logged-in page), and is refused for any host the user did not name (the page they pointed at, an attached tab, the collector being changed): a rendered read carries the user's cookies, so a page cannot talk the model into one elsewhere. The same rule applies to a collector with a `render` step in `test_collector` and `submit`. The outline and every later answer about it carry **shapes only** (digits become `9`, letters `a`/`A`): structure reaches the provider, values never do |
+| `query_page(url, css \| path, attr?, limit?)` | Runs a CSS selector or JSON path on a page already fetched and returns the match count and the first matches | The model must verify a selector here before using it; a page it did not fetch cannot be queried |
+| `test_collector(collector)` | Parses and validates the collector (errors carry the JSON path, e.g. `source.steps[1].records.extract.price.cssx: unknown field`), then runs it against the real site with a small budget (3 pages per step, 12 requests) and reports requests, records, skipped, per-field fill rate, notes and the first 5 records | Sensitive fields and anything read with the user's session are masked to shapes in the sample |
+| `submit(message, collector, summary)` | Hands the final collector over | Validated again; every host in `source.hosts` must be one the assistant fetched or the user supplied (a page cannot talk the model into adding a host without a visible fetch); the test must pass |
+
+A plain-text answer ends the turn without a proposal (a question for the user, an explanation). A failed submission is returned to the model with its error for another try, up to three. **Rust decides the identity**: the proposal's id is `local.<slug>` (unique among all collectors; an edit of a local collector keeps its id) and its version is bumped from the collector being changed; whatever the model wrote there is ignored.
+
+**Proposal.** The collector, what it changes (`editOf`), a summary, the hosts it will contact, the test result, the page list, the widgets rendered from the test data, and warnings (many requests per run, needs a rendered page, partial test, sensitive fields). The test data lives in memory (`collectors::preview::Previews`, at most 8 proposals) and the shell renders the dashboard over it with the normal `dashboard_*` commands and `{ kind: "proposal" }` targets, so the user sees the real panels before saving.
+
+**Accept** (`collector_author_accept`) saves a new collector as local and switches it on; a change to a local collector replaces its definition and keeps its data; a change to a bundled collector makes a local copy with the bundled one's data, switches the original off and the copy on. It runs the collector once. **Discard** forgets the proposal. The assistant never shares, never schedules, and never saves on its own.
+
+**Privacy.** What reaches the provider: the user's message, the page outlines and selector results the assistant asked for (public pages, text included), redacted tab snapshots the user attached, the current collector JSON when editing, and test samples (masked as above). Never: readings stored in the database, history, profile data, sink credentials, keys. The *preview before send* setting shows the exact first message through `collector_author_preview`. Conversations and proposals are kept in memory only (8 chats, 6 turns each).
+
+Authoring and acceptance require Pro and an active provider with a key.
 
 ## Attached tabs
 
 `collector_tabs_list` returns native site sessions in the active profile;
 `collector_tabs_attach(chatId, sessionIds)` grants explicit, read-only attachment for that chat.
 `collector_tabs_end(chatId)` clears its grants, and `siteview:closed` drops grants for a closed
-session. `ai_prepare` carries an optional `chatId`; collector proposals do too. The current tab
+session. `ai_prepare` carries an optional `chatId`. The collector assistant is sent the attached tabs' ids with each request (`tabIds`, checked against the live sessions of the active profile). In the page chat the current tab
 remains the default, and each attached tab gets an independent redacted snapshot included in the
 request preview. Snapshot content is untrusted and cannot add attachments. Grants are in-memory
 only; no shell selector UI is implemented yet.

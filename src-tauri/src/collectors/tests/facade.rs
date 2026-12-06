@@ -1,0 +1,352 @@
+use serde_json::json;
+
+use super::{Fake, block_on, json_with, listing, minimal_json};
+use crate::collectors::schema::Collector;
+use crate::collectors::{
+    Collectors, ExportFormat, ExportScope, FREE_ACTIVE_CAP, PRO_ACTIVE_CAP, RunStatus, Store,
+};
+use crate::error::Error;
+
+const LIST: &str = "https://shop.example.com/list";
+const NOW: i64 = 1_800_000_000;
+
+fn collectors() -> Collectors {
+    Collectors::with(Store::in_memory().unwrap())
+}
+
+fn local(id: &str) -> Collector {
+    Collector::parse(&minimal_json(id)).unwrap()
+}
+
+fn shop(fake: &Fake, prices: &[(&str, &str, &str)]) {
+    fake.set(LIST, &listing(prices, None));
+}
+
+#[test]
+fn local_collectors_need_pro_and_a_local_id() {
+    let collectors = collectors();
+    assert!(matches!(
+        collectors.save_local(&local("local.board"), false),
+        Err(Error::ProRequired)
+    ));
+    assert!(collectors.save_local(&local("market.board"), true).is_err());
+    collectors.save_local(&local("local.board"), true).unwrap();
+    let ids: Vec<String> = collectors
+        .catalog()
+        .unwrap()
+        .into_iter()
+        .map(|entry| entry.collector.id)
+        .collect();
+    assert!(ids.contains(&"local.board".to_owned()));
+    let item = collectors
+        .items(false, NOW)
+        .unwrap()
+        .into_iter()
+        .find(|item| item.id == "local.board")
+        .unwrap();
+    assert!(
+        !item.available,
+        "a local collector is off limits without Pro"
+    );
+    assert!(matches!(
+        collectors.set_enabled("local.board", true, false, NOW),
+        Err(Error::ProRequired)
+    ));
+}
+
+#[test]
+fn the_active_cap_depends_on_the_plan() {
+    let collectors = collectors();
+    for index in 0..=PRO_ACTIVE_CAP {
+        collectors
+            .save_local(&local(&format!("local.board-{index}")), true)
+            .unwrap();
+    }
+    for index in 0..PRO_ACTIVE_CAP {
+        collectors
+            .set_enabled(&format!("local.board-{index}"), true, true, NOW)
+            .unwrap();
+    }
+    let error = collectors
+        .set_enabled(&format!("local.board-{PRO_ACTIVE_CAP}"), true, true, NOW)
+        .unwrap_err();
+    assert!(error.to_string().contains("25"));
+    const { assert!(FREE_ACTIVE_CAP < PRO_ACTIVE_CAP) };
+    collectors
+        .set_enabled("local.board-0", true, true, NOW)
+        .unwrap();
+    collectors
+        .set_enabled("local.board-0", false, true, NOW)
+        .unwrap();
+    collectors
+        .set_enabled(&format!("local.board-{PRO_ACTIVE_CAP}"), true, true, NOW)
+        .unwrap();
+}
+
+#[test]
+fn intervals_respect_the_collectors_floor() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    assert!(
+        collectors
+            .set_interval("local.board", 5, true, NOW)
+            .is_err()
+    );
+    assert!(
+        collectors
+            .set_interval("local.board", 50_000, true, NOW)
+            .is_err()
+    );
+    collectors
+        .set_interval("local.board", 300, true, NOW)
+        .unwrap();
+    let item = collectors.item_for("local.board", true, NOW).unwrap();
+    assert_eq!(
+        (
+            item.interval_minutes,
+            item.default_minutes,
+            item.min_minutes
+        ),
+        (300, 60, 15)
+    );
+}
+
+#[test]
+fn a_run_stores_the_records_and_schedules_the_next_one() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    collectors
+        .set_enabled("local.board", true, true, NOW)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    shop(&fake, &[("1", "Mouse", "Rs. 1,400"), ("2", "Pad", "500")]);
+    let report = block_on(collectors.run(&fake, "local.board", true)).unwrap();
+    assert_eq!(
+        (report.status, report.records, report.new),
+        (RunStatus::Ok, 2, 0)
+    );
+    let item = collectors.item_for("local.board", true, NOW).unwrap();
+    assert_eq!(
+        (item.item_count, item.run_count, item.last_status.as_deref()),
+        (2, 1, Some("ok"))
+    );
+    assert_eq!(item.next_due, Some(NOW + 3_600));
+    fake.tick(3_600);
+    shop(&fake, &[("1", "Mouse", "1,200"), ("2", "Pad", "500")]);
+    let report = block_on(collectors.run(&fake, "local.board", true)).unwrap();
+    assert_eq!(report.changed, 1);
+}
+
+#[test]
+fn only_due_collectors_run_on_a_tick_and_each_runs_once() {
+    let collectors = collectors();
+    for id in ["local.one", "local.two"] {
+        collectors.save_local(&local(id), true).unwrap();
+        collectors.set_enabled(id, true, true, NOW).unwrap();
+    }
+    collectors
+        .set_enabled("local.one", false, true, NOW)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    shop(&fake, &[("1", "Mouse", "10")]);
+    assert_eq!(
+        block_on(collectors.run_due(&fake, true)).unwrap(),
+        ["local.two"]
+    );
+    assert!(
+        block_on(collectors.run_due(&fake, true))
+            .unwrap()
+            .is_empty(),
+        "not due again until the interval passed"
+    );
+    fake.tick(3_601);
+    assert_eq!(
+        block_on(collectors.run_due(&fake, true)).unwrap(),
+        ["local.two"]
+    );
+}
+
+#[test]
+fn failed_runs_explain_themselves_and_three_in_a_row_pause_the_collector() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    collectors
+        .set_enabled("local.board", true, true, NOW)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    let error = block_on(collectors.run(&fake, "local.board", true)).unwrap_err();
+    assert!(error.to_string().contains("could not be read"), "{error}");
+    for _ in 0..2 {
+        fake.tick(10);
+        let _ = block_on(collectors.run(&fake, "local.board", true));
+    }
+    let item = collectors.item_for("local.board", true, NOW).unwrap();
+    assert!(item.paused);
+    assert_eq!(item.failures, 3);
+    assert!(item.last_error.is_some());
+    shop(&fake, &[("1", "Mouse", "10")]);
+    collectors.resume("local.board", true, NOW).unwrap();
+    block_on(collectors.run(&fake, "local.board", true)).unwrap();
+    assert!(
+        !collectors
+            .item_for("local.board", true, NOW)
+            .unwrap()
+            .paused
+    );
+}
+
+#[test]
+fn a_run_that_finds_too_few_items_or_a_changed_layout_fails_instead_of_storing_junk() {
+    let collectors = collectors();
+    let json = json_with(|c| c["source"]["minRecords"] = json!(3));
+    collectors
+        .save_local(&Collector::parse(&json).unwrap(), true)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    shop(&fake, &[("1", "Mouse", "10")]);
+    let error = block_on(collectors.run(&fake, "local.price-board", true)).unwrap_err();
+    assert!(error.to_string().contains("expected at least 3"), "{error}");
+    assert_eq!(
+        collectors.store().item_count("local.price-board").unwrap(),
+        0
+    );
+    fake.set(
+        LIST,
+        r#"<li class="item" data-id="1"><h2>A</h2><span class="price">5</span></li>
+           <li class="item" data-id="2"><h2>B</h2></li><li class="item" data-id="3"><h2>C</h2></li>"#,
+    );
+    let json = json_with(|_| {});
+    collectors
+        .save_local(&Collector::parse(&json).unwrap(), true)
+        .unwrap();
+    let error = block_on(collectors.run(&fake, "local.price-board", true)).unwrap_err();
+    assert!(
+        error.to_string().contains("layout may have changed"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_collector_never_runs_twice_at_once() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    let guard = collectors.begin("local.board").unwrap();
+    assert!(collectors.is_running("local.board"));
+    let fake = Fake::at(NOW);
+    shop(&fake, &[("1", "Mouse", "10")]);
+    assert!(
+        block_on(collectors.run(&fake, "local.board", true))
+            .unwrap_err()
+            .to_string()
+            .contains("already running")
+    );
+    drop(guard);
+    assert!(!collectors.is_running("local.board"));
+}
+
+#[test]
+fn forking_copies_the_data_under_a_new_local_id() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    let fake = Fake::at(NOW);
+    shop(&fake, &[("1", "Mouse", "10")]);
+    block_on(collectors.run(&fake, "local.board", true)).unwrap();
+    let copy = collectors.fork("local.board", true).unwrap();
+    assert_eq!(copy, "local.board-2");
+    assert_eq!(collectors.item_for(&copy, true, NOW).unwrap().item_count, 1);
+    assert!(!collectors.item_for(&copy, true, NOW).unwrap().enabled);
+    assert!(matches!(
+        collectors.fork("local.board", false),
+        Err(Error::ProRequired)
+    ));
+    collectors.remove_local(&copy).unwrap();
+    assert!(collectors.entry(&copy).unwrap().is_none());
+    assert!(
+        collectors
+            .remove_local("market.official.nanotek-lk")
+            .is_err()
+    );
+}
+
+#[test]
+fn export_needs_pro_neutralises_formulas_and_leaves_out_sensitive_fields() {
+    let collectors = collectors();
+    let json = json_with(|c| {
+        c["record"]["fields"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name": "note", "type": "text", "sensitive": true}))
+    });
+    collectors
+        .save_local(&Collector::parse(&json).unwrap(), true)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    shop(
+        &fake,
+        &[
+            ("1", "=HYPERLINK(\"x\")", "10"),
+            ("2", "Plain, with comma", "20"),
+        ],
+    );
+    block_on(collectors.run(&fake, "local.price-board", true)).unwrap();
+    assert!(matches!(
+        collectors.export(
+            "local.price-board",
+            ExportScope::Items,
+            ExportFormat::Csv,
+            false,
+            false
+        ),
+        Err(Error::ProRequired)
+    ));
+    let csv = collectors
+        .export(
+            "local.price-board",
+            ExportScope::Items,
+            ExportFormat::Csv,
+            false,
+            true,
+        )
+        .unwrap();
+    assert!(
+        csv.starts_with("key,id,name,price,first_seen,last_seen\n"),
+        "{csv}"
+    );
+    assert!(
+        csv.contains("'=HYPERLINK(\"\"x\"\")") || csv.contains("\"'=HYPERLINK"),
+        "{csv}"
+    );
+    assert!(csv.contains("\"Plain, with comma\""));
+    let history = collectors
+        .export(
+            "local.price-board",
+            ExportScope::History,
+            ExportFormat::Json,
+            false,
+            true,
+        )
+        .unwrap();
+    let rows: serde_json::Value = serde_json::from_str(&history).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 2);
+    assert_eq!(rows[0]["field"], "price");
+}
+
+#[test]
+fn a_dashboard_is_available_by_collector_id() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    let page = collectors
+        .dashboard_page("local.board", None, true, NOW)
+        .unwrap();
+    assert_eq!(page.collector_id, "local.board");
+    assert!(
+        collectors
+            .dashboard_page("local.board", None, false, NOW)
+            .is_err()
+    );
+    assert!(
+        collectors
+            .dashboard_page("market.nothing", None, true, NOW)
+            .is_err()
+    );
+}
