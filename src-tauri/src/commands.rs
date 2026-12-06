@@ -779,6 +779,12 @@ pub fn set_tech_detector(library: State<'_, Library>, enabled: bool) -> Result<(
     library.set_tech_detector(enabled)
 }
 
+/// Shows or hides the Collectors button on the floating button's fan. Off until the user turns it on.
+#[tauri::command]
+pub fn set_collectors_button(library: State<'_, Library>, enabled: bool) -> Result<()> {
+    library.set_collectors_button(enabled)
+}
+
 /// What the page in front is built with, matched in Rust against its own table of technologies.
 /// The evidence script runs in the page's own world, where its globals and the properties its
 /// libraries leave on elements are visible; the page can forge what it returns, but only into

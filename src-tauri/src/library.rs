@@ -285,6 +285,8 @@ pub struct AppState {
     pub color_picker: bool,
     /// Whether the floating button fans out the technology detector. Off by default.
     pub tech_detector: bool,
+    /// Whether the floating button's fan shows the Collectors button. Off by default.
+    pub collectors_button: bool,
     /// Whether the floating button's fan shows the bookmark button. On by default.
     pub bookmark_button: bool,
     /// The fan's buttons the user hid (see `FAN_BUTTONS`). Settings is never among them.
@@ -375,6 +377,9 @@ struct LibraryData {
     /// Off by default; the floating button can fan out the technology detector.
     #[serde(default)]
     tech_detector: bool,
+    /// Off by default; the fan can show a button that opens Collectors.
+    #[serde(default)]
+    collectors_button: bool,
     /// On by default: the fan shows the bookmark button.
     #[serde(default = "enabled")]
     bookmark_button: bool,
@@ -530,6 +535,7 @@ impl Library {
             back_button: data.back_button,
             color_picker: data.color_picker,
             tech_detector: data.tech_detector,
+            collectors_button: data.collectors_button,
             bookmark_button: data.bookmark_button,
             fan_hidden: data.fan_hidden.iter().cloned().collect(),
             ai_preview: data.ai_preview,
@@ -887,6 +893,12 @@ impl Library {
     pub fn set_tech_detector(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.tech_detector = enabled;
+        self.save(&data)
+    }
+
+    pub fn set_collectors_button(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.collectors_button = enabled;
         self.save(&data)
     }
 
@@ -1349,6 +1361,7 @@ fn default_data() -> LibraryData {
         back_button: false,
         color_picker: false,
         tech_detector: false,
+        collectors_button: false,
         bookmark_button: true,
         fan_hidden: BTreeSet::new(),
         ai_preview: true,
@@ -2475,14 +2488,15 @@ mod tests {
     }
 
     #[test]
-    fn the_color_picker_and_tech_detector_are_off_by_default_and_the_choices_persist() {
+    fn the_color_picker_tech_detector_and_collectors_button_are_off_by_default_and_persist() {
         let (dir, library) = library();
         let state = library.state().unwrap();
-        assert!(!state.color_picker && !state.tech_detector);
+        assert!(!state.color_picker && !state.tech_detector && !state.collectors_button);
         library.set_color_picker(true).unwrap();
         library.set_tech_detector(true).unwrap();
+        library.set_collectors_button(true).unwrap();
         let state = reload(&dir).state().unwrap();
-        assert!(state.color_picker && state.tech_detector);
+        assert!(state.color_picker && state.tech_detector && state.collectors_button);
     }
 
     #[test]

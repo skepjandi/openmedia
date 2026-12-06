@@ -744,7 +744,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             check(manager.isRequestPinAppWidgetSupported) { "unsupported" }
             activity.getSharedPreferences("collector-widgets", Context.MODE_PRIVATE).edit()
                 .putString("pending.collector", args.collectorId).putString("pending.widget", args.widgetId).apply()
-            val callback = PendingIntent.getBroadcast(activity, 0, Intent(activity, CollectorWidgetProvider::class.java).setAction("surf.openmedia.siteview.PIN_WIDGET"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE
+            val callback = PendingIntent.getBroadcast(activity, 0, Intent(activity, CollectorWidgetProvider::class.java).setAction("surf.openmedia.siteview.PIN_WIDGET"), flags)
             check(manager.requestPinAppWidget(ComponentName(activity, CollectorWidgetProvider::class.java), null, callback)) { "unsupported" }
         }.onSuccess { invoke.resolve() }
             .onFailure { invoke.reject(it.message ?: "unsupported") }

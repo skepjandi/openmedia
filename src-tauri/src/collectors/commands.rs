@@ -490,10 +490,13 @@ pub async fn collector_sink_test(
 
 #[tauri::command]
 pub fn widgets_list(
+    app: AppHandle,
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,
 ) -> Result<widgets::Snapshot> {
-    collectors.widget_snapshot(is_pro(&entitlement), now())
+    let snapshot = collectors.widget_snapshot(is_pro(&entitlement), now())?;
+    refresh_widgets(&app);
+    Ok(snapshot)
 }
 
 #[tauri::command]

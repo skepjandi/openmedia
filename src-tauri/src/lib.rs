@@ -281,6 +281,7 @@ pub fn run() {
             commands::color_pick_accept,
             commands::color_pick_cancel,
             commands::set_tech_detector,
+            commands::set_collectors_button,
             commands::set_bookmark_button,
             commands::set_fan_button_hidden,
             commands::tech_detect,

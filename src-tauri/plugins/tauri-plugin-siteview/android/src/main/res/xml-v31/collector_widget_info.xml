@@ -1,0 +1,12 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/collector_widget"
+    android:minWidth="140dp"
+    android:minHeight="70dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="70dp"
+    android:previewImage="@drawable/collector_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="configuration_optional|reconfigurable"
+    android:configure="surf.openmedia.siteview.CollectorWidgetConfigActivity"
+    android:updatePeriodMillis="0" />
