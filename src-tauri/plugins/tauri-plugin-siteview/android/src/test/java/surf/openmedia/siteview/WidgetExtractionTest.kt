@@ -4,13 +4,14 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-
 class WidgetExtractionTest {
     @Test
     fun sharedExtractionVectorsMatch() {
-        val vectors = JSONObject(File("../../../../shared/collector-extract-vectors.json").readText())
-            .getJSONArray("cases")
+        val vectors = JSONObject(
+            requireNotNull(javaClass.classLoader?.getResourceAsStream("collector-extract-vectors.json")) {
+                "collector-extract-vectors.json test resource is missing"
+            }.bufferedReader().use { it.readText() }
+        ).getJSONArray("cases")
         for (index in 0 until vectors.length()) {
             val vector = vectors.getJSONObject(index)
             val name = vector.getString("name")

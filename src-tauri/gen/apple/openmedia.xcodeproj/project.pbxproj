@@ -61,6 +61,7 @@
 		10383B97B8FE5ECDEF58A514 /* manager.rs */ = {isa = PBXFileReference; path = manager.rs; sourceTree = "<group>"; };
 		12A58B36679339927C95B66C /* fetch.rs */ = {isa = PBXFileReference; path = fetch.rs; sourceTree = "<group>"; };
 		15BAA6BF31F304DEAF93840E /* store.rs */ = {isa = PBXFileReference; path = store.rs; sourceTree = "<group>"; };
+		16582C63AA75C7FE340EDD36 /* bundled.rs */ = {isa = PBXFileReference; path = bundled.rs; sourceTree = "<group>"; };
 		18BA83F789B14D958A6B180D /* snapshot.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = snapshot.js; sourceTree = "<group>"; };
 		1CDA6806160D9FBB24141E2A /* openmedia_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = openmedia_iOS.entitlements; sourceTree = "<group>"; };
 		1D07DE68847C39CB017E2B63 /* incognito.rs */ = {isa = PBXFileReference; path = incognito.rs; sourceTree = "<group>"; };
@@ -69,6 +70,7 @@
 		1FDCA1980182AF150C70D5A9 /* parse.rs */ = {isa = PBXFileReference; path = parse.rs; sourceTree = "<group>"; };
 		217CE563387EB4B94D5DD6C2 /* collector_authoring.rs */ = {isa = PBXFileReference; path = collector_authoring.rs; sourceTree = "<group>"; };
 		2214CF56DF3102AD4B9F3978 /* commands.rs */ = {isa = PBXFileReference; path = commands.rs; sourceTree = "<group>"; };
+		22D6BE9AAF560A3CE3A5C6E0 /* render.rs */ = {isa = PBXFileReference; path = render.rs; sourceTree = "<group>"; };
 		24BBF754AC29E8CD902C68B5 /* usage_commands.rs */ = {isa = PBXFileReference; path = usage_commands.rs; sourceTree = "<group>"; };
 		25E1A57AF51DDD779501D100 /* self_update.rs */ = {isa = PBXFileReference; path = self_update.rs; sourceTree = "<group>"; };
 		29CB551477E74CFF7D681537 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
@@ -107,10 +109,13 @@
 		609D32FE59D2E4B5C837D31A /* desktop_menu.rs */ = {isa = PBXFileReference; path = desktop_menu.rs; sourceTree = "<group>"; };
 		66109B00B549E9E00B9D3BEA /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		6A1B91548483595234C770B0 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		6B2946C968B4C58920609A8D /* widget_export.rs */ = {isa = PBXFileReference; path = widget_export.rs; sourceTree = "<group>"; };
 		6BD460E323EFA076E8C59172 /* recipe_library.rs */ = {isa = PBXFileReference; path = recipe_library.rs; sourceTree = "<group>"; };
+		6C3B2FFD8A7F2C80A3AFE1C4 /* schema.rs */ = {isa = PBXFileReference; path = schema.rs; sourceTree = "<group>"; };
 		6C52A698F9A645CCAA9EA4F9 /* compile.rs */ = {isa = PBXFileReference; path = compile.rs; sourceTree = "<group>"; };
 		6F4B1F9A49AE8F3EF5F24D49 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		7019BD7918EF585BA41E6E71 /* bundled.rs */ = {isa = PBXFileReference; path = bundled.rs; sourceTree = "<group>"; };
+		717BC9ED2650DA1343E01751 /* validate.rs */ = {isa = PBXFileReference; path = validate.rs; sourceTree = "<group>"; };
 		7301A4E9B7E1B34FC919F54E /* crowd_data.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = crowd_data.js; sourceTree = "<group>"; };
 		73EA761F8029D109890221FD /* tests.rs */ = {isa = PBXFileReference; path = tests.rs; sourceTree = "<group>"; };
 		77CE48AC2DC2A54C547E480A /* pattern.rs */ = {isa = PBXFileReference; path = pattern.rs; sourceTree = "<group>"; };
@@ -137,6 +142,7 @@
 		9D010DA7FC141B7CB797353A /* vault.rs */ = {isa = PBXFileReference; path = vault.rs; sourceTree = "<group>"; };
 		9E90AC9395279EF2DA63D93B /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		9F1E23FCEFDCFB92E6238AA3 /* OpenMediaWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMediaWidgets.swift; sourceTree = "<group>"; };
+		A190F84E776FF1126C18AC3E /* dashboard_authoring.rs */ = {isa = PBXFileReference; path = dashboard_authoring.rs; sourceTree = "<group>"; };
 		A3142E0AE66E8B978CBCCB32 /* script_policy.rs */ = {isa = PBXFileReference; path = script_policy.rs; sourceTree = "<group>"; };
 		A31D95E0B1AC6FFC9632E3B2 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A36A4ED7B5589DFBF8F98D3F /* page.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = page.js; sourceTree = "<group>"; };
@@ -166,6 +172,7 @@
 		D668D0119399BAE7C501BA7A /* connection.rs */ = {isa = PBXFileReference; path = connection.rs; sourceTree = "<group>"; };
 		D6D73C6BADB1722D393F11FB /* activity.rs */ = {isa = PBXFileReference; path = activity.rs; sourceTree = "<group>"; };
 		D97DC3FE66EB3EC88BFBB489 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
+		D9A0A49ECFF65230DE264515 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		DB834F7D064C02B25C21ECA3 /* AtkinsonHyperlegible-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "AtkinsonHyperlegible-OFL.txt"; sourceTree = "<group>"; };
 		DD7DAF7C5CCE51262C608BEE /* chats.rs */ = {isa = PBXFileReference; path = chats.rs; sourceTree = "<group>"; };
 		DEDC29FEB2940821E002739B /* color_pick.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = color_pick.js; sourceTree = "<group>"; };
@@ -308,6 +315,18 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
+		55B6441B030B67A464E26BA5 /* dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				16582C63AA75C7FE340EDD36 /* bundled.rs */,
+				D9A0A49ECFF65230DE264515 /* mod.rs */,
+				22D6BE9AAF560A3CE3A5C6E0 /* render.rs */,
+				6C3B2FFD8A7F2C80A3AFE1C4 /* schema.rs */,
+				717BC9ED2650DA1343E01751 /* validate.rs */,
+			);
+			path = dashboard;
+			sourceTree = "<group>";
+		};
 		69E4051D694034E43B8E2A8F /* ai */ = {
 			isa = PBXGroup;
 			children = (
@@ -317,6 +336,7 @@
 				DD7DAF7C5CCE51262C608BEE /* chats.rs */,
 				217CE563387EB4B94D5DD6C2 /* collector_authoring.rs */,
 				D668D0119399BAE7C501BA7A /* connection.rs */,
+				A190F84E776FF1126C18AC3E /* dashboard_authoring.rs */,
 				58D47CC3D78D30C2D716E1A6 /* hub.rs */,
 				D24123C4F48B223AD697244D /* inspect.rs */,
 				32131D9D5623BE9BE8E170A1 /* mod.rs */,
@@ -486,8 +506,10 @@
 				E956EE05F5801630CCA546E8 /* schema.rs */,
 				338082EC8F5C088CF424B2EC /* sinks.rs */,
 				15BAA6BF31F304DEAF93840E /* store.rs */,
+				6B2946C968B4C58920609A8D /* widget_export.rs */,
 				4C83E92ADD33714A7237092D /* widget.js */,
 				A44220FF66BCB4BA4E100638 /* widget.rs */,
+				55B6441B030B67A464E26BA5 /* dashboard */,
 			);
 			path = collectors;
 			sourceTree = "<group>";
@@ -744,7 +766,7 @@
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = surf.openmedia;
-				PRODUCT_NAME = OpenMedia;
+				PRODUCT_NAME = "OpenMedia";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
@@ -775,7 +797,7 @@
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = surf.openmedia;
-				PRODUCT_NAME = OpenMedia;
+				PRODUCT_NAME = "OpenMedia";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
