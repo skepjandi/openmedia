@@ -1345,4 +1345,7 @@ export const ko: Messages = {
   "collectors.library.origin.official": "공식",
   "collectors.library.origin.community": "커뮤니티",
   "collectors.library.origin.local": "이 기기에서",
+  "collectors.turnOn": "사용",
+  "collectors.turnedOn": "켜짐",
+  "collectors.turningOn": "켜는 중…",
 };

@@ -1321,4 +1321,7 @@ export const ar: Messages = {
   "collectors.library.origin.official": "رسمي",
   "collectors.library.origin.community": "المجتمع",
   "collectors.library.origin.local": "على هذا الجهاز",
+  "collectors.turnOn": "تفعيل",
+  "collectors.turnedOn": "مفعّل",
+  "collectors.turningOn": "جارٍ التفعيل…",
 };

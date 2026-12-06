@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): Turn on reacts, and the collector buttons match the rest of the app
+
+**Area:** `fix(collectors)`
+
+**Change:** In the collector library, *Turn on* now shows that it is working, then becomes *On* (and, on a collector's page, *Open dashboard*); a failure such as the limit of active collectors is shown next to the button, and a Pro-only action opens the paywall. The library list uses the same rows as the rest of the app. The buttons across the collector screens use the app's shared button styles.
+
 ### fix(collectors): redesigned collector screens, working home-screen widgets, a Collectors button for the floating menu
 
 **Area:** `fix(collectors)`

@@ -3,7 +3,7 @@ import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { CheckIcon } from "../../shared/icons";
-import { Group } from "../settings/ui";
+import { Group, quietButton } from "../settings/ui";
 import { collectors } from "./ipc";
 import {
   relativeTime,
@@ -65,10 +65,7 @@ export function WidgetsScreen() {
             className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/40 p-3"
           >
             <p className="min-w-0 flex-1">{error}</p>
-            <button
-              className="min-h-11 rounded-full border border-hair px-4"
-              onClick={() => void refresh()}
-            >
+            <button className={`${quietButton} min-h-11`} onClick={() => void refresh()}>
               {t("common.retry")}
             </button>
           </div>
@@ -158,7 +155,7 @@ export function WidgetsScreen() {
                       </button>
                       {canPin && (
                         <button
-                          className="min-h-11 rounded-full border border-hair px-4 text-sm"
+                          className={`${quietButton} min-h-11`}
                           onClick={() =>
                             void perform(() =>
                               collectors.widgetsPin(widget.collectorId, widget.widgetId),

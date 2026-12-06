@@ -1354,4 +1354,7 @@ export const en = {
   "collectors.library.origin.official": "Official",
   "collectors.library.origin.community": "Community",
   "collectors.library.origin.local": "On this device",
+  "collectors.turnOn": "Turn on",
+  "collectors.turnedOn": "On",
+  "collectors.turningOn": "Turning on…",
 } as const;

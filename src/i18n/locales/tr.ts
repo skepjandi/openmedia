@@ -1373,4 +1373,7 @@ export const tr: Messages = {
   "collectors.library.origin.official": "Resmî",
   "collectors.library.origin.community": "Topluluk",
   "collectors.library.origin.local": "Bu cihazda",
+  "collectors.turnOn": "Etkinleştir",
+  "collectors.turnedOn": "Açık",
+  "collectors.turningOn": "Etkinleştiriliyor…",
 };

@@ -1367,4 +1367,7 @@ export const ur: Messages = {
   "collectors.library.origin.official": "سرکاری",
   "collectors.library.origin.community": "کمیونٹی",
   "collectors.library.origin.local": "اس آلے پر",
+  "collectors.turnOn": "فعال کریں",
+  "collectors.turnedOn": "چالو",
+  "collectors.turningOn": "فعال کیا جا رہا ہے…",
 };

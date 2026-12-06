@@ -1364,4 +1364,7 @@ export const cs: Messages = {
   "collectors.library.origin.official": "Oficiální",
   "collectors.library.origin.community": "Komunita",
   "collectors.library.origin.local": "V tomto zařízení",
+  "collectors.turnOn": "Povolit",
+  "collectors.turnedOn": "Zapnuto",
+  "collectors.turningOn": "Povolování…",
 };

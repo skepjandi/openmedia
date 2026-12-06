@@ -1377,4 +1377,7 @@ export const ru: Messages = {
   "collectors.library.origin.official": "Официальный",
   "collectors.library.origin.community": "Сообщество",
   "collectors.library.origin.local": "На этом устройстве",
+  "collectors.turnOn": "Включить",
+  "collectors.turnedOn": "Включён",
+  "collectors.turningOn": "Включение…",
 };

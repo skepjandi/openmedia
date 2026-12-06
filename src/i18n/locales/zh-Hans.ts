@@ -1275,4 +1275,7 @@ export const zhHans: Messages = {
   "collectors.library.origin.official": "官方",
   "collectors.library.origin.community": "社区",
   "collectors.library.origin.local": "此设备上",
+  "collectors.turnOn": "启用",
+  "collectors.turnedOn": "已开启",
+  "collectors.turningOn": "正在启用…",
 };

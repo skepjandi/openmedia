@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { useApp } from "../../app/store";
+import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
+import { CheckIcon } from "../../shared/icons";
 import { collectors } from "./ipc";
 import type { Collector, CollectorItem } from "./types";
-import { formatInterval, libraryOriginKey } from "./logic";
+import { formatInterval, libraryOriginKey, widgetTemplateKey } from "./logic";
+import { Group, primaryBlockButton, quietButton } from "../settings/ui";
 
 export function CollectorLibraryScreen() {
   const open = useApp((state) => state.sheet === "collector-library");
@@ -19,21 +21,24 @@ export function CollectorLibraryScreen() {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("");
   const [error, setError] = useState("");
+  const [pending, setPending] = useState<string | null>(null);
+  const openDashboardTab = useApp((state) => state.openDashboardTab);
   useEffect(() => {
     if (open)
       void collectors
         .list()
         .then(setItems)
-        .catch((reason: unknown) => setError(String(reason)));
+        .catch((reason: unknown) => setError(appError(reason)));
   }, [open]);
   useEffect(() => {
     if (selected)
       void collectors
         .get(selected)
         .then(({ definition }) => setDetailState({ id: selected, definition }))
-        .catch((reason: unknown) => setError(String(reason)));
+        .catch((reason: unknown) => setError(appError(reason)));
   }, [selected]);
   const detail = detailState?.id === selected ? detailState.definition : null;
+  const detailItem = items.find((entry) => entry.id === selected);
   const filtered = useMemo(
     () =>
       items.filter(
@@ -47,12 +52,15 @@ export function CollectorLibraryScreen() {
   );
   if (!open) return null;
   async function enable(item: CollectorItem) {
+    setError("");
+    setPending(item.id);
     try {
-      setError("");
       await collectors.setEnabled(item.id, true);
       setItems(await collectors.list());
     } catch (reason) {
-      setError(String(reason));
+      setError(appError(reason).replace(/^collector: /, ""));
+    } finally {
+      setPending(null);
     }
   }
   const tags = [...new Set(items.flatMap((item) => item.tags))].sort();
@@ -102,47 +110,54 @@ export function CollectorLibraryScreen() {
               </button>
             ))}
           </div>
-          {filtered.map((item) => (
-            <article key={item.id} className="border-b border-hair py-3">
-              <button
-                onClick={() => setSelected(item.id)}
-                className="block min-h-11 w-full rounded-xl px-3 py-2 text-left hover:bg-paper/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{item.name}</span>
-                  <span className="rounded-full border border-hair px-2 py-0.5 text-xs text-paper/70">
-                    {t(libraryOriginKey(item.origin))}
-                  </span>
-                </span>
-                <span className="mt-1 block text-sm text-paper/75">{item.summary}</span>
-                <span className="mt-2 flex flex-wrap gap-1.5">
-                  {item.tags.map((entry) => (
-                    <span
-                      key={entry}
-                      className="rounded-full bg-paper/[.07] px-2 py-0.5 text-xs text-paper/70"
-                    >
-                      {entry}
-                    </span>
-                  ))}
-                </span>
-              </button>
-              {!item.enabled && (
+          <Group>
+            {filtered.map((item) => (
+              <article key={item.id} className="flex items-center gap-2 pe-3">
                 <button
-                  className="ms-3 mt-1 min-h-11 rounded-full bg-accent px-4 text-sm font-medium text-on-accent"
-                  onClick={() => void enable(item)}
+                  onClick={() => setSelected(item.id)}
+                  className="block min-h-11 min-w-0 flex-1 px-4 py-3 text-start hover:bg-paper/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  {t("collectors.enableCollector")}
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{item.name}</span>
+                    <span className="rounded-full border border-hair px-2 py-0.5 text-xs text-paper/70">
+                      {t(libraryOriginKey(item.origin))}
+                    </span>
+                  </span>
+                  <span className="mt-1 line-clamp-2 block text-sm text-paper/75">
+                    {item.summary}
+                  </span>
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    {item.tags.map((entry) => (
+                      <span
+                        key={entry}
+                        className="rounded-full bg-paper/[.07] px-2 py-0.5 text-xs text-paper/70"
+                      >
+                        {entry}
+                      </span>
+                    ))}
+                  </span>
                 </button>
-              )}
-            </article>
-          ))}
+                {item.enabled ? (
+                  <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm text-good">
+                    <CheckIcon />
+                    {t("collectors.turnedOn")}
+                  </span>
+                ) : (
+                  <button
+                    className={`${quietButton} min-h-11 shrink-0`}
+                    disabled={pending !== null}
+                    onClick={() => void enable(item)}
+                  >
+                    {pending === item.id ? t("collectors.turningOn") : t("collectors.turnOn")}
+                  </button>
+                )}
+              </article>
+            ))}
+          </Group>
           {filtered.length === 0 && (
             <p className="py-6 text-center text-sm text-paper/65">{t("collectors.noResults")}</p>
           )}
-          <button
-            className="min-h-11 rounded-full border border-hair px-4"
-            onClick={() => openCollectorAssistant()}
-          >
+          <button className={`${quietButton} min-h-11`} onClick={() => openCollectorAssistant()}>
             {t("collectors.createAssistant")}
           </button>
         </main>
@@ -159,6 +174,28 @@ export function CollectorLibraryScreen() {
 
             <section className="space-y-4">
               <p>{detail.meta.summary}</p>
+              {detailItem?.enabled ? (
+                <div className="space-y-2">
+                  <p className="inline-flex items-center gap-1.5 text-sm text-good">
+                    <CheckIcon />
+                    {t("collectors.turnedOn")}
+                  </p>
+                  <button
+                    className={primaryBlockButton}
+                    onClick={() => openDashboardTab(detail.id, detail.name)}
+                  >
+                    {t("collectors.openDashboard")}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className={primaryBlockButton}
+                  disabled={pending !== null || !detailItem}
+                  onClick={() => detailItem && void enable(detailItem)}
+                >
+                  {pending === detail.id ? t("collectors.turningOn") : t("collectors.turnOn")}
+                </button>
+              )}
               <details className="rounded-xl border border-hair px-4">
                 <summary className="flex min-h-11 cursor-pointer items-center font-medium">
                   {t("collectors.library.hosts")}
@@ -211,19 +248,10 @@ export function CollectorLibraryScreen() {
               <ul>
                 {detail.widgets.map((widget) => (
                   <li key={widget.id}>
-                    {widget.name} · {widget.template}
+                    {widget.name} · {t(widgetTemplateKey(widget.template))}
                   </li>
                 ))}
               </ul>
-              <button
-                className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
-                onClick={() => {
-                  const item = items.find((entry) => entry.id === detail.id);
-                  if (item) void enable(item);
-                }}
-              >
-                {t("collectors.enableCollector")}
-              </button>
             </section>
           </main>
         </Screen>

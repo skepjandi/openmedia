@@ -1256,4 +1256,7 @@ export const th: Messages = {
   "collectors.library.origin.official": "อย่างเป็นทางการ",
   "collectors.library.origin.community": "ชุมชน",
   "collectors.library.origin.local": "ในอุปกรณ์นี้",
+  "collectors.turnOn": "เปิดใช้",
+  "collectors.turnedOn": "เปิด",
+  "collectors.turningOn": "กำลังเปิดใช้…",
 };

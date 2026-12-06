@@ -1378,4 +1378,7 @@ export const uk: Messages = {
   "collectors.library.origin.official": "Офіційні",
   "collectors.library.origin.community": "Спільнота",
   "collectors.library.origin.local": "На цьому пристрої",
+  "collectors.turnOn": "Увімкнути",
+  "collectors.turnedOn": "Увімкнено",
+  "collectors.turningOn": "Вмикання…",
 };

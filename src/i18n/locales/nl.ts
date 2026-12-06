@@ -1382,4 +1382,7 @@ export const nl: Messages = {
   "collectors.library.origin.official": "Officieel",
   "collectors.library.origin.community": "Community",
   "collectors.library.origin.local": "Op dit apparaat",
+  "collectors.turnOn": "Inschakelen",
+  "collectors.turnedOn": "Aan",
+  "collectors.turningOn": "Bezig met inschakelen…",
 };

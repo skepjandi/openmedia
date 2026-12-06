@@ -1373,4 +1373,7 @@ export const sv: Messages = {
   "collectors.library.origin.official": "Officiell",
   "collectors.library.origin.community": "Gemenskap",
   "collectors.library.origin.local": "På den här enheten",
+  "collectors.turnOn": "Aktivera",
+  "collectors.turnedOn": "På",
+  "collectors.turningOn": "Aktiverar…",
 };

@@ -1370,4 +1370,7 @@ export const ta: Messages = {
   "collectors.library.origin.official": "அதிகாரப்பூர்வம்",
   "collectors.library.origin.community": "சமூகம்",
   "collectors.library.origin.local": "இந்தச் சாதனத்தில்",
+  "collectors.turnOn": "இயக்கு",
+  "collectors.turnedOn": "இயக்கப்பட்டது",
+  "collectors.turningOn": "இயக்கப்படுகிறது…",
 };

@@ -1279,4 +1279,7 @@ export const zhHant: Messages = {
   "collectors.library.origin.official": "官方",
   "collectors.library.origin.community": "社群",
   "collectors.library.origin.local": "在此裝置上",
+  "collectors.turnOn": "啟用",
+  "collectors.turnedOn": "已開啟",
+  "collectors.turningOn": "正在啟用…",
 };

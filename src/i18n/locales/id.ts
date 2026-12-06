@@ -1373,4 +1373,7 @@ export const id: Messages = {
   "collectors.library.origin.official": "Resmi",
   "collectors.library.origin.community": "Komunitas",
   "collectors.library.origin.local": "Di perangkat ini",
+  "collectors.turnOn": "Aktifkan",
+  "collectors.turnedOn": "Aktif",
+  "collectors.turningOn": "Mengaktifkan…",
 };
