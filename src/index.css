@@ -15,6 +15,10 @@
   --color-hair: rgb(190 220 255 / 0.16);
   --color-warn: #fbbf24;
   --color-danger: #f87171;
+  --color-good: #4ade80;
+  --color-surface: #131d2a;
+  --color-violet: #c4b5fd;
+  --color-rose: #fda4af;
   --ease-spring: cubic-bezier(0.22, 1.5, 0.36, 1);
 }
 
@@ -38,6 +42,10 @@
   --color-hair: rgb(11 18 32 / 0.14);
   --color-warn: #b45309;
   --color-danger: #dc2626;
+  --color-good: #047857;
+  --color-surface: #e2e9f2;
+  --color-violet: #6d28d9;
+  --color-rose: #be123c;
   --glass: rgb(255 255 255 / 0.74);
   --glass-shadow: rgb(11 18 32 / 0.18);
   color-scheme: light;
@@ -595,6 +603,21 @@ svg {
 }
 
 .chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.collector-tabs {
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 1rem,
+    #000 calc(100% - 1rem),
+    transparent
+  );
+}
+
+.collector-tabs::-webkit-scrollbar {
   display: none;
 }
 

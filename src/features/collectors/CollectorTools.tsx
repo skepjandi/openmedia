@@ -85,7 +85,7 @@ export function CollectorTools({
       role="dialog"
       aria-modal="true"
       aria-labelledby="collector-tools-title"
-      className="absolute inset-0 z-40 overflow-auto bg-paper p-4 text-ink"
+      className="absolute inset-0 z-40 overflow-auto bg-ink p-4 text-paper"
     >
       <div className="mx-auto max-w-2xl space-y-4">
         <header className="flex items-center justify-between">
@@ -130,7 +130,7 @@ export function CollectorTools({
                 <label className="block">
                   {t("collectors.exportScope")}
                   <select
-                    className="ml-2 min-h-11 rounded-lg border border-hair bg-paper px-2"
+                    className="ml-2 min-h-11 rounded-lg border border-hair bg-ink px-2"
                     value={scope}
                     onChange={(event) => setScope(event.target.value as "items" | "history")}
                   >
@@ -141,7 +141,7 @@ export function CollectorTools({
                 <label className="block">
                   {t("collectors.exportFormat")}
                   <select
-                    className="ml-2 min-h-11 rounded-lg border border-hair bg-paper px-2"
+                    className="ml-2 min-h-11 rounded-lg border border-hair bg-ink px-2"
                     value={format}
                     onChange={(event) => setFormat(event.target.value as "csv" | "json")}
                   >
@@ -249,7 +249,7 @@ export function CollectorTools({
                   <label>
                     {t("collectors.transport")}
                     <select
-                      className="mt-1 min-h-11 w-full rounded-lg border border-hair bg-paper px-2"
+                      className="mt-1 min-h-11 w-full rounded-lg border border-hair bg-ink px-2"
                       value={config.kind}
                       onChange={(event) =>
                         setConfig({ ...config, kind: event.target.value as SinkKind })

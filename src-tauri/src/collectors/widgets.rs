@@ -110,7 +110,7 @@ pub fn snapshot(store: &Store, entries: &[Entry], now: i64) -> Result<Snapshot> 
             widgets.push(entry_for(store, &entry.collector, &state, widget, now)?);
         }
     }
-    let default = store.meta(DEFAULT_META)?.and_then(|text| {
+    let chosen = store.meta(DEFAULT_META)?.and_then(|text| {
         let (collector_id, widget_id) = text.split_once('|')?;
         widgets
             .iter()
@@ -120,11 +120,27 @@ pub fn snapshot(store: &Store, entries: &[Entry], now: i64) -> Result<Snapshot> 
                 widget_id: widget_id.to_owned(),
             })
     });
+    let default = chosen.or_else(|| fallback_default(&widgets));
     Ok(Snapshot {
         schema: SNAPSHOT_SCHEMA,
         generated_at: now,
         default,
         widgets,
+    })
+}
+
+/// What a home-screen widget shows when nobody chose: the first widget with data to show, else the
+/// first of a collector that is switched on, else the first of all, so a widget placed before the
+/// user picked anything says something useful (even "this collector is off") instead of nothing.
+fn fallback_default(widgets: &[WidgetEntry]) -> Option<WidgetRef> {
+    let rank = |entry: &&WidgetEntry| match entry.status {
+        Status::Ok | Status::Stale => 0,
+        Status::Empty | Status::Error => 1,
+        Status::Off => 2,
+    };
+    widgets.iter().min_by_key(rank).map(|entry| WidgetRef {
+        collector_id: entry.collector_id.clone(),
+        widget_id: entry.widget_id.clone(),
     })
 }
 

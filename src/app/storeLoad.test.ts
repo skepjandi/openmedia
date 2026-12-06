@@ -29,6 +29,7 @@ const startup = {
   backButton: true,
   colorPicker: true,
   techDetector: true,
+  collectorsButton: false,
   bookmarkButton: true,
   fanHidden: [],
   aiPreview: true,

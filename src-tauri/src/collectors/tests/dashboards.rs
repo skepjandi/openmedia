@@ -660,7 +660,7 @@ fn widget_status_says_why_there_is_nothing_to_show() {
 }
 
 #[test]
-fn the_default_widget_must_exist_to_be_reported() {
+fn a_chosen_default_that_no_longer_exists_gives_way_to_the_fallback() {
     let (store, _, _) = seeded();
     let now = FRESH;
     let collector = widget_collector();
@@ -683,7 +683,15 @@ fn the_default_widget_must_exist_to_be_reported() {
             Some(&format!("{}|gone", collector.id)),
         )
         .unwrap();
-    assert!(snapshot_of(&store, &collector, now).default.is_none());
+    let snapshot = snapshot_of(&store, &collector, now);
+    let default = snapshot.default.expect("the fallback applies");
+    assert_ne!(default.widget_id, "gone");
+    assert!(
+        snapshot
+            .widgets
+            .iter()
+            .any(|entry| entry.widget_id == default.widget_id)
+    );
 }
 
 #[test]
@@ -745,4 +753,35 @@ impl CellText for Cell {
             other => panic!("not text: {other:?}"),
         }
     }
+}
+
+#[test]
+fn without_a_chosen_default_the_snapshot_names_the_widget_with_the_most_to_show() {
+    let (store, _, _) = seeded();
+    let collector = widget_collector();
+    let snapshot = snapshot_of(&store, &collector, FRESH);
+    let default = snapshot
+        .default
+        .expect("a fallback default is always offered");
+    let entry = snapshot
+        .widgets
+        .iter()
+        .find(|entry| entry.widget_id == default.widget_id)
+        .unwrap();
+    assert!(
+        matches!(entry.status, Status::Ok | Status::Stale),
+        "{:?}",
+        entry.status
+    );
+
+    store.set_enabled(&collector.id, false, FRESH).unwrap();
+    let off = snapshot_of(&store, &collector, FRESH);
+    assert!(
+        off.default.is_some(),
+        "an off collector still gives a widget something to say"
+    );
+    assert!(off.widgets.iter().all(|entry| entry.status == Status::Off));
+
+    let none = widgets::snapshot(&store, &[], FRESH).unwrap();
+    assert!(none.default.is_none() && none.widgets.is_empty());
 }

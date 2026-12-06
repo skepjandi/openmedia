@@ -126,6 +126,8 @@ export const el: Messages = {
     "Χειριστήρια βίντεο. Πάτημα για ενεργοποίηση ή απενεργοποίηση, παρατεταμένο πάτημα για επιλογές.",
   "fab.colorPicker": "Επιλογέας χρώματος. Σύρετε τον κύκλο πάνω σε ένα χρώμα.",
   "fab.techDetector": "Τεχνολογίες ιστοτόπου. Πατήστε για να δείτε με τι είναι φτιαγμένη η σελίδα.",
+  "fab.collectors":
+    "Συλλέκτες. Πατήστε για να ανοίξετε τους συλλέκτες και τους πίνακες ελέγχου τους.",
 
   "history.title": "Ιστορικό",
   "history.close": "Κλείσιμο ιστορικού",
@@ -370,6 +372,9 @@ export const el: Messages = {
   "settings.techDetector": "Ανιχνευτής τεχνολογιών",
   "settings.techDetectorNote":
     "Προσθέτει ένα κουμπί στο αιωρούμενο κουμπί που εμφανίζει τις τεχνολογίες της σελίδας: frameworks, CMS, αναλυτικά και άλλα.",
+  "settings.collectorsButton": "Κουμπί συλλεκτών",
+  "settings.collectorsButtonNote":
+    "Προσθέτει κουμπί στο πλωτό κουμπί για τους Συλλέκτες: εργαλεία συλλογής δεδομένων, πίνακες ελέγχου και γραφικά στοιχεία.",
   "colorPicker.hint": "Σύρετε τον κύκλο πάνω σε ένα χρώμα και πατήστε Αποδοχή.",
   "colorPicker.accept": "Αποδοχή",
   "colorPicker.copyRgb": "Αντιγραφή RGB",
@@ -1216,7 +1221,7 @@ export const el: Messages = {
   "collectors.intervalFloor": "Ελάχιστο διάστημα: {interval}",
   "collectors.lastRun": "Τελευταία εκτέλεση {time}",
   "collectors.nextRun": "Επόμενη εκτέλεση {time}",
-  "collectors.itemCount": "Στοιχεία: {count}",
+  "collectors.itemCount": "{count} στοιχεία",
   "collectors.statusRunning": "Εκτελείται {requests}/{maxRequests}",
   "collectors.statusBroken": "Χαλασμένο",
   "collectors.statusOff": "Ανενεργό",
@@ -1335,4 +1340,61 @@ export const el: Messages = {
   "collectors.eventValueChanged": "{field}: {old} → {new}",
   "collectors.eventValueSet": "{field}: {value}",
   "collectors.eventValueRemoved": "{field}: {value} αφαιρέθηκε",
+  "collectors.widgets.platformInstruction":
+    "Κρατήστε πατημένο στην Αρχική οθόνη, πατήστε +, επιλέξτε OpenMedia και μετά Επεξεργασία γραφικού στοιχείου.",
+  "collectors.widgets.noWidgets":
+    "Τα γραφικά στοιχεία εμφανίζονται εδώ όταν ένας συλλέκτης προσφέρει προβολή στην αρχική οθόνη.",
+  "collectors.widgets.explainer":
+    "Τα γραφικά στοιχεία χρησιμοποιούν τα πιο πρόσφατα δεδομένα που αποθηκεύτηκαν όσο εκτελούνταν το OpenMedia. Σε κάθε γραφικό στοιχείο αρχικής οθόνης μπορείτε να επιλέξετε ποιο γραφικό στοιχείο συλλέκτη θα εμφανίζεται.",
+  "collectors.assistant.examplePrices": "Παρακολουθήστε τιμές σε αυτό το κατάστημα",
+  "collectors.assistant.exampleJobs": "Παρακολουθήστε νέες θέσεις σε έναν πίνακα αγγελιών",
+  "collectors.assistant.exampleApi": "Δημιουργήστε γράφημα από ένα δημόσιο API",
+  "collectors.assistant.addContext": "Προσθήκη πλαισίου",
+  "collectors.assistant.working": "Δημιουργία συλλέκτη…",
+  "collectors.library.origin": "Πηγή",
+  "collectors.library.summary":
+    "Περιηγηθείτε σε έτοιμους συλλέκτες και δείτε τι διαβάζει ο καθένας.",
+  "collectors.noResults": "Δεν βρέθηκαν συλλέκτες για αυτήν την αναζήτηση.",
+  "collectors.library.all": "Όλα",
+  "collectors.sectionOn": "Σε λειτουργία",
+  "collectors.sectionOff": "Εκτός λειτουργίας",
+  "collectors.loading": "Φόρτωση πίνακα",
+  "collectors.widget.description.stat": "Μία μέτρηση και η πιο πρόσφατη μεταβολή της.",
+  "collectors.widget.description.spark": "Τρέχουσα τιμή με γραμμή τάσης.",
+  "collectors.widget.description.metrics": "Τέσσερις βασικές μετρήσεις σε συμπαγές πλέγμα.",
+  "collectors.widget.description.list": "Καταταγμένα στοιχεία με τις πιο πρόσφατες τιμές.",
+  "collectors.widget.description.watchlist":
+    "Παρακολουθούμενα στοιχεία και οι πιο πρόσφατες μεταβολές τους.",
+  "collectors.widget.offHint":
+    "Ο συλλέκτης είναι απενεργοποιημένος. Ενεργοποιήστε τον στο OpenMedia.",
+  "collectors.widget.emptyHint":
+    "Δεν υπάρχουν ακόμη αποθηκευμένα δεδομένα. Θα εμφανιστούν μετά την επόμενη εκτέλεση του συλλέκτη.",
+  "collectors.widget.errorHint": "Ο συλλέκτης χρειάζεται προσοχή στο OpenMedia.",
+  "collectors.proposal.testSummary":
+    "{records} εγγραφές · {requests} αιτήματα · {skipped} παραλείφθηκαν",
+  "collectors.proposal.previousRun": "σε σχέση με την προηγούμενη εκτέλεση",
+  "collectors.showingRows": "Εμφάνιση {start}–{end} από {count}",
+  "collectors.emptyTable":
+    "Κανένα στοιχείο δεν ταιριάζει με αυτά τα φίλτρα. Δοκιμάστε να αλλάξετε την αναζήτηση ή τις επιλογές.",
+  "collectors.itemUpdated": "Ενημερώθηκε {time}",
+  "collectors.proposal.testPartial": "Η δοκιμαστική εκτέλεση διακόπηκε σκόπιμα",
+  "collectors.widget.template.stat": "Αριθμός",
+  "collectors.widget.template.spark": "Τάση",
+  "collectors.widget.template.metrics": "Μετρήσεις",
+  "collectors.widget.template.list": "Κατάταξη",
+  "collectors.widget.template.watchlist": "Λίστα παρακολούθησης",
+  "collectors.widget.status.stale": "Τα δεδομένα δεν είναι ενημερωμένα",
+  "collectors.widget.status.off": "Ο συλλέκτης είναι απενεργοποιημένος",
+  "collectors.widget.status.error": "Χρειάζεται προσοχή",
+  "collectors.widget.status.empty": "Δεν υπάρχουν ακόμη αποθηκευμένα δεδομένα",
+  "collectors.widget.size.small": "Μικρό",
+  "collectors.widget.size.medium": "Μεσαίο",
+  "collectors.widget.size.large": "Μεγάλο",
+  "collectors.proposal.readsLine": "Διαβάζει από {hosts}",
+  "collectors.assistant.steps": "Βήματα δημιουργίας",
+  "collectors.customInterval": "Προσαρμοσμένο…",
+  "collectors.noChange": "Καμία αλλαγή",
+  "collectors.library.origin.official": "Επίσημο",
+  "collectors.library.origin.community": "Κοινότητα",
+  "collectors.library.origin.local": "Σε αυτήν τη συσκευή",
 };

@@ -1,3 +1,7 @@
 <resources>
     <color name="widget_background">#FFF9F8F6</color>
+    <color name="widget_good">#FF21633F</color>
+    <color name="widget_bad">#FFA52A24</color>
+    <color name="widget_neutral">#FF4A5563</color>
+    <color name="widget_accent">#FF315F95</color>
 </resources>

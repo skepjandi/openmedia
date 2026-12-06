@@ -1,17 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { useApp } from "../../app/store";
+import { selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
-import { useShare } from "../library/shareFlow";
+import { Group, LinkRow, primaryBlockButton, Section } from "../settings/ui";
 import { collectors } from "./ipc";
 import type { CollectorItem } from "./types";
-import {
-  collectorStatus,
-  formatInterval,
-  INTERVAL_PRESETS,
-  relativeTime,
-  sparklinePath,
-} from "./logic";
+import { collectorStatus, relativeTime } from "./logic";
+import { StatusDot } from "./ui/StatusDot";
 
 export function CollectorsScreen() {
   const open = useApp((state) => state.sheet === "collectors");
@@ -19,23 +14,13 @@ export function CollectorsScreen() {
   const openSheet = useApp((state) => state.openSheet);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
   const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
+  const locale = useApp(selectLocale);
   const t = useT();
-  const { flow, begin, cancel } = useShare();
-  const [shareJson, setShareJson] = useState<string | null>(null);
-  const [customIntervals, setCustomIntervals] = useState<Record<string, string>>({});
   const [items, setItems] = useState<CollectorItem[]>([]);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState<
     Record<string, { requests: number; maxRequests: number; records: number }>
   >({});
-  async function previewShare(id: string) {
-    try {
-      setError("");
-      setShareJson(await collectors.sharePreview(id));
-    } catch (reason) {
-      setError(String(reason));
-    }
-  }
   const refresh = useCallback(
     () =>
       collectors
@@ -57,272 +42,149 @@ export function CollectorsScreen() {
     };
   }, [open, refresh]);
   if (!open) return null;
-  async function act(action: () => Promise<unknown>) {
+
+  async function toggle(item: CollectorItem, enabled: boolean) {
     try {
       setError("");
-      await action();
+      await collectors.setEnabled(item.id, enabled);
       await refresh();
     } catch (reason) {
       setError(String(reason));
     }
   }
+
+  const row = (item: CollectorItem) => {
+    const status = collectorStatus(item);
+    const tone =
+      status === "ok"
+        ? "good"
+        : status === "running"
+          ? "running"
+          : status === "partial"
+            ? "partial"
+            : status === "broken" || status === "failed"
+              ? "broken"
+              : "off";
+    const label =
+      status === "running"
+        ? t("collectors.statusRunning", {
+            requests: progress[item.id]?.requests ?? 0,
+            maxRequests: progress[item.id]?.maxRequests ?? item.maxRequests,
+          })
+        : status === "partial"
+          ? t("collectors.statusPartial")
+          : status === "broken" || status === "failed"
+            ? t("collectors.statusBroken")
+            : status === "off"
+              ? t("collectors.statusOff")
+              : t("collectors.statusOk");
+    const errorLine = status === "broken" || status === "failed" ? item.lastError : null;
+    const relative = relativeTime(item.lastRun).replace(/(\d)([smhd])\b/, "$1 $2");
+    return (
+      <div key={item.id} className="py-1">
+        <div className="flex min-h-[72px] items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openDashboardTab(item.id, item.name)}
+            className="flex min-h-[72px] min-w-0 flex-1 flex-col justify-center px-4 py-2 text-start hover:bg-paper/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <span className="max-w-full truncate font-medium">{item.name}</span>
+            <StatusDot tone={tone} className="mt-1 text-sm text-paper/80">
+              {label}
+            </StatusDot>
+            <span className="mt-0.5 truncate text-xs text-paper/70">
+              {t("collectors.itemCount", {
+                count: new Intl.NumberFormat(locale).format(item.itemCount),
+              })}{" "}
+              · {t("collectors.itemUpdated", { time: relative })}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={item.enabled}
+            aria-label={
+              item.enabled ? t("collectors.pause") : t("collectors.enabled", { name: item.name })
+            }
+            onClick={() => void toggle(item, !item.enabled)}
+            className={`relative mx-1 flex h-11 w-14 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+              item.enabled ? "bg-accent" : "border border-paper/45 bg-transparent"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute top-1/2 size-6 -translate-y-1/2 rounded-full ${item.enabled ? "start-[22px] bg-paper" : "start-1.5 bg-paper/70"}`}
+            />
+          </button>
+        </div>
+        {(item.paused || errorLine) && (
+          <div className="flex items-center gap-3 px-4 pb-2">
+            {errorLine && (
+              <p className="min-w-0 flex-1 truncate text-xs text-danger">{errorLine}</p>
+            )}
+            {(item.paused || errorLine) && (
+              <button
+                type="button"
+                className="min-h-11 shrink-0 rounded-full border border-hair px-3 text-sm"
+                onClick={() =>
+                  void collectors
+                    .resume(item.id)
+                    .then(refresh)
+                    .catch((reason: unknown) => setError(String(reason)))
+                }
+              >
+                {t("collectors.resume")}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <Screen title={t("collectors.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
-      <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <main className="mx-auto w-full max-w-3xl space-y-6 p-4">
+        <button className={primaryBlockButton} onClick={() => openCollectorAssistant()}>
+          {t("collectors.createAssistant")}
+        </button>
         {error && (
           <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm">
             {error}
           </p>
         )}
-        {!items.length ? (
-          <section className="rounded-2xl border border-hair p-6">
+        <Group>
+          <LinkRow
+            title={t("collectors.library.title")}
+            note={t("collectors.library.summary")}
+            onClick={() => openSheet("collector-library")}
+          />
+          <LinkRow
+            title={t("collectors.widgets")}
+            note={t("collectors.widgetsSavedData")}
+            onClick={() => openSheet("collector-widgets")}
+          />
+        </Group>
+        {items.length === 0 ? (
+          <section className="rounded-2xl border border-hair p-5">
             <h2 className="text-lg font-semibold">{t("collectors.noCollectors")}</h2>
-            <p className="mt-2 text-paper/65">{t("collectors.emptyCopy")}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
-                onClick={() => openSheet("collector-library")}
-              >
-                {t("collectors.library.title")}
-              </button>
-              <button
-                className="min-h-11 rounded-xl border border-hair px-4"
-                onClick={() => openCollectorAssistant()}
-              >
-                {t("collectors.createAssistant")}
-              </button>
-            </div>
+            <p className="mt-2 text-sm text-paper/75">{t("collectors.emptyCopy")}</p>
           </section>
         ) : (
-          items.map((item) => {
-            const status = collectorStatus(item);
-            const statusLabel =
-              status === "running" && item.running
-                ? t("collectors.statusRunning", {
-                    requests: progress[item.id]?.requests ?? 0,
-                    maxRequests: progress[item.id]?.maxRequests ?? item.maxRequests,
-                  })
-                : status === "running"
-                  ? t("collectors.statusOk")
-                  : status === "partial"
-                    ? t("collectors.statusPartial")
-                    : status === "failed"
-                      ? t("collectors.statusFailed")
-                      : status === "broken"
-                        ? t("collectors.statusBroken")
-                        : status === "off"
-                          ? t("collectors.statusOff")
-                          : t("collectors.statusOk");
-            const custom =
-              customIntervals[item.id] !== undefined ||
-              !INTERVAL_PRESETS.some((minutes) => minutes === item.intervalMinutes);
-            return (
-              <article key={item.id} className="rounded-2xl border border-hair p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-semibold">{item.name}</h2>
-                    <p className="mt-1 text-sm text-paper/65">{item.summary}</p>
-                  </div>
-                  <span className="rounded-full border border-hair px-3 py-1 text-xs">
-                    {statusLabel}
-                  </span>
-                </div>
-                <div className="mt-4 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs text-paper/60">
-                      {item.headline?.label ?? t("collectors.items")}
-                    </p>
-                    <p className="text-2xl font-semibold">
-                      {item.headline?.value ?? item.itemCount}
-                      <span className="ml-2 text-sm">{item.headline?.delta?.text}</span>
-                    </p>
-                  </div>
-                  <svg
-                    viewBox="0 0 100 32"
-                    className="h-9 w-28 text-accent"
-                    role="img"
-                    aria-label={t("collectors.trend", { count: item.sparkline.length })}
-                  >
-                    <path
-                      d={sparklinePath(item.sparkline)}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                  </svg>
-                </div>
-                <p className="mt-3 text-xs text-paper/60">
-                  {t("collectors.itemCount", { count: item.itemCount })} ·{" "}
-                  {t("collectors.lastRun", { time: relativeTime(item.lastRun) })} ·{" "}
-                  {t("collectors.nextRun", { time: relativeTime(item.nextDue) })} ·{" "}
-                  {t("collectors.interval")}: {formatInterval(item.intervalMinutes)} (
-                  {t("collectors.intervalFloor", { interval: formatInterval(item.minMinutes) })})
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button
-                    className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
-                    onClick={() => openDashboardTab(item.id, item.name)}
-                  >
-                    {t("collectors.openDashboard")}
-                  </button>
-                  <button
-                    className="min-h-11 rounded-xl border border-hair px-4"
-                    onClick={() => void act(() => collectors.run(item.id))}
-                  >
-                    {t("collectors.runNow")}
-                  </button>
-                  <button
-                    className="min-h-11 rounded-xl border border-hair px-4"
-                    onClick={() => void act(() => collectors.setEnabled(item.id, !item.enabled))}
-                  >
-                    {item.enabled
-                      ? t("collectors.pause")
-                      : t("collectors.enabled", { name: item.name })}
-                  </button>
-                  {item.paused && (
-                    <button
-                      className="min-h-11 rounded-xl border border-hair px-4"
-                      onClick={() => void act(() => collectors.resume(item.id))}
-                    >
-                      {t("collectors.resume")}
-                    </button>
-                  )}
-                  <label className="flex min-h-11 items-center gap-2 rounded-xl border border-hair px-3 text-sm">
-                    {t("collectors.interval")}
-                    <select
-                      aria-label={`${t("collectors.interval")} ${item.name}`}
-                      className="bg-transparent"
-                      value={custom ? "custom" : item.intervalMinutes}
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        if (value === "custom")
-                          setCustomIntervals((current) => ({
-                            ...current,
-                            [item.id]: String(item.intervalMinutes),
-                          }));
-                        else {
-                          setCustomIntervals((current) =>
-                            Object.fromEntries(
-                              Object.entries(current).filter(([id]) => id !== item.id),
-                            ),
-                          );
-                          void act(() => collectors.setInterval(item.id, Number(value)));
-                        }
-                      }}
-                    >
-                      {INTERVAL_PRESETS.filter((minutes) => minutes >= item.minMinutes).map(
-                        (minutes) => (
-                          <option key={minutes} value={minutes}>
-                            {formatInterval(minutes)}
-                          </option>
-                        ),
-                      )}
-                      <option value="custom">{t("collectors.customMinutes")}</option>
-                    </select>
-                    {custom && (
-                      <input
-                        aria-label={`${t("collectors.customMinutes")} ${item.name}`}
-                        className="w-20 bg-transparent"
-                        type="number"
-                        min={item.minMinutes}
-                        value={customIntervals[item.id] ?? String(item.intervalMinutes)}
-                        onChange={(event) =>
-                          setCustomIntervals((current) => ({
-                            ...current,
-                            [item.id]: event.target.value,
-                          }))
-                        }
-                        onBlur={(event) => {
-                          const minutes = Number(event.target.value);
-                          if (Number.isInteger(minutes) && minutes >= item.minMinutes)
-                            void act(() => collectors.setInterval(item.id, minutes));
-                        }}
-                      />
-                    )}
-                  </label>
-                  <button
-                    className="min-h-11 rounded-xl border border-hair px-4"
-                    onClick={() => void act(() => collectors.clearData(item.id))}
-                  >
-                    {t("collectors.clearData")}
-                  </button>
-                  <button
-                    className="min-h-11 rounded-xl border border-hair px-4"
-                    onClick={() =>
-                      void act(() =>
-                        collectors
-                          .fork(item.id)
-                          .then((forked) => openDashboardTab(forked.id, `${item.name} copy`)),
-                      )
-                    }
-                  >
-                    {t("collectors.fork")}
-                  </button>
-                  {item.origin === "local" && (
-                    <>
-                      <button
-                        className="min-h-11 rounded-xl border border-hair px-4"
-                        onClick={() => openCollectorAssistant(item.id)}
-                      >
-                        {t("collectors.editAssistant")}
-                      </button>
-                      <button
-                        className="min-h-11 rounded-xl border border-hair px-4"
-                        onClick={() => void previewShare(item.id)}
-                      >
-                        {t("collectors.share")}
-                      </button>
-                      <button
-                        className="min-h-11 rounded-xl border border-danger/40 px-4"
-                        onClick={() => {
-                          if (window.confirm(t("collectors.removeConfirm", { name: item.name })))
-                            void act(() => collectors.remove(item.id));
-                        }}
-                      >
-                        {t("common.remove")}
-                      </button>
-                    </>
-                  )}
-                </div>
-              </article>
-            );
-          })
+          <>
+            {items.some((item) => item.enabled) && (
+              <Section title={t("collectors.sectionOn")}>
+                <Group>{items.filter((item) => item.enabled).map(row)}</Group>
+              </Section>
+            )}
+            {items.some((item) => !item.enabled) && (
+              <Section title={t("collectors.sectionOff")}>
+                <Group>{items.filter((item) => !item.enabled).map(row)}</Group>
+              </Section>
+            )}
+          </>
         )}
-        {shareJson && (
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("collectors.share")}
-            className="rounded-2xl border border-accent/50 p-4"
-          >
-            <h2 className="font-semibold">{t("collectors.share")}</h2>
-            <p className="my-2 text-sm text-paper/65">{t("collectors.shareDisclosure")}</p>
-            <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[.04] p-3 text-xs">
-              {shareJson}
-            </pre>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
-                onClick={() => begin(() => collectors.shareStart(shareJson))}
-              >
-                {t("collectors.shareStart")}
-              </button>
-              <button
-                className="min-h-11 rounded-xl border border-hair px-4"
-                onClick={() => {
-                  cancel();
-                  setShareJson(null);
-                }}
-              >
-                {t("common.cancel")}
-              </button>
-              <span aria-live="polite" className="self-center text-sm">
-                {flow.phase === "done" ? flow.prUrl : flow.phase}
-              </span>
-            </div>
-          </section>
-        )}
-      </div>
+      </main>
     </Screen>
   );
 }

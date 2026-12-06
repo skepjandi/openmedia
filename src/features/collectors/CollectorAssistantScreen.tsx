@@ -4,9 +4,12 @@ import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { collectors } from "./ipc";
 import { useEntitlementStore } from "../paywall/store";
-import { Panel } from "./DashboardLayer";
+import { Panel } from "./panels";
 import { ItemDetailView } from "./ItemDetailView";
 import { WidgetPreview } from "./WidgetsScreen";
+import { ArrowIcon, CheckIcon, CloseIcon } from "../../shared/icons";
+import { widgetStatusKey, widgetTemplateKey } from "./logic";
+import { StatusDot } from "./ui/StatusDot";
 import type {
   AuthorRequest,
   AuthorStep,
@@ -47,8 +50,10 @@ export function CollectorAssistantScreen() {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [preview, setPreview] = useState<{ payload: string; tokenEstimate: number } | null>(null);
   const [error, setError] = useState("");
+  const [working, setWorking] = useState(false);
   useEffect(() => {
     if (!open) return;
+    void loadAi();
     void collectors
       .tabsList()
       .then(setTabs)
@@ -89,9 +94,14 @@ export function CollectorAssistantScreen() {
     setMessages((list) => [...list, { role: "user", text: current }]);
     setMessage("");
     setSteps([]);
-    const reply = await collectors.authorSend({ ...request, message: current });
-    setMessages((list) => [...list, { role: "assistant", text: reply.text }]);
-    setProposal(reply.proposal);
+    setWorking(true);
+    try {
+      const reply = await collectors.authorSend({ ...request, message: current });
+      setMessages((list) => [...list, { role: "assistant", text: reply.text }]);
+      setProposal(reply.proposal);
+    } finally {
+      setWorking(false);
+    }
   }
   async function accept() {
     if (!proposal) return;
@@ -114,7 +124,7 @@ export function CollectorAssistantScreen() {
       }}
       back
     >
-      <main className="mx-auto flex h-full w-full max-w-3xl flex-col gap-4 p-4">
+      <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-3xl flex-col gap-4 p-4">
         {proRequired ? (
           <section className="rounded-2xl border border-hair p-5">
             <h2 className="font-semibold">{t("collectors.assistant")}</h2>
@@ -139,33 +149,71 @@ export function CollectorAssistantScreen() {
           </section>
         ) : (
           <>
-            <div className="min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto" aria-live="polite">
+            <div
+              className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto ${messages.length === 0 ? "justify-center" : "space-y-3"}`}
+              aria-live="polite"
+            >
+              {messages.length === 0 && (
+                <section className="rounded-2xl border border-hair p-4">
+                  <p className="text-sm text-paper/75">{t("collectors.emptyCopy")}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {[
+                      t("collectors.assistant.examplePrices"),
+                      t("collectors.assistant.exampleJobs"),
+                      t("collectors.assistant.exampleApi"),
+                    ].map((example) => (
+                      <button
+                        key={example}
+                        className="min-h-11 rounded-full border border-hair px-3 text-sm hover:bg-paper/[.05]"
+                        onClick={() => setMessage(example)}
+                      >
+                        {example}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
               {messages.map((entry, index) => (
                 <p
                   key={index}
-                  className={`max-w-[85%] rounded-2xl p-3 ${entry.role === "user" ? "ml-auto bg-accent text-on-accent" : "border border-hair"}`}
+                  className={`max-w-[80%] rounded-2xl p-3 ${entry.role === "user" ? "ml-auto border border-accent/25 bg-accent/15 text-paper" : "border border-hair"}`}
                 >
                   {entry.text}
                 </p>
               ))}
-              {steps.map((step) => (
-                <p key={step.id} className="flex items-start gap-2 text-sm">
-                  <span aria-hidden="true">
-                    {step.status === "done" ? "✓" : step.status === "failed" ? "!" : "…"}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="font-medium">{step.label}</span>
-                    <span className="ml-2 text-paper/75">
-                      {step.status === "done"
-                        ? t("collectors.stepDone")
-                        : step.status === "failed"
-                          ? t("collectors.stepFailed")
-                          : t("collectors.stepRunning")}
-                      {step.detail && ` · ${step.detail}`}
-                    </span>
-                  </span>
-                </p>
-              ))}
+              {steps.length > 0 && (
+                <details open={working} className="rounded-xl border border-hair px-3">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+                    {t("collectors.assistant.steps")}
+                  </summary>
+                  <div className="space-y-2 pb-3">
+                    {steps.map((step) => (
+                      <p key={step.id} className="flex items-start gap-2 text-sm">
+                        <span aria-hidden="true" className="mt-0.5 shrink-0">
+                          {step.status === "done" ? (
+                            <CheckIcon />
+                          ) : step.status === "failed" ? (
+                            <CloseIcon />
+                          ) : (
+                            <span className="block size-2 animate-pulse rounded-full bg-accent motion-reduce:animate-none" />
+                          )}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="font-medium">{step.label}</span>
+                          <span className="ms-2 text-paper/75">
+                            {step.status === "done"
+                              ? t("collectors.stepDone")
+                              : step.status === "failed"
+                                ? t("collectors.stepFailed")
+                                : t("collectors.stepRunning")}
+                            {step.detail && ` · ${step.detail}`}
+                          </span>
+                        </span>
+                      </p>
+                    ))}
+                  </div>
+                </details>
+              )}
             </div>
             {error && (
               <p role="alert" className="rounded-xl border border-danger/40 p-3">
@@ -189,73 +237,111 @@ export function CollectorAssistantScreen() {
                 </button>
               </section>
             )}
-            {proposal && (
-              <ProposalCard
-                proposal={proposal}
-                onAccept={() => void accept()}
-                onDiscard={() =>
-                  void collectors
-                    .authorDiscard(proposal.id)
-                    .then(() => setProposal(null))
-                    .catch((reason: unknown) => setError(String(reason)))
-                }
-              />
-            )}
-            <div className="grid min-w-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-              <label className="sr-only" htmlFor="collector-url">
-                {t("collectors.assistantPageAddress")}
-              </label>
-              <input
-                id="collector-url"
-                type="url"
-                value={url ?? activeUrl ?? ""}
-                onChange={(event) => setUrl(event.target.value)}
-                placeholder={t("collectors.assistantPageAddress")}
-                className="min-h-11 w-full rounded-xl border border-hair bg-transparent px-3"
-              />
-              <label className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-hair px-3 sm:w-auto">
-                {t("collectors.attachOpenTab")}
-                <select
-                  aria-label={t("collectors.attachOpenTab")}
-                  className="min-w-0 flex-1 bg-paper"
-                  value=""
-                  onChange={(event) => {
-                    const id = event.target.value;
-                    if (id && !attached.includes(id)) {
-                      const next = [...attached, id];
-                      setAttached(next);
-                      void collectors
-                        .tabsAttach(chatId, next)
-                        .catch((reason: unknown) => setError(String(reason)));
-                    }
-                  }}
-                >
-                  <option value="">{t("collectors.chooseTab")}</option>
-                  {tabs.map((tab) => (
-                    <option key={tab.id} value={tab.id}>
-                      {tab.title ?? tab.host}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <textarea
-                aria-label={
-                  proposal ? t("collectors.askForChanges") : t("collectors.assistantPrompt")
-                }
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                rows={2}
-                className="min-h-24 w-full min-w-0 rounded-xl border border-hair bg-transparent p-3 sm:min-w-64 sm:flex-1"
-                placeholder={
-                  proposal ? t("collectors.askForChanges") : t("collectors.assistantPrompt")
-                }
-              />
-              <button
-                className="min-h-11 w-full rounded-xl bg-accent px-5 text-on-accent sm:w-auto"
-                onClick={() => void send()}
-              >
-                {proposal ? t("collectors.askForChanges") : t("collectors.send")}
-              </button>
+            {proposal && <ProposalCard proposal={proposal} />}
+            <div className="sticky bottom-0 z-10 mt-auto space-y-2 bg-ink py-2">
+              {proposal ? (
+                <>
+                  <div className="flex min-w-0 gap-2">
+                    <input
+                      aria-label={t("collectors.askForChanges")}
+                      value={message}
+                      onChange={(event) => setMessage(event.target.value)}
+                      className="min-h-11 min-w-0 flex-1 rounded-xl border border-hair bg-transparent px-3"
+                      placeholder={t("collectors.askForChanges")}
+                    />
+                    <button
+                      aria-label={t("collectors.send")}
+                      disabled={working}
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent disabled:opacity-50"
+                      onClick={() => void send()}
+                    >
+                      <ArrowIcon />
+                    </button>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      className="min-h-11 flex-1 rounded-full bg-accent px-4 font-medium text-on-accent"
+                      onClick={() => void accept()}
+                    >
+                      {t("collectors.accept")}
+                    </button>
+                    <button
+                      className="min-h-11 shrink-0 rounded-full border border-hair px-4"
+                      onClick={() =>
+                        void collectors
+                          .authorDiscard(proposal.id)
+                          .then(() => setProposal(null))
+                          .catch((reason: unknown) => setError(String(reason)))
+                      }
+                    >
+                      {t("collectors.discard")}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <details>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-paper/70">
+                      {t("collectors.assistant.addContext")}
+                    </summary>
+                    <div className="space-y-2 pb-2">
+                      <label className="sr-only" htmlFor="collector-url">
+                        {t("collectors.assistantPageAddress")}
+                      </label>
+                      <input
+                        id="collector-url"
+                        type="url"
+                        value={url ?? activeUrl ?? ""}
+                        onChange={(event) => setUrl(event.target.value)}
+                        placeholder={t("collectors.assistantPageAddress")}
+                        className="min-h-11 w-full rounded-xl border border-hair bg-transparent px-3"
+                      />
+                      <label className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-hair px-3">
+                        {t("collectors.attachOpenTab")}
+                        <select
+                          aria-label={t("collectors.attachOpenTab")}
+                          className="min-w-0 flex-1 bg-transparent"
+                          value=""
+                          onChange={(event) => {
+                            const id = event.target.value;
+                            if (id && !attached.includes(id)) {
+                              const next = [...attached, id];
+                              setAttached(next);
+                              void collectors
+                                .tabsAttach(chatId, next)
+                                .catch((reason: unknown) => setError(String(reason)));
+                            }
+                          }}
+                        >
+                          <option value="">{t("collectors.chooseTab")}</option>
+                          {tabs.map((tab) => (
+                            <option key={tab.id} value={tab.id}>
+                              {tab.title ?? tab.host}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  </details>
+                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+                    <textarea
+                      aria-label={t("collectors.assistantPrompt")}
+                      value={message}
+                      onChange={(event) => setMessage(event.target.value)}
+                      rows={2}
+                      className="min-h-24 w-full min-w-0 flex-1 rounded-xl border border-hair bg-transparent p-3"
+                      placeholder={t("collectors.assistantPrompt")}
+                    />
+                    <button
+                      disabled={working}
+                      className="min-h-11 w-full rounded-full bg-accent px-5 text-on-accent disabled:opacity-50 sm:w-auto"
+                      onClick={() => void send()}
+                    >
+                      {working ? t("collectors.assistant.working") : t("collectors.send")}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </>
         )}
@@ -263,15 +349,7 @@ export function CollectorAssistantScreen() {
     </Screen>
   );
 }
-function ProposalCard({
-  proposal,
-  onAccept,
-  onDiscard,
-}: {
-  proposal: Proposal;
-  onAccept: () => void;
-  onDiscard: () => void;
-}) {
+function ProposalCard({ proposal }: { proposal: Proposal }) {
   const t = useT();
   const [page, setPage] = useState<DashboardPage | null>(null);
   const [pageId, setPageId] = useState<string | undefined>();
@@ -325,16 +403,23 @@ function ProposalCard({
     >
       <h2 className="text-lg font-semibold">{proposal.collector.name}</h2>
       <p>{proposal.summary}</p>
-      <p className="text-sm">
-        {t("collectors.hostsToContact", { hosts: proposal.hosts.join(", ") })}
+      <p className="text-sm text-paper/75">
+        {t("collectors.proposal.readsLine", { hosts: proposal.hosts.join(", ") })}
       </p>
-      <p className="text-sm">
-        <strong className={proposal.test.ok ? "text-green-700" : "text-red-700"}>
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <span
+          className={`rounded-full border px-2.5 py-1 font-medium ${proposal.test.ok ? "border-good/40 text-good" : "border-danger/40 text-danger"}`}
+        >
           {proposal.test.ok ? t("collectors.testPass") : t("collectors.testFail")}
-        </strong>
-        {" · "}
-        {proposal.test.records} records · {proposal.test.requests} requests ·{" "}
-        {proposal.test.skipped} skipped {proposal.test.partial ? "· partial" : ""}
+        </span>
+        <span>
+          {t("collectors.proposal.testSummary", {
+            records: proposal.test.records,
+            requests: proposal.test.requests,
+            skipped: proposal.test.skipped,
+          })}
+        </span>
+        {proposal.test.partial && <span>{t("collectors.proposal.testPartial")}</span>}
       </p>
       {proposal.test.error && <p role="alert">{proposal.test.error}</p>}
       {proposal.warnings.map((warning) => (
@@ -343,31 +428,47 @@ function ProposalCard({
         </p>
       ))}
       {proposal.widgets.length > 0 && (
-        <section>
+        <div>
           <h3 className="font-semibold">{t("collectors.widgets")}</h3>
           <div className="mt-2 grid min-w-0 gap-3 sm:grid-cols-2">
             {proposal.widgets.map((widget) => (
-              <article key={widget.widgetId} className="min-w-0 rounded-xl border border-hair p-3">
+              <div key={widget.widgetId} className="min-w-0">
                 <h4 className="font-medium">{widget.name}</h4>
-                <p className="text-xs">
-                  {widget.status} · {widget.template}
-                </p>
-                <WidgetPreview widget={widget} />
-              </article>
+                <div className="flex items-center gap-3 text-xs text-paper/75">
+                  <StatusDot
+                    tone={
+                      widget.status === "ok"
+                        ? "good"
+                        : widget.status === "stale"
+                          ? "partial"
+                          : widget.status === "error"
+                            ? "broken"
+                            : "off"
+                    }
+                  >
+                    {t(widgetStatusKey(widget.status) ?? "collectors.statusOk")}
+                  </StatusDot>
+                  <span>{t(widgetTemplateKey(widget.template))}</span>
+                </div>
+                <WidgetPreview widget={widget} size="small" />
+              </div>
             ))}
           </div>
-        </section>
+        </div>
       )}
       {page && (
         <>
           <nav
+            role="tablist"
             aria-label={t("collectors.dashboardTabs")}
-            className="chip-row flex flex-nowrap gap-2 overflow-x-auto pb-1"
+            className="flex snap-x snap-mandatory flex-nowrap gap-5 overflow-x-auto border-b border-hair pb-0"
           >
             {page.pages.map((entry) => (
               <button
                 key={entry.id}
-                className={`min-h-11 rounded-full px-4 ${page.page.id === entry.id ? "bg-accent text-on-accent" : "border border-hair"}`}
+                role="tab"
+                aria-selected={page.page.id === entry.id}
+                className={`min-h-11 shrink-0 snap-start border-b-2 px-1 text-sm ${page.page.id === entry.id ? "border-accent font-medium text-paper" : "border-transparent text-paper/65"}`}
                 onClick={() => setPageId(entry.id)}
               >
                 {entry.title}
@@ -394,14 +495,6 @@ function ProposalCard({
       )}
       {error && <p role="alert">{error}</p>}
       {item && <ItemDetailView item={item} onClose={() => setItem(null)} />}
-      <div className="flex gap-2">
-        <button className="min-h-11 rounded-xl bg-accent px-4 text-on-accent" onClick={onAccept}>
-          {t("collectors.accept")}
-        </button>
-        <button className="min-h-11 rounded-xl border border-hair px-4" onClick={onDiscard}>
-          {t("collectors.discard")}
-        </button>
-      </div>
     </section>
   );
 }

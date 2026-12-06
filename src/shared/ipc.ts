@@ -218,6 +218,8 @@ export interface AppState {
   colorPicker: boolean;
   /** The technology detector on the fan. Off unless the user turned it on. */
   techDetector: boolean;
+  /** A button on the fan that opens Collectors. Off unless the user turned it on. */
+  collectorsButton: boolean;
   /** The bookmark button on the fan. On unless the user turned it off. */
   bookmarkButton: boolean;
   /** The fan buttons (`FanButtonKey`) the user hid. Settings is never one of them. */
@@ -769,6 +771,7 @@ export const library = {
   setBackButton: (enabled: boolean) => command("set_back_button", { enabled }),
   setColorPicker: (enabled: boolean) => command("set_color_picker", { enabled }),
   setTechDetector: (enabled: boolean) => command("set_tech_detector", { enabled }),
+  setCollectorsButton: (enabled: boolean) => command("set_collectors_button", { enabled }),
   setBookmarkButton: (enabled: boolean) => command("set_bookmark_button", { enabled }),
   setFanButtonHidden: (button: FanButtonKey, hidden: boolean) =>
     command("set_fan_button_hidden", { button, hidden }),

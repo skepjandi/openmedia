@@ -19,6 +19,57 @@ export function relativeTime(timestamp: number | null, now = Date.now()): string
           : [Math.round(magnitude / 86400), "d"];
   return delta >= 0 ? `in ${value}${unit}` : `${value}${unit} ago`;
 }
+export function relativeTimeLabel(timestamp: number, locale: string, now = Date.now()): string {
+  const delta = Math.round((timestamp * 1000 - now) / 1000);
+  const magnitude = Math.abs(delta);
+  const [divisor, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    magnitude < 60
+      ? [1, "second"]
+      : magnitude < 3600
+        ? [60, "minute"]
+        : magnitude < 86400
+          ? [3600, "hour"]
+          : [86400, "day"];
+  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+    Math.round(delta / divisor),
+    unit,
+  );
+}
+
+export function groupEventsByDay<T extends { at: number }>(
+  events: T[],
+): { key: string; at: number; events: T[] }[] {
+  const groups = new Map<string, { key: string; at: number; events: T[] }>();
+  for (const event of events) {
+    const date = new Date(event.at * 1000);
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    const group = groups.get(key);
+    if (group) group.events.push(event);
+    else groups.set(key, { key, at: event.at, events: [event] });
+  }
+  return [...groups.values()];
+}
+
+export function widgetTemplateKey(
+  template: "stat" | "spark" | "metrics" | "list" | "watchlist",
+): `collectors.widget.template.${"stat" | "spark" | "metrics" | "list" | "watchlist"}` {
+  return `collectors.widget.template.${template}`;
+}
+export function widgetDescriptionKey(
+  template: "stat" | "spark" | "metrics" | "list" | "watchlist",
+): `collectors.widget.description.${"stat" | "spark" | "metrics" | "list" | "watchlist"}` {
+  return `collectors.widget.description.${template}`;
+}
+export function libraryOriginKey(
+  origin: "official" | "community" | "local",
+): `collectors.library.origin.${"official" | "community" | "local"}` {
+  return `collectors.library.origin.${origin}`;
+}
+export function widgetStatusKey(
+  status: "ok" | "stale" | "off" | "error" | "empty",
+): `collectors.widget.status.${"stale" | "off" | "error" | "empty"}` | null {
+  return status === "ok" ? null : `collectors.widget.status.${status}`;
+}
 export function sparklinePath(values: number[], width = 100, height = 32): string {
   if (!values.length) return "";
   const min = Math.min(...values),
@@ -39,9 +90,45 @@ export function safeHttpUrl(value: string): string | null {
     return null;
   }
 }
-export function signedDelta(text: string, tone: "good" | "bad" | "neutral"): string {
-  if (/^[+\-−]/.test(text.trimStart()) || tone === "neutral") return text;
-  return `${tone === "good" ? "+" : "−"}${text}`;
+/** The delta as Rust formatted it. The sign is the value's own; tone only says whether it is good news. */
+export function signedDelta(text: string): string {
+  return text;
+}
+export function statValueClass(value: string): string {
+  if (value.length > 12) return "text-lg";
+  if (value.length > 8) return "text-xl";
+  return "text-2xl";
+}
+export function statDeltaParts(text: string): { change: string; amount: string | null } {
+  const match = text.match(/([+\-−]?\d+(?:[.,]\d+)?%)/);
+  if (!match) return { change: text, amount: null };
+  const amount = text.replace(match[0], "").replace(/[()]/g, "").trim();
+  return { change: match[0], amount: amount || null };
+}
+export function chartTicks(min: number, max: number): number[] {
+  const range = max - min;
+  return [max, max - range / 2, min];
+}
+
+export function scaleChartPoints(
+  points: [number, number][],
+  width: number,
+  height: number,
+  minValue: number,
+  maxValue: number,
+  minTime: number,
+  maxTime: number,
+): { at: number; value: number; x: number; y: number }[] {
+  if (!points.length) return [];
+  return points.map(([at, value], index) => ({
+    at,
+    value,
+    x:
+      maxTime === minTime
+        ? (index * width) / Math.max(points.length - 1, 1)
+        : ((at - minTime) / (maxTime - minTime)) * width,
+    y: height - ((value - minValue) / (maxValue - minValue || 1)) * height,
+  }));
 }
 export function panelSpan(span: number, narrow: boolean): number {
   return narrow ? 12 : Math.max(1, Math.min(12, span));
