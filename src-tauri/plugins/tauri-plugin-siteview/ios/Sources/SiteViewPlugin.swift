@@ -6,6 +6,7 @@ import Tauri
 import UIKit
 import UserNotifications
 import WebKit
+import WidgetKit
 
 private let bridgeHandlerName = "openmedia"
 /// A page is shown only once it has painted: until then the backdrop shows, never the blank white
@@ -827,10 +828,15 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
     do {
       try Data(args.json.utf8).write(to: container.appendingPathComponent("collectors-widget.json"), options: .atomic)
+      WidgetCenter.shared.reloadAllTimelines()
       invoke.resolve()
     } catch {
       invoke.reject("could not save widget data")
     }
+  }
+
+  @objc public func pinCollectorWidget(_ invoke: Invoke) throws {
+    invoke.reject("unsupported")
   }
 
   /// Creates the session's view, shows it, and keeps every other session alive but hidden. The

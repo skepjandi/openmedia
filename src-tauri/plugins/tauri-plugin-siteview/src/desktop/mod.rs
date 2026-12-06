@@ -1793,6 +1793,9 @@ impl<R: Runtime> Siteview<R> {
     pub fn share(&self, _request: ShareRequest) -> Result<()> {
         Err(Error::DesktopUnsupported("sharing"))
     }
+    pub fn pin_collector_widget(&self, _collector_id: String, _widget_id: String) -> Result<()> {
+        Err(Error::Unsupported)
+    }
 
     /// Erases one site's cookies, storage and cache from the active page's data store, then
     /// reloads the page. Rust-only: no webview can call it. Where the system web view cannot

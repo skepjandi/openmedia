@@ -2,7 +2,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white"
+    android:background="@color/widget_background"
     android:orientation="vertical"
     android:padding="12dp">
     <TextView
@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="#555555"
+        android:textColor="@color/widget_secondary"
         android:textSize="12sp" />
     <TextView
         android:id="@+id/widget_value"
@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="4"
-        android:textColor="#171717"
+        android:textColor="@color/widget_primary"
         android:textSize="22sp"
         android:textStyle="bold" />
     <ImageView
@@ -34,6 +34,6 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="#666666"
+        android:textColor="@color/widget_secondary"
         android:textSize="11sp" />
 </LinearLayout>

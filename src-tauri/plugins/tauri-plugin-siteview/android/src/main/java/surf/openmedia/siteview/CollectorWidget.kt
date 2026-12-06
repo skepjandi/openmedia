@@ -8,252 +8,145 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Color
+import android.view.View
 import android.widget.RemoteViews
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.Worker
-import androidx.work.WorkerParameters
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import java.util.concurrent.TimeUnit
 
-internal data class WidgetBinding(val collectorId: String, val fields: List<String>, val template: String)
+internal data class WidgetChoice(val collectorId: String, val widgetId: String)
+internal data class SnapshotWidget(val collectorId: String, val collectorName: String, val widgetId: String, val name: String, val template: String, val status: String, val updatedAt: Long?, val headline: JSONObject?, val spark: List<Double>, val tiles: List<JSONObject>, val rows: List<JSONObject>)
+internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List<SnapshotWidget>) {
+    fun select(choice: WidgetChoice?): SnapshotWidget? {
+        val selected = choice ?: default ?: return null
+        return widgets.firstOrNull { it.collectorId == selected.collectorId && it.widgetId == selected.widgetId }
+    }
+    companion object {
+        fun parse(json: String): WidgetSnapshot {
+            val root = JSONObject(json)
+            require(root.getInt("schema") == 2)
+            val defaultJson = root.optJSONObject("default")
+            val default = defaultJson?.let { WidgetChoice(it.getString("collectorId"), it.getString("widgetId")) }
+            val widgets = root.getJSONArray("widgets").let { array -> (0 until array.length()).map { index ->
+                val item = array.getJSONObject(index)
+                fun objects(name: String) = item.optJSONArray(name)?.let { values -> (0 until values.length()).mapNotNull(values::optJSONObject) }.orEmpty()
+                val spark = item.optJSONArray("spark")?.let { values -> (0 until values.length()).mapNotNull { values.optDouble(it).takeUnless(Double::isNaN) } }.orEmpty()
+                SnapshotWidget(item.getString("collectorId"), item.getString("collectorName"), item.getString("widgetId"), item.getString("name"), item.getString("template"), item.getString("status"), item.optLong("updatedAt").takeIf { !item.isNull("updatedAt") }, item.optJSONObject("headline"), spark, objects("tiles"), objects("rows"))
+            } }
+            return WidgetSnapshot(default, widgets)
+        }
+    }
+}
 
 class CollectorWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { render(context, manager, it) }
-        schedule(context)
-    }
-
-    override fun onEnabled(context: Context) = schedule(context)
-    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val preferences = context.getSharedPreferences("collector-widgets", Context.MODE_PRIVATE)
-        val editor = preferences.edit()
-        appWidgetIds.forEach { id ->
-            editor.remove("$id.collector")
-            editor.remove("$id.fields")
-            editor.remove("$id.template")
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_PINNED) {
+            val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val collector = prefs.getString("pending.collector", null)
+            val widget = prefs.getString("pending.widget", null)
+            if (id != AppWidgetManager.INVALID_APPWIDGET_ID && collector != null && widget != null) {
+                prefs.edit().putString("$id.collector", collector).putString("$id.widget", widget)
+                    .remove("pending.collector").remove("pending.widget").apply()
+                render(context, AppWidgetManager.getInstance(context), id)
+            }
+            return
         }
+        super.onReceive(context, intent)
+    }
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) { ids.forEach { render(context, manager, it) } }
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        val editor = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        appWidgetIds.forEach { editor.remove("$it.collector").remove("$it.widget") }
         editor.apply()
     }
 
-
-    override fun onDisabled(context: Context) {
-        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
-    }
-
     companion object {
-        const val WORK_NAME = "collector-widget-refresh"
-
-        fun schedule(context: Context) {
-            val request = PeriodicWorkRequestBuilder<CollectorRefreshWorker>(15, TimeUnit.MINUTES).build()
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
-        }
-
+        private const val PREFS = "collector-widgets"
+        private const val ACTION_PINNED = "surf.openmedia.siteview.PIN_WIDGET"
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, CollectorWidgetProvider::class.java))
-            ids.forEach { render(context, manager, it) }
+            manager.getAppWidgetIds(ComponentName(context, CollectorWidgetProvider::class.java)).forEach { render(context, manager, it) }
         }
-
-        internal fun binding(context: Context, id: Int): WidgetBinding? {
-            val prefs = context.getSharedPreferences("collector-widgets", Context.MODE_PRIVATE)
-            val collector = prefs.getString("$id.collector", null) ?: return null
-            val fields = prefs.getString("$id.fields", null)?.split(',')?.filter(String::isNotBlank).orEmpty()
-            val template = prefs.getString("$id.template", "value") ?: "value"
-            return WidgetBinding(collector, fields, template)
-        }
-
-        private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
-            val views = RemoteViews(context.packageName, R.layout.collector_widget)
-            val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            if (open != null) {
-                views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, widgetId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        private fun render(context: Context, manager: AppWidgetManager, id: Int) {
+            val options = manager.getAppWidgetOptions(id)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            val layout = if (width >= 250 && height >= 180) R.layout.collector_widget_large else if (width >= 180) R.layout.collector_widget_medium else R.layout.collector_widget
+            val views = RemoteViews(context.packageName, layout)
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { intent ->
+                views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             }
-            val binding = binding(context, widgetId)
-            val snapshot = runCatching { JSONObject(File(context.filesDir, SNAPSHOT_FILE).readText()) }.getOrNull()
-            val collector = binding?.let { findCollector(snapshot, it.collectorId) }
-            if (binding == null || collector == null || !collector.optBoolean("enabled") || !collector.optBoolean("available", true)) {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val choice = prefs.getString("$id.collector", null)?.let { WidgetChoice(it, prefs.getString("$id.widget", "") ?: "") }
+            val snapshot = runCatching { WidgetSnapshot.parse(File(context.filesDir, SNAPSHOT_FILE).readText()) }.getOrNull()
+            val widget = snapshot?.select(choice)
+            if (widget == null) {
                 views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title))
                 views.setTextViewText(R.id.widget_value, context.getString(R.string.widget_open_app))
                 views.setTextViewText(R.id.widget_detail, "")
-                views.setViewVisibility(R.id.widget_chart, android.view.View.GONE)
-                views.setViewVisibility(R.id.widget_value, android.view.View.VISIBLE)
+                views.setViewVisibility(R.id.widget_chart, View.GONE)
             } else {
-                val fields = collector.optJSONArray("fields") ?: JSONArray()
-                views.setTextViewText(R.id.widget_title, collector.optString("name"))
-                val selected = ArrayList<JSONObject>()
-                for (fieldIndex in 0 until fields.length()) {
-                    val field = fields.optJSONObject(fieldIndex) ?: continue
-                    if (field.optString("name") in binding.fields) selected.add(field)
+                views.setTextViewText(R.id.widget_title, widget.name)
+                val age = widget.updatedAt?.let { age(context, it) }.orEmpty()
+                val status = when (widget.status) {
+                    "ok" -> ""
+                    "stale" -> context.getString(R.string.widget_stale)
+                    "off" -> context.getString(R.string.widget_off)
+                    "error" -> context.getString(R.string.widget_error)
+                    else -> context.getString(R.string.widget_empty)
                 }
-                if (selected.isEmpty() || selected.any { it.isNull("latest") }) {
-                    views.setTextViewText(R.id.widget_value, context.getString(R.string.widget_open_app))
-                    views.setTextViewText(R.id.widget_detail, "")
-                    views.setViewVisibility(R.id.widget_chart, android.view.View.GONE)
-                    views.setViewVisibility(R.id.widget_value, android.view.View.VISIBLE)
-                } else if (binding.template == "list") {
-                    val rows = selected.joinToString("\n") { "${it.optString("label")}: ${display(it)}" }
-                    views.setTextViewText(R.id.widget_value, rows)
-                    views.setViewVisibility(R.id.widget_value, android.view.View.VISIBLE)
-                    views.setViewVisibility(R.id.widget_chart, android.view.View.GONE)
-                    views.setTextViewText(R.id.widget_detail, ageText(context, selected.first().getJSONObject("latest").optLong("at")))
-                } else {
-                    val field = selected.first()
-                    views.setTextViewText(R.id.widget_value, display(field))
-                    views.setTextViewText(R.id.widget_detail, ageText(context, field.getJSONObject("latest").optLong("at")))
-                    views.setViewVisibility(R.id.widget_value, android.view.View.VISIBLE)
-                    if (binding.template == "sparkline") {
-                        views.setImageViewBitmap(R.id.widget_chart, sparkline(field.optJSONArray("history") ?: JSONArray()))
-                        views.setViewVisibility(R.id.widget_chart, android.view.View.VISIBLE)
-                    } else views.setViewVisibility(R.id.widget_chart, android.view.View.GONE)
+                views.setTextViewText(R.id.widget_detail, listOf(status, age).filter(String::isNotEmpty).joinToString(" · "))
+                when (widget.status) {
+                    "empty" -> views.setTextViewText(R.id.widget_value, context.getString(R.string.widget_empty))
+                    "off" -> views.setTextViewText(R.id.widget_value, context.getString(R.string.widget_off))
+                    "error" -> views.setTextViewText(R.id.widget_value, context.getString(R.string.widget_error))
+                    else -> when (widget.template) {
+                        "metrics" -> views.setTextViewText(R.id.widget_value, widget.tiles.take(4).joinToString("   ·   ") { "${it.optString("label")}: ${it.optString("value")}${delta(it)}" })
+                        "list", "watchlist" -> views.setTextViewText(R.id.widget_value, widget.rows.take(5).joinToString("\n") { "${it.optString("title")}: ${it.optString("value")}${delta(it)}" }.ifEmpty { context.getString(R.string.widget_empty) })
+                        else -> {
+                            val headline = widget.headline
+                            views.setTextViewText(R.id.widget_value, headline?.let { "${it.optString("value")} ${it.optString("unit").takeUnless(String::isBlank).orEmpty()}${delta(it)}" } ?: context.getString(R.string.widget_open_app))
+                        }
+                    }
                 }
+                if (widget.template == "spark" && widget.spark.size > 1) {
+                    views.setImageViewBitmap(R.id.widget_chart, sparkline(widget.spark))
+                    views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
+                } else views.setViewVisibility(R.id.widget_chart, View.GONE)
             }
-            manager.updateAppWidget(widgetId, views)
+            val tone = widget?.headline?.optJSONObject("delta")?.optString("tone")
+                ?: widget?.tiles?.firstOrNull()?.optJSONObject("delta")?.optString("tone")
+                ?: widget?.rows?.firstOrNull()?.optJSONObject("delta")?.optString("tone")
+            views.setTextColor(R.id.widget_value, when (tone) {
+                "good" -> Color.rgb(35, 125, 72)
+                "bad" -> Color.rgb(184, 55, 48)
+                else -> Color.rgb(70, 100, 130)
+            })
+            manager.updateAppWidget(id, views)
         }
-
-        private fun findCollector(snapshot: JSONObject?, id: String): JSONObject? {
-            val list = snapshot?.optJSONArray("collectors") ?: return null
-            for (index in 0 until list.length()) {
-                val collector = list.optJSONObject(index) ?: continue
-                if (collector.optString("id") == id) return collector
-            }
-            return null
+        private fun delta(json: JSONObject): String = json.optJSONObject("delta")?.optString("text")?.takeIf(String::isNotBlank)?.let { " ($it)" }.orEmpty()
+        internal fun statusText(status: String): String = when (status) { "ok" -> ""; "stale" -> "Stale"; "off" -> "Off"; "error" -> "Error"; else -> "No data" }
+        private fun age(context: Context, timestamp: Long): String {
+            val hours = ((System.currentTimeMillis() / 1000 - timestamp).coerceAtLeast(0) / 3600)
+            return if (hours == 0L) context.getString(R.string.widget_just_now) else context.getString(R.string.widget_age_hours, hours)
         }
-
-        private fun display(field: JSONObject): String {
-            val latest = field.optJSONObject("latest") ?: return ""
-            val value = latest.get("value").toString()
-            return listOf(value, field.optString("unit").takeIf(String::isNotBlank)).filterNotNull().joinToString(" ")
-        }
-
-        private fun ageText(context: Context, at: Long): String {
-            val minutes = ((System.currentTimeMillis() / 1000 - at).coerceAtLeast(0) / 60)
-            return if (minutes < 1) context.getString(R.string.widget_just_now) else context.getString(R.string.widget_age_minutes, minutes)
-        }
-
-        private fun sparkline(history: JSONArray): Bitmap {
-            val bitmap = Bitmap.createBitmap(300, 60, Bitmap.Config.ARGB_8888)
-            if (history.length() < 2) return bitmap
-            val values = (0 until history.length()).mapNotNull { history.optJSONObject(it)?.opt("value") as? Number }.map(Number::toFloat)
-            if (values.size < 2) return bitmap
-            val low = values.minOrNull() ?: return bitmap
+        private fun sparkline(values: List<Double>): Bitmap {
+            val bitmap = Bitmap.createBitmap(300, 70, Bitmap.Config.ARGB_8888)
+            val low = values.minOrNull() ?: 0.0
             val span = (values.maxOrNull() ?: low) - low
             val path = Path()
             values.forEachIndexed { index, value ->
                 val x = index * 300f / (values.size - 1)
-                val y = 55f - if (span == 0f) 25f else (value - low) * 50f / span
+                val y = 64f - if (span == 0.0) 32f else ((value - low) / span * 58).toFloat()
                 if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             Canvas(bitmap).drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(45, 130, 210); strokeWidth = 4f; style = Paint.Style.STROKE })
             return bitmap
         }
     }
-}
-
-class CollectorRefreshWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
-    override fun doWork(): Result = runCatching {
-        synchronized(SNAPSHOT_LOCK) {
-            val file = File(applicationContext.filesDir, SNAPSHOT_FILE)
-            val snapshot = JSONObject(file.readText())
-            val collectors = snapshot.getJSONArray("collectors")
-            val widgetManager = AppWidgetManager.getInstance(applicationContext)
-            val widgetIds = widgetManager.getAppWidgetIds(ComponentName(applicationContext, CollectorWidgetProvider::class.java))
-            val boundIds = buildSet {
-                for (id in widgetIds) CollectorWidgetProvider.binding(applicationContext, id)?.collectorId?.let(::add)
-            }
-            for (index in 0 until collectors.length()) {
-                val collector = collectors.getJSONObject(index)
-                if (collector.optString("id") !in boundIds || !collector.optBoolean("enabled")) continue
-                val source = collector.optJSONObject("source") ?: continue
-                if (source.optString("kind") != "http") continue
-                val body = fetch(source.getString("url"))
-                val extracts = collector.optJSONArray("extract") ?: continue
-                val fields = collector.optJSONArray("fields") ?: continue
-                val updates = ArrayList<Pair<String, Any>>()
-                for (extractIndex in 0 until extracts.length()) {
-                    val extract = extracts.getJSONObject(extractIndex)
-                    val value = WidgetExtraction.extract(body, extract.getJSONObject("from"), extract.getJSONObject("parse"))
-                    updates.add(extract.getString("name") to value)
-                }
-                val at = System.currentTimeMillis() / 1000
-                for ((name, value) in updates) {
-                    var field: JSONObject? = null
-                    for (fieldIndex in 0 until fields.length()) {
-                        val candidate = fields.optJSONObject(fieldIndex) ?: continue
-                        if (candidate.optString("name") == name) {
-                            field = candidate
-                            break
-                        }
-                    }
-                    val target = field ?: continue
-                    val latest = JSONObject().put("field", name).put("at", at).put("value", value)
-                    target.put("latest", latest)
-                    val history = target.optJSONArray("history") ?: JSONArray()
-                    history.put(JSONObject().put("at", at).put("value", value))
-                    while (history.length() > 30) history.remove(0)
-                    target.put("history", history)
-                }
-            }
-            snapshot.put("generatedAt", System.currentTimeMillis() / 1000)
-            val temp = File(file.parentFile, "$SNAPSHOT_FILE.tmp")
-            temp.writeText(snapshot.toString())
-            check(temp.renameTo(file)) { "snapshot replace failed" }
-        }
-        CollectorWidgetProvider.refresh(applicationContext)
-    }.fold({ Result.success() }, { Result.retry() })
-
-    private fun fetch(initialUrl: String): String {
-        var url = URL(initialUrl)
-        require(url.protocol == "https")
-        repeat(4) { redirects ->
-            val connection = (url.openConnection() as HttpURLConnection).apply {
-                instanceFollowRedirects = false
-                requestMethod = "GET"
-                connectTimeout = 15_000
-                readTimeout = 15_000
-                setRequestProperty("Accept", "application/json, text/plain;q=0.9, */*;q=0.1")
-                setRequestProperty("User-Agent", "OpenMedia")
-            }
-            try {
-                val status = connection.responseCode
-                if (status in 300..399) {
-                    require(redirects < 3) { "too many redirects" }
-                    url = URL(url, connection.getHeaderField("Location"))
-                    require(url.protocol == "https") { "redirect must remain HTTPS" }
-                    return@repeat
-                }
-                require(status in 200..299) { "HTTP $status" }
-                require(connection.contentLengthLong <= 1L shl 20 || connection.contentLengthLong < 0)
-                val bytes = connection.inputStream.use { input ->
-                    val output = java.io.ByteArrayOutputStream()
-                    val buffer = ByteArray(8192)
-                    var total = 0
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        require(total <= 1 shl 20) { "response too large" }
-                        output.write(buffer, 0, count)
-                    }
-                    output.toByteArray()
-                }
-                return bytes.toString(Charsets.UTF_8)
-            } finally {
-                connection.disconnect()
-            }
-        }
-        error("too many redirects")
-    }
-
-    companion object { private val SNAPSHOT_LOCK = Any() }
 }
 
 internal const val SNAPSHOT_FILE = "collectors-widget.json"
