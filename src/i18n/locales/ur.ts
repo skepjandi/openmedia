@@ -688,6 +688,12 @@ export const ur: Messages = {
 
   "shareRecipe.linkNote": "اپنی کوئی ریسپی GitHub کے ذریعے سب کو بھیجیں",
   "shareRecipe.link": "ریسپی شیئر کریں",
+  "shareCollector.link": "ڈیٹا جمع کرنے والا شیئر کریں",
+  "shareCollector.linkNote": "GitHub کے ذریعے اپنا کوئی ڈیٹا جمع کرنے والا سب کو بھیجیں",
+  "shareCollector.title": "اپنا ڈیٹا جمع کرنے والا سب کے ساتھ شیئر کریں",
+  "shareCollector.none": "آپ کے اپنے کوئی ڈیٹا جمع کرنے والا ابھی نہیں ہیں۔",
+  "shareCollector.pick": "آپ کا ڈیٹا جمع کرنے والا",
+  "shareCollector.definition": "جو بھیجا جائے گا",
   "share.none": "آپ کی اپنی کوئی ریسپی ابھی نہیں ہے۔",
   "share.github.title": "اپنا نسخہ سب کے ساتھ شیئر کریں",
   "share.github.recipe": "آپ کا نسخہ",

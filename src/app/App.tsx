@@ -50,6 +50,7 @@ const loadCollectorLibrary = () => import("../features/collectors/CollectorLibra
 const loadCollectorAssistant = () => import("../features/collectors/CollectorAssistantScreen");
 const loadCollectorWidgets = () => import("../features/collectors/WidgetsScreen");
 const loadShareRecipe = () => import("../features/library/ShareRecipeScreen");
+const loadShareCollector = () => import("../features/collectors/ShareCollectorScreen");
 const loadVideoControls = () => import("../features/settings/VideoControlsScreen");
 const loadDarkMode = () => import("../features/settings/DarkModeScreen");
 const loadSiteVideoControls = () => import("../features/settings/SiteVideoControlsScreen");
@@ -85,6 +86,9 @@ const IncognitoMoreFavoritesScreen = lazy(() =>
 );
 const LibraryScreen = lazy(() =>
   loadLibrary().then((module) => ({ default: module.LibraryScreen })),
+);
+const ShareCollectorScreen = lazy(() =>
+  loadShareCollector().then((module) => ({ default: module.ShareCollectorScreen })),
 );
 const ShareRecipeScreen = lazy(() =>
   loadShareRecipe().then((module) => ({ default: module.ShareRecipeScreen })),
@@ -274,6 +278,7 @@ export function App() {
       <Suspense fallback={null}>{sheet === "passwords" && <PasswordsScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "library" && <LibraryScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "share-recipe" && <ShareRecipeScreen />}</Suspense>
+      <Suspense fallback={null}>{sheet === "share-collector" && <ShareCollectorScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "video-controls" && <VideoControlsScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "dark-mode" && <DarkModeScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "site-video" && <SiteVideoControlsScreen />}</Suspense>

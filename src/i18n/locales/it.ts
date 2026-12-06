@@ -700,6 +700,12 @@ export const it: Messages = {
 
   "shareRecipe.linkNote": "Invia una delle tue ricette a tutti usando GitHub",
   "shareRecipe.link": "Condividi una ricetta",
+  "shareCollector.link": "Condividi un raccoglitore",
+  "shareCollector.linkNote": "Invia a tutti uno dei tuoi raccoglitori, tramite GitHub",
+  "shareCollector.title": "Condividi il tuo raccoglitore con tutti",
+  "shareCollector.none": "Non hai ancora raccoglitori tuoi.",
+  "shareCollector.pick": "Il tuo raccoglitore",
+  "shareCollector.definition": "Cosa verrà inviato",
   "share.none": "Non hai ancora ricette tue.",
   "share.github.title": "Condividi la tua ricetta con tutti",
   "share.github.recipe": "La tua ricetta",

@@ -668,6 +668,12 @@ export const ar: Messages = {
 
   "shareRecipe.linkNote": "أرسل إحدى وصفاتك إلى الجميع عبر GitHub",
   "shareRecipe.link": "شارك وصفة",
+  "shareCollector.link": "شارك جامع بيانات",
+  "shareCollector.linkNote": "أرسل أحد جامعي بياناتك إلى الجميع عبر GitHub",
+  "shareCollector.title": "شارك جامع بياناتك مع الجميع",
+  "shareCollector.none": "ليس لديك جامعو بيانات خاصون بك بعد.",
+  "shareCollector.pick": "جامع بياناتك",
+  "shareCollector.definition": "ما سيتم إرساله",
   "share.none": "ليست لديك وصفات خاصة بعد.",
   "share.github.title": "شارك وصفتك مع الجميع",
   "share.github.recipe": "وصفتك",

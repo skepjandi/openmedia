@@ -698,6 +698,12 @@ export const pt: Messages = {
 
   "shareRecipe.linkNote": "Envie uma das suas receitas para todos usando o GitHub",
   "shareRecipe.link": "Compartilhar uma receita",
+  "shareCollector.link": "Partilhar um coletor",
+  "shareCollector.linkNote": "Envie um dos seus coletores a todos, através do GitHub",
+  "shareCollector.title": "Partilhe o seu coletor com todos",
+  "shareCollector.none": "Ainda não tem coletores próprios.",
+  "shareCollector.pick": "O seu coletor",
+  "shareCollector.definition": "O que será enviado",
   "share.none": "Você ainda não tem receitas próprias.",
   "share.github.title": "Compartilhe sua receita com todos",
   "share.github.recipe": "Sua receita",

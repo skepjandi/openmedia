@@ -640,6 +640,12 @@ export const zhHans: Messages = {
 
   "shareRecipe.linkNote": "通过 GitHub 把你的一个配方发给所有人",
   "shareRecipe.link": "分享配方",
+  "shareCollector.link": "分享采集器",
+  "shareCollector.linkNote": "通过 GitHub 把你的一个采集器发送给所有人",
+  "shareCollector.title": "与所有人分享你的采集器",
+  "shareCollector.none": "你还没有自己的采集器。",
+  "shareCollector.pick": "你的采集器",
+  "shareCollector.definition": "将发送的内容",
   "share.none": "你还没有自己的配方。",
   "share.github.title": "与大家分享你的配方",
   "share.github.recipe": "你的配方",

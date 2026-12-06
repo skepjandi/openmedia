@@ -29,11 +29,8 @@ import { VideoControlsLink } from "./VideoControlsScreen";
 import { AiSection } from "./AiSection";
 import { BookmarkSection } from "./BookmarkSection";
 import { FavoritesSection } from "./FavoritesSection";
+import { RecipeGroup, CollectorGroup } from "./SitesGroups";
 import { IncognitoFavoritesSection, IncognitoRecipesLink } from "./IncognitoSections";
-import { LibraryLinks } from "../library/Links";
-import { RecipesLink } from "./RecipesScreen";
-import { CollectorsLink, CollectorWidgetsLink } from "../collectors/CollectorsLink";
-import { CollectorLibraryLink } from "../collectors/CollectorLibraryLink";
 import { Switch } from "./Switch";
 import { ReportIssueSection } from "./ReportIssueSection";
 import { UpdatesSection } from "./UpdatesSection";
@@ -165,11 +162,8 @@ function CategoryPanel({
         <>
           <FavoritesSection />
           <BookmarkSection />
-          <RecipesLink />
-          <CollectorLibraryLink />
-          <CollectorsLink />
-          <CollectorWidgetsLink />
-          <LibraryLinks />
+          <RecipeGroup />
+          <CollectorGroup />
         </>
       );
     case "incognito":

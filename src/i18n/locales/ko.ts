@@ -682,6 +682,12 @@ export const ko: Messages = {
 
   "shareRecipe.linkNote": "내 레시피 하나를 GitHub로 모두에게 보내세요",
   "shareRecipe.link": "레시피 공유하기",
+  "shareCollector.link": "수집기 공유",
+  "shareCollector.linkNote": "GitHub를 통해 내 수집기 하나를 모두에게 보냅니다",
+  "shareCollector.title": "내 수집기를 모두와 공유",
+  "shareCollector.none": "아직 직접 만든 수집기가 없습니다.",
+  "shareCollector.pick": "내 수집기",
+  "shareCollector.definition": "전송될 내용",
   "share.none": "아직 직접 만든 레시피가 없습니다.",
   "share.github.title": "모두에게 레시피 공유하기",
   "share.github.recipe": "내 레시피",

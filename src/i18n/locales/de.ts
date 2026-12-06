@@ -696,6 +696,12 @@ export const de: Messages = {
 
   "shareRecipe.linkNote": "Schicke eines deiner Rezepte über GitHub an alle",
   "shareRecipe.link": "Ein Rezept teilen",
+  "shareCollector.link": "Einen Sammler teilen",
+  "shareCollector.linkNote": "Sende einen deiner Sammler über GitHub an alle",
+  "shareCollector.title": "Teile deinen Sammler mit allen",
+  "shareCollector.none": "Du hast noch keine eigenen Sammler.",
+  "shareCollector.pick": "Dein Sammler",
+  "shareCollector.definition": "Das wird gesendet",
   "share.none": "Du hast noch keine eigenen Rezepte.",
   "share.github.title": "Teile dein Rezept mit allen",
   "share.github.recipe": "Dein Rezept",

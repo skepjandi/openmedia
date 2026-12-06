@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(settings): recipes and collectors grouped, and a page to share a collector
+
+**Area:** `feat(settings)`
+
+**Change:** Settings → Sites, recipes and collectors now shows two cards: *Recipes* (Recipes, Recipe library, Share a recipe) and *Collectors* (Collectors, Collector library, Widgets, Share a collector). The new *Share a collector* page lists your own collectors, previews the exact definition, and sends it through the same GitHub flow as a recipe; readings and history are never part of it. The share progress, account and thanks steps are shared between both pages (`ShareParts.tsx`).
+
+**Verified:** `ts:check`, `lint`, `format:check`, Vitest for the sheet store, i18n and library. **Not verified:** on an iOS, Android or desktop device.
+
 ### fix(pages): the back swipe uncovers the page Back goes to, never the site
 
 **Area:** `fix(pages)`

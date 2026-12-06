@@ -16,7 +16,7 @@ import { Switch } from "./Switch";
 import { ImportedNotice } from "../library/Links";
 import { ProtectOptions } from "./ProtectOptions";
 import { RecipeDetails } from "./RecipeDetails";
-import { Group, GroupLabel, quietButton } from "./ui";
+import { Group, GroupLabel, LinkRow, quietButton } from "./ui";
 
 const GROUPS: { group: OptionGroup; title: MessageKey }[] = [
   { group: "annoyance", title: "recipes.annoyances" },
@@ -31,29 +31,14 @@ export function RecipesLink() {
   const total = sites.reduce((sum, site) => sum + site.options.length, 0);
   const hidden = sites.reduce((sum, site) => sum + site.options.filter(isActive).length, 0);
 
-  return (
-    <Group>
-      <button
-        type="button"
-        onClick={() => openSheet("recipes")}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-start active:bg-paper/[0.05]"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-medium">{t("recipes.title")}</span>
-          {total > 0 && (
-            <span className="block text-sm text-paper/55">
-              {hidden === 0
-                ? t("recipes.nothingHidden")
-                : t("recipes.hiddenCount", { count: hidden, total })}
-            </span>
-          )}
-        </span>
-        <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
-          <ForwardIcon />
-        </span>
-      </button>
-    </Group>
-  );
+  const note =
+    total === 0
+      ? undefined
+      : hidden === 0
+        ? t("recipes.nothingHidden")
+        : t("recipes.hiddenCount", { count: hidden, total });
+
+  return <LinkRow title={t("recipes.title")} note={note} onClick={() => openSheet("recipes")} />;
 }
 
 /** Ready-made tweaks for popular sites, on a page of their own. */

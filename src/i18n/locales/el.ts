@@ -704,6 +704,12 @@ export const el: Messages = {
 
   "shareRecipe.linkNote": "Στείλτε μία από τις συνταγές σας σε όλους μέσω GitHub",
   "shareRecipe.link": "Μοιραστείτε μια συνταγή",
+  "shareCollector.link": "Κοινοποίηση συλλέκτη",
+  "shareCollector.linkNote": "Στείλτε έναν από τους συλλέκτες σας σε όλους, μέσω GitHub",
+  "shareCollector.title": "Μοιραστείτε τον συλλέκτη σας με όλους",
+  "shareCollector.none": "Δεν έχετε ακόμη δικούς σας συλλέκτες.",
+  "shareCollector.pick": "Ο συλλέκτης σας",
+  "shareCollector.definition": "Τι θα σταλεί",
   "share.none": "Δεν έχετε ακόμη δικές σας συνταγές.",
   "share.github.title": "Μοιραστείτε τη συνταγή σας με όλους",
   "share.github.recipe": "Η συνταγή σας",

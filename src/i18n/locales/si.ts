@@ -661,6 +661,12 @@ export const si: Messages = {
 
   "shareRecipe.linkNote": "ඔබගේ ක්‍රමයක් GitHub භාවිතයෙන් සියල්ලන්ට යවන්න",
   "shareRecipe.link": "ක්‍රමයක් බෙදාගන්න",
+  "shareCollector.link": "දත්ත රැස්කරන්නෙකු බෙදාගන්න",
+  "shareCollector.linkNote": "GitHub භාවිතයෙන් ඔබේ දත්ත රැස්කරන්නෙකු සියලුදෙනාට යවන්න",
+  "shareCollector.title": "ඔබේ දත්ත රැස්කරන්නා සියලුදෙනා සමඟ බෙදාගන්න",
+  "shareCollector.none": "ඔබට තවම ඔබේම දත්ත රැස්කරන්නන් නැත.",
+  "shareCollector.pick": "ඔබේ දත්ත රැස්කරන්නා",
+  "shareCollector.definition": "යවනු ලබන දේ",
   "share.none": "ඔබට තවම ඔබේම ක්‍රම නැත.",
   "share.github.title": "ඔබේ ක්‍රමය සැවොම සමඟ බෙදාගන්න",
   "share.github.recipe": "ඔබේ ක්‍රමය",

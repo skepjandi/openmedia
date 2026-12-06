@@ -643,6 +643,12 @@ export const zhHant: Messages = {
 
   "shareRecipe.linkNote": "透過 GitHub 把你的其中一個配方傳給所有人",
   "shareRecipe.link": "分享配方",
+  "shareCollector.link": "分享資料收集器",
+  "shareCollector.linkNote": "透過 GitHub 將你的一個資料收集器傳送給所有人",
+  "shareCollector.title": "與所有人分享你的資料收集器",
+  "shareCollector.none": "你還沒有自己的資料收集器。",
+  "shareCollector.pick": "你的資料收集器",
+  "shareCollector.definition": "將傳送的內容",
   "share.none": "你還沒有自己的配方。",
   "share.github.title": "與大家分享你的配方",
   "share.github.recipe": "你的配方",
