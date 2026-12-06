@@ -76,7 +76,9 @@ Settings is split into seven parts: General, Browsing, Controls, Sites and recip
 
 Pages opened from Settings (Recipes, Incognito Recipes, Recipe library, Share, and the paywall) sit on top of it. Closing a page returns to Settings on the part it was opened from, with its scroll position intact; Incognito favorites are cleared and relocked when entering or leaving the Incognito Recipes page.
 
-The **Collectors** child page sits beside Recipes in Settings and groups enabled collectors first, then sorts by name. Enabling shows the contact hosts before calling Rust; collector history and numeric sparklines stay in the shell. The start-page widget is rendered by the shell when no site session is active. Its per-collector selection is stored in the UI's local storage, and failed collectors show an error instead of stale values.
+### Collectors
+
+Settings → Sites, recipes and collectors opens **My collectors**, the official and community **Collector library**, and **Widgets**. My collectors shows run state, headline changes, schedules and actions; each dashboard opens in a tab and each table row can open an item history page. The library explains hosts, request budgets, rendered-page access, fields, schedules, dashboard pages and widget templates before enabling. The dedicated Collector assistant opens from the library, an empty My collectors page, or the current site's chat; proposals are test-run and previewed before acceptance. Widgets previews the last saved snapshot and lets the user choose a default or pin a supported home-screen widget.
 
 - **Appearance:** System, Light or Dark. Stored in `library.json` and applied to OpenMedia's own screens only (and the Android status bar icons and the backdrop). It never reaches a page: how pages look is Dark mode ([Dark Mode for Pages](./dark-mode.md)).
 - **Dark mode:** a row that opens the General dark mode page (`DarkModeScreen`): the master switch, method, brightness, contrast, sepia, grayscale, the dark scheme colours, schedule, page options and the sites with specific settings.

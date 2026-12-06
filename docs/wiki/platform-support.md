@@ -117,15 +117,9 @@ A single black or white frame at the moment a new page is revealed remained afte
 - **iOS 17 is the minimum.** `forIdentifier:` is iOS 17+, and the Tauri iOS template defaults to 15, so `tauri.conf.json` sets `bundle.iOS.minimumSystemVersion` to 17.0. This resolves the roadmap's open question on older iOS versions.
 - Android requires `MULTI_PROFILE` and `WEB_MESSAGE_LISTENER` at runtime; Kotlin implements these checks and has no single-profile fallback. Device/emulator behavior remains unverified.
 
-## Page collectors (phase 3)
+## Rendered collector pages
 
-`page.rs::read` calls the Rust-only SiteView runtime. Desktop creates a 1×1 child webview at an
-off-screen position, bound to the requested profile and kept outside session layout and focus.
-iOS creates an unattached WKWebView using `WKWebsiteDataStore(forIdentifier:)`; Android creates a
-1×1 WebView attached with the requested `ProfileStore` profile. These views have no recipe scripts,
-ad-blocking injection, bridge handler or popup handler. Rust evaluates `document.readyState`, polls
-`wait_for`, and evaluates the extractor before closing the view. Desktop behavior is implemented;
-iOS and Android code is present but not compiled or device-verified in this slice.
+A collector step with `render` calls the Rust-only SiteView runtime (`collectors/render.rs`): desktop creates a 1×1 child webview at an off-screen position, bound to the requested profile and kept outside session layout and focus; iOS creates an unattached `WKWebView` using `WKWebsiteDataStore(forIdentifier:)`; Android creates a 1×1 `WebView` attached with the requested `ProfileStore` profile. These views have no recipe scripts, ad-blocking injection, bridge handler or popup handler. Rust waits for `document.readyState`, polls `waitFor`, reads `document.documentElement.outerHTML` and closes the view. Windows and Linux have no background view and fail such a run with a clear message. Plain steps need no view and run on every platform.
 
 ## Short-form video feeds (iOS)
 
@@ -385,3 +379,7 @@ Any page with a video over 15 % of the screen is a watch page (not only known pa
 The corner window's expand button (`expandFromCorner`) puts the page back in front as it was: the page that took its place is set aside as the standby (see above), the kept page returns to its place below the shell, and `miniClose` puts the video back where it was. The corner window is drawn non-opaque (the page rounds its own box); an opaque web view showed white corners. The small player does not open a system picture-in-picture window when the app is minimized. Drag in the corner window is not supported (the box moves only while it is over its own page).
 
 Separately, leaving the app opens a real picture-in-picture window for the playing video (`enterPictureInPicture`, `floatForNavigationScript`) when its site is on the picture-in-picture list; the list is empty on iOS today (see Picture-in-picture), so no system window opens and a small player stays an in-app box. The guard script (`pictureInPictureGuardScript`) keeps every site's videos from offering a system window.
+
+## Home-screen widgets
+
+Collector widgets on Android and iOS render the schema-2 [?]collectors-widget.json[?] snapshot written by the app while it is open. They do not fetch data or schedule background collection; after a successful snapshot write, all installed widgets redraw. Android stores each instance's collector/widget choice locally and supports launcher pin requests where available; iOS uses WidgetKit's edit configuration. Both display the last update age and a clear state when data is stale, disabled, unavailable or empty.

@@ -11,7 +11,7 @@
 | Page content in the site view | Private messages, personal feeds |
 | Recipes | Integrity: a malicious recipe could hide warnings, mislead, or redirect |
 | App-shell IPC | A route from a website into native capabilities |
-| Share Worker session (recipe, collector or dashboard definition, hashed tokens, result) | Held for at most 15 minutes while a GitHub login completes; never a GitHub token, collected readings, history or purchase identifier |
+| Share Worker session (recipe or collector definition, hashed tokens, result) | Held for at most 15 minutes while a GitHub login completes; never a GitHub token, collected readings, history or purchase identifier |
 | Share Worker remember token (SHA-256, GitHub login and id) / app-side token | Worker: 90 days or until *Sign out*; app: OS secure store, read only in Rust, never sent to the shell (the shell sees the login name only). Lets a returning user share without a browser sign-in |
 
 ## Trust boundaries
@@ -26,14 +26,13 @@ The site view loads third-party code we do not control, and our injected engine 
 
 ## Invariants
 
-1. **Keys never leave Rust.** Not to the shell, not to a site view, not to logs. Network destinations include the sites the user opens, user-configured LLM endpoints, selected downloads and sharing services, plus each enabled collector source and each user-configured Pro sink endpoint/database host. Sink sends are HTTPS/TLS only, occur only for enabled sinks, and carry selected new collector samples; credentials remain in the OS secure store and never enter SQLite, JSON, exports or errors.
+1. **Keys never leave Rust.** Not to the shell, not to a site view, not to logs. Network destinations include the sites the user opens, user-configured LLM endpoints, selected downloads and sharing services, plus the hosts an enabled collector declares (cookie-free HTTPS `GET`s from Rust, public addresses only) and each user-configured Pro sink endpoint/database host. Sink sends are HTTPS/TLS only, occur only for enabled sinks, and carry selected new collector change rows; credentials remain in the OS secure store and never enter SQLite, JSON, exports or errors.
 2. **Site views have no general IPC.** No capability grants a site-view webview access to Tauri core, plugins, filesystem, shell, http, or store commands. The shell itself is not granted the plugin's `open`; pages are opened by Rust (`open_session`, reached through the app's `open_site` and `adopt_boot_session`, and by Core itself at launch), which attaches the recipe script and rule lists.
 3. **The bridge is write-only and low-privilege.** The only thing a site view can invoke is "deliver this message to Core", where Core treats it as untrusted data and the message set cannot trigger actions (it can't open files, read keys, or call the LLM).
 4. **AI output and bundled recipes are untrusted** and validated before use ([Recipe Format](./recipe-format.md#validation-rust-before-anything-reaches-a-webview)).
 5. **Scripts are tiered by who wrote them.** The assistant may write any script for the user's own recipe, but the user sees the code and the powers it uses first and nothing runs before they accept. A script that comes from outside (an imported or shared recipe) runs only if it passes the [Script Policy](./script-policy.md), which Rust enforces on every `imported` recipe before it is saved or compiled; the share Worker and CI check it again before a pull request is opened or merged. The exemption is the bundled library, `recipes/official/` and `recipes/community/`: every file there is reviewed line by line in a pull request, ships inside the app and is never downloaded, so its scripts get only the size and shape checks and may click, navigate within the site and watch the page. The review, not the scanner, is what stops one from sending data out. Only the official directory may also carry the crowd rules, because those leave the device.
 6. **Profile isolation.** Each profile has its own cookie/storage store, named by the profile's id; the user may have several ([Profiles](./profiles.md)). The shell webview has none of their data. Deleting a profile erases its store through a Rust-only plugin method (`remove_profile`, no command or permission), and its vault and assistant keys from the OS secure store.
-7. **No telemetry; one small server.** The only server of ours is the share Worker ([Recipe Library and Sharing](./recipe-library.md)). It is reached only when the user taps *Share on GitHub* or *Share dashboard*, only from Rust, and it is treated as untrusted by the app: the app sends one recipe, collector or dashboard definition the user chose and gets back a session id, a poll token and a pull-request address it validates strictly. Collector and dashboard shares contain no collected readings, history, profile data or credentials. The Worker uses the user's GitHub login only to say who submitted the pull request and creates it with its own GitHub App token, so it never holds a user write token. Recipes, collectors and dashboards are never downloaded at runtime; they ship inside the app. No purchase identifier, device token or AI key ever reaches it.
-Dashboard definitions are data, not code. Community submissions are validated in both the app and Worker, and their HTML/CSS is rendered only inside the sandboxed shell iframe described above. The Worker receives the selected definition only; it never receives the readings, history or profile data used to render it.
+7. **No telemetry; one small server.** The only server of ours is the share Worker ([Recipe Library and Sharing](./recipe-library.md)). It is reached only when the user taps *Share on GitHub*, only from Rust, and it is treated as untrusted by the app: the app sends one recipe or collector definition the user chose and gets back a session id, a poll token and a pull-request address it validates strictly. Collector shares contain no collected readings, history, profile data or credentials. The Worker uses the user's GitHub login only to say who submitted the pull request and creates it with its own GitHub App token, so it never holds a user write token. Recipes and collectors are never downloaded at runtime; they ship inside the app. No purchase identifier, device token or AI key ever reaches it.
 8. **Redact before send; preview by default.**
 
 ## The bridge
@@ -101,31 +100,16 @@ A `prune` rule ([Recipe Format](./recipe-format.md#the-prune-rule)) may be in an
 
 
 
-### Collector widgets
+### Collectors
 
-Collector widgets intentionally disclose selected data to the page that displays them. A closed
-shadow root isolates styling; it is not a confidentiality boundary. The widget's values are
-document-start literals in the page's JavaScript realm, and the site can observe rendered content.
-This is acceptable only for non-sensitive fields: fields marked `sensitive` are never rendered.
+Collectors ([Collectors](./collectors.md)) are data, not code: a closed JSON grammar parsed and validated in Rust, with no script, no HTML and no CSS. They add no command, event or capability a site view can reach; every `collector_*`, `dashboard_*`, `item_*` and `widgets_*` command is shell-only.
 
-By default Rust includes a value only on a widget's declared `on` patterns whose host is covered
-by the collector's source host. A cross-host widget must opt into cross-host display in its
-validated definition, and the profile must separately acknowledge each destination host by name.
-The opt-out (`show_on_page`) is independent from collection.
-
-The app-owned renderer (`src-tauri/src/collectors/widget.js`) uses `textContent`; collector data
-never supplies code or markup. The widget has no IPC, bridge read, callable data API or live update
-after navigation. No test claims page-side confidentiality: the values are disclosed by design.
-This preserves invariant 3 by adding no site-to-native path; it narrows disclosure to the user's
-explicitly selected fields, sites and cross-host confirmations.
-
-### Dashboards
-
-Dashboard definitions are untrusted data, never executable code. Rust validates them before rendering with a strict HTML element/attribute allowlist, a closed binding grammar and CSS checks. Collector text is escaped, sensitive fields are omitted, and missing, disabled or failed data is rendered as a visible marker. The Rust renderer owns every SVG/HTML binding output.
-
-The shell displays the result only in `iframe sandbox=""` using `srcdoc`. The frame receives no script permission, same-origin permission, forms, network sources or Tauri capability. Rust adds `default-src 'none'; style-src 'unsafe-inline'` to the generated document so even an overlooked asset URL cannot load. The frame cannot read the collector store; only the trusted shell invokes `dashboard_render` and passes its returned HTML as `srcdoc`.
-
-Dashboard commands (`dashboards_list`, `dashboard_render`, `dashboard_save_local`, `dashboard_delete_local`, `dashboard_duplicate`) are shell-only, under the same capability boundary as other app commands. A dashboard tab is an app-shell iframe; opening it creates no site-view webview.
+- **Network.** A run is a cookie-free, referrer-free HTTPS `GET` from Rust to a host the collector declared (at most four, shown to the user before it is switched on). Every request URL is checked against the declared hosts, including discovered links and pagination; a redirect may only add or drop `www.`; names that resolve to loopback, private, link-local or other non-public addresses are refused (so a public-looking host cannot probe the user's network); responses are capped at 4 MiB and must be text or JSON. A run has a request budget, a floor of 250 ms between requests, one crawl at a time, and the interval floors in the schema. No collected value is ever put into a request: a URL is a literal, a link the page offered on a declared host, or a page counter.
+- **Rendered pages.** A `render` step loads the page in a hidden view of the active profile (cookies included, so it can read pages the user is logged in to) through the Rust-only `open_background`, `evaluate_in` and `close_background` methods. The view has no recipe or ad-block injection, no bridge handler and no popup handling; it loads only https, opens no windows and is destroyed after the read. The rendered document goes to Rust, which parses it with the same selectors as a plain page; nothing returns to the page.
+- **Dashboards are native.** The shell draws typed results (numbers, series, rows) itself. Text that came from a site is rendered as text; image and link values are shown only when they are `http(s)` addresses. There is no iframe, no `srcdoc` and nothing a site-supplied string could execute.
+- **Widgets.** The home-screen widgets draw a snapshot file the app writes (the app group on iOS, app-private files on Android). It contains the formatted values the widget shows, never fields marked `sensitive`; it is readable only by the app and its widget extension. Anyone who can see the home or lock screen can see what a widget shows, which is why the user picks which collector a widget displays. There is no widget code that reaches the network.
+- **The assistant** can fetch public pages for the user's collector request. Those fetches are the same cookie-free `GET`, listed as steps in the chat, and excerpts of them go to the user's chosen provider; a test run returns record samples to the provider except for `sensitive` fields and `render` steps, whose values are masked to a character-class shape. Pages and tab snapshots are untrusted data in the prompt, and the assistant's output is validated like any collector from outside before anything runs or is saved. The user sees the dashboard preview over real test data and accepts or discards it.
+- **Sharing.** Only the collector definition is sent (readings, history, profile data and sink credentials are not part of it); see [Recipe Library and Sharing](./recipe-library.md).
 
 ## Ad blocking
 
@@ -155,17 +139,6 @@ The dark mode engine ([Dark Mode for Pages](./dark-mode.md)) is a page script li
 ## Page evaluation by the app
 
 The plugin's `evaluate` and `sample_color` are Rust-only: no Tauri command, no permission, so no webview can call them. `evaluate` normally runs in an isolated JavaScript world on iOS (`WKContentWorld.defaultClient`) that the page cannot reach. The technology detector asks for the page's own world (`EvaluateRequest.page_world`) because it has to see what the page's scripts define. A page can then tamper with what that fixed, read-only script reads and returns, but the answer is only matched against Rust's own table of names, so the worst a page can do is make a name from that table appear. Nothing else uses the page world. `sample_color` reads one pixel of what the view draws and returns a validated `#rrggbb`. Commands that evaluate or sample are `async`: the iOS plugin answers from the main thread, so a synchronous command would deadlock the app.
-
-## Page collectors
-
-`page.rs::read` uses the Rust-only `siteview` methods `open_background`, `evaluate_in` and
-`close_background`. The temporary view uses the selected profile's data store, has no recipe or
-ad-block injection, no bridge handler, no popup handling, and is destroyed after the read or error.
-Its navigation is https-only, so other schemes are refused and a redirect to another https host is
-followed. It opens no new windows: the desktop view denies new-window, permission and download
-requests, and the Android and iOS views refuse non-https navigation and create no window. Its result
-goes from native evaluation to Rust; there is no page-callable result channel. `evaluate_in`
-is likewise Rust-only when used with ordinary sessions for explicit app-side reads.
 
 ## Downloads
 

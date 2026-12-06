@@ -22,15 +22,13 @@ yarn verify   # ts:check, lint, format:check, test, cargo fmt, clippy -D warning
 
 ## Adding a collector
 
-**In the app:** preview the collector you wrote or accepted, then choose Share on GitHub. The Worker receives only that collector definition—not readings, history, profile data or credentials—and opens a reviewable pull request.
+A collector is a data file (schema 2, [format](docs/wiki/collectors.md#format-schema-2)) that reads a site or API on a schedule while the app is open and shows what it finds as a dashboard and phone widgets. Everyone gets the ones in this repository with the next update of the app.
 
-**By hand:** add `collectors/community/<slug>.json` with id `market.<slug>`, a `meta.summary` (1–140 plain characters) and an HTTPS `meta.homepage`. HTTP collectors also require a scrubbed response fixture at `collectors/fixtures/<slug>.json`; page collectors do not, but must set a concrete public HTTPS `source.url` covered by a `source.match` pattern. Optional widgets must reference an extracted field, use a supported placement and valid `on` patterns, and set `crossHost: true` to display outside the source hosts. The collector must pass `.github/workflows/collectors.yml`. Reviewers check that it reads only the values its summary describes, every contacted host is appropriate, and no script sends data anywhere or exposes sensitive data. Shared submissions cannot include scripts; a maintainer may review a directly opened PR containing one.
+**In the app:** open the collector assistant (Pro), describe what you want to track, accept the proposal, then choose **Share on GitHub** on the collector. The share Worker receives only that collector definition, never readings, history, profile data or credentials, validates it with the same rules as the app, and opens a reviewable pull request.
 
-## Adding a dashboard
+**By hand:** add `collectors/community/<slug>.json` with id `market.<slug>`, a `meta.summary` (1 to 140 plain characters) and an HTTPS `meta.homepage`. Study `collectors/official/nanotek-lk.json` and `docs/wiki/collector-playbook.md`. A good collector has a dashboard of 3 to 5 pages and 2 to 4 widgets. Add a scrubbed copy of one or two real pages it reads under `collectors/fixtures/<slug>/` (no personal content, no phone numbers or emails) and a test beside `src-tauri/src/collectors/tests/nanotek.rs` that runs the collector against them. The collector must pass `.github/workflows/collectors.yml`; locally: `cargo test --manifest-path src-tauri/Cargo.toml --lib collectors::`.
 
-**In the app:** preview a local dashboard and choose **Share dashboard**. The preview is exactly the dashboard definition sent to the Worker; collected readings, history and profile data are never included. The Worker opens a reviewable pull request.
-
-**By hand:** add `dashboards/community/<slug>.json` with a non-official `market.<slug>` id, a non-empty `meta.summary` (up to 140 characters) and an HTTPS `meta.homepage`. It must pass `.github/workflows/dashboards.yml`. Reviewers check that it displays only data from its listed collectors, has no external references or executable behavior, and uses accessible text and labels.
+Reviewers check that it reads only what its summary describes, that every contacted host is appropriate and the request budget is polite (400 ms or more between requests, a tight `maxRequests`, an interval no shorter than the data changes), that no sensitive value is left unmarked, and that it works from a fresh install (no login required unless it declares a rendered read).
 
 ## License
 
