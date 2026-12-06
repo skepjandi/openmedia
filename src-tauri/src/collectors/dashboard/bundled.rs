@@ -138,7 +138,7 @@ mod tests {
         for file in FILES.iter().filter(|file| file.origin == Origin::Community) {
             let dashboard: Dashboard = serde_json::from_str(file.text).unwrap();
             assert!(
-                super::validate::validate_community(&dashboard).is_ok(),
+                crate::collectors::dashboard::validate::validate_community(&dashboard).is_ok(),
                 "{}",
                 file.name
             );

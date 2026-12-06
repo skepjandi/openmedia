@@ -301,7 +301,9 @@ pub async fn start_dashboard(
 ) -> Result<String> {
     let worker = shares.worker()?;
     let dashboard: crate::collectors::dashboard::schema::Dashboard =
-        serde_json::from_str(dashboard_json).map_err(not_shareable_dashboard)?;
+        serde_json::from_str(dashboard_json).map_err(|_| {
+            Error::Share("This dashboard cannot be shared yet: invalid JSON".into())
+        })?;
     validate_dashboard_share(&dashboard)?;
     let body = serde_json::to_vec(&serde_json::json!({ "dashboard": dashboard }))?;
     if body.len() > DASHBOARD_SHARE_MAX_BYTES {
