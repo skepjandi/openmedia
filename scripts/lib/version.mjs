@@ -1,5 +1,5 @@
 // The app version and store build numbers live in package.json and src-tauri/tauri.conf.json.
-// This is the only code that edits them, so they cannot drift apart.
+// This is the only code that edits them (and the iOS widget extension's Info.plist, which must match the app), so they cannot drift apart.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -14,6 +14,7 @@ export function versionFiles(root) {
   return {
     pkg: path.join(root, "package.json"),
     conf: path.join(root, "src-tauri/tauri.conf.json"),
+    widgetPlist: path.join(root, "src-tauri/gen/apple/Widgets/Info.plist"),
     changelog: path.join(root, "CHANGELOG.md"),
   };
 }
@@ -35,11 +36,21 @@ export function readBuilds(root) {
   });
 }
 
+/** The iOS widget extension must carry the app's version and build number or App Store Connect rejects the archive. */
+function writeWidgetPlist(root, key, value) {
+  const { widgetPlist } = versionFiles(root);
+  const text = fs.readFileSync(widgetPlist, "utf8");
+  const pattern = new RegExp(`(<key>${key}</key>\\s*<string>)[^<]*(</string>)`);
+  if (!pattern.test(text)) throw new Error(`could not find ${key} in the widget Info.plist`);
+  fs.writeFileSync(widgetPlist, text.replace(pattern, `$1${value}$2`));
+}
+
 export function writeBuild(root, build) {
   const { conf } = versionFiles(root);
   let text = fs.readFileSync(conf, "utf8");
   for (const [pattern] of BUILD_FIELDS) text = text.replace(pattern, `$1${build}$3`);
   fs.writeFileSync(conf, text);
+  writeWidgetPlist(root, "CFBundleVersion", String(build));
 }
 
 /** `patch`, `minor`, `major` or an explicit `x.y.z`, applied to `current`. */
@@ -58,6 +69,7 @@ export function writeVersion(root, version) {
     const text = fs.readFileSync(file, "utf8");
     fs.writeFileSync(file, text.replace(VERSION_PATTERN, `$1${version}$3`));
   }
+  writeWidgetPlist(root, "CFBundleShortVersionString", version);
 }
 
 /** Adds a `chore(release)` entry under today's heading in CHANGELOG.md (creating the heading). */
