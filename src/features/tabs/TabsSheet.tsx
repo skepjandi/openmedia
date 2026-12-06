@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { selectLocale, selectQuickFavorites, useApp } from "../../app/store";
+import { selectLocale, selectQuickFavorites, selectTabsOpen, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { QUICK_ACCESS_LIMIT, displayHost, quickAccess } from "../../shared/favorites";
 import { usage, type Favorite, type UsageReport } from "../../shared/ipc";
@@ -31,12 +31,13 @@ const HISTORY_PREVIEW = 8;
  * place, with how each open site performs.
  */
 export function TabsSheet() {
-  const open = useApp((s) => s.sheet === "tabs");
-  return open ? <TabsPage /> : null;
+  const open = useApp(selectTabsOpen);
+  const covered = useApp((s) => s.sheet !== "tabs");
+  return open ? <TabsPage covered={covered} /> : null;
 }
 
 /** Mounted only while open, so the times it shows are counted from the moment it opened. */
-function TabsPage() {
+function TabsPage({ covered }: { covered: boolean }) {
   const closeSheet = useApp((s) => s.closeSheet);
   const openSheet = useApp((s) => s.openSheet);
   const incognito = useApp((s) => s.incognito.active);
@@ -84,6 +85,7 @@ function TabsPage() {
       subtitle={t("tabs.subtitle")}
       closeLabel={t("tabs.close")}
       onClose={closeSheet}
+      inert={covered}
     >
       <div className="flex flex-col gap-6">
         <section>

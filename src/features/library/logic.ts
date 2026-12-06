@@ -251,10 +251,5 @@ export function activeTags(filter: ReadonlySet<LibraryTag>): LibraryTag[] {
 
 export type LibraryView = { kind: "list" } | { kind: "detail"; id: string };
 
-/** Where the back button goes: every page returns to the list, and the list closes the screen. */
-export function backTarget(view: LibraryView): LibraryView | "close" {
-  return view.kind === "list" ? "close" : { kind: "list" };
-}
-
 /** How many rows the list draws at first and each time the reader reaches the end. */
 export const PAGE_SIZE = 30;

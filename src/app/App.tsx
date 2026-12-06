@@ -232,9 +232,10 @@ export function App() {
       <CommandPalette />
       <SaveFolderDialog />
       <AssistantDock />
+      {/* Tabs mounts before the pages it opens, so they stack above it and a back swipe uncovers it. */}
+      <TabsSheet />
       <HistorySheet />
       <ChatsSheet />
-      <TabsSheet />
       <FavoritesSheet />
       {/* One boundary per screen: a page still loading must not hide Settings beneath it, or the site shows through. */}
       <Suspense fallback={null}>{(idle || settingsOpen) && <SettingsScreen />}</Suspense>

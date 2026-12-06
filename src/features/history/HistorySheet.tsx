@@ -19,6 +19,7 @@ export function HistorySheet() {
   const history = useApp((s) => s.state?.history) ?? NO_HISTORY;
   const favorites = useApp((s) => s.state?.favorites);
   const closeSheet = useApp((s) => s.closeSheet);
+  const fromTabs = useApp((s) => s.sheetParent === "tabs");
   const openHistory = useApp((s) => s.openHistory);
   const saveFavorites = useApp((s) => s.saveFavorites);
   const removeHistory = useApp((s) => s.removeHistory);
@@ -34,8 +35,9 @@ export function HistorySheet() {
       subtitle={
         history.length === 0 ? t("history.empty") : t("history.subtitle", { count: history.length })
       }
-      closeLabel={t("history.close")}
+      closeLabel={t(fromTabs ? "common.back" : "history.close")}
       onClose={closeSheet}
+      back={fromTabs}
     >
       {history.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-8 pt-16 text-center">

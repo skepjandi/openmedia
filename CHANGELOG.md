@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(pages): the back swipe uncovers the page Back goes to, never the site
+
+**Area:** `fix(pages)`
+
+**Change:** Swiping back from a Settings part, from Folders, Favorites or History opened from Tabs, from a recipe in the library or from a collector in the collector library let the site show through for a moment: the page you were coming from was gone or swapped in place, so nothing sat under the page being dragged. The earlier page now stays mounted and `inert` under it (`Screen` takes `inert`), and `sheetParent` also records Tabs, so Back from Folders, Favorites or History goes to Tabs. History opened from Tabs now has a back arrow and returns to Tabs. The back button of a recipe in the library no longer goes through `backTarget`, which is removed.
+
+**Verified:** Vitest with jsdom (a new dev dependency) drags, cancels and commits real touch events on each stack (`pageStack.test.ts`); the store tests cover the parent of each Tabs child. **Not verified:** on an iOS or Android device.
+
 ### feat(collectors): share community dashboards
 
 **Area:** `feat(collectors)`

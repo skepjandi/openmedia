@@ -171,16 +171,33 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
 ];
 const isSettingsChild = (sheet: Sheet): boolean => SETTINGS_CHILDREN.includes(sheet);
 
+/** Pages that open on top of Tabs. Closing one returns to Tabs, which stays mounted beneath it. */
+const TABS_CHILDREN: readonly Sheet[] = ["favorites", "history", "folders", "incognito-folders"];
+const isTabsChild = (sheet: Sheet): boolean => TABS_CHILDREN.includes(sheet);
+
+/** The page a page was opened from; it stays mounted under it, so a back swipe uncovers it. */
+export type SheetParent = "none" | "settings" | "tabs";
+
 type SheetState = Pick<AppStore, "sheet" | "sheetParent">;
 
 /** Whether Settings is on screen, either itself or under one of its child pages. */
 export const selectSettingsOpen = (store: SheetState): boolean =>
   store.sheet === "settings" || (isSettingsChild(store.sheet) && store.sheetParent === "settings");
 
-/** What showing `next` changes: a child page opened from Settings remembers Settings as its parent. */
+/** Whether Tabs is on screen, either itself or under one of its child pages. */
+export const selectTabsOpen = (store: SheetState): boolean =>
+  store.sheet === "tabs" || (isTabsChild(store.sheet) && store.sheetParent === "tabs");
+
+function parentFor(current: SheetState, next: Sheet): SheetParent {
+  if (selectSettingsOpen(current) && isSettingsChild(next)) return "settings";
+  if (selectTabsOpen(current) && isTabsChild(next)) return "tabs";
+  return "none";
+}
+
+/** What showing `next` changes: a child page remembers the page it was opened from as its parent. */
 const showSheet = (current: SheetState, next: Sheet): SheetState => ({
   sheet: next,
-  sheetParent: selectSettingsOpen(current) && isSettingsChild(next) ? "settings" : "none",
+  sheetParent: parentFor(current, next),
 });
 
 /** What the web layer must do natively next; `nonce` makes a repeat of the same action distinct. */
@@ -241,8 +258,8 @@ export interface AppStore {
   desktop: boolean;
   error: string | null;
   sheet: Sheet;
-  /** Where closing a child page of Settings returns to; `none` for every other sheet. */
-  sheetParent: "none" | "settings";
+  /** Where closing a child page of Settings or Tabs returns to; `none` for every other sheet. */
+  sheetParent: SheetParent;
   /** The favorite whose editor Settings expands and scrolls into view, consumed once by the favorites list. */
   focusFavoriteId: string | null;
   /** The site (registrable domain) the open site page is about; null when none is open. */
@@ -849,7 +866,10 @@ export const useApp = create<AppStore>((set, get) => {
     },
     closeSheet: () =>
       set((current) => {
-        const back = isSettingsChild(current.sheet) ? current.sheetParent : "none";
+        const back =
+          isSettingsChild(current.sheet) || isTabsChild(current.sheet)
+            ? current.sheetParent
+            : "none";
         const focus = isSiteSheet(current.sheet) && back === "settings";
         return {
           sheet: back,

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 
-import { selectPage, selectSettingsOpen, useApp } from "./store";
+import { selectPage, selectSettingsOpen, selectTabsOpen, useApp } from "./store";
 import { newSession } from "../features/web/sessions";
 import { useEntitlementStore } from "../features/paywall/store";
 
@@ -76,6 +76,39 @@ describe("pages opened from Settings", () => {
     expect(useApp.getState().sheet).toBe("paywall");
     useApp.getState().closeSheet();
     expect(useApp.getState().sheet).toBe("settings");
+  });
+});
+
+describe("pages opened from Tabs", () => {
+  it.each(["favorites", "history", "folders", "incognito-folders"] as const)(
+    "%s returns to Tabs, which stays mounted beneath it",
+    (page) => {
+      useApp.getState().openSheet("tabs");
+      useApp.getState().openSheet(page);
+      expect(useApp.getState().sheetParent).toBe("tabs");
+      expect(selectTabsOpen(useApp.getState())).toBe(true);
+      useApp.getState().closeSheet();
+      expect(useApp.getState().sheet).toBe("tabs");
+      useApp.getState().closeSheet();
+      expect(useApp.getState().sheet).toBe("none");
+      expect(selectTabsOpen(useApp.getState())).toBe(false);
+    },
+  );
+
+  it("Folders opened from Settings still returns to Settings, with Tabs not mounted", () => {
+    useApp.getState().openSheet("settings");
+    useApp.getState().openSheet("folders");
+    expect(useApp.getState().sheetParent).toBe("settings");
+    expect(selectTabsOpen(useApp.getState())).toBe(false);
+    useApp.getState().closeSheet();
+    expect(useApp.getState().sheet).toBe("settings");
+  });
+
+  it("History opened without Tabs closes to the page", () => {
+    useApp.getState().openSheet("history");
+    expect(useApp.getState().sheetParent).toBe("none");
+    useApp.getState().closeSheet();
+    expect(useApp.getState().sheet).toBe("none");
   });
 });
 

@@ -13,6 +13,8 @@ interface ScreenProps {
   back?: boolean;
   /** Desktop only: a column beside the page, such as a list of its parts. Phones show it above the body. */
   sidebar?: ReactNode;
+  /** The page sits under another one: it takes no touches and no focus until that one goes. */
+  inert?: boolean;
   /** A page that swaps its content in place: when this changes, the body scrolls back to the top. */
   pageKey?: string;
   children: ReactNode;
@@ -31,6 +33,7 @@ export function Screen({
   onClose,
   back = false,
   sidebar,
+  inert,
   pageKey,
   children,
 }: ScreenProps) {
@@ -63,6 +66,7 @@ export function Screen({
       <div
         ref={root}
         data-hit=""
+        inert={inert}
         className="screen fixed inset-0 z-50 scroll-pt-20 overflow-y-auto overscroll-contain bg-ink"
       >
         <header className="sticky top-0 z-10 border-b border-hair bg-ink/70 backdrop-blur-xl backdrop-saturate-150">
@@ -95,6 +99,7 @@ export function Screen({
     <div
       ref={root}
       data-hit=""
+      inert={inert}
       className="screen fixed inset-0 z-50 scroll-pt-[calc(var(--safe-top)+88px)] overflow-y-auto overscroll-contain bg-ink"
     >
       <header

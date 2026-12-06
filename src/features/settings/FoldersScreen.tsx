@@ -18,18 +18,10 @@ import { MAX_FAVORITE_NAME } from "./presets";
 import { useIncognitoPage } from "./IncognitoSections";
 import { Group, dangerButton, field, primaryButton, quietButton } from "./ui";
 
-/** Back goes to Settings when it opened this page, else to the Tabs page, which also links here. */
-function useBack(): () => void {
-  const parent = useApp((s) => s.sheetParent);
-  const closeSheet = useApp((s) => s.closeSheet);
-  const openSheet = useApp((s) => s.openSheet);
-  return parent === "settings" ? closeSheet : () => openSheet("tabs");
-}
-
 /** The folders of the normal favorites: create, rename, give an icon, delete. */
 export function FoldersScreen() {
   const open = useApp((s) => s.sheet === "folders");
-  const goBack = useBack();
+  const closeSheet = useApp((s) => s.closeSheet);
   const favorites = useApp((s) => s.state?.favorites) ?? [];
   const folders = useApp((s) => s.state?.folders) ?? [];
   const save = useApp((s) => s.saveFolders);
@@ -37,7 +29,7 @@ export function FoldersScreen() {
   if (!open) return null;
 
   return (
-    <Screen title={t("folders.title")} closeLabel={t("common.back")} onClose={goBack} back>
+    <Screen title={t("folders.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
       <FolderManager favorites={favorites} folders={folders} save={save} />
     </Screen>
   );
@@ -45,7 +37,7 @@ export function FoldersScreen() {
 
 /** The same page for the incognito set, loaded on open and forgotten on close. */
 export function IncognitoFoldersScreen() {
-  const goBack = useBack();
+  const closeSheet = useApp((s) => s.closeSheet);
   const favorites = useApp((s) => s.incognito.favorites);
   const folders = useApp((s) => s.incognito.folders);
   const save = useApp((s) => s.saveIncognitoFolders);
@@ -56,7 +48,7 @@ export function IncognitoFoldersScreen() {
   if (!open) return null;
 
   return (
-    <Screen title={t("folders.title")} closeLabel={t("common.back")} onClose={goBack} back>
+    <Screen title={t("folders.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
       <FolderManager favorites={favorites} folders={folders} save={save} />
     </Screen>
   );
