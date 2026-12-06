@@ -4,7 +4,7 @@ import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { collectors } from "./ipc";
 import type { Collector, CollectorItem } from "./types";
-import { formatInterval } from "./logic";
+import { formatInterval, libraryOriginKey } from "./logic";
 
 export function CollectorLibraryScreen() {
   const open = useApp((state) => state.sheet === "collector-library");
@@ -18,7 +18,6 @@ export function CollectorLibraryScreen() {
   );
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("");
-  const [origin, setOrigin] = useState("all");
   const [error, setError] = useState("");
   useEffect(() => {
     if (open)
@@ -39,13 +38,12 @@ export function CollectorLibraryScreen() {
     () =>
       items.filter(
         (item) =>
-          (origin === "all" || item.origin === origin) &&
           (!tag || item.tags.includes(tag)) &&
           `${item.name} ${item.summary} ${item.tags.join(" ")}`
             .toLowerCase()
             .includes(query.toLowerCase()),
       ),
-    [items, origin, tag, query],
+    [items, tag, query],
   );
   if (!open) return null;
   async function enable(item: CollectorItem) {
@@ -84,24 +82,19 @@ export function CollectorLibraryScreen() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <label className="flex min-h-11 items-center gap-2">
-              Origin
-              <select
-                className="min-h-11 rounded-xl border border-hair bg-paper px-2"
-                value={origin}
-                onChange={(event) => setOrigin(event.target.value)}
-              >
-                <option value="all">All</option>
-                {["official", "community", "local"].map((entry) => (
-                  <option key={entry}>{entry}</option>
-                ))}
-              </select>
-            </label>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button
+              aria-pressed={!tag}
+              onClick={() => setTag("")}
+              className={`min-h-11 rounded-full border px-3 ${!tag ? "border-accent bg-accent text-on-accent" : "border-hair"}`}
+            >
+              {t("collectors.library.all")}
+            </button>
             {tags.map((entry) => (
               <button
                 key={entry}
+                aria-pressed={tag === entry}
                 onClick={() => setTag(tag === entry ? "" : entry)}
                 className={`min-h-11 rounded-full border px-3 ${tag === entry ? "border-accent bg-accent text-on-accent" : "border-hair"}`}
               >
@@ -110,19 +103,44 @@ export function CollectorLibraryScreen() {
             ))}
           </div>
           {filtered.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setSelected(item.id)}
-              className="block w-full rounded-2xl border border-hair p-4 text-left"
-            >
-              <span className="font-semibold">{item.name}</span>
-              <span className="ml-2 text-xs text-paper/60">{item.origin}</span>
-              <p className="mt-1 text-sm text-paper/65">{item.summary}</p>
-              <p className="mt-2 text-xs">{item.tags.join(" · ")}</p>
-            </button>
+            <article key={item.id} className="border-b border-hair py-3">
+              <button
+                onClick={() => setSelected(item.id)}
+                className="block min-h-11 w-full rounded-xl px-3 py-2 text-left hover:bg-paper/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{item.name}</span>
+                  <span className="rounded-full border border-hair px-2 py-0.5 text-xs text-paper/70">
+                    {t(libraryOriginKey(item.origin))}
+                  </span>
+                </span>
+                <span className="mt-1 block text-sm text-paper/75">{item.summary}</span>
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  {item.tags.map((entry) => (
+                    <span
+                      key={entry}
+                      className="rounded-full bg-paper/[.07] px-2 py-0.5 text-xs text-paper/70"
+                    >
+                      {entry}
+                    </span>
+                  ))}
+                </span>
+              </button>
+              {!item.enabled && (
+                <button
+                  className="ms-3 mt-1 min-h-11 rounded-full bg-accent px-4 text-sm font-medium text-on-accent"
+                  onClick={() => void enable(item)}
+                >
+                  {t("collectors.enableCollector")}
+                </button>
+              )}
+            </article>
           ))}
+          {filtered.length === 0 && (
+            <p className="py-6 text-center text-sm text-paper/65">{t("collectors.noResults")}</p>
+          )}
           <button
-            className="min-h-11 rounded-xl bg-accent px-4 text-on-accent"
+            className="min-h-11 rounded-full border border-hair px-4"
             onClick={() => openCollectorAssistant()}
           >
             {t("collectors.createAssistant")}
@@ -139,29 +157,35 @@ export function CollectorLibraryScreen() {
           <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
             {errorNotice}
 
-            <section className="space-y-4 rounded-2xl border border-hair p-5">
+            <section className="space-y-4">
               <p>{detail.meta.summary}</p>
-              <h2 className="font-semibold">{t("collectors.library.hosts")}</h2>
-              <p>{detail.source.hosts.join(", ")}</p>
-              <p className="text-sm text-paper/65">{t("collectors.addressNotice")}</p>
-              <dl className="grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <dt className="text-paper/60">{t("collectors.requestsPerRun")}</dt>
-                  <dd>{detail.source.maxRequests}</dd>
+              <details className="rounded-xl border border-hair px-4">
+                <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+                  {t("collectors.library.hosts")}
+                </summary>
+                <div className="space-y-3 pb-4">
+                  <p>{detail.source.hosts.join(", ")}</p>
+                  <p className="text-sm text-paper/75">{t("collectors.addressNotice")}</p>
+                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <dt className="text-paper/70">{t("collectors.requestsPerRun")}</dt>
+                      <dd>{detail.source.maxRequests}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-paper/70">{t("collectors.renderedPageRequired")}</dt>
+                      <dd>
+                        {detail.source.steps.some((step) => !!step.render)
+                          ? t("collectors.library.yes")
+                          : t("collectors.library.no")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-paper/70">{t("collectors.defaultInterval")}</dt>
+                      <dd>{formatInterval(detail.schedule.everyMinutes)}</dd>
+                    </div>
+                  </dl>
                 </div>
-                <div>
-                  <dt className="text-paper/60">{t("collectors.renderedPageRequired")}</dt>
-                  <dd>
-                    {detail.source.steps.some((step) => !!step.render)
-                      ? t("collectors.library.yes")
-                      : t("collectors.library.no")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-paper/60">{t("collectors.defaultInterval")}</dt>
-                  <dd>{formatInterval(detail.schedule.everyMinutes)}</dd>
-                </div>
-              </dl>
+              </details>
               <h2 className="font-semibold">{t("collectors.library.fields")}</h2>
               <ul className="divide-y divide-hair">
                 {detail.record.fields.map((field) => (

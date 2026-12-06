@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): redesigned collector screens, working home-screen widgets, a Collectors button for the floating menu
+
+**Area:** `fix(collectors)`
+
+**Change:** The collector screens are redrawn to match the rest of the app: a list of running and idle collectors with a switch each (the actions moved into the dashboard's More menu), a dashboard with a compact header, scrollable page tabs and clearer stats, charts, rankings, a phone-friendly catalogue and item pages, widget previews that look like the real widgets, and a conversational assistant screen. Home-screen widgets showed "Open OpenMedia" forever until a default was chosen: the snapshot now always names a widget to show, the iOS widget no longer requires a configuration before it can draw, the Android pin request carries its widget id, the Android picker no longer resets the choice when a header is tapped, widgets re-render on resize, and the layouts draw real rows, tiles and trend lines. Settings > Controls > Floating button menu has a new *Collectors button* switch (off by default).
+
 ### feat(settings): recipes and collectors grouped, and a page to share a collector
 
 **Area:** `feat(settings)`
