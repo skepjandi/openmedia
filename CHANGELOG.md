@@ -14,8 +14,6 @@ All notable changes to OpenMedia are documented here.
 
 **Verified:** Vitest with jsdom (a new dev dependency) drags, cancels and commits real touch events on each stack (`pageStack.test.ts`); the store tests cover the parent of each Tabs child. **Not verified:** on an iOS or Android device.
 
-### feat(collectors): share community dashboards
-
 ### feat(collectors): rebuilt as data scrapers with dashboards, widgets and an assistant
 
 **Area:** `feat(collectors)`
