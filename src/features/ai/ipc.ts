@@ -155,9 +155,12 @@ export interface ChatSession {
  * them from the secure store when it makes the request.
  */
 export const assistant = {
-  /** Reads the open page, redacts it and builds the request. Nothing leaves the device yet. */
-  prepare: (request: string, earlier: EarlierTurn[]) =>
-    invoke<PreparedRequest>("ai_prepare", { chat: { request, earlier } }),
+  /**
+   * Reads the open page and the tabs attached to the chat, redacts them and builds the request.
+   * Nothing leaves the device yet.
+   */
+  prepare: (request: string, earlier: EarlierTurn[], chatId: string | null) =>
+    invoke<PreparedRequest>("ai_prepare", { chat: { request, earlier, chatId } }),
   /**
    * Sends a prepared request. A change is previewed on the page; a question is answered in
    * words. `onActivity` hears each step.

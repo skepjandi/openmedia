@@ -222,7 +222,7 @@ incognito is on, and switching modes drops them.
 
 ## Questions about the site
 
-Status: Implemented (prompt version 7). The chat is not only for changes: the user can ask where
+Status: Implemented (prompt version 8). The chat is not only for changes: the user can ask where
 something is on the site ("where are my saved posts", "how do I get to my settings"). It goes
 through the same request, the same redacted snapshot and the same preview of what is sent. The
 model decides from the words whether it is a change or a question; the patch schema has a third
@@ -276,9 +276,22 @@ Authoring and acceptance require Pro and an active provider with a key.
 ## Attached tabs
 
 `collector_tabs_list` returns native site sessions in the active profile;
-`collector_tabs_attach(chatId, sessionIds)` grants explicit, read-only attachment for that chat.
+`collector_tabs_attach(chatId, sessionIds)` grants explicit, read-only attachment for that chat
+(`tabs::Grants`, at most `MAX_ATTACHED_TABS` = 3 besides the page on screen; Rust refuses more).
 `collector_tabs_end(chatId)` clears its grants, and `siteview:closed` drops grants for a closed
-session. `ai_prepare` carries an optional `chatId`. The collector assistant is sent the attached tabs' ids with each request (`tabIds`, checked against the live sessions of the active profile). In the page chat the current tab
-remains the default, and each attached tab gets an independent redacted snapshot included in the
-request preview. Snapshot content is untrusted and cannot add attachments. Grants are in-memory
-only. The collector conversation has a picker for them ("Add context"); the page chat has none yet.
+session. Snapshot content is untrusted and cannot add attachments. Grants are in-memory only.
+
+- **Collector assistant.** The conversation has a picker for them ("Add context"). It is sent the
+  attached tabs' ids with each request (`tabIds`, checked against the live sessions of the active
+  profile).
+- **Page chat.** `ai_prepare` carries the chat's id (`chatId`); the current tab stays the default,
+  and each attached tab gets its own redacted snapshot after it in the request, so the *preview
+  before send* shows every one. The command bar's chat (`features/ai/AttachedTabs.tsx`, state in
+  `chatStore`: `tabs`, `attached`, `attach`, `detach`) lists the attached tabs as removable chips
+  with a picker for the other open tabs of the profile; it shows nothing while no other tab is
+  open. Attaching in a chat that does not exist yet starts it. Each chat keeps its own set, and
+  deleting the chat (or clearing all chats) ends its grants. The assistant still changes only the
+  page on screen: a proposal is previewed on, and saved for, the current site; attached tabs are
+  read for context only, and the prompt tells the model so. A proposal is bound in Rust to the
+  page on screen (its recipe or `custom.<domain>`, selectors counted against its snapshot), so a
+  rule written from an attached tab matches nothing there and goes through the repair round.

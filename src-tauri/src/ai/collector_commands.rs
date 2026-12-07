@@ -10,6 +10,7 @@ use super::ProviderConfig;
 use super::collector_agent::{self, AuthorReply, AuthorRequest, Authoring, Brain, Context, Step};
 use super::prompt::AttachedTab;
 use super::provider::{self, ModelReply, ToolDefinition, Turn};
+use super::tabs::MAX_ATTACHED_TABS;
 use crate::collectors::Collectors;
 use crate::collectors::commands::{self as collector_commands, NetRuntime};
 use crate::collectors::preview::Previews;
@@ -19,7 +20,6 @@ use crate::error::{Error, Result};
 use crate::library::Library;
 
 pub const STEP_EVENT: &str = "collector-author:step";
-const MAX_ATTACHED_TABS: usize = 3;
 /// Bytes the provider adds around the messages: the tool definitions.
 const TOOL_OVERHEAD_TOKENS: usize = 700;
 

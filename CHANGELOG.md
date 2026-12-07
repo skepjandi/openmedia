@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** The launch splash's site name had a line box exactly as tall as its text and clipped overflow, so the bottoms of letters such as g and p were cut off. The line box is now taller and the label keeps its place above the progress track.
 
+### feat(ai): the page chat can read other open tabs
+
+**Area:** `feat(ai)`
+
+**Change:** The command bar's chat has an "Attach open tab" picker (up to three tabs of the profile you are in). Each attached tab is sent to your own provider as its own redacted snapshot beside the page on screen, shown in the request preview first, so you can ask about several sites at once. Tabs are read-only and for that chat only; changes still apply to the page on screen. Closing a tab or deleting the chat ends the access.
+
 ### feat(collectors): free users can switch on one collector at a time
 
 **Area:** `feat(collectors)`

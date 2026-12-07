@@ -18,6 +18,9 @@ pub fn read_snapshot(page: &impl Page) -> Result<Snapshot> {
     Ok(snapshot)
 }
 
+/// Most tabs one chat may read besides the page on screen; each adds a snapshot to the request.
+pub const MAX_ATTACHED_TABS: usize = 3;
+
 #[derive(Default)]
 pub struct Grants(Mutex<HashMap<Uuid, HashSet<String>>>);
 
@@ -31,6 +34,11 @@ impl Grants {
             ));
         }
         let unique: HashSet<String> = ids.iter().cloned().collect();
+        if unique.len() > MAX_ATTACHED_TABS {
+            return Err(Error::Connection(format!(
+                "At most {MAX_ATTACHED_TABS} tabs can be attached."
+            )));
+        }
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -89,6 +97,19 @@ mod tests {
         assert_eq!(
             grants.sessions(Some(chat), "current", &live),
             ["current", "selected"]
+        );
+    }
+
+    #[test]
+    fn a_chat_cannot_attach_more_than_the_limit() {
+        let grants = Grants::default();
+        let chat = Uuid::new_v4();
+        let live: Vec<String> = (0..=MAX_ATTACHED_TABS).map(|n| format!("tab{n}")).collect();
+        assert!(grants.set(chat, &live[..MAX_ATTACHED_TABS], &live).is_ok());
+        assert!(grants.set(chat, &live, &live).is_err());
+        assert_eq!(
+            grants.sessions(Some(chat), "current", &live).len(),
+            MAX_ATTACHED_TABS + 1
         );
     }
 

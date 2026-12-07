@@ -3,6 +3,7 @@ import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { ChatsIcon, HistoryIcon, PlusIcon } from "../../shared/icons";
 import { AssistantPanel } from "./AssistantPanel";
+import { AttachedTabs } from "./AttachedTabs";
 import { savedFor } from "./chat";
 import { ChatHistory } from "./ChatHistory";
 import { ChatLog } from "./ChatLog";
@@ -129,6 +130,7 @@ export function ChatPane({
           </>
         )}
       </div>
+      {idle && !showHistory && site !== "" && <AttachedTabs domain={site} />}
     </div>
   );
 }

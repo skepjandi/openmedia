@@ -65,7 +65,14 @@ beforeEach(() => {
     ],
     activeId: "s1",
   });
-  useChat.setState({ chats: [], loaded: true, activeId: null, blankDomain: null });
+  useChat.setState({
+    chats: [],
+    loaded: true,
+    activeId: null,
+    blankDomain: null,
+    tabs: [],
+    attached: {},
+  });
   useEntitlementStore.setState({ status: "pro", configured: true, snapshot: null });
 });
 
@@ -74,8 +81,13 @@ describe("assistant wiring", () => {
     mockCommands();
     await useApp.getState().submitRequest("hide the suggested videos");
     expect(invoke).toHaveBeenCalledWith("ai_prepare", {
-      chat: { request: "hide the suggested videos", earlier: [] },
+      chat: {
+        request: "hide the suggested videos",
+        earlier: [],
+        chatId: useChat.getState().activeId,
+      },
     });
+    expect(useChat.getState().activeId).not.toBeNull();
     expect(useApp.getState().assistant.status).toBe("preview");
     expect(calls("ai_send")).toHaveLength(0);
 
@@ -254,6 +266,7 @@ describe("assistant wiring", () => {
       chat: {
         request: "hide the end screen",
         earlier: [{ request: "hide the suggested videos", outcome: "rejected" }],
+        chatId: useChat.getState().activeId,
       },
     });
     const [chat] = useChat.getState().chats;
@@ -322,5 +335,70 @@ describe("assistant wiring", () => {
     expect(useApp.getState().assistant.status).toBe("answered");
     useApp.getState().cancelAssistant();
     expect(useApp.getState().assistant.status).toBe("idle");
+  });
+
+  describe("attached tabs", () => {
+    const open = [
+      { id: "s1", title: "YouTube", host: "www.youtube.com" },
+      { id: "s2", title: null, host: "example.org" },
+      { id: "s3", title: "News", host: "news.example" },
+    ];
+
+    it("sends the chat's attached tabs to Rust and asks for the same chat on prepare", async () => {
+      mockCommands({ collector_tabs_list: () => open });
+      await useChat.getState().attach("youtube.com", "s2");
+      const chatId = useChat.getState().activeId;
+      expect(chatId).not.toBeNull();
+      expect(invoke).toHaveBeenCalledWith("collector_tabs_attach", {
+        chatId,
+        sessionIds: ["s2"],
+      });
+
+      await useApp.getState().submitRequest("compare these two pages");
+      expect(invoke).toHaveBeenCalledWith("ai_prepare", {
+        chat: { request: "compare these two pages", earlier: [], chatId },
+      });
+      expect(useChat.getState().attached[chatId ?? ""]).toEqual(["s2"]);
+    });
+
+    it("stops at the limit and never attaches the same tab twice", async () => {
+      mockCommands({
+        collector_tabs_list: () => [...open, { id: "s4", title: null, host: "four.example" }],
+      });
+      const chat = useChat.getState();
+      await chat.attach("youtube.com", "s2");
+      await chat.attach("youtube.com", "s2");
+      await chat.attach("youtube.com", "s3");
+      await chat.attach("youtube.com", "s1");
+      await chat.attach("youtube.com", "s4");
+      const id = useChat.getState().activeId ?? "";
+      expect(useChat.getState().attached[id]).toEqual(["s2", "s3", "s1"]);
+      expect(calls("collector_tabs_attach")).toHaveLength(3);
+    });
+
+    it("drops closed tabs before it asks Rust to grant the rest", async () => {
+      let live = open;
+      mockCommands({ collector_tabs_list: () => live });
+      await useChat.getState().attach("youtube.com", "s2");
+      live = [open[0], open[2]];
+      await useChat.getState().attach("youtube.com", "s3");
+      expect(invoke).toHaveBeenLastCalledWith("collector_tabs_attach", {
+        chatId: useChat.getState().activeId,
+        sessionIds: ["s3"],
+      });
+    });
+
+    it("detaches one tab and ends the grants of a deleted chat", async () => {
+      mockCommands({ collector_tabs_list: () => open });
+      await useChat.getState().attach("youtube.com", "s2");
+      await useChat.getState().attach("youtube.com", "s3");
+      const id = useChat.getState().activeId ?? "";
+      await useChat.getState().detach("s2");
+      expect(useChat.getState().attached[id]).toEqual(["s3"]);
+
+      await useChat.getState().remove(id);
+      expect(invoke).toHaveBeenCalledWith("collector_tabs_end", { chatId: id });
+      expect(useChat.getState().attached[id]).toBeUndefined();
+    });
   });
 });
