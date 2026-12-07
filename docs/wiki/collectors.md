@@ -29,6 +29,7 @@ There is no catalogue server. A shared collector reaches everyone through a revi
 ## Format (schema 2)
 
 The complete first official collector is `collectors/official/nanotek-lk.json` (Nanotek, a computer shop in Sri Lanka: ~2,000 products, price history per item). It is the reference example for the assistant and is embedded in its prompt.
+The second is `collectors/official/cse-lk.json` (the Colombo Stock Exchange: hourly ASPI, S&P SL20, turnover, GICS sector indices and recently traded stocks). Its pages are client-rendered with a POST-only API, so all three steps read a rendered page; it is the reference for `render`, and it cannot run on Windows or Linux.
 
 ```json
 {
@@ -411,6 +412,7 @@ Update a row only with an observed result.
 | Rust: `cargo test --workspace` (collectors core, store, dashboards, widgets, preview, assistant, share, conformance vectors) | Passed in this change; the collectors suite runs against saved copies of real pages, no network |
 | Rust: `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --check` | Clean |
 | Live run of `market.official.nanotek-lk` against https://www.nanotek.lk/ (ignored test `collectors::tests::live`) | First run: 182 requests, 2,022 products, 210 s, every dashboard page evaluates without a panel error. An immediate second run: 182 requests, 2,022 records, 0 new, 0 changed, 0 gone |
+| Official collector `cse-lk` (rendered pages) | The three saved DOMs were captured from the live pages in a real browser (headless WebKit) on 2026-12-07 and the fixture suite passes (6 tests: crawl, indices, sectors, stocks, dashboard and widgets, politeness). **Not run inside the app's hidden webview, nor on iOS or Android** |
 | Playbook examples (Lobsters feed, CoinGecko board, Nanotek) | Each ` ```json collector ` block parses and validates (`playbook_examples_are_valid_collectors`); the Lobsters and CoinGecko selectors and paths were checked against the live markup and API response when written, but they were not run end to end |
 | Assistant tool loop | Tested with a scripted model against the Nanotek fixtures: inspect, query, test, submit, repair after an invalid answer, id forcing, fork on accept, host provenance, rendered-read restriction, masked values, tool refusals. **Not run against a live model provider** |
 | Shell: dashboard, item page, widgets screen, library, assistant | Rendered in a browser at 430 px and 1280 px, light and dark, from real JSON produced by the Rust core (a temporary harness, removed). `yarn ts:check`, `yarn lint`, `yarn vitest run` pass. **Not run inside the Tauri app on a device** |
