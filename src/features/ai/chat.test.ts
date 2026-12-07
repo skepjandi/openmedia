@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  attachableTabs,
   earlierOf,
   newSession,
+  openAttached,
   recentChats,
   resolveFocus,
   savedFor,
@@ -136,5 +138,21 @@ describe("chat", () => {
       session("c", "third.io", 3),
     ];
     expect(recentChats(chats, 2).map((chat) => chat.id)).toEqual(["b", "c"]);
+  });
+
+  describe("attached tabs", () => {
+    const tabs = [
+      { id: "a", title: "A", host: "a.example" },
+      { id: "b", title: null, host: "b.example" },
+      { id: "c", title: "C", host: "c.example" },
+    ];
+
+    it("offers every open tab except the page on screen and the ones already attached", () => {
+      expect(attachableTabs(tabs, "a", ["c"]).map((tab) => tab.id)).toEqual(["b"]);
+    });
+
+    it("lists attached tabs in the order they were attached and skips closed ones", () => {
+      expect(openAttached(tabs, ["c", "gone", "a"]).map((tab) => tab.id)).toEqual(["c", "a"]);
+    });
   });
 });

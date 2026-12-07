@@ -1951,9 +1951,10 @@ export const useApp = create<AppStore>((set, get) => {
       const url = selectPage(get())?.url;
       const domain = url ? siteOf(url) : null;
       if (domain) useChat.getState().begin(domain);
-      const earlier = earlierOf(selectActiveChat(useChat.getState()), turnId);
+      const chat = selectActiveChat(useChat.getState());
+      const earlier = earlierOf(chat, turnId);
       try {
-        const prepared = await assistantIpc.prepare(started.request, earlier);
+        const prepared = await assistantIpc.prepare(started.request, earlier, chat?.id ?? null);
         // The site Rust read from the page is the authority for which chat this is.
         useChat.getState().begin(prepared.domain);
         const current = get().assistant;

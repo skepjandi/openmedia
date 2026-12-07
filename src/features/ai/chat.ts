@@ -1,3 +1,4 @@
+import type { CollectorTab } from "../collectors/types";
 import type { AssistantState } from "./flow";
 import type { ChatSession, ChatTurn, EarlierTurn, TurnOutcome } from "./ipc";
 
@@ -128,4 +129,24 @@ export function earlierOf(session: ChatSession | undefined, exceptTurnId: string
       request: turn.request,
       outcome: EARLIER_OUTCOME[turn.outcome.status],
     }));
+}
+
+/** Most tabs a chat reads besides the page on screen; Rust refuses more (`MAX_ATTACHED_TABS`). */
+export const MAX_ATTACHED_TABS = 3;
+
+/** The open tabs a chat could still attach: not the page on screen, not already attached. */
+export function attachableTabs(
+  tabs: readonly CollectorTab[],
+  currentId: string | null,
+  attached: readonly string[],
+): CollectorTab[] {
+  return tabs.filter((tab) => tab.id !== currentId && !attached.includes(tab.id));
+}
+
+/** The attached tabs that are still open, in the order they were attached. */
+export function openAttached(
+  tabs: readonly CollectorTab[],
+  attached: readonly string[],
+): CollectorTab[] {
+  return attached.flatMap((id) => tabs.find((tab) => tab.id === id) ?? []);
 }
