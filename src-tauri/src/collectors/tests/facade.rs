@@ -340,6 +340,23 @@ fn a_failed_run_is_tried_again_soon_and_a_block_waits_a_full_interval() {
 }
 
 #[test]
+fn a_failed_run_is_never_tried_again_sooner_than_the_collectors_floor() {
+    let collectors = collectors();
+    let json = json_with(|c| c["source"]["maxRequests"] = json!(4));
+    collectors
+        .save_local(&Collector::parse(&json).unwrap(), true)
+        .unwrap();
+    collectors
+        .set_enabled("local.price-board", true, true, NOW)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    let _ = block_on(collectors.run(&fake, "local.price-board", true));
+    let item = collectors.item_for("local.price-board", true, NOW).unwrap();
+    assert_eq!(item.min_minutes, 60);
+    assert_eq!(item.next_due, Some(NOW + 60 * 60));
+}
+
+#[test]
 fn a_partly_blocked_crawl_keeps_what_it_read_and_a_fully_blocked_one_names_the_block() {
     let collectors = collectors();
     let json = json_with(|c| {

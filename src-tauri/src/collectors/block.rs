@@ -174,20 +174,23 @@ fn marked(lower: &str, strict: bool) -> Option<Block> {
     {
         return Some(Block::new(Vendor::Anubis, Kind::Challenge));
     }
-    if has("captcha-delivery.com") || has("ddjskey") {
+    if has("captcha-delivery.com") {
         return Some(Block::new(Vendor::DataDome, Kind::Challenge));
     }
-    if has("px-captcha") || has("_pxcaptcha") || has("press &amp; hold") || has("press & hold") {
+    if has("px-captcha") {
         return Some(Block::new(Vendor::Human, Kind::Challenge));
     }
     if has("incapsula incident id") {
         return Some(Block::new(Vendor::Imperva, Kind::Denied));
     }
+    if strict {
+        return None;
+    }
     if has("_incapsula_resource") {
         return Some(Block::new(Vendor::Imperva, Kind::Challenge));
     }
-    if strict {
-        return None;
+    if has("press &amp; hold") || has("press & hold") {
+        return Some(Block::new(Vendor::Human, Kind::Challenge));
     }
     if has("cloudflare") {
         if let Some(block) = cloudflare_code(lower) {
@@ -372,6 +375,20 @@ mod tests {
         assert_eq!(detect_page(login), None);
         let large = format!("{}<title>Just a moment</title>", "x".repeat(PAGE_SCAN_MAX));
         assert_eq!(detect_page(&large), None);
+    }
+
+    #[test]
+    fn the_client_tags_of_protected_sites_are_not_challenges() {
+        let datadome = "<script>window.ddjskey='ABC';window.ddoptions={};</script><script src=\"https://js.datadome.co/tags.js\"></script><p>Products</p>";
+        let imperva = "<script src=\"/_Incapsula_Resource?SWJIYLWA=719d34d31c8e3a6e6fffd425f7e032f3\"></script><h1>Shop</h1>";
+        let product = "<h2>Press &amp; Hold grip tape</h2><p>Press & hold to pair</p>";
+        for page in [datadome, imperva, product] {
+            assert_eq!(detect_page(page), None, "{page}");
+        }
+        assert_eq!(
+            block(403, &[], imperva),
+            Some((Vendor::Imperva, Kind::Challenge))
+        );
     }
 
     #[test]

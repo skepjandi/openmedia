@@ -256,10 +256,11 @@ fn stopped() -> Error {
 }
 
 /// Seconds until the next try after a failed run. A dropped connection or a busy site usually
-/// clears, so the first two failures are tried again soon (never later than the collector's own
-/// interval); after that, and always when a protection turned the reader away, it waits a full
+/// clears, so the first two failures are tried again soon, but never sooner than the collector's
+/// own floor (60 minutes for a crawl of more than three requests) and never later than its
+/// interval; after that, and always when a protection turned the reader away, it waits a full
 /// interval, since trying sooner only makes a block worse.
-fn retry_delay(failures: u32, blocked: bool, interval_minutes: u32) -> i64 {
+fn retry_delay(failures: u32, blocked: bool, interval_minutes: u32, floor_minutes: u32) -> i64 {
     let interval = i64::from(interval_minutes) * 60;
     if blocked {
         return interval;
@@ -269,6 +270,7 @@ fn retry_delay(failures: u32, blocked: bool, interval_minutes: u32) -> i64 {
         1 => 45 * 60,
         _ => interval,
     }
+    .max(i64::from(floor_minutes) * 60)
     .min(interval)
 }
 
@@ -656,7 +658,7 @@ impl Collectors {
                 started,
                 finished,
                 requests,
-                retry_delay(state.failures, blocked, interval),
+                retry_delay(state.failures, blocked, interval, collector.min_interval()),
             )
         };
         let crawl = match crawl {
