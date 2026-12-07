@@ -126,7 +126,7 @@ export function CollectorAssistantScreen() {
       }}
       back
     >
-      <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-3xl flex-col gap-4 p-4">
+      <div className="flex min-h-[calc(100dvh-184px-var(--safe-top)-var(--safe-bottom))] flex-col gap-4">
         {proRequired ? (
           <section className="rounded-2xl border border-hair p-5">
             <h2 className="font-semibold">{t("collectors.assistant")}</h2>
@@ -342,7 +342,7 @@ export function CollectorAssistantScreen() {
             </div>
           </>
         )}
-      </main>
+      </div>
     </Screen>
   );
 }

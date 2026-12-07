@@ -50,7 +50,7 @@ export function WidgetsScreen() {
     groups.set(widget.collectorId, [...(groups.get(widget.collectorId) ?? []), widget]);
   return (
     <Screen title={t("collectors.widgets")} closeLabel={t("common.back")} onClose={close} back>
-      <main className="mx-auto w-full max-w-5xl space-y-6 p-4">
+      <div className="space-y-6">
         <p className="max-w-2xl text-sm leading-relaxed text-paper/75">
           {t("collectors.widgets.explainer")}
         </p>
@@ -172,7 +172,7 @@ export function WidgetsScreen() {
             </Group>
           </section>
         ))}
-      </main>
+      </div>
     </Screen>
   );
 }

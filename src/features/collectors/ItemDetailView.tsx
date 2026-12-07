@@ -38,7 +38,7 @@ export function ItemDetailView({
       back
       pageKey={item.key}
     >
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-8">
+      <div className="space-y-4">
         <header className="flex min-w-0 items-start gap-3">
           {item.image && (
             <img
