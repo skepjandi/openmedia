@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): the collector assistant lives in the command bar chat
+
+**Area:** `feat(collectors)`
+
+**Change:** The separate collector assistant screen is gone. In Chat mode, a request like "track the price of every laptop on this shop" opens the collector assistant inside the command bar, with its steps, the proposal card (what it reads, the test result, the widgets, the dashboard pages on demand) and Accept / Discard. It needs no open page, and the field takes up to 1,500 characters for collector requests (the page chat keeps 400). *Create with the assistant*, *Edit with assistant* and the chat's *Collect data from this site* button open it in any language. Closing an assistant opened from a dashboard no longer returns to that dashboard page; accepting opens the new dashboard as a tab.
+
 ### fix(collectors): Back from a collector dashboard returns to the page it was opened from
 
 **Area:** `fix(collectors)`

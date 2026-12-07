@@ -1217,8 +1217,6 @@ export const ar: Messages = {
   "collectors.hostsToContact": "المضيفون: {hosts}",
   "collectors.previewTokens": "معاينة · نحو {count} رمز",
   "collectors.dashboardTabs": "لوحات معلومات جامعي البيانات",
-  "collectors.assistantPro": "يتطلب إنشاء جامع بيانات باستخدام المساعد Pro.",
-  "collectors.assistantProviderSetup": "أعدّ مزوّد ذكاء اصطناعي بمفتاح محفوظ لإنشاء جامع بيانات.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure": "سيُرسل هذا التعريف فقط. ستبقى القيم المجمّعة والسجل على هذا الجهاز.",
   "collectors.emptyCopy": "اختر جامع بيانات جاهزًا أو صِف ما تريد تتبّعه.",

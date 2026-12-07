@@ -1268,9 +1268,6 @@ export const pl: Messages = {
   "collectors.hostsToContact": "Hosty: {hosts}",
   "collectors.previewTokens": "Podgląd · około {count} tokenów",
   "collectors.dashboardTabs": "Panele kolektorów",
-  "collectors.assistantPro": "Tworzenie kolektorów wymaga Pro.",
-  "collectors.assistantProviderSetup":
-    "Skonfiguruj dostawcę AI z zapisanym kluczem, aby utworzyć kolektor.",
   "collectors.shareStart": "Wyślij definicję do sprawdzenia",
   "collectors.shareDisclosure":
     "Wysyłana jest tylko ta definicja. Zebrane wartości i historia pozostają na tym urządzeniu.",

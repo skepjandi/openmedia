@@ -1255,9 +1255,6 @@ export const ja: Messages = {
   "collectors.hostsToContact": "ホスト: {hosts}",
   "collectors.previewTokens": "プレビュー · 約{count}トークン",
   "collectors.dashboardTabs": "コレクターダッシュボード",
-  "collectors.assistantPro": "コレクターの作成にはProが必要です。",
-  "collectors.assistantProviderSetup":
-    "保存済みキーのあるAIプロバイダーを設定して、コレクターを作成してください。",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "送信されるのはこの定義のみです。収集した値と履歴はこの端末に保存されます。",

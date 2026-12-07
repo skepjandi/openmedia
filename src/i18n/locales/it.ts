@@ -1277,9 +1277,6 @@ export const it: Messages = {
   "collectors.hostsToContact": "Host: {hosts}",
   "collectors.previewTokens": "Anteprima · circa {count} token",
   "collectors.dashboardTabs": "Dashboard dei raccoglitori",
-  "collectors.assistantPro": "La creazione di raccoglitori richiede Pro.",
-  "collectors.assistantProviderSetup":
-    "Configura un provider AI con una chiave salvata per creare un raccoglitore.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Viene inviata solo questa definizione. I dati raccolti e la cronologia restano su questo dispositivo.",

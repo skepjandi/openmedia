@@ -1209,8 +1209,6 @@ export const si: Messages = {
   "collectors.hostsToContact": "සත්කාරක: {hosts}",
   "collectors.previewTokens": "පෙරදසුන · ආසන්න වශයෙන් ටෝකන {count}ක්",
   "collectors.dashboardTabs": "දත්ත රැස්කිරීමේ පාලක පුවරු",
-  "collectors.assistantPro": "දත්ත රැස්කිරීම් නිර්මාණය කිරීමට Pro අවශ්‍යයි.",
-  "collectors.assistantProviderSetup": "දත්ත රැස්කිරීමක් සෑදීමට සුරැකි යතුරක් සහිත AI සපයන්නෙකු සකසන්න.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure": "යවන්නේ මෙම නිර්වචනය පමණයි. රැස් කළ අගයන් සහ ඉතිහාසය මෙම උපාංගයේම පවතී.",
   "collectors.emptyCopy": "සූදානම් දත්ත රැස්කිරීමක් තෝරන්න, නැතිනම් ඔබට නිරීක්ෂණය කිරීමට අවශ්‍ය දේ විස්තර කරන්න.",

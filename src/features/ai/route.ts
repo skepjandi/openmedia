@@ -3,6 +3,8 @@ import { searchUrl } from "../../shared/searchEngines";
 import { normalizeWebUrl } from "../../shared/url";
 
 export const MAX_REQUEST_LENGTH = 400;
+/** A collector is described in more words than a page change, so its requests may be longer. */
+export const MAX_COLLECTOR_REQUEST_LENGTH = 1_500;
 
 /** What the user wants the bar to do with the text. `auto` decides from the text itself. */
 export const INPUT_MODES: readonly InputMode[] = ["auto", "link", "search", "chat"];
@@ -13,6 +15,7 @@ export type Route =
   | { kind: "search"; url: string }
   | { kind: "request"; request: string }
   | { kind: "hub"; request: string }
+  | { kind: "collector"; request: string }
   | { kind: "notLink" }
   | { kind: "paywall" }
   | { kind: "blocked"; reason: "noProvider" | "noPage" };
@@ -27,6 +30,8 @@ export interface RouteContext {
   mode: InputMode;
   /** The engine a `search` route uses. */
   searchEngine: SearchEngine;
+  /** A collector conversation is open in the bar: everything typed goes to it. */
+  collector: boolean;
 }
 
 /**
@@ -59,6 +64,20 @@ const REQUEST_START =
 const HUB_REQUEST =
   /\b(?:hub|multi[- ]site|combin(?:e|ed|ation|ing))\b|\bnew recipe\b.{0,120}\b(?:messages?|inbox(?:es)?)\b/i;
 
+// A request to read data from a site ("track the price of every laptop"), or a mention of
+// collectors. Chat mode only; the bar's Collect button reaches the collector assistant in any language.
+const COLLECTOR_REQUEST =
+  /^(?:track|monitor|collect|scrape|keep track of|keep an eye on)\b|\bcollectors?\b/i;
+
+const isCollectorText = (text: string): boolean =>
+  !HUB_REQUEST.test(text) && COLLECTOR_REQUEST.test(text);
+
+/** How much the bar accepts for this text: collector requests are the only long ones. */
+export function maxRequestLength(text: string, context: { mode: InputMode; collector: boolean }) {
+  const collector = context.collector || (context.mode === "chat" && isCollectorText(text));
+  return collector ? MAX_COLLECTOR_REQUEST_LENGTH : MAX_REQUEST_LENGTH;
+}
+
 /** An assistant request. Pro is checked first so a free user is shown the paywall, not setup steps. */
 function assistantRoute(text: string, context: RouteContext): Route {
   if (!context.pro) return { kind: "paywall" };
@@ -74,18 +93,28 @@ function hubRoute(text: string, context: RouteContext): Route {
   return { kind: "hub", request: text.slice(0, MAX_REQUEST_LENGTH) };
 }
 
+/** A collector request has no current-page dependency either: it reads the pages it is told about. */
+function collectorRoute(text: string, context: RouteContext): Route {
+  if (!context.pro) return { kind: "paywall" };
+  if (!providerReady(context.ai)) return { kind: "blocked", reason: "noProvider" };
+  return { kind: "collector", request: text.slice(0, MAX_COLLECTOR_REQUEST_LENGTH) };
+}
+
 /**
  * Decides what the typed text does. Links and searches are free; only the assistant is Pro.
  *
  * - `link`: opens the text as an address, or says it is not one.
  * - `search`: searches the web for the text.
- * - `chat`: hub or combination requests use the hub builder; other text is a page-scoped request.
+ * - `chat`: hub or combination requests use the hub builder, requests to read data from a site use
+ *   the collector assistant; other text is a page-scoped request.
+ * - While a collector conversation is open (`context.collector`), all text goes to it.
  * - `auto`: an address opens, text that starts like a change request goes to the assistant,
  *   anything else is searched.
  */
 export function routeInput(text: string, context: RouteContext): Route {
   const trimmed = text.trim();
   if (trimmed === "") return { kind: "empty" };
+  if (context.collector) return collectorRoute(trimmed, context);
   const url = normalizeWebUrl(trimmed);
   switch (context.mode) {
     case "link":
@@ -93,8 +122,9 @@ export function routeInput(text: string, context: RouteContext): Route {
     case "search":
       return { kind: "search", url: searchUrl(trimmed, context.searchEngine) };
     case "chat":
-      return HUB_REQUEST.test(trimmed)
-        ? hubRoute(trimmed, context)
+      if (HUB_REQUEST.test(trimmed)) return hubRoute(trimmed, context);
+      return isCollectorText(trimmed)
+        ? collectorRoute(trimmed, context)
         : assistantRoute(trimmed, context);
     case "auto":
       if (url) return { kind: "address", url };

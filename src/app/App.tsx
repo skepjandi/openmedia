@@ -48,7 +48,6 @@ const loadRecipes = () => import("../features/settings/RecipesScreen");
 const loadLibrary = () => import("../features/library/LibraryScreen");
 const loadCollectors = () => import("../features/collectors/CollectorsScreen");
 const loadCollectorLibrary = () => import("../features/collectors/CollectorLibraryScreen");
-const loadCollectorAssistant = () => import("../features/collectors/CollectorAssistantScreen");
 const loadCollectorWidgets = () => import("../features/collectors/WidgetsScreen");
 const loadShareRecipe = () => import("../features/library/ShareRecipeScreen");
 const loadShareCollector = () => import("../features/collectors/ShareCollectorScreen");
@@ -126,9 +125,6 @@ const CollectorsScreen = lazy(() =>
 );
 const CollectorLibraryScreen = lazy(() =>
   loadCollectorLibrary().then((module) => ({ default: module.CollectorLibraryScreen })),
-);
-const CollectorAssistantScreen = lazy(() =>
-  loadCollectorAssistant().then((module) => ({ default: module.CollectorAssistantScreen })),
 );
 const CollectorWidgetsScreen = lazy(() =>
   loadCollectorWidgets().then((module) => ({ default: module.WidgetsScreen })),
@@ -258,9 +254,6 @@ export function App() {
       <Suspense fallback={null}>{collectorsShown && <CollectorsScreen />}</Suspense>
       <Suspense fallback={null}>{collectorLibraryShown && <CollectorLibraryScreen />}</Suspense>
       <DashboardLayer asPage />
-      <Suspense fallback={null}>
-        {sheet === "collector-assistant" && <CollectorAssistantScreen />}
-      </Suspense>
       <Suspense fallback={null}>
         {sheet === "collector-widgets" && <CollectorWidgetsScreen />}
       </Suspense>

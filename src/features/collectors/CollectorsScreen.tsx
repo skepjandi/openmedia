@@ -22,7 +22,7 @@ export function CollectorsScreen() {
   const closeSheet = useApp((state) => state.closeSheet);
   const openSheet = useApp((state) => state.openSheet);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
-  const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
+  const openCollectorChat = useApp((state) => state.openCollectorChat);
   const locale = useApp(selectLocale);
   const t = useT();
   const [items, setItems] = useState<CollectorItem[]>([]);
@@ -172,7 +172,7 @@ export function CollectorsScreen() {
       inert={covered}
     >
       <div className="space-y-6">
-        <button className={primaryBlockButton} onClick={() => openCollectorAssistant()}>
+        <button className={primaryBlockButton} onClick={() => openCollectorChat()}>
           {t("collectors.createAssistant")}
         </button>
         {error && (

@@ -1267,9 +1267,6 @@ export const sv: Messages = {
   "collectors.hostsToContact": "Värdar: {hosts}",
   "collectors.previewTokens": "Förhandsvisning · cirka {count} token",
   "collectors.dashboardTabs": "Insamlarnas kontrollpaneler",
-  "collectors.assistantPro": "Det krävs Pro för att skapa insamlare.",
-  "collectors.assistantProviderSetup":
-    "Konfigurera en AI-leverantör med en sparad nyckel för att skapa en insamlare.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Endast den här definitionen skickas. Insamlade värden och historik stannar på den här enheten.",

@@ -1287,9 +1287,6 @@ export const de: Messages = {
   "collectors.hostsToContact": "Hosts: {hosts}",
   "collectors.previewTokens": "Vorschau · ungefähr {count} Tokens",
   "collectors.dashboardTabs": "Sammler-Dashboards",
-  "collectors.assistantPro": "Zum Erstellen von Sammlern ist Pro erforderlich.",
-  "collectors.assistantProviderSetup":
-    "Richte einen KI-Anbieter mit gespeichertem Schlüssel ein, um einen Sammler zu erstellen.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Nur diese Definition wird gesendet. Gesammelte Werte und Verlauf bleiben auf diesem Gerät.",

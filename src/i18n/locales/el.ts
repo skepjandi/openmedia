@@ -1287,9 +1287,6 @@ export const el: Messages = {
   "collectors.hostsToContact": "Κεντρικοί υπολογιστές: {hosts}",
   "collectors.previewTokens": "Προεπισκόπηση · περίπου {count} tokens",
   "collectors.dashboardTabs": "Πίνακες ελέγχου συλλεκτών",
-  "collectors.assistantPro": "Η δημιουργία συλλεκτών απαιτεί Pro.",
-  "collectors.assistantProviderSetup":
-    "Ρυθμίστε έναν πάροχο AI με αποθηκευμένο κλειδί για να δημιουργήσετε συλλέκτη.",
   "collectors.shareStart": "Αποστολή ορισμού για έλεγχο",
   "collectors.shareDisclosure":
     "Αποστέλλεται μόνο αυτός ο ορισμός. Οι τιμές συλλογής και το ιστορικό παραμένουν σε αυτήν τη συσκευή.",

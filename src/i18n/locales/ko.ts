@@ -1243,8 +1243,6 @@ export const ko: Messages = {
   "collectors.hostsToContact": "호스트: {hosts}",
   "collectors.previewTokens": "미리보기 · 약 {count} 토큰",
   "collectors.dashboardTabs": "수집기 대시보드",
-  "collectors.assistantPro": "수집기를 만들려면 Pro가 필요합니다.",
-  "collectors.assistantProviderSetup": "저장된 키가 있는 AI 제공자를 설정해 수집기를 만드세요.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure": "이 정의만 전송됩니다. 수집한 값과 기록은 이 기기에 저장됩니다.",
   "collectors.emptyCopy": "준비된 수집기를 선택하거나 추적할 내용을 설명하세요.",

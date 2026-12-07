@@ -34,7 +34,7 @@ export function ChatPane({
   const resume = useChat((s) => s.resume);
   const remove = useChat((s) => s.remove);
   const openSheet = useApp((s) => s.openSheet);
-  const openCollectorAssistant = useApp((s) => s.openCollectorAssistant);
+  const openCollectorChat = useApp((s) => s.openCollectorChat);
   const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -98,7 +98,7 @@ export function ChatPane({
         <button
           type="button"
           className="min-h-11 rounded-xl border border-hair px-3 text-sm"
-          onClick={() => openCollectorAssistant()}
+          onClick={() => openCollectorChat()}
         >
           {t("collectors.collectFromSite")}
         </button>

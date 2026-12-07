@@ -12,7 +12,7 @@ export function CollectorLibraryScreen() {
   const open = useApp(selectSheetShown("collector-library"));
   const covered = useApp((state) => state.sheet !== "collector-library");
   const close = useApp((state) => state.closeSheet);
-  const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
+  const openCollectorChat = useApp((state) => state.openCollectorChat);
   const t = useT();
   const [items, setItems] = useState<CollectorItem[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -158,7 +158,7 @@ export function CollectorLibraryScreen() {
           {filtered.length === 0 && (
             <p className="py-6 text-center text-sm text-paper/65">{t("collectors.noResults")}</p>
           )}
-          <button className={`${quietButton} min-h-11`} onClick={() => openCollectorAssistant()}>
+          <button className={`${quietButton} min-h-11`} onClick={() => openCollectorChat()}>
             {t("collectors.createAssistant")}
           </button>
         </div>

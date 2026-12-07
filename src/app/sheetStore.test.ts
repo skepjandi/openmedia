@@ -5,6 +5,7 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 
 import { selectPage, selectSettingsOpen, selectSheetShown, selectTabsOpen, useApp } from "./store";
 import { newSession } from "../features/web/sessions";
+import { useCollectorChat } from "../features/collectors/collectorChatStore";
 import { useEntitlementStore } from "../features/paywall/store";
 
 beforeEach(() => {
@@ -331,10 +332,9 @@ describe("a collector dashboard opened from a collector page", () => {
     expect(store().activeDashboardId).toBe("market.nanotek");
   });
 
-  it("replaces the assistant it was accepted in, and a copy replaces the dashboard it came from", () => {
+  it("a copy of a dashboard replaces the dashboard it came from", () => {
     store().openSheet("settings");
     store().openSheet("collectors");
-    store().openCollectorAssistant();
     store().openDashboardTab("local.mine", "Mine");
     expect(store().sheetTrail).toEqual(["collectors"]);
     store().openDashboardTab("local.mine-copy", "Mine copy");
@@ -344,12 +344,13 @@ describe("a collector dashboard opened from a collector page", () => {
     expect(store().sheet).toBe("collectors");
   });
 
-  it("goes back to the dashboard when the assistant that edits it is closed", () => {
+  it("opens the command bar on the collector conversation, to change the collector it names", () => {
+    useCollectorChat.setState({ active: false, editId: null });
     store().openSheet("collectors");
-    store().openDashboardTab("market.nanotek", "Nanotek");
-    store().openCollectorAssistant("market.nanotek");
-    store().closeSheet();
-    expect(store().sheet).toBe("collector-dashboard");
+    store().openCollectorChat("market.nanotek");
+    expect(store().sheet).toBe("assistant");
+    expect(store().sheetTrail).toEqual([]);
+    expect(useCollectorChat.getState()).toMatchObject({ active: true, editId: "market.nanotek" });
   });
 
   it("is a tab, not a page, when opened from Tabs: Back closes the tab and shows the site", () => {

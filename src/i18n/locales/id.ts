@@ -1265,9 +1265,6 @@ export const id: Messages = {
   "collectors.hostsToContact": "Host: {hosts}",
   "collectors.previewTokens": "Pratinjau · sekitar {count} token",
   "collectors.dashboardTabs": "Dasbor kolektor",
-  "collectors.assistantPro": "Pembuatan kolektor memerlukan Pro.",
-  "collectors.assistantProviderSetup":
-    "Siapkan penyedia AI dengan kunci tersimpan untuk membuat kolektor.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Hanya definisi ini yang dikirim. Nilai yang dikumpulkan dan riwayat tetap di perangkat ini.",

@@ -1174,8 +1174,6 @@ export const zhHans: Messages = {
   "collectors.hostsToContact": "主机：{hosts}",
   "collectors.previewTokens": "预览 · 约 {count} 个令牌",
   "collectors.dashboardTabs": "采集器仪表板",
-  "collectors.assistantPro": "创建采集器需要 Pro。",
-  "collectors.assistantProviderSetup": "设置带有已保存密钥的 AI 提供方，以创建采集器。",
   "collectors.shareStart": "发送定义以供审核",
   "collectors.shareDisclosure": "仅发送此定义。采集的值和历史记录保留在此设备上。",
   "collectors.emptyCopy": "选择现成的采集器，或描述要跟踪的内容。",

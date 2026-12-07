@@ -66,7 +66,7 @@ The edge swipe (`useEdgeSwipeBack`, inside `shared/Screen.tsx`) drags the top pa
 
 - Settings: the list under an open part (`SettingsScreen`).
 - Pages opened from Settings or from Tabs: `sheetParent` (`"settings"`, `"tabs"` or `"none"`) records the page a child was opened from; `closeSheet` returns to it and `selectSettingsOpen` / `selectTabsOpen` keep that parent mounted. Tabs children are Favorites, History, Folders and Incognito folders (`TABS_CHILDREN` in `store.ts`); `TabsSheet` mounts before them in `App.tsx` so they stack above it.
-- Collector pages: a collector page opened from another stays above it (`sheetTrail` in the store lists the collector pages kept mounted beneath, nearest last; `selectSheetShown` keeps them mounted and `inert`). A collector dashboard opened from My collectors, the collector library or the assistant is one of them (`collector-dashboard`, `DashboardLayer asPage`): Back, the arrow and the edge swipe close it and its tab, and uncover the page it came from, and then Settings. Widgets, the assistant and Share a collector opened from the dashboard stack above it the same way. Opened from Tabs, a dashboard is a tab filling the page area instead, and Back closes that tab.
+- Collector pages: a collector page opened from another stays above it (`sheetTrail` in the store lists the collector pages kept mounted beneath, nearest last; `selectSheetShown` keeps them mounted and `inert`). A collector dashboard opened from My collectors or the collector library is one of them (`collector-dashboard`, `DashboardLayer asPage`): Back, the arrow and the edge swipe close it and its tab, and uncover the page it came from, and then Settings. Widgets and Share a collector opened from the dashboard stack above it the same way. The collector assistant is not a page: *Create with the assistant* and *Edit with assistant* open the command bar on it ([The assistant chat](#the-assistant-chat)), and accepting a proposal opens the new dashboard as a tab. Opened from Tabs, a dashboard is a tab filling the page area instead, and Back closes that tab.
 - A list and its detail inside one page: the recipe library (`LibraryScreen`) and the collector library (`CollectorLibraryScreen`).
 
 A new page with a step inside it follows the same rule: two `Screen`s, the earlier one `inert`, never one `Screen` whose content changes. `features/back/pageStack.test.ts` drags, cancels and commits real touch events against these stacks.
@@ -148,6 +148,12 @@ request in flight.
   the site.
 - **While it works.** The bar keeps the steps visible as they come in, so the wait shows what is
   happening. The dock over the page shows the same card while the bar is closed.
+- **Collectors.** A request to read data from a site opens the collector assistant
+  (`features/collectors/CollectorChatPane.tsx`) in place of the page chat: the mode switch is hidden,
+  *Back* returns to the page chat, *New chat* starts over. It shows the user's words, the steps on the
+  real site (kept open while it works), and a proposal card with Accept and Discard; the dashboard
+  pages of the proposal open on demand. Unlike the page chat it needs no open page, and its field takes
+  up to 1,500 characters.
 
 ## The chats page
 

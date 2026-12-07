@@ -1275,9 +1275,6 @@ export const nl: Messages = {
   "collectors.hostsToContact": "Hosts: {hosts}",
   "collectors.previewTokens": "Voorbeeld · ongeveer {count} tokens",
   "collectors.dashboardTabs": "Verzamelaar-dashboards",
-  "collectors.assistantPro": "Verzamelaars maken vereist Pro.",
-  "collectors.assistantProviderSetup":
-    "Stel een AI-provider in met een opgeslagen sleutel om een verzamelaar te maken.",
   "collectors.shareStart": "Definitie ter beoordeling verzenden",
   "collectors.shareDisclosure":
     "Alleen deze definitie wordt verzonden. Verzamelde waarden en geschiedenis blijven op dit apparaat.",
