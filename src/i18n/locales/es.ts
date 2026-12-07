@@ -1279,9 +1279,6 @@ export const es: Messages = {
   "collectors.hostsToContact": "Hosts: {hosts}",
   "collectors.previewTokens": "Vista previa · aproximadamente {count} tokens",
   "collectors.dashboardTabs": "Paneles de recopiladores",
-  "collectors.assistantPro": "Crear recopiladores requiere Pro.",
-  "collectors.assistantProviderSetup":
-    "Configura un proveedor de IA con una clave guardada para crear un recopilador.",
   "collectors.shareStart": "Enviar definición para revisión",
   "collectors.shareDisclosure":
     "Solo se envía esta definición. Los valores recopilados y el historial permanecen en este dispositivo.",

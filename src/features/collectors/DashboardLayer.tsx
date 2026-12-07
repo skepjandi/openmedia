@@ -42,7 +42,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
   const close = useApp((state) => state.closeDashboardTab);
   const uncovered = useApp((state) => state.sheet === (asPage ? "collector-dashboard" : "none"));
   const openSheet = useApp((state) => state.openSheet);
-  const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
+  const openCollectorChat = useApp((state) => state.openCollectorChat);
   const openShareCollector = useApp((state) => state.openShareCollector);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
   const root = useRef<HTMLElement>(null);
@@ -220,7 +220,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       label: t("collectors.editAssistant"),
       onSelect: () => {
         setMenuOpen(false);
-        openCollectorAssistant(tab.id);
+        openCollectorChat(tab.id);
       },
     },
     {

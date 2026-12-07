@@ -1211,8 +1211,6 @@ export const hi: Messages = {
   "collectors.hostsToContact": "होस्ट: {hosts}",
   "collectors.previewTokens": "पूर्वावलोकन · लगभग {count} टोकन",
   "collectors.dashboardTabs": "डेटा संग्रहक डैशबोर्ड",
-  "collectors.assistantPro": "डेटा संग्रहक बनाने के लिए Pro चाहिए।",
-  "collectors.assistantProviderSetup": "डेटा संग्रहक बनाने के लिए सहेजी गई कुंजी वाला AI प्रदाता सेट करें।",
   "collectors.shareStart": "समीक्षा के लिए परिभाषा भेजें",
   "collectors.shareDisclosure":
     "सिर्फ़ यह परिभाषा भेजी जाती है। इकट्ठा किए गए मान और इतिहास इसी डिवाइस पर रहते हैं।",

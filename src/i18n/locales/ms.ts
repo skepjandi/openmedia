@@ -1284,9 +1284,6 @@ export const ms: Messages = {
   "collectors.hostsToContact": "Hos: {hosts}",
   "collectors.previewTokens": "Pratonton · kira-kira {count} token",
   "collectors.dashboardTabs": "Papan pemuka pengumpul",
-  "collectors.assistantPro": "Penghasilan pengumpul memerlukan Pro.",
-  "collectors.assistantProviderSetup":
-    "Sediakan penyedia AI dengan kunci yang disimpan untuk mencipta pengumpul.",
   "collectors.shareDisclosure":
     "Hanya takrif ini dihantar. Nilai yang dikumpul dan sejarah kekal pada peranti ini.",
   "collectors.emptyCopy": "Pilih pengumpul sedia guna atau terangkan perkara yang mahu dijejak.",

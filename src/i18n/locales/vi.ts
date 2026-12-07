@@ -1253,9 +1253,6 @@ export const vi: Messages = {
   "collectors.hostsToContact": "Máy chủ: {hosts}",
   "collectors.previewTokens": "Xem trước · khoảng {count} token",
   "collectors.dashboardTabs": "Bảng điều khiển bộ thu thập dữ liệu",
-  "collectors.assistantPro": "Cần Pro để tạo bộ thu thập dữ liệu.",
-  "collectors.assistantProviderSetup":
-    "Thiết lập nhà cung cấp AI bằng khóa đã lưu để tạo bộ thu thập dữ liệu.",
   "collectors.shareStart": "Gửi định nghĩa để xem xét",
   "collectors.shareDisclosure":
     "Chỉ định nghĩa này được gửi. Các giá trị đã thu thập và lịch sử vẫn ở trên thiết bị này.",

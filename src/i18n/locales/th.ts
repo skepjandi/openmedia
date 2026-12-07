@@ -1171,8 +1171,6 @@ export const th: Messages = {
   "collectors.hostsToContact": "โฮสต์: {hosts}",
   "collectors.previewTokens": "ตัวอย่าง · ประมาณ {count} โทเค็น",
   "collectors.dashboardTabs": "แดชบอร์ดตัวรวบรวมข้อมูล",
-  "collectors.assistantPro": "การสร้างตัวรวบรวมข้อมูลต้องใช้ Pro",
-  "collectors.assistantProviderSetup": "ตั้งค่าผู้ให้บริการ AI พร้อมคีย์ที่บันทึกไว้เพื่อสร้างตัวรวบรวมข้อมูล",
   "collectors.shareStart": "ส่งคำจำกัดความไปตรวจสอบ",
   "collectors.shareDisclosure": "ส่งเฉพาะคำจำกัดความนี้ ค่าที่เก็บรวบรวมและประวัติจะยังอยู่ในอุปกรณ์นี้",
   "collectors.emptyCopy": "เลือกตัวรวบรวมข้อมูลสำเร็จรูป หรืออธิบายสิ่งที่ต้องการติดตาม",

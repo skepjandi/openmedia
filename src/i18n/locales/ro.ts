@@ -1272,9 +1272,6 @@ export const ro: Messages = {
   "collectors.hostsToContact": "Gazde: {hosts}",
   "collectors.previewTokens": "Previzualizare · aproximativ {count} tokenuri",
   "collectors.dashboardTabs": "Tablouri de bord ale colectoarelor",
-  "collectors.assistantPro": "Crearea colectoarelor necesită Pro.",
-  "collectors.assistantProviderSetup":
-    "Configurează un furnizor AI cu o cheie salvată pentru a crea un colector.",
   "collectors.shareStart": "Trimite definiția pentru evaluare",
   "collectors.shareDisclosure":
     "Se trimite doar această definiție. Valorile colectate și istoricul rămân pe acest dispozitiv.",

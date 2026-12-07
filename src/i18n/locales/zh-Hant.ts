@@ -1178,8 +1178,6 @@ export const zhHant: Messages = {
   "collectors.hostsToContact": "主機：{hosts}",
   "collectors.previewTokens": "預覽 · 約 {count} 個權杖",
   "collectors.dashboardTabs": "收集器儀表板",
-  "collectors.assistantPro": "建立收集器需要 Pro。",
-  "collectors.assistantProviderSetup": "設定已儲存金鑰的 AI 供應商，以建立收集器。",
   "collectors.shareStart": "傳送定義以供審查",
   "collectors.shareDisclosure": "只會傳送此定義。收集的值和歷史記錄會保留在這部裝置上。",
   "collectors.emptyCopy": "選擇現成的收集器，或描述你想追蹤的內容。",

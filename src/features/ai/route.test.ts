@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { openingMode, providerReady, routeInput, type RouteContext } from "./route";
+import {
+  MAX_COLLECTOR_REQUEST_LENGTH,
+  MAX_REQUEST_LENGTH,
+  maxRequestLength,
+  openingMode,
+  providerReady,
+  routeInput,
+  type RouteContext,
+} from "./route";
 import { searchUrl } from "../../shared/searchEngines";
 import type { AiState } from "../../shared/ipc";
 
@@ -19,6 +27,7 @@ const context = (overrides: Partial<RouteContext> = {}): RouteContext => ({
   pro: true,
   mode: "auto",
   searchEngine: "duckDuckGo",
+  collector: false,
   ...overrides,
 });
 
@@ -169,6 +178,78 @@ describe("routeInput", () => {
         kind: "blocked",
         reason: "noProvider",
       });
+    });
+  });
+
+  describe("collector requests", () => {
+    const request = "track the price of every laptop on this shop";
+
+    it("routes a data request from chat without a page", () => {
+      expect(routeInput(request, context({ mode: "chat", pageUrl: null }))).toEqual({
+        kind: "collector",
+        request,
+      });
+      expect(routeInput("make me a collector for jobs", context({ mode: "chat" }))).toEqual({
+        kind: "collector",
+        request: "make me a collector for jobs",
+      });
+    });
+
+    it("keeps page changes and hubs on their own routes", () => {
+      expect(routeInput("hide the suggested videos", context({ mode: "chat" })).kind).toBe(
+        "request",
+      );
+      expect(routeInput("track and combine my inboxes", context({ mode: "chat" })).kind).toBe(
+        "hub",
+      );
+    });
+
+    it("leaves auto mode alone, so a search for the word track is still a search", () => {
+      expect(routeInput(request, context({ mode: "auto" })).kind).toBe("search");
+    });
+
+    it("sends everything to the collector while its conversation is open, in any mode", () => {
+      for (const mode of ["auto", "link", "search", "chat"] as const) {
+        expect(
+          routeInput("add a page for the cheapest", context({ mode, collector: true })),
+        ).toEqual({ kind: "collector", request: "add a page for the cheapest" });
+      }
+    });
+
+    it("paywalls free users and requires a provider", () => {
+      expect(routeInput(request, context({ mode: "chat", pro: false }))).toEqual({
+        kind: "paywall",
+      });
+      expect(routeInput(request, context({ collector: true, ai: null }))).toEqual({
+        kind: "blocked",
+        reason: "noProvider",
+      });
+    });
+
+    it("keeps a long description whole, and cuts only past the collector limit", () => {
+      const long = `${request} ${"x".repeat(MAX_COLLECTOR_REQUEST_LENGTH)}`;
+      const route = routeInput(long, context({ mode: "chat" }));
+      expect(route.kind === "collector" && route.request.length).toBe(MAX_COLLECTOR_REQUEST_LENGTH);
+      const mid = `${request} ${"x".repeat(MAX_REQUEST_LENGTH)}`;
+      expect(routeInput(mid, context({ mode: "chat" }))).toEqual({
+        kind: "collector",
+        request: mid,
+      });
+    });
+  });
+
+  describe("maxRequestLength", () => {
+    it("allows long text only for a collector request", () => {
+      const chat = { mode: "chat", collector: false } as const;
+      expect(maxRequestLength("hide stories", chat)).toBe(MAX_REQUEST_LENGTH);
+      expect(maxRequestLength("track prices", chat)).toBe(MAX_COLLECTOR_REQUEST_LENGTH);
+      expect(maxRequestLength("track prices", { mode: "auto", collector: false })).toBe(
+        MAX_REQUEST_LENGTH,
+      );
+      expect(maxRequestLength("", { mode: "link", collector: true })).toBe(
+        MAX_COLLECTOR_REQUEST_LENGTH,
+      );
+      expect(maxRequestLength("combine tracked collectors", chat)).toBe(MAX_REQUEST_LENGTH);
     });
   });
 });

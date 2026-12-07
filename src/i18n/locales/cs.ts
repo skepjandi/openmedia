@@ -1260,9 +1260,6 @@ export const cs: Messages = {
   "collectors.hostsToContact": "Hostitelé: {hosts}",
   "collectors.previewTokens": "Náhled · přibližně {count} tokenů",
   "collectors.dashboardTabs": "Přehledy sběračů",
-  "collectors.assistantPro": "Vytváření sběračů vyžaduje Pro.",
-  "collectors.assistantProviderSetup":
-    "Nastavte poskytovatele AI s uloženým klíčem a vytvořte sběrač.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Odesílá se pouze tato definice. Shromážděné hodnoty a historie zůstanou v tomto zařízení.",

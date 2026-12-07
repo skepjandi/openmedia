@@ -1227,9 +1227,6 @@ export const bn: Messages = {
   "collectors.hostsToContact": "হোস্ট: {hosts}",
   "collectors.previewTokens": "প্রিভিউ · আনুমানিক {count}টি টোকেন",
   "collectors.dashboardTabs": "তথ্যসংগ্রাহক ড্যাশবোর্ড",
-  "collectors.assistantPro": "তথ্যসংগ্রাহক তৈরি করতে Pro প্রয়োজন।",
-  "collectors.assistantProviderSetup":
-    "তথ্যসংগ্রাহক তৈরি করতে সংরক্ষিত কীসহ একটি AI প্রদানকারী সেট আপ করুন।",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure": "শুধু এই সংজ্ঞাটি পাঠানো হবে। সংগৃহীত মান ও ইতিহাস এই ডিভাইসেই থাকবে।",
   "collectors.emptyCopy": "তৈরি তথ্যসংগ্রাহক বাছুন অথবা কী ট্র্যাক করতে চান তা বর্ণনা করুন।",

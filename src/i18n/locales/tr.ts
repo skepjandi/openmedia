@@ -1266,9 +1266,6 @@ export const tr: Messages = {
   "collectors.hostsToContact": "Sunucular: {hosts}",
   "collectors.previewTokens": "Önizleme · yaklaşık {count} belirteç",
   "collectors.dashboardTabs": "Veri toplayıcı panoları",
-  "collectors.assistantPro": "Veri toplayıcı oluşturmak için Pro gerekir.",
-  "collectors.assistantProviderSetup":
-    "Veri toplayıcı oluşturmak için kayıtlı anahtarı olan bir AI sağlayıcısı kurun.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Yalnızca bu tanım gönderilir. Toplanan değerler ve geçmiş bu cihazda kalır.",

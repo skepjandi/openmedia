@@ -1,7 +1,7 @@
 import { PageTools } from "./PageTools";
 import { canStepBack } from "../web/sessions";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { selectPage, selectQuickFavorites, useApp } from "../../app/store";
+import { appError, selectPage, selectQuickFavorites, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { displayHost, isFavoriteSite, toggleSiteFavorite } from "../../shared/favorites";
@@ -18,8 +18,10 @@ import {
 import { siteOf } from "../../shared/site";
 import { ChatPane } from "../ai/ChatPane";
 import { selectActiveChat, useChat } from "../ai/chatStore";
-import { INPUT_MODES, MAX_REQUEST_LENGTH, openingMode, routeInput } from "../ai/route";
+import { INPUT_MODES, maxRequestLength, openingMode, routeInput } from "../ai/route";
 import { assistant as assistantIpc, type HubProposal } from "../ai/ipc";
+import { CollectorChatPane } from "../collectors/CollectorChatPane";
+import { useCollectorChat } from "../collectors/collectorChatStore";
 import { useEntitlementStore } from "../paywall/store";
 import { DEFAULT_SEARCH_ENGINE } from "../../shared/searchEngines";
 
@@ -60,6 +62,13 @@ export function CommandBar() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const text = assistant.status === "idle" ? assistant.draft : "";
   const assistantIdle = assistant.status === "idle";
+  const collectorShown = useCollectorChat((s) => s.active) && assistantIdle;
+  const collectorWorking = useCollectorChat((s) => s.working);
+  const collectorProposed = useCollectorChat((s) => s.proposal !== null);
+  const beginCollector = useCollectorChat((s) => s.begin);
+  const sendCollector = useCollectorChat((s) => s.send);
+  const setCollectorError = useCollectorChat((s) => s.setError);
+  const aiPreview = useApp((s) => s.state?.aiPreview ?? true);
   const sites = useApp((s) => s.sites);
   const [hubProposal, setHubProposal] = useState<HubProposal | null>(null);
   const [hubBusy, setHubBusy] = useState(false);
@@ -123,6 +132,7 @@ export function CommandBar() {
       pro: isPro,
       mode,
       searchEngine,
+      collector: collectorShown,
     });
     switch (route.kind) {
       case "empty":
@@ -165,6 +175,17 @@ export function CommandBar() {
         setHubError(null);
         setHubSaved(null);
         void submitRequest(route.request);
+        return;
+      case "collector":
+        setNotice(null);
+        setBlocked(false);
+        editRequest("");
+        if (!collectorShown) beginCollector();
+        sendCollector(route.request, {
+          pageUrl: page?.url ?? null,
+          // Typed into the page chat, the first message waits for a tap, whatever the setting says.
+          preview: aiPreview || !collectorShown,
+        }).catch((error: unknown) => setCollectorError(appError(error)));
         return;
       case "hub":
         setNotice(null);
@@ -238,18 +259,24 @@ export function CommandBar() {
         onPointerDown={(event) => event.stopPropagation()}
         className="command-bar glass absolute inset-x-3 top-[calc(var(--safe-top)+8px)] rounded-3xl p-3 desktop:top-[12vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
       >
-        {chatVisible && (
+        {collectorShown ? (
           <div className="mb-3">
-            <ChatPane
-              domain={chatDomain}
-              historyOpen={historyOpen}
-              onToggleHistory={() => setHistoryOpen((shown) => !shown)}
-              onNewChat={() => {
-                startNewChat(chatDomain);
-                setHistoryOpen(false);
-              }}
-            />
+            <CollectorChatPane onExample={editRequest} />
           </div>
+        ) : (
+          chatVisible && (
+            <div className="mb-3">
+              <ChatPane
+                domain={chatDomain}
+                historyOpen={historyOpen}
+                onToggleHistory={() => setHistoryOpen((shown) => !shown)}
+                onNewChat={() => {
+                  startNewChat(chatDomain);
+                  setHistoryOpen(false);
+                }}
+              />
+            </div>
+          )
         )}
         {assistant.status === "idle" && (
           <>
@@ -261,9 +288,17 @@ export function CommandBar() {
                 autoCorrect="off"
                 spellCheck={false}
                 inputMode={mode === "link" ? "url" : "search"}
-                maxLength={MAX_REQUEST_LENGTH}
+                maxLength={maxRequestLength(text, { mode, collector: collectorShown })}
                 enterKeyHint="go"
-                placeholder={t(`commandBar.placeholder.${mode}`)}
+                placeholder={
+                  collectorShown
+                    ? t(
+                        collectorProposed
+                          ? "collectors.askForChanges"
+                          : "collectors.assistantPrompt",
+                      )
+                    : t(`commandBar.placeholder.${mode}`)
+                }
                 value={text}
                 onChange={(event) => {
                   editRequest(event.target.value);
@@ -277,121 +312,125 @@ export function CommandBar() {
                   ↵
                 </kbd>
               )}
-              <button type="submit" disabled={hubBusy}>
+              <button type="submit" disabled={hubBusy || collectorWorking}>
                 <ArrowIcon />
               </button>
             </form>
 
-            <div
-              role="radiogroup"
-              aria-label={t("commandBar.modeLabel")}
-              className="mt-2 flex gap-1 px-1"
-            >
-              {INPUT_MODES.map((option) => {
-                // Chat uses the assistant; without Pro it opens the plans.
-                const locked = option === "chat" && !isPro;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === option}
-                    aria-disabled={locked}
-                    data-testid={`commandBar.mode.${option}`}
-                    onClick={() => {
-                      setNotice(null);
-                      setBlocked(false);
-                      if (locked) openSheet("paywall");
-                      else setModeChoice(option);
-                    }}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
-                      mode === option
-                        ? "bg-accent text-on-accent"
-                        : "text-paper/70 bg-paper/[0.06] hover:bg-paper/[0.1]"
-                    } ${locked ? "opacity-45" : ""}`}
-                  >
-                    {t(`commandBar.mode.${option}`)}
-                    {locked && <ProIcon size={12} />}
-                  </button>
-                );
-              })}
-            </div>
-            {mode === "chat" && (hubBusy || hubProposal || hubSaved || hubError) && (
-              <section className="mt-3 rounded-2xl border border-hair bg-paper/[0.03] p-3">
-                {hubBusy && (
-                  <p role="status" className="text-sm text-paper/70">
-                    {t("assistant.working")}
-                  </p>
-                )}
-                {hubProposal && (
-                  <>
-                    <h2 className="text-base font-semibold text-paper">{hubProposal.name}</h2>
-                    {hubProposal.summary && (
-                      <p className="mt-1 text-sm text-paper/70">{hubProposal.summary}</p>
-                    )}
-                    {replacingHub && (
-                      <p role="alert" className="mt-2 text-sm text-warning">
-                        {t("library.update")}: {replacingHub.name}
-                      </p>
-                    )}
-                    <ol className="mt-3 flex flex-col gap-2">
-                      {hubProposal.tabs.map((tab) => (
-                        <li
-                          key={`${tab.sourceRecipeId}:${tab.url}`}
-                          className="rounded-xl bg-paper/[0.04] px-3 py-2"
-                        >
-                          <p className="text-sm font-medium text-paper">
-                            {tab.label} · {tab.host}
-                          </p>
-                          <p className="break-all text-xs text-paper/55">{tab.url}</p>
-                          <p className="mt-1 text-xs text-paper/65">{tab.sourceRecipeName}</p>
-                        </li>
-                      ))}
-                    </ol>
-                    <p className="mt-2 text-xs leading-snug text-paper/55">
-                      {t("recipes.hubNote")}
+            {!collectorShown && (
+              <div
+                role="radiogroup"
+                aria-label={t("commandBar.modeLabel")}
+                className="mt-2 flex gap-1 px-1"
+              >
+                {INPUT_MODES.map((option) => {
+                  // Chat uses the assistant; without Pro it opens the plans.
+                  const locked = option === "chat" && !isPro;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={mode === option}
+                      aria-disabled={locked}
+                      data-testid={`commandBar.mode.${option}`}
+                      onClick={() => {
+                        setNotice(null);
+                        setBlocked(false);
+                        if (locked) openSheet("paywall");
+                        else setModeChoice(option);
+                      }}
+                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
+                        mode === option
+                          ? "bg-accent text-on-accent"
+                          : "text-paper/70 bg-paper/[0.06] hover:bg-paper/[0.1]"
+                      } ${locked ? "opacity-45" : ""}`}
+                    >
+                      {t(`commandBar.mode.${option}`)}
+                      {locked && <ProIcon size={12} />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {mode === "chat" &&
+              !collectorShown &&
+              (hubBusy || hubProposal || hubSaved || hubError) && (
+                <section className="mt-3 rounded-2xl border border-hair bg-paper/[0.03] p-3">
+                  {hubBusy && (
+                    <p role="status" className="text-sm text-paper/70">
+                      {t("assistant.working")}
                     </p>
-                    <div className="mt-3 flex justify-end gap-2">
+                  )}
+                  {hubProposal && (
+                    <>
+                      <h2 className="text-base font-semibold text-paper">{hubProposal.name}</h2>
+                      {hubProposal.summary && (
+                        <p className="mt-1 text-sm text-paper/70">{hubProposal.summary}</p>
+                      )}
+                      {replacingHub && (
+                        <p role="alert" className="mt-2 text-sm text-warning">
+                          {t("library.update")}: {replacingHub.name}
+                        </p>
+                      )}
+                      <ol className="mt-3 flex flex-col gap-2">
+                        {hubProposal.tabs.map((tab) => (
+                          <li
+                            key={`${tab.sourceRecipeId}:${tab.url}`}
+                            className="rounded-xl bg-paper/[0.04] px-3 py-2"
+                          >
+                            <p className="text-sm font-medium text-paper">
+                              {tab.label} · {tab.host}
+                            </p>
+                            <p className="break-all text-xs text-paper/55">{tab.url}</p>
+                            <p className="mt-1 text-xs text-paper/65">{tab.sourceRecipeName}</p>
+                          </li>
+                        ))}
+                      </ol>
+                      <p className="mt-2 text-xs leading-snug text-paper/55">
+                        {t("recipes.hubNote")}
+                      </p>
+                      <div className="mt-3 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          className={quiet}
+                          disabled={hubBusy}
+                          onClick={rejectHub}
+                        >
+                          {t("assistant.reject")}
+                        </button>
+                        <button
+                          type="button"
+                          className={primary}
+                          disabled={hubBusy}
+                          onClick={acceptHub}
+                        >
+                          {t(replacingHub ? "library.update" : "assistant.accept")}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {hubSaved && !hubProposal && (
+                    <div className="flex items-center justify-between gap-2">
+                      <p role="status" className="text-sm text-paper">
+                        {t("library.added")}: {hubSaved}
+                      </p>
                       <button
                         type="button"
                         className={quiet}
-                        disabled={hubBusy}
-                        onClick={rejectHub}
+                        onClick={() => openSheet("share-recipe")}
                       >
-                        {t("assistant.reject")}
-                      </button>
-                      <button
-                        type="button"
-                        className={primary}
-                        disabled={hubBusy}
-                        onClick={acceptHub}
-                      >
-                        {t(replacingHub ? "library.update" : "assistant.accept")}
+                        {t("library.shareRecipe")}
                       </button>
                     </div>
-                  </>
-                )}
-                {hubSaved && !hubProposal && (
-                  <div className="flex items-center justify-between gap-2">
-                    <p role="status" className="text-sm text-paper">
-                      {t("library.added")}: {hubSaved}
+                  )}
+                  {hubError && (
+                    <p role="alert" className="mt-2 text-sm text-error">
+                      {hubError}
                     </p>
-                    <button
-                      type="button"
-                      className={quiet}
-                      onClick={() => openSheet("share-recipe")}
-                    >
-                      {t("library.shareRecipe")}
-                    </button>
-                  </div>
-                )}
-                {hubError && (
-                  <p role="alert" className="mt-2 text-sm text-error">
-                    {hubError}
-                  </p>
-                )}
-              </section>
-            )}
+                  )}
+                </section>
+              )}
 
             <p className="min-h-4 px-2 pt-1 text-xs leading-snug text-paper/55">
               {notice ?? (page?.url ? new URL(page.url).host : "")}

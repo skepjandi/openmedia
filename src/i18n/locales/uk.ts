@@ -1270,9 +1270,6 @@ export const uk: Messages = {
   "collectors.hostsToContact": "Хости: {hosts}",
   "collectors.previewTokens": "Попередній перегляд · приблизно {count} токенів",
   "collectors.dashboardTabs": "Панелі керування збирачів даних",
-  "collectors.assistantPro": "Для створення збирача даних потрібен Pro.",
-  "collectors.assistantProviderSetup":
-    "Налаштуйте постачальника AI зі збереженим ключем, щоб створити збирач даних.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Надсилається лише це визначення. Зібрані значення та історія залишаються на цьому пристрої.",

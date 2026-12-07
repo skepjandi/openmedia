@@ -1262,8 +1262,6 @@ export const ta: Messages = {
   "collectors.hostsToContact": "ஹோஸ்ட்கள்: {hosts}",
   "collectors.previewTokens": "முன்னோட்டம் · தோராயமாக {count} டோக்கன்கள்",
   "collectors.dashboardTabs": "சேகரிப்பான் டாஷ்போர்டுகள்",
-  "collectors.assistantPro": "சேகரிப்பானை உருவாக்க Pro தேவை.",
-  "collectors.assistantProviderSetup": "சேகரிப்பானை உருவாக்க, சேமித்த சாவியுடன் AI வழங்குநரை அமைக்கவும்.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "இந்த வரையறை மட்டுமே அனுப்பப்படும். சேகரித்த மதிப்புகளும் வரலாறும் இந்தச் சாதனத்திலேயே இருக்கும்.",

@@ -15,6 +15,7 @@ import {
 } from "../features/ai/flow";
 import { earlierOf } from "../features/ai/chat";
 import { selectActiveChat, useChat } from "../features/ai/chatStore";
+import { useCollectorChat } from "../features/collectors/collectorChatStore";
 import {
   assistant as assistantIpc,
   type ChatSession,
@@ -127,7 +128,6 @@ export type Sheet =
   | "incognito-recipes"
   | "collectors"
   | "collector-library"
-  | "collector-assistant"
   | "collector-widgets"
   | "collector-dashboard"
   | "more-favorites"
@@ -157,7 +157,6 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "passwords",
   "recipes",
   "collectors",
-  "collector-assistant",
   "collector-widgets",
   "collector-dashboard",
   "incognito-recipes",
@@ -186,7 +185,6 @@ const isSettingsChild = (sheet: Sheet): boolean => SETTINGS_CHILDREN.includes(sh
 const COLLECTOR_PAGES: readonly Sheet[] = [
   "collectors",
   "collector-library",
-  "collector-assistant",
   "collector-widgets",
   "share-collector",
   "collector-dashboard",
@@ -221,10 +219,8 @@ function trailFor(current: SheetState, next: Sheet): Sheet[] {
   if (!isCollectorPage(next) || !isCollectorPage(current.sheet)) return [];
   const returning = current.sheetTrail.indexOf(next);
   if (returning !== -1) return current.sheetTrail.slice(0, returning);
-  // A dashboard replaces itself (a copy opens in place) and the assistant it was accepted in.
-  const replaces =
-    next === current.sheet ||
-    (next === "collector-dashboard" && current.sheet === "collector-assistant");
+  // A dashboard replaces itself: a copy of it opens in place.
+  const replaces = next === current.sheet;
   return replaces ? current.sheetTrail : [...current.sheetTrail, current.sheet];
 }
 
@@ -314,7 +310,6 @@ export interface AppStore {
   sheetParent: SheetParent;
   /** Collector pages kept mounted beneath the current one, nearest last; empty for every other sheet. */
   sheetTrail: Sheet[];
-  collectorEditId: string | null;
   /** The collector the Share a collector page starts on, when it was opened from that collector. */
   shareCollectorId: string | null;
   /** The favorite whose editor Settings expands and scrolls into view, consumed once by the favorites list. */
@@ -402,7 +397,8 @@ export interface AppStore {
   openChat: (chat: ChatSession, url?: string) => void;
   /** Shows a live session by id, for example the one a notification was tapped for. */
   openSession: (id: string) => void;
-  openCollectorAssistant: (editId?: string) => void;
+  /** Opens the command bar on the collector assistant, to change the collector `editId` when given. */
+  openCollectorChat: (editId?: string) => void;
   openShareCollector: (id: string) => void;
   openDashboardTab: (id: string, name: string) => void;
   closeDashboardTab: (id: string) => void;
@@ -854,7 +850,6 @@ export const useApp = create<AppStore>((set, get) => {
     sheetSite: null,
     sheetSiteName: null,
     sheetSiteFavoriteId: null,
-    collectorEditId: null,
     shareCollectorId: null,
     sessions: [],
     dashboardTabs: [],
@@ -910,11 +905,10 @@ export const useApp = create<AppStore>((set, get) => {
       const isPro = useEntitlementStore.getState().status === "pro";
       set((current) => showSheet(current, !isPro && sheet === "stats" ? "paywall" : sheet));
     },
-    openCollectorAssistant: (editId) =>
-      set((current) => ({
-        ...showSheet(current, "collector-assistant"),
-        collectorEditId: editId ?? null,
-      })),
+    openCollectorChat: (editId) => {
+      useCollectorChat.getState().begin(editId);
+      set((current) => showSheet(current, "assistant"));
+    },
     openShareCollector: (id) =>
       set((current) => ({ ...showSheet(current, "share-collector"), shareCollectorId: id })),
     settingsStart: null,
@@ -949,7 +943,6 @@ export const useApp = create<AppStore>((set, get) => {
             ...closedDashboard,
             sheet: trail,
             sheetTrail: current.sheetTrail.slice(0, -1),
-            collectorEditId: null,
             shareCollectorId: null,
           };
         }
@@ -967,7 +960,6 @@ export const useApp = create<AppStore>((set, get) => {
           sheetSite: null,
           sheetSiteName: null,
           sheetSiteFavoriteId: null,
-          collectorEditId: null,
           shareCollectorId: null,
           ...(focus && current.sheetSiteFavoriteId
             ? { focusFavoriteId: current.sheetSiteFavoriteId }

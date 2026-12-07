@@ -1270,9 +1270,6 @@ export const ru: Messages = {
   "collectors.hostsToContact": "Хосты: {hosts}",
   "collectors.previewTokens": "Предпросмотр · примерно {count} токенов",
   "collectors.dashboardTabs": "Панели сборщиков",
-  "collectors.assistantPro": "Создание сборщиков доступно в Pro.",
-  "collectors.assistantProviderSetup":
-    "Настройте поставщика ИИ с сохранённым ключом, чтобы создать сборщик.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Отправляется только это определение. Собранные значения и история остаются на этом устройстве.",

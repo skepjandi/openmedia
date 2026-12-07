@@ -242,7 +242,7 @@ Written after every change to collector data or state, to the app-private files 
 
 ## Agent
 
-The assistant authors and edits collectors in a dedicated **Collector assistant** screen (not the page chat). Details and the tool contract are in [AI Assistant: collectors](./ai-assistant.md#collectors). Its knowledge is written down in `docs/wiki/collector-playbook.md`, compiled into the app, plus the complete official collector as a worked example. Rust validates every answer against schema 2 as untrusted input, test-runs it within a small budget (3 pages per step, 12 requests) and returns a preview (a rendered dashboard over the test data, the widgets, the hosts, the first records). Nothing is saved or scheduled before **Accept**. Editing a bundled collector first makes a local copy (`local.<slug>`, history cloned, original switched off) so the original keeps updating with releases.
+The assistant authors and edits collectors in a conversation inside the command bar (Chat mode, or the *Create with the assistant* and *Edit with assistant* buttons), separate from the page chat's page-change request. Details and the tool contract are in [AI Assistant: collectors](./ai-assistant.md#collectors). Its knowledge is written down in `docs/wiki/collector-playbook.md`, compiled into the app, plus the complete official collector as a worked example. Rust validates every answer against schema 2 as untrusted input, test-runs it within a small budget (3 pages per step, 12 requests) and returns a preview (a rendered dashboard over the test data, the widgets, the hosts, the first records). Nothing is saved or scheduled before **Accept**. Editing a bundled collector first makes a local copy (`local.<slug>`, history cloned, original switched off) so the original keeps updating with releases.
 
 ## Sharing and the library
 
@@ -322,7 +322,7 @@ type PanelResult =
 
 ## Assistant contract
 
-The shell talks to the collector assistant with these commands (Pro, an active provider with a key). The assistant keeps each `chatId`'s messages and last proposal in Rust memory only; nothing is saved before **Accept**.
+The shell talks to the collector assistant with these commands (Pro, an active provider with a key). The command bar shows the proposal as a card (what it reads, the test result, the widgets, the dashboard pages on demand) with Accept and Discard; the exact first message is shown before sending when *Preview what is sent* is on. The assistant keeps each `chatId`'s messages and last proposal in Rust memory only; nothing is saved before **Accept**.
 
 ```ts
 interface AuthorRequest {
@@ -393,7 +393,7 @@ Update a row only with an observed result.
 | Live run of `market.official.nanotek-lk` against https://www.nanotek.lk/ (ignored test `collectors::tests::live`) | First run: 182 requests, 2,022 products, 210 s, every dashboard page evaluates without a panel error. An immediate second run: 182 requests, 2,022 records, 0 new, 0 changed, 0 gone |
 | Playbook examples (Lobsters feed, CoinGecko board, Nanotek) | Each ` ```json collector ` block parses and validates (`playbook_examples_are_valid_collectors`); the Lobsters and CoinGecko selectors and paths were checked against the live markup and API response when written, but they were not run end to end |
 | Assistant tool loop | Tested with a scripted model against the Nanotek fixtures: inspect, query, test, submit, repair after an invalid answer, id forcing, fork on accept, host provenance, rendered-read restriction, masked values, tool refusals. **Not run against a live model provider** |
-| Shell: dashboard, item page, widgets screen, library, assistant screen | Rendered in a browser at 430 px and 1280 px, light and dark, from real JSON produced by the Rust core (a temporary harness, removed). `yarn ts:check`, `yarn lint`, `yarn vitest run` pass. **Not run inside the Tauri app on a device** |
+| Shell: dashboard, item page, widgets screen, library, assistant | Rendered in a browser at 430 px and 1280 px, light and dark, from real JSON produced by the Rust core (a temporary harness, removed). `yarn ts:check`, `yarn lint`, `yarn vitest run` pass. **Not run inside the Tauri app on a device** |
 | Android widgets | `./gradlew` unit tests (37, including the snapshot reader) and the debug build pass. Not run on a device or emulator |
 | iOS widgets | `swift test` for `OpenMediaWidgetCore` and a `swiftc -typecheck` of `OpenMediaWidgets.swift` against the iOS 17 simulator SDK pass. The full Xcode scheme was not built; not run on a device |
 | Share Worker | The schema-2 validator and the shared conformance vectors pass in the Worker repository (`yarn test`). Not deployed |

@@ -1266,9 +1266,6 @@ export const en = {
   "collectors.hostsToContact": "Hosts: {hosts}",
   "collectors.previewTokens": "Preview · approximately {count} tokens",
   "collectors.dashboardTabs": "Collector dashboards",
-  "collectors.assistantPro": "Collector authoring requires Pro.",
-  "collectors.assistantProviderSetup":
-    "Set up an AI provider with a saved key to create a collector.",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "Only this definition is sent. Collected values and history stay on this device.",

@@ -1258,9 +1258,6 @@ export const ur: Messages = {
   "collectors.hostsToContact": "میزبان: {hosts}",
   "collectors.previewTokens": "پیش منظر · تقریباً {count} ٹوکن",
   "collectors.dashboardTabs": "ڈیٹا جمع کرنے والوں کے ڈیش بورڈ",
-  "collectors.assistantPro": "ڈیٹا جمع کرنے کے لیے Pro درکار ہے۔",
-  "collectors.assistantProviderSetup":
-    "ڈیٹا جمع کرنے والا بنانے کے لیے محفوظ کردہ کلید کے ساتھ AI فراہم کنندہ ترتیب دیں۔",
   "collectors.shareStart": "Send definition to review",
   "collectors.shareDisclosure":
     "صرف یہی تعریف بھیجی جاتی ہے۔ جمع کردہ اقدار اور تاریخچہ اسی ڈیوائس پر رہتے ہیں۔",
