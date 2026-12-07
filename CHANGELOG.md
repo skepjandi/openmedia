@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(command-bar): the field takes the keyboard every time the bar opens
+
+**Area:** `fix(command-bar)`
+
+**Change:** The command bar only focused its field the first time it opened, so after that you had to tap the field before typing. It now focuses the field on every opening, so you can type straight away. On desktop it also takes the keyboard back from the page first, so this works after clicking into a site.
+
 ### fix(fab): the Collectors button sits at the top of the fan's tool column
 
 **Area:** `fix(fab)`

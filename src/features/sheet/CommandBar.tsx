@@ -5,7 +5,7 @@ import { appError, selectPage, selectQuickFavorites, useApp } from "../../app/st
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { displayHost, isFavoriteSite, toggleSiteFavorite } from "../../shared/favorites";
-import { siteView, type InputMode } from "../../shared/ipc";
+import { keyboard, siteView, type InputMode } from "../../shared/ipc";
 import {
   ArrowIcon,
   BackIcon,
@@ -123,6 +123,23 @@ export function CommandBar() {
     if (!open && focused instanceof HTMLElement && barRef.current?.contains(focused))
       focused.blur();
   }, [open]);
+
+  // `autoFocus` only runs on mount, and the bar is kept mounted: focus the field on every opening.
+  // On desktop a click in the page can leave the native keyboard with the site's webview, which a
+  // DOM focus here cannot take back, so the shell is given it first.
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!open || !assistantIdle) return;
+    const input = inputRef.current;
+    if (!desktop) {
+      input?.focus({ preventScroll: true });
+      return;
+    }
+    void keyboard
+      .focus("shell")
+      .catch(() => undefined)
+      .then(() => input?.focus({ preventScroll: true }));
+  }, [open, assistantIdle, desktop]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -282,6 +299,7 @@ export function CommandBar() {
           <>
             <form onSubmit={submit} className="flex items-center gap-2">
               <input
+                ref={inputRef}
                 aria-label={t("commandBar.addressLabel")}
                 autoFocus={open}
                 autoCapitalize="none"
