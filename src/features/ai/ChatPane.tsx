@@ -54,7 +54,7 @@ export function ChatPane({
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between gap-2 px-1 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
         <div className="min-w-0">
           <p className="truncate text-xs font-medium text-paper/70">
             {t("assistant.chatAbout", { site })}
@@ -97,7 +97,7 @@ export function ChatPane({
         )}
         <button
           type="button"
-          className="min-h-11 rounded-xl border border-hair px-3 text-sm"
+          className="min-h-11 shrink-0 whitespace-nowrap rounded-xl border border-hair px-3 text-sm"
           onClick={() => openCollectorChat()}
         >
           {t("collectors.collectFromSite")}
