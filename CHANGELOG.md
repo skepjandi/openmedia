@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** The command bar only focused its field the first time it opened, so after that you had to tap the field before typing. It now focuses the field on every opening, so you can type straight away. On desktop it also takes the keyboard back from the page first, so this works after clicking into a site.
 
+### feat(collectors): the collector library looks like the recipe library
+
+**Area:** `feat(collectors)`
+
+**Change:** The collector library now has the recipe library's layout: a search field, a Filters button (source, status and category chips, with the same sheet the recipe library uses), active chips you can remove, and one row per collector that opens its page, where *Add* is. It starts on the official collectors, and your own collectors and community ones are one chip away. A row's logo is the icon of the site the collector reads; a collector that reads several sites shows the folder tile of their icons, as folders do. Missing icons are fetched from the sites once the row comes into view.
+
 ### fix(fab): the Collectors button sits at the top of the fan's tool column
 
 **Area:** `fix(fab)`

@@ -28,6 +28,7 @@ vi.mock("./ipc", () => ({
 }));
 
 import { useApp } from "../../app/store";
+import { useIconCache } from "../../shared/siteIcons";
 import { CollectorLibraryScreen } from "./CollectorLibraryScreen";
 import { CollectorsScreen } from "./CollectorsScreen";
 
@@ -38,6 +39,8 @@ const collector = (id: string, origin: "official" | "local", added: boolean) => 
   added,
   enabled: false,
   tags: [],
+  hosts: [],
+  homepage: null,
   summary: "",
   intervalMinutes: 1440,
   lastRun: null,
@@ -116,29 +119,72 @@ describe("My collectors", () => {
   });
 });
 
+const definition = {
+  id: "lib-new",
+  name: "name-lib-new",
+  meta: { summary: "what it reads" },
+  source: { hosts: ["shop.example"], maxRequests: 5, steps: [] },
+  schedule: { everyMinutes: 60 },
+  record: { fields: [] },
+  dashboard: { pages: [] },
+  widgets: [],
+};
+
 describe("Collector library", () => {
-  beforeEach(() => useApp.setState({ sheet: "collector-library" }));
-
-  it("offers Add for a collector that is not on the page and Added for the rest", async () => {
-    await render(createElement(CollectorLibraryScreen));
-
-    expect(buttons().filter((button) => button.textContent === "collectors.add")).toHaveLength(1);
-    expect(host.textContent?.match(/collectors\.added/g)).toHaveLength(2);
+  beforeEach(() => {
+    useApp.setState({ sheet: "collector-library" });
+    mocks.get.mockResolvedValue({ definition });
   });
 
-  it("adds only that collector, then shows it as added", async () => {
+  it("lists the official collectors like the recipe library, marking the added ones", async () => {
     await render(createElement(CollectorLibraryScreen));
+
+    expect(host.textContent).toContain("name-lib-added");
+    expect(host.textContent).toContain("name-lib-new");
+    expect(host.textContent).not.toContain("name-mine");
+    expect(host.textContent?.match(/collectors\.added/g)).toHaveLength(1);
+    expect(buttons().filter((button) => button.textContent === "collectors.add")).toHaveLength(0);
+  });
+
+  it("uses the icon of the one site a collector reads, and a folder of icons for several", async () => {
+    useIconCache.setState({ icons: { "shop.example": "data:image/png;base64,AAAA" } });
+    mocks.list.mockResolvedValue([
+      { ...collector("one", "official", false), hosts: ["www.shop.example"] },
+      { ...collector("many", "official", false), hosts: ["alpha.test", "beta.test"] },
+    ]);
+    await render(createElement(CollectorLibraryScreen));
+
+    const rows = buttons().filter((button) => button.textContent?.includes("name-"));
+    const [one, many] = [rows[0], rows[1]];
+    expect(one?.querySelector("img")?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
+    expect(many?.querySelector(".grid-cols-2")?.textContent).toBe("ab");
+  });
+
+  it("shows your own collectors once the source filter allows them", async () => {
+    await render(createElement(CollectorLibraryScreen));
+
+    await act(async () => buttonNamed("library.filterButton")?.click());
+    await act(async () => buttonNamed("collectors.library.origin.local")?.click());
+
+    expect(host.textContent).toContain("name-mine");
+  });
+
+  it("adds from the collector's page, only that collector, then offers its dashboard", async () => {
+    await render(createElement(CollectorLibraryScreen));
+    await act(async () => buttonNamed("name-lib-new")?.click());
+    await act(async () => {});
     mocks.list.mockResolvedValue([
       collector("lib-added", "official", true),
       collector("lib-new", "official", true),
       collector("mine", "local", true),
     ]);
 
-    await act(async () => buttonNamed("collectors.add")?.click());
+    await act(async () => buttonNamed("collectors.addToMine")?.click());
     await act(async () => {});
 
     expect(mocks.add).toHaveBeenCalledWith("lib-new");
     expect(mocks.add).toHaveBeenCalledTimes(1);
-    expect(buttons().filter((button) => button.textContent === "collectors.add")).toHaveLength(0);
+    expect(buttonNamed("collectors.addToMine")).toBeUndefined();
+    expect(buttonNamed("collectors.openDashboard")).toBeDefined();
   });
 });
