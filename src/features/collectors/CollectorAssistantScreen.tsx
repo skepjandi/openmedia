@@ -126,7 +126,7 @@ export function CollectorAssistantScreen() {
       }}
       back
     >
-      <div className="flex min-h-[calc(100dvh-184px-var(--safe-top)-var(--safe-bottom))] flex-col gap-4">
+      <div className="-mb-[calc(var(--safe-bottom)+96px)] flex min-h-[calc(100dvh-89px-var(--safe-top))] flex-col gap-4">
         {proRequired ? (
           <section className="rounded-2xl border border-hair p-5">
             <h2 className="font-semibold">{t("collectors.assistant")}</h2>
@@ -243,7 +243,7 @@ export function CollectorAssistantScreen() {
               </section>
             )}
             {proposal && <ProposalCard proposal={proposal} />}
-            <div className="sticky bottom-0 z-10 mt-auto space-y-2 bg-ink py-2">
+            <div className="sticky bottom-0 z-10 mt-auto space-y-2 bg-ink pt-2 pb-[calc(var(--safe-bottom)+8px)]">
               {proposal ? (
                 <>
                   <div className="flex min-w-0 gap-2">
