@@ -2,17 +2,11 @@ import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useSta
 import { isFavoriteSite, toggleSiteFavorite } from "../../shared/favorites";
 import { library } from "../../shared/ipc";
 import { offValue } from "../../shared/options";
-import { registrableDomain } from "../../shared/site";
 import { useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { SiteTile } from "../../shared/SiteTile";
-import {
-  bundledIconForHosts,
-  faviconPageUrlForHost,
-  useIconForUrl,
-  setIconCache,
-} from "../../shared/siteIcons";
+import { bundledIconForHosts, faviconPageUrlForHost, useIconForUrl } from "../../shared/siteIcons";
 import { FilterIcon } from "../../shared/icons";
 import { Screen } from "../../shared/Screen";
 import { Spinner } from "../../shared/Spinner";
@@ -40,20 +34,7 @@ import {
 import { FilterDialog } from "./FilterDialog";
 import { RecipeReview } from "./RecipeReview";
 import { TAG_LABELS } from "./tagLabels";
-
-const iconRequests = new Map<string, Promise<void>>();
-
-function fetchLibraryIcon(url: string): void {
-  const host = new URL(url).hostname;
-  const key = registrableDomain(host);
-  if (iconRequests.has(key)) return;
-  const request = library
-    .refreshIcons([url])
-    .then(setIconCache)
-    .catch(() => {})
-    .finally(() => iconRequests.delete(key));
-  iconRequests.set(key, request);
-}
+import { fetchLibraryIcon } from "./libraryIcons";
 
 export function LibraryScreen() {
   const open = useApp((s) => s.sheet === "library");

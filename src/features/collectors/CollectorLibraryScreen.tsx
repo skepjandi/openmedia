@@ -1,11 +1,31 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { appError, selectSheetShown, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
+import type { MessageKey } from "../../i18n/messages";
+import { FolderTile } from "../../shared/FolderTile";
+import { CheckIcon, FilterIcon } from "../../shared/icons";
 import { Screen } from "../../shared/Screen";
-import { CheckIcon } from "../../shared/icons";
+import { SiteTile } from "../../shared/SiteTile";
+import { Spinner } from "../../shared/Spinner";
+import { FilterSheet, type FilterSection } from "../library/FilterDialog";
+import { useRowSites } from "../library/libraryIcons";
+import { knownTags } from "../library/logic";
+import { TAG_LABELS } from "../library/tagLabels";
 import { collectors } from "./ipc";
 import type { Collector, CollectorItem } from "./types";
 import { formatInterval, libraryOriginKey, widgetTemplateKey } from "./logic";
+import {
+  DEFAULT_FILTER,
+  ORIGINS,
+  STATUSES,
+  categoriesOf,
+  collectorSites,
+  facetCounts,
+  toggleFilter,
+  visibleCollectors,
+  type FilterId,
+  type FilterKind,
+} from "./libraryFilter";
 import { field, Group, primaryBlockButton, quietBlockButton, quietButton } from "../settings/ui";
 
 export function CollectorLibraryScreen() {
@@ -14,13 +34,14 @@ export function CollectorLibraryScreen() {
   const close = useApp((state) => state.closeSheet);
   const openCollectorChat = useApp((state) => state.openCollectorChat);
   const t = useT();
-  const [items, setItems] = useState<CollectorItem[]>([]);
+  const [items, setItems] = useState<CollectorItem[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [detailState, setDetailState] = useState<{ id: string; definition: Collector } | null>(
     null,
   );
   const [query, setQuery] = useState("");
-  const [tag, setTag] = useState("");
+  const [filter, setFilter] = useState<ReadonlySet<FilterId>>(DEFAULT_FILTER);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
@@ -39,17 +60,10 @@ export function CollectorLibraryScreen() {
         .catch((reason: unknown) => setError(appError(reason)));
   }, [selected]);
   const detail = detailState?.id === selected ? detailState.definition : null;
-  const detailItem = items.find((entry) => entry.id === selected);
-  const filtered = useMemo(
-    () =>
-      items.filter(
-        (item) =>
-          (!tag || item.tags.includes(tag)) &&
-          `${item.name} ${item.summary} ${item.tags.join(" ")}`
-            .toLowerCase()
-            .includes(query.toLowerCase()),
-      ),
-    [items, tag, query],
+  const detailItem = items?.find((entry) => entry.id === selected);
+  const shown = useMemo(
+    () => visibleCollectors(items ?? [], filter, query),
+    [items, filter, query],
   );
   if (!open) return null;
   async function change(item: CollectorItem, add: boolean) {
@@ -64,7 +78,6 @@ export function CollectorLibraryScreen() {
       setPending(null);
     }
   }
-  const tags = [...new Set(items.flatMap((item) => item.tags))].sort();
   const errorNotice = error && (
     <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm text-danger">
       {error}
@@ -80,83 +93,82 @@ export function CollectorLibraryScreen() {
         back
         inert={covered || detail !== null}
       >
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
+          <p className="px-1 text-[13px] leading-snug text-paper/50">
+            {t("collectors.library.summary")}
+          </p>
           {errorNotice}
-
-          <div className="flex flex-wrap gap-2">
+          {!error && items === null && <Spinner className="px-1" label={t("library.loading")} />}
+          <div className="flex gap-2">
             <input
+              type="search"
               aria-label={t("collectors.search")}
               placeholder={t("collectors.search")}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
               className={field}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-          </div>
-          <div className="flex flex-wrap gap-2">
             <button
-              aria-pressed={!tag}
-              onClick={() => setTag("")}
-              className={`min-h-11 rounded-full border px-3 ${!tag ? "border-accent bg-accent text-on-accent" : "border-hair"}`}
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              disabled={items === null}
+              aria-haspopup="dialog"
+              className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium disabled:opacity-40 ${
+                filter.size > 0 ? "border-accent text-accent" : "border-hair text-paper/80"
+              }`}
             >
-              {t("collectors.library.all")}
+              <FilterIcon />
+              {t("library.filterButton")}
+              {filter.size > 0 && (
+                <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs font-semibold text-on-accent">
+                  {filter.size}
+                </span>
+              )}
             </button>
-            {tags.map((entry) => (
-              <button
-                key={entry}
-                aria-pressed={tag === entry}
-                onClick={() => setTag(tag === entry ? "" : entry)}
-                className={`min-h-11 rounded-full border px-3 ${tag === entry ? "border-accent bg-accent text-on-accent" : "border-hair"}`}
-              >
-                {entry}
-              </button>
-            ))}
           </div>
-          <Group>
-            {filtered.map((item) => (
-              <article key={item.id} className="flex items-center gap-2 pe-3">
+          {filter.size > 0 && (
+            <div
+              role="group"
+              aria-label={t("library.filters")}
+              className="chip-row -mx-4 flex gap-2 overflow-x-auto px-4"
+            >
+              {[...filter].map((id) => (
                 <button
-                  onClick={() => setSelected(item.id)}
-                  className="block min-h-11 min-w-0 flex-1 px-4 py-3 text-start hover:bg-paper/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  key={id}
+                  type="button"
+                  aria-label={t("library.removeFilter", { name: chipLabel(id, t) })}
+                  onClick={() => setFilter((current) => toggleFilter(current, id))}
+                  className="shrink-0 rounded-full border border-accent bg-accent/15 px-3 py-1 text-sm font-medium text-accent"
                 >
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{item.name}</span>
-                    <span className="rounded-full border border-hair px-2 py-0.5 text-xs text-paper/70">
-                      {t(libraryOriginKey(item.origin))}
-                    </span>
-                  </span>
-                  <span className="mt-1 line-clamp-2 block text-sm text-paper/75">
-                    {item.summary}
-                  </span>
-                  <span className="mt-2 flex flex-wrap gap-1.5">
-                    {item.tags.map((entry) => (
-                      <span
-                        key={entry}
-                        className="rounded-full bg-paper/[.07] px-2 py-0.5 text-xs text-paper/70"
-                      >
-                        {entry}
-                      </span>
-                    ))}
-                  </span>
+                  {chipLabel(id, t)} <span aria-hidden="true">×</span>
                 </button>
-                {item.added ? (
-                  <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm text-good">
-                    <CheckIcon />
-                    {t("collectors.added")}
-                  </span>
-                ) : (
-                  <button
-                    className={`${quietButton} min-h-11 shrink-0`}
-                    disabled={pending !== null}
-                    onClick={() => void change(item, true)}
-                  >
-                    {pending === item.id ? t("collectors.adding") : t("collectors.add")}
-                  </button>
-                )}
-              </article>
-            ))}
-          </Group>
-          {filtered.length === 0 && (
-            <p className="py-6 text-center text-sm text-paper/65">{t("collectors.noResults")}</p>
+              ))}
+            </div>
+          )}
+          {filtersOpen && items && (
+            <FilterSheet
+              title={t("library.filterButton")}
+              sections={filterSections(items, filter, query, t)}
+              selected={filter}
+              shown={shown.length}
+              onToggle={(id) => setFilter((current) => toggleFilter(current, id))}
+              onClear={() => setFilter(new Set())}
+              onClose={() => setFiltersOpen(false)}
+            />
+          )}
+          {items && shown.length === 0 && (
+            <p className="px-1 text-sm text-paper/55">{t("collectors.noResults")}</p>
+          )}
+          {shown.length > 0 && (
+            <Group>
+              {shown.map((item) => (
+                <CollectorRow key={item.id} item={item} onOpen={setSelected} />
+              ))}
+            </Group>
           )}
           <button className={`${quietButton} min-h-11`} onClick={() => openCollectorChat()}>
             {t("collectors.createAssistant")}
@@ -270,3 +282,108 @@ export function CollectorLibraryScreen() {
     </>
   );
 }
+
+type Translate = ReturnType<typeof useT>;
+
+const STATUS_LABELS: Record<(typeof STATUSES)[number], MessageKey> = {
+  notAdded: "library.tag.notAdded",
+  added: "library.tag.added",
+};
+
+/** What a chip is called: the source and status have fixed names, a category is a recipe category when it is one. */
+function chipLabel(id: FilterId, t: Translate): string {
+  const value = id.slice(id.indexOf(":") + 1);
+  if (id.startsWith("origin:")) return t(libraryOriginKey(value as (typeof ORIGINS)[number]));
+  if (id.startsWith("status:")) return t(STATUS_LABELS[value as (typeof STATUSES)[number]]);
+  const known = knownTags([value])[0];
+  return known ? t(TAG_LABELS[known]) : value;
+}
+
+const KIND_LABELS: Record<FilterKind, MessageKey> = {
+  origin: "library.filterKind.origin",
+  status: "library.filterKind.status",
+  category: "library.filterKind.category",
+};
+
+/** The filter sheet's sections, each chip with how many collectors it would show. */
+function filterSections(
+  items: readonly CollectorItem[],
+  filter: ReadonlySet<FilterId>,
+  query: string,
+  t: Translate,
+): FilterSection<FilterId>[] {
+  const chips: Record<FilterKind, FilterId[]> = {
+    origin: ORIGINS.map((origin) => `origin:${origin}` as const),
+    status: STATUSES.map((status) => `status:${status}` as const),
+    category: categoriesOf(items).map((tag) => `category:${tag}` as const),
+  };
+  return (Object.keys(chips) as FilterKind[])
+    .filter((kind) => chips[kind].length > 0)
+    .map((kind) => {
+      const counts = facetCounts(items, filter, query, kind);
+      return {
+        id: kind,
+        label: t(KIND_LABELS[kind]),
+        chips: chips[kind].map((id) => ({
+          id,
+          label: chipLabel(id, t),
+          count: counts.get(id) ?? 0,
+        })),
+      };
+    });
+}
+
+/** One collector of the library: the logo of the site it reads, or a folder of them when it reads several. */
+const CollectorRow = memo(function CollectorRow({
+  item,
+  onOpen,
+}: {
+  item: CollectorItem;
+  onOpen: (id: string) => void;
+}) {
+  const t = useT();
+  const row = useRef<HTMLButtonElement>(null);
+  const sites = useRowSites(collectorSites(item), row);
+  const categories = knownTags(item.tags);
+  return (
+    <button
+      ref={row}
+      type="button"
+      onClick={() => onOpen(item.id)}
+      className="flex w-full [contain-intrinsic-size:auto_120px] [content-visibility:auto] items-center gap-3 px-4 py-3.5 text-start active:bg-paper/[0.05]"
+    >
+      {sites.length > 1 ? (
+        <FolderTile members={sites} />
+      ) : (
+        <SiteTile name={item.name} icon={sites[0]?.icon} />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-base font-medium">{item.name}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-paper/55">{item.summary}</span>
+        {item.hosts.length > 0 && (
+          <span className="mt-0.5 block truncate text-xs text-paper/45">
+            {item.hosts.join(", ")}
+          </span>
+        )}
+        <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <span
+            className={`rounded-full border px-2 py-0.5 text-xs ${
+              item.origin === "official" ? "border-accent text-accent" : "border-hair text-paper/60"
+            }`}
+          >
+            {t(libraryOriginKey(item.origin))}
+          </span>
+          {categories.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full border border-hair px-2 py-0.5 text-xs text-paper/60"
+            >
+              {t(TAG_LABELS[tag])}
+            </span>
+          ))}
+        </span>
+      </span>
+      {item.added && <span className="shrink-0 text-sm text-accent">{t("collectors.added")}</span>}
+    </button>
+  );
+});

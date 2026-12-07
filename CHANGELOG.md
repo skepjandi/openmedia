@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): the collector library looks like the recipe library
+
+**Area:** `feat(collectors)`
+
+**Change:** The collector library now has the recipe library's layout: a search field, a Filters button (source, status and category chips, with the same sheet the recipe library uses), active chips you can remove, and one row per collector that opens its page, where *Add* is. It starts on the official collectors, and your own collectors and community ones are one chip away. A row's logo is the icon of the site the collector reads; a collector that reads several sites shows the folder tile of their icons, as folders do. Missing icons are fetched from the sites once the row comes into view.
+
 ### fix(fab): the Collectors button sits at the top of the fan's tool column
 
 **Area:** `fix(fab)`
