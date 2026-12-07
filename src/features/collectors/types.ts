@@ -2,6 +2,8 @@ export type Origin = "official" | "community" | "local";
 export type Delta = { text: string; tone: "good" | "bad" | "neutral" };
 export interface CollectorItem {
   id: string;
+  /** On the My collectors page: your own collectors always are. */
+  added: boolean;
   name: string;
   summary: string;
   homepage: string | null;

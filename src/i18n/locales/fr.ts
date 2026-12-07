@@ -1401,6 +1401,10 @@ export const fr: Messages = {
   "collectors.library.origin.community": "Communauté",
   "collectors.library.origin.local": "Sur cet appareil",
   "collectors.turnOn": "Activer",
-  "collectors.turnedOn": "Activé",
-  "collectors.turningOn": "Activation…",
+  "collectors.add": "Ajouter",
+  "collectors.added": "Ajouté",
+  "collectors.adding": "Ajout en cours…",
+  "collectors.addToMine": "Ajouter à mes collecteurs",
+  "collectors.removeFromPage":
+    "Supprimer {name} de cette page ? Ses données enregistrées sont conservées et, si vous l'ajoutez à nouveau, il reprendra là où il s'était arrêté.",
 };

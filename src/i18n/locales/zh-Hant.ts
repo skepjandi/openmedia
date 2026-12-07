@@ -1280,6 +1280,10 @@ export const zhHant: Messages = {
   "collectors.library.origin.community": "社群",
   "collectors.library.origin.local": "在此裝置上",
   "collectors.turnOn": "啟用",
-  "collectors.turnedOn": "已開啟",
-  "collectors.turningOn": "正在啟用…",
+  "collectors.add": "新增",
+  "collectors.added": "已新增",
+  "collectors.adding": "新增中…",
+  "collectors.addToMine": "新增到我的資料收集器",
+  "collectors.removeFromPage":
+    "要將 {name} 從此頁面移除嗎？已儲存的資料會保留，重新新增時會從上次停止的地方繼續。",
 };

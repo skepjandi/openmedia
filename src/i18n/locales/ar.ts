@@ -1322,6 +1322,10 @@ export const ar: Messages = {
   "collectors.library.origin.community": "المجتمع",
   "collectors.library.origin.local": "على هذا الجهاز",
   "collectors.turnOn": "تفعيل",
-  "collectors.turnedOn": "مفعّل",
-  "collectors.turningOn": "جارٍ التفعيل…",
+  "collectors.add": "إضافة",
+  "collectors.added": "تمت الإضافة",
+  "collectors.adding": "جارٍ الإضافة…",
+  "collectors.addToMine": "أضِف إلى جامعي بياناتي",
+  "collectors.removeFromPage":
+    "هل تريد إزالة {name} من هذه الصفحة؟ ستبقى بياناته المحفوظة، وعند إضافته مرة أخرى سيستأنف العمل من حيث توقف.",
 };

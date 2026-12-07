@@ -1359,6 +1359,10 @@ export const vi: Messages = {
   "collectors.library.origin.community": "Cộng đồng",
   "collectors.library.origin.local": "Trên thiết bị này",
   "collectors.turnOn": "Bật",
-  "collectors.turnedOn": "Đã bật",
-  "collectors.turningOn": "Đang bật…",
+  "collectors.add": "Thêm",
+  "collectors.added": "Đã thêm",
+  "collectors.adding": "Đang thêm…",
+  "collectors.addToMine": "Thêm vào bộ thu thập dữ liệu của tôi",
+  "collectors.removeFromPage":
+    "Gỡ {name} khỏi trang này? Dữ liệu đã lưu vẫn được giữ lại và khi thêm lại, nó sẽ tiếp tục từ điểm đã dừng.",
 };

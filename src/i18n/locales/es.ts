@@ -1388,6 +1388,10 @@ export const es: Messages = {
   "collectors.library.origin.community": "Comunidad",
   "collectors.library.origin.local": "En este dispositivo",
   "collectors.turnOn": "Activar",
-  "collectors.turnedOn": "Activado",
-  "collectors.turningOn": "Activando…",
+  "collectors.add": "Añadir",
+  "collectors.added": "Añadido",
+  "collectors.adding": "Añadiendo…",
+  "collectors.addToMine": "Añadir a mis recopiladores",
+  "collectors.removeFromPage":
+    "¿Quitar {name} de esta página? Sus datos guardados se mantienen y, al añadirlo de nuevo, continúa donde se quedó.",
 };

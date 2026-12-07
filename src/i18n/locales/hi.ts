@@ -1316,6 +1316,10 @@ export const hi: Messages = {
   "collectors.library.origin.community": "समुदाय",
   "collectors.library.origin.local": "इस डिवाइस पर",
   "collectors.turnOn": "चालू करें",
-  "collectors.turnedOn": "चालू",
-  "collectors.turningOn": "चालू किया जा रहा है…",
+  "collectors.add": "जोड़ें",
+  "collectors.added": "जोड़ा गया",
+  "collectors.adding": "जोड़ा जा रहा है…",
+  "collectors.addToMine": "मेरे डेटा संग्रहकों में जोड़ें",
+  "collectors.removeFromPage":
+    "क्या {name} को इस पेज से हटाना चाहते हैं? इसका सहेजा हुआ डेटा बना रहेगा और इसे फिर से जोड़ने पर यह वहीं से शुरू होगा जहाँ रुका था।",
 };

@@ -1366,6 +1366,10 @@ export const ro: Messages = {
   "collectors.library.origin.community": "Comunitate",
   "collectors.library.origin.local": "Pe acest dispozitiv",
   "collectors.turnOn": "Activează",
-  "collectors.turnedOn": "Activat",
-  "collectors.turningOn": "Se activează…",
+  "collectors.add": "Adaugă",
+  "collectors.added": "Adăugat",
+  "collectors.adding": "Se adaugă…",
+  "collectors.addToMine": "Adaugă la colectoarele mele",
+  "collectors.removeFromPage":
+    "Elimini {name} de pe această pagină? Datele salvate rămân, iar dacă îl adaugi din nou, continuă de unde a rămas.",
 };

@@ -6,7 +6,7 @@ import { CheckIcon } from "../../shared/icons";
 import { collectors } from "./ipc";
 import type { Collector, CollectorItem } from "./types";
 import { formatInterval, libraryOriginKey, widgetTemplateKey } from "./logic";
-import { field, Group, primaryBlockButton, quietButton } from "../settings/ui";
+import { field, Group, primaryBlockButton, quietBlockButton, quietButton } from "../settings/ui";
 
 export function CollectorLibraryScreen() {
   const open = useApp((state) => state.sheet === "collector-library");
@@ -51,11 +51,11 @@ export function CollectorLibraryScreen() {
     [items, tag, query],
   );
   if (!open) return null;
-  async function enable(item: CollectorItem) {
+  async function change(item: CollectorItem, add: boolean) {
     setError("");
     setPending(item.id);
     try {
-      await collectors.setEnabled(item.id, true);
+      await (add ? collectors.add(item.id) : collectors.remove(item.id));
       setItems(await collectors.list());
     } catch (reason) {
       setError(appError(reason));
@@ -137,18 +137,18 @@ export function CollectorLibraryScreen() {
                     ))}
                   </span>
                 </button>
-                {item.enabled ? (
+                {item.added ? (
                   <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm text-good">
                     <CheckIcon />
-                    {t("collectors.turnedOn")}
+                    {t("collectors.added")}
                   </span>
                 ) : (
                   <button
                     className={`${quietButton} min-h-11 shrink-0`}
                     disabled={pending !== null}
-                    onClick={() => void enable(item)}
+                    onClick={() => void change(item, true)}
                   >
-                    {pending === item.id ? t("collectors.turningOn") : t("collectors.turnOn")}
+                    {pending === item.id ? t("collectors.adding") : t("collectors.add")}
                   </button>
                 )}
               </article>
@@ -174,11 +174,11 @@ export function CollectorLibraryScreen() {
 
             <section className="space-y-4">
               <p>{detail.meta.summary}</p>
-              {detailItem?.enabled ? (
+              {detailItem?.added ? (
                 <div className="space-y-2">
                   <p className="inline-flex items-center gap-1.5 text-sm text-good">
                     <CheckIcon />
-                    {t("collectors.turnedOn")}
+                    {t("collectors.added")}
                   </p>
                   <button
                     className={primaryBlockButton}
@@ -186,14 +186,23 @@ export function CollectorLibraryScreen() {
                   >
                     {t("collectors.openDashboard")}
                   </button>
+                  {detailItem.origin !== "local" && (
+                    <button
+                      className={quietBlockButton}
+                      disabled={pending !== null}
+                      onClick={() => void change(detailItem, false)}
+                    >
+                      {t("collectors.remove")}
+                    </button>
+                  )}
                 </div>
               ) : (
                 <button
                   className={primaryBlockButton}
                   disabled={pending !== null || !detailItem}
-                  onClick={() => detailItem && void enable(detailItem)}
+                  onClick={() => detailItem && void change(detailItem, true)}
                 >
-                  {pending === detail.id ? t("collectors.turningOn") : t("collectors.turnOn")}
+                  {pending === detail.id ? t("collectors.adding") : t("collectors.addToMine")}
                 </button>
               )}
               <details className="rounded-2xl border border-hair bg-paper/[0.04] px-4">

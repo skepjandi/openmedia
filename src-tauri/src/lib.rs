@@ -217,6 +217,7 @@ pub fn run() {
             collectors::commands::collectors_tick,
             collectors::commands::collector_resume,
             collectors::commands::collector_clear_data,
+            collectors::commands::collector_add,
             collectors::commands::collector_remove,
             collectors::commands::collector_fork,
             collectors::commands::dashboard_page,

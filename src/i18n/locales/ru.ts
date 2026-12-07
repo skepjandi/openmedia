@@ -1378,6 +1378,10 @@ export const ru: Messages = {
   "collectors.library.origin.community": "Сообщество",
   "collectors.library.origin.local": "На этом устройстве",
   "collectors.turnOn": "Включить",
-  "collectors.turnedOn": "Включён",
-  "collectors.turningOn": "Включение…",
+  "collectors.add": "Добавить",
+  "collectors.added": "Добавлено",
+  "collectors.adding": "Добавление…",
+  "collectors.addToMine": "Добавить в мои сборщики",
+  "collectors.removeFromPage":
+    "Удалить {name} с этой страницы? Сохранённые данные останутся, а при повторном добавлении сбор продолжится с того места, где он остановился.",
 };

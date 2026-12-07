@@ -1379,6 +1379,10 @@ export const pt: Messages = {
   "collectors.library.origin.community": "Comunidade",
   "collectors.library.origin.local": "Neste dispositivo",
   "collectors.turnOn": "Ativar",
-  "collectors.turnedOn": "Ativado",
-  "collectors.turningOn": "Ativando…",
+  "collectors.add": "Adicionar",
+  "collectors.added": "Adicionado",
+  "collectors.adding": "Adicionando…",
+  "collectors.addToMine": "Adicionar aos meus coletores",
+  "collectors.removeFromPage":
+    "Remover {name} desta página? Os dados salvos são mantidos e, se você adicioná-lo novamente, ele retoma de onde parou.",
 };

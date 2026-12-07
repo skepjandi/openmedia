@@ -425,7 +425,14 @@ export function DashboardLayer() {
         )}
       {removeConfirm && (
         <BottomSheet
-          label={t("collectors.removeConfirm", { name: tab.name })}
+          label={t(
+            collector?.origin === "local"
+              ? "collectors.removeConfirm"
+              : "collectors.removeFromPage",
+            {
+              name: tab.name,
+            },
+          )}
           onClose={() => setRemoveConfirm(false)}
           list={menuList}
         >

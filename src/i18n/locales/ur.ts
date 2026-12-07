@@ -1368,6 +1368,10 @@ export const ur: Messages = {
   "collectors.library.origin.community": "کمیونٹی",
   "collectors.library.origin.local": "اس آلے پر",
   "collectors.turnOn": "فعال کریں",
-  "collectors.turnedOn": "چالو",
-  "collectors.turningOn": "فعال کیا جا رہا ہے…",
+  "collectors.add": "شامل کریں",
+  "collectors.added": "شامل کر دیا گیا",
+  "collectors.adding": "شامل کیا جا رہا ہے…",
+  "collectors.addToMine": "میرے ڈیٹا جمع کرنے والوں میں شامل کریں",
+  "collectors.removeFromPage":
+    "کیا {name} کو اس صفحے سے ہٹانا چاہتے ہیں؟ اس کا محفوظ کردہ ڈیٹا محفوظ رہے گا اور اسے دوبارہ شامل کرنے پر یہ وہیں سے جاری رہے گا جہاں رکا تھا۔",
 };

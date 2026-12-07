@@ -18,7 +18,9 @@ use crate::error::{Error, Result};
 
 /// After this many failed runs in a row a collector pauses until the user resumes it.
 pub const MAX_FAILURES: u32 = 3;
-pub const SCHEMA_VERSION: i64 = 10;
+pub const SCHEMA_VERSION: i64 = 11;
+/// The first version with the tables the collectors use now; older files are rebuilt.
+const REBUILD_BELOW: i64 = 10;
 pub const OUTBOX_CAP: i64 = 10_000;
 const MAX_RUNS_KEPT: i64 = 500;
 const EPSILON: f64 = 1e-9;
@@ -36,6 +38,8 @@ pub fn sql(error: rusqlite::Error) -> Error {
 pub struct State {
     pub id: String,
     pub enabled: bool,
+    /// Shown on the My collectors page: added from the library, or switched on once.
+    pub added: bool,
     pub interval_minutes: Option<u32>,
     pub last_run: Option<i64>,
     pub next_due: i64,
@@ -164,6 +168,7 @@ CREATE TABLE defs (id TEXT PRIMARY KEY, json TEXT NOT NULL);
 CREATE TABLE state (
     id TEXT PRIMARY KEY,
     enabled INTEGER NOT NULL DEFAULT 0,
+    added INTEGER NOT NULL DEFAULT 0,
     interval_minutes INTEGER,
     last_run INTEGER,
     next_due INTEGER NOT NULL DEFAULT 0,
@@ -294,7 +299,15 @@ impl Store {
                 u32::try_from(version).unwrap_or(u32::MAX),
             ));
         }
-        if version < SCHEMA_VERSION {
+        if version == REBUILD_BELOW {
+            connection
+                .execute_batch(&format!(
+                    "ALTER TABLE state ADD COLUMN added INTEGER NOT NULL DEFAULT 0;
+                     UPDATE state SET added = 1 WHERE enabled = 1 OR last_run IS NOT NULL;
+                     PRAGMA user_version = {SCHEMA_VERSION};"
+                ))
+                .map_err(sql)?;
+        } else if version < REBUILD_BELOW {
             for table in LEGACY_TABLES {
                 connection
                     .execute_batch(&format!("DROP TABLE IF EXISTS {table};"))
@@ -334,12 +347,13 @@ fn state_from(row: &rusqlite::Row<'_>) -> rusqlite::Result<State> {
         last_error: row.get(7)?,
         last_status: row.get(8)?,
         baseline_done: row.get(9)?,
+        added: row.get(10)?,
     })
 }
 
 const STATE_SELECT: &str =
     "SELECT id, enabled, interval_minutes, last_run, next_due, failures, paused,
-    last_error, last_status, baseline_done FROM state";
+    last_error, last_status, baseline_done, added FROM state";
 
 /// State, definitions, runs and user choices.
 impl Store {
@@ -366,12 +380,27 @@ impl Store {
     pub fn set_enabled(&self, id: &str, enabled: bool, now: i64) -> Result<()> {
         self.conn()
             .execute(
-                "INSERT INTO state (id, enabled, next_due) VALUES (?1, ?2, ?3)
+                "INSERT INTO state (id, enabled, added, next_due) VALUES (?1, ?2, ?2, ?3)
                  ON CONFLICT(id) DO UPDATE SET enabled = ?2,
+                   added = CASE WHEN ?2 = 1 THEN 1 ELSE added END,
                    next_due = CASE WHEN ?2 = 1 THEN ?3 ELSE next_due END,
                    paused = CASE WHEN ?2 = 1 THEN 0 ELSE paused END,
                    failures = CASE WHEN ?2 = 1 THEN 0 ELSE failures END",
                 params![id, enabled, now],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+
+    /// Puts a collector on the My collectors page, or takes it off and switches it off. What it
+    /// collected stays, so adding it again picks up where it stopped.
+    pub fn set_added(&self, id: &str, added: bool, now: i64) -> Result<()> {
+        self.conn()
+            .execute(
+                "INSERT INTO state (id, added, next_due) VALUES (?1, ?2, ?3)
+                 ON CONFLICT(id) DO UPDATE SET added = ?2,
+                   enabled = CASE WHEN ?2 = 1 THEN enabled ELSE 0 END",
+                params![id, added, now],
             )
             .map_err(sql)?;
         Ok(())

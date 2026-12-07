@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): add collectors from the library to My collectors, and remove them there
+
+**Area:** `feat(collectors)`
+
+**Change:** *Add* in the collector library puts a collector on the My collectors page, where it is switched on and off. Every row there now has *Remove*; a library collector goes off the page and keeps its saved data, one of your own is deleted. Collectors you had switched on or run before stay on the page.
+
 ### fix(collectors): the collector pages use the same side margins as the rest of the app
 
 **Area:** `fix(collectors)`

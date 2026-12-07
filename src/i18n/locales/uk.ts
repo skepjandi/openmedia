@@ -1379,6 +1379,10 @@ export const uk: Messages = {
   "collectors.library.origin.community": "Спільнота",
   "collectors.library.origin.local": "На цьому пристрої",
   "collectors.turnOn": "Увімкнути",
-  "collectors.turnedOn": "Увімкнено",
-  "collectors.turningOn": "Вмикання…",
+  "collectors.add": "Додати",
+  "collectors.added": "Додано",
+  "collectors.adding": "Додавання…",
+  "collectors.addToMine": "Додати до моїх збирачів",
+  "collectors.removeFromPage":
+    "Вилучити {name} з цієї сторінки? Збережені дані залишаться, а під час повторного додавання збирання продовжиться з того місця, де воно зупинилося.",
 };

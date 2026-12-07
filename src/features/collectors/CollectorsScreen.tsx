@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { appError, selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
-import { Group, LinkRow, Section, primaryBlockButton, quietButton } from "../settings/ui";
+import { BottomSheet } from "../settings/Picker";
+import {
+  Group,
+  LinkRow,
+  Section,
+  dangerButton,
+  primaryBlockButton,
+  quietButton,
+} from "../settings/ui";
 import { collectors } from "./ipc";
 import type { CollectorItem } from "./types";
 import { collectorStatus, relativeTime } from "./logic";
@@ -18,6 +26,8 @@ export function CollectorsScreen() {
   const t = useT();
   const [items, setItems] = useState<CollectorItem[]>([]);
   const [error, setError] = useState("");
+  const [removing, setRemoving] = useState<CollectorItem | null>(null);
+  const menuList = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState<
     Record<string, { requests: number; maxRequests: number; records: number }>
   >({});
@@ -53,6 +63,7 @@ export function CollectorsScreen() {
     }
   }
 
+  const added = items.filter((item) => item.added);
   const row = (item: CollectorItem) => {
     const status = collectorStatus(item);
     const tone =
@@ -119,27 +130,34 @@ export function CollectorsScreen() {
             </span>
           </button>
         </div>
-        {(item.paused || errorLine) && (
-          <div className="flex items-center gap-3 px-4 pb-2">
-            {errorLine && (
-              <p className="min-w-0 flex-1 truncate text-xs text-danger">{errorLine}</p>
-            )}
-            {(item.paused || errorLine) && (
-              <button
-                type="button"
-                className={`${quietButton} min-h-11 shrink-0`}
-                onClick={() =>
-                  void collectors
-                    .resume(item.id)
-                    .then(refresh)
-                    .catch((reason: unknown) => setError(appError(reason)))
-                }
-              >
-                {t("collectors.resume")}
-              </button>
-            )}
-          </div>
-        )}
+        <div className="flex items-center justify-between gap-3 px-4 pb-2">
+          {errorLine ? (
+            <p className="min-w-0 flex-1 truncate text-xs text-danger">{errorLine}</p>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {item.paused && (
+            <button
+              type="button"
+              className={`${quietButton} min-h-11 shrink-0`}
+              onClick={() =>
+                void collectors
+                  .resume(item.id)
+                  .then(refresh)
+                  .catch((reason: unknown) => setError(appError(reason)))
+              }
+            >
+              {t("collectors.resume")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="min-h-11 shrink-0 px-2 text-sm text-paper/65 hover:text-paper"
+            onClick={() => setRemoving(item)}
+          >
+            {t("collectors.remove")}
+          </button>
+        </div>
       </div>
     );
   };
@@ -167,26 +185,60 @@ export function CollectorsScreen() {
             onClick={() => openSheet("collector-widgets")}
           />
         </Group>
-        {items.length === 0 ? (
+        {added.length === 0 ? (
           <section className="rounded-2xl border border-hair p-5">
             <h2 className="text-lg font-semibold">{t("collectors.noCollectors")}</h2>
             <p className="mt-2 text-sm text-paper/75">{t("collectors.emptyCopy")}</p>
           </section>
         ) : (
           <>
-            {items.some((item) => item.enabled) && (
+            {added.some((item) => item.enabled) && (
               <Section title={t("collectors.sectionOn")}>
-                <Group>{items.filter((item) => item.enabled).map(row)}</Group>
+                <Group>{added.filter((item) => item.enabled).map(row)}</Group>
               </Section>
             )}
-            {items.some((item) => !item.enabled) && (
+            {added.some((item) => !item.enabled) && (
               <Section title={t("collectors.sectionOff")}>
-                <Group>{items.filter((item) => !item.enabled).map(row)}</Group>
+                <Group>{added.filter((item) => !item.enabled).map(row)}</Group>
               </Section>
             )}
           </>
         )}
       </div>
+      {removing && (
+        <BottomSheet
+          label={t(
+            removing.origin === "local" ? "collectors.removeConfirm" : "collectors.removeFromPage",
+            { name: removing.name },
+          )}
+          onClose={() => setRemoving(null)}
+          list={menuList}
+        >
+          <div className="flex flex-col gap-2 px-5 pt-2 pb-[calc(var(--safe-bottom)+20px)]">
+            <button
+              type="button"
+              className={`${dangerButton} min-h-11`}
+              onClick={() => {
+                const target = removing;
+                setRemoving(null);
+                void collectors
+                  .remove(target.id)
+                  .then(refresh)
+                  .catch((reason: unknown) => setError(appError(reason)));
+              }}
+            >
+              {t("collectors.remove")}
+            </button>
+            <button
+              type="button"
+              className={`${quietButton} min-h-11`}
+              onClick={() => setRemoving(null)}
+            >
+              {t("common.cancel")}
+            </button>
+          </div>
+        </BottomSheet>
+      )}
     </Screen>
   );
 }

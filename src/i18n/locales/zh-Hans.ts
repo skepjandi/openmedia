@@ -1276,6 +1276,10 @@ export const zhHans: Messages = {
   "collectors.library.origin.community": "社区",
   "collectors.library.origin.local": "此设备上",
   "collectors.turnOn": "启用",
-  "collectors.turnedOn": "已开启",
-  "collectors.turningOn": "正在启用…",
+  "collectors.add": "添加",
+  "collectors.added": "已添加",
+  "collectors.adding": "添加中…",
+  "collectors.addToMine": "添加到我的数据采集器",
+  "collectors.removeFromPage":
+    "要将 {name} 从此页面移除吗？已保存的数据会保留，重新添加时会从上次停止的地方继续。",
 };

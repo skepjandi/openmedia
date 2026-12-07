@@ -246,7 +246,7 @@ The assistant authors and edits collectors in a dedicated **Collector assistant*
 
 ## Sharing and the library
 
-The Collector library (Settings → Sites, recipes and collectors → Collector library) lists official and community collectors: search, tag filter, a detail view that shows exactly what a collector reads (hosts, steps, fields, interval, requests per run) before it is switched on. A local collector can be shared: the app previews the exact JSON, and *Share on GitHub* sends only that definition to the share Worker, which validates it and opens a pull request adding `collectors/community/<slug>.json`. No readings, history, profile data or sink credentials are part of it. The assistant never shares on its own.
+The My collectors page lists only collectors that were added: *Add* in the library (or switching one on) puts a library collector there, *Remove* on a row, in the library or in the dashboard menu takes it off. The Collector library (Settings → Sites, recipes and collectors → Collector library) lists official and community collectors: search, tag filter, a detail view that shows exactly what a collector reads (hosts, steps, fields, interval, requests per run) before it is switched on. A local collector can be shared: the app previews the exact JSON, and *Share on GitHub* sends only that definition to the share Worker, which validates it and opens a pull request adding `collectors/community/<slug>.json`. No readings, history, profile data or sink credentials are part of it. The assistant never shares on its own.
 
 ## Pro outputs
 
@@ -279,11 +279,13 @@ interface Delta { text: string; tone: "good" | "bad" | "neutral" }
 |---|---|
 | `collectors_list()` | `CollectorItem[]` |
 | `collector_get(id)` | `{ definition: Collector, item: CollectorItem }` |
-| `collector_set_enabled(id, enabled)` | enforces the active cap and Pro rule; enabling schedules a first run now |
+| `collector_add(id)` | puts a library collector on the My collectors page, switched off (`state.added`); your own collectors are always on it |
+| `collector_set_enabled(id, enabled)` | enforces the active cap and Pro rule; enabling also adds the collector and schedules a first run now |
 | `collector_set_interval(id, minutes)` | floors enforced |
 | `collector_run(id)` | runs now; rejects with the failure reason |
 | `collectors_tick()` | `string[]` ids that ran |
-| `collector_resume(id)`, `collector_clear_data(id)`, `collector_remove(id)` | resume a paused collector; delete data; delete a local collector and its data |
+| `collector_resume(id)`, `collector_clear_data(id)` | resume a paused collector; delete data |
+| `collector_remove(id)` | a library collector is switched off and taken off the page, its data kept so adding it again picks up where it stopped; a local collector is deleted with its data |
 | `collector_fork(id)` | `{ id }` a local copy with cloned history (Pro) |
 | `dashboard_page(target, pageId?)` | `DashboardPage` (every panel evaluated) |
 | `dashboard_panel(target, panelId, ctx)` | `PanelResult` for one panel with `ctx = { search?, sort?, facets?, offset? }` (table paging) |
