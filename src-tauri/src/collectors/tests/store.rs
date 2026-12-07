@@ -262,7 +262,7 @@ fn failures_pause_the_collector_after_three_in_a_row_and_success_clears_them() {
                 round * 100,
                 round * 100 + 1,
                 1,
-                60,
+                3_600,
             )
             .unwrap();
     }

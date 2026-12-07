@@ -222,7 +222,8 @@ pub fn collector_set_interval(
 }
 
 /// Runs one collector now and reports the outcome: a failed run is an error with its reason, and is
-/// also recorded against the collector.
+/// also recorded against the collector. A run of this collector that has stopped making progress
+/// is ended and replaced, so pressing *Run now* is also the way to unstick one.
 #[tauri::command]
 pub async fn collector_run(
     app: AppHandle,
@@ -231,7 +232,7 @@ pub async fn collector_run(
     id: String,
 ) -> Result<RunReport> {
     let result = collectors
-        .run(&NetRuntime { app: app.clone() }, &id, is_pro(&entitlement))
+        .run_now(&NetRuntime { app: app.clone() }, &id, is_pro(&entitlement))
         .await;
     after_change(&app, std::slice::from_ref(&id)).await;
     result

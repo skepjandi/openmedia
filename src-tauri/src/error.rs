@@ -66,6 +66,11 @@ pub enum Error {
     Recipe(String),
     #[error("{0}")]
     Collector(String),
+    /// A site that did not answer at all: no connection, no reply in time.
+    #[error("{0}")]
+    Unreachable(&'static str),
+    #[error("{0}")]
+    Blocked(crate::collectors::block::Block),
     #[error("recipe library: {0}")]
     Library(String),
     #[error("{0}")]

@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use uuid::Uuid;
 
-use super::engine::{self, Crawl, Limits};
+use super::engine::{self, Control, Crawl, Limits};
 use super::schema::Collector;
 use super::store::{RunInput, RunStatus, State, Store};
 use super::{Runtime, now};
@@ -78,9 +78,11 @@ pub async fn test_run<R: Runtime>(
     collector: &Collector,
     runtime: &R,
 ) -> Result<(Option<Preview>, TestRun, Crawl)> {
-    let crawl = engine::crawl(collector, runtime, Limits::test(), &|_| {}).await?;
+    let crawl = engine::crawl(collector, runtime, Limits::test(), &Control::new(), &|_| {}).await?;
     let records = u32::try_from(crawl.records.len()).unwrap_or(u32::MAX);
-    let failure = if crawl.unreachable() {
+    let failure = if let Some(block) = crawl.blocked.filter(|_| records == 0) {
+        Some(block.to_string())
+    } else if crawl.unreachable() {
         Some("the site could not be reached".to_owned())
     } else if records == 0 {
         Some("no items were read; check the selectors".to_owned())

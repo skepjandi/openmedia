@@ -650,7 +650,7 @@ fn widget_status_says_why_there_is_nothing_to_show() {
     store.set_enabled(&collector.id, true, now).unwrap();
     for _ in 0..3 {
         store
-            .record_failure(&collector.id, "down", now, now, 1, 60)
+            .record_failure(&collector.id, "down", now, now, 1, 3_600)
             .unwrap();
     }
     assert_eq!(status(&store, now), Status::Error);

@@ -2,16 +2,83 @@
 //! records. Nothing here touches the store; the caller decides what a run's outcome means.
 
 use std::collections::{HashMap, HashSet};
-use std::time::Duration;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::{Duration, Instant};
+
+use tokio::sync::Notify;
 
 use url::Url;
 
+use super::block::{self, Block};
 use super::read::{self, Rec};
 use super::schema::{Collector, Paginate, Step};
 use super::{Fetched, Runtime};
 use crate::error::{Error, Result};
 
 const MAX_NOTES: usize = 20;
+/// Pages in a row that a protection or a rate limit turned away before the crawl gives up; one
+/// page's refusal only skips that page.
+const BLOCK_LIMIT: u32 = 3;
+/// Pages in a row that got no answer at all (each already tried four times) before the crawl
+/// gives up on the site.
+const SILENCE_LIMIT: u32 = 3;
+/// Extra rest after a turned-away page, per page in a row, on top of the collector's own delay.
+const COOLDOWN: Duration = Duration::from_secs(5);
+
+/// Lets a run be stopped from outside and shows whether it is still making progress, so a run that
+/// hangs can be replaced instead of blocking its collector for good.
+#[derive(Debug)]
+pub struct Control {
+    origin: Instant,
+    cancelled: AtomicBool,
+    wake: Notify,
+    beat_ms: AtomicU64,
+}
+
+impl Default for Control {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Control {
+    pub fn new() -> Self {
+        Self {
+            origin: Instant::now(),
+            cancelled: AtomicBool::new(false),
+            wake: Notify::new(),
+            beat_ms: AtomicU64::new(0),
+        }
+    }
+
+    pub fn cancel(&self) {
+        self.cancelled.store(true, Ordering::SeqCst);
+        self.wake.notify_one();
+    }
+
+    /// Completes once the run is cancelled.
+    pub async fn stopped(&self) {
+        while !self.is_cancelled() {
+            self.wake.notified().await;
+        }
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::SeqCst)
+    }
+
+    pub fn beat(&self) {
+        let elapsed = u64::try_from(self.origin.elapsed().as_millis()).unwrap_or(u64::MAX);
+        self.beat_ms.store(elapsed, Ordering::SeqCst);
+    }
+
+    /// How long since the run last did anything.
+    pub fn idle(&self) -> Duration {
+        self.origin
+            .elapsed()
+            .saturating_sub(Duration::from_millis(self.beat_ms.load(Ordering::SeqCst)))
+    }
+}
 
 /// What a crawl may do beyond what the collector itself allows. The assistant's test runs use
 /// `Limits::test()`.
@@ -19,6 +86,8 @@ const MAX_NOTES: usize = 20;
 pub struct Limits {
     pub max_requests: u32,
     pub max_pages_per_step: u32,
+    /// Wall-clock cap for the whole crawl; what was read by then is kept.
+    pub max_run: Duration,
 }
 
 impl Limits {
@@ -26,6 +95,7 @@ impl Limits {
         Self {
             max_requests: u32::MAX,
             max_pages_per_step: u32::MAX,
+            max_run: Duration::from_secs(60 * 60),
         }
     }
 
@@ -33,6 +103,7 @@ impl Limits {
         Self {
             max_requests: 12,
             max_pages_per_step: 3,
+            max_run: Duration::from_secs(120),
         }
     }
 }
@@ -54,6 +125,13 @@ pub struct Crawl {
     /// Every requested page answered and the budget was not exhausted.
     pub complete: bool,
     pub notes: Vec<String>,
+    /// The last time a protection or a rate limit turned a page away.
+    pub blocked: Option<Block>,
+    /// The run was stopped from outside; nothing it read should be kept.
+    pub cancelled: bool,
+    /// The wall-clock cap ended the crawl early.
+    pub timed_out: bool,
+    stopped: bool,
 }
 
 impl Crawl {
@@ -80,9 +158,13 @@ struct State<'a, R: Runtime> {
     collector: &'a Collector,
     runtime: &'a R,
     limits: Limits,
+    control: &'a Control,
+    started: Instant,
     budget: u32,
     visited: HashSet<String>,
     keys: HashMap<String, ()>,
+    block_streak: u32,
+    silence_streak: u32,
     crawl: Crawl,
     on_progress: &'a (dyn Fn(Progress) + Sync),
 }
@@ -91,15 +173,21 @@ pub async fn crawl<R: Runtime>(
     collector: &Collector,
     runtime: &R,
     limits: Limits,
+    control: &Control,
     on_progress: &(dyn Fn(Progress) + Sync),
 ) -> Result<Crawl> {
+    control.beat();
     let mut state = State {
         collector,
         runtime,
         limits,
+        control,
+        started: Instant::now(),
         budget: collector.source.max_requests.min(limits.max_requests),
         visited: HashSet::new(),
         keys: HashMap::new(),
+        block_streak: 0,
+        silence_streak: 0,
         crawl: Crawl {
             complete: true,
             ..Crawl::default()
@@ -117,6 +205,9 @@ pub async fn crawl<R: Runtime>(
             links.get(step.from.as_str()).cloned().unwrap_or_default()
         };
         let found = state.run_step(step, inputs).await?;
+        if state.crawl.stopped {
+            break;
+        }
         if step.links.is_some() {
             links.insert(&step.id, found);
         }
@@ -153,6 +244,9 @@ impl<R: Runtime> State<'_, R> {
                 .unwrap_or(1);
             let mut pages = 0;
             while let Some(url) = current.take() {
+                if self.must_stop() {
+                    return Ok(found);
+                }
                 if pages >= max_pages {
                     break;
                 }
@@ -220,6 +314,31 @@ impl<R: Runtime> State<'_, R> {
         Ok(())
     }
 
+    /// Ends the crawl, keeping what was read, when the run was stopped, ran out of time or kept
+    /// being turned away.
+    fn must_stop(&mut self) -> bool {
+        if self.crawl.stopped {
+            return true;
+        }
+        let reason = if self.control.is_cancelled() {
+            self.crawl.cancelled = true;
+            "the run was stopped"
+        } else if self.started.elapsed() >= self.limits.max_run {
+            self.crawl.timed_out = true;
+            "the run took too long and was cut short"
+        } else if self.block_streak >= BLOCK_LIMIT {
+            "the site kept turning pages away, so the crawl stopped instead of pressing on"
+        } else if self.silence_streak >= SILENCE_LIMIT {
+            "the site stopped answering, so the crawl ended instead of waiting on every page"
+        } else {
+            return false;
+        };
+        self.crawl.stopped = true;
+        self.crawl.complete = false;
+        self.crawl.note(reason.into());
+        true
+    }
+
     fn fail(&mut self, url: &Url, error: &Error) {
         self.crawl.failed_requests += 1;
         self.crawl.complete = false;
@@ -227,7 +346,19 @@ impl<R: Runtime> State<'_, R> {
         self.crawl.note(format!("{}: {message}", short(url)));
     }
 
+    /// A page a protection or rate limit turned away: skip it, rest a little longer each time in
+    /// a row, and let `must_stop` end the crawl if it goes on.
+    async fn turned_away(&mut self, url: &Url, found: Block) {
+        self.block_streak += 1;
+        self.crawl.blocked = Some(found);
+        self.fail(url, &Error::Blocked(found));
+        if self.block_streak < BLOCK_LIMIT {
+            self.runtime.pause(COOLDOWN * self.block_streak).await;
+        }
+    }
+
     async fn fetch(&mut self, step: &Step, url: &Url) -> Option<Fetched> {
+        self.control.beat();
         if self.crawl.requests > 0 {
             self.runtime
                 .pause(Duration::from_millis(u64::from(
@@ -247,15 +378,23 @@ impl<R: Runtime> State<'_, R> {
             records: u32::try_from(self.crawl.records.len()).unwrap_or(u32::MAX),
         });
         let fetched = match &step.render {
-            Some(render) => {
-                self.runtime
-                    .render(url, render.wait_for.as_deref(), render.timeout_ms)
-                    .await
-            }
+            Some(render) => self
+                .runtime
+                .render(url, render.wait_for.as_deref(), render.timeout_ms)
+                .await
+                .and_then(|page| match block::detect_page(&page.body) {
+                    Some(found) => Err(Error::Blocked(found.rendered())),
+                    None => Ok(page),
+                }),
             None => self.runtime.get(url).await,
         };
+        self.control.beat();
         match fetched {
-            Ok(page) if self.host_allowed(&page.url) => Some(page),
+            Ok(page) if self.host_allowed(&page.url) => {
+                self.block_streak = 0;
+                self.silence_streak = 0;
+                Some(page)
+            }
             Ok(page) => {
                 let error = Error::Collector(format!(
                     "redirected to {}, which is not in source.hosts",
@@ -264,7 +403,21 @@ impl<R: Runtime> State<'_, R> {
                 self.fail(url, &error);
                 None
             }
+            Err(Error::Blocked(found)) => {
+                let found = if step.render.is_some() {
+                    found.rendered()
+                } else {
+                    found
+                };
+                self.turned_away(url, found).await;
+                None
+            }
             Err(error) => {
+                if matches!(error, Error::Unreachable(_)) {
+                    self.silence_streak += 1;
+                } else {
+                    self.silence_streak = 0;
+                }
                 self.fail(url, &error);
                 None
             }
