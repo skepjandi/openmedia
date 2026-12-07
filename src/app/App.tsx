@@ -26,10 +26,11 @@ import {
   splashDone,
   type StartupProgress,
 } from "./splash";
-import { selectLocale, selectPage, selectSettingsOpen, useApp } from "./store";
+import { selectLocale, selectPage, selectSettingsOpen, selectSheetShown, useApp } from "./store";
 import { useHitRegions } from "./useHitRegions";
 import { useAndroidBack } from "../features/back/useAndroidBack";
 import { useBackHandler } from "../features/back/useBackHandler";
+import { DashboardLayer } from "../features/collectors/DashboardLayer";
 import { useDesktopInput } from "../features/desktop/useDesktopInput";
 import { localeInfo } from "../i18n/locales";
 import { useT } from "../i18n/useT";
@@ -156,6 +157,8 @@ export function App() {
   const error = useApp((s) => s.error);
   const sheet = useApp((s) => s.sheet);
   const settingsOpen = useApp(selectSettingsOpen);
+  const collectorsShown = useApp(selectSheetShown("collectors"));
+  const collectorLibraryShown = useApp(selectSheetShown("collector-library"));
   const onboardingOpen = useApp((s) => s.onboardingOpen);
   const reportError = useApp((s) => s.reportError);
   const closeSheet = useApp((s) => s.closeSheet);
@@ -252,10 +255,9 @@ export function App() {
       {/* One boundary per screen: a page still loading must not hide Settings beneath it, or the site shows through. */}
       <Suspense fallback={null}>{(idle || settingsOpen) && <SettingsScreen />}</Suspense>
       <Suspense fallback={null}>{(idle || sheet === "recipes") && <RecipesScreen />}</Suspense>
-      <Suspense fallback={null}>{sheet === "collectors" && <CollectorsScreen />}</Suspense>
-      <Suspense fallback={null}>
-        {sheet === "collector-library" && <CollectorLibraryScreen />}
-      </Suspense>
+      <Suspense fallback={null}>{collectorsShown && <CollectorsScreen />}</Suspense>
+      <Suspense fallback={null}>{collectorLibraryShown && <CollectorLibraryScreen />}</Suspense>
+      <DashboardLayer asPage />
       <Suspense fallback={null}>
         {sheet === "collector-assistant" && <CollectorAssistantScreen />}
       </Suspense>

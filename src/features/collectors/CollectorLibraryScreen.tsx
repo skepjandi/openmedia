@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { appError, useApp } from "../../app/store";
+import { appError, selectSheetShown, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { CheckIcon } from "../../shared/icons";
@@ -9,7 +9,8 @@ import { formatInterval, libraryOriginKey, widgetTemplateKey } from "./logic";
 import { field, Group, primaryBlockButton, quietBlockButton, quietButton } from "../settings/ui";
 
 export function CollectorLibraryScreen() {
-  const open = useApp((state) => state.sheet === "collector-library");
+  const open = useApp(selectSheetShown("collector-library"));
+  const covered = useApp((state) => state.sheet !== "collector-library");
   const close = useApp((state) => state.closeSheet);
   const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
   const t = useT();
@@ -77,7 +78,7 @@ export function CollectorLibraryScreen() {
         closeLabel={t("common.back")}
         onClose={close}
         back
-        inert={detail !== null}
+        inert={covered || detail !== null}
       >
         <div className="space-y-4">
           {errorNotice}
@@ -168,6 +169,7 @@ export function CollectorLibraryScreen() {
           closeLabel={t("common.back")}
           onClose={() => setSelected(null)}
           back
+          inert={covered}
         >
           <div className="space-y-4">
             {errorNotice}

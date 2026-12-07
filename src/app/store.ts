@@ -129,6 +129,7 @@ export type Sheet =
   | "collector-library"
   | "collector-assistant"
   | "collector-widgets"
+  | "collector-dashboard"
   | "more-favorites"
   | "incognito-more-favorites"
   | "folders"
@@ -158,6 +159,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "collectors",
   "collector-assistant",
   "collector-widgets",
+  "collector-dashboard",
   "incognito-recipes",
   "more-favorites",
   "incognito-more-favorites",
@@ -177,6 +179,20 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
 ];
 const isSettingsChild = (sheet: Sheet): boolean => SETTINGS_CHILDREN.includes(sheet);
 
+/**
+ * The collector pages. One opened from another stays above it, which stays mounted underneath
+ * (`sheetTrail`), so Back peels them off one at a time instead of dropping to Settings or the site.
+ */
+const COLLECTOR_PAGES: readonly Sheet[] = [
+  "collectors",
+  "collector-library",
+  "collector-assistant",
+  "collector-widgets",
+  "share-collector",
+  "collector-dashboard",
+];
+const isCollectorPage = (sheet: Sheet): boolean => COLLECTOR_PAGES.includes(sheet);
+
 /** Pages that open on top of Tabs. Closing one returns to Tabs, which stays mounted beneath it. */
 const TABS_CHILDREN: readonly Sheet[] = ["favorites", "history", "folders", "incognito-folders"];
 const isTabsChild = (sheet: Sheet): boolean => TABS_CHILDREN.includes(sheet);
@@ -184,7 +200,7 @@ const isTabsChild = (sheet: Sheet): boolean => TABS_CHILDREN.includes(sheet);
 /** The page a page was opened from; it stays mounted under it, so a back swipe uncovers it. */
 export type SheetParent = "none" | "settings" | "tabs";
 
-type SheetState = Pick<AppStore, "sheet" | "sheetParent">;
+type SheetState = Pick<AppStore, "sheet" | "sheetParent" | "sheetTrail">;
 
 /** Whether Settings is on screen, either itself or under one of its child pages. */
 export const selectSettingsOpen = (store: SheetState): boolean =>
@@ -200,10 +216,40 @@ function parentFor(current: SheetState, next: Sheet): SheetParent {
   return "none";
 }
 
+/** The collector pages left mounted beneath `next`, nearest last. */
+function trailFor(current: SheetState, next: Sheet): Sheet[] {
+  if (!isCollectorPage(next) || !isCollectorPage(current.sheet)) return [];
+  const returning = current.sheetTrail.indexOf(next);
+  if (returning !== -1) return current.sheetTrail.slice(0, returning);
+  // A dashboard replaces itself (a copy opens in place) and the assistant it was accepted in.
+  const replaces =
+    next === current.sheet ||
+    (next === "collector-dashboard" && current.sheet === "collector-assistant");
+  return replaces ? current.sheetTrail : [...current.sheetTrail, current.sheet];
+}
+
 /** What showing `next` changes: a child page remembers the page it was opened from as its parent. */
 const showSheet = (current: SheetState, next: Sheet): SheetState => ({
   sheet: next,
   sheetParent: parentFor(current, next),
+  sheetTrail: trailFor(current, next),
+});
+
+/** Whether a collector page is on screen, either itself or under the page opened from it. */
+export const selectSheetShown =
+  (page: Sheet) =>
+  (store: SheetState): boolean =>
+    store.sheet === page || store.sheetTrail.includes(page);
+
+type DashboardTabsState = Pick<
+  AppStore,
+  "dashboardTabs" | "activeDashboardId" | "blankTab" | "activeId"
+>;
+
+const withoutDashboardTab = (current: DashboardTabsState, id: string) => ({
+  dashboardTabs: current.dashboardTabs.filter((tab) => tab.id !== id),
+  activeDashboardId: current.activeDashboardId === id ? null : current.activeDashboardId,
+  blankTab: current.activeDashboardId === id ? current.activeId === null : current.blankTab,
 });
 
 /** What the web layer must do natively next; `nonce` makes a repeat of the same action distinct. */
@@ -266,6 +312,8 @@ export interface AppStore {
   sheet: Sheet;
   /** Where closing a child page of Settings or Tabs returns to; `none` for every other sheet. */
   sheetParent: SheetParent;
+  /** Collector pages kept mounted beneath the current one, nearest last; empty for every other sheet. */
+  sheetTrail: Sheet[];
   collectorEditId: string | null;
   /** The collector the Share a collector page starts on, when it was opened from that collector. */
   shareCollectorId: string | null;
@@ -673,6 +721,7 @@ export const useApp = create<AppStore>((set, get) => {
       activeDashboardId: null,
       blankTab: false,
       sheet: "none",
+      sheetTrail: [],
       // A page opened from an empty tab starts over; elsewhere it takes the window in front.
       layout:
         current.blankTab && current.tileIntent === null
@@ -701,6 +750,7 @@ export const useApp = create<AppStore>((set, get) => {
       activeDashboardId: null,
       blankTab: false,
       sheet: "none",
+      sheetTrail: [],
       layout: place(current.layout, previousId, id, current.tileIntent),
       action: { nonce: ++nonce, type: "activate", id },
     }));
@@ -797,6 +847,7 @@ export const useApp = create<AppStore>((set, get) => {
     error: null,
     sheet: "none",
     sheetParent: "none",
+    sheetTrail: [],
     onboardingOpen: false,
     recipeFocus: null,
     focusFavoriteId: null,
@@ -888,14 +939,30 @@ export const useApp = create<AppStore>((set, get) => {
     },
     closeSheet: () =>
       set((current) => {
+        const closedDashboard =
+          current.sheet === "collector-dashboard" && current.activeDashboardId !== null
+            ? withoutDashboardTab(current, current.activeDashboardId)
+            : {};
+        const trail = current.sheetTrail[current.sheetTrail.length - 1];
+        if (trail !== undefined) {
+          return {
+            ...closedDashboard,
+            sheet: trail,
+            sheetTrail: current.sheetTrail.slice(0, -1),
+            collectorEditId: null,
+            shareCollectorId: null,
+          };
+        }
         const back =
           isSettingsChild(current.sheet) || isTabsChild(current.sheet)
             ? current.sheetParent
             : "none";
         const focus = isSiteSheet(current.sheet) && back === "settings";
         return {
+          ...closedDashboard,
           sheet: back,
           sheetParent: "none",
+          sheetTrail: [],
           recipeFocus: null,
           sheetSite: null,
           sheetSiteName: null,
@@ -972,24 +1039,29 @@ export const useApp = create<AppStore>((set, get) => {
 
     openSession: (id) => {
       if (get().dashboardTabs.some((tab) => tab.id === id)) {
-        set({ activeDashboardId: id, blankTab: true, sheet: "none" });
+        set({ activeDashboardId: id, blankTab: true, sheet: "none", sheetTrail: [] });
       } else if (get().sessions.some((session) => session.id === id)) switchTo(id);
     },
     openDashboardTab: (id, name) =>
-      set((current) => ({
-        dashboardTabs: current.dashboardTabs.some((tab) => tab.id === id)
-          ? current.dashboardTabs
-          : [...current.dashboardTabs, { id, name }],
-        activeDashboardId: id,
-        blankTab: true,
-        sheet: "none",
-      })),
-    closeDashboardTab: (id) =>
-      set((current) => ({
-        dashboardTabs: current.dashboardTabs.filter((tab) => tab.id !== id),
-        activeDashboardId: current.activeDashboardId === id ? null : current.activeDashboardId,
-        blankTab: current.activeDashboardId === id ? current.activeId === null : current.blankTab,
-      })),
+      set((current) => {
+        const opened = {
+          dashboardTabs: current.dashboardTabs.some((tab) => tab.id === id)
+            ? current.dashboardTabs
+            : [...current.dashboardTabs, { id, name }],
+          activeDashboardId: id,
+          blankTab: true,
+        };
+        // From a collector page the dashboard opens above it, so Back returns there.
+        return isCollectorPage(current.sheet)
+          ? { ...opened, ...showSheet(current, "collector-dashboard") }
+          : { ...opened, sheet: "none", sheetTrail: [] };
+      }),
+    closeDashboardTab: (id) => {
+      const current = get();
+      if (current.sheet === "collector-dashboard" && current.activeDashboardId === id) {
+        current.closeSheet();
+      } else set((state) => withoutDashboardTab(state, id));
+    },
 
     goBack: async () => {
       const page = selectPage(get());
@@ -1155,6 +1227,7 @@ export const useApp = create<AppStore>((set, get) => {
         activeId: ids[0],
         blankTab: false,
         sheet: "none",
+        sheetTrail: [],
         tileIntent: null,
         action:
           opens.length > 0

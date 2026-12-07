@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { appError, selectLocale, useApp } from "../../app/store";
+import { appError, selectLocale, selectSheetShown, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { BottomSheet } from "../settings/Picker";
@@ -17,7 +17,8 @@ import { collectorStatus, relativeTime } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
 
 export function CollectorsScreen() {
-  const open = useApp((state) => state.sheet === "collectors");
+  const open = useApp(selectSheetShown("collectors"));
+  const covered = useApp((state) => state.sheet !== "collectors");
   const closeSheet = useApp((state) => state.closeSheet);
   const openSheet = useApp((state) => state.openSheet);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
@@ -163,7 +164,13 @@ export function CollectorsScreen() {
   };
 
   return (
-    <Screen title={t("collectors.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
+    <Screen
+      title={t("collectors.title")}
+      closeLabel={t("common.back")}
+      onClose={closeSheet}
+      back
+      inert={covered}
+    >
       <div className="space-y-6">
         <button className={primaryBlockButton} onClick={() => openCollectorAssistant()}>
           {t("collectors.createAssistant")}

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): Back from a collector dashboard returns to the page it was opened from
+
+**Area:** `fix(collectors)`
+
+**Change:** Opening a dashboard from My collectors, the collector library or the assistant used to close every page under it, so Back (the arrow, the edge swipe or Android's button) landed on the site. The dashboard now opens above those pages, which stay mounted beneath it: Back returns to the collector page, then to Settings. Widgets, the assistant and Share a collector opened from the dashboard return to it. A dashboard opened from Tabs is still a tab, and Android's Back now closes it instead of leaving the app.
+
 ### feat(collectors): redesign the collector widgets
 
 **Area:** `feat(collectors)`
