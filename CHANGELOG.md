@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(splash): the site name is no longer cut off at the bottom
+
+**Area:** `fix(splash)`
+
+**Change:** The launch splash's site name had a line box exactly as tall as its text and clipped overflow, so the bottoms of letters such as g and p were cut off. The line box is now taller and the label keeps its place above the progress track.
+
 ### feat(collectors): free users can switch on one collector at a time
 
 **Area:** `feat(collectors)`
