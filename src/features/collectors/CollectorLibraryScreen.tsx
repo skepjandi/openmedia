@@ -79,7 +79,7 @@ export function CollectorLibraryScreen() {
         back
         inert={detail !== null}
       >
-        <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
+        <div className="space-y-4">
           {errorNotice}
 
           <div className="flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export function CollectorLibraryScreen() {
           <button className={`${quietButton} min-h-11`} onClick={() => openCollectorAssistant()}>
             {t("collectors.createAssistant")}
           </button>
-        </main>
+        </div>
       </Screen>
       {detail && (
         <Screen
@@ -169,7 +169,7 @@ export function CollectorLibraryScreen() {
           onClose={() => setSelected(null)}
           back
         >
-          <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
+          <div className="space-y-4">
             {errorNotice}
 
             <section className="space-y-4">
@@ -253,7 +253,7 @@ export function CollectorLibraryScreen() {
                 ))}
               </ul>
             </section>
-          </main>
+          </div>
         </Screen>
       )}
     </>

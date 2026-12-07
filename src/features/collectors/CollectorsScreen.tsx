@@ -107,14 +107,16 @@ export function CollectorsScreen() {
               item.enabled ? t("collectors.pause") : t("collectors.enabled", { name: item.name })
             }
             onClick={() => void toggle(item, !item.enabled)}
-            className={`relative mx-1 flex h-11 w-14 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-              item.enabled ? "bg-accent" : "border border-paper/45 bg-transparent"
-            }`}
+            className="me-4 grid h-11 w-14 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <span
               aria-hidden="true"
-              className={`absolute top-1/2 size-6 -translate-y-1/2 rounded-full ${item.enabled ? "start-[22px] bg-paper" : "start-1.5 bg-paper/70"}`}
-            />
+              className={`relative h-7 w-12 rounded-full transition-colors ${item.enabled ? "bg-accent" : "bg-paper/20"}`}
+            >
+              <span
+                className={`absolute top-0.5 size-6 rounded-full transition-all ${item.enabled ? "start-[22px] bg-on-accent" : "start-0.5 bg-paper/70"}`}
+              />
+            </span>
           </button>
         </div>
         {(item.paused || errorLine) && (
@@ -144,7 +146,7 @@ export function CollectorsScreen() {
 
   return (
     <Screen title={t("collectors.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
-      <main className="mx-auto w-full max-w-3xl space-y-6 p-4">
+      <div className="space-y-6">
         <button className={primaryBlockButton} onClick={() => openCollectorAssistant()}>
           {t("collectors.createAssistant")}
         </button>
@@ -184,7 +186,7 @@ export function CollectorsScreen() {
             )}
           </>
         )}
-      </main>
+      </div>
     </Screen>
   );
 }
