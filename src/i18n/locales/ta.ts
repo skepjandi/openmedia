@@ -1371,6 +1371,10 @@ export const ta: Messages = {
   "collectors.library.origin.community": "சமூகம்",
   "collectors.library.origin.local": "இந்தச் சாதனத்தில்",
   "collectors.turnOn": "இயக்கு",
-  "collectors.turnedOn": "இயக்கப்பட்டது",
-  "collectors.turningOn": "இயக்கப்படுகிறது…",
+  "collectors.add": "சேர்க்கவும்",
+  "collectors.added": "சேர்க்கப்பட்டது",
+  "collectors.adding": "சேர்க்கிறது…",
+  "collectors.addToMine": "என் சேகரிப்பான்களில் சேர்க்கவும்",
+  "collectors.removeFromPage":
+    "{name}-ஐ இந்தப் பக்கத்திலிருந்து அகற்றவா? அது சேமித்த தரவு இருந்து கொண்டிருக்கும்; மீண்டும் சேர்த்தால் நின்ற இடத்திலிருந்து தொடரும்.",
 };

@@ -1363,6 +1363,10 @@ export const ja: Messages = {
   "collectors.library.origin.community": "コミュニティ",
   "collectors.library.origin.local": "このデバイス上",
   "collectors.turnOn": "有効にする",
-  "collectors.turnedOn": "オン",
-  "collectors.turningOn": "有効にしています…",
+  "collectors.add": "追加",
+  "collectors.added": "追加済み",
+  "collectors.adding": "追加中…",
+  "collectors.addToMine": "マイコレクターに追加",
+  "collectors.removeFromPage":
+    "{name}をこのページから削除しますか？保存されたデータは残り、再度追加すると中断したところから再開されます。",
 };

@@ -22,6 +22,7 @@ export const collectors = {
   list: () => invoke<CollectorItem[]>("collectors_list"),
   get: (id: string) =>
     invoke<{ definition: Collector; item: CollectorItem }>("collector_get", { id }),
+  add: (id: string) => invoke<null>("collector_add", { id }),
   setEnabled: (id: string, enabled: boolean) =>
     invoke<null>("collector_set_enabled", { id, enabled }),
   setInterval: (id: string, minutes: number) =>

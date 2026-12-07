@@ -1384,6 +1384,10 @@ export const it: Messages = {
   "collectors.library.origin.community": "Community",
   "collectors.library.origin.local": "Su questo dispositivo",
   "collectors.turnOn": "Attiva",
-  "collectors.turnedOn": "Attivato",
-  "collectors.turningOn": "Attivazione…",
+  "collectors.add": "Aggiungi",
+  "collectors.added": "Aggiunto",
+  "collectors.adding": "Aggiunta in corso…",
+  "collectors.addToMine": "Aggiungi ai miei raccoglitori",
+  "collectors.removeFromPage":
+    "Rimuovere {name} da questa pagina? I dati salvati restano e, aggiungendolo di nuovo, riprende da dove si era interrotto.",
 };

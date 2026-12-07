@@ -1374,6 +1374,10 @@ export const pl: Messages = {
   "collectors.library.origin.community": "Społeczność",
   "collectors.library.origin.local": "Na tym urządzeniu",
   "collectors.turnOn": "Włącz",
-  "collectors.turnedOn": "Włączony",
-  "collectors.turningOn": "Włączanie…",
+  "collectors.add": "Dodaj",
+  "collectors.added": "Dodano",
+  "collectors.adding": "Dodawanie…",
+  "collectors.addToMine": "Dodaj do moich kolektorów",
+  "collectors.removeFromPage":
+    "Usunąć {name} z tej strony? Zapisane dane pozostaną, a po ponownym dodaniu zbieranie rozpocznie się tam, gdzie przerwano.",
 };

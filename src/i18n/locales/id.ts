@@ -1374,6 +1374,10 @@ export const id: Messages = {
   "collectors.library.origin.community": "Komunitas",
   "collectors.library.origin.local": "Di perangkat ini",
   "collectors.turnOn": "Aktifkan",
-  "collectors.turnedOn": "Aktif",
-  "collectors.turningOn": "Mengaktifkan…",
+  "collectors.add": "Tambah",
+  "collectors.added": "Ditambahkan",
+  "collectors.adding": "Menambahkan…",
+  "collectors.addToMine": "Tambahkan ke kolektor saya",
+  "collectors.removeFromPage":
+    "Hapus {name} dari halaman ini? Data tersimpannya tetap ada, dan jika ditambahkan kembali, ia akan melanjutkan dari bagian terakhir ditinggalkan.",
 };

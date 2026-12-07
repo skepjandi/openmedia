@@ -269,13 +269,25 @@ pub fn collector_clear_data(
 }
 
 #[tauri::command]
+pub fn collector_add(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<()> {
+    collectors.add(&id, is_pro(&entitlement), now())?;
+    announce(&app, std::slice::from_ref(&id));
+    Ok(())
+}
+
+#[tauri::command]
 pub fn collector_remove(
     app: AppHandle,
     collectors: State<'_, Collectors>,
     secrets: State<'_, crate::commands::Secrets>,
     id: String,
 ) -> Result<()> {
-    for secret in collectors.remove_local(&id)? {
+    for secret in collectors.remove(&id, now())? {
         secrets.0.delete(secret)?;
     }
     announce(&app, std::slice::from_ref(&id));

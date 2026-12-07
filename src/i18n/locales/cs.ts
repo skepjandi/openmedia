@@ -1365,6 +1365,10 @@ export const cs: Messages = {
   "collectors.library.origin.community": "Komunita",
   "collectors.library.origin.local": "V tomto zařízení",
   "collectors.turnOn": "Povolit",
-  "collectors.turnedOn": "Zapnuto",
-  "collectors.turningOn": "Povolování…",
+  "collectors.add": "Přidat",
+  "collectors.added": "Přidáno",
+  "collectors.adding": "Přidávání…",
+  "collectors.addToMine": "Přidat do mých sběračů",
+  "collectors.removeFromPage":
+    "Odebrat {name} z této stránky? Uložená data zůstanou a při opětovném přidání se pokračuje tam, kde sběrač skončil.",
 };

@@ -1346,6 +1346,10 @@ export const ko: Messages = {
   "collectors.library.origin.community": "커뮤니티",
   "collectors.library.origin.local": "이 기기에서",
   "collectors.turnOn": "사용",
-  "collectors.turnedOn": "켜짐",
-  "collectors.turningOn": "켜는 중…",
+  "collectors.add": "추가",
+  "collectors.added": "추가됨",
+  "collectors.adding": "추가 중…",
+  "collectors.addToMine": "내 수집기에 추가",
+  "collectors.removeFromPage":
+    "이 페이지에서 {name}을(를) 제거할까요? 저장된 데이터는 그대로 남으며, 다시 추가하면 중단한 곳부터 이어집니다.",
 };

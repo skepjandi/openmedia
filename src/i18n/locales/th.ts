@@ -1257,6 +1257,10 @@ export const th: Messages = {
   "collectors.library.origin.community": "ชุมชน",
   "collectors.library.origin.local": "ในอุปกรณ์นี้",
   "collectors.turnOn": "เปิดใช้",
-  "collectors.turnedOn": "เปิด",
-  "collectors.turningOn": "กำลังเปิดใช้…",
+  "collectors.add": "เพิ่ม",
+  "collectors.added": "เพิ่มแล้ว",
+  "collectors.adding": "กำลังเพิ่ม…",
+  "collectors.addToMine": "เพิ่มในตัวรวบรวมข้อมูลของฉัน",
+  "collectors.removeFromPage":
+    "นำ {name} ออกจากหน้านี้หรือไม่? ข้อมูลที่บันทึกไว้จะยังคงอยู่ และเมื่อเพิ่มอีกครั้งจะทำงานต่อจากจุดที่หยุดไว้",
 };

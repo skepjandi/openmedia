@@ -1374,6 +1374,10 @@ export const sv: Messages = {
   "collectors.library.origin.community": "Gemenskap",
   "collectors.library.origin.local": "På den här enheten",
   "collectors.turnOn": "Aktivera",
-  "collectors.turnedOn": "På",
-  "collectors.turningOn": "Aktiverar…",
+  "collectors.add": "Lägg till",
+  "collectors.added": "Tillagd",
+  "collectors.adding": "Lägger till…",
+  "collectors.addToMine": "Lägg till i mina insamlare",
+  "collectors.removeFromPage":
+    "Ta bort {name} från den här sidan? Sparade data finns kvar och om du lägger till den igen fortsätter den där den stannade.",
 };

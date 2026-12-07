@@ -259,13 +259,36 @@ fn forking_copies_the_data_under_a_new_local_id() {
         collectors.fork("local.board", false),
         Err(Error::ProRequired)
     ));
-    collectors.remove_local(&copy).unwrap();
+    collectors.remove(&copy, NOW).unwrap();
     assert!(collectors.entry(&copy).unwrap().is_none());
-    assert!(
-        collectors
-            .remove_local("market.official.nanotek-lk")
-            .is_err()
-    );
+}
+
+#[test]
+fn a_library_collector_is_added_and_removed_without_losing_its_data() {
+    let collectors = collectors();
+    let id = "market.official.nanotek-lk";
+    assert!(!collectors.item_for(id, false, NOW).unwrap().added);
+
+    collectors.add(id, false, NOW).unwrap();
+    let item = collectors.item_for(id, false, NOW).unwrap();
+    assert!(item.added && !item.enabled);
+
+    collectors.set_enabled(id, true, false, NOW).unwrap();
+    collectors.remove(id, NOW).unwrap();
+    let item = collectors.item_for(id, false, NOW).unwrap();
+    assert!(!item.added && !item.enabled);
+    assert!(collectors.remove("nope.unknown", NOW).is_err());
+}
+
+#[test]
+fn switching_a_collector_on_adds_it_and_your_own_are_always_added() {
+    let collectors = collectors();
+    let id = "market.official.nanotek-lk";
+    collectors.set_enabled(id, true, false, NOW).unwrap();
+    assert!(collectors.item_for(id, false, NOW).unwrap().added);
+
+    collectors.save_local(&local("local.board"), true).unwrap();
+    assert!(collectors.item_for("local.board", true, NOW).unwrap().added);
 }
 
 #[test]

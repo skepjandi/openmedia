@@ -1383,6 +1383,10 @@ export const nl: Messages = {
   "collectors.library.origin.community": "Community",
   "collectors.library.origin.local": "Op dit apparaat",
   "collectors.turnOn": "Inschakelen",
-  "collectors.turnedOn": "Aan",
-  "collectors.turningOn": "Bezig met inschakelen…",
+  "collectors.add": "Toevoegen",
+  "collectors.added": "Toegevoegd",
+  "collectors.adding": "Toevoegen…",
+  "collectors.addToMine": "Toevoegen aan mijn verzamelaars",
+  "collectors.removeFromPage":
+    "{name} van deze pagina verwijderen? De opgeslagen gegevens blijven staan en bij het opnieuw toevoegen gaat het verder waar het was gestopt.",
 };

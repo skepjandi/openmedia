@@ -1311,6 +1311,10 @@ export const si: Messages = {
   "collectors.library.origin.community": "ප්‍රජාව",
   "collectors.library.origin.local": "මෙම උපාංගයේ",
   "collectors.turnOn": "සබල කරන්න",
-  "collectors.turnedOn": "ක්‍රියාත්මකයි",
-  "collectors.turningOn": "සබල කරමින්…",
+  "collectors.add": "එක් කරන්න",
+  "collectors.added": "එක් කර ඇත",
+  "collectors.adding": "එක් කරමින්…",
+  "collectors.addToMine": "මගේ දත්ත රැස්කරන්නන්ට එක් කරන්න",
+  "collectors.removeFromPage":
+    "{name} මෙම පිටුවෙන් ඉවත් කරන්නද? එහි සුරැකි දත්ත ඉතිරි වන අතර, නැවත එක් කළහොත් එය නතර වූ තැනින් ඉදිරියට ක්‍රියාත්මක වනු ඇත.",
 };

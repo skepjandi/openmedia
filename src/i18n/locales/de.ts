@@ -1394,6 +1394,10 @@ export const de: Messages = {
   "collectors.library.origin.community": "Community",
   "collectors.library.origin.local": "Auf diesem Gerät",
   "collectors.turnOn": "Aktivieren",
-  "collectors.turnedOn": "An",
-  "collectors.turningOn": "Wird aktiviert…",
+  "collectors.add": "Hinzufügen",
+  "collectors.added": "Hinzugefügt",
+  "collectors.adding": "Wird hinzugefügt…",
+  "collectors.addToMine": "Zu meinen Sammlern hinzufügen",
+  "collectors.removeFromPage":
+    "{name} von dieser Seite entfernen? Die gespeicherten Daten bleiben erhalten, und beim erneuten Hinzufügen wird dort weitergemacht, wo aufgehört wurde.",
 };

@@ -363,7 +363,7 @@ fn a_database_from_the_first_collector_design_is_replaced() {
             .unwrap();
     }
     let store = Store::open(&path).unwrap();
-    assert_eq!(count(&store, "PRAGMA user_version"), 10);
+    assert_eq!(count(&store, "PRAGMA user_version"), 11);
     assert_eq!(
         count(
             &store,
@@ -372,6 +372,32 @@ fn a_database_from_the_first_collector_design_is_replaced() {
         0
     );
     assert_eq!(count(&store, "SELECT COUNT(*) FROM state"), 0);
+}
+
+#[test]
+fn a_version_ten_database_keeps_its_collectors_and_lists_the_used_ones_as_added() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("collectors.db");
+    {
+        let connection = rusqlite::Connection::open(&path).unwrap();
+        connection
+            .execute_batch(
+                "CREATE TABLE state (id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0,
+                    interval_minutes INTEGER, last_run INTEGER, next_due INTEGER NOT NULL DEFAULT 0,
+                    failures INTEGER NOT NULL DEFAULT 0, paused INTEGER NOT NULL DEFAULT 0,
+                    last_error TEXT, last_status TEXT, baseline_done INTEGER NOT NULL DEFAULT 0);
+                 INSERT INTO state (id, enabled) VALUES ('on', 1);
+                 INSERT INTO state (id, enabled, last_run) VALUES ('ran', 0, 5);
+                 INSERT INTO state (id, enabled) VALUES ('untouched', 0);
+                 PRAGMA user_version = 10;",
+            )
+            .unwrap();
+    }
+    let store = Store::open(&path).unwrap();
+    assert_eq!(count(&store, "PRAGMA user_version"), 11);
+    assert!(store.state("on").unwrap().added);
+    assert!(store.state("ran").unwrap().added);
+    assert!(!store.state("untouched").unwrap().added);
 }
 
 #[test]

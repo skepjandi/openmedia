@@ -164,6 +164,8 @@ pub struct FieldBrief {
 #[serde(rename_all = "camelCase")]
 pub struct Item {
     pub id: String,
+    /// On the My collectors page: your own collectors always are.
+    pub added: bool,
     pub name: String,
     pub summary: String,
     pub homepage: Option<String>,
@@ -357,6 +359,7 @@ impl Collectors {
         let (headline, sparkline) = dashboard::headline(&ctx)?;
         Ok(Item {
             id: collector.id.clone(),
+            added: state.added || matches!(entry.origin, Origin::Local),
             name: collector.name.clone(),
             summary: collector.meta.summary.clone().unwrap_or_default(),
             homepage: collector.meta.homepage.clone(),
@@ -476,14 +479,21 @@ impl Collectors {
             .save_def(&collector.id, &serde_json::to_string(collector)?)
     }
 
-    /// Deletes a local collector with its data; returns the sink secrets to forget.
-    pub fn remove_local(&self, id: &str) -> Result<Vec<uuid::Uuid>> {
-        if !id.starts_with(LOCAL_ID_PREFIX) {
-            return Err(Error::Collector(
-                "only your own collectors can be removed".into(),
-            ));
+    /// Puts a library collector on the My collectors page, switched off.
+    pub fn add(&self, id: &str, pro: bool, at: i64) -> Result<()> {
+        self.require_available(id, pro)?;
+        self.store().set_added(id, true, at)
+    }
+
+    /// Takes a collector off the My collectors page: a library one is switched off and kept
+    /// with its data, one of your own is deleted. Returns the sink secrets to forget.
+    pub fn remove(&self, id: &str, at: i64) -> Result<Vec<uuid::Uuid>> {
+        if id.starts_with(LOCAL_ID_PREFIX) {
+            return self.store().remove(id);
         }
-        self.store().remove(id)
+        self.require_entry(id)?;
+        self.store().set_added(id, false, at)?;
+        Ok(Vec::new())
     }
 
     /// Makes a local copy of any collector with its collected data; the copy starts switched off.

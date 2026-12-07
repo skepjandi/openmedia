@@ -1355,6 +1355,10 @@ export const en = {
   "collectors.library.origin.community": "Community",
   "collectors.library.origin.local": "On this device",
   "collectors.turnOn": "Turn on",
-  "collectors.turnedOn": "On",
-  "collectors.turningOn": "Turning on…",
+  "collectors.add": "Add",
+  "collectors.added": "Added",
+  "collectors.adding": "Adding…",
+  "collectors.addToMine": "Add to my collectors",
+  "collectors.removeFromPage":
+    "Take {name} off this page? Its saved data stays, and adding it again picks up where it stopped.",
 } as const;

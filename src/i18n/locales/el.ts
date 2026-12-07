@@ -1398,6 +1398,10 @@ export const el: Messages = {
   "collectors.library.origin.community": "Κοινότητα",
   "collectors.library.origin.local": "Σε αυτήν τη συσκευή",
   "collectors.turnOn": "Ενεργοποίηση",
-  "collectors.turnedOn": "Ενεργό",
-  "collectors.turningOn": "Ενεργοποίηση…",
+  "collectors.add": "Προσθήκη",
+  "collectors.added": "Προστέθηκε",
+  "collectors.adding": "Προσθήκη…",
+  "collectors.addToMine": "Προσθήκη στους συλλέκτες μου",
+  "collectors.removeFromPage":
+    "Να αφαιρεθεί το {name} από αυτή τη σελίδα; Τα αποθηκευμένα δεδομένα παραμένουν και, αν το προσθέσετε ξανά, θα συνεχίσει από εκεί που είχε σταματήσει.",
 };

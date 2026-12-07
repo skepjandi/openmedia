@@ -1374,6 +1374,10 @@ export const tr: Messages = {
   "collectors.library.origin.community": "Topluluk",
   "collectors.library.origin.local": "Bu cihazda",
   "collectors.turnOn": "Etkinleştir",
-  "collectors.turnedOn": "Açık",
-  "collectors.turningOn": "Etkinleştiriliyor…",
+  "collectors.add": "Ekle",
+  "collectors.added": "Eklendi",
+  "collectors.adding": "Ekleniyor…",
+  "collectors.addToMine": "Veri toplayıcılarıma ekle",
+  "collectors.removeFromPage":
+    "{name} bu sayfadan kaldırılsın mı? Kaydedilmiş verileri korunur ve yeniden eklediğinizde kaldığı yerden devam eder.",
 };

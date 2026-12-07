@@ -1331,6 +1331,10 @@ export const bn: Messages = {
   "collectors.library.origin.community": "কমিউনিটি",
   "collectors.library.origin.local": "এই ডিভাইসে",
   "collectors.turnOn": "চালু করুন",
-  "collectors.turnedOn": "চালু",
-  "collectors.turningOn": "চালু করা হচ্ছে…",
+  "collectors.add": "যোগ করুন",
+  "collectors.added": "যোগ করা হয়েছে",
+  "collectors.adding": "যোগ করা হচ্ছে…",
+  "collectors.addToMine": "আমার তথ্যসংগ্রাহকদের মধ্যে যোগ করুন",
+  "collectors.removeFromPage":
+    "এই পাতা থেকে {name} সরাবেন? এর সংরক্ষিত তথ্য থেকে যাবে এবং আবার যোগ করলে যেখানে থেমেছিল সেখান থেকেই আবার শুরু হবে।",
 };
