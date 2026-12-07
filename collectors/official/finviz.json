@@ -1,0 +1,346 @@
+{
+  "schema": 2,
+  "id": "market.official.finviz",
+  "name": "Finviz movers board",
+  "version": "1.0.0",
+  "meta": {
+    "summary": "Today's top movers from the Finviz homepage: gainers, losers and unusual volume with price history per ticker.",
+    "homepage": "https://finviz.com/",
+    "tags": ["stocks", "markets", "usa"]
+  },
+  "source": {
+    "hosts": ["finviz.com"],
+    "delayMs": 400,
+    "maxRequests": 1,
+    "minRecords": 10,
+    "steps": [
+      {
+        "id": "movers",
+        "from": "seed",
+        "urls": ["https://finviz.com/"],
+        "format": "html",
+        "records": {
+          "css": "tr.styled-row.hp_signal-row",
+          "extract": {
+            "ticker": { "css": "td:nth-child(1)", "attr": "data-boxover-ticker" },
+            "company": { "css": "td:nth-child(1)", "attr": "data-boxover-company" },
+            "industry": {
+              "css": "td:nth-child(1)",
+              "attr": "data-boxover-industry",
+              "parse": [{ "op": "trim" }],
+              "optional": true
+            },
+            "country": {
+              "css": "td:nth-child(1)",
+              "attr": "data-boxover-country",
+              "parse": [{ "op": "trim" }],
+              "optional": true
+            },
+            "market_cap": {
+              "css": "td:nth-child(1)",
+              "attr": "data-boxover-value",
+              "optional": true
+            },
+            "price": {
+              "css": "td:nth-child(2)",
+              "parse": [{ "op": "number", "min": 0 }],
+              "optional": true
+            },
+            "change_pct": {
+              "css": "td:nth-child(3)",
+              "parse": [{ "op": "number" }],
+              "optional": true
+            },
+            "volume": { "css": "td:nth-child(4)" },
+            "signal": { "css": "td:nth-child(6)", "parse": [{ "op": "trim" }] },
+            "url": { "css": "a", "attr": "href" }
+          }
+        }
+      }
+    ]
+  },
+  "record": {
+    "key": "ticker",
+    "title": "ticker",
+    "fields": [
+      { "name": "ticker", "type": "text", "label": "Ticker" },
+      { "name": "company", "type": "text", "label": "Company" },
+      { "name": "industry", "type": "text", "label": "Industry" },
+      { "name": "country", "type": "text", "label": "Country" },
+      {
+        "name": "signal",
+        "type": "text",
+        "label": "Signal",
+        "track": true
+      },
+      {
+        "name": "price",
+        "type": "number",
+        "label": "Last",
+        "format": "money",
+        "track": true
+      },
+      {
+        "name": "change_pct",
+        "type": "number",
+        "label": "Change",
+        "format": "percent",
+        "track": true
+      },
+      { "name": "volume", "type": "text", "label": "Volume" },
+      { "name": "market_cap", "type": "text", "label": "Market cap" },
+      { "name": "url", "type": "url", "label": "Finviz page" }
+    ]
+  },
+  "schedule": { "everyMinutes": 1440 },
+  "retention": { "days": 365 },
+  "metrics": [
+    { "id": "items", "label": "On the board", "agg": "count" },
+    {
+      "id": "advancing",
+      "label": "Advancing",
+      "agg": "count",
+      "where": [{ "field": "change_pct", "op": "gt", "value": 0 }]
+    },
+    {
+      "id": "declining",
+      "label": "Declining",
+      "agg": "count",
+      "where": [{ "field": "change_pct", "op": "lt", "value": 0 }]
+    },
+    {
+      "id": "biggest_gain",
+      "label": "Biggest gain",
+      "agg": "max",
+      "field": "change_pct",
+      "format": "percent",
+      "goodWhen": "up"
+    },
+    {
+      "id": "biggest_loss",
+      "label": "Biggest fall",
+      "agg": "min",
+      "field": "change_pct",
+      "format": "percent",
+      "goodWhen": "up"
+    },
+    {
+      "id": "by_signal",
+      "label": "Signals",
+      "agg": "count",
+      "groupBy": "signal",
+      "groupLimit": 10
+    },
+    {
+      "id": "by_industry",
+      "label": "Industries",
+      "agg": "count",
+      "groupBy": "industry",
+      "groupLimit": 8
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "panels": [
+          {
+            "id": "on-board",
+            "type": "stat",
+            "title": "On the board",
+            "metric": "items",
+            "span": 3
+          },
+          {
+            "id": "advancing",
+            "type": "stat",
+            "title": "Advancing",
+            "metric": "advancing",
+            "goodWhen": "up",
+            "span": 3
+          },
+          {
+            "id": "declining",
+            "type": "stat",
+            "title": "Declining",
+            "metric": "declining",
+            "goodWhen": "down",
+            "span": 3
+          },
+          {
+            "id": "biggest-gain",
+            "type": "stat",
+            "title": "Biggest gain",
+            "metric": "biggest_gain",
+            "span": 3
+          },
+          {
+            "id": "breadth",
+            "type": "chart",
+            "title": "Advancers and decliners",
+            "kind": "line",
+            "metrics": ["advancing", "declining"],
+            "range": "90d",
+            "span": 6
+          },
+          {
+            "id": "extremes",
+            "type": "chart",
+            "title": "Biggest daily gain and fall",
+            "kind": "line",
+            "metrics": ["biggest_gain", "biggest_loss"],
+            "range": "90d",
+            "span": 6
+          },
+          {
+            "id": "signals",
+            "type": "bars",
+            "title": "Signals on the board",
+            "groupBy": "signal",
+            "agg": "count",
+            "limit": 10,
+            "span": 6
+          },
+          {
+            "id": "industries",
+            "type": "bars",
+            "title": "Industries on the board",
+            "groupBy": "industry",
+            "agg": "count",
+            "limit": 10,
+            "span": 6
+          }
+        ]
+      },
+      {
+        "id": "moves",
+        "title": "Moves",
+        "panels": [
+          {
+            "id": "gainers-week",
+            "type": "ranking",
+            "title": "Biggest gains this week",
+            "field": "change_pct",
+            "rank": "riseAbs",
+            "window": "7d",
+            "limit": 10,
+            "span": 6
+          },
+          {
+            "id": "falls-week",
+            "type": "ranking",
+            "title": "Biggest falls this week",
+            "field": "change_pct",
+            "rank": "dropAbs",
+            "window": "7d",
+            "limit": 10,
+            "span": 6
+          },
+          {
+            "id": "new-board",
+            "type": "events",
+            "title": "New on the board",
+            "hint": "Tickers that just reached the Finviz movers tables.",
+            "kinds": ["new"],
+            "window": "7d",
+            "limit": 30,
+            "span": 6
+          },
+          {
+            "id": "move-feed",
+            "type": "events",
+            "title": "Latest move changes",
+            "kinds": ["changed"],
+            "field": "change_pct",
+            "window": "7d",
+            "limit": 30,
+            "span": 6
+          }
+        ]
+      },
+      {
+        "id": "catalogue",
+        "title": "The board",
+        "panels": [
+          {
+            "id": "movers",
+            "type": "table",
+            "title": "Every stock on the board",
+            "hint": "Tap a ticker for its price history on Finviz.",
+            "columns": [
+              "ticker",
+              "company",
+              "signal",
+              "price",
+              "change_pct",
+              { "kind": "trend", "field": "change_pct", "label": "Trend" },
+              { "kind": "change", "field": "change_pct", "label": "Last change" },
+              "volume",
+              "market_cap",
+              "industry"
+            ],
+            "sort": { "field": "change_pct", "dir": "desc" },
+            "pageSize": 25,
+            "search": true,
+            "facets": ["signal", "industry", "country"]
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "title": "Collection",
+        "panels": [
+          { "id": "about", "type": "info", "title": "This collector", "span": 5 },
+          { "id": "history", "type": "runs", "title": "Recent runs", "limit": 12, "span": 7 }
+        ]
+      }
+    ],
+    "item": {
+      "chart": ["price", "change_pct"],
+      "facts": ["company", "signal", "industry", "country", "volume", "market_cap", "url"]
+    }
+  },
+  "widgets": [
+    {
+      "id": "gainers",
+      "name": "Biggest gainers",
+      "description": "The stocks that climbed most since the previous read.",
+      "template": "list",
+      "source": {
+        "ranking": {
+          "field": "change_pct",
+          "rank": "riseAbs",
+          "window": "1d",
+          "limit": 8
+        }
+      },
+      "limit": 6
+    },
+    {
+      "id": "watch",
+      "name": "My watchlist",
+      "description": "The last price of the tickers you watch.",
+      "template": "watchlist",
+      "field": "price",
+      "limit": 6
+    },
+    {
+      "id": "summary",
+      "name": "Board summary",
+      "template": "metrics",
+      "tiles": [
+        { "metric": "items", "label": "On the board" },
+        { "metric": "advancing", "label": "Advancing" },
+        { "metric": "declining", "label": "Declining" }
+      ]
+    },
+    {
+      "id": "biggest",
+      "name": "Biggest gain",
+      "template": "spark",
+      "metric": "biggest_gain",
+      "range": "30d"
+    }
+  ]
+}

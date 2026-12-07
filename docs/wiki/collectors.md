@@ -398,7 +398,7 @@ Step events are `{ chatId: string; id: string; kind: "read" | "test" | "think" |
 | # | Phase | State |
 |---|---|---|
 | 1 | Rust core: schema, validator, crawl engine, store, runner, queries, widget snapshot | Implemented, unit-tested against fixtures |
-| 2 | Official collectors (`nanotek-lk`, `cse-lk`, `tecroot-lk`) with fixtures | Implemented; a live run of `nanotek-lk` is recorded below |
+| 2 | Official collectors (`nanotek-lk`, `cse-lk`, `tecroot-lk`, `finviz`) with fixtures | Implemented; live runs of `nanotek-lk` and `finviz` are recorded below |
 | 3 | Shell: library, collector screen, dashboard renderer, item page, widgets screen, interval and sinks | Implemented |
 | 4 | Assistant: playbook, tool loop, preview, accept, edit | Implemented |
 | 5 | Native widgets (Android App Widget, iOS WidgetKit) | Implemented; compiled, not run on a device |
@@ -415,6 +415,7 @@ Update a row only with an observed result.
 | Live run of `market.official.nanotek-lk` against https://www.nanotek.lk/ (ignored test `collectors::tests::live`) | First run: 182 requests, 2,022 products, 210 s, every dashboard page evaluates without a panel error. An immediate second run: 182 requests, 2,022 records, 0 new, 0 changed, 0 gone |
 | Official collector `cse-lk` (rendered pages) | The three saved DOMs were captured from the live pages in a real browser (headless WebKit) on 2026-12-07 and the fixture suite passes (6 tests: crawl, indices, sectors, stocks, dashboard and widgets, politeness). **Not run inside the app's hidden webview, nor on iOS or Android** |
 | Official collector `tecroot-lk` | Fixture tests pass (`collectors::tests::tecroot`: crawl, fields, out-of-stock handling, dashboard and widgets). **No live run**: tecroot.lk answers every non-browser read with a Cloudflare challenge, so the `render` path is unverified until someone runs it on macOS, iOS or Android; the site must be opened once in a tab of the profile first. Selectors were verified against July/September 2026 archived copies of the shop's pages |
+| Live run of `market.official.finviz` against https://finviz.com/ (ignored test `collectors::tests::live`) | First run: 1 request, 31 tickers on the movers board, every dashboard page evaluates without a panel error; the page's `robots.txt` disallows the generic screener URLs, so the collector reads only the homepage |
 | Playbook examples (Lobsters feed, CoinGecko board, Nanotek) | Each ` ```json collector ` block parses and validates (`playbook_examples_are_valid_collectors`); the Lobsters and CoinGecko selectors and paths were checked against the live markup and API response when written, but they were not run end to end |
 | Assistant tool loop | Tested with a scripted model against the Nanotek fixtures: inspect, query, test, submit, repair after an invalid answer, id forcing, fork on accept, host provenance, rendered-read restriction, masked values, tool refusals. **Not run against a live model provider** |
 | Shell: dashboard, item page, widgets screen, library, assistant | Rendered in a browser at 430 px and 1280 px, light and dark, from real JSON produced by the Rust core (a temporary harness, removed). `yarn ts:check`, `yarn lint`, `yarn vitest run` pass. **Not run inside the Tauri app on a device** |

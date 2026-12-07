@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(ai): the collector assistant checks robots.txt and avoids common selector mistakes
+
+**Area:** `feat(ai)`
+
+**Change:** The collector assistant now fetches a site's `robots.txt` first (plain-text pages used to be cut to their first line) and reads only URLs it allows, checks which element holds a `data-` attribute, picks the page view that actually has the fields, keeps abbreviated numbers such as `44.07M` as text instead of reading them as `44.07`, leaves out pictures hosted on undeclared hosts, and treats leaderboard pages as boards (new-on-the-board feed, no "gone" noise). Its test result now reports `duplicates`, so a ticker listed twice is no longer silently dropped. The playbook gained a worked movers-board example.
+
 ### feat(collectors): TecRoot price tracker, a collector for a site behind a browser check
 
 **Area:** `feat(collectors)`
@@ -17,6 +23,12 @@ All notable changes to OpenMedia are documented here.
 **Area:** `feat(collectors)`
 
 **Change:** `market.official.cse-lk` reads cse.lk every hour: ASPI, S&P SL20 and total-return indices with their previous close, turnover and flow figures, all 20 GICS sector indices with turnover, P/E, P/BV and yield, and the stocks that traded recently with price and change. The site is a client-rendered app with a POST-only API, so each of the three steps reads a rendered page (macOS, iOS and Android only; Windows and Linux fail the run by design). Fixture tests cover the crawl, the numbers, the dashboard and the widgets against saved copies of the rendered pages.
+
+### feat(collectors): a Finviz movers board collector
+
+**Area:** `feat(collectors)`
+
+**Change:** `market.official.finviz` reads the Finviz homepage once a day (the movers tables robots.txt allows) and keeps every ticker on the day's board — gainers, losers and unusual volume — with its price, move, volume and signal, so each ticker gets a running price history, the dashboard shows advancers against decliners, the biggest daily moves and a searchable board, and home-screen widgets list the biggest gainers and the tickers you watch. One request per run, tested against a saved copy of the homepage.
 
 ### fix(splash): the site name is no longer cut off at the bottom
 

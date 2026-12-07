@@ -241,6 +241,46 @@ fn what_the_model_is_shown_is_the_outline_of_the_page_and_the_checked_selector_r
 }
 
 #[test]
+fn a_plain_text_page_such_as_robots_txt_reaches_the_model_whole() {
+    let harness = Harness::new();
+    let fake = shop();
+    let robots = (0..40)
+        .map(|n| format!("Disallow: /private-{n}"))
+        .chain(["Allow: /screener?v=340&s=ta_topgainers".to_owned()])
+        .collect::<Vec<_>>()
+        .join("\n");
+    fake.set(
+        "https://www.nanotek.lk/robots.txt",
+        &format!("User-agent: *\n{robots}\n"),
+    );
+    let brain = Scripted::new(vec![
+        call(
+            "fetch_page",
+            json!({"url": "https://www.nanotek.lk/robots.txt"}),
+        ),
+        ModelReply::Text("noted".into()),
+    ]);
+    harness
+        .send(&fake, &brain, &request("prices"), &[])
+        .unwrap();
+    let seen = brain.seen.lock().unwrap();
+    let answer = seen
+        .last()
+        .unwrap()
+        .iter()
+        .find_map(|turn| match turn {
+            Turn::ToolResult(result) => Some(result.content.clone()),
+            _ => None,
+        })
+        .unwrap();
+    assert!(answer.contains("Disallow: /private-0\n"), "{answer}");
+    assert!(
+        answer.contains("Allow: /screener?v=340&s=ta_topgainers"),
+        "the last rule is not cut off: {answer}"
+    );
+}
+
+#[test]
 fn an_invalid_collector_is_sent_back_with_its_error_and_a_fixed_one_is_accepted() {
     let harness = Harness::new();
     let fake = shop();
@@ -753,7 +793,7 @@ fn playbook_examples_are_valid_collectors() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 2);
+    assert_eq!(checked, 3);
     assert!(Collector::parse(EXAMPLE).is_ok());
 }
 

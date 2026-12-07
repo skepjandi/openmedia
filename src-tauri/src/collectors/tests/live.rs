@@ -115,3 +115,39 @@ fn the_nanotek_collector_reads_the_whole_live_catalogue() {
         }
     }
 }
+
+#[test]
+#[ignore = "uses the network"]
+fn the_finviz_collector_reads_the_live_movers_board() {
+    let collectors = Collectors::with(Store::in_memory().unwrap());
+    let id = "market.official.finviz";
+    assert!(
+        bundled::all()
+            .iter()
+            .any(|bundled| bundled.collector.id == id)
+    );
+    collectors.set_enabled(id, true, false, 1).unwrap();
+    let report = block_on(collectors.run(&Live, id, false)).unwrap();
+    eprintln!("first run: {report:?}");
+    assert!(report.records > 20, "{report:?}");
+    assert_eq!(report.requests, 1);
+    let item = collectors
+        .item_for(id, false, crate::collectors::now())
+        .unwrap();
+    for page in &item.pages {
+        let rendered = collectors
+            .dashboard_page(id, Some(&page.id), false, crate::collectors::now())
+            .unwrap();
+        for panel in rendered.panels {
+            assert!(
+                !matches!(
+                    panel.result,
+                    crate::collectors::dashboard::PanelResult::Error { .. }
+                ),
+                "{}: {:?}",
+                panel.id,
+                panel.result
+            );
+        }
+    }
+}
