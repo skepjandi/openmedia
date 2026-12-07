@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ui): collector table filter chips are pills again, not tall ovals
+
+**Area:** `fix(ui)`
+
+**Change:** The "All" and option chips above a collector table (Category, Brand, Stock) were 44 px tall and only as wide as their short label, so they rendered as tall ovals. They are now 32 px tall with side padding, and a transparent layer around each keeps the 44 px touch target.
+
 ### feat(collectors): the assistant knows client-rendered sites, partial lists and live data
 
 **Area:** `feat(collectors)`
