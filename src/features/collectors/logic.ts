@@ -19,7 +19,12 @@ export function relativeTime(timestamp: number | null, now = Date.now()): string
           : [Math.round(magnitude / 86400), "d"];
   return delta >= 0 ? `in ${value}${unit}` : `${value}${unit} ago`;
 }
-export function relativeTimeLabel(timestamp: number, locale: string, now = Date.now()): string {
+export function relativeTimeLabel(
+  timestamp: number,
+  locale: string,
+  now = Date.now(),
+  style: Intl.RelativeTimeFormatStyle = "long",
+): string {
   const delta = Math.round((timestamp * 1000 - now) / 1000);
   const magnitude = Math.abs(delta);
   const [divisor, unit]: [number, Intl.RelativeTimeFormatUnit] =
@@ -30,7 +35,7 @@ export function relativeTimeLabel(timestamp: number, locale: string, now = Date.
         : magnitude < 86400
           ? [3600, "hour"]
           : [86400, "day"];
-  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+  return new Intl.RelativeTimeFormat(locale, { numeric: "auto", style }).format(
     Math.round(delta / divisor),
     unit,
   );
@@ -81,6 +86,10 @@ export function sparklinePath(values: number[], width = 100, height = 32): strin
         `${index ? "L" : "M"}${(index / Math.max(values.length - 1, 1)) * width},${height - ((value - min) / range) * height}`,
     )
     .join(" ");
+}
+export function deltaArrow(text: string): "▲" | "▼" | "" {
+  const sign = text.trimStart()[0];
+  return sign === "+" ? "▲" : sign === "-" || sign === "\u2212" ? "▼" : "";
 }
 export function safeHttpUrl(value: string): string | null {
   try {

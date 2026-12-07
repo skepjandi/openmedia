@@ -7,7 +7,7 @@ import { collectors } from "./ipc";
 import { useEntitlementStore } from "../paywall/store";
 import { Panel } from "./panels";
 import { ItemDetailView } from "./ItemDetailView";
-import { WidgetPreview } from "./WidgetsScreen";
+import { WidgetPreview } from "./ui/WidgetPreview";
 import { ArrowIcon, CheckIcon, CloseIcon } from "../../shared/icons";
 import { widgetStatusKey, widgetTemplateKey } from "./logic";
 import { StatusDot } from "./ui/StatusDot";

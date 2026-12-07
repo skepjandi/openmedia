@@ -34,6 +34,22 @@ class WidgetSnapshotTest {
         val delta = org.json.JSONObject("""{"text":"-0.8%","tone":"good"}""")
         assertEquals("LKR 68,400", WidgetFormatting.value("LKR", "68,400"))
         assertEquals("-0.8%", WidgetFormatting.delta(delta))
-        assertEquals("-0.8% vs previous run", WidgetFormatting.delta(delta, withContext = true))
+        assertEquals("\u25BC -0.8%", WidgetFormatting.arrowDelta(delta))
+        assertEquals("\u25B2 +3", WidgetFormatting.arrowDelta(org.json.JSONObject("""{"text":"+3","tone":"neutral"}""")))
+        assertEquals("0", WidgetFormatting.arrowDelta(org.json.JSONObject("""{"text":"0","tone":"neutral"}""")))
+        assertNull(WidgetFormatting.arrowDelta(null))
+    }
+
+    @Test
+    fun valueShrinksForLongTextAndOnlyWidgetsWithDataDrawContent() {
+        assertEquals(36f, WidgetFormatting.valueSize(36f, "1,410"), 0.01f)
+        assertEquals(36f * 0.8f, WidgetFormatting.valueSize(36f, "68,400 LKR"), 0.01f)
+        assertEquals(36f * 0.52f, WidgetFormatting.valueSize(36f, "1,234,567.89 LKR"), 0.01f)
+        val fixture = requireNotNull(javaClass.classLoader?.getResourceAsStream("widget-snapshot.sample.json"))
+            .bufferedReader().use { it.readText() }
+        val widgets = WidgetSnapshot.parse(fixture).widgets.associateBy { it.widgetId }
+        assertEquals(true, WidgetFormatting.hasData(widgets.getValue("drops")))
+        assertEquals(true, WidgetFormatting.hasData(widgets.getValue("avg")))
+        assertEquals(false, WidgetFormatting.hasData(widgets.getValue("watch")))
     }
 }
