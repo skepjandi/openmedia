@@ -89,6 +89,27 @@ fn the_active_cap_depends_on_the_plan() {
 }
 
 #[test]
+fn a_free_user_can_switch_on_one_collector_at_a_time() {
+    let collectors = collectors();
+    let library = crate::collectors::bundled::all()[0].collector.id.clone();
+    collectors.set_enabled(&library, true, false, NOW).unwrap();
+    collectors.set_enabled(&library, false, false, NOW).unwrap();
+    collectors.set_enabled(&library, true, false, NOW).unwrap();
+    const { assert!(FREE_ACTIVE_CAP == 1) };
+}
+
+#[test]
+fn a_local_collector_left_on_by_a_lapsed_plan_does_not_use_the_free_cap() {
+    let collectors = collectors();
+    let library = crate::collectors::bundled::all()[0].collector.id.clone();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    collectors
+        .set_enabled("local.board", true, true, NOW)
+        .unwrap();
+    collectors.set_enabled(&library, true, false, NOW).unwrap();
+}
+
+#[test]
 fn intervals_respect_the_collectors_floor() {
     let collectors = collectors();
     collectors.save_local(&local("local.board"), true).unwrap();

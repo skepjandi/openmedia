@@ -20,7 +20,7 @@ There is no catalogue server. A shared collector reaches everyone through a revi
 
 1. **Local storage, for everyone.** One SQLite file per profile (`collectors.db`). No account, no database of ours.
 2. **Collect only while the app is open.** A timer ticks once a minute while the app runs and the shell asks for a tick when it comes to the foreground; every due collector runs once, with no back-fill. There is no background collection on any platform. Home-screen widgets show the last data the app saved and say how old it is.
-3. **Pro gates authoring, forking, export, sinks and the active cap.** Free: library collectors (3 active), dashboards, watchlists, widgets, a custom interval. Pro: the assistant writes and edits collectors, 25 active, export, sinks. Windows and Linux are forced Pro (`Entitlement::from_build`) and show no paywall UI.
+3. **Pro gates authoring, forking, export, sinks and the active cap.** Free: library collectors (1 active at a time), dashboards, watchlists, widgets, a custom interval. Pro: the assistant writes and edits collectors, 25 active, export, sinks. Windows and Linux are forced Pro (`Entitlement::from_build`) and show no paywall UI.
 4. **Collectors read; they never act.** No click, submit, typing or form post. A crawl follows only links the page offers, on the hosts the collector declared.
 5. **No script.** Extraction is CSS selectors and JSON paths plus a closed list of transforms. The assistant has full freedom inside the grammar (any number of steps, fields, metrics, panels and widgets) and none outside it.
 6. **Changes, not copies.** The store keeps each item's latest values, a row only when a tracked field changes, and a per-run summary. A 2,000-item shop scanned daily costs a few thousand rows a month.
