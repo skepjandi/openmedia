@@ -177,6 +177,9 @@ const collector = {
   summary: "The price",
   origin: "official",
   tags: ["finance"],
+  hosts: ["api.example.com"],
+  homepage: null,
+  added: false,
 };
 
 const collectorDefinition = {
