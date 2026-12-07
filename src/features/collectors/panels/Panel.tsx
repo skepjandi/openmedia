@@ -241,7 +241,7 @@ export function Panel({
             />
           </label>
         )}
-        <div className="collector-facets chip-row flex w-full gap-3 overflow-x-auto whitespace-nowrap pb-1">
+        <div className="collector-facets chip-row flex w-full gap-3 overflow-x-auto whitespace-nowrap py-1.5">
           {result.facets.map((facet) => (
             <fieldset
               key={facet.field}
@@ -253,7 +253,7 @@ export function Panel({
                 type="button"
                 aria-label={`${facet.label}: ${t("collectors.all")}`}
                 aria-pressed={!facets[facet.field]}
-                className={`min-h-11 shrink-0 rounded-full px-3 text-xs ${!facets[facet.field] ? "bg-accent text-on-accent" : "border border-hair"}`}
+                className={`relative h-8 shrink-0 rounded-full px-4 text-xs before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] ${!facets[facet.field] ? "bg-accent text-on-accent" : "border border-hair"}`}
                 onClick={() => {
                   const next = { ...facets, [facet.field]: "" };
                   setFacets(next);
@@ -269,7 +269,7 @@ export function Panel({
                   key={option.value}
                   aria-label={`${facet.label}: ${option.value} (${option.count})`}
                   aria-pressed={facets[facet.field] === option.value}
-                  className={`min-h-11 shrink-0 rounded-full px-3 text-xs ${facets[facet.field] === option.value ? "bg-accent text-on-accent" : "border border-hair"}`}
+                  className={`relative h-8 shrink-0 rounded-full px-4 text-xs before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] ${facets[facet.field] === option.value ? "bg-accent text-on-accent" : "border border-hair"}`}
                   onClick={() => {
                     const next = { ...facets, [facet.field]: option.value };
                     setFacets(next);
