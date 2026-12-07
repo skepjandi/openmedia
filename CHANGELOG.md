@@ -18,6 +18,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** `market.official.cse-lk` reads cse.lk every hour: ASPI, S&P SL20 and total-return indices with their previous close, turnover and flow figures, all 20 GICS sector indices with turnover, P/E, P/BV and yield, and the stocks that traded recently with price and change. The site is a client-rendered app with a POST-only API, so each of the three steps reads a rendered page (macOS, iOS and Android only; Windows and Linux fail the run by design). Fixture tests cover the crawl, the numbers, the dashboard and the widgets against saved copies of the rendered pages.
 
+### feat(collectors): a Finviz movers board collector
+
+**Area:** `feat(collectors)`
+
+**Change:** `market.official.finviz` reads the Finviz homepage once a day (the movers tables robots.txt allows) and keeps every ticker on the day's board — gainers, losers and unusual volume — with its price, move, volume and signal, so each ticker gets a running price history, the dashboard shows advancers against decliners, the biggest daily moves and a searchable board, and home-screen widgets list the biggest gainers and the tickers you watch. One request per run, tested against a saved copy of the homepage.
+
 ### fix(splash): the site name is no longer cut off at the bottom
 
 **Area:** `fix(splash)`

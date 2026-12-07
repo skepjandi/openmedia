@@ -5,6 +5,7 @@ mod cse;
 mod dashboards;
 mod engine;
 mod facade;
+mod finviz;
 mod live;
 mod nanotek;
 mod preview;
