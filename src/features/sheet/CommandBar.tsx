@@ -181,9 +181,11 @@ export function CommandBar() {
         setBlocked(false);
         editRequest("");
         if (!collectorShown) beginCollector();
-        sendCollector(route.request, { pageUrl: page?.url ?? null, preview: aiPreview }).catch(
-          (error: unknown) => setCollectorError(appError(error)),
-        );
+        sendCollector(route.request, {
+          pageUrl: page?.url ?? null,
+          // Typed into the page chat, the first message waits for a tap, whatever the setting says.
+          preview: aiPreview || !collectorShown,
+        }).catch((error: unknown) => setCollectorError(appError(error)));
         return;
       case "hub":
         setNotice(null);
