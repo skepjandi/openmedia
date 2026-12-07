@@ -109,9 +109,8 @@ export function CollectorAssistantScreen() {
     if (!proposal) return;
     try {
       const { id } = await collectors.authorAccept(proposal.id);
-      openDashboardTab(id, proposal.collector.name);
       setUrl(null);
-      close();
+      openDashboardTab(id, proposal.collector.name);
     } catch (reason) {
       setError(appError(reason));
     }

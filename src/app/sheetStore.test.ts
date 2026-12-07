@@ -3,12 +3,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 
-import { selectPage, selectSettingsOpen, selectTabsOpen, useApp } from "./store";
+import { selectPage, selectSettingsOpen, selectSheetShown, selectTabsOpen, useApp } from "./store";
 import { newSession } from "../features/web/sessions";
 import { useEntitlementStore } from "../features/paywall/store";
 
 beforeEach(() => {
-  useApp.setState({ sheet: "none", sheetParent: "none" });
+  useApp.setState({
+    sheet: "none",
+    sheetParent: "none",
+    sheetTrail: [],
+    dashboardTabs: [],
+    activeDashboardId: null,
+    blankTab: false,
+    activeId: null,
+  });
   useEntitlementStore.setState({ status: "free", configured: true, snapshot: null });
 });
 
@@ -275,5 +283,83 @@ describe("recently closed sites", () => {
     useApp.getState().reopenClosedTab(closed.id);
     expect(useApp.getState().activeId).toBe("again");
     expect(useApp.getState().sessions).toHaveLength(2);
+  });
+});
+
+describe("a collector dashboard opened from a collector page", () => {
+  const store = () => useApp.getState();
+
+  it("stays above My collectors and Settings, and Back peels them off one at a time", () => {
+    store().openSheet("settings");
+    store().openSheet("collectors");
+    store().openDashboardTab("market.nanotek", "Nanotek");
+    expect(store().sheet).toBe("collector-dashboard");
+    expect(selectSheetShown("collectors")(store())).toBe(true);
+    expect(selectSettingsOpen(store())).toBe(true);
+
+    store().closeSheet();
+    expect(store().sheet).toBe("collectors");
+    expect(store().dashboardTabs).toEqual([]);
+    expect(store().activeDashboardId).toBeNull();
+    expect(selectSheetShown("collector-dashboard")(store())).toBe(false);
+
+    store().closeSheet();
+    expect(store().sheet).toBe("settings");
+    store().closeSheet();
+    expect(store().sheet).toBe("none");
+  });
+
+  it("returns to the library detail it was opened from", () => {
+    store().openSheet("settings");
+    store().openSheet("collectors");
+    store().openSheet("collector-library");
+    store().openDashboardTab("market.nanotek", "Nanotek");
+    store().closeDashboardTab("market.nanotek");
+    expect(store().sheet).toBe("collector-library");
+    expect(selectSheetShown("collectors")(store())).toBe(true);
+  });
+
+  it("keeps the dashboard under the pages it opens, such as Widgets", () => {
+    store().openSheet("settings");
+    store().openSheet("collectors");
+    store().openDashboardTab("market.nanotek", "Nanotek");
+    store().openSheet("collector-widgets");
+    expect(selectSheetShown("collector-dashboard")(store())).toBe(true);
+    expect(selectSheetShown("collectors")(store())).toBe(true);
+    store().closeSheet();
+    expect(store().sheet).toBe("collector-dashboard");
+    expect(store().activeDashboardId).toBe("market.nanotek");
+  });
+
+  it("replaces the assistant it was accepted in, and a copy replaces the dashboard it came from", () => {
+    store().openSheet("settings");
+    store().openSheet("collectors");
+    store().openCollectorAssistant();
+    store().openDashboardTab("local.mine", "Mine");
+    expect(store().sheetTrail).toEqual(["collectors"]);
+    store().openDashboardTab("local.mine-copy", "Mine copy");
+    expect(store().sheet).toBe("collector-dashboard");
+    expect(store().sheetTrail).toEqual(["collectors"]);
+    store().closeSheet();
+    expect(store().sheet).toBe("collectors");
+  });
+
+  it("goes back to the dashboard when the assistant that edits it is closed", () => {
+    store().openSheet("collectors");
+    store().openDashboardTab("market.nanotek", "Nanotek");
+    store().openCollectorAssistant("market.nanotek");
+    store().closeSheet();
+    expect(store().sheet).toBe("collector-dashboard");
+  });
+
+  it("is a tab, not a page, when opened from Tabs: Back closes the tab and shows the site", () => {
+    store().openSheet("tabs");
+    store().openDashboardTab("market.nanotek", "Nanotek");
+    expect(store().sheet).toBe("none");
+    expect(store().sheetTrail).toEqual([]);
+    expect(store().activeDashboardId).toBe("market.nanotek");
+    store().closeDashboardTab("market.nanotek");
+    expect(store().dashboardTabs).toEqual([]);
+    expect(store().activeDashboardId).toBeNull();
   });
 });

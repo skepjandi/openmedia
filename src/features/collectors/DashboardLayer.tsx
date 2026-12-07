@@ -1,6 +1,15 @@
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { appError, selectLocale, useApp } from "../../app/store";
+import {
+  appError,
+  selectLocale,
+  selectSheetShown,
+  useApp,
+  type DashboardTab,
+} from "../../app/store";
+import { useBackHandler } from "../back/useBackHandler";
+import { useEdgeSwipeBack } from "../back/useEdgeSwipeBack";
+import { useTrackpadSwipeBack } from "../back/useTrackpadSwipeBack";
 import { useT } from "../../i18n/useT";
 import { collectors } from "./ipc";
 import { CollectorTools } from "./CollectorTools";
@@ -18,14 +27,29 @@ import { Panel } from "./panels/Panel";
 import { BottomSheet } from "../settings/Picker";
 import { dangerButton, field, primaryButton, quietButton } from "../settings/ui";
 import { BackIcon, CheckIcon, ReloadIcon } from "../../shared/icons";
-export function DashboardLayer() {
+export function DashboardLayer({ asPage = false }: { asPage?: boolean }) {
   const id = useApp((state) => state.activeDashboardId);
   const tab = useApp((state) => state.dashboardTabs.find((entry) => entry.id === id));
+  const onPage = useApp(selectSheetShown("collector-dashboard"));
+  return tab && onPage === asPage ? <Dashboard key={tab.id} tab={tab} asPage={asPage} /> : null;
+}
+
+/**
+ * A collector's dashboard. Opened from a collector page it is a page above it (`asPage`), and Back
+ * returns there; opened from Tabs it fills the page area like a tab, and Back closes the tab.
+ */
+function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
   const close = useApp((state) => state.closeDashboardTab);
+  const uncovered = useApp((state) => state.sheet === (asPage ? "collector-dashboard" : "none"));
   const openSheet = useApp((state) => state.openSheet);
   const openCollectorAssistant = useApp((state) => state.openCollectorAssistant);
   const openShareCollector = useApp((state) => state.openShareCollector);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
+  const root = useRef<HTMLElement>(null);
+  const goBack = () => close(tab.id);
+  useBackHandler(uncovered && !asPage, goBack);
+  useEdgeSwipeBack(root, goBack);
+  useTrackpadSwipeBack(root, goBack);
   const t = useT();
   const locale = useApp(selectLocale);
   const [page, setPage] = useState<DashboardPage | null>(null);
@@ -37,7 +61,7 @@ export function DashboardLayer() {
     records: number;
   } | null>(null);
   const [loadingPanels, setLoadingPanels] = useState<Set<string>>(() => new Set());
-  const target = useMemo(() => (tab ? { kind: "collector" as const, id: tab.id } : null), [tab]);
+  const target = useMemo(() => ({ kind: "collector" as const, id: tab.id }), [tab.id]);
   const [item, setItem] = useState<ItemDetail | null>(null);
   const [tools, setTools] = useState<"export" | "sinks" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -63,7 +87,6 @@ export function DashboardLayer() {
               : t("collectors.statusOff");
   const [error, setError] = useState("");
   const refresh = useCallback(async () => {
-    if (!tab || !target) return;
     try {
       const [nextPage, nextCollector] = await Promise.all([
         collectors.dashboardPage(target, pageId),
@@ -75,9 +98,8 @@ export function DashboardLayer() {
     } catch (reason) {
       setError(appError(reason));
     }
-  }, [tab, target, pageId]);
+  }, [tab.id, target, pageId]);
   useEffect(() => {
-    if (!tab) return;
     void Promise.resolve().then(refresh);
     const changed = collectors.onChanged((ids) => {
       if (ids.includes(tab.id)) void refresh();
@@ -100,13 +122,10 @@ export function DashboardLayer() {
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }, [page?.page.id]);
-  if (!tab || !target) return null;
-  const currentTab = tab;
-  const currentTarget = target;
   async function runNow() {
     try {
       setError("");
-      await collectors.run(currentTab.id);
+      await collectors.run(tab.id);
     } catch (reason) {
       setError(appError(reason));
     }
@@ -114,7 +133,7 @@ export function DashboardLayer() {
   async function openItem(key: string) {
     try {
       setError("");
-      setItem(await collectors.itemDetail(currentTarget, key));
+      setItem(await collectors.itemDetail(target, key));
     } catch (reason) {
       setError(appError(reason));
     }
@@ -122,7 +141,7 @@ export function DashboardLayer() {
   async function changePanel(panelId: string, ctx: PanelContext) {
     setLoadingPanels((current) => new Set(current).add(panelId));
     try {
-      const result = await collectors.dashboardPanel(currentTarget, panelId, ctx);
+      const result = await collectors.dashboardPanel(target, panelId, ctx);
       setPage(
         (current) =>
           current && {
@@ -238,14 +257,19 @@ export function DashboardLayer() {
   const roundButton =
     "grid size-10 shrink-0 place-items-center rounded-full bg-paper/[0.08] text-paper/80 hover:bg-paper/[0.14] active:bg-paper/[0.16] desktop:size-9 desktop:rounded-lg";
   return (
-    <section className="pointer-events-auto absolute inset-0 z-20 flex flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper">
+    <section
+      ref={asPage ? root : undefined}
+      data-hit={asPage ? "" : undefined}
+      inert={!uncovered}
+      className={`flex flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper ${asPage ? "screen fixed inset-0 z-50 overscroll-contain" : "pointer-events-auto absolute inset-0 z-20"}`}
+    >
       <header className="sticky top-0 z-10 border-b border-hair bg-ink/60 px-4 pt-[calc(var(--safe-top)+12px)] pb-3 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <button
             type="button"
             aria-label={t("common.back")}
             className={roundButton}
-            onClick={() => close(tab.id)}
+            onClick={goBack}
           >
             <span className="rtl:-scale-x-100">
               <BackIcon />
