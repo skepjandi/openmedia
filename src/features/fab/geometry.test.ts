@@ -22,6 +22,7 @@ import {
   snapRotation,
   snapToEdge,
   snapToolScroll,
+  toolLine,
   toolScrollRange,
   toolPlan,
   toolSlots,
@@ -316,6 +317,47 @@ describe("the tool line", () => {
         expect(gap).toBeGreaterThanOrEqual((a.size + b.size) / 2);
       }
     }
+  });
+});
+
+describe("the collectors button on the tool line", () => {
+  const groups = {
+    collectors: ["collectors"],
+    switches: ["incognito", "controls", "dark", "tech", "downloads"],
+    page: ["stats", "tabs", "history", "profiles", "settings"],
+  };
+  const lineAt = (y: number, scroll = 0) => {
+    const at = fabCenter("left", y, phone, insets);
+    const plan = toolPlan(at, phone, insets);
+    const { above, below } = toolLine(plan, groups);
+    const items: ToolItem[] = [...above, ...below].map((name) => ({
+      target: { kind: name } as unknown as ToolItem["target"],
+      size: 44,
+    }));
+    const slots = toolSlots(at, phone, insets, items, above.length, plan, scroll);
+    return { plan, above, below, slots, order: [...above, ...below] };
+  };
+
+  it("leads the whole line where the page buttons run above the button", () => {
+    const { plan, order } = lineAt(700);
+    expect(plan.pageBelow).toBe(false);
+    expect(order[0]).toBe("collectors");
+  });
+
+  it("stays on screen at rest wherever the button is in the upper half with room above", () => {
+    [200, 300, 426].forEach((y) => {
+      const { plan, above, order, slots } = lineAt(y);
+      expect(plan.pageBelow).toBe(true);
+      expect(above.at(-1)).toBe("collectors");
+      expect(slots[order.indexOf("collectors")].opacity).toBeGreaterThan(0);
+    });
+  });
+
+  it("is visible at rest on the lower half with the full switch list", () => {
+    [500, 600, 700].forEach((y) => {
+      const { order, slots } = lineAt(y);
+      expect(slots[order.indexOf("collectors")].opacity).toBeGreaterThan(0);
+    });
   });
 });
 

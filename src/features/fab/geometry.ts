@@ -325,6 +325,25 @@ export function toolPlan(origin: Point, viewport: Size, insets: Insets): ToolPla
   };
 }
 
+/**
+ * The line's buttons split at the open button, top to bottom. The collectors button leads the
+ * line. Where the page buttons run below the button the room above it is short and the first
+ * button of that part fades out first, so it takes the place next to the open button, the
+ * last one to leave the screen.
+ */
+export function toolLine<T>(
+  plan: ToolPlan,
+  groups: { collectors: readonly T[]; switches: readonly T[]; page: readonly T[] },
+): { above: T[]; below: T[] } {
+  if (plan.pageBelow) {
+    return {
+      above: [...groups.switches].reverse().concat(groups.collectors),
+      below: [...groups.page],
+    };
+  }
+  return { above: [...groups.collectors, ...groups.page], below: [...groups.switches] };
+}
+
 /** The line's limits relative to the button's centre: up is negative. */
 function toolLimits(origin: Point, viewport: Size, insets: Insets) {
   return {
