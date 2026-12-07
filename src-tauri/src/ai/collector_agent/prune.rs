@@ -260,6 +260,18 @@ pub fn looks_like_json(body: &str) -> bool {
     matches!(body.trim_start().chars().next(), Some('{' | '['))
 }
 
+/// A page that is neither JSON nor markup (robots.txt, a plain-text list): kept as written, since
+/// an HTML outline would cut every text node to its first line.
+pub fn looks_like_plain_text(body: &str) -> bool {
+    !looks_like_json(body) && !body.trim_start().starts_with('<')
+}
+
+/// Plain text as written, at most `cap` characters.
+pub fn outline_text(body: &str, cap: usize, mask: bool) -> String {
+    let text = clip(body.trim(), cap);
+    if mask { shape(&text) } else { text }
+}
+
 /// One selector run against a page: how many elements match and what the first few contain.
 pub fn query_html(
     body: &str,

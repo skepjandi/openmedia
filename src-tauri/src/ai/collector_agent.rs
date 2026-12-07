@@ -50,7 +50,7 @@ collectors are data.\n\n\
 How you work, always in this order:\n\
 1. Look at the site with `fetch_page` (start with the page the user named). Read the structure; \
 find a server-rendered list, a JSON API, rel=next pagination or a category index. Prefer plain HTTP \
-over `render`.\n\
+over `render`. Fetch the site's /robots.txt and read only URLs it allows.\n\
 2. Verify every selector or path you intend to use with `query_page` on a page you fetched. Never \
 write a selector you have not seen in fetched HTML and checked. A page marked `masked` shows only \
 shapes of values (digits 9, letters a/A): the structure is real, the text is hidden on purpose.\n\
@@ -472,12 +472,16 @@ impl<R: Runtime> Session<'_, R> {
         if let Some(host) = fetched.url.host_str() {
             self.seen_hosts.insert(host.to_owned());
         }
-        let outline = if prune::looks_like_json(&fetched.body) {
-            prune::outline_json(&fetched.body, OUTLINE_CAP, render)
+        let outline = if prune::looks_like_plain_text(&fetched.body) {
+            prune::outline_text(&fetched.body, OUTLINE_CAP, render)
+        } else if let Some(json) = prune::looks_like_json(&fetched.body)
+            .then(|| prune::outline_json(&fetched.body, OUTLINE_CAP, render))
+            .flatten()
+        {
+            json
         } else {
-            None
-        }
-        .unwrap_or_else(|| prune::outline_html(&fetched.body, OUTLINE_CAP, render));
+            prune::outline_html(&fetched.body, OUTLINE_CAP, render)
+        };
         let text = format!(
             "status: ok\nurl: {}\nbytes: {}\n{}---\n{outline}",
             fetched.url,
@@ -654,6 +658,7 @@ fn summarize(
         "requests": run.requests,
         "records": run.records,
         "skipped": run.skipped,
+        "duplicates": crawl.duplicates,
         "cutShort": run.partial,
         "notes": run.notes,
         "fieldFill": fill,
