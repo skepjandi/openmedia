@@ -1,0 +1,551 @@
+{
+  "schema": 2,
+  "id": "market.official.cse-lk",
+  "name": "CSE market board",
+  "version": "1.0.0",
+  "meta": {
+    "summary": "Hourly board of the Colombo Stock Exchange: ASPI and S&P SL20, turnover, sector indices and the stocks that traded recently.",
+    "homepage": "https://www.cse.lk/",
+    "tags": ["finance", "stocks", "sri-lanka"]
+  },
+  "source": {
+    "hosts": ["www.cse.lk"],
+    "delayMs": 500,
+    "maxRequests": 4,
+    "minRecords": 25,
+    "steps": [
+      {
+        "id": "market",
+        "from": "seed",
+        "urls": ["https://www.cse.lk/equity/daily-market-summary"],
+        "format": "html",
+        "render": { "waitFor": "table tbody tr", "timeoutMs": 15000 },
+        "records": {
+          "css": "table tbody tr",
+          "extract": {
+            "id": {
+              "css": "td:nth-child(1)",
+              "parse": [
+                {
+                  "op": "map",
+                  "cases": [
+                    { "startsWith": "CSE ALL SHARE", "to": "aspi" },
+                    { "equals": "S&P SL20", "to": "sl20" },
+                    { "startsWith": "TRI ON ALL SHARE", "to": "astri" },
+                    { "startsWith": "TRI ON S&P", "to": "tri20" },
+                    { "startsWith": "VALUE OF TURNOVER", "to": "turnover" },
+                    { "equals": "DOMESTIC PURCHASES", "to": "dom_purchases" },
+                    { "equals": "DOMESTIC SALES", "to": "dom_sales" },
+                    { "equals": "FOREIGN PURCHASES", "to": "foreign_purchases" },
+                    { "equals": "FOREIGN SALES", "to": "foreign_sales" },
+                    { "startsWith": "VOLUME OF TURNOVER", "to": "share_volume" },
+                    { "startsWith": "TRADES", "to": "trades" },
+                    { "startsWith": "CORPORATE DEBT", "to": "debt" },
+                    { "startsWith": "LISTED COMPANIES", "to": "listed" },
+                    { "startsWith": "TRADED COMPANIES", "to": "traded" },
+                    { "startsWith": "MARKET PRICE EARNINGS", "to": "market_per" },
+                    { "startsWith": "MARKET PRICE TO BOOK", "to": "market_pbv" },
+                    { "startsWith": "MARKET DIVIDEND YIELD", "to": "market_dy" },
+                    { "startsWith": "MARKET CAPITALIZATION", "to": "market_cap" }
+                  ],
+                  "default": ""
+                }
+              ]
+            },
+            "name": { "css": "td:nth-child(1)" },
+            "kind": {
+              "css": "td:nth-child(1)",
+              "parse": [
+                {
+                  "op": "map",
+                  "cases": [
+                    { "startsWith": "CSE ALL SHARE", "to": "index" },
+                    { "equals": "S&P SL20", "to": "index" },
+                    { "startsWith": "TRI ON", "to": "index" }
+                  ],
+                  "default": "market"
+                }
+              ]
+            },
+            "value": { "css": "td:nth-child(2)", "parse": [{ "op": "number" }] },
+            "prev": { "css": "td:nth-child(3)", "parse": [{ "op": "number" }], "optional": true }
+          }
+        }
+      },
+      {
+        "id": "sectors",
+        "from": "seed",
+        "urls": ["https://www.cse.lk/equity/gics-industry-group-summary"],
+        "format": "html",
+        "render": { "waitFor": "table tbody tr", "timeoutMs": 15000 },
+        "records": {
+          "css": "tr:has(td:nth-child(10))",
+          "extract": {
+            "id": { "css": "td:nth-child(1)" },
+            "name": {
+              "css": "td:nth-child(1)",
+              "parse": [
+                {
+                  "op": "map",
+                  "cases": [
+                    { "equals": "SPCSEEIP", "to": "Energy" },
+                    { "equals": "SPCSEMIP", "to": "Materials" },
+                    { "equals": "SPCSECGP", "to": "Capital Goods" },
+                    { "equals": "SPCSECPP", "to": "Commercial & Professional Services" },
+                    { "equals": "SPCSETP", "to": "Transportation" },
+                    { "equals": "SPCSEAMP", "to": "Automobiles & Components" },
+                    { "equals": "SPCSECAP", "to": "Consumer Durables & Apparel" },
+                    { "equals": "SPCSECSP", "to": "Consumer Services" },
+                    { "equals": "SPCSERP", "to": "Retailing" },
+                    { "equals": "SPCSEFRP", "to": "Food & Staples Retailing" },
+                    { "equals": "SPCSEFBP", "to": "Food, Beverage & Tobacco" },
+                    { "equals": "SPCSEHPP", "to": "Household & Personal Products" },
+                    { "equals": "SPCSEHSP", "to": "Health Care Equipment & Services" },
+                    { "equals": "SPCSEBP", "to": "Banks" },
+                    { "equals": "SPCSEDFP", "to": "Diversified Financials" },
+                    { "equals": "SPCSEINP", "to": "Insurance" },
+                    { "equals": "SPCSESP", "to": "Software & Services" },
+                    { "equals": "SPCSETIP", "to": "Telecommunication Services" },
+                    { "equals": "SPCSEUIP", "to": "Utilities" },
+                    { "equals": "SPCSERMP", "to": "Real Estate Management & Development" }
+                  ]
+                }
+              ]
+            },
+            "kind": { "const": "sector" },
+            "value": { "css": "td:nth-child(2)", "parse": [{ "op": "number" }] },
+            "turnover": {
+              "css": "td:nth-child(3)",
+              "parse": [{ "op": "number" }],
+              "optional": true
+            },
+            "volume": { "css": "td:nth-child(4)", "parse": [{ "op": "number" }], "optional": true },
+            "trades": { "css": "td:nth-child(5)", "parse": [{ "op": "number" }], "optional": true },
+            "per": { "css": "td:nth-child(6)", "parse": [{ "op": "number" }], "optional": true },
+            "pbv": { "css": "td:nth-child(7)", "parse": [{ "op": "number" }], "optional": true },
+            "dy": { "css": "td:nth-child(8)", "parse": [{ "op": "number" }], "optional": true },
+            "traded": { "css": "td:nth-child(9)", "parse": [{ "op": "number" }], "optional": true },
+            "listed": { "css": "td:nth-child(10)", "parse": [{ "op": "number" }], "optional": true }
+          }
+        }
+      },
+      {
+        "id": "stocks",
+        "from": "seed",
+        "urls": ["https://www.cse.lk/aspi-and-snp"],
+        "format": "html",
+        "render": { "waitFor": "table tbody tr", "timeoutMs": 15000 },
+        "records": {
+          "css": "table tbody tr",
+          "extract": {
+            "id": { "css": "td:nth-child(1)" },
+            "name": { "css": "td:nth-child(1)" },
+            "kind": { "const": "stock" },
+            "price": { "css": "td:nth-child(2)", "parse": [{ "op": "number" }] },
+            "change": { "css": "td:nth-child(4)", "parse": [{ "op": "number" }], "optional": true },
+            "volume": { "css": "td:nth-child(5)", "parse": [{ "op": "number" }], "optional": true }
+          }
+        }
+      }
+    ]
+  },
+  "record": {
+    "key": "id",
+    "title": "name",
+    "fields": [
+      { "name": "id", "type": "text", "label": "Id" },
+      { "name": "name", "type": "text", "label": "Name" },
+      { "name": "kind", "type": "text", "label": "Type" },
+      { "name": "value", "type": "number", "label": "Value", "track": true },
+      { "name": "prev", "type": "number", "label": "Previous day" },
+      {
+        "name": "price",
+        "type": "number",
+        "label": "Price",
+        "unit": "LKR",
+        "format": "money",
+        "track": true,
+        "goodWhen": "up"
+      },
+      {
+        "name": "change",
+        "type": "number",
+        "label": "Change",
+        "unit": "LKR",
+        "format": "money",
+        "track": true,
+        "goodWhen": "up"
+      },
+      { "name": "volume", "type": "number", "label": "Volume", "format": "compact" },
+      {
+        "name": "turnover",
+        "type": "number",
+        "label": "Turnover",
+        "unit": "LKR",
+        "format": "money",
+        "track": true
+      },
+      { "name": "trades", "type": "number", "label": "Trades", "format": "compact" },
+      { "name": "per", "type": "number", "label": "P/E" },
+      { "name": "pbv", "type": "number", "label": "P/BV" },
+      { "name": "dy", "type": "number", "label": "Dividend yield", "format": "percent" },
+      { "name": "traded", "type": "number", "label": "Companies traded", "format": "compact" },
+      { "name": "listed", "type": "number", "label": "Companies listed", "format": "compact" }
+    ]
+  },
+  "schedule": { "everyMinutes": 60 },
+  "retention": { "days": 730 },
+  "metrics": [
+    {
+      "id": "aspi",
+      "label": "ASPI",
+      "agg": "max",
+      "field": "value",
+      "where": [{ "field": "id", "op": "eq", "value": "aspi" }],
+      "goodWhen": "up"
+    },
+    {
+      "id": "sl20",
+      "label": "S&P SL20",
+      "agg": "max",
+      "field": "value",
+      "where": [{ "field": "id", "op": "eq", "value": "sl20" }],
+      "goodWhen": "up"
+    },
+    {
+      "id": "turnover",
+      "label": "Turnover",
+      "agg": "max",
+      "field": "value",
+      "where": [{ "field": "id", "op": "eq", "value": "turnover" }],
+      "unit": "LKR",
+      "format": "money",
+      "goodWhen": "up"
+    },
+    {
+      "id": "trades",
+      "label": "Trades",
+      "agg": "max",
+      "field": "value",
+      "where": [{ "field": "id", "op": "eq", "value": "trades" }],
+      "format": "compact"
+    },
+    {
+      "id": "traded_companies",
+      "label": "Companies traded",
+      "agg": "max",
+      "field": "value",
+      "where": [{ "field": "id", "op": "eq", "value": "traded" }],
+      "format": "compact"
+    },
+    {
+      "id": "market_per",
+      "label": "Market P/E",
+      "agg": "max",
+      "field": "value",
+      "where": [{ "field": "id", "op": "eq", "value": "market_per" }]
+    },
+    {
+      "id": "sector_turnover",
+      "label": "Sector turnover",
+      "agg": "sum",
+      "field": "turnover",
+      "where": [{ "field": "kind", "op": "eq", "value": "sector" }],
+      "unit": "LKR",
+      "format": "money"
+    },
+    {
+      "id": "avg_sector_dy",
+      "label": "Average sector yield",
+      "agg": "avg",
+      "field": "dy",
+      "where": [{ "field": "kind", "op": "eq", "value": "sector" }],
+      "format": "percent"
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "panels": [
+          {
+            "id": "aspi",
+            "type": "stat",
+            "title": "ASPI",
+            "metric": "aspi",
+            "goodWhen": "up",
+            "span": 3
+          },
+          {
+            "id": "sl20",
+            "type": "stat",
+            "title": "S&P SL20",
+            "metric": "sl20",
+            "goodWhen": "up",
+            "span": 3
+          },
+          {
+            "id": "turnover",
+            "type": "stat",
+            "title": "Turnover",
+            "metric": "turnover",
+            "goodWhen": "up",
+            "span": 3
+          },
+          {
+            "id": "traded",
+            "type": "stat",
+            "title": "Companies traded",
+            "metric": "traded_companies",
+            "span": 3
+          },
+          {
+            "id": "indices",
+            "type": "chart",
+            "title": "ASPI and S&P SL20",
+            "kind": "line",
+            "metrics": ["aspi", "sl20"],
+            "range": "30d",
+            "span": 6
+          },
+          {
+            "id": "turnover-trend",
+            "type": "chart",
+            "title": "Turnover",
+            "kind": "area",
+            "metrics": ["turnover"],
+            "range": "30d",
+            "span": 6
+          },
+          {
+            "id": "sector-turnover",
+            "type": "bars",
+            "title": "Turnover by sector",
+            "groupBy": "name",
+            "agg": "sum",
+            "field": "turnover",
+            "where": [{ "field": "kind", "op": "eq", "value": "sector" }],
+            "order": "value",
+            "dir": "desc",
+            "limit": 10,
+            "span": 6
+          },
+          {
+            "id": "moves",
+            "type": "events",
+            "title": "What moved",
+            "kinds": ["new", "changed"],
+            "window": "7d",
+            "limit": 20,
+            "span": 6
+          }
+        ]
+      },
+      {
+        "id": "sectors",
+        "title": "Sectors",
+        "panels": [
+          {
+            "id": "falling",
+            "type": "ranking",
+            "title": "Falling sector indices",
+            "field": "value",
+            "rank": "dropPct",
+            "window": "7d",
+            "where": [{ "field": "kind", "op": "eq", "value": "sector" }],
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "rising",
+            "type": "ranking",
+            "title": "Rising sector indices",
+            "field": "value",
+            "rank": "risePct",
+            "window": "7d",
+            "where": [{ "field": "kind", "op": "eq", "value": "sector" }],
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "sector-table",
+            "type": "table",
+            "title": "GICS industry groups",
+            "where": [{ "field": "kind", "op": "eq", "value": "sector" }],
+            "columns": [
+              "name",
+              "value",
+              "turnover",
+              "per",
+              "pbv",
+              "dy",
+              "traded",
+              "listed",
+              { "kind": "change", "field": "value", "label": "Move" }
+            ],
+            "sort": { "field": "turnover", "dir": "desc" },
+            "pageSize": 25
+          }
+        ]
+      },
+      {
+        "id": "stocks",
+        "title": "Stocks",
+        "panels": [
+          {
+            "id": "gainers",
+            "type": "ranking",
+            "title": "Biggest gains today",
+            "field": "price",
+            "rank": "riseAbs",
+            "window": "1d",
+            "where": [{ "field": "kind", "op": "eq", "value": "stock" }],
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "losers",
+            "type": "ranking",
+            "title": "Biggest drops today",
+            "field": "price",
+            "rank": "dropAbs",
+            "window": "1d",
+            "where": [{ "field": "kind", "op": "eq", "value": "stock" }],
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "stock-table",
+            "type": "table",
+            "title": "Recently traded",
+            "where": [{ "field": "kind", "op": "eq", "value": "stock" }],
+            "columns": [
+              "name",
+              "price",
+              "change",
+              "volume",
+              { "kind": "trend", "field": "price", "label": "Trend" },
+              { "kind": "changes", "field": "price", "label": "Changes" }
+            ],
+            "sort": { "field": "change", "dir": "desc" },
+            "pageSize": 25
+          }
+        ]
+      },
+      {
+        "id": "market",
+        "title": "Market",
+        "panels": [
+          {
+            "id": "market-per",
+            "type": "stat",
+            "title": "Market P/E",
+            "metric": "market_per",
+            "span": 4
+          },
+          {
+            "id": "sector-yield",
+            "type": "stat",
+            "title": "Average sector yield",
+            "metric": "avg_sector_dy",
+            "span": 4
+          },
+          {
+            "id": "sector-turnover-stat",
+            "type": "stat",
+            "title": "Sector turnover",
+            "metric": "sector_turnover",
+            "span": 4
+          },
+          {
+            "id": "indicator-table",
+            "type": "table",
+            "title": "Indices and market indicators",
+            "where": [
+              { "field": "kind", "op": "ne", "value": "sector" },
+              { "field": "kind", "op": "ne", "value": "stock" }
+            ],
+            "columns": [
+              "name",
+              "value",
+              "prev",
+              { "kind": "change", "field": "value", "label": "Move" },
+              { "kind": "trend", "field": "value", "label": "Trend" }
+            ],
+            "sort": { "field": "name", "dir": "asc" },
+            "pageSize": 30
+          }
+        ]
+      },
+      {
+        "id": "collection",
+        "title": "Collection",
+        "panels": [
+          { "id": "about", "type": "info", "title": "This collector", "span": 5 },
+          { "id": "history", "type": "runs", "title": "Recent runs", "limit": 10, "span": 7 }
+        ]
+      }
+    ],
+    "item": {
+      "chart": ["value", "price", "turnover", "change"],
+      "facts": [
+        "kind",
+        "prev",
+        "change",
+        "volume",
+        "trades",
+        "per",
+        "pbv",
+        "dy",
+        "traded",
+        "listed"
+      ]
+    }
+  },
+  "widgets": [
+    {
+      "id": "aspi",
+      "name": "ASPI",
+      "description": "The index level with its recent trend.",
+      "template": "spark",
+      "metric": "aspi",
+      "range": "7d"
+    },
+    {
+      "id": "summary",
+      "name": "Market summary",
+      "template": "metrics",
+      "tiles": [
+        { "metric": "aspi", "label": "ASPI" },
+        { "metric": "sl20", "label": "S&P SL20" },
+        { "metric": "turnover", "label": "Turnover" },
+        { "metric": "trades", "label": "Trades" }
+      ]
+    },
+    {
+      "id": "movers",
+      "name": "Top movers",
+      "description": "Stocks whose price rose most since yesterday.",
+      "template": "list",
+      "source": {
+        "ranking": {
+          "field": "price",
+          "rank": "riseAbs",
+          "window": "1d",
+          "where": [{ "field": "kind", "op": "eq", "value": "stock" }],
+          "limit": 8
+        }
+      },
+      "limit": 5
+    },
+    {
+      "id": "watch",
+      "name": "My stocks",
+      "description": "Current price of the stocks you watch.",
+      "template": "watchlist",
+      "field": "price",
+      "limit": 6
+    }
+  ]
+}

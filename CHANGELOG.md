@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): a Colombo Stock Exchange market board ships as an official collector
+
+**Area:** `feat(collectors)`
+
+**Change:** `market.official.cse-lk` reads cse.lk every hour: ASPI, S&P SL20 and total-return indices with their previous close, turnover and flow figures, all 20 GICS sector indices with turnover, P/E, P/BV and yield, and the stocks that traded recently with price and change. The site is a client-rendered app with a POST-only API, so each of the three steps reads a rendered page (macOS, iOS and Android only; Windows and Linux fail the run by design). Fixture tests cover the crawl, the numbers, the dashboard and the widgets against saved copies of the rendered pages.
+
 ### fix(splash): the site name is no longer cut off at the bottom
 
 **Area:** `fix(splash)`
