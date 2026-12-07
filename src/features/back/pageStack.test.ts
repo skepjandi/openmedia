@@ -19,6 +19,8 @@ import { HistorySheet } from "../history/HistorySheet";
 import { TabsSheet } from "../tabs/TabsSheet";
 import { LibraryScreen } from "../library/LibraryScreen";
 import { CollectorLibraryScreen } from "../collectors/CollectorLibraryScreen";
+import { CollectorsScreen } from "../collectors/CollectorsScreen";
+import { DashboardLayer } from "../collectors/DashboardLayer";
 
 const WIDTH = 400;
 
@@ -31,7 +33,9 @@ function Pages() {
     createElement(FoldersScreen),
     createElement(SettingsScreen),
     createElement(LibraryScreen),
+    createElement(CollectorsScreen),
     createElement(CollectorLibraryScreen),
+    createElement(DashboardLayer, { asPage: true }),
   );
 }
 
@@ -240,5 +244,45 @@ describe.each([
     settle();
     expect(pages()).toHaveLength(2);
     expect(detail.style.transform).toBe("");
+  });
+});
+
+describe("a collector dashboard opened from My collectors", () => {
+  beforeEach(() => {
+    answers.collectors_list = [];
+    act(() => {
+      useApp.getState().openSheet("settings");
+      useApp.getState().openSheet("collectors");
+      useApp.getState().openDashboardTab("market.nanotek", "Nanotek");
+    });
+  });
+
+  it("is a page over My collectors, which stays mounted but untouchable", () => {
+    expect(titles().slice(-2)).toEqual(["collectors.title", "Nanotek"]);
+    const [collectors, dashboard] = pages().slice(-2);
+    expect(collectors?.hasAttribute("inert")).toBe(true);
+    expect(dashboard?.hasAttribute("inert")).toBe(false);
+  });
+
+  it("keeps My collectors under the dashboard for the whole drag, and Back lands on it", () => {
+    const dashboard = pages().at(-1) as HTMLElement;
+    drag(dashboard, 150, false);
+    expect(dashboard.style.transform).toBe("translate3d(146px, 0, 0)");
+    expect(titles().slice(-2)).toEqual(["collectors.title", "Nanotek"]);
+
+    drag(dashboard, 300, true);
+    settle();
+    expect(useApp.getState().sheet).toBe("collectors");
+    expect(titles().at(-1)).toBe("collectors.title");
+    expect(pages().at(-1)?.hasAttribute("inert")).toBe(false);
+    expect(useApp.getState().dashboardTabs).toEqual([]);
+  });
+
+  it("springs back to the dashboard when the drag is let go too early", () => {
+    const dashboard = pages().at(-1) as HTMLElement;
+    drag(dashboard, 50, true);
+    settle();
+    expect(useApp.getState().sheet).toBe("collector-dashboard");
+    expect(dashboard.style.transform).toBe("");
   });
 });
