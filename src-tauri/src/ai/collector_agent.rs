@@ -19,6 +19,7 @@ use uuid::Uuid;
 use super::prompt::AttachedTab;
 use super::provider::{ModelReply, ToolCall, ToolDefinition, ToolResult, Turn};
 use crate::collectors::dashboard::PageRef;
+use crate::collectors::locate;
 use crate::collectors::preview::{TestRun, test_run};
 use crate::collectors::schema::{Collector, LOCAL_ID_PREFIX, host_is_public};
 use crate::collectors::widgets::{self, WidgetEntry};
@@ -50,7 +51,9 @@ collectors are data.\n\n\
 How you work, always in this order:\n\
 1. Look at the site with `fetch_page` (start with the page the user named). Read the structure; \
 find a server-rendered list, a JSON API, rel=next pagination or a category index. Prefer plain HTTP \
-over `render`. Fetch the site's /robots.txt and read only URLs it allows.\n\
+over `render`; but when the plain page is only an app shell (no list, table or numbers in it), read \
+it again with `render` and a `waitFor` selector of a data cell, and give every step that needs it \
+the same `render`. Fetch the site's /robots.txt and read only URLs it allows.\n\
 2. Verify every selector or path you intend to use with `query_page` on a page you fetched. Never \
 write a selector you have not seen in fetched HTML and checked. A page marked `masked` shows only \
 shapes of values (digits 9, letters a/A): the structure is real, the text is hidden on purpose.\n\
@@ -227,10 +230,11 @@ pub fn tool_definitions() -> Vec<ToolDefinition> {
     vec![
         tool(
             "fetch_page",
-            "Read a public web page or JSON address (cookie-free HTTPS GET) and get its structure: scripts removed, repeated items shortened to two examples, real text kept. Set render true only for pages that need a browser; its text is shown as shapes.",
+            "Read a public web page or JSON address (cookie-free HTTPS GET) and get its structure: scripts removed, repeated items shortened to two examples, real text kept. Set render true only for pages that need a browser (an app shell with no data in its plain HTML); its text is shown as shapes. With render, `waitFor` is a CSS selector of an element that exists only once the data has arrived (a table cell, not the table); the read waits for it.",
             json!({"type": "object", "additionalProperties": false, "required": ["url"], "properties": {
                 "url": {"type": "string", "description": "An https address on a public host."},
-                "render": {"type": "boolean"}}}),
+                "render": {"type": "boolean"},
+                "waitFor": {"type": "string", "description": "With render: a CSS selector to wait for before reading."}}}),
         ),
         tool(
             "query_page",
@@ -445,6 +449,14 @@ impl<R: Runtime> Session<'_, R> {
             return failed("the page budget for this request is used up; work with what you have");
         }
         let render = args.get("render").and_then(Value::as_bool).unwrap_or(false);
+        let wait_for = match args.get("waitFor").and_then(Value::as_str) {
+            None => None,
+            Some(_) if !render => return failed("`waitFor` only works together with `render`"),
+            Some(selector) => match locate::check_css(selector, "waitFor") {
+                Ok(()) => Some(selector),
+                Err(error) => return failed(error.to_string()),
+            },
+        };
         if render
             && !url
                 .host_str()
@@ -459,7 +471,7 @@ impl<R: Runtime> Session<'_, R> {
         }
         self.fetches += 1;
         let fetched = if render {
-            self.runtime.render(&url, None, RENDER_TIMEOUT_MS).await
+            self.runtime.render(&url, wait_for, RENDER_TIMEOUT_MS).await
         } else {
             self.runtime.get(&url).await
         };

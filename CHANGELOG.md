@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): the assistant knows client-rendered sites, partial lists and live data
+
+**Area:** `feat(collectors)`
+
+**Change:** The collector assistant's playbook has a new section from the Colombo Stock Exchange work: spotting an app shell, partial client-side paging, unsigned change columns, selectors that survive a deploy (never generated class names), one record fed by several pages, label rows as keys, and live-data schedules. `fetch_page` also takes a `waitFor` selector with `render`, so the assistant can wait for a client-rendered page to fill in before it reads it.
+
 ### feat(ai): the collector assistant checks robots.txt and avoids common selector mistakes
 
 **Area:** `feat(ai)`

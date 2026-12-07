@@ -840,3 +840,53 @@ fn a_rendered_read_is_only_possible_on_a_site_the_user_named() {
         "{results:?}"
     );
 }
+
+#[test]
+fn a_rendered_read_waits_for_the_selector_the_model_names_and_refuses_a_bad_use_of_it() {
+    let harness = Harness::new();
+    let fake = shop();
+    fake.set(
+        "https://www.nanotek.lk/app",
+        "<body><table><tbody><tr><td>1</td></tr></tbody></table></body>",
+    );
+    let brain = Scripted::new(vec![
+        call(
+            "fetch_page",
+            json!({"url": "https://www.nanotek.lk/app", "render": true, "waitFor": "table tbody tr td"}),
+        ),
+        call(
+            "fetch_page",
+            json!({"url": "https://www.nanotek.lk/app", "waitFor": "td"}),
+        ),
+        call(
+            "fetch_page",
+            json!({"url": "https://www.nanotek.lk/app", "render": true, "waitFor": "td["}),
+        ),
+        ModelReply::Text("ok".into()),
+    ]);
+    harness.send(&fake, &brain, &request("x"), &[]).unwrap();
+    assert_eq!(
+        *fake.waits.lock().unwrap(),
+        [Some("table tbody tr td".to_owned())],
+        "only the valid rendered read reached the browser, with its selector"
+    );
+    let seen = brain.seen.lock().unwrap();
+    let results: Vec<(bool, String)> = seen
+        .last()
+        .unwrap()
+        .iter()
+        .filter_map(|turn| match turn {
+            Turn::ToolResult(result) => Some((result.is_error, result.content.clone())),
+            _ => None,
+        })
+        .collect();
+    assert!(!results[0].0, "{results:?}");
+    assert!(
+        results[1].0 && results[1].1.contains("only works together with `render`"),
+        "{results:?}"
+    );
+    assert!(
+        results[2].0 && results[2].1.contains("not a valid CSS selector"),
+        "{results:?}"
+    );
+}
