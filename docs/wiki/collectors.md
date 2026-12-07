@@ -30,6 +30,7 @@ There is no catalogue server. A shared collector reaches everyone through a revi
 
 The complete first official collector is `collectors/official/nanotek-lk.json` (Nanotek, a computer shop in Sri Lanka: ~2,000 products, price history per item). It is the reference example for the assistant and is embedded in its prompt.
 The second is `collectors/official/cse-lk.json` (the Colombo Stock Exchange: hourly ASPI, S&P SL20, turnover, GICS sector indices and recently traded stocks). Its pages are client-rendered with a POST-only API, so all three steps read a rendered page; it is the reference for `render`, and it cannot run on Windows or Linux.
+The third, `collectors/official/tecroot-lk.json` (TecRoot, a game and audio store in Sri Lanka), is the reference for a site behind a browser check: Cloudflare turns its plain reads away, so both steps render and the site must be opened once in a tab of the profile first.
 
 ```json
 {
@@ -397,7 +398,7 @@ Step events are `{ chatId: string; id: string; kind: "read" | "test" | "think" |
 | # | Phase | State |
 |---|---|---|
 | 1 | Rust core: schema, validator, crawl engine, store, runner, queries, widget snapshot | Implemented, unit-tested against fixtures |
-| 2 | Official collector `nanotek-lk` with fixtures | Implemented; a live run is recorded below |
+| 2 | Official collectors (`nanotek-lk`, `cse-lk`, `tecroot-lk`) with fixtures | Implemented; a live run of `nanotek-lk` is recorded below |
 | 3 | Shell: library, collector screen, dashboard renderer, item page, widgets screen, interval and sinks | Implemented |
 | 4 | Assistant: playbook, tool loop, preview, accept, edit | Implemented |
 | 5 | Native widgets (Android App Widget, iOS WidgetKit) | Implemented; compiled, not run on a device |
@@ -413,6 +414,7 @@ Update a row only with an observed result.
 | Rust: `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --check` | Clean |
 | Live run of `market.official.nanotek-lk` against https://www.nanotek.lk/ (ignored test `collectors::tests::live`) | First run: 182 requests, 2,022 products, 210 s, every dashboard page evaluates without a panel error. An immediate second run: 182 requests, 2,022 records, 0 new, 0 changed, 0 gone |
 | Official collector `cse-lk` (rendered pages) | The three saved DOMs were captured from the live pages in a real browser (headless WebKit) on 2026-12-07 and the fixture suite passes (6 tests: crawl, indices, sectors, stocks, dashboard and widgets, politeness). **Not run inside the app's hidden webview, nor on iOS or Android** |
+| Official collector `tecroot-lk` | Fixture tests pass (`collectors::tests::tecroot`: crawl, fields, out-of-stock handling, dashboard and widgets). **No live run**: tecroot.lk answers every non-browser read with a Cloudflare challenge, so the `render` path is unverified until someone runs it on macOS, iOS or Android; the site must be opened once in a tab of the profile first. Selectors were verified against July/September 2026 archived copies of the shop's pages |
 | Playbook examples (Lobsters feed, CoinGecko board, Nanotek) | Each ` ```json collector ` block parses and validates (`playbook_examples_are_valid_collectors`); the Lobsters and CoinGecko selectors and paths were checked against the live markup and API response when written, but they were not run end to end |
 | Assistant tool loop | Tested with a scripted model against the Nanotek fixtures: inspect, query, test, submit, repair after an invalid answer, id forcing, fork on accept, host provenance, rendered-read restriction, masked values, tool refusals. **Not run against a live model provider** |
 | Shell: dashboard, item page, widgets screen, library, assistant | Rendered in a browser at 430 px and 1280 px, light and dark, from real JSON produced by the Rust core (a temporary harness, removed). `yarn ts:check`, `yarn lint`, `yarn vitest run` pass. **Not run inside the Tauri app on a device** |

@@ -11,6 +11,7 @@ mod preview;
 mod read;
 mod schema;
 mod store;
+mod tecroot;
 mod values;
 mod vectors;
 
