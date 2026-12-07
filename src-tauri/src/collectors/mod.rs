@@ -6,6 +6,7 @@
 //! back-fill. The floors (minimum interval, active cap, pause after repeated failures, request
 //! delay) live here and in the schema, not in a collector.
 
+pub mod block;
 pub mod bundled;
 pub mod commands;
 pub mod dashboard;
@@ -24,7 +25,7 @@ mod store;
 pub mod value;
 pub mod widgets;
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -215,20 +216,31 @@ pub struct Collectors {
     store: RwLock<Arc<Store>>,
     /// Held for a whole tick so a timer tick and a foreground tick never run a collector twice.
     ticking: tokio::sync::Mutex<()>,
-    running: Mutex<HashSet<String>>,
+    running: Mutex<HashMap<String, Arc<engine::Control>>>,
 }
 
+/// A run that has done nothing for this long is stuck; the user's *Run now* replaces it.
+const STALLED_AFTER: Duration = Duration::from_secs(4 * 60);
+/// How long a replacing run waits for the stuck one to let go.
+const TAKEOVER_WAIT: Duration = Duration::from_secs(10);
+/// Past the crawl's own time cap a run is ended whatever it is doing.
+const HARD_CAP_GRACE: Duration = Duration::from_secs(5 * 60);
+
 struct RunGuard<'a> {
-    running: &'a Mutex<HashSet<String>>,
+    running: &'a Mutex<HashMap<String, Arc<engine::Control>>>,
     id: String,
+    control: Arc<engine::Control>,
 }
 
 impl Drop for RunGuard<'_> {
     fn drop(&mut self) {
-        self.running
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .remove(&self.id);
+        let mut running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
+        if running
+            .get(&self.id)
+            .is_some_and(|current| Arc::ptr_eq(current, &self.control))
+        {
+            running.remove(&self.id);
+        }
     }
 }
 
@@ -239,6 +251,29 @@ fn effective_interval(collector: &Collector, state: &State) -> u32 {
         .max(collector.min_interval())
 }
 
+fn stopped() -> Error {
+    Error::Collector("the run was stopped".into())
+}
+
+/// Seconds until the next try after a failed run. A dropped connection or a busy site usually
+/// clears, so the first two failures are tried again soon, but never sooner than the collector's
+/// own floor (60 minutes for a crawl of more than three requests) and never later than its
+/// interval; after that, and always when a protection turned the reader away, it waits a full
+/// interval, since trying sooner only makes a block worse.
+fn retry_delay(failures: u32, blocked: bool, interval_minutes: u32, floor_minutes: u32) -> i64 {
+    let interval = i64::from(interval_minutes) * 60;
+    if blocked {
+        return interval;
+    }
+    match failures {
+        0 => 15 * 60,
+        1 => 45 * 60,
+        _ => interval,
+    }
+    .max(i64::from(floor_minutes) * 60)
+    .min(interval)
+}
+
 fn failure_reason(crawl: &engine::Crawl, min_records: u32) -> Option<String> {
     let found = u32::try_from(crawl.records.len()).unwrap_or(u32::MAX);
     let first_note = crawl
@@ -246,7 +281,11 @@ fn failure_reason(crawl: &engine::Crawl, min_records: u32) -> Option<String> {
         .first()
         .map(|note| format!(" ({note})"))
         .unwrap_or_default();
-    if crawl.unreachable() {
+    if let Some(block) = crawl.blocked
+        && (crawl.unreachable() || found < min_records)
+    {
+        Some(block.to_string())
+    } else if crawl.unreachable() {
         Some(format!("the site could not be read{first_note}"))
     } else if found < min_records {
         Some(format!(
@@ -272,7 +311,7 @@ impl Collectors {
         Self {
             store: RwLock::new(Arc::new(store)),
             ticking: tokio::sync::Mutex::new(()),
-            running: Mutex::new(HashSet::new()),
+            running: Mutex::new(HashMap::new()),
         }
     }
 
@@ -331,7 +370,7 @@ impl Collectors {
         self.running
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .contains(id)
+            .contains_key(id)
     }
 
     pub fn items(&self, pro: bool, at: i64) -> Result<Vec<Item>> {
@@ -535,40 +574,102 @@ impl Collectors {
         self.store().set_watched(id, key, watched, at)
     }
 
-    fn begin(&self, id: &str) -> Result<RunGuard<'_>> {
-        let mut running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
-        if !running.insert(id.to_owned()) {
-            return Err(Error::Collector("this collector is already running".into()));
+    /// Claims the collector's one run slot. With `replace_after`, a run that has made no progress
+    /// for that long is stopped and replaced (the user's *Run now* on a stuck collector); without
+    /// it, a collector that is running is simply busy.
+    async fn begin(&self, id: &str, replace_after: Option<Duration>) -> Result<RunGuard<'_>> {
+        let give_up = tokio::time::Instant::now() + TAKEOVER_WAIT;
+        loop {
+            {
+                let mut running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
+                match running.get(id) {
+                    None => {
+                        let control = Arc::new(engine::Control::new());
+                        running.insert(id.to_owned(), Arc::clone(&control));
+                        return Ok(RunGuard {
+                            running: &self.running,
+                            id: id.to_owned(),
+                            control,
+                        });
+                    }
+                    Some(current) => match replace_after {
+                        Some(after) if current.idle() >= after => current.cancel(),
+                        _ => {
+                            return Err(Error::Collector(
+                                "this collector is already running".into(),
+                            ));
+                        }
+                    },
+                }
+            }
+            if tokio::time::Instant::now() >= give_up {
+                return Err(Error::Collector(
+                    "the stuck run has not let go yet; try again in a moment".into(),
+                ));
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
         }
-        Ok(RunGuard {
-            running: &self.running,
-            id: id.to_owned(),
-        })
     }
 
     /// Runs one collector now. A failed run is recorded against the collector and returned as an
     /// error carrying the reason.
     pub async fn run<R: Runtime>(&self, runtime: &R, id: &str, pro: bool) -> Result<RunReport> {
+        self.run_as(runtime, id, pro, None).await
+    }
+
+    /// Like `run`, for a user who asked: a run of this collector that stopped making progress is
+    /// ended and replaced instead of blocking it until the app restarts.
+    pub async fn run_now<R: Runtime>(&self, runtime: &R, id: &str, pro: bool) -> Result<RunReport> {
+        self.run_as(runtime, id, pro, Some(STALLED_AFTER)).await
+    }
+
+    pub(crate) async fn run_as<R: Runtime>(
+        &self,
+        runtime: &R,
+        id: &str,
+        pro: bool,
+        replace_after: Option<Duration>,
+    ) -> Result<RunReport> {
         let entry = self.require_available(id, pro)?;
-        let _guard = self.begin(id)?;
+        let guard = self.begin(id, replace_after).await?;
+        let control = Arc::clone(&guard.control);
         let collector = &entry.collector;
         let store = self.store();
-        let interval = effective_interval(collector, &store.state(id)?);
+        let state = store.state(id)?;
+        let interval = effective_interval(collector, &state);
         let started = runtime.now();
-        let crawl = engine::crawl(collector, runtime, engine::Limits::full(), &|progress| {
-            runtime.progress(id, progress);
-        })
-        .await;
+        let limits = engine::Limits::full();
+        let report = |progress: engine::Progress| runtime.progress(id, progress);
+        let crawl = tokio::select! {
+            result = engine::crawl(collector, runtime, limits, &control, &report) => result,
+            () = control.stopped() => Err(stopped()),
+            () = tokio::time::sleep(limits.max_run + HARD_CAP_GRACE) => Err(Error::Collector(
+                "the run stopped answering and was ended".into(),
+            )),
+        };
         let finished = runtime.now().max(started);
+        if control.is_cancelled() {
+            return Err(stopped());
+        }
+        let fail = |reason: &str, requests: u32, blocked: bool| {
+            store.record_failure(
+                id,
+                reason,
+                started,
+                finished,
+                requests,
+                retry_delay(state.failures, blocked, interval, collector.min_interval()),
+            )
+        };
         let crawl = match crawl {
             Ok(crawl) => crawl,
             Err(error) => {
-                store.record_failure(id, &error.to_string(), started, finished, 0, interval)?;
+                fail(&error.to_string(), 0, matches!(error, Error::Blocked(_)))?;
                 return Err(error);
             }
         };
         if let Some(reason) = failure_reason(&crawl, collector.source.min_records) {
-            store.record_failure(id, &reason, started, finished, crawl.requests, interval)?;
+            fail(&reason, crawl.requests, crawl.blocked.is_some())?;
             return Err(Error::Collector(reason));
         }
         let status = if crawl.complete {

@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** With the Collectors button switched on, it was the fifth button in the lower group of the vertical column. It is now the first button of the column when the main button is in the lower half of the screen. In the upper half, where there is little room above the button, it sits right above the button so it is never the first to scroll off. Hiding it in Settings still works.
 
+### feat(collectors): collectors recognise blocked sites, retry, and can be unstuck
+
+**Area:** `feat(collectors)`
+
+**Change:** A collector turned away by Cloudflare, Akamai, DataDome, Imperva, HUMAN, AWS WAF, Vercel, Sucuri or Anubis now says so ("Cloudflare showed a browser check instead of the page...") instead of "found 0 items" or "layout may have changed". A page is tried up to four times with a growing pause that honours `Retry-After`; a page that is turned away is skipped and the crawl goes on, but three in a row end it and keep what was read. A failed run is tried again after 15 and 45 minutes (a block waits a full interval). *Run now* replaces a run that has made no progress for four minutes, and no run can hang for more than an hour and five minutes. Rendered steps wait out a protection's non-interactive browser check. Requests send a `Mozilla/5.0 (compatible; OpenMedia/...)` user agent, `Accept-Language`, gzip, brotli and HTTP/2. Nothing solves captchas, imitates a browser or falls back to a browser read on its own.
+
 ### feat(collectors): the collector assistant lives in the command bar chat
 
 **Area:** `feat(collectors)`

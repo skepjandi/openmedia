@@ -3,7 +3,7 @@
 use super::{Fake, block_on};
 use crate::collectors::bundled;
 use crate::collectors::dashboard::PanelResult;
-use crate::collectors::engine::{Limits, crawl};
+use crate::collectors::engine::{Control, Limits, crawl};
 use crate::collectors::schema::Collector;
 use crate::collectors::value::Value;
 use crate::collectors::widgets::Status;
@@ -63,7 +63,14 @@ fn for_fixtures() -> Collector {
 #[test]
 fn the_crawl_finds_each_category_once_follows_pagination_and_reads_every_product() {
     let fake = shop();
-    let result = block_on(crawl(&official(), &fake, Limits::full(), &|_| {})).unwrap();
+    let result = block_on(crawl(
+        &official(),
+        &fake,
+        Limits::full(),
+        &Control::new(),
+        &|_| {},
+    ))
+    .unwrap();
     assert_eq!(
         result.requests, 5,
         "home + two projector pages + two more categories"
@@ -81,7 +88,14 @@ fn the_crawl_finds_each_category_once_follows_pagination_and_reads_every_product
 
 #[test]
 fn products_carry_prices_offers_stock_categories_and_absolute_addresses() {
-    let result = block_on(crawl(&official(), &shop(), Limits::full(), &|_| {})).unwrap();
+    let result = block_on(crawl(
+        &official(),
+        &shop(),
+        Limits::full(),
+        &Control::new(),
+        &|_| {},
+    ))
+    .unwrap();
     let find = |name: &str| {
         result.records.iter().find(|record| matches!(record.values.get("name"), Some(Value::Text(text)) if text.starts_with(name))).unwrap()
     };
@@ -129,7 +143,14 @@ fn products_carry_prices_offers_stock_categories_and_absolute_addresses() {
 
 #[test]
 fn a_product_that_asks_for_a_quote_is_kept_without_a_price() {
-    let result = block_on(crawl(&official(), &shop(), Limits::full(), &|_| {})).unwrap();
+    let result = block_on(crawl(
+        &official(),
+        &shop(),
+        Limits::full(),
+        &Control::new(),
+        &|_| {},
+    ))
+    .unwrap();
     let quote: Vec<_> = result
         .records
         .iter()

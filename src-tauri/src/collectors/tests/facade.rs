@@ -1,11 +1,16 @@
+use std::time::Duration;
+
 use serde_json::json;
+use url::Url;
 
 use super::{Fake, block_on, json_with, listing, minimal_json};
+use crate::collectors::block::{Block, Kind, Vendor};
 use crate::collectors::schema::Collector;
 use crate::collectors::{
-    Collectors, ExportFormat, ExportScope, FREE_ACTIVE_CAP, PRO_ACTIVE_CAP, RunStatus, Store,
+    Collectors, ExportFormat, ExportScope, FREE_ACTIVE_CAP, Fetched, PRO_ACTIVE_CAP, RunStatus,
+    Runtime, Store,
 };
-use crate::error::Error;
+use crate::error::{Error, Result};
 
 const LIST: &str = "https://shop.example.com/list";
 const NOW: i64 = 1_800_000_000;
@@ -230,7 +235,7 @@ fn a_run_that_finds_too_few_items_or_a_changed_layout_fails_instead_of_storing_j
 fn a_collector_never_runs_twice_at_once() {
     let collectors = collectors();
     collectors.save_local(&local("local.board"), true).unwrap();
-    let guard = collectors.begin("local.board").unwrap();
+    let guard = block_on(collectors.begin("local.board", None)).unwrap();
     assert!(collectors.is_running("local.board"));
     let fake = Fake::at(NOW);
     shop(&fake, &[("1", "Mouse", "10")]);
@@ -242,6 +247,163 @@ fn a_collector_never_runs_twice_at_once() {
     );
     drop(guard);
     assert!(!collectors.is_running("local.board"));
+}
+
+/// A runtime whose every request hangs forever.
+struct Hung;
+
+impl Runtime for Hung {
+    fn get(&self, _url: &Url) -> impl Future<Output = Result<Fetched>> + Send {
+        std::future::pending()
+    }
+
+    fn render(
+        &self,
+        _url: &Url,
+        _wait_for: Option<&str>,
+        _timeout_ms: u32,
+    ) -> impl Future<Output = Result<Fetched>> + Send {
+        std::future::pending()
+    }
+
+    async fn pause(&self, _delay: Duration) {}
+}
+
+#[test]
+fn run_now_replaces_a_stuck_run_but_leaves_a_busy_one_alone() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    let fake = Fake::at(NOW);
+    shop(&fake, &[("1", "Mouse", "10")]);
+    let (stuck, replacement) = block_on(async {
+        let stuck = collectors.run(&Hung, "local.board", true);
+        let replacement = async {
+            while !collectors.is_running("local.board") {
+                tokio::task::yield_now().await;
+            }
+            let busy = collectors
+                .run_as(&fake, "local.board", true, Some(Duration::from_secs(3_600)))
+                .await;
+            assert!(busy.unwrap_err().to_string().contains("already running"));
+            collectors
+                .run_as(&fake, "local.board", true, Some(Duration::ZERO))
+                .await
+        };
+        tokio::join!(stuck, replacement)
+    });
+    assert!(stuck.unwrap_err().to_string().contains("stopped"));
+    assert_eq!(replacement.unwrap().records, 1);
+    let item = collectors.item_for("local.board", true, NOW).unwrap();
+    assert_eq!(item.failures, 0, "a stopped run is not a failure");
+    assert!(!collectors.is_running("local.board"));
+}
+
+#[test]
+fn a_failed_run_is_tried_again_soon_and_a_block_waits_a_full_interval() {
+    let collectors = collectors();
+    collectors.save_local(&local("local.board"), true).unwrap();
+    collectors
+        .set_enabled("local.board", true, true, NOW)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    let _ = block_on(collectors.run(&fake, "local.board", true));
+    let due = |collectors: &Collectors| {
+        collectors
+            .item_for("local.board", true, NOW)
+            .unwrap()
+            .next_due
+            .unwrap()
+    };
+    assert_eq!(due(&collectors), NOW + 15 * 60);
+    fake.tick(15 * 60);
+    let _ = block_on(collectors.run(&fake, "local.board", true));
+    assert_eq!(due(&collectors), NOW + 15 * 60 + 45 * 60);
+
+    collectors.resume("local.board", true, NOW).unwrap();
+    fake.turned_away.lock().unwrap().insert(
+        LIST.to_owned(),
+        Block {
+            vendor: Vendor::Cloudflare,
+            kind: Kind::Challenge,
+            rendered: false,
+        },
+    );
+    fake.tick(10);
+    let error = block_on(collectors.run(&fake, "local.board", true)).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .starts_with("Cloudflare showed a browser check"),
+        "{error}"
+    );
+    assert_eq!(due(&collectors), NOW + 15 * 60 + 10 + 60 * 60);
+}
+
+#[test]
+fn a_failed_run_is_never_tried_again_sooner_than_the_collectors_floor() {
+    let collectors = collectors();
+    let json = json_with(|c| c["source"]["maxRequests"] = json!(4));
+    collectors
+        .save_local(&Collector::parse(&json).unwrap(), true)
+        .unwrap();
+    collectors
+        .set_enabled("local.price-board", true, true, NOW)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    let _ = block_on(collectors.run(&fake, "local.price-board", true));
+    let item = collectors.item_for("local.price-board", true, NOW).unwrap();
+    assert_eq!(item.min_minutes, 60);
+    assert_eq!(item.next_due, Some(NOW + 60 * 60));
+}
+
+#[test]
+fn a_partly_blocked_crawl_keeps_what_it_read_and_a_fully_blocked_one_names_the_block() {
+    let collectors = collectors();
+    let json = json_with(|c| {
+        c["source"]["maxRequests"] = json!(6);
+        c["source"]["steps"][0]["urls"] = json!([
+            "https://shop.example.com/a",
+            "https://shop.example.com/b",
+            "https://shop.example.com/c"
+        ]);
+    });
+    collectors
+        .save_local(&Collector::parse(&json).unwrap(), true)
+        .unwrap();
+    let fake = Fake::at(NOW);
+    fake.set(
+        "https://shop.example.com/a",
+        &listing(&[("1", "Mouse", "10")], None),
+    );
+    fake.set(
+        "https://shop.example.com/c",
+        &listing(&[("2", "Pad", "5")], None),
+    );
+    let limited = Block {
+        vendor: Vendor::Unknown,
+        kind: Kind::RateLimited,
+        rendered: false,
+    };
+    fake.turned_away
+        .lock()
+        .unwrap()
+        .insert("https://shop.example.com/b".to_owned(), limited);
+    let report = block_on(collectors.run(&fake, "local.price-board", true)).unwrap();
+    assert_eq!((report.status, report.records), (RunStatus::Partial, 2));
+
+    for url in ["a", "b", "c"] {
+        fake.turned_away
+            .lock()
+            .unwrap()
+            .insert(format!("https://shop.example.com/{url}"), limited);
+    }
+    let error = block_on(collectors.run(&fake, "local.price-board", true)).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .starts_with("The site is limiting how fast"),
+        "{error}"
+    );
 }
 
 #[test]

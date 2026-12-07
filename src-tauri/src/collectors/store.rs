@@ -583,6 +583,7 @@ impl Store {
         transaction.commit().map_err(sql)
     }
 
+    /// Records a failed run. `retry_in_seconds` is when the scheduler tries again.
     pub fn record_failure(
         &self,
         id: &str,
@@ -590,7 +591,7 @@ impl Store {
         started: i64,
         finished: i64,
         requests: u32,
-        interval_minutes: u32,
+        retry_in_seconds: i64,
     ) -> Result<()> {
         let mut connection = self.conn();
         let transaction = connection.transaction().map_err(sql)?;
@@ -609,7 +610,7 @@ impl Store {
                  ON CONFLICT(id) DO UPDATE SET last_run = ?2, next_due = ?3, failures = failures + 1,
                    last_error = ?4, last_status = 'failed',
                    paused = CASE WHEN failures + 1 >= ?5 THEN 1 ELSE paused END",
-                params![id, finished, finished + i64::from(interval_minutes) * 60, message, MAX_FAILURES],
+                params![id, finished, finished + retry_in_seconds, message, MAX_FAILURES],
             )
             .map_err(sql)?;
         transaction.commit().map_err(sql)

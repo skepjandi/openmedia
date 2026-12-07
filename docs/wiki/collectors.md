@@ -24,7 +24,7 @@ There is no catalogue server. A shared collector reaches everyone through a revi
 4. **Collectors read; they never act.** No click, submit, typing or form post. A crawl follows only links the page offers, on the hosts the collector declared.
 5. **No script.** Extraction is CSS selectors and JSON paths plus a closed list of transforms. The assistant has full freedom inside the grammar (any number of steps, fields, metrics, panels and widgets) and none outside it.
 6. **Changes, not copies.** The store keeps each item's latest values, a row only when a tracked field changes, and a per-run summary. A 2,000-item shop scanned daily costs a few thousand rows a month.
-7. **Politeness is enforced in Rust**, not by the collector: a request floor of 250 ms between requests, a run budget, one crawl at a time, the 15 minute interval floor (60 minutes for a crawl of more than three requests), a retry that honours `Retry-After`.
+7. **Politeness is enforced in Rust**, not by the collector: a request floor of 250 ms between requests, a run budget, one crawl at a time, the 15 minute interval floor (60 minutes for a crawl of more than three requests), up to four tries of a page with a growing pause that honours `Retry-After`, and a stop when a site keeps turning pages away ([Blocked sites, retries and stuck runs](#blocked-sites-retries-and-stuck-runs)).
 
 ## Format (schema 2)
 
@@ -188,11 +188,31 @@ flowchart LR
   M --> K[Pro: outbox to sinks]
 ```
 
-- **Scheduler** (`collectors::run_due`): runs due, enabled, unpaused collectors one after another; `next_due = finished + interval`. A manual *Run now* ignores the schedule but not the floors. One run per collector at a time.
-- **Run outcome:** `ok` (all requests fine), `partial` (some requests failed or the budget ended: records are stored, items are *not* marked gone), `failed` (nothing usable: first request failed, fewer than `minRecords`, or layout guard tripped). Three consecutive failures pause the collector with a *Broken* badge; *Resume* and *Repair with the assistant* are offered. Every run writes a `runs` row.
+- **Scheduler** (`collectors::run_due`): runs due, enabled, unpaused collectors one after another; after a good run `next_due = finished + interval`, after a failed one see [Blocked sites, retries and stuck runs](#blocked-sites-retries-and-stuck-runs). A manual *Run now* ignores the schedule but not the floors, and replaces a run of that collector that has stopped making progress. One run per collector at a time.
+- **Run outcome:** `ok` (all requests fine), `partial` (some requests failed, a site turned pages away, the time cap ended it or the budget ended: records are stored, items are *not* marked gone), `failed` (nothing usable: first request failed, fewer than `minRecords`, a block with nothing read, or layout guard tripped). Three consecutive failures pause the collector with a *Broken* badge; *Resume* and *Repair with the assistant* are offered. Every run writes a `runs` row.
 - **First run is the baseline:** `new` events are not emitted for the first successful run, so the feed is not flooded with the whole catalogue.
 - **Gone / back:** an item absent from a complete run is marked gone (event `gone`) and returns with event `back`.
 - **Progress:** `collectors:progress` events (`{ id, requests, maxRequests, records }`) while a crawl runs; `collectors:changed` (`string[]`) when data, state or definitions changed.
+
+### Blocked sites, retries and stuck runs
+
+> **Status: Implemented** (`collectors/block.rs`, `fetch.rs`, `engine.rs`, `render.rs`, `mod.rs`). Unit-tested against fake pages and a fake runtime; **not** run against a live Cloudflare, Akamai or DataDome site.
+
+A site's protection (Cloudflare, Akamai, DataDome, Imperva, HUMAN, AWS WAF, Vercel, Sucuri, Anubis) can turn a plain `GET` away: a browser check ("Just a moment..."), a refusal (403, Cloudflare error 1010 or 1020) or a rate limit (429, error 1015). A plain read has no browser, so it cannot pass a check, and the collector does not try to get around one. What it does is recognise the answer, retry what is worth retrying, stop pressing, and say what happened.
+
+**Recognising a block** (`block::detect_response` for a failed answer, `block::detect_page` for a 200). Only things the protection says about itself count: `cf-mitigated: challenge`, `x-vercel-mitigated`, `x-amzn-waf-action`, `x-datadome`, Cloudflare's own block codes, and the fixed markup of a challenge page (`<title>Just a moment`, `_cf_chl_opt`, `captcha-delivery.com`, `px-captcha`, `Incapsula incident ID`, Anubis's heading). A 200 is only checked when it is under 200 KB and carries markers that appear on challenge pages alone (`<title>Just a moment`, `_cf_chl_opt`, `captcha-delivery.com`, `px-captcha`, `Incapsula incident ID`, Anubis's heading; never the client tags such as `ddjskey` or `_Incapsula_Resource` that normal pages of those sites carry), so a login page with a captcha is not a block, and JSON is never scanned. A bare 429 is a rate limit; a bare 403 is an uncertain refusal. The run's error names the protection and what to do (`Cloudflare showed a browser check instead of the page. ...`); it never contains the answer's body or headers.
+
+**Retrying a page** (`fetch::get`). A timeout, a dropped connection, a 429 and a 5xx are tried up to four times, waiting 2, 6 and 15 seconds (plus up to 25 % jitter), or the server's `Retry-After` (capped at 30 s) when that is longer. A browser check, a refusal, a redirect to another site and a non-text answer are final: trying the same request again only makes a block worse.
+
+**Continuing past a bad page** (`engine`). A page that is turned away is skipped and counted, the crawl rests 5 s times the number of such pages in a row on top of `delayMs`, and goes on with the next page. After three in a row the crawl stops and keeps what it read (`partial`, nothing marked gone); with nothing read the run fails with the block's message. Three pages in a row that got no answer at all (each already tried four times, up to about 100 s) end the crawl the same way, so a down site costs minutes, not hours. The crawl also stops at a wall-clock cap of 60 minutes (`partial`, with a note).
+
+**Trying a failed run again.** The first failed run is tried again 15 minutes later, the second 45 minutes after that (never sooner than the collector's interval floor, 15 minutes or 60 for a crawl of more than three requests, and never later than its interval), then the collector pauses (*Broken*; *Resume*). A run that failed because a protection turned the reader away waits the full interval instead. A good run clears the count.
+
+**Stuck runs.** A run has a heartbeat (each request). *Run now* on a collector whose run has been silent for four minutes ends it (its in-flight request is dropped and nothing it read is kept) and starts a new one; one that is merely busy still answers "already running". Any run is ended 5 minutes after the wall-clock cap whatever it is doing, so a hang cannot hold a collector, or the scheduler's tick, forever. A stopped run is not a failure and does not count towards pausing.
+
+**Request headers.** `Mozilla/5.0 (compatible; OpenMedia/<version>; +https://github.com/skepjandi/openmedia)` (the convention polite crawlers use: it names the app and links to the project, and is not a browser's identity), `Accept-Language: en-US,en;q=0.9`, gzip and brotli, HTTP/2 where the site offers it. No cookies, no referrer, no forged browser fingerprints.
+
+**Sites that need a browser.** A collector step that declares `render` reads through the app's own browser view of the active profile. It waits while the page shows a protection's waiting or challenge screen (up to the step's `timeoutMs`), since a real browser usually clears a non-interactive check by itself, and then reads the page; a check that is still there is reported as "did not clear: open the site once in a tab of this profile, pass the check, then retry". A plain step never falls back to a browser by itself, because a rendered read carries the profile's cookies and the user was told this collector reads without them (invariant 1). The assistant, told a plain read was blocked by a browser check, may propose a `render` step for the site the user pointed it at; the user sees `render` in the proposal and accepts or discards it. Not supported: solving captchas or interactive challenges, imitating a browser's TLS or HTTP/2 fingerprint, rotating addresses or using a proxy. A site that does not want automated readers is respected.
 
 ### Store (`collectors.db`, schema version 10)
 
@@ -363,7 +383,7 @@ Step events are `{ chatId: string; id: string; kind: "read" | "test" | "think" |
 
 ## Security and invariants
 
-- **Invariant 1** (destinations): an enabled collector contacts only the hosts it declared, by HTTPS GET, cookie-free and referrer-free from Rust (a `render` step uses the profile's webview store and loads only the declared hosts over HTTPS). The assistant's *fetch page* tool is the same GET.
+- **Invariant 1** (destinations): an enabled collector contacts only the hosts it declared, by HTTPS GET, cookie-free and referrer-free from Rust (a `render` step uses the profile's webview store and loads only the declared hosts over HTTPS). The assistant's *fetch page* tool is the same GET. The user agent names the app (see above); nothing identifies the user or the device.
 - **Invariant 2:** sink credentials live only in the OS secure store.
 - **Invariant 3:** nothing here is reachable from a site webview. There are no injected widgets any more.
 - **Invariant 4:** a collector from outside (assistant, share, import) is untrusted input and must pass the validator; there is no script to refuse. The bundled library is reviewed in a pull request.

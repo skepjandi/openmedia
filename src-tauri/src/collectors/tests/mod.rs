@@ -53,6 +53,7 @@ pub(crate) struct Fake {
     pub redirects: Mutex<HashMap<String, String>>,
     pub fetched: Mutex<Vec<String>>,
     pub down: Mutex<HashSet<String>>,
+    pub turned_away: Mutex<HashMap<String, super::block::Block>>,
     pub clock: AtomicI64,
 }
 
@@ -81,7 +82,10 @@ impl Fake {
     fn answer(&self, url: &Url) -> Result<Fetched> {
         self.fetched.lock().unwrap().push(url.to_string());
         if self.down.lock().unwrap().contains(url.as_str()) {
-            return Err(Error::Collector("the site did not answer in time".into()));
+            return Err(Error::Unreachable("the site did not answer in time"));
+        }
+        if let Some(block) = self.turned_away.lock().unwrap().get(url.as_str()) {
+            return Err(Error::Blocked(*block));
         }
         let landed = self
             .redirects
