@@ -75,9 +75,55 @@ private struct Provider: AppIntentTimelineProvider {
     }
 }
 
+private struct Palette {
+    let background: Color
+    let glow: Color
+    let tile: Color
+    let hairline: Color
+    let primary: Color
+    let secondary: Color
+    let good: Color
+    let bad: Color
+    let warn: Color
+    let accent: Color
+
+    static let dark = Palette(
+        background: Color(hex: 0x131D2A), glow: Color(hex: 0x06AFF8), tile: Color(hex: 0x1C2A3B),
+        hairline: Color(hex: 0xBEDCFF), primary: Color(hex: 0xEEF3FA), secondary: Color(hex: 0x9FB0C6),
+        good: Color(hex: 0x4ADE80), bad: Color(hex: 0xF87171), warn: Color(hex: 0xFBBF24), accent: Color(hex: 0x06AFF8)
+    )
+    static let light = Palette(
+        background: Color(hex: 0xF4F7FC), glow: Color(hex: 0x0A7FC2), tile: Color(hex: 0xE4EBF4),
+        hairline: Color(hex: 0x0B1220), primary: Color(hex: 0x0B1220), secondary: Color(hex: 0x4B5B73),
+        good: Color(hex: 0x047857), bad: Color(hex: 0xB91C1C), warn: Color(hex: 0xB45309), accent: Color(hex: 0x0A7FC2)
+    )
+
+    func tone(_ tone: String) -> Color {
+        switch tone {
+        case "good": good
+        case "bad": bad
+        default: secondary
+        }
+    }
+}
+
+private extension Color {
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
+}
+
 private struct WidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
     let widget: OpenMediaWidgetCore.Widget?
+
+    private var palette: Palette { scheme == .dark ? .dark : .light }
+    private var small: Bool { family == .systemSmall }
 
     var body: some View {
         Group {
@@ -85,57 +131,100 @@ private struct WidgetView: View {
                 accessoryContent
             } else {
                 systemContent
-                    .containerBackground(.background, for: .widget)
+                    .containerBackground(for: .widget) { background }
             }
         }
         .widgetURL(URL(string: "openmedia://collectors"))
     }
 
+    private var background: some View {
+        ZStack {
+            palette.background
+            RadialGradient(
+                colors: [palette.glow.opacity(0.14), .clear],
+                center: .topLeading,
+                startRadius: 0,
+                endRadius: 260
+            )
+        }
+    }
+
     private var systemContent: some View {
-        VStack(alignment: .leading, spacing: family == .systemSmall ? 4 : 7) {
+        VStack(alignment: .leading, spacing: 8) {
             if let widget {
-                Text(widget.name)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                if widget.updatedAt == nil {
-                    Text(statusMessage(widget.status) ?? "Open OpenMedia to refresh this widget.")
-                        .font(.caption)
-                        .fixedSize(horizontal: false, vertical: true)
+                header(widget)
+                if hasData(widget) {
+                    templateContent(widget)
                 } else {
-                    if let message = statusMessage(widget.status) {
-                        Text(message)
-                            .font(.caption2)
-                            .foregroundStyle(widget.status == "stale" ? .orange : .secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .lineLimit(family == .systemSmall ? 2 : 3)
-                    }
-                    if widget.status == "off" || widget.status == "error" || widget.status == "empty" {
-                        Spacer(minLength: 0)
-                    } else {
-                        templateContent(widget, family: family)
-                        Spacer(minLength: 0)
-                    }
-                    if let age = age(widget.updatedAt) {
-                        Text(age).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                    }
+                    stateView(widget)
                 }
             } else {
-                Text("Open OpenMedia to choose a collector widget.")
-                    .font(.headline)
-                    .fixedSize(horizontal: false, vertical: true)
+                stateView(nil)
             }
         }
-        .padding(family == .systemSmall ? 12 : 16)
+        .foregroundStyle(palette.primary)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(small ? 12 : 16)
     }
+
+    private func header(_ widget: OpenMediaWidgetCore.Widget) -> some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(widget.status == "error" ? palette.bad : widget.status == "stale" ? palette.warn : palette.accent)
+                .frame(width: 6, height: 6)
+            Text(widget.name)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(palette.secondary)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            if let age = age(widget.updatedAt) {
+                Text(age)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(widget.status == "stale" ? palette.warn : palette.secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func hasData(_ widget: OpenMediaWidgetCore.Widget) -> Bool {
+        guard widget.status == "ok" || widget.status == "stale", widget.updatedAt != nil else { return false }
+        switch widget.template {
+        case "metrics": return !(widget.tiles ?? []).isEmpty
+        case "list", "watchlist": return !(widget.rows ?? []).isEmpty
+        default: return widget.headline != nil
+        }
+    }
+
+    private func stateView(_ widget: OpenMediaWidgetCore.Widget?) -> some View {
+        let status = widget.map { $0.status == "ok" || $0.status == "stale" ? "empty" : $0.status } ?? "none"
+        let color = status == "error" ? palette.bad : palette.secondary
+        return HStack(spacing: 10) {
+            Image(systemName: status == "off" ? "power" : status == "error" ? "exclamationmark" : "minus")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(color)
+                .frame(width: 32, height: 32)
+                .background(color.opacity(0.16), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(statusTitle(status)).font(.footnote.weight(.semibold)).lineLimit(2)
+                if !small {
+                    Text(statusMessage(status))
+                        .font(.caption2)
+                        .foregroundStyle(palette.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .frame(maxHeight: .infinity)
+    }
+
     private var accessoryContent: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let widget {
                 Text(widget.name).font(.caption2).lineLimit(1)
-                if widget.updatedAt == nil {
-                    Text(statusMessage(widget.status) ?? "Open OpenMedia to refresh this widget.").font(.caption2).lineLimit(2)
-                } else if let message = statusMessage(widget.status) {
-                    Text(message).font(.caption2).lineLimit(2)
+                if !hasData(widget) {
+                    Text(statusMessage(widget.status == "ok" || widget.status == "stale" ? "empty" : widget.status))
+                        .font(.caption2)
+                        .lineLimit(2)
                 } else {
                     accessoryValue(widget)
                 }
@@ -149,94 +238,140 @@ private struct WidgetView: View {
     }
 
     @ViewBuilder
-    private func templateContent(_ widget: OpenMediaWidgetCore.Widget, family: WidgetFamily) -> some View {
+    private func templateContent(_ widget: OpenMediaWidgetCore.Widget) -> some View {
         switch widget.template {
         case "metrics":
-            metrics(widget.tiles ?? [], limit: family == .systemSmall ? 2 : 4, small: family == .systemSmall)
+            metrics(widget.tiles ?? [])
         case "list", "watchlist":
-            rows(widget.rows ?? [], limit: family == .systemSmall ? 3 : family == .systemMedium ? 4 : 5)
+            rows(widget.rows ?? [], ranked: widget.template == "list")
         default:
-            if let headline = widget.headline {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(headline.label).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                    Text(value(headline.value, headline.unit))
-                        .font(.system(family == .systemSmall ? .title2 : .largeTitle, design: .rounded, weight: .bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                    delta(headline.delta, context: true)
-                    if widget.template == "spark", let values = widget.spark, values.count > 1 {
-                        Sparkline(values: values).frame(height: family == .systemSmall ? 25 : 40)
-                            .accessibilityLabel("Recent collector values")
+            if let headline = widget.headline { headlineView(headline, spark: widget.template == "spark" ? widget.spark ?? [] : []) }
+        }
+    }
+
+    private func headlineView(_ headline: OpenMediaWidgetCore.Widget.Headline, spark: [Double]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Spacer(minLength: 0)
+            Text(headline.label).font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
+            Text(value(headline.value, headline.unit))
+                .font(.system(size: small ? 28 : family == .systemMedium ? 40 : 56, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            if let delta = headline.delta {
+                HStack(spacing: 8) {
+                    pill(delta)
+                    if !small {
+                        Text("vs previous run").font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
                     }
                 }
-            } else {
-                Text("Open OpenMedia to view this collector.").font(.caption)
+                .padding(.top, 2)
+            }
+            if spark.count > 1 {
+                Sparkline(values: spark, color: palette.accent)
+                    .frame(height: small ? 32 : family == .systemMedium ? 52 : 96)
+                    .padding(.top, 6)
+                    .accessibilityLabel("Recent collector values")
             }
         }
     }
 
     @ViewBuilder
-    private func metrics(_ tiles: [OpenMediaWidgetCore.Widget.Tile], limit: Int, small: Bool) -> some View {
-        let visible = Array(tiles.prefix(limit).enumerated())
+    private func metrics(_ tiles: [OpenMediaWidgetCore.Widget.Tile]) -> some View {
+        let visible = Array(tiles.prefix(small ? 2 : 4))
         if small {
-            VStack(alignment: .leading, spacing: 3) {
-                ForEach(visible, id: \.offset) { _, tile in
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(tile.label).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                        Spacer(minLength: 0)
-                        Text(value(tile.value, tile.unit)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    delta(tile.delta)
-                }
+            VStack(spacing: 8) {
+                ForEach(Array(visible.enumerated()), id: \.offset) { _, tile in metricTile(tile) }
             }
         } else {
-            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 10) {
-                ForEach(visible, id: \.offset) { _, tile in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(tile.label).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                        Text(value(tile.value, tile.unit)).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-                        delta(tile.delta)
+            VStack(spacing: 8) {
+                ForEach(Array(stride(from: 0, to: visible.count, by: 2)), id: \.self) { start in
+                    HStack(spacing: 8) {
+                        ForEach(Array(visible[start..<min(start + 2, visible.count)].enumerated()), id: \.offset) { _, tile in
+                            metricTile(tile)
+                        }
+                        if start + 1 >= visible.count { Color.clear.frame(maxWidth: .infinity) }
                     }
                 }
             }
         }
     }
 
-    private func rows(_ rows: [OpenMediaWidgetCore.Widget.Row], limit: Int) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            ForEach(Array(rows.prefix(limit).enumerated()), id: \.offset) { _, row in
-                HStack(spacing: 4) {
+    private func metricTile(_ tile: OpenMediaWidgetCore.Widget.Tile) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(tile.label).font(.system(size: 10)).foregroundStyle(palette.secondary).lineLimit(1)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value(tile.value, tile.unit))
+                    .font(.system(size: family == .systemLarge ? 24 : 16, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+                if let delta = tile.delta {
+                    Text("\(arrow(delta.text)) \(delta.text)".trimmingCharacters(in: .whitespaces))
+                        .font(.system(size: 11, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(palette.tone(delta.tone))
+                        .lineLimit(1)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(palette.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func rows(_ rows: [OpenMediaWidgetCore.Widget.Row], ranked: Bool) -> some View {
+        let limit = small ? 3 : family == .systemMedium ? 4 : 5
+        return VStack(spacing: 0) {
+            ForEach(Array(rows.prefix(limit).enumerated()), id: \.offset) { index, row in
+                if index > 0 { palette.hairline.opacity(0.1).frame(height: 1) }
+                HStack(spacing: 8) {
+                    if ranked && !small {
+                        Text("\(index + 1)")
+                            .font(.system(size: 10, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(palette.accent)
+                            .frame(width: 20, height: 20)
+                            .background(palette.accent.opacity(0.16), in: Circle())
+                    }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(row.title).font(.caption).lineLimit(1)
-                        if let subtitle = row.subtitle, !subtitle.isEmpty {
-                            Text(subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        Text(row.title).font(.system(size: small ? 12 : 13, weight: .semibold)).lineLimit(1)
+                        if !small, let subtitle = row.subtitle, !subtitle.isEmpty {
+                            Text(subtitle).font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
                         }
                     }
-                    Spacer(minLength: 2)
-                    VStack(alignment: .trailing, spacing: 1) {
-                        if let value = row.value { Text(value).font(.caption.weight(.semibold)).lineLimit(1) }
-                        delta(row.delta)
+                    Spacer(minLength: 4)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        if let value = row.value, !small || row.delta == nil {
+                            Text(value).font(.system(size: small ? 12 : 13, weight: .bold)).monospacedDigit().lineLimit(1)
+                        }
+                        if let delta = row.delta { pill(delta) }
                     }
                 }
+                .frame(maxHeight: .infinity)
             }
         }
     }
 
-    @ViewBuilder
-    private func delta(_ value: OpenMediaWidgetCore.Widget.Delta?, context: Bool = false) -> some View {
-        if let value {
-            Text(context ? "\(value.text) vs previous run" : value.text)
-                .font(.caption2)
-                .foregroundStyle(value.tone == "good" ? Color.green : value.tone == "bad" ? Color.red : Color.secondary)
-                .lineLimit(1)
+    private func pill(_ delta: OpenMediaWidgetCore.Widget.Delta) -> some View {
+        let color = palette.tone(delta.tone)
+        return HStack(spacing: 3) {
+            if !arrow(delta.text).isEmpty { Text(arrow(delta.text)).font(.system(size: 7)) }
+            Text(delta.text).font(.system(size: 11, weight: .semibold)).monospacedDigit()
         }
+        .foregroundStyle(color)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 1.5)
+        .background(color.opacity(0.16), in: Capsule())
+        .lineLimit(1)
     }
 
     @ViewBuilder
     private func accessoryValue(_ widget: OpenMediaWidgetCore.Widget) -> some View {
         if let headline = widget.headline {
             Text("\(headline.label): \(value(headline.value, headline.unit))").font(.caption2).lineLimit(2)
-            if let delta = headline.delta { Text(delta.text).font(.caption2).lineLimit(1) }
+            if let delta = headline.delta { Text("\(arrow(delta.text)) \(delta.text)").font(.caption2).lineLimit(1) }
         } else if let first = widget.rows?.first {
             Text("\(first.title) \(first.value ?? "")").font(.caption2).lineLimit(2)
         } else if let first = widget.tiles?.first {
@@ -246,13 +381,29 @@ private struct WidgetView: View {
         }
     }
 
-    private func statusMessage(_ status: String) -> String? {
+    private func statusTitle(_ status: String) -> String {
         switch status {
-        case "stale": "Data is stale. Open OpenMedia to run it."
-        case "off": "Collector is off. Open OpenMedia to turn it on."
-        case "error": "Collector needs attention. Open OpenMedia to check it."
-        case "empty": "No data yet. Open OpenMedia to run the collector."
-        default: nil
+        case "off": "Collector is off"
+        case "error": "Needs attention"
+        case "empty": "No saved data yet"
+        default: "Choose a collector widget"
+        }
+    }
+
+    private func statusMessage(_ status: String) -> String {
+        switch status {
+        case "off": "Open OpenMedia to turn it on."
+        case "error": "Open OpenMedia to check it."
+        case "empty": "Open OpenMedia to run the collector."
+        default: "Open OpenMedia to choose a collector widget."
+        }
+    }
+
+    private func arrow(_ text: String) -> String {
+        switch text.trimmingCharacters(in: .whitespaces).first {
+        case "+": "▲"
+        case "-", "\u{2212}": "▼"
+        default: ""
         }
     }
 
@@ -262,34 +413,52 @@ private struct WidgetView: View {
     }
 
     private func age(_ timestamp: Int64?) -> String? {
-
         guard let timestamp else { return nil }
         let seconds = max(0, Int(Date().timeIntervalSince1970) - Int(timestamp))
         return switch seconds {
-        case ..<60: "Updated just now"
-        case ..<3600: "Updated \(seconds / 60) min ago"
-        case ..<86400: "Updated \(seconds / 3600) h ago"
-        default: "Updated \(seconds / 86400) d ago"
+        case ..<60: "now"
+        case ..<3600: "\(seconds / 60)m ago"
+        case ..<86400: "\(seconds / 3600)h ago"
+        default: "\(seconds / 86400)d ago"
         }
     }
 }
 
 private struct Sparkline: View {
     let values: [Double]
+    let color: Color
 
     var body: some View {
         GeometryReader { geometry in
             let low = values.min() ?? 0
             let span = (values.max() ?? low) - low
-            Path { path in
-                for (index, value) in values.enumerated() {
-                    let x = CGFloat(index) * geometry.size.width / CGFloat(max(1, values.count - 1))
-                    let y = geometry.size.height * (1 - CGFloat(span == 0 ? 0.5 : (value - low) / span))
-                    let point = CGPoint(x: x, y: y)
-                    if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            let points = values.enumerated().map { index, value in
+                CGPoint(
+                    x: CGFloat(index) * geometry.size.width / CGFloat(max(1, values.count - 1)),
+                    y: geometry.size.height * (1 - CGFloat(span == 0 ? 0.5 : (value - low) / span))
+                )
+            }
+            ZStack {
+                Path { path in
+                    guard let first = points.first, let last = points.last else { return }
+                    path.move(to: CGPoint(x: first.x, y: geometry.size.height))
+                    points.forEach { path.addLine(to: $0) }
+                    path.addLine(to: CGPoint(x: last.x, y: geometry.size.height))
+                    path.closeSubpath()
+                }
+                .fill(LinearGradient(colors: [color.opacity(0.32), color.opacity(0)], startPoint: .top, endPoint: .bottom))
+                Path { path in
+                    for (index, point) in points.enumerated() {
+                        if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                    }
+                }
+                .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                if let last = points.last {
+                    Circle().fill(color).frame(width: 8, height: 8)
+                        .overlay(Circle().stroke(color.opacity(0.25), lineWidth: 3))
+                        .position(last)
                 }
             }
-            .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
         }
     }
 }
@@ -303,5 +472,6 @@ struct OpenMediaWidgets: SwiftUI.Widget {
         .configurationDisplayName("OpenMedia collectors")
         .description("Your latest collector data")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }

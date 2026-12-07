@@ -18,6 +18,7 @@ import {
   statValueClass,
   widgetStatusKey,
   libraryOriginKey,
+  deltaArrow,
 } from "./logic";
 
 describe("collector external URLs", () => {
@@ -121,5 +122,14 @@ describe("collector display and paging logic", () => {
       ["first", "second"],
       ["third"],
     ]);
+  });
+});
+
+describe("widget preview helpers", () => {
+  it("points the arrow the way the number moved, whatever its tone", () => {
+    expect(deltaArrow("+3")).toBe("▲");
+    expect(deltaArrow("-6.1%")).toBe("▼");
+    expect(deltaArrow("\u22126.1%")).toBe("▼");
+    expect(deltaArrow("0")).toBe("");
   });
 });

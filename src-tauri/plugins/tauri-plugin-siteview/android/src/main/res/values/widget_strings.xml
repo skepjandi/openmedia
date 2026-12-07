@@ -1,22 +1,22 @@
 <resources>
     <string name="widget_title">OpenMedia collector</string>
     <string name="widget_open_app">Open OpenMedia</string>
-    <string name="widget_just_now">Updated just now</string>
-    <string name="widget_age_minutes">Updated %1$d min ago</string>
-    <string name="widget_age_hours">Updated %1$d h ago</string>
-    <string name="widget_age_days">Updated %1$d d ago</string>
+    <string name="widget_age_now">now</string>
+    <string name="widget_age_minutes">%1$dm ago</string>
+    <string name="widget_age_hours">%1$dh ago</string>
+    <string name="widget_age_days">%1$dd ago</string>
     <string name="widget_default">Use the app’s default</string>
     <string name="widget_default_preview">Shows the default collector widget selected in OpenMedia.</string>
-    <string name="widget_stale">Data is stale. Open OpenMedia to run it.</string>
     <string name="widget_off">Collector is off</string>
-    <string name="widget_off_action">Collector is off. Open OpenMedia to turn it on.</string>
     <string name="widget_error">Needs attention</string>
-    <string name="widget_error_action">Collector needs attention. Open OpenMedia to check it.</string>
-    <string name="widget_empty">No data</string>
-    <string name="widget_empty_action">No data yet. Open OpenMedia to run the collector.</string>
+    <string name="widget_empty">No saved data yet</string>
+    <string name="widget_off_hint">Open OpenMedia to turn it on.</string>
+    <string name="widget_error_hint">Open OpenMedia to check it.</string>
+    <string name="widget_empty_hint">Open OpenMedia to run the collector.</string>
     <string name="widget_choose_collector">Choose a collector widget</string>
     <string name="widget_use_choice">Use this widget</string>
     <string name="widget_no_choices">Open OpenMedia to add a collector widget first.</string>
     <string name="widget_selected">Selected</string>
+    <string name="widget_vs_previous">vs previous run</string>
     <string name="widget_sparkline_description">Recent collector values</string>
 </resources>

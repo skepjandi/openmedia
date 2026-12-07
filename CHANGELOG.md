@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): redesign the collector widgets
+
+**Area:** `feat(collectors)`
+
+**Change:** Home-screen widgets (iOS, Android) and their previews in the Widgets screen and the collector assistant share one look in the app's own colors: a header with the widget name and the age of the saved data (amber when stale), the change as a tinted pill with an arrow, a trend chart with a filled area and an end point, metrics as tiles, ranked rows with dividers, and a clear icon and hint when a collector is off, broken or has no data. The widget snapshot (schema 2) is unchanged.
+
 ### feat(collectors): add collectors from the library to My collectors, and remove them there
 
 **Area:** `feat(collectors)`

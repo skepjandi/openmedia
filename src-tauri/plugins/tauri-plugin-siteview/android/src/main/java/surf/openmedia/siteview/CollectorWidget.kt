@@ -9,10 +9,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Shader
 import android.os.Build
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
@@ -75,9 +78,33 @@ internal object WidgetFormatting {
     fun value(value: String?, unit: String?): String = listOf(value, unit)
         .filterNotNull().map(String::trim).filter(String::isNotEmpty).joinToString(" ")
 
-    fun delta(delta: JSONObject?, withContext: Boolean = false): String? {
-        val text = delta?.optString("text")?.takeIf(String::isNotBlank) ?: return null
-        return if (withContext) "$text vs previous run" else text
+    fun delta(delta: JSONObject?): String? =
+        delta?.optString("text")?.takeIf(String::isNotBlank)
+
+    fun arrowDelta(delta: JSONObject?): String? {
+        val text = delta(delta) ?: return null
+        val arrow = when (text.trimStart().firstOrNull()) {
+            '+' -> "\u25B2 "
+            '-', '\u2212' -> "\u25BC "
+            else -> ""
+        }
+        return arrow + text
+    }
+
+    fun valueSize(base: Float, text: String): Float = when {
+        text.length <= 7 -> base
+        text.length <= 10 -> base * 0.8f
+        text.length <= 14 -> base * 0.64f
+        else -> base * 0.52f
+    }
+
+    fun hasData(widget: SnapshotWidget): Boolean {
+        if ((widget.status != "ok" && widget.status != "stale") || widget.updatedAt == null) return false
+        return when (widget.template) {
+            "metrics" -> widget.tiles.isNotEmpty()
+            "list", "watchlist" -> widget.rows.isNotEmpty()
+            else -> widget.headline != null
+        }
     }
 
     fun preview(widget: SnapshotWidget): String = when {
@@ -179,132 +206,164 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(id, views)
         }
 
-        private enum class LayoutSize(val layout: Int, val rows: Int) {
-            SMALL(R.layout.collector_widget, 3),
-            MEDIUM(R.layout.collector_widget_medium, 4),
-            LARGE(R.layout.collector_widget_large, 5),
+        private enum class LayoutSize(
+            val layout: Int,
+            val metricLayout: Int,
+            val rows: Int,
+            val valueSp: Float,
+            val chartWidthDp: Int,
+            val chartHeightDp: Int,
+        ) {
+            SMALL(R.layout.collector_widget, R.layout.collector_widget_metric, 3, 26f, 120, 32),
+            MEDIUM(R.layout.collector_widget_medium, R.layout.collector_widget_metric, 4, 36f, 240, 52),
+            LARGE(R.layout.collector_widget_large, R.layout.collector_widget_metric_large, 5, 48f, 240, 96),
         }
+
+        private enum class StateKind { OFF, ERROR, EMPTY, NONE }
 
         private fun createViews(context: Context, widget: SnapshotWidget?, clickIntent: PendingIntent?, size: LayoutSize): RemoteViews {
             val views = RemoteViews(context.packageName, size.layout)
             clickIntent?.let { views.setOnClickPendingIntent(R.id.widget_root, it) }
-            views.setTextViewText(R.id.widget_title, widget?.name ?: context.getString(R.string.widget_title))
-            views.setViewVisibility(R.id.widget_status, View.GONE)
             views.setViewVisibility(R.id.widget_headline, View.GONE)
-            views.setViewVisibility(R.id.widget_chart, View.GONE)
             views.setViewVisibility(R.id.widget_metrics, View.GONE)
             views.setViewVisibility(R.id.widget_rows, View.GONE)
+            views.setViewVisibility(R.id.widget_state, View.GONE)
 
             if (widget == null) {
-                showStatus(views, context.getString(R.string.widget_open_app))
-                views.setTextViewText(R.id.widget_updated, "")
+                showHeader(views, context, context.getString(R.string.widget_title), null, context.getColor(R.color.widget_accent), false)
+                showState(views, context, StateKind.NONE, size)
                 return views
             }
 
-            val statusMessage = when (widget.status) {
-                "stale" -> context.getString(R.string.widget_stale)
-                "off" -> context.getString(R.string.widget_off_action)
-                "error" -> context.getString(R.string.widget_error_action)
-                "empty" -> context.getString(R.string.widget_empty_action)
-                else -> null
+            val stale = widget.status == "stale"
+            val dot = when (widget.status) {
+                "error" -> context.getColor(R.color.widget_bad)
+                "stale" -> context.getColor(R.color.widget_warn)
+                else -> context.getColor(R.color.widget_accent)
             }
-            if (statusMessage != null) {
-                views.setTextViewText(R.id.widget_status, statusMessage)
-                views.setViewVisibility(R.id.widget_status, View.VISIBLE)
-            }
-            if (widget.status == "off" || widget.status == "error" || widget.status == "empty") {
-                views.setTextViewText(R.id.widget_updated, "")
-                return views
-            }
+            showHeader(views, context, widget.name, widget.updatedAt, dot, stale)
 
-            if (widget.updatedAt == null) {
-                showStatus(views, context.getString(R.string.widget_open_app))
+            if (!WidgetFormatting.hasData(widget)) {
+                val kind = when (widget.status) {
+                    "off" -> StateKind.OFF
+                    "error" -> StateKind.ERROR
+                    else -> StateKind.EMPTY
+                }
+                showState(views, context, kind, size)
                 return views
             }
             when (widget.template) {
-                "metrics" -> showMetrics(views, context, widget.tiles)
-                "list", "watchlist" -> showRows(views, context, widget.rows, size.rows)
-                else -> showHeadline(views, context, widget)
+                "metrics" -> showMetrics(views, context, widget.tiles, size)
+                "list", "watchlist" -> showRows(views, context, widget.rows, size, ranked = widget.template == "list")
+                else -> showHeadline(views, context, widget, size)
             }
-            val updated = widget.updatedAt?.let { ageText(context, it) }.orEmpty()
-            views.setTextViewText(R.id.widget_updated, updated)
-            views.setViewVisibility(R.id.widget_updated, if (updated.isEmpty()) View.GONE else View.VISIBLE)
             return views
         }
 
-        private fun showStatus(views: RemoteViews, message: String) {
-            views.setTextViewText(R.id.widget_status, message)
-            views.setViewVisibility(R.id.widget_status, View.VISIBLE)
-            views.setTextViewText(R.id.widget_updated, "")
+        private fun showHeader(views: RemoteViews, context: Context, title: String, updatedAt: Long?, dot: Int, stale: Boolean) {
+            views.setTextViewText(R.id.widget_title, title)
+            views.setInt(R.id.widget_dot, "setColorFilter", dot)
+            val age = updatedAt?.let { ageText(context, it) }.orEmpty()
+            views.setTextViewText(R.id.widget_updated, age)
+            views.setTextColor(R.id.widget_updated, context.getColor(if (stale) R.color.widget_warn else R.color.widget_secondary))
+            views.setViewVisibility(R.id.widget_updated, if (age.isEmpty()) View.GONE else View.VISIBLE)
         }
 
-        private fun showHeadline(views: RemoteViews, context: Context, widget: SnapshotWidget) {
-            val headline = widget.headline
-            if (headline == null) {
-                showStatus(views, context.getString(R.string.widget_open_app))
-                return
+        private fun showState(views: RemoteViews, context: Context, kind: StateKind, size: LayoutSize) {
+            val (icon, circle, color, title, hint) = when (kind) {
+                StateKind.OFF -> StateStyle(R.drawable.collector_widget_ic_off, R.drawable.collector_widget_state_circle, R.color.widget_neutral, R.string.widget_off, R.string.widget_off_hint)
+                StateKind.ERROR -> StateStyle(R.drawable.collector_widget_ic_alert, R.drawable.collector_widget_state_circle_bad, R.color.widget_bad, R.string.widget_error, R.string.widget_error_hint)
+                StateKind.EMPTY -> StateStyle(R.drawable.collector_widget_ic_empty, R.drawable.collector_widget_state_circle, R.color.widget_neutral, R.string.widget_empty, R.string.widget_empty_hint)
+                StateKind.NONE -> StateStyle(R.drawable.collector_widget_ic_empty, R.drawable.collector_widget_state_circle, R.color.widget_neutral, R.string.widget_choose_collector, R.string.widget_open_app)
             }
+            views.setImageViewResource(R.id.widget_state_icon, icon)
+            views.setInt(R.id.widget_state_icon, "setBackgroundResource", circle)
+            views.setInt(R.id.widget_state_icon, "setColorFilter", context.getColor(color))
+            views.setTextViewText(R.id.widget_state_title, context.getString(title))
+            views.setTextViewText(R.id.widget_state_hint, context.getString(hint))
+            views.setViewVisibility(R.id.widget_state_hint, if (size == LayoutSize.SMALL) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_state, View.VISIBLE)
+        }
+
+        private data class StateStyle(val icon: Int, val circle: Int, val color: Int, val title: Int, val hint: Int)
+
+        private fun showHeadline(views: RemoteViews, context: Context, widget: SnapshotWidget, size: LayoutSize) {
+            val headline = widget.headline ?: return
+            val value = WidgetFormatting.value(headline.optString("value"), headline.optString("unit"))
             views.setTextViewText(R.id.widget_headline_label, headline.optString("label"))
-            views.setTextViewText(R.id.widget_headline_value, WidgetFormatting.value(headline.optString("value"), headline.optString("unit")))
-            views.setTextColor(R.id.widget_headline_value, context.getColor(R.color.widget_primary))
-            views.setViewVisibility(R.id.widget_headline, View.VISIBLE)
+            views.setTextViewText(R.id.widget_headline_value, value)
+            views.setTextViewTextSize(R.id.widget_headline_value, TypedValue.COMPLEX_UNIT_SP, WidgetFormatting.valueSize(size.valueSp, value))
             val delta = headline.optJSONObject("delta")
-            val deltaText = WidgetFormatting.delta(delta, withContext = true)
-            if (deltaText != null) {
-                views.setTextViewText(R.id.widget_headline_delta, deltaText)
-                views.setTextColor(R.id.widget_headline_delta, toneColor(context, delta))
-                views.setViewVisibility(R.id.widget_headline_delta, View.VISIBLE)
-            } else views.setViewVisibility(R.id.widget_headline_delta, View.GONE)
+            if (styleDelta(views, context, R.id.widget_headline_delta, delta, pill = true)) {
+                views.setViewVisibility(R.id.widget_headline_caption, if (size == LayoutSize.SMALL) View.GONE else View.VISIBLE)
+                views.setViewVisibility(R.id.widget_headline_delta_row, View.VISIBLE)
+            } else views.setViewVisibility(R.id.widget_headline_delta_row, View.GONE)
             if (widget.template == "spark" && widget.spark.size > 1) {
-                views.setImageViewBitmap(R.id.widget_chart, sparkline(context, widget.spark))
-                views.setContentDescription(R.id.widget_chart, context.getString(R.string.widget_sparkline_description))
+                views.setImageViewBitmap(R.id.widget_chart, sparkline(context, widget.spark, size))
                 views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
-            }
+            } else views.setViewVisibility(R.id.widget_chart, View.GONE)
+            views.setViewVisibility(R.id.widget_headline, View.VISIBLE)
         }
 
-        private fun showMetrics(views: RemoteViews, context: Context, tiles: List<JSONObject>) {
-            if (tiles.isEmpty()) {
-                showStatus(views, context.getString(R.string.widget_empty_action))
-                return
-            }
+        private fun showMetrics(views: RemoteViews, context: Context, tiles: List<JSONObject>, size: LayoutSize) {
+            val small = size == LayoutSize.SMALL
+            val visible = tiles.take(if (small) 2 else 4)
             val top = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
             val bottom = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
-            val values = tiles.take(4)
-            values.forEachIndexed { index, tile ->
-                val row = if (index < 2) top else bottom
-                val cell = RemoteViews(context.packageName, R.layout.collector_widget_metric)
+            visible.forEachIndexed { index, tile ->
+                val cell = RemoteViews(context.packageName, size.metricLayout)
                 cell.setTextViewText(R.id.widget_metric_label, tile.optString("label"))
                 cell.setTextViewText(R.id.widget_metric_value, WidgetFormatting.value(tile.optString("value"), tile.optString("unit")))
-                val delta = tile.optJSONObject("delta")
-                val deltaText = WidgetFormatting.delta(delta)
-                if (deltaText != null) {
-                    cell.setTextViewText(R.id.widget_metric_delta, deltaText)
-                    cell.setTextColor(R.id.widget_metric_delta, toneColor(context, delta))
-                    cell.setViewVisibility(R.id.widget_metric_delta, View.VISIBLE)
-                } else cell.setViewVisibility(R.id.widget_metric_delta, View.GONE)
-                row.addView(R.id.widget_metric_cells, cell)
+                styleDelta(cell, context, R.id.widget_metric_delta, tile.optJSONObject("delta"), pill = false)
+                (if (index < if (small) 1 else 2) top else bottom).addView(R.id.widget_metric_cells, cell)
             }
             views.addView(R.id.widget_metric_row_top, top)
-            views.addView(R.id.widget_metric_row_bottom, bottom)
+            if (visible.size > (if (small) 1 else 2)) views.addView(R.id.widget_metric_row_bottom, bottom)
+            else views.setViewVisibility(R.id.widget_metric_row_bottom, View.GONE)
             views.setViewVisibility(R.id.widget_metrics, View.VISIBLE)
         }
 
-        private fun showRows(views: RemoteViews, context: Context, rows: List<JSONObject>, limit: Int) {
-            rows.take(limit).forEach { row ->
+        private fun showRows(views: RemoteViews, context: Context, rows: List<JSONObject>, size: LayoutSize, ranked: Boolean) {
+            val small = size == LayoutSize.SMALL
+            rows.take(size.rows).forEachIndexed { index, row ->
                 val line = RemoteViews(context.packageName, R.layout.collector_widget_row)
+                if (index == 0) line.setViewVisibility(R.id.widget_row_divider, View.GONE)
                 line.setTextViewText(R.id.widget_row_title, row.optString("title"))
-                line.setTextViewText(R.id.widget_row_value, row.optString("value"))
-                val delta = row.optJSONObject("delta")
-                val deltaText = WidgetFormatting.delta(delta)
-                if (deltaText != null) {
-                    line.setTextViewText(R.id.widget_row_delta, deltaText)
-                    line.setTextColor(R.id.widget_row_delta, toneColor(context, delta))
-                    line.setViewVisibility(R.id.widget_row_delta, View.VISIBLE)
-                } else line.setViewVisibility(R.id.widget_row_delta, View.GONE)
+                if (ranked && !small) {
+                    line.setTextViewText(R.id.widget_row_rank, (index + 1).toString())
+                    line.setViewVisibility(R.id.widget_row_rank, View.VISIBLE)
+                }
+                val subtitle = row.optString("subtitle")
+                if (!small && subtitle.isNotBlank()) {
+                    line.setTextViewText(R.id.widget_row_subtitle, subtitle)
+                    line.setViewVisibility(R.id.widget_row_subtitle, View.VISIBLE)
+                }
+                val hasDelta = styleDelta(line, context, R.id.widget_row_delta, row.optJSONObject("delta"), pill = true)
+                val value = row.optString("value")
+                if (value.isBlank() || (small && hasDelta)) line.setViewVisibility(R.id.widget_row_value, View.GONE)
+                else line.setTextViewText(R.id.widget_row_value, value)
                 views.addView(R.id.widget_rows, line)
             }
-            if (rows.isEmpty()) showStatus(views, context.getString(R.string.widget_empty_action))
-            else views.setViewVisibility(R.id.widget_rows, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_rows, View.VISIBLE)
+        }
+
+        private fun styleDelta(views: RemoteViews, context: Context, id: Int, delta: JSONObject?, pill: Boolean): Boolean {
+            val text = WidgetFormatting.arrowDelta(delta)
+            if (text == null) {
+                views.setViewVisibility(id, View.GONE)
+                return false
+            }
+            views.setTextViewText(id, text)
+            views.setTextColor(id, toneColor(context, delta))
+            if (pill) views.setInt(id, "setBackgroundResource", pillBackground(delta))
+            views.setViewVisibility(id, View.VISIBLE)
+            return true
+        }
+
+        private fun pillBackground(delta: JSONObject?): Int = when (delta?.optString("tone")) {
+            "good" -> R.drawable.collector_widget_pill_good
+            "bad" -> R.drawable.collector_widget_pill_bad
+            else -> R.drawable.collector_widget_pill_neutral
         }
 
         private fun toneColor(context: Context, delta: JSONObject?): Int = when (delta?.optString("tone")) {
@@ -316,38 +375,57 @@ class CollectorWidgetProvider : AppWidgetProvider() {
         private fun ageText(context: Context, timestamp: Long): String {
             val seconds = (System.currentTimeMillis() / 1000 - timestamp).coerceAtLeast(0)
             return when {
-                seconds < 60 -> context.getString(R.string.widget_just_now)
+                seconds < 60 -> context.getString(R.string.widget_age_now)
                 seconds < 3600 -> context.getString(R.string.widget_age_minutes, seconds / 60)
                 seconds < 86400 -> context.getString(R.string.widget_age_hours, seconds / 3600)
                 else -> context.getString(R.string.widget_age_days, seconds / 86400)
             }
         }
 
-        private fun sparkline(context: Context, values: List<Double>): Bitmap {
-            val bitmap = Bitmap.createBitmap(400, 88, Bitmap.Config.ARGB_8888)
+        private fun sparkline(context: Context, values: List<Double>, size: LayoutSize): Bitmap {
+            val density = context.resources.displayMetrics.density
+            val bitmap = Bitmap.createBitmap(
+                (size.chartWidthDp * density).toInt().coerceAtLeast(2),
+                (size.chartHeightDp * density).toInt().coerceAtLeast(2),
+                Bitmap.Config.ARGB_8888,
+            )
+            val inset = 5f * density
+            val width = bitmap.width - inset * 2
+            val height = bitmap.height - inset * 2
             val low = values.minOrNull() ?: 0.0
             val span = (values.maxOrNull() ?: low) - low
-            val path = Path()
+            val line = Path()
             var endX = 0f
             var endY = 0f
             values.forEachIndexed { index, value ->
-                val x = index * (bitmap.width - 12f) / (values.size - 1) + 6f
-                val y = bitmap.height - 8f - if (span == 0.0) (bitmap.height - 16f) / 2 else ((value - low) / span * (bitmap.height - 16f)).toFloat()
-                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                val x = inset + index * width / (values.size - 1)
+                val y = inset + height - if (span == 0.0) height / 2 else ((value - low) / span * height).toFloat()
+                if (index == 0) line.moveTo(x, y) else line.lineTo(x, y)
                 endX = x
                 endY = y
             }
-            val canvas = Canvas(bitmap)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = context.getColor(R.color.widget_accent)
-                strokeWidth = 4f
-                style = Paint.Style.STROKE
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
+            val accent = context.getColor(R.color.widget_accent)
+            val area = Path(line).apply {
+                lineTo(endX, bitmap.height.toFloat())
+                lineTo(inset, bitmap.height.toFloat())
+                close()
             }
-            canvas.drawPath(path, paint)
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.shader = LinearGradient(0f, 0f, 0f, bitmap.height.toFloat(), (accent and 0x00FFFFFF) or 0x52000000, accent and 0x00FFFFFF, Shader.TileMode.CLAMP)
+            canvas.drawPath(area, paint)
+            paint.shader = null
+            paint.color = accent
+            paint.strokeWidth = 2f * density
+            paint.style = Paint.Style.STROKE
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeJoin = Paint.Join.ROUND
+            canvas.drawPath(line, paint)
             paint.style = Paint.Style.FILL
-            canvas.drawCircle(endX, endY, 6f, paint)
+            paint.color = (accent and 0x00FFFFFF) or 0x40000000
+            canvas.drawCircle(endX, endY, 5f * density, paint)
+            paint.color = accent
+            canvas.drawCircle(endX, endY, 3f * density, paint)
             return bitmap
         }
 
