@@ -369,11 +369,15 @@ impl Store {
         }))
     }
 
-    pub fn enabled_count(&self) -> Result<u32> {
-        self.conn()
-            .query_row("SELECT COUNT(*) FROM state WHERE enabled = 1", [], |row| {
-                row.get(0)
-            })
+    pub fn enabled_ids(&self) -> Result<Vec<String>> {
+        let conn = self.conn();
+        let mut statement = conn
+            .prepare("SELECT id FROM state WHERE enabled = 1")
+            .map_err(sql)?;
+        statement
+            .query_map([], |row| row.get(0))
+            .map_err(sql)?
+            .collect::<std::result::Result<_, _>>()
             .map_err(sql)
     }
 

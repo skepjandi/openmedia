@@ -44,7 +44,7 @@ use store::{RunInput, State};
 use crate::error::{Error, Result};
 
 /// Collectors a free profile may have switched on at once, and a Pro one.
-pub const FREE_ACTIVE_CAP: u32 = 3;
+pub const FREE_ACTIVE_CAP: u32 = 1;
 pub const PRO_ACTIVE_CAP: u32 = 25;
 
 pub fn now() -> i64 {
@@ -465,13 +465,26 @@ impl Collectors {
         let store = self.store();
         if enabled && !store.state(id)?.enabled {
             let cap = if pro { PRO_ACTIVE_CAP } else { FREE_ACTIVE_CAP };
-            if store.enabled_count()? >= cap {
+            if self.enabled_available(&store, pro)? >= cap {
+                let noun = if cap == 1 { "collector" } else { "collectors" };
                 return Err(Error::Collector(format!(
-                    "at most {cap} collectors can be switched on at once"
+                    "at most {cap} {noun} can be switched on at once"
                 )));
             }
         }
         store.set_enabled(id, enabled, at)
+    }
+
+    /// How many collectors the plan can use are switched on. A local collector left on by a
+    /// lapsed Pro plan does not run and cannot be switched off, so it must not use up the cap.
+    fn enabled_available(&self, store: &Store, pro: bool) -> Result<u32> {
+        let mut count = 0;
+        for id in store.enabled_ids()? {
+            if self.entry(&id)?.is_some_and(|entry| entry.available(pro)) {
+                count += 1;
+            }
+        }
+        Ok(count)
     }
 
     pub fn set_interval(&self, id: &str, minutes: u32, pro: bool, at: i64) -> Result<()> {
