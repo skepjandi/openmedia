@@ -72,6 +72,7 @@ import {
   snapToEdge,
   toolScrollRange,
   toolPlan,
+  toolLine,
   toolSlots,
   type DialItem,
   type DialSlot,
@@ -852,9 +853,6 @@ function FloatingButton() {
       ...(techDetectorOn
         ? [tool("techDetector", TECH_DETECTOR_SIZE, t("fab.techDetector"), <TechIcon />)]
         : []),
-      ...(collectorsOn
-        ? [tool("collectors", COLLECTORS_SIZE, t("fab.collectors"), <CollectorsIcon />)]
-        : []),
       ...(downloadsOn
         ? [
             tool(
@@ -895,8 +893,17 @@ function FloatingButton() {
   // One vertical line through the button. Top to bottom, the page buttons are below it and the
   // switches above (or the other way round, where there is more room above), as before.
   const plan = toolPlan(resting, viewport, insets);
-  const above = plan.pageBelow ? [...switchTools].reverse() : pageTop;
-  const below = plan.pageBelow ? pageTop : switchTools;
+  const collectorsTop: Entry[] = withoutHiddenTools(
+    collectorsOn
+      ? [tool("collectors", COLLECTORS_SIZE, t("fab.collectors"), <CollectorsIcon />)]
+      : [],
+    fanHidden,
+  );
+  const { above, below } = toolLine(plan, {
+    collectors: collectorsTop,
+    switches: switchTools,
+    page: pageTop,
+  });
   const lineItems = [...above, ...below];
   const scrollRange = toolScrollRange(
     resting,

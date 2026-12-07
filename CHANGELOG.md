@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(fab): the Collectors button sits at the top of the fan's tool column
+
+**Area:** `fix(fab)`
+
+**Change:** With the Collectors button switched on, it was the fifth button in the lower group of the vertical column. It is now the first button of the column when the main button is in the lower half of the screen. In the upper half, where there is little room above the button, it sits right above the button so it is never the first to scroll off. Hiding it in Settings still works.
+
 ### feat(collectors): the collector assistant lives in the command bar chat
 
 **Area:** `feat(collectors)`
