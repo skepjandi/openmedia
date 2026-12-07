@@ -58,6 +58,8 @@ pub(crate) struct Fake {
     pub down: Mutex<HashSet<String>>,
     pub turned_away: Mutex<HashMap<String, super::block::Block>>,
     pub clock: AtomicI64,
+    /// The `waitFor` of each rendered read, in order.
+    pub waits: Mutex<Vec<Option<String>>>,
 }
 
 impl Fake {
@@ -116,9 +118,10 @@ impl Runtime for Fake {
     fn render(
         &self,
         url: &Url,
-        _wait_for: Option<&str>,
+        wait_for: Option<&str>,
         _timeout_ms: u32,
     ) -> impl Future<Output = Result<Fetched>> + Send {
+        self.waits.lock().unwrap().push(wait_for.map(str::to_owned));
         let result = self.answer(url);
         async move { result }
     }
