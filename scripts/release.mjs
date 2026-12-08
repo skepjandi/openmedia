@@ -27,6 +27,7 @@ import {
   APP_GROUP,
   BUNDLE_ID,
   WIDGET_BUNDLE_ID,
+  findIosProfile,
   importCertificates,
   installIosProfile,
   resolveSigning,
@@ -421,10 +422,12 @@ function setup() {
   console.log(`release setup: signing folder ${signingDir(env)}`);
   const result = importCertificates(env);
   console.log(`  ${result.ok ? "ok" : "problem"}: ${result.message}`);
-  const signing = resolveSigning(env);
-  installIosProfiles(signing);
-  for (const profile of [signing.iosProfile, signing.iosWidgetProfile])
-    if (profile) console.log(`  ok: iOS profile "${profile.name}" installed for Xcode`);
+  for (const bundleId of [BUNDLE_ID, WIDGET_BUNDLE_ID]) {
+    const profile = findIosProfile(env, bundleId);
+    if (!profile) continue;
+    installIosProfile(profile);
+    console.log(`  ok: iOS profile "${profile.name}" installed for Xcode`);
+  }
   if (!env.KEYCHAIN_PASSWORD) {
     console.log(
       '  note: set KEYCHAIN_PASSWORD in .env to skip the keychain "Always Allow" prompt on the first build',

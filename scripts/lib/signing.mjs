@@ -132,7 +132,7 @@ export function installIosProfile(profile) {
 }
 
 /** The newest iOS App Store profile for `bundleId` that carries the widget App Group. */
-function findIosProfile(env, bundleId) {
+export function findIosProfile(env, bundleId) {
   return findProfiles(env, "ios", bundleId).find((p) => p.appGroups.includes(APP_GROUP));
 }
 
