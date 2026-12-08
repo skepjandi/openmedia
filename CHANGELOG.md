@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(release): give the widget extension the Apple team before the iOS archive
+
+**Area:** `fix(release)`
+
+**Change:** `yarn release ios` failed at the archive with `Signing for "OpenMediaWidgets" requires a development team`: Tauri writes the team into the app target only. The release CLI now writes it into the widget target's build settings first. The export step still needs an App Store profile for `surf.openmedia.widgets` (with the App Group) and is not covered by this change.
+
 ### feat(feedback): request and report buttons answer a tap
 
 **Area:** `feat(feedback)`

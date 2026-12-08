@@ -60,6 +60,25 @@ const isPlatform = (a) => PLATFORMS.includes(a) || DESKTOP_PLATFORMS.includes(a)
 const wanted = rest.filter(isPlatform);
 const platforms = wanted.length ? wanted : PLATFORMS;
 
+// Tauri writes the Apple team into the app target only; the widget extension needs it too or
+// xcodebuild refuses to sign it.
+const WIDGET_BUNDLE_ID = "surf.openmedia.widgets";
+function setWidgetTeam(team) {
+  const pbxproj = path.join(root, "src-tauri/gen/apple/openmedia.xcodeproj/project.pbxproj");
+  const source = fs.readFileSync(pbxproj, "utf8");
+  const pattern = new RegExp(
+    `(\\t+)PRODUCT_BUNDLE_IDENTIFIER = ${WIDGET_BUNDLE_ID.replaceAll(".", "\\.")};\\n(?:\\t+DEVELOPMENT_TEAM = [^\\n]*;\\n)?`,
+    "g",
+  );
+  const patched = source.replace(
+    pattern,
+    (_match, indent) =>
+      `${indent}PRODUCT_BUNDLE_IDENTIFIER = ${WIDGET_BUNDLE_ID};\n${indent}DEVELOPMENT_TEAM = "${team}";\n`,
+  );
+  if (patched === source) return;
+  fs.writeFileSync(pbxproj, patched);
+}
+
 const fail = (message) => {
   console.error(`release: ${message}`);
   process.exit(1);
@@ -455,6 +474,7 @@ function build(targets, { buildNumber }) {
       if (profile.file) installIosProfile(profile);
       const archive = path.join(root, "src-tauri/gen/apple/build/openmedia_iOS.xcarchive");
       fs.rmSync(archive, { recursive: true, force: true });
+      setWidgetTeam(team);
       run("yarn", ["tauri", "ios", "build", "--ci", "--target", "aarch64", "--archive-only"], {
         env: { APPLE_DEVELOPMENT_TEAM: team },
       });
