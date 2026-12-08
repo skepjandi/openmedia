@@ -1397,6 +1397,20 @@ export const el: Messages = {
   "collectors.widget.size.large": "Μεγάλο",
   "collectors.proposal.readsLine": "Διαβάζει από {hosts}",
   "collectors.assistant.steps": "Βήματα δημιουργίας",
+  "collectors.data.title": "Ρωτήστε για {name}",
+  "collectors.data.placeholder": "Ρωτήστε για αυτά τα δεδομένα",
+  "collectors.data.intro":
+    "Ρωτήστε για τα δεδομένα αυτού του πίνακα. Για να απαντήσει, στον πάροχο AI σας στέλνονται μόνο οι γραμμές που χρειάζεται κάθε ερώτηση· τα πεδία που σημειώνονται ως ευαίσθητα δεν στέλνονται ποτέ.",
+  "collectors.data.exampleSummary": "Συνόψισε τι υπάρχει εδώ",
+  "collectors.data.exampleChanges": "Τι άλλαξε περισσότερο αυτή την εβδομάδα;",
+  "collectors.data.exampleNew": "Τι νέο υπάρχει από την τελευταία εκτέλεση;",
+  "collectors.data.working": "Ανάγνωση των δεδομένων σας…",
+  "collectors.data.steps": "Τι διαβάστηκε",
+  "collectors.data.sessionNotice":
+    "Τα δεδομένα αυτού του πίνακα διαβάστηκαν με τη συνδεδεμένη σας συνεδρία, άρα μπορεί να είναι ιδιωτικά. Να επιτραπεί η αποστολή τους στον πάροχο AI σας για την απάντηση ερωτήσεων;",
+  "collectors.data.sessionAllow": "Να επιτραπεί για αυτή τη συνομιλία",
+  "collectors.data.sessionNeeded":
+    "Πρώτα επιτρέψτε την αποστολή των δεδομένων αυτού του πίνακα, στην κάρτα παραπάνω.",
   "collectors.customInterval": "Προσαρμοσμένο…",
   "collectors.noChange": "Καμία αλλαγή",
   "collectors.library.origin.official": "Επίσημο",

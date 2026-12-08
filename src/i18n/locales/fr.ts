@@ -1400,6 +1400,20 @@ export const fr: Messages = {
   "collectors.widget.size.large": "Grand",
   "collectors.proposal.readsLine": "Lit {hosts}",
   "collectors.assistant.steps": "Étapes de création",
+  "collectors.data.title": "Poser une question sur {name}",
+  "collectors.data.placeholder": "Poser une question sur ces données",
+  "collectors.data.intro":
+    "Posez des questions sur les données de ce tableau de bord. Pour répondre, seules les lignes dont chaque question a besoin sont envoyées à votre fournisseur d'IA ; les champs marqués comme sensibles ne sont jamais envoyés.",
+  "collectors.data.exampleSummary": "Résume ce qui s'y trouve",
+  "collectors.data.exampleChanges": "Qu'est-ce qui a le plus changé cette semaine ?",
+  "collectors.data.exampleNew": "Quoi de neuf depuis la dernière exécution ?",
+  "collectors.data.working": "Lecture de vos données…",
+  "collectors.data.steps": "Ce qui a été lu",
+  "collectors.data.sessionNotice":
+    "Les données de ce tableau de bord ont été lues avec votre session connectée ; elles peuvent donc être privées. Autoriser leur envoi à votre fournisseur d'IA pour répondre aux questions ?",
+  "collectors.data.sessionAllow": "Autoriser pour ce chat",
+  "collectors.data.sessionNeeded":
+    "Autorisez d'abord l'envoi des données de ce tableau de bord, dans la carte ci-dessus.",
   "collectors.customInterval": "Personnalisé…",
   "collectors.noChange": "Aucun changement",
   "collectors.library.origin.official": "Officiel",

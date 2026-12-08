@@ -37,6 +37,7 @@ OpenMedia is a Tauri v2 app for browsing websites in native web views and custom
 | [Script Policy](./script-policy.md) | The `script` rule contract: the trust tiers, the default-deny subset of JavaScript that shared and imported recipes may run (bundled recipes are reviewed instead), finding codes, conformance vectors |
 | [Collectors](./collectors.md) | Scheduled on-device data scrapers: the format, the store, dashboards, phone widgets, the assistant contract and the shell contract |
 | [Collector Playbook](./collector-playbook.md) | What the in-built assistant knows about writing collectors: grammar by example, site inspection, dashboard and widget design |
+| [Data Playbook](./data-playbook.md) | What the in-built assistant knows about answering questions on collected data: what is stored, which skill answers which question, how to phrase answers, safety |
 | [Development Guide](./development-guide.md) | Toolchain, commands, and conventions |
 | [VM Testing](./vm-testing.md) | Driving the macOS desktop build in a Tart virtual machine without touching the host desktop: boot, input, accessibility tree, limits |
 | [Updates](./updates.md) | Desktop self-update for the Windows and Linux builds, published by `yarn updater` or GitHub Actions |

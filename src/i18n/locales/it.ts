@@ -1383,6 +1383,20 @@ export const it: Messages = {
   "collectors.widget.size.large": "Grande",
   "collectors.proposal.readsLine": "Legge {hosts}",
   "collectors.assistant.steps": "Passaggi di creazione",
+  "collectors.data.title": "Chiedi di {name}",
+  "collectors.data.placeholder": "Chiedi di questi dati",
+  "collectors.data.intro":
+    "Fai domande sui dati di questa dashboard. Per rispondere, al tuo fornitore di IA vengono inviate solo le righe che servono a ogni domanda; i campi contrassegnati come sensibili non vengono mai inviati.",
+  "collectors.data.exampleSummary": "Riassumi cosa c'è qui",
+  "collectors.data.exampleChanges": "Cosa è cambiato di più questa settimana?",
+  "collectors.data.exampleNew": "Cosa c'è di nuovo dall'ultima esecuzione?",
+  "collectors.data.working": "Lettura dei tuoi dati…",
+  "collectors.data.steps": "Cosa è stato letto",
+  "collectors.data.sessionNotice":
+    "I dati di questa dashboard sono stati letti con la tua sessione di accesso, quindi potrebbero essere privati. Consentire l'invio al tuo fornitore di IA per rispondere alle domande?",
+  "collectors.data.sessionAllow": "Consenti per questa chat",
+  "collectors.data.sessionNeeded":
+    "Consenti prima l'invio dei dati di questa dashboard, nella scheda qui sopra.",
   "collectors.customInterval": "Personalizzato…",
   "collectors.noChange": "Nessuna modifica",
   "collectors.library.origin.official": "Ufficiale",

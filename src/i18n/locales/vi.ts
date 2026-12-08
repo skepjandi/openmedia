@@ -1358,6 +1358,20 @@ export const vi: Messages = {
   "collectors.widget.size.large": "Lớn",
   "collectors.proposal.readsLine": "Đọc {hosts}",
   "collectors.assistant.steps": "Các bước tạo",
+  "collectors.data.title": "Hỏi về {name}",
+  "collectors.data.placeholder": "Hỏi về dữ liệu này",
+  "collectors.data.intro":
+    "Hãy hỏi về dữ liệu trên bảng điều khiển này. Để trả lời, chỉ những hàng mà mỗi câu hỏi cần mới được gửi đến nhà cung cấp AI của bạn; các trường được đánh dấu nhạy cảm sẽ không bao giờ được gửi.",
+  "collectors.data.exampleSummary": "Tóm tắt những gì có ở đây",
+  "collectors.data.exampleChanges": "Tuần này có gì thay đổi nhiều nhất?",
+  "collectors.data.exampleNew": "Có gì mới kể từ lần chạy gần nhất?",
+  "collectors.data.working": "Đang đọc dữ liệu của bạn…",
+  "collectors.data.steps": "Những gì đã đọc",
+  "collectors.data.sessionNotice":
+    "Dữ liệu của bảng điều khiển này được đọc bằng phiên đăng nhập của bạn nên có thể là riêng tư. Cho phép gửi đến nhà cung cấp AI của bạn để trả lời câu hỏi?",
+  "collectors.data.sessionAllow": "Cho phép trong cuộc trò chuyện này",
+  "collectors.data.sessionNeeded":
+    "Trước tiên hãy cho phép gửi dữ liệu của bảng điều khiển này trong thẻ ở trên.",
   "collectors.customInterval": "Tùy chỉnh…",
   "collectors.noChange": "Không thay đổi",
   "collectors.library.origin.official": "Chính thức",

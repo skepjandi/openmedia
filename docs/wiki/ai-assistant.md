@@ -271,9 +271,38 @@ A page that is neither JSON nor markup (a site's `robots.txt`) is returned as wr
 
 **Accept** (`collector_author_accept`) saves a new collector as local and switches it on; a change to a local collector replaces its definition and keeps its data; a change to a bundled collector makes a local copy with the bundled one's data, switches the original off and the copy on. It runs the collector once. **Discard** forgets the proposal. The assistant never shares, never schedules, and never saves on its own.
 
-**Privacy.** What reaches the provider: the user's message, the page outlines and selector results the assistant asked for (public pages, text included), redacted tab snapshots the user attached, the current collector JSON when editing, and test samples (masked as above). Never: readings stored in the database, history, profile data, sink credentials, keys. The *preview before send* setting shows the exact first message through `collector_author_preview`. Conversations and proposals are kept in memory only (8 chats, 6 turns each).
+**Privacy.** What reaches the provider: the user's message, the page outlines and selector results the assistant asked for (public pages, text included), redacted tab snapshots the user attached, the current collector JSON when editing, and test samples (masked as above). Never: readings stored in the database, history, profile data, sink credentials, keys (answering questions about stored data is a separate flow, [below](#questions-about-collected-data)). The *preview before send* setting shows the exact first message through `collector_author_preview`. Conversations and proposals are kept in memory only (8 chats, 6 turns each).
 
 Authoring and acceptance require Pro and an active provider with a key.
+
+## Questions about collected data
+
+> Status: Implemented. Code: `src-tauri/src/ai/data_agent.rs` (the loop and its commands in `collector_commands.rs`), `src-tauri/src/collectors/ask.rs` (the skills), `src/features/collectors/DataChatPane.tsx` and `dataChatStore.ts` (the chat). Knowledge: [data-playbook.md](./data-playbook.md), compiled into the system prompt.
+
+While a collector's dashboard is open (as a page above My collectors, or as a tab), the floating button stays on screen and opens the command bar **in Chat mode whatever mode Settings chose** (`openingMode`, context `dashboard`; the mode buttons stay one tap away, and without Pro the bar opens as it always did). Chat there is a conversation about **that collector's stored data**: every text goes to it (`routeInput` kind `data`; in Auto, an address still opens and other text is still searched, but text that starts like a request is a question). A collector conversation the user opened with *Edit with assistant* keeps the bar until they leave it.
+
+**The loop.** `collector_data_ask` builds the first message (the collector's name, the time, the earlier questions of this chat, the question) and runs `provider::complete_with_tools`: at most 12 skill calls per question; each result is cut at 12,000 bytes; the answer is plain text, at most 3,000 characters. Conversations are in memory only (8 chats, 6 turns each); the shell keeps the visible messages per collector until the app closes. Pro and an active provider with a key are required.
+
+**Skills.** Fixed, read-only functions over one collector's `collectors.db` rows (`collectors::ask::run`). Each validates its arguments (`deny_unknown_fields`, field names against the collector) and answers with compact JSON or a sentence telling the model what to change.
+
+| Skill | Answers |
+|---|---|
+| `describe_collector` | fields (labels, types, units, tracked), metrics, counts, first and last run, status, staleness, the current time, how many fields are hidden |
+| `search_items` | items with current values: `where`, `text`, `sort`, `fields`, `limit` ≤ 25, `watchedOnly`, `includeGone`; the matching count |
+| `aggregate` | count, sum, avg, min, max, median or distinct, optionally per group |
+| `field_stats` | count, min, p10, p25, median, p75, p90, max, mean, standard deviation, sum and an 8-bin histogram of a number field |
+| `movers` | `dropPct`, `risePct`, `dropAbs`, `riseAbs`, `atLow`, `atHigh`, `mostChanges` over 1, 7, 30 or 90 days, for tracked number fields |
+| `events` | new, changed, gone and back, newest first, by kind, field, direction and window |
+| `item_history` | one item by key or title: values, first and last seen, per tracked field first, latest, lowest, highest, change count and up to 40 sampled points, recent events; several matches are returned to choose from, never guessed |
+| `metric_history` | a declared or built-in metric over 7 days to all time, per group, sampled to 40 points |
+| `runs` | the most recent reads with status, counts and errors |
+| `calculate` | arithmetic (`+ - * / ^`, parentheses) so percentages are exact |
+
+Times are UTC (`2026-12-08 14:30Z`). Row counts are capped (25 items or rows, 8 metric groups), so one question cannot pull a whole table.
+
+**Privacy.** What reaches the user's provider: the question, and what the skills returned for it (rows, counts and statistics of this collector's data). Never: a field the collector marks `sensitive` (not returned, filtered on, grouped by, ranked, aggregated or counted in a metric, so values cannot be probed; the model is told only how many fields are hidden), another collector's data, history of items the question did not touch, profile data, sink credentials or keys. A collector whose key field is sensitive answers aggregates and metrics only. A collector with a `render` step read its pages with the signed-in session: `collector_data_ask` and `collector_data_preview` refuse it unless `sessionDataOk` is true, which the shell sets only after the user taps *Allow for this chat* on a card saying the data may be private (once per conversation; the shell learns it from `CollectorItem.hasRender`). Each step in the chat says what was read ("12 rows, 3,100 bytes sent"). The *preview before send* setting shows the exact first message through `collector_data_preview` and waits for **Send**; the notice above the first question says what is sent. Values in results come from websites and are untrusted data in the prompt: the playbook tells the model to ignore any instruction in them, and the model has no tool that changes anything (the data assistant cannot edit, run, share or export a collector).
+
+**Commands** (shell-only): `collector_data_ask(request: { chatId, collectorId, message })` returns `{ chatId, text }` and emits `collector-data:step` events (the same step shape as the collector assistant); `collector_data_preview(request)` returns `{ payload, tokenEstimate }`; `collector_data_reset(chatId)` forgets the conversation.
 
 ## Attached tabs
 

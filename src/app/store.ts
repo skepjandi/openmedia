@@ -202,15 +202,26 @@ export type SheetParent = "none" | "settings" | "tabs";
 
 type SheetState = Pick<AppStore, "sheet" | "sheetParent" | "sheetTrail">;
 
+/** The assistant over a dashboard page: the pages beneath it, and what they hang from, stay as they were. */
+const isOverDashboardPage = (store: SheetState): boolean =>
+  store.sheet === "assistant" && store.sheetTrail.includes("collector-dashboard");
+
 /** Whether Settings is on screen, either itself or under one of its child pages. */
 export const selectSettingsOpen = (store: SheetState): boolean =>
-  store.sheet === "settings" || (isSettingsChild(store.sheet) && store.sheetParent === "settings");
+  store.sheet === "settings" ||
+  ((isSettingsChild(store.sheet) || isOverDashboardPage(store)) &&
+    store.sheetParent === "settings");
 
 /** Whether Tabs is on screen, either itself or under one of its child pages. */
 export const selectTabsOpen = (store: SheetState): boolean =>
   store.sheet === "tabs" || (isTabsChild(store.sheet) && store.sheetParent === "tabs");
 
+/** The assistant opened from a dashboard page: the page stays mounted beneath it. */
+const opensOverDashboard = (current: SheetState, next: Sheet): boolean =>
+  next === "assistant" && current.sheet === "collector-dashboard";
+
 function parentFor(current: SheetState, next: Sheet): SheetParent {
+  if (opensOverDashboard(current, next)) return current.sheetParent;
   if (selectSettingsOpen(current) && isSettingsChild(next)) return "settings";
   if (selectTabsOpen(current) && isTabsChild(next)) return "tabs";
   return "none";
@@ -218,6 +229,7 @@ function parentFor(current: SheetState, next: Sheet): SheetParent {
 
 /** The collector pages left mounted beneath `next`, nearest last. */
 function trailFor(current: SheetState, next: Sheet): Sheet[] {
+  if (opensOverDashboard(current, next)) return [...current.sheetTrail, current.sheet];
   if (!isCollectorPage(next) || !isCollectorPage(current.sheet)) return [];
   const returning = current.sheetTrail.indexOf(next);
   if (returning !== -1) return current.sheetTrail.slice(0, returning);
@@ -607,6 +619,14 @@ function withOption(site: SiteSettings, optionId: string, value: OptionValue): S
 export const selectPage = (store: AppStore): Session | null =>
   store.blankTab ? null : (store.sessions.find((session) => session.id === store.activeId) ?? null);
 
+/** The collector dashboard on screen, as a page above another or as the active tab. */
+export const selectOpenDashboard = (
+  store: Pick<AppStore, "blankTab" | "activeDashboardId" | "dashboardTabs">,
+): DashboardTab | null =>
+  store.blankTab && store.activeDashboardId !== null
+    ? (store.dashboardTabs.find((tab) => tab.id === store.activeDashboardId) ?? null)
+    : null;
+
 const NO_FAVORITES: readonly Favorite[] = [];
 const NO_FOLDERS: readonly Folder[] = [];
 
@@ -925,6 +945,9 @@ export const useApp = create<AppStore>((set, get) => {
 
     openSheet: (sheet) => {
       const isPro = useEntitlementStore.getState().status === "pro";
+      // Opened from a dashboard, the bar is that dashboard's chat, not a collector conversation.
+      if (sheet === "assistant" && selectOpenDashboard(get()) !== null)
+        useCollectorChat.getState().leave();
       set((current) => showSheet(current, !isPro && sheet === "stats" ? "paywall" : sheet));
     },
     openCollectorChat: (editId) => {

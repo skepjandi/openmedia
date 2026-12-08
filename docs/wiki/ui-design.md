@@ -134,6 +134,8 @@ The floating button opens the assistant, which is a chat (`features/ai/ChatPane.
 one-shot form. The bar shows the site and recipe the chat is about, the turns so far, and the
 request in flight.
 
+**On a collector's dashboard** the floating button stays on screen, above the dashboard whether it is a page (`DashboardLayer asPage`, above My collectors) or the active tab: `Fab.tsx` keeps the button for the `collector-dashboard` sheet and lifts the button and its dial above the page's layer (z-index 55; the command bar sits at 60 over a dashboard page, 40 elsewhere). Tapping it opens the bar over the dashboard, which stays mounted beneath it (`sheetTrail`), and the bar opens in Chat whatever mode Settings chose. There Chat is a conversation about that collector's stored data (`features/collectors/DataChatPane.tsx`): an introduction that says what is sent to the provider, three example questions, the turns, the steps of what was read, and the *preview before send* card when that setting is on. [Questions about collected data](./ai-assistant.md#questions-about-collected-data) has the flow.
+
 - **Turns.** What the user asked sits on their side of the chat, what the assistant answered on
   its own. Between them, the steps of the request: reading the page, asking the provider, checking
   the answer, previewing the rules, counting what matched, and asking again when something did

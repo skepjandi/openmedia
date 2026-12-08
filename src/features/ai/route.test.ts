@@ -28,6 +28,7 @@ const context = (overrides: Partial<RouteContext> = {}): RouteContext => ({
   mode: "auto",
   searchEngine: "duckDuckGo",
   collector: false,
+  dashboard: false,
   ...overrides,
 });
 
@@ -240,16 +241,72 @@ describe("routeInput", () => {
 
   describe("maxRequestLength", () => {
     it("allows long text only for a collector request", () => {
-      const chat = { mode: "chat", collector: false } as const;
+      const chat = { mode: "chat", collector: false, dashboard: false } as const;
       expect(maxRequestLength("hide stories", chat)).toBe(MAX_REQUEST_LENGTH);
       expect(maxRequestLength("track prices", chat)).toBe(MAX_COLLECTOR_REQUEST_LENGTH);
-      expect(maxRequestLength("track prices", { mode: "auto", collector: false })).toBe(
-        MAX_REQUEST_LENGTH,
-      );
-      expect(maxRequestLength("", { mode: "link", collector: true })).toBe(
+      expect(
+        maxRequestLength("track prices", { mode: "auto", collector: false, dashboard: false }),
+      ).toBe(MAX_REQUEST_LENGTH);
+      expect(maxRequestLength("", { mode: "link", collector: true, dashboard: false })).toBe(
         MAX_COLLECTOR_REQUEST_LENGTH,
       );
       expect(maxRequestLength("combine tracked collectors", chat)).toBe(MAX_REQUEST_LENGTH);
+    });
+
+    it("keeps a dashboard question short even when it mentions collectors", () => {
+      const asked = { mode: "chat", collector: false, dashboard: true } as const;
+      expect(maxRequestLength("which collector run failed", asked)).toBe(MAX_REQUEST_LENGTH);
+    });
+  });
+
+  describe("on a collector's dashboard", () => {
+    const onDashboard = (overrides: Partial<RouteContext> = {}) =>
+      context({ dashboard: true, pageUrl: null, ...overrides });
+
+    it("sends every Chat text to the dashboard's data, with no page needed", () => {
+      for (const text of ["what got cheaper?", "track prices", "combine these", "example.com"]) {
+        expect(routeInput(text, onDashboard({ mode: "chat" }))).toEqual({
+          kind: "data",
+          request: text,
+        });
+      }
+    });
+
+    it("treats a request-like text in Auto as a question, but still opens addresses and searches", () => {
+      expect(routeInput("show me the biggest drops", onDashboard())).toEqual({
+        kind: "data",
+        request: "show me the biggest drops",
+      });
+      expect(routeInput("example.com", onDashboard())).toEqual({
+        kind: "address",
+        url: "https://example.com/",
+      });
+      expect(routeInput("cheap flights", onDashboard())).toEqual({
+        kind: "search",
+        url: searchUrl("cheap flights", "duckDuckGo"),
+      });
+    });
+
+    it("asks for Pro first, then for a provider", () => {
+      expect(routeInput("what changed?", onDashboard({ mode: "chat", pro: false }))).toEqual({
+        kind: "paywall",
+      });
+      expect(routeInput("what changed?", onDashboard({ mode: "chat", ai: null }))).toEqual({
+        kind: "blocked",
+        reason: "noProvider",
+      });
+    });
+
+    it("cuts a long question at the request limit", () => {
+      const route = routeInput("a".repeat(MAX_REQUEST_LENGTH + 50), onDashboard({ mode: "chat" }));
+      expect(route).toEqual({ kind: "data", request: "a".repeat(MAX_REQUEST_LENGTH) });
+    });
+
+    it("leaves an open collector conversation in charge", () => {
+      expect(routeInput("make it hourly", onDashboard({ mode: "chat", collector: true }))).toEqual({
+        kind: "collector",
+        request: "make it hourly",
+      });
     });
   });
 });
@@ -257,19 +314,31 @@ describe("routeInput", () => {
 describe("openingMode", () => {
   it("opens in the mode the user chose", () => {
     for (const mode of ["auto", "link", "search"] as const) {
-      expect(openingMode(mode, { pro: false, siteHasChat: false })).toBe(mode);
+      expect(openingMode(mode, { pro: false, siteHasChat: false, dashboard: false })).toBe(mode);
     }
-    expect(openingMode("chat", { pro: true, siteHasChat: false })).toBe("chat");
+    expect(openingMode("chat", { pro: true, siteHasChat: false, dashboard: false })).toBe("chat");
   });
 
   it("opens in Auto when Chat was chosen and Pro is off", () => {
-    expect(openingMode("chat", { pro: false, siteHasChat: false })).toBe("auto");
-    expect(openingMode("chat", { pro: false, siteHasChat: true })).toBe("auto");
+    expect(openingMode("chat", { pro: false, siteHasChat: false, dashboard: false })).toBe("auto");
+    expect(openingMode("chat", { pro: false, siteHasChat: true, dashboard: false })).toBe("auto");
   });
 
   it("continues a site's chat only from Auto", () => {
-    expect(openingMode("auto", { pro: true, siteHasChat: true })).toBe("chat");
-    expect(openingMode("link", { pro: true, siteHasChat: true })).toBe("link");
-    expect(openingMode("search", { pro: true, siteHasChat: true })).toBe("search");
+    expect(openingMode("auto", { pro: true, siteHasChat: true, dashboard: false })).toBe("chat");
+    expect(openingMode("link", { pro: true, siteHasChat: true, dashboard: false })).toBe("link");
+    expect(openingMode("search", { pro: true, siteHasChat: true, dashboard: false })).toBe(
+      "search",
+    );
+  });
+
+  it("opens in Chat on a collector's dashboard whatever was chosen, when Pro is on", () => {
+    for (const mode of ["auto", "link", "search", "chat"] as const) {
+      expect(openingMode(mode, { pro: true, siteHasChat: false, dashboard: true })).toBe("chat");
+    }
+    expect(openingMode("search", { pro: false, siteHasChat: false, dashboard: true })).toBe(
+      "search",
+    );
+    expect(openingMode("chat", { pro: false, siteHasChat: false, dashboard: true })).toBe("auto");
   });
 });

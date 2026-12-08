@@ -263,7 +263,7 @@ pub fn tool_definitions() -> Vec<ToolDefinition> {
     ]
 }
 
-fn clean(text: &str, max: usize) -> String {
+pub(super) fn clean(text: &str, max: usize) -> String {
     text.chars()
         .filter(|char| !char.is_control() || *char == '\n')
         .take(max)

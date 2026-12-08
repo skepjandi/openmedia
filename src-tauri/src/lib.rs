@@ -111,6 +111,7 @@ pub fn run() {
             app.manage(usage);
             app.manage(ai::agent::Agent::default());
             app.manage(ai::collector_agent::Authoring::default());
+            app.manage(ai::data_agent::DataChats::default());
             app.manage(ai::tabs::Grants::default());
             let app_handle = app.handle().clone();
             tauri::Listener::listen(app, "siteview:closed", move |event| {
@@ -309,6 +310,9 @@ pub fn run() {
             ai::collector_commands::collector_author_discard,
             ai::collector_commands::collector_author_reset,
             ai::collector_commands::collector_author_preview,
+            ai::collector_commands::collector_data_ask,
+            ai::collector_commands::collector_data_preview,
+            ai::collector_commands::collector_data_reset,
             commands::ai_send,
             commands::ai_accept,
             commands::collector_tabs_list,

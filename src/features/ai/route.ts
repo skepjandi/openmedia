@@ -16,6 +16,7 @@ export type Route =
   | { kind: "request"; request: string }
   | { kind: "hub"; request: string }
   | { kind: "collector"; request: string }
+  | { kind: "data"; request: string }
   | { kind: "notLink" }
   | { kind: "paywall" }
   | { kind: "blocked"; reason: "noProvider" | "noPage" };
@@ -32,16 +33,20 @@ export interface RouteContext {
   searchEngine: SearchEngine;
   /** A collector conversation is open in the bar: everything typed goes to it. */
   collector: boolean;
+  /** A collector's dashboard is on screen: questions go to the chat about its data. */
+  dashboard: boolean;
 }
 
 /**
  * The mode the bar opens in: the one the user chose in Settings. Chat is the assistant, so
- * without Pro it opens in Auto. In Auto, a site that already has a chat opens as that chat.
+ * without Pro it opens in Auto. In Auto, a site that already has a chat opens as that chat. On a
+ * collector's dashboard it opens as Chat, which there is about the dashboard's data.
  */
 export function openingMode(
   preferred: InputMode,
-  context: { pro: boolean; siteHasChat: boolean },
+  context: { pro: boolean; siteHasChat: boolean; dashboard: boolean },
 ): InputMode {
+  if (context.dashboard && context.pro) return "chat";
   if (preferred === "chat") return context.pro ? "chat" : "auto";
   if (preferred === "auto" && context.siteHasChat) return "chat";
   return preferred;
@@ -73,8 +78,12 @@ const isCollectorText = (text: string): boolean =>
   !HUB_REQUEST.test(text) && COLLECTOR_REQUEST.test(text);
 
 /** How much the bar accepts for this text: collector requests are the only long ones. */
-export function maxRequestLength(text: string, context: { mode: InputMode; collector: boolean }) {
-  const collector = context.collector || (context.mode === "chat" && isCollectorText(text));
+export function maxRequestLength(
+  text: string,
+  context: { mode: InputMode; collector: boolean; dashboard: boolean },
+) {
+  const collector =
+    context.collector || (context.mode === "chat" && !context.dashboard && isCollectorText(text));
   return collector ? MAX_COLLECTOR_REQUEST_LENGTH : MAX_REQUEST_LENGTH;
 }
 
@@ -100,16 +109,24 @@ function collectorRoute(text: string, context: RouteContext): Route {
   return { kind: "collector", request: text.slice(0, MAX_COLLECTOR_REQUEST_LENGTH) };
 }
 
+/** A question about a dashboard's data has no page dependency: it reads what the collector kept. */
+function dataRoute(text: string, context: RouteContext): Route {
+  if (!context.pro) return { kind: "paywall" };
+  if (!providerReady(context.ai)) return { kind: "blocked", reason: "noProvider" };
+  return { kind: "data", request: text.slice(0, MAX_REQUEST_LENGTH) };
+}
+
 /**
  * Decides what the typed text does. Links and searches are free; only the assistant is Pro.
  *
  * - `link`: opens the text as an address, or says it is not one.
  * - `search`: searches the web for the text.
  * - `chat`: hub or combination requests use the hub builder, requests to read data from a site use
- *   the collector assistant; other text is a page-scoped request.
+ *   the collector assistant; other text is a page-scoped request. On a collector's dashboard all of
+ *   it is a question about that dashboard's data.
  * - While a collector conversation is open (`context.collector`), all text goes to it.
  * - `auto`: an address opens, text that starts like a change request goes to the assistant,
- *   anything else is searched.
+ *   anything else is searched. On a dashboard that text is a question about its data.
  */
 export function routeInput(text: string, context: RouteContext): Route {
   const trimmed = text.trim();
@@ -122,13 +139,16 @@ export function routeInput(text: string, context: RouteContext): Route {
     case "search":
       return { kind: "search", url: searchUrl(trimmed, context.searchEngine) };
     case "chat":
+      if (context.dashboard) return dataRoute(trimmed, context);
       if (HUB_REQUEST.test(trimmed)) return hubRoute(trimmed, context);
       return isCollectorText(trimmed)
         ? collectorRoute(trimmed, context)
         : assistantRoute(trimmed, context);
     case "auto":
       if (url) return { kind: "address", url };
-      if (REQUEST_START.test(trimmed)) return assistantRoute(trimmed, context);
+      if (REQUEST_START.test(trimmed)) {
+        return context.dashboard ? dataRoute(trimmed, context) : assistantRoute(trimmed, context);
+      }
       return { kind: "search", url: searchUrl(trimmed, context.searchEngine) };
   }
 }

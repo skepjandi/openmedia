@@ -5,6 +5,7 @@ pub mod chats;
 pub mod collector_agent;
 pub mod collector_commands;
 pub mod connection;
+pub mod data_agent;
 pub mod hub;
 pub mod inspect;
 pub mod openai;

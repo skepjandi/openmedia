@@ -325,6 +325,18 @@ export interface AuthorReply {
   text: string;
   proposal: Proposal | null;
 }
+/** A question about the data one collector has gathered. */
+export interface DataRequest {
+  chatId: string;
+  collectorId: string;
+  message: string;
+  /** Data the collector read with the signed-in session may be sent to the provider. */
+  sessionDataOk: boolean;
+}
+export interface DataReply {
+  chatId: string;
+  text: string;
+}
 export interface ShareStart {
   id: string;
 }

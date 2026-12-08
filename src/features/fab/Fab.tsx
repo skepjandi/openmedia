@@ -1138,7 +1138,9 @@ function FloatingButton() {
     dispatch({ type: "dismiss" });
   };
 
-  const hidden = sheet !== "none" || onboardingOpen;
+  // A collector dashboard keeps the button: it opens that dashboard's chat.
+  const onDashboard = sheet === "collector-dashboard";
+  const hidden = (sheet !== "none" && !onDashboard) || onboardingOpen;
   const tucked = position.hidden;
   const pushing =
     gesture.phase === "dragging" && pushedOffEdge(gesture.position, viewport) !== null;
@@ -1228,7 +1230,8 @@ function FloatingButton() {
   };
 
   return (
-    <>
+    // A dashboard page is a full-screen layer; the button and its dial sit above it as one unit.
+    <div className="relative" style={onDashboard ? { zIndex: 55 } : undefined}>
       <div
         data-hit={fanOpen ? "" : undefined}
         onPointerDown={(event) => beginSpin(event)}
@@ -1407,7 +1410,7 @@ function FloatingButton() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
 
