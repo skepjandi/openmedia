@@ -26,6 +26,7 @@ import {
   type FilterId,
   type FilterKind,
 } from "./libraryFilter";
+import { RequestCard } from "../settings/IssueSections";
 import { field, Group, primaryBlockButton, quietBlockButton, quietButton } from "../settings/ui";
 
 export function CollectorLibraryScreen() {
@@ -173,6 +174,7 @@ export function CollectorLibraryScreen() {
           <button className={`${quietButton} min-h-11`} onClick={() => openCollectorChat()}>
             {t("collectors.createAssistant")}
           </button>
+          <RequestCard kind="collector" />
         </div>
       </Screen>
       {detail && (

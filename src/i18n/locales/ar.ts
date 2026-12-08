@@ -434,6 +434,14 @@ export const ar: Messages = {
   "settings.reportNote":
     "يفتح مشكلة جديدة على GitHub مع إدخال إصدار التطبيق ونظامك. لا يُرسل شيء حتى تقوم بإرسالها هناك.",
   "settings.reportOpen": "فتح GitHub",
+  "request.feature": "اطلب ميزة",
+  "request.featureNote": "اقترح فكرة على GitHub. لا يُرسل شيء حتى تقوم بإرسالها هناك.",
+  "request.recipe": "اطلب وصفة",
+  "request.recipeNote":
+    "موقع غير موجود؟ اطلب وصفة على GitHub دون الحاجة إلى مفتاح ذكاء اصطناعي. لا يُرسل شيء حتى تقوم بإرسالها هناك.",
+  "request.collector": "اطلب جامع بيانات",
+  "request.collectorNote":
+    "تريد تتبّع شيء غير مدرج؟ اطلب جامع بيانات على GitHub دون الحاجة إلى مفتاح ذكاء اصطناعي. لا يُرسل شيء حتى تقوم بإرسالها هناك.",
   "settings.updates": "التحديثات",
   "settings.updatesNote":
     "يطلب OpenMedia من GitHub تحديثات لشاشاته. لا يُرسَل أي شيء عنك أو عن تصفحك، وكل تحديث يُوقَّع ويُفحَص على هذا الجهاز قبل استخدامه.",

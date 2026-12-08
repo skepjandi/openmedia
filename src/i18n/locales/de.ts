@@ -453,6 +453,15 @@ export const de: Messages = {
   "settings.reportNote":
     "Öffnet auf GitHub ein neues Issue, in dem Version und System dieser App schon eingetragen sind. Es wird nichts gesendet, bis du es dort abschickst.",
   "settings.reportOpen": "GitHub öffnen",
+  "request.feature": "Funktion vorschlagen",
+  "request.featureNote":
+    "Schlagen Sie auf GitHub eine Idee vor. Es wird nichts gesendet, bis Sie es dort absenden.",
+  "request.recipe": "Rezept anfragen",
+  "request.recipeNote":
+    "Fehlt eine Website? Fragen Sie auf GitHub nach einem Rezept, ohne KI-Schlüssel. Es wird nichts gesendet, bis Sie es dort absenden.",
+  "request.collector": "Sammler anfragen",
+  "request.collectorNote":
+    "Möchten Sie etwas verfolgen, das nicht aufgeführt ist? Fragen Sie auf GitHub nach einem Sammler, ohne KI-Schlüssel. Es wird nichts gesendet, bis Sie es dort absenden.",
   "settings.updates": "Updates",
   "settings.updatesNote":
     "OpenMedia fragt GitHub nach Updates für die eigenen Bildschirme. Es werden keine Informationen über dich oder dein Surfverhalten gesendet, und jedes Update wird vor der Verwendung auf diesem Gerät signiert und geprüft.",

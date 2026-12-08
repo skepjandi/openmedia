@@ -410,6 +410,14 @@ export const zhHans: Messages = {
   "settings.reportNote":
     "在 GitHub 上打开新的议题，并已填好应用版本和系统。在你于 GitHub 上提交之前，不会发送任何内容。",
   "settings.reportOpen": "打开 GitHub",
+  "request.feature": "请求新功能",
+  "request.featureNote": "在 GitHub 上提出你的想法。在那里提交之前，不会发送任何内容。",
+  "request.recipe": "请求配方",
+  "request.recipeNote":
+    "缺少某个网站？无需 AI 密钥，在 GitHub 上请求配方。在那里提交之前，不会发送任何内容。",
+  "request.collector": "请求数据采集器",
+  "request.collectorNote":
+    "想追踪列表里没有的内容？无需 AI 密钥，在 GitHub 上请求数据采集器。在那里提交之前，不会发送任何内容。",
   "settings.updates": "更新",
   "settings.updatesNote":
     "OpenMedia 会向 GitHub 请求自身界面的更新。不会发送任何关于你或你浏览行为的信息，每个更新在使用前都会在此设备上进行签名并校验。",

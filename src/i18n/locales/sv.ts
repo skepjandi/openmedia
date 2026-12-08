@@ -454,6 +454,14 @@ export const sv: Messages = {
   "settings.reportNote":
     "Öppnar ett nytt ärende på GitHub med appens version och system ifyllda. Inget skickas förrän du skickar in det där.",
   "settings.reportOpen": "Öppna GitHub",
+  "request.feature": "Föreslå en funktion",
+  "request.featureNote": "Föreslå en idé på GitHub. Inget skickas förrän du skickar in det där.",
+  "request.recipe": "Be om ett recept",
+  "request.recipeNote":
+    "Saknas en webbplats? Be om ett recept på GitHub, ingen AI-nyckel behövs. Inget skickas förrän du skickar in det där.",
+  "request.collector": "Be om en insamlare",
+  "request.collectorNote":
+    "Vill du följa något som inte finns i listan? Be om en insamlare på GitHub, ingen AI-nyckel behövs. Inget skickas förrän du skickar in det där.",
   "settings.updates": "Uppdateringar",
   "settings.updatesNote":
     "OpenMedia ber GitHub om uppdateringar av sina egna skärmar. Ingenting om dig eller din surfning skickas, och varje uppdatering signeras och kontrolleras på den här enheten innan den används.",

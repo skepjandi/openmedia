@@ -450,6 +450,15 @@ export const cs: Messages = {
   "settings.reportNote":
     "Otevře na GitHubu nové hlášení s vyplněnou verzí aplikace a systémem. Dokud ho tam neodešlete, nic se neodesílá.",
   "settings.reportOpen": "Otevřít GitHub",
+  "request.feature": "Požádat o funkci",
+  "request.featureNote":
+    "Navrhněte nápad na GitHubu. Nic se neodešle, dokud to tam sami neodešlete.",
+  "request.recipe": "Požádat o recept",
+  "request.recipeNote":
+    "Chybí vám web? Požádejte o recept na GitHubu, klíč AI není potřeba. Nic se neodešle, dokud to tam sami neodešlete.",
+  "request.collector": "Požádat o sběrač",
+  "request.collectorNote":
+    "Chcete sledovat něco, co v seznamu není? Požádejte o sběrač na GitHubu, klíč AI není potřeba. Nic se neodešle, dokud to tam sami neodešlete.",
   "settings.updates": "Aktualizace",
   "settings.updatesNote":
     "OpenMedia žádá GitHub o aktualizace vlastních obrazovek. Neodesílají se žádné údaje o vás ani o vašem prohlížení a každá aktualizace je před použitím podepsána a ověřena na tomto zařízení.",

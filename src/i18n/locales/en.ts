@@ -450,6 +450,14 @@ export const en = {
   "settings.reportNote":
     "Opens a new issue on GitHub with this app's version and system filled in. Nothing is sent until you submit it there.",
   "settings.reportOpen": "Open GitHub",
+  "request.feature": "Request a feature",
+  "request.featureNote": "Suggest an idea on GitHub. Nothing is sent until you submit it there.",
+  "request.recipe": "Request a recipe",
+  "request.recipeNote":
+    "Missing a site? Ask for a recipe on GitHub, no AI key needed. Nothing is sent until you submit it there.",
+  "request.collector": "Request a collector",
+  "request.collectorNote":
+    "Want to track something that is not listed? Ask for a collector on GitHub, no AI key needed. Nothing is sent until you submit it there.",
   "settings.updates": "Updates",
   "settings.updatesNote":
     "OpenMedia asks GitHub for updates to its own screens. Nothing about you or your browsing is sent, and every update is signed and checked on this device before it is used.",

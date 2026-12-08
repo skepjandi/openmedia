@@ -19,6 +19,7 @@ import { useBindings } from "../keybindings/useBindings";
 import { onboarding } from "../library/ipc";
 import { ProfileAvatar } from "../profiles/ProfileAvatar";
 import { QuickAccessStep, type OptionsState } from "./QuickAccessStep";
+import { ReportIssueLink } from "../settings/IssueSections";
 import { toggleSelection } from "./selection";
 
 interface DemoItemStyle extends CSSProperties {
@@ -403,7 +404,8 @@ function OnboardingBody() {
       aria-label={t("onboarding.label")}
       className="fixed inset-0 z-[60] flex flex-col bg-ink px-6 pt-[calc(var(--safe-top)+12px)] pb-[calc(var(--safe-bottom)+20px)]"
     >
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between">
+        <ReportIssueLink className="px-2 py-3 text-xs tracking-[0.2em] text-paper/60 uppercase" />
         <button
           type="button"
           onClick={() => void finishGuide()}

@@ -446,6 +446,14 @@ export const ja: Messages = {
   "settings.reportNote":
     "このアプリのバージョンとシステムを入力した状態で、GitHub に新しい Issue を開きます。GitHub 上で送信するまで、何も送信されません。",
   "settings.reportOpen": "GitHub を開く",
+  "request.feature": "機能をリクエスト",
+  "request.featureNote": "GitHub でアイデアを提案できます。そこで送信するまで、何も送られません。",
+  "request.recipe": "レシピをリクエスト",
+  "request.recipeNote":
+    "サイトが見つかりませんか？AI キーなしで GitHub からレシピをリクエストできます。そこで送信するまで、何も送られません。",
+  "request.collector": "コレクターをリクエスト",
+  "request.collectorNote":
+    "一覧にないものを追跡したいですか？AI キーなしで GitHub からコレクターをリクエストできます。そこで送信するまで、何も送られません。",
   "settings.updates": "アップデート",
   "settings.updatesNote":
     "OpenMedia は自身の画面のアップデートを GitHub に問い合わせます。あなたや閲覧に関する情報は一切送信されず、すべてのアップデートは使用前にこのデバイス上で署名の検証が行われます。",

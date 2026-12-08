@@ -10,6 +10,7 @@ import { bundledIconForHosts, faviconPageUrlForHost, useIconForUrl } from "../..
 import { FilterIcon } from "../../shared/icons";
 import { Screen } from "../../shared/Screen";
 import { Spinner } from "../../shared/Spinner";
+import { RequestCard } from "../settings/IssueSections";
 import { Group, primaryBlockButton, field, quietBlockButton, quietButton } from "../settings/ui";
 import {
   recipeLibrary,
@@ -277,6 +278,7 @@ function ListView({
           {rows < shown.length && <EndOfPage onReach={showMore} />}
         </>
       )}
+      <RequestCard kind="recipe" />
     </div>
   );
 }

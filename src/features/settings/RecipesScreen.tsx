@@ -16,6 +16,7 @@ import { Switch } from "./Switch";
 import { ImportedNotice } from "../library/Links";
 import { ProtectOptions } from "./ProtectOptions";
 import { RecipeDetails } from "./RecipeDetails";
+import { RequestCard } from "./IssueSections";
 import { Group, GroupLabel, LinkRow, quietButton } from "./ui";
 
 const GROUPS: { group: OptionGroup; title: MessageKey }[] = [
@@ -71,6 +72,9 @@ export function RecipesScreen() {
         {sites.map((site) => (
           <SiteCard key={site.recipeId} site={site} />
         ))}
+      </div>
+      <div className="mt-6">
+        <RequestCard kind="recipe" />
       </div>
     </Screen>
   );

@@ -455,6 +455,15 @@ export const nl: Messages = {
   "settings.reportNote":
     "Opent een nieuw issue op GitHub met de versie en het systeem al ingevuld. Er wordt niets verzonden totdat je het daar indient.",
   "settings.reportOpen": "GitHub openen",
+  "request.feature": "Een functie aanvragen",
+  "request.featureNote":
+    "Stel een idee voor op GitHub. Er wordt niets verstuurd tot u het daar indient.",
+  "request.recipe": "Een recept aanvragen",
+  "request.recipeNote":
+    "Mist er een site? Vraag een recept aan op GitHub, zonder AI-sleutel. Er wordt niets verstuurd tot u het daar indient.",
+  "request.collector": "Een verzamelaar aanvragen",
+  "request.collectorNote":
+    "Wilt u iets volgen wat niet in de lijst staat? Vraag een verzamelaar aan op GitHub, zonder AI-sleutel. Er wordt niets verstuurd tot u het daar indient.",
   "settings.updates": "Updates",
   "settings.updatesNote":
     "OpenMedia vraagt GitHub om updates voor de eigen schermen. Er wordt niets over jou of je browsegedrag verzonden, en elke update wordt vóór gebruik op dit apparaat ondertekend en gecontroleerd.",

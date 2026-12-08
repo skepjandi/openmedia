@@ -444,6 +444,15 @@ export const vi: Messages = {
   "settings.reportNote":
     "Mở một issue mới trên GitHub với phiên bản ứng dụng và hệ thống đã điền sẵn. Không có gì được gửi cho đến khi bạn gửi ở đó.",
   "settings.reportOpen": "Mở GitHub",
+  "request.feature": "Yêu cầu tính năng",
+  "request.featureNote":
+    "Đề xuất ý tưởng trên GitHub. Không có gì được gửi cho đến khi bạn gửi ở đó.",
+  "request.recipe": "Yêu cầu công thức",
+  "request.recipeNote":
+    "Thiếu một trang web? Yêu cầu công thức trên GitHub, không cần khóa AI. Không có gì được gửi cho đến khi bạn gửi ở đó.",
+  "request.collector": "Yêu cầu bộ thu thập",
+  "request.collectorNote":
+    "Muốn theo dõi thứ chưa có trong danh sách? Yêu cầu bộ thu thập dữ liệu trên GitHub, không cần khóa AI. Không có gì được gửi cho đến khi bạn gửi ở đó.",
   "settings.updates": "Cập nhật",
   "settings.updatesNote":
     "OpenMedia yêu cầu GitHub các bản cập nhật cho chính màn hình của mình. Không có thông tin nào về bạn hoặc việc duyệt web của bạn được gửi đi, và mỗi bản cập nhật đều được ký và kiểm tra trên thiết bị này trước khi sử dụng.",
