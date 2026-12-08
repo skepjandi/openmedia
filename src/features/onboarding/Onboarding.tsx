@@ -443,7 +443,7 @@ function OnboardingBody() {
       )}
 
       {libraryStep && (
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-4 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
           <div>
             <p className="text-xs tracking-[0.22em] text-accent uppercase">
               {index + 1} / {stepCount}
