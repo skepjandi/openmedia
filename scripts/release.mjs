@@ -24,8 +24,9 @@ import path from "node:path";
 import process from "node:process";
 import { loadEnv } from "./lib/env.mjs";
 import {
+  APP_GROUP,
   BUNDLE_ID,
-  findProfiles,
+  WIDGET_BUNDLE_ID,
   importCertificates,
   installIosProfile,
   resolveSigning,
@@ -62,7 +63,6 @@ const platforms = wanted.length ? wanted : PLATFORMS;
 
 // Tauri writes the Apple team into the app target only; the widget extension needs it too or
 // xcodebuild refuses to sign it.
-const WIDGET_BUNDLE_ID = "surf.openmedia.widgets";
 function setWidgetTeam(team) {
   const pbxproj = path.join(root, "src-tauri/gen/apple/openmedia.xcodeproj/project.pbxproj");
   const source = fs.readFileSync(pbxproj, "utf8");
@@ -77,6 +77,14 @@ function setWidgetTeam(team) {
   );
   if (patched === source) return;
   fs.writeFileSync(pbxproj, patched);
+}
+
+const profileSummary = (profile) =>
+  `${profile.name}${profile.expires ? ` (expires ${profile.expires.toISOString().slice(0, 10)})` : ""}`;
+
+function installIosProfiles(signing) {
+  for (const profile of [signing.iosProfile, signing.iosWidgetProfile])
+    if (profile?.file) installIosProfile(profile);
 }
 
 const fail = (message) => {
@@ -240,9 +248,17 @@ function runChecks(targets, dir = root) {
       signing.iosProfile ? "ok" : "fail",
       "iOS App Store profile",
       signing.iosProfile
-        ? `${signing.iosProfile.name}${signing.iosProfile.expires ? ` (expires ${signing.iosProfile.expires.toISOString().slice(0, 10)})` : ""}`
-        : "none valid for surf.openmedia",
-      `download an App Store profile for ${BUNDLE_ID} into ${signingDir(env)} (docs/wiki/store-builds.md#signing-material)`,
+        ? profileSummary(signing.iosProfile)
+        : `none valid for ${BUNDLE_ID} with the ${APP_GROUP} App Group`,
+      `download an App Store profile for ${BUNDLE_ID} that includes the ${APP_GROUP} App Group into ${signingDir(env)} (docs/wiki/store-builds.md#signing-material)`,
+    );
+    add(
+      signing.iosWidgetProfile ? "ok" : "fail",
+      "iOS widget App Store profile",
+      signing.iosWidgetProfile
+        ? profileSummary(signing.iosWidgetProfile)
+        : `none valid for ${WIDGET_BUNDLE_ID} with the ${APP_GROUP} App Group`,
+      `download an App Store profile for ${WIDGET_BUNDLE_ID} that includes the ${APP_GROUP} App Group into ${signingDir(env)} (docs/wiki/store-builds.md#signing-material)`,
     );
   }
 
@@ -397,8 +413,7 @@ function ensureCertificates(targets) {
   if (!missing || !env.SIGNING_P12_PASSWORD) return;
   const result = importCertificates(env);
   console.log(`release: certificates missing, importing: ${result.message}`);
-  const ios = findProfiles(env, "ios")[0];
-  if (ios) installIosProfile(ios);
+  installIosProfiles(signing);
 }
 
 // ---- setup ----
@@ -406,11 +421,10 @@ function setup() {
   console.log(`release setup: signing folder ${signingDir(env)}`);
   const result = importCertificates(env);
   console.log(`  ${result.ok ? "ok" : "problem"}: ${result.message}`);
-  const ios = findProfiles(env, "ios")[0];
-  if (ios) {
-    installIosProfile(ios);
-    console.log(`  ok: iOS profile "${ios.name}" installed for Xcode`);
-  }
+  const signing = resolveSigning(env);
+  installIosProfiles(signing);
+  for (const profile of [signing.iosProfile, signing.iosWidgetProfile])
+    if (profile) console.log(`  ok: iOS profile "${profile.name}" installed for Xcode`);
   if (!env.KEYCHAIN_PASSWORD) {
     console.log(
       '  note: set KEYCHAIN_PASSWORD in .env to skip the keychain "Always Allow" prompt on the first build',
@@ -471,7 +485,12 @@ function build(targets, { buildNumber }) {
         "run yarn release doctor",
       );
       const profile = need(signing.iosProfile, "iOS App Store profile", "run yarn release doctor");
-      if (profile.file) installIosProfile(profile);
+      const widgetProfile = need(
+        signing.iosWidgetProfile,
+        "iOS widget App Store profile",
+        "run yarn release doctor",
+      );
+      installIosProfiles(signing);
       const archive = path.join(root, "src-tauri/gen/apple/build/openmedia_iOS.xcarchive");
       fs.rmSync(archive, { recursive: true, force: true });
       setWidgetTeam(team);
@@ -488,7 +507,7 @@ function build(targets, { buildNumber }) {
 <key>teamID</key><string>${team}</string>
 <key>signingStyle</key><string>manual</string>
 <key>signingCertificate</key><string>${identity}</string>
-<key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${profile.name}</string></dict>
+<key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${profile.name}</string><key>${WIDGET_BUNDLE_ID}</key><string>${widgetProfile.name}</string></dict>
 <key>destination</key><string>export</string>
 <key>uploadSymbols</key><true/>
 </dict></plist>

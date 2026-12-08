@@ -13,6 +13,8 @@ import os from "node:os";
 import path from "node:path";
 
 export const BUNDLE_ID = "surf.openmedia";
+export const WIDGET_BUNDLE_ID = "surf.openmedia.widgets";
+export const APP_GROUP = "group.surf.openmedia.widgets";
 
 const home = os.homedir();
 export const LOGIN_KEYCHAIN = path.join(home, "Library/Keychains/login.keychain-db");
@@ -57,12 +59,17 @@ function pick(names, role, team) {
 // ---- provisioning profiles ----
 
 /** One plist value from a decoded profile, or null when the key is absent. */
-function extract(plist, keyPath) {
-  const result = spawnSync("plutil", ["-extract", keyPath, "raw", "-o", "-", "-"], {
+function extract(plist, keyPath, format = "raw") {
+  const result = spawnSync("plutil", ["-extract", keyPath, format, "-o", "-", "-"], {
     input: plist,
     encoding: "utf8",
   });
   return result.status === 0 ? result.stdout.trim() : null;
+}
+
+function extractAppGroups(plist) {
+  const json = extract(plist, "Entitlements.com\\.apple\\.security\\.application-groups", "json");
+  return json ? JSON.parse(json) : [];
 }
 
 function readProfile(file) {
@@ -83,14 +90,15 @@ function readProfile(file) {
     // A store profile lists no devices and does not allow debugging.
     forDevices: extract(plist, "ProvisionedDevices") !== null,
     debuggable: extract(plist, "Entitlements.get-task-allow") === "true",
+    appGroups: extractAppGroups(plist),
   };
 }
 
 /**
- * Valid App Store profiles for the app, newest expiry first. `kind` is "ios" or "macos".
+ * Valid App Store profiles for `bundleId`, newest expiry first. `kind` is "ios" or "macos".
  * Candidates: the signing folder, plus Xcode's profile folders for iOS.
  */
-export function findProfiles(env, kind) {
+export function findProfiles(env, kind, bundleId = BUNDLE_ID) {
   const extension = kind === "ios" ? ".mobileprovision" : ".provisionprofile";
   const dirs = kind === "ios" ? [signingDir(env), ...IOS_PROFILE_DIRS] : [signingDir(env)];
   const seen = new Set();
@@ -103,7 +111,7 @@ export function findProfiles(env, kind) {
       if (!profile || seen.has(profile.uuid)) continue;
       seen.add(profile.uuid);
       const usable =
-        profile.appId?.endsWith(`.${BUNDLE_ID}`) &&
+        profile.appId?.endsWith(`.${bundleId}`) &&
         profile.expires > new Date() &&
         !profile.forDevices &&
         !profile.debuggable;
@@ -123,6 +131,11 @@ export function installIosProfile(profile) {
   );
 }
 
+/** The newest iOS App Store profile for `bundleId` that carries the widget App Group. */
+function findIosProfile(env, bundleId) {
+  return findProfiles(env, "ios", bundleId).find((p) => p.appGroups.includes(APP_GROUP));
+}
+
 // ---- resolve everything a release needs ----
 
 /**
@@ -137,11 +150,14 @@ export function resolveSigning(env) {
   const team = env.APPLE_TEAM_ID || teamOf(iosIdentity) || teamOf(macApp);
   const iosProfile = env.IOS_PROFILE
     ? { name: env.IOS_PROFILE, file: null, expires: null }
-    : (findProfiles(env, "ios")[0] ?? null);
+    : (findIosProfile(env, BUNDLE_ID) ?? null);
+  const iosWidgetProfile = env.IOS_WIDGET_PROFILE
+    ? { name: env.IOS_WIDGET_PROFILE, file: null, expires: null }
+    : (findIosProfile(env, WIDGET_BUNDLE_ID) ?? null);
   const macProfile = env.MAS_PROFILE
     ? { name: path.basename(env.MAS_PROFILE), file: expand(env.MAS_PROFILE), expires: null }
     : (findProfiles(env, "macos")[0] ?? null);
-  return { team, iosIdentity, iosProfile, macApp, macInstaller, macProfile };
+  return { team, iosIdentity, iosProfile, iosWidgetProfile, macApp, macInstaller, macProfile };
 }
 
 // ---- importing certificate backups ----
