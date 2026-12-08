@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(release): give the iOS widget extension a display name
+
+**Area:** `fix(release)`
+
+**Change:** App Store Connect rejected the iOS upload with `Missing Info.plist value ... 'CFBundleDisplayName' ... OpenMediaWidgets.appex (90360)`. The widget extension now sets `CFBundleDisplayName` (`OpenMedia Widgets`) in `project.yml` and its checked-in `Info.plist`.
+
 ### fix(release): export the iOS widget extension with its own App Store profile
 
 **Area:** `fix(release)`
