@@ -59,6 +59,7 @@ export function PaywallSheet() {
         <ul className="divide-y divide-hair">
           {[
             { title: t("ai.title"), description: t("ai.note", { store: secretStoreName() }) },
+            { title: t("collectors.title"), description: t("paywall.collectorsNote") },
             { title: t("stats.title"), description: t("stats.subtitle") },
           ].map(({ title, description }) => (
             <li key={title} className="flex gap-3 py-3 first:pt-0 last:pb-0">
