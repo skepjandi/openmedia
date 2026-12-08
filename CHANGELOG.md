@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(release): export the iOS widget extension with its own App Store profile
+
+**Area:** `fix(release)`
+
+**Change:** `yarn release ios` archived but failed at export: the widget extension (`surf.openmedia.widgets`) has no profile in the export options and the app profile lacked the App Groups capability. `yarn release doctor` now checks for an App Store profile for the app and one for the widget, each carrying `group.surf.openmedia.widgets`; `setup` and `ios` install both and list both in the export options; `IOS_WIDGET_PROFILE` overrides discovery. The ios build now stops before the archive when either profile is missing.
+
 ### fix(release): give the widget extension the Apple team before the iOS archive
 
 **Area:** `fix(release)`

@@ -32,7 +32,7 @@ The app ships `src-tauri/gen/apple/openmedia_iOS/PrivacyInfo.xcprivacy` declarin
 The iOS XcodeGen source (`src-tauri/gen/apple/project.yml`) also defines the `OpenMediaWidgets`
 WidgetKit app-extension target (iOS 17+), embedded in `openmedia_iOS`. The app and extension share
 `group.surf.openmedia.widgets`; before distribution, enable that App Group for both bundle IDs in
-the Apple Developer portal and include it in both provisioning profiles. The extension reads
+the Apple Developer portal and include it in both App Store provisioning profiles (`yarn release doctor` checks that both are present and carry the group; `yarn release ios` lists both in the export options and writes the Apple team into the widget target before archiving). The extension reads
 `collectors-widget.json` from that container. App Group provisioning and signing are not exercised
 by the unsigned simulator build.
 
@@ -81,7 +81,7 @@ The release is signed with files that are never in the repo. They live in the **
 | `ios_dist.p12` | iOS Distribution certificate and private key (exported from Keychain Access) |
 | `mac_app.p12` | Mac App Distribution certificate and key (shows as "3rd Party Mac Developer Application: ...") |
 | `mac_inst.p12` | Mac Installer Distribution certificate and key ("3rd Party Mac Developer Installer: ...") |
-| `*.mobileprovision` | the iOS App Store profile for `surf.openmedia` |
+| `*.mobileprovision` | the iOS App Store profiles for `surf.openmedia` and for the widget extension `surf.openmedia.widgets`, both including the `group.surf.openmedia.widgets` App Group |
 | `*.provisionprofile` | the Mac App Store profile for `surf.openmedia` |
 
 `yarn release` finds the identities in the login keychain and the newest unexpired App Store profile for `surf.openmedia` in that folder (and in Xcode's profile folders for iOS). If a certificate is missing from the keychain and `SIGNING_P12_PASSWORD` is set, it imports the `.p12` files itself. File names do not matter; the contents do. Only an explicit setting overrides discovery.
@@ -94,7 +94,7 @@ The release is signed with files that are never in the repo. They live in the **
 | `KEYCHAIN_PASSWORD` | the login password; lets `setup` allow codesign to use the keys without a keychain prompt. Without it, macOS asks once; choose Always Allow |
 | `SIGNING_DIR` | signing folder, if not the default |
 | `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` | App Store Connect API key: latest-build lookup and `--validate` |
-| `APPLE_TEAM_ID`, `IOS_SIGN_IDENTITY`, `IOS_PROFILE`, `MAS_APP_IDENTITY`, `MAS_INSTALLER_IDENTITY`, `MAS_PROFILE` | override what was discovered |
+| `APPLE_TEAM_ID`, `IOS_SIGN_IDENTITY`, `IOS_PROFILE`, `IOS_WIDGET_PROFILE`, `MAS_APP_IDENTITY`, `MAS_INSTALLER_IDENTITY`, `MAS_PROFILE` | override what was discovered |
 
 Android signs with `src-tauri/gen/android/keystore.properties` (see [Android Google Play](#android-google-play)); it lives only in the main checkout, so build from there (`ship` does).
 
