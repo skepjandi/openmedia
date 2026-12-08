@@ -2023,9 +2023,21 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         invoke.reject("a background collector is already running")
         return
       }
+      guard let host = self.shell?.superview else {
+        invoke.reject("the site view host is not ready")
+        return
+      }
+      let desktop = url.host.map { self.desktopSites.contains(DomainScope.registrableDomain(of: $0)) } ?? false
       let configuration = WKWebViewConfiguration()
       configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: profile)
-      let view = WKWebView(frame: .zero, configuration: configuration)
+      configuration.defaultWebpagePreferences.preferredContentMode = desktop ? .desktop : .recommended
+      let view = WKWebView(frame: host.bounds, configuration: configuration)
+      // A page's challenge scripts run only in a view that is in a window, and a clearance cookie
+      // is accepted only with the user agent that earned it: the one the tabs send for this site.
+      view.customUserAgent = desktop ? desktopUserAgent : safariUserAgent
+      view.alpha = 0
+      view.isUserInteractionEnabled = false
+      host.insertSubview(view, at: 0)
 
       let guardian = BackgroundViewGuard()
       view.navigationDelegate = guardian
@@ -2066,6 +2078,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         return
       }
       view.stopLoading()
+      view.removeFromSuperview()
       view.navigationDelegate = nil
       self.backgroundGuard = nil
       invoke.resolve()

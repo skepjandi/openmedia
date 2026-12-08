@@ -18,9 +18,11 @@ const MAX_DOCUMENT_BYTES: usize = 4 << 20;
 /// How long the page may still be read after a browser check that did not clear in time, so the
 /// caller sees what is on screen and names the check instead of reporting a timeout.
 const CHECK_GRACE: Duration = Duration::from_secs(3);
-/// True once the page is not showing a protection's own waiting or challenge screen. Only the
-/// screens' fixed titles and containers count, so a real page with a captcha in a form is settled.
-const SETTLED: &str = r#"Boolean(!(/^(just a moment|attention required|one moment, please|checking your browser|verifying you are human|making sure you.re not a bot)/i.test(document.title) || document.querySelector('#challenge-running,#challenge-form,#cf-challenge-running,#challenge-stage,#px-captcha')))"#;
+/// True once the page has left its initial blank document and is not showing a protection's own
+/// waiting or challenge screen. Only the screens' fixed titles and containers count, so a real page
+/// with a captcha in a form is settled.
+const SETTLED: &str = r#"Boolean(location.href!=='about:blank' && !(/^(just a moment|attention required|one moment, please|checking your browser|verifying you are human|making sure you.re not a bot)/i.test(document.title) || document.querySelector('#challenge-running,#challenge-form,#cf-challenge-running,#challenge-stage,#px-captcha')))"#;
+const COMPLETE: &str = r#""complete""#;
 
 fn failure(message: &str) -> Error {
     Error::Collector(message.to_owned())
@@ -114,42 +116,12 @@ async fn read_document(
     wait_for: Option<&str>,
     deadline: Instant,
 ) -> Result<Fetched> {
-    poll_until(
-        page,
-        "document.readyState",
-        deadline,
-        "the page did not finish loading in time",
-        |state| serde_json::from_str::<String>(state).is_ok_and(|state| state == "complete"),
-    )
-    .await?;
-    let settled = wait_until_settled(page, deadline).await;
-    let read_deadline = if settled {
-        poll_until(
-            page,
-            "document.readyState",
-            deadline,
-            "the page did not finish loading in time",
-            |state| serde_json::from_str::<String>(state).is_ok_and(|state| state == "complete"),
-        )
-        .await?;
-        deadline
-    } else {
-        Instant::now() + CHECK_GRACE
+    let read_deadline = match wait_until_ready(page, wait_for, deadline).await? {
+        Readiness::Ready => deadline,
+        Readiness::Check => Instant::now() + CHECK_GRACE,
+        Readiness::Loading => return Err(failure("the page did not finish loading in time")),
+        Readiness::Missing => return Err(missing_element(page).await),
     };
-    if let Some(selector) = wait_for.filter(|_| settled) {
-        let check = format!(
-            "Boolean(document.querySelector({}))",
-            serde_json::to_string(selector)?
-        );
-        poll_until(
-            page,
-            &check,
-            deadline,
-            "the page never showed the element the collector waits for",
-            |found| found == "true",
-        )
-        .await?;
-    }
     let raw = evaluate_by(
         page,
         "JSON.stringify({url:location.href,html:document.documentElement.outerHTML})",
@@ -171,34 +143,77 @@ async fn read_document(
     })
 }
 
-/// Waits while the page shows a protection's browser check, which a real browser usually clears
-/// by itself within seconds. A script error while the page navigates counts as "not yet".
-async fn wait_until_settled(page: &impl PageEval, deadline: Instant) -> bool {
+/// Where the page stood at the last look before the deadline.
+enum Readiness {
+    Ready,
+    /// Still showing a protection's browser check (or still blank).
+    Check,
+    Loading,
+    Missing,
+}
+
+/// Looks at the page until it is ready or the deadline passes. The browser check is looked for on
+/// every look, not once: a page that is blank when the view opens can turn into a check a moment
+/// later, and a real browser usually clears a check by itself within seconds. A script error while
+/// the page navigates counts as "not yet".
+async fn wait_until_ready(
+    page: &impl PageEval,
+    wait_for: Option<&str>,
+    deadline: Instant,
+) -> Result<Readiness> {
+    let element = wait_for
+        .map(|selector| -> Result<String> {
+            Ok(format!(
+                "Boolean(document.querySelector({}))",
+                serde_json::to_string(selector)?
+            ))
+        })
+        .transpose()?;
+    let mut readiness = Readiness::Check;
     while Instant::now() < deadline {
-        if evaluate_by(page, SETTLED, deadline, "")
-            .await
-            .is_ok_and(|value| value == "true")
-        {
-            return true;
+        readiness = look(page, element.as_deref(), deadline).await;
+        if matches!(readiness, Readiness::Ready) {
+            break;
         }
         tokio::time::sleep_until(deadline.min(Instant::now() + POLL_INTERVAL)).await;
     }
-    false
+    Ok(readiness)
 }
 
-async fn poll_until(
-    page: &impl PageEval,
-    script: &str,
-    deadline: Instant,
-    timeout_message: &str,
-    done: impl Fn(&str) -> bool,
-) -> Result<()> {
-    loop {
-        let value = evaluate_by(page, script, deadline, timeout_message).await?;
-        if done(&value) {
-            return Ok(());
-        }
-        tokio::time::sleep_until(deadline.min(Instant::now() + POLL_INTERVAL)).await;
+async fn look(page: &impl PageEval, element: Option<&str>, deadline: Instant) -> Readiness {
+    if !answers(page, SETTLED, deadline, "true").await {
+        return Readiness::Check;
+    }
+    if !answers(page, "document.readyState", deadline, COMPLETE).await {
+        return Readiness::Loading;
+    }
+    match element {
+        Some(check) if !answers(page, check, deadline, "true").await => Readiness::Missing,
+        _ => Readiness::Ready,
+    }
+}
+
+async fn answers(page: &impl PageEval, script: &str, deadline: Instant, expected: &str) -> bool {
+    evaluate_by(page, script, deadline, "")
+        .await
+        .is_ok_and(|value| value == expected)
+}
+
+/// The error for a settled page without the awaited element, naming the page's title so a screen
+/// the collector does not know (an access-denied page, a consent wall) can be told from a changed
+/// layout.
+async fn missing_element(page: &impl PageEval) -> Error {
+    let title = evaluate_by(page, "document.title", Instant::now() + CHECK_GRACE, "")
+        .await
+        .ok()
+        .and_then(|value| serde_json::from_str::<String>(&value).ok())
+        .map(|title| title.chars().take(80).collect::<String>())
+        .filter(|title| !title.trim().is_empty());
+    match title {
+        Some(title) => failure(&format!(
+            "the page never showed the element the collector waits for (the page is titled \"{title}\")"
+        )),
+        None => failure("the page never showed the element the collector waits for"),
     }
 }
 
@@ -318,5 +333,61 @@ mod tests {
                 )
             }
         }
+    }
+
+    /// Blank when the view opens, a browser check from the second look on, the awaited element never.
+    struct BlankThenCheck(Mutex<u32>);
+
+    impl PageEval for BlankThenCheck {
+        async fn evaluate(&self, script: &str) -> Result<String> {
+            if script == "document.readyState" {
+                Ok(r#""complete""#.to_owned())
+            } else if script == SETTLED {
+                let mut looks = self.0.lock().unwrap();
+                *looks += 1;
+                Ok((*looks == 1).to_string())
+            } else if script.starts_with("Boolean") {
+                Ok("false".to_owned())
+            } else {
+                Ok(serde_json::to_string(
+                    r#"{"url":"https://example.com/a","html":"<p>check</p>"}"#,
+                )
+                .unwrap())
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_page_that_turns_into_a_browser_check_is_returned_for_the_check_to_be_named() {
+        let page = BlankThenCheck(Mutex::new(0));
+        let deadline = Instant::now() + Duration::from_millis(600);
+        let fetched = read_document(&page, Some("#masthead"), deadline)
+            .await
+            .unwrap();
+        assert_eq!(fetched.body, "<p>check</p>");
+    }
+
+    struct Unfamiliar;
+
+    impl PageEval for Unfamiliar {
+        async fn evaluate(&self, script: &str) -> Result<String> {
+            Ok(match script {
+                "document.readyState" => r#""complete""#.to_owned(),
+                "document.title" => r#""Access denied""#.to_owned(),
+                _ if script == SETTLED => "true".to_owned(),
+                _ => "false".to_owned(),
+            })
+        }
+    }
+
+    #[tokio::test]
+    async fn a_settled_page_without_the_element_names_its_title() {
+        let deadline = Instant::now() + Duration::from_millis(400);
+        let error = read_document(&Unfamiliar, Some("#masthead"), deadline)
+            .await
+            .unwrap_err();
+        let message = error.to_string();
+        assert!(message.contains("never showed the element"), "{message}");
+        assert!(message.contains("Access denied"), "{message}");
     }
 }
