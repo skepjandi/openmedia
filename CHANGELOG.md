@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(feedback): request and report buttons answer a tap
+
+**Area:** `feat(feedback)`
+
+**Change:** The Request a feature / recipe / collector buttons and the first-run guide's Report an issue link had no pressed state and said nothing during the short wait while the app read its version and asked the system to open GitHub. They now dip under the finger and show a ring in place of the label for at least 500 ms while the issue opens; the label keeps its space, and reduced-motion drops the dip. No new strings. PR #509.
+
 ### feat(feedback): ask for features, recipes and collectors on GitHub, and report an issue from the first-run guide
 
 **Area:** `feat(feedback)`
