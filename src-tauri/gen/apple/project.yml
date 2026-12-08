@@ -114,6 +114,7 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
+        CFBundleDisplayName: OpenMedia Widgets
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
