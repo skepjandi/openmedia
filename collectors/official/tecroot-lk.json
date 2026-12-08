@@ -385,7 +385,10 @@
         ]
       }
     ],
-    "item": { "chart": ["price"], "facts": ["brand", "category", "stock", "price", "list_price", "rating", "url"] }
+    "item": {
+      "chart": ["price"],
+      "facts": ["brand", "category", "stock", "price", "list_price", "rating", "url"]
+    }
   },
   "widgets": [
     {
