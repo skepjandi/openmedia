@@ -319,6 +319,9 @@ export const sv: Messages = {
   "onboarding.applying": "Lägger till…",
   "onboarding.partial":
     "Kunde inte läggas till: {names}. Du kan lägga till dem senare från receptbiblioteket.",
+  "onboarding.collectorsTitle": "Samla in data från webbplatser.",
+  "onboarding.collectorsBody":
+    "En insamlare läser en webbplats åt dig enligt ett schema medan appen är öppen och sparar det den hittar på din enhet: priser, rankningar, nya annonser. Varje insamlare får en översikt med historikdiagram. Aktivera en i Inställningar, under Insamlarbibliotek.",
   "onboarding.libraryTitle": "Ett bibliotek med recept.",
   "onboarding.libraryBody": "Hitta fler recept i Inställningar, under Receptbibliotek.",
   "onboarding.libraryOfficial":
@@ -880,8 +883,10 @@ export const sv: Messages = {
   "notify.newActivity": "Ny aktivitet",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Lås upp AI-assistenten och användningsgränser.",
+  "paywall.subtitle": "Lås upp AI-assistenten, insamlare och användningsgränser.",
   "paywall.close": "Stäng betalväggen",
+  "paywall.collectorsNote":
+    "Skapa egna insamlare med assistenten, kör upp till 25 samtidigt och exportera datan eller skicka den till din egen endpoint eller databas.",
   "paywall.locked": "Pro-funktion",
   "paywall.lifetime": "Livstid",
   "paywall.yearly": "Årsplan",

@@ -300,6 +300,9 @@ export const hi: Messages = {
   "onboarding.quickCount": "{limit} में से {count} चुनी गईं",
   "onboarding.applying": "जोड़ी जा रही हैं…",
   "onboarding.partial": "जोड़ा नहीं जा सका: {names}। आप इन्हें बाद में रेसिपी लाइब्रेरी से जोड़ सकते हैं।",
+  "onboarding.collectorsTitle": "साइटों से डेटा इकट्ठा करें।",
+  "onboarding.collectorsBody":
+    "ऐप खुला रहने पर डेटा संग्रहक तय समय पर आपके लिए एक साइट पढ़ता है और जो मिलता है उसे आपके डिवाइस पर रखता है: कीमतें, रैंकिंग, नई लिस्टिंग। हर एक का इतिहास चार्ट वाला डैशबोर्ड होता है। सेटिंग्स में डेटा संग्रहक लाइब्रेरी से एक चालू करें।",
   "onboarding.libraryTitle": "रेसिपी की एक लाइब्रेरी।",
   "onboarding.libraryBody": "सेटिंग्स में रेसिपी लाइब्रेरी के अंतर्गत और रेसिपी खोजें।",
   "onboarding.libraryOfficial":
@@ -836,8 +839,10 @@ export const hi: Messages = {
   "notify.newActivity": "नई गतिविधि",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI सहायक और उपयोग सीमाएँ अनलॉक करें।",
+  "paywall.subtitle": "AI सहायक, डेटा संग्रहक और उपयोग सीमाएँ अनलॉक करें।",
   "paywall.close": "पेमेंट वॉल बंद करें",
+  "paywall.collectorsNote":
+    "सहायक के साथ अपने डेटा संग्रहक बनाएँ, एक साथ 25 तक चलाएँ, और डेटा निर्यात करें या अपने एंडपॉइंट या डेटाबेस पर भेजें।",
   "paywall.locked": "Pro सुविधा",
   "paywall.lifetime": "आजीवन",
   "paywall.yearly": "वार्षिक",

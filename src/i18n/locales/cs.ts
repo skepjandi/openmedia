@@ -318,6 +318,9 @@ export const cs: Messages = {
   "onboarding.applying": "Přidávání…",
   "onboarding.partial":
     "Nepodařilo se přidat: {names}. Můžete je přidat později z knihovny receptů.",
+  "onboarding.collectorsTitle": "Sbírejte data z webů.",
+  "onboarding.collectorsBody":
+    "Sběrač za vás čte web podle plánu, dokud je aplikace otevřená, a to, co najde, ukládá do vašeho zařízení: ceny, žebříčky, nové nabídky. Každý má svůj přehled s grafy historie. Zapněte si jeden v Nastavení, v Knihovně sběračů.",
   "onboarding.libraryTitle": "Knihovna receptů.",
   "onboarding.libraryBody": "Další recepty najdete v Nastavení v části Knihovna receptů.",
   "onboarding.libraryOfficial":
@@ -875,8 +878,10 @@ export const cs: Messages = {
   "notify.newActivity": "Nová aktivita",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Odemkněte AI asistenta a limity používání.",
+  "paywall.subtitle": "Odemkněte AI asistenta, sběrače a limity používání.",
   "paywall.close": "Zavřít platební stěnu",
+  "paywall.collectorsNote":
+    "Vytvářejte vlastní sběrače s asistentem, spusťte jich najednou až 25 a data exportujte nebo posílejte na vlastní koncový bod či do vlastní databáze.",
   "paywall.locked": "Funkce Pro",
   "paywall.lifetime": "Doživotní",
   "paywall.yearly": "Roční",

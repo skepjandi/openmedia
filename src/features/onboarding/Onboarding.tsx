@@ -201,6 +201,47 @@ function KeyProfilesVisual() {
   );
 }
 
+const COLLECTOR_ROWS = [
+  { width: "w-28", falling: true },
+  { width: "w-20", falling: false },
+  { width: "w-24", falling: true },
+];
+
+/** A dashboard in miniature: a history line and the items whose values moved. */
+function CollectorsVisual() {
+  return (
+    <div className="w-64 rounded-2xl border border-hair bg-paper/[0.04] p-4">
+      <span className="block h-2.5 w-24 rounded-full bg-paper/25" />
+      <svg
+        viewBox="0 0 200 64"
+        className="mt-4 h-16 w-full text-accent"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 22 L34 18 L64 30 L94 26 L124 40 L154 36 L196 52" />
+        <circle cx="196" cy="52" r="4" fill="currentColor" />
+      </svg>
+      <ul className="mt-3 flex flex-col gap-3">
+        {COLLECTOR_ROWS.map((row, i) => (
+          <li key={i} className="flex items-center justify-between">
+            <span className={`h-2 ${row.width} rounded-full bg-paper/15`} />
+            <span
+              aria-hidden="true"
+              className={row.falling ? "text-xs text-accent" : "text-xs text-paper/45"}
+            >
+              {row.falling ? "▼" : "▲"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 interface Step {
   title: MessageKey;
   body: MessageKey;
@@ -231,7 +272,13 @@ const BUTTON_STEPS: Step[] = [
   },
 ];
 
-const PHONE_STEPS: Step[] = [BRAND_STEP, ...BUTTON_STEPS];
+const COLLECTORS_STEP: Step = {
+  title: "onboarding.collectorsTitle",
+  body: "onboarding.collectorsBody",
+  visual: <CollectorsVisual />,
+};
+
+const PHONE_STEPS: Step[] = [BRAND_STEP, ...BUTTON_STEPS, COLLECTORS_STEP];
 
 /** On a computer the keyboard comes first, and the button is the way for a mouse. */
 const DESKTOP_STEPS: Step[] = [
@@ -251,6 +298,7 @@ const DESKTOP_STEPS: Step[] = [
     visual: <KeyProfilesVisual />,
   },
   ...BUTTON_STEPS,
+  COLLECTORS_STEP,
 ];
 
 const LIBRARY_POINTS: MessageKey[] = [

@@ -315,6 +315,9 @@ export const ur: Messages = {
   "onboarding.applying": "شامل ہو رہی ہیں…",
   "onboarding.partial":
     "شامل نہیں ہو سکے: {names}۔ آپ انہیں بعد میں نسخوں کی لائبریری سے شامل کر سکتے ہیں۔",
+  "onboarding.collectorsTitle": "سائٹس سے ڈیٹا جمع کریں۔",
+  "onboarding.collectorsBody":
+    "جب ایپ کھلی ہو تو ڈیٹا جمع کرنے والا طے شدہ وقت پر آپ کے لیے ایک سائٹ پڑھتا ہے اور جو ملے اسے آپ کے آلے پر رکھتا ہے: قیمتیں، درجہ بندیاں، نئی فہرستیں۔ ہر ایک کا تاریخ کے چارٹس والا ڈیش بورڈ ہوتا ہے۔ سیٹنگز میں ڈیٹا جمع کرنے والوں کی لائبریری سے ایک آن کریں۔",
   "onboarding.libraryTitle": "نسخوں کی لائبریری۔",
   "onboarding.libraryBody": "مزید نسخے ترتیبات میں، نسخوں کی لائبریری کے تحت ملیں گے۔",
   "onboarding.libraryOfficial":
@@ -872,8 +875,10 @@ export const ur: Messages = {
   "notify.newActivity": "نئی سرگرمی",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI معاون اور استعمال کی حدود کھولیں۔",
+  "paywall.subtitle": "AI معاون، ڈیٹا جمع کرنے والے اور استعمال کی حدود کھولیں۔",
   "paywall.close": "ادائیگی کی دیوار بند کریں",
+  "paywall.collectorsNote":
+    "معاون کے ساتھ اپنے ڈیٹا جمع کرنے والے بنائیں، ایک وقت میں 25 تک چلائیں، اور ڈیٹا برآمد کریں یا اپنے اینڈ پوائنٹ یا ڈیٹابیس پر بھیجیں۔",
   "paywall.locked": "Pro خصوصیت",
   "paywall.lifetime": "لائم فائٹ",
   "paywall.yearly": "سالانہ",

@@ -319,6 +319,9 @@ export const nl: Messages = {
   "onboarding.applying": "Toevoegen…",
   "onboarding.partial":
     "Kon niet worden toegevoegd: {names}. Je kunt ze later toevoegen vanuit de receptenbibliotheek.",
+  "onboarding.collectorsTitle": "Verzamel gegevens van sites.",
+  "onboarding.collectorsBody":
+    "Een verzamelaar leest een site voor je volgens een schema zolang de app open is en bewaart wat hij vindt op je apparaat: prijzen, ranglijsten, nieuwe aanbiedingen. Elke verzamelaar krijgt een dashboard met geschiedenisgrafieken. Zet er een aan in Instellingen, onder Verzamelaarsbibliotheek.",
   "onboarding.libraryTitle": "Een bibliotheek vol recepten.",
   "onboarding.libraryBody": "Vind meer recepten in Instellingen, onder Receptenbibliotheek.",
   "onboarding.libraryOfficial":
@@ -887,8 +890,10 @@ export const nl: Messages = {
   "notify.newActivity": "Nieuwe activiteit",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Ontgrendel de AI-assistent en gebruikslimieten.",
+  "paywall.subtitle": "Ontgrendel de AI-assistent, verzamelaars en gebruikslimieten.",
   "paywall.close": "Betaalmuur sluiten",
+  "paywall.collectorsNote":
+    "Maak met de assistent je eigen verzamelaars, laat er tot 25 tegelijk draaien en exporteer de gegevens of stuur ze naar je eigen endpoint of database.",
   "paywall.locked": "Pro-functie",
   "paywall.lifetime": "Levenslang",
   "paywall.yearly": "Jaarlijks",

@@ -312,6 +312,9 @@ export const ro: Messages = {
   "onboarding.applying": "Se adaugă…",
   "onboarding.partial":
     "Nu s-a putut adăuga: {names}. Le poți adăuga mai târziu din biblioteca de rețete.",
+  "onboarding.collectorsTitle": "Colectează date de pe site-uri.",
+  "onboarding.collectorsBody":
+    "Un colector citește un site pentru tine, după un program, cât timp aplicația este deschisă, și păstrează pe dispozitiv ce găsește: prețuri, clasamente, anunțuri noi. Fiecare are un panou cu grafice ale istoricului. Activează unul în Setări, la Biblioteca de colectoare.",
   "onboarding.libraryTitle": "O bibliotecă de rețete.",
   "onboarding.libraryBody": "Găsești mai multe rețete în Setări, la Biblioteca de rețete.",
   "onboarding.libraryOfficial":
@@ -871,8 +874,10 @@ export const ro: Messages = {
   "assistant.notApplied": "Neaplicată. Previzualizarea a fost eliminată.",
   "notify.newActivity": "Activitate nouă",
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Deblochează asistentul AI și limitele de utilizare.",
+  "paywall.subtitle": "Deblochează asistentul AI, colectoarele și limitele de utilizare.",
   "paywall.close": "Închide paywall-ul",
+  "paywall.collectorsNote":
+    "Creează-ți propriile colectoare cu asistentul, rulează până la 25 simultan și exportă datele sau trimite-le către propriul endpoint ori propria bază de date.",
   "paywall.locked": "Funcție Pro",
   "paywall.lifetime": "Pe viață",
   "paywall.yearly": "Anual",

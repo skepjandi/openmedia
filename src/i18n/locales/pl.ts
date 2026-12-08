@@ -321,6 +321,9 @@ export const pl: Messages = {
   "onboarding.applying": "Dodawanie…",
   "onboarding.partial":
     "Nie udało się dodać: {names}. Możesz je dodać później z biblioteki przepisów.",
+  "onboarding.collectorsTitle": "Zbieraj dane ze stron.",
+  "onboarding.collectorsBody":
+    "Kolektor czyta za ciebie stronę według harmonogramu, gdy aplikacja jest otwarta, i zachowuje znalezione dane na twoim urządzeniu: ceny, rankingi, nowe oferty. Każdy ma panel z wykresami historii. Włącz jeden w Ustawieniach, w Bibliotece kolektorów.",
   "onboarding.libraryTitle": "Biblioteka przepisów.",
   "onboarding.libraryBody":
     "Więcej przepisów znajdziesz w Ustawieniach, w sekcji Biblioteka przepisów.",
@@ -882,8 +885,10 @@ export const pl: Messages = {
   "notify.newActivity": "Nowa aktywność",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Odblokuj asystenta AI i limity użycia.",
+  "paywall.subtitle": "Odblokuj asystenta AI, kolektory i limity użycia.",
   "paywall.close": "Zamknij ścianę płatności",
+  "paywall.collectorsNote":
+    "Twórz własne kolektory z asystentem, uruchamiaj do 25 naraz i eksportuj dane lub wysyłaj je do własnego punktu końcowego albo bazy danych.",
   "paywall.locked": "Funkcja Pro",
   "paywall.lifetime": "Dożywotni",
   "paywall.yearly": "Roczny",

@@ -301,6 +301,9 @@ export const si: Messages = {
   "onboarding.quickCount": "{limit} න් {count} ක් තෝරා ඇත",
   "onboarding.applying": "එකතු කරමින්…",
   "onboarding.partial": "එකතු කළ නොහැකි විය: {names}. ඔබට ඒවා පසුව ක්‍රම පුස්තකාලයෙන් එකතු කළ හැක.",
+  "onboarding.collectorsTitle": "අඩවිවලින් දත්ත රැස්කරන්න.",
+  "onboarding.collectorsBody":
+    "යෙදුම විවෘතව ඇති විට දත්ත රැස්කරන්නෙකු කාලසටහනකට අනුව ඔබ වෙනුවෙන් අඩවියක් කියවා, සොයාගත් දේ ඔබේ උපාංගයේ තබයි: මිල, ශ්‍රේණිගත කිරීම්, නව ලැයිස්තු. සෑම එකකටම ඉතිහාස ප්‍රස්ථාර සහිත උපකරණ පුවරුවක් ලැබේ. සැකසුම් තුළ දත්ත රැස්කරන්නන්ගේ පුස්තකාලයෙන් එකක් සක්‍රිය කරන්න.",
   "onboarding.libraryTitle": "ක්‍රම පුස්තකාලයක්.",
   "onboarding.libraryBody": "සැකසුම් තුළ ක්‍රම පුස්තකාලය යටතේ තවත් ක්‍රම සොයාගන්න.",
   "onboarding.libraryOfficial":
@@ -835,8 +838,10 @@ export const si: Messages = {
   "notify.newActivity": "නව ක්‍රියාකාරකම්",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI සහායක සහ භාවිත සීමා අගුළු ඇරිය.",
+  "paywall.subtitle": "AI සහායක, දත්ත රැස්කරන්නන් සහ භාවිත සීමා අගුළු ඇරිය.",
   "paywall.close": "ගෙවීම් බිත්තිය වසන්න",
+  "paywall.collectorsNote":
+    "සහායක සමඟ ඔබේම දත්ත රැස්කරන්නන් සාදන්න, එකවර 25ක් දක්වා ධාවනය කරන්න, දත්ත අපනයනය කරන්න හෝ ඔබේම endpoint එකකට හෝ දත්ත ගබඩාවකට යවන්න.",
   "paywall.locked": "Pro විශේෂතාවය",
   "paywall.lifetime": "ජීවිත කාලයකට",
   "paywall.yearly": "වාර්ෂික",

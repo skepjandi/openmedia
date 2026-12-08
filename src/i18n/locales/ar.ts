@@ -306,6 +306,9 @@ export const ar: Messages = {
   "onboarding.quickCount": "تم اختيار {count} من {limit}",
   "onboarding.applying": "جارٍ الإضافة…",
   "onboarding.partial": "تعذّرت إضافة: {names}. يمكنك إضافتها لاحقًا من مكتبة الوصفات.",
+  "onboarding.collectorsTitle": "اجمع البيانات من المواقع.",
+  "onboarding.collectorsBody":
+    "يقرأ جامع البيانات موقعًا نيابةً عنك وفق جدول زمني ما دام التطبيق مفتوحًا، ويحتفظ بما يجده على جهازك: الأسعار والترتيبات والإعلانات الجديدة. يحصل كل جامع على لوحة معلومات برسوم بيانية للسجل. فعّل واحدًا من الإعدادات، ضمن مكتبة جامعي البيانات.",
   "onboarding.libraryTitle": "مكتبة وصفات.",
   "onboarding.libraryBody": "ستجد المزيد من الوصفات في الإعدادات، ضمن مكتبة الوصفات.",
   "onboarding.libraryOfficial":
@@ -841,8 +844,10 @@ export const ar: Messages = {
   "notify.newActivity": "نشاط جديد",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "افتح المساعد الذكي وحدود الاستخدام.",
+  "paywall.subtitle": "افتح المساعد الذكي وجامعي البيانات وحدود الاستخدام.",
   "paywall.close": "إغلاق صفحة الدفع",
+  "paywall.collectorsNote":
+    "أنشئ جامعي بياناتك بمساعدة المساعد، وشغّل حتى 25 جامعًا معًا، وصدّر البيانات أو أرسلها إلى نقطة نهاية أو قاعدة بيانات خاصة بك.",
   "paywall.locked": "ميزة Pro",
   "paywall.lifetime": "مدى الحياة",
   "paywall.yearly": "سنوي",

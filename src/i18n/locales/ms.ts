@@ -316,6 +316,9 @@ export const ms: Messages = {
   "onboarding.applying": "Menambah…",
   "onboarding.partial":
     "Tidak dapat menambah: {names}. Anda boleh menambahnya kemudian daripada pustaka resipi.",
+  "onboarding.collectorsTitle": "Kumpul data daripada tapak.",
+  "onboarding.collectorsBody":
+    "Pengumpul membaca sesebuah tapak untuk anda mengikut jadual semasa apl dibuka, dan menyimpan apa yang ditemuinya pada peranti anda: harga, kedudukan, senarai baharu. Setiap satu mendapat papan pemuka dengan carta sejarah. Hidupkan satu dalam Tetapan, di bawah Pustaka pengumpul.",
   "onboarding.libraryTitle": "Pustaka resipi.",
   "onboarding.libraryBody": "Cari lebih banyak resipi dalam Tetapan, di bawah Pustaka resipi.",
   "onboarding.libraryOfficial":
@@ -882,8 +885,10 @@ export const ms: Messages = {
   "notify.newActivity": "Aktiviti baharu",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Buka pembantu AI dan had penggunaan.",
+  "paywall.subtitle": "Buka pembantu AI, pengumpul dan had penggunaan.",
   "paywall.close": "Tutup paywall",
+  "paywall.collectorsNote":
+    "Bina pengumpul anda sendiri dengan pembantu, jalankan sehingga 25 sekali gus, dan eksport data atau hantar ke titik akhir atau pangkalan data anda sendiri.",
   "paywall.locked": "Ciri Pro",
   "paywall.lifetime": "Sepanjang hayat",
   "paywall.yearly": "Tahunan",

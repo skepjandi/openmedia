@@ -290,6 +290,9 @@ export const zhHant: Messages = {
   "onboarding.quickCount": "已選 {count}/{limit}",
   "onboarding.applying": "正在加入…",
   "onboarding.partial": "無法加入：{names}。你可以稍後從配方庫中加入。",
+  "onboarding.collectorsTitle": "從網站收集資料。",
+  "onboarding.collectorsBody":
+    "App 開啟時，資料收集器會依排程替你讀取網站，並把找到的內容（價格、排名、新上架資訊）儲存在你的裝置上。每個收集器都有附歷史圖表的儀表板。在設定的資料收集器庫中開啟一個即可。",
   "onboarding.libraryTitle": "配方庫。",
   "onboarding.libraryBody": "在「設定」的「配方庫」中可以找到更多配方。",
   "onboarding.libraryOfficial":
@@ -809,8 +812,10 @@ export const zhHant: Messages = {
   "notify.newActivity": "有新動態",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "解鎖 AI 助理和用量限制。",
+  "paywall.subtitle": "解鎖 AI 助理、資料收集器和用量限制。",
   "paywall.close": "關閉付費牆",
+  "paywall.collectorsNote":
+    "用助理建立你自己的資料收集器，最多同時執行 25 個，並匯出資料或傳送到你自己的端點或資料庫。",
   "paywall.locked": "Pro 功能",
   "paywall.lifetime": "永久",
   "paywall.yearly": "年繳",

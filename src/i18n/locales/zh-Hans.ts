@@ -289,6 +289,9 @@ export const zhHans: Messages = {
   "onboarding.quickCount": "已选 {count}/{limit}",
   "onboarding.applying": "正在添加…",
   "onboarding.partial": "无法添加：{names}。你可以稍后从配方库中添加。",
+  "onboarding.collectorsTitle": "从网站收集数据。",
+  "onboarding.collectorsBody":
+    "应用打开时，数据采集器会按计划替你读取网站，并把找到的内容（价格、排名、新上架信息）保存在你的设备上。每个采集器都有带历史图表的仪表板。在设置的数据采集器库中打开一个即可。",
   "onboarding.libraryTitle": "配方库。",
   "onboarding.libraryBody": "在“设置”的“配方库”中可以找到更多配方。",
   "onboarding.libraryOfficial":
@@ -805,8 +808,10 @@ export const zhHans: Messages = {
   "notify.newActivity": "有新动态",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "解锁 AI 助手和用量限制。",
+  "paywall.subtitle": "解锁 AI 助手、数据采集器和用量限制。",
   "paywall.close": "关闭付费墙",
+  "paywall.collectorsNote":
+    "用助手创建你自己的数据采集器，最多同时运行 25 个，并导出数据或发送到你自己的端点或数据库。",
   "paywall.locked": "Pro 功能",
   "paywall.lifetime": "永久",
   "paywall.yearly": "年付",

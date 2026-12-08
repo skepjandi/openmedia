@@ -325,6 +325,9 @@ export const fr: Messages = {
   "onboarding.applying": "Ajout en cours…",
   "onboarding.partial":
     "Impossible d’ajouter : {names}. Vous pourrez les ajouter plus tard depuis la bibliothèque de recettes.",
+  "onboarding.collectorsTitle": "Collectez des données sur les sites.",
+  "onboarding.collectorsBody":
+    "Un collecteur lit un site pour vous selon un calendrier, tant que l'app est ouverte, et garde ce qu'il trouve sur votre appareil : prix, classements, nouvelles annonces. Chacun a son tableau de bord avec des graphiques d'historique. Activez-en un dans Réglages, sous Bibliothèque de collecteurs.",
   "onboarding.libraryTitle": "Une bibliothèque de recettes.",
   "onboarding.libraryBody":
     "Trouvez d’autres recettes dans Réglages, sous Bibliothèque de recettes.",
@@ -901,8 +904,10 @@ export const fr: Messages = {
   "notify.newActivity": "Nouvelle activité",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Débloquez l'assistant IA et les limites d'utilisation.",
+  "paywall.subtitle": "Débloquez l'assistant IA, les collecteurs et les limites d'utilisation.",
   "paywall.close": "Fermer le mur de paiement",
+  "paywall.collectorsNote":
+    "Créez vos propres collecteurs avec l'assistant, lancez-en jusqu'à 25 à la fois, puis exportez les données ou envoyez-les vers votre propre point de terminaison ou base de données.",
   "paywall.locked": "Fonction Pro",
   "paywall.lifetime": "À vie",
   "paywall.yearly": "Annuel",
