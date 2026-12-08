@@ -469,6 +469,7 @@ export const vi: Messages = {
   "bookmark.folderEmpty": "Trống",
   "bookmark.folderDeleteNote": "Các dấu trang bên trong vẫn được giữ, không có thư mục.",
   "bookmark.removeOne": "Xóa {title}",
+  "bookmark.toFavorite": "Đặt {title} làm mục yêu thích",
   "bookmark.removeConfirm": "Xóa trang này khỏi dấu trang?",
   "bookmark.save": "Lưu trang hiện tại",
   "settings.startPage": "Trang khởi động",

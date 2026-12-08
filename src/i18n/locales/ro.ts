@@ -472,6 +472,7 @@ export const ro: Messages = {
   "bookmark.folderEmpty": "Gol",
   "bookmark.folderDeleteNote": "Marcajele dinăuntru rămân, fără folder.",
   "bookmark.removeOne": "Elimină {title}",
+  "bookmark.toFavorite": "Fă {title} favorit",
   "bookmark.removeConfirm": "Elimini această pagină din marcaje?",
   "bookmark.save": "Salvează pagina curentă",
   "settings.startPage": "Pagina de start",

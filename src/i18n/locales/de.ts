@@ -478,6 +478,7 @@ export const de: Messages = {
   "bookmark.folderEmpty": "Leer",
   "bookmark.folderDeleteNote": "Die Lesezeichen darin bleiben erhalten, ohne Ordner.",
   "bookmark.removeOne": "{title} entfernen",
+  "bookmark.toFavorite": "{title} zum Favoriten machen",
   "bookmark.removeConfirm": "Diese Seite aus den Lesezeichen entfernen?",
   "bookmark.save": "Aktuelle Seite speichern",
   "settings.startPage": "Startseite",

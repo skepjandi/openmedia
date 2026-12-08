@@ -473,6 +473,7 @@ export const id: Messages = {
   "bookmark.folderEmpty": "Kosong",
   "bookmark.folderDeleteNote": "Markah di dalamnya tetap ada, tanpa folder.",
   "bookmark.removeOne": "Hapus {title}",
+  "bookmark.toFavorite": "Jadikan {title} favorit",
   "bookmark.removeConfirm": "Hapus halaman ini dari markah?",
   "bookmark.save": "Simpan halaman saat ini",
   "settings.startPage": "Halaman awal",

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import {
+  addPageAsFavorite,
   asInput,
   displayHost,
   favoriteStartUrl,
@@ -472,6 +473,8 @@ export interface AppStore {
   /** Shows a bookmarked page: its live session if that page is open, otherwise a new one. */
   openBookmark: (url: string) => void;
   removeBookmark: (url: string) => Promise<void>;
+  /** Makes a bookmark's site a favorite, landing on that page, and drops the bookmark. */
+  bookmarkToFavorite: (url: string) => Promise<void>;
   /** Files a bookmark in a folder, or takes it out of its folder when `folder` is absent. */
   moveBookmark: (url: string, folder?: string) => Promise<void>;
   /** The bookmark folder calls resolve to whether Rust accepted the change. */
@@ -1416,6 +1419,11 @@ export const useApp = create<AppStore>((set, get) => {
 
     removeBookmark: async (url) => {
       await replaceBookmarks(() => library.removeBookmark(url));
+    },
+
+    bookmarkToFavorite: async (url) => {
+      const next = addPageAsFavorite(get().state?.favorites ?? [], url);
+      if (next && (await get().saveFavorites(next))) await get().removeBookmark(url);
     },
 
     moveBookmark: async (url, folder) => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Favorite, FavoriteInput } from "./ipc";
 import {
+  addPageAsFavorite,
   MAX_FAVORITE_NAME_CHARS,
   QUICK_ACCESS_LIMIT,
   asInput,
@@ -329,5 +330,29 @@ describe("newFolderName", () => {
     expect(newFolderName([{ folder: "folder" }], [{ name: "Folder 2" }], "Folder")).toBe(
       "Folder 3",
     );
+  });
+});
+
+describe("addPageAsFavorite", () => {
+  const favorites = [{ name: "Reddit", url: "https://www.reddit.com/" }];
+
+  it("adds the page's site last, landing on the exact page", () => {
+    expect(addPageAsFavorite(favorites, "https://news.example/story/42?x=1")).toEqual([
+      { name: "Reddit", url: "https://www.reddit.com/" },
+      {
+        name: "news.example",
+        url: "https://news.example/",
+        landing: "https://news.example/story/42?x=1",
+      },
+    ]);
+  });
+
+  it("gives a site's root page no landing page", () => {
+    expect(addPageAsFavorite([], "https://news.example/")?.[0].landing).toBeNull();
+  });
+
+  it("refuses a site that already is a favorite, and an address that is not a page", () => {
+    expect(addPageAsFavorite(favorites, "https://old.reddit.com/r/rust")).toBeNull();
+    expect(addPageAsFavorite(favorites, "not a url")).toBeNull();
   });
 });

@@ -450,6 +450,7 @@ export const si: Messages = {
   "bookmark.folderEmpty": "හිස්",
   "bookmark.folderDeleteNote": "ඇතුළත ඇති පිටුසන් ෆෝල්ඩරයකින් තොරව පවතී.",
   "bookmark.removeOne": "{title} ඉවත් කරන්න",
+  "bookmark.toFavorite": "{title} ප්‍රියතමයක් කරන්න",
   "bookmark.removeConfirm": "මෙම පිටුව පිටුසන් වලින් ඉවත් කරන්නද?",
   "bookmark.save": "වත්මන් පිටුව සුරකින්න",
   "settings.startPage": "ආරම්භක පිටුව",

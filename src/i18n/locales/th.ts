@@ -429,6 +429,7 @@ export const th: Messages = {
   "bookmark.folderEmpty": "ว่าง",
   "bookmark.folderDeleteNote": "บุ๊กมาร์กข้างในจะยังอยู่ โดยไม่มีโฟลเดอร์",
   "bookmark.removeOne": "ลบ {title}",
+  "bookmark.toFavorite": "ทำให้ {title} เป็นรายการโปรด",
   "bookmark.removeConfirm": "ลบหน้านี้ออกจากบุ๊กมาร์กหรือไม่?",
   "bookmark.save": "บันทึกหน้าปัจจุบัน",
   "settings.startPage": "หน้าเริ่มต้น",

@@ -486,6 +486,7 @@ export const el: Messages = {
   "bookmark.folderEmpty": "Άδειος",
   "bookmark.folderDeleteNote": "Οι σελιδοδείκτες μέσα παραμένουν, χωρίς φάκελο.",
   "bookmark.removeOne": "Αφαίρεση «{title}»",
+  "bookmark.toFavorite": "Προσθήκη «{title}» στα αγαπημένα",
   "bookmark.removeConfirm": "Να αφαιρεθεί αυτή η σελίδα από τους σελιδοδείκτες;",
   "bookmark.save": "Αποθήκευση τρέχουσας σελίδας",
   "settings.startPage": "Αρχική σελίδα",

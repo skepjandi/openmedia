@@ -475,6 +475,7 @@ export const ur: Messages = {
   "bookmark.folderEmpty": "خالی",
   "bookmark.folderDeleteNote": "اندر کے بک مارکس بغیر فولڈر کے رہیں گے۔",
   "bookmark.removeOne": "{title} ہٹائیں",
+  "bookmark.toFavorite": "{title} کو پسندیدہ بنائیں",
   "bookmark.removeConfirm": "کیا اس صفحے کو بُک مارکس سے ہٹائیں؟",
   "bookmark.save": "موجودہ صفحہ محفوظ کریں",
   "settings.startPage": "شروع کا صفحہ",

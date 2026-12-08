@@ -478,6 +478,7 @@ export const ru: Messages = {
   "bookmark.folderEmpty": "Пусто",
   "bookmark.folderDeleteNote": "Закладки внутри останутся, без папки.",
   "bookmark.removeOne": "Удалить «{title}»",
+  "bookmark.toFavorite": "Добавить «{title}» в избранное",
   "bookmark.removeConfirm": "Удалить эту страницу из закладок?",
   "bookmark.save": "Сохранить текущую страницу",
   "settings.startPage": "Стартовая страница",

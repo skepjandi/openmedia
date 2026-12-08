@@ -450,6 +450,7 @@ export const hi: Messages = {
   "bookmark.folderEmpty": "खाली",
   "bookmark.folderDeleteNote": "अंदर के बुकमार्क बिना फ़ोल्डर के रहेंगे।",
   "bookmark.removeOne": "{title} हटाएँ",
+  "bookmark.toFavorite": "{title} को पसंदीदा बनाएँ",
   "bookmark.removeConfirm": "क्या इस पेज को बुकमार्क से हटाएँ?",
   "bookmark.save": "मौजूदा पेज सहेजें",
   "settings.startPage": "शुरुआती पेज",

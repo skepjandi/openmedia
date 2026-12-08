@@ -483,6 +483,7 @@ export const es: Messages = {
   "bookmark.folderEmpty": "Vacía",
   "bookmark.folderDeleteNote": "Los marcadores de dentro se quedan, sin carpeta.",
   "bookmark.removeOne": "Quitar {title}",
+  "bookmark.toFavorite": "Hacer {title} favorito",
   "bookmark.removeConfirm": "¿Quitar esta página de tus marcadores?",
   "bookmark.save": "Guardar la página actual",
   "settings.startPage": "Página de inicio",

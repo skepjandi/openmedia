@@ -475,6 +475,7 @@ export const en = {
   "bookmark.folderEmpty": "Empty",
   "bookmark.folderDeleteNote": "The bookmarks inside stay, without a folder.",
   "bookmark.removeOne": "Remove {title}",
+  "bookmark.toFavorite": "Make {title} a favorite",
   "bookmark.removeConfirm": "Remove this page from your bookmarks?",
   "bookmark.save": "Save the current page",
   "settings.startPage": "Start page",

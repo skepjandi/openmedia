@@ -487,6 +487,7 @@ export const fr: Messages = {
   "bookmark.folderEmpty": "Vide",
   "bookmark.folderDeleteNote": "Les signets qu'il contient restent, sans dossier.",
   "bookmark.removeOne": "Retirer {title}",
+  "bookmark.toFavorite": "Ajouter {title} aux favoris",
   "bookmark.removeConfirm": "Retirer cette page de vos signets ?",
   "bookmark.save": "Enregistrer la page actuelle",
   "settings.startPage": "Page de démarrage",

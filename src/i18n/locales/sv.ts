@@ -479,6 +479,7 @@ export const sv: Messages = {
   "bookmark.folderEmpty": "Tom",
   "bookmark.folderDeleteNote": "Bokmärkena i mappen finns kvar, utan mapp.",
   "bookmark.removeOne": "Ta bort {title}",
+  "bookmark.toFavorite": "Gör {title} till favorit",
   "bookmark.removeConfirm": "Ta bort den här sidan från dina bokmärken?",
   "bookmark.save": "Spara den aktuella sidan",
   "settings.startPage": "Startsida",

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(bookmarks): a button to make a bookmark a favorite
+
+**Area:** `feat(bookmarks)`
+
+**Change:** Each bookmark in Settings > Sites > Bookmarks has a star button. It adds the bookmark's site as the last favorite, with the bookmarked page as its landing page (none for a site's root page), then removes the bookmark. It is hidden when the site already is a favorite, and if Rust refuses the favorite the bookmark stays. Frontend only (`addPageAsFavorite`, `bookmarkToFavorite`); one new string (`bookmark.toFavorite`) in all 29 locales, machine-drafted. `docs/wiki/ui-design.md` updated.
+
 ### fix(collectors): a rendered read behaves like the profile's tabs and reports a browser check
 
 **Area:** `fix(collectors)`

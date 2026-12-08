@@ -135,3 +135,48 @@ describe("the bookmarks", () => {
     ]);
   });
 });
+
+describe("making a bookmark a favorite", () => {
+  const url = "https://saved.example/a?x=1";
+  const filed = { items: [{ url, title: "Saved" }], folders: [] } satisfies Bookmarks;
+
+  const answer = (favoritesResult: () => unknown) =>
+    invoke.mockImplementation(async (name: string) => {
+      if (name === "set_favorites") return favoritesResult();
+      if (name === "remove_bookmark") return EMPTY;
+      return [];
+    });
+
+  beforeEach(() => useApp.setState({ state: withBookmarks(filed) }));
+
+  it("adds the site as a favorite landing on the page, then drops the bookmark", async () => {
+    answer(() => [{ id: "f", name: "saved.example", url: "https://saved.example/", notify: true }]);
+    await useApp.getState().bookmarkToFavorite(url);
+    expect(calls("set_favorites")[0]?.[1]).toEqual({
+      favorites: [{ name: "saved.example", url: "https://saved.example/", landing: url }],
+    });
+    expect(calls("remove_bookmark")).toEqual([["remove_bookmark", { url }]]);
+    expect(useApp.getState().state?.bookmarks).toEqual(EMPTY);
+  });
+
+  it("keeps the bookmark when Rust refuses the favorite", async () => {
+    answer(() => {
+      throw "a favorite needs a name of 1-20 characters";
+    });
+    await useApp.getState().bookmarkToFavorite(url);
+    expect(calls("remove_bookmark")).toEqual([]);
+    expect(useApp.getState().state?.bookmarks).toEqual(filed);
+  });
+
+  it("does nothing when the site already is a favorite", async () => {
+    useApp.setState({
+      state: {
+        ...withBookmarks(filed),
+        favorites: [{ id: "f", name: "saved", url: "https://www.saved.example/", notify: true }],
+      } as unknown as AppState,
+    });
+    await useApp.getState().bookmarkToFavorite(url);
+    expect(calls("set_favorites")).toEqual([]);
+    expect(calls("remove_bookmark")).toEqual([]);
+  });
+});

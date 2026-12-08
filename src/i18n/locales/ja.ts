@@ -471,6 +471,7 @@ export const ja: Messages = {
   "bookmark.folderEmpty": "空",
   "bookmark.folderDeleteNote": "中のブックマークはフォルダなしで残ります。",
   "bookmark.removeOne": "{title} を削除",
+  "bookmark.toFavorite": "{title} をお気に入りにする",
   "bookmark.removeConfirm": "このページをブックマークから削除しますか？",
   "bookmark.save": "今のページを保存",
   "settings.startPage": "起動時のページ",
