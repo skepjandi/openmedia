@@ -453,6 +453,15 @@ export const tr: Messages = {
   "settings.reportNote":
     "GitHub'da uygulama sürümü ve sistem bilgisi doldurulmuş yeni bir konu açar. Siz orada göndermeden hiçbir şey gönderilmez.",
   "settings.reportOpen": "GitHub'ı aç",
+  "request.feature": "Özellik iste",
+  "request.featureNote":
+    "GitHub'da bir fikir önerin. Siz orada göndermeden hiçbir şey gönderilmez.",
+  "request.recipe": "Tarif iste",
+  "request.recipeNote":
+    "Bir site mi eksik? AI anahtarı gerekmeden GitHub'da tarif isteyin. Siz orada göndermeden hiçbir şey gönderilmez.",
+  "request.collector": "Veri toplayıcı iste",
+  "request.collectorNote":
+    "Listede olmayan bir şeyi mi izlemek istiyorsunuz? AI anahtarı gerekmeden GitHub'da veri toplayıcı isteyin. Siz orada göndermeden hiçbir şey gönderilmez.",
   "settings.updates": "Güncellemeler",
   "settings.updatesNote":
     "OpenMedia kendi ekranlarının güncellemelerini GitHub'dan ister. Sizin veya gezinmenizle ilgili hiçbir şey gönderilmez ve her güncelleme kullanılmadan önce bu cihazda imzalanır ve doğrulanır.",

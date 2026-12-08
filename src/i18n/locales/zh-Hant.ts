@@ -412,6 +412,14 @@ export const zhHant: Messages = {
   "settings.reportNote":
     "在 GitHub 上開啟新的議題，並已填入應用程式版本與系統。在你於 GitHub 上送出之前，不會傳送任何內容。",
   "settings.reportOpen": "開啟 GitHub",
+  "request.feature": "請求新功能",
+  "request.featureNote": "在 GitHub 上提出你的想法。在那裡提交之前，不會傳送任何內容。",
+  "request.recipe": "請求配方",
+  "request.recipeNote":
+    "缺少某個網站？不需要 AI 金鑰，即可在 GitHub 上請求配方。在那裡提交之前，不會傳送任何內容。",
+  "request.collector": "請求資料收集器",
+  "request.collectorNote":
+    "想追蹤清單裡沒有的內容？不需要 AI 金鑰，即可在 GitHub 上請求資料收集器。在那裡提交之前，不會傳送任何內容。",
   "settings.updates": "更新",
   "settings.updatesNote":
     "OpenMedia 會向 GitHub 要求自身介面的更新。不會傳送任何關於你或你瀏覽行為的資訊，每個更新在使用前都會在此裝置上進行簽署並驗證。",

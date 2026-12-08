@@ -452,6 +452,15 @@ export const ms: Messages = {
   "settings.reportNote":
     "Membuka isu baharu di GitHub dengan versi aplikasi dan sistem telah diisi. Tiada apa dihantar sehingga anda menghantarnya di sana.",
   "settings.reportOpen": "Buka GitHub",
+  "request.feature": "Minta ciri",
+  "request.featureNote":
+    "Cadangkan idea di GitHub. Tiada apa-apa dihantar sehingga anda menghantarnya di sana.",
+  "request.recipe": "Minta resipi",
+  "request.recipeNote":
+    "Tapak tiada? Minta resipi di GitHub tanpa memerlukan kunci AI. Tiada apa-apa dihantar sehingga anda menghantarnya di sana.",
+  "request.collector": "Minta pengumpul",
+  "request.collectorNote":
+    "Mahu menjejak sesuatu yang tiada dalam senarai? Minta pengumpul di GitHub tanpa memerlukan kunci AI. Tiada apa-apa dihantar sehingga anda menghantarnya di sana.",
   "settings.updates": "Kemas kini",
   "settings.updatesNote":
     "OpenMedia meminta kemas kini untuk skrinnya sendiri daripada GitHub. Tiada apa-apa tentang anda atau penyemakan imbas anda dihantar, dan setiap kemas kini ditandatangani serta disemak pada peranti ini sebelum digunakan.",

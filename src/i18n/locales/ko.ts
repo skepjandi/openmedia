@@ -443,6 +443,15 @@ export const ko: Messages = {
   "settings.reportNote":
     "앱 버전과 시스템이 채워진 새 이슈를 GitHub에서 엽니다. GitHub에서 제출하기 전에는 아무것도 전송되지 않습니다.",
   "settings.reportOpen": "GitHub 열기",
+  "request.feature": "기능 요청",
+  "request.featureNote":
+    "GitHub에서 아이디어를 제안하세요. 그곳에서 제출하기 전에는 아무것도 전송되지 않습니다.",
+  "request.recipe": "레시피 요청",
+  "request.recipeNote":
+    "없는 사이트가 있나요? AI 키 없이 GitHub에서 레시피를 요청하세요. 그곳에서 제출하기 전에는 아무것도 전송되지 않습니다.",
+  "request.collector": "수집기 요청",
+  "request.collectorNote":
+    "목록에 없는 것을 추적하고 싶나요? AI 키 없이 GitHub에서 수집기를 요청하세요. 그곳에서 제출하기 전에는 아무것도 전송되지 않습니다.",
   "settings.updates": "업데이트",
   "settings.updatesNote":
     "OpenMedia는 자체 화면의 업데이트를 GitHub에 요청합니다. 사용자나 탐색에 관한 정보는 전혀 전송되지 않으며, 모든 업데이트는 사용 전에 이 기기에서 서명되고 확인됩니다.",

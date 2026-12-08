@@ -448,6 +448,15 @@ export const id: Messages = {
   "settings.reportNote":
     "Membuka isu baru di GitHub dengan versi aplikasi dan sistem sudah terisi. Tidak ada yang dikirim sampai Anda mengirimnya di sana.",
   "settings.reportOpen": "Buka GitHub",
+  "request.feature": "Minta fitur",
+  "request.featureNote":
+    "Usulkan ide di GitHub. Tidak ada yang dikirim sampai Anda mengirimkannya di sana.",
+  "request.recipe": "Minta resep",
+  "request.recipeNote":
+    "Situs belum ada? Minta resep di GitHub tanpa perlu kunci AI. Tidak ada yang dikirim sampai Anda mengirimkannya di sana.",
+  "request.collector": "Minta kolektor",
+  "request.collectorNote":
+    "Ingin melacak sesuatu yang belum terdaftar? Minta kolektor di GitHub tanpa perlu kunci AI. Tidak ada yang dikirim sampai Anda mengirimkannya di sana.",
   "settings.updates": "Pembaruan",
   "settings.updatesNote":
     "OpenMedia meminta pembaruan untuk layarnya sendiri ke GitHub. Tidak ada data tentang Anda atau penjelajahan Anda yang dikirim, dan setiap pembaruan ditandatangani serta diperiksa di perangkat ini sebelum digunakan.",

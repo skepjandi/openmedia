@@ -32,7 +32,7 @@ import { FavoritesSection } from "./FavoritesSection";
 import { RecipeGroup, CollectorGroup } from "./SitesGroups";
 import { IncognitoFavoritesSection, IncognitoRecipesLink } from "./IncognitoSections";
 import { Switch } from "./Switch";
-import { ReportIssueSection } from "./ReportIssueSection";
+import { ReportIssueSection, RequestFeatureSection } from "./IssueSections";
 import { UpdatesSection } from "./UpdatesSection";
 import { Picker } from "./Picker";
 import { NavRow } from "./SiteParts";
@@ -180,6 +180,7 @@ function CategoryPanel({
         <>
           <UpdatesSection />
           <ReportIssueSection />
+          <RequestFeatureSection />
           <DataSection />
         </>
       );

@@ -456,6 +456,15 @@ export const pl: Messages = {
   "settings.reportNote":
     "Otwiera nowe zgłoszenie na GitHubie z wypełnioną wersją aplikacji i systemem. Nic nie jest wysyłane, dopóki nie wyślesz go tam.",
   "settings.reportOpen": "Otwórz GitHub",
+  "request.feature": "Zaproponuj funkcję",
+  "request.featureNote":
+    "Zaproponuj pomysł na GitHubie. Nic nie jest wysyłane, dopóki nie zgłosisz go tam.",
+  "request.recipe": "Poproś o przepis",
+  "request.recipeNote":
+    "Brakuje strony? Poproś o przepis na GitHubie, bez klucza AI. Nic nie jest wysyłane, dopóki nie zgłosisz go tam.",
+  "request.collector": "Poproś o kolektor",
+  "request.collectorNote":
+    "Chcesz śledzić coś, czego nie ma na liście? Poproś o kolektor na GitHubie, bez klucza AI. Nic nie jest wysyłane, dopóki nie zgłosisz go tam.",
   "settings.updates": "Aktualizacje",
   "settings.updatesNote":
     "OpenMedia prosi GitHub o aktualizacje własnych ekranów. Nic o Tobie ani o Twoim przeglądaniu nie jest wysyłane, a każda aktualizacja jest przed użyciem podpisana i sprawdzana na tym urządzeniu.",

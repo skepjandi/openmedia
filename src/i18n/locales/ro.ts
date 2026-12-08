@@ -447,6 +447,14 @@ export const ro: Messages = {
   "settings.reportNote":
     "Deschide o problemă nouă pe GitHub, cu versiunea aplicației și sistemul completate. Nu se trimite nimic până nu o trimiți acolo.",
   "settings.reportOpen": "Deschide GitHub",
+  "request.feature": "Solicită o funcție",
+  "request.featureNote": "Propune o idee pe GitHub. Nu se trimite nimic până nu o trimiți acolo.",
+  "request.recipe": "Solicită o rețetă",
+  "request.recipeNote":
+    "Lipsește un site? Cere o rețetă pe GitHub, fără cheie AI. Nu se trimite nimic până nu o trimiți acolo.",
+  "request.collector": "Solicită un colector",
+  "request.collectorNote":
+    "Vrei să urmărești ceva care nu e în listă? Cere un colector pe GitHub, fără cheie AI. Nu se trimite nimic până nu îl trimiți acolo.",
   "settings.updates": "Actualizări",
   "settings.updatesNote":
     "OpenMedia cere de la GitHub actualizări pentru propriile ecrane. Nu se trimite nimic despre tine sau despre navigarea ta, iar fiecare actualizare este semnată și verificată pe acest dispozitiv înainte de a fi folosită.",

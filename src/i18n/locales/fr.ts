@@ -462,6 +462,15 @@ export const fr: Messages = {
   "settings.reportNote":
     "Ouvre un nouveau ticket sur GitHub avec la version et le système déjà renseignés. Rien n'est envoyé tant que vous ne le validez pas là-bas.",
   "settings.reportOpen": "Ouvrir GitHub",
+  "request.feature": "Demander une fonctionnalité",
+  "request.featureNote":
+    "Proposez une idée sur GitHub. Rien n’est envoyé tant que vous ne l’avez pas soumise là-bas.",
+  "request.recipe": "Demander une recette",
+  "request.recipeNote":
+    "Il manque un site ? Demandez une recette sur GitHub, sans clé d’IA. Rien n’est envoyé tant que vous ne l’avez pas soumise là-bas.",
+  "request.collector": "Demander un collecteur",
+  "request.collectorNote":
+    "Vous voulez suivre quelque chose qui n’est pas listé ? Demandez un collecteur sur GitHub, sans clé d’IA. Rien n’est envoyé tant que vous ne l’avez pas soumis là-bas.",
   "settings.updates": "Mises à jour",
   "settings.updatesNote":
     "OpenMedia demande à GitHub les mises à jour de ses propres écrans. Rien sur vous ni sur votre navigation n'est envoyé, et chaque mise à jour est signée et vérifiée sur cet appareil avant d'être utilisée.",

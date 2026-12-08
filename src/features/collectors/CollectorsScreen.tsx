@@ -11,6 +11,7 @@ import {
   primaryBlockButton,
   quietButton,
 } from "../settings/ui";
+import { RequestCard } from "../settings/IssueSections";
 import { collectors } from "./ipc";
 import type { CollectorItem } from "./types";
 import { collectorStatus, relativeTime } from "./logic";
@@ -211,6 +212,7 @@ export function CollectorsScreen() {
             )}
           </>
         )}
+        <RequestCard kind="collector" />
       </div>
       {removing && (
         <BottomSheet

@@ -458,6 +458,14 @@ export const es: Messages = {
   "settings.reportNote":
     "Abre una nueva incidencia en GitHub con la versión y el sistema ya rellenados. No se envía nada hasta que la envíes allí.",
   "settings.reportOpen": "Abrir GitHub",
+  "request.feature": "Solicitar una función",
+  "request.featureNote": "Propón una idea en GitHub. No se envía nada hasta que la envíes allí.",
+  "request.recipe": "Solicitar una receta",
+  "request.recipeNote":
+    "¿Falta un sitio? Pide una receta en GitHub, sin necesidad de clave de IA. No se envía nada hasta que la envíes allí.",
+  "request.collector": "Solicitar un recopilador",
+  "request.collectorNote":
+    "¿Quieres seguir algo que no está en la lista? Pide un recopilador en GitHub, sin necesidad de clave de IA. No se envía nada hasta que lo envíes allí.",
   "settings.updates": "Actualizaciones",
   "settings.updatesNote":
     "OpenMedia pide a GitHub actualizaciones de sus propias pantallas. No se envía nada sobre ti ni sobre tu navegación, y cada actualización se firma y se comprueba en este dispositivo antes de usarse.",

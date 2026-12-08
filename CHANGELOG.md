@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(feedback): ask for features, recipes and collectors on GitHub, and report an issue from the first-run guide
+
+**Area:** `feat(feedback)`
+
+**Change:** People who cannot or would rather not set up an AI key can now ask for what is missing. Settings > Data has a *Request a feature* section beside *Report an issue*; the Recipe library and the Recipes page end with *Request a recipe*; the Collector library and the Collectors page end with *Request a collector*; and the first-run guide has a *Report an issue* link in its top bar. Each opens a new issue on `skepjandi/openmedia` in the system browser from its issue template (which carries the label; blank issues are off, so a link without a template would lose its prefill), with a title prefix and the template's questions filled in, plus the app version and system for the platform line. The user edits and submits it on GitHub; the app sends nothing itself (`issueUrl` in `issueLinks.ts`, replacing `reportIssueUrl`). Issue templates added for recipe and collector requests. Six new strings (`request.*`) in all 29 locales, machine-drafted.
+
 ### feat(onboarding): explain collectors in the guide and list them on the paywall
 
 **Area:** `feat(onboarding)`
