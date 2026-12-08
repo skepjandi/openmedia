@@ -480,6 +480,7 @@ export const nl: Messages = {
   "bookmark.folderEmpty": "Leeg",
   "bookmark.folderDeleteNote": "De bladwijzers erin blijven bestaan, zonder map.",
   "bookmark.removeOne": "{title} verwijderen",
+  "bookmark.toFavorite": "{title} favoriet maken",
   "bookmark.removeConfirm": "Deze pagina uit je bladwijzers verwijderen?",
   "bookmark.save": "Huidige pagina bewaren",
   "settings.startPage": "Startpagina",

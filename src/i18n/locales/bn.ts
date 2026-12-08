@@ -460,6 +460,7 @@ export const bn: Messages = {
   "bookmark.folderEmpty": "খালি",
   "bookmark.folderDeleteNote": "ভিতরের বুকমার্কগুলো ফোল্ডার ছাড়াই থাকবে।",
   "bookmark.removeOne": "{title} সরান",
+  "bookmark.toFavorite": "{title} প্রিয় করুন",
   "bookmark.removeConfirm": "এই পেজটি বুকমার্ক থেকে সরাবেন?",
   "bookmark.save": "বর্তমান পাতা সংরক্ষণ করুন",
   "settings.startPage": "শুরুর পাতা",

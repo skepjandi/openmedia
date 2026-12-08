@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Chevron } from "../../shared/Chevron";
-import { displayHost } from "../../shared/favorites";
+import { displayHost, isFavoriteSite } from "../../shared/favorites";
 import { FolderTile } from "../../shared/FolderTile";
-import { CloseIcon, PlusIcon } from "../../shared/icons";
+import { CloseIcon, PlusIcon, StarIcon } from "../../shared/icons";
 import type { Bookmark, Bookmarks, Favorite } from "../../shared/ipc";
 import { useIconForUrl } from "../../shared/siteIcons";
 import { SiteTile } from "../../shared/SiteTile";
@@ -224,6 +224,7 @@ function BookmarkRow({ bookmark, folders }: { bookmark: Bookmark; folders: strin
   const openBookmark = useApp((s) => s.openBookmark);
   const removeBookmark = useApp((s) => s.removeBookmark);
   const moveBookmark = useApp((s) => s.moveBookmark);
+  const bookmarkToFavorite = useApp((s) => s.bookmarkToFavorite);
   const icon = useIconForUrl(bookmark.url, favorites);
   const t = useT();
 
@@ -257,6 +258,16 @@ function BookmarkRow({ bookmark, folders }: { bookmark: Bookmark; folders: strin
             </option>
           ))}
         </select>
+      )}
+      {!isFavoriteSite(favorites, bookmark.url) && (
+        <button
+          type="button"
+          aria-label={t("bookmark.toFavorite", { title: bookmark.title })}
+          onClick={() => void bookmarkToFavorite(bookmark.url)}
+          className="grid size-9 shrink-0 place-items-center rounded-full text-paper/55 active:bg-paper/[0.08]"
+        >
+          <StarIcon />
+        </button>
       )}
       <button
         type="button"

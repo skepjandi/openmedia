@@ -477,6 +477,7 @@ export const ms: Messages = {
   "bookmark.folderEmpty": "Kosong",
   "bookmark.folderDeleteNote": "Penanda halaman di dalamnya kekal, tanpa folder.",
   "bookmark.removeOne": "Alih keluar {title}",
+  "bookmark.toFavorite": "Jadikan {title} kegemaran",
   "bookmark.removeConfirm": "Alih keluar halaman ini daripada penanda buku?",
   "bookmark.save": "Simpan halaman semasa",
   "settings.startPage": "Halaman mula",

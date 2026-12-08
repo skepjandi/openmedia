@@ -475,6 +475,7 @@ export const cs: Messages = {
   "bookmark.folderEmpty": "Prázdná",
   "bookmark.folderDeleteNote": "Záložky uvnitř zůstanou, bez složky.",
   "bookmark.removeOne": "Odebrat {title}",
+  "bookmark.toFavorite": "Přidat {title} k oblíbeným",
   "bookmark.removeConfirm": "Odebrat tuto stránku ze záložek?",
   "bookmark.save": "Uložit aktuální stránku",
   "settings.startPage": "Úvodní stránka",

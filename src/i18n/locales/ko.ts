@@ -468,6 +468,7 @@ export const ko: Messages = {
   "bookmark.folderEmpty": "비어 있음",
   "bookmark.folderDeleteNote": "안에 있는 북마크는 폴더 없이 남습니다.",
   "bookmark.removeOne": "{title} 삭제",
+  "bookmark.toFavorite": "{title}을(를) 즐겨찾기로 만들기",
   "bookmark.removeConfirm": "이 페이지를 북마크에서 삭제할까요?",
   "bookmark.save": "현재 페이지 저장",
   "settings.startPage": "시작 페이지",

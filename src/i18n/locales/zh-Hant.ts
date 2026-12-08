@@ -436,6 +436,7 @@ export const zhHant: Messages = {
   "bookmark.folderEmpty": "空",
   "bookmark.folderDeleteNote": "其中的書籤會保留，但不再屬於任何資料夾。",
   "bookmark.removeOne": "移除 {title}",
+  "bookmark.toFavorite": "將 {title} 設為我的最愛",
   "bookmark.removeConfirm": "要從書籤中移除此頁面嗎？",
   "bookmark.save": "儲存目前頁面",
   "settings.startPage": "啟動頁面",

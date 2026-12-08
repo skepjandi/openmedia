@@ -477,6 +477,7 @@ export const ta: Messages = {
   "bookmark.folderEmpty": "காலி",
   "bookmark.folderDeleteNote": "உள்ளே உள்ள புக்மார்க்குகள் கோப்புறை இல்லாமல் இருக்கும்.",
   "bookmark.removeOne": "{title} ஐ நீக்கு",
+  "bookmark.toFavorite": "{title} ஐ பிடித்தவையாக்கு",
   "bookmark.removeConfirm": "இந்தப் பக்கத்தை புக்மார்க்குகளிலிருந்து நீக்கவா?",
   "bookmark.save": "தற்போதைய பக்கத்தைச் சேமி",
   "settings.startPage": "தொடக்கப் பக்கம்",

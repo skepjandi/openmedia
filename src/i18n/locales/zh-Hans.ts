@@ -433,6 +433,7 @@ export const zhHans: Messages = {
   "bookmark.folderEmpty": "空",
   "bookmark.folderDeleteNote": "其中的书签会保留，但不再属于任何文件夹。",
   "bookmark.removeOne": "移除 {title}",
+  "bookmark.toFavorite": "将 {title} 设为收藏",
   "bookmark.removeConfirm": "要从书签中移除此页面吗？",
   "bookmark.save": "保存当前页面",
   "settings.startPage": "启动页面",

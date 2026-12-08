@@ -479,6 +479,7 @@ export const uk: Messages = {
   "bookmark.folderEmpty": "Порожньо",
   "bookmark.folderDeleteNote": "Закладки всередині залишаться, без теки.",
   "bookmark.removeOne": "Видалити «{title}»",
+  "bookmark.toFavorite": "Додати «{title}» до обраного",
   "bookmark.removeConfirm": "Видалити цю сторінку із закладок?",
   "bookmark.save": "Зберегти поточну сторінку",
   "settings.startPage": "Стартова сторінка",

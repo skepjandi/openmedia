@@ -61,6 +61,24 @@ export function toggleSiteFavorite(
   return kept;
 }
 
+/**
+ * The favorites with the site of `url` added at the end, opening that exact page as its landing
+ * page unless the page is the site's root. Null when the site already is a favorite or `url` is
+ * not a web address.
+ */
+export function addPageAsFavorite(
+  favorites: readonly FavoriteInput[],
+  url: string,
+): FavoriteInput[] | null {
+  const site = siteOf(url);
+  if (site === null || isFavoriteSite(favorites, url)) return null;
+  const root = `${new URL(url).origin}/`;
+  return [
+    ...favorites.map(asInput),
+    { name: favoriteName(url), url: root, landing: url === root ? null : url },
+  ];
+}
+
 /** What the library takes for a favorite: the id and icon are Rust's to keep. */
 export const asInput = ({ name, url, notify, landing, folder }: FavoriteInput): FavoriteInput => ({
   name,

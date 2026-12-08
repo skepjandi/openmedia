@@ -478,6 +478,7 @@ export const tr: Messages = {
   "bookmark.folderEmpty": "Boş",
   "bookmark.folderDeleteNote": "İçindeki yer imleri klasörsüz olarak kalır.",
   "bookmark.removeOne": "{title} sayfasını kaldır",
+  "bookmark.toFavorite": "{title} sayfasını favori yap",
   "bookmark.removeConfirm": "Bu sayfa yer imlerinden kaldırılsın mı?",
   "bookmark.save": "Geçerli sayfayı kaydet",
   "settings.startPage": "Başlangıç sayfası",

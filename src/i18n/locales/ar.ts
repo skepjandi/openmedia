@@ -457,6 +457,7 @@ export const ar: Messages = {
   "bookmark.folderEmpty": "فارغ",
   "bookmark.folderDeleteNote": "تبقى العلامات المرجعية بداخله بلا مجلد.",
   "bookmark.removeOne": "إزالة {title}",
+  "bookmark.toFavorite": "إضافة {title} إلى المفضلة",
   "bookmark.removeConfirm": "هل تريد إزالة هذه الصفحة من الإشارات المرجعية؟",
   "bookmark.save": "حفظ الصفحة الحالية",
   "settings.startPage": "صفحة البدء",
