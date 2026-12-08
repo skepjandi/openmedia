@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::ProviderConfig;
 use super::collector_agent::{self, AuthorReply, AuthorRequest, Authoring, Brain, Context, Step};
+use super::data_agent::{self, DataChats, DataReply, DataRequest};
 use super::prompt::AttachedTab;
 use super::provider::{self, ModelReply, ToolDefinition, Turn};
 use super::tabs::MAX_ATTACHED_TABS;
@@ -174,4 +175,66 @@ pub fn collector_author_preview(
         payload,
         token_estimate,
     })
+}
+
+pub const DATA_STEP_EVENT: &str = "collector-data:step";
+
+/// Answers a question about the data one collector has gathered. Pro-gated; the model reads the
+/// stored data only through the skills in `collectors::ask`.
+#[tauri::command]
+pub async fn collector_data_ask(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    entitlement: State<'_, Entitlement>,
+    collectors: State<'_, Collectors>,
+    chats: State<'_, DataChats>,
+    request: DataRequest,
+) -> Result<DataReply> {
+    entitlement.require_pro()?;
+    let (config, key) = active_provider(&library, &secrets)?;
+    let emitter = app.clone();
+    let on_step = move |step: Step| {
+        let _ = emitter.emit(DATA_STEP_EVENT, step);
+    };
+    let brain = ProviderBrain { config, key };
+    let ctx = data_agent::Context {
+        brain: &brain,
+        collectors: &collectors,
+        chats: &chats,
+        pro: true,
+        now: crate::collectors::now(),
+        on_step: &on_step,
+    };
+    data_agent::send(&ctx, &request).await
+}
+
+/// What the first model call would carry, for the *preview before send* setting. Nothing leaves.
+#[tauri::command]
+pub fn collector_data_preview(
+    collectors: State<'_, Collectors>,
+    chats: State<'_, DataChats>,
+    entitlement: State<'_, Entitlement>,
+    request: DataRequest,
+) -> Result<PayloadPreview> {
+    entitlement.require_pro()?;
+    let payload = data_agent::preview_payload(
+        &chats,
+        &collectors,
+        true,
+        crate::collectors::now(),
+        &request,
+    )?;
+    let bytes = data_agent::system_prompt().len() + payload.len();
+    let token_estimate =
+        u32::try_from(bytes.div_ceil(4) + data_agent::TOOL_OVERHEAD_TOKENS).unwrap_or(u32::MAX);
+    Ok(PayloadPreview {
+        payload,
+        token_estimate,
+    })
+}
+
+#[tauri::command]
+pub fn collector_data_reset(chats: State<'_, DataChats>, chat_id: String) {
+    chats.reset(&chat_id);
 }

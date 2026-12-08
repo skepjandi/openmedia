@@ -7,6 +7,8 @@ import type {
   Collector,
   CollectorItem,
   CollectorTab,
+  DataReply,
+  DataRequest,
   DashboardPage,
   DashboardTarget,
   ItemDetail,
@@ -103,6 +105,16 @@ export const collectors = {
     });
     return unlisten;
   },
+  dataAsk: (request: DataRequest) => invoke<DataReply>("collector_data_ask", { request }),
+  dataPreview: (request: DataRequest) =>
+    invoke<{ payload: string; tokenEstimate: number }>("collector_data_preview", { request }),
+  dataReset: (chatId: string) => invoke<null>("collector_data_reset", { chatId }),
+  onDataStepFor: async (chatId: string, handler: (step: AuthorStep) => void) => {
+    const unlisten = await listen<AuthorStep>("collector-data:step", (event) => {
+      if (event.payload.chatId === chatId) handler(event.payload);
+    });
+    return unlisten;
+  },
 };
 export type {
   AuthorReply,
@@ -111,6 +123,8 @@ export type {
   Collector,
   CollectorItem,
   CollectorTab,
+  DataReply,
+  DataRequest,
   DashboardPage,
   DashboardTarget,
   ItemDetail,

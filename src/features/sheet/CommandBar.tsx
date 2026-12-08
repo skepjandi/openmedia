@@ -1,7 +1,14 @@
 import { PageTools } from "./PageTools";
 import { canStepBack } from "../web/sessions";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { appError, selectPage, selectQuickFavorites, useApp } from "../../app/store";
+import {
+  appError,
+  selectOpenDashboard,
+  selectPage,
+  selectQuickFavorites,
+  selectSheetShown,
+  useApp,
+} from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { displayHost, isFavoriteSite, toggleSiteFavorite } from "../../shared/favorites";
@@ -22,6 +29,8 @@ import { INPUT_MODES, maxRequestLength, openingMode, routeInput } from "../ai/ro
 import { assistant as assistantIpc, type HubProposal } from "../ai/ipc";
 import { CollectorChatPane } from "../collectors/CollectorChatPane";
 import { useCollectorChat } from "../collectors/collectorChatStore";
+import { DataChatPane } from "../collectors/DataChatPane";
+import { useDataChat, selectDataChat } from "../collectors/dataChatStore";
 import { useEntitlementStore } from "../paywall/store";
 import { DEFAULT_SEARCH_ENGINE } from "../../shared/searchEngines";
 
@@ -64,6 +73,13 @@ export function CommandBar() {
   const assistantIdle = assistant.status === "idle";
   const collectorShown = useCollectorChat((s) => s.active) && assistantIdle;
   const collectorWorking = useCollectorChat((s) => s.working);
+  const dashboard = useApp(selectOpenDashboard);
+  // A dashboard page keeps the page below it mounted, so the bar must sit above that page.
+  const overDashboardPage = useApp(selectSheetShown("collector-dashboard"));
+  const askData = useDataChat((s) => s.ask);
+  const setDataError = useDataChat((s) => s.setError);
+  const dashboardChat = useDataChat(selectDataChat(dashboard?.id ?? ""));
+  const dataWorking = dashboardChat.working;
   const collectorProposed = useCollectorChat((s) => s.proposal !== null);
   const beginCollector = useCollectorChat((s) => s.begin);
   const sendCollector = useCollectorChat((s) => s.send);
@@ -85,8 +101,15 @@ export function CommandBar() {
   // A site that already has a chat opens the bar as a chat, so the next words continue it.
   const siteHasChat =
     (activeChat?.turns.length ?? 0) > 0 && activeChat?.domain === chatDomain && isPro;
-  const mode: InputMode = modeChoice ?? openingMode(preferredMode, { pro: isPro, siteHasChat });
+  const mode: InputMode =
+    modeChoice ??
+    openingMode(preferredMode, { pro: isPro, siteHasChat, dashboard: dashboard !== null });
   const chatVisible = !assistantIdle || (isPro && chatDomain !== null && mode === "chat");
+  // On a dashboard, Chat is a conversation about its data, unless a collector one is open.
+  const dataChatFor =
+    dashboard !== null && isPro && mode === "chat" && assistantIdle && !collectorShown
+      ? dashboard
+      : null;
 
   useEffect(() => {
     if (open) void loadAi();
@@ -150,6 +173,7 @@ export function CommandBar() {
       mode,
       searchEngine,
       collector: collectorShown,
+      dashboard: dashboard !== null,
     });
     switch (route.kind) {
       case "empty":
@@ -203,6 +227,20 @@ export function CommandBar() {
           // Typed into the page chat, the first message waits for a tap, whatever the setting says.
           preview: aiPreview || !collectorShown,
         }).catch((error: unknown) => setCollectorError(appError(error)));
+        return;
+      case "data":
+        setBlocked(false);
+        // Data read with the signed-in session waits for the card above the question.
+        if (dashboardChat.readsSession === true && !dashboardChat.sessionDataOk) {
+          setNotice(t("collectors.data.sessionNeeded"));
+          return;
+        }
+        setNotice(null);
+        editRequest("");
+        if (dashboard)
+          askData(dashboard.id, route.request, { preview: aiPreview }).catch((error: unknown) =>
+            setDataError(dashboard.id, appError(error)),
+          );
         return;
       case "hub":
         setNotice(null);
@@ -268,7 +306,7 @@ export function CommandBar() {
     <div
       data-hit={open ? "" : undefined}
       onPointerDown={closeSheet}
-      className={`fixed inset-0 z-40 desktop:transition-colors desktop:duration-150 ${open ? "desktop:bg-black/35 desktop:delay-50" : "pointer-events-none desktop:bg-black/0"}`}
+      className={`fixed inset-0 ${overDashboardPage ? "z-[60]" : "z-40"} desktop:transition-colors desktop:duration-150 ${open ? "desktop:bg-black/35 desktop:delay-50" : "pointer-events-none desktop:bg-black/0"}`}
     >
       <section
         ref={barRef}
@@ -279,6 +317,14 @@ export function CommandBar() {
         {collectorShown ? (
           <div className="mb-3">
             <CollectorChatPane onExample={editRequest} />
+          </div>
+        ) : dataChatFor ? (
+          <div className="mb-3">
+            <DataChatPane
+              collectorId={dataChatFor.id}
+              name={dataChatFor.name}
+              onExample={editRequest}
+            />
           </div>
         ) : (
           chatVisible && (
@@ -306,7 +352,11 @@ export function CommandBar() {
                 autoCorrect="off"
                 spellCheck={false}
                 inputMode={mode === "link" ? "url" : "search"}
-                maxLength={maxRequestLength(text, { mode, collector: collectorShown })}
+                maxLength={maxRequestLength(text, {
+                  mode,
+                  collector: collectorShown,
+                  dashboard: dashboard !== null,
+                })}
                 enterKeyHint="go"
                 placeholder={
                   collectorShown
@@ -315,7 +365,9 @@ export function CommandBar() {
                           ? "collectors.askForChanges"
                           : "collectors.assistantPrompt",
                       )
-                    : t(`commandBar.placeholder.${mode}`)
+                    : dataChatFor
+                      ? t("collectors.data.placeholder")
+                      : t(`commandBar.placeholder.${mode}`)
                 }
                 value={text}
                 onChange={(event) => {
@@ -330,7 +382,7 @@ export function CommandBar() {
                   ↵
                 </kbd>
               )}
-              <button type="submit" disabled={hubBusy || collectorWorking}>
+              <button type="submit" disabled={hubBusy || collectorWorking || dataWorking}>
                 <ArrowIcon />
               </button>
             </form>

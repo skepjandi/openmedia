@@ -1373,6 +1373,20 @@ export const tr: Messages = {
   "collectors.widget.size.large": "Büyük",
   "collectors.proposal.readsLine": "Okunan sunucular: {hosts}",
   "collectors.assistant.steps": "Oluşturma adımları",
+  "collectors.data.title": "{name} hakkında sor",
+  "collectors.data.placeholder": "Bu veriler hakkında sor",
+  "collectors.data.intro":
+    "Bu panodaki veriler hakkında soru sorun. Yanıtlamak için yapay zekâ sağlayıcınıza yalnızca her sorunun ihtiyaç duyduğu satırlar gönderilir; hassas olarak işaretlenen alanlar asla gönderilmez.",
+  "collectors.data.exampleSummary": "Burada ne olduğunu özetle",
+  "collectors.data.exampleChanges": "Bu hafta en çok ne değişti?",
+  "collectors.data.exampleNew": "Son çalıştırmadan beri yeni olan ne?",
+  "collectors.data.working": "Verileriniz okunuyor…",
+  "collectors.data.steps": "Okunanlar",
+  "collectors.data.sessionNotice":
+    "Bu panonun verileri oturum açmış hâlinizle okundu, bu yüzden özel olabilir. Soruları yanıtlamak için yapay zekâ sağlayıcınıza gönderilmesine izin verilsin mi?",
+  "collectors.data.sessionAllow": "Bu sohbet için izin ver",
+  "collectors.data.sessionNeeded":
+    "Önce yukarıdaki kartta bu panonun verilerinin gönderilmesine izin verin.",
   "collectors.customInterval": "Özel…",
   "collectors.noChange": "Değişiklik yok",
   "collectors.library.origin.official": "Resmî",

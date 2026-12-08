@@ -1,6 +1,7 @@
 //! Tests for the collectors module: the format, the crawl, the store, the dashboards, the widgets
 //! and the bundled collectors, against fixtures and a fake runtime that never touches the network.
 
+mod ask;
 mod cse;
 mod dashboards;
 mod engine;

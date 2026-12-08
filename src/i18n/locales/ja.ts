@@ -1362,6 +1362,20 @@ export const ja: Messages = {
   "collectors.widget.size.large": "大",
   "collectors.proposal.readsLine": "読み取り対象: {hosts}",
   "collectors.assistant.steps": "作成手順",
+  "collectors.data.title": "{name}について質問",
+  "collectors.data.placeholder": "このデータについて質問",
+  "collectors.data.intro":
+    "このダッシュボードのデータについて質問できます。回答のため、AIプロバイダーには各質問に必要な行だけが送られ、機密に設定されたフィールドは送られません。",
+  "collectors.data.exampleSummary": "ここにあるものを要約して",
+  "collectors.data.exampleChanges": "今週最も変わったものは？",
+  "collectors.data.exampleNew": "前回の取得以降の新着は？",
+  "collectors.data.working": "データを読み取り中…",
+  "collectors.data.steps": "読み取った内容",
+  "collectors.data.sessionNotice":
+    "このダッシュボードのデータはサインイン中のセッションで読み取られたため、非公開の情報が含まれる可能性があります。質問に答えるため、AIプロバイダーへの送信を許可しますか？",
+  "collectors.data.sessionAllow": "このチャットで許可",
+  "collectors.data.sessionNeeded":
+    "先に上のカードで、このダッシュボードのデータの送信を許可してください。",
   "collectors.customInterval": "カスタム…",
   "collectors.noChange": "変更なし",
   "collectors.library.origin.official": "公式",

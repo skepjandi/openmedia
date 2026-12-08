@@ -1375,6 +1375,20 @@ export const ms: Messages = {
   "collectors.widget.size.large": "Besar",
   "collectors.proposal.readsLine": "Membaca {hosts}",
   "collectors.assistant.steps": "Langkah pembinaan",
+  "collectors.data.title": "Tanya tentang {name}",
+  "collectors.data.placeholder": "Tanya tentang data ini",
+  "collectors.data.intro":
+    "Tanya tentang data pada papan pemuka ini. Untuk menjawab, hanya baris yang diperlukan oleh setiap soalan dihantar kepada pembekal AI anda; medan yang ditandakan sensitif tidak pernah dihantar.",
+  "collectors.data.exampleSummary": "Ringkaskan apa yang ada di sini",
+  "collectors.data.exampleChanges": "Apa yang paling banyak berubah minggu ini?",
+  "collectors.data.exampleNew": "Apa yang baharu sejak larian terakhir?",
+  "collectors.data.working": "Membaca data anda…",
+  "collectors.data.steps": "Apa yang dibaca",
+  "collectors.data.sessionNotice":
+    "Data papan pemuka ini dibaca dengan sesi log masuk anda, jadi ia mungkin peribadi. Benarkan ia dihantar kepada pembekal AI anda untuk menjawab soalan?",
+  "collectors.data.sessionAllow": "Benarkan untuk sembang ini",
+  "collectors.data.sessionNeeded":
+    "Benarkan dahulu penghantaran data papan pemuka ini dalam kad di atas.",
   "collectors.customInterval": "Tersuai…",
   "collectors.noChange": "Tiada perubahan",
   "collectors.library.origin.official": "Rasmi",

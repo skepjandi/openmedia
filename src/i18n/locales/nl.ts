@@ -1382,6 +1382,20 @@ export const nl: Messages = {
   "collectors.widget.size.large": "Groot",
   "collectors.proposal.readsLine": "Leest {hosts}",
   "collectors.assistant.steps": "Bouwstappen",
+  "collectors.data.title": "Vraag over {name}",
+  "collectors.data.placeholder": "Vraag over deze gegevens",
+  "collectors.data.intro":
+    "Stel vragen over de gegevens op dit dashboard. Om te antwoorden worden alleen de rijen die een vraag nodig heeft naar je AI-aanbieder gestuurd; velden die als gevoelig zijn gemarkeerd worden nooit verstuurd.",
+  "collectors.data.exampleSummary": "Vat samen wat hier staat",
+  "collectors.data.exampleChanges": "Wat is er deze week het meest veranderd?",
+  "collectors.data.exampleNew": "Wat is er nieuw sinds de laatste run?",
+  "collectors.data.working": "Je gegevens worden gelezen…",
+  "collectors.data.steps": "Wat er is gelezen",
+  "collectors.data.sessionNotice":
+    "De gegevens van dit dashboard zijn gelezen met je ingelogde sessie en kunnen dus privé zijn. Toestaan dat ze naar je AI-aanbieder worden gestuurd om vragen te beantwoorden?",
+  "collectors.data.sessionAllow": "Toestaan voor deze chat",
+  "collectors.data.sessionNeeded":
+    "Sta eerst in de kaart hierboven toe dat de gegevens van dit dashboard worden verstuurd.",
   "collectors.customInterval": "Aangepast…",
   "collectors.noChange": "Geen wijziging",
   "collectors.library.origin.official": "Officieel",

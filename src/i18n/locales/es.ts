@@ -1387,6 +1387,20 @@ export const es: Messages = {
   "collectors.widget.size.large": "Grande",
   "collectors.proposal.readsLine": "Consulta {hosts}",
   "collectors.assistant.steps": "Pasos de creación",
+  "collectors.data.title": "Pregunta sobre {name}",
+  "collectors.data.placeholder": "Pregunta sobre estos datos",
+  "collectors.data.intro":
+    "Pregunta sobre los datos de este panel. Para responder, a tu proveedor de IA solo se envían las filas que necesita cada pregunta; los campos marcados como sensibles nunca se envían.",
+  "collectors.data.exampleSummary": "Resume lo que hay aquí",
+  "collectors.data.exampleChanges": "¿Qué cambió más esta semana?",
+  "collectors.data.exampleNew": "¿Qué hay de nuevo desde la última ejecución?",
+  "collectors.data.working": "Leyendo tus datos…",
+  "collectors.data.steps": "Lo que se leyó",
+  "collectors.data.sessionNotice":
+    "Los datos de este panel se leyeron con tu sesión iniciada, así que pueden ser privados. ¿Permites enviarlos a tu proveedor de IA para responder preguntas?",
+  "collectors.data.sessionAllow": "Permitir en este chat",
+  "collectors.data.sessionNeeded":
+    "Primero permite enviar los datos de este panel en la tarjeta de arriba.",
   "collectors.customInterval": "Personalizado…",
   "collectors.noChange": "Sin cambios",
   "collectors.library.origin.official": "Oficial",

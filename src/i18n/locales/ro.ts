@@ -1365,6 +1365,20 @@ export const ro: Messages = {
   "collectors.widget.size.large": "Mare",
   "collectors.proposal.readsLine": "Citește {hosts}",
   "collectors.assistant.steps": "Pași de creare",
+  "collectors.data.title": "Întreabă despre {name}",
+  "collectors.data.placeholder": "Întreabă despre aceste date",
+  "collectors.data.intro":
+    "Întreabă despre datele din acest panou. Pentru a răspunde, furnizorului tău de IA i se trimit doar rândurile de care are nevoie fiecare întrebare; câmpurile marcate ca sensibile nu sunt trimise niciodată.",
+  "collectors.data.exampleSummary": "Rezumă ce este aici",
+  "collectors.data.exampleChanges": "Ce s-a schimbat cel mai mult săptămâna aceasta?",
+  "collectors.data.exampleNew": "Ce este nou de la ultima rulare?",
+  "collectors.data.working": "Se citesc datele tale…",
+  "collectors.data.steps": "Ce s-a citit",
+  "collectors.data.sessionNotice":
+    "Datele acestui panou au fost citite cu sesiunea ta autentificată, deci pot fi private. Permiți trimiterea lor către furnizorul tău de IA pentru a răspunde la întrebări?",
+  "collectors.data.sessionAllow": "Permite pentru acest chat",
+  "collectors.data.sessionNeeded":
+    "Permite mai întâi trimiterea datelor acestui panou, în cardul de mai sus.",
   "collectors.customInterval": "Personalizat…",
   "collectors.noChange": "Nicio modificare",
   "collectors.library.origin.official": "Oficial",

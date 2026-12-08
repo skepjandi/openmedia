@@ -6,6 +6,7 @@
 //! back-fill. The floors (minimum interval, active cap, pause after repeated failures, request
 //! delay) live here and in the schema, not in a collector.
 
+pub mod ask;
 pub mod block;
 pub mod bundled;
 pub mod commands;
@@ -364,6 +365,25 @@ impl Collectors {
         } else {
             Err(Error::ProRequired)
         }
+    }
+
+    /// Runs `read` over one collector's stored data, for a question the user asked about it.
+    pub fn with_data<T>(
+        &self,
+        id: &str,
+        pro: bool,
+        at: i64,
+        read: impl FnOnce(&Ctx<'_>) -> T,
+    ) -> Result<T> {
+        let entry = self.require_available(id, pro)?;
+        let store = self.store();
+        let state = store.state(id)?;
+        Ok(read(&Ctx {
+            store: &store,
+            collector: &entry.collector,
+            state: &state,
+            now: at,
+        }))
     }
 
     pub fn is_running(&self, id: &str) -> bool {

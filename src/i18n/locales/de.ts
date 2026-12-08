@@ -1393,6 +1393,20 @@ export const de: Messages = {
   "collectors.widget.size.large": "Groß",
   "collectors.proposal.readsLine": "Liest {hosts}",
   "collectors.assistant.steps": "Erstellungsschritte",
+  "collectors.data.title": "Fragen zu {name}",
+  "collectors.data.placeholder": "Fragen zu diesen Daten",
+  "collectors.data.intro":
+    "Frag nach den Daten in diesem Dashboard. Zum Antworten werden nur die Zeilen, die eine Frage braucht, an deinen KI-Anbieter gesendet; als sensibel markierte Felder werden nie gesendet.",
+  "collectors.data.exampleSummary": "Fasse zusammen, was hier ist",
+  "collectors.data.exampleChanges": "Was hat sich diese Woche am meisten geändert?",
+  "collectors.data.exampleNew": "Was ist seit dem letzten Lauf neu?",
+  "collectors.data.working": "Deine Daten werden gelesen…",
+  "collectors.data.steps": "Was gelesen wurde",
+  "collectors.data.sessionNotice":
+    "Die Daten dieses Dashboards wurden mit deiner angemeldeten Sitzung gelesen und können daher privat sein. Darf sie dein KI-Anbieter zum Beantworten von Fragen erhalten?",
+  "collectors.data.sessionAllow": "Für diesen Chat erlauben",
+  "collectors.data.sessionNeeded":
+    "Erlaube zuerst in der Karte oben, die Daten dieses Dashboards zu senden.",
   "collectors.customInterval": "Benutzerdefiniert…",
   "collectors.noChange": "Keine Änderung",
   "collectors.library.origin.official": "Offiziell",

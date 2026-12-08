@@ -1373,6 +1373,20 @@ export const pl: Messages = {
   "collectors.widget.size.large": "Duży",
   "collectors.proposal.readsLine": "Odczytuje {hosts}",
   "collectors.assistant.steps": "Kroki tworzenia",
+  "collectors.data.title": "Zapytaj o {name}",
+  "collectors.data.placeholder": "Zapytaj o te dane",
+  "collectors.data.intro":
+    "Pytaj o dane z tego panelu. Aby odpowiedzieć, do Twojego dostawcy AI wysyłane są tylko wiersze potrzebne do pytania; pola oznaczone jako wrażliwe nigdy nie są wysyłane.",
+  "collectors.data.exampleSummary": "Podsumuj, co tu jest",
+  "collectors.data.exampleChanges": "Co zmieniło się w tym tygodniu najbardziej?",
+  "collectors.data.exampleNew": "Co nowego od ostatniego odczytu?",
+  "collectors.data.working": "Czytanie Twoich danych…",
+  "collectors.data.steps": "Co odczytano",
+  "collectors.data.sessionNotice":
+    "Dane tego panelu odczytano w Twojej zalogowanej sesji, więc mogą być prywatne. Zezwolić na wysłanie ich do dostawcy AI, aby odpowiadać na pytania?",
+  "collectors.data.sessionAllow": "Zezwól w tym czacie",
+  "collectors.data.sessionNeeded":
+    "Najpierw zezwól na wysyłanie danych tego panelu w karcie powyżej.",
   "collectors.customInterval": "Niestandardowy…",
   "collectors.noChange": "Bez zmian",
   "collectors.library.origin.official": "Oficjalny",

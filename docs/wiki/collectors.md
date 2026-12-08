@@ -14,7 +14,7 @@ Every collector is one JSON file with six parts: `source` (where and how to read
 | Community | `collectors/community/`, bundled in the app | Maintainer, in the pull request | Everyone |
 | Local | the profile's `collectors.db`, written after the user accepts the assistant's preview | The user | Pro on iOS, Android and macOS; free on Windows and Linux |
 
-There is no catalogue server. A shared collector reaches everyone through a reviewed pull request and the next release. Collected data never leaves the device except through a Pro sink the user configured or a Pro export.
+There is no catalogue server. A shared collector reaches everyone through a reviewed pull request and the next release. Collected data never leaves the device except through a Pro sink the user configured, a Pro export, or, when the user asks a question in the dashboard's chat, the rows that question needs, sent to the user's own AI provider (never fields flagged `sensitive`; see [AI Assistant: questions about collected data](./ai-assistant.md#questions-about-collected-data)).
 
 ## Decisions
 
@@ -380,6 +380,9 @@ interface Proposal {
 | `collector_author_discard(proposalId)` | drops the proposal |
 | `collector_author_reset(chatId)` | forgets the conversation |
 | `collector_author_preview(request: AuthorRequest)` | `{ payload: string; tokenEstimate: number }`: what the first model call would carry (the request, the attached context), for the *preview before send* setting |
+| `collector_data_ask(request: DataRequest)` | `{ chatId, text }`: answers a question about this collector's stored data with the read-only skills in `collectors/ask.rs`; emits `collector-data:step` events while it works. Pro |
+| `collector_data_preview(request: DataRequest)` | `{ payload, tokenEstimate }`: the first model call, for the *preview before send* setting |
+| `collector_data_reset(chatId)` | forgets the conversation |
 
 Step events are `{ chatId: string; id: string; kind: "read" | "test" | "think" | "check"; label: string; status: "running" | "done" | "failed"; detail: string | null }`. A proposal's dashboard is rendered with `dashboard_page({ kind: "proposal", id }, pageId)`, `dashboard_panel` and `item_detail` against the test data held in memory. `WidgetEntry` is one element of the widget snapshot's `widgets` array.
 
