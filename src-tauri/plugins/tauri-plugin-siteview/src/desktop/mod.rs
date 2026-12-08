@@ -1919,7 +1919,11 @@ impl<R: Runtime> Siteview<R> {
             .on_new_window(|_, _| NewWindowResponse::Deny)
             .on_permission_request(|_, _| PermissionResponse::Deny)
             .on_download(|_, _| false);
-        let builder = platform::configure_profile(builder, &self.inner.profiles_dir()?, profile);
+        let mut builder =
+            platform::configure_profile(builder, &self.inner.profiles_dir()?, profile);
+        if let Some(agent) = platform::USER_AGENT {
+            builder = builder.user_agent(agent);
+        }
         let view = window.add_child(
             builder,
             LogicalPosition::new(-10_000.0, -10_000.0),

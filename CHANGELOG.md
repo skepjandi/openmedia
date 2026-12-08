@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): a rendered read behaves like the profile's tabs and reports a browser check
+
+**Area:** `fix(collectors)`
+
+**Change:** The hidden view a rendering collector step reads through now reports the same user agent as the profile's tabs (iOS: Safari's; desktop: the tab builder's), so a Cloudflare clearance earned by opening the site once in a tab is accepted by it. On iOS it also sits in the app's window at zero opacity instead of detached with no size, so a challenge's scripts run. Its readiness check looked for a browser check only once, while the view still showed its blank page, so a check that appeared a moment later ended as "the page never showed the element the collector waits for" after 20 seconds (TecRoot price tracker on iOS); it now looks on every poll, a blank page never counts as settled, and a page without the awaited element names its title in the error. On iOS and Android the view also follows the tab's desktop-site choice for the host, for its user agent and viewport. Android already attached its view.
+
 ### feat(bookmarks): bookmarks are a list with folders, kept apart from favorites
 
 **Area:** `feat(bookmarks)`
