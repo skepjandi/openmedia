@@ -48,6 +48,7 @@ import {
   usage,
   type SiteUsage,
   type Accessibility,
+  type Bookmarks,
   type DarkMode,
   type SiteDark,
   type SiteVideo,
@@ -466,11 +467,17 @@ export interface AppStore {
   clearHistory: () => Promise<void>;
   /** Forgets one history entry. */
   removeHistory: (url: string) => Promise<void>;
-  /** Saves the visible page in the bookmark slot, replacing what was there. Not while incognito. */
-  saveBookmark: () => Promise<void>;
-  /** Shows the bookmarked page: its live session if that page is open, otherwise a new one. */
-  openBookmark: () => void;
-  removeBookmark: () => Promise<void>;
+  /** Saves the visible page among the bookmarks, optionally in a folder. Not while incognito. */
+  saveBookmark: (folder?: string) => Promise<void>;
+  /** Shows a bookmarked page: its live session if that page is open, otherwise a new one. */
+  openBookmark: (url: string) => void;
+  removeBookmark: (url: string) => Promise<void>;
+  /** Files a bookmark in a folder, or takes it out of its folder when `folder` is absent. */
+  moveBookmark: (url: string, folder?: string) => Promise<void>;
+  /** The bookmark folder calls resolve to whether Rust accepted the change. */
+  addBookmarkFolder: (name: string) => Promise<boolean>;
+  renameBookmarkFolder: (from: string, to: string) => Promise<boolean>;
+  removeBookmarkFolder: (name: string) => Promise<void>;
   setTheme: (theme: Theme) => Promise<void>;
   /** Picks the language the app is in; null puts it back on the device's language. */
   setLocale: (locale: string | null) => Promise<void>;
@@ -687,6 +694,18 @@ export const useApp = create<AppStore>((set, get) => {
       favorites.filter((favorite) => !previous.has(favorite.url)).map((favorite) => favorite.url),
     );
     void get().loadIncognitoSites();
+  };
+
+  /** Runs one bookmark change in Rust and shows what it returns; false when Rust refused it. */
+  const replaceBookmarks = async (change: () => Promise<Bookmarks>): Promise<boolean> => {
+    try {
+      const bookmarks = await change();
+      set((current) => ({ state: current.state && { ...current.state, bookmarks } }));
+      return true;
+    } catch (error) {
+      set({ error: appError(error) });
+      return false;
+    }
   };
 
   const setIncognitoBusy = (busy: boolean) =>
@@ -1377,40 +1396,39 @@ export const useApp = create<AppStore>((set, get) => {
       }
     },
 
-    saveBookmark: async () => {
+    saveBookmark: async (folder) => {
       const page = selectPage(get());
       if (!page || get().incognito.active) return;
       const url = page.url ?? page.openedUrl;
-      try {
-        const bookmark = await library.setBookmark(url, page.title?.trim() || displayHost(url));
-        set((current) => ({ state: current.state && { ...current.state, bookmark } }));
+      const title = page.title?.trim() || displayHost(url);
+      if (await replaceBookmarks(() => library.setBookmark(url, title, folder))) {
         void fetchIcons([url]);
-      } catch (error) {
-        set({ error: appError(error) });
       }
     },
 
-    openBookmark: () => {
-      const bookmark = get().state?.bookmark;
-      if (!bookmark) return;
+    openBookmark: (url) => {
       const live = get().sessions.find(
-        (session) => session.hubId === null && (session.url ?? session.openedUrl) === bookmark.url,
+        (session) => session.hubId === null && (session.url ?? session.openedUrl) === url,
       );
       if (live) switchTo(live.id);
-      else startSession(bookmark.url, "typed");
+      else startSession(url, "typed");
     },
 
-    removeBookmark: async () => {
-      const previous = get().state?.bookmark ?? null;
-      set((current) => ({ state: current.state && { ...current.state, bookmark: null } }));
-      try {
-        await library.clearBookmark();
-      } catch (error) {
-        set((current) => ({
-          state: current.state && { ...current.state, bookmark: previous },
-          error: appError(error),
-        }));
-      }
+    removeBookmark: async (url) => {
+      await replaceBookmarks(() => library.removeBookmark(url));
+    },
+
+    moveBookmark: async (url, folder) => {
+      await replaceBookmarks(() => library.moveBookmark(url, folder));
+    },
+
+    addBookmarkFolder: (name) => replaceBookmarks(() => library.addBookmarkFolder(name)),
+
+    renameBookmarkFolder: (from, to) =>
+      replaceBookmarks(() => library.renameBookmarkFolder(from, to)),
+
+    removeBookmarkFolder: async (name) => {
+      await replaceBookmarks(() => library.removeBookmarkFolder(name));
     },
 
     setTheme: async (theme) => {

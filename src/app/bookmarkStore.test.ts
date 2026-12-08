@@ -6,7 +6,7 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 
 import { useApp } from "./store";
 import { applyState, newSession } from "../features/web/sessions";
-import type { AppState, Bookmark } from "../shared/ipc";
+import type { AppState, Bookmarks } from "../shared/ipc";
 
 const calls = (name: string) => invoke.mock.calls.filter((call) => call[0] === name);
 
@@ -22,16 +22,20 @@ const page = applyState(newSession("p", "typed", "https://news.example/", 1), {
   painted: true,
 });
 
-const withBookmark = (bookmark: Bookmark | null) =>
-  ({ theme: "system", favorites: [], history: [], bookmark }) as unknown as AppState;
+const withBookmarks = (bookmarks: Bookmarks) =>
+  ({ theme: "system", favorites: [], history: [], bookmarks }) as unknown as AppState;
+
+const EMPTY: Bookmarks = { items: [], folders: [] };
+const SAVED: Bookmarks = {
+  items: [{ url: "https://saved.example/a", title: "Saved", folder: "Work" }],
+  folders: ["Work"],
+};
 
 beforeEach(() => {
   invoke.mockReset();
-  invoke.mockImplementation(async (name: string, args?: { url: string; title: string }) =>
-    name === "set_bookmark" ? { url: args?.url, title: args?.title } : {},
-  );
+  invoke.mockResolvedValue({});
   useApp.setState({
-    state: withBookmark(null),
+    state: withBookmarks(EMPTY),
     sessions: [page],
     activeId: "p",
     action: null,
@@ -40,13 +44,23 @@ beforeEach(() => {
   });
 });
 
-describe("the bookmark slot", () => {
-  it("saves the page the user is on, where it is now", async () => {
+describe("the bookmarks", () => {
+  it("saves the page the user is on, where it is now, and shows what Rust returns", async () => {
+    invoke.mockImplementation(async (name: string) =>
+      name === "set_bookmark"
+        ? { items: [{ url: "https://news.example/story/42", title: "A story" }], folders: [] }
+        : {},
+    );
     await useApp.getState().saveBookmark();
     expect(calls("set_bookmark")).toEqual([
       ["set_bookmark", { url: "https://news.example/story/42", title: "A story" }],
     ]);
-    expect(useApp.getState().state?.bookmark?.url).toBe("https://news.example/story/42");
+    expect(useApp.getState().state?.bookmarks.items[0]?.url).toBe("https://news.example/story/42");
+  });
+
+  it("can save into a folder", async () => {
+    await useApp.getState().saveBookmark("Work");
+    expect(calls("set_bookmark")[0]?.[1]).toMatchObject({ folder: "Work" });
   });
 
   it("saves nothing while incognito", async () => {
@@ -61,20 +75,18 @@ describe("the bookmark slot", () => {
     expect(calls("set_bookmark")).toEqual([]);
   });
 
-  it("switches to the bookmarked page when it is open", () => {
+  it("switches to a bookmarked page when it is open", () => {
     useApp.setState({
-      state: withBookmark({ url: "https://news.example/story/42", title: "A story" }),
       sessions: [page, newSession("other", "typed", "https://other.example/", 2)],
       activeId: "other",
     });
-    useApp.getState().openBookmark();
+    useApp.getState().openBookmark("https://news.example/story/42");
     expect(useApp.getState().activeId).toBe("p");
     expect(useApp.getState().action).toMatchObject({ type: "activate", id: "p" });
   });
 
-  it("opens the bookmarked page in a new session otherwise", () => {
-    useApp.setState({ state: withBookmark({ url: "https://saved.example/a", title: "Saved" }) });
-    useApp.getState().openBookmark();
+  it("opens a bookmarked page in a new session otherwise", () => {
+    useApp.getState().openBookmark("https://saved.example/a");
     expect(useApp.getState().action).toMatchObject({
       type: "open",
       url: "https://saved.example/a",
@@ -82,15 +94,44 @@ describe("the bookmark slot", () => {
     });
   });
 
-  it("empties the slot, and restores it when Rust fails", async () => {
-    const saved = { url: "https://saved.example/a", title: "Saved" };
-    useApp.setState({ state: withBookmark(saved) });
-    await useApp.getState().removeBookmark();
-    expect(useApp.getState().state?.bookmark).toBeNull();
+  it("removes one bookmark by address and shows what remains", async () => {
+    useApp.setState({ state: withBookmarks(SAVED) });
+    invoke.mockResolvedValueOnce({ items: [], folders: ["Work"] });
+    await useApp.getState().removeBookmark("https://saved.example/a");
+    expect(calls("remove_bookmark")).toEqual([
+      ["remove_bookmark", { url: "https://saved.example/a" }],
+    ]);
+    expect(useApp.getState().state?.bookmarks).toEqual({ items: [], folders: ["Work"] });
+  });
 
-    useApp.setState({ state: withBookmark(saved) });
-    invoke.mockRejectedValueOnce("library lock poisoned");
-    await useApp.getState().removeBookmark();
-    expect(useApp.getState().state?.bookmark).toEqual(saved);
+  it("keeps what it shows and reports the error when Rust refuses a change", async () => {
+    useApp.setState({ state: withBookmarks(SAVED) });
+    invoke.mockRejectedValueOnce("no such bookmark folder");
+    await expect(useApp.getState().renameBookmarkFolder("Nowhere", "X")).resolves.toBe(false);
+    expect(useApp.getState().state?.bookmarks).toEqual(SAVED);
+    expect(useApp.getState().error).not.toBeNull();
+  });
+
+  it("moves a bookmark into a folder and out again", async () => {
+    await useApp.getState().moveBookmark("https://saved.example/a", "Work");
+    await useApp.getState().moveBookmark("https://saved.example/a");
+    expect(calls("move_bookmark")).toEqual([
+      ["move_bookmark", { url: "https://saved.example/a", folder: "Work" }],
+      ["move_bookmark", { url: "https://saved.example/a", folder: undefined }],
+    ]);
+  });
+
+  it("creates, renames and deletes folders through Rust", async () => {
+    invoke.mockResolvedValue({ items: [], folders: ["Work"] });
+    await expect(useApp.getState().addBookmarkFolder("Work")).resolves.toBe(true);
+    await expect(useApp.getState().renameBookmarkFolder("Work", "Office")).resolves.toBe(true);
+    await useApp.getState().removeBookmarkFolder("Office");
+    expect(calls("add_bookmark_folder")).toEqual([["add_bookmark_folder", { name: "Work" }]]);
+    expect(calls("rename_bookmark_folder")).toEqual([
+      ["rename_bookmark_folder", { from: "Work", to: "Office" }],
+    ]);
+    expect(calls("remove_bookmark_folder")).toEqual([
+      ["remove_bookmark_folder", { name: "Office" }],
+    ]);
   });
 });

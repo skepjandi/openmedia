@@ -29,6 +29,9 @@ const MAX_BACK: usize = 20;
 pub const MAX_FAVORITE_NAME_CHARS: usize = 20;
 /// A page title longer than this is cut; the fan shows only the start of it anyway.
 const MAX_BOOKMARK_TITLE_CHARS: usize = 80;
+/// The most bookmarks and bookmark folders kept, so the file stays small.
+const MAX_BOOKMARKS: usize = 1000;
+const MAX_BOOKMARK_FOLDERS: usize = 50;
 const MAX_ICON_CHARS: usize = 200_000;
 /// The most site icons the app keeps. Each one is a small PNG, so this stays well under a
 /// megabyte.
@@ -229,12 +232,23 @@ impl Favorite {
     }
 }
 
-/// The one page the user saved in the fan's bookmark slot, free of charge. Unlike a favorite it
-/// is a page, not a site: it opens exactly where it was saved.
+/// A page the user saved to remember, free of charge. Unlike a favorite it is a page, not a
+/// site: it opens exactly where it was saved. Bookmarks are not quick access and never appear on
+/// the floating button's dial.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Bookmark {
     pub url: String,
     pub title: String,
+    /// The bookmark folder it is filed in; loose when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+}
+
+/// The bookmarks, newest first, and the folders they may be filed in (empty ones included).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Bookmarks {
+    pub items: Vec<Bookmark>,
+    pub folders: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -287,7 +301,7 @@ pub struct AppState {
     pub tech_detector: bool,
     /// Whether the floating button's fan shows the Collectors button. Off by default.
     pub collectors_button: bool,
-    /// Whether the floating button's fan shows the bookmark button. On by default.
+    /// Whether the floating button's fan shows the bookmark button. Off by default.
     pub bookmark_button: bool,
     /// The fan's buttons the user hid (see `FAN_BUTTONS`). Settings is never among them.
     pub fan_hidden: Vec<String>,
@@ -304,8 +318,8 @@ pub struct AppState {
     pub dark_mode: DarkMode,
     /// What the user chose for one site's dark mode, by registrable domain.
     pub dark_sites: BTreeMap<String, SiteDark>,
-    /// The page in the fan's bookmark slot, if one is saved.
-    pub bookmark: Option<Bookmark>,
+    /// The pages saved to remember, and their folders.
+    pub bookmarks: Bookmarks,
     /// What the app opens at launch.
     pub start_page: StartPage,
     /// What the command bar has selected when it opens.
@@ -380,8 +394,8 @@ struct LibraryData {
     /// Off by default; the fan can show a button that opens Collectors.
     #[serde(default)]
     collectors_button: bool,
-    /// On by default: the fan shows the bookmark button.
-    #[serde(default = "enabled")]
+    /// Off by default: the fan shows the bookmark button.
+    #[serde(default)]
     bookmark_button: bool,
     /// Empty by default: the fan buttons the user hid.
     #[serde(default)]
@@ -422,8 +436,15 @@ struct LibraryData {
     /// `dark_mode`.
     #[serde(default)]
     dark_sites: BTreeMap<String, SiteDark>,
-    /// The page in the fan's bookmark slot. Normal set only: nothing is saved while incognito.
+    /// The pages saved to remember, newest first. Normal set only: nothing is saved while incognito.
     #[serde(default)]
+    bookmarks: Vec<Bookmark>,
+    /// The names of the bookmark folders, so an empty folder is kept.
+    #[serde(default)]
+    bookmark_folders: Vec<String>,
+    /// The single bookmark an earlier version kept. Read once, moved into `bookmarks`, never
+    /// written back.
+    #[serde(default, skip_serializing)]
     bookmark: Option<Bookmark>,
     /// The last page until the user picks the search engine's home page.
     #[serde(default)]
@@ -546,10 +567,7 @@ impl Library {
             video_sites: data.video_sites.clone(),
             dark_mode: data.dark_mode.clone(),
             dark_sites: data.dark_sites.clone(),
-            bookmark: data
-                .bookmark
-                .clone()
-                .filter(|bookmark| parse_web_url(&bookmark.url).is_ok()),
+            bookmarks: bookmarks_of(&data),
             start_page: data.start_page,
             command_bar_mode: data.command_bar_mode,
         })
@@ -562,28 +580,123 @@ impl Library {
         self.save(&data)
     }
 
-    pub fn bookmark(&self) -> Result<Option<Bookmark>> {
-        Ok(self.lock()?.bookmark.clone())
+    pub fn bookmarks(&self) -> Result<Bookmarks> {
+        let data = self.lock()?;
+        Ok(bookmarks_of(&data))
     }
 
-    /// Saves `url` in the bookmark slot, replacing what was there. An empty title falls back to
-    /// the host, and a long one is cut.
-    pub fn set_bookmark(&self, url: &str, title: &str) -> Result<Bookmark> {
+    /// Saves `url` among the bookmarks, newest first. A page already saved keeps its place and
+    /// folder and takes the new title. `folder` must be one that exists; blank means loose. An
+    /// empty title falls back to the host, and a long one is cut.
+    pub fn add_bookmark(&self, url: &str, title: &str, folder: Option<&str>) -> Result<Bookmarks> {
         let parsed = parse_web_url(url)?;
-        let bookmark = Bookmark {
-            title: bookmark_title(title, parsed.host_str().unwrap_or_default()),
-            url: parsed.to_string(),
-        };
+        let url = parsed.to_string();
+        let title = bookmark_title(title, parsed.host_str().unwrap_or_default());
         let mut data = self.lock()?;
-        data.bookmark = Some(bookmark.clone());
+        let folder = known_bookmark_folder(&data.bookmark_folders, folder)?;
+        if let Some(at) = data
+            .bookmarks
+            .iter()
+            .position(|bookmark| bookmark.url == url)
+        {
+            data.bookmarks[at].title = title;
+            if folder.is_some() {
+                data.bookmarks[at].folder = folder;
+            }
+        } else {
+            if data.bookmarks.len() >= MAX_BOOKMARKS {
+                return Err(Error::TooManyBookmarks(MAX_BOOKMARKS));
+            }
+            data.bookmarks.insert(0, Bookmark { url, title, folder });
+        }
         self.save(&data)?;
-        Ok(bookmark)
+        Ok(bookmarks_of(&data))
     }
 
-    pub fn clear_bookmark(&self) -> Result<()> {
+    pub fn remove_bookmark(&self, url: &str) -> Result<Bookmarks> {
         let mut data = self.lock()?;
-        data.bookmark = None;
-        self.save(&data)
+        data.bookmarks.retain(|bookmark| bookmark.url != url);
+        self.save(&data)?;
+        Ok(bookmarks_of(&data))
+    }
+
+    /// Files a bookmark in `folder`, or takes it out of its folder when `folder` is blank.
+    pub fn move_bookmark(&self, url: &str, folder: Option<&str>) -> Result<Bookmarks> {
+        let mut data = self.lock()?;
+        let folder = known_bookmark_folder(&data.bookmark_folders, folder)?;
+        if let Some(bookmark) = data
+            .bookmarks
+            .iter_mut()
+            .find(|bookmark| bookmark.url == url)
+        {
+            bookmark.folder = folder;
+        }
+        self.save(&data)?;
+        Ok(bookmarks_of(&data))
+    }
+
+    /// Creates a bookmark folder; one that already exists (ignoring case) is left as it is.
+    pub fn add_bookmark_folder(&self, name: &str) -> Result<Bookmarks> {
+        let name = bookmark_folder_name(name)?;
+        let mut data = self.lock()?;
+        if !data
+            .bookmark_folders
+            .iter()
+            .any(|known| same_folder_name(known, &name))
+        {
+            if data.bookmark_folders.len() >= MAX_BOOKMARK_FOLDERS {
+                return Err(Error::TooManyBookmarkFolders(MAX_BOOKMARK_FOLDERS));
+            }
+            data.bookmark_folders.push(name);
+        }
+        self.save(&data)?;
+        Ok(bookmarks_of(&data))
+    }
+
+    /// Renames a folder; the bookmarks in it follow. A name another folder has is refused.
+    pub fn rename_bookmark_folder(&self, from: &str, to: &str) -> Result<Bookmarks> {
+        let to = bookmark_folder_name(to)?;
+        let mut data = self.lock()?;
+        let at = data
+            .bookmark_folders
+            .iter()
+            .position(|known| same_folder_name(known, from.trim()))
+            .ok_or(Error::UnknownBookmarkFolder)?;
+        if data
+            .bookmark_folders
+            .iter()
+            .enumerate()
+            .any(|(other, known)| other != at && same_folder_name(known, &to))
+        {
+            return Err(Error::InvalidBookmarkFolder);
+        }
+        let old = std::mem::replace(&mut data.bookmark_folders[at], to.clone());
+        for bookmark in &mut data.bookmarks {
+            if bookmark.folder.as_deref() == Some(old.as_str()) {
+                bookmark.folder = Some(to.clone());
+            }
+        }
+        self.save(&data)?;
+        Ok(bookmarks_of(&data))
+    }
+
+    /// Deletes a folder. The bookmarks in it stay, without a folder.
+    pub fn remove_bookmark_folder(&self, name: &str) -> Result<Bookmarks> {
+        let mut data = self.lock()?;
+        let name = name.trim();
+        data.bookmark_folders
+            .retain(|known| !same_folder_name(known, name));
+        for bookmark in &mut data.bookmarks {
+            if bookmark
+                .folder
+                .as_deref()
+                .is_some_and(|folder| same_folder_name(folder, name))
+            {
+                bookmark.folder = None;
+            }
+        }
+        self.save(&data)?;
+        Ok(bookmarks_of(&data))
     }
 
     pub fn set_search_engine(&self, engine: SearchEngine) -> Result<()> {
@@ -1199,6 +1312,57 @@ fn bookmark_title(title: &str, host: &str) -> String {
     }
 }
 
+fn same_folder_name(a: &str, b: &str) -> bool {
+    a.to_lowercase() == b.to_lowercase()
+}
+
+/// A bookmark folder's name as it is kept: trimmed, 1 to `MAX_FAVORITE_NAME_CHARS` characters,
+/// no control characters.
+fn bookmark_folder_name(name: &str) -> Result<String> {
+    let name = name.trim();
+    if name.is_empty()
+        || name.chars().count() > MAX_FAVORITE_NAME_CHARS
+        || name.chars().any(char::is_control)
+    {
+        return Err(Error::InvalidBookmarkFolder);
+    }
+    Ok(name.to_owned())
+}
+
+/// The existing folder `name` means (matched ignoring case), `None` for a blank name, an error
+/// for a folder that does not exist.
+fn known_bookmark_folder(folders: &[String], name: Option<&str>) -> Result<Option<String>> {
+    let Some(name) = name.map(str::trim).filter(|name| !name.is_empty()) else {
+        return Ok(None);
+    };
+    folders
+        .iter()
+        .find(|known| same_folder_name(known, name))
+        .cloned()
+        .map(Some)
+        .ok_or(Error::UnknownBookmarkFolder)
+}
+
+/// The bookmarks the shell may show: pages that still parse, each in a folder that exists.
+fn bookmarks_of(data: &LibraryData) -> Bookmarks {
+    let items = data
+        .bookmarks
+        .iter()
+        .filter(|bookmark| parse_web_url(&bookmark.url).is_ok())
+        .map(|bookmark| Bookmark {
+            folder: bookmark
+                .folder
+                .clone()
+                .filter(|folder| data.bookmark_folders.contains(folder)),
+            ..bookmark.clone()
+        })
+        .collect();
+    Bookmarks {
+        items,
+        folders: data.bookmark_folders.clone(),
+    }
+}
+
 /// Drops the icons of sites the user no longer has anywhere, and keeps the cache bounded: the
 /// oldest visited sites go first, a favorite's icon (normal or incognito) never does.
 fn prune_icons(data: &mut LibraryData) {
@@ -1207,7 +1371,7 @@ fn prune_icons(data: &mut LibraryData) {
         .iter()
         .chain(data.incognito_favorites.iter().flatten())
         .map(|favorite| favorite.url.as_str())
-        .chain(data.bookmark.iter().map(|bookmark| bookmark.url.as_str()))
+        .chain(data.bookmarks.iter().map(|bookmark| bookmark.url.as_str()))
         .filter_map(host_of)
         .collect();
     let history: Vec<String> = data.history.iter().filter_map(|url| host_of(url)).collect();
@@ -1266,9 +1430,18 @@ fn parse(text: &str) -> Result<(LibraryData, bool)> {
             .incognito_favorites
             .as_deref_mut()
             .is_some_and(drop_foreign_landings);
+    let moved = match data.bookmark.take() {
+        Some(single) => {
+            if !data.bookmarks.iter().any(|known| known.url == single.url) {
+                data.bookmarks.push(single);
+            }
+            true
+        }
+        None => false,
+    };
     let redrawn =
         migrate_folder_icons(&mut data.folders) | migrate_folder_icons(&mut data.incognito_folders);
-    let migrated = data.version != FORMAT_VERSION || dropped || redrawn;
+    let migrated = data.version != FORMAT_VERSION || dropped || redrawn || moved;
     data.version = FORMAT_VERSION;
     Ok((data, migrated))
 }
@@ -1362,7 +1535,7 @@ fn default_data() -> LibraryData {
         color_picker: false,
         tech_detector: false,
         collectors_button: false,
-        bookmark_button: true,
+        bookmark_button: false,
         fan_hidden: BTreeSet::new(),
         ai_preview: true,
         icons: BTreeMap::new(),
@@ -1375,6 +1548,8 @@ fn default_data() -> LibraryData {
         video_sites: BTreeMap::new(),
         dark_mode: DarkMode::default(),
         dark_sites: BTreeMap::new(),
+        bookmarks: Vec::new(),
+        bookmark_folders: Vec::new(),
         bookmark: None,
         start_page: StartPage::LastPage,
         command_bar_mode: CommandBarMode::Auto,
@@ -2090,86 +2265,245 @@ mod tests {
         assert_eq!(reload(&dir).state().unwrap().locale, None);
     }
 
-    #[test]
-    fn the_bookmark_starts_empty_keeps_the_exact_page_and_survives_a_reload() {
-        let (dir, library) = library();
-        assert_eq!(library.state().unwrap().bookmark, None);
-        let saved = library
-            .set_bookmark("https://www.example.com/a/page?x=1", "  A page  ")
-            .unwrap();
-        assert_eq!(
-            saved,
-            Bookmark {
-                url: "https://www.example.com/a/page?x=1".into(),
-                title: "A page".into(),
-            }
-        );
-        assert_eq!(reload(&dir).state().unwrap().bookmark, Some(saved));
-        library.clear_bookmark().unwrap();
-        assert_eq!(reload(&dir).state().unwrap().bookmark, None);
+    fn urls(bookmarks: &Bookmarks) -> Vec<&str> {
+        bookmarks.items.iter().map(|b| b.url.as_str()).collect()
     }
 
     #[test]
-    fn a_new_bookmark_replaces_the_old_one() {
-        let (_dir, library) = library();
-        library.set_bookmark("https://a.example/", "A").unwrap();
-        library.set_bookmark("https://b.example/", "B").unwrap();
+    fn bookmarks_start_empty_keep_the_exact_page_newest_first_and_survive_a_reload() {
+        let (dir, library) = library();
+        assert_eq!(library.state().unwrap().bookmarks, Bookmarks::default());
+        library
+            .add_bookmark("https://www.example.com/a/page?x=1", "  A page  ", None)
+            .unwrap();
+        let saved = library
+            .add_bookmark("https://b.example/", "B", None)
+            .unwrap();
         assert_eq!(
-            library.bookmark().unwrap().map(|bookmark| bookmark.url),
-            Some("https://b.example/".into())
+            saved.items,
+            vec![
+                Bookmark {
+                    url: "https://b.example/".into(),
+                    title: "B".into(),
+                    folder: None,
+                },
+                Bookmark {
+                    url: "https://www.example.com/a/page?x=1".into(),
+                    title: "A page".into(),
+                    folder: None,
+                },
+            ]
         );
+        assert_eq!(reload(&dir).state().unwrap().bookmarks, saved);
+        let left = library.remove_bookmark("https://b.example/").unwrap();
+        assert_eq!(urls(&left), vec!["https://www.example.com/a/page?x=1"]);
+        assert_eq!(reload(&dir).state().unwrap().bookmarks, left);
+    }
+
+    #[test]
+    fn saving_a_saved_page_again_keeps_its_place_and_folder_and_takes_the_new_title() {
+        let (_dir, library) = library();
+        library.add_bookmark_folder("Read later").unwrap();
+        library
+            .add_bookmark("https://a.example/", "Old", Some("read later"))
+            .unwrap();
+        library
+            .add_bookmark("https://b.example/", "B", None)
+            .unwrap();
+        let again = library
+            .add_bookmark("https://a.example/", "New", None)
+            .unwrap();
+        assert_eq!(
+            urls(&again),
+            vec!["https://b.example/", "https://a.example/"]
+        );
+        assert_eq!(again.items[1].title, "New");
+        assert_eq!(again.items[1].folder.as_deref(), Some("Read later"));
     }
 
     #[test]
     fn a_bookmark_must_be_a_web_page() {
         let (_dir, library) = library();
-        assert!(library.set_bookmark("javascript:alert(1)", "x").is_err());
-        assert!(library.set_bookmark("file:///etc/passwd", "x").is_err());
-        assert_eq!(library.bookmark().unwrap(), None);
+        assert!(
+            library
+                .add_bookmark("javascript:alert(1)", "x", None)
+                .is_err()
+        );
+        assert!(
+            library
+                .add_bookmark("file:///etc/passwd", "x", None)
+                .is_err()
+        );
+        assert_eq!(library.bookmarks().unwrap(), Bookmarks::default());
     }
 
     #[test]
     fn a_bookmark_title_is_cleaned_cut_and_never_empty() {
         let (_dir, library) = library();
         let untitled = library
-            .set_bookmark("https://www.example.com/", " \n\t ")
+            .add_bookmark("https://www.example.com/", " \n\t ", None)
             .unwrap();
-        assert_eq!(untitled.title, "example.com");
+        assert_eq!(untitled.items[0].title, "example.com");
         let long = library
-            .set_bookmark("https://a.example/", &"é".repeat(200))
+            .add_bookmark("https://a.example/", &"é".repeat(200), None)
             .unwrap();
-        assert_eq!(long.title.chars().count(), MAX_BOOKMARK_TITLE_CHARS);
+        assert_eq!(
+            long.items[0].title.chars().count(),
+            MAX_BOOKMARK_TITLE_CHARS
+        );
         let controls = library
-            .set_bookmark("https://a.example/", "a\u{0}b\u{7}c")
+            .add_bookmark("https://a.example/", "a\u{0}b\u{7}c", None)
             .unwrap();
-        assert_eq!(controls.title, "abc");
+        assert_eq!(controls.items[0].title, "abc");
     }
 
     #[test]
-    fn clearing_history_keeps_the_bookmark_and_its_icon() {
+    fn bookmark_folders_are_trimmed_kept_empty_and_unique_ignoring_case() {
+        let (dir, library) = library();
+        library.add_bookmark_folder("  Recipes ").unwrap();
+        library.add_bookmark_folder("recipes").unwrap();
+        let saved = library.add_bookmark_folder("Travel").unwrap();
+        assert_eq!(saved.folders, vec!["Recipes", "Travel"]);
+        assert_eq!(reload(&dir).bookmarks().unwrap().folders, saved.folders);
+        assert!(library.add_bookmark_folder("   ").is_err());
+        assert!(library.add_bookmark_folder(&"x".repeat(21)).is_err());
+        assert!(library.add_bookmark_folder("a\u{7}b").is_err());
+    }
+
+    #[test]
+    fn a_bookmark_goes_only_into_a_folder_that_exists_and_can_be_moved_out_again() {
+        let (_dir, library) = library();
+        library.add_bookmark_folder("Work").unwrap();
+        assert!(
+            library
+                .add_bookmark("https://a.example/", "A", Some("Nowhere"))
+                .is_err()
+        );
+        assert!(library.bookmarks().unwrap().items.is_empty());
+        library
+            .add_bookmark("https://a.example/", "A", None)
+            .unwrap();
+        let filed = library
+            .move_bookmark("https://a.example/", Some(" work "))
+            .unwrap();
+        assert_eq!(filed.items[0].folder.as_deref(), Some("Work"));
+        assert!(
+            library
+                .move_bookmark("https://a.example/", Some("Nowhere"))
+                .is_err()
+        );
+        let loose = library.move_bookmark("https://a.example/", None).unwrap();
+        assert_eq!(loose.items[0].folder, None);
+    }
+
+    #[test]
+    fn renaming_a_folder_moves_its_bookmarks_and_refuses_a_taken_name() {
+        let (_dir, library) = library();
+        library.add_bookmark_folder("Work").unwrap();
+        library.add_bookmark_folder("Fun").unwrap();
+        library
+            .add_bookmark("https://a.example/", "A", Some("Work"))
+            .unwrap();
+        library
+            .add_bookmark("https://b.example/", "B", Some("Fun"))
+            .unwrap();
+        assert!(library.rename_bookmark_folder("Work", "fun").is_err());
+        assert!(library.rename_bookmark_folder("Nowhere", "X").is_err());
+        let renamed = library.rename_bookmark_folder("work", "Office").unwrap();
+        assert_eq!(renamed.folders, vec!["Office", "Fun"]);
+        let folder_of = |url: &str| {
+            renamed
+                .items
+                .iter()
+                .find(|b| b.url == url)
+                .and_then(|b| b.folder.clone())
+        };
+        assert_eq!(folder_of("https://a.example/").as_deref(), Some("Office"));
+        assert_eq!(folder_of("https://b.example/").as_deref(), Some("Fun"));
+        let recased = library.rename_bookmark_folder("Office", "OFFICE").unwrap();
+        assert_eq!(recased.folders, vec!["OFFICE", "Fun"]);
+    }
+
+    #[test]
+    fn deleting_a_folder_keeps_its_bookmarks_loose() {
+        let (dir, library) = library();
+        library.add_bookmark_folder("Work").unwrap();
+        library
+            .add_bookmark("https://a.example/", "A", Some("Work"))
+            .unwrap();
+        let left = library.remove_bookmark_folder("WORK").unwrap();
+        assert!(left.folders.is_empty());
+        assert_eq!(urls(&left), vec!["https://a.example/"]);
+        assert_eq!(left.items[0].folder, None);
+        assert_eq!(reload(&dir).bookmarks().unwrap(), left);
+    }
+
+    #[test]
+    fn the_single_bookmark_an_earlier_version_kept_becomes_the_first_bookmark() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.json");
+        let mut saved = serde_json::to_value(default_data()).unwrap();
+        saved["bookmark"] =
+            serde_json::json!({ "url": "https://old.example/page", "title": "Old" });
+        fs::write(&path, serde_json::to_vec(&saved).unwrap()).unwrap();
+        let library = Library::load(path.clone()).unwrap();
+        assert_eq!(
+            library.state().unwrap().bookmarks.items,
+            vec![Bookmark {
+                url: "https://old.example/page".into(),
+                title: "Old".into(),
+                folder: None,
+            }]
+        );
+        let rewritten: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+        assert!(rewritten.get("bookmark").is_none());
+        assert_eq!(rewritten["bookmarks"].as_array().map(Vec::len), Some(1));
+    }
+
+    #[test]
+    fn the_bookmark_button_is_off_until_switched_on() {
+        let (dir, library) = library();
+        assert!(!library.state().unwrap().bookmark_button);
+        library.set_bookmark_button(true).unwrap();
+        assert!(reload(&dir).state().unwrap().bookmark_button);
+    }
+
+    #[test]
+    fn clearing_history_keeps_the_bookmarks_and_their_icons() {
         let (_dir, library) = library();
         library
-            .set_bookmark("https://kept.example/page", "Kept")
+            .add_bookmark("https://kept.example/page", "Kept", None)
             .unwrap();
         library
             .set_icon("kept.example", "data:image/png;base64,AAAA")
             .unwrap();
         library.clear_history().unwrap();
-        assert!(library.bookmark().unwrap().is_some());
+        assert_eq!(library.bookmarks().unwrap().items.len(), 1);
         assert!(library.icons().unwrap().contains_key("kept.example"));
     }
 
     #[test]
-    fn a_damaged_bookmark_is_not_handed_to_the_shell() {
+    fn a_damaged_bookmark_or_folder_is_not_handed_to_the_shell() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("library.json");
         let mut saved = default_data();
-        saved.bookmark = Some(Bookmark {
-            url: "javascript:alert(1)".into(),
-            title: "x".into(),
-        });
+        saved.bookmarks = vec![
+            Bookmark {
+                url: "javascript:alert(1)".into(),
+                title: "x".into(),
+                folder: None,
+            },
+            Bookmark {
+                url: "https://a.example/".into(),
+                title: "A".into(),
+                folder: Some("Gone".into()),
+            },
+        ];
         fs::write(&path, serde_json::to_vec(&saved).unwrap()).unwrap();
-        assert_eq!(Library::load(path).unwrap().state().unwrap().bookmark, None);
+        let shown = Library::load(path).unwrap().state().unwrap().bookmarks;
+        assert_eq!(urls(&shown), vec!["https://a.example/"]);
+        assert_eq!(shown.items[0].folder, None);
     }
 
     #[test]

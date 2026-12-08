@@ -14,6 +14,14 @@ pub enum Error {
         "a folder needs a name of 1-20 characters, a known icon, and a layout of 2 to 8 web addresses"
     )]
     InvalidFolder,
+    #[error("a bookmark folder needs a name of 1-20 characters that no other bookmark folder has")]
+    InvalidBookmarkFolder,
+    #[error("no such bookmark folder")]
+    UnknownBookmarkFolder,
+    #[error("at most {0} bookmarks are allowed")]
+    TooManyBookmarks(usize),
+    #[error("at most {0} bookmark folders are allowed")]
+    TooManyBookmarkFolders(usize),
     #[error("a profile needs a name of 1-20 characters and a known icon")]
     InvalidProfile,
     #[error("no such profile")]
