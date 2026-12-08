@@ -313,6 +313,9 @@ export const id: Messages = {
   "onboarding.applying": "Menambahkan…",
   "onboarding.partial":
     "Tidak dapat menambahkan: {names}. Anda dapat menambahkannya nanti dari pustaka resep.",
+  "onboarding.collectorsTitle": "Kumpulkan data dari situs.",
+  "onboarding.collectorsBody":
+    "Kolektor membaca sebuah situs untuk Anda sesuai jadwal selama aplikasi terbuka, dan menyimpan hasilnya di perangkat Anda: harga, peringkat, daftar baru. Masing-masing punya dasbor dengan grafik riwayat. Aktifkan satu di Pengaturan, pada Pustaka kolektor.",
   "onboarding.libraryTitle": "Pustaka resep.",
   "onboarding.libraryBody": "Temukan lebih banyak resep di Pengaturan, di bagian Pustaka resep.",
   "onboarding.libraryOfficial":
@@ -878,8 +881,10 @@ export const id: Messages = {
   "notify.newActivity": "Aktivitas baru",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Buka asisten AI dan batas penggunaan.",
+  "paywall.subtitle": "Buka asisten AI, kolektor, dan batas penggunaan.",
   "paywall.close": "Tutup paywall",
+  "paywall.collectorsNote":
+    "Buat kolektor Anda sendiri dengan asisten, jalankan hingga 25 sekaligus, lalu ekspor data atau kirim ke endpoint atau basis data Anda sendiri.",
   "paywall.locked": "Fitur Pro",
   "paywall.lifetime": "Seumur hidup",
   "paywall.yearly": "Tahunan",

@@ -305,6 +305,9 @@ export const bn: Messages = {
   "onboarding.quickCount": "{limit}টির মধ্যে {count}টি বাছাই করা হয়েছে",
   "onboarding.applying": "যোগ করা হচ্ছে…",
   "onboarding.partial": "যোগ করা যায়নি: {names}। পরে রেসিপি লাইব্রেরি থেকে এগুলো যোগ করতে পারবেন।",
+  "onboarding.collectorsTitle": "সাইট থেকে তথ্য সংগ্রহ করুন।",
+  "onboarding.collectorsBody":
+    "অ্যাপ খোলা থাকলে একটি তথ্যসংগ্রাহক নির্ধারিত সময় অনুযায়ী আপনার হয়ে একটি সাইট পড়ে এবং যা পায় তা আপনার ডিভাইসে রাখে: দাম, র‍্যাঙ্কিং, নতুন তালিকা। প্রতিটির জন্য ইতিহাসের চার্টসহ একটি ড্যাশবোর্ড থাকে। সেটিংসে তথ্যসংগ্রাহক লাইব্রেরি থেকে একটি চালু করুন।",
   "onboarding.libraryTitle": "রেসিপির একটি লাইব্রেরি।",
   "onboarding.libraryBody": "সেটিংসে রেসিপি লাইব্রেরির অধীনে আরও রেসিপি খুঁজে নিন।",
   "onboarding.libraryOfficial":
@@ -850,8 +853,10 @@ export const bn: Messages = {
   "notify.newActivity": "নতুন কার্যকলাপ",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI সহকারী এবং ব্যবহারের সীমা চালু করুন।",
+  "paywall.subtitle": "AI সহকারী, তথ্যসংগ্রাহক এবং ব্যবহারের সীমা চালু করুন।",
   "paywall.close": "পেওয়াল বন্ধ করুন",
+  "paywall.collectorsNote":
+    "সহকারীর সাহায্যে নিজের তথ্যসংগ্রাহক বানান, একসঙ্গে ২৫টি পর্যন্ত চালান, এবং তথ্য এক্সপোর্ট করুন বা নিজের এন্ডপয়েন্ট বা ডেটাবেসে পাঠান।",
   "paywall.locked": "Pro ফিচার",
   "paywall.lifetime": "আজীবন",
   "paywall.yearly": "বার্ষিক",

@@ -285,6 +285,9 @@ export const th: Messages = {
   "onboarding.quickCount": "เลือกแล้ว {count} จาก {limit}",
   "onboarding.applying": "กำลังเพิ่ม…",
   "onboarding.partial": "เพิ่มไม่ได้: {names} คุณเพิ่มได้ภายหลังจากคลังสูตร",
+  "onboarding.collectorsTitle": "รวบรวมข้อมูลจากเว็บไซต์",
+  "onboarding.collectorsBody":
+    "ตัวรวบรวมข้อมูลจะอ่านเว็บไซต์ให้คุณตามกำหนดเวลาขณะที่แอปเปิดอยู่ และเก็บสิ่งที่พบไว้ในอุปกรณ์ของคุณ เช่น ราคา อันดับ และรายการใหม่ ตัวรวบรวมแต่ละตัวมีแดชบอร์ดพร้อมกราฟประวัติ เปิดใช้งานได้ในการตั้งค่า ที่คลังตัวรวบรวมข้อมูล",
   "onboarding.libraryTitle": "คลังสูตร",
   "onboarding.libraryBody": "ค้นหาสูตรเพิ่มเติมได้ที่การตั้งค่า ในส่วนคลังสูตร",
   "onboarding.libraryOfficial":
@@ -791,8 +794,10 @@ export const th: Messages = {
   "assistant.notApplied": "ยังไม่ได้ใช้ ลบตัวอย่างแล้ว",
   "notify.newActivity": "มีกิจกรรมใหม่",
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "ปลดล็อกผู้ช่วย AI และขีดจำกัดการใช้งาน",
+  "paywall.subtitle": "ปลดล็อกผู้ช่วย AI ตัวรวบรวมข้อมูล และขีดจำกัดการใช้งาน",
   "paywall.close": "ปิดหน้าชำระเงิน",
+  "paywall.collectorsNote":
+    "สร้างตัวรวบรวมข้อมูลของคุณเองด้วยผู้ช่วย เปิดใช้พร้อมกันได้สูงสุด 25 ตัว และส่งออกข้อมูลหรือส่งไปยังเอนด์พอยต์หรือฐานข้อมูลของคุณเอง",
   "paywall.locked": "ฟีเจอร์ Pro",
   "paywall.lifetime": "ตลอดชีวิต",
   "paywall.yearly": "รายปี",

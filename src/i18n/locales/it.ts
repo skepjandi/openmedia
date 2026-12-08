@@ -323,6 +323,9 @@ export const it: Messages = {
   "onboarding.applying": "Aggiunta in corso…",
   "onboarding.partial":
     "Impossibile aggiungere: {names}. Puoi aggiungerle in seguito dalla libreria delle ricette.",
+  "onboarding.collectorsTitle": "Raccogli dati dai siti.",
+  "onboarding.collectorsBody":
+    "Un raccoglitore legge un sito per te a intervalli stabiliti finché l'app è aperta e tiene sul tuo dispositivo ciò che trova: prezzi, classifiche, nuovi annunci. Ognuno ha una dashboard con grafici dello storico. Attivane uno in Impostazioni, nella Libreria dei raccoglitori.",
   "onboarding.libraryTitle": "Una libreria di ricette.",
   "onboarding.libraryBody": "Trovi altre ricette in Impostazioni, sotto Libreria delle ricette.",
   "onboarding.libraryOfficial":
@@ -889,8 +892,10 @@ export const it: Messages = {
   "notify.newActivity": "Nuova attività",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Sblocca l'assistente IA e i limiti di uso.",
+  "paywall.subtitle": "Sblocca l'assistente IA, i raccoglitori e i limiti di uso.",
   "paywall.close": "Chiudi paywall",
+  "paywall.collectorsNote":
+    "Crea i tuoi raccoglitori con l'assistente, eseguine fino a 25 insieme ed esporta i dati o inviali al tuo endpoint o database.",
   "paywall.locked": "Funzione Pro",
   "paywall.lifetime": "A vita",
   "paywall.yearly": "Annuale",

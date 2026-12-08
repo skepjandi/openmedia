@@ -316,6 +316,9 @@ export const de: Messages = {
   "onboarding.applying": "Wird hinzugefügt…",
   "onboarding.partial":
     "Konnte nicht hinzugefügt werden: {names}. Du kannst sie später aus der Rezeptbibliothek hinzufügen.",
+  "onboarding.collectorsTitle": "Daten von Websites sammeln.",
+  "onboarding.collectorsBody":
+    "Ein Sammler liest eine Website nach Zeitplan für dich, solange die App geöffnet ist, und behält, was er findet, auf deinem Gerät: Preise, Rankings, neue Angebote. Jeder bekommt ein Dashboard mit Verlaufsdiagrammen. Schalte einen in den Einstellungen unter Sammlerbibliothek ein.",
   "onboarding.libraryTitle": "Eine Bibliothek voller Rezepte.",
   "onboarding.libraryBody":
     "Weitere Rezepte findest du in den Einstellungen unter Rezeptbibliothek.",
@@ -896,8 +899,10 @@ export const de: Messages = {
   "notify.newActivity": "Neue Aktivität",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Freischalten: KI-Assistent und Nutzungslimits.",
+  "paywall.subtitle": "Freischalten: KI-Assistent, Sammler und Nutzungslimits.",
   "paywall.close": "Bezahlwand schließen",
+  "paywall.collectorsNote":
+    "Erstelle mit dem Assistenten eigene Sammler, lass bis zu 25 gleichzeitig laufen und exportiere die Daten oder sende sie an deinen eigenen Endpunkt oder deine Datenbank.",
   "paywall.locked": "Pro-Funktion",
   "paywall.lifetime": "Lebenslang",
   "paywall.yearly": "Jährlich",

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(onboarding): explain collectors in the guide and list them on the paywall
+
+**Area:** `feat(onboarding)`
+
+**Change:** The first-run guide has a new step, *Collect data from sites*, before the quick-access picks: what a collector is, that it reads while the app is open and keeps the data on the device, and where the Collector library is. The paywall's Pro list now names Collectors (your own with the assistant, 25 switched on at once, export and sinks) beside the AI assistant and Usage, and its subtitle mentions them. Strings for all 29 languages. The step carries no Pro wording, so Windows and Linux, which show no upsell, read the same guide.
+
 ### feat(bookmarks): a button to make a bookmark a favorite
 
 **Area:** `feat(bookmarks)`

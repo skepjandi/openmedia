@@ -315,6 +315,9 @@ export const ja: Messages = {
   "onboarding.quickCount": "{limit} 件中 {count} 件を選択",
   "onboarding.applying": "追加中…",
   "onboarding.partial": "追加できませんでした：{names}。あとでレシピライブラリから追加できます。",
+  "onboarding.collectorsTitle": "サイトからデータを集めます。",
+  "onboarding.collectorsBody":
+    "コレクターは、アプリを開いている間、スケジュールに従ってサイトを読み取り、見つけた内容を端末に保存します。価格、ランキング、新着情報などです。それぞれに履歴グラフ付きのダッシュボードが付きます。設定のコレクターライブラリでオンにしてください。",
   "onboarding.libraryTitle": "レシピのライブラリ。",
   "onboarding.libraryBody": "その他のレシピは、設定の「レシピライブラリ」にあります。",
   "onboarding.libraryOfficial":
@@ -868,8 +871,10 @@ export const ja: Messages = {
   "notify.newActivity": "新しいアクティビティ",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI アシスタントと使用量の制限を解除します。",
+  "paywall.subtitle": "AI アシスタント、コレクター、使用量の制限を解除します。",
   "paywall.close": "ペイウォールを閉じる",
+  "paywall.collectorsNote":
+    "アシスタントと一緒に独自のコレクターを作成し、最大 25 件を同時に実行し、データをエクスポートするか、自分のエンドポイントやデータベースに送信できます。",
   "paywall.locked": "Pro 機能",
   "paywall.lifetime": "買い切り",
   "paywall.yearly": "年払い",

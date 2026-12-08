@@ -185,15 +185,15 @@ The History button sits above Settings and below Tabs. It lists up to 100 addres
 
 ## Onboarding
 
-A full-screen guide shows on first launch: the four illustrated steps below, then two more: Whether it has been seen is stored in `library.json` (`onboarded`). Each step has a looping illustration and a short line:
+A full-screen guide shows on first launch: the five illustrated steps below, then two more: Whether it has been seen is stored in `library.json` (`onboarded`). Each step has a looping illustration and a short line:
 
 1. **The web, minus the noise.** What the app is, and that it hides things like app prompts.
 2. **One button.** Tap to open an address or request a change; connect a provider in Settings and preview the redacted payload before sending.
 3. **Hold for favorites.** An animated fan pops out of a pulsing button: five favorites in an arc, with Usage, Tabs, History and Settings stacked on one side of the button and Incognito and the video controls switch on the other.
 4. **Make it yours.** Drag to either edge; change favorites in Settings.
-
-5. **What do you need in quick access?** Checkbox rows for the official recipes of the current platform (site icon, name, one-line summary), a counter `n/limit` (5; a larger selection is refused), the library's search box and *Filters* dialog (Discover, Type and Category sections only, since every option is already official, for this platform and not added; ticked picks stay ticked while hidden), and loading, error with retry, and skip states. Apply installs the picks through the normal verified install path, replaces the favorites with exactly the installed picks (names cut to 20 characters; favorites are left alone if nothing installed), then completes onboarding. A pick that is not an official option for this platform, or fails to install, is reported back and gets no favorite. More than 5 picks, or a repeat, is refused. Offline-safe: skipping is always allowed.
-6. **The recipe library.** What *official* and *community* recipes are; that every recipe ships inside the app and you review every rule (and every script) before anything applies; that exporting needs Pro and sharing a recipe goes through GitHub.
+5. **Collect data from sites.** A miniature dashboard (a history line and rows that moved): a collector reads a site on a schedule while the app is open, keeps what it finds on the device, and gets a dashboard with history charts; switch one on in Settings, Collector library. No Pro wording, so the Windows and Linux guide is the same ([Collectors](./collectors.md)).
+6. **What do you need in quick access?** Checkbox rows for the official recipes of the current platform (site icon, name, one-line summary), a counter `n/limit` (5; a larger selection is refused), the library's search box and *Filters* dialog (Discover, Type and Category sections only, since every option is already official, for this platform and not added; ticked picks stay ticked while hidden), and loading, error with retry, and skip states. Apply installs the picks through the normal verified install path, replaces the favorites with exactly the installed picks (names cut to 20 characters; favorites are left alone if nothing installed), then completes onboarding. A pick that is not an official option for this platform, or fails to install, is reported back and gets no favorite. More than 5 picks, or a repeat, is refused. Offline-safe: skipping is always allowed.
+7. **The recipe library.** What *official* and *community* recipes are; that every recipe ships inside the app and you review every rule (and every script) before anything applies; that exporting needs Pro and sharing a recipe goes through GitHub.
 
 The two new steps are Design: not built or driven on a device yet. The guide can be skipped at any step. Under `prefers-reduced-motion` the illustrations stay still.
 

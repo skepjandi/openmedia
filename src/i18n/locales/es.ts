@@ -323,6 +323,9 @@ export const es: Messages = {
   "onboarding.applying": "Añadiendo…",
   "onboarding.partial":
     "No se pudo añadir: {names}. Puedes añadirlas más tarde desde la biblioteca de recetas.",
+  "onboarding.collectorsTitle": "Recopila datos de sitios.",
+  "onboarding.collectorsBody":
+    "Un recopilador lee un sitio por ti según un horario mientras la app está abierta y guarda lo que encuentra en tu dispositivo: precios, clasificaciones, nuevos anuncios. Cada uno tiene un panel con gráficos del historial. Activa uno en Ajustes, en Biblioteca de recopiladores.",
   "onboarding.libraryTitle": "Una biblioteca de recetas.",
   "onboarding.libraryBody": "Encuentra más recetas en Ajustes, en Biblioteca de recetas.",
   "onboarding.libraryOfficial":
@@ -890,8 +893,10 @@ export const es: Messages = {
   "notify.newActivity": "Nueva actividad",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Desbloquea el asistente de IA y los límites de uso.",
+  "paywall.subtitle": "Desbloquea el asistente de IA, los recopiladores y los límites de uso.",
   "paywall.close": "Cerrar muro de pago",
+  "paywall.collectorsNote":
+    "Crea tus propios recopiladores con el asistente, ejecuta hasta 25 a la vez y exporta los datos o envíalos a tu propio endpoint o base de datos.",
   "paywall.locked": "Función Pro",
   "paywall.lifetime": "De por vida",
   "paywall.yearly": "Anual",

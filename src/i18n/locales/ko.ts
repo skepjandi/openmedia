@@ -312,6 +312,9 @@ export const ko: Messages = {
   "onboarding.applying": "추가하는 중…",
   "onboarding.partial":
     "추가하지 못한 항목: {names}. 나중에 레시피 라이브러리에서 추가할 수 있습니다.",
+  "onboarding.collectorsTitle": "사이트에서 데이터를 수집하세요.",
+  "onboarding.collectorsBody":
+    "수집기는 앱이 열려 있는 동안 일정에 따라 사이트를 대신 읽고, 찾은 내용(가격, 순위, 새 게시물)을 기기에 저장합니다. 수집기마다 기록 차트가 있는 대시보드가 생깁니다. 설정의 수집기 라이브러리에서 하나를 켜 보세요.",
   "onboarding.libraryTitle": "레시피 라이브러리.",
   "onboarding.libraryBody": "더 많은 레시피는 설정의 레시피 라이브러리에서 찾아보세요.",
   "onboarding.libraryOfficial":
@@ -864,8 +867,10 @@ export const ko: Messages = {
   "notify.newActivity": "새로운 활동",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI 어시스턴트와 사용량 제한을 잠금 해제하세요.",
+  "paywall.subtitle": "AI 어시스턴트, 수집기, 사용량 제한을 잠금 해제하세요.",
   "paywall.close": "페이월 닫기",
+  "paywall.collectorsNote":
+    "도우미로 나만의 수집기를 만들고, 최대 25개를 동시에 실행하고, 데이터를 내보내거나 내 엔드포인트 또는 데이터베이스로 보낼 수 있습니다.",
   "paywall.locked": "Pro 기능",
   "paywall.lifetime": "일회 구매",
   "paywall.yearly": "연간",

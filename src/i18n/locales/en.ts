@@ -317,6 +317,9 @@ export const en = {
   "onboarding.quickCount": "{count} of {limit} chosen",
   "onboarding.applying": "Adding…",
   "onboarding.partial": "Could not add: {names}. You can add them later from the recipe library.",
+  "onboarding.collectorsTitle": "Collect data from sites.",
+  "onboarding.collectorsBody":
+    "A collector reads a site for you on a schedule while the app is open and keeps what it finds on your device: prices, rankings, new listings. Each one gets a dashboard with history charts. Switch one on in Settings, under Collector library.",
   "onboarding.libraryTitle": "A library of recipes.",
   "onboarding.libraryBody": "Find more recipes in Settings, under Recipe library.",
   "onboarding.libraryOfficial":
@@ -871,8 +874,10 @@ export const en = {
   "assistant.notApplied": "Not applied. The preview was removed.",
   "notify.newActivity": "New activity",
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Unlock the AI assistant and usage limits.",
+  "paywall.subtitle": "Unlock the AI assistant, collectors and usage limits.",
   "paywall.close": "Close paywall",
+  "paywall.collectorsNote":
+    "Build your own collectors with the assistant, run up to 25 at once, and export the data or send it to your own endpoint or database.",
   "paywall.locked": "Pro feature",
   "paywall.lifetime": "Lifetime",
   "paywall.yearly": "Yearly",

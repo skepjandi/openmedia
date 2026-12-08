@@ -319,6 +319,9 @@ export const uk: Messages = {
   "onboarding.applying": "Додавання…",
   "onboarding.partial":
     "Не вдалося додати: {names}. Ви зможете додати їх пізніше з бібліотеки рецептів.",
+  "onboarding.collectorsTitle": "Збирайте дані із сайтів.",
+  "onboarding.collectorsBody":
+    "Збирач за розкладом читає сайт замість вас, поки застосунок відкрито, і зберігає знайдене на пристрої: ціни, рейтинги, нові оголошення. Кожен має панель із графіками історії. Увімкніть один у Налаштуваннях, у Бібліотеці збирачів даних.",
   "onboarding.libraryTitle": "Бібліотека рецептів.",
   "onboarding.libraryBody": "Більше рецептів — у розділі «Налаштування», у «Бібліотеці рецептів».",
   "onboarding.libraryOfficial":
@@ -881,8 +884,10 @@ export const uk: Messages = {
   "notify.newActivity": "Нова активність",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Розблокуйте ШІ-асистента та ліміти використання.",
+  "paywall.subtitle": "Розблокуйте ШІ-асистента, збирачі даних та ліміти використання.",
   "paywall.close": "Закрити екран оплати",
+  "paywall.collectorsNote":
+    "Створюйте власні збирачі з помічником, запускайте до 25 одночасно та експортуйте дані або надсилайте їх на власний ендпоінт чи в базу даних.",
   "paywall.locked": "Функція Pro",
   "paywall.lifetime": "Назавжди",
   "paywall.yearly": "Річний",

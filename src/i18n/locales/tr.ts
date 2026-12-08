@@ -319,6 +319,9 @@ export const tr: Messages = {
   "onboarding.quickCount": "{limit} içinden {count} seçildi",
   "onboarding.applying": "Ekleniyor…",
   "onboarding.partial": "Eklenemedi: {names}. Daha sonra tarif kitaplığından ekleyebilirsin.",
+  "onboarding.collectorsTitle": "Sitelerden veri toplayın.",
+  "onboarding.collectorsBody":
+    "Veri toplayıcı, uygulama açıkken sizin için bir siteyi zamanlamaya göre okur ve bulduklarını cihazınızda tutar: fiyatlar, sıralamalar, yeni ilanlar. Her birinin geçmiş grafiklerini gösteren bir panosu olur. Ayarlar'da Veri toplayıcıları kitaplığından birini açın.",
   "onboarding.libraryTitle": "Bir tarif kitaplığı.",
   "onboarding.libraryBody": "Daha fazla tarifi Ayarlar'daki Tarif kitaplığında bulabilirsin.",
   "onboarding.libraryOfficial":
@@ -879,8 +882,10 @@ export const tr: Messages = {
   "notify.newActivity": "Yeni etkinlik",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Yapay zekâ asistanını ve kullanım sınırlarını aç.",
+  "paywall.subtitle": "Yapay zekâ asistanını, veri toplayıcılarını ve kullanım sınırlarını aç.",
   "paywall.close": "Ödeme duvarını kapat",
+  "paywall.collectorsNote":
+    "Asistanla kendi veri toplayıcılarınızı oluşturun, aynı anda 25'e kadarını çalıştırın, verileri dışa aktarın ya da kendi uç noktanıza veya veritabanınıza gönderin.",
   "paywall.locked": "Pro özelliği",
   "paywall.lifetime": "Ömür boyu",
   "paywall.yearly": "Yıllık",

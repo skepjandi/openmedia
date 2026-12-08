@@ -311,6 +311,9 @@ export const vi: Messages = {
   "onboarding.quickCount": "Đã chọn {count}/{limit}",
   "onboarding.applying": "Đang thêm…",
   "onboarding.partial": "Không thể thêm: {names}. Bạn có thể thêm sau từ thư viện công thức.",
+  "onboarding.collectorsTitle": "Thu thập dữ liệu từ các trang web.",
+  "onboarding.collectorsBody":
+    "Bộ thu thập dữ liệu đọc một trang web thay bạn theo lịch khi ứng dụng đang mở và giữ những gì tìm được trên thiết bị của bạn: giá, bảng xếp hạng, tin đăng mới. Mỗi bộ có một bảng điều khiển với biểu đồ lịch sử. Bật một bộ trong Cài đặt, ở Thư viện bộ thu thập dữ liệu.",
   "onboarding.libraryTitle": "Một thư viện công thức.",
   "onboarding.libraryBody": "Tìm thêm công thức trong Cài đặt, mục Thư viện công thức.",
   "onboarding.libraryOfficial":
@@ -867,8 +870,10 @@ export const vi: Messages = {
   "notify.newActivity": "Có hoạt động mới",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Mở khóa trợ lý AI và giới hạn sử dụng.",
+  "paywall.subtitle": "Mở khóa trợ lý AI, bộ thu thập dữ liệu và giới hạn sử dụng.",
   "paywall.close": "Đóng màn hình thanh toán",
+  "paywall.collectorsNote":
+    "Tạo bộ thu thập dữ liệu của riêng bạn cùng trợ lý, chạy tối đa 25 bộ cùng lúc, rồi xuất dữ liệu hoặc gửi đến endpoint hay cơ sở dữ liệu của bạn.",
   "paywall.locked": "Tính năng Pro",
   "paywall.lifetime": "Trọn đời",
   "paywall.yearly": "Hằng năm",
