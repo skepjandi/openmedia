@@ -155,10 +155,18 @@ export interface Favorite {
   folder?: string;
 }
 
-/** The page in the fan's bookmark slot: one, free, and opened exactly where it was saved. */
+/** A page saved to remember: free, and opened exactly where it was saved. Never on the fan's dial. */
 export interface Bookmark {
   url: string;
   title: string;
+  /** The bookmark folder it is filed in; loose when absent. */
+  folder?: string;
+}
+
+/** The bookmarks, newest first, and the folders they may be filed in (empty ones included). */
+export interface Bookmarks {
+  items: Bookmark[];
+  folders: string[];
 }
 
 export interface FavoriteInput {
@@ -220,7 +228,7 @@ export interface AppState {
   techDetector: boolean;
   /** A button on the fan that opens Collectors. Off unless the user turned it on. */
   collectorsButton: boolean;
-  /** The bookmark button on the fan. On unless the user turned it off. */
+  /** The bookmark button on the fan. Off unless the user turned it on. */
   bookmarkButton: boolean;
   /** The fan buttons (`FanButtonKey`) the user hid. Settings is never one of them. */
   fanHidden: FanButtonKey[];
@@ -235,7 +243,7 @@ export interface AppState {
   darkMode: DarkMode;
   /** Per-site dark mode choices by registrable domain. */
   darkSites: Record<string, SiteDark>;
-  bookmark: Bookmark | null;
+  bookmarks: Bookmarks;
   startPage: StartPage;
   /** What the command bar has selected when it opens; chat needs Pro, so Auto opens instead without it. */
   commandBarMode: InputMode;
@@ -764,10 +772,17 @@ export const library = {
   removeHistory: (url: string) => invoke<string[]>("remove_history", { url }),
   /** Forgets the typed addresses and the remembered last page. */
   clearHistory: () => command("clear_history"),
-  /** Saves a page in the bookmark slot; returns what the slot holds (unchanged while incognito). */
-  setBookmark: (url: string, title: string) =>
-    invoke<Bookmark | null>("set_bookmark", { url, title }),
-  clearBookmark: () => command("clear_bookmark"),
+  /** Saves a page among the bookmarks; returns them (unchanged while incognito). */
+  setBookmark: (url: string, title: string, folder?: string) =>
+    invoke<Bookmarks>("set_bookmark", { url, title, folder }),
+  removeBookmark: (url: string) => invoke<Bookmarks>("remove_bookmark", { url }),
+  /** Files a bookmark in a folder, or takes it out of its folder when `folder` is absent. */
+  moveBookmark: (url: string, folder?: string) =>
+    invoke<Bookmarks>("move_bookmark", { url, folder }),
+  addBookmarkFolder: (name: string) => invoke<Bookmarks>("add_bookmark_folder", { name }),
+  renameBookmarkFolder: (from: string, to: string) =>
+    invoke<Bookmarks>("rename_bookmark_folder", { from, to }),
+  removeBookmarkFolder: (name: string) => invoke<Bookmarks>("remove_bookmark_folder", { name }),
   setBackButton: (enabled: boolean) => command("set_back_button", { enabled }),
   setColorPicker: (enabled: boolean) => command("set_color_picker", { enabled }),
   setTechDetector: (enabled: boolean) => command("set_tech_detector", { enabled }),

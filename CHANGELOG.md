@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(bookmarks): bookmarks are a list with folders, kept apart from favorites
+
+**Area:** `feat(bookmarks)`
+
+**Change:** Favorites stay the main list; bookmarks are pages to remember. The single bookmark slot is now a list, newest first, with folders (create, rename, delete, file a bookmark in one or take it out) managed in Settings > Sites > Bookmarks. The bookmark button on the fan is off by default (Settings > Controls > Bookmarks turns it on; a library that already saved the switch keeps its choice), and an open page that is only a bookmark no longer shows in the floating button's ring (it stays in Tabs). Stored as `bookmarks` and `bookmarkFolders` in `library.json`; the old single `bookmark` is moved into the list on load. Commands: `set_bookmark` (optional folder), `remove_bookmark`, `move_bookmark`, `add_bookmark_folder`, `rename_bookmark_folder`, `remove_bookmark_folder`; `clear_bookmark` is gone. Eight new strings in all 29 locales, `bookmark.replace` removed, `bookmark.note`, `bookmark.empty` and `fab.saveBookmark` reworded, machine-drafted. `docs/wiki/ui-design.md`, `security.md` and `paywall.md` updated.
+
 ### fix(ui): collector table filter chips are pills again, not tall ovals
 
 **Area:** `fix(ui)`
@@ -416,7 +422,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `feat(fab)`
 
-**Change:** Holding the button now shows a bookmark button in the page column, right after Tabs, free for everyone. Empty, a tap saves the page being shown; filled, it shows the site's icon and a tap opens that exact page (or switches to it if it is open). Settings > Sites > Bookmark shows it and can replace it with the current page or remove it. Stored in `library.json` as `bookmark` (`set_bookmark`, `clear_bookmark`, shell-only; `http(s)` only; the title is cleaned and cut to 80 characters; its site icon survives icon pruning). Hidden while incognito, and Rust saves nothing then. Eight new strings in all 29 locales, machine-drafted.
+**Change:** Holding the button now shows a bookmark button in the page column, right after Tabs, free for everyone. Empty, a tap saves the page being shown; filled, it shows the site's icon and a tap opens that exact page (or switches to it if it is open). Settings > Sites > Bookmark shows it and can replace it with the current page or remove it. Stored in `library.json` as `bookmark` (`set_bookmark`, `clear_bookmark`, shell-only; `http(s)` only; the title is cleaned and cut to 80 characters; its site icon survives icon pruning). Hidden while incognito, and Rust saves nothing then. Nine new strings in all 29 locales, machine-drafted.
 
 **Verified:** see the PR. **Not verified:** the fan on a device or simulator; the Rust side was not compiled (see the PR); native-speaker review of the new strings.
 

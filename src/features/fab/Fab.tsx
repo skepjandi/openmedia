@@ -31,6 +31,7 @@ import {
 } from "../../shared/favorites";
 import type { Favorite } from "../../shared/ipc";
 import { withoutHiddenTools } from "./hiddenTools";
+import { ringTabs } from "./ringTabs";
 import { DARK_MODE_DEFAULT, darkActiveFor } from "../../shared/darkMode";
 import { siteOf } from "../../shared/site";
 import { iconForUrl, useIconCache } from "../../shared/siteIcons";
@@ -431,9 +432,13 @@ function FloatingButton() {
   const openSheet = useApp((s) => s.openSheet);
   const openFavorite = useApp((s) => s.openFavorite);
   const openSession = useApp((s) => s.openSession);
-  const bookmark = useApp((s) => s.state?.bookmark ?? null);
+  const bookmarks = useApp((s) => s.state?.bookmarks.items);
+  const bookmarkedUrls = useMemo(
+    () => new Set((bookmarks ?? []).map((bookmark) => bookmark.url)),
+    [bookmarks],
+  );
   const hasPage = useApp((s) => s.activeId !== null);
-  const bookmarkButtonOn = useApp((s) => s.state?.bookmarkButton ?? true);
+  const bookmarkButtonOn = useApp((s) => s.state?.bookmarkButton ?? false);
   const fanHidden = useApp((s) => s.state?.fanHidden);
   const saveBookmark = useApp((s) => s.saveBookmark);
   const removeBookmark = useApp((s) => s.removeBookmark);
@@ -527,7 +532,13 @@ function FloatingButton() {
     const listed = new Set(
       quick.flatMap((item) => (item.kind === "folder" ? [folderKey(item.name)] : [])),
     );
-    const open = orderedTabs(sessions, activeId).filter((session) => !taken.has(session.id));
+    const favoriteIds = new Set(
+      favorites.flatMap((favorite) => {
+        const session = sessionForFavorite(sessions, favorite.url, sites);
+        return session ? [session.id] : [];
+      }),
+    );
+    const open = ringTabs(orderedTabs(sessions, activeId), taken, favoriteIds, bookmarkedUrls);
     // A favorite past quick access that is open is already among the open sites.
     const openIds = new Set(open.map((session) => session.id));
     const rest = groupByFolder(favorites, range(usable, favorites.length))
@@ -541,7 +552,7 @@ function FloatingButton() {
       )
       .map(itemOf);
     return { quickItems: quick, openTabs: open, restItems: rest };
-  }, [favorites, usable, sessions, sites, activeId]);
+  }, [favorites, usable, sessions, sites, activeId, bookmarkedUrls]);
 
   const center: Point =
     gesture.phase === "dragging"
@@ -759,7 +770,7 @@ function FloatingButton() {
     !incognito.active &&
     hasPage &&
     !(pageSite && (savedFavorites ?? []).some((favorite) => siteOf(favorite.url) === pageSite));
-  const bookmarked = canBookmark && bookmark !== null && pageUrl === bookmark.url;
+  const bookmarked = canBookmark && !!pageUrl && bookmarkedUrls.has(pageUrl);
   const bookmarkTool: Entry = {
     ...tool(
       "bookmark",
@@ -1386,7 +1397,7 @@ function FloatingButton() {
                 type="button"
                 onClick={() => {
                   setConfirmRemove(false);
-                  void removeBookmark();
+                  if (pageUrl) void removeBookmark(pageUrl);
                 }}
                 className="rounded-full bg-danger/15 px-5 py-2 text-sm font-semibold text-danger"
               >

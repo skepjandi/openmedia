@@ -206,7 +206,7 @@ function FanButtonSwitches() {
   const techDetector = useApp((s) => s.state?.techDetector ?? false);
   const collectorsButton = useApp((s) => s.state?.collectorsButton ?? false);
   const setCollectorsButton = useApp((s) => s.setCollectorsButton);
-  const bookmarkButton = useApp((s) => s.state?.bookmarkButton ?? true);
+  const bookmarkButton = useApp((s) => s.state?.bookmarkButton ?? false);
   const setBookmarkButton = useApp((s) => s.setBookmarkButton);
   const setColorPicker = useApp((s) => s.setColorPicker);
   const setTechDetector = useApp((s) => s.setTechDetector);

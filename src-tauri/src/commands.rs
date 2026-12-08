@@ -39,7 +39,7 @@ use crate::error::{Error, Result};
 use crate::find_in_page;
 use crate::incognito::Incognito;
 use crate::library::{
-    Bookmark, CommandBarMode, Favorite, FavoriteInput, Folder, Library, Mode, SearchEngine,
+    Bookmarks, CommandBarMode, Favorite, FavoriteInput, Folder, Library, Mode, SearchEngine,
     StartPage, Theme,
 };
 use crate::recipes::{
@@ -131,26 +131,59 @@ pub fn remove_history(library: State<'_, Library>, url: String) -> Result<Vec<St
     library.remove_history(&url)
 }
 
-/// Saves the page in the fan's bookmark slot and returns what the slot holds. Free: there is
-/// one slot for everyone. Nothing is saved while incognito, so an incognito page never shows in
-/// the normal set; the slot is then returned unchanged.
+/// Saves the page among the bookmarks, optionally in an existing folder, and returns the
+/// bookmarks. Free. Nothing is saved while incognito, so an incognito page never shows in the
+/// normal set; the bookmarks are then returned unchanged.
 #[tauri::command(async)]
 pub fn set_bookmark(
     library: State<'_, Library>,
     incognito: State<'_, Incognito>,
     url: String,
     title: String,
-) -> Result<Option<Bookmark>> {
+    folder: Option<String>,
+) -> Result<Bookmarks> {
     if incognito.is_active() {
-        return library.bookmark();
+        return library.bookmarks();
     }
-    library.set_bookmark(&url, &title).map(Some)
+    library.add_bookmark(&url, &title, folder.as_deref())
 }
 
-/// Empties the bookmark slot.
+/// Removes one bookmark by its address; returns the bookmarks that remain.
 #[tauri::command]
-pub fn clear_bookmark(library: State<'_, Library>) -> Result<()> {
-    library.clear_bookmark()
+pub fn remove_bookmark(library: State<'_, Library>, url: String) -> Result<Bookmarks> {
+    library.remove_bookmark(&url)
+}
+
+/// Files a bookmark in a folder, or takes it out of its folder when `folder` is blank.
+#[tauri::command]
+pub fn move_bookmark(
+    library: State<'_, Library>,
+    url: String,
+    folder: Option<String>,
+) -> Result<Bookmarks> {
+    library.move_bookmark(&url, folder.as_deref())
+}
+
+/// Creates a bookmark folder.
+#[tauri::command]
+pub fn add_bookmark_folder(library: State<'_, Library>, name: String) -> Result<Bookmarks> {
+    library.add_bookmark_folder(&name)
+}
+
+/// Renames a bookmark folder; its bookmarks follow.
+#[tauri::command]
+pub fn rename_bookmark_folder(
+    library: State<'_, Library>,
+    from: String,
+    to: String,
+) -> Result<Bookmarks> {
+    library.rename_bookmark_folder(&from, &to)
+}
+
+/// Deletes a bookmark folder; its bookmarks stay, without a folder.
+#[tauri::command]
+pub fn remove_bookmark_folder(library: State<'_, Library>, name: String) -> Result<Bookmarks> {
+    library.remove_bookmark_folder(&name)
 }
 
 /// Forgets every searched address and the remembered last page.
