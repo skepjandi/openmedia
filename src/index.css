@@ -25,12 +25,16 @@
 /* `desktop:` styles apply on the desktop app, where a pointer and a keyboard replace the finger. */
 @custom-variant desktop (&:where([data-desktop], [data-desktop] *));
 
+/* The glass components in `components/liquid-glass` style their dark look with `dark:`. The app's
+   own switch is `<html data-theme>` (system included), not the browser's colour scheme. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   /* iOS reports the safe area through env(). Android's WebView does not for system bars, so the
      siteview plugin overrides these on the root element. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --glass: rgb(9 14 26 / 0.64);
+  --glass: #131d2a;
   --glass-shadow: rgb(0 0 0 / 0.35);
   color-scheme: dark;
 }
@@ -46,7 +50,7 @@
   --color-surface: #e2e9f2;
   --color-violet: #6d28d9;
   --color-rose: #be123c;
-  --glass: rgb(255 255 255 / 0.74);
+  --glass: #eef3fa;
   --glass-shadow: rgb(11 18 32 / 0.18);
   color-scheme: light;
 }
@@ -87,37 +91,38 @@ input {
   font-variant-ligatures: none;
 }
 
-/* The page is a native view under the shell, and Android's backdrop-filter only blurs what the
-   shell itself draws, so a translucent glass panel shows the page through it, sharp. Nearly opaque
-   panels keep the text on them readable. */
-:root[data-platform="android"][data-theme="dark"] {
-  --glass: rgb(9 14 26 / 0.98);
-}
-
-:root[data-platform="android"][data-theme="light"] {
-  --glass: rgb(255 255 255 / 0.98);
-}
-
+/* A floating panel: one solid colour with a hairline and a soft shadow. The glass
+   (`PanelGlass`) paints over it from the host's `background-color`, which it can only read as one
+   colour, and draws the rim, the light and the shadow itself. The shell is a transparent view
+   above the page and the glass can only bend what the shell draws, so a panel is opaque on every
+   platform: nothing of the page shows through it, and nothing depends on a compositor blur. */
 .glass {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
+  background-color: var(--glass);
   border: 1px solid var(--color-hair);
   box-shadow: 0 8px 32px var(--glass-shadow);
 }
 
-/* Clear glass: no blur, so the page shows through sharp. A faint tint, a bright rim and an inner
-   highlight read as a lens; the shadow keeps it visible on white pages. The floating button and
-   every fan item share it, so no item has a solid background. */
+/* The look of the floating button and every fan item before the glass draws, and without WebGL2.
+   The glass takes its colour from `background-color` and cannot paint over a gradient, so each is
+   one flat colour; the rim, the light and the shadow are the glass's own once it draws. The button
+   is pale glass, so its navy mark reads on any page; the fan items are dark glass with white
+   icons, over the fan's scrim. */
 .fab,
 .fab-glass {
-  background: linear-gradient(145deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.08) 55%);
   border: 1px solid rgb(255 255 255 / 0.6);
   box-shadow:
     inset 0 1px 1px rgb(255 255 255 / 0.85),
     inset 0 -1px 2px rgb(255 255 255 / 0.25),
     0 6px 20px rgb(0 0 0 / 0.25),
     0 0 0 1px rgb(2 22 105 / 0.12);
+}
+
+.fab {
+  background-color: #eef3fa;
+}
+
+.fab-glass {
+  background-color: #1c2740;
 }
 
 /* Android's view of the shell drew the wide soft shadow of the button and the fan items as a
@@ -157,7 +162,7 @@ input {
   animation: fab-peek-in 240ms var(--ease-spring) both;
   /* The clear glass is nearly white, so on a light page the white arrow vanished. A dark tint
      keeps it readable on any page. */
-  background: linear-gradient(145deg, rgb(11 18 32 / 0.78), rgb(11 18 32 / 0.62));
+  background-color: rgb(11 18 32 / 0.7);
 }
 
 .fab-peek[data-edge="left"] {
@@ -639,62 +644,6 @@ svg {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-/* Duration sliders: a filled track and a thumb big enough for a finger. `--fill` is set inline. */
-.range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 36px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.range:focus-visible {
-  outline: none;
-}
-
-.range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--color-accent) var(--fill),
-    color-mix(in srgb, var(--color-paper) 18%, transparent) var(--fill)
-  );
-}
-
-/* Right to left reverses the native slider, so the fill must grow from the right. */
-.range:dir(rtl)::-webkit-slider-runnable-track {
-  background: linear-gradient(
-    to left,
-    var(--color-accent) var(--fill),
-    color-mix(in srgb, var(--color-paper) 18%, transparent) var(--fill)
-  );
-}
-
-.range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  margin-top: -11px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--color-accent);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
-  transition: transform 120ms ease-out;
-}
-
-.range:active::-webkit-slider-thumb {
-  transform: scale(1.12);
-}
-
-.range:focus-visible::-webkit-slider-thumb {
-  box-shadow:
-    0 0 0 4px rgb(6 175 248 / 0.35),
-    0 2px 6px rgb(0 0 0 / 0.35);
-}
-
 /* Accessibility. The reading fonts are the same files Rust injects into pages; they hold the Latin
    letters, so other scripts keep the app's own font. `useApplyAccessibility` sets the attributes. */
 @font-face {

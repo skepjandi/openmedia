@@ -33,6 +33,7 @@ import { DataChatPane } from "../collectors/DataChatPane";
 import { useDataChat, selectDataChat } from "../collectors/dataChatStore";
 import { useEntitlementStore } from "../paywall/store";
 import { DEFAULT_SEARCH_ENGINE } from "../../shared/searchEngines";
+import { TintedGlass } from "../../shared/TintedGlass";
 
 const primary =
   "rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent disabled:opacity-40";
@@ -312,8 +313,10 @@ export function CommandBar() {
         ref={barRef}
         data-open={open}
         onPointerDown={(event) => event.stopPropagation()}
+        data-glass-host=""
         className="command-bar glass absolute inset-x-3 top-[calc(var(--safe-top)+8px)] rounded-3xl p-3 desktop:top-[12vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
       >
+        <TintedGlass />
         {collectorShown ? (
           <div className="mb-3">
             <CollectorChatPane onExample={editRequest} />

@@ -8,6 +8,7 @@ import { iconForUrl } from "../../shared/siteIcons";
 import { normalizeWebUrl } from "../../shared/url";
 import { useBackHandler } from "../back/useBackHandler";
 import type { Side } from "./layout";
+import { TintedGlass } from "../../shared/TintedGlass";
 
 const PROMPTS = {
   right: "tile.pickRight",
@@ -113,8 +114,10 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
         role="dialog"
         aria-label={t(PROMPTS[side])}
         onPointerDown={(event) => event.stopPropagation()}
-        className="glass absolute inset-x-3 top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col overflow-hidden rounded-2xl text-paper shadow-2xl"
+        data-glass-host=""
+        className="glass absolute inset-x-3 top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col rounded-2xl text-paper shadow-2xl"
       >
+        <TintedGlass />
         <div className="flex items-center gap-3 px-4">
           <span aria-hidden="true" className="text-paper/45">
             <SearchIcon />

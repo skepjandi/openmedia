@@ -39,6 +39,7 @@ import { useEntitlementStore } from "../features/paywall/store";
 import { DownloadToast } from "../features/downloads/DownloadToast";
 import { useDownloadEvents } from "../features/downloads/useDownloadEvents";
 import { collectors } from "../features/collectors/ipc";
+import { TintedGlass } from "../shared/TintedGlass";
 
 /** Heavy screens load after the first page shows; most launches never open them. */
 const loadSettings = () => import("../features/settings/SettingsScreen");
@@ -288,8 +289,10 @@ export function App() {
           type="button"
           data-hit=""
           onClick={() => reportError(null)}
+          data-glass-host=""
           className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+12px)] z-20 rounded-2xl px-4 py-3 text-start text-sm text-accent"
         >
+          <TintedGlass />
           {error}
           <span className="mt-1 block text-xs text-paper/50">{t("app.dismiss")}</span>
         </button>

@@ -5,6 +5,7 @@ import { useBackHandler } from "../back/useBackHandler";
 import { useT } from "../../i18n/useT";
 import { CloseIcon, DownIcon, UpIcon } from "../../shared/icons";
 import { MAX_FIND_QUERY_CHARS, useFind } from "./findStore";
+import { TintedGlass } from "../../shared/TintedGlass";
 
 /** How long typing pauses before the page is searched. */
 const TYPING_PAUSE_MS = 150;
@@ -65,8 +66,10 @@ export function FindBar() {
     <div
       data-hit=""
       role="search"
+      data-glass-host=""
       className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex items-center gap-1 rounded-2xl px-3 py-2 text-sm text-paper"
     >
+      <TintedGlass />
       <input
         ref={input}
         type="search"

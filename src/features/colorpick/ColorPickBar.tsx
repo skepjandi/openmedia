@@ -3,6 +3,7 @@ import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { hexToRgbText } from "../../shared/color";
 import { colorPick } from "../../shared/ipc";
+import { TintedGlass } from "../../shared/TintedGlass";
 
 /** How often the page is asked for the color under the loupe. */
 const POLL_MS = 250;
@@ -80,8 +81,10 @@ export function ColorPickBar() {
     <div
       data-hit=""
       role="status"
+      data-glass-host=""
       className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex flex-col gap-2 rounded-2xl px-4 py-3 text-sm text-paper"
     >
+      <TintedGlass />
       <div className="flex items-center gap-3">
         {swatch}
         {values}

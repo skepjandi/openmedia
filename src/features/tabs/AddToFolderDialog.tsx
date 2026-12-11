@@ -11,6 +11,8 @@ import {
 } from "../../shared/favorites";
 import { FolderTile } from "../../shared/FolderTile";
 import { useBackHandler } from "../back/useBackHandler";
+import { TintedGlass } from "../../shared/TintedGlass";
+import { DialogAction } from "../../shared/DialogAction";
 
 const OPTION =
   "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm active:bg-paper/[0.06]";
@@ -69,8 +71,10 @@ export function AddToFolderDialog({
         role="dialog"
         aria-label={t("folders.addToTitle", { name })}
         onPointerDown={(event) => event.stopPropagation()}
+        data-glass-host=""
         className="glass absolute inset-x-3 top-[12vh] mx-auto flex max-h-[76vh] max-w-md flex-col gap-3 rounded-2xl p-5 text-paper shadow-2xl"
       >
+        <TintedGlass />
         <h2 className="truncate text-base font-semibold">{t("folders.addToTitle", { name })}</h2>
         <div className="flex min-h-0 flex-col overflow-y-auto">
           {choices.map((folder, position) => {
@@ -128,22 +132,14 @@ export function AddToFolderDialog({
               spellCheck={false}
               className="min-w-0 flex-1 rounded-xl border border-hair bg-transparent px-3 py-2.5 text-sm outline-none focus:border-accent"
             />
-            <button
-              type="submit"
-              disabled={busy || !fresh.trim()}
-              className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-on-accent disabled:opacity-40"
-            >
+            <DialogAction type="submit" tone="primary" disabled={busy || !fresh.trim()}>
               {t("folders.add")}
-            </button>
+            </DialogAction>
           </div>
         </form>
-        <button
-          type="button"
-          onClick={onClose}
-          className="self-end rounded-full border border-hair px-4 py-2 text-sm font-medium text-paper/85"
-        >
+        <DialogAction className="self-end" onClick={onClose}>
           {t("common.cancel")}
-        </button>
+        </DialogAction>
       </div>
     </div>
   );

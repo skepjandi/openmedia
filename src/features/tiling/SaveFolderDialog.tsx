@@ -4,6 +4,8 @@ import { useT } from "../../i18n/useT";
 import { MAX_FAVORITE_NAME_CHARS } from "../../shared/favorites";
 import { useBackHandler } from "../back/useBackHandler";
 import { useFolderDialog } from "./folderDialog";
+import { TintedGlass } from "../../shared/TintedGlass";
+import { DialogAction } from "../../shared/DialogAction";
 
 /** Names the folder the windows are saved as, which keeps their layout. */
 export function SaveFolderDialog() {
@@ -46,8 +48,10 @@ function DialogBody() {
         aria-label={t("tile.saveTitle")}
         onSubmit={(event) => void submit(event)}
         onPointerDown={(event) => event.stopPropagation()}
+        data-glass-host=""
         className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
       >
+        <TintedGlass />
         <h2 className="text-base font-semibold">{t("tile.saveTitle")}</h2>
         {blocked ? (
           <p className="text-sm text-paper/65">{blocked}</p>
@@ -69,21 +73,11 @@ function DialogBody() {
           </>
         )}
         <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={close}
-            className="rounded-full border border-hair px-4 py-2 text-sm font-medium text-paper/85"
-          >
-            {t("common.cancel")}
-          </button>
+          <DialogAction onClick={close}>{t("common.cancel")}</DialogAction>
           {!blocked && (
-            <button
-              type="submit"
-              disabled={busy || !name.trim()}
-              className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-on-accent disabled:opacity-40"
-            >
+            <DialogAction type="submit" tone="primary" disabled={busy || !name.trim()}>
               {t("tile.save")}
-            </button>
+            </DialogAction>
           )}
         </div>
       </form>

@@ -22,6 +22,7 @@ import { nameForHost, SiteBadge, useFavorites } from "./SiteBadge";
 import { UsageMeter } from "./UsageMeter";
 import { useEntitlementStore } from "../paywall/store";
 import { openLimits } from "./view";
+import { TintedGlass } from "../../shared/TintedGlass";
 
 function rememberWarning(
   day: string,
@@ -73,8 +74,10 @@ function TimeCheck({ host, section, spent, policy, reached }: NoticeProps) {
     <div
       data-hit=""
       role="status"
+      data-glass-host=""
       className="usage-warning glass fixed inset-x-3 top-[calc(var(--safe-top)+12px)] z-30 rounded-2xl p-4"
     >
+      <TintedGlass />
       <div className="flex items-center gap-3">
         <SiteBadge host={host} name={name} />
         <div className="min-w-0 flex-1">

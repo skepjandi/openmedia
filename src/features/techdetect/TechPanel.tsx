@@ -3,6 +3,7 @@ import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
 import type { DetectedTech, TechCategory } from "../../shared/ipc";
 import { Spinner } from "../../shared/Spinner";
+import { TintedGlass } from "../../shared/TintedGlass";
 
 const CATEGORIES: { id: TechCategory; label: MessageKey }[] = [
   { id: "framework", label: "tech.cat.framework" },
@@ -36,8 +37,10 @@ export function TechPanel() {
       data-hit=""
       role="dialog"
       aria-label={t("tech.title")}
+      data-glass-host=""
       className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+12px)] z-[85] flex max-h-[60vh] flex-col rounded-2xl text-sm text-paper"
     >
+      <TintedGlass />
       <div className="flex items-center gap-3 px-4 pt-3 pb-2">
         <h2 className="min-w-0 flex-1 text-base font-medium">{t("tech.title")}</h2>
         <button
