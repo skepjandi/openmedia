@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
+import { createCommitGate } from "./commitGate";
 import { GLASS_ACCENT } from "./glass";
 
 interface GlassRangeProps {
@@ -17,13 +18,10 @@ interface GlassRangeProps {
   onCommit: (value: number) => void;
 }
 
-const SETTLE_MS = 250;
-
 /**
  * The glass slider with the shell's save rule: the value follows the thumb on screen and is saved
- * once, when the finger lifts or a key press ends. A change that arrives any other way (a screen
- * reader's gesture) is saved after it has stopped for a moment. The glass is drawn left to right in
- * every language, so the slider keeps that direction.
+ * once, when the finger lifts or a key press ends (`createCommitGate`). The glass is drawn left to
+ * right in every language, so the slider keeps that direction.
  */
 export function GlassRange({
   label,
@@ -37,15 +35,15 @@ export function GlassRange({
 }: GlassRangeProps) {
   const root = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<number | null>(null);
-  const latest = useRef({ value, onScrub, onCommit });
-  const pending = useRef<number | null>(null);
-  const settle = useRef(0);
+  const gate = useMemo(() => createCommitGate(() => {}), []);
 
   useEffect(() => {
-    latest.current = { value, onScrub, onCommit };
-  }, [value, onScrub, onCommit]);
-
-  useEffect(() => () => clearTimeout(settle.current), []);
+    gate.onCommit((next) => {
+      setDragging(null);
+      onCommit(next);
+    });
+  }, [gate, onCommit]);
+  useEffect(() => () => gate.dispose(), [gate]);
 
   const shown = dragging ?? value;
   useEffect(() => {
@@ -55,21 +53,15 @@ export function GlassRange({
     thumb.setAttribute("aria-label", label);
   }, [shown, valueText, label]);
 
-  const flush = () => {
-    clearTimeout(settle.current);
-    const next = pending.current;
-    pending.current = null;
-    setDragging(null);
-    if (next !== null) latest.current.onCommit(next);
-  };
-
   return (
     <div
       ref={root}
       dir="ltr"
-      onPointerUp={flush}
-      onPointerCancel={flush}
-      onKeyUp={flush}
+      onPointerDown={gate.hold}
+      onPointerUp={gate.release}
+      onPointerCancel={gate.release}
+      onKeyDown={gate.hold}
+      onKeyUp={gate.release}
       className="min-w-0 flex-1 [&>*]:max-w-none [&>*>div:first-child]:sr-only"
     >
       <RangeSlider
@@ -81,11 +73,9 @@ export function GlassRange({
         value={shown}
         color={GLASS_ACCENT}
         onChange={(next) => {
-          pending.current = next;
           setDragging(next);
-          latest.current.onScrub?.(next);
-          clearTimeout(settle.current);
-          settle.current = window.setTimeout(flush, SETTLE_MS);
+          onScrub?.(next);
+          gate.change(next);
         }}
       />
     </div>
