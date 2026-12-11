@@ -317,7 +317,6 @@ function DialButton({
   };
   return (
     <button
-      data-glass-host=""
       type="button"
       data-open={fanOpen}
       data-faded={slot.opacity < TOUCHABLE_OPACITY}
@@ -388,7 +387,6 @@ function DialButton({
         hovered ? (entry.site ? "ring-2 ring-accent" : "border-accent!") : ""
       } ${hovered && !entry.site && !entry.active ? "text-accent" : ""} ${entry.className ?? "text-white"}`}
     >
-      <TintedGlass />
       {entry.content}
       {(hold || carry) && (
         <svg className="fab-ring" viewBox="0 0 64 64" aria-hidden="true">

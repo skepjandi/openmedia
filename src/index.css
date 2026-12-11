@@ -91,12 +91,13 @@ input {
   font-variant-ligatures: none;
 }
 
-/* A floating panel: one solid colour with a hairline and a soft shadow. The glass
-   (`PanelGlass`) paints over it from the host's `background-color`, which it can only read as one
-   colour, and draws the rim, the light and the shadow itself. The shell is a transparent view
-   above the page and the glass can only bend what the shell draws, so a panel is opaque on every
-   platform: nothing of the page shows through it, and nothing depends on a compositor blur. */
+/* A floating panel: a colour, a hairline and a soft shadow. The glass (`TintedGlass`) paints over
+   it from the host's `background-color`, which it can only read as one colour, and draws the rim,
+   the light and the shadow itself. The glass engine bends only what the shell draws, never the
+   native page behind it, so the body is drawn translucent over a frosted layer instead (see
+   `--glass-body`); that shows the page blurred where the platform allows it. */
 .glass {
+  --glass-body: 0.62;
   background-color: var(--glass);
   border: 1px solid var(--color-hair);
   box-shadow: 0 8px 32px var(--glass-shadow);
@@ -107,6 +108,33 @@ input {
    one flat colour; the rim, the light and the shadow are the glass's own once it draws. The button
    is pale glass, so its navy mark reads on any page; the fan items are dark glass with white
    icons, over the fan's scrim. */
+/* The glass's body is drawn translucent over a frosted layer (`TintedGlass`). Where the shell's
+   backdrop filter cannot see the page (Android, and desktop, where the page sits above the
+   shell) there is nothing to frost, so the body stays nearly opaque to keep the text readable. */
+[data-glass-host]:has(> .glass-frost) > canvas {
+  opacity: var(--glass-body, 1);
+}
+
+.glass-frost {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
+:root[data-platform="android"],
+:root[data-platform="desktop"] {
+  --glass-opaque: 0.95;
+}
+
+:root[data-platform="android"] :is(.glass, .fab, .fab-glass),
+:root[data-platform="desktop"] :is(.glass, .fab, .fab-glass) {
+  --glass-body: var(--glass-opaque);
+}
+
 .fab,
 .fab-glass {
   border: 1px solid rgb(255 255 255 / 0.6);
@@ -119,10 +147,23 @@ input {
 
 .fab {
   background-color: #eef3fa;
+  --glass-body: 0.72;
 }
 
 .fab-glass {
   background-color: #1c2740;
+  --glass-body: 0.6;
+}
+
+/* The fan's items are CSS glass, not drawn by the glass engine: a dozen of them move at once as
+   the fan opens, and a draw each per frame stalled the frame (about 135 ms on an iPhone simulator,
+   against 17 ms without). A translucent tint over a blur, a bright rim and an inner highlight. */
+.fan-item {
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.04) 55%),
+    rgb(28 39 64 / 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
 }
 
 /* Android's view of the shell drew the wide soft shadow of the button and the fan items as a
@@ -298,6 +339,13 @@ input {
 .fab-glass,
 .incognito-badge,
 .pro-badge {
+  will-change: transform;
+}
+
+/* An `opacity` layer is a backdrop root: a backdrop filter inside it cannot see the page, so only
+   Android, which cannot blur the page anyway, keeps the opacity layer its repaint fix needs. */
+:root[data-platform="android"]
+  :is(.fan-item, .fan-scrim, .fab-glass, .incognito-badge, .pro-badge) {
   will-change: transform, opacity;
 }
 

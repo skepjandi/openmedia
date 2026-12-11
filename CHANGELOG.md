@@ -10,7 +10,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `feat(ui)`
 
-**Change:** The floating button, the fan, the back button, every floating panel and dialog, the switches, sliders, tabs and the close and back button of every page now use the Liquid Glass UI kit: real WebGL glass with a bevel, a rim light and a shadow, and springs for press and drag, instead of a translucent blur. The kit lives unedited in `src/components/liquid-glass/`. Panels are one solid colour on every platform (the glass can only bend what the shell draws, never the page behind it), and a device without WebGL2 keeps the plain panel. Sliders are drawn left to right in every language. See [UI Design](docs/wiki/ui-design.md#liquid-glass).
+**Change:** The floating button, the fan, the back button, every floating panel and dialog, the switches, sliders, tabs and the close and back button of every page now use the Liquid Glass UI kit: real WebGL glass with a bevel, a rim light and a shadow, and springs for press and drag, instead of a translucent blur. The kit lives unedited in `src/components/liquid-glass/`. The glass bends only what the shell draws, never the page behind it, so panels and the floating button are drawn translucent over a blur (the page shows through blurred on iOS and macOS; Android and desktop stay nearly opaque), the fan's items stay CSS glass for smooth animation, and a device without WebGL2 keeps the plain panel. Sliders are drawn left to right in every language. See [UI Design](docs/wiki/ui-design.md#liquid-glass).
 
 ### fix(release): give the iOS widget extension a display name
 
