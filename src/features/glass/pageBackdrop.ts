@@ -34,7 +34,7 @@ export function setBackdropShielded(on: boolean): void {
  */
 export function claimPageBackdrop(): () => void {
   claims += 1;
-  if (claims === 1 && !shielded) {
+  if (claims === 1 && !shielded && useApp.getState().state?.glassPageBackdrop !== false) {
     const mine = ++generation;
     const asked = useApp.getState().activeId;
     siteView

@@ -358,6 +358,9 @@ export const fr: Messages = {
   "settings.preloadFavorites": "Précharger les favoris",
   "settings.preloadFavoritesNote":
     "Ouvre discrètement vos favoris les plus utilisés une fois la page ouverte chargée, pour y passer instantanément. Consomme un peu de données et de batterie.",
+  "settings.glassBackdrop": "Le verre montre la page derrière",
+  "settings.glassBackdropNote":
+    "La barre de commandes et l'éventail déforment une image de la page derrière eux. Désactivez pour un rendu simple et un peu moins de travail.",
   "web.popupBlocked":
     "Un pop-up ou une redirection vers {host} a été bloqué. Si une connexion ou un paiement a échoué, désactivez Bloquer les pop-ups et les redirections dans Réglages.",
   "settings.backButton": "Bouton de retour flottant",

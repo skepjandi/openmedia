@@ -351,6 +351,9 @@ export const sv: Messages = {
   "settings.preloadFavorites": "Förladda favoriter",
   "settings.preloadFavoritesNote":
     "Öppnar tyst de favoriter du använder mest när sidan du öppnade har laddats, så att det går direkt att byta till dem. Använder lite data och batteri.",
+  "settings.glassBackdrop": "Glaset visar sidan bakom",
+  "settings.glassBackdropNote":
+    "Kommandoraden och solfjädern bryter en bild av sidan bakom dem. Stäng av för ett enkelt utseende och lite mindre arbete.",
   "web.popupBlocked":
     "Ett popup-fönster eller en omdirigering till {host} blockerades. Om en inloggning eller betalning misslyckades, stäng av Blockera popup-fönster och omdirigeringar i Inställningar.",
   "settings.backButton": "Flytande bakåtknapp",

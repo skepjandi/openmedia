@@ -343,6 +343,9 @@ export const ko: Messages = {
   "settings.preloadFavorites": "즐겨찾기 미리 불러오기",
   "settings.preloadFavoritesNote":
     "열어 둔 페이지가 로드되면 자주 쓰는 즐겨찾기를 조용히 열어 두어 바로 전환할 수 있습니다. 데이터와 배터리를 조금 사용합니다.",
+  "settings.glassBackdrop": "유리 뒤에 페이지 표시",
+  "settings.glassBackdropNote":
+    "명령 막대와 팬이 뒤에 있는 페이지의 이미지를 굴절시켜 보여 줍니다. 단순한 모양과 약간 적은 작업을 원하면 끄세요.",
   "web.popupBlocked":
     "{host}(으)로의 팝업 또는 리디렉션을 차단했습니다. 로그인이나 결제가 실패했다면 설정에서 팝업 및 리디렉션 차단을 끄세요.",
   "settings.backButton": "플로팅 뒤로 가기 버튼",

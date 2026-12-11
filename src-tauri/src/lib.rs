@@ -212,6 +212,7 @@ pub fn run() {
             commands::set_ad_block,
             commands::set_block_popups,
             commands::set_preload_favorites,
+            commands::set_glass_page_backdrop,
             commands::get_sites,
             commands::set_site_option,
             collectors::commands::collectors_list,

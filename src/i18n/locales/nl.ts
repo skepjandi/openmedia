@@ -351,6 +351,9 @@ export const nl: Messages = {
   "settings.preloadFavorites": "Favorieten vooraf laden",
   "settings.preloadFavoritesNote":
     "Opent stilletjes je meestgebruikte favorieten zodra de geopende pagina geladen is, zodat overschakelen direct gaat. Gebruikt wat data en batterij.",
+  "settings.glassBackdrop": "Glas toont de pagina erachter",
+  "settings.glassBackdropNote":
+    "De opdrachtbalk en de waaier buigen een beeld van de pagina erachter. Zet uit voor een eenvoudige look en iets minder werk.",
   "web.popupBlocked":
     "Een pop-up of doorverwijzing naar {host} is geblokkeerd. Is inloggen of betalen mislukt, zet dan Pop-ups en doorverwijzingen blokkeren uit in Instellingen.",
   "settings.backButton": "Zwevende terugknop",

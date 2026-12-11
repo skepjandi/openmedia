@@ -347,6 +347,9 @@ export const ms: Messages = {
   "settings.preloadFavorites": "Pramuat kegemaran",
   "settings.preloadFavoritesNote":
     "Membuka kegemaran yang paling kerap anda guna secara senyap selepas halaman yang anda buka dimuatkan, supaya bertukar ke sana serta-merta. Menggunakan sedikit data dan bateri.",
+  "settings.glassBackdrop": "Kaca menunjukkan halaman di belakang",
+  "settings.glassBackdropNote":
+    "Bar arahan dan kipas membiaskan gambar halaman di belakangnya. Matikan untuk rupa ringkas dan kerja yang sedikit lebih ringan.",
   "web.popupBlocked":
     "Pop timbul atau lencongan ke {host} disekat. Jika log masuk atau pembayaran gagal, matikan Sekat pop timbul dan lencongan dalam Tetapan.",
   "settings.backButton": "Butang kembali terapung",

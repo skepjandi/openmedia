@@ -351,6 +351,9 @@ export const tr: Messages = {
   "settings.preloadFavorites": "Favorileri önceden yükle",
   "settings.preloadFavoritesNote":
     "Açtığınız sayfa yüklendikten sonra en çok kullandığınız favorileri sessizce açar; böylece onlara geçmek anında olur. Biraz veri ve pil kullanır.",
+  "settings.glassBackdrop": "Cam arkadaki sayfayı gösterir",
+  "settings.glassBackdropNote":
+    "Komut çubuğu ve yelpaze, arkalarındaki sayfanın görüntüsünü kırar. Sade bir görünüm ve biraz daha az iş için kapatın.",
   "web.popupBlocked":
     "{host} için bir açılır pencere veya yönlendirme engellendi. Oturum açma ya da ödeme başarısız olduysa Ayarlar'dan Açılır pencereleri ve yönlendirmeleri engelle seçeneğini kapatın.",
   "settings.backButton": "Yüzen geri düğmesi",
