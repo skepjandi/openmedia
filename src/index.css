@@ -125,14 +125,20 @@ input {
   backdrop-filter: blur(16px) saturate(1.5);
 }
 
-:root[data-platform="android"],
-:root[data-platform="desktop"] {
-  --glass-opaque: 0.95;
+:root[data-platform="android"] .glass-frost,
+:root[data-platform="desktop"] .glass-frost {
+  display: none;
 }
 
-:root[data-platform="android"] :is(.glass, .fab, .fab-glass),
 :root[data-platform="desktop"] :is(.glass, .fab, .fab-glass) {
-  --glass-body: var(--glass-opaque);
+  --glass-body: 0.95;
+}
+
+/* Android's backdrop filter cannot see the page either, so nothing is frosted: the page shows
+   through sharp. The floating button and the tabs carry an icon only, so they stay translucent; a
+   panel carries text and keeps most of its body. */
+:root[data-platform="android"] .glass {
+  --glass-body: 0.9;
 }
 
 .fab,
