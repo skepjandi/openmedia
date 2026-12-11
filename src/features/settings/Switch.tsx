@@ -1,3 +1,6 @@
+import { Switch as GlassSwitch } from "@/components/liquid-glass/controls/Switch";
+import { GLASS_ACCENT } from "../../shared/glass";
+
 interface SwitchProps {
   label: string;
   description?: string;
@@ -7,16 +10,13 @@ interface SwitchProps {
   disabled?: boolean;
 }
 
-/** A full-width row with a label on the left and a switch on the right; sits inside a `Group`. */
+/**
+ * A full-width row with a label on the left and a glass switch on the right; sits inside a
+ * `Group`. The row is the switch's label, so a tap anywhere on it flips it.
+ */
 export function Switch({ label, description, checked, onChange, disabled }: SwitchProps) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-disabled={disabled}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
+    <label
       className={`flex w-full items-center justify-between gap-4 px-4 py-3.5 text-start hover:bg-paper/[0.04] active:bg-paper/[0.05] desktop:py-3 ${
         disabled ? "opacity-40" : ""
       }`}
@@ -29,18 +29,13 @@ export function Switch({ label, description, checked, onChange, disabled }: Swit
           </span>
         )}
       </span>
-      <span
-        aria-hidden="true"
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors desktop:h-6 desktop:w-10 ${
-          checked ? "bg-accent" : "bg-paper/20"
-        }`}
-      >
-        <span
-          className={`absolute top-0.5 size-6 rounded-full transition-all desktop:size-5 ${
-            checked ? "start-[22px] bg-on-accent desktop:start-[18px]" : "start-0.5 bg-paper/70"
-          }`}
-        />
-      </span>
-    </button>
+      <GlassSwitch
+        label=""
+        checked={checked}
+        onChange={onChange}
+        disabled={disabled}
+        color={GLASS_ACCENT}
+      />
+    </label>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { GlassTabs } from "@/components/liquid-glass";
 import { useApp } from "../../app/store";
 import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
@@ -34,26 +35,14 @@ export function StatsSheet() {
       closeLabel={t("stats.close")}
       onClose={closeSheet}
     >
-      <div
-        role="tablist"
+      <GlassTabs
         aria-label={t("stats.title")}
-        className="mb-6 flex gap-7 border-b border-hair"
-      >
-        {TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={`-mb-px border-b-2 px-1 pb-3 text-base font-semibold ${
-              tab === id ? "border-accent text-paper" : "border-transparent text-paper/50"
-            }`}
-          >
-            {t(label)}
-          </button>
-        ))}
-      </div>
+        size="lg"
+        value={tab}
+        onValueChange={setTab}
+        options={TABS.map(({ id, label }) => ({ value: id, label: t(label) }))}
+        className="mb-6 w-full [&>*]:min-w-0 [&>*]:flex-1"
+      />
       {tab === "activity" ? <ActivityTab days={days} onDays={setDays} /> : <LimitsTab />}
     </Screen>
   );

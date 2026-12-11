@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { GlassRange } from "../../shared/GlassRange";
 import { useT } from "../../i18n/useT";
 import { formatDuration } from "./format";
 
@@ -14,59 +14,32 @@ interface DurationSliderProps {
   onCommit: (minutes: number) => void;
 }
 
-const THUMB_PX = 28;
-
 /**
  * A slider over uneven stops: five-minute steps where they matter, then half an hour, then hours.
- * The browser's own `change` event is the release; React's `onChange` runs on every step.
+ * The glass slider moves over the stop numbers; the minutes are what it reports and says.
  */
 export function DurationSlider({ label, stops, value, onScrub, onCommit }: DurationSliderProps) {
   const t = useT();
-  const input = useRef<HTMLInputElement>(null);
-  const latest = useRef({ stops, onCommit });
-
-  useEffect(() => {
-    latest.current = { stops, onCommit };
-  }, [stops, onCommit]);
-
-  useEffect(() => {
-    const element = input.current;
-    if (!element) return;
-    const release = () => {
-      const minutes = latest.current.stops[Number(element.value)];
-      if (minutes !== undefined) latest.current.onCommit(minutes);
-    };
-    element.addEventListener("change", release);
-    return () => element.removeEventListener("change", release);
-  }, []);
-
   const index = Math.max(0, stops.indexOf(value));
-  const ratio = stops.length > 1 ? index / (stops.length - 1) : 0;
-  const text = formatDuration(value * 60, t);
+  const spoken = (stop: number) => formatDuration((stops[stop] ?? value) * 60, t);
+  const atStop = (action: (minutes: number) => void) => (stop: number) => {
+    const minutes = stops[stop];
+    if (minutes !== undefined) action(minutes);
+  };
   return (
     <div className="flex items-center gap-4">
-      <input
-        ref={input}
-        type="range"
-        aria-label={label}
-        aria-valuetext={text}
+      <GlassRange
+        label={label}
         min={0}
         max={Math.max(stops.length - 1, 1)}
         step={1}
         value={index}
-        onChange={(event) => {
-          const minutes = stops[Number(event.target.value)];
-          if (minutes !== undefined) onScrub(minutes);
-        }}
-        className="range min-w-0 flex-1"
-        style={
-          {
-            "--fill": `calc(${ratio} * (100% - ${THUMB_PX}px) + ${THUMB_PX / 2}px)`,
-          } as CSSProperties
-        }
+        valueText={spoken}
+        onScrub={atStop(onScrub)}
+        onCommit={atStop(onCommit)}
       />
       <span className="w-[4.5rem] shrink-0 text-end text-lg font-semibold tabular-nums">
-        {text}
+        {formatDuration(value * 60, t)}
       </span>
     </div>
   );
