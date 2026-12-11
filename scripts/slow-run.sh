@@ -35,8 +35,18 @@ xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
 DATA=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data)
 LIBRARY="$DATA/Library/Application Support/$BUNDLE/library.json"
 BACKUP=$(mktemp)
-trap 'cp "$BACKUP" "$LIBRARY"; rm -f "$BACKUP"' EXIT
-cp "$LIBRARY" "$BACKUP"
+if ! cp "$LIBRARY" "$BACKUP"; then
+  rm -f "$BACKUP"
+  echo "cannot back up $LIBRARY; nothing was changed" >&2
+  exit 1
+fi
+# The app keeps its library in memory and writes it back: stop it before the file is restored.
+restore() {
+  xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
+  cp "$BACKUP" "$LIBRARY"
+  rm -f "$BACKUP"
+}
+trap restore EXIT
 # Open the scenario at launch, skip onboarding and keep favorites from preloading behind the page.
 jq --arg url "$URL" '.lastUrl=$url | .lastBack=[] | .onboarded=true | .preloadFavorites=false' "$BACKUP" >"$LIBRARY"
 
