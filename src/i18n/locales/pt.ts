@@ -9,6 +9,7 @@ export const pt: Messages = {
     "Toque no botão e digite um endereço, ou mantenha pressionado para escolher um favorito.",
   "web.loading": "Carregando o site…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Voltar",
   "common.cancel": "Cancelar",

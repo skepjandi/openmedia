@@ -8,6 +8,7 @@ export const zhHant: Messages = {
   "web.emptyHint": "點一下按鈕輸入網址，或長按選擇我的最愛。",
   "web.loading": "正在載入網站…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "返回",
   "common.cancel": "取消",

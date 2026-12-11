@@ -14,6 +14,7 @@ export const en = {
   "web.emptyHint": "Tap the button and type an address, or hold it to pick a favorite.",
   "web.loading": "Loading site…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Back",
   "common.cancel": "Cancel",

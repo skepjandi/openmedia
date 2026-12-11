@@ -8,6 +8,7 @@ export const nl: Messages = {
   "web.emptyHint": "Tik op de knop en typ een adres, of houd ingedrukt om een favoriet te kiezen.",
   "web.loading": "Site laden…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Terug",
   "common.cancel": "Annuleren",

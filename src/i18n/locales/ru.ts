@@ -8,6 +8,7 @@ export const ru: Messages = {
   "web.emptyHint": "Нажмите кнопку и введите адрес или удерживайте её, чтобы выбрать избранное.",
   "web.loading": "Загрузка сайта…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Назад",
   "common.cancel": "Отмена",

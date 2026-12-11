@@ -9,6 +9,7 @@ export const sv: Messages = {
     "Tryck på knappen och skriv en adress, eller håll in den för att välja en favorit.",
   "web.loading": "Laddar sidan…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Tillbaka",
   "common.cancel": "Avbryt",

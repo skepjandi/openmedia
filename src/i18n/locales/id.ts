@@ -891,6 +891,7 @@ export const id: Messages = {
   "web.emptyHint": "Ketuk tombol lalu ketik alamat, atau tahan untuk memilih favorit.",
   "web.loading": "Memuat situs…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
   "notify.newActivity": "Aktivitas baru",
 
   "paywall.title": "OpenMedia Pro",

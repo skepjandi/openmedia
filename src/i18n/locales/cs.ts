@@ -9,6 +9,7 @@ export const cs: Messages = {
     "Klepněte na tlačítko a zadejte adresu, nebo ho podržte a vyberte oblíbenou stránku.",
   "web.loading": "Načítání webu…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Zpět",
   "common.cancel": "Zrušit",

@@ -8,6 +8,7 @@ export const uk: Messages = {
   "web.emptyHint": "Натисніть кнопку та введіть адресу або утримуйте її, щоб обрати з обраного.",
   "web.loading": "Завантаження сайту…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Назад",
   "common.cancel": "Скасувати",

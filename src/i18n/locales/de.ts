@@ -896,6 +896,7 @@ export const de: Messages = {
     "Tippe auf die Taste und gib eine Adresse ein, oder halte sie gedrückt, um einen Favoriten zu wählen.",
   "web.loading": "Website wird geladen …",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
   "commandBar.forward": "Vor",
   "fab.usage": "Nutzung",
   "stats.title": "Nutzung",
