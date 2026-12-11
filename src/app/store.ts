@@ -276,6 +276,8 @@ export type SessionAction = { nonce: number } & (
   | { type: "activate"; id: string }
   /** Several pages at once (a saved layout), then the one to put in front. */
   | { type: "openAll"; opens: { id: string; url: string }[]; focus: string }
+  /** Loads favorites behind the page in front without changing native focus. */
+  | { type: "preload"; opens: { id: string; url: string }[] }
 );
 
 /** What a drop on the page carries: a favorite or an address to open, a page that is already open, or a whole folder. */
@@ -1614,7 +1616,7 @@ export const useApp = create<AppStore>((set, get) => {
           ...current.sessions,
           ...opens.map(({ id, url }) => newSession(id, "favorite", url, now)),
         ],
-        action: { nonce: ++nonce, type: "openAll", opens, focus: frontId },
+        action: { nonce: ++nonce, type: "preload", opens },
       }));
     },
 

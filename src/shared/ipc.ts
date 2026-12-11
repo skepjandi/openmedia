@@ -754,11 +754,11 @@ export const library = {
   /** The margin that applies to this page: its site's own, else the shared one. */
   bottomMarginFor: (url: string) => invoke<number>("bottom_margin_for", { url }),
   /**
-   * Opens the page natively as a new session, with the recipe script attached, and shows it.
-   * Earlier sessions stay open; see `open_site` in Rust.
+   * Opens the page natively as a new session, with the recipe script attached, and shows it unless
+   * `background` is true. Earlier sessions stay open; see `open_site` in Rust.
    */
-  openSite: (session: string, url: string, rect: Rect) =>
-    command("open_site", { session, url, rect }),
+  openSite: (session: string, url: string, rect: Rect, background = false) =>
+    command("open_site", { session, url, rect, background }),
   /**
    * Takes over the page Rust opened at launch and re-announces its state; its rectangle is the one
    * `setRect` keeps. If that page is gone, opens `url` in `rect` instead; see `adopt_boot_session`

@@ -1500,7 +1500,9 @@ impl<R: Runtime> Siteview<R> {
                     reported: None,
                 },
             );
-            state.active = Some(request.session);
+            if !request.background {
+                state.active = Some(request.session);
+            }
         }
         inner.raise_shell();
         inner.attach_rule_lists(&webview);

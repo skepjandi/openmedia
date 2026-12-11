@@ -5,10 +5,13 @@
 //! when it is ready. The page's network request, web process and first paint all overlap the
 //! shell's own startup instead of following it.
 
-use std::{net::ToSocketAddrs, sync::Mutex};
+use std::{
+    net::ToSocketAddrs,
+    sync::{Arc, Mutex},
+};
 
 use serde::Serialize;
-use tauri::{AppHandle, async_runtime::JoinHandle};
+use tauri::{AppHandle, EventId, Listener, async_runtime::JoinHandle};
 use url::Url;
 use uuid::Uuid;
 
@@ -16,6 +19,7 @@ use crate::commands::open_session;
 use crate::error::Result;
 use crate::library::{AppState, Library};
 use crate::profiles::ProfileList;
+use tauri_plugin_siteview::{SESSION_ERROR_EVENT, SessionError};
 
 /// What the shell needs to take over the page Rust already opened.
 #[derive(Debug, Clone, Serialize)]
@@ -45,16 +49,37 @@ pub struct Boot {
     launch: Mutex<Launch>,
 }
 
+/// Errors emitted before the shell has installed its event listeners.
+struct EarlyError {
+    listener: Option<EventId>,
+    message: Arc<Mutex<Option<String>>>,
+}
+
+fn record_first_error(message: &Mutex<Option<String>>, error: String) {
+    let mut recorded = message
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    recorded.get_or_insert(error);
+}
+
+fn record_session_error(message: &Mutex<Option<String>>, session: &str, error: SessionError) {
+    if error.session == session {
+        record_first_error(message, error.message);
+    }
+}
+
 /// The start page being opened for the shell, until the shell adopts it.
 struct Launch {
     session: Option<BootSession>,
     opening: Option<JoinHandle<Opened>>,
+    early_error: Option<EarlyError>,
 }
 
 impl Launch {
     const IDLE: Self = Self {
         session: None,
         opening: None,
+        early_error: None,
     };
 
     /// Begins opening the start page, if there is one.
@@ -62,22 +87,47 @@ impl Launch {
         let Some(url) = library.start_url()? else {
             return Ok(Self::IDLE);
         };
-        warm_dns(&url);
         let session = BootSession {
             id: Uuid::new_v4().to_string(),
             url,
         };
+        let message = Arc::new(Mutex::new(None));
+        let captured = Arc::clone(&message);
+        let expected_session = session.id.clone();
+        let listener = app.listen(SESSION_ERROR_EVENT, move |event| {
+            if let Ok(error) = serde_json::from_str::<SessionError>(event.payload()) {
+                record_session_error(&captured, &expected_session, error);
+            }
+        });
+        let early_error = EarlyError {
+            listener: Some(listener),
+            message,
+        };
+        warm_dns(&session.url);
         let opening = {
             let app = app.clone();
             let session = session.clone();
             tauri::async_runtime::spawn(async move {
-                open_session(&app, session.id, session.url, None).await
+                open_session(&app, session.id, session.url, None, false).await
             })
         };
         Ok(Self {
             session: Some(session),
             opening: Some(opening),
+            early_error: Some(early_error),
         })
+    }
+
+    fn stop_listening(&mut self, app: &AppHandle) -> Option<String> {
+        let early_error = self.early_error.take()?;
+        if let Some(listener) = early_error.listener {
+            app.unlisten(listener);
+        }
+        let mut message = early_error
+            .message
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        message.take()
     }
 }
 
@@ -93,8 +143,10 @@ impl Boot {
     /// Opens the start page of the profile just switched to. The shell reloads and adopts it, as
     /// it does at launch.
     pub fn restart(&self, app: &AppHandle, library: &Library) -> Result<()> {
-        let launch = Launch::begin(app, library)?;
-        *self.lock() = launch;
+        let mut launch = self.lock();
+        let _ = launch.stop_listening(app);
+        *launch = Launch::IDLE;
+        *launch = Launch::begin(app, library)?;
         Ok(())
     }
 
@@ -123,6 +175,19 @@ impl Boot {
             launch.opening.take()?
         };
         opening.await.ok()?.ok()
+    }
+
+    /// Replays the first early site-view error after the shell has attached its listener.
+    pub fn finish_adoption(&self, app: &AppHandle, id: &str) -> Option<String> {
+        let mut launch = self.lock();
+        if launch
+            .session
+            .as_ref()
+            .is_none_or(|session| session.id != id)
+        {
+            return None;
+        }
+        launch.stop_listening(app)
     }
 }
 
@@ -156,6 +221,7 @@ mod tests {
                     url: "https://www.instagram.com/".into(),
                 }),
                 opening: Some(tauri::async_runtime::spawn(async move { result })),
+                early_error: None,
             }),
         }
     }
@@ -191,5 +257,38 @@ mod tests {
         };
         assert!(boot.session().is_none());
         assert_eq!(adopt(&boot, "boot"), None);
+    }
+
+    #[test]
+    fn early_site_errors_keep_only_the_first_message_until_replay() {
+        let error = Mutex::new(None);
+        record_first_error(&error, "first".into());
+        record_first_error(&error, "later".into());
+        assert_eq!(error.lock().unwrap().take().as_deref(), Some("first"));
+        assert_eq!(error.lock().unwrap().take(), None);
+    }
+
+    #[test]
+    fn only_errors_for_the_boot_session_are_replayed() {
+        let error = Mutex::new(None);
+        record_session_error(
+            &error,
+            "boot",
+            SessionError {
+                session: "previous".into(),
+                message: "stale failure".into(),
+            },
+        );
+        assert!(error.lock().unwrap().is_none());
+
+        record_session_error(
+            &error,
+            "boot",
+            SessionError {
+                session: "boot".into(),
+                message: "boot failure".into(),
+            },
+        );
+        assert_eq!(error.lock().unwrap().as_deref(), Some("boot failure"));
     }
 }

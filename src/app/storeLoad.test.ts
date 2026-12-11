@@ -10,6 +10,8 @@ import { ACCESSIBILITY_OFF } from "../shared/accessibility";
 import { DARK_MODE_DEFAULT } from "../shared/darkMode";
 import { VIDEO_CONTROLS_DEFAULT } from "../shared/videoControls";
 
+import { newSession } from "../features/web/sessions";
+
 const startup = {
   profileId: "default",
   favorites: [],
@@ -58,5 +60,31 @@ describe("app startup", () => {
     await Promise.all([useApp.getState().load(), useApp.getState().load()]);
 
     expect(useApp.getState().sessions.map((session) => session.id)).toEqual(["boot-session"]);
+  });
+  it("preloads favorites without changing the session in front", async () => {
+    const favorite = {
+      id: "favorite",
+      name: "Favorite",
+      url: "https://favorite.example/",
+      notify: true,
+    };
+    invoke.mockResolvedValue({ sites: [] });
+    useApp.setState({
+      state: { ...startup, favorites: [favorite] },
+      sessions: [newSession("front", "typed", "https://front.example/", Date.now())],
+      activeId: "front",
+      sites: [],
+      blankTab: false,
+      layout: null,
+      incognito: { active: false, favorites: [], folders: [], busy: false },
+    });
+
+    await useApp.getState().warmFavorites();
+
+    expect(useApp.getState().activeId).toBe("front");
+    expect(useApp.getState().action).toMatchObject({
+      type: "preload",
+      opens: [{ url: "https://favorite.example/" }],
+    });
   });
 });

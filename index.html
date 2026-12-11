@@ -149,10 +149,42 @@
           background: rgb(11 18 32 / 0.12);
         }
       }
+      html[data-theme="light"],
+      html[data-theme="light"] body,
+      html[data-theme="light"] #splash {
+        background: #f4f7fc;
+      }
+      html[data-theme="light"] #splash .mark::before {
+        background: radial-gradient(circle, rgb(6 175 248 / 0.14) 0%, transparent 68%);
+      }
+      html[data-theme="light"] #splash .host {
+        color: rgb(11 18 32 / 0.45);
+      }
+      html[data-theme="light"] #splash .track {
+        background: rgb(11 18 32 / 0.12);
+      }
       @media (prefers-reduced-motion: reduce) {
-        #splash .mark::before {
-          animation: splash-halo 900ms ease-out forwards;
+        #splash,
+        #splash .host {
+          transition: none;
         }
+        #splash .mark::before {
+          animation: none;
+          opacity: 1;
+        }
+      }
+      html[data-theme="dark"],
+      html[data-theme="dark"] body,
+      html[data-theme="dark"] #splash {
+        background: #070b14;
+      }
+      html[data-theme="dark"] #splash .host {
+        color: rgb(238 243 250 / 0.45);
+      }
+      html[data-theme="dark"] #splash .track {
+        background: rgb(190 220 255 / 0.16);
+      }
+      @media (prefers-reduced-motion: reduce) {
         #splash .fill {
           transition: none;
         }

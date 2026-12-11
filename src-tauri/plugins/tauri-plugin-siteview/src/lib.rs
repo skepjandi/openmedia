@@ -17,6 +17,7 @@ mod desktop;
 mod mobile;
 
 pub use error::{Error, Result};
+pub use events::SESSION_ERROR_EVENT;
 pub use models::*;
 
 #[cfg(desktop)]
