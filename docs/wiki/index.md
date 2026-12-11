@@ -40,6 +40,7 @@ OpenMedia is a Tauri v2 app for browsing websites in native web views and custom
 | [Data Playbook](./data-playbook.md) | What the in-built assistant knows about answering questions on collected data: what is stored, which skill answers which question, how to phrase answers, safety |
 | [Development Guide](./development-guide.md) | Toolchain, commands, and conventions |
 | [VM Testing](./vm-testing.md) | Driving the macOS desktop build in a Tart virtual machine without touching the host desktop: boot, input, accessibility tree, limits |
+| [Slow-network testing](./slow-network-testing.md) | A loopback server that misbehaves on purpose, a Simulator recording classified frame by frame: flashes, splash and spinner overlap, failed loads; scenarios and first results |
 | [Updates](./updates.md) | Desktop self-update for the Windows and Linux builds, published by `yarn updater` or GitHub Actions |
 | [Store Builds](./store-builds.md) | iOS App Store and Android Google Play build, signing, and release steps |
 
