@@ -637,7 +637,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 70, bytes)
                 bitmap.recycle()
                 val encoded = android.util.Base64.encodeToString(bytes.toByteArray(), android.util.Base64.NO_WRAP)
-                activity.runOnUiThread { resolveSnapshot(invoke, "data:image/jpeg;base64,$encoded") }
+                // The picture is encoded later: if the page in front changed or was shielded
+                // meanwhile, it is not the page the shell asked about and is dropped.
+                activity.runOnUiThread {
+                    val same = activeId == session.id && !session.blocked
+                    resolveSnapshot(invoke, if (same) "data:image/jpeg;base64,$encoded" else null)
+                }
             }
         }
     }

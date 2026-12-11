@@ -1088,8 +1088,12 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
       let configuration = WKSnapshotConfiguration()
       configuration.snapshotWidth = NSNumber(value: Double(session.view.bounds.width / 2))
-      session.view.takeSnapshot(with: configuration) { image, _ in
-        guard let data = image?.jpegData(compressionQuality: 0.7) else {
+      session.view.takeSnapshot(with: configuration) { [weak self] image, _ in
+        // The picture arrives later: if the page in front changed or was shielded meanwhile, it
+        // is not the page the shell asked about and is dropped.
+        guard let self, self.activeId == id, !session.blocked,
+          let data = image?.jpegData(compressionQuality: 0.7)
+        else {
           invoke.resolve(["dataUrl": NSNull()])
           return
         }
