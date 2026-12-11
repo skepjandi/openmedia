@@ -10,6 +10,9 @@
 # Environment: SIM (simulator id or "booted", default booted), PORT (default 8765),
 # OUT (recordings, default /tmp/openmedia-slow), BUNDLE (default surf.openmedia).
 # The app must be installed, launched once (so its data folder exists) and the server running.
+# It rewrites the app's library.json (start page, onboarding, preloading): use a Simulator and an
+# install made for testing. The original file is put back when the script ends, and the only copy
+# is a private temporary file that is deleted then.
 
 set -euo pipefail
 
@@ -31,9 +34,11 @@ mkdir -p "$OUT"
 xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
 DATA=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data)
 LIBRARY="$DATA/Library/Application Support/$BUNDLE/library.json"
+BACKUP=$(mktemp)
+trap 'cp "$BACKUP" "$LIBRARY"; rm -f "$BACKUP"' EXIT
+cp "$LIBRARY" "$BACKUP"
 # Open the scenario at launch, skip onboarding and keep favorites from preloading behind the page.
-jq --arg url "$URL" '.lastUrl=$url | .lastBack=[] | .onboarded=true | .preloadFavorites=false' "$LIBRARY" >"$OUT/library.json"
-cp "$OUT/library.json" "$LIBRARY"
+jq --arg url "$URL" '.lastUrl=$url | .lastBack=[] | .onboarded=true | .preloadFavorites=false' "$BACKUP" >"$LIBRARY"
 
 VIDEO=$OUT/$NAME.mov
 rm -f "$VIDEO"

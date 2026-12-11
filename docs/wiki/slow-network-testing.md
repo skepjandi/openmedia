@@ -10,7 +10,7 @@ What the app shows while a page is slow, stalls or fails: black or white flashes
 |------|--------------|
 | `scripts/slow-server.mjs` | Loopback server (`http://127.0.0.1:8765`). Every page is one flat colour (`#00a050`) so a frame is "the page", "the app's ink" or "something else". Logs each request with the UTC time. |
 | `scripts/slow-run.sh` | Points the installed app's `library.json` at a scenario (`lastUrl`), records the Simulator, launches the app and prints the timeline. Switches preloading of favorites off so nothing else opens behind the page. |
-| `scripts/frame-timeline.mjs` | Decodes a recording (ffmpeg) and prints runs of equal frames: `ink`, `paper`, `page`, `white`, `black`, `mixed`, with `+spinner` when accent pixels sit in the middle. Exits 1 when white or black ever shows. |
+| `scripts/frame-timeline.mjs` | Decodes a recording (ffmpeg) and prints runs of equal frames: `ink`, `paper`, `page`, `white`, `black`, `mixed`, with `+spinner` when accent pixels sit in the middle (only some frames of a turning ring are marked, so it says "seen", not for how long). Exits 1 when white or black ever shows. |
 
 ## Procedure
 

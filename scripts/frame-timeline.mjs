@@ -12,7 +12,9 @@
 //   page    the fixture page's flat colour (scripts/slow-server.mjs)
 //   white / black   an unthemed web view
 //   mixed   anything else: a fade, the logo, a spinner, a real page
-// `spinner` marks frames with accent-coloured pixels in the middle of the area.
+// `spinner` marks frames with accent-coloured pixels in the middle of the area (the splash's own
+// track sits below it). The ring turns, so only some frames of a spinning ring are marked: read the
+// total as "seen", not as a duration.
 // Output is one line per run of equal frames. Exit code 1 when white or black ever shows.
 
 import { spawnSync } from "node:child_process";
@@ -29,8 +31,8 @@ if (!video) {
 }
 
 const FPS = Number(option("fps", "30"));
-const WIDTH = 48;
-const HEIGHT = 104;
+const WIDTH = 96;
+const HEIGHT = 208;
 const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
 const PALETTE = {
   ink: rgb("#070b14"),
@@ -39,7 +41,9 @@ const PALETTE = {
   white: [255, 255, 255],
   black: [0, 0, 0],
 };
-const ACCENT = rgb("#06aff8");
+// The spinner is a 28 px ring with a 2 px accent arc: scaled down it blends with the ink, so a
+// pixel counts when it is clearly bluer than the ink and the logo's blues.
+const isAccent = (r, g, b) => b > 150 && g > 100 && r < 90;
 const TOLERANCE = 10;
 const MAJORITY = 0.9;
 // The splash and the backdrop carry the logo, so their frames are never entirely ink.
@@ -86,13 +90,13 @@ function classify(frame) {
       for (const [name, color] of Object.entries(PALETTE))
         if (near(r, g, b, color)) counts[name] += 1;
       const middle = x > WIDTH * 0.3 && x < WIDTH * 0.7 && y > HEIGHT * 0.35 && y < HEIGHT * 0.65;
-      if (middle && near(r, g, b, ACCENT)) accent += 1;
+      if (middle && isAccent(r, g, b)) accent += 1;
     }
   }
   const winner = Object.entries(counts).find(
     ([name, count]) => count / total >= (name === "ink" ? INK_MAJORITY : MAJORITY),
   );
-  return { label: winner ? winner[0] : "mixed", spinner: accent >= 3 };
+  return { label: winner ? winner[0] : "mixed", spinner: accent >= 2 };
 }
 
 const frameSize = WIDTH * HEIGHT * 3;
