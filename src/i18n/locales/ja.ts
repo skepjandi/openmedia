@@ -346,6 +346,9 @@ export const ja: Messages = {
   "settings.preloadFavorites": "お気に入りを先読み",
   "settings.preloadFavoritesNote":
     "開いたページの読み込みが終わると、よく使うお気に入りを静かに開いておき、すぐに切り替えられます。データとバッテリーを少し使います。",
+  "settings.glassBackdrop": "ガラスの奥にページを表示",
+  "settings.glassBackdropNote":
+    "コマンドバーとファンは、背後のページの画像を屈折させて表示します。シンプルな見た目と少ない負荷にするにはオフにしてください。",
   "web.popupBlocked":
     "{host} へのポップアップまたはリダイレクトをブロックしました。ログインや支払いに失敗した場合は、設定で「ポップアップとリダイレクトをブロック」をオフにしてください。",
   "settings.backButton": "フローティング戻るボタン",

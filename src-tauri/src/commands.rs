@@ -485,6 +485,12 @@ pub fn set_preload_favorites(library: State<'_, Library>, enabled: bool) -> Resu
     library.set_preload_favorites(enabled)
 }
 
+/// Turns the picture of the page that glass bends behind a modal surface on or off.
+#[tauri::command]
+pub fn set_glass_page_backdrop(library: State<'_, Library>, enabled: bool) -> Result<()> {
+    library.set_glass_page_backdrop(enabled)
+}
+
 /// Turns pop-up and redirect blocking on or off. It takes effect for pages opened afterwards.
 #[tauri::command]
 pub fn set_block_popups(library: State<'_, Library>, enabled: bool) -> Result<()> {

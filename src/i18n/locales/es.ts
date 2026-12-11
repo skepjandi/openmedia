@@ -354,6 +354,9 @@ export const es: Messages = {
   "settings.preloadFavorites": "Precargar favoritos",
   "settings.preloadFavoritesNote":
     "Abre en silencio los favoritos que más usas cuando carga la página que abriste, para que cambiar a ellos sea instantáneo. Usa algo de datos y batería.",
+  "settings.glassBackdrop": "El cristal muestra la página detrás",
+  "settings.glassBackdropNote":
+    "La barra de comandos y el abanico deforman una imagen de la página que tienen detrás. Desactívalo para un aspecto sencillo y algo menos de trabajo.",
   "web.popupBlocked":
     "Se bloqueó una ventana emergente o redirección a {host}. Si falló un inicio de sesión o un pago, desactiva Bloquear ventanas emergentes y redirecciones en Ajustes.",
   "settings.backButton": "Botón de retroceso flotante",

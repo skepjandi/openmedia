@@ -320,6 +320,9 @@ export const zhHant: Messages = {
   "settings.preloadFavorites": "預先載入我的最愛",
   "settings.preloadFavoritesNote":
     "在你開啟的頁面載入完成後，靜靜地開啟最常用的我的最愛，切換過去即刻完成。會耗用少量流量與電量。",
+  "settings.glassBackdrop": "玻璃顯示後方頁面",
+  "settings.glassBackdropNote":
+    "指令列和扇形選單會折射其後方頁面的影像。關閉後外觀更簡潔，負擔也稍低。",
   "web.popupBlocked":
     "已封鎖前往 {host} 的彈出視窗或重新導向。若登入或付款失敗，請在設定中關閉「封鎖彈出視窗與重新導向」。",
   "settings.backButton": "浮動返回按鈕",

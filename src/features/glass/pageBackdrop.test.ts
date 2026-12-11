@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const snapshot = vi.fn<() => Promise<string | null>>();
 vi.mock("../../shared/ipc", () => ({ siteView: { snapshotPage: () => snapshot() } }));
+const appState: { glassPageBackdrop: boolean } = { glassPageBackdrop: true };
 vi.mock("../../app/store", () => ({
-  useApp: { getState: () => ({ activeId: "a" }), subscribe: () => () => {} },
+  useApp: { getState: () => ({ activeId: "a", state: appState }), subscribe: () => () => {} },
 }));
 
 const load = async () => {
@@ -12,7 +13,20 @@ const load = async () => {
 };
 
 describe("page backdrop", () => {
-  beforeEach(() => snapshot.mockReset());
+  beforeEach(() => {
+    snapshot.mockReset();
+    appState.glassPageBackdrop = true;
+  });
+
+  it("takes no picture while the setting is off", async () => {
+    const { usePageBackdrop, claimPageBackdrop } = await load();
+    appState.glassPageBackdrop = false;
+    snapshot.mockResolvedValue("data:image/jpeg;base64,AAAA");
+    claimPageBackdrop();
+    await Promise.resolve();
+    expect(snapshot).not.toHaveBeenCalled();
+    expect(usePageBackdrop.getState().url).toBeNull();
+  });
 
   it("drops a picture that arrives after a shield went up", async () => {
     const { usePageBackdrop, setBackdropShielded, claimPageBackdrop } = await load();

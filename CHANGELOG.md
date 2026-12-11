@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** iOS navigation failures and Android main-frame failures now carry their session id on `siteview:session-error`; boot buffers and replays only errors for its own session after shell listeners attach, then removes the temporary listener. The existing `siteview:error` string event remains unchanged. Startup failures reach the shell error handler without replaying unrelated profile sessions. Issue #516.
 
+### feat(settings): switch for the page picture behind glass
+
+**Area:** `feat(settings)`
+
+**Change:** Settings, Appearance, has a "Glass shows the page behind" switch (on by default). Off, the command bar, the fan and the dialogs keep the plain tinted look and the app never takes the picture of the page.
+
 ### feat(ui): liquid glass in place of CSS blur
 
 **Area:** `feat(ui)`

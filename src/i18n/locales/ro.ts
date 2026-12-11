@@ -343,6 +343,9 @@ export const ro: Messages = {
   "settings.preloadFavorites": "Preîncarcă favoritele",
   "settings.preloadFavoritesNote":
     "Deschide discret favoritele pe care le folosești cel mai des după ce se încarcă pagina deschisă, astfel încât trecerea la ele să fie instantanee. Consumă puțin trafic și baterie.",
+  "settings.glassBackdrop": "Sticla arată pagina din spate",
+  "settings.glassBackdropNote":
+    "Bara de comenzi și evantaiul refractă o imagine a paginii din spatele lor. Dezactivează pentru un aspect simplu și puțin mai puțină muncă.",
   "web.popupBlocked":
     "A fost blocat un pop-up sau o redirecționare către {host}. Dacă o autentificare sau o plată a eșuat, dezactivează Blochează ferestrele pop-up și redirecționările în Setări.",
   "settings.backButton": "Buton Înapoi plutitor",

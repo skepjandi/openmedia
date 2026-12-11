@@ -213,6 +213,7 @@ export interface AppState {
   blockPopups: boolean;
   /** Opens the most used favorites quietly once the first page has loaded. */
   preloadFavorites: boolean;
+  glassPageBackdrop: boolean;
   /** Pixels kept clear under every page that has no margin of its own. */
   bottomMargin: number;
   /** The sites (registrable domains) whose media keeps playing while hidden or in the background. */
@@ -725,6 +726,7 @@ export const library = {
   /** Persists the choice; pages opened afterwards use it. */
   setBlockPopups: (enabled: boolean) => command("set_block_popups", { enabled }),
   setPreloadFavorites: (enabled: boolean) => command("set_preload_favorites", { enabled }),
+  setGlassPageBackdrop: (enabled: boolean) => command("set_glass_page_backdrop", { enabled }),
   /** The recipes with their toggles, from the normal choices or the incognito ones. */
   getSites: (incognito: boolean) => invoke<SiteSettings[]>("get_sites", { incognito }),
   /**

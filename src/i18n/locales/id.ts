@@ -344,6 +344,9 @@ export const id: Messages = {
   "settings.preloadFavorites": "Muat awal favorit",
   "settings.preloadFavoritesNote":
     "Membuka favorit yang paling sering Anda pakai secara diam-diam setelah halaman yang Anda buka selesai dimuat, sehingga berpindah ke sana instan. Memakai sedikit data dan baterai.",
+  "settings.glassBackdrop": "Kaca menampilkan halaman di belakangnya",
+  "settings.glassBackdropNote":
+    "Bilah perintah dan kipas membiaskan gambar halaman di belakangnya. Matikan untuk tampilan polos dan kerja sedikit lebih ringan.",
   "web.popupBlocked":
     "Pop-up atau pengalihan ke {host} diblokir. Jika proses masuk atau pembayaran gagal, matikan Blokir pop-up dan pengalihan di Pengaturan.",
   "settings.backButton": "Tombol kembali mengambang",

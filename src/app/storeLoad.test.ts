@@ -24,6 +24,7 @@ const startup = {
   adBlock: false,
   blockPopups: true,
   preloadFavorites: true,
+  glassPageBackdrop: true,
   bottomMargin: 0,
   backgroundMediaSites: [],
   pictureInPictureSites: [],

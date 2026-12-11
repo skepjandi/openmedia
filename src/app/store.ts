@@ -507,6 +507,7 @@ export interface AppStore {
   setAdBlock: (enabled: boolean) => Promise<void>;
   setBlockPopups: (enabled: boolean) => Promise<void>;
   setPreloadFavorites: (enabled: boolean) => Promise<void>;
+  setGlassPageBackdrop: (enabled: boolean) => Promise<void>;
   /**
    * Opens the favorites the reader is most likely to want next, quietly, behind the page in front:
    * each loads in its own session and the page in front stays in front. Does nothing in
@@ -1570,6 +1571,24 @@ export const useApp = create<AppStore>((set, get) => {
           state:
             current.state && previous !== undefined
               ? { ...current.state, preloadFavorites: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
+    setGlassPageBackdrop: async (enabled) => {
+      const previous = get().state?.glassPageBackdrop;
+      set((current) => ({
+        state: current.state && { ...current.state, glassPageBackdrop: enabled },
+      }));
+      try {
+        await library.setGlassPageBackdrop(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, glassPageBackdrop: previous }
               : current.state,
           error: appError(error),
         }));
