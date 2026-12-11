@@ -210,11 +210,14 @@ export function App() {
 
   useEffect(() => {
     void load()
-      .then(() => {
-        setSplashStage("shell");
-        setSplashHost(selectPage(useApp.getState())?.openedUrl ?? null);
-        return hideSplashWhen(() => splashDone(splashProgress()), useApp.subscribe);
-      }, hideSplash)
+      .then(
+        () => {
+          setSplashStage("shell");
+          setSplashHost(selectPage(useApp.getState())?.openedUrl ?? null);
+          return hideSplashWhen(() => splashDone(splashProgress()), useApp.subscribe);
+        },
+        () => hideSplash(false),
+      )
       .then(() => {
         loadSecondary();
         void Promise.all([

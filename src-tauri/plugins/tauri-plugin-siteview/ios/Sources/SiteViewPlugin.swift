@@ -333,6 +333,7 @@ class OpenArgs: Decodable {
   let contentRuleLists: [RuleListArgs]?
   /// False when `contentRuleLists` are the variants without element hiding; see `Session.elementHiding`.
   let elementHiding: Bool?
+  let background: Bool
   let onEvent: Channel
 }
 
@@ -473,6 +474,7 @@ struct PopupBlockedEvent: Encodable {
 struct ErrorEvent: Encodable {
   let type = "error"
   let message: String
+  let session: String?
 }
 
 struct BridgeEvent: Encodable {
@@ -855,9 +857,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     Task { @MainActor in
       let lists = args.contentRuleLists ?? []
       let (cached, missing) = await self.lookUpRuleLists(lists)
-      // The page in front when another is opened keeps its video going in a window, when it has one
-      // playing; a page replaced in its own session stays alive, hidden, for the window's sake.
-      if let previous = self.activeId.flatMap({ self.sessions[$0] }), previous.id != args.session,
+      if !args.background, let previous = self.activeId.flatMap({ self.sessions[$0] }), previous.id != args.session,
         self.appForeground
       {
         _ = await self.floatIfPlaying(previous)
@@ -880,6 +880,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         adBlockEnabled: args.adBlockEnabled,
         ruleLists: cached)
 
+      if args.background { view.isHidden = true }
       let session = Session(
         id: args.session,
         view: view,
@@ -893,7 +894,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       session.ruleLists = cached
       session.profileId = profileId
       self.sessions[session.id] = session
-      self.activeId = session.id
+      if !args.background { self.activeId = session.id }
       self.events = args.onEvent
       self.blockPopups = args.blockPopups
       self.observe(session)
@@ -1134,7 +1135,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
           session.needsReload = true
         }
       }
-      if let failure = failure ?? variantFailure { self.send(ErrorEvent(message: failure)) }
+      if let failure = failure ?? variantFailure { self.send(ErrorEvent(message: failure, session: nil)) }
       invoke.resolve()
     }
   }
@@ -2289,6 +2290,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
+
   /// While the initial load or a user-initiated navigation is unsettled, redirects may change the
   /// scope; it then stays pinned to the destination domain.
   func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
@@ -2298,6 +2300,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     guard let session = page, !session.settled, let host = webView.url?.host else { return }
     session.scope = DomainScope.registrableDomain(of: host)
   }
+
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     if webView === signInWindow {
@@ -2320,28 +2323,28 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     pageSession(of: webView)?.settled = true
     finishHandoff(of: webView)
     // A page that never committed never paints, so nothing else would take the launch logo down:
-    // the error would sit over a dead logo screen. The blank page stays hidden (it would be white).
-    dropLaunchLogo()
-    reportFailure(error)
+    // the blank page stays hidden (it would be white).
+    if let id = activeId, sessions[id]?.view === webView { dropLaunchLogo() }
+    reportFailure(error, session: pageSession(of: webView)?.id)
   }
 
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
     pageSession(of: webView)?.settled = true
     finishHandoff(of: webView)
     // A page that never committed never paints, so nothing else would take the launch logo down:
-    // the error would sit over a dead logo screen. The blank page stays hidden (it would be white).
-    dropLaunchLogo()
-    reportFailure(error)
+    // the blank page stays hidden (it would be white).
+    if let id = activeId, sessions[id]?.view === webView { dropLaunchLogo() }
+    reportFailure(error, session: pageSession(of: webView)?.id)
   }
 
   /// A navigation the app itself cancelled (a redirect handed to another view) is not a failure, and
   /// neither is a load WebKit hands to its media player (204, "Plug-in handled load") or to the
   /// system (102, "Frame load interrupted"): the page is fine, there is nothing to report.
-  private func reportFailure(_ error: Error) {
+  private func reportFailure(_ error: Error, session: String?) {
     let nsError = error as NSError
     if nsError.domain == NSURLErrorDomain, nsError.code == NSURLErrorCancelled { return }
     if nsError.domain == "WebKitErrorDomain", nsError.code == 204 || nsError.code == 102 { return }
-    send(ErrorEvent(message: error.localizedDescription))
+    send(ErrorEvent(message: error.localizedDescription, session: session))
   }
 
   /// The sign-in window stays over the page until the page has loaded the address it was handed,
@@ -2690,7 +2693,6 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { self.attachShell(attempt: attempt + 1) }
       return
     }
-    installBackdrop()
     for session in sessions.values { mount(session) }
   }
 
@@ -2708,12 +2710,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     top.present(controller, animated: true)
   }
 
-  /// Fades the page in and tells the shell, whose splash is waiting for it. A new web view draws
-  /// one blank frame before its first, and a fade keeps that frame down to a few percent over the
-  /// backdrop. Does nothing until the view is in the window: a view that is not drawing has not
-  /// painted.
-  /// Detaches pull to refresh for a touch that began inside a scrolled container, and restores it
-  /// for any other touch. Ordinary pages and the first feed item keep the gesture.
+  /// Restores pull to refresh when a touch starts at the top of the page.
   func setInnerScrolled(_ view: WKWebView, _ scrolled: Bool) {
     guard let session = session(of: view), let refresh = session.refreshControl else { return }
     let target: UIRefreshControl? = scrolled ? nil : refresh
@@ -2730,14 +2727,15 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     launchLogo = nil
   }
 
+  /// Fades a page in and reports it to the shell only when this view is the active session.
   func reveal(_ view: WKWebView) {
-    guard view.alpha == 0, view.superview != nil else { return }
-    dropLaunchLogo()
+    guard view.alpha == 0, view.superview != nil, let session = pageSession(of: view) else { return }
+    session.painted = true
     UIView.animate(withDuration: revealDuration, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
       view.alpha = 1
     }
-    guard let session = session(of: view) else { return }
-    session.painted = true
+    guard let active = activeId.flatMap({ sessions[$0] }), active.view === view else { return }
+    dropLaunchLogo()
     sendState(session)
     focusActivePage()
   }
@@ -2905,7 +2903,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       if generation == self.ruleListGeneration {
         for session in self.sessions.values { self.attach(compiled, to: session) }
       }
-      if let failure { self.send(ErrorEvent(message: failure)) }
+      if let failure { self.send(ErrorEvent(message: failure, session: nil)) }
     }
   }
 

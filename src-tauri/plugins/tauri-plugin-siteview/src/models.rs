@@ -29,9 +29,9 @@ pub struct ContentRuleList {
     pub path: String,
 }
 
-/// Opens a new site view as session `session` and makes it the visible one. Other sessions stay
-/// alive underneath, hidden, until closed. Without a `rect` the view fills the screen below the
-/// top safe area until the shell reports the real page rectangle.
+/// Opens a new site view as session `session`. A background view loads without replacing the page
+/// in front. Other sessions stay alive underneath, hidden, until closed. Without a `rect` the view
+/// fills the screen below the top safe area until the shell reports the real page rectangle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OpenRequest {
@@ -54,6 +54,9 @@ pub struct OpenRequest {
     /// on `variants`.
     #[serde(default = "yes")]
     pub element_hiding: bool,
+    /// Load without making this session the visible one.
+    #[serde(default)]
+    pub background: bool,
 }
 
 fn yes() -> bool {
@@ -192,6 +195,8 @@ pub enum SiteViewEvent {
     },
     Error {
         message: String,
+        #[serde(default)]
+        session: Option<String>,
     },
     Bridge {
         origin: String,
@@ -202,6 +207,13 @@ pub enum SiteViewEvent {
     PopupBlocked {
         host: String,
     },
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionError {
+    pub session: String,
+    pub message: String,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -381,6 +393,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn site_errors_decode_legacy_payloads_and_preserve_session_ids() {
+        let legacy: SiteViewEvent =
+            serde_json::from_str(r#"{"type":"error","message":"offline"}"#).unwrap();
+        assert!(matches!(
+            legacy,
+            SiteViewEvent::Error {
+                message,
+                session: None
+            } if message == "offline"
+        ));
+
+        let scoped = serde_json::to_value(SiteViewEvent::Error {
+            message: "offline".into(),
+            session: Some("boot".into()),
+        })
+        .unwrap();
+        assert_eq!(scoped["session"], "boot");
+    }
+
+    #[test]
     fn a_page_opens_with_element_hiding_unless_it_says_otherwise() {
         let open = |extra: &str| -> OpenRequest {
             serde_json::from_str(&format!(
@@ -392,6 +424,19 @@ mod tests {
         assert!(!open(r#","elementHiding":false"#).element_hiding);
     }
 
+    #[test]
+    fn background_open_defaults_off_and_can_be_enabled() {
+        let request: OpenRequest = serde_json::from_str(
+            r#"{"session":"s","profile":"p","url":"https://a.example/","adBlockEnabled":true,"blockPopups":true}"#,
+        )
+        .unwrap();
+        assert!(!request.background);
+        let background: OpenRequest = serde_json::from_str(
+            r#"{"session":"s","profile":"p","url":"https://a.example/","adBlockEnabled":true,"blockPopups":true,"background":true}"#,
+        )
+        .unwrap();
+        assert!(background.background);
+    }
     #[test]
     fn a_variant_and_its_base_are_kept_together_and_an_older_version_is_not() {
         let only_variant = vec!["openmedia-easylist-aaa-net".to_owned()];

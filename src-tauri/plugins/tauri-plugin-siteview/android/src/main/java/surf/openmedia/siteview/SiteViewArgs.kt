@@ -34,6 +34,7 @@ class OpenArgs {
     var blockPopups: Boolean = true
     var contentRuleLists: List<RuleListArgs>? = null
     var elementHiding: Boolean = true
+    var background: Boolean = false
     var onEvent: Channel? = null
 }
 

@@ -81,13 +81,13 @@ function minimumVisibleMs(): number {
 }
 
 /** Fades the splash out and removes it. Resolves once it is gone. */
-export function hideSplash(): Promise<void> {
+export function hideSplash(completed = true): Promise<void> {
   const splash = document.getElementById("splash");
   if (!splash) return Promise.resolve();
   const remaining = Math.max(0, minimumVisibleMs() - performance.now());
   return new Promise((resolve) => {
     window.setTimeout(() => {
-      setSplashStage("done");
+      if (completed) setSplashStage("done");
       splash.setAttribute("data-hidden", "");
       window.setTimeout(() => {
         splash.remove();
@@ -107,14 +107,18 @@ export function hideSplashWhen(
 ): Promise<void> {
   if (isReady()) return hideSplash();
   return new Promise((resolve) => {
-    const finish = () => {
+    let finished = false;
+    let unsubscribe = () => {};
+    const finish = (completed: boolean) => {
+      if (finished) return;
+      finished = true;
       window.clearTimeout(giveUp);
       unsubscribe();
-      void hideSplash().then(resolve);
+      void hideSplash(completed).then(resolve);
     };
-    const unsubscribe = subscribe(() => {
-      if (isReady()) finish();
+    const giveUp = window.setTimeout(() => finish(false), MAX_WAIT_MS);
+    unsubscribe = subscribe(() => {
+      if (isReady()) finish(true);
     });
-    const giveUp = window.setTimeout(finish, MAX_WAIT_MS);
   });
 }

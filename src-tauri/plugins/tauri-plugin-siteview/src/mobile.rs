@@ -7,7 +7,7 @@ use tauri::{
 
 use crate::events::{
     BRIDGE_EVENT, CLOSED_EVENT, ERROR_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT,
-    POPUP_BLOCKED_EVENT, STATE_EVENT,
+    POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, STATE_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -95,7 +95,18 @@ fn dispatch_event<R: Runtime>(
             Ok(_) => app.emit(NOTIFICATION_TAP_EVENT, session),
             Err(_) => Ok(()),
         },
-        SiteViewEvent::Error { message } => app.emit(ERROR_EVENT, message),
+        SiteViewEvent::Error { message, session } => {
+            if let Some(session) = session.filter(|session| parse_session_id(session).is_ok()) {
+                let _ = app.emit(
+                    SESSION_ERROR_EVENT,
+                    SessionError {
+                        session,
+                        message: message.clone(),
+                    },
+                );
+            }
+            app.emit(ERROR_EVENT, message)
+        }
         SiteViewEvent::PopupBlocked { host } => app.emit(POPUP_BLOCKED_EVENT, host),
         SiteViewEvent::Bridge { origin, body } => match parse_bridge_body(&body) {
             Ok(body) => app.emit(BRIDGE_EVENT, BridgeMessage { origin, body }),
@@ -138,8 +149,10 @@ impl<R: Runtime> Siteview<R> {
             .sessions
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        for session in sessions.values_mut() {
-            session.active = false;
+        if !request.background {
+            for session in sessions.values_mut() {
+                session.active = false;
+            }
         }
         sessions.insert(
             request.session.clone(),
@@ -149,7 +162,7 @@ impl<R: Runtime> Siteview<R> {
                 host: parsed.host_str().unwrap_or_default().to_owned(),
                 title: None,
                 profile: parse_profile_id(&request.profile)?.to_string(),
-                active: true,
+                active: !request.background,
                 background: false,
             },
         );

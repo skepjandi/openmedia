@@ -353,8 +353,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     // MARK: Commands
 
     /**
-     * Creates the session's view, shows it, and keeps every other session alive but hidden. The
-     * view starts loading at once, even before the shell has reported its rectangle.
+     * Creates the session's view. A background view loads without replacing the visible session;
+     * every other session stays alive underneath, hidden. The view starts loading at once, even
+     * before the shell has reported its rectangle.
      */
     @Command
     fun open(invoke: Invoke) {
@@ -406,7 +407,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             session.innerScrolled || (child?.canScrollVertically(-1) ?: false)
         }
         sessions[session.id] = session
-        activeId = session.id
+        if (!args.background) activeId = session.id
         // The rule lists arrive with every open; without this nothing is blocked until the user
         // flips the setting.
         args.contentRuleLists?.let { lists -> applyRuleLists(lists.map { it.path }) }
@@ -424,7 +425,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         )
         pageLayer?.addView(frame)
         view.alpha = 0f
-        show(session)
+        if (args.background) frame.visibility = View.GONE else show(session)
 
         if (isBlocked(args.session)) {
             // The site is closed for the day: the page never loads and the shield goes up.
@@ -1659,7 +1660,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 finishHandoff(session)
                 session.userNavigationPending = false
                 session.frame.isRefreshing = false
-                sendError(error.description?.toString() ?: "the page could not be loaded")
+                sendError(
+                    error.description?.toString() ?: "the page could not be loaded",
+                    session.id,
+                )
             }
 
             override fun shouldInterceptRequest(
@@ -2239,10 +2243,11 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         events?.send(payload)
     }
 
-    private fun sendError(message: String) {
+    private fun sendError(message: String, session: String) {
         val payload = JSObject()
         payload.put("type", "error")
         payload.put("message", message)
+        payload.put("session", session)
         events?.send(payload)
     }
 

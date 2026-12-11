@@ -3,6 +3,7 @@
 pub const STATE_EVENT: &str = "siteview:state";
 #[cfg(mobile)]
 pub const ERROR_EVENT: &str = "siteview:error";
+pub const SESSION_ERROR_EVENT: &str = "siteview:session-error";
 #[cfg(mobile)]
 pub const BRIDGE_EVENT: &str = "siteview:bridge";
 #[cfg(mobile)]

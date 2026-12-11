@@ -30,10 +30,11 @@ const POPUP_WARNING_GAP_MS = 30_000;
  * and then puts the right one in front; the pages that did not open are forgotten again, the ones
  * that did stay.
  */
-async function perform(
+export async function perform(
   action: SessionAction,
   rect: Rect,
   forget: (id: string) => void,
+  shouldContinue: () => boolean = () => true,
 ): Promise<void> {
   switch (action.type) {
     case "activate":
@@ -48,16 +49,28 @@ async function perform(
         forget(action.id);
         throw error;
       });
-    case "openAll": {
+    case "openAll":
+    case "preload": {
+      const background = action.type === "preload";
       for (const [index, { id, url }] of action.opens.entries()) {
+        if (background && !shouldContinue()) {
+          action.opens.slice(index).forEach((left) => forget(left.id));
+          return;
+        }
         try {
-          await library.openSite(id, url, rect);
+          await library.openSite(id, url, rect, background);
         } catch (error) {
           action.opens.slice(index).forEach((left) => forget(left.id));
           throw error;
         }
+        if (background && !shouldContinue()) {
+          await siteView.close(id).catch(() => {});
+          action.opens.slice(index).forEach((left) => forget(left.id));
+          return;
+        }
       }
-      return siteView.activate(action.focus);
+      if (action.type === "openAll") return siteView.activate(action.focus);
+      return;
     }
   }
 }
@@ -111,7 +124,19 @@ export function WebLayer() {
   useEffect(() => {
     const element = slot.current;
     if (!listening || !profileId || !action || !element) return;
-    perform(action, readRect(element), sessionOpenFailed).catch((error: unknown) =>
+    const preload = action.type === "preload" ? action : null;
+    const shouldContinue = preload
+      ? () => {
+          const current = useApp.getState();
+          return (
+            !current.profileSwitching &&
+            current.state?.profileId === profileId &&
+            current.action?.nonce === preload.nonce &&
+            preload.opens.every(({ id }) => current.sessions.some((session) => session.id === id))
+          );
+        }
+      : undefined;
+    perform(action, readRect(element), sessionOpenFailed, shouldContinue).catch((error: unknown) =>
       reportError(appError(error)),
     );
   }, [listening, profileId, action, sessionOpenFailed, reportError]);
@@ -218,7 +243,7 @@ export function WebLayer() {
         <HubBar />
         <div ref={slot} className="relative min-h-0 flex-1">
           {opening && (
-            <div className="absolute inset-0 grid place-items-center">
+            <div className="absolute inset-0 grid place-items-center bg-ink">
               <Spinner size={28} label={<span className="sr-only">{t("web.loading")}</span>} />
             </div>
           )}

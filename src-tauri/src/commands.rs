@@ -347,6 +347,7 @@ pub(crate) async fn open_session(
     session: String,
     url: String,
     rect: Option<Rect>,
+    background: bool,
 ) -> Result<Option<String>> {
     let library = app.state::<Library>();
     let recipes = app.state::<Recipes>();
@@ -396,6 +397,7 @@ pub(crate) async fn open_session(
         block_popups: library.popup_blocking_enabled()?,
         content_rule_lists,
         element_hiding,
+        background,
     })?;
     let blocking_failure = (!blocking_failures.is_empty()).then(|| blocking_failures.join("; "));
     Ok(blocking_failure)
@@ -410,8 +412,14 @@ fn report_site_error(app: &AppHandle, message: Option<String>) {
 /// Opens a page as a new session; earlier sessions stay open underneath it. Async for the reason
 /// given at `open_session`: a synchronous command runs on the main thread and would deadlock.
 #[tauri::command]
-pub async fn open_site(app: AppHandle, session: String, url: String, rect: Rect) -> Result<()> {
-    let warning = open_session(&app, session, url, Some(rect)).await?;
+pub async fn open_site(
+    app: AppHandle,
+    session: String,
+    url: String,
+    rect: Rect,
+    background: bool,
+) -> Result<()> {
+    let warning = open_session(&app, session, url, Some(rect), background).await?;
     report_site_error(&app, warning);
     Ok(())
 }
@@ -432,12 +440,14 @@ pub async fn adopt_boot_session(
     url: String,
     rect: Rect,
 ) -> Result<()> {
-    let warning = match boot.adopt(&session).await {
+    let adopted = boot.adopt(&session).await;
+    report_site_error(&app, boot.finish_adoption(&app, &session));
+    let warning = match adopted {
         Some(warning) => {
             app.siteview().activate(SessionRequest { session })?;
             warning
         }
-        None => open_session(&app, session, url, Some(rect)).await?,
+        None => open_session(&app, session, url, Some(rect), false).await?,
     };
     report_site_error(&app, warning);
     Ok(())
