@@ -2,6 +2,8 @@ import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { stepLabel } from "./ActivityList";
 import { AssistantPanel } from "./AssistantPanel";
+import { TintedGlass } from "../../shared/TintedGlass";
+import { DialogAction } from "../../shared/DialogAction";
 
 /**
  * Sits at the bottom while the command bar is closed, so the page stays visible under the preview
@@ -31,37 +33,31 @@ export function AssistantDock() {
     <section
       aria-label={t("assistant.label")}
       data-hit=""
-      className="assistant-dock glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+12px)] z-40 max-h-[70vh] overflow-y-auto rounded-3xl p-3"
+      data-glass-host=""
+      className="assistant-dock glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+12px)] z-40 flex max-h-[70vh] flex-col rounded-3xl"
     >
-      {card ? (
-        <AssistantPanel state={assistant} compact />
-      ) : (
-        <div className="flex items-center justify-between gap-3 px-2 text-sm text-paper/80">
-          <span>
-            {assistant.status === "preparing" || assistant.status === "sending"
-              ? busyText
-              : t("assistant.needsYou")}
-          </span>
-          <span className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => cancel()}
-              className="rounded-full border border-hair px-4 py-2 text-sm font-medium text-paper/85"
-            >
-              {t("common.cancel")}
-            </button>
-            {(assistant.status === "preview" || assistant.status === "error") && (
-              <button
-                type="button"
-                onClick={() => openSheet("assistant")}
-                className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
-              >
-                {t("assistant.review")}
-              </button>
-            )}
-          </span>
-        </div>
-      )}
+      <TintedGlass />
+      <div className="min-h-0 overflow-y-auto p-3">
+        {card ? (
+          <AssistantPanel state={assistant} compact />
+        ) : (
+          <div className="flex items-center justify-between gap-3 px-2 text-sm text-paper/80">
+            <span>
+              {assistant.status === "preparing" || assistant.status === "sending"
+                ? busyText
+                : t("assistant.needsYou")}
+            </span>
+            <span className="flex gap-2">
+              <DialogAction onClick={() => cancel()}>{t("common.cancel")}</DialogAction>
+              {(assistant.status === "preview" || assistant.status === "error") && (
+                <DialogAction tone="primary" onClick={() => openSheet("assistant")}>
+                  {t("assistant.review")}
+                </DialogAction>
+              )}
+            </span>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

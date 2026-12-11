@@ -610,6 +610,50 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     /**
+     * A picture of the page in front, for the shell to draw its glass over while a panel is open.
+     * Half the page's size, as a JPEG: the glass blurs it, and the shell holds it only while the
+     * panel is up. No picture of a shielded page, whose content the shell must not show.
+     */
+    @Command
+    fun snapshotPage(invoke: Invoke) {
+        activity.runOnUiThread {
+            val session = activeSession()
+            val frame = session?.frame
+            if (session == null || session.blocked || frame == null || frame.width <= 0 || frame.height <= 0) {
+                resolveSnapshot(invoke, null)
+                return@runOnUiThread
+            }
+            val bitmap = Bitmap.createBitmap(
+                maxOf(1, frame.width / 2),
+                maxOf(1, frame.height / 2),
+                Bitmap.Config.ARGB_8888,
+            )
+            val canvas = Canvas(bitmap)
+            canvas.scale(0.5f, 0.5f)
+            canvas.drawColor(Color.BLACK)
+            frame.draw(canvas)
+            worker.execute {
+                val bytes = java.io.ByteArrayOutputStream()
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 70, bytes)
+                bitmap.recycle()
+                val encoded = android.util.Base64.encodeToString(bytes.toByteArray(), android.util.Base64.NO_WRAP)
+                // The picture is encoded later: if the page in front changed or was shielded
+                // meanwhile, it is not the page the shell asked about and is dropped.
+                activity.runOnUiThread {
+                    val same = activeId == session.id && !session.blocked
+                    resolveSnapshot(invoke, if (same) "data:image/jpeg;base64,$encoded" else null)
+                }
+            }
+        }
+    }
+
+    private fun resolveSnapshot(invoke: Invoke, dataUrl: String?) {
+        val payload = JSObject()
+        payload.put("dataUrl", dataUrl ?: JSONObject.NULL)
+        invoke.resolve(payload)
+    }
+
+    /**
      * Swaps the rule lists on every open session. The visible page reloads under them now; hidden
      * ones reload when they are next shown.
      */

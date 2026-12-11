@@ -122,6 +122,9 @@ import { useDownloadsStore } from "../downloads/store";
 import { setVideoPanel } from "../settings/videoPanel";
 import { selectFabHidden, useKeybindings } from "../keybindings/store";
 import { beginTileDrag } from "../tiling/dragStore";
+import { ModalGlass, TintedGlass } from "../../shared/TintedGlass";
+import { useModalBackdrop } from "../glass/pageBackdrop";
+import { DialogAction } from "../../shared/DialogAction";
 
 const idle: GestureState = { phase: "idle" };
 
@@ -988,6 +991,7 @@ function FloatingButton() {
   };
   useBackHandler(fanOpen, () => dispatch({ type: "dismiss" }));
   useBackHandler(confirmRemove, () => setConfirmRemove(false));
+  useModalBackdrop(confirmRemove || fanOpen);
 
   const pointOf = (event: PointerEvent | WheelEvent): Point => ({
     x: event.clientX,
@@ -1310,6 +1314,7 @@ function FloatingButton() {
 
       {tucked && !hidden && (
         <button
+          data-glass-host=""
           type="button"
           data-hit=""
           aria-label={t("fab.show")}
@@ -1324,11 +1329,13 @@ function FloatingButton() {
           }`}
           data-edge={position.edge}
         >
+          <TintedGlass />
           <PeekIcon size={18} />
         </button>
       )}
 
       <button
+        data-glass-host=""
         type="button"
         data-hit={hidden || tucked ? undefined : "fab"}
         data-hold={holdState}
@@ -1356,6 +1363,7 @@ function FloatingButton() {
         }}
         className={`fab fixed top-0 left-0 z-30 grid place-items-center rounded-full ${hidden || tucked ? "pointer-events-none" : ""} ${hidden ? "opacity-0" : ""}`}
       >
+        <ModalGlass />
         <img src={logoMark} alt="" draggable={false} className="fab-logo relative size-10" />
         {anyUnread && !fanOpen && (
           <span
@@ -1385,27 +1393,24 @@ function FloatingButton() {
             role="alertdialog"
             aria-label={t("bookmark.removeConfirm")}
             onPointerDown={(event) => event.stopPropagation()}
+            data-glass-host=""
             className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
           >
+            <ModalGlass />
             <p className="text-base font-semibold">{t("bookmark.removeConfirm")}</p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmRemove(false)}
-                className="rounded-full border border-hair px-4 py-2 text-sm font-medium text-paper/85"
-              >
+              <DialogAction onClick={() => setConfirmRemove(false)}>
                 {t("common.cancel")}
-              </button>
-              <button
-                type="button"
+              </DialogAction>
+              <DialogAction
+                tone="danger"
                 onClick={() => {
                   setConfirmRemove(false);
                   if (pageUrl) void removeBookmark(pageUrl);
                 }}
-                className="rounded-full bg-danger/15 px-5 py-2 text-sm font-semibold text-danger"
               >
                 {t("common.remove")}
-              </button>
+              </DialogAction>
             </div>
           </div>
         </div>

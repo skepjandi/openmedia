@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useApp } from "../app/store";
 import { useEdgeSwipeBack } from "../features/back/useEdgeSwipeBack";
 import { useTrackpadSwipeBack } from "../features/back/useTrackpadSwipeBack";
+import { GlassButton } from "@/components/liquid-glass";
 import { BackIcon, CloseIcon } from "./icons";
 
 interface ScreenProps {
@@ -45,20 +46,22 @@ export function Screen({
   useEdgeSwipeBack(root, onClose);
   useTrackpadSwipeBack(root, onClose);
   const button = (
-    <button
-      type="button"
+    <GlassButton
+      material="tinted"
+      pull={false}
       aria-label={closeLabel}
       onClick={onClose}
-      className="grid size-10 shrink-0 place-items-center rounded-full bg-paper/[0.08] text-paper/80 hover:bg-paper/[0.14] active:bg-paper/[0.16] desktop:size-9 desktop:rounded-lg"
-    >
-      {back ? (
-        <span className="rtl:-scale-x-100">
-          <BackIcon />
-        </span>
-      ) : (
-        <CloseIcon />
-      )}
-    </button>
+      className="w-10 shrink-0 bg-paper/[0.12] px-0! text-paper [&_svg]:size-5!"
+      icon={
+        back ? (
+          <span className="rtl:-scale-x-100">
+            <BackIcon />
+          </span>
+        ) : (
+          <CloseIcon />
+        )
+      }
+    />
   );
 
   if (desktop) {

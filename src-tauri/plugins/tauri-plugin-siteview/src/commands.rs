@@ -115,6 +115,15 @@ pub(crate) async fn set_document_start_script<R: Runtime>(
     app.siteview().set_document_start_script(request)
 }
 
+/// A picture of the page in front, as a `data:` JPEG, for the shell to draw its glass over while a
+/// panel is open. Shell-only: the picture goes to the shell and nowhere else. `None` where the
+/// platform has no such picture (desktop draws its own), when no page is open, or when the page is
+/// shielded.
+#[command]
+pub(crate) async fn snapshot_page<R: Runtime>(app: AppHandle<R>) -> Result<Option<String>> {
+    app.siteview().snapshot_page()
+}
+
 /// Fetches a small PNG for the site's icon, as a `data:` URL. Runs natively against the site
 /// itself; nothing is sent to a third-party icon service.
 #[command]

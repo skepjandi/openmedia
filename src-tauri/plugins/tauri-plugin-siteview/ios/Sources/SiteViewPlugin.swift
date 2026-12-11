@@ -1075,6 +1075,33 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
+  /// A picture of the page in front, for the shell to draw its glass over while a panel is open.
+  /// Half the page's size, as a JPEG: the glass blurs it, and the shell holds it only while the
+  /// panel is up. No picture of a shielded page, whose content the shell must not show.
+  @objc public func snapshotPage(_ invoke: Invoke) {
+    DispatchQueue.main.async {
+      guard let id = self.activeId, let session = self.sessions[id], !session.blocked,
+        session.view.bounds.width > 0
+      else {
+        invoke.resolve(["dataUrl": NSNull()])
+        return
+      }
+      let configuration = WKSnapshotConfiguration()
+      configuration.snapshotWidth = NSNumber(value: Double(session.view.bounds.width / 2))
+      session.view.takeSnapshot(with: configuration) { [weak self] image, _ in
+        // The picture arrives later: if the page in front changed or was shielded meanwhile, it
+        // is not the page the shell asked about and is dropped.
+        guard let self, self.activeId == id, !session.blocked,
+          let data = image?.jpegData(compressionQuality: 0.7)
+        else {
+          invoke.resolve(["dataUrl": NSNull()])
+          return
+        }
+        invoke.resolve(["dataUrl": "data:image/jpeg;base64," + data.base64EncodedString()])
+      }
+    }
+  }
+
   /// Swaps the rule lists on every open session. The visible page reloads under them now; hidden
   /// ones reload when they are next shown. With no session open there is nothing to change; the
   /// next `open` carries the lists.

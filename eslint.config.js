@@ -4,7 +4,16 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "src-tauri", "blocklists", "node_modules", "**/.worktrees/**"] },
+  {
+    ignores: [
+      "dist",
+      "src-tauri",
+      "blocklists",
+      "node_modules",
+      "**/.worktrees/**",
+      "src/components/liquid-glass",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

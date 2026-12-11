@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { useDownloadsStore } from "./store";
+import { TintedGlass } from "../../shared/TintedGlass";
 
 const SHOW_MS = 5000;
 
@@ -30,8 +31,10 @@ export function DownloadToast() {
         dismiss();
         openSheet("downloads");
       }}
+      data-glass-host=""
       className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex items-center gap-3 rounded-2xl px-4 py-3 text-start text-sm text-paper"
     >
+      <TintedGlass />
       <span className="min-w-0 flex-1 truncate">
         {t(announcement.failed ? "downloads.announceFailed" : "downloads.announceDone", {
           name: announcement.fileName,

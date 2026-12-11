@@ -55,6 +55,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             commands::reload,
             commands::set_color_scheme,
             commands::fetch_favicon,
+            commands::snapshot_page,
             commands::set_content_rule_lists,
             commands::set_document_start_script,
             commands::notify,

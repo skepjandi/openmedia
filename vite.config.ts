@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import process from "node:process";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
@@ -39,6 +40,7 @@ function inlineFirstPaint(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), inlineFirstPaint()],
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   clearScreen: false,
   build: {
     // iOS 17 is the minimum (see platform-support.md), so nothing needs lowering below Safari 17.

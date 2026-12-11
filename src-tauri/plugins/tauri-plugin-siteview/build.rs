@@ -12,6 +12,7 @@ const COMMANDS: &[&str] = &[
     "reload",
     "set_color_scheme",
     "fetch_favicon",
+    "snapshot_page",
     "set_content_rule_lists",
     "set_document_start_script",
     "notify",

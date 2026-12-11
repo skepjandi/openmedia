@@ -1,6 +1,6 @@
 ## Default Permission
 
-Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.
+Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `snapshot-page` returns a picture of the page for the shell alone to draw glass over; `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.
 
 #### This default permission set includes the following:
 
@@ -10,6 +10,7 @@ Shell-only control of the native site view. `open` is deliberately absent: the a
 - `allow-set-layout`
 - `allow-set-interactive-regions`
 - `allow-set-covered`
+- `allow-snapshot-page`
 - `allow-navigate`
 - `allow-go-back`
 - `allow-go-forward`
@@ -490,6 +491,32 @@ Enables the set_visible command without any pre-configured scope.
 <td>
 
 Denies the set_visible command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`siteview:allow-snapshot-page`
+
+</td>
+<td>
+
+Enables the snapshot_page command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`siteview:deny-snapshot-page`
+
+</td>
+<td>
+
+Denies the snapshot_page command without any pre-configured scope.
 
 </td>
 </tr>
