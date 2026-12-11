@@ -2693,6 +2693,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { self.attachShell(attempt: attempt + 1) }
       return
     }
+    installBackdrop()
     for session in sessions.values { mount(session) }
   }
 

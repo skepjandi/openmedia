@@ -7,6 +7,7 @@ export const ko: Messages = {
 
   "web.emptyHint": "버튼을 탭해 주소를 입력하거나, 길게 눌러 즐겨찾기를 고르세요.",
   "web.loading": "사이트 불러오는 중…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "뒤로",
   "common.cancel": "취소",

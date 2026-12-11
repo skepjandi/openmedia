@@ -8,6 +8,7 @@ export const cs: Messages = {
   "web.emptyHint":
     "Klepněte na tlačítko a zadejte adresu, nebo ho podržte a vyberte oblíbenou stránku.",
   "web.loading": "Načítání webu…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "Zpět",
   "common.cancel": "Zrušit",

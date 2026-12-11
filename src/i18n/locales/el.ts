@@ -8,6 +8,7 @@ export const el: Messages = {
   "web.emptyHint":
     "Πατήστε το κουμπί και γράψτε μια διεύθυνση ή πατήστε το παρατεταμένα για να διαλέξετε ένα αγαπημένο.",
   "web.loading": "Φόρτωση ιστότοπου…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "Πίσω",
   "common.cancel": "Ακύρωση",

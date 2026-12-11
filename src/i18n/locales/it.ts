@@ -8,6 +8,7 @@ export const it: Messages = {
   "web.emptyHint":
     "Tocca il pulsante e digita un indirizzo, oppure tieni premuto per scegliere un preferito.",
   "web.loading": "Caricamento del sito…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "Indietro",
   "common.cancel": "Annulla",

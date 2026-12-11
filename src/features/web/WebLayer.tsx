@@ -4,6 +4,7 @@ import { appError, selectPage, useApp, type SessionAction } from "../../app/stor
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
 import { Spinner } from "../../shared/Spinner";
+import { SlowOpening } from "./SlowOpening";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
@@ -245,6 +246,7 @@ export function WebLayer() {
           {opening && (
             <div className="absolute inset-0 grid place-items-center bg-ink">
               <Spinner size={28} label={<span className="sr-only">{t("web.loading")}</span>} />
+              <SlowOpening />
             </div>
           )}
           <BackdropLayer />

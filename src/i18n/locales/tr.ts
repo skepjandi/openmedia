@@ -7,6 +7,7 @@ export const tr: Messages = {
 
   "web.emptyHint": "Düğmeye dokunup bir adres yazın ya da basılı tutup bir favori seçin.",
   "web.loading": "Site yükleniyor…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "Geri",
   "common.cancel": "İptal",

@@ -891,6 +891,7 @@ export const ms: Messages = {
   "assistant.notApplied": "Tidak digunakan. Pratonton telah dialih keluar.",
   "web.emptyHint": "Ketuk butang dan taip alamat, atau tekan lama untuk memilih kegemaran.",
   "web.loading": "Memuatkan laman…",
+  "web.slow": "{host} is taking a long time to answer.",
   "notify.newActivity": "Aktiviti baharu",
 
   "paywall.title": "OpenMedia Pro",

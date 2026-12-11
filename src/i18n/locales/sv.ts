@@ -8,6 +8,7 @@ export const sv: Messages = {
   "web.emptyHint":
     "Tryck på knappen och skriv en adress, eller håll in den för att välja en favorit.",
   "web.loading": "Laddar sidan…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "Tillbaka",
   "common.cancel": "Avbryt",

@@ -7,6 +7,7 @@ export const ja: Messages = {
 
   "web.emptyHint": "ボタンをタップしてアドレスを入力するか、長押しでお気に入りを選びます。",
   "web.loading": "サイトを読み込み中…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "戻る",
   "common.cancel": "キャンセル",

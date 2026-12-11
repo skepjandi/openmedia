@@ -887,6 +887,7 @@ export const id: Messages = {
   "assistant.notApplied": "Tidak diterapkan. Pratinjau dihapus.",
   "web.emptyHint": "Ketuk tombol lalu ketik alamat, atau tahan untuk memilih favorit.",
   "web.loading": "Memuat situs…",
+  "web.slow": "{host} is taking a long time to answer.",
   "notify.newActivity": "Aktivitas baru",
 
   "paywall.title": "OpenMedia Pro",

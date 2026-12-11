@@ -7,6 +7,7 @@ export const ar: Messages = {
 
   "web.emptyHint": "اضغط الزر واكتب عنوانًا، أو اضغط مطولًا لاختيار موقع من المفضلة.",
   "web.loading": "جارٍ تحميل الموقع…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "رجوع",
   "common.cancel": "إلغاء",

@@ -844,6 +844,7 @@ export const hi: Messages = {
   "assistant.notApplied": "लागू नहीं हुआ। पूर्वावलोकन हटा दिया गया।",
   "web.emptyHint": "बटन दबाएँ और पता टाइप करें, या पसंदीदा चुनने के लिए देर तक दबाएँ।",
   "web.loading": "साइट लोड हो रही है…",
+  "web.slow": "{host} is taking a long time to answer.",
   "notify.newActivity": "नई गतिविधि",
 
   "paywall.title": "OpenMedia Pro",
