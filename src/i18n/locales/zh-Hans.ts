@@ -7,6 +7,7 @@ export const zhHans: Messages = {
 
   "web.emptyHint": "点按按钮输入网址，或长按选择收藏。",
   "web.loading": "正在加载网站…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "返回",
   "common.cancel": "取消",

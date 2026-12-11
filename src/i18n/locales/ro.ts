@@ -6,6 +6,7 @@ export const ro: Messages = {
   "app.unknownError": "Eroare necunoscută",
   "web.emptyHint": "Atinge butonul și scrie o adresă sau ține-l apăsat pentru a alege un favorit.",
   "web.loading": "Se încarcă site-ul…",
+  "web.slow": "{host} is taking a long time to answer.",
   "common.back": "Înapoi",
   "common.cancel": "Anulează",
   "common.done": "Gata",

@@ -892,6 +892,7 @@ export const de: Messages = {
   "web.emptyHint":
     "Tippe auf die Taste und gib eine Adresse ein, oder halte sie gedrückt, um einen Favoriten zu wählen.",
   "web.loading": "Website wird geladen …",
+  "web.slow": "{host} is taking a long time to answer.",
   "commandBar.forward": "Vor",
   "fab.usage": "Nutzung",
   "stats.title": "Nutzung",

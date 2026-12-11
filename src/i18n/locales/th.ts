@@ -6,6 +6,7 @@ export const th: Messages = {
   "app.unknownError": "ข้อผิดพลาดที่ไม่รู้จัก",
   "web.emptyHint": "แตะปุ่มแล้วพิมพ์ที่อยู่ หรือกดค้างเพื่อเลือกรายการโปรด",
   "web.loading": "กำลังโหลดไซต์…",
+  "web.slow": "{host} is taking a long time to answer.",
   "common.back": "ย้อนกลับ",
   "common.cancel": "ยกเลิก",
   "common.done": "เสร็จสิ้น",

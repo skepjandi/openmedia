@@ -8,6 +8,7 @@ export const ta: Messages = {
   "web.emptyHint":
     "முகவரி எழுத அல்லது பிடித்துக்கொள்ளவிடையைத் தேர்ந்தெடுக்கப் பொத்தானைத் தட்டவும்; அல்லது அழுத்திப் பிடிக்கவும்.",
   "web.loading": "தளம் ஏற்றப்படுகிறது…",
+  "web.slow": "{host} is taking a long time to answer.",
 
   "common.back": "பின்செல்",
   "common.cancel": "ரத்து",

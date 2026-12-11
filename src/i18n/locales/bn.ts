@@ -859,6 +859,7 @@ export const bn: Messages = {
   "assistant.notApplied": "প্রয়োগ করা হয়নি। প্রিভিউটি সরানো হয়েছে।",
   "web.emptyHint": "বোতামে ট্যাপ করে ঠিকানা লিখুন, অথবা প্রিয় বেছে নিতে চেপে ধরে রাখুন।",
   "web.loading": "সাইট লোড হচ্ছে…",
+  "web.slow": "{host} is taking a long time to answer.",
   "notify.newActivity": "নতুন কার্যকলাপ",
 
   "paywall.title": "OpenMedia Pro",
