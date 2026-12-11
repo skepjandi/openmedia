@@ -98,6 +98,7 @@ input {
    `--glass-body`); that shows the page blurred where the platform allows it. */
 .glass {
   --glass-body: 0.62;
+  --glass-tint: var(--glass);
   background-color: var(--glass);
   border: 1px solid var(--color-hair);
   box-shadow: 0 8px 32px var(--glass-shadow);

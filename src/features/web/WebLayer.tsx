@@ -7,6 +7,7 @@ import { Spinner } from "../../shared/Spinner";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
+import { PageBackdrop } from "../glass/BackdropLayer";
 import { observeTitle, quickFavoriteOf, type Watch } from "./unreadWatch";
 import { quickAccess } from "../../shared/favorites";
 import { advanceTrail } from "./sessions";
@@ -221,6 +222,7 @@ export function WebLayer() {
               <Spinner size={28} label={<span className="sr-only">{t("web.loading")}</span>} />
             </div>
           )}
+          <PageBackdrop />
           <TileLayer slot={slot} />
           <DashboardLayer />
           <LimitCover />

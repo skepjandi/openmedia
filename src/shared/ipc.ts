@@ -851,6 +851,11 @@ export const siteView = {
   /** A page of the shell's own (a new tab) covers the page in front: its media is held. */
   setCovered: (covered: boolean) =>
     command("plugin:siteview|set_covered", { request: { covered } }),
+  /**
+   * A picture of the page in front (a `data:` JPEG, half size), or null where there is none: on
+   * desktop, with no page open, or while the page is shielded. Only for the shell's glass.
+   */
+  snapshotPage: () => invoke<string | null>("plugin:siteview|snapshot_page"),
   goBack: () => command("plugin:siteview|go_back"),
   goForward: () => command("plugin:siteview|go_forward"),
   reload: () => command("plugin:siteview|reload"),

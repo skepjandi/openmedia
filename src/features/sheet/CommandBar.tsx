@@ -33,7 +33,8 @@ import { DataChatPane } from "../collectors/DataChatPane";
 import { useDataChat, selectDataChat } from "../collectors/dataChatStore";
 import { useEntitlementStore } from "../paywall/store";
 import { DEFAULT_SEARCH_ENGINE } from "../../shared/searchEngines";
-import { TintedGlass } from "../../shared/TintedGlass";
+import { ModalGlass } from "../../shared/TintedGlass";
+import { useModalBackdrop } from "../glass/pageBackdrop";
 
 const primary =
   "rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent disabled:opacity-40";
@@ -43,6 +44,7 @@ const quiet =
 /** Opens from the top so the keyboard never covers it. Addresses open directly; other text is a request for the assistant. */
 export function CommandBar() {
   const open = useApp((s) => s.sheet === "assistant");
+  useModalBackdrop(open);
   const page = useApp(selectPage);
   const closeSheet = useApp((s) => s.closeSheet);
   const openAddress = useApp((s) => s.openAddress);
@@ -316,7 +318,7 @@ export function CommandBar() {
         data-glass-host=""
         className="command-bar glass absolute inset-x-3 top-[calc(var(--safe-top)+8px)] rounded-3xl p-3 desktop:top-[12vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
       >
-        <TintedGlass />
+        <ModalGlass />
         {collectorShown ? (
           <div className="mb-3">
             <CollectorChatPane onExample={editRequest} />

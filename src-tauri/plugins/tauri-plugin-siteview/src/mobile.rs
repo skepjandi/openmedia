@@ -301,6 +301,11 @@ impl<R: Runtime> Siteview<R> {
         Ok(response.data_url)
     }
 
+    pub fn snapshot_page(&self) -> Result<Option<String>> {
+        let response: SnapshotResponse = self.run("snapshotPage", ())?;
+        Ok(response.data_url)
+    }
+
     pub fn set_document_start_script(&self, request: SetDocumentStartScriptRequest) -> Result<()> {
         self.run(
             "setDocumentStartScript",

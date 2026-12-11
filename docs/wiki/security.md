@@ -200,6 +200,10 @@ Custom/history favicons are fetched with an ephemeral, cookie-free native URLSes
 
 Imported logins are sealed with AES-256-GCM in `passwords.vault`; the key lives only in the OS secure store and is read only in Rust, like an API key (invariant 2). Listing, showing, deleting and filling need an unlock window opened by the plugin's Rust-only owner check; no command, event or capability is reachable from a site webview (invariant 3). A fill is one tap by the person: Rust sends the password only to a secure page whose origin matches the login's, the script re-checks `location.origin`, fills two fields and submits nothing (invariant 7). The pending import files are held in memory for ten minutes and never leave the device. Full design and limits: [Import and the password vault](./import-and-passwords.md).
 
+## Page picture for the shell's glass
+
+`snapshot_page` (a shell-only command of the site-view plugin, in its default permission set and never granted to a site webview) returns one half-size JPEG of the page in front as a `data:` URL: `WKWebView.takeSnapshot` on iOS, a draw of the page view into a bitmap on Android, `None` on desktop. The shell asks for it when a modal surface opens (the command bar, an add-to-folder dialog, a folder popup, the open fan, the remove-bookmark question), draws it where the page is under the panel so the glass can bend it, and drops it when the last such surface closes. It is held in memory only, never written, logged or sent anywhere. A shielded page (a usage limit) returns `None`: the shell must not show what the shield hides. The picture is data about a hostile page but is only ever drawn as a CSS background of the shell's own element. See [UI Design](./ui-design.md#liquid-glass).
+
 ## Privacy
 
 - The snapshot is the only page-derived data that leaves the device, only on explicit user action, only to the endpoint the user configured. See [AI Assistant](./ai-assistant.md#privacy-what-is-sent).

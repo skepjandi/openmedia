@@ -6,7 +6,8 @@ import { PlayingBadge } from "../../shared/PlayingBadge";
 import type { Favorite } from "../../shared/ipc";
 import { useBackHandler } from "../back/useBackHandler";
 import { CARRY_HOLD_MS, carryHold, strayedFromPress, type CarryHold } from "./gesture";
-import { TintedGlass } from "../../shared/TintedGlass";
+import { ModalGlass } from "../../shared/TintedGlass";
+import { useModalBackdrop } from "../glass/pageBackdrop";
 
 /** How far a held favorite moves before it is a drag out of the popup. */
 const CARRY_SLOP = 12;
@@ -50,6 +51,7 @@ export function FolderPopup({
 }) {
   const t = useT();
   useBackHandler(true, onClose);
+  useModalBackdrop(true);
 
   return (
     <>
@@ -61,7 +63,7 @@ export function FolderPopup({
         data-glass-host=""
         className="glass assistant-dock fixed top-1/2 left-1/2 z-[61] flex max-h-[70vh] w-[min(88vw,22rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl text-paper"
       >
-        <TintedGlass />
+        <ModalGlass />
         <div className="min-h-0 overflow-y-auto p-4">
           <div className="mb-3 flex items-center gap-2 px-1 text-sm font-medium text-paper/70">
             {isGlyph(icon) ? <Glyph name={icon} size={18} /> : <FolderIcon size={18} />}

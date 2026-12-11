@@ -11,7 +11,8 @@ import {
 } from "../../shared/favorites";
 import { FolderTile } from "../../shared/FolderTile";
 import { useBackHandler } from "../back/useBackHandler";
-import { TintedGlass } from "../../shared/TintedGlass";
+import { ModalGlass } from "../../shared/TintedGlass";
+import { useModalBackdrop } from "../glass/pageBackdrop";
 import { DialogAction } from "../../shared/DialogAction";
 
 const OPTION =
@@ -46,6 +47,7 @@ export function AddToFolderDialog({
   );
   const [busy, setBusy] = useState(false);
   useBackHandler(true, onClose);
+  useModalBackdrop(true);
 
   const file = async (folder: string | null) => {
     if (busy) return;
@@ -74,7 +76,7 @@ export function AddToFolderDialog({
         data-glass-host=""
         className="glass absolute inset-x-3 top-[12vh] mx-auto flex max-h-[76vh] max-w-md flex-col gap-3 rounded-2xl p-5 text-paper shadow-2xl"
       >
-        <TintedGlass />
+        <ModalGlass />
         <h2 className="truncate text-base font-semibold">{t("folders.addToTitle", { name })}</h2>
         <div className="flex min-h-0 flex-col overflow-y-auto">
           {choices.map((folder, position) => {

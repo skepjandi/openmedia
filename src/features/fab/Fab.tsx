@@ -122,7 +122,8 @@ import { useDownloadsStore } from "../downloads/store";
 import { setVideoPanel } from "../settings/videoPanel";
 import { selectFabHidden, useKeybindings } from "../keybindings/store";
 import { beginTileDrag } from "../tiling/dragStore";
-import { TintedGlass } from "../../shared/TintedGlass";
+import { ModalGlass, TintedGlass } from "../../shared/TintedGlass";
+import { useModalBackdrop } from "../glass/pageBackdrop";
 import { DialogAction } from "../../shared/DialogAction";
 
 const idle: GestureState = { phase: "idle" };
@@ -990,6 +991,7 @@ function FloatingButton() {
   };
   useBackHandler(fanOpen, () => dispatch({ type: "dismiss" }));
   useBackHandler(confirmRemove, () => setConfirmRemove(false));
+  useModalBackdrop(confirmRemove || fanOpen);
 
   const pointOf = (event: PointerEvent | WheelEvent): Point => ({
     x: event.clientX,
@@ -1361,7 +1363,7 @@ function FloatingButton() {
         }}
         className={`fab fixed top-0 left-0 z-30 grid place-items-center rounded-full ${hidden || tucked ? "pointer-events-none" : ""} ${hidden ? "opacity-0" : ""}`}
       >
-        <TintedGlass />
+        <ModalGlass />
         <img src={logoMark} alt="" draggable={false} className="fab-logo relative size-10" />
         {anyUnread && !fanOpen && (
           <span
@@ -1394,7 +1396,7 @@ function FloatingButton() {
             data-glass-host=""
             className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
           >
-            <TintedGlass />
+            <ModalGlass />
             <p className="text-base font-semibold">{t("bookmark.removeConfirm")}</p>
             <div className="flex justify-end gap-2">
               <DialogAction onClick={() => setConfirmRemove(false)}>
