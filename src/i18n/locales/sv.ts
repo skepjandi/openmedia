@@ -71,6 +71,10 @@ export const sv: Messages = {
   "pageTools.fillReason": "Fyll i en sparad inloggning",
   "pageTools.fillChoose": "Välj en inloggning",
   "pageTools.fillNothing": "Inga inloggningsfält hittades på den här sidan",
+  "pageTools.reader": "Läsläge",
+  "reader.return": "Tillbaka till sidan",
+  "reader.textSize": "Textstorlek",
+  "reader.theme": "Lästema",
   "settings.import": "Importera från en annan webbläsare",
   "settings.importNote":
     "Bokmärken, historik, lösenord och sökning från filerna som din gamla webbläsare exporterar.",

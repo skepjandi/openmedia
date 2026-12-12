@@ -69,6 +69,10 @@ export const ro: Messages = {
   "pageTools.fillReason": "Completează o autentificare salvată",
   "pageTools.fillChoose": "Alege o autentificare",
   "pageTools.fillNothing": "Nu s-au găsit câmpuri de autentificare pe această pagină",
+  "pageTools.reader": "Citire",
+  "reader.return": "Înapoi la pagină",
+  "reader.textSize": "Dimensiunea textului",
+  "reader.theme": "Tema cititorului",
   "settings.import": "Importă din alt browser",
   "settings.importNote":
     "Marcaje, istoric, parole și căutare din fișierele exportate de vechiul tău browser.",

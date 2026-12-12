@@ -78,6 +78,10 @@ export const en = {
   "pageTools.fillReason": "Fill a saved login",
   "pageTools.fillChoose": "Choose a login",
   "pageTools.fillNothing": "No login fields found on this page",
+  "pageTools.reader": "Reader",
+  "reader.return": "Return to page",
+  "reader.textSize": "Text size",
+  "reader.theme": "Reader theme",
   "settings.import": "Import from another browser",
   "settings.importNote":
     "Bookmarks, history, passwords and search from the files your old browser exports.",

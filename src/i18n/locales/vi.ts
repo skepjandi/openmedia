@@ -59,6 +59,10 @@ export const vi: Messages = {
   "pageTools.fillReason": "Điền một thông tin đăng nhập đã lưu",
   "pageTools.fillChoose": "Chọn một đăng nhập",
   "pageTools.fillNothing": "Không tìm thấy ô đăng nhập nào trên trang này",
+  "pageTools.reader": "Chế độ đọc",
+  "reader.return": "Quay lại trang",
+  "reader.textSize": "Cỡ chữ",
+  "reader.theme": "Giao diện chế độ đọc",
   "settings.import": "Nhập từ trình duyệt khác",
   "settings.importNote":
     "Dấu trang, lịch sử, mật khẩu và công cụ tìm kiếm từ các tệp mà trình duyệt cũ của bạn xuất ra.",

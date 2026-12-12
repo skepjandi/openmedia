@@ -155,6 +155,12 @@ The dark mode engine ([Dark Mode for Pages](./dark-mode.md)) is a page script li
 
 The plugin's `evaluate` and `sample_color` are Rust-only: no Tauri command, no permission, so no webview can call them. `evaluate` normally runs in an isolated JavaScript world on iOS (`WKContentWorld.defaultClient`) that the page cannot reach. The technology detector asks for the page's own world (`EvaluateRequest.page_world`) because it has to see what the page's scripts define. A page can then tamper with what that fixed, read-only script reads and returns, but the answer is only matched against Rust's own table of names, so the worst a page can do is make a name from that table appear. Nothing else uses the page world. `sample_color` reads one pixel of what the view draws and returns a validated `#rrggbb`. Commands that evaluate or sample are `async`: the iOS plugin answers from the main thread, so a synchronous command would deadlock the app.
 
+The shell-only `reader_extract` command runs a fixed, read-only script through that Rust-only
+evaluation path when Page Tools is open. It returns bounded page data on an explicit app-shell
+request; it adds no page-reachable command, event or capability. The shell rebuilds the returned
+markup from an allowlist of inert text tags, dropping all attributes (including event handlers and
+URLs) and executable or embedded elements before rendering it in its own view.
+
 ## Downloads
 
 The download manager ([Downloads](./downloads.md)) adds app commands for the shell (`downloads_*`) and no command, event or capability a site view can reach. It widens invariant 1 once: **a download requests the address of a file the user chose to save**, from the host that serves it, which the page in front named. Why that is acceptable and bounded:

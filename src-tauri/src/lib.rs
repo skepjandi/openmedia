@@ -20,6 +20,7 @@ mod keyboard;
 mod library;
 mod link_clean;
 mod profiles;
+mod reader_mode;
 mod recipe_library;
 pub mod recipes;
 mod schedule;
@@ -263,6 +264,7 @@ pub fn run() {
             commands::set_site_picture_in_picture,
             commands::set_site_desktop,
             commands::find_in_page,
+            commands::reader_extract,
             commands::find_in_page_step,
             commands::find_in_page_clear,
             commands::share_page,

@@ -59,6 +59,10 @@ export const id: Messages = {
   "pageTools.fillReason": "Isi login yang tersimpan",
   "pageTools.fillChoose": "Pilih login",
   "pageTools.fillNothing": "Tidak ada kolom login di halaman ini",
+  "pageTools.reader": "Mode baca",
+  "reader.return": "Kembali ke halaman",
+  "reader.textSize": "Ukuran teks",
+  "reader.theme": "Tema mode baca",
   "settings.import": "Impor dari browser lain",
   "settings.importNote":
     "Markah, riwayat, kata sandi, dan pencarian dari berkas yang diekspor browser lama Anda.",

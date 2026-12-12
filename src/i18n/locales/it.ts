@@ -71,6 +71,10 @@ export const it: Messages = {
   "pageTools.fillReason": "Compila un accesso salvato",
   "pageTools.fillChoose": "Scegli un accesso",
   "pageTools.fillNothing": "Nessun campo di accesso trovato in questa pagina",
+  "pageTools.reader": "Lettura",
+  "reader.return": "Torna alla pagina",
+  "reader.textSize": "Dimensione del testo",
+  "reader.theme": "Tema di lettura",
   "settings.import": "Importa da un altro browser",
   "settings.importNote":
     "Segnalibri, cronologia, password e ricerca dai file che il tuo vecchio browser esporta.",

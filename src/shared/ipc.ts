@@ -471,6 +471,11 @@ export interface SitePermissionDecision {
   allowed: boolean;
 }
 
+export interface ReaderArticle {
+  title: string;
+  html: string;
+}
+
 /** Find in page, and the other actions on the page in front that a browser's menu offers. */
 export const pageTools = {
   find: (query: string) => invoke<FindResult>("find_in_page", { query }),
@@ -485,6 +490,8 @@ export const pageTools = {
     command("set_site_permission", { site, kind, allowed }),
   removePermission: (site: string, kind: SitePermissionKind) =>
     command("remove_site_permission", { site, kind }),
+  /** Reads the current page locally without changing it or exposing a page-reachable command. */
+  readerExtract: () => invoke<ReaderArticle | null>("reader_extract"),
 };
 
 export type PageScroll =

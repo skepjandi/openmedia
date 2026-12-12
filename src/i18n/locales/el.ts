@@ -71,6 +71,10 @@ export const el: Messages = {
   "pageTools.fillReason": "Συμπλήρωση αποθηκευμένης σύνδεσης",
   "pageTools.fillChoose": "Επιλέξτε σύνδεση",
   "pageTools.fillNothing": "Δεν βρέθηκαν πεδία σύνδεσης σε αυτή τη σελίδα",
+  "pageTools.reader": "Ανάγνωση",
+  "reader.return": "Επιστροφή στη σελίδα",
+  "reader.textSize": "Μέγεθος κειμένου",
+  "reader.theme": "Θέμα ανάγνωσης",
   "settings.import": "Εισαγωγή από άλλο πρόγραμμα περιήγησης",
   "settings.importNote":
     "Σελιδοδείκτες, ιστορικό, κωδικοί πρόσβασης και αναζήτηση από τα αρχεία που εξάγει το παλιό σας πρόγραμμα περιήγησης.",

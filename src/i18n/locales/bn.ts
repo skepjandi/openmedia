@@ -59,6 +59,10 @@ export const bn: Messages = {
   "pageTools.fillReason": "সংরক্ষিত লগইন পূরণ করুন",
   "pageTools.fillChoose": "একটি লগইন বেছে নিন",
   "pageTools.fillNothing": "এই পেজে কোনো লগইন ফিল্ড পাওয়া যায়নি",
+  "pageTools.reader": "রিডার",
+  "reader.return": "পাতায় ফিরুন",
+  "reader.textSize": "লেখার আকার",
+  "reader.theme": "রিডারের থিম",
   "settings.import": "অন্য ব্রাউজার থেকে ইমপোর্ট",
   "settings.importNote":
     "আপনার পুরনো ব্রাউজারের এক্সপোর্ট করা ফাইল থেকে বুকমার্ক, ইতিহাস, পাসওয়ার্ড ও সার্চ।",

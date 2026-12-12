@@ -70,6 +70,10 @@ export const ja: Messages = {
   "pageTools.fillReason": "保存したログイン情報を入力",
   "pageTools.fillChoose": "ログイン情報を選択",
   "pageTools.fillNothing": "このページにログイン欄が見つかりません",
+  "pageTools.reader": "リーダー",
+  "reader.return": "ページに戻る",
+  "reader.textSize": "文字サイズ",
+  "reader.theme": "リーダーのテーマ",
   "settings.import": "他のブラウザから読み込む",
   "settings.importNote":
     "以前のブラウザが書き出したファイルから、ブックマーク、履歴、パスワード、検索を読み込みます。",

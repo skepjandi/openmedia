@@ -70,6 +70,10 @@ export const ar: Messages = {
   "pageTools.fillReason": "تعبئة تسجيل دخول محفوظ",
   "pageTools.fillChoose": "اختر تسجيل دخول",
   "pageTools.fillNothing": "لم يتم العثور على حقول تسجيل الدخول في هذه الصفحة",
+  "pageTools.reader": "وضع القراءة",
+  "reader.return": "العودة إلى الصفحة",
+  "reader.textSize": "حجم النص",
+  "reader.theme": "مظهر القارئ",
   "settings.import": "الاستيراد من متصفح آخر",
   "settings.importNote":
     "الإشارات المرجعية والسجل وكلمات المرور والبحث من الملفات التي يصدّرها متصفحك القديم.",

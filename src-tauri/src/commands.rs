@@ -46,6 +46,7 @@ use crate::library::{
     Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput, Folder, Library, Mode,
     SearchEngine, SitePermissionKind, StartPage, Theme,
 };
+use crate::reader_mode;
 use crate::recipes::{
     OptionValue, Recipe, Recipes,
     bundled::{self, SearchHit},
@@ -805,6 +806,14 @@ fn run_find(
 ) -> Result<find_in_page::FindResult> {
     let script = find_in_page::script(operation, query)?;
     Ok(find_in_page::parse_result(&LivePage(app).evaluate(script)?))
+}
+
+/// Extracts a likely article locally for the optional Reader view. The fixed script is read-only;
+/// its page-derived result is validated as untrusted data before the shell receives it.
+#[tauri::command]
+pub async fn reader_extract(app: AppHandle) -> Result<Option<reader_mode::Article>> {
+    let result = LivePage(&app).evaluate(reader_mode::SCRIPT.to_owned())?;
+    Ok(reader_mode::parse_result(&result))
 }
 
 /// Asks a site for its desktop page, or stops. `site` is a registrable domain. Pages already open

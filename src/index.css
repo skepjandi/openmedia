@@ -774,3 +774,48 @@ svg {
 :root[data-calm] .carry-tile[data-carry="charging"] .fab-ring circle {
   animation-duration: 230ms !important;
 }
+
+/* Content reconstructed for Reader mode: source-site styles and attributes never enter the shell. */
+.reader-content :where(p, ul, ol, blockquote, figure, pre, table) {
+  margin-block: 1em;
+}
+
+.reader-content :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.35em 0.55em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.reader-content :where(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.reader-content ul {
+  list-style: disc;
+}
+
+.reader-content ol {
+  list-style: decimal;
+}
+
+.reader-content blockquote {
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 1em;
+  opacity: 0.8;
+}
+
+.reader-content pre {
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.reader-content a {
+  text-decoration: underline;
+}
+
+.reader-content,
+.reader-content * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}

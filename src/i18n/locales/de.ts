@@ -58,6 +58,10 @@ export const de: Messages = {
   "pageTools.fillReason": "Gespeicherte Anmeldung ausfüllen",
   "pageTools.fillChoose": "Anmeldung auswählen",
   "pageTools.fillNothing": "Auf dieser Seite wurden keine Anmeldefelder gefunden",
+  "pageTools.reader": "Lesemodus",
+  "reader.return": "Zurück zur Seite",
+  "reader.textSize": "Textgröße",
+  "reader.theme": "Lesemodus-Design",
   "settings.import": "Aus anderem Browser importieren",
   "settings.importNote":
     "Lesezeichen, Verlauf, Passwörter und Suche aus den Dateien, die dein alter Browser exportiert.",

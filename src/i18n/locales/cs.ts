@@ -71,6 +71,10 @@ export const cs: Messages = {
   "pageTools.fillReason": "Vyplnit uložené přihlášení",
   "pageTools.fillChoose": "Vyberte přihlášení",
   "pageTools.fillNothing": "Na této stránce nebyla nalezena žádná pole pro přihlášení",
+  "pageTools.reader": "Čtečka",
+  "reader.return": "Zpět na stránku",
+  "reader.textSize": "Velikost textu",
+  "reader.theme": "Vzhled čtečky",
   "settings.import": "Import z jiného prohlížeče",
   "settings.importNote":
     "Záložky, historie, hesla a vyhledávání ze souborů, které váš starý prohlížeč exportuje.",

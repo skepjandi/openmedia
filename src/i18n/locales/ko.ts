@@ -70,6 +70,10 @@ export const ko: Messages = {
   "pageTools.fillReason": "저장된 로그인 정보 입력",
   "pageTools.fillChoose": "로그인 정보 선택",
   "pageTools.fillNothing": "이 페이지에서 로그인 입력란을 찾지 못했습니다",
+  "pageTools.reader": "리더",
+  "reader.return": "페이지로 돌아가기",
+  "reader.textSize": "텍스트 크기",
+  "reader.theme": "리더 테마",
   "settings.import": "다른 브라우저에서 가져오기",
   "settings.importNote":
     "이전 브라우저가 내보낸 파일에서 북마크, 기록, 비밀번호, 검색 설정을 가져옵니다.",

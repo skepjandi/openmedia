@@ -71,6 +71,10 @@ export const pt: Messages = {
   "pageTools.fillReason": "Preencher um login salvo",
   "pageTools.fillChoose": "Escolha um login",
   "pageTools.fillNothing": "Nenhum campo de login encontrado nesta página",
+  "pageTools.reader": "Leitura",
+  "reader.return": "Voltar à página",
+  "reader.textSize": "Tamanho do texto",
+  "reader.theme": "Tema de leitura",
   "settings.import": "Importar de outro navegador",
   "settings.importNote":
     "Favoritos, histórico, senhas e pesquisa a partir dos arquivos que seu navegador antigo exporta.",

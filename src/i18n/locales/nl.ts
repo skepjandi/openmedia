@@ -70,6 +70,10 @@ export const nl: Messages = {
   "pageTools.fillReason": "Een opgeslagen login invullen",
   "pageTools.fillChoose": "Kies een login",
   "pageTools.fillNothing": "Geen inlogvelden gevonden op deze pagina",
+  "pageTools.reader": "Leesmodus",
+  "reader.return": "Terug naar pagina",
+  "reader.textSize": "Tekstgrootte",
+  "reader.theme": "Thema leesmodus",
   "settings.import": "Importeren uit een andere browser",
   "settings.importNote":
     "Bladwijzers, geschiedenis, wachtwoorden en zoekmachine uit de bestanden die je oude browser exporteert.",
