@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(shell): stop the splash's theme rules from painting over the page
+
+**Area:** `fix(shell)`
+
+**Change:** The splash styles in `index.html` gave `html` and `body` a themed opaque background (`html[data-theme] body`). That outranks the shell's `transparent`, so the shell sat opaque over the native page and no page ever showed, even though it had loaded and painted. Only `#splash` takes the themed colour now, and `src/app/indexHtml.test.ts` fails if a rule paints `html` or `body` with more than a plain element selector. Regression from #531; issue #534.
+
 ### fix(shell): bound the wait for a page that draws nothing
 
 **Area:** `fix(shell)`
