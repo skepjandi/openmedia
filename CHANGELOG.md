@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(startup): a favorite with an odd id no longer aborts the app at launch
+
+**Area:** `fix(startup)`
+
+**Change:** `library.json` read every favorite's `id` as a UUID, so one hand-edited, imported or damaged favorite (`"id": "f1"`) made the whole file unreadable, setup returned the error and the app aborted on every launch with no way to recover. Favorites (and the incognito set) are now read entry by entry: an id that is not a UUID gets a new one, an entry that still cannot be read is dropped, and the repaired file is saved. Issue #554.
+
 ### fix(siteview): a favorite that fails to warm up no longer puts a message over the page in front
 
 **Area:** `fix(siteview)`
