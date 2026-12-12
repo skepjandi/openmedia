@@ -49,6 +49,12 @@ The profile in use cannot be deleted. `profile_delete` removes the profile from 
 | Android | `ProfileStore.deleteProfile` (refused while a view uses it) |
 | Windows, Linux | deletes `profiles/<id>` in the app data folder |
 
+## Forgetting site data
+
+**Settings → Data and help → Forget** erases the active profile's history and site data after closing its open sessions. The keep-list stores registrable domains in that profile's `library.json`; matching cookie and storage records survive. The optional *Forget on exit* setting performs the same cleanup at the next app launch, before the start page opens, so it also applies after the OS kills the app. These settings and the cleanup command are profile-scoped; other profiles are not touched.
+
+On iOS, WebKit enumerates the profile's website-data records and removes the non-kept ones. On Android, WebStorage enumerates origins, while `CookieManager` only returns cookies for a requested URL; the app expires cookies for known hosts from profile history, favorites, saved site icons and open sessions. Therefore cookies for a host Android has never recorded cannot be enumerated and may remain. Desktop does not expose this action.
+
 ## Icons
 
 A profile, like a folder, may carry one of the drawn icons in `src/shared/glyphs.tsx`. Rust stores only the name and accepts any lowercase name (`library::is_icon_name`); the shell draws the ones it knows and treats anything else as no icon. Without an icon a profile shows the first letter of its name. Folder icons used to be emoji: a library saved with one is rewritten on load to the drawn icon that took its place (`EMOJI_ICONS` in `library.rs`), and an emoji with no counterpart is dropped, so the folder shows what is in it.

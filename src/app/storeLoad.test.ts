@@ -19,6 +19,8 @@ const startup = {
   history: [],
   lastUrl: "https://m.youtube.com/watch?v=example",
   lastBack: [],
+  forgetKeepSites: [],
+  forgetOnExit: false,
   onboarded: true,
   theme: "system",
   adBlock: false,
@@ -99,5 +101,27 @@ describe("app startup", () => {
 
     expect(useApp.getState().state?.reloadButton).toBe(true);
     expect(invoke).toHaveBeenCalledWith("set_reload_button", { enabled: true });
+  });
+  it("forgets the active profile's local state after Rust clears its site data", async () => {
+    useApp.setState({
+      state: {
+        ...startup,
+        history: ["https://example.com/"],
+        lastUrl: "https://example.com/",
+      },
+      sessions: [newSession("active", "typed", "https://example.com/", Date.now())],
+      activeId: "active",
+      blankTab: false,
+    });
+
+    await useApp.getState().forgetProfileData();
+
+    expect(invoke).toHaveBeenCalledWith("forget_profile_data", undefined);
+    expect(useApp.getState()).toMatchObject({
+      sessions: [],
+      activeId: null,
+      blankTab: true,
+      state: { history: [], lastUrl: null, lastBack: [] },
+    });
   });
 });

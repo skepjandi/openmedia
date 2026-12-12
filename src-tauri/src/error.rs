@@ -38,6 +38,8 @@ pub enum Error {
         "search engines need a name, a short nickname, and one HTTPS URL template containing %s"
     )]
     InvalidSearchEngine,
+    #[error("a keep-list entry must be a registrable site")]
+    InvalidForgetSite,
     #[error("search text must be at most {0} characters on one line")]
     Find(usize),
     #[error("{0}")]
