@@ -10,8 +10,6 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-use crate::ZoomAction;
-
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
@@ -111,35 +109,9 @@ impl Track {
     }
 }
 
-const ZOOM_STEP: f64 = 1.1;
-const MIN_ZOOM: f64 = 0.3;
-const MAX_ZOOM: f64 = 5.0;
-
-/// The page size after `action`, given the size now.
-pub fn zoomed(current: f64, action: ZoomAction) -> f64 {
-    match action {
-        ZoomAction::In => (current * ZOOM_STEP).min(MAX_ZOOM),
-        ZoomAction::Out => (current / ZOOM_STEP).max(MIN_ZOOM),
-        ZoomAction::Reset => 1.0,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn zooming_in_and_out_steps_and_stays_in_range() {
-        assert!((zoomed(1.0, ZoomAction::In) - 1.1).abs() < 1e-9);
-        assert!((zoomed(1.1, ZoomAction::Out) - 1.0).abs() < 1e-9);
-        assert_eq!(zoomed(MAX_ZOOM, ZoomAction::In), MAX_ZOOM);
-        assert_eq!(zoomed(MIN_ZOOM, ZoomAction::Out), MIN_ZOOM);
-    }
-
-    #[test]
-    fn reset_returns_to_actual_size() {
-        assert_eq!(zoomed(2.3, ZoomAction::Reset), 1.0);
-    }
 
     #[test]
     fn the_track_keeps_a_title_and_drops_an_empty_one() {

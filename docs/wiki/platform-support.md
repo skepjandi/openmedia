@@ -41,6 +41,12 @@ plugin therefore continues to deny camera, microphone and location requests.
 
 iOS and Android first. macOS followed (same engine as iOS, fastest desktop path); Windows and Linux came with 1.0.4 as free builds; Linux WebKitGTK is the most likely to need per-site workarounds.
 
+## Per-site page zoom
+
+Page zoom is stored in each profile's `library.json` as `pageZooms`, keyed by registrable domain; 100% is the default, and values range from 50% to 300% in 10% steps. `open_session` supplies the stored value to the site-view plugin for every new session. Page Tools updates the active page and the profile's saved value; desktop zoom shortcuts use the same update path. iOS applies it with `WKWebView.pageZoom`, Android with `WebSettings.textZoom`, and desktop with the child web view's zoom factor. The mobile bridge exposes only the shell's `setPageZoom` plugin command.
+
+Device behavior has not yet been verified for this feature.
+
 ## Verified results
 
 Runs on the iPhone 17 Pro Max simulator (iOS 26.5). The first used a throwaway spike (not kept); later ones drove the real app's components, partly against a local fixture page over `http://localhost`. Not verified: a real device, a real finger for the earlier rows (those gestures were synthetic pointer events), rotation, any login, and anything on Android or desktop. See the gesture table below for what `idb` touches covered.

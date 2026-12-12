@@ -44,6 +44,7 @@ const startup = {
   videoControls: VIDEO_CONTROLS_DEFAULT,
   videoSites: {},
   darkMode: DARK_MODE_DEFAULT,
+  pageZooms: {},
   darkSites: {},
   bookmarks: { items: [], folders: [] },
   startPage: "lastPage",

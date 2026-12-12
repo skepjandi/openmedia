@@ -11,6 +11,7 @@ use tauri_plugin_siteview::{
     SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
     ShareRequest, SitePermission, SiteviewExt,
+    site::site_of_host,
     validate::{parse_session_id, parse_web_url},
 };
 use url::Url;
@@ -374,6 +375,7 @@ pub(crate) async fn open_session(
     let recipes = app.state::<Recipes>();
     parse_session_id(&session)?;
     let page = parse_web_url(&url)?;
+    let page_zoom = library.page_zoom(&site_of_host(page.host_str().unwrap_or_default()))?;
     let element_hiding = !recipes.skips_element_hiding(&page);
     let url = recipes.entry_for(&page).map_or(url, String::from);
     let ad_block = app.state::<AdBlock>();
@@ -433,6 +435,7 @@ pub(crate) async fn open_session(
         element_hiding,
         background,
         site_permissions,
+        page_zoom,
     })?;
     let blocking_failure = (!blocking_failures.is_empty()).then(|| blocking_failures.join("; "));
     Ok(blocking_failure)

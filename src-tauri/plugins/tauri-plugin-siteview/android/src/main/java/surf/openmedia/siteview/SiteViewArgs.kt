@@ -42,6 +42,7 @@ class OpenArgs {
     var contentRuleLists: List<RuleListArgs>? = null
     var elementHiding: Boolean = true
     var background: Boolean = false
+    var pageZoom: Int = 100
     var onEvent: Channel? = null
     var sitePermissions: List<SitePermissionArgs> = emptyList()
 }
@@ -116,6 +117,11 @@ class SetContentRuleListsArgs {
     var enabled: Boolean = false
     var lists: List<RuleListArgs> = emptyList()
     var variants: List<RuleListArgs> = emptyList()
+}
+
+@InvokeArg
+class SetPageZoomArgs {
+    var percent: Int = 100
 }
 
 @InvokeArg

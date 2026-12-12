@@ -405,6 +405,8 @@ pub struct AppState {
     /// What the user chose for one site's video controls, by registrable domain.
     pub video_sites: BTreeMap<String, SiteVideo>,
     pub dark_mode: DarkMode,
+    /// What the user chose for each site's page size, as a percentage.
+    pub page_zooms: BTreeMap<String, u16>,
     /// What the user chose for one site's dark mode, by registrable domain.
     pub dark_sites: BTreeMap<String, SiteDark>,
     /// The pages saved to remember, and their folders.
@@ -548,6 +550,9 @@ struct LibraryData {
     /// Dark mode for pages; off until switched on.
     #[serde(default)]
     dark_mode: DarkMode,
+    /// Per-site page zoom percentages, by registrable domain.
+    #[serde(default)]
+    page_zooms: BTreeMap<String, u16>,
     /// Per-site dark mode choices by registrable domain; a site without an entry follows
     /// `dark_mode`.
     #[serde(default)]
@@ -685,6 +690,7 @@ impl Library {
             video_controls: data.video_controls,
             video_sites: data.video_sites.clone(),
             dark_mode: data.dark_mode.clone(),
+            page_zooms: data.page_zooms.clone(),
             dark_sites: data.dark_sites.clone(),
             bookmarks: bookmarks_of(&data),
             start_page: data.start_page,
@@ -1325,6 +1331,32 @@ impl Library {
         self.save(&data)
     }
 
+    /// Stores a per-site page zoom percentage; values are bounded to keep pages usable.
+    pub fn set_page_zoom(&self, site: &str, percent: u16) -> Result<()> {
+        let site = site_of_host(&checked_site(site)?);
+        if !(50..=300).contains(&percent) || !percent.is_multiple_of(10) {
+            return Err(Error::InvalidPageZoom);
+        }
+        let mut data = self.lock()?;
+        if percent == 100 {
+            data.page_zooms.remove(&site);
+        } else {
+            data.page_zooms.insert(site, percent);
+        }
+        self.save(&data)
+    }
+
+    pub fn page_zoom(&self, site: &str) -> Result<u16> {
+        let site = site_of_host(&checked_site(site)?);
+        Ok(self
+            .lock()?
+            .page_zooms
+            .get(&site)
+            .copied()
+            .filter(|percent| (50..=300).contains(percent) && percent.is_multiple_of(10))
+            .unwrap_or(100))
+    }
+
     pub fn set_ai_preview(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.ai_preview = enabled;
@@ -1801,6 +1833,7 @@ fn default_data() -> LibraryData {
         video_controls: VideoControls::default(),
         video_sites: BTreeMap::new(),
         dark_mode: DarkMode::default(),
+        page_zooms: BTreeMap::new(),
         dark_sites: BTreeMap::new(),
         bookmarks: Vec::new(),
         bookmark_folders: Vec::new(),
@@ -3064,6 +3097,19 @@ mod tests {
             .set_site_dark("youtube.com", SiteDark::default())
             .unwrap();
         assert!(reload(&dir).dark_sites().unwrap().is_empty());
+    }
+    #[test]
+    fn page_zoom_is_saved_per_site_and_survives_reload() {
+        let (dir, library) = library();
+        assert_eq!(library.page_zoom("example.com").unwrap(), 100);
+        library.set_page_zoom("example.com", 130).unwrap();
+        assert_eq!(reload(&dir).page_zoom("example.com").unwrap(), 130);
+        assert_eq!(reload(&dir).page_zoom("www.example.com").unwrap(), 130);
+        assert_eq!(library.page_zoom("another.example").unwrap(), 100);
+        library.set_page_zoom("example.com", 100).unwrap();
+        assert_eq!(reload(&dir).page_zoom("example.com").unwrap(), 100);
+        assert!(library.set_page_zoom("example.com", 145).is_err());
+        assert!(library.set_page_zoom("https://example.com", 150).is_err());
     }
 
     #[test]

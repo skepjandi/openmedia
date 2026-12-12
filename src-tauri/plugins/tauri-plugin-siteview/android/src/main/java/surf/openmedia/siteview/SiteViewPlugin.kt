@@ -414,6 +414,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             return
         }
         configure(view)
+        view.settings.textZoom = args.pageZoom
         val frame = SwipeRefreshLayout(activity)
         frame.setColorSchemeColors(REFRESH_COLOR)
         frame.setOnRefreshListener { view.reload() }
@@ -734,6 +735,19 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 }
                 invoke.resolve()
             }
+        }
+    }
+
+    @Command
+    fun setPageZoom(invoke: Invoke) {
+        val args = invoke.parseArgs(SetPageZoomArgs::class.java)
+        if (args.percent !in 50..300 || args.percent % 10 != 0) {
+            invoke.reject("page zoom must be from 50% to 300% in 10% steps")
+            return
+        }
+        activity.runOnUiThread {
+            sessions[activeId]?.view?.settings?.textZoom = args.percent
+            invoke.resolve()
         }
     }
 

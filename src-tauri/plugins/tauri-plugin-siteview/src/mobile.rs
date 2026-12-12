@@ -347,6 +347,12 @@ impl<R: Runtime> Siteview<R> {
         Ok(response.data_url)
     }
 
+    pub fn set_page_zoom(&self, request: SetPageZoomRequest) -> Result<()> {
+        self.run(
+            "setPageZoom",
+            serde_json::json!({ "percent": request.percent }),
+        )
+    }
     pub fn set_document_start_script(&self, request: SetDocumentStartScriptRequest) -> Result<()> {
         self.run(
             "setDocumentStartScript",

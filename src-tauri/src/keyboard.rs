@@ -7,10 +7,11 @@
 //! of the user's.
 
 use serde::Deserialize;
-use tauri::AppHandle;
-use tauri_plugin_siteview::{EvaluateRequest, SiteviewExt, ZoomAction};
+use tauri::{AppHandle, State};
+use tauri_plugin_siteview::{EvaluateRequest, SetPageZoomRequest, SiteviewExt};
 
 use crate::error::{Error, Result};
+use crate::library::Library;
 
 const SCROLL_SCRIPT: &str = include_str!("page_scroll.js");
 
@@ -105,20 +106,22 @@ pub async fn page_scroll(app: AppHandle, scroll: Scroll) -> Result<()> {
     Ok(())
 }
 
-/// Zooms the page in front.
+/// Saves and applies a page's stored zoom.
 #[tauri::command]
-pub async fn page_zoom(app: AppHandle, zoom: ZoomAction) -> Result<()> {
-    #[cfg(desktop)]
-    {
-        app.siteview()
-            .zoom(tauri_plugin_siteview::ZoomRequest { action: zoom })?;
-        Ok(())
-    }
-    #[cfg(not(desktop))]
-    {
-        let _ = (app, zoom);
-        Err(crate::error::Error::NotDesktop)
-    }
+pub async fn set_page_zoom(
+    app: AppHandle,
+    library: State<'_, Library>,
+    site: String,
+    percent: u16,
+) -> Result<()> {
+    set_page_zoom_value(&app, &library, &site, percent)
+}
+
+fn set_page_zoom_value(app: &AppHandle, library: &Library, site: &str, percent: u16) -> Result<()> {
+    library.set_page_zoom(site, percent)?;
+    app.siteview()
+        .set_page_zoom(SetPageZoomRequest { percent })?;
+    Ok(())
 }
 
 /// Gives the keyboard to the page in front, or to the shell so its shortcuts see every key.

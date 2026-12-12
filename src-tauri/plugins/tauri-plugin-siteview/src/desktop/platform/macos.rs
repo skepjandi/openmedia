@@ -20,8 +20,8 @@ use tauri::{AppHandle, Runtime, Webview, webview::WebviewBuilder};
 use url::Url;
 use uuid::Uuid;
 
-use super::{Clearance, PageSnapshot, Track, zoomed};
-use crate::{ContentRuleList, Error, Rect, Result, ZoomAction};
+use super::{Clearance, PageSnapshot, Track};
+use crate::{ContentRuleList, Error, Rect, Result};
 
 pub mod notify;
 mod shell;
@@ -284,14 +284,10 @@ pub fn set_media_suspended<R: Runtime>(webview: &Webview<R>, suspended: bool) ->
     })
 }
 
-/// Changes the page size, as Cmd + / Cmd - / Cmd 0 do in a browser. A reset also drops a pinch.
-pub fn zoom<R: Runtime>(webview: &Webview<R>, action: ZoomAction) -> Result<()> {
-    // SAFETY: property reads and writes on the main thread.
+pub fn set_zoom<R: Runtime>(webview: &Webview<R>, zoom: f64) -> Result<()> {
     with_view(webview, move |view| unsafe {
-        view.setPageZoom(zoomed(view.pageZoom(), action));
-        if action == ZoomAction::Reset {
-            view.setMagnification(1.0);
-        }
+        view.setPageZoom(zoom);
+        view.setMagnification(1.0);
     })
 }
 

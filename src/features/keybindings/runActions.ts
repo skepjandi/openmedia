@@ -7,6 +7,7 @@ import {
 } from "../../app/store";
 import { keyboard, siteView, type PageScroll } from "../../shared/ipc";
 import type { Theme } from "../../shared/ipc";
+import { siteOf } from "../../shared/site";
 import { runBackHandler } from "../back/backStack";
 import { useFind } from "../find/findStore";
 import { hiddenTabIds } from "../tabs/tabs";
@@ -104,6 +105,24 @@ const copyAddress: Runner = async () => {
   if (url) await navigator.clipboard.writeText(url);
 };
 
+function zoomPage(direction: -1 | 0 | 1): Runner {
+  return async (count) => {
+    const page = selectPage(app());
+    const site = page?.url ? siteOf(page.url) : null;
+    if (!site) return;
+    for (let step = 0; step < count; step++) {
+      const current = app().state?.pageZooms[site] ?? 100;
+      const percent =
+        direction === 0
+          ? 100
+          : direction > 0
+            ? Math.min(300, current + 10)
+            : Math.max(50, current - 10);
+      await app().setPageZoom(site, percent);
+    }
+  };
+}
+
 const RUNNERS: Readonly<Record<string, Runner>> = {
   "nav.back": (count) => repeat(count, () => app().goBack()),
   "nav.forward": (count) => repeat(count, () => siteView.goForward()),
@@ -145,9 +164,9 @@ const RUNNERS: Readonly<Record<string, Runner>> = {
   "page.find": () => useFind.getState().openBar(),
   "page.findNext": (count) => repeat(count, () => useFind.getState().step(true)),
   "page.findPrev": (count) => repeat(count, () => useFind.getState().step(false)),
-  "page.zoomIn": (count) => repeat(count, () => keyboard.zoom("in")),
-  "page.zoomOut": (count) => repeat(count, () => keyboard.zoom("out")),
-  "page.zoomReset": () => keyboard.zoom("reset"),
+  "page.zoomIn": zoomPage(1),
+  "page.zoomOut": zoomPage(-1),
+  "page.zoomReset": zoomPage(0),
   "page.copyUrl": copyAddress,
   "page.focus": focusPage,
   "page.focusShell": () => keyboard.focus("shell"),
