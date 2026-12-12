@@ -381,7 +381,6 @@ export const en = {
     "The command bar and the fan bend a picture of the page behind them. Turn it off for a plain look and a little less work.",
   "httpConsent.remember": "Remember allowing HTTP on {host} for two weeks?",
   "httpConsent.warning": "{host} uses an unencrypted HTTP connection. Continue?",
-  "httpConsent.remember": "Remember allowing HTTP on {host} for two weeks?",
   "web.popupBlocked":
     "Blocked a pop-up or redirect to {host}. If a sign-in or payment failed, turn off Block pop-ups and redirects in Settings.",
   "settings.backButton": "Floating back button",

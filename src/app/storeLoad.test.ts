@@ -23,6 +23,7 @@ const startup = {
   theme: "system",
   adBlock: false,
   blockPopups: true,
+  askBeforeHttp: false,
   preloadFavorites: true,
   glassPageBackdrop: true,
   bottomMargin: 0,

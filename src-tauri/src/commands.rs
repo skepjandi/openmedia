@@ -550,7 +550,7 @@ pub fn set_ask_before_http(
     enabled: bool,
 ) -> Result<()> {
     library.set_ask_before_http(enabled)?;
-    app.siteview().set_http_warnings(enabled)
+    Ok(app.siteview().set_http_warnings(enabled)?)
 }
 
 /// Whether the active profile needs to ask before this HTTP navigation.
@@ -582,17 +582,19 @@ pub fn allow_http_request(
         )
         .into());
     }
-    if remember && incognito.mode() == Mode::Normal && library.ask_before_http()? {
-        if let Some(host) = url.host_str() {
-            if crate::library::http_host_needs_warning(host) {
-                library.remember_http_host(host, unix_time_seconds())?;
-            }
-        }
+    if remember
+        && incognito.mode() == Mode::Normal
+        && library.ask_before_http()?
+        && let Some(host) = url.host_str()
+        && crate::library::http_host_needs_warning(host)
+    {
+        library.remember_http_host(host, unix_time_seconds())?;
     }
     app.siteview().allow_http(AllowHttpRequest {
         session,
         url: url.to_string(),
-    })
+    })?;
+    Ok(())
 }
 
 fn unix_time_seconds() -> u64 {
