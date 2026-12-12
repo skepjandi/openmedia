@@ -11,7 +11,7 @@ use tauri_plugin_siteview::{
     SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
     ShareRequest, SitePermission, SiteviewExt,
-    ShareRequest, SiteviewExt, site::site_of_host,
+    site::site_of_host,
     validate::{parse_session_id, parse_web_url},
 };
 use url::Url;

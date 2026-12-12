@@ -506,7 +506,13 @@ struct ErrorEvent: Encodable {
   let type = "error"
   let message: String
   let session: String?
-  let reason: String? = nil
+  let reason: String?
+
+  init(message: String, session: String?, reason: String? = nil) {
+    self.message = message
+    self.session = session
+    self.reason = reason
+  }
 }
 
 struct BridgeEvent: Encodable {
