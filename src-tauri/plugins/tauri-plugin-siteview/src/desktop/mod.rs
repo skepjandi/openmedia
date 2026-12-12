@@ -1490,6 +1490,7 @@ impl<R: Runtime> Siteview<R> {
             bounds,
         };
         let webview = inner.build_webview(&window, view)?;
+        platform::set_zoom(&webview, f64::from(request.page_zoom) / 100.0)?;
         {
             let mut state = inner.state();
             state.sessions.insert(
@@ -1617,9 +1618,12 @@ impl<R: Runtime> Siteview<R> {
         platform::go_forward(&self.inner.active_webview()?)
     }
 
-    /// Zooms the page now showing. Rust-only: raised by the app's View menu.
-    pub fn zoom(&self, request: ZoomRequest) -> Result<()> {
-        platform::zoom(&self.inner.active_webview()?, request.action)
+    /// Applies the stored page zoom to the active web view.
+    pub fn set_page_zoom(&self, request: SetPageZoomRequest) -> Result<()> {
+        platform::set_zoom(
+            &self.inner.active_webview()?,
+            f64::from(request.percent) / 100.0,
+        )
     }
 
     /// Gives the keyboard to the shell, whose shortcuts then see every key, or back to the page

@@ -359,6 +359,7 @@ class OpenArgs: Decodable {
   let elementHiding: Bool?
   let background: Bool
   let sitePermissions: [SitePermissionArgs]?
+  let pageZoom: Int
   let onEvent: Channel
 }
 
@@ -414,6 +415,10 @@ class SetContentRuleListsArgs: Decodable {
   let lists: [RuleListArgs]
   /// The lists without element-hiding rules, for the sessions opened with `elementHiding: false`.
   let variants: [RuleListArgs]?
+}
+
+class SetPageZoomArgs: Decodable {
+  let percent: Int
 }
 
 class SetDocumentStartScriptArgs: Decodable {
@@ -911,6 +916,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         adBlockScriptlet: args.adBlockScriptlet,
         adBlockEnabled: args.adBlockEnabled,
         ruleLists: cached)
+      view.pageZoom = CGFloat(args.pageZoom) / 100
 
       if args.background { view.isHidden = true }
       let session = Session(
@@ -1175,6 +1181,22 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         }
       }
       if let failure = failure ?? variantFailure { self.send(ErrorEvent(message: failure, session: nil)) }
+      invoke.resolve()
+    }
+  }
+
+  @objc public func setPageZoom(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(SetPageZoomArgs.self)
+    guard (50...300).contains(args.percent), args.percent.isMultiple(of: 10) else {
+      invoke.reject("page zoom must be from 50% to 300% in 10% steps")
+      return
+    }
+    Task { @MainActor in
+      guard let session = self.activeId.flatMap({ self.sessions[$0] }) else {
+        invoke.resolve()
+        return
+      }
+      session.view.pageZoom = CGFloat(args.percent) / 100
       invoke.resolve()
     }
   }

@@ -18,6 +18,7 @@ import { sanitizeArticleHtml } from "./readerArticle";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
+const NO_PAGE_ZOOMS: Record<string, number> = {};
 
 const tool =
   "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs text-paper/80 hover:bg-paper/[0.06] active:bg-paper/[0.08] disabled:opacity-30";
@@ -175,6 +176,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const isDesktopApp = useApp((s) => s.desktop);
   const desktopSites = useApp((s) => s.state?.desktopSites ?? NO_SITES);
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
+  const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
+  const setPageZoom = useApp((s) => s.setPageZoom);
   const openFind = useFind((s) => s.openBar);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -193,6 +196,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const reading = readingUrl !== null && readingUrl === url;
   const site = web ? siteOf(url) : null;
   const desktopOn = site !== null && desktopSites.includes(site);
+  const pageZoom = site ? (pageZooms[site] ?? 100) : 100;
   const fail = (error: unknown) => setNotice(describeError(error, t));
 
   useEffect(() => {
@@ -349,6 +353,37 @@ export function PageTools({ onDone }: { onDone: () => void }) {
         </button>
       </div>
       <SitePermissions />
+
+      <div className="mt-1 flex items-center gap-2 px-3 py-1">
+        <span className="me-auto text-xs text-paper/60">{t("pageTools.zoom")}</span>
+        <button
+          type="button"
+          aria-label={t("pageTools.zoomOut")}
+          disabled={!site || pageZoom <= 50}
+          className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
+          onClick={() => site && void setPageZoom(site, pageZoom - 10)}
+        >
+          A−
+        </button>
+        <button
+          type="button"
+          aria-label={t("pageTools.zoomReset")}
+          disabled={!site || pageZoom === 100}
+          className="min-w-12 rounded-lg px-2 py-1.5 text-xs text-paper/70 active:bg-paper/[0.08] disabled:opacity-30"
+          onClick={() => site && void setPageZoom(site, 100)}
+        >
+          {pageZoom}%
+        </button>
+        <button
+          type="button"
+          aria-label={t("pageTools.zoomIn")}
+          disabled={!site || pageZoom >= 300}
+          className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
+          onClick={() => site && void setPageZoom(site, pageZoom + 10)}
+        >
+          A+
+        </button>
+      </div>
       {choices && (
         <div role="group" aria-label={t("pageTools.fillChoose")} className="mt-1 flex flex-col">
           {choices.map((login) => (

@@ -11,8 +11,8 @@ use tauri::{AppHandle, Runtime, Webview, webview::WebviewBuilder};
 use url::Url;
 use uuid::Uuid;
 
-use super::{PageSnapshot, Track, history, zoomed};
-use crate::{ContentRuleList, Error, Rect, Result, ZoomAction};
+use super::{PageSnapshot, Track, history};
+use crate::{ContentRuleList, Error, Rect, Result};
 
 /// The system web view can erase a whole profile, not one site, so nothing is erased here.
 pub fn clear_site_data<R: Runtime>(_webview: &Webview<R>, _site: &str) -> Result<()> {
@@ -74,13 +74,12 @@ pub fn snapshot<R: Runtime>(webview: &Webview<R>, track: &Track) -> Result<PageS
 
 static ZOOMS: Mutex<Option<HashMap<String, f64>>> = Mutex::new(None);
 
-/// Changes the page size, as Ctrl + / Ctrl - / Ctrl 0 do in a browser.
-pub fn zoom<R: Runtime>(webview: &Webview<R>, action: ZoomAction) -> Result<()> {
+pub fn set_zoom<R: Runtime>(webview: &Webview<R>, zoom: f64) -> Result<()> {
+    webview.set_zoom(zoom)?;
     let mut zooms = ZOOMS.lock().unwrap_or_else(PoisonError::into_inner);
-    let sizes = zooms.get_or_insert_with(HashMap::new);
-    let next = zoomed(sizes.get(webview.label()).copied().unwrap_or(1.0), action);
-    webview.set_zoom(next)?;
-    sizes.insert(webview.label().to_owned(), next);
+    zooms
+        .get_or_insert_with(HashMap::new)
+        .insert(webview.label().to_owned(), zoom);
     Ok(())
 }
 

@@ -151,7 +151,7 @@ pub fn run() {
             downloads::downloads_sniff,
             downloads::downloads_thumbnail,
             keyboard::page_scroll,
-            keyboard::page_zoom,
+            keyboard::set_page_zoom,
             keyboard::focus_keyboard,
             keyboard::set_menu_shortcuts,
             commands::get_state,

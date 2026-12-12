@@ -13,6 +13,11 @@ All notable changes to OpenMedia are documented here.
 **Change:** Page Tools offers Reader only when local semantic extraction finds an article. The
 shell sanitizes extracted markup, reuses accessibility fonts and tint, and leaves the source page
 unchanged with one-tap return. Issue #525.
+### feat(page-tools): add per-site page zoom controls
+
+**Area:** `feat(page-tools)`
+
+**Change:** Page Tools now adjusts page zoom in 10% steps from 50% to 300%, and resets to 100%. The setting is saved per registrable domain in each profile and is applied to new sessions; desktop keyboard shortcuts update the same saved value. Issue #522.
 
 ### feat(siteview): show typed navigation failures and allow stopping a load
 

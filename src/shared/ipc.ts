@@ -250,7 +250,9 @@ export interface AppState {
   /** Per-site video controls choices by registrable domain. */
   videoSites: Record<string, SiteVideo>;
   darkMode: DarkMode;
-  /** Per-site dark mode choices by registrable domain. */
+  /** Per-site page zoom percentages. */
+  pageZooms: Record<string, number>;
+  /** Per-site dark mode choices. */
   darkSites: Record<string, SiteDark>;
   bookmarks: Bookmarks;
   startPage: StartPage;
@@ -517,7 +519,6 @@ export interface MenuShortcut {
 /** Desktop keyboard control: the page in front, the keyboard's owner and the menu bar's accelerators. */
 export const keyboard = {
   scroll: (scroll: PageScroll) => command("page_scroll", { scroll }),
-  zoom: (zoom: "in" | "out" | "reset") => command("page_zoom", { zoom }),
   /** Gives the keyboard to the page in front, or to the shell so its shortcuts see every key. */
   focus: (target: "page" | "shell") => command("focus_keyboard", { target }),
   setMenuShortcuts: (shortcuts: MenuShortcut[]) => command("set_menu_shortcuts", { shortcuts }),
@@ -846,6 +847,7 @@ export const library = {
   setVideoControls: (videoControls: VideoControls) =>
     command("set_video_controls", { videoControls }),
   setDarkMode: (darkMode: DarkMode) => command("set_dark_mode", { darkMode }),
+  setPageZoom: (site: string, percent: number) => command("set_page_zoom", { site, percent }),
 };
 
 export interface SectionUsage {

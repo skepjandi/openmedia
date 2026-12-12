@@ -75,10 +75,17 @@ pub struct OpenRequest {
     /// Profile decisions for camera, microphone and location permission prompts.
     #[serde(default)]
     pub site_permissions: Vec<SitePermission>,
+    /// The stored page zoom as a percentage.
+    #[serde(default = "default_page_zoom")]
+    pub page_zoom: u16,
 }
 
 fn yes() -> bool {
     true
+}
+
+fn default_page_zoom() -> u16 {
+    100
 }
 
 /// Names one open session: `activate` shows it, `close` tears it down.
@@ -276,18 +283,9 @@ pub enum ColorScheme {
     Dark,
 }
 
-/// How the page's size changes. Rust-only and desktop-only: the menu's zoom items raise it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum ZoomAction {
-    In,
-    Out,
-    Reset,
-}
-
 #[derive(Debug, Clone, Copy, Deserialize)]
-pub struct ZoomRequest {
-    pub action: ZoomAction,
+pub struct SetPageZoomRequest {
+    pub percent: u16,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -478,6 +476,7 @@ mod tests {
             .unwrap()
         };
         assert!(open("").element_hiding);
+        assert_eq!(open("").page_zoom, 100);
         assert!(!open(r#","elementHiding":false"#).element_hiding);
     }
 

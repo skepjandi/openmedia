@@ -508,6 +508,7 @@ export interface AppStore {
   /** Picks what the command bar has selected when it opens. */
   setCommandBarMode: (mode: InputMode) => Promise<void>;
   setAdBlock: (enabled: boolean) => Promise<void>;
+  setPageZoom: (site: string, percent: number) => Promise<void>;
   setBlockPopups: (enabled: boolean) => Promise<void>;
   setPreloadFavorites: (enabled: boolean) => Promise<void>;
   setGlassPageBackdrop: (enabled: boolean) => Promise<void>;
@@ -1547,6 +1548,24 @@ export const useApp = create<AppStore>((set, get) => {
             current.state && previous !== undefined
               ? { ...current.state, startPage: previous }
               : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+    setPageZoom: async (site, percent) => {
+      const previous = get().state?.pageZooms;
+      set((current) => ({
+        state: current.state && {
+          ...current.state,
+          pageZooms: { ...current.state.pageZooms, [site]: percent },
+        },
+      }));
+      try {
+        await library.setPageZoom(site, percent);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous ? { ...current.state, pageZooms: previous } : current.state,
           error: appError(error),
         }));
       }
