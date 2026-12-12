@@ -231,6 +231,10 @@ export interface AppState {
   /** The sites (registrable domains) asked for their desktop page. Off for every other site. */
   desktopSites: string[];
   backButton: boolean;
+  /** Sites retained when profile site data is forgotten. */
+  forgetKeepSites: string[];
+  /** Whether to clear this profile's site data before its next app session. */
+  forgetOnExit: boolean;
   /** The color picker on the floating button's fan. On unless the user turned it off. */
   colorPicker: boolean;
   /** The technology detector on the fan. Off unless the user turned it on. */
@@ -836,6 +840,9 @@ export const library = {
   removeHistory: (url: string) => invoke<string[]>("remove_history", { url }),
   /** Forgets the typed addresses and the remembered last page. */
   clearHistory: () => command("clear_history"),
+  forgetProfileData: () => command("forget_profile_data"),
+  setForgetKeepSites: (sites: string[]) => invoke<string[]>("set_forget_keep_sites", { sites }),
+  setForgetOnExit: (enabled: boolean) => invoke<boolean>("set_forget_on_exit", { enabled }),
   /** Saves a page among the bookmarks; returns them (unchanged while incognito). */
   setBookmark: (url: string, title: string, folder?: string) =>
     invoke<Bookmarks>("set_bookmark", { url, title, folder }),

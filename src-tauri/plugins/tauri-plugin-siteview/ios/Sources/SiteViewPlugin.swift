@@ -464,6 +464,12 @@ class RemoveProfileArgs: Decodable {
   let profile: String
 }
 
+class ForgetProfileDataArgs: Decodable {
+  let profile: String
+  let keepSites: [String]
+  let knownSites: [String]
+}
+
 class AuthenticateArgs: Decodable {
   let reason: String
 }
@@ -1437,6 +1443,29 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
             if !session.blocked { session.view.reload() }
             invoke.resolve()
           }
+        }
+      }
+    }
+  }
+
+  /// Erases site data in a profile while preserving its keep-list. Rust closes that profile's
+  /// sessions first; no webview can call this method.
+  @objc public func forgetProfileData(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(ForgetProfileDataArgs.self)
+    guard let profileId = UUID(uuidString: args.profile) else {
+      invoke.reject("invalid profile id")
+      return
+    }
+    DispatchQueue.main.async {
+      let store = WKWebsiteDataStore(forIdentifier: profileId)
+      let types = WKWebsiteDataStore.allWebsiteDataTypes()
+      store.fetchDataRecords(ofTypes: types) { records in
+        let matching = records.filter { record in
+          let host = record.displayName.drop(while: { $0 == "." }).lowercased()
+          return !args.keepSites.contains { DomainScope.contains(scope: $0, host: host) }
+        }
+        store.removeData(ofTypes: types, for: matching) {
+          invoke.resolve()
         }
       }
     }

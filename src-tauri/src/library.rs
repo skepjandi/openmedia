@@ -385,6 +385,9 @@ pub struct AppState {
     pub picture_in_picture_sites: Vec<String>,
     /// The sites whose pages are asked for as a desktop page.
     pub desktop_sites: Vec<String>,
+    /// Sites whose cookies and storage survive Forget, stored as registrable domains.
+    pub forget_keep_sites: Vec<String>,
+    pub forget_on_exit: bool,
     pub back_button: bool,
     /// Whether the floating button fans out the color picker. Off by default.
     pub color_picker: bool,
@@ -529,6 +532,12 @@ struct LibraryData {
     /// Site icons by host. They come from the sites themselves and hold nothing private.
     #[serde(default)]
     icons: BTreeMap<String, String>,
+    /// Site data that should survive a profile-wide Forget action.
+    #[serde(default)]
+    forget_keep_sites: Vec<String>,
+    /// Erase the active profile's site data when the app next starts after exit.
+    #[serde(default)]
+    forget_on_exit: bool,
     /// Addresses the user typed, newest first.
     #[serde(default)]
     history: Vec<String>,
@@ -706,6 +715,8 @@ impl Library {
             bookmarks: bookmarks_of(&data),
             start_page: data.start_page,
             command_bar_mode: data.command_bar_mode,
+            forget_keep_sites: data.forget_keep_sites.clone(),
+            forget_on_exit: data.forget_on_exit,
         })
     }
 
@@ -1013,6 +1024,36 @@ impl Library {
         data.last_back.clear();
         prune_icons(&mut data);
         self.save(&data)
+    }
+
+    pub fn set_forget_keep_sites(&self, sites: Vec<String>) -> Result<()> {
+        if sites.len() > 30 {
+            return Err(Error::InvalidForgetSite);
+        }
+        let mut kept = BTreeSet::new();
+        for site in sites {
+            let normalized = site.trim().to_ascii_lowercase();
+            let domain = tauri_plugin_siteview::site::registrable_domain(&normalized)
+                .ok_or(Error::InvalidForgetSite)?;
+            kept.insert(domain);
+        }
+        let mut data = self.lock()?;
+        data.forget_keep_sites = kept.into_iter().collect();
+        self.save(&data)
+    }
+
+    pub fn set_forget_on_exit(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.forget_on_exit = enabled;
+        self.save(&data)
+    }
+
+    pub fn forget_keep_sites(&self) -> Result<Vec<String>> {
+        Ok(self.lock()?.forget_keep_sites.clone())
+    }
+
+    pub fn forget_on_exit(&self) -> Result<bool> {
+        Ok(self.lock()?.forget_on_exit)
     }
 
     pub fn set_onboarded(&self, onboarded: bool) -> Result<()> {
@@ -1482,6 +1523,28 @@ impl Library {
             .collect())
     }
 
+    /// Hosts with locally known profile data whose cookies may need clearing on Android, where
+    /// WebView does not expose an API to enumerate cookie origins.
+    pub fn forget_known_sites(&self) -> Result<Vec<String>> {
+        let data = self.lock()?;
+        let mut sites: BTreeSet<String> =
+            data.icons.keys().map(|host| site_of_host(host)).collect();
+        for url in data
+            .history
+            .iter()
+            .chain(data.favorites.iter().map(|favorite| &favorite.url))
+            .chain(data.last_url.iter())
+            .chain(data.last_back.iter())
+        {
+            if let Ok(url) = Url::parse(url)
+                && let Some(host) = url.host_str()
+            {
+                sites.insert(site_of_host(host));
+            }
+        }
+        Ok(sites.into_iter().collect())
+    }
+
     pub fn ai_settings(&self) -> Result<AiSettings> {
         Ok(self.lock()?.ai.clone())
     }
@@ -1925,6 +1988,8 @@ fn default_data() -> LibraryData {
         incognito_favorites: None,
         incognito_folders: Vec::new(),
         site_permissions: BTreeMap::new(),
+        forget_keep_sites: Vec::new(),
+        forget_on_exit: false,
     }
 }
 
@@ -2046,6 +2111,32 @@ mod tests {
 
     fn reload(dir: &tempfile::TempDir) -> Library {
         Library::load(dir.path().join("library.json")).unwrap()
+    }
+
+    #[test]
+    fn forget_settings_are_profile_persisted_and_validate_sites() {
+        let (dir, library) = library();
+        library
+            .set_forget_keep_sites(vec!["example.com".into(), "www.example.com".into()])
+            .unwrap();
+        library.set_forget_on_exit(true).unwrap();
+
+        let loaded = reload(&dir);
+        assert_eq!(loaded.forget_keep_sites().unwrap(), vec!["example.com"]);
+        assert!(loaded.forget_on_exit().unwrap());
+        assert!(loaded.set_forget_keep_sites(vec!["com".into()]).is_err());
+    }
+
+    #[test]
+    fn forget_known_sites_include_profile_history() {
+        let (_, library) = library();
+        library
+            .add_history("https://news.example.com/article")
+            .unwrap();
+        assert_eq!(
+            library.forget_known_sites().unwrap(),
+            vec!["example.com", "google.com"]
+        );
     }
 
     fn input(name: &str, url: &str) -> FavoriteInput {

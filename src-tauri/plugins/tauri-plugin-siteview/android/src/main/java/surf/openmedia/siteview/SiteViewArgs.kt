@@ -198,3 +198,10 @@ class ClearSiteDataArgs {
 class RemoveProfileArgs {
     var profile: String = ""
 }
+
+@InvokeArg
+class ForgetProfileDataArgs {
+    var profile: String = ""
+    var keepSites: List<String> = emptyList()
+    var knownSites: List<String> = emptyList()
+}
