@@ -197,6 +197,8 @@ pub fn run() {
             commands::set_theme,
             commands::set_locale,
             commands::set_search_engine,
+            commands::set_custom_search_engines,
+            commands::set_active_custom_search_engine,
             commands::set_bookmark,
             commands::remove_bookmark,
             commands::move_bookmark,

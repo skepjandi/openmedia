@@ -38,6 +38,8 @@ const startup = {
   aiPreview: true,
   locale: "en",
   searchEngine: "google",
+  customSearchEngines: [],
+  activeCustomSearchEngine: null,
   accessibility: ACCESSIBILITY_OFF,
   videoControls: VIDEO_CONTROLS_DEFAULT,
   videoSites: {},

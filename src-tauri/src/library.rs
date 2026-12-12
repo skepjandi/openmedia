@@ -72,8 +72,92 @@ pub enum Theme {
     Dark,
 }
 
-/// The search engine the command bar uses for text that is not an address. The shell owns the
-/// search address of each one; Rust knows only its home page, for the start page.
+/// A reader-defined HTTPS search engine. The URL is validated before it is stored.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CustomSearchEngine {
+    pub name: String,
+    pub nickname: String,
+    pub url_template: String,
+}
+
+impl CustomSearchEngine {
+    pub fn validate(&self) -> Result<()> {
+        let name = self.name.trim();
+        let nickname = self.nickname.trim();
+        let template = self.url_template.trim();
+        if name.is_empty()
+            || name.chars().count() > 40
+            || nickname.is_empty()
+            || nickname.len() > 16
+            || !nickname
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-')
+            || template.matches("%s").count() != 1
+        {
+            return Err(Error::InvalidSearchEngine);
+        }
+        let parsed = url::Url::parse(&template.replace("%s", "openmedia-query"))
+            .map_err(|_| Error::InvalidSearchEngine)?;
+        if parsed.scheme() != "https"
+            || parsed.host_str().is_none()
+            || !parsed.username().is_empty()
+            || parsed.password().is_some()
+        {
+            return Err(Error::InvalidSearchEngine);
+        }
+        Ok(())
+    }
+}
+#[cfg(test)]
+mod custom_search_engine_tests {
+    use super::CustomSearchEngine;
+
+    fn engine(template: &str) -> CustomSearchEngine {
+        CustomSearchEngine {
+            name: "Example".into(),
+            nickname: "ex".into(),
+            url_template: template.into(),
+        }
+    }
+
+    #[test]
+    fn accepts_only_https_templates_with_one_query_marker() {
+        assert!(engine("https://search.example/?q=%s").validate().is_ok());
+        assert!(engine("http://search.example/?q=%s").validate().is_err());
+        assert!(engine("https://search.example/").validate().is_err());
+        assert!(
+            engine("https://search.example/?q=%s&again=%s")
+                .validate()
+                .is_err()
+        );
+        assert!(
+            engine("https://user@search.example/?q=%s")
+                .validate()
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn custom_engines_are_profile_persisted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.json");
+        let library = super::Library::load(path.clone()).unwrap();
+        let saved = engine("https://search.example/?q=%s");
+        library
+            .set_custom_search_engines(vec![saved.clone()])
+            .unwrap();
+        library
+            .set_active_custom_search_engine(Some("ex".into()))
+            .unwrap();
+        drop(library);
+        let loaded = super::Library::load(path).unwrap();
+        let state = loaded.state().unwrap();
+        assert_eq!(state.custom_search_engines, vec![saved]);
+        assert_eq!(state.active_custom_search_engine.as_deref(), Some("ex"));
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum SearchEngine {
@@ -314,6 +398,8 @@ pub struct AppState {
     pub locale: Option<String>,
     /// The engine the command bar searches with.
     pub search_engine: SearchEngine,
+    pub custom_search_engines: Vec<CustomSearchEngine>,
+    pub active_custom_search_engine: Option<String>,
     pub accessibility: Accessibility,
     pub video_controls: VideoControls,
     /// What the user chose for one site's video controls, by registrable domain.
@@ -444,6 +530,11 @@ struct LibraryData {
     /// Google until the user picks another.
     #[serde(default)]
     search_engine: SearchEngine,
+    /// Reader-defined search engines stored with this profile.
+    #[serde(default)]
+    custom_search_engines: Vec<CustomSearchEngine>,
+    #[serde(default)]
+    active_custom_search_engine: Option<String>,
     /// Epilepsy protection and the reading aids for dyslexia; all off until chosen.
     #[serde(default)]
     accessibility: Accessibility,
@@ -588,6 +679,8 @@ impl Library {
             ai_preview: data.ai_preview,
             locale: data.locale.clone(),
             search_engine: data.search_engine,
+            custom_search_engines: data.custom_search_engines.clone(),
+            active_custom_search_engine: data.active_custom_search_engine.clone(),
             accessibility: data.accessibility,
             video_controls: data.video_controls,
             video_sites: data.video_sites.clone(),
@@ -728,6 +821,55 @@ impl Library {
     pub fn set_search_engine(&self, engine: SearchEngine) -> Result<()> {
         let mut data = self.lock()?;
         data.search_engine = engine;
+        data.active_custom_search_engine = None;
+        self.save(&data)
+    }
+    pub fn set_active_custom_search_engine(&self, nickname: Option<String>) -> Result<()> {
+        let mut data = self.lock()?;
+        if let Some(nickname) = &nickname
+            && !data
+                .custom_search_engines
+                .iter()
+                .any(|engine| engine.nickname == *nickname)
+        {
+            return Err(Error::InvalidSearchEngine);
+        }
+        data.active_custom_search_engine = nickname;
+        self.save(&data)
+    }
+
+    pub fn set_custom_search_engines(&self, engines: Vec<CustomSearchEngine>) -> Result<()> {
+        if engines.len() > 12 {
+            return Err(Error::InvalidSearchEngine);
+        }
+        let mut nicknames = BTreeSet::new();
+        for engine in &engines {
+            engine.validate()?;
+            if !nicknames.insert(engine.nickname.to_lowercase()) {
+                return Err(Error::InvalidSearchEngine);
+            }
+        }
+        let mut data = self.lock()?;
+        if data
+            .active_custom_search_engine
+            .as_ref()
+            .is_some_and(|nickname| {
+                !engines
+                    .iter()
+                    .any(|engine| engine.nickname.eq_ignore_ascii_case(nickname))
+            })
+        {
+            data.active_custom_search_engine = None;
+        }
+        data.custom_search_engines = engines
+            .into_iter()
+            .map(|mut engine| {
+                engine.name = engine.name.trim().to_owned();
+                engine.nickname = engine.nickname.trim().to_ascii_lowercase();
+                engine.url_template = engine.url_template.trim().to_owned();
+                engine
+            })
+            .collect();
         self.save(&data)
     }
 
@@ -1653,6 +1795,8 @@ fn default_data() -> LibraryData {
         ai: AiSettings::default(),
         locale: None,
         search_engine: SearchEngine::Google,
+        custom_search_engines: Vec::new(),
+        active_custom_search_engine: None,
         accessibility: Accessibility::default(),
         video_controls: VideoControls::default(),
         video_sites: BTreeMap::new(),

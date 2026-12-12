@@ -34,6 +34,10 @@ pub enum Error {
     InvalidLanding,
     #[error("no such site to favorite")]
     UnknownSite,
+    #[error(
+        "search engines need a name, a short nickname, and one HTTPS URL template containing %s"
+    )]
+    InvalidSearchEngine,
     #[error("search text must be at most {0} characters on one line")]
     Find(usize),
     #[error("{0}")]

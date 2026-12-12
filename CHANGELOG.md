@@ -18,6 +18,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** iOS and Android now answer page `alert`, `confirm` and `prompt` natively and ask before camera, microphone or location access. Decisions are stored per profile and registrable domain, shown in Page Tools and revocable; Android also checks the system runtime permission. Issue #520.
 
+
+### feat(search): add per-profile custom search engines
+
+**Area:** `feat(search)`
+
+**Change:** Readers can save HTTPS search templates containing one `%s` marker and address them in the command bar with `!nickname query`. Rust validates templates before saving them in the profile library; suggestions are not fetched from search providers. Issue #526.
 ### fix(startup): a favorite with an odd id no longer aborts the app at launch
 
 **Area:** `fix(startup)`

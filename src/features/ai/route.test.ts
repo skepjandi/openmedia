@@ -103,6 +103,23 @@ describe("routeInput", () => {
       });
     });
 
+    it("routes a nickname command to its saved custom HTTPS template", () => {
+      expect(
+        routeInput(
+          "!kagi red panda",
+          context({
+            customSearchEngines: [
+              {
+                name: "Kagi",
+                nickname: "kagi",
+                urlTemplate: "https://kagi.com/search?q=%s",
+              },
+            ],
+          }),
+        ),
+      ).toEqual({ kind: "search", url: "https://kagi.com/search?q=red%20panda" });
+    });
+
     it("encodes the query so it cannot add parameters", () => {
       expect(searchUrl("a&b=c#d")).toBe("https://www.google.com/search?q=a%26b%3Dc%23d");
       expect(searchUrl("a&b=c#d", "brave")).toBe("https://search.brave.com/search?q=a%26b%3Dc%23d");
