@@ -23,7 +23,7 @@ use crate::tiles::Tiles;
 use crate::video_controls::{MAX_HEIGHT as MAX_VIDEO_HEIGHT, SiteVideo, VideoControls};
 use tauri_plugin_siteview::site::site_of_host;
 
-const FORMAT_VERSION: u32 = 4;
+const FORMAT_VERSION: u32 = 5;
 const MAX_HISTORY: usize = 100;
 const MAX_BACK: usize = 20;
 pub const MAX_FAVORITE_NAME_CHARS: usize = 20;
@@ -329,6 +329,23 @@ pub struct AppState {
     pub command_bar_mode: CommandBarMode,
 }
 
+/// A camera, microphone, or location permission a site has requested.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SitePermissionKind {
+    Camera,
+    Microphone,
+    Location,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SitePermissionGrant {
+    pub site: String,
+    pub kind: SitePermissionKind,
+    pub allowed: bool,
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct LibraryData {
@@ -387,6 +404,9 @@ struct LibraryData {
     /// layout. Off for every other site.
     #[serde(default)]
     desktop_sites: BTreeSet<String>,
+    /// Explicit per-site choices for native browser permission prompts.
+    #[serde(default)]
+    site_permissions: BTreeMap<String, BTreeMap<SitePermissionKind, bool>>,
     /// Off by default; the shell can show a floating back button over the page.
     #[serde(default)]
     back_button: bool,
@@ -1003,6 +1023,52 @@ impl Library {
         Ok(data.desktop_sites.iter().cloned().collect())
     }
 
+    /// Stores an explicit decision for a site's native permission prompt.
+    pub fn set_site_permission(
+        &self,
+        site: &str,
+        kind: SitePermissionKind,
+        allowed: bool,
+    ) -> Result<()> {
+        let site = site_of_host(&checked_site(site)?);
+        let mut data = self.lock()?;
+        data.site_permissions
+            .entry(site)
+            .or_default()
+            .insert(kind, allowed);
+        self.save(&data)
+    }
+
+    /// Removes a remembered decision; a future request asks again.
+    pub fn remove_site_permission(&self, site: &str, kind: SitePermissionKind) -> Result<()> {
+        let site = site_of_host(&checked_site(site)?);
+        let mut data = self.lock()?;
+        if let Some(permissions) = data.site_permissions.get_mut(&site) {
+            permissions.remove(&kind);
+            if permissions.is_empty() {
+                data.site_permissions.remove(&site);
+            }
+        }
+        self.save(&data)
+    }
+
+    pub fn site_permissions(&self) -> Result<Vec<SitePermissionGrant>> {
+        Ok(self
+            .lock()?
+            .site_permissions
+            .iter()
+            .flat_map(|(site, permissions)| {
+                permissions
+                    .iter()
+                    .map(|(kind, allowed)| SitePermissionGrant {
+                        site: site.clone(),
+                        kind: *kind,
+                        allowed: *allowed,
+                    })
+            })
+            .collect())
+    }
+
     pub fn set_back_button(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.back_button = enabled;
@@ -1465,7 +1531,7 @@ fn parse(text: &str) -> Result<(LibraryData, bool)> {
                 })?);
             }
         }
-        3 | FORMAT_VERSION => {}
+        3 | 4 | FORMAT_VERSION => {}
         version => return Err(Error::UnsupportedVersion(version)),
     }
     let dropped = drop_foreign_landings(&mut data.favorites)
@@ -1600,6 +1666,7 @@ fn default_data() -> LibraryData {
         incognito_site_options: OptionChoices::new(),
         incognito_favorites: None,
         incognito_folders: Vec::new(),
+        site_permissions: BTreeMap::new(),
     }
 }
 
@@ -3278,6 +3345,47 @@ mod tests {
             library.set_picture_in_picture("https://a.example/", true),
             Err(Error::UnknownSite)
         ));
+    }
+
+    #[test]
+    fn site_permission_choices_persist_per_profile_and_can_be_revoked() {
+        let (dir, library) = library();
+        assert!(library.site_permissions().unwrap().is_empty());
+
+        library
+            .set_site_permission("media.youtube.com", SitePermissionKind::Camera, false)
+            .unwrap();
+        library
+            .set_site_permission("youtube.com", SitePermissionKind::Microphone, true)
+            .unwrap();
+
+        let loaded = reload(&dir);
+        assert_eq!(
+            loaded.site_permissions().unwrap(),
+            vec![
+                SitePermissionGrant {
+                    site: "youtube.com".into(),
+                    kind: SitePermissionKind::Camera,
+                    allowed: false,
+                },
+                SitePermissionGrant {
+                    site: "youtube.com".into(),
+                    kind: SitePermissionKind::Microphone,
+                    allowed: true,
+                },
+            ]
+        );
+        loaded
+            .remove_site_permission("youtube.com", SitePermissionKind::Microphone)
+            .unwrap();
+        assert_eq!(
+            reload(&dir).site_permissions().unwrap(),
+            vec![SitePermissionGrant {
+                site: "youtube.com".into(),
+                kind: SitePermissionKind::Camera,
+                allowed: false,
+            }]
+        );
     }
 
     #[test]

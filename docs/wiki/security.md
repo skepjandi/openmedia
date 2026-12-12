@@ -51,7 +51,20 @@ A fourth, `openmediaVolume` (Android only: a web message listener with a reply p
 
 Tauri has reportedly had an advisory where remote-origin iframes could reach IPC without being explicitly allowed (GHSA-57fm-592m-34r7) **[not verified; look it up before relying on this]**. Pin to a patched Tauri and treat IPC scoping as a regression-test target: an integration test must prove a site view **cannot** call a non-bridge command. Today that proof is the iOS simulator check above; an automated on-device test does not exist yet.
 
+
 **macOS.** Tauri injects `window.__TAURI_INTERNALS__` into every webview, including the child webviews that show sites, so a page can see the IPC object. What stops it is the ACL: a site is a remote origin and the only capability (`src-tauri/capabilities/default.json`) lists the `main` webview, not the window, so a child webview is in no capability at all. On a debug build, page-side `invoke` of `get_state`, `plugin:siteview|reload` and `plugin:event|listen` was refused ("not allowed on window main, webview site-…"), and a raw `ipc://` request failed for lack of the invoke key. That was run by hand with a fixture page and is not an automated test. The Rust-only plugin methods (`set_blocked`, `evaluate`, `authenticate`) have no command and no permission on any platform.
+## Native site dialogs and permissions
+
+The iOS and Android site-view plugins answer JavaScript `alert`, `confirm` and `prompt` in native
+UI titled with the page host. A page cannot reach these handlers through IPC. Camera, microphone
+and location requests are shown as native prompts with their requesting host; choices are stored
+as registrable-domain grants in that profile's `library.json`, default to denied until chosen, and
+can be forgotten in Page Tools. iOS then applies the choice through `WKUIDelegate`; Android also
+requires the matching Android runtime permission before granting a WebView request. The shell
+receives only the native plugin's existing event channel to persist the user's choice; no new
+command, bridge message, capability or page-reachable event is added. iOS usage descriptions live
+in `src-tauri/gen/apple/project.yml` and its generated `Info.plist`; Android declarations live in
+the site-view plugin manifest.
 
 ## Key storage
 

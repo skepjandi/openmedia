@@ -2,6 +2,10 @@
     <!-- Local notifications for a hidden session; the app asks for this at runtime. The
          background media service also runs without it, only unseen. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Granted only after both OpenMedia's per-site choice and Android's system prompt. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Keeping the process alive while a page whose site may keep playing is audible. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />

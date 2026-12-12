@@ -13,6 +13,7 @@ import {
 import { pageTools, vault, type VaultLogin } from "../../shared/ipc";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
+import { SitePermissions } from "./SitePermissions";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -157,6 +158,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
         </button>
       </div>
+      <SitePermissions />
       {choices && (
         <div role="group" aria-label={t("pageTools.fillChoose")} className="mt-1 flex flex-col">
           {choices.map((login) => (

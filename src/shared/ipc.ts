@@ -448,6 +448,21 @@ export interface FindResult {
   capped: boolean;
 }
 
+export type SitePermissionKind = "camera" | "microphone" | "location";
+
+export interface SitePermissionGrant {
+  site: string;
+  kind: SitePermissionKind;
+  allowed: boolean;
+}
+
+export interface SitePermissionDecision {
+  session: string;
+  site: string;
+  kind: SitePermissionKind;
+  allowed: boolean;
+}
+
 /** Find in page, and the other actions on the page in front that a browser's menu offers. */
 export const pageTools = {
   find: (query: string) => invoke<FindResult>("find_in_page", { query }),
@@ -457,6 +472,11 @@ export const pageTools = {
   share: (url: string, title: string | null) => command("share_page", { url, title }),
   /** Erases one site's cookies, storage and cache from the page's profile, then reloads it. */
   clearSiteData: (site: string) => command("clear_site_data", { site }),
+  permissions: () => invoke<SitePermissionGrant[]>("site_permissions"),
+  setPermission: (site: string, kind: SitePermissionKind, allowed: boolean) =>
+    command("set_site_permission", { site, kind, allowed }),
+  removePermission: (site: string, kind: SitePermissionKind) =>
+    command("remove_site_permission", { site, kind }),
 };
 
 export type PageScroll =
@@ -903,6 +923,12 @@ export const siteView = {
   /** A failure a page's load or navigation ran into, with the session that owns it. */
   onSessionError: (handler: (error: SiteViewSessionError) => void): Promise<UnlistenFn> =>
     listen<SiteViewSessionError>("siteview:session-error", (event) => handler(event.payload)),
+  onPermissionDecision: (
+    handler: (decision: SitePermissionDecision) => void,
+  ): Promise<UnlistenFn> =>
+    listen<SitePermissionDecision>("siteview:permission-decision", (event) =>
+      handler(event.payload),
+    ),
 };
 
 export const updates = {

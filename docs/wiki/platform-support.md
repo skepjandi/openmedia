@@ -25,6 +25,20 @@ The shell talks to the shared site-view API (`open`, `set_rect`, `navigate`, …
 | Distribution / updates | Mac App Store package (validated, not uploaded); never a GitHub download | NSIS installer on GitHub Releases, self-updating, free with every feature | AppImage and `.deb` on GitHub Releases, self-updating, free with every feature | App Store | Google Play |
 | Priority | 3 | 4 | 4 | **1** | **1** |
 
+## JavaScript dialogs and site permissions
+
+The iOS site-view plugin presents `alert`, `confirm` and `prompt` with a native alert controller;
+Android uses `AlertDialog`. Both title dialogs with the page host and suppress requests from
+hidden sessions or while another page dialog is open. Camera, microphone and location requests
+are explicitly asked in native UI and remembered by registrable domain in the active profile's
+`library.json`; Page Tools lists each allow/deny choice and can forget it. iOS delegates the
+decision through `WKUIDelegate` and relies on the app's privacy usage descriptions. Android uses
+`WebChromeClient`, then checks the matching Android runtime permission before granting access.
+
+Desktop child webviews retain the underlying web engine's JavaScript dialog behavior. Wry exposes
+a synchronous permission callback, not the deferred per-origin prompt used on mobile; the desktop
+plugin therefore continues to deny camera, microphone and location requests.
+
 iOS and Android first. macOS followed (same engine as iOS, fastest desktop path); Windows and Linux came with 1.0.4 as free builds; Linux WebKitGTK is the most likely to need per-site workarounds.
 
 ## Verified results

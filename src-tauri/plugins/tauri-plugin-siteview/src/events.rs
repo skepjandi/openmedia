@@ -11,6 +11,8 @@ pub const CLOSED_EVENT: &str = "siteview:closed";
 #[cfg(mobile)]
 pub const MEMORY_EVENT: &str = "siteview:memory";
 pub const POPUP_BLOCKED_EVENT: &str = "siteview:popup-blocked";
+#[cfg(mobile)]
+pub const SITE_PERMISSION_EVENT: &str = "siteview:permission-decision";
 pub const NOTIFICATION_TAP_EVENT: &str = "siteview:notification-tap";
 /// The window the person clicked in is the one in front now (desktop, several windows showing).
 #[cfg(desktop)]

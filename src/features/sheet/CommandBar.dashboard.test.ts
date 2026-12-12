@@ -8,14 +8,13 @@ const mocks = vi.hoisted(() => ({
   dataPreview: vi.fn(),
   get: vi.fn(),
   invoke: vi.fn(),
+  translate: (key: string, values?: Record<string, string>) =>
+    values ? `${key} ${Object.values(values).join(" ")}` : key,
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn(() => Promise.resolve(() => undefined)) }));
-vi.mock("../../i18n/useT", () => ({
-  useT: () => (key: string, values?: Record<string, string>) =>
-    values ? `${key} ${Object.values(values).join(" ")}` : key,
-}));
+vi.mock("../../i18n/useT", () => ({ useT: () => mocks.translate }));
 vi.mock("../collectors/ipc", () => ({
   collectors: {
     dataAsk: mocks.dataAsk,
@@ -73,7 +72,9 @@ beforeEach(() => {
         ? { providers: [provider], activeId: "p" }
         : command === "chat_list"
           ? []
-          : null,
+          : command === "site_permissions"
+            ? []
+            : null,
     ),
   );
   mocks.dataAsk.mockReset();

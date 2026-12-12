@@ -23,6 +23,13 @@ class RuleListArgs {
 }
 
 @InvokeArg
+class SitePermissionArgs {
+    var site: String = ""
+    var kind: String = ""
+    var allowed: Boolean = false
+}
+
+@InvokeArg
 class OpenArgs {
     var session: String = ""
     var profile: String = ""
@@ -36,11 +43,20 @@ class OpenArgs {
     var elementHiding: Boolean = true
     var background: Boolean = false
     var onEvent: Channel? = null
+    var sitePermissions: List<SitePermissionArgs> = emptyList()
 }
 
 @InvokeArg
 class SessionArgs {
     var session: String = ""
+}
+
+@InvokeArg
+class SetSitePermissionArgs {
+    var profile: String = ""
+    var site: String = ""
+    var kind: String = ""
+    var allowed: Boolean? = null
 }
 
 @InvokeArg

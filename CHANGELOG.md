@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Main-frame navigation failures carry a typed reason to the shell instead of exposing the platform's raw error text. The shell keeps the failed session and address available for Retry, and Stop cancels the visible load through the shell-only site-view command. Android now settles main-frame errors and reveals pages from paint rather than `onPageFinished`. Issues #518 and #519.
 
+### feat(siteview): answer JavaScript dialogs and remember site permissions
+
+**Area:** `feat(siteview)`
+
+**Change:** iOS and Android now answer page `alert`, `confirm` and `prompt` natively and ask before camera, microphone or location access. Decisions are stored per profile and registrable domain, shown in Page Tools and revocable; Android also checks the system runtime permission. Issue #520.
+
 ### fix(startup): a favorite with an odd id no longer aborts the app at launch
 
 **Area:** `fix(startup)`
