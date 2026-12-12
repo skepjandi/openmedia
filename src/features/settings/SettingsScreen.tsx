@@ -435,7 +435,9 @@ function BrowsingSection() {
   const blockPopups = useApp((s) => s.state?.blockPopups ?? true);
   const startPage = useApp((s) => s.state?.startPage ?? "lastPage");
   const setAdBlock = useApp((s) => s.setAdBlock);
+  const askBeforeHttp = useApp((s) => s.state?.askBeforeHttp ?? false);
   const setBlockPopups = useApp((s) => s.setBlockPopups);
+  const setAskBeforeHttp = useApp((s) => s.setAskBeforeHttp);
   const preloadFavorites = useApp((s) => s.state?.preloadFavorites ?? true);
   const setPreloadFavorites = useApp((s) => s.setPreloadFavorites);
   const setSearchEngine = useApp((s) => s.setSearchEngine);
@@ -487,6 +489,12 @@ function BrowsingSection() {
             onChange={(on) => void setBlockPopups(on)}
           />
         </div>
+        <Switch
+          label={t("settings.askBeforeHttp")}
+          description={t("settings.askBeforeHttpNote")}
+          checked={askBeforeHttp}
+          onChange={(on) => void setAskBeforeHttp(on)}
+        />
         <Switch
           label={t("settings.preloadFavorites")}
           description={t("settings.preloadFavoritesNote")}

@@ -13,6 +13,8 @@ pub const MEMORY_EVENT: &str = "siteview:memory";
 pub const POPUP_BLOCKED_EVENT: &str = "siteview:popup-blocked";
 #[cfg(mobile)]
 pub const SITE_PERMISSION_EVENT: &str = "siteview:permission-decision";
+/// A main-frame HTTP navigation was cancelled before a request was sent.
+pub const HTTP_REQUEST_EVENT: &str = "siteview:http-request";
 pub const NOTIFICATION_TAP_EVENT: &str = "siteview:notification-tap";
 /// The window the person clicked in is the one in front now (desktop, several windows showing).
 #[cfg(desktop)]

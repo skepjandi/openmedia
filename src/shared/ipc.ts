@@ -217,6 +217,8 @@ export interface AppState {
   adBlock: boolean;
   /** Drops pop-ups and redirects that are no sign-in; in force only while `adBlock` is on. */
   blockPopups: boolean;
+  /** Warn before an HTTP connection to a public, cert-capable hostname. */
+  askBeforeHttp: boolean;
   /** Opens the most used favorites quietly once the first page has loaded. */
   preloadFavorites: boolean;
   glassPageBackdrop: boolean;
@@ -408,6 +410,10 @@ export interface SiteViewState {
   painted: boolean;
   /** The registrable domain the session is pinned to. */
   scope: string;
+}
+export interface HttpRequest {
+  session: string;
+  url: string;
 }
 
 /** The native app's version and whether this build can replace itself. */
@@ -775,6 +781,12 @@ export const library = {
   setAdBlock: (enabled: boolean) => command("set_ad_block", { enabled }),
   /** Persists the choice; pages opened afterwards use it. */
   setBlockPopups: (enabled: boolean) => command("set_block_popups", { enabled }),
+  /** Saves the per-profile HTTP consent preference. */
+  setAskBeforeHttp: (enabled: boolean) => command("set_ask_before_http", { enabled }),
+  httpRequestNeedsApproval: (url: string) =>
+    invoke<boolean>("http_request_needs_approval", { url }),
+  allowHttpRequest: (session: string, url: string, remember: boolean) =>
+    command("allow_http_request", { session, url, remember }),
   setPreloadFavorites: (enabled: boolean) => command("set_preload_favorites", { enabled }),
   setGlassPageBackdrop: (enabled: boolean) => command("set_glass_page_backdrop", { enabled }),
   /** The recipes with their toggles, from the normal choices or the incognito ones. */
@@ -918,6 +930,8 @@ export const siteView = {
     command("plugin:siteview|notify", { request: { session, title, body } }),
   onState: (handler: (state: SiteViewState) => void): Promise<UnlistenFn> =>
     listen<SiteViewState>("siteview:state", (event) => handler(event.payload)),
+  onHttpRequest: (handler: (request: HttpRequest) => void): Promise<UnlistenFn> =>
+    listen<HttpRequest>("siteview:http-request", (event) => handler(event.payload)),
   /** A session the native side dropped by itself, for example after its web process died. */
   onClosed: (handler: (session: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:closed", (event) => handler(event.payload)),

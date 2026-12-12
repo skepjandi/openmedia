@@ -19,6 +19,12 @@ unchanged with one-tap return. Issue #525.
 
 **Change:** Page Tools now adjusts page zoom in 10% steps from 50% to 300%, and resets to 100%. The setting is saved per registrable domain in each profile and is applied to new sessions; desktop keyboard shortcuts update the same saved value. Issue #522.
 
+### feat(siteview): show HTTP security state and request consent
+
+**Area:** `feat(siteview)`
+
+**Change:** Site views show when a page uses HTTP, cancel certificate failures without a bypass, and can ask before top-level HTTP connections. Remembered host approvals expire after two weeks and are profile-scoped. Release webviews now permit HTTP pages the user chooses to open. Issue #523.
+
 ### feat(siteview): show typed navigation failures and allow stopping a load
 
 **Area:** `feat(siteview)`

@@ -115,7 +115,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         var settled: Boolean = false,
         // Redirect allowance must not weaken the cross-domain POST guard while unsettled.
         @Volatile var userNavigationPending: Boolean = false,
+        @Volatile var askBeforeHttp: Boolean = false,
+        @Volatile var allowedHttpUrl: String? = null,
         var painted: Boolean = false,
+        var pendingInitialHttp: Boolean = false,
         var progress: Double = 0.0,
         /** True while the page plays sound or video the reader can hear, as the last check found. */
         var playing: Boolean = false,
@@ -432,6 +435,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             permissionChoices = args.sitePermissions.associate {
                 "${it.site}:${it.kind}" to it.allowed
             }.toMutableMap(),
+            askBeforeHttp = args.askBeforeHttp,
         )
         frame.setOnChildScrollUpCallback { _, child ->
             session.innerScrolled || (child?.canScrollVertically(-1) ?: false)
@@ -462,7 +466,15 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             applyBlocked(true, session)
         } else {
             applyDesktop(session, session.scope)
-            view.loadUrl(url.toString())
+            if (args.askBeforeHttp && url.scheme.equals("http", ignoreCase = true)) {
+                session.pendingInitialHttp = true
+                if (!args.background) {
+                    session.pendingInitialHttp = false
+                    sendHttpRequest(session.id, url.toString())
+                }
+            } else {
+                view.loadUrl(url.toString())
+            }
         }
         invoke.resolve()
     }
@@ -476,6 +488,14 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             return
         }
         show(session)
+        if (session.pendingInitialHttp) {
+            session.pendingInitialHttp = false
+            if (session.askBeforeHttp) {
+                sendHttpRequest(session.id, session.initialUrl)
+            } else {
+                session.view.loadUrl(session.initialUrl)
+            }
+        }
         invoke.resolve()
     }
 
@@ -538,6 +558,33 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             return
         }
         onActiveSession(invoke) { it.view.loadUrl(url.toString()) }
+    }
+
+    @Command
+    fun allowHttp(invoke: Invoke) {
+        val args = invoke.parseArgs(AllowHttpArgs::class.java)
+        val session = sessions[args.session]
+        val url = webUrl(args.url)
+        if (session == null || url == null || !url.scheme.equals("http", ignoreCase = true)) {
+            invoke.reject("invalid HTTP approval")
+            return
+        }
+        activity.runOnUiThread {
+            session.allowedHttpUrl = url.toString()
+            session.settled = false
+            session.userNavigationPending = true
+            session.view.loadUrl(url.toString())
+            invoke.resolve()
+        }
+    }
+
+    @Command
+    fun setHttpWarnings(invoke: Invoke) {
+        val args = invoke.parseArgs(SetHttpWarningsArgs::class.java)
+        activity.runOnUiThread {
+            sessions.values.forEach { it.askBeforeHttp = args.enabled }
+            invoke.resolve()
+        }
     }
 
     @Command
@@ -1723,6 +1770,20 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                     session.userNavigationPending = true
                     session.settled = false
                 }
+                if (
+                    request.isForMainFrame &&
+                    session.askBeforeHttp &&
+                    request.url.scheme.equals("http", ignoreCase = true)
+                ) {
+                    if (session.allowedHttpUrl == request.url.toString()) {
+                        session.allowedHttpUrl = null
+                    } else {
+                        session.settled = true
+                        session.userNavigationPending = false
+                        sendHttpRequest(session.id, request.url.toString())
+                        return true
+                    }
+                }
                 return when (
                     DomainScope.verdict(
                         url.scheme,
@@ -1824,12 +1885,46 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 )
             }
 
+            override fun onReceivedSslError(
+                view: WebView,
+                handler: android.webkit.SslErrorHandler,
+                error: android.net.http.SslError,
+            ) {
+                handler.cancel()
+                val session = sessionOf(view) ?: return
+                if (error.url == view.url || error.url == session.topUrl) {
+                    session.loading = false
+                    session.settled = true
+                    finishHandoff(session)
+                    session.userNavigationPending = false
+                    session.frame.isRefreshing = false
+                    sendError(
+                        "The server certificate could not be verified.",
+                        session.id,
+                        "secureConnectionFailed",
+                    )
+                }
+            }
+
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest,
             ): WebResourceResponse? {
                 val session = sessionOf(view) ?: return null
                 if (session.blocked) return blockedResponse()
+                if (
+                    request.isForMainFrame &&
+                    session.askBeforeHttp &&
+                    request.method.equals("POST", ignoreCase = true) &&
+                    request.url.scheme.equals("http", ignoreCase = true)
+                ) {
+                    if (session.allowedHttpUrl == request.url.toString()) {
+                        session.allowedHttpUrl = null
+                    } else {
+                        sendHttpRequest(session.id, request.url.toString())
+                        return blockedResponse()
+                    }
+                }
                 // `shouldOverrideUrlLoading` is not called for POST navigations, so a page could
                 // post a form to another domain inside this logged-in view.
                 // A user-initiated navigation does not relax this guard before it settles.
@@ -2559,6 +2654,14 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         payload.put("message", message)
         payload.put("session", session)
         payload.put("reason", reason)
+        events?.send(payload)
+    }
+
+    private fun sendHttpRequest(session: String, url: String) {
+        val payload = JSObject()
+        payload.put("type", "httpRequest")
+        payload.put("session", session)
+        payload.put("url", url)
         events?.send(payload)
     }
 

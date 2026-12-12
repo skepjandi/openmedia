@@ -43,6 +43,8 @@ export const de: Messages = {
   "pageTools.zoomIn": "Seitenzoom vergrößern",
   "pageTools.share": "Teilen",
   "pageTools.copyLink": "Link kopieren",
+  "pageTools.secure": "Sichere Verbindung",
+  "pageTools.notSecure": "Nicht sicher",
   "pageTools.linkCopied": "Link kopiert",
   "pageTools.desktopSite": "Desktop-Version",
   "pageTools.mobileSite": "Mobile Version",
@@ -361,12 +363,17 @@ export const de: Messages = {
   "settings.blockPopups": "Pop-ups und Weiterleitungen blockieren",
   "settings.blockPopupsNote":
     "Verwirft Fenster und Weiterleitungen, die eine Seite von selbst öffnet, außer Anmeldungen. Gilt für Seiten, die du danach öffnest.",
+  "settings.askBeforeHttp": "Vor HTTP fragen",
+  "settings.askBeforeHttpNote":
+    "Vor einer unverschlüsselten Verbindung zu einer öffentlichen Website warnen. Einmal zulassen oder die Entscheidung für diesen Host zwei Wochen lang speichern.",
   "settings.preloadFavorites": "Favoriten vorab laden",
   "settings.preloadFavoritesNote":
     "Öffnet die am häufigsten genutzten Favoriten still, sobald die geöffnete Seite geladen ist, damit der Wechsel sofort geht. Verbraucht etwas Daten und Akku.",
   "settings.glassBackdrop": "Glas zeigt die Seite dahinter",
   "settings.glassBackdropNote":
     "Befehlsleiste und Fächer brechen ein Bild der Seite dahinter. Ausschalten für einen schlichten Look und etwas weniger Aufwand.",
+  "httpConsent.warning": "{host} verwendet eine unverschlüsselte HTTP-Verbindung. Fortfahren?",
+  "httpConsent.remember": "HTTP für {host} zwei Wochen lang zulassen und merken?",
   "web.popupBlocked":
     "Ein Pop-up oder eine Weiterleitung zu {host} wurde blockiert. Falls eine Anmeldung oder Zahlung fehlschlug, schalte „Pop-ups und Weiterleitungen blockieren“ in den Einstellungen aus.",
   "settings.backButton": "Schwebende Zurück-Taste",

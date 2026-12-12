@@ -35,6 +35,11 @@
 	<string>public.app-category.utilities</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>OpenMedia asks for Face ID before it opens or shows your incognito favorites and recipes.</string>
 	<key>UILaunchStoryboardName</key>

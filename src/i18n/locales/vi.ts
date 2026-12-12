@@ -44,6 +44,8 @@ export const vi: Messages = {
   "pageTools.zoomIn": "Phóng to trang",
   "pageTools.share": "Chia sẻ",
   "pageTools.copyLink": "Sao chép liên kết",
+  "pageTools.secure": "Kết nối an toàn",
+  "pageTools.notSecure": "Không an toàn",
   "pageTools.linkCopied": "Đã sao chép liên kết",
   "pageTools.desktopSite": "Trang máy tính",
   "pageTools.mobileSite": "Trang di động",
@@ -355,12 +357,17 @@ export const vi: Messages = {
   "settings.blockPopups": "Chặn cửa sổ bật lên và chuyển hướng",
   "settings.blockPopupsNote":
     "Loại bỏ cửa sổ và chuyển hướng mà trang tự mở, trừ đăng nhập. Áp dụng cho các trang bạn mở tiếp theo.",
+  "settings.askBeforeHttp": "Hỏi trước khi dùng HTTP",
+  "settings.askBeforeHttpNote":
+    "Cảnh báo trước khi kết nối với trang công khai không được mã hóa. Cho phép một lần hoặc ghi nhớ lựa chọn cho máy chủ này trong hai tuần.",
   "settings.preloadFavorites": "Tải trước mục yêu thích",
   "settings.preloadFavoritesNote":
     "Lặng lẽ mở các mục yêu thích bạn dùng nhiều nhất sau khi trang bạn mở tải xong, để chuyển sang chúng ngay lập tức. Tốn một ít dữ liệu và pin.",
   "settings.glassBackdrop": "Kính hiển thị trang phía sau",
   "settings.glassBackdropNote":
     "Thanh lệnh và quạt khúc xạ hình ảnh trang phía sau chúng. Tắt để có giao diện đơn giản và ít tốn công hơn một chút.",
+  "httpConsent.warning": "{host} dùng kết nối HTTP không được mã hóa. Tiếp tục?",
+  "httpConsent.remember": "Ghi nhớ cho phép HTTP trên {host} trong hai tuần?",
   "web.popupBlocked":
     "Đã chặn một cửa sổ bật lên hoặc chuyển hướng tới {host}. Nếu đăng nhập hoặc thanh toán thất bại, hãy tắt Chặn cửa sổ bật lên và chuyển hướng trong Cài đặt.",
   "settings.backButton": "Nút quay lại nổi",

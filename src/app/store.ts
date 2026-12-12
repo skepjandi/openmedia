@@ -510,6 +510,7 @@ export interface AppStore {
   setAdBlock: (enabled: boolean) => Promise<void>;
   setPageZoom: (site: string, percent: number) => Promise<void>;
   setBlockPopups: (enabled: boolean) => Promise<void>;
+  setAskBeforeHttp: (enabled: boolean) => Promise<void>;
   setPreloadFavorites: (enabled: boolean) => Promise<void>;
   setGlassPageBackdrop: (enabled: boolean) => Promise<void>;
   /**
@@ -1677,6 +1678,22 @@ export const useApp = create<AppStore>((set, get) => {
           state:
             current.state && previous !== undefined
               ? { ...current.state, blockPopups: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
+    setAskBeforeHttp: async (enabled) => {
+      const previous = get().state?.askBeforeHttp;
+      set((current) => ({ state: current.state && { ...current.state, askBeforeHttp: enabled } }));
+      try {
+        await library.setAskBeforeHttp(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, askBeforeHttp: previous }
               : current.state,
           error: appError(error),
         }));

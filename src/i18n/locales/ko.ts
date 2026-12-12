@@ -55,6 +55,8 @@ export const ko: Messages = {
   "pageTools.zoomIn": "페이지 확대",
   "pageTools.share": "공유",
   "pageTools.copyLink": "링크 복사",
+  "pageTools.secure": "보안 연결",
+  "pageTools.notSecure": "안전하지 않음",
   "pageTools.linkCopied": "링크 복사됨",
   "pageTools.desktopSite": "데스크톱 사이트",
   "pageTools.mobileSite": "모바일 사이트",
@@ -363,12 +365,17 @@ export const ko: Messages = {
   "settings.blockPopups": "팝업 및 리디렉션 차단",
   "settings.blockPopupsNote":
     "페이지가 스스로 여는 창과 리디렉션을 로그인만 빼고 차단합니다. 이후에 여는 페이지부터 적용됩니다.",
+  "settings.askBeforeHttp": "HTTP 사용 전에 확인",
+  "settings.askBeforeHttpNote":
+    "암호화되지 않은 공개 사이트에 연결하기 전에 경고합니다. 한 번 허용하거나 이 호스트에 대한 선택을 2주 동안 기억할 수 있습니다.",
   "settings.preloadFavorites": "즐겨찾기 미리 불러오기",
   "settings.preloadFavoritesNote":
     "열어 둔 페이지가 로드되면 자주 쓰는 즐겨찾기를 조용히 열어 두어 바로 전환할 수 있습니다. 데이터와 배터리를 조금 사용합니다.",
   "settings.glassBackdrop": "유리 뒤에 페이지 표시",
   "settings.glassBackdropNote":
     "명령 막대와 팬이 뒤에 있는 페이지의 이미지를 굴절시켜 보여 줍니다. 단순한 모양과 약간 적은 작업을 원하면 끄세요.",
+  "httpConsent.warning": "{host}에서 암호화되지 않은 HTTP 연결을 사용합니다. 계속할까요?",
+  "httpConsent.remember": "{host}의 HTTP 허용을 2주 동안 기억할까요?",
   "web.popupBlocked":
     "{host}(으)로의 팝업 또는 리디렉션을 차단했습니다. 로그인이나 결제가 실패했다면 설정에서 팝업 및 리디렉션 차단을 끄세요.",
   "settings.backButton": "플로팅 뒤로 가기 버튼",

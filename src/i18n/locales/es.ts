@@ -56,6 +56,8 @@ export const es: Messages = {
   "pageTools.zoomIn": "Aumentar el zoom de la página",
   "pageTools.share": "Compartir",
   "pageTools.copyLink": "Copiar enlace",
+  "pageTools.secure": "Conexión segura",
+  "pageTools.notSecure": "No seguro",
   "pageTools.linkCopied": "Enlace copiado",
   "pageTools.desktopSite": "Sitio de escritorio",
   "pageTools.mobileSite": "Sitio móvil",
@@ -374,12 +376,17 @@ export const es: Messages = {
   "settings.blockPopups": "Bloquear ventanas emergentes y redirecciones",
   "settings.blockPopupsNote":
     "Descarta las ventanas y redirecciones que una página abre por sí sola, salvo los inicios de sesión. Se aplica a las páginas que abras después.",
+  "settings.askBeforeHttp": "Preguntar antes de usar HTTP",
+  "settings.askBeforeHttpNote":
+    "Avisar antes de conectar con un sitio público sin cifrar. Puedes permitirlo una vez o recordar la elección para ese host durante dos semanas.",
   "settings.preloadFavorites": "Precargar favoritos",
   "settings.preloadFavoritesNote":
     "Abre en silencio los favoritos que más usas cuando carga la página que abriste, para que cambiar a ellos sea instantáneo. Usa algo de datos y batería.",
   "settings.glassBackdrop": "El cristal muestra la página detrás",
   "settings.glassBackdropNote":
     "La barra de comandos y el abanico deforman una imagen de la página que tienen detrás. Desactívalo para un aspecto sencillo y algo menos de trabajo.",
+  "httpConsent.warning": "{host} usa una conexión HTTP sin cifrar. ¿Continuar?",
+  "httpConsent.remember": "¿Recordar que se permite HTTP en {host} durante dos semanas?",
   "web.popupBlocked":
     "Se bloqueó una ventana emergente o redirección a {host}. Si falló un inicio de sesión o un pago, desactiva Bloquear ventanas emergentes y redirecciones en Ajustes.",
   "settings.backButton": "Botón de retroceso flotante",

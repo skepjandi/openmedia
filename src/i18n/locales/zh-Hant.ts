@@ -55,6 +55,8 @@ export const zhHant: Messages = {
   "pageTools.zoomIn": "放大頁面",
   "pageTools.share": "分享",
   "pageTools.copyLink": "拷貝連結",
+  "pageTools.secure": "安全連線",
+  "pageTools.notSecure": "不安全",
   "pageTools.linkCopied": "連結已拷貝",
   "pageTools.desktopSite": "桌面版網站",
   "pageTools.mobileSite": "行動版網站",
@@ -340,12 +342,17 @@ export const zhHant: Messages = {
   "settings.blockPopups": "封鎖彈出視窗與重新導向",
   "settings.blockPopupsNote":
     "捨棄頁面自行開啟的視窗與重新導向（登入除外）。對之後開啟的頁面生效。",
+  "settings.askBeforeHttp": "使用 HTTP 前先詢問",
+  "settings.askBeforeHttpNote":
+    "連線至未加密的公開網站前發出警告。可只允許一次，或記住對此主機的選擇兩週。",
   "settings.preloadFavorites": "預先載入我的最愛",
   "settings.preloadFavoritesNote":
     "在你開啟的頁面載入完成後，靜靜地開啟最常用的我的最愛，切換過去即刻完成。會耗用少量流量與電量。",
   "settings.glassBackdrop": "玻璃顯示後方頁面",
   "settings.glassBackdropNote":
     "指令列和扇形選單會折射其後方頁面的影像。關閉後外觀更簡潔，負擔也稍低。",
+  "httpConsent.warning": "{host} 使用未加密的 HTTP 連線。要繼續嗎？",
+  "httpConsent.remember": "記住對 {host} 允許 HTTP 兩週？",
   "web.popupBlocked":
     "已封鎖前往 {host} 的彈出視窗或重新導向。若登入或付款失敗，請在設定中關閉「封鎖彈出視窗與重新導向」。",
   "settings.backButton": "浮動返回按鈕",

@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, time::{SystemTime, UNIX_EPOCH}};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, ipc::Channel};
@@ -10,7 +10,7 @@ use tauri_plugin_siteview::{
     OpenRequest, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
     SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
-    ShareRequest, SitePermission, SiteviewExt,
+    ShareRequest, SitePermission, SiteviewExt, AllowHttpRequest,
     site::site_of_host,
     validate::{parse_session_id, parse_web_url},
 };
@@ -436,6 +436,7 @@ pub(crate) async fn open_session(
         background,
         site_permissions,
         page_zoom,
+        ask_before_http: library.ask_before_http()?,
     })?;
     let blocking_failure = (!blocking_failures.is_empty()).then(|| blocking_failures.join("; "));
     Ok(blocking_failure)
@@ -539,6 +540,65 @@ pub fn set_glass_page_backdrop(library: State<'_, Library>, enabled: bool) -> Re
 #[tauri::command]
 pub fn set_block_popups(library: State<'_, Library>, enabled: bool) -> Result<()> {
     library.set_block_popups(enabled)
+}
+
+/// Enables or disables the per-profile HTTP consent prompt on all open site views.
+#[tauri::command]
+pub fn set_ask_before_http(
+    app: AppHandle,
+    library: State<'_, Library>,
+    enabled: bool,
+) -> Result<()> {
+    library.set_ask_before_http(enabled)?;
+    app.siteview().set_http_warnings(enabled)
+}
+
+/// Whether the active profile needs to ask before this HTTP navigation.
+#[tauri::command]
+pub fn http_request_needs_approval(
+    library: State<'_, Library>,
+    incognito: State<'_, Incognito>,
+    url: String,
+) -> Result<bool> {
+    library.http_needs_approval(&url, unix_time_seconds(), incognito.mode() == Mode::Incognito)
+}
+
+/// Continues a cancelled top-level HTTP navigation after consent. The native webview remains
+/// responsible for loading the URL; the shell never fetches it.
+#[tauri::command]
+pub fn allow_http_request(
+    app: AppHandle,
+    library: State<'_, Library>,
+    incognito: State<'_, Incognito>,
+    session: String,
+    url: String,
+    remember: bool,
+) -> Result<()> {
+    parse_session_id(&session)?;
+    let url = parse_web_url(&url)?;
+    if url.scheme() != "http" {
+        return Err(tauri_plugin_siteview::Error::InvalidUrl(
+            "HTTP consent requires an http URL".into(),
+        )
+        .into());
+    }
+    if remember && incognito.mode() == Mode::Normal && library.ask_before_http()? {
+        if let Some(host) = url.host_str() {
+            if crate::library::http_host_needs_warning(host) {
+                library.remember_http_host(host, unix_time_seconds())?;
+            }
+        }
+    }
+    app.siteview().allow_http(AllowHttpRequest {
+        session,
+        url: url.to_string(),
+    })
+}
+
+fn unix_time_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |duration| duration.as_secs())
 }
 
 #[tauri::command(async)]

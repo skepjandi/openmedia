@@ -44,6 +44,8 @@ export const hi: Messages = {
   "pageTools.zoomIn": "पृष्ठ ज़ूम बढ़ाएँ",
   "pageTools.share": "शेयर करें",
   "pageTools.copyLink": "लिंक कॉपी करें",
+  "pageTools.secure": "सुरक्षित कनेक्शन",
+  "pageTools.notSecure": "सुरक्षित नहीं",
   "pageTools.linkCopied": "लिंक कॉपी हुआ",
   "pageTools.desktopSite": "डेस्कटॉप साइट",
   "pageTools.mobileSite": "मोबाइल साइट",
@@ -342,12 +344,17 @@ export const hi: Messages = {
   "settings.blockPopups": "पॉप-अप और रीडायरेक्ट ब्लॉक करें",
   "settings.blockPopupsNote":
     "पेज अपने आप जो विंडो और रीडायरेक्ट खोलता है उन्हें हटाता है, साइन-इन को छोड़कर। आगे खोले जाने वाले पेजों पर लागू होता है।",
+  "settings.askBeforeHttp": "HTTP इस्तेमाल करने से पहले पूछें",
+  "settings.askBeforeHttpNote":
+    "बिना एन्क्रिप्शन वाली सार्वजनिक साइट से जुड़ने से पहले चेतावनी दें। एक बार अनुमति दें या इस होस्ट के लिए दो हफ़्ते तक चुनाव याद रखें।",
   "settings.preloadFavorites": "पसंदीदा पहले से लोड करें",
   "settings.preloadFavoritesNote":
     "आपके खोले पेज के लोड होने के बाद सबसे ज़्यादा इस्तेमाल होने वाले पसंदीदा चुपचाप खुल जाते हैं, ताकि उन पर जाना तुरंत हो। कुछ डेटा और बैटरी लगती है।",
   "settings.glassBackdrop": "शीशा पीछे का पेज दिखाए",
   "settings.glassBackdropNote":
     "कमांड बार और फ़ैन अपने पीछे के पेज की तस्वीर को मोड़कर दिखाते हैं। सादा रूप और थोड़ा कम काम चाहिए तो इसे बंद करें।",
+  "httpConsent.warning": "{host} बिना एन्क्रिप्शन वाला HTTP कनेक्शन इस्तेमाल करता है। जारी रखें?",
+  "httpConsent.remember": "{host} पर HTTP की अनुमति दो हफ़्ते तक याद रखें?",
   "web.popupBlocked":
     "{host} पर पॉप-अप या रीडायरेक्ट ब्लॉक किया गया। अगर साइन-इन या भुगतान विफल हुआ, तो सेटिंग्स में पॉप-अप और रीडायरेक्ट ब्लॉक करें बंद करें।",
   "settings.backButton": "तैरता वापसी बटन",

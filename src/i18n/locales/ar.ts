@@ -55,6 +55,8 @@ export const ar: Messages = {
   "pageTools.zoomIn": "تكبير الصفحة",
   "pageTools.share": "مشاركة",
   "pageTools.copyLink": "نسخ الرابط",
+  "pageTools.secure": "اتصال آمن",
+  "pageTools.notSecure": "غير آمن",
   "pageTools.linkCopied": "تم نسخ الرابط",
   "pageTools.desktopSite": "موقع سطح المكتب",
   "pageTools.mobileSite": "موقع الجوال",
@@ -356,12 +358,17 @@ export const ar: Messages = {
   "settings.blockPopups": "حظر النوافذ المنبثقة وإعادة التوجيه",
   "settings.blockPopupsNote":
     "يمنع النوافذ وإعادة التوجيه التي تفتحها الصفحة من تلقاء نفسها، باستثناء تسجيل الدخول. يسري على الصفحات التي تفتحها لاحقًا.",
+  "settings.askBeforeHttp": "اسأل قبل استخدام HTTP",
+  "settings.askBeforeHttpNote":
+    "تحذير قبل الاتصال بموقع عام غير مشفر. يمكنك السماح مرة واحدة أو تذكر الاختيار لهذا المضيف لمدة أسبوعين.",
   "settings.preloadFavorites": "تحميل المفضلة مسبقًا",
   "settings.preloadFavoritesNote":
     "يفتح بهدوء المفضلات الأكثر استخدامًا بعد تحميل الصفحة التي فتحتها، فيصبح التبديل إليها فوريًا. يستهلك بعض البيانات والبطارية.",
   "settings.glassBackdrop": "إظهار الصفحة خلف الزجاج",
   "settings.glassBackdropNote":
     "يعرض شريط الأوامر والقائمة صورة للصفحة خلفهما بتأثير الزجاج. أوقفه لمظهر بسيط وجهد أقل.",
+  "httpConsent.warning": "يستخدم {host} اتصال HTTP غير مشفر. هل تريد المتابعة؟",
+  "httpConsent.remember": "هل تريد تذكر السماح بـ HTTP على {host} لمدة أسبوعين؟",
   "web.popupBlocked":
     "تم حظر نافذة منبثقة أو إعادة توجيه إلى {host}. إذا فشل تسجيل الدخول أو الدفع، أوقف حظر النوافذ المنبثقة وإعادة التوجيه من الإعدادات.",
   "settings.backButton": "زر رجوع عائم",

@@ -8,6 +8,8 @@ use tauri::{
 use crate::events::{
     BRIDGE_EVENT, CLOSED_EVENT, ERROR_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT,
     POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
+    BRIDGE_EVENT, CLOSED_EVENT, ERROR_EVENT, HTTP_REQUEST_EVENT, MEMORY_EVENT,
+    NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, STATE_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -109,6 +111,9 @@ fn dispatch_event<R: Runtime>(
             ),
             None => app.emit(ERROR_EVENT, message),
         },
+        SiteViewEvent::HttpRequest { session, url } => {
+            app.emit(HTTP_REQUEST_EVENT, serde_json::json!({ "session": session, "url": url }))
+        }
         SiteViewEvent::PopupBlocked { host } => app.emit(POPUP_BLOCKED_EVENT, host),
         SiteViewEvent::Bridge { origin, body } => match parse_bridge_body(&body) {
             Ok(body) => app.emit(BRIDGE_EVENT, BridgeMessage { origin, body }),
@@ -275,6 +280,23 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn navigate(&self, request: NavigateRequest) -> Result<()> {
         self.run("navigate", serde_json::json!({ "url": request.url }))
+    }
+
+    /// Resumes a specific HTTP navigation after the shell has obtained the user's consent.
+    pub fn allow_http(&self, request: AllowHttpRequest) -> Result<()> {
+        parse_session_id(&request.session)?;
+        let url = parse_web_url(&request.url)?;
+        if url.scheme() != "http" {
+            return Err(Error::InvalidUrl("HTTP consent requires an http URL".into()));
+        }
+        self.run("allowHttp", serde_json::json!({
+            "session": request.session,
+            "url": url.as_str(),
+        }))
+    }
+
+    pub fn set_http_warnings(&self, enabled: bool) -> Result<()> {
+        self.run("setHttpWarnings", serde_json::json!({ "enabled": enabled }))
     }
 
     pub fn go_back(&self) -> Result<()> {

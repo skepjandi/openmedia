@@ -62,6 +62,9 @@ pub struct OpenRequest {
     pub ad_block_enabled: bool,
     /// Drop pop-ups and redirects that are no sign-in; see `DomainScope.looksLikeSignIn`.
     pub block_popups: bool,
+    /// Whether top-level HTTP navigations wait for consent.
+    #[serde(default)]
+    pub ask_before_http: bool,
     #[serde(default)]
     pub content_rule_lists: Vec<ContentRuleList>,
     /// Whether the lists' element-hiding rules apply to this page. When false, `content_rule_lists`
@@ -184,6 +187,19 @@ pub struct SetCoveredRequest {
 pub struct NavigateRequest {
     pub url: String,
 }
+/// Continues an HTTP navigation after the shell has received the user's approval.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AllowHttpRequest {
+    pub session: String,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetHttpWarningsRequest {
+    pub enabled: bool,
+}
 
 /// Events the native side sends to Core. Everything here is data from a hostile page or
 /// derived from it; only [`SiteViewEvent::State`] fields are produced by the native layer itself.
@@ -240,6 +256,11 @@ pub enum SiteViewEvent {
         site: String,
         kind: SitePermissionKind,
         allowed: bool,
+    },
+    /// A top-level HTTP navigation was stopped pending the user's choice.
+    HttpRequest {
+        session: String,
+        url: String,
     },
 }
 

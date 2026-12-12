@@ -44,6 +44,8 @@ export const bn: Messages = {
   "pageTools.zoomIn": "পৃষ্ঠা জুম বাড়ান",
   "pageTools.share": "শেয়ার",
   "pageTools.copyLink": "লিংক কপি",
+  "pageTools.secure": "নিরাপদ সংযোগ",
+  "pageTools.notSecure": "নিরাপদ নয়",
   "pageTools.linkCopied": "লিংক কপি হয়েছে",
   "pageTools.desktopSite": "ডেস্কটপ সাইট",
   "pageTools.mobileSite": "মোবাইল সাইট",
@@ -348,12 +350,17 @@ export const bn: Messages = {
   "settings.blockPopups": "পপ-আপ ও রিডাইরেক্ট ব্লক করুন",
   "settings.blockPopupsNote":
     "পেজ নিজে থেকে যে উইন্ডো ও রিডাইরেক্ট খোলে তা বন্ধ করে, সাইন-ইন বাদে। পরে যে পেজ খুলবেন সেগুলোতে প্রযোজ্য।",
+  "settings.askBeforeHttp": "HTTP ব্যবহারের আগে জিজ্ঞাসা করুন",
+  "settings.askBeforeHttpNote":
+    "এনক্রিপশনবিহীন কোনো পাবলিক সাইটে সংযোগের আগে সতর্ক করুন। একবারের জন্য অনুমতি দিন অথবা দুই সপ্তাহের জন্য এই হোস্টের পছন্দ মনে রাখুন।",
   "settings.preloadFavorites": "প্রিয়গুলো আগেভাগে লোড করুন",
   "settings.preloadFavoritesNote":
     "আপনার খোলা পেজ লোড হওয়ার পর সবচেয়ে বেশি ব্যবহৃত প্রিয় সাইটগুলো নীরবে খোলে, ফলে সেগুলোতে যাওয়া তাৎক্ষণিক হয়। কিছু ডেটা ও ব্যাটারি খরচ হয়।",
   "settings.glassBackdrop": "গ্লাসের পেছনে পৃষ্ঠা দেখান",
   "settings.glassBackdropNote":
     "কমান্ড বার ও ফ্যান তাদের পেছনের পৃষ্ঠার ছবি বাঁকিয়ে দেখায়। সাদামাটা চেহারা ও কিছুটা কম কাজের জন্য বন্ধ করুন।",
+  "httpConsent.warning": "{host} এনক্রিপশনবিহীন HTTP সংযোগ ব্যবহার করে। চালিয়ে যাবেন?",
+  "httpConsent.remember": "দুই সপ্তাহের জন্য {host}-এ HTTP অনুমতি মনে রাখবেন?",
   "web.popupBlocked":
     "{host}-এ একটি পপ-আপ বা রিডাইরেক্ট ব্লক করা হয়েছে। সাইন-ইন বা পেমেন্ট ব্যর্থ হলে সেটিংসে পপ-আপ ও রিডাইরেক্ট ব্লক বন্ধ করুন।",
   "settings.backButton": "ভাসমান ব্যাক বোতাম",

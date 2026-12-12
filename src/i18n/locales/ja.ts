@@ -55,6 +55,8 @@ export const ja: Messages = {
   "pageTools.zoomIn": "ページを拡大",
   "pageTools.share": "共有",
   "pageTools.copyLink": "リンクをコピー",
+  "pageTools.secure": "安全な接続",
+  "pageTools.notSecure": "保護されていません",
   "pageTools.linkCopied": "リンクをコピーしました",
   "pageTools.desktopSite": "PC版サイト",
   "pageTools.mobileSite": "モバイル版サイト",
@@ -366,12 +368,17 @@ export const ja: Messages = {
   "settings.blockPopups": "ポップアップとリダイレクトをブロック",
   "settings.blockPopupsNote":
     "ページが自動で開くウィンドウやリダイレクトを、ログインを除いて破棄します。このあと開くページに適用されます。",
+  "settings.askBeforeHttp": "HTTPを使う前に確認",
+  "settings.askBeforeHttpNote":
+    "暗号化されていない公開サイトへの接続前に警告します。一度だけ許可するか、このホストの選択を2週間記憶できます。",
   "settings.preloadFavorites": "お気に入りを先読み",
   "settings.preloadFavoritesNote":
     "開いたページの読み込みが終わると、よく使うお気に入りを静かに開いておき、すぐに切り替えられます。データとバッテリーを少し使います。",
   "settings.glassBackdrop": "ガラスの奥にページを表示",
   "settings.glassBackdropNote":
     "コマンドバーとファンは、背後のページの画像を屈折させて表示します。シンプルな見た目と少ない負荷にするにはオフにしてください。",
+  "httpConsent.warning": "{host} は暗号化されていない HTTP 接続を使用します。続行しますか？",
+  "httpConsent.remember": "{host} での HTTP の許可を2週間記憶しますか？",
   "web.popupBlocked":
     "{host} へのポップアップまたはリダイレクトをブロックしました。ログインや支払いに失敗した場合は、設定で「ポップアップとリダイレクトをブロック」をオフにしてください。",
   "settings.backButton": "フローティング戻るボタン",

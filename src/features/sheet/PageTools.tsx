@@ -15,6 +15,7 @@ import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { SitePermissions } from "./SitePermissions";
 import { sanitizeArticleHtml } from "./readerArticle";
+import { PageSecurityStatus } from "./PageSecurityStatus";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -384,6 +385,11 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           A+
         </button>
       </div>
+      <PageSecurityStatus
+        url={url}
+        painted={page?.painted ?? false}
+        failed={page?.failureReason !== null && page?.failureReason !== undefined}
+      />
       {choices && (
         <div role="group" aria-label={t("pageTools.fillChoose")} className="mt-1 flex flex-col">
           {choices.map((login) => (

@@ -36,6 +36,8 @@ const MAX_ICON_CHARS: usize = 200_000;
 /// The most site icons the app keeps. Each one is a small PNG, so this stays well under a
 /// megabyte.
 const MAX_ICONS: usize = 200;
+const MAX_HTTP_APPROVALS: usize = 500;
+const HTTP_APPROVAL_TTL_SECS: u64 = 14 * 24 * 60 * 60;
 /// Enough to clear a home indicator and a tab bar; more would leave no page to look at.
 pub const MAX_BOTTOM_MARGIN: u32 = 200;
 /// The fan buttons that have no switch of their own and can be hidden (the `tool` kinds in
@@ -367,6 +369,8 @@ pub struct AppState {
     /// Drops the pop-ups and redirects a page opens on its own that are no sign-in. Part of ad
     /// blocking: it has no effect while ad blocking is off.
     pub block_popups: bool,
+    /// Ask before using HTTP on hosts eligible for a publicly trusted certificate.
+    pub ask_before_http: bool,
     /// Opens the most used favorites quietly once the first page has loaded, so switching to one is
     /// instant. On by default.
     pub preload_favorites: bool,
@@ -455,6 +459,12 @@ struct LibraryData {
     /// On by default, and only in force while `ad_block` is on.
     #[serde(default = "enabled")]
     block_popups: bool,
+    /// Off by default to preserve the existing browsing flow.
+    #[serde(default)]
+    ask_before_http: bool,
+    /// Per-host approvals; an entry expires two weeks after the user allowed it.
+    #[serde(default)]
+    http_approvals: BTreeMap<String, u64>,
     #[serde(default = "enabled")]
     preload_favorites: bool,
     #[serde(default = "enabled")]
@@ -671,6 +681,7 @@ impl Library {
             block_popups: data.block_popups,
             preload_favorites: data.preload_favorites,
             glass_page_backdrop: data.glass_page_backdrop,
+            ask_before_http: data.ask_before_http,
             bottom_margin: data.bottom_margin,
             background_media_sites: data.background_media_sites.iter().cloned().collect(),
             picture_in_picture_sites: data.picture_in_picture_sites.iter().cloned().collect(),
@@ -1040,6 +1051,53 @@ impl Library {
     pub fn set_block_popups(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.block_popups = enabled;
+        self.save(&data)
+    }
+
+    pub fn ask_before_http(&self) -> Result<bool> {
+        Ok(self.lock()?.ask_before_http)
+    }
+
+    pub fn set_ask_before_http(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.ask_before_http = enabled;
+        self.save(&data)
+    }
+
+    /// Whether an HTTP URL needs consent under this profile's saved policy.
+    pub fn http_needs_approval(&self, url: &str, now: u64, incognito: bool) -> Result<bool> {
+        let parsed = parse_web_url(url)?;
+        if parsed.scheme() != "http" || !data_host_needs_warning(parsed.host_str()) {
+            return Ok(false);
+        }
+        let host = parsed
+            .host_str()
+            .unwrap_or_default()
+            .trim_end_matches('.')
+            .to_ascii_lowercase();
+        let data = self.lock()?;
+        Ok(data.ask_before_http
+            && (incognito
+                || !http_approval_is_current(data.http_approvals.get(&host), now)))
+    }
+
+    /// Remembers one host after the user allowed an HTTP connection.
+    pub fn remember_http_host(&self, host: &str, now: u64) -> Result<()> {
+        let host = checked_site(host)?;
+        let mut data = self.lock()?;
+        data.http_approvals
+            .retain(|_, approved_at| http_approval_is_current(Some(approved_at), now));
+        data.http_approvals.insert(host, now);
+        while data.http_approvals.len() > MAX_HTTP_APPROVALS {
+            if let Some(oldest) = data
+                .http_approvals
+                .iter()
+                .min_by_key(|(_, approved_at)| *approved_at)
+                .map(|(host, _)| host.clone())
+            {
+                data.http_approvals.remove(&oldest);
+            }
+        }
         self.save(&data)
     }
 
@@ -1491,6 +1549,28 @@ impl Library {
     }
 }
 
+/// Public names can be served by a publicly trusted certificate; local addresses cannot.
+fn data_host_needs_warning(host: Option<&str>) -> bool {
+    let Some(host) = host.map(str::to_ascii_lowercase) else {
+        return false;
+    };
+    !host.is_empty()
+        && host != "localhost"
+        && !host.ends_with(".localhost")
+        && host.contains('.')
+        && host.parse::<std::net::IpAddr>().is_err()
+}
+
+pub(crate) fn http_host_needs_warning(host: &str) -> bool {
+    data_host_needs_warning(Some(host))
+}
+
+fn http_approval_is_current(approved_at: Option<&u64>, now: u64) -> bool {
+    approved_at.is_some_and(|approved_at| {
+        *approved_at <= now && now - *approved_at < HTTP_APPROVAL_TTL_SECS
+    })
+}
+
 fn checked_margin(pixels: u32) -> Result<u32> {
     if pixels > MAX_BOTTOM_MARGIN {
         return Err(Error::InvalidMargin(MAX_BOTTOM_MARGIN));
@@ -1840,6 +1920,8 @@ fn default_data() -> LibraryData {
         bookmark: None,
         start_page: StartPage::LastPage,
         command_bar_mode: CommandBarMode::Auto,
+        ask_before_http: false,
+        http_approvals: BTreeMap::new(),
         incognito_site_options: OptionChoices::new(),
         incognito_favorites: None,
         incognito_folders: Vec::new(),
@@ -1930,6 +2012,29 @@ mod tests {
     use crate::accessibility::{ReadingFont, Tint};
     use crate::ai::ProviderKind;
     use crate::dark_mode::{DarkMethod, DarkSchedule, ScheduleKind, SiteDarkMode};
+
+    #[test]
+    fn remembered_http_approval_expires_after_two_weeks() {
+        let approved_at = 1_000;
+        assert!(http_approval_is_current(
+            Some(&approved_at),
+            approved_at + HTTP_APPROVAL_TTL_SECS - 1
+        ));
+        assert!(!http_approval_is_current(
+            Some(&approved_at),
+            approved_at + HTTP_APPROVAL_TTL_SECS
+        ));
+        assert!(!http_approval_is_current(Some(&approved_at), approved_at - 1));
+        assert!(!http_approval_is_current(None, approved_at));
+    }
+
+    #[test]
+    fn http_warning_skips_hosts_without_public_certificate_names() {
+        assert!(!data_host_needs_warning(Some("localhost")));
+        assert!(!data_host_needs_warning(Some("router")));
+        assert!(!data_host_needs_warning(Some("192.168.1.1")));
+        assert!(data_host_needs_warning(Some("router.example.test")));
+    }
 
     fn library() -> (tempfile::TempDir, Library) {
         let dir = tempfile::tempdir().unwrap();

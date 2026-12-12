@@ -44,6 +44,8 @@ export const id: Messages = {
   "pageTools.zoomIn": "Perbesar zoom halaman",
   "pageTools.share": "Bagikan",
   "pageTools.copyLink": "Salin tautan",
+  "pageTools.secure": "Koneksi aman",
+  "pageTools.notSecure": "Tidak aman",
   "pageTools.linkCopied": "Tautan disalin",
   "pageTools.desktopSite": "Situs desktop",
   "pageTools.mobileSite": "Situs seluler",
@@ -357,12 +359,17 @@ export const id: Messages = {
   "settings.blockPopups": "Blokir pop-up dan pengalihan",
   "settings.blockPopupsNote":
     "Membuang jendela dan pengalihan yang dibuka halaman sendiri, kecuali proses masuk. Berlaku untuk halaman yang Anda buka berikutnya.",
+  "settings.askBeforeHttp": "Tanya sebelum menggunakan HTTP",
+  "settings.askBeforeHttpNote":
+    "Beri peringatan sebelum tersambung ke situs publik tanpa enkripsi. Izinkan sekali atau ingat pilihan untuk host ini selama dua minggu.",
   "settings.preloadFavorites": "Muat awal favorit",
   "settings.preloadFavoritesNote":
     "Membuka favorit yang paling sering Anda pakai secara diam-diam setelah halaman yang Anda buka selesai dimuat, sehingga berpindah ke sana instan. Memakai sedikit data dan baterai.",
   "settings.glassBackdrop": "Kaca menampilkan halaman di belakangnya",
   "settings.glassBackdropNote":
     "Bilah perintah dan kipas membiaskan gambar halaman di belakangnya. Matikan untuk tampilan polos dan kerja sedikit lebih ringan.",
+  "httpConsent.warning": "{host} menggunakan koneksi HTTP yang tidak terenkripsi. Lanjutkan?",
+  "httpConsent.remember": "Ingat izin HTTP untuk {host} selama dua minggu?",
   "web.popupBlocked":
     "Pop-up atau pengalihan ke {host} diblokir. Jika proses masuk atau pembayaran gagal, matikan Blokir pop-up dan pengalihan di Pengaturan.",
   "settings.backButton": "Tombol kembali mengambang",

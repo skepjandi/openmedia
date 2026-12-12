@@ -48,6 +48,7 @@ use uuid::Uuid;
 use platform::{Clearance, PageSnapshot, Track};
 
 use crate::events::{
+    HTTP_REQUEST_EVENT,
     BACKDROP_EVENT, FOCUS_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, STATE_EVENT,
 };
 use crate::models::*;
@@ -132,6 +133,8 @@ struct Session<R: Runtime> {
     track: Arc<Track>,
     /// The page was opened under an older script; it is rebuilt when next shown.
     stale: bool,
+    ask_before_http: Arc<AtomicBool>,
+    allowed_http_url: Arc<Mutex<Option<String>>>,
     reported: Option<Reported>,
 }
 
@@ -251,6 +254,9 @@ struct NewView<'a> {
     scope: &'a Arc<Mutex<String>>,
     track: &'a Arc<Track>,
     bounds: Rect,
+    session: &'a str,
+    ask_before_http: &'a Arc<AtomicBool>,
+    allowed_http_url: &'a Arc<Mutex<Option<String>>>,
 }
 
 /// What `sync_views` does with one session: where its window is (none when no layout gives it
@@ -574,17 +580,55 @@ impl<R: Runtime> Inner<R> {
             scope,
             track,
             bounds,
+            session,
+            ask_before_http,
+            allowed_http_url,
         } = view;
+        let initial_http = ask_before_http.load(Ordering::Relaxed) && url.scheme() == "http";
+        let initial_url = url.to_string();
+        let builder_url = if initial_http {
+            Url::parse("about:blank").map_err(|error| Error::InvalidUrl(error.to_string()))?
+        } else {
+            url
+        };
         let app = self.app.clone();
+        let navigation_app = app.clone();
         let block_popups = Arc::clone(&self.block_popups);
         let scope = Arc::clone(scope);
         let own_label = label.to_owned();
+        let navigation_session = session.to_owned();
+        let navigation_ask_before_http = Arc::clone(ask_before_http);
+        let navigation_allowed_http_url = Arc::clone(allowed_http_url);
         let downloading = Mutex::new(None::<PathBuf>);
         let page_track = Arc::clone(track);
         let title_track = Arc::clone(track);
         let pip_sites = Arc::clone(&self.pip_sites);
-        let mut builder = WebviewBuilder::new(label, WebviewUrl::External(url))
-            .on_navigation(allows_navigation)
+        let mut builder = WebviewBuilder::new(label, WebviewUrl::External(builder_url))
+            .on_navigation(move |url| {
+                if !allows_navigation(url) {
+                    return false;
+                }
+                if url.scheme() == "http" && navigation_ask_before_http.load(Ordering::Relaxed) {
+                    let allowed = navigation_allowed_http_url
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .take()
+                        .as_deref()
+                        == Some(url.as_str());
+                    if allowed {
+                        return true;
+                    }
+                    let _ = navigation_app.emit(
+                        HTTP_REQUEST_EVENT,
+                        serde_json::json!({
+                            "session": navigation_session,
+                            "url": url.as_str(),
+                        }),
+                    );
+                    return false;
+                }
+                true
+            })
             .on_page_load(move |webview, payload| {
                 page_track.set_progress(if payload.event() == PageLoadEvent::Started {
                     0.0
@@ -671,6 +715,12 @@ impl<R: Runtime> Inner<R> {
             LogicalPosition::new(bounds.x, bounds.y),
             LogicalSize::new(bounds.width, bounds.height),
         )?;
+        if initial_http {
+            let _ = self.app.emit(
+                HTTP_REQUEST_EVENT,
+                serde_json::json!({ "session": session, "url": initial_url }),
+            );
+        }
         platform::enable_gestures(&webview)?;
         Ok(webview)
     }
@@ -1221,7 +1271,7 @@ impl<R: Runtime> Inner<R> {
     /// under the current script. The page's history is not carried over.
     fn rebuild(&self, session: &str) -> Result<()> {
         let window = self.window()?;
-        let (old, old_track, profile, scope, opened_url, script, rect) = {
+        let (old, old_track, profile, scope, opened_url, script, rect, ask_before_http, allowed_http_url) = {
             let state = self.state();
             let entry = state.sessions.get(session).ok_or(Error::UnknownSession)?;
             (
@@ -1232,6 +1282,8 @@ impl<R: Runtime> Inner<R> {
                 entry.opened_url.clone(),
                 state.document_start_script.clone(),
                 state.rect,
+                Arc::clone(&entry.ask_before_http),
+                Arc::clone(&entry.allowed_http_url),
             )
         };
         let track = Arc::new(Track::default());
@@ -1250,6 +1302,9 @@ impl<R: Runtime> Inner<R> {
             scope: &scope,
             track: &track,
             bounds,
+            session,
+            ask_before_http: &ask_before_http,
+            allowed_http_url: &allowed_http_url,
         };
         let webview = self.build_webview(&window, view)?;
         {
@@ -1479,6 +1534,8 @@ impl<R: Runtime> Siteview<R> {
             url.host_str().map(site_of_host).unwrap_or_default(),
         ));
         let track = Arc::new(Track::default());
+        let ask_before_http = Arc::new(AtomicBool::new(request.ask_before_http));
+        let allowed_http_url = Arc::new(Mutex::new(None));
         let label = inner.next_label(&request.session);
         let view = NewView {
             label: &label,
@@ -1488,6 +1545,9 @@ impl<R: Runtime> Siteview<R> {
             scope: &scope,
             track: &track,
             bounds,
+            session: &request.session,
+            ask_before_http: &ask_before_http,
+            allowed_http_url: &allowed_http_url,
         };
         let webview = inner.build_webview(&window, view)?;
         platform::set_zoom(&webview, f64::from(request.page_zoom) / 100.0)?;
@@ -1504,6 +1564,8 @@ impl<R: Runtime> Siteview<R> {
                     scope,
                     track,
                     stale: false,
+                    ask_before_http,
+                    allowed_http_url,
                     reported: None,
                 },
             );
@@ -1809,6 +1871,39 @@ impl<R: Runtime> Siteview<R> {
     /// Desktop system web views already send a desktop user agent and lay pages out at desktop
     /// width, so the list is accepted and not acted on.
     pub fn set_desktop_sites(&self, _request: SetDesktopSitesRequest) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn set_http_warnings(&self, enabled: bool) -> Result<()> {
+        for session in self.inner.state().sessions.values() {
+            session
+                .ask_before_http
+                .store(enabled, Ordering::Relaxed);
+        }
+        Ok(())
+    }
+
+    pub fn allow_http(&self, request: AllowHttpRequest) -> Result<()> {
+        parse_session_id(&request.session)?;
+        let url = parse_web_url(&request.url)?;
+        if url.scheme() != "http" {
+            return Err(Error::InvalidUrl("HTTP consent requires an http URL".into()));
+        }
+        let (webview, allowed_http_url) = {
+            let state = self.inner.state();
+            let session = state
+                .sessions
+                .get(&request.session)
+                .ok_or(Error::UnknownSession)?;
+            (
+                session.webview.clone(),
+                Arc::clone(&session.allowed_http_url),
+            )
+        };
+        *allowed_http_url
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(url.to_string());
+        webview.navigate(url)?;
         Ok(())
     }
 

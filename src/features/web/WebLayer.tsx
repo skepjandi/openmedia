@@ -219,6 +219,24 @@ export function WebLayer() {
         lastPopupWarning = at;
         reportError(translate.current("web.popupBlocked", { host }));
       }),
+      siteView.onHttpRequest(({ session, url }) => {
+        void (async () => {
+          try {
+            if (await library.httpRequestNeedsApproval(url)) {
+              const host = new URL(url).host;
+              if (!window.confirm(translate.current("httpConsent.warning", { host }))) return;
+              const remember =
+                !useApp.getState().incognito.active &&
+                window.confirm(translate.current("httpConsent.remember", { host }));
+              await library.allowHttpRequest(session, url, remember);
+            } else {
+              await library.allowHttpRequest(session, url, false);
+            }
+          } catch (error) {
+            reportError(appError(error));
+          }
+        })();
+      }),
       siteView.onNotificationTap(openSession),
       siteView.onPermissionDecision((decision) => {
         if (useApp.getState().activeId !== decision.session) return;
