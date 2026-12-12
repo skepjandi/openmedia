@@ -469,6 +469,17 @@ export const ro: Messages = {
   "settings.history": "Istoric",
   "settings.historyEmpty": "Gol",
   "settings.historyCount": "{count} site | {count} site-uri | {count} de site-uri",
+  "settings.forget": "Șterge",
+  "settings.forgetNote":
+    "Șterge datele site-urilor, sesiunile deschise și istoricul acestui profil.",
+  "settings.forgetConfirm": "Ștergi datele site-urilor și istoricul acestui profil?",
+  "settings.forgetOnExit": "Șterge la ieșire",
+  "settings.forgetKeepSites": "Păstrează aceste site-uri",
+  "settings.forgetKeepSitesAndroid":
+    "Android nu poate păstra cookie-urile unui site și șterge restul, așa că Uită șterge tot acolo.",
+  "settings.forgetSitePlaceholder": "exemplu.ro",
+  "settings.forgetAdd": "Adaugă site",
+  "settings.forgetRemoveSite": "Elimină {site}",
   "settings.chats": "Conversații AI",
   "settings.chatsEmpty": "Niciuna salvată",
   "settings.chatsCount": "Salvate: {count}",

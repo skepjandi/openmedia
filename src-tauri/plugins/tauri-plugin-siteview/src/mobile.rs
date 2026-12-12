@@ -20,6 +20,23 @@ use crate::{Error, Result};
 #[cfg(target_os = "ios")]
 tauri::ios_plugin_binding!(init_plugin_siteview);
 
+#[cfg(any(target_os = "android", test))]
+fn keep_list_supported(keep_sites: &[String], supported: bool) -> bool {
+    supported || keep_sites.is_empty()
+}
+
+#[cfg(test)]
+mod forget_tests {
+    use super::keep_list_supported;
+
+    #[test]
+    fn android_keep_list_requires_an_empty_list() {
+        assert!(keep_list_supported(&[], false));
+        assert!(!keep_list_supported(&["example.com".to_owned()], false));
+        assert!(keep_list_supported(&["example.com".to_owned()], true));
+    }
+}
+
 /// The Kotlin class the Android side loads: `surf.openmedia.siteview.SiteViewPlugin`.
 #[cfg(target_os = "android")]
 const ANDROID_PLUGIN: &str = "surf.openmedia.siteview";
@@ -448,6 +465,52 @@ impl<R: Runtime> Siteview<R> {
         self.run("clearSiteData", serde_json::json!({ "site": site }))
     }
 
+    /// Erases the selected profile's site data, after closing every live session in it. Rust-only:
+    /// no webview can call this operation.
+    pub fn forget_profile_data(&self, request: ForgetProfileDataRequest) -> Result<()> {
+        let profile = parse_profile_id(&request.profile)?.to_string();
+        let keep_sites = request
+            .keep_sites
+            .iter()
+            .map(|site| check_site(site))
+            .collect::<Result<Vec<_>>>()?;
+        #[cfg(target_os = "android")]
+        if !keep_list_supported(&keep_sites, false) {
+            return Err(Error::ForgetKeepSitesUnsupported);
+        }
+        let mut known_sites = request
+            .known_sites
+            .iter()
+            .map(|site| check_site(site))
+            .collect::<Result<std::collections::BTreeSet<_>>>()?;
+        let sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .filter(|session| session.profile == profile)
+            .cloned()
+            .collect::<Vec<_>>();
+        known_sites.extend(sessions.iter().filter_map(|session| {
+            (!session.host.is_empty()).then(|| crate::site::site_of_host(&session.host))
+        }));
+        if keep_sites.len() > 30 || known_sites.len() > 500 {
+            return Err(Error::InvalidSite);
+        }
+        for session in sessions {
+            self.close(SessionRequest {
+                session: session.session,
+            })?;
+        }
+        self.run(
+            "forgetProfileData",
+            serde_json::json!({
+                "profile": profile,
+                "keepSites": keep_sites,
+                "knownSites": known_sites,
+            }),
+        )
+    }
     /// Erases a deleted profile's whole site data store. Rust-only, like `clear_site_data`. The
     /// system refuses while a view of the profile is alive.
     pub fn remove_profile(&self, request: RemoveProfileRequest) -> Result<()> {

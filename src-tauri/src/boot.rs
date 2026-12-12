@@ -142,8 +142,13 @@ impl Boot {
     /// Begins opening the start page, if there is one. Needs the library, recipes and ad-block
     /// state to be managed already, because the open runs at once on another thread.
     pub fn start(app: &AppHandle, library: &Library) -> Result<Self> {
+        let launch = if library.forget_on_exit()? {
+            Launch::IDLE
+        } else {
+            Launch::begin(app, library)?
+        };
         Ok(Self {
-            launch: Mutex::new(Launch::begin(app, library)?),
+            launch: Mutex::new(launch),
         })
     }
 

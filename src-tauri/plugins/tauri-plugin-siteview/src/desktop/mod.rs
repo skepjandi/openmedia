@@ -1935,6 +1935,11 @@ impl<R: Runtime> Siteview<R> {
         Ok(webview.reload()?)
     }
 
+    /// Profile-wide site data clearing is available only on mobile's profile-bound stores.
+    pub fn forget_profile_data(&self, _request: ForgetProfileDataRequest) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+
     /// Erases a deleted profile's whole site data store. Rust-only, like `clear_site_data`.
     /// Refused while a page of the profile is open: the system web view cannot erase a store in
     /// use.

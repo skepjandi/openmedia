@@ -483,6 +483,17 @@ export const el: Messages = {
   "settings.history": "Ιστορικό",
   "settings.historyEmpty": "Άδειο",
   "settings.historyCount": "{count} ιστότοπος | {count} ιστότοποι",
+  "settings.forget": "Διαγραφή",
+  "settings.forgetNote":
+    "Διαγράφει τα δεδομένα ιστοτόπων, τις ανοιχτές συνεδρίες και το ιστορικό αυτού του προφίλ.",
+  "settings.forgetConfirm": "Να διαγραφούν τα δεδομένα ιστοτόπων και το ιστορικό αυτού του προφίλ;",
+  "settings.forgetOnExit": "Διαγραφή κατά την έξοδο",
+  "settings.forgetKeepSites": "Διατήρηση αυτών των ιστοτόπων",
+  "settings.forgetKeepSitesAndroid":
+    "Το Android δεν μπορεί να κρατήσει τα cookies ενός ιστότοπου διαγράφοντας τα υπόλοιπα, οπότε η Λήθη διαγράφει τα πάντα εκεί.",
+  "settings.forgetSitePlaceholder": "example.com",
+  "settings.forgetAdd": "Προσθήκη ιστοτόπου",
+  "settings.forgetRemoveSite": "Αφαίρεση {site}",
   "settings.chats": "Συνομιλίες AI",
   "settings.chatsEmpty": "Καμία αποθηκευμένη",
   "settings.chatsCount": "Αποθηκευμένες: {count}",

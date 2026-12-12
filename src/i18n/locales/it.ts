@@ -481,6 +481,17 @@ export const it: Messages = {
   "settings.history": "Cronologia",
   "settings.historyEmpty": "Vuota",
   "settings.historyCount": "{count} sito | {count} siti",
+  "settings.forget": "Dimentica",
+  "settings.forgetNote":
+    "Cancella i dati dei siti, le sessioni aperte e la cronologia di questo profilo.",
+  "settings.forgetConfirm": "Cancellare i dati dei siti e la cronologia di questo profilo?",
+  "settings.forgetOnExit": "Cancella all’uscita",
+  "settings.forgetKeepSites": "Mantieni questi siti",
+  "settings.forgetKeepSitesAndroid":
+    "Android non può conservare i cookie di un sito cancellando il resto, quindi Dimentica cancella tutto lì.",
+  "settings.forgetSitePlaceholder": "esempio.com",
+  "settings.forgetAdd": "Aggiungi sito",
+  "settings.forgetRemoveSite": "Rimuovi {site}",
   "settings.chats": "Chat IA",
   "settings.chatsEmpty": "Nessuna salvata",
   "settings.chatsCount": "Salvate: {count}",

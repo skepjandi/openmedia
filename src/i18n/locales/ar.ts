@@ -457,6 +457,16 @@ export const ar: Messages = {
   "settings.historyEmpty": "فارغ",
   "settings.historyCount":
     "{count} موقع | {count} موقع | {count} موقعان | {count} مواقع | {count} موقعًا | {count} موقع",
+  "settings.forget": "محو",
+  "settings.forgetNote": "امحُ بيانات المواقع والجلسات المفتوحة والسجل لهذا الملف الشخصي.",
+  "settings.forgetConfirm": "محو بيانات المواقع والسجل لهذا الملف الشخصي؟",
+  "settings.forgetOnExit": "المحو عند الخروج",
+  "settings.forgetKeepSites": "احتفظ بهذه المواقع",
+  "settings.forgetKeepSitesAndroid":
+    "لا يستطيع Android الاحتفاظ بملفات تعريف الارتباط لموقع واحد مع مسح البقية، لذلك يمسح «النسيان» كل شيء هناك.",
+  "settings.forgetSitePlaceholder": "example.com",
+  "settings.forgetAdd": "إضافة موقع",
+  "settings.forgetRemoveSite": "إزالة {site}",
   "settings.chats": "محادثات الذكاء الاصطناعي",
   "settings.chatsEmpty": "لا شيء محفوظ",
   "settings.chatsCount": "المحفوظ: {count}",

@@ -484,6 +484,17 @@ export const fr: Messages = {
   "settings.history": "Historique",
   "settings.historyEmpty": "Vide",
   "settings.historyCount": "{count} site | {count} sites",
+  "settings.forget": "Effacer",
+  "settings.forgetNote":
+    "Efface les données des sites, les sessions ouvertes et l’historique de ce profil.",
+  "settings.forgetConfirm": "Effacer les données des sites et l’historique de ce profil ?",
+  "settings.forgetOnExit": "Effacer à la fermeture",
+  "settings.forgetKeepSites": "Conserver ces sites",
+  "settings.forgetKeepSitesAndroid":
+    "Android ne peut pas conserver les cookies d'un site tout en effaçant le reste, donc Oublier y efface tout.",
+  "settings.forgetSitePlaceholder": "exemple.com",
+  "settings.forgetAdd": "Ajouter le site",
+  "settings.forgetRemoveSite": "Supprimer {site}",
   "settings.chats": "Discussions IA",
   "settings.chatsEmpty": "Aucune enregistrée",
   "settings.chatsCount": "Enregistrées : {count}",

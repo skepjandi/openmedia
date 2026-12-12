@@ -389,6 +389,16 @@ pub struct RemoveProfileRequest {
     pub profile: String,
 }
 
+/// Erases the active profile's site data while preserving the listed registrable sites. Rust-only:
+/// it is deliberately not a Tauri command, so no webview can request a profile-wide erase.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ForgetProfileDataRequest {
+    pub profile: String,
+    pub keep_sites: Vec<String>,
+    pub known_sites: Vec<String>,
+}
+
 /// A script for the active page. Rust-only: not a Tauri command, never reachable from a webview.
 #[derive(Debug, Clone, Deserialize)]
 pub struct EvaluateRequest {

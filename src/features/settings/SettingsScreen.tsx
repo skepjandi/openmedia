@@ -24,6 +24,7 @@ import {
   SEARCH_ENGINES,
   searchEngineName,
 } from "../../shared/searchEngines";
+import { isAndroid } from "../../shared/platform";
 import { AccessibilitySection } from "./AccessibilitySection";
 import { KeybindingsLink } from "../keybindings/KeybindingsScreen";
 import { DarkModeLink } from "./DarkModeScreen";
@@ -602,8 +603,16 @@ function BrowsingSection() {
 function DataSection() {
   const count = useApp((s) => s.state?.history.length ?? 0);
   const clearHistory = useApp((s) => s.clearHistory);
+  const forgetProfileData = useApp((s) => s.forgetProfileData);
+  const setForgetKeepSites = useApp((s) => s.setForgetKeepSites);
+  const setForgetOnExit = useApp((s) => s.setForgetOnExit);
+  const forgetKeepSites = useApp((s) => s.state?.forgetKeepSites ?? []);
+  const forgetOnExit = useApp((s) => s.state?.forgetOnExit ?? false);
+  const desktop = useApp((s) => s.desktop);
+  const android = isAndroid();
   const resetGuide = useApp((s) => s.resetGuide);
   const [confirming, setConfirming] = useState(false);
+  const [keepSite, setKeepSite] = useState("");
   const t = useT();
 
   return (
@@ -643,6 +652,73 @@ function DataSection() {
             </button>
           )}
         </div>
+        {!desktop && (
+          <>
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-base">{t("settings.forget")}</div>
+                <div className="text-sm text-paper/55">{t("settings.forgetNote")}</div>
+              </div>
+              <button
+                type="button"
+                className={primaryButton}
+                onClick={() => {
+                  if (window.confirm(t("settings.forgetConfirm"))) void forgetProfileData();
+                }}
+              >
+                {t("settings.forget")}
+              </button>
+            </div>
+            <div className="px-4 py-3.5">
+              <Switch
+                label={t("settings.forgetOnExit")}
+                checked={forgetOnExit}
+                onChange={(enabled) => void setForgetOnExit(enabled)}
+              />
+            </div>
+            <div className="flex flex-col gap-2 px-4 py-3.5">
+              <div className="text-base">{t("settings.forgetKeepSites")}</div>
+              {android && (
+                <div className="text-sm text-paper/55">{t("settings.forgetKeepSitesAndroid")}</div>
+              )}
+              <div className="flex gap-2">
+                <input
+                  disabled={android}
+                  className="min-w-0 flex-1 rounded-lg border border-paper/15 bg-paper/5 px-3 py-2 text-sm"
+                  value={keepSite}
+                  placeholder={t("settings.forgetSitePlaceholder")}
+                  onChange={(event) => setKeepSite(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className={quietButton}
+                  disabled={!keepSite.trim()}
+                  onClick={() => {
+                    void setForgetKeepSites([...forgetKeepSites, keepSite.trim()]);
+                    setKeepSite("");
+                  }}
+                >
+                  {t("settings.forgetAdd")}
+                </button>
+              </div>
+              {forgetKeepSites.map((site) => (
+                <div key={site} className="flex items-center justify-between text-sm text-paper/70">
+                  <span>{site}</span>
+                  <button
+                    type="button"
+                    className={quietButton}
+                    aria-label={t("settings.forgetRemoveSite", { site })}
+                    onClick={() =>
+                      void setForgetKeepSites(forgetKeepSites.filter((kept) => kept !== site))
+                    }
+                  >
+                    {t("common.remove")}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
         <ChatHistoryRow />
         <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <div className="min-w-0">

@@ -10,6 +10,9 @@ pub enum Error {
     UnsupportedScheme,
     #[error("unsupported")]
     Unsupported,
+    #[cfg(target_os = "android")]
+    #[error("the keep-list is not supported on Android; remove kept sites before forgetting")]
+    ForgetKeepSitesUnsupported,
     #[error("a page of the profile is still open")]
     ProfileInUse,
     #[error("invalid profile id")]
