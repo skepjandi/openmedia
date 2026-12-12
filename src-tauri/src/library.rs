@@ -1413,8 +1413,39 @@ fn with_icons(data: &LibraryData, favorites: &[Favorite]) -> Vec<Favorite> {
 }
 
 /// The library as stored, and whether reading it changed it so it must be written back.
+/// The favorites lists in a library file, which are read entry by entry so that one damaged
+/// favorite cannot stop the app from starting.
+const FAVORITE_LISTS: [&str; 2] = ["favorites", "incognitoFavorites"];
+
+/// Gives a favorite whose id is not a UUID a new one and drops a favorite that still cannot be
+/// read. True when anything changed, so the caller saves the repaired file.
+fn repair_favorites(file: &mut serde_json::Value) -> bool {
+    let mut repaired = false;
+    for key in FAVORITE_LISTS {
+        let Some(list) = file.get_mut(key).and_then(serde_json::Value::as_array_mut) else {
+            continue;
+        };
+        let before = list.len();
+        list.retain_mut(|entry| {
+            if let Some(id) = entry.get_mut("id")
+                && !id
+                    .as_str()
+                    .is_some_and(|text| Uuid::parse_str(text).is_ok())
+            {
+                *id = serde_json::Value::String(Uuid::new_v4().to_string());
+                repaired = true;
+            }
+            serde_json::from_value::<Favorite>(entry.clone()).is_ok()
+        });
+        repaired |= list.len() != before;
+    }
+    repaired
+}
+
 fn parse(text: &str) -> Result<(LibraryData, bool)> {
-    let mut data: LibraryData = serde_json::from_str(text)?;
+    let mut file: serde_json::Value = serde_json::from_str(text)?;
+    let repaired = repair_favorites(&mut file);
+    let mut data: LibraryData = serde_json::from_value(file)?;
     match data.version {
         2 => {
             let previous_defaults = &VERSION_2_FAVORITES;
@@ -1453,7 +1484,7 @@ fn parse(text: &str) -> Result<(LibraryData, bool)> {
     };
     let redrawn =
         migrate_folder_icons(&mut data.folders) | migrate_folder_icons(&mut data.incognito_folders);
-    let migrated = data.version != FORMAT_VERSION || dropped || redrawn || moved;
+    let migrated = data.version != FORMAT_VERSION || dropped || redrawn || moved || repaired;
     data.version = FORMAT_VERSION;
     Ok((data, migrated))
 }
@@ -2248,6 +2279,45 @@ mod tests {
             Err(Error::UnsupportedVersion(1))
         ));
         assert_eq!(fs::read_to_string(path).unwrap(), old);
+    }
+
+    #[test]
+    fn a_favorite_with_an_odd_id_is_repaired_and_an_unreadable_one_dropped() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.json");
+        let (_keep, library) = library();
+        let mut file: serde_json::Value =
+            serde_json::from_slice(&fs::read(library.path.lock().unwrap().as_path()).unwrap())
+                .unwrap();
+        file["preloadFavorites"] = true.into();
+        file["favorites"] = serde_json::json!([
+            {"id": "f1", "name": "ex", "url": "https://example.com/", "notify": false},
+            {"id": 7, "name": "num", "url": "https://example.org/"},
+            {"id": "11111111-1111-4111-8111-111111111111", "name": "ok", "url": "https://example.net/"},
+            {"id": "f2", "url": "https://example.edu/"}
+        ]);
+        fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
+
+        let favorites = Library::load(path.clone())
+            .unwrap()
+            .state()
+            .unwrap()
+            .favorites;
+        let names: Vec<_> = favorites.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(names, ["ex", "num", "ok"]);
+        assert!(!favorites[0].notify);
+        assert_eq!(
+            favorites[2].id.to_string(),
+            "11111111-1111-4111-8111-111111111111"
+        );
+
+        let saved = fs::read_to_string(&path).unwrap();
+        assert!(!saved.contains("\"f1\"") && !saved.contains("\"f2\""));
+        let again = Library::load(path).unwrap().state().unwrap().favorites;
+        assert_eq!(
+            again.iter().map(|f| f.id).collect::<Vec<_>>(),
+            favorites.iter().map(|f| f.id).collect::<Vec<_>>()
+        );
     }
 
     #[test]
