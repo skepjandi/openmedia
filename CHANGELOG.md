@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(siteview): reveal an unpainted iOS page only after its load ends
+
+**Area:** `fix(siteview)`
+
+**Change:** A page that has not painted was revealed 1.5 s after it committed, or as soon as it finished loading, so a slow or script-drawn page showed an empty white web view. iOS now waits for the first paint and, failing that, reveals the page 10 s after the commit, and only once its load has finished; a page still loading stays covered and the shell's wait panel (Retry, Cancel) handles it. A reload's timer cannot reveal an older page early. Checked on the iOS Simulator (iOS 18.6) with the slow-network fixtures: `ok`, `drip`, `latepaint`, `ttfb` and `stall`, with no white or black frame; a script that draws later than 10 s after the commit can still show an empty view first. Issue #515.
+
 ### fix(shell): stop the splash's theme rules from painting over the page
 
 **Area:** `fix(shell)`

@@ -623,6 +623,8 @@ private final class Session {
   var revealOnCommit = false
   /// Counts commits that scheduled a reveal, so only the latest timer may act.
   var revealTicket = 0
+  /// The paint timeout ran out while the page was still loading: it is revealed when the load ends.
+  var revealDue = false
   /// The native shield over a closed page. It covers the page and takes every touch.
   var shield: UIView?
   var observations: [NSKeyValueObservation] = []
@@ -2319,7 +2321,9 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
       return
     }
-    pageSession(of: webView)?.settled = true
+    let page = pageSession(of: webView)
+    page?.settled = true
+    if page?.revealDue == true { reveal(webView) }
     finishHandoff(of: webView)
   }
 
@@ -2764,10 +2768,16 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private func scheduleReveal(_ view: WKWebView) {
     guard let session = pageSession(of: view) else { return }
     session.revealTicket += 1
+    session.revealDue = false
     let ticket = session.revealTicket
     DispatchQueue.main.asyncAfter(deadline: .now() + paintTimeout) { [weak self, weak view, weak session] in
       // A later commit (a reload) owns its own timer: this one must not reveal its page early.
       guard let view, let session, session.revealTicket == ticket else { return }
+      // A page still arriving has drawn nothing yet: a blank view would be white. Its load ends it.
+      if view.isLoading {
+        session.revealDue = true
+        return
+      }
       self?.reveal(view)
     }
   }
