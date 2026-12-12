@@ -264,8 +264,11 @@ private let firstPaintScript = """
     }
   })();
   """
-/// A page that commits but never reports a frame is shown after this long.
-private let paintTimeout: TimeInterval = 1.5
+/// A page that commits but never reports a first paint (a blank or canvas-only page, one that never
+/// finishes loading) is shown this long after it commits. Long enough for a slow body or a page drawn
+/// by script, so the themed backdrop is not swapped for an empty web view; short enough that such a
+/// page is not hidden for good.
+private let paintTimeout: TimeInterval = 10
 private let revealDuration: TimeInterval = 0.15
 /// A WKWebView's default user agent has no `Safari` token, which Google reads as an embedded
 /// browser and refuses to sign in from. Report what Mobile Safari reports (it freezes the OS
@@ -618,6 +621,8 @@ private final class Session {
   /// A page made to take the place of one whose video went to the corner: shown at its first
   /// commit, not its first paint, so the screen is not left empty while the site boots.
   var revealOnCommit = false
+  /// Counts commits that scheduled a reveal, so only the latest timer may act.
+  var revealTicket = 0
   /// The native shield over a closed page. It covers the page and takes every touch.
   var shield: UIView?
   var observations: [NSKeyValueObservation] = []
@@ -2314,7 +2319,6 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
       return
     }
-    reveal(webView)
     pageSession(of: webView)?.settled = true
     finishHandoff(of: webView)
   }
@@ -2758,8 +2762,13 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
   private func scheduleReveal(_ view: WKWebView) {
-    DispatchQueue.main.asyncAfter(deadline: .now() + paintTimeout) { [weak self, weak view] in
-      if let view { self?.reveal(view) }
+    guard let session = pageSession(of: view) else { return }
+    session.revealTicket += 1
+    let ticket = session.revealTicket
+    DispatchQueue.main.asyncAfter(deadline: .now() + paintTimeout) { [weak self, weak view, weak session] in
+      // A later commit (a reload) owns its own timer: this one must not reveal its page early.
+      guard let view, let session, session.revealTicket == ticket else { return }
+      self?.reveal(view)
     }
   }
 
