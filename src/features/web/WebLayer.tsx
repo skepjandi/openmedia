@@ -6,6 +6,7 @@ import { useT } from "../../i18n/useT";
 import { OpeningCover } from "./OpeningCover";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
+import { visibleSessionError } from "./sessionError";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
 import { BackdropLayer } from "../glass/BackdropLayer";
 import { observeTitle, quickFavoriteOf, type Watch } from "./unreadWatch";
@@ -205,6 +206,10 @@ export function WebLayer() {
       }),
       siteView.onMemoryWarning(() => trimSessions("memory")),
       siteView.onError(reportError),
+      siteView.onSessionError((error) => {
+        const message = visibleSessionError(error, useApp.getState().activeId);
+        if (message !== null) reportError(message);
+      }),
       siteView.onPopupBlocked((host) => {
         // An ad script retries every tap: say it once in a while, not on every attempt.
         const at = Date.now();

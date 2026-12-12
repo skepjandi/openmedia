@@ -96,16 +96,10 @@ fn dispatch_event<R: Runtime>(
             Err(_) => Ok(()),
         },
         SiteViewEvent::Error { message, session } => {
-            if let Some(session) = session.filter(|session| parse_session_id(session).is_ok()) {
-                let _ = app.emit(
-                    SESSION_ERROR_EVENT,
-                    SessionError {
-                        session,
-                        message: message.clone(),
-                    },
-                );
+            match session.filter(|session| parse_session_id(session).is_ok()) {
+                Some(session) => app.emit(SESSION_ERROR_EVENT, SessionError { session, message }),
+                None => app.emit(ERROR_EVENT, message),
             }
-            app.emit(ERROR_EVENT, message)
         }
         SiteViewEvent::PopupBlocked { host } => app.emit(POPUP_BLOCKED_EVENT, host),
         SiteViewEvent::Bridge { origin, body } => match parse_bridge_body(&body) {

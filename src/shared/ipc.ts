@@ -375,6 +375,11 @@ export interface PageShot extends Rect {
   image: string;
 }
 
+export interface SiteViewSessionError {
+  session: string;
+  message: string;
+}
+
 export interface SiteViewState {
   session: string;
   url: string | null;
@@ -886,8 +891,12 @@ export const siteView = {
   /** A pop-up or redirect the page made on its own was dropped; the payload is the host it wanted. */
   onPopupBlocked: (handler: (host: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:popup-blocked", (event) => handler(event.payload)),
+  /** A failure no session owns (a rule list that would not compile). */
   onError: (handler: (message: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:error", (event) => handler(event.payload)),
+  /** A failure a page's load or navigation ran into, with the session that owns it. */
+  onSessionError: (handler: (error: SiteViewSessionError) => void): Promise<UnlistenFn> =>
+    listen<SiteViewSessionError>("siteview:session-error", (event) => handler(event.payload)),
 };
 
 export const updates = {
