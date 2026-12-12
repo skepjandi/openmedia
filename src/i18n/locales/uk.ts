@@ -70,6 +70,10 @@ export const uk: Messages = {
   "pageTools.fillReason": "Заповнити збережений вхід",
   "pageTools.fillChoose": "Виберіть вхід",
   "pageTools.fillNothing": "На цій сторінці немає полів для входу",
+  "pageTools.reader": "Режим читання",
+  "reader.return": "Повернутися на сторінку",
+  "reader.textSize": "Розмір тексту",
+  "reader.theme": "Тема читання",
   "settings.import": "Імпорт з іншого браузера",
   "settings.importNote":
     "Закладки, історія, паролі та пошукова система з файлів, які експортує ваш старий браузер.",

@@ -71,6 +71,10 @@ export const es: Messages = {
   "pageTools.fillReason": "Rellenar un inicio de sesión guardado",
   "pageTools.fillChoose": "Elige un inicio de sesión",
   "pageTools.fillNothing": "No se encontraron campos de inicio de sesión en esta página",
+  "pageTools.reader": "Lectura",
+  "reader.return": "Volver a la página",
+  "reader.textSize": "Tamaño del texto",
+  "reader.theme": "Tema de lectura",
   "settings.import": "Importar desde otro navegador",
   "settings.importNote":
     "Marcadores, historial, contraseñas y búsqueda a partir de los archivos que exporta tu navegador anterior.",

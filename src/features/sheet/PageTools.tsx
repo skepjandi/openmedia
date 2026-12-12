@@ -10,16 +10,163 @@ import {
   ShareIcon,
   TrashIcon,
 } from "../../shared/icons";
-import { pageTools, vault, type VaultLogin } from "../../shared/ipc";
+import { pageTools, vault, type ReaderArticle, type VaultLogin } from "../../shared/ipc";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { SitePermissions } from "./SitePermissions";
+import { sanitizeArticleHtml } from "./readerArticle";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
 
 const tool =
   "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs text-paper/80 hover:bg-paper/[0.06] active:bg-paper/[0.08] disabled:opacity-30";
+
+type ReaderTheme = "light" | "sepia" | "dark";
+type ReaderFont = "off" | "opendyslexic" | "hyperlegible";
+
+const THEME_STYLES: Record<ReaderTheme, { backgroundColor: string; color: string }> = {
+  light: { backgroundColor: "#ffffff", color: "#172033" },
+  sepia: { backgroundColor: "#f3ead6", color: "#3b3024" },
+  dark: { backgroundColor: "#15181d", color: "#edf0f4" },
+};
+
+const READER_TINTS = {
+  cream: "rgb(255 240 180 / 0.5)",
+  mint: "rgb(200 245 215 / 0.5)",
+  blue: "rgb(200 228 255 / 0.5)",
+} as const;
+
+function ReaderView({
+  article,
+  font: initialFont,
+  tint,
+  onReturn,
+}: {
+  article: ReaderArticle;
+  font: ReaderFont;
+  tint: "off" | "cream" | "mint" | "blue";
+  onReturn: () => void;
+}) {
+  const t = useT();
+  const [font, setFont] = useState(initialFont);
+  const [size, setSize] = useState(18);
+  const [theme, setTheme] = useState<ReaderTheme>("light");
+  const style = THEME_STYLES[theme];
+  const family =
+    font === "opendyslexic"
+      ? "OpenDyslexic, sans-serif"
+      : font === "hyperlegible"
+        ? '"Atkinson Hyperlegible", sans-serif'
+        : "var(--font-sans)";
+
+  return (
+    <section
+      role="dialog"
+      aria-label={t("pageTools.reader")}
+      aria-modal="true"
+      className="fixed inset-0 z-[100] flex flex-col"
+      style={{
+        ...style,
+        paddingTop: "calc(var(--safe-top) + 0.75rem)",
+        paddingBottom: "calc(var(--safe-bottom) + 0.75rem)",
+      }}
+    >
+      <header className="flex shrink-0 items-center gap-3 border-b border-current/15 px-4 pb-3">
+        <button
+          type="button"
+          className="rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
+          onClick={onReturn}
+        >
+          {t("reader.return")}
+        </button>
+        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{article.title}</h1>
+      </header>
+      <div className="relative min-h-0 flex-1 overflow-y-auto">
+        <div className="relative z-10 mx-auto max-w-2xl px-5 py-6 sm:px-8">
+          <article
+            className="reader-content"
+            style={{ fontFamily: family, fontSize: `${size}px`, lineHeight: 1.7 }}
+            dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html) }}
+          />
+        </div>
+        {tint !== "off" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 mix-blend-multiply"
+            style={{ backgroundColor: READER_TINTS[tint] }}
+          />
+        )}
+      </div>
+      <footer className="shrink-0 border-t border-current/15 px-3 pt-2">
+        <div className="flex items-center justify-between gap-2">
+          <div role="group" aria-label={t("settings.readingFont")} className="flex gap-1">
+            {(
+              [
+                ["off", t("settings.readingFontOff")],
+                ["opendyslexic", "OpenDyslexic"],
+                ["hyperlegible", "Atkinson"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={font === value}
+                className="rounded-lg px-2 py-1.5 text-xs aria-pressed:bg-black/15"
+                onClick={() => setFont(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label={t("reader.textSize")} className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={`${t("reader.textSize")} −`}
+              disabled={size <= 14}
+              className="size-8 rounded-lg text-sm disabled:opacity-40"
+              onClick={() => setSize((current) => Math.max(14, current - 2))}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              aria-label={`${t("reader.textSize")} +`}
+              disabled={size >= 30}
+              className="size-8 rounded-lg text-base disabled:opacity-40"
+              onClick={() => setSize((current) => Math.min(30, current + 2))}
+            >
+              A+
+            </button>
+          </div>
+        </div>
+        <div
+          role="group"
+          aria-label={t("reader.theme")}
+          className="mt-1 grid grid-cols-3 gap-1 rounded-xl border border-current/15 p-1"
+        >
+          {(
+            [
+              ["light", "settings.themeLight"],
+              ["sepia", "settings.darkSepia"],
+              ["dark", "settings.themeDark"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={theme === value}
+              className="rounded-lg py-1.5 text-xs aria-pressed:bg-black/15"
+              onClick={() => setTheme(value)}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      </footer>
+    </section>
+  );
+}
 
 /** The page's own actions that a browser's menu has: find, share, desktop site, clear site data. */
 export function PageTools({ onDone }: { onDone: () => void }) {
@@ -33,12 +180,33 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [fillCount, setFillCount] = useState(0);
   const [choices, setChoices] = useState<VaultLogin[] | null>(null);
+  const [articleResult, setArticleResult] = useState<{
+    url: string;
+    article: ReaderArticle;
+  } | null>(null);
+  const [readingUrl, setReadingUrl] = useState<string | null>(null);
+  const accessibility = useApp((s) => s.state?.accessibility);
 
   const url = page?.url ?? null;
+  const article = articleResult?.url === url ? articleResult.article : null;
   const web = url !== null && /^https?:\/\//i.test(url);
+  const reading = readingUrl !== null && readingUrl === url;
   const site = web ? siteOf(url) : null;
   const desktopOn = site !== null && desktopSites.includes(site);
   const fail = (error: unknown) => setNotice(describeError(error, t));
+
+  useEffect(() => {
+    let current = true;
+    if (web && url) {
+      pageTools
+        .readerExtract()
+        .then((result) => current && setArticleResult(result ? { url, article: result } : null))
+        .catch(() => current && setArticleResult(null));
+    }
+    return () => {
+      current = false;
+    };
+  }, [url, web]);
 
   // A number only, no owner check: it decides whether the fill button shows.
   useEffect(() => {
@@ -49,6 +217,20 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       current = false;
     };
   }, [web, url]);
+
+  if (reading && article) {
+    return (
+      <ReaderView
+        article={article}
+        font={accessibility?.font ?? "off"}
+        tint={accessibility?.tint ?? "off"}
+        onReturn={() => {
+          setReadingUrl(null);
+          onDone();
+        }}
+      />
+    );
+  }
 
   const fillWith = async (id: string) => {
     if (!url) return;
@@ -118,6 +300,14 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           <SearchIcon />
           <span className="max-w-full truncate">{t("pageTools.find")}</span>
         </button>
+        {article && (
+          <button type="button" className={tool} onClick={() => url && setReadingUrl(url)}>
+            <span aria-hidden="true" className="font-semibold">
+              Aa
+            </span>
+            <span className="max-w-full truncate">{t("pageTools.reader")}</span>
+          </button>
+        )}
         <button type="button" disabled={!web} className={tool} onClick={share}>
           <ShareIcon />
           <span className="max-w-full truncate">

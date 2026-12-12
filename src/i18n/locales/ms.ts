@@ -59,6 +59,10 @@ export const ms: Messages = {
   "pageTools.fillReason": "Isi log masuk yang disimpan",
   "pageTools.fillChoose": "Pilih log masuk",
   "pageTools.fillNothing": "Tiada medan log masuk ditemui pada halaman ini",
+  "pageTools.reader": "Pembaca",
+  "reader.return": "Kembali ke halaman",
+  "reader.textSize": "Saiz teks",
+  "reader.theme": "Tema pembaca",
   "settings.import": "Import daripada pelayar lain",
   "settings.importNote":
     "Penanda halaman, sejarah, kata laluan dan carian daripada fail yang dieksport pelayar lama anda.",

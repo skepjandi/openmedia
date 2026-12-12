@@ -41,6 +41,13 @@ What it cannot do: detect flashing inside a video the reader starts, find animat
 
 Cost: OpenDyslexic adds about 115 kB to the binary and to the script handed to every frame while it is chosen; Atkinson about 35 kB.
 
+## Reader mode
+
+The Page Tools Reader view reuses the bundled OpenDyslexic and Atkinson Hyperlegible fonts and
+the selected page tint. Its font choice defaults to the Accessibility setting but can be changed
+for the current reading view; text size and the light, sepia and dark reader themes are local to
+that view and are discarded when it closes.
+
 ## Files
 
 | File | Role |

@@ -71,6 +71,10 @@ export const ta: Messages = {
   "pageTools.fillReason": "சேமித்த உள்நுழைவை நிரப்பு",
   "pageTools.fillChoose": "ஒரு உள்நுழைவைத் தேர்ந்தெடு",
   "pageTools.fillNothing": "இந்தப் பக்கத்தில் உள்நுழைவு புலங்கள் எதுவும் இல்லை",
+  "pageTools.reader": "வாசிப்பு",
+  "reader.return": "பக்கத்திற்குத் திரும்பு",
+  "reader.textSize": "உரை அளவு",
+  "reader.theme": "வாசிப்பு தோற்றம்",
   "settings.import": "வேறு உலாவியிலிருந்து இறக்குமதி",
   "settings.importNote":
     "உங்கள் பழைய உலாவி ஏற்றுமதி செய்த கோப்புகளிலிருந்து புத்தகக்குறிகள், வரலாறு, கடவுச்சொற்கள், தேடுபொறி.",

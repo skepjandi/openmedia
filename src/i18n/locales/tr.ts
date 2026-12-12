@@ -70,6 +70,10 @@ export const tr: Messages = {
   "pageTools.fillReason": "Kayıtlı bir girişi doldur",
   "pageTools.fillChoose": "Bir giriş seçin",
   "pageTools.fillNothing": "Bu sayfada giriş alanı bulunamadı",
+  "pageTools.reader": "Okuyucu",
+  "reader.return": "Sayfaya dön",
+  "reader.textSize": "Metin boyutu",
+  "reader.theme": "Okuyucu teması",
   "settings.import": "Başka bir tarayıcıdan içe aktar",
   "settings.importNote":
     "Eski tarayıcınızın dışa aktardığı dosyalardan yer imleri, geçmiş, parolalar ve arama motoru.",

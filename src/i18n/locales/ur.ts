@@ -70,6 +70,10 @@ export const ur: Messages = {
   "pageTools.fillReason": "محفوظ شدہ لاگ اِن بھریں",
   "pageTools.fillChoose": "لاگ اِن منتخب کریں",
   "pageTools.fillNothing": "اس صفحے پر لاگ اِن کے خانے نہیں ملے",
+  "pageTools.reader": "مطالعہ",
+  "reader.return": "صفحے پر واپس جائیں",
+  "reader.textSize": "متن کا سائز",
+  "reader.theme": "مطالعے کی تھیم",
   "settings.import": "دوسرے براؤزر سے درآمد کریں",
   "settings.importNote":
     "بُک مارکس، تاریخ، پاس ورڈ اور سرچ انجن، آپ کے پرانے براؤزر کی برآمد کردہ فائلوں سے۔",

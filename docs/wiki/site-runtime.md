@@ -102,6 +102,17 @@ The feed pages are the ones the feed player knows. A page it does not know is ad
 - Budgets: depth ≤ 12, nodes ≤ ~1500, serialized size cap tuned to the model's context. Subtrees are collapsed with `…(n children)` when the budget is exhausted, largest-first.
 - The engine does the first redaction pass. Core does a second pass (see AI Assistant) so a compromised or buggy page cannot widen what is sent.
 
+## Reader mode
+
+When Page Tools is open, the shell asks Rust to evaluate the fixed, local script
+`src-tauri/src/reader_mode.js`. It only reads semantic `article`, `articleBody`, and `main`
+content; likely articles must contain multiple paragraphs and enough text, so ordinary short
+listing cards are not offered. It does not inject into or modify the page and makes no request.
+The result is capped and treated as hostile data. The shell reconstructs its markup using a
+strict tag allowlist and drops all source attributes, scripts, styles, embedded media and links
+before displaying it; the page cannot reach this shell-only command. The Reader overlay is
+dismissed with one tap to return to the unchanged original page.
+
 ## Reporting (page → Core)
 
 The engine sends small, typed messages: `ready`, `urlChanged`, `matchReport { ruleId → count }`, `snapshot`, `pickerResult`, `redirectSuspended`. Transport is the **bridge**: on mobile a native message handler feeding a Rust `Channel` (decided; see [Security](./security.md#the-bridge) and [Platform Support](./platform-support.md#verified-results)). The engine treats the bridge as lossy and fire-and-forget; Core never trusts message contents beyond schema validation.

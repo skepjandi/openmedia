@@ -70,6 +70,10 @@ export const ru: Messages = {
   "pageTools.fillReason": "Ввести сохранённый логин",
   "pageTools.fillChoose": "Выберите логин",
   "pageTools.fillNothing": "На этой странице нет полей для входа",
+  "pageTools.reader": "Режим чтения",
+  "reader.return": "Вернуться к странице",
+  "reader.textSize": "Размер текста",
+  "reader.theme": "Тема чтения",
   "settings.import": "Импорт из другого браузера",
   "settings.importNote":
     "Закладки, история, пароли и поиск из файлов, которые экспортирует ваш прежний браузер.",

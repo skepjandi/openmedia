@@ -71,6 +71,10 @@ export const pl: Messages = {
   "pageTools.fillReason": "Wpisz zapisany login",
   "pageTools.fillChoose": "Wybierz login",
   "pageTools.fillNothing": "Nie znaleziono pól logowania na tej stronie",
+  "pageTools.reader": "Czytnik",
+  "reader.return": "Wróć do strony",
+  "reader.textSize": "Rozmiar tekstu",
+  "reader.theme": "Motyw czytnika",
   "settings.import": "Importuj z innej przeglądarki",
   "settings.importNote":
     "Zakładki, historia, hasła i wyszukiwarka z plików wyeksportowanych przez Twoją starą przeglądarkę.",

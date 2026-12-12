@@ -71,6 +71,10 @@ export const fr: Messages = {
   "pageTools.fillReason": "Remplir un identifiant enregistré",
   "pageTools.fillChoose": "Choisissez un identifiant",
   "pageTools.fillNothing": "Aucun champ de connexion trouvé sur cette page",
+  "pageTools.reader": "Lecture",
+  "reader.return": "Retour à la page",
+  "reader.textSize": "Taille du texte",
+  "reader.theme": "Thème de lecture",
   "settings.import": "Importer depuis un autre navigateur",
   "settings.importNote":
     "Marque-pages, historique, mots de passe et recherche à partir des fichiers exportés par votre ancien navigateur.",
