@@ -10,6 +10,12 @@ export const pl: Messages = {
   "web.loading": "Wczytywanie strony…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Jesteś offline.",
+  "web.reason.cannotFindServer": "Nie można znaleźć serwera.",
+  "web.reason.timedOut": "Przekroczono limit czasu połączenia.",
+  "web.reason.connectionReset": "Połączenie zostało zresetowane.",
+  "web.reason.secureConnectionFailed": "Bezpieczne połączenie nie powiodło się.",
+  "web.stop": "Zatrzymaj",
 
   "common.back": "Wstecz",
   "common.cancel": "Anuluj",

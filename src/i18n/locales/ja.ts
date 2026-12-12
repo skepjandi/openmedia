@@ -9,6 +9,12 @@ export const ja: Messages = {
   "web.loading": "サイトを読み込み中…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "オフラインです。",
+  "web.reason.cannotFindServer": "サーバーが見つかりません。",
+  "web.reason.timedOut": "接続がタイムアウトしました。",
+  "web.reason.connectionReset": "接続がリセットされました。",
+  "web.reason.secureConnectionFailed": "安全な接続に失敗しました。",
+  "web.stop": "停止",
 
   "common.back": "戻る",
   "common.cancel": "キャンセル",

@@ -11,6 +11,7 @@ const open = (id: string, url: string, current?: string) => {
         url: current,
         title: null,
         loading: false,
+        progress: 1,
         canGoBack: false,
         canGoForward: false,
         playing: false,

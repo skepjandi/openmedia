@@ -4,9 +4,10 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, ipc::Channel};
 use tauri_plugin_siteview::{
     ClearSiteDataRequest, ColorScheme, ContentRuleList, EvaluateRequest, FetchFaviconRequest,
-    OpenRequest, Rect, SampleColorRequest, SessionRequest, SetBackgroundMediaRequest,
-    SetColorSchemeRequest, SetContentRuleListsRequest, SetDesktopSitesRequest,
-    SetDocumentStartScriptRequest, SetPictureInPictureRequest, ShareRequest, SiteviewExt,
+    OpenRequest, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
+    SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
+    SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
+    ShareRequest, SiteviewExt,
     validate::{parse_session_id, parse_web_url},
 };
 use url::Url;
@@ -409,6 +410,12 @@ fn report_site_error(app: &AppHandle, message: Option<String>) {
     }
 }
 
+fn report_session_error(app: &AppHandle, error: Option<SessionError>) {
+    if let Some(error) = error {
+        let _ = app.emit(SESSION_ERROR_EVENT, error);
+    }
+}
+
 /// Opens a page as a new session; earlier sessions stay open underneath it. Async for the reason
 /// given at `open_session`: a synchronous command runs on the main thread and would deadlock.
 #[tauri::command]
@@ -441,7 +448,7 @@ pub async fn adopt_boot_session(
     rect: Rect,
 ) -> Result<()> {
     let adopted = boot.adopt(&session).await;
-    report_site_error(&app, boot.finish_adoption(&app, &session));
+    report_session_error(&app, boot.finish_adoption(&app, &session));
     let warning = match adopted {
         Some(warning) => {
             app.siteview().activate(SessionRequest { session })?;

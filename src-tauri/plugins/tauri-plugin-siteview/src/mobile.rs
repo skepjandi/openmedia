@@ -95,12 +95,20 @@ fn dispatch_event<R: Runtime>(
             Ok(_) => app.emit(NOTIFICATION_TAP_EVENT, session),
             Err(_) => Ok(()),
         },
-        SiteViewEvent::Error { message, session } => {
-            match session.filter(|session| parse_session_id(session).is_ok()) {
-                Some(session) => app.emit(SESSION_ERROR_EVENT, SessionError { session, message }),
-                None => app.emit(ERROR_EVENT, message),
-            }
-        }
+        SiteViewEvent::Error {
+            message,
+            session,
+            reason,
+        } => match session.filter(|session| parse_session_id(session).is_ok()) {
+            Some(session) => app.emit(
+                SESSION_ERROR_EVENT,
+                SessionError {
+                    session,
+                    reason: reason.unwrap_or(FailureReason::CannotFindServer),
+                },
+            ),
+            None => app.emit(ERROR_EVENT, message),
+        },
         SiteViewEvent::PopupBlocked { host } => app.emit(POPUP_BLOCKED_EVENT, host),
         SiteViewEvent::Bridge { origin, body } => match parse_bridge_body(&body) {
             Ok(body) => app.emit(BRIDGE_EVENT, BridgeMessage { origin, body }),
@@ -270,6 +278,10 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn reload(&self) -> Result<()> {
         self.run("reload", ())
+    }
+
+    pub fn stop(&self) -> Result<()> {
+        self.run("stop", ())
     }
 
     pub fn notify(&self, request: NotifyRequest) -> Result<()> {

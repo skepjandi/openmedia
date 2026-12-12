@@ -53,6 +53,8 @@ pub struct PageSnapshot {
     pub title: Option<String>,
     pub loading: bool,
     pub can_go_back: bool,
+    /// Estimated main-frame load progress between zero and one.
+    pub progress: f64,
     pub can_go_forward: bool,
     /// The page plays sound or video the reader can hear.
     pub playing: bool,
@@ -65,6 +67,7 @@ pub struct Track {
     title: Mutex<Option<String>>,
     loading: AtomicBool,
     playing: AtomicBool,
+    progress: Mutex<f64>,
 }
 
 impl Track {
@@ -75,6 +78,15 @@ impl Track {
 
     pub fn set_loading(&self, loading: bool) {
         self.loading.store(loading, Ordering::Relaxed);
+    }
+
+    pub fn set_progress(&self, progress: f64) {
+        *self.progress.lock().unwrap_or_else(PoisonError::into_inner) = progress.clamp(0.0, 1.0);
+    }
+
+    #[cfg(any(windows, target_os = "linux"))]
+    fn progress(&self) -> f64 {
+        *self.progress.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     pub fn set_playing(&self, playing: bool) {

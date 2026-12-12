@@ -849,6 +849,12 @@ export const hi: Messages = {
   "web.loading": "साइट लोड हो रही है…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "आप ऑफ़लाइन हैं।",
+  "web.reason.cannotFindServer": "सर्वर नहीं मिला।",
+  "web.reason.timedOut": "कनेक्शन का समय समाप्त हो गया।",
+  "web.reason.connectionReset": "कनेक्शन रीसेट हो गया।",
+  "web.reason.secureConnectionFailed": "सुरक्षित कनेक्शन विफल रहा।",
+  "web.stop": "रोकें",
   "notify.newActivity": "नई गतिविधि",
 
   "paywall.title": "OpenMedia Pro",

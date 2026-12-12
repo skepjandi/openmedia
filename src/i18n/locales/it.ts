@@ -10,6 +10,12 @@ export const it: Messages = {
   "web.loading": "Caricamento del sito…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Sei offline.",
+  "web.reason.cannotFindServer": "Impossibile trovare il server.",
+  "web.reason.timedOut": "La connessione è scaduta.",
+  "web.reason.connectionReset": "La connessione è stata interrotta.",
+  "web.reason.secureConnectionFailed": "La connessione sicura non è riuscita.",
+  "web.stop": "Interrompi",
 
   "common.back": "Indietro",
   "common.cancel": "Annulla",

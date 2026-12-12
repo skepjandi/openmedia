@@ -126,6 +126,7 @@ pub fn snapshot<R: Runtime>(webview: &Webview<R>, track: &Track) -> Result<PageS
                     .map(|title| title.to_string())
                     .filter(|title| !title.is_empty()),
                 loading: view.isLoading(),
+                progress: view.estimatedProgress(),
                 can_go_back: view.canGoBack(),
                 can_go_forward: view.canGoForward(),
                 playing,

@@ -892,6 +892,12 @@ export const id: Messages = {
   "web.loading": "Memuat situs…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Anda sedang offline.",
+  "web.reason.cannotFindServer": "Server tidak dapat ditemukan.",
+  "web.reason.timedOut": "Waktu koneksi habis.",
+  "web.reason.connectionReset": "Koneksi terputus.",
+  "web.reason.secureConnectionFailed": "Koneksi aman gagal.",
+  "web.stop": "Hentikan",
   "notify.newActivity": "Aktivitas baru",
 
   "paywall.title": "OpenMedia Pro",

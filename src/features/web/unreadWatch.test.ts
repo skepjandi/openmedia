@@ -70,6 +70,7 @@ function session(id: string, url: string, title: string | null, playing = false)
     url,
     title,
     loading: false,
+    progress: 1,
     canGoBack: false,
     canGoForward: false,
     playing,

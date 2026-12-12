@@ -9,6 +9,12 @@ export const ar: Messages = {
   "web.loading": "جارٍ تحميل الموقع…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "أنت غير متصل بالإنترنت.",
+  "web.reason.cannotFindServer": "تعذّر العثور على الخادم.",
+  "web.reason.timedOut": "انتهت مهلة الاتصال.",
+  "web.reason.connectionReset": "انقطع الاتصال.",
+  "web.reason.secureConnectionFailed": "تعذّر الاتصال الآمن.",
+  "web.stop": "إيقاف",
 
   "common.back": "رجوع",
   "common.cancel": "إلغاء",

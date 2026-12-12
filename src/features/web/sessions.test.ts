@@ -4,6 +4,7 @@ import {
   IDLE_LIMIT_MS,
   MAX_SESSIONS,
   applyState,
+  failSession,
   findFavoriteSession,
   findTypedSession,
   newSession,
@@ -260,6 +261,7 @@ describe("applyState", () => {
       url: "https://x.com/home",
       title: "Home",
       loading: false,
+      progress: 0,
       canGoBack: true,
       canGoForward: false,
       playing: false,
@@ -336,6 +338,7 @@ describe("applyState measurements", () => {
     url: "https://a.example/",
     title: null,
     loading: true,
+    progress: 0,
     canGoBack: false,
     canGoForward: false,
     playing: false,
@@ -360,5 +363,19 @@ describe("applyState measurements", () => {
     expect(again.loadStartedAt).toBe(4000);
     expect(again.loadMs).toBe(2500);
     expect(applyState(again, state({ loading: false, painted: true }), 4400).loadMs).toBe(400);
+  });
+  it("tracks native load progress and completes it when loading ends", () => {
+    const opened = newSession("a", "typed", "https://a.example/", NOW);
+    const receiving = applyState(opened, state({ progress: 0.42 }));
+    expect(receiving.progress).toBe(0.42);
+    expect(applyState(receiving, state({ loading: false, progress: 0.42 })).progress).toBe(1);
+  });
+
+  it("keeps a failed address and marks loading finished with its recoverable reason", () => {
+    const opened = newSession("a", "typed", "https://a.example/", NOW);
+    const failed = failSession(opened, "timedOut");
+    expect(failed.openedUrl).toBe(opened.openedUrl);
+    expect(failed.loading).toBe(false);
+    expect(failed.failureReason).toBe("timedOut");
   });
 });

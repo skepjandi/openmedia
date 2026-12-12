@@ -106,6 +106,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         // Redirect allowance must not weaken the cross-domain POST guard while unsettled.
         @Volatile var userNavigationPending: Boolean = false,
         var painted: Boolean = false,
+        var progress: Double = 0.0,
         /** True while the page plays sound or video the reader can hear, as the last check found. */
         var playing: Boolean = false,
         /** True while the page plays a video in view, as the last check found; keeps the screen on. */
@@ -549,6 +550,17 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     @Command
     fun reload(invoke: Invoke) {
         onActiveSession(invoke) { it.view.reload() }
+    }
+
+    @Command
+    fun stop(invoke: Invoke) {
+        onActiveSession(invoke) {
+            it.view.stopLoading()
+            it.loading = false
+            it.settled = true
+            it.frame.isRefreshing = false
+            sendState(it)
+        }
     }
 
     /**
@@ -1529,6 +1541,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         view.overScrollMode = View.OVER_SCROLL_NEVER
         view.isClickable = true
         view.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, newProgress: Int) {
+                sessionOf(view)?.let { session ->
+                    session.progress = newProgress / 100.0
+                    sendState(session)
+                }
+            }
             override fun onCreateWindow(
                 view: WebView,
                 isDialog: Boolean,
@@ -1614,6 +1632,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 val session = sessionOf(view) ?: return
                 session.topUrl = url
                 session.loading = true
+                session.progress = 0.0
                 // While the initial load or a user-initiated navigation is unsettled, redirects may
                 // change the scope; it then stays pinned to the destination domain.
                 if (!session.settled) {
@@ -1629,7 +1648,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 // A page that reloads while it is held gets a fresh document with no hold in it; the
                 // hold is put back before the page's own scripts can start media again.
                 repauseHeldMedia(session)
-                reveal(session)
+                // First paint, not navigation commit, reveals the page.
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -1639,7 +1658,13 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 finishHandoff(session)
                 session.userNavigationPending = false
                 session.frame.isRefreshing = false
-                reveal(session)
+                session.progress = 1.0
+                view.postDelayed(
+                    {
+                        if (!session.loading && !session.painted) reveal(session)
+                    },
+                    PAINT_FALLBACK_MS,
+                )
                 sendState(session)
             }
 
@@ -1656,6 +1681,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             ) {
                 if (!request.isForMainFrame) return
                 val session = sessionOf(view) ?: return
+                session.loading = false
                 session.settled = true
                 finishHandoff(session)
                 session.userNavigationPending = false
@@ -1663,6 +1689,13 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 sendError(
                     error.description?.toString() ?: "the page could not be loaded",
                     session.id,
+                    when (error.errorCode) {
+                        WebViewClient.ERROR_HOST_LOOKUP -> "cannotFindServer"
+                        WebViewClient.ERROR_CONNECT, WebViewClient.ERROR_IO -> "connectionReset"
+                        WebViewClient.ERROR_TIMEOUT -> "timedOut"
+                        WebViewClient.ERROR_FAILED_SSL_HANDSHAKE -> "secureConnectionFailed"
+                        else -> "cannotFindServer"
+                    },
                 )
             }
 
@@ -2057,7 +2090,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private fun reveal(session: Session) {
         if (session.painted) return
         session.painted = true
-        session.view.alpha = 1f
+        session.view.animate().alpha(1f).setDuration(REVEAL_FADE_MS).start()
         sendState(session)
     }
 
@@ -2173,6 +2206,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         payload.put("canGoBack", session.view.canGoBack())
         payload.put("canGoForward", session.view.canGoForward())
         payload.put("playing", session.playing)
+        payload.put("progress", session.progress)
         payload.put("painted", session.painted)
         payload.put("scope", session.scope)
         events?.send(payload)
@@ -2243,11 +2277,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         events?.send(payload)
     }
 
-    private fun sendError(message: String, session: String) {
+    private fun sendError(message: String, session: String, reason: String) {
         val payload = JSObject()
         payload.put("type", "error")
         payload.put("message", message)
         payload.put("session", session)
+        payload.put("reason", reason)
         events?.send(payload)
     }
 
@@ -2409,6 +2444,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         private const val EVALUATE_TIMEOUT_MS = 5000L
         /** How long frames get to receive the hold message before the view itself is paused. */
         private const val FRAME_HOLD_SETTLE_MS = 300L
+        private const val PAINT_FALLBACK_MS = 10_000L
+        private const val REVEAL_FADE_MS = 150L
         private const val PLAYING_CHECK_MS = 2000L
 
         /** True while a media element of the page's own document plays with sound the reader can hear. */

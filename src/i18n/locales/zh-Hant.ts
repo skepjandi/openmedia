@@ -9,6 +9,12 @@ export const zhHant: Messages = {
   "web.loading": "正在載入網站…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "您目前處於離線狀態。",
+  "web.reason.cannotFindServer": "找不到伺服器。",
+  "web.reason.timedOut": "連線逾時。",
+  "web.reason.connectionReset": "連線已重設。",
+  "web.reason.secureConnectionFailed": "安全連線失敗。",
+  "web.stop": "停止",
 
   "common.back": "返回",
   "common.cancel": "取消",

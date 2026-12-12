@@ -10,6 +10,12 @@ export const pt: Messages = {
   "web.loading": "Carregando o site…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Está sem conexão.",
+  "web.reason.cannotFindServer": "Não foi possível encontrar o servidor.",
+  "web.reason.timedOut": "A conexão expirou.",
+  "web.reason.connectionReset": "A conexão foi redefinida.",
+  "web.reason.secureConnectionFailed": "A conexão segura falhou.",
+  "web.stop": "Parar",
 
   "common.back": "Voltar",
   "common.cancel": "Cancelar",

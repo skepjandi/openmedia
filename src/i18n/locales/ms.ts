@@ -896,6 +896,12 @@ export const ms: Messages = {
   "web.loading": "Memuatkan laman…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Anda di luar talian.",
+  "web.reason.cannotFindServer": "Pelayan tidak dapat ditemui.",
+  "web.reason.timedOut": "Sambungan tamat masa.",
+  "web.reason.connectionReset": "Sambungan telah ditetapkan semula.",
+  "web.reason.secureConnectionFailed": "Sambungan selamat gagal.",
+  "web.stop": "Hentikan",
   "notify.newActivity": "Aktiviti baharu",
 
   "paywall.title": "OpenMedia Pro",

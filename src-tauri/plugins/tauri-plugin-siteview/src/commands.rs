@@ -83,6 +83,11 @@ pub(crate) async fn reload<R: Runtime>(app: AppHandle<R>) -> Result<()> {
 }
 
 #[command]
+pub(crate) async fn stop<R: Runtime>(app: AppHandle<R>) -> Result<()> {
+    app.siteview().stop()
+}
+
+#[command]
 pub(crate) async fn set_color_scheme<R: Runtime>(
     app: AppHandle<R>,
     request: SetColorSchemeRequest,

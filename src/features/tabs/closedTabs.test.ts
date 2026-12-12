@@ -12,6 +12,7 @@ const browsed = (id: string, url: string, title: string): Session =>
     url,
     title,
     loading: false,
+    progress: 1,
     canGoBack: true,
     canGoForward: false,
     playing: false,

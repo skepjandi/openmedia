@@ -864,6 +864,12 @@ export const bn: Messages = {
   "web.loading": "সাইট লোড হচ্ছে…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "আপনি অফলাইনে আছেন।",
+  "web.reason.cannotFindServer": "সার্ভার খুঁজে পাওয়া যায়নি।",
+  "web.reason.timedOut": "সংযোগের সময়সীমা শেষ হয়েছে।",
+  "web.reason.connectionReset": "সংযোগ বিচ্ছিন্ন হয়েছে।",
+  "web.reason.secureConnectionFailed": "নিরাপদ সংযোগ ব্যর্থ হয়েছে।",
+  "web.stop": "থামুন",
   "notify.newActivity": "নতুন কার্যকলাপ",
 
   "paywall.title": "OpenMedia Pro",

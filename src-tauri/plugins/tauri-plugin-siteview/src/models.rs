@@ -174,6 +174,7 @@ pub enum SiteViewEvent {
         url: Option<String>,
         title: Option<String>,
         loading: bool,
+        progress: f64,
         can_go_back: bool,
         can_go_forward: bool,
         /// The page plays sound or video the reader can hear.
@@ -197,6 +198,8 @@ pub enum SiteViewEvent {
         message: String,
         #[serde(default)]
         session: Option<String>,
+        #[serde(default)]
+        reason: Option<FailureReason>,
     },
     Bridge {
         origin: String,
@@ -209,11 +212,21 @@ pub enum SiteViewEvent {
     },
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum FailureReason {
+    Offline,
+    CannotFindServer,
+    TimedOut,
+    ConnectionReset,
+    SecureConnectionFailed,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionError {
     pub session: String,
-    pub message: String,
+    pub reason: FailureReason,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -393,23 +406,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn site_errors_decode_legacy_payloads_and_preserve_session_ids() {
+    fn site_errors_deserialize_legacy_payloads_and_preserve_failure_reasons() {
         let legacy: SiteViewEvent =
             serde_json::from_str(r#"{"type":"error","message":"offline"}"#).unwrap();
         assert!(matches!(
             legacy,
             SiteViewEvent::Error {
                 message,
-                session: None
+                session: None,
+                reason: None,
             } if message == "offline"
         ));
 
-        let scoped = serde_json::to_value(SiteViewEvent::Error {
-            message: "offline".into(),
-            session: Some("boot".into()),
-        })
+        let scoped: SiteViewEvent = serde_json::from_str(
+            r#"{"type":"error","message":"ignored","session":"boot","reason":"timedOut"}"#,
+        )
         .unwrap();
-        assert_eq!(scoped["session"], "boot");
+        assert!(matches!(
+            scoped,
+            SiteViewEvent::Error {
+                session: Some(session),
+                reason: Some(FailureReason::TimedOut),
+                ..
+            } if session == "boot"
+        ));
+        assert_eq!(
+            serde_json::to_value(FailureReason::SecureConnectionFailed).unwrap(),
+            "secureConnectionFailed"
+        );
     }
 
     #[test]

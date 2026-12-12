@@ -61,6 +61,11 @@ pub fn snapshot<R: Runtime>(webview: &Webview<R>, track: &Track) -> Result<PageS
         url: webview.url().ok().map(|url| url.to_string()),
         title: track.title(),
         loading: track.loading(),
+        progress: if track.loading() {
+            track.progress()
+        } else {
+            1.0
+        },
         can_go_back,
         can_go_forward,
         playing: track.playing(),

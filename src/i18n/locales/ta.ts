@@ -10,6 +10,12 @@ export const ta: Messages = {
   "web.loading": "தளம் ஏற்றப்படுகிறது…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "நீங்கள் இணையத்தில் இல்லை.",
+  "web.reason.cannotFindServer": "சேவையகத்தைக் கண்டறிய முடியவில்லை.",
+  "web.reason.timedOut": "இணைப்பு நேரம் முடிந்தது.",
+  "web.reason.connectionReset": "இணைப்பு மீட்டமைக்கப்பட்டது.",
+  "web.reason.secureConnectionFailed": "பாதுகாப்பான இணைப்பு தோல்வியடைந்தது.",
+  "web.stop": "நிறுத்து",
 
   "common.back": "பின்செல்",
   "common.cancel": "ரத்து",

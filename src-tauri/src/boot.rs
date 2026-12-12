@@ -52,19 +52,26 @@ pub struct Boot {
 /// Errors emitted before the shell has installed its event listeners.
 struct EarlyError {
     listener: Option<EventId>,
-    message: Arc<Mutex<Option<String>>>,
+    reason: Arc<Mutex<Option<tauri_plugin_siteview::FailureReason>>>,
 }
 
-fn record_first_error(message: &Mutex<Option<String>>, error: String) {
-    let mut recorded = message
+fn record_first_error(
+    reason: &Mutex<Option<tauri_plugin_siteview::FailureReason>>,
+    error: tauri_plugin_siteview::FailureReason,
+) {
+    let mut recorded = reason
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     recorded.get_or_insert(error);
 }
 
-fn record_session_error(message: &Mutex<Option<String>>, session: &str, error: SessionError) {
+fn record_session_error(
+    reason: &Mutex<Option<tauri_plugin_siteview::FailureReason>>,
+    session: &str,
+    error: SessionError,
+) {
     if error.session == session {
-        record_first_error(message, error.message);
+        record_first_error(reason, error.reason);
     }
 }
 
@@ -91,8 +98,8 @@ impl Launch {
             id: Uuid::new_v4().to_string(),
             url,
         };
-        let message = Arc::new(Mutex::new(None));
-        let captured = Arc::clone(&message);
+        let reason = Arc::new(Mutex::new(None));
+        let captured = Arc::clone(&reason);
         let expected_session = session.id.clone();
         let listener = app.listen(SESSION_ERROR_EVENT, move |event| {
             if let Ok(error) = serde_json::from_str::<SessionError>(event.payload()) {
@@ -101,7 +108,7 @@ impl Launch {
         });
         let early_error = EarlyError {
             listener: Some(listener),
-            message,
+            reason,
         };
         warm_dns(&session.url);
         let opening = {
@@ -118,16 +125,16 @@ impl Launch {
         })
     }
 
-    fn stop_listening(&mut self, app: &AppHandle) -> Option<String> {
+    fn stop_listening(&mut self, app: &AppHandle) -> Option<tauri_plugin_siteview::FailureReason> {
         let early_error = self.early_error.take()?;
         if let Some(listener) = early_error.listener {
             app.unlisten(listener);
         }
-        let mut message = early_error
-            .message
+        let mut reason = early_error
+            .reason
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        message.take()
+        reason.take()
     }
 }
 
@@ -178,7 +185,7 @@ impl Boot {
     }
 
     /// Replays the first early site-view error after the shell has attached its listener.
-    pub fn finish_adoption(&self, app: &AppHandle, id: &str) -> Option<String> {
+    pub fn finish_adoption(&self, app: &AppHandle, id: &str) -> Option<SessionError> {
         let mut launch = self.lock();
         if launch
             .session
@@ -187,7 +194,10 @@ impl Boot {
         {
             return None;
         }
-        launch.stop_listening(app)
+        launch.stop_listening(app).map(|reason| SessionError {
+            session: id.to_owned(),
+            reason,
+        })
     }
 }
 
@@ -260,23 +270,27 @@ mod tests {
     }
 
     #[test]
-    fn early_site_errors_keep_only_the_first_message_until_replay() {
+    fn early_site_errors_keep_only_the_first_reason_until_replay() {
+        use tauri_plugin_siteview::FailureReason;
+
         let error = Mutex::new(None);
-        record_first_error(&error, "first".into());
-        record_first_error(&error, "later".into());
-        assert_eq!(error.lock().unwrap().take().as_deref(), Some("first"));
+        record_first_error(&error, FailureReason::Offline);
+        record_first_error(&error, FailureReason::TimedOut);
+        assert_eq!(error.lock().unwrap().take(), Some(FailureReason::Offline));
         assert_eq!(error.lock().unwrap().take(), None);
     }
 
     #[test]
     fn only_errors_for_the_boot_session_are_replayed() {
+        use tauri_plugin_siteview::FailureReason;
+
         let error = Mutex::new(None);
         record_session_error(
             &error,
             "boot",
             SessionError {
                 session: "previous".into(),
-                message: "stale failure".into(),
+                reason: FailureReason::TimedOut,
             },
         );
         assert!(error.lock().unwrap().is_none());
@@ -286,9 +300,12 @@ mod tests {
             "boot",
             SessionError {
                 session: "boot".into(),
-                message: "boot failure".into(),
+                reason: FailureReason::Offline,
             },
         );
-        assert_eq!(error.lock().unwrap().as_deref(), Some("boot failure"));
+        assert_eq!(
+            error.lock().unwrap().as_ref(),
+            Some(&FailureReason::Offline)
+        );
     }
 }

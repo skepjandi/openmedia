@@ -881,6 +881,12 @@ export const vi: Messages = {
   "web.loading": "Đang tải trang…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Bạn đang ngoại tuyến.",
+  "web.reason.cannotFindServer": "Không tìm thấy máy chủ.",
+  "web.reason.timedOut": "Kết nối đã hết thời gian chờ.",
+  "web.reason.connectionReset": "Kết nối đã bị đặt lại.",
+  "web.reason.secureConnectionFailed": "Kết nối an toàn không thành công.",
+  "web.stop": "Dừng",
   "notify.newActivity": "Có hoạt động mới",
 
   "paywall.title": "OpenMedia Pro",
