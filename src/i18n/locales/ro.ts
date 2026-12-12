@@ -7,6 +7,7 @@ export const ro: Messages = {
   "web.emptyHint": "Atinge butonul și scrie o adresă sau ține-l apăsat pentru a alege un favorit.",
   "web.loading": "Se încarcă site-ul…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
   "common.back": "Înapoi",
   "common.cancel": "Anulează",
   "common.done": "Gata",

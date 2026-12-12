@@ -48,7 +48,7 @@ When a hidden quick-access session's count rises, the shell asks the plugin for 
 
 iOS Settings still has the master switch. No push: see [Platform Support](./platform-support.md).
 
-**Opening a site:** a small accent spinner sits in the page area until the active session first paints or finishes loading. It uses the existing native page state, stays out of the touch router, and stops on errors; switching to a ready session shows no loader. The ring spins even under reduced motion, since a still ring reads as a hang. The startup splash still covers the first load (see [The startup splash](#the-startup-splash)).
+**Opening a site:** a small accent spinner sits in the page area until the active session first paints or finishes loading. It uses the existing native page state, stays out of the touch router, and stops on errors; switching to a ready session shows no loader. The ring spins even under reduced motion, since a still ring reads as a hang. After 15 s the host appears with Retry and Stop; after 45 s the ring stops and the panel says the site did not answer (`OpeningCover`, `openingPhase`). Retry reloads and restarts the wait; Stop closes the page. The startup splash still covers the first load (see [The startup splash](#the-startup-splash)).
 
 ## Liquid glass
 

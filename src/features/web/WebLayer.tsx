@@ -3,8 +3,7 @@ import { library, siteView, type Rect, type SiteViewState } from "../../shared/i
 import { appError, selectPage, useApp, type SessionAction } from "../../app/store";
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
-import { Spinner } from "../../shared/Spinner";
-import { SlowOpening } from "./SlowOpening";
+import { OpeningCover } from "./OpeningCover";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
@@ -243,12 +242,7 @@ export function WebLayer() {
       >
         <HubBar />
         <div ref={slot} className="relative min-h-0 flex-1">
-          {opening && (
-            <div className="absolute inset-0 grid place-items-center bg-ink">
-              <Spinner size={28} label={<span className="sr-only">{t("web.loading")}</span>} />
-              <SlowOpening />
-            </div>
-          )}
+          {opening && <OpeningCover />}
           <BackdropLayer />
           <TileLayer slot={slot} />
           <DashboardLayer />

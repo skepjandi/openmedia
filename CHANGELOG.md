@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(shell): bound the wait for a page that draws nothing
+
+**Area:** `fix(shell)`
+
+**Change:** A page that has drawn nothing for 15 s shows its host with Retry and Stop under the spinner; after 45 s the spinner stops and the same panel says the site did not answer. Retry starts the wait again, Stop closes the page. The phases are `openingPhase` in `features/web/openingPhase.ts`. The `web.slow` and `web.timedOut` strings are English in every language for now.
+
 ### fix(startup): replay page errors emitted before the shell listens
 
 **Area:** `fix(startup)`

@@ -8,6 +8,7 @@ export const ur: Messages = {
   "web.emptyHint": "بٹن پر ٹیپ کر کے پتہ لکھیں، یا پسندیدہ چننے کے لیے دبائیں رکھیں۔",
   "web.loading": "سائٹ لوڈ ہو رہی ہے…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "واپس",
   "common.cancel": "منسوخ",

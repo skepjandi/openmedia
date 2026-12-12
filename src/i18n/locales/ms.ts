@@ -895,6 +895,7 @@ export const ms: Messages = {
   "web.emptyHint": "Ketuk butang dan taip alamat, atau tekan lama untuk memilih kegemaran.",
   "web.loading": "Memuatkan laman…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
   "notify.newActivity": "Aktiviti baharu",
 
   "paywall.title": "OpenMedia Pro",

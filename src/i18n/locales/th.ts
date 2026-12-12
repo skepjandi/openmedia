@@ -7,6 +7,7 @@ export const th: Messages = {
   "web.emptyHint": "แตะปุ่มแล้วพิมพ์ที่อยู่ หรือกดค้างเพื่อเลือกรายการโปรด",
   "web.loading": "กำลังโหลดไซต์…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
   "common.back": "ย้อนกลับ",
   "common.cancel": "ยกเลิก",
   "common.done": "เสร็จสิ้น",

@@ -9,6 +9,7 @@ export const el: Messages = {
     "Πατήστε το κουμπί και γράψτε μια διεύθυνση ή πατήστε το παρατεταμένα για να διαλέξετε ένα αγαπημένο.",
   "web.loading": "Φόρτωση ιστότοπου…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "Πίσω",
   "common.cancel": "Ακύρωση",

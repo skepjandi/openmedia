@@ -848,6 +848,7 @@ export const hi: Messages = {
   "web.emptyHint": "बटन दबाएँ और पता टाइप करें, या पसंदीदा चुनने के लिए देर तक दबाएँ।",
   "web.loading": "साइट लोड हो रही है…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
   "notify.newActivity": "नई गतिविधि",
 
   "paywall.title": "OpenMedia Pro",

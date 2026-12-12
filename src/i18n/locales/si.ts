@@ -8,6 +8,7 @@ export const si: Messages = {
   "web.emptyHint": "බොත්තය තට්ටු කර ලිපිනයක් ලියන්න, හෝ ආදරණීයක් තෝරා ගැනීමට එය දිගු ඔබන්න.",
   "web.loading": "අඩවිය පෙන්වනවා…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
 
   "common.back": "ආපසු",
   "common.cancel": "අවලංගු කරන්න",

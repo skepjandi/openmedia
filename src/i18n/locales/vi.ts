@@ -880,6 +880,7 @@ export const vi: Messages = {
   "web.emptyHint": "Chạm vào nút rồi nhập địa chỉ, hoặc nhấn giữ để chọn mục yêu thích.",
   "web.loading": "Đang tải trang…",
   "web.slow": "{host} is taking a long time to answer.",
+  "web.timedOut": "{host} did not answer. Try again or stop.",
   "notify.newActivity": "Có hoạt động mới",
 
   "paywall.title": "OpenMedia Pro",
