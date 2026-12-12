@@ -523,10 +523,22 @@
           "markdownDescription": "Denies the snapshot_page command without any pre-configured scope."
         },
         {
-          "description": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `snapshot-page` returns a picture of the page for the shell alone to draw glass over; `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-snapshot-page`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-set-color-scheme`\n- `allow-notify`",
+          "description": "Enables the stop command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-stop",
+          "markdownDescription": "Enables the stop command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the stop command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-stop",
+          "markdownDescription": "Denies the stop command without any pre-configured scope."
+        },
+        {
+          "description": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `snapshot-page` returns a picture of the page for the shell alone to draw glass over; `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-snapshot-page`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-stop`\n- `allow-set-color-scheme`\n- `allow-notify`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `snapshot-page` returns a picture of the page for the shell alone to draw glass over; `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-snapshot-page`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-set-color-scheme`\n- `allow-notify`"
+          "markdownDescription": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `snapshot-page` returns a picture of the page for the shell alone to draw glass over; `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-snapshot-page`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-stop`\n- `allow-set-color-scheme`\n- `allow-notify`"
         }
       ]
     }

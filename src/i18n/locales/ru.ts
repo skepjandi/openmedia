@@ -9,6 +9,12 @@ export const ru: Messages = {
   "web.loading": "Загрузка сайта…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Нет подключения к интернету.",
+  "web.reason.cannotFindServer": "Не удалось найти сервер.",
+  "web.reason.timedOut": "Время ожидания подключения истекло.",
+  "web.reason.connectionReset": "Подключение было сброшено.",
+  "web.reason.secureConnectionFailed": "Не удалось установить защищённое соединение.",
+  "web.stop": "Остановить",
 
   "common.back": "Назад",
   "common.cancel": "Отмена",

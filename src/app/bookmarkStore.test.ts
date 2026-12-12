@@ -16,6 +16,7 @@ const page = applyState(newSession("p", "typed", "https://news.example/", 1), {
   url: "https://news.example/story/42",
   title: " A story ",
   loading: false,
+  progress: 0,
   canGoBack: true,
   canGoForward: false,
   playing: false,

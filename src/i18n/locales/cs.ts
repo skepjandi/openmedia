@@ -10,6 +10,12 @@ export const cs: Messages = {
   "web.loading": "Načítání webu…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Jste offline.",
+  "web.reason.cannotFindServer": "Server nebyl nalezen.",
+  "web.reason.timedOut": "Připojení vypršelo.",
+  "web.reason.connectionReset": "Spojení bylo přerušeno.",
+  "web.reason.secureConnectionFailed": "Zabezpečené spojení se nezdařilo.",
+  "web.stop": "Zastavit",
 
   "common.back": "Zpět",
   "common.cancel": "Zrušit",

@@ -9,6 +9,12 @@ export const ko: Messages = {
   "web.loading": "사이트 불러오는 중…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "오프라인 상태입니다.",
+  "web.reason.cannotFindServer": "서버를 찾을 수 없습니다.",
+  "web.reason.timedOut": "연결 시간이 초과되었습니다.",
+  "web.reason.connectionReset": "연결이 재설정되었습니다.",
+  "web.reason.secureConnectionFailed": "보안 연결에 실패했습니다.",
+  "web.stop": "중지",
 
   "common.back": "뒤로",
   "common.cancel": "취소",

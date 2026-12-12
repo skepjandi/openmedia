@@ -15,6 +15,12 @@ export const en = {
   "web.loading": "Loading site…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "You are offline.",
+  "web.reason.cannotFindServer": "The server could not be found.",
+  "web.reason.timedOut": "The connection timed out.",
+  "web.reason.connectionReset": "The connection was reset.",
+  "web.reason.secureConnectionFailed": "The secure connection failed.",
+  "web.stop": "Stop",
 
   "common.back": "Back",
   "common.cancel": "Cancel",

@@ -50,7 +50,7 @@ The Rust API is shared; Swift on iOS and Kotlin on Android provide the native we
 | `open(session, profile, url, rect?)` | Create a site view for a new session with the profile's isolated data store, below the transparent shell, and show it. Earlier sessions stay alive, hidden. Without a `rect` the view fills the screen under the top safe area until the shell reports one; this is how Core opens the start page before the shell has loaded ([Launch](#launch)) |
 | `activate(session)` / `close(session)` | Show a live session without reloading it / tear one down. The shell decides which to close |
 | `set_rect(rect)` / `set_interactive_regions(rects)` | The shell owns layout: where the page draws, and which regions of the screen belong to the shell rather than the page |
-| `navigate`, `back`, `forward`, `reload` | Browser controls on the visible session |
+| `navigate`, `back`, `forward`, `reload`, `stop` | Browser controls on the visible session; `stop` cancels its in-flight navigation |
 | `set_recipes(bundle)` | Push the resolved recipe bundle for this site; engine re-applies live |
 | `request_snapshot(opts)` | Ask the engine for a pruned, redacted DOM snapshot |
 | `events` | Stream: navigation, title, load state, match reports, picker results |

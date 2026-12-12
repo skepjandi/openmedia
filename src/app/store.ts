@@ -30,6 +30,7 @@ import type { SettingsCategory } from "../features/settings/SettingsNav";
 import { incognito as incognitoIpc } from "../features/incognito/ipc";
 import {
   applyState,
+  failSession,
   findFavoriteSession,
   findTypedSession,
   newSession,
@@ -65,6 +66,7 @@ import {
   type SiteSettings,
   type SiteViewState,
   type InputMode,
+  type FailureReason,
   type StartPage,
   type Theme,
   type ProfileInput,
@@ -464,6 +466,7 @@ export interface AppStore {
   /** Opens a closed site again where it was, or switches to it if that page is open again already. */
   reopenClosedTab: (id: string) => void;
   setSessionState: (state: SiteViewState) => void;
+  setSessionFailure: (id: string, reason: FailureReason) => void;
   /** A native `open` failed: forget the session and go back to the one that was showing. */
   sessionOpenFailed: (id: string) => void;
   /** The native side already closed these; forget them. */
@@ -1305,6 +1308,12 @@ export const useApp = create<AppStore>((set, get) => {
       set((current) => ({
         sessions: current.sessions.map((session) =>
           session.id === page.session ? applyState(session, page) : session,
+        ),
+      })),
+    setSessionFailure: (id, reason) =>
+      set((current) => ({
+        sessions: current.sessions.map((session) =>
+          session.id === id ? failSession(session, reason) : session,
         ),
       })),
 

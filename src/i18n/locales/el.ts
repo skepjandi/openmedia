@@ -10,6 +10,12 @@ export const el: Messages = {
   "web.loading": "Φόρτωση ιστότοπου…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Είστε εκτός σύνδεσης.",
+  "web.reason.cannotFindServer": "Δεν ήταν δυνατή η εύρεση του διακομιστή.",
+  "web.reason.timedOut": "Έληξε το χρονικό όριο σύνδεσης.",
+  "web.reason.connectionReset": "Η σύνδεση διακόπηκε.",
+  "web.reason.secureConnectionFailed": "Η ασφαλής σύνδεση απέτυχε.",
+  "web.stop": "Διακοπή",
 
   "common.back": "Πίσω",
   "common.cancel": "Ακύρωση",

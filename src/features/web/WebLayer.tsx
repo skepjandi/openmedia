@@ -6,7 +6,6 @@ import { useT } from "../../i18n/useT";
 import { OpeningCover } from "./OpeningCover";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
-import { visibleSessionError } from "./sessionError";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
 import { BackdropLayer } from "../glass/BackdropLayer";
 import { observeTitle, quickFavoriteOf, type Watch } from "./unreadWatch";
@@ -85,8 +84,12 @@ export function WebLayer() {
   const profileId = useApp((s) => s.state?.profileId);
   const action = useApp((s) => s.action);
   const showEmpty = useApp((s) => s.activeId === null || s.blankTab);
-  const opening = useApp((s) => s.error === null && !pageShowing(selectPage(s)));
+  const opening = useApp((s) => {
+    const page = selectPage(s);
+    return s.error === null && (!pageShowing(page) || page?.failureReason != null);
+  });
   const setSessionState = useApp((s) => s.setSessionState);
+  const setSessionFailure = useApp((s) => s.setSessionFailure);
   const sessionOpenFailed = useApp((s) => s.sessionOpenFailed);
   const forgetSessions = useApp((s) => s.forgetSessions);
   const openSession = useApp((s) => s.openSession);
@@ -207,8 +210,7 @@ export function WebLayer() {
       siteView.onMemoryWarning(() => trimSessions("memory")),
       siteView.onError(reportError),
       siteView.onSessionError((error) => {
-        const message = visibleSessionError(error, useApp.getState().activeId);
-        if (message !== null) reportError(message);
+        setSessionFailure(error.session, error.reason);
       }),
       siteView.onPopupBlocked((host) => {
         // An ad script retries every tap: say it once in a while, not on every attempt.
@@ -229,7 +231,7 @@ export function WebLayer() {
       window.clearInterval(sweep);
       void Promise.all(unlisten).then((fns) => fns.forEach((fn) => fn()));
     };
-  }, [setSessionState, forgetSessions, trimSessions, openSession, reportError]);
+  }, [setSessionState, setSessionFailure, forgetSessions, trimSessions, openSession, reportError]);
 
   return (
     <>

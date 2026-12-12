@@ -15,6 +15,7 @@ Shell-only control of the native site view. `open` is deliberately absent: the a
 - `allow-go-back`
 - `allow-go-forward`
 - `allow-reload`
+- `allow-stop`
 - `allow-set-color-scheme`
 - `allow-notify`
 
@@ -517,6 +518,32 @@ Enables the snapshot_page command without any pre-configured scope.
 <td>
 
 Denies the snapshot_page command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`siteview:allow-stop`
+
+</td>
+<td>
+
+Enables the stop command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`siteview:deny-stop`
+
+</td>
+<td>
+
+Denies the stop command without any pre-configured scope.
 
 </td>
 </tr>

@@ -448,6 +448,7 @@ struct StateEvent: Encodable {
   let url: String?
   let title: String?
   let loading: Bool
+  let progress: Double
   let canGoBack: Bool
   let canGoForward: Bool
   let playing: Bool
@@ -478,6 +479,7 @@ struct ErrorEvent: Encodable {
   let type = "error"
   let message: String
   let session: String?
+  let reason: String? = nil
 }
 
 struct BridgeEvent: Encodable {
@@ -1007,6 +1009,10 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
 
   @objc public func reload(_ invoke: Invoke) {
     onActiveSession(invoke) { $0.view.reload() }
+  }
+
+  @objc public func stop(_ invoke: Invoke) {
+    onActiveSession(invoke) { $0.view.stopLoading() }
   }
 
   /// Posts a local notification for a hidden session. The system permission prompt appears the
@@ -2352,7 +2358,26 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     let nsError = error as NSError
     if nsError.domain == NSURLErrorDomain, nsError.code == NSURLErrorCancelled { return }
     if nsError.domain == "WebKitErrorDomain", nsError.code == 204 || nsError.code == 102 { return }
-    send(ErrorEvent(message: error.localizedDescription, session: session))
+    send(
+      ErrorEvent(
+        message: error.localizedDescription,
+        session: session,
+        reason: failureReason(error)
+      )
+    )
+  }
+
+  private func failureReason(_ error: Error) -> String {
+    let nsError = error as NSError
+    guard nsError.domain == NSURLErrorDomain else { return "cannotFindServer" }
+    switch nsError.code {
+    case NSURLErrorNotConnectedToInternet: return "offline"
+    case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed: return "cannotFindServer"
+    case NSURLErrorTimedOut: return "timedOut"
+    case NSURLErrorNetworkConnectionLost, NSURLErrorCannotConnectToHost: return "connectionReset"
+    case NSURLErrorSecureConnectionFailed, NSURLErrorServerCertificateUntrusted: return "secureConnectionFailed"
+    default: return "cannotFindServer"
+    }
   }
 
   /// The sign-in window stays over the page until the page has loaded the address it was handed,
@@ -3002,6 +3027,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
     session.observations = [
       watch(\.url), watch(\.title), watch(\.isLoading), watch(\.canGoBack), watch(\.canGoForward),
+      watch(\.estimatedProgress),
     ]
   }
 
@@ -3014,6 +3040,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         url: view.url?.absoluteString,
         title: view.title,
         loading: view.isLoading,
+        progress: view.estimatedProgress,
         canGoBack: view.canGoBack,
         canGoForward: view.canGoForward,
         playing: session.playing,

@@ -1,6 +1,6 @@
 import { quickAccess } from "../../shared/favorites";
 import { hubForFavorite } from "../../shared/hubs";
-import type { SiteSettings, SiteViewState } from "../../shared/ipc";
+import type { FailureReason, SiteSettings, SiteViewState } from "../../shared/ipc";
 
 /** Where a session came from: tapped from favorites, typed or picked from history, restored, or opened as a hub page. */
 export type SessionSource = "favorite" | "typed" | "restored" | "hub";
@@ -17,12 +17,15 @@ export interface Session {
   url: string | null;
   title: string | null;
   loading: boolean;
+  progress: number;
   canGoBack: boolean;
   canGoForward: boolean;
   /** The page is playing sound or video the reader can hear. */
   playing: boolean;
   /** Pages from before a restart, oldest first: Back opens them once the page has no history of its own. */
   restoredBack: string[];
+  /** The native failure reason for the current address, if its main-frame load failed. */
+  failureReason: FailureReason | null;
   /** The page has drawn its first content and is showing. */
   painted: boolean;
   /** When the session was last visible or opened, in ms. */
@@ -59,10 +62,12 @@ export function newSession(
     url: null,
     title: null,
     loading: true,
+    progress: 0,
     canGoBack: false,
     canGoForward: false,
     playing: false,
     restoredBack,
+    failureReason: null,
     painted: false,
     lastUsed: now,
     openedAt: now,
@@ -94,8 +99,14 @@ export function applyState(session: Session, state: SiteViewState, now = Date.no
     canGoBack: state.canGoBack,
     canGoForward: state.canGoForward,
     playing: state.playing,
+    progress: state.loading ? state.progress : 1,
     painted: state.painted,
+    failureReason: state.loading ? null : session.failureReason,
   };
+}
+
+export function failSession(session: Session, reason: FailureReason): Session {
+  return { ...session, loading: false, failureReason: reason, loadStartedAt: null };
 }
 
 /** Whether Back has somewhere to go: the page's own history, else the pages saved before a restart. */

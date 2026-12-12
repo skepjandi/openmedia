@@ -9,6 +9,12 @@ export const ur: Messages = {
   "web.loading": "سائٹ لوڈ ہو رہی ہے…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "آپ آف لائن ہیں۔",
+  "web.reason.cannotFindServer": "سرور نہیں ملا۔",
+  "web.reason.timedOut": "کنکشن کا وقت ختم ہو گیا۔",
+  "web.reason.connectionReset": "کنکشن منقطع ہو گیا۔",
+  "web.reason.secureConnectionFailed": "محفوظ کنکشن ناکام ہو گیا۔",
+  "web.stop": "روکیں",
 
   "common.back": "واپس",
   "common.cancel": "منسوخ",

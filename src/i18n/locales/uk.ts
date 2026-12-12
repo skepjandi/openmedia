@@ -9,6 +9,12 @@ export const uk: Messages = {
   "web.loading": "Завантаження сайту…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Немає підключення до інтернету.",
+  "web.reason.cannotFindServer": "Не вдалося знайти сервер.",
+  "web.reason.timedOut": "Час очікування підключення минув.",
+  "web.reason.connectionReset": "Підключення було скинуто.",
+  "web.reason.secureConnectionFailed": "Не вдалося встановити захищене з’єднання.",
+  "web.stop": "Зупинити",
 
   "common.back": "Назад",
   "common.cancel": "Скасувати",

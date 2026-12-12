@@ -586,6 +586,11 @@ impl<R: Runtime> Inner<R> {
         let mut builder = WebviewBuilder::new(label, WebviewUrl::External(url))
             .on_navigation(allows_navigation)
             .on_page_load(move |webview, payload| {
+                page_track.set_progress(if payload.event() == PageLoadEvent::Started {
+                    0.0
+                } else {
+                    1.0
+                });
                 page_track.set_loading(payload.event() == PageLoadEvent::Started);
                 // A new document lost `__openmediaPipAllowed`; say it again for this site.
                 if PIP_GUARD && payload.event() == PageLoadEvent::Finished {
@@ -1419,6 +1424,7 @@ impl<R: Runtime> Inner<R> {
                 url: reported.page.url.clone(),
                 title: reported.page.title.clone(),
                 loading: reported.page.loading,
+                progress: reported.page.progress,
                 can_go_back: reported.page.can_go_back,
                 can_go_forward: reported.page.can_go_forward,
                 playing: reported.page.playing,
@@ -1630,6 +1636,11 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn reload(&self) -> Result<()> {
         Ok(self.inner.active_webview()?.reload()?)
+    }
+
+    pub fn stop(&self) -> Result<()> {
+        self.inner.active_webview()?.eval("window.stop()")?;
+        Ok(())
     }
 
     /// A local notification for a hidden session; tapping it reports the session to the shell.

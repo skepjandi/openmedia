@@ -375,9 +375,12 @@ export interface PageShot extends Rect {
   image: string;
 }
 
+export type FailureReason =
+  "offline" | "cannotFindServer" | "timedOut" | "connectionReset" | "secureConnectionFailed";
+
 export interface SiteViewSessionError {
   session: string;
-  message: string;
+  reason: FailureReason;
 }
 
 export interface SiteViewState {
@@ -386,6 +389,8 @@ export interface SiteViewState {
   title: string | null;
   loading: boolean;
   canGoBack: boolean;
+  /** Native estimate from zero to one while a main-frame navigation is in flight. */
+  progress: number;
   canGoForward: boolean;
   /** The page is playing sound or video the reader can hear. */
   playing: boolean;
@@ -866,6 +871,7 @@ export const siteView = {
   goBack: () => command("plugin:siteview|go_back"),
   goForward: () => command("plugin:siteview|go_forward"),
   reload: () => command("plugin:siteview|reload"),
+  stop: () => command("plugin:siteview|stop"),
   /** A local notification for a hidden session. The text is the app's own, never page text. */
   notify: (session: string, title: string, body: string) =>
     command("plugin:siteview|notify", { request: { session, title, body } }),

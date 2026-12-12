@@ -9,6 +9,12 @@ export const zhHans: Messages = {
   "web.loading": "正在加载网站…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "您当前处于离线状态。",
+  "web.reason.cannotFindServer": "找不到服务器。",
+  "web.reason.timedOut": "连接超时。",
+  "web.reason.connectionReset": "连接已重置。",
+  "web.reason.secureConnectionFailed": "安全连接失败。",
+  "web.stop": "停止",
 
   "common.back": "返回",
   "common.cancel": "取消",

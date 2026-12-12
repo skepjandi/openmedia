@@ -12,6 +12,7 @@ permissions = [
   "allow-go-back",
   "allow-go-forward",
   "allow-reload",
+  "allow-stop",
   "allow-set-color-scheme",
   "allow-notify",
 ]

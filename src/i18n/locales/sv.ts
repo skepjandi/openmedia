@@ -10,6 +10,12 @@ export const sv: Messages = {
   "web.loading": "Laddar sidan…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Du är offline.",
+  "web.reason.cannotFindServer": "Servern kunde inte hittas.",
+  "web.reason.timedOut": "Anslutningen tog för lång tid.",
+  "web.reason.connectionReset": "Anslutningen återställdes.",
+  "web.reason.secureConnectionFailed": "Den säkra anslutningen misslyckades.",
+  "web.stop": "Stoppa",
 
   "common.back": "Tillbaka",
   "common.cancel": "Avbryt",

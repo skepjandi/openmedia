@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(siteview): show typed navigation failures and allow stopping a load
+
+**Area:** `feat(siteview)`
+
+**Change:** Main-frame navigation failures carry a typed reason to the shell instead of exposing the platform's raw error text. The shell keeps the failed session and address available for Retry, and Stop cancels the visible load through the shell-only site-view command. Android now settles main-frame errors and reveals pages from paint rather than `onPageFinished`. Issues #518 and #519.
+
 ### fix(startup): a favorite with an odd id no longer aborts the app at launch
 
 **Area:** `fix(startup)`

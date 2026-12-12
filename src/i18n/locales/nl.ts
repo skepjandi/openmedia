@@ -9,6 +9,12 @@ export const nl: Messages = {
   "web.loading": "Site laden…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Je bent offline.",
+  "web.reason.cannotFindServer": "De server is niet gevonden.",
+  "web.reason.timedOut": "De verbinding is verlopen.",
+  "web.reason.connectionReset": "De verbinding is opnieuw ingesteld.",
+  "web.reason.secureConnectionFailed": "De beveiligde verbinding is mislukt.",
+  "web.stop": "Stoppen",
 
   "common.back": "Terug",
   "common.cancel": "Annuleren",

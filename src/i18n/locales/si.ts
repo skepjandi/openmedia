@@ -9,6 +9,12 @@ export const si: Messages = {
   "web.loading": "අඩවිය පෙන්වනවා…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "ඔබ නොබැඳිව සිටී.",
+  "web.reason.cannotFindServer": "සේවාදායකය සොයාගත නොහැකි විය.",
+  "web.reason.timedOut": "සම්බන්ධතාවයේ කාලය ඉකුත් විය.",
+  "web.reason.connectionReset": "සම්බන්ධතාව යළි පිහිටුවන ලදී.",
+  "web.reason.secureConnectionFailed": "ආරක්ෂිත සම්බන්ධතාව අසාර්ථක විය.",
+  "web.stop": "නවත්වන්න",
 
   "common.back": "ආපසු",
   "common.cancel": "අවලංගු කරන්න",

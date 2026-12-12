@@ -9,6 +9,12 @@ export const tr: Messages = {
   "web.loading": "Site yükleniyor…",
   "web.slow": "{host} is taking a long time to answer.",
   "web.timedOut": "{host} did not answer. Try again or stop.",
+  "web.reason.offline": "Çevrim dışısınız.",
+  "web.reason.cannotFindServer": "Sunucu bulunamadı.",
+  "web.reason.timedOut": "Bağlantı zaman aşımına uğradı.",
+  "web.reason.connectionReset": "Bağlantı sıfırlandı.",
+  "web.reason.secureConnectionFailed": "Güvenli bağlantı kurulamadı.",
+  "web.stop": "Durdur",
 
   "common.back": "Geri",
   "common.cancel": "İptal",
