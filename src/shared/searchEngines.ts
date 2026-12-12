@@ -21,11 +21,19 @@ export function searchEngineName(engine: SearchEngine): string {
   return (SEARCH_ENGINES.find((candidate) => candidate.id === engine) ?? SEARCH_ENGINES[0]).name;
 }
 
-/** The web search for `query` on `engine`. The query is encoded, so it cannot add parameters. */
-export function searchUrl(query: string, engine: SearchEngine = DEFAULT_SEARCH_ENGINE): string {
+/** A web search; custom engines replace their single `%s` with the encoded query. */
+export function searchUrl(
+  query: string,
+  engine: SearchEngine = DEFAULT_SEARCH_ENGINE,
+  customEngines: readonly { nickname: string; urlTemplate: string }[] = [],
+  nickname?: string,
+): string {
+  const encoded = encodeURIComponent(query.trim());
+  const custom = nickname && customEngines.find((candidate) => candidate.nickname === nickname);
+  if (custom) return custom.urlTemplate.replace("%s", encoded);
   const entry =
     SEARCH_ENGINES.find((candidate) => candidate.id === engine) ??
     SEARCH_ENGINES.find((candidate) => candidate.id === DEFAULT_SEARCH_ENGINE) ??
     SEARCH_ENGINES[0];
-  return `${entry.url}${encodeURIComponent(query.trim())}`;
+  return `${entry.url}${encoded}`;
 }

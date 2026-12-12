@@ -32,6 +32,8 @@ export interface RouteContext {
   /** The engine a `search` route uses. */
   searchEngine: SearchEngine;
   /** A collector conversation is open in the bar: everything typed goes to it. */
+  customSearchEngines?: { name: string; nickname: string; urlTemplate: string }[];
+  activeCustomSearchEngine?: string | null;
   collector: boolean;
   /** A collector's dashboard is on screen: questions go to the chat about its data. */
   dashboard: boolean;
@@ -132,12 +134,37 @@ export function routeInput(text: string, context: RouteContext): Route {
   const trimmed = text.trim();
   if (trimmed === "") return { kind: "empty" };
   if (context.collector) return collectorRoute(trimmed, context);
+  const engineQuery = /^!([a-z0-9-]{1,16})\s+([\s\S]+)$/i.exec(trimmed);
+  const addressed =
+    engineQuery &&
+    context.customSearchEngines?.find(
+      (engine) => engine.nickname.toLowerCase() === engineQuery[1].toLowerCase(),
+    );
+  if (addressed && context.mode !== "chat" && context.mode !== "link") {
+    return {
+      kind: "search",
+      url: searchUrl(
+        engineQuery[2],
+        context.searchEngine,
+        context.customSearchEngines ?? [],
+        addressed.nickname,
+      ),
+    };
+  }
   const url = normalizeWebUrl(trimmed);
   switch (context.mode) {
     case "link":
       return url ? { kind: "address", url } : { kind: "notLink" };
     case "search":
-      return { kind: "search", url: searchUrl(trimmed, context.searchEngine) };
+      return {
+        kind: "search",
+        url: searchUrl(
+          trimmed,
+          context.searchEngine,
+          context.customSearchEngines ?? [],
+          context.activeCustomSearchEngine ?? undefined,
+        ),
+      };
     case "chat":
       if (context.dashboard) return dataRoute(trimmed, context);
       if (HUB_REQUEST.test(trimmed)) return hubRoute(trimmed, context);
@@ -149,6 +176,14 @@ export function routeInput(text: string, context: RouteContext): Route {
       if (REQUEST_START.test(trimmed)) {
         return context.dashboard ? dataRoute(trimmed, context) : assistantRoute(trimmed, context);
       }
-      return { kind: "search", url: searchUrl(trimmed, context.searchEngine) };
+      return {
+        kind: "search",
+        url: searchUrl(
+          trimmed,
+          context.searchEngine,
+          context.customSearchEngines ?? [],
+          context.activeCustomSearchEngine ?? undefined,
+        ),
+      };
   }
 }

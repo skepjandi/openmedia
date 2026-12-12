@@ -43,8 +43,8 @@ use crate::error::{Error, Result};
 use crate::find_in_page;
 use crate::incognito::Incognito;
 use crate::library::{
-    Bookmarks, CommandBarMode, Favorite, FavoriteInput, Folder, Library, Mode, SearchEngine,
-    SitePermissionKind, StartPage, Theme,
+    Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput, Folder, Library, Mode,
+    SearchEngine, SitePermissionKind, StartPage, Theme,
 };
 use crate::recipes::{
     OptionValue, Recipe, Recipes,
@@ -275,6 +275,22 @@ pub fn set_locale(library: State<'_, Library>, locale: Option<String>) -> Result
 #[tauri::command]
 pub fn set_search_engine(library: State<'_, Library>, engine: SearchEngine) -> Result<()> {
     library.set_search_engine(engine)
+}
+
+#[tauri::command]
+pub fn set_custom_search_engines(
+    library: State<'_, Library>,
+    engines: Vec<CustomSearchEngine>,
+) -> Result<()> {
+    library.set_custom_search_engines(engines)
+}
+
+#[tauri::command]
+pub fn set_active_custom_search_engine(
+    library: State<'_, Library>,
+    nickname: Option<String>,
+) -> Result<()> {
+    library.set_active_custom_search_engine(nickname)
 }
 
 /// Remembers what the app opens at launch: the last page, or the search engine's home page.

@@ -8,6 +8,12 @@ export type Theme = "system" | "light" | "dark";
 export type SearchEngine =
   "duckDuckGo" | "google" | "bing" | "brave" | "ecosia" | "startpage" | "yahoo";
 
+export interface CustomSearchEngine {
+  name: string;
+  nickname: string;
+  urlTemplate: string;
+}
+
 /** A reading font for pages and the app: `off` leaves each page's own. */
 /** The fan buttons Settings can hide. Settings and Incognito are not among them. */
 export const FAN_BUTTON_KEYS = [
@@ -238,6 +244,8 @@ export interface AppState {
   locale: string | null;
   searchEngine: SearchEngine;
   accessibility: Accessibility;
+  customSearchEngines: CustomSearchEngine[];
+  activeCustomSearchEngine: string | null;
   videoControls: VideoControls;
   /** Per-site video controls choices by registrable domain. */
   videoSites: Record<string, SiteVideo>;
@@ -748,6 +756,10 @@ export const library = {
   /** Remembers the language the user picked; null puts the app back on the device's language. */
   setLocale: (locale: string | null) => command("set_locale", { locale }),
   setSearchEngine: (engine: SearchEngine) => command("set_search_engine", { engine }),
+  setCustomSearchEngines: (engines: CustomSearchEngine[]) =>
+    command("set_custom_search_engines", { engines }),
+  setActiveCustomSearchEngine: (nickname: string | null) =>
+    command("set_active_custom_search_engine", { nickname }),
   /** Applies from the next launch; see `start_url` in Rust. */
   setStartPage: (startPage: StartPage) => command("set_start_page", { startPage }),
   setCommandBarMode: (mode: InputMode) => command("set_command_bar_mode", { mode }),

@@ -11,11 +11,13 @@ import { useEntitlementStore } from "../paywall/store";
 import { Screen } from "../../shared/Screen";
 import { useBackHandler } from "../back/useBackHandler";
 import {
+  type CustomSearchEngine,
   type FanButtonKey,
   type InputMode,
   type SearchEngine,
   type StartPage,
   type Theme,
+  library,
 } from "../../shared/ipc";
 import {
   DEFAULT_SEARCH_ENGINE,
@@ -443,6 +445,30 @@ function BrowsingSection() {
   const openSheet = useApp((s) => s.openSheet);
   const isPro = useEntitlementStore((s) => s.status === "pro");
   const t = useT();
+  const customSearchEngines = useApp((s) => s.state?.customSearchEngines ?? []);
+  const activeCustomSearchEngine = useApp((s) => s.state?.activeCustomSearchEngine ?? null);
+  const [engineName, setEngineName] = useState("");
+  const [engineNickname, setEngineNickname] = useState("");
+  const [engineTemplate, setEngineTemplate] = useState("");
+  const [engineError, setEngineError] = useState<string | null>(null);
+  const addEngine = async () => {
+    const engines: CustomSearchEngine[] = [
+      ...customSearchEngines,
+      { name: engineName, nickname: engineNickname, urlTemplate: engineTemplate },
+    ];
+    try {
+      await library.setCustomSearchEngines(engines);
+      useApp.setState((state) => ({
+        state: state.state && { ...state.state, customSearchEngines: engines },
+      }));
+      setEngineName("");
+      setEngineNickname("");
+      setEngineTemplate("");
+      setEngineError(null);
+    } catch (error) {
+      setEngineError(describeError(error, t));
+    }
+  };
 
   return (
     <Section title={t("settings.browsing")} note={t("settings.browsingNote")}>
@@ -471,10 +497,59 @@ function BrowsingSection() {
           <div className="text-xs text-paper/60">{t("settings.searchEngine")}</div>
           <Picker
             label={t("settings.searchEngine")}
-            value={searchEngine}
-            options={SEARCH_ENGINES.map((engine) => ({ value: engine.id, label: engine.name }))}
-            onChange={(next) => void setSearchEngine(next as SearchEngine)}
+            value={activeCustomSearchEngine ? `custom:${activeCustomSearchEngine}` : searchEngine}
+            options={[
+              ...SEARCH_ENGINES.map((engine) => ({ value: engine.id, label: engine.name })),
+              ...customSearchEngines.map((engine) => ({
+                value: `custom:${engine.nickname}`,
+                label: `${engine.name} (!${engine.nickname})`,
+              })),
+            ]}
+            onChange={(next) => {
+              if (next.startsWith("custom:")) {
+                const nickname = next.slice("custom:".length);
+                void library.setActiveCustomSearchEngine(nickname).then(() => {
+                  useApp.setState((state) => ({
+                    state: state.state && { ...state.state, activeCustomSearchEngine: nickname },
+                  }));
+                });
+              } else {
+                void setSearchEngine(next as SearchEngine);
+                useApp.setState((state) => ({
+                  state: state.state && { ...state.state, activeCustomSearchEngine: null },
+                }));
+              }
+            }}
           />
+        </div>
+        <div className="flex flex-col gap-2 px-4 py-3.5">
+          {customSearchEngines.map((engine) => (
+            <div key={engine.nickname} className="text-sm text-paper/70">
+              {engine.name} · !{engine.nickname}
+            </div>
+          ))}
+          <label className="flex flex-col gap-1 text-xs text-paper/60">
+            Engine name
+            <input value={engineName} onChange={(event) => setEngineName(event.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-paper/60">
+            Nickname
+            <input
+              value={engineNickname}
+              onChange={(event) => setEngineNickname(event.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-paper/60">
+            HTTPS URL template (%s)
+            <input
+              value={engineTemplate}
+              onChange={(event) => setEngineTemplate(event.target.value)}
+            />
+          </label>
+          <button type="button" className={quietButton} onClick={() => void addEngine()}>
+            Add search engine
+          </button>
+          {engineError && <div role="alert">{engineError}</div>}
         </div>
         <div className="flex flex-col gap-2 px-4 py-3.5">
           <div className="text-xs text-paper/60">{t("settings.startPage")}</div>

@@ -12,7 +12,7 @@ import {
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { displayHost, isFavoriteSite, toggleSiteFavorite } from "../../shared/favorites";
-import { keyboard, siteView, type InputMode } from "../../shared/ipc";
+import { keyboard, siteView, type CustomSearchEngine, type InputMode } from "../../shared/ipc";
 import {
   ArrowIcon,
   BackIcon,
@@ -41,6 +41,8 @@ const primary =
 const quiet =
   "rounded-full border border-hair px-4 py-2.5 text-sm font-medium text-paper/85 disabled:opacity-40";
 
+const EMPTY_CUSTOM_SEARCH_ENGINES: CustomSearchEngine[] = [];
+
 /** Opens from the top so the keyboard never covers it. Addresses open directly; other text is a request for the assistant. */
 export function CommandBar() {
   const open = useApp((s) => s.sheet === "assistant");
@@ -51,6 +53,10 @@ export function CommandBar() {
   const openSearch = useApp((s) => s.openSearch);
   const isPro = useEntitlementStore((s) => s.status === "pro");
   const searchEngine = useApp((s) => s.state?.searchEngine ?? DEFAULT_SEARCH_ENGINE);
+  const customSearchEngines = useApp(
+    (s) => s.state?.customSearchEngines ?? EMPTY_CUSTOM_SEARCH_ENGINES,
+  );
+  const activeCustomSearchEngine = useApp((s) => s.state?.activeCustomSearchEngine ?? null);
   const preferredMode = useApp((s) => s.state?.commandBarMode ?? "auto");
   const incognito = useApp((s) => s.incognito.active);
   const favorites = useApp(selectQuickFavorites);
@@ -174,7 +180,9 @@ export function CommandBar() {
       pageUrl: page?.url ?? null,
       pro: isPro,
       mode,
+      customSearchEngines,
       searchEngine,
+      activeCustomSearchEngine,
       collector: collectorShown,
       dashboard: dashboard !== null,
     });
