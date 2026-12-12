@@ -83,7 +83,7 @@ self-update = ["dep:tauri-plugin-updater"]
 keyring = { version = "3", default-features = false, features = ["apple-native"] }
 [target.'cfg(target_os = "windows")'.dependencies]
 keyring = { version = "3", default-features = false, features = ["windows-native"] }
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
 [target.'cfg(target_os = "macos")'.dependencies]
 plist = "1"
 [target.'cfg(target_os = "linux")'.dependencies]
