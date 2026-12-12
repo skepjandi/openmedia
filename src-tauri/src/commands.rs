@@ -1,4 +1,7 @@
-use std::{collections::BTreeMap, time::{SystemTime, UNIX_EPOCH}};
+use std::{
+    collections::BTreeMap,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, ipc::Channel};
@@ -6,11 +9,11 @@ use tauri::{AppHandle, Emitter, Manager, State, ipc::Channel};
 use tauri_plugin_siteview::SetSitePermissionRequest;
 use tauri_plugin_siteview::SitePermissionKind as NativeSitePermissionKind;
 use tauri_plugin_siteview::{
-    ClearSiteDataRequest, ColorScheme, ContentRuleList, EvaluateRequest, FetchFaviconRequest,
-    OpenRequest, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
-    SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
+    AllowHttpRequest, ClearSiteDataRequest, ColorScheme, ContentRuleList, EvaluateRequest,
+    FetchFaviconRequest, OpenRequest, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError,
+    SessionRequest, SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
-    ShareRequest, SitePermission, SiteviewExt, AllowHttpRequest,
+    ShareRequest, SitePermission, SiteviewExt,
     site::site_of_host,
     validate::{parse_session_id, parse_web_url},
 };
@@ -560,7 +563,11 @@ pub fn http_request_needs_approval(
     incognito: State<'_, Incognito>,
     url: String,
 ) -> Result<bool> {
-    library.http_needs_approval(&url, unix_time_seconds(), incognito.mode() == Mode::Incognito)
+    library.http_needs_approval(
+        &url,
+        unix_time_seconds(),
+        incognito.mode() == Mode::Incognito,
+    )
 }
 
 /// Continues a cancelled top-level HTTP navigation after consent. The native webview remains

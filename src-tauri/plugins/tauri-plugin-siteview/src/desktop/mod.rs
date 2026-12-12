@@ -48,8 +48,8 @@ use uuid::Uuid;
 use platform::{Clearance, PageSnapshot, Track};
 
 use crate::events::{
-    HTTP_REQUEST_EVENT,
-    BACKDROP_EVENT, FOCUS_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, STATE_EVENT,
+    BACKDROP_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
+    STATE_EVENT,
 };
 use crate::models::*;
 use crate::site::site_of_host;
@@ -1271,7 +1271,17 @@ impl<R: Runtime> Inner<R> {
     /// under the current script. The page's history is not carried over.
     fn rebuild(&self, session: &str) -> Result<()> {
         let window = self.window()?;
-        let (old, old_track, profile, scope, opened_url, script, rect, ask_before_http, allowed_http_url) = {
+        let (
+            old,
+            old_track,
+            profile,
+            scope,
+            opened_url,
+            script,
+            rect,
+            ask_before_http,
+            allowed_http_url,
+        ) = {
             let state = self.state();
             let entry = state.sessions.get(session).ok_or(Error::UnknownSession)?;
             (
@@ -1876,9 +1886,7 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn set_http_warnings(&self, enabled: bool) -> Result<()> {
         for session in self.inner.state().sessions.values() {
-            session
-                .ask_before_http
-                .store(enabled, Ordering::Relaxed);
+            session.ask_before_http.store(enabled, Ordering::Relaxed);
         }
         Ok(())
     }
@@ -1887,7 +1895,9 @@ impl<R: Runtime> Siteview<R> {
         parse_session_id(&request.session)?;
         let url = parse_web_url(&request.url)?;
         if url.scheme() != "http" {
-            return Err(Error::InvalidUrl("HTTP consent requires an http URL".into()));
+            return Err(Error::InvalidUrl(
+                "HTTP consent requires an http URL".into(),
+            ));
         }
         let (webview, allowed_http_url) = {
             let state = self.inner.state();

@@ -1077,8 +1077,7 @@ impl Library {
             .to_ascii_lowercase();
         let data = self.lock()?;
         Ok(data.ask_before_http
-            && (incognito
-                || !http_approval_is_current(data.http_approvals.get(&host), now)))
+            && (incognito || !http_approval_is_current(data.http_approvals.get(&host), now)))
     }
 
     /// Remembers one host after the user allowed an HTTP connection.
@@ -2024,7 +2023,10 @@ mod tests {
             Some(&approved_at),
             approved_at + HTTP_APPROVAL_TTL_SECS
         ));
-        assert!(!http_approval_is_current(Some(&approved_at), approved_at - 1));
+        assert!(!http_approval_is_current(
+            Some(&approved_at),
+            approved_at - 1
+        ));
         assert!(!http_approval_is_current(None, approved_at));
     }
 

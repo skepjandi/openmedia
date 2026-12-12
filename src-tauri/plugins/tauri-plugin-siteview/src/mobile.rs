@@ -6,10 +6,9 @@ use tauri::{
 };
 
 use crate::events::{
-    BRIDGE_EVENT, CLOSED_EVENT, ERROR_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT,
-    POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
     BRIDGE_EVENT, CLOSED_EVENT, ERROR_EVENT, HTTP_REQUEST_EVENT, MEMORY_EVENT,
-    NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, STATE_EVENT,
+    NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, SITE_PERMISSION_EVENT,
+    STATE_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -287,12 +286,17 @@ impl<R: Runtime> Siteview<R> {
         parse_session_id(&request.session)?;
         let url = parse_web_url(&request.url)?;
         if url.scheme() != "http" {
-            return Err(Error::InvalidUrl("HTTP consent requires an http URL".into()));
+            return Err(Error::InvalidUrl(
+                "HTTP consent requires an http URL".into(),
+            ));
         }
-        self.run("allowHttp", serde_json::json!({
-            "session": request.session,
-            "url": url.as_str(),
-        }))
+        self.run(
+            "allowHttp",
+            serde_json::json!({
+                "session": request.session,
+                "url": url.as_str(),
+            }),
+        )
     }
 
     pub fn set_http_warnings(&self, enabled: bool) -> Result<()> {
