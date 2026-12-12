@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(siteview): a favorite that fails to warm up no longer puts a message over the page in front
+
+**Area:** `fix(siteview)`
+
+**Change:** Every page failure was shown as a message over whatever page was in front, so a favorite loading quietly in the background (off, slow or blocked) interrupted the one being read. Failures that carry a session id now reach the shell only on `siteview:session-error`, and the shell shows one only when that session is the page in front (`visibleSessionError`). The unscoped `siteview:error` event stays for failures no session owns. Seen on the iOS Simulator: a favorite that could not load (a plain `http` address) put an App Transport Security message over the page in front. Issue #514.
+
 ### fix(siteview): reveal an unpainted iOS page only after its load ends
 
 **Area:** `fix(siteview)`
