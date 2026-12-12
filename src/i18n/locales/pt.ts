@@ -483,6 +483,8 @@ export const pt: Messages = {
   "settings.forgetConfirm": "Apagar os dados dos sites e o histórico deste perfil?",
   "settings.forgetOnExit": "Apagar ao sair",
   "settings.forgetKeepSites": "Manter estes sites",
+  "settings.forgetKeepSitesAndroid":
+    "O Android não consegue manter os cookies de um site e apagar o resto, então Esquecer apaga tudo lá.",
   "settings.forgetSitePlaceholder": "exemplo.com",
   "settings.forgetAdd": "Adicionar site",
   "settings.forgetRemoveSite": "Remover {site}",

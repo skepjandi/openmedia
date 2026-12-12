@@ -480,6 +480,8 @@ export const tr: Messages = {
   "settings.forgetConfirm": "Bu profilin site verileri ve geçmişi silinsin mi?",
   "settings.forgetOnExit": "Çıkışta sil",
   "settings.forgetKeepSites": "Bu siteleri koru",
+  "settings.forgetKeepSitesAndroid":
+    "Android bir sitenin çerezlerini tutup geri kalanını silemez, bu yüzden orada Unut her şeyi siler.",
   "settings.forgetSitePlaceholder": "ornek.com",
   "settings.forgetAdd": "Site ekle",
   "settings.forgetRemoveSite": "{site} sitesini kaldır",

@@ -472,6 +472,8 @@ export const de: Messages = {
   "settings.forgetConfirm": "Websitedaten und Verlauf dieses Profils löschen?",
   "settings.forgetOnExit": "Beim Beenden löschen",
   "settings.forgetKeepSites": "Diese Websites behalten",
+  "settings.forgetKeepSitesAndroid":
+    "Android kann die Cookies einer Website nicht behalten und den Rest löschen, daher löscht Vergessen dort alles.",
   "settings.forgetSitePlaceholder": "beispiel.de",
   "settings.forgetAdd": "Website hinzufügen",
   "settings.forgetRemoveSite": "{site} entfernen",

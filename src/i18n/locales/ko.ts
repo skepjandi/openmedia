@@ -470,6 +470,8 @@ export const ko: Messages = {
   "settings.forgetConfirm": "이 프로필의 사이트 데이터와 기록을 삭제할까요?",
   "settings.forgetOnExit": "종료 시 삭제",
   "settings.forgetKeepSites": "유지할 사이트",
+  "settings.forgetKeepSitesAndroid":
+    "Android는 한 사이트의 쿠키만 남기고 나머지를 지울 수 없어서, 그곳에서는 지우기가 모든 것을 지웁니다.",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "사이트 추가",
   "settings.forgetRemoveSite": "{site} 제거",

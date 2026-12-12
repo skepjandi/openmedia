@@ -483,6 +483,8 @@ export const pl: Messages = {
   "settings.forgetConfirm": "Usunąć dane witryn i historię tego profilu?",
   "settings.forgetOnExit": "Czyść przy wyjściu",
   "settings.forgetKeepSites": "Zachowaj te witryny",
+  "settings.forgetKeepSitesAndroid":
+    "Android nie potrafi zachować plików cookie jednej witryny i usunąć reszty, więc Zapomnij usuwa tam wszystko.",
   "settings.forgetSitePlaceholder": "przyklad.pl",
   "settings.forgetAdd": "Dodaj witrynę",
   "settings.forgetRemoveSite": "Usuń {site}",

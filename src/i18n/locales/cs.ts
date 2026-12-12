@@ -477,6 +477,8 @@ export const cs: Messages = {
   "settings.forgetConfirm": "Smazat data webů a historii tohoto profilu?",
   "settings.forgetOnExit": "Smazat při ukončení",
   "settings.forgetKeepSites": "Zachovat tyto weby",
+  "settings.forgetKeepSitesAndroid":
+    "Android neumí ponechat soubory cookie jednoho webu a smazat ostatní, proto tam Zapomenout maže všechno.",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "Přidat web",
   "settings.forgetRemoveSite": "Odebrat {site}",

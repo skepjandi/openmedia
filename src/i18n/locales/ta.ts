@@ -479,6 +479,8 @@ export const ta: Messages = {
   "settings.forgetConfirm": "இந்தச் சுயவிவரத்தின் தளத் தரவையும் வரலாற்றையும் அழிக்கவா?",
   "settings.forgetOnExit": "வெளியேறும்போது அழி",
   "settings.forgetKeepSites": "இந்தத் தளங்களை வைத்திரு",
+  "settings.forgetKeepSitesAndroid":
+    "Android ஒரு தளத்தின் குக்கீகளை வைத்துக்கொண்டு மற்றவற்றை அழிக்க முடியாது, எனவே அங்கே மறந்துவிடு அனைத்தையும் அழிக்கும்.",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "தளத்தைச் சேர்",
   "settings.forgetRemoveSite": "{site} அகற்று",

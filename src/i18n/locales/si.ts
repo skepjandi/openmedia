@@ -453,6 +453,8 @@ export const si: Messages = {
   "settings.forgetConfirm": "මෙම පැතිකඩේ අඩවි දත්ත සහ ඉතිහාසය මකන්නද?",
   "settings.forgetOnExit": "පිටවීමේදී මකන්න",
   "settings.forgetKeepSites": "මෙම අඩවි තබාගන්න",
+  "settings.forgetKeepSitesAndroid":
+    "Android හට එක් අඩවියක කුකීස් තබා ගනිමින් ඉතිරි සියල්ල මකා දැමිය නොහැක, එබැවින් එහිදී අමතක කරන්න සියල්ල මකයි.",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "අඩවිය එක් කරන්න",
   "settings.forgetRemoveSite": "{site} ඉවත් කරන්න",

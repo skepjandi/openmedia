@@ -477,6 +477,8 @@ export const ur: Messages = {
   "settings.forgetConfirm": "اس پروفائل کا سائٹ ڈیٹا اور تاریخ محو کریں؟",
   "settings.forgetOnExit": "باہر نکلنے پر محو کریں",
   "settings.forgetKeepSites": "ان سائٹس کو برقرار رکھیں",
+  "settings.forgetKeepSitesAndroid":
+    "Android ایک سائٹ کی کوکیز رکھ کر باقی سب نہیں مٹا سکتا، اس لیے وہاں بھلائیں سب کچھ مٹا دیتا ہے۔",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "سائٹ شامل کریں",
   "settings.forgetRemoveSite": "{site} ہٹائیں",

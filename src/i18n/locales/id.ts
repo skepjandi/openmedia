@@ -467,6 +467,8 @@ export const id: Messages = {
   "settings.forgetConfirm": "Hapus data situs dan riwayat profil ini?",
   "settings.forgetOnExit": "Hapus saat keluar",
   "settings.forgetKeepSites": "Simpan situs ini",
+  "settings.forgetKeepSitesAndroid":
+    "Android tidak dapat menyimpan cookie satu situs sambil menghapus sisanya, jadi Lupakan menghapus semuanya di sana.",
   "settings.forgetSitePlaceholder": "contoh.com",
   "settings.forgetAdd": "Tambah situs",
   "settings.forgetRemoveSite": "Hapus {site}",

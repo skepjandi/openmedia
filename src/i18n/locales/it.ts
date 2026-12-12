@@ -487,6 +487,8 @@ export const it: Messages = {
   "settings.forgetConfirm": "Cancellare i dati dei siti e la cronologia di questo profilo?",
   "settings.forgetOnExit": "Cancella all’uscita",
   "settings.forgetKeepSites": "Mantieni questi siti",
+  "settings.forgetKeepSitesAndroid":
+    "Android non può conservare i cookie di un sito cancellando il resto, quindi Dimentica cancella tutto lì.",
   "settings.forgetSitePlaceholder": "esempio.com",
   "settings.forgetAdd": "Aggiungi sito",
   "settings.forgetRemoveSite": "Rimuovi {site}",

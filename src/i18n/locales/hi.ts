@@ -445,6 +445,8 @@ export const hi: Messages = {
   "settings.forgetConfirm": "इस प्रोफ़ाइल का साइट डेटा और इतिहास मिटाएँ?",
   "settings.forgetOnExit": "बाहर निकलने पर मिटाएँ",
   "settings.forgetKeepSites": "इन साइटों को रखें",
+  "settings.forgetKeepSitesAndroid":
+    "Android एक साइट की कुकीज़ रखकर बाकी सब नहीं मिटा सकता, इसलिए वहाँ भुलाएँ सब कुछ मिटा देता है।",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "साइट जोड़ें",
   "settings.forgetRemoveSite": "{site} हटाएँ",

@@ -440,6 +440,8 @@ export const zhHant: Messages = {
   "settings.forgetConfirm": "清除此個人資料的網站資料和記錄？",
   "settings.forgetOnExit": "結束時清除",
   "settings.forgetKeepSites": "保留這些網站",
+  "settings.forgetKeepSitesAndroid":
+    "Android 無法在清除其餘內容的同時保留某個網站的 Cookie，因此在那裡「忘記」會清除所有內容。",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "新增網站",
   "settings.forgetRemoveSite": "移除 {site}",

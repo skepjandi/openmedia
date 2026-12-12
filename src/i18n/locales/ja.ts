@@ -473,6 +473,8 @@ export const ja: Messages = {
   "settings.forgetConfirm": "このプロフィールのサイトデータと履歴を消去しますか？",
   "settings.forgetOnExit": "終了時に消去",
   "settings.forgetKeepSites": "保持するサイト",
+  "settings.forgetKeepSitesAndroid":
+    "Android では特定のサイトの Cookie だけを残して他を消去できないため、そこでは「消去」がすべてを消去します。",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "サイトを追加",
   "settings.forgetRemoveSite": "{site}を削除",

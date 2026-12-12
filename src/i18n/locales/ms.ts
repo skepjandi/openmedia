@@ -471,6 +471,8 @@ export const ms: Messages = {
   "settings.forgetConfirm": "Padam data tapak dan sejarah profil ini?",
   "settings.forgetOnExit": "Padam apabila keluar",
   "settings.forgetKeepSites": "Kekalkan tapak ini",
+  "settings.forgetKeepSitesAndroid":
+    "Android tidak boleh menyimpan kuki satu tapak sambil memadam yang lain, jadi Lupakan memadam semuanya di sana.",
   "settings.forgetSitePlaceholder": "contoh.com",
   "settings.forgetAdd": "Tambah tapak",
   "settings.forgetRemoveSite": "Alih keluar {site}",

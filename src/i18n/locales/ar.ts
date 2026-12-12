@@ -462,6 +462,8 @@ export const ar: Messages = {
   "settings.forgetConfirm": "محو بيانات المواقع والسجل لهذا الملف الشخصي؟",
   "settings.forgetOnExit": "المحو عند الخروج",
   "settings.forgetKeepSites": "احتفظ بهذه المواقع",
+  "settings.forgetKeepSitesAndroid":
+    "لا يستطيع Android الاحتفاظ بملفات تعريف الارتباط لموقع واحد مع مسح البقية، لذلك يمسح «النسيان» كل شيء هناك.",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "إضافة موقع",
   "settings.forgetRemoveSite": "إزالة {site}",

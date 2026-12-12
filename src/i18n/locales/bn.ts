@@ -454,6 +454,8 @@ export const bn: Messages = {
   "settings.forgetConfirm": "এই প্রোফাইলের সাইটের ডেটা ও ইতিহাস মুছে ফেলবেন?",
   "settings.forgetOnExit": "বের হলে মুছুন",
   "settings.forgetKeepSites": "এই সাইটগুলো রাখুন",
+  "settings.forgetKeepSitesAndroid":
+    "Android একটি সাইটের কুকি রেখে বাকি সব মুছতে পারে না, তাই সেখানে «ভুলে যান» সবকিছু মুছে দেয়।",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "সাইট যোগ করুন",
   "settings.forgetRemoveSite": "{site} সরান",

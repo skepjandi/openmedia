@@ -482,6 +482,8 @@ export const nl: Messages = {
   "settings.forgetConfirm": "De sitegegevens en geschiedenis van dit profiel verwijderen?",
   "settings.forgetOnExit": "Verwijderen bij afsluiten",
   "settings.forgetKeepSites": "Deze sites bewaren",
+  "settings.forgetKeepSitesAndroid":
+    "Android kan de cookies van één site niet bewaren terwijl de rest wordt gewist, dus Vergeten wist daar alles.",
   "settings.forgetSitePlaceholder": "voorbeeld.nl",
   "settings.forgetAdd": "Site toevoegen",
   "settings.forgetRemoveSite": "{site} verwijderen",

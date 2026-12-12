@@ -481,6 +481,8 @@ export const uk: Messages = {
   "settings.forgetConfirm": "Очистити дані сайтів та історію цього профілю?",
   "settings.forgetOnExit": "Очищати під час виходу",
   "settings.forgetKeepSites": "Зберегти ці сайти",
+  "settings.forgetKeepSitesAndroid":
+    "Android не може зберегти cookie одного сайту й стерти решту, тож «Забути» стирає там усе.",
   "settings.forgetSitePlaceholder": "example.com",
   "settings.forgetAdd": "Додати сайт",
   "settings.forgetRemoveSite": "Видалити {site}",

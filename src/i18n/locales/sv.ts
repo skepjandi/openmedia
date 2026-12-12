@@ -481,6 +481,8 @@ export const sv: Messages = {
   "settings.forgetConfirm": "Radera webbplatsdata och historik för den här profilen?",
   "settings.forgetOnExit": "Radera vid avslut",
   "settings.forgetKeepSites": "Behåll dessa webbplatser",
+  "settings.forgetKeepSitesAndroid":
+    "Android kan inte behålla en webbplats cookies och radera resten, så Glöm raderar allt där.",
   "settings.forgetSitePlaceholder": "exempel.se",
   "settings.forgetAdd": "Lägg till webbplats",
   "settings.forgetRemoveSite": "Ta bort {site}",
