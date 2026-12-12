@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { library, siteView, type Rect, type SiteViewState } from "../../shared/ipc";
+import { library, pageTools, siteView, type Rect, type SiteViewState } from "../../shared/ipc";
 import { appError, selectPage, useApp, type SessionAction } from "../../app/store";
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
@@ -220,6 +220,12 @@ export function WebLayer() {
         reportError(translate.current("web.popupBlocked", { host }));
       }),
       siteView.onNotificationTap(openSession),
+      siteView.onPermissionDecision((decision) => {
+        if (useApp.getState().activeId !== decision.session) return;
+        void pageTools
+          .setPermission(decision.site, decision.kind, decision.allowed)
+          .catch(() => {});
+      }),
     ];
     const sweep = window.setInterval(() => trimSessions("routine"), SWEEP_MS);
     let cancelled = false;

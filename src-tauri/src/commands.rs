@@ -2,12 +2,15 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, ipc::Channel};
+#[cfg(mobile)]
+use tauri_plugin_siteview::SetSitePermissionRequest;
+use tauri_plugin_siteview::SitePermissionKind as NativeSitePermissionKind;
 use tauri_plugin_siteview::{
     ClearSiteDataRequest, ColorScheme, ContentRuleList, EvaluateRequest, FetchFaviconRequest,
     OpenRequest, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
     SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
-    ShareRequest, SiteviewExt,
+    ShareRequest, SitePermission, SiteviewExt,
     validate::{parse_session_id, parse_web_url},
 };
 use url::Url;
@@ -41,7 +44,7 @@ use crate::find_in_page;
 use crate::incognito::Incognito;
 use crate::library::{
     Bookmarks, CommandBarMode, Favorite, FavoriteInput, Folder, Library, Mode, SearchEngine,
-    StartPage, Theme,
+    SitePermissionKind, StartPage, Theme,
 };
 use crate::recipes::{
     OptionValue, Recipe, Recipes,
@@ -387,6 +390,19 @@ pub(crate) async fn open_session(
         },
     });
     let document_start_script = current_script(app, &library, &recipes)?;
+    let site_permissions = library
+        .site_permissions()?
+        .into_iter()
+        .map(|grant| SitePermission {
+            site: grant.site,
+            kind: match grant.kind {
+                SitePermissionKind::Camera => NativeSitePermissionKind::Camera,
+                SitePermissionKind::Microphone => NativeSitePermissionKind::Microphone,
+                SitePermissionKind::Location => NativeSitePermissionKind::Location,
+            },
+            allowed: grant.allowed,
+        })
+        .collect();
     app.siteview().open(OpenRequest {
         session,
         profile: library.profile_id()?.to_string(),
@@ -399,6 +415,7 @@ pub(crate) async fn open_session(
         content_rule_lists,
         element_hiding,
         background,
+        site_permissions,
     })?;
     let blocking_failure = (!blocking_failures.is_empty()).then(|| blocking_failures.join("; "));
     Ok(blocking_failure)
@@ -809,6 +826,63 @@ pub async fn share_page(app: AppHandle, url: String, title: Option<String>) -> R
 pub async fn clear_site_data(app: AppHandle, site: String) -> Result<()> {
     app.siteview()
         .clear_site_data(ClearSiteDataRequest { site })?;
+    Ok(())
+}
+
+/// Lists the decisions saved for sites in the active profile.
+#[tauri::command]
+pub fn site_permissions(
+    library: State<'_, Library>,
+) -> Result<Vec<crate::library::SitePermissionGrant>> {
+    library.site_permissions()
+}
+
+/// Remembers a site's native browser permission decision in the active profile.
+#[tauri::command]
+pub async fn set_site_permission(
+    _app: AppHandle,
+    library: State<'_, Library>,
+    site: String,
+    kind: SitePermissionKind,
+    allowed: bool,
+) -> Result<()> {
+    library.set_site_permission(&site, kind, allowed)?;
+    #[cfg(mobile)]
+    _app.siteview()
+        .set_site_permission(SetSitePermissionRequest {
+            profile: library.profile_id()?.to_string(),
+            site: tauri_plugin_siteview::site::site_of_host(&site),
+            kind: match kind {
+                SitePermissionKind::Camera => NativeSitePermissionKind::Camera,
+                SitePermissionKind::Microphone => NativeSitePermissionKind::Microphone,
+                SitePermissionKind::Location => NativeSitePermissionKind::Location,
+            },
+            allowed: Some(allowed),
+        })?;
+    Ok(())
+}
+
+/// Forgets a site's decision; a new request asks again.
+#[tauri::command]
+pub async fn remove_site_permission(
+    _app: AppHandle,
+    library: State<'_, Library>,
+    site: String,
+    kind: SitePermissionKind,
+) -> Result<()> {
+    library.remove_site_permission(&site, kind)?;
+    #[cfg(mobile)]
+    _app.siteview()
+        .set_site_permission(SetSitePermissionRequest {
+            profile: library.profile_id()?.to_string(),
+            site: tauri_plugin_siteview::site::site_of_host(&site),
+            kind: match kind {
+                SitePermissionKind::Camera => NativeSitePermissionKind::Camera,
+                SitePermissionKind::Microphone => NativeSitePermissionKind::Microphone,
+                SitePermissionKind::Location => NativeSitePermissionKind::Location,
+            },
+            allowed: None,
+        })?;
     Ok(())
 }
 

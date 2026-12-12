@@ -51,7 +51,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.utilities
         NSFaceIDUsageDescription: OpenMedia asks for Face ID before it opens or shows your incognito favorites and recipes.
-        UILaunchStoryboardName: LaunchScreen
+        NSCameraUsageDescription: OpenMedia lets you choose whether a website can use your camera.
+        NSMicrophoneUsageDescription: OpenMedia lets you choose whether a website can use your microphone.
+        NSLocationWhenInUseUsageDescription: OpenMedia lets you choose whether a website can use your location while open.
         UIRequiredDeviceCapabilities: [arm64, metal]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

@@ -7,7 +7,7 @@ use tauri::{
 
 use crate::events::{
     BRIDGE_EVENT, CLOSED_EVENT, ERROR_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT,
-    POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, STATE_EVENT,
+    POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -114,6 +114,15 @@ fn dispatch_event<R: Runtime>(
             Ok(body) => app.emit(BRIDGE_EVENT, BridgeMessage { origin, body }),
             Err(_) => Ok(()),
         },
+        SiteViewEvent::SitePermissionDecision {
+            session,
+            site,
+            kind,
+            allowed,
+        } if parse_session_id(&session).is_ok() && check_site(&site).is_ok() => app.emit(
+            SITE_PERMISSION_EVENT,
+            serde_json::json!({ "session": session, "site": site, "kind": kind, "allowed": allowed }),
+        ),
     };
 }
 
@@ -302,6 +311,19 @@ impl<R: Runtime> Siteview<R> {
         self.run(
             "pinCollectorWidget",
             serde_json::json!({ "collectorId": collector_id, "widgetId": widget_id }),
+        )
+    }
+    pub fn set_site_permission(&self, request: SetSitePermissionRequest) -> Result<()> {
+        parse_profile_id(&request.profile)?;
+        check_site(&request.site)?;
+        self.run(
+            "setSitePermission",
+            serde_json::json!({
+                "profile": request.profile,
+                "site": request.site,
+                "kind": request.kind,
+                "allowed": request.allowed,
+            }),
         )
     }
 }

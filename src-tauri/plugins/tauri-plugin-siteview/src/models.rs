@@ -29,6 +29,21 @@ pub struct ContentRuleList {
     pub path: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SitePermissionKind {
+    Camera,
+    Microphone,
+    Location,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SitePermission {
+    pub site: String,
+    pub kind: SitePermissionKind,
+    pub allowed: bool,
+}
 /// Opens a new site view as session `session`. A background view loads without replacing the page
 /// in front. Other sessions stay alive underneath, hidden, until closed. Without a `rect` the view
 /// fills the screen below the top safe area until the shell reports the real page rectangle.
@@ -57,6 +72,9 @@ pub struct OpenRequest {
     /// Load without making this session the visible one.
     #[serde(default)]
     pub background: bool,
+    /// Profile decisions for camera, microphone and location permission prompts.
+    #[serde(default)]
+    pub site_permissions: Vec<SitePermission>,
 }
 
 fn yes() -> bool {
@@ -210,6 +228,12 @@ pub enum SiteViewEvent {
     PopupBlocked {
         host: String,
     },
+    SitePermissionDecision {
+        session: String,
+        site: String,
+        kind: SitePermissionKind,
+        allowed: bool,
+    },
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
@@ -227,6 +251,15 @@ pub enum FailureReason {
 pub struct SessionError {
     pub session: String,
     pub reason: FailureReason,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetSitePermissionRequest {
+    pub profile: String,
+    pub site: String,
+    pub kind: SitePermissionKind,
+    pub allowed: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]

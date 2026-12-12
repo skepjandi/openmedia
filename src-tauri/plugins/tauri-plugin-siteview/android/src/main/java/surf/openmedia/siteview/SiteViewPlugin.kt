@@ -1,5 +1,7 @@
 package surf.openmedia.siteview
 
+import android.Manifest
+import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.app.Activity
@@ -27,10 +29,14 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.ValueCallback
 import android.webkit.WebSettings
+import android.webkit.JsPromptResult
+import android.webkit.JsResult
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -89,6 +95,9 @@ internal fun activeAdBlockScriptlet(
 @TauriPlugin(
     permissions = [
         Permission(strings = ["android.permission.POST_NOTIFICATIONS"], alias = "notifications"),
+        Permission(strings = ["android.permission.CAMERA"], alias = "camera"),
+        Permission(strings = ["android.permission.RECORD_AUDIO"], alias = "microphone"),
+        Permission(strings = ["android.permission.ACCESS_FINE_LOCATION"], alias = "location"),
     ],
 )
 class SiteViewPlugin(private val activity: Activity) : Plugin(activity), ComponentCallbacks2 {
@@ -100,6 +109,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         val initialUrl: String,
         /** The profile the page lives in; a sign-in window shares it, so the cookies are the same. */
         val profile: String,
+        val permissionChoices: MutableMap<String, Boolean>,
         @Volatile var topUrl: String = initialUrl,
         var scope: String,
         var settled: Boolean = false,
@@ -186,6 +196,21 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         java.util.Collections.synchronizedMap(LinkedHashMap())
     @Volatile private var loadedRulePaths: List<String>? = null
     private var activeId: String? = null
+    private var javaScriptDialog: AlertDialog? = null
+    private var pendingWebPermissionResult: ((Boolean) -> Unit)? = null
+    private var webPermissionLauncher: ActivityResultLauncher<Array<String>>? = null
+
+    init {
+        (activity as? ComponentActivity)?.let { owner ->
+            webPermissionLauncher = owner.registerForActivityResult(
+                ActivityResultContracts.RequestMultiplePermissions(),
+            ) { results ->
+                val granted = results.isNotEmpty() && results.values.all { it }
+                pendingWebPermissionResult?.invoke(granted)
+                pendingWebPermissionResult = null
+            }
+        }
+    }
     private val backgroundViews: MutableMap<String, WebView> = java.util.Collections.synchronizedMap(HashMap())
 
     /** The sites (registrable domains) whose media keeps playing while hidden or in the background. */
@@ -403,6 +428,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             recipe = args.documentStartScript,
             adBlockScriptlet = args.adBlockScriptlet,
             adBlockEnabled = args.adBlockEnabled,
+            permissionChoices = args.sitePermissions.associate {
+                "${it.site}:${it.kind}" to it.allowed
+            }.toMutableMap(),
         )
         frame.setOnChildScrollUpCallback { _, child ->
             session.innerScrolled || (child?.canScrollVertically(-1) ?: false)
@@ -593,6 +621,21 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         }
         postNotification(args.session, args.title, args.body)
         invoke.resolve()
+    }
+
+    @Command
+    fun setSitePermission(invoke: Invoke) {
+        val args = invoke.parseArgs(SetSitePermissionArgs::class.java)
+        activity.runOnUiThread {
+            val site = DomainScope.registrableDomain(args.site)
+            val key = "$site:${args.kind}"
+            val allowed = args.allowed
+            sessions.values.filter { it.profile == args.profile }.forEach { session ->
+                if (allowed == null) session.permissionChoices.remove(key)
+                else session.permissionChoices[key] = allowed
+            }
+            invoke.resolve()
+        }
     }
 
     @Command
@@ -1388,6 +1431,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     /** Makes `session` the one visible page. The others stay alive underneath, hidden. */
     private fun show(session: Session) {
         // A sign-in window belongs to the page that opened it; another page takes the screen.
+        if (activeId != session.id) javaScriptDialog?.cancel()
         if (signInOwner != null && signInOwner != session.id) closeSignInWindow()
         for (other in sessions.values) {
             if (other === session) continue
@@ -1545,6 +1589,73 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 sessionOf(view)?.let { session ->
                     session.progress = newProgress / 100.0
                     sendState(session)
+                }
+            }
+
+            override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                showJavaScriptDialog(view, message, null) { accepted ->
+                    if (accepted) result.confirm() else result.cancel()
+                }
+                return true
+            }
+
+            override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                showJavaScriptDialog(view, message, null) { accepted ->
+                    if (accepted) result.confirm() else result.cancel()
+                }
+                return true
+            }
+
+            override fun onJsPrompt(
+                view: WebView,
+                url: String,
+                message: String,
+                defaultValue: String,
+                result: JsPromptResult,
+            ): Boolean {
+                showJavaScriptDialog(view, message, defaultValue) { accepted, value ->
+                    if (accepted) result.confirm(value) else result.cancel()
+                }
+                return true
+            }
+
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val session = sessionOf(view)
+                val host = Uri.parse(request.origin.toString()).host
+                val site = host?.let(DomainScope::registrableDomain)
+                val kinds = request.resources.mapNotNull { resource ->
+                    when (resource) {
+                        PermissionRequest.RESOURCE_VIDEO_CAPTURE -> "camera"
+                        PermissionRequest.RESOURCE_AUDIO_CAPTURE -> "microphone"
+                        else -> null
+                    }
+                }.distinct()
+                if (session == null || site == null || kinds.isEmpty()) {
+                    request.deny()
+                    return
+                }
+                requestSitePermissions(session, site, host, kinds) { allowed ->
+                    if (allowed && session.id == activeId && !session.blocked) {
+                        request.grant(request.resources)
+                    } else {
+                        request.deny()
+                    }
+                }
+            }
+
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String,
+                callback: GeolocationPermissions.Callback,
+            ) {
+                val session = sessionOf(view)
+                val host = Uri.parse(origin).host
+                val site = host?.let(DomainScope::registrableDomain)
+                if (session == null || site == null) {
+                    callback.invoke(origin, false, false)
+                    return
+                }
+                requestSitePermissions(session, site, host, listOf("location")) { allowed ->
+                    callback.invoke(origin, allowed && session.id == activeId && !session.blocked, false)
                 }
             }
             override fun onCreateWindow(
@@ -1744,6 +1855,157 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     private fun sessionOf(view: WebView): Session? =
         synchronized(sessions) { sessions.values.firstOrNull { it.view === view } }
+
+    private fun showJavaScriptDialog(
+        view: WebView,
+        message: String,
+        defaultValue: String?,
+        complete: (Boolean) -> Unit,
+    ) = showJavaScriptDialog(view, message, defaultValue) { accepted, _ -> complete(accepted) }
+
+    private fun showJavaScriptDialog(
+        view: WebView,
+        message: String,
+        defaultValue: String?,
+        complete: (Boolean, String?) -> Unit,
+    ) {
+        val session = sessionOf(view)
+        if (session == null || session.id != activeId || session.blocked || javaScriptDialog != null) {
+            complete(false, null)
+            return
+        }
+        activity.runOnUiThread {
+            if (session.id != activeId || session.blocked || javaScriptDialog != null) {
+                complete(false, null)
+                return@runOnUiThread
+            }
+            val input = defaultValue?.let { android.widget.EditText(activity).apply { setText(it) } }
+            val builder = AlertDialog.Builder(activity)
+                .setTitle(Uri.parse(session.topUrl).host ?: session.scope)
+                .setMessage(message)
+                .setNegativeButton(android.R.string.cancel) { _, _ -> complete(false, null) }
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    complete(true, input?.text?.toString())
+                }
+            if (input != null) builder.setView(input)
+            val dialog = builder.create()
+            javaScriptDialog = dialog
+            dialog.setOnDismissListener {
+                if (javaScriptDialog === dialog) javaScriptDialog = null
+            }
+            dialog.setOnCancelListener { complete(false, null) }
+            dialog.show()
+        }
+    }
+
+    private fun requestSitePermissions(
+        session: Session,
+        site: String,
+        host: String,
+        kinds: List<String>,
+        complete: (Boolean) -> Unit,
+    ) {
+        fun requestNext(index: Int) {
+            if (index == kinds.size) {
+                complete(true)
+                return
+            }
+            val kind = kinds[index]
+            val key = "$site:$kind"
+            when (session.permissionChoices[key]) {
+                false -> complete(false)
+                true -> requestRuntimePermission(session, kind) { granted ->
+                    if (granted) requestNext(index + 1) else {
+                        rememberPermission(session, site, kind, false)
+                        complete(false)
+                    }
+                }
+                null -> showSitePermissionDialog(session, host, kind) { accepted ->
+                    if (!accepted) {
+                        rememberPermission(session, site, kind, false)
+                        complete(false)
+                    } else {
+                        requestRuntimePermission(session, kind) { granted ->
+                            rememberPermission(session, site, kind, granted)
+                            if (granted) requestNext(index + 1) else complete(false)
+                        }
+                    }
+                }
+            }
+        }
+        if (session.id != activeId || session.blocked || javaScriptDialog != null) {
+            complete(false)
+        } else {
+            requestNext(0)
+        }
+    }
+
+    private fun showSitePermissionDialog(
+        session: Session,
+        host: String,
+        kind: String,
+        complete: (Boolean) -> Unit,
+    ) {
+        activity.runOnUiThread {
+            if (session.id != activeId || session.blocked || javaScriptDialog != null) {
+                complete(false)
+                return@runOnUiThread
+            }
+            val label = when (kind) {
+                "camera" -> "camera"
+                "microphone" -> "microphone"
+                else -> "location"
+            }
+            val dialog = AlertDialog.Builder(activity)
+                .setTitle(host)
+                .setMessage("Allow $label access for $host?")
+                .setNegativeButton("Deny") { _, _ -> complete(false) }
+                .setPositiveButton("Allow") { _, _ -> complete(true) }
+                .create()
+            javaScriptDialog = dialog
+            dialog.setOnDismissListener {
+                if (javaScriptDialog === dialog) javaScriptDialog = null
+            }
+            dialog.setOnCancelListener { complete(false) }
+            dialog.show()
+        }
+    }
+
+    private fun requestRuntimePermission(session: Session, kind: String, complete: (Boolean) -> Unit) {
+        val permission = when (kind) {
+            "camera" -> Manifest.permission.CAMERA
+            "microphone" -> Manifest.permission.RECORD_AUDIO
+            "location" -> Manifest.permission.ACCESS_FINE_LOCATION
+            else -> {
+                complete(false)
+                return
+            }
+        }
+        if (ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED) {
+            complete(session.id == activeId && !session.blocked)
+            return
+        }
+        val launcher = webPermissionLauncher
+        if (launcher == null || pendingWebPermissionResult != null) {
+            complete(false)
+            return
+        }
+        pendingWebPermissionResult = { granted ->
+            complete(granted && session.id == activeId && !session.blocked)
+        }
+        launcher.launch(arrayOf(permission))
+    }
+
+    private fun rememberPermission(session: Session, site: String, kind: String, allowed: Boolean) {
+        session.permissionChoices["$site:$kind"] = allowed
+        val payload = JSObject()
+        payload.put("type", "sitePermissionDecision")
+        payload.put("session", session.id)
+        payload.put("site", site)
+        payload.put("kind", kind)
+        payload.put("allowed", allowed)
+        events?.send(payload)
+    }
 
     private fun blockedResponse(): WebResourceResponse = WebResourceResponse(
         "text/plain",

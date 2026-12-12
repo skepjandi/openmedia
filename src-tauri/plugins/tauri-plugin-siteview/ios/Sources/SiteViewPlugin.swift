@@ -324,6 +324,27 @@ struct RuleListArgs: Decodable {
   let path: String
 }
 
+struct SitePermissionArgs: Decodable {
+  let site: String
+  let kind: String
+  let allowed: Bool
+}
+
+struct SetSitePermissionArgs: Decodable {
+  let profile: String
+  let site: String
+  let kind: String
+  let allowed: Bool?
+}
+
+private struct SitePermissionDecisionEvent: Encodable {
+  let type = "sitePermissionDecision"
+  let session: String
+  let site: String
+  let kind: String
+  let allowed: Bool
+}
+
 class OpenArgs: Decodable {
   let session: String
   let profile: String
@@ -337,6 +358,7 @@ class OpenArgs: Decodable {
   /// False when `contentRuleLists` are the variants without element hiding; see `Session.elementHiding`.
   let elementHiding: Bool?
   let background: Bool
+  let sitePermissions: [SitePermissionArgs]?
   let onEvent: Channel
 }
 
@@ -566,6 +588,7 @@ private final class Session {
   let view: WKWebView
   let initialURL: URL
   /// The registrable domain the session may show; user-initiated navigation can move it after load.
+  var permissionChoices: [String: Bool] = [:]
   var scope: String
   /// Script data is held separately so blocker toggles cannot replace recipe behavior.
   var recipeScript: String?
@@ -898,6 +921,9 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         recipeScript: args.documentStartScript,
         adBlockScriptlet: args.adBlockScriptlet,
         adBlockEnabled: args.adBlockEnabled)
+      session.permissionChoices = Dictionary(
+        uniqueKeysWithValues: (args.sitePermissions ?? []).map { ("\($0.site):\($0.kind)", $0.allowed) }
+      )
       session.elementHiding = args.elementHiding ?? true
       session.ruleListIds = Set(cached.map(\.identifier))
       session.ruleLists = cached
@@ -1206,6 +1232,24 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         session.view.evaluateJavaScript(
           "\(self.pictureInPictureListScript());window.__openmediaPipApply&&window.__openmediaPipApply()",
           in: nil, in: pictureInPictureWorld, completionHandler: nil)
+      }
+      invoke.resolve()
+    }
+  }
+
+  @objc public func setSitePermission(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(SetSitePermissionArgs.self)
+    DispatchQueue.main.async {
+      let site = DomainScope.registrableDomain(of: args.site)
+      let key = "\(site):\(args.kind)"
+      for session in self.sessions.values where
+        session.profileId?.uuidString.lowercased() == args.profile.lowercased()
+      {
+        if let allowed = args.allowed {
+          session.permissionChoices[key] = allowed
+        } else {
+          session.permissionChoices.removeValue(forKey: key)
+        }
       }
       invoke.resolve()
     }
@@ -2210,6 +2254,216 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
   // MARK: WKNavigationDelegate / WKUIDelegate
+
+  private var javaScriptDialogSession: String?
+
+  func webView(
+    _ webView: WKWebView,
+    runJavaScriptAlertPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo,
+    completionHandler: @escaping () -> Void
+  ) {
+    presentJavaScriptDialog(webView, message: message, prompt: nil, isPrompt: false) { _ in completionHandler() }
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    runJavaScriptConfirmPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo,
+    completionHandler: @escaping (Bool) -> Void
+  ) {
+    presentJavaScriptDialog(webView, message: message, prompt: nil, isPrompt: false, completionHandler: completionHandler)
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    runJavaScriptTextInputPanelWithPrompt prompt: String,
+    defaultText: String?,
+    initiatedByFrame frame: WKFrameInfo,
+    completionHandler: @escaping (String?) -> Void
+  ) {
+    presentJavaScriptDialog(webView, message: prompt, prompt: defaultText, isPrompt: true) {
+      completionHandler($0 ? self.dialogInput : nil)
+    }
+  }
+
+  private var dialogInput: String?
+
+  private func presentJavaScriptDialog(
+    _ webView: WKWebView,
+    message: String,
+    prompt: String?,
+    isPrompt: Bool,
+    completionHandler: @escaping (Bool) -> Void
+  ) {
+    guard let session = session(of: webView), session.id == activeId,
+      !session.blocked, javaScriptDialogSession == nil
+    else {
+      completionHandler(false)
+      return
+    }
+    guard var top = shell?.window?.rootViewController else {
+      completionHandler(false)
+      return
+    }
+    while let presented = top.presentedViewController { top = presented }
+    guard top.viewIfLoaded?.window != nil else {
+      completionHandler(false)
+      return
+    }
+    javaScriptDialogSession = session.id
+    let controller = UIAlertController(
+      title: webView.url?.host ?? session.scope,
+      message: message,
+      preferredStyle: .alert
+    )
+    if isPrompt {
+      controller.addTextField { $0.text = prompt }
+    }
+    controller.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+      self?.finishJavaScriptDialog(completionHandler, accepted: false)
+    })
+    controller.addAction(UIAlertAction(title: "OK", style: .default) { [weak self, weak controller] _ in
+      self?.dialogInput = controller?.textFields?.first?.text
+      self?.finishJavaScriptDialog(completionHandler, accepted: true)
+    })
+    top.present(controller, animated: true)
+  }
+
+  private func finishJavaScriptDialog(
+    _ completionHandler: @escaping (Bool) -> Void,
+    accepted: Bool
+  ) {
+    javaScriptDialogSession = nil
+    completionHandler(accepted)
+    dialogInput = nil
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+    initiatedByFrame frame: WKFrameInfo,
+    type: WKMediaCaptureType,
+    decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void
+  ) {
+    let kinds: [String]
+    switch type {
+    case .camera:
+      kinds = ["camera"]
+    case .microphone:
+      kinds = ["microphone"]
+    case .cameraAndMicrophone:
+      kinds = ["camera", "microphone"]
+    @unknown default:
+      decisionHandler(.deny)
+      return
+    }
+    guard let session = pageSession(of: webView) else {
+      decisionHandler(.deny)
+      return
+    }
+    let host = origin.host
+    let site = DomainScope.registrableDomain(of: host)
+    requestSitePermissions(session, site: site, host: host, kinds: kinds) { allowed in
+      decisionHandler(allowed ? .grant : .deny)
+    }
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    requestGeolocationPermissionFor origin: WKSecurityOrigin,
+    initiatedByFrame frame: WKFrameInfo,
+    decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void
+  ) {
+    guard let session = pageSession(of: webView) else {
+      decisionHandler(.deny)
+      return
+    }
+    let host = origin.host
+    let site = DomainScope.registrableDomain(of: host)
+    requestSitePermissions(session, site: site, host: host, kinds: ["location"]) { allowed in
+      decisionHandler(allowed ? .grant : .deny)
+    }
+  }
+
+  private func requestSitePermissions(
+    _ session: Session,
+    site: String,
+    host: String,
+    kinds: [String],
+    at index: Int = 0,
+    completion: @escaping (Bool) -> Void
+  ) {
+    guard session.id == activeId, !session.blocked, javaScriptDialogSession == nil else {
+      completion(false)
+      return
+    }
+    guard index < kinds.count else {
+      completion(true)
+      return
+    }
+    let kind = kinds[index]
+    let key = "\(site):\(kind)"
+    if let allowed = session.permissionChoices[key] {
+      guard allowed else {
+        completion(false)
+        return
+      }
+      requestSitePermissions(session, site: site, host: host, kinds: kinds, at: index + 1, completion: completion)
+      return
+    }
+    presentSitePermissionDialog(session, site: site, host: host, kind: kind) { [weak self, weak session] allowed in
+      guard let self, let session else {
+        completion(false)
+        return
+      }
+      self.rememberPermission(session, site: site, kind: kind, allowed: allowed)
+      if allowed {
+        self.requestSitePermissions(session, site: site, host: host, kinds: kinds, at: index + 1, completion: completion)
+      } else {
+        completion(false)
+      }
+    }
+  }
+
+  private func presentSitePermissionDialog(
+    _ session: Session,
+    site: String,
+    host: String,
+    kind: String,
+    completion: @escaping (Bool) -> Void
+  ) {
+    guard var top = shell?.window?.rootViewController else {
+      completion(false)
+      return
+    }
+    while let presented = top.presentedViewController { top = presented }
+    guard session.id == activeId, !session.blocked, javaScriptDialogSession == nil,
+      top.viewIfLoaded?.window != nil
+    else {
+      completion(false)
+      return
+    }
+    let label = kind == "camera" ? "camera" : kind == "microphone" ? "microphone" : "location"
+    javaScriptDialogSession = session.id
+    let controller = UIAlertController(
+      title: host,
+      message: "Allow \(label) access for \(host)?",
+      preferredStyle: .alert
+    )
+    controller.addAction(UIAlertAction(title: "Deny", style: .cancel) { [weak self] _ in
+      self?.finishJavaScriptDialog(completion, accepted: false)
+    })
+    controller.addAction(UIAlertAction(title: "Allow", style: .default) { [weak self] _ in
+      self?.finishJavaScriptDialog(completion, accepted: true)
+    })
+    top.present(controller, animated: true)
+  }
+
+  private func rememberPermission(_ session: Session, site: String, kind: String, allowed: Bool) {
+    session.permissionChoices["\(site):\(kind)"] = allowed
+    send(SitePermissionDecisionEvent(session: session.id, site: site, kind: kind, allowed: allowed))
+  }
 
   /// Asks for the desktop page, or not, for each main-frame navigation by the site's choice, then
   /// decides as `decidePolicyFor:decisionHandler:` does. A custom user agent stays what Mobile
