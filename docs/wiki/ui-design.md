@@ -275,7 +275,7 @@ A hidden session whose web content process dies is dropped natively and the shel
 
 ## Not connected yet
 
-- **Android and desktop.** Android implementation exists but is not device-verified; desktop site views are deferred.
+- **Android and desktop.** Android implementation exists but is not device-verified; desktop site views are implemented (see [Platform Support](./platform-support.md#the-macos-site-view)) with the verification limits listed there.
 
 ## Known gaps
 
@@ -285,7 +285,7 @@ A hidden session whose web content process dies is dropped natively and the shel
 - The fan has no sound or haptics.
 - Closing sessions for memory is by count, idle time and the OS memory warning, not by measured memory or CPU: WebKit has no public per-page CPU or memory figure that this app could read [INFERENCE: not exhaustively checked]. See [Sessions](#sessions).
 - Usage counts foreground time only, not background audio/video. Generic path segments define sections; sites that never change their path show as one area. Native blocking prevents interaction, navigation, loads and media playback, but does not suspend arbitrary page JavaScript.
-- History stores addresses only (typed, or reached from a search), without page titles or timestamps; icons are cached separately by host. Per-entry delete is not implemented. Only engines listed in `searchEngines.ts` count as searches, matched by host.
+- History stores addresses only (typed, or reached from a search), without page titles or timestamps; icons are cached separately by host. A single entry can be removed from the History sheet (`remove_history`). Only engines listed in `searchEngines.ts` count as searches, matched by host.
 
 ## Color picker
 
