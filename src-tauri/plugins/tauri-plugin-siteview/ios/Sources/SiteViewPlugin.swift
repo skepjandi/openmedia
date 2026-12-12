@@ -353,7 +353,7 @@ class OpenArgs: Decodable {
   let documentStartScript: String?
   let adBlockScriptlet: String?
   let adBlockEnabled: Bool
-  let blockPopups: Bool
+  let askBeforeHttp: Bool
   let contentRuleLists: [RuleListArgs]?
   /// False when `contentRuleLists` are the variants without element hiding; see `Session.elementHiding`.
   let elementHiding: Bool?
@@ -361,6 +361,15 @@ class OpenArgs: Decodable {
   let sitePermissions: [SitePermissionArgs]?
   let pageZoom: Int
   let onEvent: Channel
+}
+
+class AllowHttpArgs: Decodable {
+  let session: String
+  let url: String
+}
+
+class SetHttpWarningsArgs: Decodable {
+  let enabled: Bool
 }
 
 class SessionArgs: Decodable {
@@ -502,6 +511,12 @@ struct PopupBlockedEvent: Encodable {
   let host: String
 }
 
+struct HttpRequestEvent: Encodable {
+  let type = "httpRequest"
+  let session: String
+  let url: String
+}
+
 struct ErrorEvent: Encodable {
   let type = "error"
   let message: String
@@ -616,6 +631,9 @@ private final class Session {
   var painted = false
   /// True while the page plays sound or video the reader can hear, as the last check found.
   var playing = false
+  var askBeforeHttp = false
+  var pendingInitialHttp = false
+  var allowedHttpURL: URL?
   /// The pull-to-refresh control, detached from the scroll view while a touch began inside a
   /// container that is scrolled away from its top.
   var refreshControl: UIRefreshControl?
@@ -672,7 +690,8 @@ private final class Session {
     initialURL: URL,
     recipeScript: String?,
     adBlockScriptlet: String?,
-    adBlockEnabled: Bool
+    adBlockEnabled: Bool,
+    askBeforeHttp: Bool
   ) {
     self.id = id
     self.view = view
@@ -681,6 +700,7 @@ private final class Session {
     self.recipeScript = recipeScript
     self.adBlockScriptlet = adBlockScriptlet
     self.adBlockEnabled = adBlockEnabled
+    self.askBeforeHttp = askBeforeHttp
   }
 }
 
@@ -932,10 +952,12 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         initialURL: url,
         recipeScript: args.documentStartScript,
         adBlockScriptlet: args.adBlockScriptlet,
-        adBlockEnabled: args.adBlockEnabled)
+        adBlockEnabled: args.adBlockEnabled,
+        askBeforeHttp: args.askBeforeHttp)
       session.permissionChoices = Dictionary(
         uniqueKeysWithValues: (args.sitePermissions ?? []).map { ("\($0.site):\($0.kind)", $0.allowed) }
       )
+      session.pendingInitialHttp = args.askBeforeHttp && url.scheme?.lowercased() == "http"
       session.elementHiding = args.elementHiding ?? true
       session.ruleListIds = Set(cached.map(\.identifier))
       session.ruleLists = cached
@@ -949,6 +971,11 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       if self.isBlocked(args.session) {
         // The site is closed for the day: the page never loads and the shield goes up.
         self.applyBlocked(true, to: session)
+      } else if session.pendingInitialHttp {
+        if !args.background {
+          self.send(HttpRequestEvent(session: session.id, url: url.absoluteString))
+          session.pendingInitialHttp = false
+        }
       } else {
         view.load(URLRequest(url: url))
       }
@@ -957,6 +984,30 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
+  @objc public func allowHttp(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(AllowHttpArgs.self)
+    DispatchQueue.main.async {
+      guard let session = self.sessions[args.session],
+        let url = webURL(args.url), url.scheme?.lowercased() == "http"
+      else {
+        invoke.reject("invalid HTTP approval")
+        return
+      }
+      session.allowedHttpURL = url
+      session.settled = false
+      session.pendingInitialHttp = false
+      session.view.load(URLRequest(url: url))
+      invoke.resolve()
+    }
+  }
+
+  @objc public func setHttpWarnings(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(SetHttpWarningsArgs.self)
+    DispatchQueue.main.async {
+      self.sessions.values.forEach { $0.askBeforeHttp = args.enabled }
+      invoke.resolve()
+    }
+  }
   @objc public func activate(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(SessionArgs.self)
     DispatchQueue.main.async {
@@ -965,6 +1016,14 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         return
       }
       self.show(session)
+      if session.pendingInitialHttp {
+        session.pendingInitialHttp = false
+        if session.askBeforeHttp {
+          self.send(HttpRequestEvent(session: session.id, url: session.initialURL.absoluteString))
+        } else {
+          session.view.load(URLRequest(url: session.initialURL))
+        }
+      }
       invoke.resolve()
     }
   }
@@ -2558,6 +2617,16 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
     let scheme = url?.scheme?.lowercased()
     let hasHost = url?.host?.isEmpty == false
+    if isMainFrame, session.askBeforeHttp, scheme == "http", let url {
+      if session.allowedHttpURL == url {
+        session.allowedHttpURL = nil
+      } else {
+        session.settled = true
+        decisionHandler(.cancel)
+        self.send(HttpRequestEvent(session: session.id, url: url.absoluteString))
+        return
+      }
+    }
     let historyNavigation = navigationAction.navigationType == .backForward
     let historyTargetLeavesScope =
       url?.host.map { !DomainScope.contains(scope: session.scope, host: $0) } ?? false
@@ -2583,6 +2652,14 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       guard session !== standby else { return }
       if let url, !openRedirectWindow(url, for: session) { presentPopup(url) }
     }
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    didReceive challenge: URLAuthenticationChallenge,
+    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+  ) {
+    completionHandler(.performDefaultHandling, nil)
   }
 
 
@@ -2657,7 +2734,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed: return "cannotFindServer"
     case NSURLErrorTimedOut: return "timedOut"
     case NSURLErrorNetworkConnectionLost, NSURLErrorCannotConnectToHost: return "connectionReset"
-    case NSURLErrorSecureConnectionFailed, NSURLErrorServerCertificateUntrusted: return "secureConnectionFailed"
+    case NSURLErrorSecureConnectionFailed, -1201, -1202, -1203, -1204, -1205, -1206:
+      return "secureConnectionFailed"
     default: return "cannotFindServer"
     }
   }

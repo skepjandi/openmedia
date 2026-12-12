@@ -55,6 +55,8 @@ export const nl: Messages = {
   "pageTools.zoomIn": "Paginazoom vergroten",
   "pageTools.share": "Delen",
   "pageTools.copyLink": "Link kopiëren",
+  "pageTools.secure": "Beveiligde verbinding",
+  "pageTools.notSecure": "Niet beveiligd",
   "pageTools.linkCopied": "Link gekopieerd",
   "pageTools.desktopSite": "Desktopsite",
   "pageTools.mobileSite": "Mobiele site",
@@ -371,12 +373,17 @@ export const nl: Messages = {
   "settings.blockPopups": "Pop-ups en doorverwijzingen blokkeren",
   "settings.blockPopupsNote":
     "Weigert vensters en doorverwijzingen die een pagina zelf opent, behalve inlogacties. Geldt voor pagina's die je hierna opent.",
+  "settings.askBeforeHttp": "Vragen voordat HTTP wordt gebruikt",
+  "settings.askBeforeHttpNote":
+    "Waarschuw voordat verbinding wordt gemaakt met een openbare site zonder versleuteling. Sta één keer toe of onthoud de keuze voor deze host gedurende twee weken.",
   "settings.preloadFavorites": "Favorieten vooraf laden",
   "settings.preloadFavoritesNote":
     "Opent stilletjes je meestgebruikte favorieten zodra de geopende pagina geladen is, zodat overschakelen direct gaat. Gebruikt wat data en batterij.",
   "settings.glassBackdrop": "Glas toont de pagina erachter",
   "settings.glassBackdropNote":
     "De opdrachtbalk en de waaier buigen een beeld van de pagina erachter. Zet uit voor een eenvoudige look en iets minder werk.",
+  "httpConsent.warning": "{host} gebruikt een niet-versleutelde HTTP-verbinding. Doorgaan?",
+  "httpConsent.remember": "HTTP voor {host} twee weken lang toestaan en onthouden?",
   "web.popupBlocked":
     "Een pop-up of doorverwijzing naar {host} is geblokkeerd. Is inloggen of betalen mislukt, zet dan Pop-ups en doorverwijzingen blokkeren uit in Instellingen.",
   "settings.backButton": "Zwevende terugknop",

@@ -55,6 +55,8 @@ export const si: Messages = {
   "pageTools.zoomIn": "පිටුව විශාල කරන්න",
   "pageTools.share": "බෙදාගන්න",
   "pageTools.copyLink": "සබැඳිය පිටපත් කරන්න",
+  "pageTools.secure": "ආරක්ෂිත සම්බන්ධතාව",
+  "pageTools.notSecure": "ආරක්ෂිත නොවේ",
   "pageTools.linkCopied": "සබැඳිය පිටපත් විය",
   "pageTools.desktopSite": "ඩෙස්ක්ටොප් අඩවිය",
   "pageTools.mobileSite": "ජංගම අඩවිය",
@@ -351,12 +353,17 @@ export const si: Messages = {
   "settings.blockPopups": "උත්පතන සහ යළි-යොමු අවහිර කරන්න",
   "settings.blockPopupsNote":
     "පිටුවක් තනිවම විවෘත කරන කවුළු සහ යළි-යොමු, පිවිසීම් හැර, ඉවත දමයි. ඔබ ඊළඟට විවෘත කරන පිටුවලට අදාළ වේ.",
+  "settings.askBeforeHttp": "HTTP භාවිතයට පෙර අසන්න",
+  "settings.askBeforeHttpNote":
+    "සංකේතනය නොකළ පොදු අඩවියකට සම්බන්ධ වීමට පෙර අනතුරු අඟවන්න. එක් වරක් අවසර දෙන්න හෝ මෙම සත්කාරක නාමය සඳහා තේරීම සති දෙකක් මතක තබා ගන්න.",
   "settings.preloadFavorites": "ප්‍රියතම කලින් පූරණය කරන්න",
   "settings.preloadFavoritesNote":
     "ඔබ විවෘත කළ පිටුව පූරණය වූ පසු ඔබ වැඩිපුරම භාවිත කරන ප්‍රියතම අඩවි නිශ්ශබ්දව විවෘත කරයි; එවිට ඒවාට මාරු වීම ක්ෂණික වේ. දත්ත සහ බැටරිය ටිකක් භාවිත වේ.",
   "settings.glassBackdrop": "වීදුරුව පිටුපස පිටුව පෙන්වන්න",
   "settings.glassBackdropNote":
     "විධාන තීරුව සහ පංකාව ඒවායේ පිටුපස ඇති පිටුවේ රූපයක් වක්‍ර කර පෙන්වයි. සරල පෙනුමක් සහ තරමක් අඩු වැඩක් සඳහා අක්‍රිය කරන්න.",
+  "httpConsent.warning": "{host} සංකේතනය නොකළ HTTP සම්බන්ධතාවයක් භාවිත කරයි. ඉදිරියට යන්නද?",
+  "httpConsent.remember": "{host} සඳහා HTTP අවසරය සති දෙකක් මතක තබා ගන්නද?",
   "web.popupBlocked":
     "{host} වෙත උත්පතනයක් හෝ යළි-යොමුවක් අවහිර කළා. පිවිසීමක් හෝ ගෙවීමක් අසාර්ථක වූයේ නම්, සැකසුම් තුළ උත්පතන සහ යළි-යොමු අවහිර කිරීම ක්‍රියාවිරහිත කරන්න.",
   "settings.backButton": "පාවෙනි ආපසු බොත්තක්",

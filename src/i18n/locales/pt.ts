@@ -56,6 +56,8 @@ export const pt: Messages = {
   "pageTools.zoomIn": "Aumentar o zoom da página",
   "pageTools.share": "Compartilhar",
   "pageTools.copyLink": "Copiar link",
+  "pageTools.secure": "Conexão segura",
+  "pageTools.notSecure": "Não seguro",
   "pageTools.linkCopied": "Link copiado",
   "pageTools.desktopSite": "Site para desktop",
   "pageTools.mobileSite": "Site para celular",
@@ -374,12 +376,17 @@ export const pt: Messages = {
   "settings.blockPopups": "Bloquear pop-ups e redirecionamentos",
   "settings.blockPopupsNote":
     "Descarta janelas e redirecionamentos que uma página abre sozinha, exceto inícios de sessão. Vale para as páginas que abrir a seguir.",
+  "settings.askBeforeHttp": "Perguntar antes de usar HTTP",
+  "settings.askBeforeHttpNote":
+    "Avisar antes de conectar a um site público sem criptografia. Permita uma vez ou memorize a escolha para esse host por duas semanas.",
   "settings.preloadFavorites": "Pré-carregar favoritos",
   "settings.preloadFavoritesNote":
     "Abre discretamente os favoritos que mais usa quando a página aberta termina de carregar, para trocar para eles ser instantâneo. Usa um pouco de dados e bateria.",
   "settings.glassBackdrop": "O vidro mostra a página atrás",
   "settings.glassBackdropNote":
     "A barra de comandos e o leque distorcem uma imagem da página atrás deles. Desative para um visual simples e um pouco menos de trabalho.",
+  "httpConsent.warning": "{host} usa uma conexão HTTP sem criptografia. Continuar?",
+  "httpConsent.remember": "Memorizar a permissão de HTTP para {host} por duas semanas?",
   "web.popupBlocked":
     "Um pop-up ou redirecionamento para {host} foi bloqueado. Se um início de sessão ou pagamento falhou, desative Bloquear pop-ups e redirecionamentos em Definições.",
   "settings.backButton": "Botão de voltar flutuante",

@@ -55,6 +55,8 @@ export const ur: Messages = {
   "pageTools.zoomIn": "صفحے کا زوم بڑھائیں",
   "pageTools.share": "شیئر",
   "pageTools.copyLink": "لنک کاپی کریں",
+  "pageTools.secure": "محفوظ کنکشن",
+  "pageTools.notSecure": "محفوظ نہیں",
   "pageTools.linkCopied": "لنک کاپی ہو گیا",
   "pageTools.desktopSite": "ڈیسک ٹاپ سائٹ",
   "pageTools.mobileSite": "موبائل سائٹ",
@@ -367,12 +369,17 @@ export const ur: Messages = {
   "settings.blockPopups": "پاپ اپس اور ری ڈائریکٹ بلاک کریں",
   "settings.blockPopupsNote":
     "صفحہ خود سے جو ونڈوز اور ری ڈائریکٹ کھولتا ہے انہیں، سائن اِن کے علاوہ، رد کرتا ہے۔ اس کے بعد کھلنے والے صفحات پر لاگو ہوتا ہے۔",
+  "settings.askBeforeHttp": "HTTP استعمال کرنے سے پہلے پوچھیں",
+  "settings.askBeforeHttpNote":
+    "غیر خفیہ عوامی سائٹ سے جڑنے سے پہلے خبردار کریں۔ ایک بار اجازت دیں یا اس میزبان کے لیے انتخاب دو ہفتوں تک یاد رکھیں۔",
   "settings.preloadFavorites": "پسندیدہ پہلے سے لوڈ کریں",
   "settings.preloadFavoritesNote":
     "آپ کا کھولا ہوا صفحہ لوڈ ہونے کے بعد سب سے زیادہ استعمال ہونے والے پسندیدہ خاموشی سے کھل جاتے ہیں تاکہ ان پر جانا فوری ہو۔ کچھ ڈیٹا اور بیٹری استعمال ہوتی ہے۔",
   "settings.glassBackdrop": "شیشہ پیچھے کا صفحہ دکھائے",
   "settings.glassBackdropNote":
     "کمانڈ بار اور پنکھا اپنے پیچھے کے صفحے کی تصویر کو موڑ کر دکھاتے ہیں۔ سادہ شکل اور قدرے کم کام کے لیے بند کریں۔",
+  "httpConsent.warning": "{host} غیر خفیہ HTTP کنکشن استعمال کرتا ہے۔ جاری رکھیں؟",
+  "httpConsent.remember": "کیا {host} کے لیے HTTP کی اجازت دو ہفتوں تک یاد رکھنی ہے؟",
   "web.popupBlocked":
     "{host} کی طرف پاپ اپ یا ری ڈائریکٹ بلاک کیا گیا۔ اگر سائن اِن یا ادائیگی ناکام ہوئی تو سیٹنگز میں پاپ اپس اور ری ڈائریکٹ بلاک کریں بند کریں۔",
   "settings.backButton": "تیرتا واپسی بٹن",

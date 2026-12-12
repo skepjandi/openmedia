@@ -56,6 +56,8 @@ export const fr: Messages = {
   "pageTools.zoomIn": "Augmenter le zoom de la page",
   "pageTools.share": "Partager",
   "pageTools.copyLink": "Copier le lien",
+  "pageTools.secure": "Connexion sécurisée",
+  "pageTools.notSecure": "Non sécurisé",
   "pageTools.linkCopied": "Lien copié",
   "pageTools.desktopSite": "Site pour ordinateur",
   "pageTools.mobileSite": "Site pour mobile",
@@ -378,12 +380,17 @@ export const fr: Messages = {
   "settings.blockPopups": "Bloquer les pop-ups et les redirections",
   "settings.blockPopupsNote":
     "Écarte les fenêtres et redirections qu'une page ouvre d'elle-même, sauf les connexions. S'applique aux pages que vous ouvrirez ensuite.",
+  "settings.askBeforeHttp": "Demander avant d’utiliser HTTP",
+  "settings.askBeforeHttpNote":
+    "Avertir avant de se connecter à un site public non chiffré. Autorisez une fois ou mémorisez ce choix pour cet hôte pendant deux semaines.",
   "settings.preloadFavorites": "Précharger les favoris",
   "settings.preloadFavoritesNote":
     "Ouvre discrètement vos favoris les plus utilisés une fois la page ouverte chargée, pour y passer instantanément. Consomme un peu de données et de batterie.",
   "settings.glassBackdrop": "Le verre montre la page derrière",
   "settings.glassBackdropNote":
     "La barre de commandes et l'éventail déforment une image de la page derrière eux. Désactivez pour un rendu simple et un peu moins de travail.",
+  "httpConsent.warning": "{host} utilise une connexion HTTP non chiffrée. Continuer ?",
+  "httpConsent.remember": "Mémoriser l’autorisation HTTP pour {host} pendant deux semaines ?",
   "web.popupBlocked":
     "Un pop-up ou une redirection vers {host} a été bloqué. Si une connexion ou un paiement a échoué, désactivez Bloquer les pop-ups et les redirections dans Réglages.",
   "settings.backButton": "Bouton de retour flottant",

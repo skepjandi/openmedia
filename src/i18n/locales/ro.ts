@@ -54,6 +54,8 @@ export const ro: Messages = {
   "pageTools.zoomIn": "Mărește zoomul paginii",
   "pageTools.share": "Trimite",
   "pageTools.copyLink": "Copiază linkul",
+  "pageTools.secure": "Conexiune securizată",
+  "pageTools.notSecure": "Nesecurizat",
   "pageTools.linkCopied": "Link copiat",
   "pageTools.desktopSite": "Site desktop",
   "pageTools.mobileSite": "Site mobil",
@@ -363,12 +365,17 @@ export const ro: Messages = {
   "settings.blockPopups": "Blochează ferestrele pop-up și redirecționările",
   "settings.blockPopupsNote":
     "Elimină ferestrele și redirecționările pe care o pagină le deschide singură, cu excepția autentificărilor. Se aplică paginilor deschise ulterior.",
+  "settings.askBeforeHttp": "Întreabă înainte de a folosi HTTP",
+  "settings.askBeforeHttpNote":
+    "Avertizează înainte de conectarea la un site public necriptat. Permite o singură dată sau reține alegerea pentru această gazdă timp de două săptămâni.",
   "settings.preloadFavorites": "Preîncarcă favoritele",
   "settings.preloadFavoritesNote":
     "Deschide discret favoritele pe care le folosești cel mai des după ce se încarcă pagina deschisă, astfel încât trecerea la ele să fie instantanee. Consumă puțin trafic și baterie.",
   "settings.glassBackdrop": "Sticla arată pagina din spate",
   "settings.glassBackdropNote":
     "Bara de comenzi și evantaiul refractă o imagine a paginii din spatele lor. Dezactivează pentru un aspect simplu și puțin mai puțină muncă.",
+  "httpConsent.warning": "{host} folosește o conexiune HTTP necriptată. Continui?",
+  "httpConsent.remember": "Rețin permisiunea HTTP pentru {host} timp de două săptămâni?",
   "web.popupBlocked":
     "A fost blocat un pop-up sau o redirecționare către {host}. Dacă o autentificare sau o plată a eșuat, dezactivează Blochează ferestrele pop-up și redirecționările în Setări.",
   "settings.backButton": "Buton Înapoi plutitor",

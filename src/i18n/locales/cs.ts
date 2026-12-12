@@ -56,6 +56,8 @@ export const cs: Messages = {
   "pageTools.zoomIn": "Zvětšit přiblížení stránky",
   "pageTools.share": "Sdílet",
   "pageTools.copyLink": "Kopírovat odkaz",
+  "pageTools.secure": "Zabezpečené připojení",
+  "pageTools.notSecure": "Nezabezpečeno",
   "pageTools.linkCopied": "Odkaz zkopírován",
   "pageTools.desktopSite": "Verze pro počítač",
   "pageTools.mobileSite": "Mobilní verze",
@@ -369,12 +371,17 @@ export const cs: Messages = {
   "settings.blockPopups": "Blokovat vyskakovací okna a přesměrování",
   "settings.blockPopupsNote":
     "Zahazuje okna a přesměrování, která stránka otevře sama, kromě přihlášení. Platí pro stránky, které otevřete příště.",
+  "settings.askBeforeHttp": "Zeptat se před použitím HTTP",
+  "settings.askBeforeHttpNote":
+    "Upozornit před připojením k veřejnému webu bez šifrování. Připojení lze jednou povolit nebo si volbu pro tento host zapamatovat na dva týdny.",
   "settings.preloadFavorites": "Předem načítat oblíbené",
   "settings.preloadFavoritesNote":
     "Po načtení stránky, kterou jste otevřeli, tiše otevře nejpoužívanější oblíbené, takže přepnutí na ně je okamžité. Spotřebuje trochu dat a baterie.",
   "settings.glassBackdrop": "Sklo ukazuje stránku za sebou",
   "settings.glassBackdropNote":
     "Příkazový řádek a vějíř zkreslují obraz stránky za nimi. Vypněte pro prostý vzhled a o něco menší zátěž.",
+  "httpConsent.warning": "{host} používá nešifrované připojení HTTP. Pokračovat?",
+  "httpConsent.remember": "Zapamatovat si povolení HTTP pro {host} na dva týdny?",
   "web.popupBlocked":
     "Zablokováno vyskakovací okno nebo přesměrování na {host}. Pokud selhalo přihlášení nebo platba, vypněte v Nastavení blokování vyskakovacích oken a přesměrování.",
   "settings.backButton": "Plovoucí tlačítko Zpět",

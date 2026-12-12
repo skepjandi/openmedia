@@ -54,6 +54,8 @@ export const th: Messages = {
   "pageTools.zoomIn": "ขยายหน้า",
   "pageTools.share": "แชร์",
   "pageTools.copyLink": "คัดลอกลิงก์",
+  "pageTools.secure": "การเชื่อมต่อที่ปลอดภัย",
+  "pageTools.notSecure": "ไม่ปลอดภัย",
   "pageTools.linkCopied": "คัดลอกลิงก์แล้ว",
   "pageTools.desktopSite": "เว็บไซต์เดสก์ท็อป",
   "pageTools.mobileSite": "เว็บไซต์มือถือ",
@@ -333,12 +335,17 @@ export const th: Messages = {
   "settings.blockPopups": "บล็อกป๊อปอัปและการเปลี่ยนเส้นทาง",
   "settings.blockPopupsNote":
     "ทิ้งหน้าต่างและการเปลี่ยนเส้นทางที่หน้าเว็บเปิดเองโดยไม่รวมการลงชื่อเข้าใช้ มีผลกับหน้าที่คุณเปิดต่อจากนี้",
+  "settings.askBeforeHttp": "ถามก่อนใช้ HTTP",
+  "settings.askBeforeHttpNote":
+    "เตือนก่อนเชื่อมต่อเว็บไซต์สาธารณะที่ไม่มีการเข้ารหัส อนุญาตครั้งเดียวหรือจดจำตัวเลือกสำหรับโฮสต์นี้เป็นเวลาสองสัปดาห์",
   "settings.preloadFavorites": "โหลดรายการโปรดล่วงหน้า",
   "settings.preloadFavoritesNote":
     "เปิดรายการโปรดที่คุณใช้บ่อยที่สุดอย่างเงียบ ๆ เมื่อหน้าที่เปิดโหลดเสร็จ เพื่อให้สลับไปได้ทันที ใช้ข้อมูลและแบตเตอรี่เล็กน้อย",
   "settings.glassBackdrop": "กระจกแสดงหน้าเว็บด้านหลัง",
   "settings.glassBackdropNote":
     "แถบคำสั่งและพัดจะหักเหภาพของหน้าเว็บที่อยู่ด้านหลัง ปิดเพื่อให้ดูเรียบง่ายและทำงานน้อยลงเล็กน้อย",
+  "httpConsent.warning": "{host} ใช้การเชื่อมต่อ HTTP ที่ไม่เข้ารหัส ดำเนินการต่อหรือไม่?",
+  "httpConsent.remember": "จดจำการอนุญาต HTTP สำหรับ {host} เป็นเวลาสองสัปดาห์หรือไม่?",
   "web.popupBlocked":
     "บล็อกป๊อปอัปหรือการเปลี่ยนเส้นทางไปยัง {host} แล้ว หากการลงชื่อเข้าใช้หรือการชำระเงินล้มเหลว ให้ปิดบล็อกป๊อปอัปและการเปลี่ยนเส้นทางในการตั้งค่า",
   "settings.backButton": "ปุ่มย้อนกลับลอย",

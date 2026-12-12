@@ -55,6 +55,8 @@ export const zhHans: Messages = {
   "pageTools.zoomIn": "放大页面",
   "pageTools.share": "分享",
   "pageTools.copyLink": "复制链接",
+  "pageTools.secure": "安全连接",
+  "pageTools.notSecure": "不安全",
   "pageTools.linkCopied": "链接已复制",
   "pageTools.desktopSite": "桌面版网站",
   "pageTools.mobileSite": "移动版网站",
@@ -338,12 +340,17 @@ export const zhHans: Messages = {
   "settings.adBlock": "屏蔽广告和跟踪器",
   "settings.blockPopups": "拦截弹窗和重定向",
   "settings.blockPopupsNote": "丢弃页面自行打开的窗口和重定向（登录除外）。对之后打开的页面生效。",
+  "settings.askBeforeHttp": "使用 HTTP 前询问",
+  "settings.askBeforeHttpNote":
+    "连接到未加密的公共网站前发出警告。可仅允许一次，或记住对此主机的选择两周。",
   "settings.preloadFavorites": "预加载收藏",
   "settings.preloadFavoritesNote":
     "在你打开的页面加载完成后，悄悄打开最常用的收藏，切换过去即刻完成。会消耗少量流量和电量。",
   "settings.glassBackdrop": "玻璃显示后方页面",
   "settings.glassBackdropNote":
     "命令栏和扇形菜单会折射其后方页面的图像。关闭后外观更简洁，开销也稍低。",
+  "httpConsent.warning": "{host} 使用未加密的 HTTP 连接。要继续吗？",
+  "httpConsent.remember": "记住对 {host} 允许 HTTP 两周？",
   "web.popupBlocked":
     "已拦截指向 {host} 的弹窗或重定向。如果登录或付款失败，请在设置中关闭“拦截弹窗和重定向”。",
   "settings.backButton": "悬浮返回按钮",

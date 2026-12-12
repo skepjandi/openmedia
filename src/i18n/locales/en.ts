@@ -63,6 +63,8 @@ export const en = {
   "pageTools.zoomIn": "Increase page zoom",
   "pageTools.share": "Share",
   "pageTools.copyLink": "Copy link",
+  "pageTools.secure": "Secure connection",
+  "pageTools.notSecure": "Not secure",
   "pageTools.linkCopied": "Link copied",
   "pageTools.desktopSite": "Desktop site",
   "pageTools.mobileSite": "Mobile site",
@@ -368,12 +370,17 @@ export const en = {
   "settings.blockPopups": "Block pop-ups and redirects",
   "settings.blockPopupsNote":
     "Drops windows and redirects a page opens on its own, except sign-ins. Applies to pages you open next.",
+  "settings.askBeforeHttp": "Ask before using HTTP",
+  "settings.askBeforeHttpNote":
+    "Warn before connecting to an unencrypted public site. You can allow it once or remember the choice for that host for two weeks.",
   "settings.preloadFavorites": "Preload favorites",
   "settings.preloadFavoritesNote":
     "Quietly opens the favorites you use most once the page you opened has loaded, so switching to them is instant. Uses some data and battery.",
   "settings.glassBackdrop": "Glass shows the page behind",
   "settings.glassBackdropNote":
     "The command bar and the fan bend a picture of the page behind them. Turn it off for a plain look and a little less work.",
+  "httpConsent.remember": "Remember allowing HTTP on {host} for two weeks?",
+  "httpConsent.warning": "{host} uses an unencrypted HTTP connection. Continue?",
   "web.popupBlocked":
     "Blocked a pop-up or redirect to {host}. If a sign-in or payment failed, turn off Block pop-ups and redirects in Settings.",
   "settings.backButton": "Floating back button",

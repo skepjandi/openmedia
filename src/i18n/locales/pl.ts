@@ -56,6 +56,8 @@ export const pl: Messages = {
   "pageTools.zoomIn": "Powiększ stronę",
   "pageTools.share": "Udostępnij",
   "pageTools.copyLink": "Kopiuj link",
+  "pageTools.secure": "Bezpieczne połączenie",
+  "pageTools.notSecure": "Niezabezpieczone",
   "pageTools.linkCopied": "Skopiowano link",
   "pageTools.desktopSite": "Wersja na komputer",
   "pageTools.mobileSite": "Wersja mobilna",
@@ -373,12 +375,17 @@ export const pl: Messages = {
   "settings.blockPopups": "Blokuj wyskakujące okna i przekierowania",
   "settings.blockPopupsNote":
     "Odrzuca okna i przekierowania, które strona otwiera sama, poza logowaniem. Dotyczy stron otwieranych później.",
+  "settings.askBeforeHttp": "Pytaj przed użyciem HTTP",
+  "settings.askBeforeHttpNote":
+    "Ostrzegaj przed połączeniem z publiczną, niezaszyfrowaną witryną. Zezwól raz albo zapamiętaj wybór dla tego hosta na dwa tygodnie.",
   "settings.preloadFavorites": "Wczytuj ulubione z wyprzedzeniem",
   "settings.preloadFavoritesNote":
     "Po załadowaniu otwartej strony po cichu otwiera najczęściej używane ulubione, aby przełączenie na nie było natychmiastowe. Zużywa trochę danych i baterii.",
   "settings.glassBackdrop": "Szkło pokazuje stronę za sobą",
   "settings.glassBackdropNote":
     "Pasek poleceń i wachlarz załamują obraz strony za nimi. Wyłącz, aby uzyskać prosty wygląd i nieco mniej pracy.",
+  "httpConsent.warning": "{host} używa nieszyfrowanego połączenia HTTP. Kontynuować?",
+  "httpConsent.remember": "Zapamiętać zgodę na HTTP dla {host} na dwa tygodnie?",
   "web.popupBlocked":
     "Zablokowano wyskakujące okno lub przekierowanie do {host}. Jeśli logowanie lub płatność się nie powiodły, wyłącz w Ustawieniach blokowanie wyskakujących okien i przekierowań.",
   "settings.backButton": "Pływający przycisk wstecz",

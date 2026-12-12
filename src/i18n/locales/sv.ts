@@ -56,6 +56,8 @@ export const sv: Messages = {
   "pageTools.zoomIn": "Öka sidzoom",
   "pageTools.share": "Dela",
   "pageTools.copyLink": "Kopiera länk",
+  "pageTools.secure": "Säker anslutning",
+  "pageTools.notSecure": "Inte säker",
   "pageTools.linkCopied": "Länk kopierad",
   "pageTools.desktopSite": "Datorversion",
   "pageTools.mobileSite": "Mobilversion",
@@ -371,12 +373,17 @@ export const sv: Messages = {
   "settings.blockPopups": "Blockera popup-fönster och omdirigeringar",
   "settings.blockPopupsNote":
     "Släpper fönster och omdirigeringar som en sida öppnar av sig själv, utom inloggningar. Gäller sidor du öppnar efteråt.",
+  "settings.askBeforeHttp": "Fråga innan HTTP används",
+  "settings.askBeforeHttpNote":
+    "Varna innan anslutning till en offentlig webbplats utan kryptering. Tillåt en gång eller kom ihåg valet för värden i två veckor.",
   "settings.preloadFavorites": "Förladda favoriter",
   "settings.preloadFavoritesNote":
     "Öppnar tyst de favoriter du använder mest när sidan du öppnade har laddats, så att det går direkt att byta till dem. Använder lite data och batteri.",
   "settings.glassBackdrop": "Glaset visar sidan bakom",
   "settings.glassBackdropNote":
     "Kommandoraden och solfjädern bryter en bild av sidan bakom dem. Stäng av för ett enkelt utseende och lite mindre arbete.",
+  "httpConsent.warning": "{host} använder en okrypterad HTTP-anslutning. Fortsätta?",
+  "httpConsent.remember": "Kom ihåg att tillåta HTTP för {host} i två veckor?",
   "web.popupBlocked":
     "Ett popup-fönster eller en omdirigering till {host} blockerades. Om en inloggning eller betalning misslyckades, stäng av Blockera popup-fönster och omdirigeringar i Inställningar.",
   "settings.backButton": "Flytande bakåtknapp",

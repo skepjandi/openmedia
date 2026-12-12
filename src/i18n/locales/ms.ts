@@ -44,6 +44,8 @@ export const ms: Messages = {
   "pageTools.zoomIn": "Besarkan zum halaman",
   "pageTools.share": "Kongsi",
   "pageTools.copyLink": "Salin pautan",
+  "pageTools.secure": "Sambungan selamat",
+  "pageTools.notSecure": "Tidak selamat",
   "pageTools.linkCopied": "Pautan disalin",
   "pageTools.desktopSite": "Laman desktop",
   "pageTools.mobileSite": "Laman mudah alih",
@@ -360,12 +362,17 @@ export const ms: Messages = {
   "settings.blockPopups": "Sekat pop timbul dan lencongan",
   "settings.blockPopupsNote":
     "Membuang tetingkap dan lencongan yang dibuka sendiri oleh halaman, kecuali log masuk. Terpakai untuk halaman yang anda buka selepas ini.",
+  "settings.askBeforeHttp": "Tanya sebelum menggunakan HTTP",
+  "settings.askBeforeHttpNote":
+    "Beri amaran sebelum menyambung ke tapak awam yang tidak disulitkan. Benarkan sekali atau ingat pilihan untuk hos ini selama dua minggu.",
   "settings.preloadFavorites": "Pramuat kegemaran",
   "settings.preloadFavoritesNote":
     "Membuka kegemaran yang paling kerap anda guna secara senyap selepas halaman yang anda buka dimuatkan, supaya bertukar ke sana serta-merta. Menggunakan sedikit data dan bateri.",
   "settings.glassBackdrop": "Kaca menunjukkan halaman di belakang",
   "settings.glassBackdropNote":
     "Bar arahan dan kipas membiaskan gambar halaman di belakangnya. Matikan untuk rupa ringkas dan kerja yang sedikit lebih ringan.",
+  "httpConsent.warning": "{host} menggunakan sambungan HTTP yang tidak disulitkan. Teruskan?",
+  "httpConsent.remember": "Ingat kebenaran HTTP untuk {host} selama dua minggu?",
   "web.popupBlocked":
     "Pop timbul atau lencongan ke {host} disekat. Jika log masuk atau pembayaran gagal, matikan Sekat pop timbul dan lencongan dalam Tetapan.",
   "settings.backButton": "Butang kembali terapung",

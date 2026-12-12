@@ -39,12 +39,24 @@ class OpenArgs {
     var adBlockScriptlet: String? = null
     var adBlockEnabled: Boolean = false
     var blockPopups: Boolean = true
+    var askBeforeHttp: Boolean = false
     var contentRuleLists: List<RuleListArgs>? = null
     var elementHiding: Boolean = true
     var background: Boolean = false
     var pageZoom: Int = 100
     var onEvent: Channel? = null
     var sitePermissions: List<SitePermissionArgs> = emptyList()
+}
+
+@InvokeArg
+class AllowHttpArgs {
+    var session: String = ""
+    var url: String = ""
+}
+
+@InvokeArg
+class SetHttpWarningsArgs {
+    var enabled: Boolean = false
 }
 
 @InvokeArg

@@ -55,6 +55,8 @@ export const tr: Messages = {
   "pageTools.zoomIn": "Sayfa yakınlaştırmasını artır",
   "pageTools.share": "Paylaş",
   "pageTools.copyLink": "Bağlantıyı kopyala",
+  "pageTools.secure": "Güvenli bağlantı",
+  "pageTools.notSecure": "Güvenli değil",
   "pageTools.linkCopied": "Bağlantı kopyalandı",
   "pageTools.desktopSite": "Masaüstü sitesi",
   "pageTools.mobileSite": "Mobil site",
@@ -371,12 +373,17 @@ export const tr: Messages = {
   "settings.blockPopups": "Açılır pencereleri ve yönlendirmeleri engelle",
   "settings.blockPopupsNote":
     "Bir sayfanın kendiliğinden açtığı pencereleri ve yönlendirmeleri, oturum açma hariç, atar. Bundan sonra açtığınız sayfalara uygulanır.",
+  "settings.askBeforeHttp": "HTTP kullanmadan önce sor",
+  "settings.askBeforeHttpNote":
+    "Şifrelenmemiş herkese açık bir siteye bağlanmadan önce uyar. Bir kez izin ver veya bu sunucu için seçimi iki hafta hatırla.",
   "settings.preloadFavorites": "Favorileri önceden yükle",
   "settings.preloadFavoritesNote":
     "Açtığınız sayfa yüklendikten sonra en çok kullandığınız favorileri sessizce açar; böylece onlara geçmek anında olur. Biraz veri ve pil kullanır.",
   "settings.glassBackdrop": "Cam arkadaki sayfayı gösterir",
   "settings.glassBackdropNote":
     "Komut çubuğu ve yelpaze, arkalarındaki sayfanın görüntüsünü kırar. Sade bir görünüm ve biraz daha az iş için kapatın.",
+  "httpConsent.warning": "{host}, şifrelenmemiş bir HTTP bağlantısı kullanıyor. Devam edilsin mi?",
+  "httpConsent.remember": "{host} için HTTP izni iki hafta hatırlansın mı?",
   "web.popupBlocked":
     "{host} için bir açılır pencere veya yönlendirme engellendi. Oturum açma ya da ödeme başarısız olduysa Ayarlar'dan Açılır pencereleri ve yönlendirmeleri engelle seçeneğini kapatın.",
   "settings.backButton": "Yüzen geri düğmesi",
