@@ -1683,8 +1683,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             override fun onPermissionRequest(request: PermissionRequest) {
                 val session = sessionOf(view)
                 val host = Uri.parse(request.origin.toString()).host
+                val resources = supportedPermissionResources(request.resources)
                 val site = host?.let(DomainScope::registrableDomain)
-                val kinds = request.resources.mapNotNull { resource ->
+                val kinds = resources.mapNotNull { resource ->
                     when (resource) {
                         PermissionRequest.RESOURCE_VIDEO_CAPTURE -> "camera"
                         PermissionRequest.RESOURCE_AUDIO_CAPTURE -> "microphone"
@@ -1697,7 +1698,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 }
                 requestSitePermissions(session, site, host, kinds) { allowed ->
                     if (allowed && session.id == activeId && !session.blocked) {
-                        request.grant(request.resources)
+                        request.grant(resources)
                     } else {
                         request.deny()
                     }
@@ -2947,3 +2948,8 @@ internal fun openerMessageScript(message: Any?, origin: String): String? {
     }
     return "window.dispatchEvent(new MessageEvent('message',{data:$data,origin:${JSONObject.quote(origin)}}))"
 }
+internal fun supportedPermissionResources(resources: Array<String>): Array<String> =
+    resources.filter {
+        it == PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
+            it == PermissionRequest.RESOURCE_AUDIO_CAPTURE
+    }.distinct().toTypedArray()
