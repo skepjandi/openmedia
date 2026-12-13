@@ -958,6 +958,19 @@ export const siteView = {
   /** A failure a page's load or navigation ran into, with the session that owns it. */
   onSessionError: (handler: (error: SiteViewSessionError) => void): Promise<UnlistenFn> =>
     listen<SiteViewSessionError>("siteview:session-error", (event) => handler(event.payload)),
+  /** A top-level page response that the mobile web view cannot display. */
+  onDownloadRequested: (
+    handler: (request: {
+      session: string;
+      url: string;
+      pageUrl: string;
+      pageTitle: string | null;
+    }) => void,
+  ): Promise<UnlistenFn> =>
+    listen<{ session: string; url: string; pageUrl: string; pageTitle: string | null }>(
+      "siteview:download-requested",
+      (event) => handler(event.payload),
+    ),
   onPermissionDecision: (
     handler: (decision: SitePermissionDecision) => void,
   ): Promise<UnlistenFn> =>

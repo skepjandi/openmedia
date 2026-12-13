@@ -1638,6 +1638,19 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     // MARK: WebView setup
 
     private fun configure(view: WebView) {
+        view.setDownloadListener { url, _, _, _, _ ->
+            val session = sessionOf(view) ?: return@setDownloadListener
+            val uri = Uri.parse(url)
+            if (uri.scheme != "http" && uri.scheme != "https") return@setDownloadListener
+            val payload = JSObject()
+            payload.put("type", "downloadRequested")
+            payload.put("session", session.id)
+            payload.put("url", url)
+            payload.put("pageUrl", session.topUrl)
+            payload.put("pageTitle", view.title ?: JSONObject.NULL)
+            events?.send(payload)
+        }
+
         view.settings.javaScriptEnabled = true
         view.settings.domStorageEnabled = true
         view.settings.mediaPlaybackRequiresUserGesture = false

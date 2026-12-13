@@ -337,6 +337,13 @@ struct SetSitePermissionArgs: Decodable {
   let allowed: Bool?
 }
 
+private struct PageDownloadEvent: Encodable {
+  let type = "downloadRequested"
+  let session: String
+  let url: String
+  let pageUrl: String
+  let pageTitle: String?
+}
 private struct SitePermissionDecisionEvent: Encodable {
   let type = "sitePermissionDecision"
   let session: String
@@ -2736,6 +2743,34 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     if let id = activeId, sessions[id]?.view === webView { dropLaunchLogo() }
     reportFailure(error, session: pageSession(of: webView)?.id)
   }
+  func webView(
+    _ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+    decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
+  ) {
+    guard navigationResponse.isForMainFrame,
+      let page = pageSession(of: webView),
+      let response = navigationResponse.response as? HTTPURLResponse,
+      let url = response.url,
+      url.scheme == "http" || url.scheme == "https"
+    else {
+      decisionHandler(.allow)
+      return
+    }
+    let attachment = DomainScope.isAttachmentDisposition(
+      response.value(forHTTPHeaderField: "Content-Disposition")
+    )
+    guard attachment || !navigationResponse.canShowMIMEType else {
+      decisionHandler(.allow)
+      return
+    }
+    send(PageDownloadEvent(
+      session: page.id, url: url.absoluteString,
+      pageUrl: webView.url?.absoluteString ?? url.absoluteString,
+      pageTitle: webView.title
+    ))
+    decisionHandler(.cancel)
+  }
+
 
   /// A navigation the app itself cancelled (a redirect handed to another view) is not a failure, and
   /// neither is a load WebKit hands to its media player (204, "Plug-in handled load") or to the

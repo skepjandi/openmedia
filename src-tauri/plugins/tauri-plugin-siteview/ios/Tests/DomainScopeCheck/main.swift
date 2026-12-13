@@ -72,6 +72,11 @@ expect(verdict("about", nil, scope: "a.com"), .allow, "about:blank")
 expect(verdict("javascript", nil, scope: "a.com"), .cancel, "javascript:")
 expect(verdict("tel", nil, scope: "a.com"), .cancel, "tel:")
 expect(verdict("https", nil, scope: "a.com"), .cancel, "no host")
+expect(DomainScope.isAttachmentDisposition("attachment"), true, "attachment disposition")
+expect(DomainScope.isAttachmentDisposition(" ATTACHMENT ; filename=\"file.bin\""), true, "case and whitespace")
+expect(DomainScope.isAttachmentDisposition("inline; filename=\"attachment.png\""), false, "filename containing attachment")
+expect(DomainScope.isAttachmentDisposition("attachmentish"), false, "attachment token must match")
+expect(DomainScope.isAttachmentDisposition(nil), false, "missing disposition")
 
 // The vectors every platform passes: the official Public Suffix List tests and the app's own.
 // The first argument is the directory holding them (shared/public-suffix).

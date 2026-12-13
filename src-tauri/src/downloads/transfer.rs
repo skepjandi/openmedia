@@ -198,10 +198,17 @@ async fn send(
     if status.is_success() {
         Ok(response)
     } else {
-        Err(format!(
-            "The server refused the download (HTTP {}).",
-            status.as_u16()
-        ))
+        let message = if status == reqwest::StatusCode::UNAUTHORIZED
+            || status == reqwest::StatusCode::FORBIDDEN
+        {
+            "This download requires a signed-in session. OpenMedia downloads without page cookies, so it cannot fetch this file.".to_owned()
+        } else {
+            format!(
+                "The server refused the download (HTTP {}).",
+                status.as_u16()
+            )
+        };
+        Err(message)
     }
 }
 

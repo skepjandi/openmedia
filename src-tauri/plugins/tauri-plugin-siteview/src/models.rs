@@ -262,6 +262,12 @@ pub enum SiteViewEvent {
         session: String,
         url: String,
     },
+    DownloadRequested {
+        session: String,
+        url: String,
+        page_url: String,
+        page_title: Option<String>,
+    },
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]

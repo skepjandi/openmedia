@@ -6,9 +6,9 @@ use tauri::{
 };
 
 use crate::events::{
-    BRIDGE_EVENT, CLOSED_EVENT, ERROR_EVENT, HTTP_REQUEST_EVENT, MEMORY_EVENT,
-    NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, SITE_PERMISSION_EVENT,
-    STATE_EVENT,
+    BRIDGE_EVENT, CLOSED_EVENT, DOWNLOAD_REQUESTED_EVENT, ERROR_EVENT, HTTP_REQUEST_EVENT,
+    MEMORY_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT,
+    SITE_PERMISSION_EVENT, STATE_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -127,6 +127,15 @@ fn dispatch_event<R: Runtime>(
             SITE_PERMISSION_EVENT,
             serde_json::json!({ "session": session, "site": site, "kind": kind, "allowed": allowed }),
         ),
+        SiteViewEvent::DownloadRequested { session, url, page_url, page_title } => {
+            if parse_session_id(&session).is_ok() {
+                app.emit(DOWNLOAD_REQUESTED_EVENT, serde_json::json!({
+                    "session": session, "url": url, "pageUrl": page_url, "pageTitle": page_title
+                }))
+            } else {
+                Ok(())
+            }
+        }
     };
 }
 
