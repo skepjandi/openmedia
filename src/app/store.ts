@@ -926,10 +926,17 @@ export const useApp = create<AppStore>((set, get) => {
 
     load: async () => {
       try {
-        const { bootSession, desktop, profiles, ...state } = await library.getState();
+        const { bootSession, desktop, profiles, forgetWarning, ...state } =
+          await library.getState();
         void siteView.setColorScheme(state.theme).catch(() => {});
         if (rememberProfile(profiles.active, PROFILE_STORAGE)) useKeybindings.getState().reload();
-        set({ state, profiles, desktop, onboardingOpen: !state.onboarded });
+        set((current) => ({
+          state,
+          profiles,
+          desktop,
+          onboardingOpen: !state.onboarded,
+          error: forgetWarning ? appError(forgetWarning) : current.error,
+        }));
         applyIcons();
         if (bootSession && !get().sessions.some((session) => session.id === bootSession.id)) {
           startSession(

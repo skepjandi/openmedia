@@ -55,12 +55,13 @@ const startup = {
   commandBarMode: "auto",
   bootSession: { id: "boot-session", url: "https://m.youtube.com/watch?v=example" },
   profiles: { active: "default", profiles: [{ id: "default" }] },
+  forgetWarning: null,
   desktop: false,
 } satisfies Startup;
 
 beforeEach(() => {
   invoke.mockReset().mockResolvedValue(startup);
-  useApp.setState({ sessions: [], activeId: null, action: null, state: null });
+  useApp.setState({ sessions: [], activeId: null, action: null, state: null, error: null });
 });
 
 describe("app startup", () => {
@@ -68,6 +69,18 @@ describe("app startup", () => {
     await Promise.all([useApp.getState().load(), useApp.getState().load()]);
 
     expect(useApp.getState().sessions.map((session) => session.id)).toEqual(["boot-session"]);
+  });
+  it("loads the shell and surfaces failed forget-on-exit without opening the page", async () => {
+    const warning = "Forget on exit could not erase site data; retry in Settings.";
+    invoke.mockResolvedValue({ ...startup, bootSession: null, forgetWarning: warning });
+
+    await useApp.getState().load();
+
+    expect(useApp.getState()).toMatchObject({
+      state: { profileId: "default" },
+      sessions: [],
+      error: warning,
+    });
   });
   it("preloads favorites without changing the session in front", async () => {
     const favorite = {

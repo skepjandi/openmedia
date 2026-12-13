@@ -51,9 +51,7 @@ The profile in use cannot be deleted. `profile_delete` removes the profile from 
 
 ## Forgetting site data
 
-**Settings → Data and help → Forget** erases the active profile's history and site data after closing its open sessions. The keep-list stores registrable domains in that profile's `library.json`; matching cookie and storage records survive. The optional *Forget on exit* setting performs the same cleanup at the next app launch, before the start page opens, so it also applies after the OS kills the app. These settings and the cleanup command are profile-scoped; other profiles are not touched.
-
-On iOS, WebKit enumerates the profile's website-data records and removes the non-kept ones. On Android, WebStorage enumerates origins, while `CookieManager` only returns cookies for a requested URL; the app expires cookies for known hosts from profile history, favorites, saved site icons and open sessions. Therefore cookies for a host Android has never recorded cannot be enumerated and may remain. Desktop does not expose this action.
+**Settings → Data and help → Forget** erases the active profile's history and site data after closing its open sessions. The keep-list stores registrable domains in that profile's `library.json`; matching cookie and storage records survive where the platform supports it. The optional *Forget on exit* setting attempts the same cleanup once at the next process startup, before its start page opens; shell reloads and profile switches do not repeat it. These settings and the cleanup command are profile-scoped; other profiles are not touched. The keep-list and Forget-on-exit setting remain saved after a cleanup. If startup cleanup fails, the shell still opens with a warning and does not open the site page; retry from Settings → Data and help → Forget.
 
 ## Icons
 

@@ -299,6 +299,8 @@ export interface Startup extends AppState {
   profiles: ProfileList;
   /** The page is a view beside the shell, not a layer under it: the shell lays out around it. */
   desktop: boolean;
+  /** Failure from the process's "Forget on exit" attempt. */
+  forgetWarning: string | null;
 }
 
 export type OptionGroup = "annoyance" | "content";

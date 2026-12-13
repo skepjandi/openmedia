@@ -2132,7 +2132,7 @@ mod tests {
             .set_forget_keep_sites(vec!["example.com".into(), "www.example.com".into()])
             .unwrap();
         library.set_forget_on_exit(true).unwrap();
-
+        library.clear_history().unwrap();
         let loaded = reload(&dir);
         assert_eq!(loaded.forget_keep_sites().unwrap(), vec!["example.com"]);
         assert!(loaded.forget_on_exit().unwrap());

@@ -73,15 +73,37 @@ pub async fn get_state(
     profiles: State<'_, crate::profiles::Profiles>,
     boot: State<'_, Boot>,
 ) -> Result<Startup> {
-    if library.forget_on_exit()? {
-        forget_profile_data_inner(&app, &library)?;
-        boot.restart(&app, &library)?;
-    }
+    let forget_warning = boot
+        .run_startup_forget(|| {
+            let enabled = match library.forget_on_exit() {
+                Ok(enabled) => enabled,
+                Err(error) => {
+                    return Some(format!(
+                        "Forget on exit could not run because its setting could not be read: {error}."
+                    ));
+                }
+            };
+            if !enabled {
+                return None;
+            }
+            if let Err(error) = forget_profile_data_inner(&app, &library) {
+                return Some(format!(
+                    "Forget on exit failed; site data may remain: {error}. Retry in Settings → Data and help → Forget."
+                ));
+            }
+            boot.restart(&app, &library).err().map(|error| {
+                format!(
+                    "Forget on exit erased site data, but the start page could not be reopened: {error}."
+                )
+            })
+        })
+        .await;
     Ok(Startup {
         state: library.state()?,
         boot_session: boot.session(),
         profiles: profiles.list()?,
         desktop: cfg!(desktop),
+        forget_warning,
     })
 }
 
@@ -208,8 +230,9 @@ pub fn clear_history(library: State<'_, Library>) -> Result<()> {
 }
 
 /// Erases site data and open sessions for the active profile, leaving its configured sites alone.
+/// Async so the native plugin can answer on the main thread without waiting on itself.
 #[tauri::command]
-pub fn forget_profile_data(app: AppHandle, library: State<'_, Library>) -> Result<()> {
+pub async fn forget_profile_data(app: AppHandle, library: State<'_, Library>) -> Result<()> {
     forget_profile_data_inner(&app, &library)
 }
 

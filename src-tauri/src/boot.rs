@@ -28,7 +28,7 @@ pub struct BootSession {
     pub url: String,
 }
 
-/// Everything the shell needs at startup: the saved state, and the page opened for it.
+/// Everything the shell needs at startup: saved state, the opened page and any cleanup warning.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Startup {
@@ -40,6 +40,8 @@ pub struct Startup {
     /// The page is a child webview beside the shell, not a native layer under it; see
     /// `tauri-plugin-siteview/src/desktop`.
     pub desktop: bool,
+    /// A failed "Forget on exit" attempt. The shell can start, but the site page stays unopened.
+    pub forget_warning: Option<String>,
 }
 
 /// The ad-blocking warning an open produced, if any: the page opened, but unblocked.
@@ -47,6 +49,7 @@ type Opened = Result<Option<String>>;
 
 pub struct Boot {
     launch: Mutex<Launch>,
+    startup_forget: tokio::sync::Mutex<Option<Option<String>>>,
 }
 
 /// Errors emitted before the shell has installed its event listeners.
@@ -139,6 +142,21 @@ impl Launch {
 }
 
 impl Boot {
+    /// Runs the launch cleanup once and retains its warning across shell reloads and profile switches.
+    pub async fn run_startup_forget<F>(&self, cleanup: F) -> Option<String>
+    where
+        F: FnOnce() -> Option<String>,
+    {
+        let mut outcome = self.startup_forget.lock().await;
+        if let Some(warning) = outcome.as_ref() {
+            return warning.clone();
+        }
+
+        let warning = cleanup();
+        *outcome = Some(warning.clone());
+        warning
+    }
+
     /// Begins opening the start page, if there is one. Needs the library, recipes and ad-block
     /// state to be managed already, because the open runs at once on another thread.
     pub fn start(app: &AppHandle, library: &Library) -> Result<Self> {
@@ -149,6 +167,7 @@ impl Boot {
         };
         Ok(Self {
             launch: Mutex::new(launch),
+            startup_forget: tokio::sync::Mutex::new(None),
         })
     }
 
@@ -238,11 +257,57 @@ mod tests {
                 opening: Some(tauri::async_runtime::spawn(async move { result })),
                 early_error: None,
             }),
+            startup_forget: tokio::sync::Mutex::new(None),
         }
     }
 
     fn adopt(boot: &Boot, id: &str) -> Option<Option<String>> {
         tauri::async_runtime::block_on(boot.adopt(id))
+    }
+
+    #[test]
+    fn startup_forget_attempt_and_warning_are_cached_across_overlapping_loads() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+
+        let boot = boot_opening(Ok(None));
+        let runs = Arc::new(AtomicUsize::new(0));
+        let first_runs = Arc::clone(&runs);
+        let second_runs = Arc::clone(&runs);
+        let warning = Some("Forget on exit failed; site data may remain.".into());
+        let (first, second) = tauri::async_runtime::block_on(async {
+            tokio::join!(
+                boot.run_startup_forget(|| {
+                    first_runs.fetch_add(1, Ordering::SeqCst);
+                    warning
+                }),
+                boot.run_startup_forget(|| {
+                    second_runs.fetch_add(1, Ordering::SeqCst);
+                    None
+                }),
+            )
+        });
+
+        assert_eq!(runs.load(Ordering::SeqCst), 1);
+        assert_eq!(first, second);
+        assert_eq!(
+            first,
+            Some("Forget on exit failed; site data may remain.".into())
+        );
+    }
+
+    #[test]
+    fn startup_forget_success_is_also_only_attempted_once() {
+        let boot = boot_opening(Ok(None));
+        let first = tauri::async_runtime::block_on(boot.run_startup_forget(|| None));
+        let second = tauri::async_runtime::block_on(
+            boot.run_startup_forget(|| Some("must not rerun".into())),
+        );
+
+        assert_eq!(first, None);
+        assert_eq!(second, None);
     }
 
     #[test]
@@ -269,6 +334,7 @@ mod tests {
     fn with_no_start_page_nothing_can_be_adopted() {
         let boot = Boot {
             launch: Mutex::new(Launch::IDLE),
+            startup_forget: tokio::sync::Mutex::new(None),
         };
         assert!(boot.session().is_none());
         assert_eq!(adopt(&boot, "boot"), None);
