@@ -59,6 +59,7 @@ Event `downloads:changed` carries one download's new state.
 
 ## Platform notes
 
+- **Page-started downloads (iOS and Android).** A main-frame attachment or response the web view cannot display prompts in the shell; the cookie-free manager fetches it only after the reader confirms, and canceling leaves it undownloaded. A server that requires the signed-in page session reports that it cannot fetch the file instead of sharing profile cookies. Incognito downloads remain private under the same manager rules.
 - **macOS.** A link the page itself marks as a download (`Content-Disposition: attachment`) still goes through WebKit, which saves it to Downloads and shows it in Finder (see [Platform Support](./platform-support.md#downloads)). The manager does not see those; use the sniffer or *Add* to bring one into the list.
 - **Windows and Linux.** There is no site view, so *This page* explains that and the other tabs work.
 - **iOS and Android.** The engine is the same Rust code. The default folder is whatever `download_dir` resolves to in the app's sandbox, **not** a user-visible Downloads folder, and *Show in folder* is unsupported by the opener plugin there; *Open* hands the path to the system. Both are unverified.

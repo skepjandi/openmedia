@@ -1,5 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { library, pageTools, siteView, type Rect, type SiteViewState } from "../../shared/ipc";
+import {
+  downloads,
+  library,
+  pageTools,
+  siteView,
+  type Rect,
+  type SiteViewState,
+} from "../../shared/ipc";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from "../../components/liquid-glass/glass-dialog";
+import { startPageDownloadAfterConfirmation } from "./pageDownloadConfirmation";
 import { appError, selectPage, useApp, type SessionAction } from "../../app/store";
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
@@ -103,6 +119,29 @@ export function WebLayer() {
   /** Native events are only announced once, so no action may run before the listeners exist. */
   const [listening, setListening] = useState(false);
 
+  const [pageDownload, setPageDownload] = useState<{
+    url: string;
+    pageUrl: string;
+    pageTitle: string | null;
+  } | null>(null);
+  const pageDownloadPending = useRef(false);
+  const settlePageDownload = (confirmed: boolean) => {
+    const request = pageDownload;
+    pageDownloadPending.current = false;
+    setPageDownload(null);
+    if (!request) return;
+    void startPageDownloadAfterConfirmation(
+      async () => confirmed,
+      () =>
+        downloads.add([
+          {
+            url: request.url,
+            pageUrl: request.pageUrl,
+            pageTitle: request.pageTitle ?? undefined,
+          },
+        ]),
+    ).catch((error: unknown) => reportError(String(error)));
+  };
   const bottomMargin = usePageMargin();
 
   useSiteViewRect(slot);
@@ -208,6 +247,11 @@ export function WebLayer() {
         forgetSessions([session]);
       }),
       siteView.onMemoryWarning(() => trimSessions("memory")),
+      siteView.onDownloadRequested((request) => {
+        if (pageDownloadPending.current) return;
+        pageDownloadPending.current = true;
+        setPageDownload(request);
+      }),
       siteView.onError(reportError),
       siteView.onSessionError((error) => {
         setSessionFailure(error.session, error.reason);
@@ -281,6 +325,30 @@ export function WebLayer() {
           <PauseCover />
         </div>
       </div>
+      {pageDownload && (
+        <div data-hit="" className="pointer-events-none fixed inset-0 z-[100]">
+          <GlassDialog
+            alert
+            open
+            onOpenChange={(open) => {
+              if (!open) settlePageDownload(false);
+            }}
+          >
+            <GlassDialogContent data-hit="" className="pointer-events-auto">
+              <GlassDialogTitle>{t("downloads.addTitle")}</GlassDialogTitle>
+              <GlassDialogDescription>{t("downloads.sniffNote")}</GlassDialogDescription>
+              <GlassDialogFooter>
+                <GlassDialogClose onClick={() => settlePageDownload(false)}>
+                  {t("common.cancel")}
+                </GlassDialogClose>
+                <GlassDialogClose variant="solid" onClick={() => settlePageDownload(true)}>
+                  {t("downloads.addButton")}
+                </GlassDialogClose>
+              </GlassDialogFooter>
+            </GlassDialogContent>
+          </GlassDialog>
+        </div>
+      )}
       <div
         aria-hidden="true"
         style={{ height: bottomMargin }}

@@ -58,6 +58,11 @@ enum DomainScope {
     return names.contains("samlrequest")
       || (names.contains("client_id") && (names.contains("redirect_uri") || names.contains("response_type")))
   }
+  static func isAttachmentDisposition(_ value: String?) -> Bool {
+    guard let type = value?.split(separator: ";", maxSplits: 1).first else { return false }
+    return type.trimmingCharacters(in: .whitespacesAndNewlines)
+      .caseInsensitiveCompare("attachment") == .orderedSame
+  }
 
   /// Decides a navigation.
   ///

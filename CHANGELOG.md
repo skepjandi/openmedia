@@ -12,6 +12,13 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Android now grants only supported camera or microphone resources covered by the user's
 approval, and denies unknown WebView permission resources. Issue #520.
+### feat(downloads): confirm downloads opened by a page
+
+**Area:** `feat(downloads)`
+
+**Change:** iOS and Android ask before sending page-started attachments or unsupported responses
+to the cookie-free download manager. Canceling never starts a download; session-only files fail
+without page cookies. Issue #524.
 
 ### feat(reader): add an optional sanitized Reader view
 
