@@ -113,6 +113,7 @@ where
 
 pub fn snapshot<R: Runtime>(webview: &Webview<R>, track: &Track) -> Result<PageSnapshot> {
     let playing = track.playing();
+    let painted = track.painted();
     with_view(webview, move |view| {
         // SAFETY: plain property reads on the main thread.
         unsafe {
@@ -130,6 +131,7 @@ pub fn snapshot<R: Runtime>(webview: &Webview<R>, track: &Track) -> Result<PageS
                 can_go_back: view.canGoBack(),
                 can_go_forward: view.canGoForward(),
                 playing,
+                painted,
             }
         }
     })

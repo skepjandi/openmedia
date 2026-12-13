@@ -103,10 +103,11 @@ internal fun activeAdBlockScriptlet(
 class SiteViewPlugin(private val activity: Activity) : Plugin(activity), ComponentCallbacks2 {
     private class Session(
         val id: String,
-        val view: WebView,
+        var view: WebView,
         /** Holds the page view and gives it pull-to-refresh; this is what the page layer lays out. */
         val frame: SwipeRefreshLayout,
         val initialUrl: String,
+        val pageZoom: Int,
         /** The profile the page lives in; a sign-in window shares it, so the cookies are the same. */
         val profile: String,
         val permissionChoices: MutableMap<String, Boolean>,
@@ -426,6 +427,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             id = args.session,
             view = view,
             frame = frame,
+            pageZoom = args.pageZoom,
             initialUrl = url.toString(),
             profile = args.profile,
             scope = DomainScope.registrableDomain(url.host),
@@ -437,6 +439,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             }.toMutableMap(),
             askBeforeHttp = args.askBeforeHttp,
         )
+        frame.setOnRefreshListener { session.view.reload() }
         frame.setOnChildScrollUpCallback { _, child ->
             session.innerScrolled || (child?.canScrollVertically(-1) ?: false)
         }
@@ -1884,6 +1887,25 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                         else -> "cannotFindServer"
                     },
                 )
+
+            }
+            override fun onReceivedHttpError(
+                view: WebView,
+                request: WebResourceRequest,
+                response: android.webkit.WebResourceResponse,
+            ) {
+                // HTTP error pages are successful WebView navigations, so onReceivedError never
+                // reports them. Treat server failures as a failed main-frame navigation; leave
+                // ordinary 4xx pages to the site, as browsers do.
+                if (!request.isForMainFrame || response.statusCode < 500) return
+                val session = sessionOf(view) ?: return
+                session.loading = false
+                session.settled = true
+                finishHandoff(session)
+                session.userNavigationPending = false
+                session.frame.isRefreshing = false
+                sendError("The server returned HTTP ${response.statusCode}", session.id, "cannotFindServer")
+                sendState(session)
             }
 
             override fun onReceivedSslError(
@@ -1946,18 +1968,59 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 return blockedResponse()
             }
 
-            /**
-             * A dead renderer leaves a blank page. The session is dropped and the shell is told,
-             * so it can open the site again.
-             */
+            /** Replace the dead renderer in-place so the same tab can recover and be retried. */
             override fun onRenderProcessGone(
                 view: WebView,
                 detail: android.webkit.RenderProcessGoneDetail,
             ): Boolean {
                 val session = sessionOf(view) ?: return true
-                val id = session.id
-                dispose(session)
-                sendClosed(id)
+                session.loading = false
+                session.settled = true
+                session.frame.isRefreshing = false
+                session.painted = false
+                session.progress = 0.0
+                session.userNavigationPending = false
+                val url = session.topUrl
+                view.stopLoading()
+                session.scriptHandler?.remove()
+                session.adBlockScriptHandler?.remove()
+                session.paintHandler?.remove()
+                session.scriptHandler = null
+                session.adBlockScriptHandler = null
+                session.paintHandler = null
+                session.frame.removeView(view)
+                view.destroy()
+                val replacement = WebView(activity)
+                try {
+                    WebViewCompat.setProfile(replacement, session.profile)
+                } catch (_: Exception) {
+                    replacement.destroy()
+                    sendError("The page renderer stopped unexpectedly", session.id, "cannotFindServer")
+                    sendState(session)
+                    return true
+                }
+                replacement.settings.textZoom = session.pageZoom
+                if (session.desktop) {
+                    replacement.settings.userAgentString =
+                        desktopUserAgent(WebSettings.getDefaultUserAgent(activity))
+                    replacement.settings.useWideViewPort = true
+                    replacement.settings.loadWithOverviewMode = true
+                }
+                session.view = replacement
+                configure(replacement)
+                session.frame.setOnRefreshListener { session.view.reload() }
+                session.frame.addView(
+                    replacement,
+                    ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    ),
+                )
+                installBridge(session)
+                installScripts(session, session.recipe)
+                sendError("The page renderer stopped unexpectedly", session.id, "cannotFindServer")
+                sendState(session)
+                replacement.loadUrl(url)
                 return true
             }
         }

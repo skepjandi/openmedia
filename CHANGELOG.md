@@ -36,7 +36,10 @@ unchanged with one-tap return. Issue #525.
 
 **Area:** `feat(siteview)`
 
-**Change:** Main-frame navigation failures carry a typed reason to the shell instead of exposing the platform's raw error text. The shell keeps the failed session and address available for Retry, and Stop cancels the visible load through the shell-only site-view command. Android now settles main-frame errors and reveals pages from paint rather than `onPageFinished`. Issues #518 and #519.
+**Change:** Main-frame navigation failures carry typed reasons to the shell instead of raw platform
+error text. Android replaces a dead renderer in the same tab and treats main-frame HTTP 5xx
+responses as failed loads. iOS and desktop also report main-frame HTTP 5xx failures; desktop uses
+first-contentful-paint for page reveal and native load progress where available. Issues #518 and #519.
 
 ### feat(siteview): answer JavaScript dialogs and remember site permissions
 

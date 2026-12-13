@@ -56,19 +56,30 @@ pub fn set_media_suspended<R: Runtime>(_webview: &Webview<R>, _suspended: bool) 
 /// The address and title come from Tauri and the page's callbacks; only the history is asked of
 /// the system web view.
 pub fn snapshot<R: Runtime>(webview: &Webview<R>, track: &Track) -> Result<PageSnapshot> {
+    let painted = track.painted();
     let (can_go_back, can_go_forward) = history(webview)?;
+    let loading = track.loading();
+    let progress = if !loading {
+        1.0
+    } else {
+        #[cfg(target_os = "linux")]
+        {
+            super::linux::estimated_progress(webview).unwrap_or_else(|_| track.progress())
+        }
+        #[cfg(windows)]
+        {
+            track.progress()
+        }
+    };
     Ok(PageSnapshot {
         url: webview.url().ok().map(|url| url.to_string()),
         title: track.title(),
-        loading: track.loading(),
-        progress: if track.loading() {
-            track.progress()
-        } else {
-            1.0
-        },
+        loading,
+        progress,
         can_go_back,
         can_go_forward,
         playing: track.playing(),
+        painted,
     })
 }
 

@@ -54,6 +54,11 @@ pub fn history<R: Runtime>(webview: &Webview<R>) -> Result<(bool, bool)> {
     with_view(webview, |view| (view.can_go_back(), view.can_go_forward()))
 }
 
+/// WebKitGTK's native estimate of the current main-frame load.
+pub fn estimated_progress<R: Runtime>(webview: &Webview<R>) -> Result<f64> {
+    with_view(webview, |view| view.estimated_load_progress())
+}
+
 pub fn go_back<R: Runtime>(webview: &Webview<R>) -> Result<()> {
     with_view(webview, |view| view.go_back())
 }
