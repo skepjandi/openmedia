@@ -58,13 +58,13 @@ Tauri has reportedly had an advisory where remote-origin iframes could reach IPC
 The iOS and Android site-view plugins answer JavaScript `alert`, `confirm` and `prompt` in native
 UI titled with the page host. A page cannot reach these handlers through IPC. Camera, microphone
 and location requests are shown as native prompts with their requesting host; choices are stored
-as registrable-domain grants in that profile's `library.json`, default to denied until chosen, and
-can be forgotten in Page Tools. iOS then applies the choice through `WKUIDelegate`; Android also
-requires the matching Android runtime permission before granting a WebView request. The shell
-receives only the native plugin's existing event channel to persist the user's choice; no new
-command, bridge message, capability or page-reachable event is added. iOS usage descriptions live
-in `src-tauri/gen/apple/project.yml` and its generated `Info.plist`; Android declarations live in
-the site-view plugin manifest.
+as registrable-domain grants in that profile's `library.json`, default to denied until chosen. iOS
+applies choices through `WKUIDelegate`; Android also requires the matching runtime permission and
+grants only the supported resources covered by the user's approval, denying unsupported resources.
+The shell receives only the native plugin's existing event channel to persist the user's choice;
+no new command, bridge message, capability or page-reachable event is added. iOS usage descriptions
+live in `src-tauri/gen/apple/project.yml` and its generated `Info.plist`; Android declarations live
+in the site-view plugin manifest.
 
 ## Key storage
 

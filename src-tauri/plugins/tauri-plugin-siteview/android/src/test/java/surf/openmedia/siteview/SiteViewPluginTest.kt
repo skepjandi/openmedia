@@ -1,5 +1,7 @@
 package surf.openmedia.siteview
 
+import android.webkit.PermissionRequest
+
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -56,5 +58,30 @@ class SiteViewPluginTest {
     fun aMessageThatIsNothingUsableIsNotSent() {
         assertNull(openerMessageScript(null, "https://example.com"))
         assertNull(openerMessageScript(JSONObject.NULL, "https://example.com"))
+    }
+
+    @Test
+    fun permissionRequestsGrantOnlySupportedResources() {
+        assertEquals(
+            listOf(
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE,
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE,
+            ),
+            supportedPermissionResources(
+                arrayOf(
+                    PermissionRequest.RESOURCE_VIDEO_CAPTURE,
+                    "android.webkit.resource.UNKNOWN",
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE,
+                ),
+            ).toList(),
+        )
+    }
+
+    @Test
+    fun permissionRequestsWithNoSupportedResourcesGrantNothing() {
+        assertEquals(
+            emptyList<String>(),
+            supportedPermissionResources(arrayOf("android.webkit.resource.UNKNOWN")).toList(),
+        )
     }
 }
