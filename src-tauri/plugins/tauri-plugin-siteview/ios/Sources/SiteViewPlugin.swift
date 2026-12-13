@@ -2674,6 +2674,33 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
 
+
+  /// WebKit treats HTTP responses as successful navigations; surface server failures explicitly.
+  func webView(
+    _ webView: WKWebView,
+    decidePolicyFor navigationResponse: WKNavigationResponse,
+    decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
+  ) {
+    guard
+      navigationResponse.isForMainFrame,
+      let response = navigationResponse.response as? HTTPURLResponse,
+      response.statusCode >= 500,
+      let page = pageSession(of: webView)
+    else {
+      decisionHandler(.allow)
+      return
+    }
+    page.settled = true
+    finishHandoff(of: webView)
+    send(
+      ErrorEvent(
+        message: "The server returned HTTP \(response.statusCode)",
+        session: page.id,
+        reason: "cannotFindServer"
+      )
+    )
+    decisionHandler(.cancel)
+  }
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     if webView === signInWindow {
       // A return that arrived as a form post cannot be replayed in the page's view; the window

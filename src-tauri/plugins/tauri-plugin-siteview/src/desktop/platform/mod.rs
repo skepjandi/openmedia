@@ -7,7 +7,7 @@
 
 use std::sync::{
     Mutex, PoisonError,
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
 #[cfg(target_os = "macos")]
@@ -56,6 +56,8 @@ pub struct PageSnapshot {
     pub can_go_forward: bool,
     /// The page plays sound or video the reader can hear.
     pub playing: bool,
+    /// Whether the document reported a first contentful paint.
+    pub painted: bool,
 }
 
 /// What the page's own callbacks have said so far, for the systems whose web views cannot be asked
@@ -66,6 +68,9 @@ pub struct Track {
     loading: AtomicBool,
     playing: AtomicBool,
     progress: Mutex<f64>,
+    paint_generation: AtomicU64,
+    painted_generation: AtomicU64,
+    server_failure_reported: AtomicBool,
 }
 
 impl Track {
@@ -95,6 +100,35 @@ impl Track {
         self.playing.load(Ordering::Relaxed)
     }
 
+    pub(crate) fn begin_navigation(&self) -> u64 {
+        self.paint_generation
+            .fetch_add(1, Ordering::Relaxed)
+            .wrapping_add(1)
+    }
+
+    pub(crate) fn paint_generation(&self) -> u64 {
+        self.paint_generation.load(Ordering::Relaxed)
+    }
+
+    pub(crate) fn set_painted(&self, generation: u64) {
+        if generation != 0 && self.paint_generation() == generation {
+            self.painted_generation.store(generation, Ordering::Relaxed);
+        }
+    }
+
+    pub(crate) fn painted(&self) -> bool {
+        let generation = self.paint_generation();
+        generation != 0 && self.painted_generation.load(Ordering::Relaxed) == generation
+    }
+    pub fn mark_server_failure_reported(&self) -> bool {
+        self.server_failure_reported
+            .compare_exchange(false, true, Ordering::Relaxed, Ordering::Relaxed)
+            .is_ok()
+    }
+    pub fn reset_server_failure_reported(&self) {
+        self.server_failure_reported.store(false, Ordering::Relaxed);
+    }
+
     #[cfg(any(windows, target_os = "linux"))]
     fn title(&self) -> Option<String> {
         self.title
@@ -120,5 +154,19 @@ mod tests {
         assert_eq!(track.title.lock().unwrap().as_deref(), Some("A page"));
         track.set_title("");
         assert_eq!(track.title.lock().unwrap().as_deref(), None);
+    }
+    #[test]
+    fn painted_signal_is_scoped_to_navigation_and_ignores_a_late_signal() {
+        let track = Track::default();
+        let first = track.begin_navigation();
+        track.set_painted(first);
+        assert!(track.painted());
+
+        let second = track.begin_navigation();
+        assert!(!track.painted());
+        track.set_painted(first);
+        assert!(!track.painted());
+        track.set_painted(second);
+        assert!(track.painted());
     }
 }

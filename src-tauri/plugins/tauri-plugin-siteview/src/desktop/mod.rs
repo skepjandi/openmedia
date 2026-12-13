@@ -49,7 +49,7 @@ use platform::{Clearance, PageSnapshot, Track};
 
 use crate::events::{
     BACKDROP_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
-    STATE_EVENT,
+    SESSION_ERROR_EVENT, STATE_EVENT,
 };
 use crate::models::*;
 use crate::site::site_of_host;
@@ -85,6 +85,11 @@ const EVALUATE_TIMEOUT: Duration = Duration::from_secs(5);
 const PLAYING_PROBE_EVERY: u64 = 5;
 /// True while a media element of the page's own document plays with sound the reader can hear.
 const PLAYING_SCRIPT: &str = "(function(){var m=document.querySelectorAll('video,audio');for(var i=0;i<m.length;i++){var e=m[i];if(!e.paused&&!e.ended&&!e.muted&&e.volume>0&&e.readyState>2)return true}return false})()";
+/// Read-only browser paint timing, queried from the page rather than inferred from navigation end.
+const FIRST_CONTENTFUL_PAINT_SCRIPT: &str =
+    "performance.getEntriesByName('first-contentful-paint').length > 0";
+/// Chromium and WebKit expose the main response status through Navigation Timing where supported.
+const HTTP_FAILURE_STATUS_SCRIPT: &str = "(()=>{const n=performance.getEntriesByType('navigation')[0];return n&&n.responseStatus?String(n.responseStatus):'0'})()";
 /// How many closed sessions are remembered; the oldest are forgotten first.
 const MAX_REMEMBERED_BLOCKED: usize = 32;
 /// Pauses what is playing in a page that went out of sight and remembers which elements it
@@ -630,12 +635,13 @@ impl<R: Runtime> Inner<R> {
                 true
             })
             .on_page_load(move |webview, payload| {
-                page_track.set_progress(if payload.event() == PageLoadEvent::Started {
-                    0.0
-                } else {
-                    1.0
-                });
-                page_track.set_loading(payload.event() == PageLoadEvent::Started);
+                let started = payload.event() == PageLoadEvent::Started;
+                if started {
+                    page_track.reset_server_failure_reported();
+                    page_track.begin_navigation();
+                }
+                page_track.set_progress(if started { 0.0 } else { 1.0 });
+                page_track.set_loading(started);
                 // A new document lost `__openmediaPipAllowed`; say it again for this site.
                 if PIP_GUARD && payload.event() == PageLoadEvent::Finished {
                     let allowed = {
@@ -1445,6 +1451,30 @@ impl<R: Runtime> Inner<R> {
                     answer_track.set_playing(answer == "true");
                 });
             }
+            let paint_generation = track.paint_generation();
+            if paint_generation != 0 && !track.painted() {
+                let paint_track = Arc::clone(&track);
+                let _ = webview.eval_with_callback(FIRST_CONTENTFUL_PAINT_SCRIPT, move |answer| {
+                    if answer == "true" {
+                        paint_track.set_painted(paint_generation);
+                    }
+                });
+            }
+            let status_app = self.app.clone();
+            let status_session = id.clone();
+            let status_track = Arc::clone(&track);
+            let _ = webview.eval_with_callback(HTTP_FAILURE_STATUS_SCRIPT, move |answer| {
+                let status = answer.parse::<u16>().unwrap_or(0);
+                if (500..600).contains(&status) && status_track.mark_server_failure_reported() {
+                    let _ = status_app.emit(
+                        SESSION_ERROR_EVENT,
+                        SessionError {
+                            session: status_session.clone(),
+                            reason: FailureReason::CannotFindServer,
+                        },
+                    );
+                }
+            });
             if let Ok(page) = platform::snapshot(&webview, &track) {
                 self.report(&id, webview.label(), page);
             }
@@ -1475,7 +1505,7 @@ impl<R: Runtime> Inner<R> {
             }
             let scope = scope.clone();
             let resend = (PIP_GUARD && scope_moved).then(|| (entry.webview.clone(), scope.clone()));
-            entry.painted |= !page.loading || entry.opened_at.elapsed() >= PAINT_FALLBACK;
+            entry.painted |= page.painted || entry.opened_at.elapsed() >= PAINT_FALLBACK;
             let reported = Reported {
                 page,
                 painted: entry.painted,
