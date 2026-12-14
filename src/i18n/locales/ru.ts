@@ -1029,6 +1029,8 @@ export const ru: Messages = {
   "tabs.close": "Закрыть вкладки",
   "tabs.open": "Открытые сайты",
   "tabs.openEmpty": "Нет открытых сайтов.",
+  "tabs.search": "Поиск вкладок по названию или хосту",
+  "tabs.noSearchResults": "Нет открытых сайтов, соответствующих запросу.",
   "tabs.closeOthers": "Закрыть остальные сайты",
   "tabs.newTab": "Новая вкладка",
   "tabs.closeNote":

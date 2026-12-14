@@ -953,6 +953,8 @@ export const zhHant: Messages = {
   "tabs.close": "關閉分頁",
   "tabs.open": "已開啟的網站",
   "tabs.openEmpty": "沒有開啟的網站。",
+  "tabs.search": "依標題或主機搜尋分頁",
+  "tabs.noSearchResults": "沒有符合搜尋條件的開啟網站。",
   "tabs.closeOthers": "關閉其他網站",
   "tabs.newTab": "新分頁",
   "tabs.closeNote": "關閉網站只會結束它已開啟的頁面。你的最愛和歷史記錄會保留。",

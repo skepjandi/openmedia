@@ -1029,6 +1029,8 @@ export const pl: Messages = {
   "tabs.close": "Zamknij karty",
   "tabs.open": "Otwarte witryny",
   "tabs.openEmpty": "Żadna witryna nie jest otwarta.",
+  "tabs.search": "Szukaj kart według tytułu lub hosta",
+  "tabs.noSearchResults": "Żadna otwarta strona nie pasuje do wyszukiwania.",
   "tabs.closeOthers": "Zamknij pozostałe witryny",
   "tabs.newTab": "Nowa karta",
   "tabs.closeNote":

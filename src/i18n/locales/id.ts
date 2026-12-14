@@ -1025,6 +1025,8 @@ export const id: Messages = {
   "tabs.close": "Tutup tab",
   "tabs.open": "Situs terbuka",
   "tabs.openEmpty": "Tidak ada situs yang terbuka.",
+  "tabs.search": "Cari tab berdasarkan judul atau host",
+  "tabs.noSearchResults": "Tidak ada situs terbuka yang cocok dengan pencarian.",
   "tabs.closeOthers": "Tutup situs lainnya",
   "tabs.newTab": "Tab baru",
   "tabs.closeNote":

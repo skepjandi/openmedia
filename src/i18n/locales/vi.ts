@@ -1015,6 +1015,8 @@ export const vi: Messages = {
   "tabs.close": "Đóng các thẻ",
   "tabs.open": "Trang đang mở",
   "tabs.openEmpty": "Không có trang nào đang mở.",
+  "tabs.search": "Tìm tab theo tiêu đề hoặc máy chủ",
+  "tabs.noSearchResults": "Không có trang đang mở nào khớp với tìm kiếm.",
   "tabs.closeOthers": "Đóng các trang khác",
   "tabs.newTab": "Thẻ mới",
   "tabs.closeNote":

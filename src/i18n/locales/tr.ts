@@ -1026,6 +1026,8 @@ export const tr: Messages = {
   "tabs.close": "Sekmeleri kapat",
   "tabs.open": "Açık siteler",
   "tabs.openEmpty": "Açık site yok.",
+  "tabs.search": "Sekmeleri başlığa veya sunucu adına göre ara",
+  "tabs.noSearchResults": "Aramanızla eşleşen açık site yok.",
   "tabs.closeOthers": "Diğer siteleri kapat",
   "tabs.newTab": "Yeni sekme",
   "tabs.closeNote":

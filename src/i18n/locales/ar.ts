@@ -986,6 +986,8 @@ export const ar: Messages = {
   "tabs.close": "إغلاق علامات التبويب",
   "tabs.open": "المواقع المفتوحة",
   "tabs.openEmpty": "لا يوجد موقع مفتوح.",
+  "tabs.search": "ابحث في علامات التبويب حسب العنوان أو المضيف",
+  "tabs.noSearchResults": "لا توجد مواقع مفتوحة تطابق بحثك.",
   "tabs.closeOthers": "إغلاق المواقع الأخرى",
   "tabs.newTab": "علامة تبويب جديدة",
   "tabs.closeNote": "إغلاق موقع ينهي صفحته المفتوحة فقط. تبقى مفضلاتك وسجلك.",

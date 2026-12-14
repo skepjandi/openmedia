@@ -1037,6 +1037,8 @@ export const it: Messages = {
   "tabs.close": "Chiudi le schede",
   "tabs.open": "Siti aperti",
   "tabs.openEmpty": "Nessun sito è aperto.",
+  "tabs.search": "Cerca schede per titolo o host",
+  "tabs.noSearchResults": "Nessun sito aperto corrisponde alla ricerca.",
   "tabs.closeOthers": "Chiudi gli altri siti",
   "tabs.newTab": "Nuova scheda",
   "tabs.closeNote":

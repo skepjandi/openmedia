@@ -1038,6 +1038,8 @@ export const es: Messages = {
   "tabs.close": "Cerrar pestañas",
   "tabs.open": "Sitios abiertos",
   "tabs.openEmpty": "No hay ningún sitio abierto.",
+  "tabs.search": "Buscar pestañas por título o host",
+  "tabs.noSearchResults": "Ningún sitio abierto coincide con la búsqueda.",
   "tabs.closeOthers": "Cerrar los demás sitios",
   "tabs.newTab": "Nueva pestaña",
   "tabs.closeNote":

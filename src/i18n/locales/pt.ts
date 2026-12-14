@@ -1029,6 +1029,8 @@ export const pt: Messages = {
   "tabs.close": "Fechar abas",
   "tabs.open": "Sites abertos",
   "tabs.openEmpty": "Nenhum site está aberto.",
+  "tabs.search": "Pesquisar separadores por título ou anfitrião",
+  "tabs.noSearchResults": "Nenhum site aberto corresponde à pesquisa.",
   "tabs.closeOthers": "Fechar os outros sites",
   "tabs.newTab": "Nova guia",
   "tabs.closeNote":

@@ -105,6 +105,11 @@ settings lock refuses to disable them; leaving and closing a page stay available
 **Change:** Recipe targets can combine bounded accessible-label, role, href-path and visible-text
 predicates with descendant, ancestor and OR scopes. Matching is local, budgeted and reversible.
 Issue #577.
+### feat(tabs): search open tabs by title and host
+
+**Area:** `feat(tabs)`
+
+**Change:** Tabs now filters open sites by a case-insensitive match against page title or host. Filtering is temporary and does not change sessions or saved data; drag reordering is paused while a search is active. Issue #592.
 ### fix(siteview): scope Android grants to approved resources
 
 **Area:** `fix(siteview)`

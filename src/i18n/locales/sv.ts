@@ -1026,6 +1026,8 @@ export const sv: Messages = {
   "tabs.close": "Stäng flikar",
   "tabs.open": "Öppna webbplatser",
   "tabs.openEmpty": "Ingen webbplats är öppen.",
+  "tabs.search": "Sök flikar efter titel eller värd",
+  "tabs.noSearchResults": "Inga öppna webbplatser matchar din sökning.",
   "tabs.closeOthers": "Stäng de andra webbplatserna",
   "tabs.newTab": "Ny flik",
   "tabs.closeNote":

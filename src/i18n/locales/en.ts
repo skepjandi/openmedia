@@ -1038,6 +1038,8 @@ export const en = {
   "tabs.close": "Close tabs",
   "tabs.open": "Open sites",
   "tabs.openEmpty": "No site is open.",
+  "tabs.search": "Search tabs by title or host",
+  "tabs.noSearchResults": "No open sites match your search.",
   "tabs.closeOthers": "Close the other sites",
   "tabs.newTab": "New tab",
   "tabs.closeNote": "Closing a site only ends its open page. Your favorites and history stay.",

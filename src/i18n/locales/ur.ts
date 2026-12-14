@@ -1019,6 +1019,8 @@ export const ur: Messages = {
   "tabs.close": "ٹیبز بند کریں",
   "tabs.open": "کھلی سائٹس",
   "tabs.openEmpty": "کوئی سائٹ کھلی نہیں ہے۔",
+  "tabs.search": "عنوان یا ہوسٹ کے ذریعے ٹیبز تلاش کریں",
+  "tabs.noSearchResults": "آپ کی تلاش سے کوئی کھلی سائٹ مماثل نہیں ہے۔",
   "tabs.closeOthers": "باقی سائٹس بند کریں",
   "tabs.newTab": "نیا ٹیب",
   "tabs.closeNote":

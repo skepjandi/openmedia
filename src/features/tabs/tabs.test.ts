@@ -6,6 +6,7 @@ import {
   hiddenTabIds,
   moveTab,
   orderedTabs,
+  searchTabs,
   secondsTodayFor,
   tabAfterClose,
   tabNumber,
@@ -21,6 +22,18 @@ describe("orderedTabs", () => {
     const list = [session("a", 10), session("b", 30), session("c", 20)];
     expect(orderedTabs(list, "a").map((s) => s.id)).toEqual(["a", "b", "c"]);
     expect(orderedTabs(list, null).map((s) => s.id)).toEqual(["b", "c", "a"]);
+  });
+});
+
+describe("searchTabs", () => {
+  it("matches titles or hosts without case sensitivity and preserves every tab for an empty query", () => {
+    const tabs = [
+      { ...session("a", 1), title: "A Research Page" },
+      { ...session("b", 2), title: "Another Page" },
+    ];
+    expect(searchTabs(tabs, "RESEARCH").map((tab) => tab.id)).toEqual(["a"]);
+    expect(searchTabs(tabs, "B.EXAMPLE").map((tab) => tab.id)).toEqual(["b"]);
+    expect(searchTabs(tabs, "  ").map((tab) => tab.id)).toEqual(["a", "b"]);
   });
 });
 

@@ -935,6 +935,8 @@ export const th: Messages = {
   "tabs.close": "ปิดแท็บ",
   "tabs.open": "ไซต์ที่เปิดอยู่",
   "tabs.openEmpty": "ไม่มีไซต์ที่เปิดอยู่",
+  "tabs.search": "ค้นหาแท็บตามชื่อหรือโฮสต์",
+  "tabs.noSearchResults": "ไม่มีไซต์ที่เปิดอยู่ตรงกับการค้นหา",
   "tabs.closeOthers": "ปิดไซต์อื่น",
   "tabs.newTab": "แท็บใหม่",
   "tabs.closeNote": "การปิดไซต์จะสิ้นสุดเฉพาะหน้าที่เปิดอยู่ รายการโปรดและประวัติของคุณยังอยู่",

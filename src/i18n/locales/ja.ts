@@ -1015,6 +1015,8 @@ export const ja: Messages = {
   "tabs.close": "タブを閉じる",
   "tabs.open": "開いているサイト",
   "tabs.openEmpty": "開いているサイトはありません。",
+  "tabs.search": "タイトルまたはホストでタブを検索",
+  "tabs.noSearchResults": "検索に一致する開いているサイトはありません。",
   "tabs.closeOthers": "ほかのサイトを閉じる",
   "tabs.newTab": "新しいタブ",
   "tabs.closeNote":

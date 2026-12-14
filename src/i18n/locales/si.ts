@@ -980,6 +980,8 @@ export const si: Messages = {
   "tabs.close": "ටැබ් වසන්න",
   "tabs.open": "විවෘත අඩවි",
   "tabs.openEmpty": "කිසිදු අඩවියක් විවෘත නැත.",
+  "tabs.search": "මාතෘකාව හෝ සත්කාරක නාමය අනුව ටැබ් සොයන්න",
+  "tabs.noSearchResults": "ඔබේ සෙවුමට ගැළපෙන විවෘත අඩවි නැත.",
   "tabs.closeOthers": "අනෙක් අඩවි වසන්න",
   "tabs.newTab": "නව ටැබය",
   "tabs.closeNote": "අඩවියක් වැසීමෙන් එහි විවෘත පිටුව පමණක් අවසන් වේ. ඔබේ ප්‍රියතම සහ ඉතිහාසය ඉතිරි වේ.",
