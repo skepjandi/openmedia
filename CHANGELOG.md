@@ -76,6 +76,11 @@ settings lock refuses to disable them; leaving and closing a page stay available
 **Area:** `docs(recipes)`
 
 **Change:** Schema v1 remains on its existing reversible primitives. The recipe format and roadmap now record why generic class/attribute writes and scroll unlocks lack fixture-backed need and cannot guarantee safe teardown or shared-recipe safety. Issue #576.
+### docs(recipes): defer a generic capped-feed rule
+
+**Area:** `docs(recipes)`
+
+**Change:** A generic finite-feed cap remains unimplemented because sites expose no common signal for the next load boundary, and interception would disrupt ordinary scrolling and assistive input. The recipe format and roadmap record the decision and revisit criteria. Issue #584.
 
 
 
