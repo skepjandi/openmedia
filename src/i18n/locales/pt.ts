@@ -367,7 +367,7 @@ export const pt: Messages = {
 
   "settings.title": "Configurações",
   "settings.close": "Fechar configurações",
-  "settings.appearance": "Aparência",
+  "settings.appearance": "Tema do app",
   "settings.themeLabel": "Tema",
   "settings.themeSystem": "Sistema",
   "settings.themeLight": "Claro",
@@ -610,7 +610,7 @@ export const pt: Messages = {
   "recipes.addFavorite": "Adicionar {name} aos favoritos",
   "recipes.removeFavorite": "Remover {name} dos favoritos",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Modo escuro",
+  "settings.darkMode": "Páginas escuras",
   "settings.darkEnabled": "Escurecer páginas",
   "settings.darkEnabledNote":
     "Ativa o modo escuro em todos os sites que não têm uma escolha própria.",
@@ -1008,13 +1008,13 @@ export const pt: Messages = {
   "tabs.statShowing": "Exibindo agora",
   "tabs.statIdle": "Usado {value}",
   "settings.appearanceNote":
-    "Aplica-se apenas ao app. O aspeto das páginas define-se no modo escuro.",
+    "Altera apenas os ecrãs do OpenMedia. Use «Páginas escuras» para mudar o aspeto dos sites.",
   "settings.darkScheduleSystem": "Sistema",
   "settings.darkScheduleSystemNote": "Segue a definição clara ou escura do dispositivo.",
   "favorites.videoPanel": "Painel de controles",
   "favorites.videoPanelLabel": "Painel de controles de vídeo de {site}",
   "favorites.darkFollow": "Seguir o geral",
-  "settings.darkModeNote": "Configurações gerais, o padrão de cada site",
+  "settings.darkModeNote": "Define o aspeto predefinido dos sites; o tema do app é separado.",
   "settings.darkModeTitle": "Modo escuro geral",
   "settings.darkModeSubtitle":
     "O padrão de cada site. A escolha própria de modo escuro de um favorito o substitui.",
@@ -1454,4 +1454,26 @@ export const pt: Messages = {
   "collectors.addToMine": "Adicionar aos meus coletores",
   "collectors.removeFromPage":
     "Remover {name} desta página? Os dados salvos são mantidos e, se você adicioná-lo novamente, ele retoma de onde parou.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

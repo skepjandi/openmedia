@@ -989,6 +989,12 @@ pub fn set_bookmark_button(library: State<'_, Library>, enabled: bool) -> Result
     library.set_bookmark_button(enabled)
 }
 
+/// Shows or hides the Reload / Stop button on the floating button's fan.
+#[tauri::command]
+pub fn set_reload_button(library: State<'_, Library>, enabled: bool) -> Result<()> {
+    library.set_reload_button(enabled)
+}
+
 /// Hides or shows one of the floating button's fan buttons. Settings cannot be hidden. The shell
 /// draws the fan.
 #[tauri::command]

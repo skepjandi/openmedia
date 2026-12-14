@@ -8,6 +8,7 @@ import { useChat } from "../ai/chatStore";
 import { INPUT_MODES } from "../ai/route";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
+import { useDownloadsStore } from "../downloads/store";
 import { Screen } from "../../shared/Screen";
 import { useBackHandler } from "../back/useBackHandler";
 import {
@@ -215,6 +216,11 @@ function FanButtonSwitches() {
   const setTechDetector = useApp((s) => s.setTechDetector);
   const fanHidden = useApp((s) => s.state?.fanHidden);
   const setFanButtonHidden = useApp((s) => s.setFanButtonHidden);
+  const reloadButton = useApp((s) => s.state?.reloadButton ?? false);
+  const setReloadButton = useApp((s) => s.setReloadButton);
+  const downloads = useDownloadsStore((s) => s.settings);
+  const saveDownloads = useDownloadsStore((s) => s.saveSettings);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const t = useT();
   const fanSwitch = (key: FanButtonKey) => (
     <Switch
@@ -233,6 +239,25 @@ function FanButtonSwitches() {
           label={t("bookmark.title")}
           checked={bookmarkButton}
           onChange={(on) => void setBookmarkButton(on)}
+        />
+        <Switch
+          label={t("downloads.settingsButton")}
+          description={t("downloads.settingsButtonNote")}
+          checked={downloads?.button ?? true}
+          disabled={!downloads}
+          onChange={(on) => {
+            if (!downloads) return;
+            setDownloadError(null);
+            void saveDownloads({ ...downloads, button: on }).catch((error: unknown) =>
+              setDownloadError(describeError(error, t)),
+            );
+          }}
+        />
+        <Switch
+          label={t("settings.fanReload")}
+          description={t("settings.fanReloadNote")}
+          checked={reloadButton}
+          onChange={(on) => void setReloadButton(on)}
         />
       </Group>
       <div className="h-5" />
@@ -258,6 +283,11 @@ function FanButtonSwitches() {
           onChange={(on) => void setCollectorsButton(on)}
         />
       </Group>
+      {downloadError && (
+        <p role="alert" className="px-4 py-2 text-sm text-danger">
+          {downloadError}
+        </p>
+      )}
     </Section>
   );
 }

@@ -356,7 +356,7 @@ export const ro: Messages = {
     "Oricine poate împărți o rețetă din Setări. Dacă întreținătorii o acceptă, va apărea într-una dintre versiunile următoare.",
   "settings.title": "Setări",
   "settings.close": "Închide setările",
-  "settings.appearance": "Aspect",
+  "settings.appearance": "Tema aplicației",
   "settings.themeLabel": "Temă",
   "settings.themeSystem": "Sistem",
   "settings.themeLight": "Luminoasă",
@@ -597,7 +597,7 @@ export const ro: Messages = {
   "recipes.addFavorite": "Adaugă {name} la favorite",
   "recipes.removeFavorite": "Elimină {name} din favorite",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Mod întunecat",
+  "settings.darkMode": "Pagini întunecate",
   "settings.darkEnabled": "Întunecă paginile",
   "settings.darkEnabledNote":
     "Activează modul întunecat pentru fiecare site care nu are o alegere proprie.",
@@ -996,13 +996,14 @@ export const ro: Messages = {
   "tabs.statShowing": "Afișat acum",
   "tabs.statIdle": "Folosit {value}",
   "settings.appearanceNote":
-    "Se aplică doar aplicației. Aspectul paginilor se stabilește în Modul întunecat.",
+    "Schimbă doar ecranele OpenMedia. Folosiți „Pagini întunecate” pentru aspectul site-urilor.",
   "settings.darkScheduleSystem": "Sistem",
   "settings.darkScheduleSystemNote": "Urmează setarea luminoasă sau întunecată a dispozitivului.",
   "favorites.videoPanel": "Panou de comenzi",
   "favorites.videoPanelLabel": "Panoul de comenzi video de pe {site}",
   "favorites.darkFollow": "Urmează generalul",
-  "settings.darkModeNote": "Setări generale, implicite pentru fiecare site",
+  "settings.darkModeNote":
+    "Stabilește aspectul implicit al site-urilor; tema aplicației este separată.",
   "settings.darkModeTitle": "Mod întunecat general",
   "settings.darkModeSubtitle":
     "Implicit pentru fiecare site. Alegerea proprie a unui favorit îl înlocuiește.",
@@ -1441,4 +1442,26 @@ export const ro: Messages = {
   "collectors.addToMine": "Adaugă la colectoarele mele",
   "collectors.removeFromPage":
     "Elimini {name} de pe această pagină? Datele salvate rămân, iar dacă îl adaugi din nou, continuă de unde a rămas.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

@@ -2,15 +2,7 @@ import { useState } from "react";
 import { useT } from "../../i18n/useT";
 import type { DownloadKind, DownloadRule, DownloadSettings } from "../../shared/ipc";
 import { Segmented } from "../settings/Segmented";
-import { Switch } from "../settings/Switch";
-import {
-  Group,
-  Section,
-  dangerButton,
-  field,
-  primaryBlockButton,
-  quietButton,
-} from "../settings/ui";
+import { Section, dangerButton, field, primaryBlockButton, quietButton } from "../settings/ui";
 import { useDownloadsStore } from "./store";
 
 const TOKENS = [
@@ -84,15 +76,6 @@ function SettingsForm({
 
   return (
     <div className="flex flex-col gap-9">
-      <Group>
-        <Switch
-          label={t("downloads.settingsButton")}
-          description={t("downloads.settingsButtonNote")}
-          checked={draft.button}
-          onChange={(on) => change({ button: on })}
-        />
-      </Group>
-
       <Section title={t("downloads.folder")} note={t("downloads.folderNote")}>
         <input
           value={draft.folder ?? ""}

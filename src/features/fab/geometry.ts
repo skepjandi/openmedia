@@ -122,6 +122,7 @@ export type FanTarget =
   | { kind: "history" }
   | { kind: "tabs" }
   | { kind: "controls" }
+  | { kind: "reload" }
   | { kind: "darkMode" }
   | { kind: "colorPicker" }
   | { kind: "techDetector" }

@@ -76,6 +76,7 @@ export function CommandBar() {
   const [blocked, setBlocked] = useState(false);
   // The mode the user picked since the bar opened; `null` means the one chosen in Settings.
   const [modeChoice, setModeChoice] = useState<InputMode | null>(null);
+  const [routeOverride, setRouteOverride] = useState<"search" | "chat" | null>(null);
   // The bar's text lives in the store, so "Ask again" can hand the request back for editing.
   const [historyOpen, setHistoryOpen] = useState(false);
   const text = assistant.status === "idle" ? assistant.draft : "";
@@ -132,7 +133,10 @@ export function CommandBar() {
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
-    if (open) setModeChoice(null);
+    if (open) {
+      setModeChoice(null);
+      setRouteOverride(null);
+    }
   }
 
   // A chat the user picked is shown whatever mode the bar opens in.
@@ -173,19 +177,24 @@ export function CommandBar() {
       .then(() => input?.focus({ preventScroll: true }));
   }, [open, assistantIdle, desktop]);
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const route = routeInput(text, {
+  const routeFor = (inputMode: InputMode) =>
+    routeInput(text, {
       ai: aiState,
       pageUrl: page?.url ?? null,
       pro: isPro,
-      mode,
+      mode: inputMode,
       customSearchEngines,
       searchEngine,
       activeCustomSearchEngine,
       collector: collectorShown,
       dashboard: dashboard !== null,
     });
+  const activeMode = mode === "auto" ? (routeOverride ?? mode) : mode;
+  const autoRoute = mode === "auto" ? routeFor("auto") : null;
+  const route = routeFor(activeMode);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
     switch (route.kind) {
       case "empty":
         setNotice(null);
@@ -364,9 +373,9 @@ export function CommandBar() {
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
-                inputMode={mode === "link" ? "url" : "search"}
+                inputMode={activeMode === "link" ? "url" : "search"}
                 maxLength={maxRequestLength(text, {
-                  mode,
+                  mode: activeMode,
                   collector: collectorShown,
                   dashboard: dashboard !== null,
                 })}
@@ -380,11 +389,12 @@ export function CommandBar() {
                       )
                     : dataChatFor
                       ? t("collectors.data.placeholder")
-                      : t(`commandBar.placeholder.${mode}`)
+                      : t(`commandBar.placeholder.${activeMode}`)
                 }
                 value={text}
                 onChange={(event) => {
                   editRequest(event.target.value);
+                  setRouteOverride(null);
                   setNotice(null);
                   setBlocked(false);
                 }}
@@ -399,6 +409,56 @@ export function CommandBar() {
                 <ArrowIcon />
               </button>
             </form>
+            {mode === "auto" && autoRoute?.kind !== "empty" && !collectorShown && (
+              <div className="mt-2 flex items-center gap-2 px-2" aria-live="polite">
+                <p className="min-w-0 flex-1 text-xs text-paper/65">
+                  {t(
+                    route.kind === "paywall"
+                      ? "commandBar.autoAssistantPro"
+                      : route.kind === "blocked"
+                        ? route.reason === "noProvider"
+                          ? "commandBar.autoAssistantNoProvider"
+                          : "commandBar.autoAssistantNoPage"
+                        : routeOverride
+                          ? "commandBar.autoNow"
+                          : route.kind === "address"
+                            ? "commandBar.autoOpenLink"
+                            : route.kind === "search"
+                              ? "commandBar.autoSearch"
+                              : "commandBar.autoAssistant",
+                    {
+                      destination:
+                        route.kind === "address"
+                          ? t("commandBar.autoLinkDestination")
+                          : route.kind === "search"
+                            ? t("commandBar.autoSearchDestination")
+                            : t("commandBar.autoAssistantDestination"),
+                    },
+                  )}
+                </p>
+                {routeOverride ? (
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-full px-2 py-1 text-xs text-paper/75 active:bg-paper/[0.08]"
+                    onClick={() => setRouteOverride(null)}
+                  >
+                    {t("commandBar.autoReset")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-full px-2 py-1 text-xs text-accent active:bg-paper/[0.08]"
+                    onClick={() => setRouteOverride(route.kind === "search" ? "chat" : "search")}
+                  >
+                    {t(
+                      route.kind === "search"
+                        ? "commandBar.autoAssistantInstead"
+                        : "commandBar.autoSearchInstead",
+                    )}
+                  </button>
+                )}
+              </div>
+            )}
 
             {!collectorShown && (
               <div
@@ -421,7 +481,10 @@ export function CommandBar() {
                         setNotice(null);
                         setBlocked(false);
                         if (locked) openSheet("paywall");
-                        else setModeChoice(option);
+                        else {
+                          setModeChoice(option);
+                          setRouteOverride(null);
+                        }
                       }}
                       className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
                         mode === option

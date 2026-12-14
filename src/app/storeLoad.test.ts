@@ -35,6 +35,7 @@ const startup = {
   techDetector: true,
   collectorsButton: false,
   bookmarkButton: false,
+  reloadButton: false,
   fanHidden: [],
   aiPreview: true,
   locale: "en",
@@ -91,5 +92,12 @@ describe("app startup", () => {
       type: "preload",
       opens: [{ url: "https://favorite.example/" }],
     });
+  });
+  it("persists the optional reload button setting", async () => {
+    await useApp.getState().load();
+    await useApp.getState().setReloadButton(true);
+
+    expect(useApp.getState().state?.reloadButton).toBe(true);
+    expect(invoke).toHaveBeenCalledWith("set_reload_button", { enabled: true });
   });
 });

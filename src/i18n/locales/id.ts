@@ -350,7 +350,7 @@ export const id: Messages = {
 
   "settings.title": "Pengaturan",
   "settings.close": "Tutup pengaturan",
-  "settings.appearance": "Tampilan",
+  "settings.appearance": "Tema aplikasi",
   "settings.themeLabel": "Tema",
   "settings.themeSystem": "Sistem",
   "settings.themeLight": "Terang",
@@ -592,7 +592,7 @@ export const id: Messages = {
   "recipes.addFavorite": "Tambahkan {name} ke favorit",
   "recipes.removeFavorite": "Hapus {name} dari favorit",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Mode gelap",
+  "settings.darkMode": "Halaman gelap",
   "settings.darkEnabled": "Gelapkan halaman",
   "settings.darkEnabledNote":
     "Mengaktifkan mode gelap untuk setiap situs yang tidak punya pilihan sendiri.",
@@ -1003,13 +1003,14 @@ export const id: Messages = {
   "tabs.statToday": "{value} hari ini",
   "tabs.statShowing": "Sedang ditampilkan",
   "tabs.statIdle": "Dipakai {value}",
-  "settings.appearanceNote": "Hanya berlaku untuk aplikasi. Tampilan halaman diatur di Mode gelap.",
+  "settings.appearanceNote":
+    "Hanya mengubah layar OpenMedia. Gunakan «Halaman gelap» untuk mengubah tampilan situs web.",
   "settings.darkScheduleSystem": "Sistem",
   "settings.darkScheduleSystemNote": "Mengikuti pengaturan terang atau gelap perangkat.",
   "favorites.videoPanel": "Panel kontrol",
   "favorites.videoPanelLabel": "Panel kontrol video {site}",
   "favorites.darkFollow": "Ikuti pengaturan umum",
-  "settings.darkModeNote": "Pengaturan umum, bawaan untuk setiap situs",
+  "settings.darkModeNote": "Menentukan tampilan situs web secara default; tema aplikasi terpisah.",
   "settings.darkModeTitle": "Mode gelap umum",
   "settings.darkModeSubtitle":
     "Bawaan untuk setiap situs. Pilihan mode gelap milik favorit menggantikannya.",
@@ -1449,4 +1450,26 @@ export const id: Messages = {
   "collectors.addToMine": "Tambahkan ke kolektor saya",
   "collectors.removeFromPage":
     "Hapus {name} dari halaman ini? Data tersimpannya tetap ada, dan jika ditambahkan kembali, ia akan melanjutkan dari bagian terakhir ditinggalkan.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

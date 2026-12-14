@@ -301,6 +301,7 @@ pub fn run() {
             commands::set_tech_detector,
             commands::set_collectors_button,
             commands::set_bookmark_button,
+            commands::set_reload_button,
             commands::set_fan_button_hidden,
             commands::tech_detect,
             commands::set_accessibility,
