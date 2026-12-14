@@ -1022,6 +1022,8 @@ export const cs: Messages = {
   "tabs.close": "Zavřít karty",
   "tabs.open": "Otevřené weby",
   "tabs.openEmpty": "Žádný web není otevřený.",
+  "tabs.search": "Hledat karty podle názvu nebo hostitele",
+  "tabs.noSearchResults": "Žádné otevřené weby neodpovídají hledání.",
   "tabs.closeOthers": "Zavřít ostatní weby",
   "tabs.newTab": "Nová karta",
   "tabs.closeNote":

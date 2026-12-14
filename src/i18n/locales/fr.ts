@@ -1049,6 +1049,8 @@ export const fr: Messages = {
   "tabs.close": "Fermer les onglets",
   "tabs.open": "Sites ouverts",
   "tabs.openEmpty": "Aucun site n'est ouvert.",
+  "tabs.search": "Rechercher des onglets par titre ou hôte",
+  "tabs.noSearchResults": "Aucun site ouvert ne correspond à votre recherche.",
   "tabs.closeOthers": "Fermer les autres sites",
   "tabs.newTab": "Nouvel onglet",
   "tabs.closeNote":

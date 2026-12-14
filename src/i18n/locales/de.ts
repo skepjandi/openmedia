@@ -1044,6 +1044,8 @@ export const de: Messages = {
   "tabs.close": "Tabs schließen",
   "tabs.open": "Offene Seiten",
   "tabs.openEmpty": "Keine Seite ist geöffnet.",
+  "tabs.search": "Tabs nach Titel oder Host suchen",
+  "tabs.noSearchResults": "Keine offenen Seiten entsprechen der Suche.",
   "tabs.closeOthers": "Die anderen Seiten schließen",
   "tabs.newTab": "Neuer Tab",
   "tabs.closeNote":

@@ -1029,6 +1029,8 @@ export const ms: Messages = {
   "tabs.close": "Tutup tab",
   "tabs.open": "Laman terbuka",
   "tabs.openEmpty": "Tiada laman yang terbuka.",
+  "tabs.search": "Cari tab mengikut tajuk atau hos",
+  "tabs.noSearchResults": "Tiada tapak terbuka yang sepadan dengan carian anda.",
   "tabs.closeOthers": "Tutup laman lain",
   "tabs.newTab": "Tab baharu",
   "tabs.closeNote":

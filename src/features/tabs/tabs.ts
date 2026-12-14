@@ -1,5 +1,18 @@
+import { displayHost } from "../../shared/favorites";
 import type { UsageReport } from "../../shared/ipc";
 import { scopeCovers, type Session } from "../web/sessions";
+/** Open tabs matching a case-insensitive title or host search. */
+export function searchTabs(sessions: readonly Session[], query: string): Session[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...sessions];
+  return sessions.filter((session) => {
+    const url = session.url ?? session.openedUrl;
+    return (
+      session.title?.toLowerCase().includes(needle) ||
+      displayHost(url).toLowerCase().includes(needle)
+    );
+  });
+}
 
 /** The open sites as the Tabs screen lists them: the visible one first, then the most recently used. */
 export function orderedTabs(sessions: readonly Session[], activeId: string | null): Session[] {

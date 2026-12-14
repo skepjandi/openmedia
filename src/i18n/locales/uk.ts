@@ -1029,6 +1029,8 @@ export const uk: Messages = {
   "tabs.close": "Закрити вкладки",
   "tabs.open": "Відкриті сайти",
   "tabs.openEmpty": "Немає відкритих сайтів.",
+  "tabs.search": "Пошук вкладок за назвою або хостом",
+  "tabs.noSearchResults": "Немає відкритих сайтів, що відповідають пошуку.",
   "tabs.closeOthers": "Закрити інші сайти",
   "tabs.newTab": "Нова вкладка",
   "tabs.closeNote":

@@ -1024,6 +1024,8 @@ export const ta: Messages = {
   "tabs.close": "தாவல்களை மூடு",
   "tabs.open": "திறந்த தளங்கள்",
   "tabs.openEmpty": "எந்த தளமும் திறக்கப்படவில்லை.",
+  "tabs.search": "தலைப்பு அல்லது ஹோஸ்ட் மூலம் தாவல்களைத் தேடுங்கள்",
+  "tabs.noSearchResults": "உங்கள் தேடலுடன் பொருந்தும் திறந்த தளங்கள் இல்லை.",
   "tabs.closeOthers": "மற்ற தளங்களை மூடு",
   "tabs.newTab": "புதிய தாவல்",
   "tabs.closeNote":

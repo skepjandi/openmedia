@@ -1034,6 +1034,8 @@ export const nl: Messages = {
   "tabs.close": "Tabbladen sluiten",
   "tabs.open": "Open sites",
   "tabs.openEmpty": "Er is geen site open.",
+  "tabs.search": "Tabbladen zoeken op titel of host",
+  "tabs.noSearchResults": "Geen open sites komen overeen met je zoekopdracht.",
   "tabs.closeOthers": "De andere sites sluiten",
   "tabs.newTab": "Nieuw tabblad",
   "tabs.closeNote":

@@ -1018,6 +1018,8 @@ export const ro: Messages = {
   "tabs.close": "Închide filele",
   "tabs.open": "Site-uri deschise",
   "tabs.openEmpty": "Niciun site nu este deschis.",
+  "tabs.search": "Caută file după titlu sau gazdă",
+  "tabs.noSearchResults": "Niciun site deschis nu corespunde căutării.",
   "tabs.closeOthers": "Închide celelalte site-uri",
   "tabs.newTab": "Filă nouă",
   "tabs.closeNote":

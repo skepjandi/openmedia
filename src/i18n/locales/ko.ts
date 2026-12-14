@@ -1010,6 +1010,8 @@ export const ko: Messages = {
   "tabs.close": "탭 닫기",
   "tabs.open": "열린 사이트",
   "tabs.openEmpty": "열린 사이트가 없습니다.",
+  "tabs.search": "제목 또는 호스트로 탭 검색",
+  "tabs.noSearchResults": "검색과 일치하는 열린 사이트가 없습니다.",
   "tabs.closeOthers": "다른 사이트 닫기",
   "tabs.newTab": "새 탭",
   "tabs.closeNote": "사이트를 닫으면 열려 있는 페이지만 종료됩니다. 즐겨찾기와 기록은 유지됩니다.",

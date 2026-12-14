@@ -996,6 +996,8 @@ export const bn: Messages = {
   "tabs.close": "ট্যাব বন্ধ করুন",
   "tabs.open": "খোলা সাইট",
   "tabs.openEmpty": "কোনো সাইট খোলা নেই।",
+  "tabs.search": "শিরোনাম বা হোস্ট দিয়ে ট্যাব খুঁজুন",
+  "tabs.noSearchResults": "আপনার অনুসন্ধানের সঙ্গে কোনো খোলা সাইট মেলেনি।",
   "tabs.closeOthers": "অন্য সাইটগুলো বন্ধ করুন",
   "tabs.newTab": "নতুন ট্যাব",
   "tabs.closeNote": "সাইট বন্ধ করলে শুধু তার খোলা পেজ শেষ হয়। আপনার প্রিয় ও ইতিহাস থেকে যায়।",

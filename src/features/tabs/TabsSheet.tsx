@@ -14,7 +14,7 @@ import { Group, GroupLabel, primaryBlockButton, quietButton } from "../settings/
 import { findFavoriteSession, type Session } from "../web/sessions";
 import { AddToFolderDialog } from "./AddToFolderDialog";
 import { FavoriteRows } from "./FavoriteRows";
-import { formatMs, secondsTodayFor, tabNumber } from "./tabs";
+import { formatMs, searchTabs, secondsTodayFor, tabNumber } from "./tabs";
 import type { ClosedTab } from "./closedTabs";
 
 /** How long a press has to stay put before the row lifts and can be dragged. */
@@ -60,6 +60,7 @@ function TabsPage({ covered }: { covered: boolean }) {
   const [report, setReport] = useState<UsageReport | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const [tabQuery, setTabQuery] = useState("");
   const [filing, setFiling] = useState<Session | null>(null);
 
   useEffect(() => {
@@ -76,8 +77,8 @@ function TabsPage({ covered }: { covered: boolean }) {
       cancelled = true;
     };
   }, []);
-
   const tabs = sessions;
+  const visibleTabs = searchTabs(tabs, tabQuery);
 
   return (
     <Screen
@@ -97,29 +98,49 @@ function TabsPage({ covered }: { covered: boolean }) {
           {tabs.length === 0 ? (
             <Empty text={t("tabs.openEmpty")} />
           ) : (
-            <Group>
-              {tabs.map((session, index) => (
-                <OpenTab
-                  key={session.id}
-                  session={session}
-                  index={index}
-                  count={tabs.length}
-                  dropMark={dropMarkFor(index, drag)}
-                  active={session.id === activeId && !blankTab}
-                  now={now}
-                  secondsToday={secondsTodayFor(report, session.scope)}
-                  favorites={favorites}
-                  onOpen={() => openSession(session.id)}
-                  onClose={() => closeSession(session.id)}
-                  onReset={() => resetSession(session.id)}
-                  onMove={(toIndex) => moveSession(session.id, toIndex)}
-                  onAddToFolder={() => setFiling(session)}
-                  onDragTarget={(toIndex) =>
-                    setDrag(toIndex === null ? null : { from: index, to: toIndex })
-                  }
-                />
-              ))}
-            </Group>
+            <>
+              <input
+                type="search"
+                aria-label={t("tabs.search")}
+                placeholder={t("tabs.search")}
+                value={tabQuery}
+                onChange={(event) => {
+                  setTabQuery(event.currentTarget.value);
+                  setDrag(null);
+                }}
+                className="mb-3 w-full rounded-xl border border-paper/15 bg-ink/20 px-3 py-2 text-sm text-paper placeholder:text-paper/45"
+              />
+              {visibleTabs.length === 0 ? (
+                <Empty text={t("tabs.noSearchResults")} />
+              ) : (
+                <Group>
+                  {visibleTabs.map((session) => {
+                    const index = tabs.indexOf(session);
+                    return (
+                      <OpenTab
+                        key={session.id}
+                        session={session}
+                        index={index}
+                        count={tabQuery ? 0 : tabs.length}
+                        dropMark={tabQuery ? null : dropMarkFor(index, drag)}
+                        active={session.id === activeId && !blankTab}
+                        now={now}
+                        secondsToday={secondsTodayFor(report, session.scope)}
+                        favorites={favorites}
+                        onOpen={() => openSession(session.id)}
+                        onClose={() => closeSession(session.id)}
+                        onReset={() => resetSession(session.id)}
+                        onMove={(toIndex) => moveSession(session.id, toIndex)}
+                        onAddToFolder={() => setFiling(session)}
+                        onDragTarget={(toIndex) =>
+                          setDrag(toIndex === null ? null : { from: index, to: toIndex })
+                        }
+                      />
+                    );
+                  })}
+                </Group>
+              )}
+            </>
           )}
           {tabs.length > 1 && (
             <button type="button" onClick={closeOtherSessions} className={`mt-3 ${quietButton}`}>

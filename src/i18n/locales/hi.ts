@@ -981,6 +981,8 @@ export const hi: Messages = {
   "tabs.close": "टैब बंद करें",
   "tabs.open": "खुली साइटें",
   "tabs.openEmpty": "कोई साइट खुली नहीं है।",
+  "tabs.search": "शीर्षक या होस्ट से टैब खोजें",
+  "tabs.noSearchResults": "आपकी खोज से कोई खुली साइट मेल नहीं खाती।",
   "tabs.closeOthers": "बाकी साइटें बंद करें",
   "tabs.newTab": "नया टैब",
   "tabs.closeNote": "साइट बंद करने से केवल उसका खुला पृष्ठ समाप्त होता है। आपके पसंदीदा और इतिहास बने रहते हैं।",
