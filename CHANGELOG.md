@@ -31,9 +31,9 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `feat(widgets)`
 
-**Change:** Adds closed-grammar validation, SQLite definition storage and shell-only CRUD/reorder commands for local countdowns, counters and checklists. The in-memory action reducer and snapshot projection are partial; native state persistence, authoring UI, rendering and preview remain unimplemented. (#620)
+**Change:** Stores validated local countdown, counter and checklist definitions in SQLite and exposes shell-only CRUD/reorder commands. The in-memory action reducer and snapshot projection are partial; native state persistence, authoring UI, rendering and preview remain unimplemented. (#620)
 
-**PR:** pending
+**PR:** [#639](https://github.com/skepjandi/openmedia/pull/639)
 
 ### design(widgets): separate widget state from collector snapshots
 
