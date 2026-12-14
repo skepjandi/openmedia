@@ -17,6 +17,11 @@ test dependencies and Rust/Yarn caches are explicit; tests use local fixtures an
 **Area:** `feat(collectors)`
 
 **Change:** Adds an official collector for USGS's unauthenticated significant-earthquakes GeoJSON feed, with a deterministic synthetic fixture. RSS/Atom remains out of schema 2 because no source justifies its XML parsing and cross-validator surface. Issue #564.
+### feat(accessibility): respect system motion and contrast preferences
+
+**Area:** `feat(accessibility)`
+
+**Change:** Reduced-motion preferences now affect injected page styles as well as the shell; forced-colour shell tokens and focus outlines use system colors where supported. The wiki records platform limitations. (#573)
 
 ### fix(siteview): scope Android grants to approved resources
 

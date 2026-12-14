@@ -1,6 +1,6 @@
 # Accessibility
 
-> **Status: Implemented, not device-verified.** Rust, the page script and the shell are covered by unit tests and a stub-DOM run of the page script; nothing has been looked at on a real iOS or Android page yet.
+> **Status: Implemented, not device-verified.** Reduced-motion shell styles and page styles respond to the webview's `prefers-reduced-motion` media feature; forced-colour shell tokens use the browser's `forced-colors` feature where available. No real iOS or Android page has been checked.
 
 Settings → Accessibility holds three groups. The first two are choices that change what the app and every page look like; the third is the touch aids that were already there.
 
@@ -14,13 +14,17 @@ Settings → Accessibility holds three groups. The first two are choices that ch
 
 Everything is off until chosen. A file saved before this existed has no `accessibility` key and loads with everything off; no migration. `set_accessibility(accessibility)` saves the whole object and, as a recipe switch does, hands the open pages a recompiled script. `serde` rejects an unknown font or tint, so the command is its own validation.
 
-## Two places the choices land
+## System preferences
 
-**The app's own screens** read three attributes on `<html>`, set by `useApplyAccessibility` (`src/shared/accessibility.ts`): `data-calm`, `data-reading-font`, `data-wide-text`. `src/index.css` does the rest: the `@font-face` rules, an override of Tailwind's `--font-sans`, a zero-specificity letter and word spacing rule (so the eyebrow label keeps its own; Arabic, Urdu, Hindi, Bengali, Tamil, Sinhala and Thai get none, because spacing breaks their joined letters), and the calm reset below. The tint is not applied to the app: the app is transparent over the native page view, so a tint layer there would colour the page a second time.
+The shell already removes its decorative animations when the webview reports `prefers-reduced-motion: reduce`; injected page CSS now applies the same short-duration, single-iteration treatment in every frame and responds live to preference changes. This is intentionally only motion reduction: it does not stop autoplaying video, freeze GIFs, or detect flashing. Those stronger interventions remain the separately switchable Epilepsy protection setting. Neither behavior overrides the site's native media-query response, and both are reversible by changing the OS preference or the app setting.
 
-**Pages** get one script, `accessibility::Accessibility::page_script`, appended after the recipe script by `commands::script_for` (used by `open_session`, `reload_script` and the incognito switch). It runs at document start in every frame, in normal and incognito mode alike. It is the same mechanism as the recipe script, so nothing new is reachable from a site: no IPC, no event, no capability. The script is `src-tauri/src/accessibility/page.js` called with a JSON config built in Rust.
+With every manual choice off, the script still installs its OS-controlled reduced-motion rule and otherwise removes what an earlier run left on an already-open page (`document[Symbol.for("openmedia.accessibility")]` is the teardown). Manual settings and OS media preferences are reversible; switching a manual choice off re-runs the script. On a view the plugin has to rebuild instead of patch, the page reloads, as it does for a recipe switch.
 
-With every choice off the script still runs; it only removes what an earlier run left on a page that is already open (`document[Symbol.for("openmedia.accessibility")]` is the teardown), so switching a choice off takes effect without a reload. On a view the plugin has to rebuild instead of patch, the page reloads, as it does for a recipe switch.
+The shell and injected pages use the browser media features [`prefers-reduced-motion`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) and [`forced-colors`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors). MDN marks reduced-motion widely available and forced-colors as supported across many browser versions; this does not establish that every OpenMedia webview/OS pairing exposes the feature.
+
+The shell uses `forced-colors: active` system colors for its main color tokens, borders and focus indicators where that media feature is supported. Browsers/webviews that do not expose these media features cannot follow them. Contrast preferences (`prefers-contrast`) are not used as a separate switch: support and interpretation differ among engines, and forced colors is the usable high-contrast signal on supporting platforms. OS/browser media preferences apply across sites; OpenMedia does not offer per-site overrides for them. The manual accessibility choices are app-wide.
+
+No platform matrix or manual platform verification is claimed here: mobile and desktop webviews may differ in support and timing. In particular, Android's late script fallback can miss page startup behavior; no preference change can make page-authored canvas/video effects accessible.
 
 ## Epilepsy protection
 
