@@ -722,7 +722,7 @@ function DataSection() {
                 <button
                   type="button"
                   className={quietButton}
-                  disabled={!keepSite.trim()}
+                  disabled={android || !keepSite.trim()}
                   onClick={() => {
                     void setForgetKeepSites([...forgetKeepSites, keepSite.trim()]);
                     setKeepSite("");

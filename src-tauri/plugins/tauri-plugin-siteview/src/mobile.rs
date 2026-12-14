@@ -20,22 +20,6 @@ use crate::{Error, Result};
 #[cfg(target_os = "ios")]
 tauri::ios_plugin_binding!(init_plugin_siteview);
 
-#[cfg(any(target_os = "android", test))]
-fn keep_list_supported(keep_sites: &[String], supported: bool) -> bool {
-    supported || keep_sites.is_empty()
-}
-
-#[cfg(test)]
-mod forget_tests {
-    use super::keep_list_supported;
-
-    #[test]
-    fn android_keep_list_requires_an_empty_list() {
-        assert!(keep_list_supported(&[], false));
-        assert!(!keep_list_supported(&["example.com".to_owned()], false));
-        assert!(keep_list_supported(&["example.com".to_owned()], true));
-    }
-}
 
 /// The Kotlin class the Android side loads: `surf.openmedia.siteview.SiteViewPlugin`.
 #[cfg(target_os = "android")]
@@ -484,10 +468,6 @@ impl<R: Runtime> Siteview<R> {
             .iter()
             .map(|site| check_site(site))
             .collect::<Result<Vec<_>>>()?;
-        #[cfg(target_os = "android")]
-        if !keep_list_supported(&keep_sites, false) {
-            return Err(Error::ForgetKeepSitesUnsupported);
-        }
         let mut known_sites = request
             .known_sites
             .iter()
@@ -507,6 +487,8 @@ impl<R: Runtime> Siteview<R> {
         if keep_sites.len() > 30 || known_sites.len() > 500 {
             return Err(Error::InvalidSite);
         }
+        #[cfg(target_os = "android")]
+        let keep_sites: Vec<String> = Vec::new();
         for session in sessions {
             self.close(SessionRequest {
                 session: session.session,

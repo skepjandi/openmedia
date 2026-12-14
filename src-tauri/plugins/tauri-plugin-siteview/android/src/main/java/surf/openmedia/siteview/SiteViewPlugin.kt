@@ -1003,8 +1003,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     /**
-     * Erases cookies and WebStorage origins for one profile, preserving keep-listed sites.
-     * Rust closes that profile's sessions first; no webview can invoke this command.
+     * Erases all cookies and WebStorage in one profile. Rust closes that profile's sessions first;
+     * no webview can invoke this method.
      */
     @Command
     fun forgetProfileData(invoke: Invoke) {
@@ -1012,10 +1012,6 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         activity.runOnUiThread {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
                 invoke.reject("profile data stores are unavailable")
-                return@runOnUiThread
-            }
-            if (args.keepSites.isNotEmpty()) {
-                invoke.reject("the keep-list is not supported on Android")
                 return@runOnUiThread
             }
             try {

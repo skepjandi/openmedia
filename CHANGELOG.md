@@ -138,7 +138,7 @@ first-contentful-paint for page reveal and native load progress where available.
 
 **Area:** `feat(privacy)`
 
-**Change:** Settings can clear the active profile's site data, open sessions and history, while preserving a per-profile keep-list. An optional clear-on-exit setting runs the cleanup at next launch. iOS removes non-kept WebKit data records; Android removes WebStorage origins and expires cookies for known hosts because WebView cannot enumerate cookie origins. Issue #527.
+**Change:** Settings can clear the active profile's site data, open sessions and history, while preserving a per-profile keep-list on iOS. Android disables the keep-list and wipes the whole profile because `CookieManager` cannot enumerate cookies or restore their `HttpOnly`, `Secure`, path and expiry attributes safely. An optional clear-on-exit setting runs the cleanup at next launch. Issue #527.
 
 ### fix(startup): a favorite with an odd id no longer aborts the app at launch
 
