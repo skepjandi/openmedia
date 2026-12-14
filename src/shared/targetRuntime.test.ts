@@ -32,7 +32,7 @@ function setup(markup: string, rules: TargetRule[]) {
     );
   return { dom, marked };
 }
-function waitForMarker(window: Window, selector: string) {
+function waitForMarker(window: Window & typeof globalThis, selector: string) {
   return new Promise<void>((resolve) => {
     const observer = new window.MutationObserver(() => {
       const element = window.document.querySelector(selector);
@@ -114,13 +114,15 @@ describe("bounded semantic target runtime", () => {
         { target: { css: "button", ariaLabel: { equals: "after" } }, declarations: hide },
       ],
     );
-    const main = dom.window.document.querySelector("main")!;
+    const main = dom.window.document.querySelector("main");
+    if (!main) throw new Error("fixture must include a main element");
     const added = dom.window.document.createElement("p");
     added.textContent = "A new topic";
     const matchAdded = waitForMarker(dom.window, "p");
     main.append(added);
     await matchAdded;
-    const button = dom.window.document.querySelector("button")!;
+    const button = dom.window.document.querySelector("button");
+    if (!button) throw new Error("fixture must include a button");
     const matchAttribute = waitForMarker(dom.window, "button");
     button.setAttribute("aria-label", "after");
     await matchAttribute;
