@@ -22,6 +22,12 @@ test dependencies and Rust/Yarn caches are explicit; tests use local fixtures an
 **Area:** `feat(accessibility)`
 
 **Change:** Reduced-motion preferences now affect injected page styles as well as the shell; forced-colour shell tokens and focus outlines use system colors where supported. The wiki records platform limitations. (#573)
+### test(ai): add offline selector robustness fixtures
+
+**Area:** `test(ai)`
+
+**Change:** Added synthetic baseline, DOM-variant and negative-control fixtures with deterministic
+selector-count checks; AI repair and preview tests continue to use canned model outputs only. Issue #569.
 
 ### feat(usage): configure pause-screen behavior
 

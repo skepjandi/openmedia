@@ -1024,6 +1024,40 @@ mod tests {
     }
 
     #[test]
+    fn canned_provider_quality_comparison_is_reproducible_offline() {
+        run(async {
+            let agent = Agent::default();
+            let page = FakePage::new(vec![vec![0], vec![2]]);
+            let prepared = prepare(&agent, &page, input(None)).unwrap();
+            let repaired = FakeModel::new(&[&new_option("#nope"), &new_option("#promo")]);
+            let repaired_proposal = send(&agent, &page, &repaired, &|_| {}, prepared.id)
+                .await
+                .unwrap();
+            let repaired_quality = (
+                repaired_proposal.unmatched,
+                repaired_proposal.rules[0].matches,
+                repaired.prompts().len(),
+            );
+
+            let agent = Agent::default();
+            let page = FakePage::new(vec![vec![2]]);
+            let prepared = prepare(&agent, &page, input(None)).unwrap();
+            let direct = FakeModel::new(&[&new_option("#promo")]);
+            let direct_proposal = send(&agent, &page, &direct, &|_| {}, prepared.id)
+                .await
+                .unwrap();
+            let direct_quality = (
+                direct_proposal.unmatched,
+                direct_proposal.rules[0].matches,
+                direct.prompts().len(),
+            );
+
+            assert_eq!(repaired_quality, (0, 2, 2));
+            assert_eq!(direct_quality, (0, 2, 1));
+        });
+    }
+
+    #[test]
     fn every_step_is_reported_in_order_including_the_repair() {
         run(async {
             let agent = Agent::default();
