@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+
+### test(security): exercise Android site-view IPC isolation
+
+**Area:** `test(security)`
+
+**Change:** A native Android WebView test exercises the production bridge installer with a remote-origin fixture, checks bridge delivery, and attempts non-bridge Tauri commands. Issue #571.
 ### ci(tests): run frontend and workspace Rust tests on pull requests
 
 **Area:** `ci(tests)`
