@@ -129,6 +129,15 @@ Issue #577.
 **Area:** `feat(tabs)`
 
 **Change:** Tabs now filters open sites by a case-insensitive match against page title or host. Filtering is temporary and does not change sessions or saved data; drag reordering is paused while a search is active. Issue #592.
+
+
+### feat(browser): open external web links
+
+**Area:** `feat(browser)`
+
+**Change:** Desktop and Android can receive HTTP(S) links from other apps; the shell validates
+incoming URLs before opening them. iOS default-browser registration is not included. Issue #593.
+
 ### fix(siteview): scope Android grants to approved resources
 
 **Area:** `fix(siteview)`

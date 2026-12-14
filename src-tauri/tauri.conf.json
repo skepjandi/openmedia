@@ -70,5 +70,12 @@
     "license": "MPL-2.0",
     "licenseFile": "../LICENSE",
     "shortDescription": "Load any website and reshape it with declarative recipes"
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["http", "https"]
+      }
+    }
   }
 }

@@ -25,6 +25,25 @@ The shell talks to the shared site-view API (`open`, `set_rect`, `navigate`, …
 | Distribution / updates | Mac App Store package (validated, not uploaded); never a GitHub download | NSIS installer on GitHub Releases, self-updating, free with every feature | AppImage and `.deb` on GitHub Releases, self-updating, free with every feature | App Store | Google Play |
 | Priority | 3 | 4 | 4 | **1** | **1** |
 
+## Opening links from other apps
+
+`src-tauri/tauri.conf.json` registers `http` and `https` with Tauri's deep-link plugin on
+macOS, Windows and Linux. The desktop single-instance plugin forwards links to an already-running
+app; links are validated by the shell and opened through its normal navigation path. The operating
+system can offer OpenMedia as a handler, and users may choose it using that system's default-app
+settings. OpenMedia does not silently change the system default.
+
+Android's `MainActivity` declares separate `http` and `https` `VIEW`/`BROWSABLE` intent filters,
+and the deep-link plugin delivers initial and subsequent URLs. Android may offer OpenMedia as an
+app choice or let the user select it as the default browser. These generic filters are not verified
+Android App Links: verification requires domain-owner files on every site, which OpenMedia does
+not control. Android device behavior has not been verified for this feature.
+
+iOS is not registered for generic `http`/`https` links. Its existing `openmedia` URL scheme is
+unrelated, and universal links require per-domain association files. This change does not request
+Apple's default-browser entitlement; without that entitlement and Apple's eligibility/review,
+OpenMedia cannot be selected as iOS's default browser. No iOS external-link handling is claimed.
+
 ## JavaScript dialogs and site permissions
 
 The iOS site-view plugin presents `alert`, `confirm` and `prompt` with a native alert controller;

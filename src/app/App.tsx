@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { AssistantDock } from "../features/ai/AssistantDock";
 import { ChatsSheet } from "../features/ai/ChatsSheet";
 import { TechPanel } from "../features/techdetect/TechPanel";
@@ -16,6 +17,7 @@ import { startUsageTracking } from "../features/stats/tracker";
 import { UsageGuard } from "../features/stats/UsageGuard";
 import { PageBackdrop } from "../features/web/PageBackdrop";
 import { WebLayer } from "../features/web/WebLayer";
+import { externalWebUrl } from "../shared/url";
 import { useApplyTheme } from "../shared/theme";
 import { ACCESSIBILITY_OFF, useApplyAccessibility } from "../shared/accessibility";
 import {
@@ -209,14 +211,59 @@ export function App() {
   useDownloadEvents();
 
   useEffect(() => {
+    let disposed = false;
+    let appReady = false;
+    let initialResolved = false;
+    let pendingUrls: string[] = [];
+    let stopListening: (() => void) | undefined;
+    const flushPendingUrls = () => {
+      if (disposed || !appReady || !initialResolved) return;
+      for (const url of pendingUrls) useApp.getState().openAddress(url);
+      pendingUrls = [];
+    };
+    const receiveUrls = (urls: string[]) => {
+      if (disposed) return;
+      for (const value of urls) {
+        const url = externalWebUrl(value);
+        if (!url) continue;
+        if (!appReady || !initialResolved) {
+          if (!pendingUrls.includes(url)) pendingUrls.push(url);
+        } else {
+          useApp.getState().openAddress(url);
+        }
+      }
+      flushPendingUrls();
+    };
+    void onOpenUrl(receiveUrls)
+      .then((unlisten) => {
+        if (disposed) unlisten();
+        else stopListening = unlisten;
+      })
+      .catch(() => {})
+      .then(() => getCurrent())
+      .then((urls) => {
+        if (urls) receiveUrls(urls);
+      })
+      .catch(() => {})
+      .finally(() => {
+        initialResolved = true;
+        flushPendingUrls();
+      });
+
     void load()
       .then(
         () => {
+          appReady = true;
+          flushPendingUrls();
           setSplashStage("shell");
           setSplashHost(selectPage(useApp.getState())?.openedUrl ?? null);
           return hideSplashWhen(() => splashDone(splashProgress()), useApp.subscribe);
         },
-        () => hideSplash(false),
+        () => {
+          appReady = true;
+          flushPendingUrls();
+          return hideSplash(false);
+        },
       )
       .then(() => {
         loadSecondary();
@@ -230,6 +277,10 @@ export function App() {
         ]);
         setIdle(true);
       });
+    return () => {
+      disposed = true;
+      stopListening?.();
+    };
   }, [load, loadSecondary]);
 
   return (

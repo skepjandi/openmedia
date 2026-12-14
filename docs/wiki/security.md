@@ -168,6 +168,13 @@ profile's app-data directory. They accept only the article already returned by `
 they make no network request and grant no site-view command, event or capability. In Incognito the
 commands are unavailable, so its pages cannot read or alter the normal profile's archive. Profile
 Forget and deletion remove only that profile's archive.
+## URLs opened from other apps
+
+Desktop and Android OS URL handlers accept external `http` and `https` addresses only. The shell
+validates each delivered value as an absolute HTTP(S) URL no longer than 8,192 characters and
+without embedded credentials, then opens it through the same user-facing navigation action used
+for an address. This does not add an IPC command, event or capability to site webviews; their security
+boundary is unchanged. iOS does not register these generic schemes (see [Platform Support](./platform-support.md#opening-links-from-other-apps)).
 
 ## Downloads
 

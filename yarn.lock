@@ -572,6 +572,11 @@
   resolved "https://registry.yarnpkg.com/@tauri-apps/api/-/api-2.12.5.tgz#e7484e38aede505c74ec258b10b703262dcda787"
   integrity sha512-G9QIMt5fzED+aS4QhVK3w1HWLKpLIwH/MnpCr9z1ugGEHnS2ORmqrLkc0uALOjRK4qXJy+4Yiw8LDl/KicC1Hg==
 
+"@tauri-apps/api@^2.12.0":
+  version "2.13.0"
+  resolved "https://registry.yarnpkg.com/@tauri-apps/api/-/api-2.13.0.tgz#cc6d3d266205af240ab9ff83d30dda7f3a67d26f"
+  integrity sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==
+
 "@tauri-apps/cli-darwin-arm64@2.13.0":
   version "2.13.0"
   resolved "https://registry.yarnpkg.com/@tauri-apps/cli-darwin-arm64/-/cli-darwin-arm64-2.13.0.tgz#70f43d7560c3b06a5d94d15d8c88ffb6cb30f4de"
@@ -643,6 +648,13 @@
     "@tauri-apps/cli-win32-arm64-msvc" "2.13.0"
     "@tauri-apps/cli-win32-ia32-msvc" "2.13.0"
     "@tauri-apps/cli-win32-x64-msvc" "2.13.0"
+
+"@tauri-apps/plugin-deep-link@2.6.3":
+  version "2.6.3"
+  resolved "https://registry.yarnpkg.com/@tauri-apps/plugin-deep-link/-/plugin-deep-link-2.6.3.tgz#d7f47990f0247ab6c09636a0a274251ced224e6b"
+  integrity sha512-L+fjyGe5RPBtfh3VUSl1HslC0/xW7frDvdsZk37d9UdqOpKwD9P0PmblSk7Q/WCiAEHZ9J9Pn7VyiecBBdiy/A==
+  dependencies:
+    "@tauri-apps/api" "^2.12.0"
 
 "@tybys/wasm-util@^0.10.3":
   version "0.10.4"

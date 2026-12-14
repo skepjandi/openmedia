@@ -14,6 +14,7 @@
     "core:resources:default",
     "core:menu:default",
     "core:tray:default",
-    "siteview:default"
+    "siteview:default",
+    "deep-link:default"
   ]
 }

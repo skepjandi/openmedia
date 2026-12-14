@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeWebUrl } from "./url";
+import { externalWebUrl, normalizeWebUrl } from "./url";
 
 describe("normalizeWebUrl", () => {
   it("adds https to bare hosts", () => {
@@ -31,5 +31,16 @@ describe("normalizeWebUrl", () => {
     for (const input of ["", "   ", "not a url", "justoneword"]) {
       expect(normalizeWebUrl(input)).toBeNull();
     }
+  });
+});
+
+describe("externalWebUrl", () => {
+  it("accepts only bounded absolute HTTP and HTTPS addresses", () => {
+    expect(externalWebUrl("https://example.com/a?q=1")).toBe("https://example.com/a?q=1");
+    expect(externalWebUrl("http://localhost:3000")).toBe("http://localhost:3000/");
+    expect(externalWebUrl("javascript:alert(1)")).toBeNull();
+    expect(externalWebUrl("openmedia://open")).toBeNull();
+    expect(externalWebUrl("https://user:pass@example.com")).toBeNull();
+    expect(externalWebUrl("x".repeat(8193))).toBeNull();
   });
 });
