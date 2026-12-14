@@ -1,6 +1,6 @@
 # Recipe Format
 
-> **Status: Partially implemented.** The Rust validator and Worker implement schema v1, including optional multi-site `hub` metadata and per-rule `on` match scopes. Options and the implemented subset are described below; remaining fields are design notes. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
+> **Status: Partially implemented.** The Rust validator and Worker implement schema v1, including optional multi-site `hub` metadata, per-rule `on` match scopes and the bounded semantic target grammar below. Fields explicitly marked as design notes remain unsupported. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
 
 A **recipe** is a JSON document describing modifications for one or more URL patterns, optionally with a `hub` launcher spanning several sites. AI proposes data, Rust validates it, and the app applies it after user acceptance.
 
@@ -161,21 +161,24 @@ An unset option follows the recipe's `default`. A saved value the option no long
 
 ## Targets
 
-A **target** finds elements without relying on obfuscated class names (Instagram, Facebook and X use hashed, rotating classes). Prefer stable semantics: ARIA labels, roles, link destinations, visible text.
+Targets first narrow candidates with `css` (default `*`), then apply every specified predicate as AND. `anyOf` is the OR form: it contains up to 8 alternative targets and cannot be combined with another predicate on the same target. `has` matches a bounded descendant target; `closest` uses CSS `Element.closest` semantics, choosing the nearest matching element at or above the candidate.
+
+For semantic targets, use the bounded `has` field instead of native CSS `:has()` in `css` or `closest`; native `:has()` remains available on CSS-only targets.
 
 | Field | Meaning |
 |-------|---------|
-| `css` | Candidate selector. Default `*`. Use for structural anchors (`nav`, `[role=tablist]`, `ytd-reel-shelf-renderer`). |
-| `ariaLabel` | Exact or `{ "contains": "..." }` match on `aria-label`. |
-| `role` | ARIA role or implicit role of candidate. |
-| `href` | `{ "prefix": "/reels" }`, `{ "equals": ... }` or `{ "contains": ... }` on the `href` path (query ignored). |
-| `text` | `{ "equals": "Reels" }`, `{ "contains": ... }`, `{ "regex": ... }` on visible text. Case-insensitive by default. |
-| `has` | A nested target the candidate must contain (maps to `:has()`). |
-| `closest` | After matching, act on the nearest ancestor matching this selector (find the link by its label, hide the whole nav item). |
+| `css` | Candidate selector, at most 300 characters. |
+| `ariaLabel` | `{ "equals": "Reels" }` or `{ "contains": "Reels" }` on `aria-label`. |
+| `role` | One short ARIA role token; implicit roles are recognized for common HTML elements. |
+| `href` | `{ "equals": "/reels" }` or `{ "contains": "/reels" }` on the URL path; query and fragment are ignored. |
+| `text` | `{ "equals": "Reels" }` or `{ "contains": "Reels" }` on visible text. Comparison is case-insensitive and collapses whitespace. No regular expressions. |
+| `has` | A nested target that must match a descendant; target nesting is at most 4 levels. |
+| `closest` | A selector, at most 300 characters, choosing the nearest ancestor to affect after the candidate matches. |
+| `anyOf` | Up to 8 alternative targets (OR); unsupported fields in any branch are refused. |
 
-All specified fields must match (AND). A rule may list several targets (OR) via `targets: [...]`.
+Each value predicate has exactly one `equals` or `contains` string, 1–80 Unicode characters. Text reads are local to the page and capped to the first 512 characters per candidate. The runtime examines at most 1,000 elements per scope and 10,000 candidate evaluations per frame, queues at most 1,000 changed roots per observer delivery, and affects no more than 500 matches per rule. It observes changed subtrees instead of rescanning the page; a very large page can therefore leave later candidates unmatched. Duplicate matches are best-effort: all matches within the caps are affected.
 
-Resolution order: engine picks candidates by `css`, filters by the semantic fields, then walks to `closest`. Pure-CSS targets (`css` + `has` + `href`/`ariaLabel` exact forms) compile to a stylesheet; anything needing text matching is evaluated by a throttled observer.
+The runtime (`src-tauri/src/target_runtime.js`) evaluates these predicates in the site view, tagged by a temporary attribute and a per-rule stylesheet. It batches added subtrees and changed text/attributes with `requestAnimationFrame`. Replacing the recipe bundle disconnects the observer, removes its stylesheet and restores its attribute changes. CSS-only targets still compile directly to the document-start stylesheet. The Rust validator (`src-tauri/src/recipes/schema.rs`) and Worker (`openmedia-worker/src/validate.ts`) enforce the same grammar and caps; unsupported fields are refused.
 
 ## Rule types (v1)
 
@@ -296,8 +299,7 @@ stateDiagram-v2
 
 What the Rust code accepts today, validated with `deny_unknown_fields` so anything else is refused rather than ignored:
 
-- Top level: `schema` (must be 1), `id`, `tags` (required; Design, see [Tags](#tags)), `name`, `version`, `origin`, `match`, `rules`, optional `meta` (`author`, `summary`, `homepage`, `lastVerified`, `notes`).
-- Rules: `hide` (`display: none !important`), `css` (a whitelisted declarations block) and `script` (a function body, see above), `videoMenu` and `redirect` (`when.path` and `to`, see above). Targets are a single `css` selector; `ariaLabel`, `href`, `text`, `has`, `closest`, `expect`, `media` and `remove` are not accepted yet, and `when` only inside `redirect`.
+- Rules: `hide` (`display: none !important`), `css` (a whitelisted declarations block) and `script` (a function body, see above), `videoMenu` and `redirect` (`when.path` and `to`, see above). Targets accept a bounded `css`, `ariaLabel`, `role`, `href`, `text`, `has`, `closest` and `anyOf` grammar; see [Targets](#targets).
 - Selectors: at most 300 characters, no `{ } ; \ < @`, backtick or comments, balanced brackets, at most 20 selectors in a list and 2 `:has(`.
 - `css` declarations: only `display`, `visibility`, `opacity`, `overflow`, `overflow-x`, `overflow-y`, `position`, `pointer-events`, `filter`, `height`, `min-height`, `max-height`, `touch-action`, `backdrop-filter`; values limited to letters, digits and ` .,%#()-`, no `url(`.
 - `match`: `scheme://host/path` with `http`, `https` or `*`; the host may start with `*.` (matches the apex and any subdomain depth); `*` in the path is a glob. An all-sites or otherwise too broad pattern is refused for every recipe.

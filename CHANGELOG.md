@@ -59,6 +59,14 @@ settings lock refuses to disable them; leaving and closing a page stay available
 
 
 
+
+### feat(recipes): add bounded semantic target predicates
+
+**Area:** `feat(recipes)`
+
+**Change:** Recipe targets can combine bounded accessible-label, role, href-path and visible-text
+predicates with descendant, ancestor and OR scopes. Matching is local, budgeted and reversible.
+Issue #577.
 ### fix(siteview): scope Android grants to approved resources
 
 **Area:** `fix(siteview)`

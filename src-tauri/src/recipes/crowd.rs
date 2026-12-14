@@ -6,7 +6,6 @@
 use serde::{Deserialize, Serialize};
 
 use super::schema::Target;
-use super::selector::validate_selector;
 use crate::error::{Error, Result};
 
 pub const CROWD_RUNTIME: &str = include_str!("../crowd_data.js");
@@ -102,9 +101,8 @@ pub fn validate_sponsor_block(
 
 pub fn validate_dislike_count(id: &str, video_id: &VideoId, target: &Target) -> Result<()> {
     validate_video_id(id, video_id)?;
-    validate_selector(&target.css)
+    super::schema::validate_css_target(target)
 }
-
 pub fn sponsor_block_page(
     id: &str,
     video_id: &VideoId,

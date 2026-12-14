@@ -1,0 +1,146 @@
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { describe, expect, it } from "vitest";
+
+const runtime = readFileSync(
+  new URL("../../src-tauri/src/target_runtime.js", import.meta.url),
+  "utf8",
+);
+const fixture = readFileSync(
+  new URL("../../recipes/fixtures/targets/semantic-targets.html", import.meta.url),
+  "utf8",
+);
+const hide = { display: "none" };
+
+type TargetRule = {
+  target: Record<string, unknown>;
+  declarations: Record<string, string>;
+};
+
+function setup(markup: string, rules: TargetRule[]) {
+  const dom = new JSDOM(markup, {
+    pretendToBeVisual: true,
+    runScripts: "outside-only",
+    url: "https://example.test/page",
+  });
+  dom.window.eval(`${runtime}(${JSON.stringify(rules)})`);
+  const marked = (selector: string) =>
+    Array.from(dom.window.document.querySelectorAll(selector)).filter((element) =>
+      Array.from(element.attributes).some((attribute) =>
+        attribute.name.startsWith("data-om-target-"),
+      ),
+    );
+  return { dom, marked };
+}
+function waitForMarker(window: Window, selector: string) {
+  return new Promise<void>((resolve) => {
+    const observer = new window.MutationObserver(() => {
+      const element = window.document.querySelector(selector);
+      if (
+        element &&
+        Array.from(element.attributes).some((attribute) =>
+          attribute.name.startsWith("data-om-target-"),
+        )
+      ) {
+        observer.disconnect();
+        resolve();
+      }
+    });
+    observer.observe(window.document, { attributes: true, childList: true, subtree: true });
+  });
+}
+
+describe("bounded semantic target runtime", () => {
+  it("combines semantic predicates, descendant scope and OR alternatives", () => {
+    const rules: TargetRule[] = [
+      {
+        target: {
+          css: "a",
+          ariaLabel: { equals: "reels" },
+          role: "tab",
+          href: { contains: "/reels" },
+          text: { equals: "REELS" },
+        },
+        declarations: hide,
+      },
+      {
+        target: {
+          css: "article.card",
+          has: { css: "span.kind", text: { equals: "following" } },
+        },
+        declarations: hide,
+      },
+      {
+        target: {
+          css: "button",
+          anyOf: [
+            { css: "button", text: { equals: "reels" } },
+            { css: "button", text: { equals: "following" } },
+          ],
+        },
+        declarations: hide,
+      },
+      {
+        target: { css: "button", text: { contains: "related" }, closest: ".actions" },
+        declarations: { opacity: "0" },
+      },
+    ];
+    const { dom, marked } = setup(fixture, rules);
+    const document = dom.window.document;
+
+    expect(marked("a").map((element) => element.getAttribute("href"))).toEqual(["/reels"]);
+    expect(marked("article")).toHaveLength(1);
+    expect(marked("button")).toHaveLength(3);
+    expect(
+      document
+        .querySelector(".actions")
+        ?.getAttributeNames()
+        .some((name) => name.startsWith("data-om-target-")),
+    ).toBe(true);
+    expect(
+      document
+        .querySelector('a[href="/settings"]')
+        ?.getAttributeNames()
+        .some((name) => name.startsWith("data-om-target-")),
+    ).toBe(false);
+    dom.window.close();
+  });
+
+  it("matches added content and restores all effects when replaced", async () => {
+    const { dom, marked } = setup(
+      '<!doctype html><body><main><button aria-label="before"></button></main></body>',
+      [
+        { target: { css: "p", text: { contains: "new topic" } }, declarations: hide },
+        { target: { css: "button", ariaLabel: { equals: "after" } }, declarations: hide },
+      ],
+    );
+    const main = dom.window.document.querySelector("main")!;
+    const added = dom.window.document.createElement("p");
+    added.textContent = "A new topic";
+    const matchAdded = waitForMarker(dom.window, "p");
+    main.append(added);
+    await matchAdded;
+    const button = dom.window.document.querySelector("button")!;
+    const matchAttribute = waitForMarker(dom.window, "button");
+    button.setAttribute("aria-label", "after");
+    await matchAttribute;
+    expect(marked("button")).toHaveLength(1);
+    expect(marked("p")).toHaveLength(1);
+
+    dom.window.eval("window[Symbol.for('openmedia.targetRuntime')].stop()");
+    expect(marked("p")).toHaveLength(0);
+    expect(marked("button")).toHaveLength(0);
+    expect(dom.window.document.querySelector("[data-openmedia-target]")).toBeNull();
+    added.textContent = "New topic after disable";
+    expect(marked("p")).toHaveLength(0);
+    dom.window.close();
+  });
+  it("caps matched candidates per rule", () => {
+    const markup = `<!doctype html><body>${"<button>Match</button>".repeat(501)}</body>`;
+    const { dom, marked } = setup(markup, [
+      { target: { css: "button", text: { equals: "match" } }, declarations: hide },
+    ]);
+    expect(marked("button")).toHaveLength(500);
+    dom.window.close();
+  });
+});
