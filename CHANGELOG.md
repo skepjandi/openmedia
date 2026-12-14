@@ -6,6 +6,13 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### ci(tests): run frontend and workspace Rust tests on pull requests
+
+**Area:** `ci(tests)`
+
+**Change:** Pull requests now run Vitest, TypeScript checking and all workspace Rust tests. Linux Rust
+test dependencies and Rust/Yarn caches are explicit; tests use local fixtures and mocks only. Issue #567.
+
 ### fix(siteview): scope Android grants to approved resources
 
 **Area:** `fix(siteview)`
