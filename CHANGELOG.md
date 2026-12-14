@@ -7,6 +7,13 @@ All notable changes to OpenMedia are documented here.
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
 
+### test(runtime): verify the injected page scripts
+
+**Area:** `test(runtime)`
+
+**Change:** Deterministic jsdom tests now run the shipped `snapshot.js`, `accessibility/page.js`, `fill.js`, `find_in_page.js`, `tech_detect.js` and `page_scroll.js`: snapshot redaction and bounds, teardown, hostile and dynamic DOM, and the user-facing behavior of each. The development guide lists what the harness cannot exercise. Fixes `fill.js` filling the last text field when a page has several and no password field. Issue #572.
+
+
 ### test(security): exercise Android site-view IPC isolation
 
 **Area:** `test(security)`

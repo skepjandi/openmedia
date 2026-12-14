@@ -57,7 +57,7 @@
   );
   var user = null;
   for (var i = 0; i < candidates.length; i++) {
-    if (!field || candidates[i].compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING) {
+    if (field && candidates[i].compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING) {
       user = candidates[i];
     }
   }
