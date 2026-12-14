@@ -45,6 +45,7 @@ increase the delay after each explicit resume. These options default off, remain
 settings lock refuses to disable them; leaving and closing a page stay available. Issue #581.
 
 **PR:** #605
+<<<<<<< HEAD
 =======
 ### docs(runtime): decline universal annoyance detection
 
@@ -54,6 +55,15 @@ settings lock refuses to disable them; leaving and closing a page stay available
 
 
 >>>>>>> e60d6ee7 (docs(runtime): decline universal annoyance controls)
+=======
+### docs(recipes): record the class, attribute and scroll-unlock decision
+
+**Area:** `docs(recipes)`
+
+**Change:** Schema v1 remains on its existing reversible primitives. The recipe format and roadmap now record why generic class/attribute writes and scroll unlocks lack fixture-backed need and cannot guarantee safe teardown or shared-recipe safety. Issue #576.
+
+
+>>>>>>> 72bdf360 (docs(recipes): assess class and scroll rules)
 
 ### fix(siteview): scope Android grants to approved resources
 
