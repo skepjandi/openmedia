@@ -21,6 +21,8 @@ mod keyboard;
 mod library;
 mod link_clean;
 mod offline_reading;
+mod picker;
+mod picker_commands;
 mod profiles;
 mod reader_mode;
 mod recipe_library;
@@ -142,6 +144,7 @@ pub fn run() {
                 }
             });
             app.manage(ai::hub::Hubs::default());
+            app.manage(picker::Picker::default());
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
             app.manage(entitlement::Entitlement::from_build());
             collectors::commands::refresh_widgets(app.handle());
@@ -346,6 +349,14 @@ pub fn run() {
             commands::color_pick_read,
             commands::color_pick_accept,
             commands::color_pick_cancel,
+            picker_commands::picker_start,
+            picker_commands::picker_read,
+            picker_commands::picker_widen,
+            picker_commands::picker_narrow,
+            picker_commands::picker_preview,
+            picker_commands::picker_accept,
+            picker_commands::picker_undo,
+            picker_commands::picker_cancel,
             commands::set_tech_detector,
             commands::set_collectors_button,
             commands::set_bookmark_button,

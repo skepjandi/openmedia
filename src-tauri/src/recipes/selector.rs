@@ -35,6 +35,11 @@ pub(crate) fn targets_page_root(selector: &str) -> bool {
         .any(is_root_part)
 }
 
+/// Whether the selector is a comma list, which picks several things at once.
+pub(crate) fn is_selector_list(selector: &str) -> bool {
+    split_top_level(selector, |c| c == ',').len() > 1
+}
+
 fn is_root_part(part: &str) -> bool {
     let lowered = part.trim().to_ascii_lowercase().replace('\'', "\"");
     let stripped = strip_not_groups(&lowered);

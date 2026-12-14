@@ -293,6 +293,17 @@ export const MobileIcon = () => (
   </Icon>
 );
 
+/** A dashed box with a pointer: pick an element on the page. */
+export const PickElementIcon = () => (
+  <Icon>
+    <path
+      d="M4 9V6a2 2 0 012-2h3M15 4h3a2 2 0 012 2v3M4 15v3a2 2 0 002 2h3"
+      strokeDasharray="2 2.4"
+    />
+    <path d="M11 11l8 3-3.4 1.6L14 19z" />
+  </Icon>
+);
+
 export const TrashIcon = () => (
   <Icon>
     <path d="M4 7h16" />

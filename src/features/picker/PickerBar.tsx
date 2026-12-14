@@ -1,0 +1,160 @@
+import { useEffect } from "react";
+import { selectPage, useApp } from "../../app/store";
+import { useBackHandler } from "../back/useBackHandler";
+import { useT } from "../../i18n/useT";
+import { elementPicker, type PickUnusable } from "../../shared/ipc";
+import { TintedGlass } from "../../shared/TintedGlass";
+import { usePicker } from "./pickerStore";
+
+/** How often the page is asked what the layer holds. */
+const POLL_MS = 400;
+
+const quiet = "rounded-full px-3 py-1.5 text-paper/70 active:bg-paper/[0.08] disabled:opacity-40";
+const strong =
+  "rounded-full px-3 py-1.5 font-medium text-accent active:bg-paper/[0.08] disabled:opacity-40";
+
+const UNUSABLE_KEYS = {
+  noStableSelector: "picker.noStable",
+  invalid: "picker.invalid",
+  tooBroad: "picker.tooBroad",
+  notOnPage: "picker.notOnPage",
+} as const satisfies Record<PickUnusable, string>;
+
+/**
+ * The element picker's controls, over the page. The page gets the tap layer; this bar shows the
+ * rule the tap would make, its match count and a preview before anything is saved.
+ */
+export function PickerBar() {
+  const reading = usePicker((s) => s.reading);
+  const added = usePicker((s) => s.added);
+  const previewing = usePicker((s) => s.previewing);
+  const busy = usePicker((s) => s.busy);
+  const apply = usePicker((s) => s.apply);
+  const widen = usePicker((s) => s.widen);
+  const narrow = usePicker((s) => s.narrow);
+  const togglePreview = usePicker((s) => s.togglePreview);
+  const accept = usePicker((s) => s.accept);
+  const undo = usePicker((s) => s.undo);
+  const end = usePicker((s) => s.end);
+  const pageKey = useApp((s) => {
+    const page = selectPage(s);
+    return page ? `${page.id}\n${page.url ?? ""}` : "";
+  });
+  const t = useT();
+  const picking = reading !== null;
+  const open = picking || added !== null;
+
+  useEffect(() => {
+    if (!picking) return;
+    let stopped = false;
+    let inFlight = false;
+    const timer = window.setInterval(() => {
+      if (inFlight) return;
+      inFlight = true;
+      elementPicker
+        .read()
+        .then((next) => !stopped && apply(next))
+        .catch(() => !stopped && apply({ status: "idle" }))
+        .finally(() => {
+          inFlight = false;
+        });
+    }, POLL_MS);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [picking, apply]);
+
+  // Another page or tab: the layer is gone and the choice means nothing.
+  useEffect(() => {
+    if (usePicker.getState().reading) usePicker.getState().end();
+  }, [pageKey]);
+  useBackHandler(open, end);
+
+  if (!open) return null;
+
+  const selected = reading?.status === "selected" ? reading : null;
+  const target = reading && reading.status !== "waiting" ? reading : null;
+  const what = target?.excerpt
+    ? t("picker.ruleExcerpt", { tag: target.tag, text: target.excerpt })
+    : t("picker.ruleBare", { tag: target?.tag ?? "" });
+
+  return (
+    <div
+      data-hit=""
+      role="status"
+      data-glass-host=""
+      className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex flex-col gap-2 rounded-2xl px-4 py-3 text-sm text-paper"
+    >
+      <TintedGlass />
+      {added && <p className="min-w-0 break-words">{t("picker.added", { name: added.label })}</p>}
+      {reading?.status === "waiting" && <p className="text-paper/70">{t("picker.hint")}</p>}
+      {selected && (
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="min-w-0 break-words font-medium">{what}</p>
+          <p className="text-xs text-paper/70">
+            {t("picker.matchCount", { count: selected.matches })}
+          </p>
+          <code className="min-w-0 break-all font-mono text-xs text-paper/60">
+            {selected.selector}
+          </code>
+          {selected.broad && <p className="text-xs text-warning">{t("picker.broad")}</p>}
+        </div>
+      )}
+      {reading?.status === "unusable" && (
+        <p className="text-paper/80">{t(UNUSABLE_KEYS[reading.reason])}</p>
+      )}
+      <div className="flex flex-wrap items-center justify-end gap-1">
+        {added ? (
+          <>
+            <button type="button" disabled={busy} onClick={() => void undo()} className={quiet}>
+              {t("picker.undo")}
+            </button>
+            <button type="button" onClick={end} className={strong}>
+              {t("common.done")}
+            </button>
+          </>
+        ) : (
+          <>
+            {target && (
+              <>
+                <button
+                  type="button"
+                  disabled={!target.canNarrow}
+                  onClick={() => void narrow()}
+                  className={quiet}
+                >
+                  {t("picker.narrower")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!target.canWiden}
+                  onClick={() => void widen()}
+                  className={quiet}
+                >
+                  {t("picker.wider")}
+                </button>
+              </>
+            )}
+            {selected && (
+              <button type="button" onClick={() => void togglePreview()} className={quiet}>
+                {t(previewing ? "picker.previewOff" : "picker.preview")}
+              </button>
+            )}
+            <button type="button" onClick={end} className={quiet}>
+              {t("common.cancel")}
+            </button>
+            <button
+              type="button"
+              disabled={!selected || busy}
+              onClick={() => void accept()}
+              className={strong}
+            >
+              {t("picker.add")}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
