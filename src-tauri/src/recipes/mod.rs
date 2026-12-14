@@ -435,6 +435,31 @@ mod tests {
         );
     }
 
+    #[test]
+    fn selector_eval_fixtures_check_positive_negative_and_dom_variants() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../recipes/fixtures/selector-eval");
+        let stable = Selector::parse("[data-testid=\"recommended-card\"]").unwrap();
+        let unrelated = Selector::parse("[data-testid=\"news-card\"]").unwrap();
+        for (file, expected_stable, expected_unrelated) in [
+            ("baseline.html", 1, 0),
+            ("redesigned.html", 1, 0),
+            ("unrelated.html", 0, 1),
+        ] {
+            let html = fs::read_to_string(root.join(file)).unwrap();
+            let page = Html::parse_document(&html);
+            assert_eq!(
+                page.select(&stable).count(),
+                expected_stable,
+                "{file}: stable selector"
+            );
+            assert_eq!(
+                page.select(&unrelated).count(),
+                expected_unrelated,
+                "{file}: negative control"
+            );
+        }
+    }
+
     const TOGGLED: &str = r#"{"schema":1,"id":"t.default","name":"T","version":"1.0.0","origin":"user","tags":["desktop"],"match":["https://t.example/*"],
       "options":[
         {"id":"nag","label":"Nag","description":"d","group":"annoyance","default":true},
