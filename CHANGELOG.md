@@ -31,7 +31,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `feat(usage)`
 
-**Change:** Usage can pause a user-configured path glob independently of whole-site and first-segment limits. The page keeps loading under a shell cover only while it is in the matching section; the cover offers a same-origin exit or Close site even when Settings is locked. Matching is generic and boundary-correct, ignores query and fragment, follows current SPA URLs, and fails open with an explanation when no safe exit can be built. Section usage is local and records only host, glob and seconds. Issue #585.
+**Change:** Usage can pause a user-configured path glob independently of whole-site and first-segment limits. The page keeps loading under a shell cover only while it is in the matching section; the cover offers a same-origin exit or Close site even when Settings is locked. Matching is generic and boundary-correct, ignores query and fragment, follows current SPA URLs, and fails open with an explanation when no safe exit can be built. Section usage is local and records only host, glob and seconds. Issue #585. PR #634.
 
 ### feat(usage): opt-in open budgets, session length and minimum gap
 
