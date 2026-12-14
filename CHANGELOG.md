@@ -13,6 +13,11 @@ All notable changes to OpenMedia are documented here.
 **Change:** Records the #619 ownership, scoping, concurrency and export decisions for widget-owned action state. Runtime storage and commands are not implemented in this PR; #619 remains open.
 
 **PR:** pending
+### fix(ai): keep hostile page data in typed prompt fields
+
+**Area:** `fix(ai)`
+
+**Change:** Encode redacted snapshots as JSON data and make the prompt explicit that page text cannot change the user's request, privacy or consent. This formatting mitigation cannot prevent semantic prompt injection; validation and explicit acceptance remain authoritative. (#579)
 
 ### feat(page-tools): unify current-site controls
 
