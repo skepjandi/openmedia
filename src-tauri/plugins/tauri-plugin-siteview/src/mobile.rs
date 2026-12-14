@@ -127,6 +127,7 @@ fn dispatch_event<R: Runtime>(
             SITE_PERMISSION_EVENT,
             serde_json::json!({ "session": session, "site": site, "kind": kind, "allowed": allowed }),
         ),
+        SiteViewEvent::SitePermissionDecision { .. } => Ok(()),
         SiteViewEvent::DownloadRequested { session, url, page_url, page_title } => {
             if parse_session_id(&session).is_ok() {
                 app.emit(DOWNLOAD_REQUESTED_EVENT, serde_json::json!({

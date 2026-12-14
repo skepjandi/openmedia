@@ -360,6 +360,8 @@ class OpenArgs: Decodable {
   let documentStartScript: String?
   let adBlockScriptlet: String?
   let adBlockEnabled: Bool
+  /// Drop pop-ups and redirects that are not sign-ins.
+  let blockPopups: Bool
   let askBeforeHttp: Bool
   let contentRuleLists: [RuleListArgs]?
   /// False when `contentRuleLists` are the variants without element hiding; see `Session.elementHiding`.
@@ -995,7 +997,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     let args = try invoke.parseArgs(AllowHttpArgs.self)
     DispatchQueue.main.async {
       guard let session = self.sessions[args.session],
-        let url = webURL(args.url), url.scheme?.lowercased() == "http"
+        let url = self.webURL(args.url), url.scheme?.lowercased() == "http"
       else {
         invoke.reject("invalid HTTP approval")
         return
@@ -1604,7 +1606,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       initialURL: url,
       recipeScript: old.recipeScript,
       adBlockScriptlet: old.adBlockScriptlet,
-      adBlockEnabled: old.adBlockEnabled)
+      adBlockEnabled: old.adBlockEnabled,
+      askBeforeHttp: old.askBeforeHttp)
     session.ruleListIds = old.ruleListIds
     session.ruleLists = old.ruleLists
     session.profileId = profileId
