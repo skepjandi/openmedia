@@ -470,7 +470,7 @@ impl<R: Runtime> Siteview<R> {
         let mut known_sites = request
             .known_sites
             .iter()
-            .map(|site| check_site(site))
+            .map(|site| check_site(site).map(str::to_owned))
             .collect::<Result<std::collections::BTreeSet<_>>>()?;
         let sessions = self
             .sessions
