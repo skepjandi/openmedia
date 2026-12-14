@@ -193,6 +193,16 @@ A widget definition picks one of five native templates and binds it to collector
 
 Every widget has `id` (unique in the collector, ≤ 4 per collector), `name` (what the user sees in the picker), optional `description`. Which widget a home-screen widget shows is the **user's choice**: Android asks when the widget is placed; iOS offers the list when the widget is edited; the app's Widgets screen also sets a default and (Android) pins one. The assistant decides which widgets a collector offers and can edit them when the user asks.
 
+> **Status: Partial (#620).** `src-tauri/src/collectors/local_widgets.rs` validates the closed `countdown`, `counter` and `checklist` definition grammar, including plain-text bounds, unique item ids, item/counter caps and valid dates or date-times. The definitions are not yet stored, shown in the app, previewed, or rendered natively; this validator alone does not make local widgets available.
+
+| Local kind | Definition data | Bounds |
+|---|---|---|
+| `countdown` | `label`, ISO date or RFC 3339 date-time `target`, `showDays`, `showTime` | Display at least days or time |
+| `counter` | 1 to 3 named counters (`id`, `label`, `step`, optional `goal`) | `step` is 1–1,000,000 |
+| `checklist` | 1 to 8 `{ id, label }` items | Up to eight items |
+
+All definitions use `schema: 1`; unknown fields are refused. Local definitions remain a separate app-owned grammar and do not add a collector, source, network request, or site-specific behavior. Storage, the free/Pro count limit, editing UI, snapshot integration, native rendering, and preview parity remain Design until implemented.
+
 ### `schedule` and `retention`
 
 `schedule.everyMinutes` is the author's default; the user can pick another interval per collector (presets 15 m, 30 m, 1 h, 2 h, 3 h, 5 h, 6 h, 12 h, 24 h, 48 h, 7 d, or a custom number of minutes). The floor is 15 minutes, 60 for a collector whose `maxRequests` is above 3; the ceiling is 43 200. `retention.days` (90 to 3650, default 730) prunes history rows, events and metric points older than that, but always keeps the newest row of every tracked field. At most 50,000 items per collector (`maxItems`, set it in `source` if needed, default 20,000); more records than that fails the run.

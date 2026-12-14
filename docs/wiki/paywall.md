@@ -13,6 +13,8 @@ OpenMedia has no accounts. Its one server (the share Worker, see [Recipe Library
 
 **Where the paywall says it.** `PaywallSheet` lists the Pro features: the AI assistant, Collectors (your own with the assistant, 25 switched on at once, export and sinks) and Usage. Free library collectors are not on that list.
 
+Local-widget limits are not implemented or decided yet; the collector widget pricing above still describes only library collector widgets. #620 owns the local-widget free/Pro limit decision.
+
 **Where the new gates are enforced.** The onboarding slot count: in Rust only. Sharing a recipe stays free. Collector gates (`FREE_ACTIVE_CAP`, export, sinks, local collectors) are enforced in `src-tauri/src/collectors/`; see [Collectors](./collectors.md).
 
 **Windows and Linux.** There is no store there, so Pro is bypassed locally (above). The client-side gates are open there.

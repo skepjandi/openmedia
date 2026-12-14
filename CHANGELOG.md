@@ -18,6 +18,13 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(ai)`
 
 **Change:** Encode redacted snapshots as JSON data and make the prompt explicit that page text cannot change the user's request, privacy or consent. This formatting mitigation cannot prevent semantic prompt injection; validation and explicit acceptance remain authoritative. (#579)
+### feat(widgets): validate local widget definitions
+
+**Area:** `feat(widgets)`
+
+**Change:** Adds a Rust validator and tests for bounded local countdown, counter and checklist definitions. Storage, authoring, preview and native rendering remain unimplemented; issue #620 stays open.
+
+**PR:** [#636](https://github.com/skepjandi/openmedia/pull/636)
 
 ### feat(reader): save articles for offline reading
 

@@ -14,6 +14,7 @@ pub mod dashboard;
 pub mod engine;
 mod export;
 mod fetch;
+pub mod local_widgets;
 mod fmt;
 pub mod locate;
 pub mod preview;
