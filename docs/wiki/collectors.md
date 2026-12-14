@@ -314,9 +314,25 @@ The My collectors page lists only collectors that were added: *Add* in the libra
 - **Export** (`collector_export`): `items` (current values) or `history` (every change row) as CSV or JSON; sensitive fields only when the user ticks them; formula-leading cells are neutralised in CSV.
 - **Sinks**: HTTPS POST, PostgreSQL, MySQL. Credentials only in the OS secure store. Each stored change row and each new item is queued and delivered as `(collector_id, entity_key, field, at, num, text)`; for a database the table must already exist with those columns. Delivery retries with backoff and drops the oldest rows after 10,000 queued, recording the count. Database sinks are desktop-only (TLS required); mobile supports HTTPS POST.
 
+
+## Local alerts
+
+An alert is a profile-local rule saved in `alert_rules` in `collectors.db`. The user chooses one
+non-sensitive numeric field, a comparison (`below`, `atOrBelow`, `above` or `atOrAbove`), a finite
+threshold and a repeat interval from 15 minutes to 30 days. The rule is off until the user explicitly
+enables and saves it. Each successful run checks current values across non-gone items; missing or
+non-numeric values do not match. A match notifies once, suppresses repeats until the interval elapses,
+and rearms after the condition clears. A notification contains only a generic message, never the
+collector name, record key, field label or value.
+
+Alerts are evaluated only after a collector run while OpenMedia is running. They are not background
+or push notifications. Showing a notification also requires a live site-view session and a platform
+with a native notification implementation (iOS, Android or macOS); Windows and Linux currently
+return unsupported. System permission and notification settings may delay or suppress delivery.
+Readings and alert rules remain in the profile database and are never sent to a service.
 ## Shell contract
 
-All commands are shell-only (no capability gives a site view any of them). Types are in `src/features/collectors/types.ts` and mirror the Rust DTOs in `src-tauri/src/collectors/`. Events: `collectors:changed` (`string[]` of ids), `collectors:progress`.
+All commands are shell-only (no capability gives a site view any of them). Types are in `src/features/collectors/types.ts` and mirror the Rust DTOs in `src-tauri/src/collectors/`. Events: `collectors:changed` (`string[]` of ids), `collectors:progress`, and `collectors:alert` (collector id only; the shell turns it into a generic local notification).
 
 ```ts
 type Origin = "official" | "community" | "local";
@@ -343,6 +359,7 @@ interface Delta { text: string; tone: "good" | "bad" | "neutral" }
 | `collector_add(id)` | puts a library collector on the My collectors page, switched off (`state.added`); your own collectors are always on it |
 | `collector_set_enabled(id, enabled)` | enforces the active cap and Pro rule; enabling also adds the collector and schedules a first run now |
 | `collector_set_interval(id, minutes)` | floors enforced |
+| `collector_alert_rule(id)`, `collector_set_alert_rule(id, rule)` | reads or saves the profile-local rule; Rust rejects missing, non-numeric and sensitive fields |
 | `collector_run(id)` | runs now; rejects with the failure reason |
 | `collectors_tick()` | `string[]` ids that ran |
 | `collector_resume(id)`, `collector_clear_data(id)` | resume a paused collector; delete data |

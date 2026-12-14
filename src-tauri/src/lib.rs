@@ -252,6 +252,8 @@ pub fn run() {
             commands::set_site_option,
             collectors::commands::collectors_list,
             collectors::commands::collector_get,
+            collectors::commands::collector_alert_rule,
+            collectors::commands::collector_set_alert_rule,
             collectors::commands::collector_set_enabled,
             collectors::commands::collector_set_interval,
             collectors::commands::collector_run,

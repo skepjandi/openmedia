@@ -6,6 +6,7 @@
 //! back-fill. The floors (minimum interval, active cap, pause after repeated failures, request
 //! delay) live here and in the schema, not in a collector.
 
+pub mod alerts;
 pub mod ask;
 pub mod block;
 pub mod bundled;
@@ -80,6 +81,8 @@ pub trait Runtime: Sync {
     }
     /// Reports a crawl's progress; the shell draws a bar.
     fn progress(&self, _collector_id: &str, _progress: engine::Progress) {}
+    /// Emits a collector alert without including the matching field or value.
+    fn alert(&self, _collector_id: &str) {}
     async fn sink_secret(&self, _id: uuid::Uuid) -> Result<zeroize::Zeroizing<String>> {
         Err(Error::Collector("sink credentials are unavailable".into()))
     }
@@ -518,6 +521,17 @@ impl Collectors {
         }
         self.store().set_interval(id, Some(minutes), at)
     }
+    pub fn alert_rule(&self, id: &str, pro: bool) -> Result<Option<alerts::AlertRule>> {
+        self.require_available(id, pro)?;
+        Ok(self.store().alert_rule(id)?.map(|(rule, _, _)| rule))
+    }
+
+    pub fn set_alert_rule(&self, id: &str, rule: &alerts::AlertRule, pro: bool) -> Result<()> {
+        let entry = self.require_available(id, pro)?;
+        rule.validate(&entry.collector.record.fields)
+            .map_err(|reason| Error::Collector(reason.into()))?;
+        self.store().save_alert_rule(id, rule)
+    }
 
     pub fn resume(&self, id: &str, pro: bool, at: i64) -> Result<()> {
         self.require_available(id, pro)?;
@@ -730,6 +744,9 @@ impl Collectors {
                 retention_days: collector.retention.days,
             },
         )?;
+        if store.evaluate_alert(id, finished)? {
+            runtime.alert(id);
+        }
         Ok(RunReport {
             status,
             requests: crawl.requests,

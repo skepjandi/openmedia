@@ -18,7 +18,7 @@ use crate::error::{Error, Result};
 
 /// After this many failed runs in a row a collector pauses until the user resumes it.
 pub const MAX_FAILURES: u32 = 3;
-pub const SCHEMA_VERSION: i64 = 11;
+pub const SCHEMA_VERSION: i64 = 12;
 /// The first version with the tables the collectors use now; older files are rebuilt.
 const REBUILD_BELOW: i64 = 10;
 pub const OUTBOX_CAP: i64 = 10_000;
@@ -274,6 +274,12 @@ CREATE TABLE outbox (
     FOREIGN KEY(sink_id) REFERENCES sinks(id) ON DELETE CASCADE
 );
 CREATE INDEX outbox_by_sink ON outbox (sink_id, sequence);
+CREATE TABLE alert_rules (
+    collector TEXT PRIMARY KEY,
+    rule_json TEXT NOT NULL,
+    was_active INTEGER NOT NULL DEFAULT 0,
+    last_notified INTEGER
+);
 ";
 
 const LEGACY_TABLES: [&str; 6] = ["samples", "local", "dashboards", "state", "sinks", "outbox"];
@@ -299,11 +305,29 @@ impl Store {
                 u32::try_from(version).unwrap_or(u32::MAX),
             ));
         }
-        if version == REBUILD_BELOW {
+        if version == 10 {
             connection
                 .execute_batch(&format!(
                     "ALTER TABLE state ADD COLUMN added INTEGER NOT NULL DEFAULT 0;
                      UPDATE state SET added = 1 WHERE enabled = 1 OR last_run IS NOT NULL;
+                     CREATE TABLE alert_rules (
+                         collector TEXT PRIMARY KEY,
+                         rule_json TEXT NOT NULL,
+                         was_active INTEGER NOT NULL DEFAULT 0,
+                         last_notified INTEGER
+                     );
+                     PRAGMA user_version = {SCHEMA_VERSION};"
+                ))
+                .map_err(sql)?;
+        } else if version == 11 {
+            connection
+                .execute_batch(&format!(
+                    "CREATE TABLE alert_rules (
+                         collector TEXT PRIMARY KEY,
+                         rule_json TEXT NOT NULL,
+                         was_active INTEGER NOT NULL DEFAULT 0,
+                         last_notified INTEGER
+                     );
                      PRAGMA user_version = {SCHEMA_VERSION};"
                 ))
                 .map_err(sql)?;
@@ -550,6 +574,9 @@ impl Store {
                 .collect::<std::result::Result<_, _>>()
                 .map_err(sql)?
         };
+        transaction
+            .execute("DELETE FROM alert_rules WHERE collector = ?1", [id])
+            .map_err(sql)?;
         for table in ["items", "obs", "events", "metrics", "runs", "watch"] {
             transaction
                 .execute(&format!("DELETE FROM {table} WHERE collector = ?1"), [id])
@@ -1364,6 +1391,160 @@ pub(super) fn item_count_on(connection: &Connection, id: &str) -> Result<u32> {
         )
         .map_err(sql)
 }
+impl Store {
+    pub fn alert_rule(
+        &self,
+        id: &str,
+    ) -> Result<Option<(super::alerts::AlertRule, bool, Option<i64>)>> {
+        self.conn()
+            .query_row(
+                "SELECT rule_json, was_active, last_notified FROM alert_rules WHERE collector = ?1",
+                [id],
+                |row| {
+                    let json: String = row.get(0)?;
+                    let active: bool = row.get(1)?;
+                    let last_notified: Option<i64> = row.get(2)?;
+                    let rule = serde_json::from_str(&json).map_err(|error| {
+                        rusqlite::Error::FromSqlConversionFailure(
+                            0,
+                            rusqlite::types::Type::Text,
+                            Box::new(error),
+                        )
+                    })?;
+                    Ok((rule, active, last_notified))
+                },
+            )
+            .optional()
+            .map_err(sql)
+    }
+
+    pub fn save_alert_rule(&self, id: &str, rule: &super::alerts::AlertRule) -> Result<()> {
+        let json = serde_json::to_string(rule)
+            .map_err(|error| Error::Collector(format!("alert rule could not be saved: {error}")))?;
+        self.conn()
+            .execute(
+                "INSERT INTO alert_rules (collector, rule_json) VALUES (?1, ?2)
+                 ON CONFLICT(collector) DO UPDATE SET rule_json = ?2, was_active = 0, last_notified = NULL",
+                params![id, json],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+
+    pub fn evaluate_alert(&self, id: &str, now: i64) -> Result<bool> {
+        let Some((rule, was_active, last_notified)) = self.alert_rule(id)? else {
+            return Ok(false);
+        };
+        let matched = if rule.enabled {
+            let connection = self.conn();
+            let mut statement = connection
+                .prepare("SELECT latest FROM items WHERE collector = ?1 AND gone = 0")
+                .map_err(sql)?;
+            let latest = statement
+                .query_map([id], |row| row.get::<_, String>(0))
+                .map_err(sql)?
+                .collect::<std::result::Result<Vec<_>, _>>()
+                .map_err(sql)?;
+            let values = latest
+                .iter()
+                .filter_map(|json| serde_json::from_str::<Json>(json).ok())
+                .filter_map(|record| record.get(&rule.field).and_then(Json::as_f64))
+                .collect::<Vec<_>>();
+            rule.matches(&values)
+        } else {
+            false
+        };
+        let notify = super::alerts::should_notify(
+            matched,
+            was_active,
+            last_notified,
+            now,
+            rule.frequency_minutes,
+        );
+        self.conn()
+            .execute(
+                "UPDATE alert_rules SET was_active = ?2, last_notified = CASE WHEN ?3 THEN ?4 ELSE last_notified END WHERE collector = ?1",
+                params![id, matched, notify, now],
+            )
+            .map_err(sql)?;
+        Ok(notify)
+    }
+}
+
+#[cfg(test)]
+mod alert_tests {
+    use super::*;
+    use crate::collectors::alerts::{AlertRule, Comparison};
+
+    #[test]
+    fn persisted_alert_suppresses_repeats_and_rearms_after_clear() {
+        let store = Store::with(Connection::open_in_memory().expect("in-memory database"))
+            .expect("store schema");
+        store
+            .save_alert_rule(
+                "test.collector",
+                &AlertRule {
+                    field: "price".into(),
+                    comparison: Comparison::Below,
+                    threshold: 10.0,
+                    frequency_minutes: 15,
+                    enabled: true,
+                },
+            )
+            .expect("save alert rule");
+        let insert = |latest: &str| {
+            store
+                .conn()
+                .execute(
+                    "INSERT INTO items (collector, key, first_seen, last_seen, seen_run, latest)
+                     VALUES ('test.collector', 'item', 0, 0, 0, ?1)
+                     ON CONFLICT(collector, key) DO UPDATE SET latest = ?1, gone = 0",
+                    [latest],
+                )
+                .expect("set current item");
+        };
+
+        insert(r#"{"price":9.5}"#);
+        assert!(
+            store
+                .evaluate_alert("test.collector", 1_000)
+                .expect("evaluate")
+        );
+        assert!(
+            !store
+                .evaluate_alert("test.collector", 1_001)
+                .expect("suppress repeat")
+        );
+        insert(r#"{"price":12}"#);
+        assert!(
+            !store
+                .evaluate_alert("test.collector", 1_002)
+                .expect("clear condition")
+        );
+        insert(r#"{"price":9}"#);
+        assert!(
+            store
+                .evaluate_alert("test.collector", 1_003)
+                .expect("rearm condition")
+        );
+        assert!(
+            !store
+                .evaluate_alert("test.collector", 1_004)
+                .expect("suppress repeat")
+        );
+        assert!(
+            store
+                .evaluate_alert("test.collector", 1_903)
+                .expect("frequency elapsed")
+        );
+        insert(r#"{"other":9}"#);
+        assert!(
+            !store
+                .evaluate_alert("test.collector", 1_904)
+                .expect("missing value clears")
+        );
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -1378,6 +1559,6 @@ mod tests {
             ("local.new".into(), "{}".into()),
         ]);
         assert!(result.is_err());
-        assert_eq!(store.defs().unwrap(), vec!["{}"]);
+        assert_eq!(store.defs().unwrap(), vec!["{}"])
     }
 }

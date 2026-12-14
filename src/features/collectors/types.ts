@@ -1,3 +1,11 @@
+export type AlertComparison = "below" | "atOrBelow" | "above" | "atOrAbove";
+export interface CollectorAlertRule {
+  field: string;
+  comparison: AlertComparison;
+  threshold: number;
+  frequencyMinutes: number;
+  enabled: boolean;
+}
 export type Origin = "official" | "community" | "local";
 export type Delta = { text: string; tone: "good" | "bad" | "neutral" };
 export interface CollectorItem {
