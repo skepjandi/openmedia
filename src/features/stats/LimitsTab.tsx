@@ -265,13 +265,14 @@ function AddSite({ suggestions, onAdd }: AddSiteProps) {
   );
 }
 
-/** Turns every pause screen on or off; each site keeps its own delay. */
+/** Global pause behavior; each site keeps its own delay. */
 function PauseSwitch() {
   const t = useT();
-  const enabled = useUsageControl((s) => s.limits.pauseEnabled);
+  const limits = useUsageControl((s) => s.limits);
   const phase = useUsageLock((s) => s.status.phase);
   const reportError = useApp((s) => s.reportError);
-  const anyPause = useUsageControl((s) => Object.keys(s.limits.pauses).length > 0);
+  const enabled = limits.pauseEnabled;
+  const anyPause = Object.keys(limits.pauses).length > 0;
   const toggle = (next: boolean) => {
     if (refusesRelaxing(phase) && enabled && !next) {
       reportError(t("usage.lock.refused"));
@@ -281,6 +282,15 @@ function PauseSwitch() {
       .setPauseEnabled(next)
       .catch((error: unknown) => reportError(describeError(error, t)));
   };
+  const toggleOption = (key: keyof typeof limits.pauseOptions, next: boolean) => {
+    if (refusesRelaxing(phase) && limits.pauseOptions[key] && !next) {
+      reportError(t("usage.lock.refused"));
+      return;
+    }
+    usageLimits
+      .setPauseOptions({ ...limits.pauseOptions, [key]: next })
+      .catch((error: unknown) => reportError(describeError(error, t)));
+  };
   return (
     <Group>
       <Switch
@@ -288,6 +298,21 @@ function PauseSwitch() {
         description={anyPause ? t("usage.pauseAllHint") : t("usage.pauseAllEmptyHint")}
         checked={enabled}
         onChange={toggle}
+      />
+      <Switch
+        label={t("usage.pauseIntentions")}
+        checked={limits.pauseOptions.intentions}
+        onChange={(next) => toggleOption("intentions", next)}
+      />
+      <Switch
+        label={t("usage.pauseRepause")}
+        checked={limits.pauseOptions.repause}
+        onChange={(next) => toggleOption("repause", next)}
+      />
+      <Switch
+        label={t("usage.pauseEscalation")}
+        checked={limits.pauseOptions.escalatingDelay}
+        onChange={(next) => toggleOption("escalatingDelay", next)}
       />
     </Group>
   );

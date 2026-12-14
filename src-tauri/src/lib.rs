@@ -172,6 +172,7 @@ pub fn run() {
             usage_commands::set_usage_schedule,
             usage_commands::set_usage_pause,
             usage_commands::set_usage_pause_enabled,
+            usage_commands::set_usage_pause_options,
             usage_commands::get_usage_lock,
             usage_commands::enable_usage_lock,
             usage_commands::request_usage_unlock,

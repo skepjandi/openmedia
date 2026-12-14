@@ -283,6 +283,9 @@ export const es: Messages = {
     "Desactiva o activa todas las pantallas de pausa. Cada sitio conserva su propia espera.",
   "usage.pauseAllEmptyHint":
     "Ningún sitio tiene aún una pantalla de pausa. Abre un sitio de abajo para añadir una.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pausa antes de abrir {name}",
   "pause.title": "Tómate un momento",
   "pause.breathe": "Inspira, espira. {name} está esperando.",

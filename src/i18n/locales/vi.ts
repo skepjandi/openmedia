@@ -266,6 +266,9 @@ export const vi: Messages = {
   "usage.pauseAllHint": "Bật hoặc tắt mọi màn hình tạm dừng. Mỗi trang giữ độ trễ riêng.",
   "usage.pauseAllEmptyHint":
     "Chưa có trang nào có màn hình tạm dừng. Hãy mở một trang bên dưới để thêm.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Tạm dừng trước khi mở {name}",
   "pause.title": "Dừng lại một chút",
   "pause.breathe": "Hít vào, thở ra. {name} đang chờ bạn.",

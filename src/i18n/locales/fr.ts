@@ -286,6 +286,9 @@ export const fr: Messages = {
     "Désactivez ou activez tous les écrans de pause. Chaque site garde son propre délai.",
   "usage.pauseAllEmptyHint":
     "Aucun site n’a encore d’écran de pause. Ouvrez un site ci-dessous pour en ajouter un.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pause avant d’ouvrir {name}",
   "pause.title": "Prenez un instant",
   "pause.breathe": "Inspirez, expirez. {name} attend.",

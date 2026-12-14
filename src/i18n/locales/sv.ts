@@ -280,6 +280,9 @@ export const sv: Messages = {
     "Stäng av eller slå på alla pausskärmar. Varje webbplats behåller sin egen fördröjning.",
   "usage.pauseAllEmptyHint":
     "Ingen webbplats har någon pausskärm än. Öppna en webbplats nedan för att lägga till en.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Paus innan {name} öppnas",
   "pause.title": "Ta en stund",
   "pause.breathe": "Andas in, andas ut. {name} väntar.",

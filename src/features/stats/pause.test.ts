@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { AWAY_MS, needsPause, pauseDelayFor, pauseDone } from "./pause";
+import {
+  AWAY_MS,
+  escalatedPauseDelay,
+  needsPause,
+  pauseCanContinue,
+  pauseDelayFor,
+  pauseDone,
+} from "./pause";
 import { NO_LIMITS } from "./policy";
 
 describe("when the pause screen shows", () => {
@@ -33,5 +40,29 @@ describe("which delay applies", () => {
   it("enables Continue exactly when the delay has passed", () => {
     expect(pauseDone(10, 9.9)).toBe(false);
     expect(pauseDone(10, 10)).toBe(true);
+  });
+
+  it("requires an intention only when intention-setting is enabled", () => {
+    expect(pauseCanContinue(10, 10, "", false)).toBe(true);
+    expect(pauseCanContinue(10, 10, "  ", true)).toBe(false);
+    expect(pauseCanContinue(10, 10, "check the recipe", true)).toBe(true);
+    expect(pauseCanContinue(10, 9, "check the recipe", true)).toBe(false);
+  });
+
+  it("doubles the wait after each resume, up to two minutes", () => {
+    expect(escalatedPauseDelay(10, 0)).toBe(10);
+    expect(escalatedPauseDelay(10, 1)).toBe(20);
+    expect(escalatedPauseDelay(10, 4)).toBe(120);
+    expect(escalatedPauseDelay(10, 10)).toBe(120);
+  });
+});
+
+describe("pause options", () => {
+  it("keeps optional behavior off for existing users", () => {
+    expect(NO_LIMITS.pauseOptions).toEqual({
+      intentions: false,
+      repause: false,
+      escalatingDelay: false,
+    });
   });
 });

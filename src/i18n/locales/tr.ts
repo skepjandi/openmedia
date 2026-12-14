@@ -281,6 +281,9 @@ export const tr: Messages = {
     "Tüm duraklatma ekranlarını açın veya kapatın. Her site kendi gecikmesini korur.",
   "usage.pauseAllEmptyHint":
     "Henüz hiçbir sitede duraklatma ekranı yok. Eklemek için aşağıdan bir site açın.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "{name} açılmadan önce duraklat",
   "pause.title": "Bir an durun",
   "pause.breathe": "Nefes alın, nefes verin. {name} bekliyor.",

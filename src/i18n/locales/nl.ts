@@ -280,6 +280,9 @@ export const nl: Messages = {
   "usage.pauseAllHint": "Zet alle pauzeschermen uit of aan. Elke site houdt zijn eigen wachttijd.",
   "usage.pauseAllEmptyHint":
     "Nog geen enkele site heeft een pauzescherm. Open hieronder een site om er een toe te voegen.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pauze voordat {name} opent",
   "pause.title": "Neem even de tijd",
   "pause.breathe": "Adem in, adem uit. {name} wacht op je.",

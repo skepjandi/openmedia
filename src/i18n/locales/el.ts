@@ -286,6 +286,9 @@ export const el: Messages = {
     "Απενεργοποιήστε ή ενεργοποιήστε όλες τις οθόνες παύσης. Κάθε ιστότοπος κρατά τη δική του καθυστέρηση.",
   "usage.pauseAllEmptyHint":
     "Κανένας ιστότοπος δεν έχει ακόμη οθόνη παύσης. Ανοίξτε έναν ιστότοπο παρακάτω για να προσθέσετε.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Παύση πριν από το άνοιγμα του {name}",
   "pause.title": "Πάρτε μια στιγμή",
   "pause.breathe": "Εισπνοή, εκπνοή. Ο ιστότοπος {name} περιμένει.",

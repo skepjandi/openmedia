@@ -23,6 +23,16 @@ test dependencies and Rust/Yarn caches are explicit; tests use local fixtures an
 
 **Change:** Reduced-motion preferences now affect injected page styles as well as the shell; forced-colour shell tokens and focus outlines use system colors where supported. The wiki records platform limitations. (#573)
 
+### feat(usage): configure pause-screen behavior
+
+**Area:** `feat(usage)`
+
+**Change:** Pause screens can ask for an intention, offer an in-page pause-again control, and
+increase the delay after each explicit resume. These options default off, remain local, and the
+settings lock refuses to disable them; leaving and closing a page stay available. Issue #581.
+
+**PR:** #605
+
 ### fix(siteview): scope Android grants to approved resources
 
 **Area:** `fix(siteview)`

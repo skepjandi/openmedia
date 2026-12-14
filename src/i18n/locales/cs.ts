@@ -281,6 +281,9 @@ export const cs: Messages = {
     "Vypněte nebo zapněte všechny pauzové obrazovky. Každý web si ponechá vlastní prodlevu.",
   "usage.pauseAllEmptyHint":
     "Žádný web zatím nemá pauzovou obrazovku. Otevřete web níže a přidejte ji.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pauza před otevřením webu {name}",
   "pause.title": "Na chvíli se zastavte",
   "pause.breathe": "Nádech, výdech. {name} čeká.",

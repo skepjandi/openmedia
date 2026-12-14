@@ -281,6 +281,9 @@ export const ta: Messages = {
     "எல்லா இடைநிறுத்தத் திரைகளையும் அணை அல்லது இயக்கு. ஒவ்வொரு தளமும் தனது தாமதத்தை வைத்திருக்கும்.",
   "usage.pauseAllEmptyHint":
     "எந்தத் தளத்திற்கும் இன்னும் இடைநிறுத்தத் திரை இல்லை. ஒன்றைச் சேர்க்க கீழே ஒரு தளத்தைத் திறக்கவும்.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "{name} திறப்பதற்கு முன் இடைநிறுத்தம்",
   "pause.title": "ஒரு கணம் நிதானியுங்கள்",
   "pause.breathe": "மூச்சை உள்ளிழுங்கள், வெளிவிடுங்கள். {name} காத்திருக்கிறது.",

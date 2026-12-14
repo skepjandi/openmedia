@@ -268,6 +268,9 @@ export const de: Messages = {
     "Schalte alle Pausenbildschirme aus oder ein. Jede Website behält ihre eigene Verzögerung.",
   "usage.pauseAllEmptyHint":
     "Noch keine Website hat einen Pausenbildschirm. Öffne unten eine Website, um einen hinzuzufügen.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pause vor dem Öffnen von {name}",
   "pause.title": "Nimm dir einen Moment",
   "pause.breathe": "Einatmen, ausatmen. {name} wartet.",

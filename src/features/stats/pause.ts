@@ -26,6 +26,20 @@ export function pauseDelayFor(limits: UsageLimits, host: string): number | null 
 export const pauseDone = (delaySeconds: number, shownSeconds: number): boolean =>
   shownSeconds >= delaySeconds;
 
+/** Escalation doubles per explicit resume, bounded by the pause timer's maximum. */
+export function escalatedPauseDelay(delaySeconds: number, resumes: number): number {
+  return Math.min(120, delaySeconds * 2 ** Math.min(resumes, 7));
+}
+
+export function pauseCanContinue(
+  delaySeconds: number,
+  shownSeconds: number,
+  intention: string,
+  askIntention: boolean,
+): boolean {
+  return pauseDone(delaySeconds, shownSeconds) && (!askIntention || intention.trim().length > 0);
+}
+
 interface PauseCover {
   /** The session whose pause screen is up, if any. Time on it is not counted as use. */
   sessionId: string | null;

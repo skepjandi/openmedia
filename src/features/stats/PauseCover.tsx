@@ -3,7 +3,14 @@ import { selectPage, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { primaryButton, quietButton } from "../settings/ui";
 import { closesSite } from "./policy";
-import { needsPause, pauseDelayFor, pauseDone, usePauseCover } from "./pause";
+import {
+  escalatedPauseDelay,
+  needsPause,
+  pauseCanContinue,
+  pauseDelayFor,
+  pauseDone,
+  usePauseCover,
+} from "./pause";
 import { nameForHost, SiteBadge, useFavorites } from "./SiteBadge";
 import { useLimitBlock } from "./UsageGuard";
 
@@ -23,16 +30,18 @@ function useVisible(): boolean {
 interface PauseScreenProps {
   host: string;
   delaySeconds: number;
+  askIntention: boolean;
   onContinue: () => void;
   onClose: () => void;
 }
 
 /** A breathing circle and a countdown. Close is always there; Continue unlocks after the delay. */
-function PauseScreen({ host, delaySeconds, onContinue, onClose }: PauseScreenProps) {
+function PauseScreen({ host, delaySeconds, askIntention, onContinue, onClose }: PauseScreenProps) {
   const t = useT();
   const favorites = useFavorites();
   const name = nameForHost(host, favorites);
   const [shown, setShown] = useState(0);
+  const [intention, setIntention] = useState("");
   useEffect(() => {
     const startedAt = Date.now();
     const timer = window.setInterval(() => setShown((Date.now() - startedAt) / 1000), TICK_MS);
@@ -40,6 +49,7 @@ function PauseScreen({ host, delaySeconds, onContinue, onClose }: PauseScreenPro
   }, []);
   const done = pauseDone(delaySeconds, shown);
   const left = Math.max(0, Math.ceil(delaySeconds - shown));
+  const canContinue = pauseCanContinue(delaySeconds, shown, intention, askIntention);
   return (
     <div
       data-hit=""
@@ -61,10 +71,19 @@ function PauseScreen({ host, delaySeconds, onContinue, onClose }: PauseScreenPro
         <p role="status" className="mt-2 text-sm leading-relaxed text-paper/70">
           {done ? t("pause.ready", { name }) : t("pause.breathe", { name })}
         </p>
+        {askIntention && (
+          <input
+            aria-label={t("usage.pauseIntentions")}
+            placeholder={t("usage.pauseIntentions")}
+            className="mt-4 w-full rounded-xl border border-hair bg-paper/[0.04] px-3 py-2 text-start"
+            value={intention}
+            onChange={(event) => setIntention(event.target.value)}
+          />
+        )}
         <div className="mt-5 flex flex-col gap-2">
           <button
             type="button"
-            disabled={!done}
+            disabled={!canContinue}
             onClick={onContinue}
             className={`${primaryButton} py-3 disabled:opacity-40`}
           >
@@ -86,6 +105,7 @@ function PauseScreen({ host, delaySeconds, onContinue, onClose }: PauseScreenPro
  * usable, and Close is always one tap away.
  */
 export function PauseCover() {
+  const t = useT();
   const { control, isPro, host, lock } = useLimitBlock();
   const page = useApp(selectPage);
   const sheet = useApp((state) => state.sheet);
@@ -94,7 +114,13 @@ export function PauseCover() {
   const visible = useVisible();
   const paused = usePauseCover((state) => state.sessionId);
   const lastInFront = useRef(new Map<string, number>());
-  const delay = host && isPro && control.ready ? pauseDelayFor(control.limits, host) : null;
+  const [resumes, setResumes] = useState<Record<string, number>>({});
+  const options = control.limits.pauseOptions;
+  const baseDelay = host && isPro && control.ready ? pauseDelayFor(control.limits, host) : null;
+  const delay =
+    baseDelay === null || !options.escalatingDelay || !page
+      ? baseDelay
+      : escalatedPauseDelay(baseDelay, resumes[page.id] ?? 0);
   const closed = closesSite(lock);
   const latest = useRef({ delay, closed });
   useEffect(() => {
@@ -123,18 +149,42 @@ export function PauseCover() {
   }, [front]);
 
   useEffect(() => {
-    if (paused !== null && delay === null) usePauseCover.setState({ sessionId: null });
-  }, [paused, delay]);
+    if (paused !== null && baseDelay === null) usePauseCover.setState({ sessionId: null });
+  }, [paused, baseDelay]);
 
-  if (!page || !host || delay === null || paused !== page.id || closed) return null;
+  if (!page || !host || delay === null || closed || front !== page.id) return null;
+  if (paused !== page.id) {
+    if (!options.repause) return null;
+    return (
+      <button
+        type="button"
+        data-hit=""
+        onClick={() => usePauseCover.setState({ sessionId: page.id })}
+        className="absolute bottom-4 end-4 z-10 rounded-full border border-hair bg-ink/85 px-4 py-2 text-sm text-paper shadow-lg"
+      >
+        {t("usage.pauseScreenTitle")}
+      </button>
+    );
+  }
   return (
     <PauseScreen
       key={page.id}
       host={host}
       delaySeconds={delay}
-      onContinue={() => usePauseCover.setState({ sessionId: null })}
+      askIntention={options.intentions}
+      onContinue={() => {
+        if (options.escalatingDelay)
+          setResumes((current) => ({ ...current, [page.id]: (current[page.id] ?? 0) + 1 }));
+        usePauseCover.setState({ sessionId: null });
+      }}
       onClose={() => {
         usePauseCover.setState({ sessionId: null });
+        setResumes((current) =>
+          Object.fromEntries(
+            Object.entries(current).filter(([sessionId]) => sessionId !== page.id),
+          ),
+        );
+        lastInFront.current.delete(page.id);
         closeSession(page.id);
       }}
     />

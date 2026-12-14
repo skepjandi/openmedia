@@ -283,6 +283,9 @@ export const pt: Messages = {
     "Desative ou ative todas as telas de pausa. Cada site mantém o próprio atraso.",
   "usage.pauseAllEmptyHint":
     "Nenhum site tem tela de pausa ainda. Abra um site abaixo para adicionar uma.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pausa antes de abrir {name}",
   "pause.title": "Respire um instante",
   "pause.breathe": "Inspire, expire. {name} está esperando.",

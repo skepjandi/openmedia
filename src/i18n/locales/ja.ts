@@ -279,6 +279,9 @@ export const ja: Messages = {
     "すべてのひと息画面をオフ／オンにします。待ち時間はサイトごとに保持されます。",
   "usage.pauseAllEmptyHint":
     "ひと息画面があるサイトはまだありません。下のサイトを開いて追加してください。",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "{name} を開く前のひと息",
   "pause.title": "ちょっと一息",
   "pause.breathe": "息を吸って、吐いて。{name} が待っています。",

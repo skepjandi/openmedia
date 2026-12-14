@@ -17,6 +17,12 @@ export type SectionPolicies = Record<string, UsagePolicies>;
 /** The pause-screen delay in seconds of every site the user set one for, keyed by host. */
 export type Pauses = Record<string, number>;
 
+export interface PauseOptions {
+  intentions: boolean;
+  repause: boolean;
+  escalatingDelay: boolean;
+}
+
 /** Every rule the user set: limits for sites and parts of them, schedules and pause screens. */
 export interface UsageLimits {
   sites: UsagePolicies;
@@ -25,6 +31,7 @@ export interface UsageLimits {
   pauses: Pauses;
   /** The global switch: off means no site shows a pause screen, whatever its delay. */
   pauseEnabled: boolean;
+  pauseOptions: PauseOptions;
 }
 
 export const NO_LIMITS: UsageLimits = {
@@ -33,6 +40,7 @@ export const NO_LIMITS: UsageLimits = {
   schedules: {},
   pauses: {},
   pauseEnabled: true,
+  pauseOptions: { intentions: false, repause: false, escalatingDelay: false },
 };
 
 export interface UsageControl {
@@ -211,6 +219,11 @@ export const usageLimits = {
   },
   setPauseEnabled: async (enabled: boolean): Promise<UsageLimits> => {
     const limits = await invoke<UsageLimits>("set_usage_pause_enabled", { enabled });
+    useUsageControl.setState({ limits });
+    return limits;
+  },
+  setPauseOptions: async (options: PauseOptions): Promise<UsageLimits> => {
+    const limits = await invoke<UsageLimits>("set_usage_pause_options", { options });
     useUsageControl.setState({ limits });
     return limits;
   },
