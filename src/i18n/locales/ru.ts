@@ -415,6 +415,13 @@ export const ru: Messages = {
   "settings.browsingNote":
     "Блокировка рекламы использует списки, встроенные в приложение. Если сайт перестал работать, выключите её — страница перезагрузится. Кнопка «Назад» находится напротив основной кнопки — для сайтов, у которых нет своей. Рецепт может задать своё нижнее поле.",
   "settings.adBlock": "Блокировать рекламу и трекеры",
+  "pageTools.adBlockOff": "Отключить блокировку на этом сайте",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Скрывать уведомления о файлах cookie",
+  "settings.cookieNoticesNote":
+    "Использует встроенный в приложение дополнительный список EasyList Cookie. Работает только при включённой блокировке и не применяется к исключённым сайтам.",
   "settings.blockPopups": "Блокировать всплывающие окна и перенаправления",
   "settings.blockPopupsNote":
     "Отбрасывает окна и перенаправления, которые страница открывает сама, кроме входа в аккаунт. Действует для страниц, открытых после этого.",

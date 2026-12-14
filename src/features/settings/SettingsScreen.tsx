@@ -463,6 +463,8 @@ function LanguageSection() {
 
 function BrowsingSection() {
   const adBlock = useApp((s) => s.state?.adBlock ?? true);
+  const cookieNotices = useApp((s) => s.state?.cookieNotices ?? false);
+  const setCookieNotices = useApp((s) => s.setCookieNotices);
   const searchEngine = useApp((s) => s.state?.searchEngine ?? DEFAULT_SEARCH_ENGINE);
   const blockPopups = useApp((s) => s.state?.blockPopups ?? true);
   const startPage = useApp((s) => s.state?.startPage ?? "lastPage");
@@ -519,6 +521,15 @@ function BrowsingSection() {
             checked={blockPopups}
             disabled={!adBlock}
             onChange={(on) => void setBlockPopups(on)}
+          />
+        </div>
+        <div className="ps-6">
+          <Switch
+            label={t("settings.cookieNotices")}
+            description={t("settings.cookieNoticesNote")}
+            checked={cookieNotices}
+            disabled={!adBlock}
+            onChange={(on) => void setCookieNotices(on)}
           />
         </div>
         <Switch

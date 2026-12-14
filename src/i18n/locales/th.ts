@@ -377,6 +377,13 @@ export const th: Messages = {
   "settings.browsingNote":
     "การบล็อกโฆษณาใช้รายการที่มากับแอป หากเว็บไซต์ใช้งานไม่ได้ ให้ปิดและหน้าเว็บจะโหลดใหม่ ปุ่มย้อนกลับอยู่ตรงข้ามกับปุ่มหลัก สำหรับเว็บไซต์ที่ไม่มีปุ่มของตัวเอง สูตรสามารถกำหนดขอบล่างของตัวเองได้",
   "settings.adBlock": "บล็อกโฆษณาและตัวติดตาม",
+  "pageTools.adBlockOff": "ปิดการบล็อกในเว็บไซต์นี้",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "ซ่อนการแจ้งเตือนคุกกี้",
+  "settings.cookieNoticesNote":
+    "ใช้รายการ EasyList Cookie ที่เป็นตัวเลือกและรวมอยู่ในแอป มีผลเฉพาะเมื่อเปิดการบล็อก และไม่มีผลกับเว็บไซต์ที่ยกเว้นไว้",
   "settings.blockPopups": "บล็อกป๊อปอัปและการเปลี่ยนเส้นทาง",
   "settings.blockPopupsNote":
     "ทิ้งหน้าต่างและการเปลี่ยนเส้นทางที่หน้าเว็บเปิดเองโดยไม่รวมการลงชื่อเข้าใช้ มีผลกับหน้าที่คุณเปิดต่อจากนี้",

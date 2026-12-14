@@ -413,6 +413,13 @@ export const cs: Messages = {
   "settings.browsingNote":
     "Blokování reklam používá seznamy zabudované v aplikaci; pokud web přestane fungovat, vypněte je a stránka se znovu načte. Tlačítko Zpět je naproti hlavnímu tlačítku, pro weby, které žádné vlastní nemají. Recept může mít vlastní spodní okraj.",
   "settings.adBlock": "Blokovat reklamy a sledovače",
+  "pageTools.adBlockOff": "Na tomto webu vypnout blokování",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Skrývat upozornění na cookies",
+  "settings.cookieNoticesNote":
+    "Používá volitelný seznam EasyList Cookie zabudovaný v aplikaci. Funguje jen při zapnutém blokování a nevztahuje se na weby s výjimkou.",
   "settings.blockPopups": "Blokovat vyskakovací okna a přesměrování",
   "settings.blockPopupsNote":
     "Zahazuje okna a přesměrování, která stránka otevře sama, kromě přihlášení. Platí pro stránky, které otevřete příště.",

@@ -386,6 +386,13 @@ export const hi: Messages = {
   "settings.browsingNote":
     "विज्ञापन अवरोध ऐप में बनी सूचियों का उपयोग करते हैं; अगर कोई साइट काम न करे, तो उसे बंद कर दें और पृष्ठ फिर से लोड हो जाएगा। वापस जाने का बटन मुख्य बटन के ठीक उल्टे होता है, उन साइटों के लिए जिनका अपना कोई बटन नहीं होता। रेसिपी अपनी अलग निचली मार्जिन रख सकती है।",
   "settings.adBlock": "विज्ञापन और ट्रैकर ब्लॉक करें",
+  "pageTools.adBlockOff": "इस साइट पर ब्लॉकिंग बंद करें",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "कुकी सूचनाएँ छिपाएँ",
+  "settings.cookieNoticesNote":
+    "ऐप में शामिल वैकल्पिक EasyList Cookie सूची का उपयोग करता है। यह केवल ब्लॉकिंग चालू होने पर लागू होता है, छूट दी गई साइटों पर नहीं।",
   "settings.blockPopups": "पॉप-अप और रीडायरेक्ट ब्लॉक करें",
   "settings.blockPopupsNote":
     "पेज अपने आप जो विंडो और रीडायरेक्ट खोलता है उन्हें हटाता है, साइन-इन को छोड़कर। आगे खोले जाने वाले पेजों पर लागू होता है।",

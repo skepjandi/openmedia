@@ -137,6 +137,8 @@ struct Session<R: Runtime> {
     /// What the page's callbacks reported, for systems whose web view cannot be asked.
     track: Arc<Track>,
     /// The page was opened under an older script; it is rebuilt when next shown.
+    element_hiding: bool,
+    rule_lists: Vec<ContentRuleList>,
     stale: bool,
     ask_before_http: Arc<AtomicBool>,
     allowed_http_url: Arc<Mutex<Option<String>>>,
@@ -149,7 +151,6 @@ struct State<R: Runtime> {
     rect: Option<Rect>,
     regions: Vec<Rect>,
     document_start_script: String,
-    rule_lists: Vec<ContentRuleList>,
     blocked: Vec<String>,
     /// The sites whose media keeps playing while their page is hidden.
     background_media: Vec<String>,
@@ -327,7 +328,6 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
             rect: None,
             regions: Vec::new(),
             document_start_script: String::new(),
-            rule_lists: Vec::new(),
             blocked: Vec::new(),
             background_media: Vec::new(),
             media_paused: HashSet::new(),
@@ -1266,11 +1266,14 @@ impl<R: Runtime> Inner<R> {
         }
     }
 
-    fn attach_rule_lists(&self, webview: &Webview<R>) {
-        let lists = self.state().rule_lists.clone();
-        if !lists.is_empty() {
-            let _ = platform::set_rule_lists(webview, lists);
-        }
+    fn attach_rule_lists(&self, session: &str, webview: &Webview<R>) {
+        let lists = self
+            .state()
+            .sessions
+            .get(session)
+            .map(|entry| entry.rule_lists.clone())
+            .unwrap_or_default();
+        let _ = platform::set_rule_lists(webview, lists);
     }
 
     /// Replaces a session's view with a new one at the page's current address, so the page loads
@@ -1287,6 +1290,7 @@ impl<R: Runtime> Inner<R> {
             rect,
             ask_before_http,
             allowed_http_url,
+            rule_lists,
         ) = {
             let state = self.state();
             let entry = state.sessions.get(session).ok_or(Error::UnknownSession)?;
@@ -1300,6 +1304,7 @@ impl<R: Runtime> Inner<R> {
                 state.rect,
                 Arc::clone(&entry.ask_before_http),
                 Arc::clone(&entry.allowed_http_url),
+                entry.rule_lists.clone(),
             )
         };
         let track = Arc::new(Track::default());
@@ -1332,12 +1337,13 @@ impl<R: Runtime> Inner<R> {
                 entry.webview = webview.clone();
                 entry.track = track;
                 entry.stale = false;
+                entry.rule_lists = rule_lists;
                 entry.reported = None;
             }
         }
         let _ = old.close();
         self.raise_shell();
-        self.attach_rule_lists(&webview);
+        self.attach_rule_lists(session, &webview);
         self.sync_views();
         Ok(())
     }
@@ -1563,10 +1569,10 @@ impl<R: Runtime> Siteview<R> {
             if let Some(script) = request.document_start_script {
                 state.document_start_script = script;
             }
-            state.rule_lists = request.content_rule_lists;
             inner
                 .block_popups
                 .store(request.block_popups, Ordering::Relaxed);
+
             (state.document_start_script.clone(), state.rect)
         };
         let bounds = inner.page_bounds(bounds)?;
@@ -1607,14 +1613,16 @@ impl<R: Runtime> Siteview<R> {
                     ask_before_http,
                     allowed_http_url,
                     reported: None,
+                    element_hiding: request.element_hiding,
+                    rule_lists: request.content_rule_lists,
                 },
             );
             if !request.background {
-                state.active = Some(request.session);
+                state.active = Some(request.session.clone());
             }
         }
         inner.raise_shell();
-        inner.attach_rule_lists(&webview);
+        inner.attach_rule_lists(&request.session, &webview);
         inner.sync_views();
         Ok(())
     }
@@ -1821,12 +1829,19 @@ impl<R: Runtime> Siteview<R> {
     pub fn set_content_rule_lists(&self, request: SetContentRuleListsRequest) -> Result<()> {
         let (views, active) = {
             let mut state = self.inner.state();
-            state.rule_lists = request.lists.clone();
-            let views: Vec<Webview<R>> = state
-                .sessions
-                .values()
-                .map(|session| session.webview.clone())
-                .collect();
+            let mut views = Vec::with_capacity(state.sessions.len());
+            for session in state.sessions.values_mut() {
+                let scope = session.scope.lock().unwrap_or_else(PoisonError::into_inner);
+                let enabled = request.enabled && !request.disabled_sites.contains(&*scope);
+                session.rule_lists = if !enabled {
+                    Vec::new()
+                } else if session.element_hiding {
+                    request.lists.clone()
+                } else {
+                    request.variants.clone()
+                };
+                views.push((session.webview.clone(), session.rule_lists.clone()));
+            }
             let active = state
                 .active
                 .as_ref()
@@ -1834,8 +1849,8 @@ impl<R: Runtime> Siteview<R> {
                 .map(|session| session.webview.clone());
             (views, active)
         };
-        for webview in views {
-            platform::set_rule_lists(&webview, request.lists.clone())?;
+        for (webview, lists) in views {
+            platform::set_rule_lists(&webview, lists)?;
         }
         if let (Some(webview), true) = (active, platform::APPLIES_RULE_LISTS) {
             webview.reload()?;

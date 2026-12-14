@@ -422,6 +422,13 @@ export const fr: Messages = {
   "settings.browsingNote":
     "Le blocage des publicités utilise des listes intégrées à l’application ; si un site cesse de fonctionner, désactivez-le et la page se rechargera. Le bouton de retour se place à l’opposé du bouton principal pour les sites qui n’en ont pas. Une recette peut définir sa propre marge inférieure.",
   "settings.adBlock": "Bloquer les publicités et les traceurs",
+  "pageTools.adBlockOff": "Désactiver le blocage sur ce site",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Masquer les avis sur les cookies",
+  "settings.cookieNoticesNote":
+    "Utilise la liste EasyList Cookie intégrée à l’application, en option. Elle ne s’applique que lorsque le blocage est activé, et pas aux sites exclus.",
   "settings.blockPopups": "Bloquer les pop-ups et les redirections",
   "settings.blockPopupsNote":
     "Écarte les fenêtres et redirections qu'une page ouvre d'elle-même, sauf les connexions. S'applique aux pages que vous ouvrirez ensuite.",

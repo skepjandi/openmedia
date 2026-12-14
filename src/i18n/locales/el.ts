@@ -421,6 +421,13 @@ export const el: Messages = {
   "settings.browsingNote":
     "Η αποκλοπή διαφημίσεων χρησιμοποιεί λίστες ενσωματωμένες στην εφαρμογή. Αν ένας ιστότοπος σταματήσει να λειτουργεί, απενεργοποιήστε την και η σελίδα θα φορτωθεί ξανά. Το κουμπί πίσω βρίσκεται απέναντι στο κύριο κουμπί, για ιστότοπους που δεν έχουν δικό τους. Μια συνταγή μπορεί να ορίσει δικό της κάτω περιθώριο.",
   "settings.adBlock": "Αποκλοπή διαφημίσεων και trackers",
+  "pageTools.adBlockOff": "Απενεργοποίηση αποκλεισμού σε αυτόν τον ιστότοπο",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Απόκρυψη ειδοποιήσεων cookie",
+  "settings.cookieNoticesNote":
+    "Χρησιμοποιεί την προαιρετική λίστα EasyList Cookie που περιλαμβάνεται στην εφαρμογή. Ισχύει μόνο όταν ο αποκλεισμός είναι ενεργός και όχι στους ιστότοπους που εξαιρέσατε.",
   "settings.blockPopups": "Αποκλεισμός αναδυόμενων και ανακατευθύνσεων",
   "settings.blockPopupsNote":
     "Απορρίπτει παράθυρα και ανακατευθύνσεις που ανοίγει μόνη της μια σελίδα, εκτός από συνδέσεις. Ισχύει για σελίδες που θα ανοίξετε στη συνέχεια.",

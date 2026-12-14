@@ -411,6 +411,13 @@ export const ur: Messages = {
   "settings.browsingNote":
     "اشتہارات روکنے کے لیے ایپ میں شامل فہرستیں استعمال ہوتی ہیں؛ اگر کوئی سائٹ کام نہ کرے تو اسے بند کر دیں، صفحہ دوبارہ لوڈ ہو جائے گا۔ واپسی کا بٹن مرکزی بٹن کے مقابلے میں ہے، اُن سائٹس کے لیے جن کی اپنی واپسی نہیں ہوتی۔ ریسپی اپنا نیچے والا مارجن مقرر کر سکتی ہے۔",
   "settings.adBlock": "اشتہارات اور ٹریکرز روکیں",
+  "pageTools.adBlockOff": "اس سائٹ پر بلاکنگ بند کریں",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "کوکی اطلاعات چھپائیں",
+  "settings.cookieNoticesNote":
+    "ایپ میں شامل اختیاری EasyList Cookie فہرست استعمال کرتا ہے۔ صرف بلاکنگ آن ہونے پر لاگو ہوتا ہے، مستثنیٰ سائٹس پر نہیں۔",
   "settings.blockPopups": "پاپ اپس اور ری ڈائریکٹ بلاک کریں",
   "settings.blockPopupsNote":
     "صفحہ خود سے جو ونڈوز اور ری ڈائریکٹ کھولتا ہے انہیں، سائن اِن کے علاوہ، رد کرتا ہے۔ اس کے بعد کھلنے والے صفحات پر لاگو ہوتا ہے۔",

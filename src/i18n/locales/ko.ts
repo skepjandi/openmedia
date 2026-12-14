@@ -407,6 +407,13 @@ export const ko: Messages = {
   "settings.browsingNote":
     "광고 차단은 앱에 내장된 목록을 사용합니다. 사이트가 동작하지 않으면 끄면 페이지가 새로 고쳐집니다. 뒤로 가기 버튼은 메인 버튼의 반대편에 있으며, 자체 뒤로 가기가 없는 사이트를 위한 것입니다. 레시피는 자체 하단 여백을 지정할 수 있습니다.",
   "settings.adBlock": "광고 및 추적기 차단",
+  "pageTools.adBlockOff": "이 사이트에서 차단 끄기",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "쿠키 알림 숨기기",
+  "settings.cookieNoticesNote":
+    "앱에 포함된 선택적 EasyList Cookie 목록을 사용합니다. 차단이 켜져 있을 때만 적용되며 제외된 사이트에는 적용되지 않습니다.",
   "settings.blockPopups": "팝업 및 리디렉션 차단",
   "settings.blockPopupsNote":
     "페이지가 스스로 여는 창과 리디렉션을 로그인만 빼고 차단합니다. 이후에 여는 페이지부터 적용됩니다.",

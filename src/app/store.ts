@@ -517,6 +517,7 @@ export interface AppStore {
   setCommandBarMode: (mode: InputMode) => Promise<void>;
   setAdBlock: (enabled: boolean) => Promise<void>;
   setPageZoom: (site: string, percent: number) => Promise<void>;
+  setCookieNotices: (enabled: boolean) => Promise<void>;
   setBlockPopups: (enabled: boolean) => Promise<void>;
   setAskBeforeHttp: (enabled: boolean) => Promise<void>;
   setPreloadFavorites: (enabled: boolean) => Promise<void>;
@@ -576,6 +577,8 @@ export interface AppStore {
   setSitePictureInPicture: (site: string, enabled: boolean) => Promise<void>;
   /** Whether a site is asked for its desktop page; the page reloads when the choice changes. */
   setSiteDesktop: (site: string, enabled: boolean) => Promise<void>;
+  /** One site's blocking override; the page reloads after the choice changes. */
+  setSiteAdBlockDisabled: (site: string, disabled: boolean) => Promise<void>;
   setBackButton: (enabled: boolean) => Promise<void>;
   setFabEdge: (edge: Edge) => void;
   /** Shows the exact payload before it is sent; on by default. */
@@ -1656,6 +1659,23 @@ export const useApp = create<AppStore>((set, get) => {
         }));
       }
     },
+    setCookieNotices: async (enabled) => {
+      const previous = get().state?.cookieNotices;
+      set((current) => ({
+        state: current.state && { ...current.state, cookieNotices: enabled },
+      }));
+      try {
+        await library.setCookieNotices(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, cookieNotices: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
 
     setPreloadFavorites: async (enabled) => {
       const previous = get().state?.preloadFavorites;
@@ -2111,6 +2131,25 @@ export const useApp = create<AppStore>((set, get) => {
       } catch (error) {
         set((current) => ({
           state: current.state && { ...current.state, desktopSites: previous },
+          error: appError(error),
+        }));
+      }
+    },
+    setSiteAdBlockDisabled: async (site, disabled) => {
+      const previous = get().state?.adBlockDisabledSites;
+      if (!previous) return;
+      const without = previous.filter((entry) => entry !== site);
+      set((current) => ({
+        state: current.state && {
+          ...current.state,
+          adBlockDisabledSites: disabled ? [...without, site] : without,
+        },
+      }));
+      try {
+        await library.setAdBlockDisabledSite(site, disabled);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, adBlockDisabledSites: previous },
           error: appError(error),
         }));
       }

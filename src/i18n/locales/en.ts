@@ -99,6 +99,10 @@ export const en = {
     "Sign out of {site} and erase its cookies, storage and cache? Other sites keep theirs.",
   "pageTools.clearDataAction": "Erase",
   "pageTools.fill": "Fill login",
+  "pageTools.adBlockOff": "Blocking off on this site",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "pageTools.fillReason": "Fill a saved login",
   "pageTools.fillChoose": "Choose a login",
   "pageTools.fillNothing": "No login fields found on this page",
@@ -428,8 +432,11 @@ export const en = {
   "settings.themeDark": "Dark",
   "settings.browsing": "Browsing",
   "settings.browsingNote":
-    "Ad blocking uses lists built into the app; if a site stops working, turn it off and the page reloads. The back button sits opposite the main button, for sites with none of their own. A favorite can set its own bottom margin.",
+    "Ad blocking uses lists built into the app; turn it off for a site if it stops working and the page reloads. Cookie-notice filters are optional. The back button sits opposite the main button, for sites with none of their own. A favorite can set its own bottom margin.",
   "settings.adBlock": "Block ads and trackers",
+  "settings.cookieNotices": "Hide cookie notices",
+  "settings.cookieNoticesNote":
+    "Uses the optional EasyList Cookie list built into the app. It applies only while blocking is on, and not on sites you've exempted.",
   "settings.blockPopups": "Block pop-ups and redirects",
   "settings.blockPopupsNote":
     "Drops windows and redirects a page opens on its own, except sign-ins. Applies to pages you open next.",

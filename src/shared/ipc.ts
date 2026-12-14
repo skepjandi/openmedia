@@ -215,6 +215,8 @@ export interface AppState {
   onboarded: boolean;
   theme: Theme;
   adBlock: boolean;
+  /** The optional bundled cookie-notice filter group. */
+  cookieNotices: boolean;
   /** Drops pop-ups and redirects that are no sign-in; in force only while `adBlock` is on. */
   blockPopups: boolean;
   /** Warn before an HTTP connection to a public, cert-capable hostname. */
@@ -230,6 +232,8 @@ export interface AppState {
   pictureInPictureSites: string[];
   /** The sites (registrable domains) asked for their desktop page. Off for every other site. */
   desktopSites: string[];
+  /** The registrable domains where ad blocking is disabled. */
+  adBlockDisabledSites: string[];
   backButton: boolean;
   /** Sites retained when profile site data is forgotten. */
   forgetKeepSites: string[];
@@ -863,6 +867,10 @@ export const library = {
   /** Asks a site for its desktop page; off for every site by default. */
   setSiteDesktop: (site: string, enabled: boolean) =>
     command("set_site_desktop", { site, enabled }),
+  /** Turns ad and tracker blocking off for one registrable domain. */
+  setCookieNotices: (enabled: boolean) => command("set_cookie_notices", { enabled }),
+  setAdBlockDisabledSite: (site: string, disabled: boolean) =>
+    command("set_ad_block_disabled_site", { site, disabled }),
   /** Saves one site's video controls choice; an empty choice returns the site to the shared one. */
   setSiteVideoControls: (site: string, video: SiteVideo) =>
     command("set_site_video_controls", { site, video }),

@@ -414,6 +414,13 @@ export const ta: Messages = {
   "settings.browsingNote":
     "விளம்பரி தடுப்பு, செயலியில் உள்ள பட்டியல்களைப் பயன்படுத்துகிறது; ஒரு தளம் வேல்படாவிட்டால் அதை அணுகிய பின் பக்கம் மீண்டும் ஏற்றப்படும். முக்கியப் பொத்தானுக்கு எதிராகப் பின்செல் பொத்தான் உள்ளது, தளங்களுக்குத் தங்கள் பின்செல் இல்லாதபோது. ஒரு ரெசிபி தனக்கான கீழ் விளிச்சையை அமைக்கலாம்.",
   "settings.adBlock": "விளம்பரங்களையும் டிராக்கர்களையும் தடு",
+  "pageTools.adBlockOff": "இந்தத் தளத்தில் தடுப்பை முடக்கு",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "குக்கீ அறிவிப்புகளை மறை",
+  "settings.cookieNoticesNote":
+    "செயலியில் உள்ள விருப்பமான EasyList Cookie பட்டியலைப் பயன்படுத்துகிறது. தடுப்பு இயக்கத்தில் இருக்கும்போது மட்டுமே பொருந்தும்; விலக்கப்பட்ட தளங்களில் பொருந்தாது.",
   "settings.blockPopups": "பாப்-அப்கள் மற்றும் திசைதிருப்பல்களைத் தடு",
   "settings.blockPopupsNote":
     "பக்கம் தானாகத் திறக்கும் சாளரங்களையும் திசைதிருப்பல்களையும், உள்நுழைவுகளைத் தவிர, நீக்குகிறது. நீங்கள் அடுத்து திறக்கும் பக்கங்களுக்குப் பொருந்தும்.",

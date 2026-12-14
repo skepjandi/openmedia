@@ -10,6 +10,6 @@ out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 
 OPENMEDIA_RULE_DIR="$out/rules" cargo test --manifest-path "$root/src-tauri/Cargo.toml" \
-  --lib ad_block::tests::write_rule_lists -- --ignored --exact
+  --lib ad_block::tests::write_rule_lists -- --ignored --exact --nocapture
 swiftc -o "$out/webkit-rule-check" "$root/scripts/webkit-rule-check/main.swift"
 "$out/webkit-rule-check" "$out/rules"

@@ -433,6 +433,7 @@ class SetContentRuleListsArgs: Decodable {
   let lists: [RuleListArgs]
   /// The lists without element-hiding rules, for the sessions opened with `elementHiding: false`.
   let variants: [RuleListArgs]?
+  let disabledSites: [String]?
 }
 
 class SetPageZoomArgs: Decodable {
@@ -1271,9 +1272,12 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       let (fullLists, failure) = await self.loadRuleLists(args.lists)
       let (variantLists, variantFailure) = await self.loadRuleLists(args.variants ?? [])
       for session in self.sessions.values {
-        let ruleLists = session.elementHiding || variantLists.isEmpty ? fullLists : variantLists
+        let enabled = args.enabled && !(args.disabledSites ?? []).contains(session.scope)
+        let ruleLists = enabled
+          ? (session.elementHiding || variantLists.isEmpty ? fullLists : variantLists)
+          : []
         let controller = session.view.configuration.userContentController
-        session.adBlockEnabled = args.enabled
+        session.adBlockEnabled = enabled
         self.installUserScripts(
           on: controller,
           recipe: session.recipeScript,

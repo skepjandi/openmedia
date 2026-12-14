@@ -407,6 +407,13 @@ export const ro: Messages = {
   "settings.browsingNote":
     "Blocarea reclamelor folosește liste integrate în aplicație; dacă un site nu mai funcționează, dezactivează-o și pagina se reîncarcă. Butonul Înapoi este plasat opus butonului principal, pentru site-urile care nu au unul propriu. O rețetă își poate seta propria margine inferioară.",
   "settings.adBlock": "Blochează reclamele și trackerele",
+  "pageTools.adBlockOff": "Dezactivează blocarea pe acest site",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Ascunde notificările despre cookie-uri",
+  "settings.cookieNoticesNote":
+    "Folosește lista opțională EasyList Cookie inclusă în aplicație. Se aplică doar când blocarea este activă, nu și pe site-urile exceptate.",
   "settings.blockPopups": "Blochează ferestrele pop-up și redirecționările",
   "settings.blockPopupsNote":
     "Elimină ferestrele și redirecționările pe care o pagină le deschide singură, cu excepția autentificărilor. Se aplică paginilor deschise ulterior.",

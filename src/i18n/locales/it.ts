@@ -419,6 +419,13 @@ export const it: Messages = {
   "settings.browsingNote":
     "Il blocco degli annunci usa elenchi integrati nell’app; se un sito smette di funzionare, disattivalo e la pagina si ricaricherà. Il pulsante Indietro si mette dalla parte opposta del pulsante principale, per i siti che non ne hanno uno. Una ricetta può impostare il proprio margine inferiore.",
   "settings.adBlock": "Blocca annunci e tracker",
+  "pageTools.adBlockOff": "Disattiva il blocco su questo sito",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Nascondi gli avvisi sui cookie",
+  "settings.cookieNoticesNote":
+    "Usa la lista EasyList Cookie opzionale inclusa nell'app. Si applica solo quando il blocco è attivo e non ai siti esclusi.",
   "settings.blockPopups": "Blocca pop-up e reindirizzamenti",
   "settings.blockPopupsNote":
     "Scarta le finestre e i reindirizzamenti che una pagina apre da sola, tranne gli accessi. Vale per le pagine che aprirai dopo.",

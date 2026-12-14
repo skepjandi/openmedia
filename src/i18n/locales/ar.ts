@@ -400,6 +400,13 @@ export const ar: Messages = {
   "settings.browsingNote":
     "حجب الإعلانات يستخدم قوائم مدمجة في التطبيق. إذا توقف موقع عن العمل، عطّله وستُعاد تحميل الصفحة. زر الرجوع موجود في الجهة المقابلة للزر الرئيسي، للمواقع التي لا تملك زر رجوع خاصًا بها. يمكن لوصفة أن تحدد هامشًا سفليًا خاصًا بها.",
   "settings.adBlock": "حجب الإعلانات وأدوات التتبع",
+  "pageTools.adBlockOff": "إيقاف الحظر على هذا الموقع",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "إخفاء إشعارات ملفات تعريف الارتباط",
+  "settings.cookieNoticesNote":
+    "يستخدم قائمة EasyList Cookie الاختيارية المضمّنة في التطبيق. تعمل فقط عند تشغيل الحظر، ولا تُطبّق على المواقع المستثناة.",
   "settings.blockPopups": "حظر النوافذ المنبثقة وإعادة التوجيه",
   "settings.blockPopupsNote":
     "يمنع النوافذ وإعادة التوجيه التي تفتحها الصفحة من تلقاء نفسها، باستثناء تسجيل الدخول. يسري على الصفحات التي تفتحها لاحقًا.",

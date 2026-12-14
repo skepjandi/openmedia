@@ -401,6 +401,13 @@ export const id: Messages = {
   "settings.browsingNote":
     "Pemblokiran iklan memakai daftar yang sudah ada di dalam aplikasi; jika sebuah situs berhenti berfungsi, matikan saja dan halamannya akan dimuat ulang. Tombol kembali berada di seberang tombol utama, untuk situs yang tidak punya tombol sendiri. Resep bisa mengatur margin bawahnya sendiri.",
   "settings.adBlock": "Blokir iklan dan pelacak",
+  "pageTools.adBlockOff": "Nonaktifkan pemblokiran di situs ini",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Sembunyikan pemberitahuan cookie",
+  "settings.cookieNoticesNote":
+    "Menggunakan daftar EasyList Cookie opsional yang disertakan dalam aplikasi. Berlaku hanya saat pemblokiran aktif dan tidak berlaku di situs yang dikecualikan.",
   "settings.blockPopups": "Blokir pop-up dan pengalihan",
   "settings.blockPopupsNote":
     "Membuang jendela dan pengalihan yang dibuka halaman sendiri, kecuali proses masuk. Berlaku untuk halaman yang Anda buka berikutnya.",

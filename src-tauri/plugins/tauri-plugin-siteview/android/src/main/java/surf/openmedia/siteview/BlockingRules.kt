@@ -5,6 +5,13 @@ import org.json.JSONObject
 import java.io.File
 import java.util.regex.Pattern
 
+internal data class AdBlockSelection(
+    val globallyEnabled: Boolean,
+    val disabledSites: Set<String>,
+) {
+    fun enabledFor(scope: String): Boolean = globallyEnabled && scope !in disabledSites
+}
+
 /**
  * Blocks the requests a WebKit content rule list would block.
  *

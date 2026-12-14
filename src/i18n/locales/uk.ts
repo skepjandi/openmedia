@@ -415,6 +415,13 @@ export const uk: Messages = {
   "settings.browsingNote":
     "Блокування реклами використовує списки, вбудовані в застосунок. Якщо сайт перестав працювати, вимкніть її — сторінка перезавантажиться. Кнопка «Назад» розташована навпроти основної кнопки — для сайтів, у яких немає власної. Рецепт може задати власне нижнє поле.",
   "settings.adBlock": "Блокувати рекламу та трекери",
+  "pageTools.adBlockOff": "Вимкнути блокування на цьому сайті",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Приховувати сповіщення про файли cookie",
+  "settings.cookieNoticesNote":
+    "Використовує додатковий список EasyList Cookie, вбудований у застосунок. Діє лише коли блокування ввімкнено, і не застосовується до виключених сайтів.",
   "settings.blockPopups": "Блокувати спливні вікна та перенаправлення",
   "settings.blockPopupsNote":
     "Відкидає вікна й перенаправлення, які сторінка відкриває сама, окрім входу в обліковий запис. Діє для сторінок, відкритих далі.",

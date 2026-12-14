@@ -32,6 +32,7 @@ import { effectiveVideo } from "../../shared/videoControls";
 import { Segmented } from "../settings/Segmented";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
+import { Switch } from "../settings/Switch";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -315,6 +316,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
   const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
   const setPageZoom = useApp((s) => s.setPageZoom);
+  const adBlockOn = useApp((s) => s.state?.adBlock ?? true);
+  const adBlockDisabledSites = useApp((s) => s.state?.adBlockDisabledSites ?? NO_SITES);
+  const setSiteAdBlockDisabled = useApp((s) => s.setSiteAdBlockDisabled);
   const openFind = useFind((s) => s.openBar);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -359,6 +363,12 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const videoEffective =
     videoControls && site ? effectiveVideo(videoControls, videoSites?.[site]) : null;
   const fail = (error: unknown) => setNotice(describeError(error, t));
+  const adBlockDisabled = site !== null && adBlockDisabledSites.includes(site);
+  const toggleAdBlock = () => {
+    if (!site) return;
+    void setSiteAdBlockDisabled(site, !adBlockDisabled).catch(fail);
+    onDone();
+  };
 
   useEffect(() => {
     let current = true;
@@ -708,6 +718,19 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <span>{t("pageTools.videoPageSettings")}</span>
             <ArrowIcon />
           </button>
+        </section>
+      )}
+      {site && (
+        <section className="mt-2 border-t border-hair pt-1">
+          <Switch
+            label={t("pageTools.adBlockOff")}
+            description={t(
+              adBlockOn ? "pageTools.adBlockOffNote" : "pageTools.adBlockGlobalOffNote",
+            )}
+            checked={adBlockDisabled}
+            disabled={!adBlockOn}
+            onChange={toggleAdBlock}
+          />
         </section>
       )}
       <SitePermissions />

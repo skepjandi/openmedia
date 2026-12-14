@@ -404,6 +404,13 @@ export const ms: Messages = {
   "settings.browsingNote":
     "Pemblokiran iklan guna senarai yang dibina dalam aplikasi; jika sesebuah laman terhenti berfungsi, matikan sahaja dan halaman itu akan dimuat semula. Butang kembali terletak di seberang butang utama, untuk laman yang tiada butang sendiri. Resipi boleh menetapkan margin bawahnya sendiri.",
   "settings.adBlock": "Blokir iklan dan penjejak",
+  "pageTools.adBlockOff": "Matikan sekatan di tapak ini",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Sembunyikan notis kuki",
+  "settings.cookieNoticesNote":
+    "Menggunakan senarai EasyList Cookie pilihan yang terbina dalam aplikasi. Hanya berfungsi apabila sekatan dihidupkan dan tidak digunakan pada tapak yang dikecualikan.",
   "settings.blockPopups": "Sekat pop timbul dan lencongan",
   "settings.blockPopupsNote":
     "Membuang tetingkap dan lencongan yang dibuka sendiri oleh halaman, kecuali log masuk. Terpakai untuk halaman yang anda buka selepas ini.",

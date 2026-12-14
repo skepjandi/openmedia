@@ -60,6 +60,14 @@ pub struct OpenRequest {
     #[serde(default)]
     pub ad_block_scriptlet: Option<String>,
     pub ad_block_enabled: bool,
+    /// Global and per-site choices let Android apply the site override after navigation.
+    #[serde(default)]
+    pub ad_block_globally_enabled: bool,
+    #[serde(default)]
+    pub ad_block_disabled_sites: Vec<String>,
+    /// Android needs the shared rules even when this session opens on an opted-out site.
+    #[serde(default)]
+    pub android_content_rule_lists: Vec<ContentRuleList>,
     /// Drop pop-ups and redirects that are no sign-in; see `DomainScope.looksLikeSignIn`.
     pub block_popups: bool,
     /// Whether top-level HTTP navigations wait for consent.
@@ -132,11 +140,14 @@ pub struct NotifyRequest {
 pub struct SetContentRuleListsRequest {
     pub enabled: bool,
     pub lists: Vec<ContentRuleList>,
-    /// The same lists without their element-hiding rules, for the pages opened with
+    /// The same lists without their element-hiding rules, for the sessions opened with
     /// `element_hiding: false`. Only iOS keeps pages on their variant; elsewhere the lists apply
     /// to every page and these are ignored.
     #[serde(default)]
     pub variants: Vec<ContentRuleList>,
+    /// Registrable domains whose sessions must not receive these lists.
+    #[serde(default)]
+    pub disabled_sites: Vec<String>,
 }
 
 /// Replaces the script injected at document start and reloads the open site view, so the page
