@@ -2209,16 +2209,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
      * IPC, and only the main frame's messages are taken.
      */
     private fun installBridge(session: Session) {
-        WebViewCompat.addWebMessageListener(
-            session.view,
-            BRIDGE_OBJECT,
-            setOf("*"),
-        ) { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, _ ->
-            if (!isMainFrame) return@addWebMessageListener
-            val body = message.data ?: return@addWebMessageListener
-            if (!isJsonContainer(body)) return@addWebMessageListener
-            sendBridge("${sourceOrigin.scheme}://${sourceOrigin.host}", body)
-        }
+        SiteViewBridge(::sendBridge).install(session.view)
         WebViewCompat.addWebMessageListener(
             session.view,
             PAINT_OBJECT,
@@ -2259,15 +2250,6 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         return (audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max).toString()
     }
 
-    /** True for a JSON object or array, the only shapes the bridge carries. */
-    private fun isJsonContainer(text: String): Boolean {
-        return try {
-            val value = org.json.JSONTokener(text).nextValue()
-            value is JSONObject || value is JSONArray
-        } catch (_: Exception) {
-            false
-        }
-    }
 
     /**
      * Installs recipe scripts independently from URL-matched adblock scriptlets. Scriptlets only
@@ -2832,7 +2814,6 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     companion object {
-        private const val BRIDGE_OBJECT = "openmedia"
         private const val FILE_CHOOSER_KEY = "surf.openmedia.siteview.fileChooser"
 
         /**
