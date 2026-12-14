@@ -8,7 +8,7 @@ use super::matcher::Matcher;
 use super::prune::{self, PRUNE_RUNTIME, PagePrune};
 use super::route::RouteGlob;
 use super::schema::{
-    DarkFixMethod, DarkFixMode, OptionValue, Recipe, Rule, Selected, VideoMenuKind,
+    DarkFixMethod, DarkFixMode, OptionValue, Recipe, Rule, Selected, Target, VideoMenuKind,
 };
 use super::script_policy::wrap;
 use crate::error::{Error, Result};
@@ -28,6 +28,7 @@ struct PageRecipe {
     redirects: Vec<PageRedirect>,
     crowds: Vec<PageCrowd>,
     darks: Vec<PageDark>,
+    targets: Vec<PageTarget>,
 }
 
 /// A `dark` rule as the dark mode engine reads it from `openmedia.darkFixes`.
@@ -62,11 +63,20 @@ struct PageMenu {
     close: Option<String>,
 }
 
+#[derive(Serialize)]
+struct PageTarget {
+    target: Target,
+    declarations: BTreeMap<String, String>,
+}
+
 /// The runtime of the `videoMenu` rules, embedded only in a page script that has some.
 const MENU_RUNTIME: &str = include_str!("../video_menu.js");
 
 /// The runtime of the `redirect` rules, embedded only in a page script that has some.
 const REDIRECT_RUNTIME: &str = include_str!("../route_redirect.js");
+
+/// The bounded semantic target matcher, embedded only for recipes using semantic predicates.
+const TARGET_RUNTIME: &str = include_str!("../target_runtime.js");
 
 /// CSS for the rules of one recipe that currently apply. Hiding is `display: none`, so the
 /// element stays in the DOM and the site's own scripts keep working.
@@ -85,6 +95,7 @@ fn css_of<'a>(rules: impl Iterator<Item = &'a Rule>) -> String {
     let mut css = String::new();
     for rule in rules {
         let _ = match rule {
+            Rule::Hide { target, .. } if target.has_semantics() => Ok(()),
             Rule::Hide { target, .. } => writeln!(css, "{}{{display:none!important}}", target.css),
             Rule::Script { .. }
             | Rule::VideoMenu { .. }
@@ -93,6 +104,7 @@ fn css_of<'a>(rules: impl Iterator<Item = &'a Rule>) -> String {
             | Rule::SponsorBlock { .. }
             | Rule::DislikeCount { .. }
             | Rule::Dark { .. } => Ok(()),
+            Rule::Css { target, .. } if target.has_semantics() => Ok(()),
             Rule::Css {
                 target,
                 declarations,
@@ -223,6 +235,24 @@ fn page_recipes(
                     _ => None,
                 })
                 .collect();
+            let targets = scoped()
+                .filter_map(|rule| match rule {
+                    Rule::Hide { target, .. } if target.has_semantics() => Some((
+                        target.clone(),
+                        BTreeMap::from([("display".into(), "none".into())]),
+                    )),
+                    Rule::Css {
+                        target,
+                        declarations,
+                        ..
+                    } if target.has_semantics() => Some((target.clone(), declarations.clone())),
+                    _ => None,
+                })
+                .map(|(target, declarations)| PageTarget {
+                    target,
+                    declarations,
+                })
+                .collect();
             Ok(PageRecipe {
                 id: recipe.id.clone(),
                 matchers: matchers_of(scope.unwrap_or(&recipe.matches))?,
@@ -233,6 +263,7 @@ fn page_recipes(
                 redirects,
                 crowds,
                 darks,
+                targets,
             })
         })
         .collect()
@@ -269,6 +300,11 @@ pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String
     };
     let crowd_runtime = if page.iter().any(|recipe| !recipe.crowds.is_empty()) {
         CROWD_RUNTIME.trim()
+    } else {
+        "null"
+    };
+    let target_runtime = if page.iter().any(|recipe| !recipe.targets.is_empty()) {
+        TARGET_RUNTIME.trim()
     } else {
         "null"
     };
@@ -317,6 +353,13 @@ pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String
     }} else if (crowdState) {{
       try {{ crowdState.set([]); }} catch (_) {{}}
     }}
+    const targetRuntime = {target_runtime};
+    const targetState = window[Symbol.for("openmedia.targetRuntime")];
+    if (targetState) {{ try {{ targetState.stop(); }} catch (_) {{}} }}
+    const targetRules = found.reduce((all, recipe) => all.concat(recipe.targets), []);
+    if (targetRuntime && targetRules.length) {{
+      try {{ targetRuntime(targetRules); }} catch (_) {{}}
+    }}
     const darkFixes = found.reduce((all, recipe) => all.concat(recipe.darks), []);
     const darkKey = Symbol.for("openmedia.darkFixes");
     if (darkFixes.length) document[darkKey] = darkFixes;
@@ -330,16 +373,16 @@ pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String
         document.addEventListener("DOMContentLoaded", () => indices.forEach(run), {{ once: true }});
       }} else indices.forEach(run);
     }}
-    if (!css) return;
-    const style = document.createElement("style");
-    style.setAttribute("data-openmedia", "");
-    style.textContent = css;
-    const attach = () => (document.head || document.documentElement).appendChild(style);
-    if (document.documentElement) attach();
-    else new MutationObserver((_, observer) => {{
-      if (document.documentElement) {{ observer.disconnect(); attach(); }}
-    }}).observe(document, {{ childList: true }});
-  }} catch (_) {{}}
+    if (css) {{
+      const style = document.createElement("style");
+      style.setAttribute("data-openmedia", "");
+      style.textContent = css;
+      const attach = () => (document.head || document.documentElement).appendChild(style);
+      if (document.documentElement) attach();
+      else new MutationObserver((_, observer) => {{
+        if (document.documentElement) {{ observer.disconnect(); attach(); }}
+      }}).observe(document, {{ childList: true }});
+    }}
 }})();"#
     ))
 }

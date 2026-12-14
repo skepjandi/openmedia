@@ -42,9 +42,9 @@ pub enum PatchRule {
         kind: VideoMenuKind,
         title: String,
         open: Vec<Target>,
-        items: Target,
+        items: Box<Target>,
         selected: Selected,
-        close: Option<Target>,
+        close: Option<Box<Target>>,
     },
     /// A fix for the app's dark mode: force it on or off, pick a method, flip some elements.
     /// Nothing runs and nothing is previewed.
@@ -401,6 +401,7 @@ fn checked_dark(label: String, dark: RawDark) -> Result<PatchRule> {
 fn checked_menu(label: String, menu: RawMenu) -> Result<PatchRule> {
     let target = |css: String| Target {
         css: css.trim().to_owned(),
+        ..Target::default()
     };
     let selected = Selected {
         attr: menu.selected_attr.filter(|attr| !attr.trim().is_empty()),
@@ -423,9 +424,9 @@ fn checked_menu(label: String, menu: RawMenu) -> Result<PatchRule> {
         kind: menu.kind,
         title: menu.title.trim().to_owned(),
         open,
-        items,
+        items: Box::new(items),
         selected,
-        close,
+        close: close.map(Box::new),
     })
 }
 
@@ -776,6 +777,7 @@ pub fn apply_patch(base: Option<&Recipe>, host_domain: &str, patch: &Patch) -> R
                 on: None,
                 target: Target {
                     css: selector.clone(),
+                    ..Target::default()
                 },
                 declarations: declarations.clone(),
             },
@@ -791,6 +793,7 @@ pub fn apply_patch(base: Option<&Recipe>, host_domain: &str, patch: &Patch) -> R
                 on: None,
                 target: Target {
                     css: selector.clone(),
+                    ..Target::default()
                 },
             },
             PatchRule::Script { label, code } => Rule::Script {

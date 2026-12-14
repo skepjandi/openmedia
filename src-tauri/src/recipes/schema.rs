@@ -51,6 +51,9 @@ const MAX_VIDEO_MENUS: usize = 4;
 pub const MAX_DARK_INVERT: usize = 20;
 const MAX_MENU_STEPS: usize = 3;
 const MAX_MENU_TITLE_CHARS: usize = 24;
+const MAX_TARGET_DEPTH: usize = 4;
+const MAX_TARGET_ALTERNATIVES: usize = 8;
+const MAX_TARGET_VALUE_CHARS: usize = 80;
 /// The attributes a site's menu may use to mark the entry in use.
 pub const MENU_SELECTED_ATTRS: [&str; 7] = [
     "aria-checked",
@@ -202,12 +205,55 @@ impl SiteOption {
     }
 }
 
-/// Only a CSS selector for now. The wiki's semantic fields (aria-label, href, text) are refused,
-/// not silently ignored, until the engine supports them.
+/// One bounded predicate. `anyOf` groups alternatives (OR); the other fields combine with AND.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Target {
+    #[serde(default = "default_target_css")]
     pub css: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aria_label: Option<TargetValue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub href: Option<TargetValue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<TargetValue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub has: Option<Box<Target>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub any_of: Vec<Target>,
+}
+
+fn default_target_css() -> String {
+    "*".to_owned()
+}
+
+/// Exactly one operation: case-insensitive exact or substring matching.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TargetValue {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equals: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contains: Option<String>,
+}
+
+impl Default for Target {
+    fn default() -> Self {
+        Self {
+            css: default_target_css(),
+            aria_label: None,
+            role: None,
+            href: None,
+            text: None,
+            closest: None,
+            has: None,
+            any_of: Vec::new(),
+        }
+    }
 }
 
 /// What a video menu offers: the browser's own panel groups these.
@@ -336,11 +382,11 @@ pub enum Rule {
         /// entries are always on the page.
         #[serde(default)]
         open: Vec<Target>,
-        items: Target,
+        items: Box<Target>,
         selected: Selected,
         /// Clicked to close the menu again after a pick; none when picking an entry closes it.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        close: Option<Target>,
+        close: Option<Box<Target>>,
     },
     /// Removes items from the JSON the page's own `fetch` and `XMLHttpRequest` calls receive,
     /// before the page reads it. A declarative rule, not code: it starts no request and sends
@@ -625,8 +671,8 @@ impl Recipe {
             }
             match rule {
                 Rule::Hide { target, .. } => {
-                    validate_selector(&target.css)?;
-                    if targets_page_root(&target.css) {
+                    validate_recipe_target(target, 0)?;
+                    if targets_page_root(&target.css) && !target.has_semantics() {
                         return Err(Error::Recipe(format!(
                             "rule {} would hide the whole page",
                             rule.id()
@@ -638,9 +684,12 @@ impl Recipe {
                     declarations,
                     ..
                 } => {
-                    validate_selector(&target.css)?;
+                    validate_recipe_target(target, 0)?;
                     validate_declarations(declarations)?;
-                    if targets_page_root(&target.css) && hides_content(declarations) {
+                    if targets_page_root(&target.css)
+                        && !target.has_semantics()
+                        && hides_content(declarations)
+                    {
                         return Err(Error::Recipe(format!(
                             "rule {} would hide the whole page",
                             rule.id()
@@ -662,7 +711,7 @@ impl Recipe {
                             "video menu {id} clicks the site's own controls, which a shared recipe cannot"
                         )));
                     }
-                    validate_video_menu(id, title, open, items, selected, close.as_ref())?;
+                    validate_video_menu(id, title, open, items, selected, close.as_deref())?;
                 }
                 Rule::Prune {
                     id, urls, remove, ..
@@ -961,6 +1010,86 @@ pub(crate) fn is_script_text(code: &str) -> bool {
     is_plain_text(&plain, usize::MAX) && !plain.contains(['\u{2028}', '\u{2029}'])
 }
 
+fn validate_recipe_target(target: &Target, depth: usize) -> Result<()> {
+    if depth > MAX_TARGET_DEPTH
+        || target.any_of.len() > MAX_TARGET_ALTERNATIVES
+        || !target.any_of.is_empty()
+            && (target.aria_label.is_some()
+                || target.role.is_some()
+                || target.href.is_some()
+                || target.text.is_some()
+                || target.closest.is_some()
+                || target.has.is_some())
+    {
+        return Err(Error::Recipe(
+            "target predicate exceeds its nesting or alternatives cap".into(),
+        ));
+    }
+    validate_selector(&target.css)?;
+    if (depth > 0 || target.has_semantics()) && target.css.to_ascii_lowercase().contains(":has(") {
+        return Err(Error::Recipe(
+            "semantic target selectors must use the bounded has field".into(),
+        ));
+    }
+    if let Some(closest) = &target.closest {
+        validate_selector(closest)?;
+        if closest.to_ascii_lowercase().contains(":has(") {
+            return Err(Error::Recipe("closest selectors may not use :has".into()));
+        }
+    }
+    if let Some(role) = &target.role
+        && (role.is_empty()
+            || role.chars().count() > 40
+            || !role.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
+    {
+        return Err(Error::Recipe("target role is not a valid token".into()));
+    }
+    for value in [&target.aria_label, &target.href, &target.text]
+        .into_iter()
+        .flatten()
+    {
+        let count = usize::from(value.equals.is_some()) + usize::from(value.contains.is_some());
+        let text = value.equals.as_ref().or(value.contains.as_ref());
+        if count != 1
+            || text.is_none_or(|text| {
+                text.trim().is_empty()
+                    || text.chars().count() > MAX_TARGET_VALUE_CHARS
+                    || text.chars().any(char::is_control)
+            })
+        {
+            return Err(Error::Recipe(
+                "target value needs one bounded equals or contains predicate".into(),
+            ));
+        }
+    }
+    if let Some(has) = &target.has {
+        validate_recipe_target(has, depth + 1)?;
+    }
+    for alternative in &target.any_of {
+        validate_recipe_target(alternative, depth + 1)?;
+    }
+    Ok(())
+}
+
+impl Target {
+    pub(crate) fn has_semantics(&self) -> bool {
+        self.aria_label.is_some()
+            || self.role.is_some()
+            || self.href.is_some()
+            || self.text.is_some()
+            || self.closest.is_some()
+            || self.has.is_some()
+            || !self.any_of.is_empty()
+    }
+}
+
+pub(crate) fn validate_css_target(target: &Target) -> Result<()> {
+    if target.has_semantics() {
+        return Err(Error::Recipe("this rule requires a CSS-only target".into()));
+    }
+    validate_selector(&target.css)
+}
+
 /// At most three findings, each on its own, so a refusal stays short enough to show.
 fn describe(findings: &[Finding]) -> String {
     let shown: Vec<String> = findings
@@ -1041,7 +1170,7 @@ pub fn validate_video_menu(
         return Err(refuse("opens through too many steps"));
     }
     for target in open.iter().chain(std::iter::once(items)).chain(close) {
-        validate_selector(&target.css)?;
+        validate_css_target(target)?;
         if targets_page_root(&target.css) {
             return Err(refuse("would act on the whole page"));
         }

@@ -15,7 +15,7 @@ pub(crate) use schema::is_script_text;
 pub use schema::{
     DarkFixMethod, DarkFixMode, Hub, HubTab, MAX_HUB_LABEL_CHARS, MAX_HUB_TABS, MIN_HUB_TABS, Meta,
     OptionChoice, OptionGroup, OptionValue, Origin, Recipe, Rule, Selected, SiteOption, Target,
-    VideoMenuKind, current_platform_tag,
+    TargetValue, VideoMenuKind, current_platform_tag,
 };
 pub(crate) use schema::{MENU_SELECTED_ATTRS, validate_dark, validate_video_menu};
 pub(crate) use selector::{
@@ -1312,12 +1312,36 @@ mod tests {
         };
         assert!(Recipe::parse(&base(&hide("a"))).is_ok());
         assert!(Recipe::parse(&base(&hide("a{x}"))).is_err());
+        assert!(Recipe::parse(&base(&hide("a:has(span)"))).is_ok());
         assert!(
             Recipe::parse(&base(
-                r#"{"id":"r","label":"l","type":"hide","target":{"ariaLabel":"Reels"}}"#
+                r#"{"id":"r","label":"l","type":"hide","target":{"css":"a","ariaLabel":{"contains":"Reels"},"role":"link","href":{"equals":"/reels"},"text":{"equals":"Reels"},"closest":"nav","has":{"css":"span"}}}"#
             ))
-            .is_err()
+            .is_ok()
         );
+        assert!(
+            Recipe::parse(&base(
+                r#"{"id":"r","label":"l","type":"hide","target":{"anyOf":[{"css":"a","text":{"equals":"Reels"}},{"css":"button","text":{"contains":"Following"}}]}}"#
+            ))
+            .is_ok()
+        );
+        for target in [
+            r#"{"text":{"regex":"Reels"}}"#,
+            r#"{"text":{"equals":"Reels","contains":"Reels"}}"#,
+            r#"{"text":{"contains":"x"},"anyOf":[{"css":"a"}]}"#,
+            r#"{"text":{"equals":"x"},"unknown":true}"#,
+            r#"{"has":{"has":{"has":{"has":{"has":{"css":"a"}}}}}}"#,
+            r#"{"css":"a:has(span)","text":{"equals":"x"}}"#,
+            r#"{"css":"a","closest":"article:has(span)"}"#,
+        ] {
+            assert!(
+                Recipe::parse(&base(&format!(
+                    r#"{{"id":"r","label":"l","type":"hide","target":{target}}}"#
+                )))
+                .is_err(),
+                "{target}"
+            );
+        }
         assert!(
             Recipe::parse(&base(
                 r#"{"id":"r","label":"l","type":"script","code":"1","target":{"css":"a"}}"#

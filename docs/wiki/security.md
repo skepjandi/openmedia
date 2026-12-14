@@ -208,6 +208,11 @@ every string to a fixed length; unknown fields are refused. A chat never holds t
 the exact payload or the provider's answer. Nothing in it leaves the device, and nothing is
 written while incognito is on.
 
+Semantic recipe targets use the page's own DOM only to decide whether a candidate matches. The
+`target_runtime.js` observer is bounded and reversible, and sends no page text through the bridge,
+logs, saved recipes or assistant prompts. A hostile page can observe its own DOM changes, as with
+other content-blocking effects.
+
 The shell requests `set_usage_blocked` for a validated session UUID. It calls a Rust-only plugin method with no Tauri command, permission or capability of its own. iOS adds a native blur shield, stops loads, suspends media playback and refuses navigation/interaction; a website cannot remove the shield or lift its own block. Other sessions remain usable. Limits are user-editable self-management controls, not tamper-proof parental controls, and they do not suspend arbitrary page JavaScript.
 
 `set_site_background_media` (shell-only app command) saves which sites may keep playing media while hidden and passes the list to a second Rust-only plugin method, `set_background_media`, again with no Tauri command, permission or capability. The native side pauses and resumes the media of its own sessions with a fixed script; no page can call either, and the page learns nothing from the list. The list is kept in `library.json` as registrable domains only. Incognito favorites do not offer the setting, so an incognito site is never written there.

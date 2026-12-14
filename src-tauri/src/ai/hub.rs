@@ -1055,6 +1055,7 @@ mod tests {
                 on: None,
                 target: crate::recipes::Target {
                     css: format!(".rule-{index}"),
+                    ..crate::recipes::Target::default()
                 },
             })
             .collect();
