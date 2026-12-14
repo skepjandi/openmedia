@@ -89,6 +89,13 @@ explicit send consent, Rust-only provider keys, and an in-place reversible resul
 
 **Change:** Page Tools now provides per-site dark-page and video-panel choices alongside its existing site actions, with links to advanced settings. Settings distinguish the app theme from website darkening, and Auto shows its destination with a per-input override. The fan can optionally stop or reload the current page, off by default, and all fan buttons are configured in Settings → Controls. Selected items from issue #529; other suggestions remain open.
 
+### test(recipes): runtime-effect fixtures and a `lastVerified` review process
+
+**Area:** `test(recipes)`
+
+**Change:** The official `script`, `prune`, `sponsorBlock` and `dislikeCount` rules are now run, not only parsed: the four script rules on fixtures (new `twitter/home-tabs.html`, `linkedin/feed-suggested.html`) with cleanup and option-off cases, and the YouTube prune and crowd rules as Rust compiles them (`recipes/fixtures-compiled/youtube.json`, pinned to the compiler) through their runtimes with mocked network. A Rust check keeps the count of rules only a synthetic or hand-written fixture reaches from growing, and requires empty-body fixtures to declare an address. `yarn recipes:freshness` and a monthly workflow list recipes whose `lastVerified` is over 90 days old, missing or malformed (warnings only, no live-site checks); the review procedure is in the recipe library page. Issue #570.
+
+
 ### test(runtime): verify the injected page scripts
 
 **Area:** `test(runtime)`
