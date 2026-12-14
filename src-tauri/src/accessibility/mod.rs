@@ -14,6 +14,11 @@ const HYPERLEGIBLE_BOLD: &[u8] = include_bytes!("fonts/AtkinsonHyperlegible-Bold
 /// The family the injected faces are registered under. Nothing else on a page uses this name.
 const FONT_FAMILY: &str = "OpenMedia Reading";
 
+/// Reduced motion is a platform preference, independent of the stronger user-selected protection.
+const SYSTEM_MOTION_CSS: &str = "@media(prefers-reduced-motion:reduce){*,*::before,*::after{\
+animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;\
+transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}";
+
 /// Every duration is cut to 1 ms and every animation plays once, so an element still ends in its
 /// final state: `animation: none` would leave one that fades in from `opacity: 0` invisible.
 const CALM_CSS: &str = "*,*::before,*::after{animation-duration:1ms!important;\
@@ -107,7 +112,7 @@ impl Accessibility {
     }
 
     fn css(&self) -> String {
-        let mut css = String::new();
+        let mut css = SYSTEM_MOTION_CSS.to_owned();
         if self.epilepsy_protection {
             css.push_str(CALM_CSS);
         }
@@ -169,7 +174,12 @@ mod tests {
     fn everything_is_off_until_chosen() {
         let config = config_of(Accessibility::default());
         assert_eq!(config["calm"], false);
-        assert_eq!(config["css"], "");
+        assert!(
+            config["css"]
+                .as_str()
+                .unwrap()
+                .contains("prefers-reduced-motion:reduce")
+        );
         assert_eq!(config["topCss"], "");
         assert_eq!(config["fonts"], serde_json::json!([]));
     }
@@ -185,6 +195,7 @@ mod tests {
         assert!(css.contains("transition-duration:1ms!important"));
         assert!(css.contains("animation-iteration-count:1!important"));
         assert!(!css.contains("animation:none"));
+        assert!(css.contains("@media(prefers-reduced-motion:reduce)"));
         assert_eq!(config["calm"], true);
     }
 
@@ -231,7 +242,12 @@ mod tests {
             tint: Tint::Cream,
             ..Accessibility::default()
         });
-        assert_eq!(config["css"], "");
+        assert!(
+            config["css"]
+                .as_str()
+                .unwrap()
+                .contains("prefers-reduced-motion:reduce")
+        );
         let top = config["topCss"].as_str().unwrap();
         assert!(top.contains("mix-blend-mode:multiply"));
         assert!(top.contains("pointer-events:none"));

@@ -819,3 +819,26 @@ svg {
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* These system media features are browser-controlled and update live when the OS setting changes.
+   Keep shell controls legible in forced-colour mode instead of preserving our decorative palette. */
+@media (forced-colors: active) {
+  :root {
+    --color-paper: CanvasText;
+    --color-ink: Canvas;
+    --color-accent: Highlight;
+    --color-on-accent: HighlightText;
+    --color-hair: CanvasText;
+    --color-surface: Canvas;
+    --glass: Canvas;
+  }
+
+  :is(button, a, input, select, textarea, summary, [role="switch"], [role="radio"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  :is(button, input, select, textarea, [role="switch"], [role="radio"]) {
+    border-color: ButtonText;
+  }
+}
