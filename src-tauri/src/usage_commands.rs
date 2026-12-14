@@ -21,6 +21,7 @@ use crate::recipes::Recipes;
 use crate::schedule::Schedule;
 use crate::usage::{PauseOptions, Usage, UsageLimits, UsagePolicy};
 use crate::usage_lock::LockStatus;
+use crate::usage_opens::{OpenDecision, OpenPolicy};
 
 /// The daily warning and limit of every site and every part of a site the user set one for.
 #[tauri::command]
@@ -129,6 +130,42 @@ pub fn set_usage_pause_options(
 ) -> Result<UsageLimits> {
     entitlement.require_pro()?;
     usage.set_pause_options(options)
+}
+
+/// Saves the opt-in daily open budget, session length and minimum gap of one site and returns
+/// every limit. A policy with none of them removes the site's controls.
+#[tauri::command]
+pub fn set_usage_open_policy(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    host: String,
+    policy: OpenPolicy,
+) -> Result<UsageLimits> {
+    entitlement.require_pro()?;
+    usage.set_open_policy(&host, policy)
+}
+
+/// Judges one open of a site and counts it when it may go ahead; see `usage_opens.rs`.
+#[tauri::command]
+pub fn begin_usage_open(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    day: String,
+    host: String,
+) -> Result<OpenDecision> {
+    entitlement.require_pro()?;
+    usage.begin_open(&day, &host)
+}
+
+/// The opens counted on a local day, per site that carries open controls.
+#[tauri::command]
+pub fn get_usage_opens(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    day: String,
+) -> Result<std::collections::BTreeMap<String, u32>> {
+    entitlement.require_pro()?;
+    usage.opens_on(&day)
 }
 
 /// Where the settings lock stands: off, locked, cooling off with the time left, or ready.

@@ -292,6 +292,31 @@ export const pl: Messages = {
   "pause.continue": "Kontynuuj",
   "pause.continueIn": "Kontynuuj za {value}",
   "pause.close": "Zamknij witrynę",
+  "usage.opens.title": "Opens and sessions",
+  "usage.opens.hint":
+    "Optional, and off until you turn something on. Kept on this device for every profile.",
+  "usage.opens.daily": "Daily opens",
+  "usage.opens.dailyHint": "Limit how many times this site is opened in a day.",
+  "usage.opens.perDay": "{value} a day",
+  "usage.opens.today": "Opened {value} of {limit} times today",
+  "usage.opens.session": "Session length",
+  "usage.opens.sessionHint": "Cover the page once one visit has lasted this long.",
+  "usage.opens.sessionSummary": "{value} a visit",
+  "usage.opens.gap": "Time between visits",
+  "usage.opens.gapHint": "Wait this long after leaving before the site opens again.",
+  "usage.opens.gapSummary": "{value} between visits",
+  "usage.opens.scope":
+    "An open is the site coming to the front: launched, or back after a minute or more away. Reloads, redirects and short looks elsewhere do not count. Counts reset at midnight. Closing the site always works, and these controls cannot affect what happens outside OpenMedia.",
+  "usage.opens.coverLabel": "Open controls",
+  "usage.opens.dailyTitle": "Opens used up for today",
+  "usage.opens.dailyNotice":
+    "You set {name} to open {limit} times a day, and that is used up. It opens again at midnight.",
+  "usage.opens.gapTitle": "Take a break first",
+  "usage.opens.gapNotice":
+    "You asked for {gap} between visits to {name}. It opens again in {wait}.",
+  "usage.opens.sessionTitle": "Session time is up",
+  "usage.opens.sessionNotice":
+    "You set visits to {name} to {value}. Close it now, or come back after a break.",
   "usage.lock.title": "Blokada ustawień",
   "usage.lock.intro":
     "Obietnica dla siebie. Gdy jest włączona, limity, harmonogramy, ekrany pauzy i chronione opcje można tylko zaostrzać, nie łagodzić. Odblokowanie trwa 24 godziny. Ponowna instalacja aplikacji usuwa blokadę, więc to nie jest zabezpieczenie.",

@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { isContainedIn, type Schedule } from "./schedule";
-import type { UsagePolicy } from "./policy";
+import type { OpenPolicy, UsagePolicy } from "./policy";
 
 /**
  * The settings lock: while it is on, limits, schedules, pause screens and protected recipe options
@@ -93,4 +93,18 @@ export function scheduleRelaxes(old: Schedule | undefined, next: Schedule): bool
 /** A shorter or dropped pause delay: less friction than before. */
 export function pauseRelaxes(old: number | undefined, next: number | null): boolean {
   return old !== undefined && (next === null || next < old);
+}
+
+/**
+ * Open controls that allow more than the old ones did: a bigger or dropped budget or session
+ * length, a shorter or dropped gap, or all of them dropped.
+ */
+export function openPolicyRelaxes(old: OpenPolicy | undefined, next: OpenPolicy): boolean {
+  return (
+    old !== undefined &&
+    (thresholdRelaxes(old.dailyLimit, next.dailyLimit) ||
+      thresholdRelaxes(old.sessionSeconds, next.sessionSeconds) ||
+      (old.minimumGapSeconds !== null &&
+        (next.minimumGapSeconds === null || next.minimumGapSeconds < old.minimumGapSeconds)))
+  );
 }

@@ -266,7 +266,7 @@ function ClearStats({ onCleared }: { onCleared: () => void }) {
     usage
       .clear()
       .then(() => {
-        useUsageControl.setState({ seconds: {}, warning: null });
+        useUsageControl.setState({ seconds: {}, opens: {}, warning: null });
         onCleared();
       })
       .catch((error: unknown) => reportError(describeError(error, t)));

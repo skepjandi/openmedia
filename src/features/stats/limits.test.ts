@@ -139,7 +139,7 @@ describe("limit sites", () => {
       "reddit.com": { warnSeconds: null, limitSeconds: 600 },
       "news.test": { warnSeconds: null, limitSeconds: 600 },
     };
-    expect(limitSites(favorites, policies, ["blog.test", "news.test"])).toEqual({
+    expect(limitSites(favorites, Object.keys(policies), ["blog.test", "news.test"])).toEqual({
       favorites: [
         { host: "youtube.com", name: "YouTube" },
         { host: "reddit.com", name: "Reddit" },

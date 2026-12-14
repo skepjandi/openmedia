@@ -23,6 +23,30 @@ export interface PauseOptions {
   escalatingDelay: boolean;
 }
 
+/**
+ * Opt-in open controls of one site; `null` leaves a control off. They belong to the device, like
+ * every other usage rule, so another profile is no way around them.
+ */
+export interface OpenPolicy {
+  /** How many times the site may be opened in one local day. */
+  dailyLimit: number | null;
+  /** How long one foreground session may last, in seconds. */
+  sessionSeconds: number | null;
+  /** How long the site must have been out of the foreground before it opens again, in seconds. */
+  minimumGapSeconds: number | null;
+}
+
+export type OpenPolicies = Record<string, OpenPolicy>;
+
+export interface OpenDecision {
+  allowed: boolean;
+  /** Opens counted today for the site, this one included when it was allowed. */
+  opensToday: number;
+  blockedBy: "dailyLimit" | "minimumGap" | null;
+  /** Seconds until a `minimumGap` block ends; 0 otherwise. */
+  waitSeconds: number;
+}
+
 /** Every rule the user set: limits for sites and parts of them, schedules and pause screens. */
 export interface UsageLimits {
   sites: UsagePolicies;
@@ -32,6 +56,7 @@ export interface UsageLimits {
   /** The global switch: off means no site shows a pause screen, whatever its delay. */
   pauseEnabled: boolean;
   pauseOptions: PauseOptions;
+  openPolicies: OpenPolicies;
 }
 
 export const NO_LIMITS: UsageLimits = {
@@ -41,6 +66,7 @@ export const NO_LIMITS: UsageLimits = {
   pauses: {},
   pauseEnabled: true,
   pauseOptions: { intentions: false, repause: false, escalatingDelay: false },
+  openPolicies: {},
 };
 
 export interface UsageControl {
@@ -50,6 +76,8 @@ export interface UsageControl {
   seconds: Record<string, number>;
   /** Today's seconds per part of a site. */
   sectionSeconds: Record<string, Record<string, number>>;
+  /** Today's counted opens per site that carries open controls. */
+  opens: Record<string, number>;
   ready: boolean;
   /** The heads-up the app shows over the page: a reminder, or a part that is over its limit. */
   warning: {
@@ -65,6 +93,7 @@ export const useUsageControl = create<UsageControl>(() => ({
   limits: NO_LIMITS,
   seconds: {},
   sectionSeconds: {},
+  opens: {},
   ready: false,
   warning: null,
 }));
@@ -80,7 +109,7 @@ const strictest = (a: UsagePolicy | undefined, b: UsagePolicy): UsagePolicy => (
 });
 
 /** True when `site` is `host` itself or a domain around it: a parent domain or a subdomain. */
-const sameSite = (host: string, site: string): boolean =>
+export const sameSite = (host: string, site: string): boolean =>
   host === site || host.endsWith(`.${site}`) || site.endsWith(`.${host}`);
 
 export function policyForHost(policies: UsagePolicies, host: string): UsagePolicy | undefined {
@@ -109,6 +138,28 @@ export function policyForSection(
 
 export function limitReached(policy: UsagePolicy | undefined, seconds: number): boolean {
   return policy?.limitSeconds != null && seconds >= policy.limitSeconds;
+}
+
+/**
+ * The open controls that apply to `host`: those of the site and of the domains around it, the
+ * strictest of each (the smallest budget and session, the longest gap), so a subdomain never
+ * escapes the controls of its parent.
+ */
+export function openPolicyFor(policies: OpenPolicies, host: string): OpenPolicy | undefined {
+  const matching = Object.keys(policies)
+    .filter((site) => sameSite(host, site))
+    .map((site) => policies[site]);
+  if (matching.length === 0) return undefined;
+  const smallest = (values: (number | null)[]) =>
+    values.reduce<number | null>((best, value) => least(best, value), null);
+  const gaps = matching
+    .map((policy) => policy.minimumGapSeconds)
+    .filter((gap): gap is number => gap !== null);
+  return {
+    dailyLimit: smallest(matching.map((policy) => policy.dailyLimit)),
+    sessionSeconds: smallest(matching.map((policy) => policy.sessionSeconds)),
+    minimumGapSeconds: gaps.length === 0 ? null : Math.max(...gaps),
+  };
 }
 
 /** The schedule that applies to `host`: the windows of the site itself and of the domains around it. */
@@ -222,6 +273,14 @@ export const usageLimits = {
     useUsageControl.setState({ limits });
     return limits;
   },
+  setOpenPolicy: async (host: string, policy: OpenPolicy): Promise<UsageLimits> => {
+    const limits = await invoke<UsageLimits>("set_usage_open_policy", { host, policy });
+    useUsageControl.setState({ limits });
+    return limits;
+  },
+  /** Judges one open and counts it when it may go ahead; see `opens.ts`. */
+  beginOpen: (day: string, host: string) => invoke<OpenDecision>("begin_usage_open", { day, host }),
+  opensOn: (day: string) => invoke<Record<string, number>>("get_usage_opens", { day }),
   setPauseOptions: async (options: PauseOptions): Promise<UsageLimits> => {
     const limits = await invoke<UsageLimits>("set_usage_pause_options", { options });
     useUsageControl.setState({ limits });

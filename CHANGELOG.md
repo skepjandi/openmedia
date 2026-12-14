@@ -19,6 +19,12 @@ All notable changes to OpenMedia are documented here.
 **Change:** Deterministic jsdom tests now run the shipped `snapshot.js`, `accessibility/page.js`, `fill.js`, `find_in_page.js`, `tech_detect.js` and `page_scroll.js`: snapshot redaction and bounds, teardown, hostile and dynamic DOM, and the user-facing behavior of each. The development guide lists what the harness cannot exercise. Fixes `fill.js` filling the last text field when a page has several and no password field. Issue #572.
 
 
+### feat(usage): opt-in open budgets, session length and minimum gap
+
+**Area:** `feat(usage)`
+
+**Change:** Each site can carry a daily budget of opens, a longest session and a shortest gap between visits, all off until switched on in Limits. An open is a site coming to the front for the first time or after a minute away (the pause-screen signal); reloads, redirects and short looks elsewhere are not counted, and a refused open is not counted. The controls are device-wide, reset at local midnight, cover only the page rectangle, never block Close site and respect the settings lock. Issue #582.
+
 ### test(security): exercise Android site-view IPC isolation
 
 **Area:** `test(security)`

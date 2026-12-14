@@ -8,7 +8,7 @@ A profile is a separate set of everything the user keeps, with its own site sign
 
 | Per profile | Shared by every profile |
 |---|---|
-| Favorites, folders and their icons and layouts | Usage totals, limits, schedules, pause screens and the settings lock (`usage.json`) |
+| Favorites, folders and their icons and layouts | Usage totals, limits, schedules, pause screens, open budgets and session/gap controls, and the settings lock (`usage.json`) |
 | Every setting in `library.json`: theme, language, search engine, ad blocking, margins, accessibility, video controls, dark mode, per-site choices, floating-button tools | Downloads and their settings (`downloads.json`) |
 | Recipes (made and installed) and their option choices | Purchases (Pro) |
 | History, the last page and its Back list | The GitHub share sign-in |

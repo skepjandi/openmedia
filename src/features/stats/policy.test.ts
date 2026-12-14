@@ -5,6 +5,7 @@ import {
   pageLock,
   limitReached,
   NO_LIMITS,
+  openPolicyFor,
   policyForHost,
   policyForSection,
   sectionUsageSeconds,
@@ -161,5 +162,26 @@ describe("downtime schedules", () => {
     vi.setSystemTime(new Date(2026, 0, 6, 12, 0));
     expect(isUsageBlocked("example.com")).toBe(false);
     vi.useRealTimers();
+  });
+});
+
+describe("open controls", () => {
+  const controls = {
+    "example.com": { dailyLimit: 5, sessionSeconds: 900, minimumGapSeconds: 300 },
+    "m.example.com": { dailyLimit: 3, sessionSeconds: null, minimumGapSeconds: 600 },
+  };
+
+  it("applies the strictest control among a site and the domains around it", () => {
+    expect(openPolicyFor(controls, "m.example.com")).toEqual({
+      dailyLimit: 3,
+      sessionSeconds: 900,
+      minimumGapSeconds: 600,
+    });
+    expect(openPolicyFor(controls, "example.com")?.dailyLimit).toBe(3);
+  });
+
+  it("applies nothing to a site without controls or a lookalike domain", () => {
+    expect(openPolicyFor(controls, "notexample.com")).toBeUndefined();
+    expect(openPolicyFor({}, "example.com")).toBeUndefined();
   });
 });
