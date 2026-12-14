@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import {
   NO_LOCK,
+  openPolicyRelaxes,
   pauseRelaxes,
   policyRelaxes,
   refusesRelaxing,
@@ -102,5 +103,28 @@ describe("lock commands", () => {
       recipeId: "r",
       optionId: "o",
     });
+  });
+});
+
+describe("open controls under the lock", () => {
+  const old = { dailyLimit: 5, sessionSeconds: 600, minimumGapSeconds: 300 };
+
+  it("allows adding and tightening, and refuses every loosening", () => {
+    expect(openPolicyRelaxes(undefined, old)).toBe(false);
+    expect(openPolicyRelaxes(old, old)).toBe(false);
+    expect(
+      openPolicyRelaxes(old, { dailyLimit: 4, sessionSeconds: 500, minimumGapSeconds: 900 }),
+    ).toBe(false);
+    for (const looser of [
+      { ...old, dailyLimit: 6 },
+      { ...old, dailyLimit: null },
+      { ...old, sessionSeconds: 601 },
+      { ...old, sessionSeconds: null },
+      { ...old, minimumGapSeconds: 299 },
+      { ...old, minimumGapSeconds: null },
+      { dailyLimit: null, sessionSeconds: null, minimumGapSeconds: null },
+    ]) {
+      expect(openPolicyRelaxes(old, looser)).toBe(true);
+    }
   });
 });

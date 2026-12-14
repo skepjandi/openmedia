@@ -13,6 +13,7 @@ use crate::library::write_atomically;
 use crate::recipes::OptionValue;
 use crate::schedule::Schedule;
 use crate::usage_lock::{LockData, LockStatus, limit_relaxed, pause_relaxed};
+use crate::usage_opens::{OpenDecision, OpenLog, OpenPolicies, OpenPolicy};
 use tauri_plugin_siteview::site::{is_public_suffix, registrable_domain};
 
 const FORMAT_VERSION: u32 = 1;
@@ -66,6 +67,12 @@ struct UsageData {
     /// Extra pause-screen features; absent in older usage files means the old pause behavior.
     #[serde(default)]
     pause_options: PauseOptions,
+    /// Opt-in daily open budgets, session lengths and minimum gaps, per host.
+    #[serde(default)]
+    open_policies: OpenPolicies,
+    /// Opens per local day and the last foreground time of each site with a gap.
+    #[serde(default)]
+    open_log: OpenLog,
     /// The settings lock and its cooling-off request.
     #[serde(default)]
     lock: LockData,
@@ -94,6 +101,7 @@ struct Rules {
     pauses: Pauses,
     pause_enabled: bool,
     pause_options: PauseOptions,
+    open_policies: OpenPolicies,
     lock: LockData,
 }
 
@@ -108,6 +116,8 @@ impl UsageData {
             pauses: Pauses::new(),
             pause_enabled: true,
             pause_options: PauseOptions::default(),
+            open_policies: OpenPolicies::new(),
+            open_log: OpenLog::default(),
             lock: LockData::default(),
         }
     }
@@ -120,6 +130,7 @@ impl UsageData {
             pauses: self.pauses.clone(),
             pause_enabled: self.pause_enabled,
             pause_options: self.pause_options.clone(),
+            open_policies: self.open_policies.clone(),
             lock: self.lock.clone(),
         }
     }
@@ -131,6 +142,7 @@ impl UsageData {
         self.pauses = rules.pauses;
         self.pause_enabled = rules.pause_enabled;
         self.pause_options = rules.pause_options;
+        self.open_policies = rules.open_policies;
         self.lock = rules.lock;
     }
 }
@@ -185,6 +197,9 @@ pub struct UsageLimits {
     /// Optional behaviors; all default off to preserve the original pause flow.
     #[serde(default)]
     pub pause_options: PauseOptions,
+    /// Opt-in daily open budgets, session lengths and minimum gaps, keyed by host.
+    #[serde(default)]
+    pub open_policies: OpenPolicies,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -263,6 +278,13 @@ impl Usage {
         if reached_limit(&data, day, host) || reached_section_limit(&data, day, host, section) {
             return Ok(());
         }
+        let now = (self.clock)();
+        let UsageData {
+            open_policies,
+            open_log,
+            ..
+        } = &mut *data;
+        open_log.note_foreground(open_policies, same_site, host, now);
         let hosts = data.days.entry(day.to_owned()).or_default();
         if hosts.contains_key(host) || hosts.len() < MAX_HOSTS_PER_DAY {
             let sections = hosts.entry(host.to_owned()).or_default();
@@ -454,6 +476,70 @@ impl Usage {
         })
     }
 
+    /// Saves the open controls of one site, and returns every limit. A policy with no control
+    /// removes the site's policy. While the settings lock is on, a bigger or dropped budget or
+    /// session length, a shorter or dropped gap, and removing the policy are refused.
+    pub fn set_open_policy(&self, host: &str, policy: OpenPolicy) -> Result<UsageLimits> {
+        if !valid_host(host) {
+            return Err(Error::InvalidUsage("invalid host"));
+        }
+        policy.check()?;
+        self.change(|data| {
+            let relaxing = OpenPolicy::relaxed_by(data.open_policies.get(host), &policy);
+            if policy.is_unset() {
+                data.open_policies.remove(host);
+            } else {
+                if !data.open_policies.contains_key(host)
+                    && data.open_policies.len() >= MAX_POLICY_HOSTS
+                {
+                    return Err(Error::InvalidUsage("too many sites carry open controls"));
+                }
+                data.open_policies.insert(host.to_owned(), policy);
+            }
+            Ok(relaxing)
+        })
+    }
+
+    /// Judges one open of `host` on `day` and, when it may go ahead, counts it against every
+    /// open budget that applies. A refused open is not counted. A site without open controls is
+    /// always allowed and nothing is stored for it.
+    pub fn begin_open(&self, day: &str, host: &str) -> Result<OpenDecision> {
+        let today = day_number(day).ok_or(Error::InvalidUsage("the day must be YYYY-MM-DD"))?;
+        if !valid_host(host) {
+            return Err(Error::InvalidUsage("invalid host"));
+        }
+        let now = (self.clock)();
+        let mut guard = self.lock()?;
+        let data = &mut *guard;
+        let mut decision = data
+            .open_log
+            .decide(&data.open_policies, same_site, day, host, now);
+        if !decision.allowed {
+            return Ok(decision);
+        }
+        let before = data.open_log.clone();
+        let opens = data
+            .open_log
+            .count_open(&data.open_policies, same_site, day, host, |stored| {
+                day_number(stored).is_some_and(|number| number > today - i64::from(RETAINED_DAYS))
+            });
+        if opens == 0 {
+            return Ok(decision);
+        }
+        decision.opens_today = opens;
+        if let Err(error) = self.save(data) {
+            data.open_log = before;
+            return Err(error);
+        }
+        Ok(decision)
+    }
+
+    /// Opens counted on `day` for each site that carries open controls.
+    pub fn opens_on(&self, day: &str) -> Result<BTreeMap<String, u32>> {
+        day_number(day).ok_or(Error::InvalidUsage("the day must be YYYY-MM-DD"))?;
+        Ok(self.lock()?.open_log.opens_on(day))
+    }
+
     /// Where the settings lock stands now.
     pub fn lock_status(&self) -> Result<LockStatus> {
         Ok(self.lock()?.lock.status((self.clock)()))
@@ -621,6 +707,7 @@ impl Usage {
     pub fn clear(&self) -> Result<()> {
         let mut data = self.lock()?;
         data.days.clear();
+        data.open_log.clear();
         self.save(&data)
     }
 
@@ -666,6 +753,7 @@ fn limits_of(data: &UsageData) -> UsageLimits {
         pauses: data.pauses.clone(),
         pause_enabled: data.pause_enabled,
         pause_options: data.pause_options.clone(),
+        open_policies: data.open_policies.clone(),
     }
 }
 
@@ -1096,6 +1184,7 @@ mod tests {
                 r#"{"version":1,"days":{"2026-11-08":{"youtube.com":{"/watch":7}}},"#,
                 r#""policies":{},"section_policies":{},"schedules":{},"pauses":{},"#,
                 r#""pause_enabled":true,"pause_options":{"intentions":false,"repause":false,"escalatingDelay":false},"#,
+                r#""open_policies":{},"open_log":{"opens":{},"foreground_ends":{}},"#,
                 r#""lock":{"enabled":false,"unlockRequestedAt":null,"#,
                 r#""protectedOptions":{}}}"#
             )
@@ -1797,6 +1886,199 @@ mod time_controls_tests {
         assert!(broken.limits().unwrap().sites.is_empty());
         broken.enable_lock().unwrap_err();
         assert_eq!(broken.lock_status().unwrap().phase, LockPhase::Off);
+    }
+
+    use crate::usage_opens::OpenBlock;
+
+    const DAY: &str = "2026-12-15";
+
+    fn opens(daily: Option<u32>, session: Option<u32>, gap: Option<u32>) -> OpenPolicy {
+        OpenPolicy {
+            daily_limit: daily,
+            session_seconds: session,
+            minimum_gap_seconds: gap,
+        }
+    }
+
+    #[test]
+    fn open_controls_are_off_until_set_and_nothing_is_stored_for_other_sites() {
+        let h = harness();
+        assert!(h.usage.limits().unwrap().open_policies.is_empty());
+        let decision = h.usage.begin_open(DAY, "a.com").unwrap();
+        assert!(decision.allowed);
+        assert_eq!(decision.opens_today, 0);
+        assert!(!h.dir.path().join("usage.json").exists());
+        assert!(h.usage.opens_on(DAY).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_budget_counts_each_allowed_open_and_refuses_the_next() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(2), None, None))
+            .unwrap();
+        assert_eq!(h.usage.begin_open(DAY, "a.com").unwrap().opens_today, 1);
+        assert_eq!(h.usage.begin_open(DAY, "m.a.com").unwrap().opens_today, 2);
+        let refused = h.usage.begin_open(DAY, "a.com").unwrap();
+        assert!(!refused.allowed);
+        assert_eq!(refused.blocked_by, Some(OpenBlock::DailyLimit));
+        assert_eq!(h.usage.opens_on(DAY).unwrap()["a.com"], 2);
+        assert!(h.usage.begin_open(DAY, "b.com").unwrap().allowed);
+    }
+
+    #[test]
+    fn the_budget_resets_with_the_local_day_and_survives_a_restart() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(1), Some(600), Some(60)))
+            .unwrap();
+        h.usage.begin_open(DAY, "a.com").unwrap();
+        let reloaded = h.reload();
+        assert_eq!(
+            reloaded.limits().unwrap().open_policies["a.com"],
+            opens(Some(1), Some(600), Some(60))
+        );
+        assert!(!reloaded.begin_open(DAY, "a.com").unwrap().allowed);
+        let next = reloaded.begin_open("2026-12-16", "a.com").unwrap();
+        assert!(next.allowed);
+        assert_eq!(next.opens_today, 1);
+        assert_eq!(reloaded.opens_on(DAY).unwrap()["a.com"], 1);
+    }
+
+    #[test]
+    fn days_older_than_the_retention_window_lose_their_opens() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(5), None, None))
+            .unwrap();
+        h.usage.begin_open("2026-10-01", "a.com").unwrap();
+        h.usage.begin_open(DAY, "a.com").unwrap();
+        assert!(h.usage.opens_on("2026-10-01").unwrap().is_empty());
+        assert_eq!(h.usage.opens_on(DAY).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn the_gap_runs_from_the_last_recorded_foreground_time() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(None, None, Some(300)))
+            .unwrap();
+        assert!(h.usage.begin_open(DAY, "a.com").unwrap().allowed);
+        h.usage.record(DAY, "m.a.com", "/", 30).unwrap();
+        h.advance(100);
+        let early = h.usage.begin_open(DAY, "a.com").unwrap();
+        assert_eq!(early.blocked_by, Some(OpenBlock::MinimumGap));
+        assert_eq!(early.wait_seconds, 200);
+        assert_eq!(h.usage.opens_on(DAY).unwrap()["a.com"], 1);
+        h.advance(200);
+        assert!(h.reload().begin_open(DAY, "a.com").unwrap().allowed);
+        assert!(h.usage.begin_open(DAY, "b.com").unwrap().allowed);
+    }
+
+    #[test]
+    fn time_on_a_site_without_a_gap_leaves_no_foreground_record() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(3), None, None))
+            .unwrap();
+        h.usage.record(DAY, "a.com", "/", 30).unwrap();
+        h.usage.begin_open(DAY, "a.com").unwrap();
+        let stored: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(h.dir.path().join("usage.json")).unwrap())
+                .unwrap();
+        assert!(
+            stored["open_log"]["foreground_ends"]
+                .as_object()
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn invalid_open_input_is_refused() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(0), None, None))
+            .unwrap_err();
+        h.usage
+            .set_open_policy("a.com", opens(None, Some(86_401), None))
+            .unwrap_err();
+        h.usage
+            .set_open_policy("not a host", opens(Some(1), None, None))
+            .unwrap_err();
+        h.usage.begin_open("tomorrow", "a.com").unwrap_err();
+        h.usage.begin_open(DAY, "not a host").unwrap_err();
+        h.usage.opens_on("tomorrow").unwrap_err();
+        assert!(h.usage.limits().unwrap().open_policies.is_empty());
+    }
+
+    #[test]
+    fn a_policy_with_no_control_removes_the_site_and_lifts_its_budget() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(1), None, None))
+            .unwrap();
+        h.usage.begin_open(DAY, "a.com").unwrap();
+        h.usage
+            .set_open_policy("a.com", OpenPolicy::default())
+            .unwrap();
+        assert!(h.usage.limits().unwrap().open_policies.is_empty());
+        assert!(h.usage.begin_open(DAY, "a.com").unwrap().allowed);
+    }
+
+    #[test]
+    fn the_settings_lock_allows_stricter_open_controls_and_refuses_looser_ones() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(5), Some(600), Some(300)))
+            .unwrap();
+        h.usage.enable_lock().unwrap();
+        h.usage
+            .set_open_policy("a.com", opens(Some(4), Some(500), Some(600)))
+            .unwrap();
+        h.usage
+            .set_open_policy("b.com", opens(Some(9), None, None))
+            .unwrap();
+        for looser in [
+            opens(Some(5), Some(500), Some(600)),
+            opens(None, Some(500), Some(600)),
+            opens(Some(4), Some(501), Some(600)),
+            opens(Some(4), None, Some(600)),
+            opens(Some(4), Some(500), Some(599)),
+            opens(Some(4), Some(500), None),
+            OpenPolicy::default(),
+        ] {
+            assert!(is_locked(h.usage.set_open_policy("a.com", looser)));
+        }
+        assert!(is_locked(
+            h.usage.set_open_policy("b.com", OpenPolicy::default())
+        ));
+        let limits = h.usage.limits().unwrap();
+        assert_eq!(
+            limits.open_policies["a.com"],
+            opens(Some(4), Some(500), Some(600))
+        );
+        assert!(h.usage.begin_open(DAY, "a.com").unwrap().allowed);
+    }
+
+    #[test]
+    fn clearing_usage_forgets_counts_but_keeps_the_controls() {
+        let h = harness();
+        h.usage
+            .set_open_policy("a.com", opens(Some(1), None, Some(60)))
+            .unwrap();
+        h.usage.begin_open(DAY, "a.com").unwrap();
+        h.usage.record(DAY, "a.com", "/", 10).unwrap();
+        h.usage.clear().unwrap();
+        assert!(h.usage.opens_on(DAY).unwrap().is_empty());
+        assert!(h.usage.begin_open(DAY, "a.com").unwrap().allowed);
+        assert!(
+            h.usage
+                .limits()
+                .unwrap()
+                .open_policies
+                .contains_key("a.com")
+        );
     }
 
     #[test]

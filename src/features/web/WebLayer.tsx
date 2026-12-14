@@ -29,6 +29,7 @@ import { quickAccess } from "../../shared/favorites";
 import { advanceTrail } from "./sessions";
 import { leftSearchForSite } from "../history/searchVisit";
 import { HubBar } from "../hubs/HubBar";
+import { OpenCover } from "../stats/OpenCover";
 import { PauseCover } from "../stats/PauseCover";
 import { LimitCover } from "../stats/UsageGuard";
 import { contains } from "../tiling/layout";
@@ -323,6 +324,7 @@ export function WebLayer() {
           <DashboardLayer />
           <LimitCover />
           <PauseCover />
+          <OpenCover />
         </div>
       </div>
       {pageDownload && (

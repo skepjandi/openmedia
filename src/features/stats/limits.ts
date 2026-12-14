@@ -140,10 +140,13 @@ export interface LimitSite {
   name: string | null;
 }
 
-/** Favorites first, in their own order; then every other site that has a limit or was just added. */
+/**
+ * Favorites first, in their own order; then every other site that has a control (`controlled`) or
+ * was just added.
+ */
 export function limitSites(
   favorites: readonly { name: string; url: string }[],
-  policies: UsagePolicies,
+  controlled: readonly string[],
   added: readonly string[],
 ): { favorites: LimitSite[]; others: LimitSite[] } {
   const seen = new Set<string>();
@@ -155,7 +158,7 @@ export function limitSites(
     favoriteSites.push({ host, name: favorite.name });
   }
   const others: LimitSite[] = [];
-  for (const host of [...Object.keys(policies), ...added]) {
+  for (const host of [...controlled, ...added]) {
     if (seen.has(host)) continue;
     seen.add(host);
     others.push({ host, name: null });

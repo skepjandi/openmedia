@@ -20,6 +20,8 @@ import {
 } from "./limits";
 import { LimitEditor } from "./LimitEditor";
 import { LockSection } from "./LockSection";
+import { OpenEditor } from "./OpenEditor";
+import { openSummary } from "./openChoices";
 import { PauseEditor } from "./PauseEditor";
 import { ScheduleEditor } from "./ScheduleEditor";
 import {
@@ -144,6 +146,7 @@ function LimitRow({
   const name = site.name ?? site.host;
   const limits = useUsageControl((s) => s.limits);
   const sectionSeconds = useUsageControl((s) => s.sectionSeconds);
+  const openLine = openSummary(limits.openPolicies[site.host], t);
 
   useEffect(() => {
     if (scrollTo) row.current?.scrollIntoView({ block: "start" });
@@ -161,6 +164,7 @@ function LimitRow({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">{name}</span>
           <span className="block text-sm leading-snug text-paper/55">{summaryOf(policy, t)}</span>
+          {openLine && <span className="block text-sm leading-snug text-paper/55">{openLine}</span>}
         </span>
         <StatusChip policy={policy} spent={spent} />
         <Chevron open={open} />
@@ -170,6 +174,7 @@ function LimitRow({
           <LimitEditor host={site.host} section={null} policy={policy} spentSeconds={spent} />
           <ScheduleEditor host={site.host} schedule={limits.schedules[site.host]} />
           <PauseEditor host={site.host} seconds={limits.pauses[site.host]} />
+          <OpenEditor host={site.host} policy={limits.openPolicies[site.host]} />
           {parts.length > 0 && (
             <div>
               <p className="px-4 pt-5 pb-3 text-sm font-semibold text-paper/60">
@@ -357,8 +362,13 @@ export function LimitsTab() {
   }, [reportError, t]);
 
   const sites = useMemo(
-    () => limitSites(favorites ?? [], limits.sites, added),
-    [favorites, limits.sites, added],
+    () =>
+      limitSites(
+        favorites ?? [],
+        [...Object.keys(limits.sites), ...Object.keys(limits.openPolicies)],
+        added,
+      ),
+    [favorites, limits.sites, limits.openPolicies, added],
   );
   const suggestions = useMemo(() => {
     const taken = new Set([...sites.favorites, ...sites.others].map((site) => site.host));

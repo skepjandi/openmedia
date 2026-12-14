@@ -12,6 +12,7 @@ import {
   useUsageControl,
   type UsageLimits,
 } from "./policy";
+import { useOpenControl } from "./opens";
 import { usePauseCover } from "./pause";
 import { usageTargetOf, type UsageTarget } from "./section";
 
@@ -31,7 +32,10 @@ export function currentTarget(store: AppStore, visible: boolean): UsageTarget | 
   const page = selectPage(store);
   const target = page?.url ? usageTargetOf(page.url, page.scope) : null;
   if (!target || isUsageBlocked(target.host)) return null;
-  return page && usePauseCover.getState().sessionId === page.id ? null : target;
+  if (!page) return target;
+  const covered =
+    usePauseCover.getState().sessionId === page.id || page.id in useOpenControl.getState().blocks;
+  return covered ? null : target;
 }
 
 /**
@@ -84,9 +88,10 @@ export function startUsageTracking(): () => void {
     const requestedDay = day;
     try {
       await writes;
-      const [limits, report] = await Promise.all([
+      const [limits, report, opens] = await Promise.all([
         usageLimits.get(),
         usage.report(requestedDay, 1),
+        usageLimits.opensOn(requestedDay),
       ]);
       if (stopped || requestedDay !== day || !isPro()) return;
       useUsageControl.setState({
@@ -99,6 +104,7 @@ export function startUsageTracking(): () => void {
             Object.fromEntries(site.sections.map((part) => [part.section, part.seconds])),
           ]),
         ),
+        opens,
         ready: true,
       });
     } catch (error) {
@@ -161,6 +167,7 @@ export function startUsageTracking(): () => void {
         day,
         seconds: {},
         sectionSeconds: {},
+        opens: {},
         warning: null,
         ready: false,
       });
@@ -187,6 +194,7 @@ export function startUsageTracking(): () => void {
         limits: NO_LIMITS,
         seconds: {},
         sectionSeconds: {},
+        opens: {},
         warning: null,
         ready: false,
       });

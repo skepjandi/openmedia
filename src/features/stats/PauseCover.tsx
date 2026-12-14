@@ -12,20 +12,12 @@ import {
   usePauseCover,
 } from "./pause";
 import { nameForHost, SiteBadge, useFavorites } from "./SiteBadge";
+import { useOpenControl } from "./opens";
 import { useLimitBlock } from "./UsageGuard";
+import { useVisible } from "./useVisible";
 
 const MARK_MS = 5_000;
 const TICK_MS = 250;
-
-function useVisible(): boolean {
-  const [visible, setVisible] = useState(() => document.visibilityState === "visible");
-  useEffect(() => {
-    const update = () => setVisible(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", update);
-    return () => document.removeEventListener("visibilitychange", update);
-  }, []);
-  return visible;
-}
 
 interface PauseScreenProps {
   host: string;
@@ -113,6 +105,7 @@ export function PauseCover() {
   const closeSession = useApp((state) => state.closeSession);
   const visible = useVisible();
   const paused = usePauseCover((state) => state.sessionId);
+  const covered = useOpenControl((state) => (page ? page.id in state.blocks : false));
   const lastInFront = useRef(new Map<string, number>());
   const [resumes, setResumes] = useState<Record<string, number>>({});
   const options = control.limits.pauseOptions;
@@ -152,7 +145,7 @@ export function PauseCover() {
     if (paused !== null && baseDelay === null) usePauseCover.setState({ sessionId: null });
   }, [paused, baseDelay]);
 
-  if (!page || !host || delay === null || closed || front !== page.id) return null;
+  if (!page || !host || delay === null || closed || covered || front !== page.id) return null;
   if (paused !== page.id) {
     if (!options.repause) return null;
     return (
