@@ -6,6 +6,7 @@ import {
   safeExit,
   type PathMatch,
   type PathSection,
+  type PathSeconds,
   type PathSections,
 } from "./pathSections";
 import { NO_LIMITS, pageLock } from "./policy";
@@ -24,7 +25,7 @@ const shorts: PathSection = {
   matcher: "^/shorts(?:/.*)?$",
 };
 const sections: PathSections = { "example.com": [reels, shorts] };
-const spent = { "example.com": { "/reels/**": 600, "/shorts/**": 100 } };
+const spent: PathSeconds = { "example.com": { "/reels/**": 600, "/shorts/**": 100 } };
 
 const globOf = (address: string, host = "example.com") =>
   matchPathSection(sections, host, address)?.section.glob ?? null;
