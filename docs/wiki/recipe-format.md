@@ -237,7 +237,9 @@ Any rule may carry `when`:
 
 ## Health
 
-Each rule may declare `expect`: `"match"` (should match ≥1 element on pages satisfying `when`) or `"none"` (best-effort). The engine reports match counts to Core. A rule with `expect: "match"` that matches 0 on K consecutive eligible page loads is marked **stale** in the UI, and offers "Repair with AI" (re-snapshot, ask for a replacement for that rule only). Official recipes use this as their breakage detector in the field, with no telemetry: the state is local and shown to the user.
+> **Status: Design; not implemented.** The current rule schema rejects `expect`; the runtime has no general match-report channel or local health store. In particular, the AI's bounded selector count is used only within an explicit AI proposal/repair flow and is not a recurring health observation.
+
+The proposed `expect` field and stale-rule workflow below remain design. Do not treat zero matches on a page as proof of breakage: dynamic and lazy content, route differences, and transient loading can all produce legitimate zeros. A complete implementation needs explicit eligible scopes, stable page-ready observations, bounded local-only history, dismissal/disable, and a rule-only repair preview that preserves the prior rule until acceptance.
 
 ## Trust levels
 

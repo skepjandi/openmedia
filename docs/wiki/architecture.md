@@ -25,8 +25,7 @@ flowchart LR
   Web["Target website"]
 
   Shell <-->|"Tauri IPC"| Core
-  Core -->|"inject recipes, request snapshot"| Site
-  Site -->|"bridge: snapshot, match reports"| Core
+  Core -->|"inject recipes, request bounded snapshots and explicit selector counts"| Site
   Site <-->|"HTTPS (the user's own session)"| Web
   Core --- Keys
   Core --- Files
@@ -94,8 +93,8 @@ sequenceDiagram
   C->>C: resolve recipes matching URL
   C->>V: create view with isolated data store + engine + recipe bundle (init script)
   V->>V: engine applies CSS rules before first paint
-  V-->>C: match report (rule -> count)
-  C-->>S: events (loaded, rule health)
+  C->>C: evaluate bounded rule counts only for explicit AI proposals
+  C-->>S: session and load-state events (no recurring rule-health reports)
 ```
 
 ### Onboarding (Design)
@@ -143,7 +142,7 @@ sequenceDiagram
   L-->>C: structured rule patch
   C->>C: validate against recipe schema
   C->>V: apply as ephemeral preview
-  V-->>C: match report
+  C->>C: evaluate rule counts in Core
   alt a rule matched nothing
     C->>L: feedback, one repair round (max 2)
   end
