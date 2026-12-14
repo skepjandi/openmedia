@@ -24,7 +24,7 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Adds a Rust validator and tests for bounded local countdown, counter and checklist definitions. Storage, authoring, preview and native rendering remain unimplemented; issue #620 stays open.
 
-**PR:** pending
+**PR:** [#636](https://github.com/skepjandi/openmedia/pull/636)
 
 ### feat(page-tools): unify current-site controls
 
