@@ -64,6 +64,10 @@ pub enum Error {
     UnknownFanButton,
     #[error("no such site option")]
     UnknownOption,
+    #[error("the saved page is invalid or exceeds its size limit")]
+    InvalidOfflinePage,
+    #[error("offline reading is unavailable in Incognito")]
+    OfflineUnavailableInIncognito,
     #[error(transparent)]
     Billing(#[from] tauri_plugin_billing::Error),
     #[error("pro-required")]

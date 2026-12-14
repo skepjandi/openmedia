@@ -249,6 +249,7 @@ impl Profiles {
             return Err(error);
         }
         remove_files(&dir, id == data.first)?;
+        crate::offline_reading::clear_profile_at(&self.root, id)?;
         Ok(Removed {
             list: list_of(&data),
             secrets,

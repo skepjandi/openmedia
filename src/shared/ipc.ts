@@ -492,6 +492,22 @@ export interface ReaderArticle {
   html: string;
 }
 
+export interface OfflinePage {
+  id: string;
+  url: string;
+  savedAt: number;
+  article: ReaderArticle;
+}
+
+/** Local article snapshots. The command handlers use only the active profile's archive. */
+export const offlineReading = {
+  list: () => invoke<OfflinePage[]>("offline_pages_list"),
+  save: (url: string, article: ReaderArticle) =>
+    invoke<OfflinePage>("offline_page_save", { url, article }),
+  remove: (id: string) => command("offline_page_remove", { id }),
+  forUrl: (url: string) => invoke<OfflinePage | null>("offline_page_for_url", { url }),
+};
+
 /** Find in page, and the other actions on the page in front that a browser's menu offers. */
 export const pageTools = {
   find: (query: string) => invoke<FindResult>("find_in_page", { query }),

@@ -245,6 +245,7 @@ fn forget_profile_data_inner(app: &AppHandle, library: &Library) -> Result<()> {
             keep_sites: state.forget_keep_sites,
             known_sites,
         })?;
+    crate::offline_reading::clear_profile(app, state.profile_id)?;
     library.clear_history()
 }
 
