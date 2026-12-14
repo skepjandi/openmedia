@@ -1095,7 +1095,7 @@ mod tests {
             concat!(
                 r#"{"version":1,"days":{"2026-11-08":{"youtube.com":{"/watch":7}}},"#,
                 r#""policies":{},"section_policies":{},"schedules":{},"pauses":{},"#,
-                r#""pause_enabled":true,"pauseOptions":{"intentions":false,"repause":false,"escalatingDelay":false},"#,
+                r#""pause_enabled":true,"pause_options":{"intentions":false,"repause":false,"escalatingDelay":false},"#,
                 r#""lock":{"enabled":false,"unlockRequestedAt":null,"#,
                 r#""protectedOptions":{}}}"#
             )
