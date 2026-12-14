@@ -27,6 +27,12 @@ All notable changes to OpenMedia are documented here.
 **Change:** Deterministic jsdom tests now run the shipped `snapshot.js`, `accessibility/page.js`, `fill.js`, `find_in_page.js`, `tech_detect.js` and `page_scroll.js`: snapshot redaction and bounds, teardown, hostile and dynamic DOM, and the user-facing behavior of each. The development guide lists what the harness cannot exercise. Fixes `fill.js` filling the last text field when a page has several and no password field. Issue #572.
 
 
+### feat(usage): pause configured path sections without blocking a site
+
+**Area:** `feat(usage)`
+
+**Change:** Usage can pause a user-configured path glob independently of whole-site and first-segment limits. The page keeps loading under a shell cover only while it is in the matching section; the cover offers a same-origin exit or Close site even when Settings is locked. Matching is generic and boundary-correct, ignores query and fragment, follows current SPA URLs, and fails open with an explanation when no safe exit can be built. Section usage is local and records only host, glob and seconds. Issue #585.
+
 ### feat(usage): opt-in open budgets, session length and minimum gap
 
 **Area:** `feat(usage)`
