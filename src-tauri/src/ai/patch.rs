@@ -1716,7 +1716,8 @@ mod tests {
                 "declarations",
                 "script",
                 "menu",
-                "dark"
+                "dark",
+                "scrollStop"
             ])
         );
         assert_eq!(
