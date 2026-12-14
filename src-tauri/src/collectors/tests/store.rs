@@ -5,7 +5,7 @@ use serde_json::json;
 use super::json_with;
 use crate::collectors::read::Rec;
 use crate::collectors::schema::Collector;
-use crate::collectors::store::{RunInput, RunStatus, SinkConfig, SinkKind, Store};
+use crate::collectors::store::{RunInput, RunStatus, SCHEMA_VERSION, SinkConfig, SinkKind, Store};
 use crate::collectors::value::Value;
 
 pub(super) fn rec(key: &str, name: &str, price: Option<f64>) -> Rec {
@@ -363,7 +363,7 @@ fn a_database_from_the_first_collector_design_is_replaced() {
             .unwrap();
     }
     let store = Store::open(&path).unwrap();
-    assert_eq!(count(&store, "PRAGMA user_version"), 11);
+    assert_eq!(count(&store, "PRAGMA user_version"), SCHEMA_VERSION);
     assert_eq!(
         count(
             &store,
@@ -394,7 +394,7 @@ fn a_version_ten_database_keeps_its_collectors_and_lists_the_used_ones_as_added(
             .unwrap();
     }
     let store = Store::open(&path).unwrap();
-    assert_eq!(count(&store, "PRAGMA user_version"), 11);
+    assert_eq!(count(&store, "PRAGMA user_version"), SCHEMA_VERSION);
     assert!(store.state("on").unwrap().added);
     assert!(store.state("ran").unwrap().added);
     assert!(!store.state("untouched").unwrap().added);
