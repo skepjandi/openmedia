@@ -9,7 +9,7 @@ A profile is a separate set of everything the user keeps, with its own site sign
 | Per profile | Shared by every profile |
 |---|---|
 | Favorites, folders and their icons and layouts | Usage totals, limits, schedules, pause screens, open budgets and session/gap controls, and the settings lock (`usage.json`) |
-| Every setting in `library.json`: theme, language, search engine, ad blocking, margins, accessibility, video controls, dark mode, per-site choices, floating-button tools | Downloads and their settings (`downloads.json`) |
+| Every setting in `library.json`: theme, language, search engine, ad blocking, margins, accessibility, video controls, dark mode, per-site choices, saved focus modes and floating-button tools | Downloads and their settings (`downloads.json`) |
 | Recipes (made and installed) and their option choices | Purchases (Pro) |
 | History, the last page and its Back list | The GitHub share sign-in |
 | Assistant providers (and their keys, by provider id) and saved chats | The floating button's position |
@@ -20,6 +20,10 @@ A profile is a separate set of everything the user keeps, with its own site sign
 | Offline article snapshots (`offline-reading/<id>/pages.json`) | |
 
 Usage limits are a commitment device: a second profile must not be a way around them, so they stay with the device.
+Focus modes are profile-local snapshots of selected, explicit recipe option values in `library.json`.
+They do not include usage limits or other device-wide policies. Applying a mode writes each
+available choice through the normal recipe-option command, so the settings lock still decides
+whether a protected change is allowed.
 
 ## Files
 

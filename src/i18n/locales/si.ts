@@ -613,6 +613,22 @@ export const si: Messages = {
   "incognito.locked": "අගුළු දමා ඇත. Face ID, Touch ID හෝ මුරකේතයෙන් අගුළු හැරීමට තට්ටු කරන්න.",
 
   "recipes.title": "ක්‍රම",
+  "focusModes.title": "අවධානය යොමු කිරීමේ මාදිලි",
+  "focusModes.note":
+    "නම් කළ වට්ටෝරු විකල්ප කට්ටල සුරකින්න, පෙරදසුන් කර යොදන්න. මාදිලි මෙම පැතිකඩට අයත්ය; භාවිත සීමා උපාංගය පුරා බෙදා ඇත.",
+  "focusModes.select": "අවධානයේ මාදිලිය",
+  "focusModes.newMode": "නව අවධානයේ මාදිලිය",
+  "focusModes.name": "මාදිලියේ නම",
+  "focusModes.namePlaceholder": "උදාහරණය: කියවීම",
+  "focusModes.include": "මෙම වත්මන් විකල්ප ඇතුළත් කරන්න",
+  "focusModes.empty": "සුරැකීමට වට්ටෝරු විකල්ප නොමැත.",
+  "focusModes.apply": "මාදිලිය යොදන්න",
+  "focusModes.defaults": "වට්ටෝරු පෙරනිමි නැවත සකසන්න",
+  "focusModes.preview": "වෙනස්කම් පෙරදසුන",
+  "focusModes.noChanges": "යෙදීමට වෙනස්කම් නොමැත.",
+  "focusModes.unavailable": "ලබාගත නොහැක: {recipe} / {option}",
+  "focusModes.lockNote": "යෙදීමේදී සැකසුම් අගුල ආරක්ෂිත විකල්ප පරීක්ෂා කරයි.",
+  "focusModes.applied": "{applied} යෙදූ අතර {skipped} යෙදීමට නොහැකි විය.",
   "recipes.note":
     "ජනප්‍රිය අඩවි සඳහා සූදානම් කළ ක්‍රම. පිටුව අවුරුදු කරන ස්ථාපන උපදෙස් සහ පොපොල් අරට පෙරනිමි ලෙස සඟවයි; Reels, Shorts සහ යෝජනා ඔබ ඒවා සඟවන තුරු පෙන්වනු ලැබේ. එයක අඩවිය ඔබගේ ආදරණීය ට එකතු කිරීමට ක්‍රමයකට තරු ලකුණ දෙන්න.",
   "recipes.empty": "ඔබට තවම ක්‍රම නැත. ජනප්‍රිය අඩවි සඳහා සූදානම් ක්‍රම ක්‍රම පුස්තකාලයෙන් සොයාගන්න.",

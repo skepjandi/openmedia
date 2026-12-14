@@ -627,6 +627,22 @@ export const vi: Messages = {
   "incognito.locked": "Đã khóa. Chạm để mở khóa bằng Face ID, Touch ID hoặc mật mã.",
 
   "recipes.title": "Công thức",
+  "focusModes.title": "Chế độ tập trung",
+  "focusModes.note":
+    "Lưu, xem trước và áp dụng các bộ tùy chọn công thức có tên. Chế độ thuộc hồ sơ này; giới hạn sử dụng vẫn áp dụng trên toàn thiết bị.",
+  "focusModes.select": "Chế độ tập trung",
+  "focusModes.newMode": "Chế độ tập trung mới",
+  "focusModes.name": "Tên chế độ",
+  "focusModes.namePlaceholder": "Ví dụ: Đọc sách",
+  "focusModes.include": "Bao gồm các tùy chọn hiện tại này",
+  "focusModes.empty": "Không có tùy chọn công thức để lưu.",
+  "focusModes.apply": "Áp dụng chế độ",
+  "focusModes.defaults": "Khôi phục tùy chọn mặc định",
+  "focusModes.preview": "Xem trước thay đổi",
+  "focusModes.noChanges": "Không có thay đổi để áp dụng.",
+  "focusModes.unavailable": "Không khả dụng: {recipe} / {option}",
+  "focusModes.lockNote": "Khóa cài đặt sẽ kiểm tra các tùy chọn được bảo vệ khi áp dụng.",
+  "focusModes.applied": "Đã áp dụng {applied}; không thể áp dụng {skipped}.",
   "recipes.note":
     "Công thức cho các trang phổ biến. Các bảng nhắc cài ứng dụng và pop-up chặn trang mặc định bị ẩn; Reels, Shorts và gợi ý vẫn hiện cho tới khi bạn ẩn chúng. Đánh dấu sao một công thức để thêm trang đó vào yêu thích.",
   "recipes.empty":

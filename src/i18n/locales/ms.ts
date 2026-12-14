@@ -636,6 +636,22 @@ export const ms: Messages = {
     "Dikunci. Ketik untuk membuka kunci dengan Face ID, Touch ID atau kod laluan.",
 
   "recipes.title": "Resipi",
+  "focusModes.title": "Mod fokus",
+  "focusModes.note":
+    "Simpan, pratonton dan gunakan set pilihan resipi yang dinamakan. Mod milik profil ini; had penggunaan kekal dikongsi pada peranti.",
+  "focusModes.select": "Mod fokus",
+  "focusModes.newMode": "Mod fokus baharu",
+  "focusModes.name": "Nama mod",
+  "focusModes.namePlaceholder": "Contohnya: Membaca",
+  "focusModes.include": "Sertakan pilihan semasa ini",
+  "focusModes.empty": "Tiada pilihan resipi untuk disimpan.",
+  "focusModes.apply": "Gunakan mod",
+  "focusModes.defaults": "Pulihkan pilihan lalai resipi",
+  "focusModes.preview": "Pratonton perubahan",
+  "focusModes.noChanges": "Tiada perubahan untuk digunakan.",
+  "focusModes.unavailable": "Tidak tersedia: {recipe} / {option}",
+  "focusModes.lockNote": "Kunci tetapan menyemak pilihan terlindung semasa digunakan.",
+  "focusModes.applied": "{applied} digunakan; {skipped} tidak dapat digunakan.",
   "recipes.note":
     "Resipi untuk laman popular. undangan memasang aplikasi dan pop-up yang menyekat halaman disembunyikan secara lalai; Reels, Shorts dan cadangan ditunjukkan sehingga anda menyembunyikannya. Tandakan bintang pada resipi untuk menambahkan laman itu ke kegemaran.",
   "recipes.annoyances": "Gangguan · disembunyikan secara lalai",

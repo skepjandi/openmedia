@@ -651,6 +651,23 @@ export const it: Messages = {
   "incognito.locked": "Bloccato. Tocca per sbloccare con Face ID, Touch ID o il codice.",
 
   "recipes.title": "Ricette",
+  "focusModes.title": "Modalità di concentrazione",
+  "focusModes.note":
+    "Salva, visualizza in anteprima e applica insiemi nominati di opzioni delle ricette. Le modalità appartengono a questo profilo; i limiti di utilizzo restano condivisi sul dispositivo.",
+  "focusModes.select": "Modalità di concentrazione",
+  "focusModes.newMode": "Nuova modalità di concentrazione",
+  "focusModes.name": "Nome della modalità",
+  "focusModes.namePlaceholder": "Ad esempio: lettura",
+  "focusModes.include": "Includi queste opzioni attuali",
+  "focusModes.empty": "Nessuna opzione di ricetta disponibile da salvare.",
+  "focusModes.apply": "Applica modalità",
+  "focusModes.defaults": "Ripristina le opzioni predefinite",
+  "focusModes.preview": "Anteprima delle modifiche",
+  "focusModes.noChanges": "Nessuna modifica da applicare.",
+  "focusModes.unavailable": "Non disponibile: {recipe} / {option}",
+  "focusModes.lockNote":
+    "Il blocco delle impostazioni verifica le opzioni protette durante l'applicazione.",
+  "focusModes.applied": "{applied} applicate; {skipped} non applicabili.",
   "recipes.note":
     "Ricette per siti popolari. Gli inviti all’installazione e i pop-up che bloccano la pagina sono nascosti per impostazione predefinita; Reels, Shorts e i suggerimenti restano visibili finché non li nascondi. Metti una ricetta tra i preferiti con la stella per aggiungere il sito ai tuoi preferiti.",
   "recipes.annoyances": "Fastidi · nascosti per impostazione predefinita",

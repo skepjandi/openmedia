@@ -358,6 +358,14 @@ export interface SiteSettings {
   /** The pages this recipe opens as tabs; null for an ordinary recipe. */
   hub: Hub | null;
 }
+/** Explicit recipe option values saved as a per-profile focus preset. */
+export type FocusModeOptions = Record<string, Record<string, OptionValue>>;
+
+export interface FocusMode {
+  id: string;
+  name: string;
+  options: FocusModeOptions;
+}
 
 export type ProviderKind = "anthropic" | "openAiCompatible";
 
@@ -823,6 +831,10 @@ export const library = {
    */
   setSiteOption: (recipeId: string, optionId: string, value: OptionValue, incognito: boolean) =>
     command("set_site_option", { recipeId, optionId, value, incognito }),
+  getFocusModes: () => invoke<FocusMode[]>("get_focus_modes"),
+  saveFocusMode: (id: string | null, name: string, options: FocusModeOptions) =>
+    invoke<FocusMode[]>("save_focus_mode", { id, name, options }),
+  removeFocusMode: (id: string) => invoke<FocusMode[]>("remove_focus_mode", { id }),
   /** Lets a site's media keep playing while hidden or in the background; every site pauses by default. */
   setSiteBackgroundMedia: (site: string, enabled: boolean) =>
     command("set_site_background_media", { site, enabled }),

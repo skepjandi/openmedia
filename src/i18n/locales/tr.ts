@@ -644,6 +644,22 @@ export const tr: Messages = {
   "incognito.locked": "Kilitli. Face ID, Touch ID veya şifrenizle açmak için dokunun.",
 
   "recipes.title": "Tarifler",
+  "focusModes.title": "Odak modları",
+  "focusModes.note":
+    "Adlandırılmış tarif seçeneği kümelerini kaydedin, önizleyin ve uygulayın. Modlar bu profile aittir; kullanım sınırları cihaz genelinde paylaşılır.",
+  "focusModes.select": "Odak modu",
+  "focusModes.newMode": "Yeni odak modu",
+  "focusModes.name": "Mod adı",
+  "focusModes.namePlaceholder": "Örneğin: Okuma",
+  "focusModes.include": "Bu mevcut seçenekleri dahil et",
+  "focusModes.empty": "Kaydedilebilecek tarif seçeneği yok.",
+  "focusModes.apply": "Modu uygula",
+  "focusModes.defaults": "Tarif varsayılanlarını geri yükle",
+  "focusModes.preview": "Değişiklikleri önizle",
+  "focusModes.noChanges": "Uygulanacak değişiklik yok.",
+  "focusModes.unavailable": "Kullanılamıyor: {recipe} / {option}",
+  "focusModes.lockNote": "Ayar kilidi, uygulama sırasında korunan seçenekleri denetler.",
+  "focusModes.applied": "{applied} uygulandı; {skipped} uygulanamadı.",
   "recipes.note":
     "Popüler siteler için hazır tarifler. Kurulum istemleri ve sayfayı engelleyen açılır pencereler varsayılan olarak gizlidir; Reels, Shorts ve öneriler siz gizlemedikçe gösterilir. Bir tarifi yıldızlayarak sitesini favorilerinize ekleyin.",
   "recipes.empty":

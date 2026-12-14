@@ -631,6 +631,22 @@ export const id: Messages = {
   "incognito.locked": "Terkunci. Ketuk untuk membuka dengan Face ID, Touch ID, atau kode sandi.",
 
   "recipes.title": "Resep",
+  "focusModes.title": "Mode fokus",
+  "focusModes.note":
+    "Simpan, pratinjau, dan terapkan kumpulan opsi resep bernama. Mode hanya untuk profil ini; batas penggunaan tetap berlaku di seluruh perangkat.",
+  "focusModes.select": "Mode fokus",
+  "focusModes.newMode": "Mode fokus baru",
+  "focusModes.name": "Nama mode",
+  "focusModes.namePlaceholder": "Contoh: Membaca",
+  "focusModes.include": "Sertakan opsi saat ini",
+  "focusModes.empty": "Tidak ada opsi resep yang tersedia untuk disimpan.",
+  "focusModes.apply": "Terapkan mode",
+  "focusModes.defaults": "Pulihkan opsi bawaan resep",
+  "focusModes.preview": "Pratinjau perubahan",
+  "focusModes.noChanges": "Tidak ada perubahan untuk diterapkan.",
+  "focusModes.unavailable": "Tidak tersedia: {recipe} / {option}",
+  "focusModes.lockNote": "Kunci pengaturan memeriksa opsi yang dilindungi saat diterapkan.",
+  "focusModes.applied": "{applied} diterapkan; {skipped} tidak dapat diterapkan.",
   "recipes.note":
     "Resep untuk situs populer. Ajakan memasang aplikasi dan pop-up yang menutupi halaman disembunyikan secara bawaan; Reels, Shorts, dan saran tetap ditampilkan sampai Anda menyembunyikannya. Beri bintang pada resep untuk menambahkan situsnya ke favorit.",
   "recipes.annoyances": "Gangguan · disembunyikan secara bawaan",

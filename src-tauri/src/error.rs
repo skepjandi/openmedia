@@ -62,6 +62,12 @@ pub enum Error {
     InvalidChat(&'static str),
     #[error("no such fan button, or it cannot be hidden")]
     UnknownFanButton,
+    #[error("a focus mode needs a name of 1-40 characters and at most 1000 recipe options")]
+    InvalidFocusMode,
+    #[error("at most 20 focus modes are allowed")]
+    TooManyFocusModes,
+    #[error("no such focus mode")]
+    UnknownFocusMode,
     #[error("no such site option")]
     UnknownOption,
     #[error("the saved page is invalid or exceeds its size limit")]

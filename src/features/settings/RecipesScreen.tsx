@@ -18,6 +18,7 @@ import { ProtectOptions } from "./ProtectOptions";
 import { RecipeDetails } from "./RecipeDetails";
 import { RequestCard } from "./IssueSections";
 import { Group, GroupLabel, LinkRow, quietButton } from "./ui";
+import { FocusModes } from "./FocusModes";
 
 const GROUPS: { group: OptionGroup; title: MessageKey }[] = [
   { group: "annoyance", title: "recipes.annoyances" },
@@ -48,6 +49,7 @@ export function RecipesScreen() {
   const closeSheet = useApp((s) => s.closeSheet);
   const sites = useApp((s) => s.sites);
   const openSheet = useApp((s) => s.openSheet);
+  const incognitoActive = useApp((s) => s.incognito.active);
   const t = useT();
   if (!open) return null;
 
@@ -60,6 +62,7 @@ export function RecipesScreen() {
           <GuideLink slug="change-a-site" labelKey="guides.customizeSite" />
         </div>
       </div>
+      {!incognitoActive && <FocusModes sites={sites} />}
       {sites.length === 0 && (
         <div className="flex flex-col items-start gap-3 px-1">
           <p className="text-sm text-paper/70">{t("recipes.empty")}</p>

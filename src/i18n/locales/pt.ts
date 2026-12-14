@@ -646,6 +646,22 @@ export const pt: Messages = {
   "incognito.locked": "Bloqueado. Toque para desbloquear com Face ID, Touch ID ou seu código.",
 
   "recipes.title": "Receitas",
+  "focusModes.title": "Modos de concentração",
+  "focusModes.note":
+    "Guarde, pré-visualize e aplique conjuntos nomeados de opções de receitas. Os modos pertencem a este perfil; os limites de uso continuam partilhados no dispositivo.",
+  "focusModes.select": "Modo de concentração",
+  "focusModes.newMode": "Novo modo de concentração",
+  "focusModes.name": "Nome do modo",
+  "focusModes.namePlaceholder": "Por exemplo: leitura",
+  "focusModes.include": "Incluir estas opções atuais",
+  "focusModes.empty": "Não há opções de receitas disponíveis para guardar.",
+  "focusModes.apply": "Aplicar modo",
+  "focusModes.defaults": "Restaurar opções predefinidas",
+  "focusModes.preview": "Pré-visualização das alterações",
+  "focusModes.noChanges": "Não há alterações a aplicar.",
+  "focusModes.unavailable": "Indisponível: {recipe} / {option}",
+  "focusModes.lockNote": "O bloqueio das definições verifica as opções protegidas ao aplicar.",
+  "focusModes.applied": "{applied} aplicadas; {skipped} não puderam ser aplicadas.",
   "recipes.note":
     "Receitas para sites populares. Os prompts de instalação e os pop-ups que bloqueiam a página ficam ocultos por padrão; Reels, Shorts e as sugestões aparecem até você ocultá-los. Marque uma receita com uma estrela para adicionar o site aos seus favoritos.",
   "recipes.empty":

@@ -640,6 +640,22 @@ export const ur: Messages = {
   "incognito.locked": "مقفل۔ Face ID، Touch ID یا پاس کوڈ سے کھولنے کے لیے ٹیپ کریں۔",
 
   "recipes.title": "ریسپیز",
+  "focusModes.title": "توجہ کے طریقے",
+  "focusModes.note":
+    "نامزد ریسپی اختیارات کے مجموعے محفوظ کریں، پیش منظر دیکھیں اور لاگو کریں۔ طریقے اسی پروفائل کے ہیں؛ استعمال کی حدیں آلہ بھر میں مشترک ہیں۔",
+  "focusModes.select": "توجہ کا طریقہ",
+  "focusModes.newMode": "نیا توجہ کا طریقہ",
+  "focusModes.name": "طریقے کا نام",
+  "focusModes.namePlaceholder": "مثال: مطالعہ",
+  "focusModes.include": "یہ موجودہ اختیارات شامل کریں",
+  "focusModes.empty": "محفوظ کرنے کے لیے کوئی ریسپی اختیار دستیاب نہیں۔",
+  "focusModes.apply": "طریقہ لاگو کریں",
+  "focusModes.defaults": "ریسپی کے طے شدہ اختیارات بحال کریں",
+  "focusModes.preview": "تبدیلیوں کا پیش منظر",
+  "focusModes.noChanges": "لاگو کرنے کے لیے کوئی تبدیلی نہیں۔",
+  "focusModes.unavailable": "دستیاب نہیں: {recipe} / {option}",
+  "focusModes.lockNote": "لاگو کرتے وقت سیٹنگز لاک محفوظ اختیارات کی جانچ کرتا ہے۔",
+  "focusModes.applied": "{applied} لاگو ہوئے؛ {skipped} لاگو نہیں ہو سکے۔",
   "recipes.note":
     "مقبول سائٹس کے لیے ریسپیز۔ انسٹال کرنے کے اشارے اور پاپ اپ جو صفحہ روکتے ہیں، طے شدہ طور پر چھپے ہوتے ہیں؛ Reels، شارٹس اور تجاویز دکھائی جاتی ہیں جب تک آپ انہیں نہ چھپاتے۔ کسی ریسپی کو ستارہ دے کر اس کی سائٹ پسندیدہ میں شامل کریں۔",
   "recipes.empty":
