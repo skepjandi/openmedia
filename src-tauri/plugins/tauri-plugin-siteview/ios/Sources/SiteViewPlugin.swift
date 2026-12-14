@@ -360,6 +360,8 @@ class OpenArgs: Decodable {
   let documentStartScript: String?
   let adBlockScriptlet: String?
   let adBlockEnabled: Bool
+  /// Drop pop-ups and redirects that are not sign-ins.
+  let blockPopups: Bool
   let askBeforeHttp: Bool
   let contentRuleLists: [RuleListArgs]?
   /// False when `contentRuleLists` are the variants without element hiding; see `Session.elementHiding`.
@@ -995,7 +997,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     let args = try invoke.parseArgs(AllowHttpArgs.self)
     DispatchQueue.main.async {
       guard let session = self.sessions[args.session],
-        let url = webURL(args.url), url.scheme?.lowercased() == "http"
+        let url = self.webURL(args.url), url.scheme?.lowercased() == "http"
       else {
         invoke.reject("invalid HTTP approval")
         return
@@ -1604,7 +1606,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       initialURL: url,
       recipeScript: old.recipeScript,
       adBlockScriptlet: old.adBlockScriptlet,
-      adBlockEnabled: old.adBlockEnabled)
+      adBlockEnabled: old.adBlockEnabled,
+      askBeforeHttp: old.askBeforeHttp)
     session.ruleListIds = old.ruleListIds
     session.ruleLists = old.ruleLists
     session.profileId = profileId
@@ -2682,18 +2685,33 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
 
 
 
-  /// WebKit treats HTTP responses as successful navigations; surface server failures explicitly.
+  /// Confirms main-frame downloads before surfacing HTTP server failures.
   func webView(
-    _ webView: WKWebView,
-    decidePolicyFor navigationResponse: WKNavigationResponse,
+    _ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
     decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
   ) {
-    guard
-      navigationResponse.isForMainFrame,
+    guard navigationResponse.isForMainFrame,
+      let page = pageSession(of: webView),
       let response = navigationResponse.response as? HTTPURLResponse,
-      response.statusCode >= 500,
-      let page = pageSession(of: webView)
+      let url = response.url,
+      url.scheme == "http" || url.scheme == "https"
     else {
+      decisionHandler(.allow)
+      return
+    }
+    let attachment = DomainScope.isAttachmentDisposition(
+      response.value(forHTTPHeaderField: "Content-Disposition")
+    )
+    if attachment || !navigationResponse.canShowMIMEType {
+      send(PageDownloadEvent(
+        session: page.id, url: url.absoluteString,
+        pageUrl: webView.url?.absoluteString ?? url.absoluteString,
+        pageTitle: webView.title
+      ))
+      decisionHandler(.cancel)
+      return
+    }
+    guard response.statusCode >= 500 else {
       decisionHandler(.allow)
       return
     }
@@ -2742,33 +2760,6 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     // the blank page stays hidden (it would be white).
     if let id = activeId, sessions[id]?.view === webView { dropLaunchLogo() }
     reportFailure(error, session: pageSession(of: webView)?.id)
-  }
-  func webView(
-    _ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
-    decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
-  ) {
-    guard navigationResponse.isForMainFrame,
-      let page = pageSession(of: webView),
-      let response = navigationResponse.response as? HTTPURLResponse,
-      let url = response.url,
-      url.scheme == "http" || url.scheme == "https"
-    else {
-      decisionHandler(.allow)
-      return
-    }
-    let attachment = DomainScope.isAttachmentDisposition(
-      response.value(forHTTPHeaderField: "Content-Disposition")
-    )
-    guard attachment || !navigationResponse.canShowMIMEType else {
-      decisionHandler(.allow)
-      return
-    }
-    send(PageDownloadEvent(
-      session: page.id, url: url.absoluteString,
-      pageUrl: webView.url?.absoluteString ?? url.absoluteString,
-      pageTitle: webView.title
-    ))
-    decisionHandler(.cancel)
   }
 
 
