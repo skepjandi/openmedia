@@ -290,6 +290,22 @@ export const nl: Messages = {
   "pause.continue": "Doorgaan",
   "pause.continueIn": "Doorgaan over {value}",
   "pause.close": "Site sluiten",
+  "usage.paths.title": "Section pauses",
+  "usage.paths.hint":
+    "Pause one part of a site, such as /reels/** or /shorts/**, once its daily allowance is used. The rest of the site stays open. Only parts the site shows in its web address can be matched: a site that keeps every page at one address has none to pause, and none is guessed.",
+  "usage.paths.glob": "Section path",
+  "usage.paths.allowance": "Daily allowance",
+  "usage.paths.exit": "Leave to (a path on this site; empty is the home page)",
+  "usage.paths.remove": "Remove this pause",
+  "usage.paths.today": "{value} of {limit} today",
+  "usage.paths.coverLabel": "Section pause",
+  "usage.paths.coverTitle": "Time in this section is up",
+  "usage.paths.notice":
+    "{section} on {name} has used its {value} for today. The rest of the site is still open.",
+  "usage.paths.leave": "Go to {where}",
+  "usage.paths.siteHome": "the home page",
+  "usage.paths.unsafe":
+    "{section} on {name} has used its allowance, but OpenMedia cannot find a safe way out of this page, so it is not pausing it.",
   "usage.opens.title": "Opens and sessions",
   "usage.opens.hint":
     "Optional, and off until you turn something on. Kept on this device for every profile.",

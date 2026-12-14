@@ -10,6 +10,14 @@ const report = vi.fn(async (day: string) => {
   return { totalSeconds: sites.reduce((sum, site) => sum + site.seconds, 0), sites };
 });
 const ledger = new Map<string, Map<string, Map<string, number>>>();
+const pathRecords = new Map<string, Map<string, Map<string, number>>>();
+const pathLedger = (day: string) =>
+  Object.fromEntries(
+    [...(pathRecords.get(day) ?? new Map())].map(([host, globs]) => [
+      host,
+      Object.fromEntries(globs),
+    ]),
+  );
 vi.mock("../../shared/ipc", () => ({
   errorMessage: (error: unknown) => String(error),
   usage: {
@@ -72,7 +80,18 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 10, 8, 12, 0, 0));
   ledger.clear();
+  pathRecords.clear();
   vi.spyOn(usageLimits, "get").mockResolvedValue({ ...NO_LIMITS, sites: policies });
+  vi.spyOn(usageLimits, "opensOn").mockResolvedValue({});
+  vi.spyOn(usageLimits, "pathSecondsOn").mockImplementation(async (day) => pathLedger(day));
+  vi.spyOn(usageLimits, "recordPath").mockImplementation(async (day, host, glob, seconds) => {
+    const hosts = pathRecords.get(day) ?? new Map<string, Map<string, number>>();
+    const globs = hosts.get(host) ?? new Map<string, number>();
+    globs.set(glob, (globs.get(glob) ?? 0) + seconds);
+    hosts.set(host, globs);
+    pathRecords.set(day, hosts);
+    return null;
+  });
   documentTarget = new EventTarget();
   windowTarget = new EventTarget();
   Object.defineProperty(documentTarget, "visibilityState", { get: () => visibility });
@@ -96,6 +115,8 @@ beforeEach(() => {
     limits: NO_LIMITS,
     seconds: {},
     sectionSeconds: {},
+    opens: {},
+    pathSeconds: {},
     ready: false,
     warning: null,
   });
@@ -176,6 +197,59 @@ describe("usage tracking", () => {
     await settleUsageWrites();
     expect(useUsageControl.getState().sectionSeconds["example.com"]?.["/watch"]).toBe(2);
     expect(useUsageControl.getState().seconds["example.com"]).toBeGreaterThan(2);
+  });
+
+  it("counts a path section up to its allowance without stopping the rest of the site", async () => {
+    const section = {
+      glob: "/reels/**",
+      allowanceSeconds: 2,
+      exit: null,
+      matcher: "^/reels(?:/.*)?$",
+    };
+    vi.spyOn(usageLimits, "get").mockResolvedValue({
+      ...NO_LIMITS,
+      pathSections: { "example.com": [section] },
+    });
+    useApp.setState({
+      sessions: [session("example", "https://example.com/reels/abc", "example.com")],
+      activeId: "example",
+    });
+    await start();
+    await tick(4);
+    await settleUsageWrites();
+    const day = localDay(new Date());
+    expect(useUsageControl.getState().pathSeconds).toEqual({ "example.com": { "/reels/**": 2 } });
+    expect(pathLedger(day)).toEqual({ "example.com": { "/reels/**": 2 } });
+    expect(useUsageControl.getState().seconds["example.com"]).toBe(4);
+
+    useApp.setState({
+      sessions: [session("example", "https://example.com/feed", "example.com")],
+      activeId: "example",
+    });
+    await tick(2);
+    await settleUsageWrites();
+    expect(pathLedger(day)).toEqual({ "example.com": { "/reels/**": 2 } });
+    expect(useUsageControl.getState().seconds["example.com"]).toBe(6);
+  });
+
+  it("does not count a lookalike path or a section that is not saved", async () => {
+    vi.spyOn(usageLimits, "get").mockResolvedValue({
+      ...NO_LIMITS,
+      pathSections: {
+        "example.com": [
+          { glob: "/reels/**", allowanceSeconds: 5, exit: null, matcher: "^/reels(?:/.*)?$" },
+        ],
+      },
+    });
+    useApp.setState({
+      sessions: [session("example", "https://example.com/reelsome", "example.com")],
+      activeId: "example",
+    });
+    await start();
+    await tick(3);
+    await settleUsageWrites();
+    expect(pathLedger(localDay(new Date()))).toEqual({});
+    expect(useUsageControl.getState().pathSeconds).toEqual({});
   });
 
   it("splits elapsed foreground time across local midnight", async () => {

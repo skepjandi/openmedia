@@ -34,6 +34,7 @@ mod usage;
 mod usage_commands;
 mod usage_lock;
 mod usage_opens;
+mod usage_paths;
 mod vault;
 mod video_controls;
 
@@ -180,6 +181,10 @@ pub fn run() {
             usage_commands::set_usage_open_policy,
             usage_commands::begin_usage_open,
             usage_commands::get_usage_opens,
+            usage_commands::set_usage_path_section,
+            usage_commands::remove_usage_path_section,
+            usage_commands::record_usage_path,
+            usage_commands::get_usage_path_seconds,
             usage_commands::get_usage_lock,
             usage_commands::enable_usage_lock,
             usage_commands::request_usage_unlock,

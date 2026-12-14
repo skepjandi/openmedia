@@ -21,6 +21,7 @@ import {
 import { LimitEditor } from "./LimitEditor";
 import { LockSection } from "./LockSection";
 import { OpenEditor } from "./OpenEditor";
+import { PathSectionEditor } from "./PathSectionEditor";
 import { openSummary } from "./openChoices";
 import { PauseEditor } from "./PauseEditor";
 import { ScheduleEditor } from "./ScheduleEditor";
@@ -175,6 +176,7 @@ function LimitRow({
           <ScheduleEditor host={site.host} schedule={limits.schedules[site.host]} />
           <PauseEditor host={site.host} seconds={limits.pauses[site.host]} />
           <OpenEditor host={site.host} policy={limits.openPolicies[site.host]} />
+          <PathSectionEditor host={site.host} sections={limits.pathSections[site.host] ?? []} />
           {parts.length > 0 && (
             <div>
               <p className="px-4 pt-5 pb-3 text-sm font-semibold text-paper/60">
@@ -365,10 +367,14 @@ export function LimitsTab() {
     () =>
       limitSites(
         favorites ?? [],
-        [...Object.keys(limits.sites), ...Object.keys(limits.openPolicies)],
+        [
+          ...Object.keys(limits.sites),
+          ...Object.keys(limits.openPolicies),
+          ...Object.keys(limits.pathSections),
+        ],
         added,
       ),
-    [favorites, limits.sites, limits.openPolicies, added],
+    [favorites, limits.sites, limits.openPolicies, limits.pathSections, added],
   );
   const suggestions = useMemo(() => {
     const taken = new Set([...sites.favorites, ...sites.others].map((site) => site.host));

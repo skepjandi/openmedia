@@ -22,6 +22,7 @@ use crate::schedule::Schedule;
 use crate::usage::{PauseOptions, Usage, UsageLimits, UsagePolicy};
 use crate::usage_lock::LockStatus;
 use crate::usage_opens::{OpenDecision, OpenPolicy};
+use crate::usage_paths::PathSection;
 
 /// The daily warning and limit of every site and every part of a site the user set one for.
 #[tauri::command]
@@ -166,6 +167,56 @@ pub fn get_usage_opens(
 ) -> Result<std::collections::BTreeMap<String, u32>> {
     entitlement.require_pro()?;
     usage.opens_on(&day)
+}
+
+/// Saves one path section of a site, such as `/reels/**`, with its daily allowance and the same-site
+/// path to leave to, and returns every limit.
+#[tauri::command]
+pub fn set_usage_path_section(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    host: String,
+    section: PathSection,
+) -> Result<UsageLimits> {
+    entitlement.require_pro()?;
+    usage.set_path_section(&host, section)
+}
+
+/// Removes one path section of a site, which switches its pause off.
+#[tauri::command]
+pub fn remove_usage_path_section(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    host: String,
+    glob: String,
+) -> Result<UsageLimits> {
+    entitlement.require_pro()?;
+    usage.remove_path_section(&host, &glob)
+}
+
+/// Adds foreground seconds spent in one configured path section of a site.
+#[tauri::command(async)]
+pub fn record_usage_path(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    day: String,
+    host: String,
+    glob: String,
+    seconds: u32,
+) -> Result<()> {
+    entitlement.require_pro()?;
+    usage.record_path(&day, &host, &glob, seconds)
+}
+
+/// The seconds spent in each path section on a local day.
+#[tauri::command]
+pub fn get_usage_path_seconds(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    day: String,
+) -> Result<std::collections::BTreeMap<String, std::collections::BTreeMap<String, u64>>> {
+    entitlement.require_pro()?;
+    usage.path_seconds_on(&day)
 }
 
 /// Where the settings lock stands: off, locked, cooling off with the time left, or ready.

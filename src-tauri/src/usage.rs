@@ -14,6 +14,9 @@ use crate::recipes::OptionValue;
 use crate::schedule::Schedule;
 use crate::usage_lock::{LockData, LockStatus, limit_relaxed, pause_relaxed};
 use crate::usage_opens::{OpenDecision, OpenLog, OpenPolicies, OpenPolicy};
+use crate::usage_paths::{
+    MAX_PATH_SECTIONS, PathSeconds, PathSection, PathSectionView, PathSections, views,
+};
 use tauri_plugin_siteview::site::{is_public_suffix, registrable_domain};
 
 const FORMAT_VERSION: u32 = 1;
@@ -73,6 +76,12 @@ struct UsageData {
     /// Opens per local day and the last foreground time of each site with a gap.
     #[serde(default)]
     open_log: OpenLog,
+    /// Path sections with a daily allowance, per host.
+    #[serde(default)]
+    path_sections: PathSections,
+    /// Local date -> host -> section glob -> seconds spent in that section.
+    #[serde(default)]
+    path_days: BTreeMap<String, PathSeconds>,
     /// The settings lock and its cooling-off request.
     #[serde(default)]
     lock: LockData,
@@ -102,6 +111,7 @@ struct Rules {
     pause_enabled: bool,
     pause_options: PauseOptions,
     open_policies: OpenPolicies,
+    path_sections: PathSections,
     lock: LockData,
 }
 
@@ -118,6 +128,8 @@ impl UsageData {
             pause_options: PauseOptions::default(),
             open_policies: OpenPolicies::new(),
             open_log: OpenLog::default(),
+            path_sections: PathSections::new(),
+            path_days: BTreeMap::new(),
             lock: LockData::default(),
         }
     }
@@ -131,6 +143,7 @@ impl UsageData {
             pause_enabled: self.pause_enabled,
             pause_options: self.pause_options.clone(),
             open_policies: self.open_policies.clone(),
+            path_sections: self.path_sections.clone(),
             lock: self.lock.clone(),
         }
     }
@@ -143,6 +156,7 @@ impl UsageData {
         self.pause_enabled = rules.pause_enabled;
         self.pause_options = rules.pause_options;
         self.open_policies = rules.open_policies;
+        self.path_sections = rules.path_sections;
         self.lock = rules.lock;
     }
 }
@@ -200,6 +214,9 @@ pub struct UsageLimits {
     /// Opt-in daily open budgets, session lengths and minimum gaps, keyed by host.
     #[serde(default)]
     pub open_policies: OpenPolicies,
+    /// Path sections with a daily allowance, keyed by host.
+    #[serde(default)]
+    pub path_sections: BTreeMap<String, Vec<PathSectionView>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -500,6 +517,91 @@ impl Usage {
         })
     }
 
+    /// Saves one path section of a site (a new glob, or a changed allowance or exit for a known
+    /// one) and returns every limit. While the settings lock is on, a longer allowance is refused.
+    pub fn set_path_section(&self, host: &str, section: PathSection) -> Result<UsageLimits> {
+        if !valid_host(host) {
+            return Err(Error::InvalidUsage("invalid host"));
+        }
+        let section = section.checked()?;
+        self.change(|data| {
+            let known = data.path_sections.get(host);
+            let existing = known.and_then(|list| list.iter().find(|old| old.glob == section.glob));
+            let relaxing = existing.is_some_and(|old| old.relaxed_by(&section));
+            if known.is_none() && data.path_sections.len() >= MAX_POLICY_HOSTS {
+                return Err(Error::InvalidUsage("too many sites carry a section pause"));
+            }
+            if existing.is_none() && known.is_some_and(|list| list.len() >= MAX_PATH_SECTIONS) {
+                return Err(Error::InvalidUsage("too many sections on one site"));
+            }
+            let list = data.path_sections.entry(host.to_owned()).or_default();
+            match list.iter_mut().find(|old| old.glob == section.glob) {
+                Some(slot) => *slot = section,
+                None => list.push(section),
+            }
+            Ok(relaxing)
+        })
+    }
+
+    /// Removes one path section of a site, which is how its pause is switched off. Removing a
+    /// section that exists is a relaxation, so the settings lock refuses it.
+    pub fn remove_path_section(&self, host: &str, glob: &str) -> Result<UsageLimits> {
+        if !valid_host(host) {
+            return Err(Error::InvalidUsage("invalid host"));
+        }
+        let glob = glob.to_lowercase();
+        self.change(|data| {
+            let Some(list) = data.path_sections.get_mut(host) else {
+                return Ok(false);
+            };
+            let before = list.len();
+            list.retain(|section| section.glob != glob);
+            let removed = list.len() != before;
+            if list.is_empty() {
+                data.path_sections.remove(host);
+            }
+            Ok(removed)
+        })
+    }
+
+    /// Adds foreground seconds spent in one configured path section of a site on `day`. A section
+    /// that has used its allowance takes no more, and only a glob the site carries is recorded.
+    pub fn record_path(&self, day: &str, host: &str, glob: &str, seconds: u32) -> Result<()> {
+        let today = day_number(day).ok_or(Error::InvalidUsage("the day must be YYYY-MM-DD"))?;
+        if !valid_host(host) {
+            return Err(Error::InvalidUsage("invalid host"));
+        }
+        if seconds == 0 || seconds > MAX_SECONDS_PER_RECORD {
+            return Err(Error::InvalidUsage("seconds out of range"));
+        }
+        let mut data = self.lock()?;
+        let allowance = data
+            .path_sections
+            .get(host)
+            .and_then(|list| list.iter().find(|section| section.glob == glob))
+            .map(|section| u64::from(section.allowance_seconds))
+            .ok_or(Error::InvalidUsage("unknown section"))?;
+        let total = data
+            .path_days
+            .entry(day.to_owned())
+            .or_default()
+            .entry(host.to_owned())
+            .or_default()
+            .entry(glob.to_owned())
+            .or_default();
+        *total = total.saturating_add(u64::from(seconds)).min(allowance);
+        data.path_days.retain(|key, _| {
+            day_number(key).is_some_and(|number| number > today - i64::from(RETAINED_DAYS))
+        });
+        self.save(&data)
+    }
+
+    /// Seconds spent in each path section on `day`.
+    pub fn path_seconds_on(&self, day: &str) -> Result<PathSeconds> {
+        day_number(day).ok_or(Error::InvalidUsage("the day must be YYYY-MM-DD"))?;
+        Ok(self.lock()?.path_days.get(day).cloned().unwrap_or_default())
+    }
+
     /// Judges one open of `host` on `day` and, when it may go ahead, counts it against every
     /// open budget that applies. A refused open is not counted. A site without open controls is
     /// always allowed and nothing is stored for it.
@@ -708,6 +810,7 @@ impl Usage {
         let mut data = self.lock()?;
         data.days.clear();
         data.open_log.clear();
+        data.path_days.clear();
         self.save(&data)
     }
 
@@ -754,6 +857,7 @@ fn limits_of(data: &UsageData) -> UsageLimits {
         pause_enabled: data.pause_enabled,
         pause_options: data.pause_options.clone(),
         open_policies: data.open_policies.clone(),
+        path_sections: views(&data.path_sections),
     }
 }
 
@@ -1185,6 +1289,7 @@ mod tests {
                 r#""policies":{},"section_policies":{},"schedules":{},"pauses":{},"#,
                 r#""pause_enabled":true,"pause_options":{"intentions":false,"repause":false,"escalatingDelay":false},"#,
                 r#""open_policies":{},"open_log":{"opens":{},"foreground_ends":{}},"#,
+                r#""path_sections":{},"path_days":{},"#,
                 r#""lock":{"enabled":false,"unlockRequestedAt":null,"#,
                 r#""protectedOptions":{}}}"#
             )
@@ -2079,6 +2184,160 @@ mod time_controls_tests {
                 .open_policies
                 .contains_key("a.com")
         );
+    }
+
+    use crate::usage_paths::PathSection;
+
+    fn reels(seconds: u32) -> PathSection {
+        PathSection {
+            glob: "/reels/**".to_owned(),
+            allowance_seconds: seconds,
+            exit: None,
+        }
+    }
+
+    #[test]
+    fn a_section_pause_is_off_until_set_and_independent_of_the_site_limit() {
+        let h = harness();
+        assert!(h.usage.limits().unwrap().path_sections.is_empty());
+        h.usage.set_path_section("a.com", reels(600)).unwrap();
+        let limits = h.usage.limits().unwrap();
+        assert_eq!(limits.path_sections["a.com"][0].glob, "/reels/**");
+        assert!(limits.sites.is_empty() && limits.sections.is_empty());
+        h.usage.remove_path_section("a.com", "/reels/**").unwrap();
+        assert!(h.usage.limits().unwrap().path_sections.is_empty());
+    }
+
+    #[test]
+    fn section_seconds_accrue_to_the_allowance_and_not_past_it() {
+        let h = harness();
+        h.usage.set_path_section("a.com", reels(100)).unwrap();
+        h.usage.record_path(DAY, "a.com", "/reels/**", 60).unwrap();
+        h.usage.record_path(DAY, "a.com", "/reels/**", 60).unwrap();
+        h.usage.record_path(DAY, "a.com", "/reels/**", 60).unwrap();
+        assert_eq!(
+            h.usage.path_seconds_on(DAY).unwrap()["a.com"]["/reels/**"],
+            100
+        );
+        assert!(h.usage.path_seconds_on("2026-12-16").unwrap().is_empty());
+        let reloaded = h.reload();
+        assert_eq!(
+            reloaded.path_seconds_on(DAY).unwrap()["a.com"]["/reels/**"],
+            100
+        );
+    }
+
+    #[test]
+    fn only_a_configured_section_can_be_recorded() {
+        let h = harness();
+        h.usage.set_path_section("a.com", reels(100)).unwrap();
+        h.usage
+            .record_path(DAY, "a.com", "/shorts/**", 5)
+            .unwrap_err();
+        h.usage
+            .record_path(DAY, "b.com", "/reels/**", 5)
+            .unwrap_err();
+        h.usage
+            .record_path(DAY, "a.com", "/reels/**", 0)
+            .unwrap_err();
+        h.usage
+            .record_path(DAY, "a.com", "/reels/**", 3601)
+            .unwrap_err();
+        h.usage
+            .record_path("someday", "a.com", "/reels/**", 5)
+            .unwrap_err();
+        assert!(h.usage.path_seconds_on(DAY).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_section_is_validated_and_capped() {
+        let h = harness();
+        for bad in [
+            PathSection {
+                glob: "reels/**".to_owned(),
+                ..reels(60)
+            },
+            PathSection {
+                glob: "!/reels/**".to_owned(),
+                ..reels(60)
+            },
+            PathSection {
+                exit: Some("//evil.example/".to_owned()),
+                ..reels(60)
+            },
+            PathSection {
+                exit: Some("/reels/x".to_owned()),
+                ..reels(60)
+            },
+            reels(0),
+        ] {
+            h.usage.set_path_section("a.com", bad).unwrap_err();
+        }
+        h.usage
+            .set_path_section("not a host", reels(60))
+            .unwrap_err();
+        for number in 0..10 {
+            let glob = format!("/s{number}/**");
+            h.usage
+                .set_path_section("a.com", PathSection { glob, ..reels(60) })
+                .unwrap();
+        }
+        h.usage
+            .set_path_section(
+                "a.com",
+                PathSection {
+                    glob: "/more/**".to_owned(),
+                    ..reels(60)
+                },
+            )
+            .unwrap_err();
+        h.usage.set_path_section("a.com", reels(90)).unwrap_err();
+        assert_eq!(h.usage.limits().unwrap().path_sections["a.com"].len(), 10);
+    }
+
+    #[test]
+    fn the_settings_lock_refuses_a_longer_allowance_and_removal_but_not_a_shorter_one() {
+        let h = harness();
+        h.usage.set_path_section("a.com", reels(600)).unwrap();
+        h.usage.enable_lock().unwrap();
+        h.usage.set_path_section("a.com", reels(300)).unwrap();
+        h.usage
+            .set_path_section(
+                "a.com",
+                PathSection {
+                    exit: Some("/home".to_owned()),
+                    ..reels(300)
+                },
+            )
+            .unwrap();
+        h.usage
+            .set_path_section(
+                "a.com",
+                PathSection {
+                    glob: "/shorts/**".to_owned(),
+                    ..reels(900)
+                },
+            )
+            .unwrap();
+        assert!(is_locked(h.usage.set_path_section("a.com", reels(301))));
+        assert!(is_locked(h.usage.remove_path_section("a.com", "/reels/**")));
+        assert!(is_locked(
+            h.usage.remove_path_section("a.com", "/SHORTS/**")
+        ));
+        h.usage.remove_path_section("a.com", "/never/**").unwrap();
+        let section = &h.usage.limits().unwrap().path_sections["a.com"];
+        assert_eq!(section.len(), 2);
+        assert_eq!(section[0].allowance_seconds, 300);
+    }
+
+    #[test]
+    fn clearing_usage_forgets_section_seconds_but_keeps_the_sections() {
+        let h = harness();
+        h.usage.set_path_section("a.com", reels(100)).unwrap();
+        h.usage.record_path(DAY, "a.com", "/reels/**", 30).unwrap();
+        h.usage.clear().unwrap();
+        assert!(h.usage.path_seconds_on(DAY).unwrap().is_empty());
+        assert_eq!(h.usage.limits().unwrap().path_sections["a.com"].len(), 1);
     }
 
     #[test]
