@@ -6,6 +6,7 @@
 
 use std::fmt::Write;
 
+use serde::Serialize;
 use serde_json::Value;
 
 use crate::error::{Error, Result};
@@ -25,7 +26,8 @@ pub(crate) const MAX_NODES: usize = 700;
 pub(crate) const MAX_DEPTH: usize = 16;
 pub(crate) const MAX_TAG_CHAIN: usize = 10;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Viewport {
     Phone,
     Tablet,
@@ -42,7 +44,7 @@ impl Viewport {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct Node {
     /// The tag, or a chain of tags (`div>div>ul`) when plain single-child wrappers were collapsed.
     pub tag: String,
@@ -63,7 +65,7 @@ pub struct Node {
     pub children: Vec<Node>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Snapshot {
     pub host: String,
     pub path: String,
@@ -264,6 +266,12 @@ impl Snapshot {
         out.push('\n');
         write_node(&mut out, &self.root, 0);
         out
+    }
+
+    /// A typed JSON representation for the provider prompt; unlike `to_text`, page strings cannot
+    /// escape their fields or forge prompt-section boundaries.
+    pub fn to_prompt_json(&self) -> String {
+        serde_json::to_string(self).unwrap_or_else(|_| "{}".into())
     }
 }
 
