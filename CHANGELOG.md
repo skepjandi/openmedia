@@ -141,6 +141,13 @@ first-contentful-paint for page reveal and native load progress where available.
 **Area:** `feat(search)`
 
 **Change:** Readers can save HTTPS search templates containing one `%s` marker and address them in the command bar with `!nickname query`. Rust validates templates before saving them in the profile library; suggestions are not fetched from search providers. Issue #526.
+
+### feat(privacy): add active-profile Forget controls
+
+**Area:** `feat(privacy)`
+
+**Change:** Settings can clear the active profile's site data, open sessions and history, while preserving a per-profile keep-list on iOS. Android disables the keep-list and wipes the whole profile because `CookieManager` cannot enumerate cookies or restore their `HttpOnly`, `Secure`, path and expiry attributes safely. An optional clear-on-exit setting runs the cleanup at next launch. Issue #527.
+
 ### fix(startup): a favorite with an odd id no longer aborts the app at launch
 
 **Area:** `fix(startup)`

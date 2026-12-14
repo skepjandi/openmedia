@@ -1003,6 +1003,46 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     /**
+     * Erases all cookies and WebStorage in one profile. Rust closes that profile's sessions first;
+     * no webview can invoke this method.
+     */
+    @Command
+    fun forgetProfileData(invoke: Invoke) {
+        val args = invoke.parseArgs(ForgetProfileDataArgs::class.java)
+        activity.runOnUiThread {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+                invoke.reject("profile data stores are unavailable")
+                return@runOnUiThread
+            }
+            try {
+                val profile = ProfileStore.getInstance().getProfile(args.profile)
+                if (profile == null) {
+                    invoke.resolve()
+                    return@runOnUiThread
+                }
+                profile.cookieManager.removeAllCookies {
+                    try {
+                        profile.cookieManager.flush()
+                        profile.webStorage.deleteAllData()
+                        val cacheView = WebView(activity)
+                        try {
+                            WebViewCompat.setProfile(cacheView, args.profile)
+                            cacheView.clearCache(true)
+                        } finally {
+                            cacheView.destroy()
+                        }
+                        invoke.resolve()
+                    } catch (error: Exception) {
+                        invoke.reject("profile data could not be erased")
+                    }
+                }
+            } catch (error: Exception) {
+                invoke.reject("profile data could not be erased")
+            }
+        }
+    }
+
+    /**
      * Erases a deleted profile's whole data store. Rust-only: no webview can call it. The System
      * WebView refuses while a view of the profile is alive, so Rust tries again at the next launch.
      * A profile that was never made (or a WebView without profiles) has nothing to erase.

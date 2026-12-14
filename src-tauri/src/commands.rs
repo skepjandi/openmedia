@@ -10,10 +10,11 @@ use tauri_plugin_siteview::SetSitePermissionRequest;
 use tauri_plugin_siteview::SitePermissionKind as NativeSitePermissionKind;
 use tauri_plugin_siteview::{
     AllowHttpRequest, ClearSiteDataRequest, ColorScheme, ContentRuleList, EvaluateRequest,
-    FetchFaviconRequest, OpenRequest, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError,
-    SessionRequest, SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
-    SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
-    ShareRequest, SitePermission, SiteviewExt,
+    FetchFaviconRequest, ForgetProfileDataRequest, OpenRequest, Rect, SESSION_ERROR_EVENT,
+    SampleColorRequest, SessionError, SessionRequest, SetBackgroundMediaRequest,
+    SetColorSchemeRequest, SetContentRuleListsRequest, SetDesktopSitesRequest,
+    SetDocumentStartScriptRequest, SetPictureInPictureRequest, ShareRequest, SitePermission,
+    SiteviewExt,
     site::site_of_host,
     validate::{parse_session_id, parse_web_url},
 };
@@ -64,18 +65,45 @@ use crate::video_controls::{SiteVideo, VideoControls};
 /// The secret store, behind a trait so tests can swap it.
 pub struct Secrets(pub Box<dyn SecretStore>);
 
-/// Async so it runs off the main thread: at launch that thread is busy creating web views.
+/// Async so startup storage cleanup runs away from the main thread before opening a page.
 #[tauri::command]
 pub async fn get_state(
+    app: AppHandle,
     library: State<'_, Library>,
     profiles: State<'_, crate::profiles::Profiles>,
     boot: State<'_, Boot>,
 ) -> Result<Startup> {
+    let forget_warning = boot
+        .run_startup_forget(|| {
+            let enabled = match library.forget_on_exit() {
+                Ok(enabled) => enabled,
+                Err(error) => {
+                    return Some(format!(
+                        "Forget on exit could not run because its setting could not be read: {error}."
+                    ));
+                }
+            };
+            if !enabled {
+                return None;
+            }
+            if let Err(error) = forget_profile_data_inner(&app, &library) {
+                return Some(format!(
+                    "Forget on exit failed; site data may remain: {error}. Retry in Settings → Data and help → Forget."
+                ));
+            }
+            boot.restart(&app, &library).err().map(|error| {
+                format!(
+                    "Forget on exit erased site data, but the start page could not be reopened: {error}."
+                )
+            })
+        })
+        .await;
     Ok(Startup {
         state: library.state()?,
         boot_session: boot.session(),
         profiles: profiles.list()?,
         desktop: cfg!(desktop),
+        forget_warning,
     })
 }
 
@@ -199,6 +227,40 @@ pub fn remove_bookmark_folder(library: State<'_, Library>, name: String) -> Resu
 #[tauri::command]
 pub fn clear_history(library: State<'_, Library>) -> Result<()> {
     library.clear_history()
+}
+
+/// Erases site data and open sessions for the active profile, leaving its configured sites alone.
+/// Async so the native plugin can answer on the main thread without waiting on itself.
+#[tauri::command]
+pub async fn forget_profile_data(app: AppHandle, library: State<'_, Library>) -> Result<()> {
+    forget_profile_data_inner(&app, &library)
+}
+
+fn forget_profile_data_inner(app: &AppHandle, library: &Library) -> Result<()> {
+    let state = library.state()?;
+    let known_sites = library.forget_known_sites()?;
+    app.siteview()
+        .forget_profile_data(ForgetProfileDataRequest {
+            profile: state.profile_id.to_string(),
+            keep_sites: state.forget_keep_sites,
+            known_sites,
+        })?;
+    library.clear_history()
+}
+
+#[tauri::command]
+pub fn set_forget_keep_sites(
+    library: State<'_, Library>,
+    sites: Vec<String>,
+) -> Result<Vec<String>> {
+    library.set_forget_keep_sites(sites)?;
+    library.forget_keep_sites()
+}
+
+#[tauri::command]
+pub fn set_forget_on_exit(library: State<'_, Library>, enabled: bool) -> Result<bool> {
+    library.set_forget_on_exit(enabled)?;
+    library.forget_on_exit()
 }
 
 /// Adds seconds spent in one section of a site to the local usage stats for `day` (the shell's

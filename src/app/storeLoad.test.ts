@@ -19,6 +19,8 @@ const startup = {
   history: [],
   lastUrl: "https://m.youtube.com/watch?v=example",
   lastBack: [],
+  forgetKeepSites: [],
+  forgetOnExit: false,
   onboarded: true,
   theme: "system",
   adBlock: false,
@@ -53,12 +55,13 @@ const startup = {
   commandBarMode: "auto",
   bootSession: { id: "boot-session", url: "https://m.youtube.com/watch?v=example" },
   profiles: { active: "default", profiles: [{ id: "default" }] },
+  forgetWarning: null,
   desktop: false,
 } satisfies Startup;
 
 beforeEach(() => {
   invoke.mockReset().mockResolvedValue(startup);
-  useApp.setState({ sessions: [], activeId: null, action: null, state: null });
+  useApp.setState({ sessions: [], activeId: null, action: null, state: null, error: null });
 });
 
 describe("app startup", () => {
@@ -66,6 +69,18 @@ describe("app startup", () => {
     await Promise.all([useApp.getState().load(), useApp.getState().load()]);
 
     expect(useApp.getState().sessions.map((session) => session.id)).toEqual(["boot-session"]);
+  });
+  it("loads the shell and surfaces failed forget-on-exit without opening the page", async () => {
+    const warning = "Forget on exit could not erase site data; retry in Settings.";
+    invoke.mockResolvedValue({ ...startup, bootSession: null, forgetWarning: warning });
+
+    await useApp.getState().load();
+
+    expect(useApp.getState()).toMatchObject({
+      state: { profileId: "default" },
+      sessions: [],
+      error: warning,
+    });
   });
   it("preloads favorites without changing the session in front", async () => {
     const favorite = {
@@ -99,5 +114,27 @@ describe("app startup", () => {
 
     expect(useApp.getState().state?.reloadButton).toBe(true);
     expect(invoke).toHaveBeenCalledWith("set_reload_button", { enabled: true });
+  });
+  it("forgets the active profile's local state after Rust clears its site data", async () => {
+    useApp.setState({
+      state: {
+        ...startup,
+        history: ["https://example.com/"],
+        lastUrl: "https://example.com/",
+      },
+      sessions: [newSession("active", "typed", "https://example.com/", Date.now())],
+      activeId: "active",
+      blankTab: false,
+    });
+
+    await useApp.getState().forgetProfileData();
+
+    expect(invoke).toHaveBeenCalledWith("forget_profile_data", undefined);
+    expect(useApp.getState()).toMatchObject({
+      sessions: [],
+      activeId: null,
+      blankTab: true,
+      state: { history: [], lastUrl: null, lastBack: [] },
+    });
   });
 });

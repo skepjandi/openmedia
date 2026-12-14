@@ -483,6 +483,9 @@ export interface AppStore {
   /** Adds a recipe's site to the favorites, or removes every favorite that opens it. */
   setSiteFavorite: (recipeId: string, favorite: boolean) => Promise<void>;
   clearHistory: () => Promise<void>;
+  forgetProfileData: () => Promise<void>;
+  setForgetKeepSites: (sites: string[]) => Promise<void>;
+  setForgetOnExit: (enabled: boolean) => Promise<void>;
   /** Forgets one history entry. */
   removeHistory: (url: string) => Promise<void>;
   /** Saves the visible page among the bookmarks, optionally in a folder. Not while incognito. */
@@ -923,10 +926,17 @@ export const useApp = create<AppStore>((set, get) => {
 
     load: async () => {
       try {
-        const { bootSession, desktop, profiles, ...state } = await library.getState();
+        const { bootSession, desktop, profiles, forgetWarning, ...state } =
+          await library.getState();
         void siteView.setColorScheme(state.theme).catch(() => {});
         if (rememberProfile(profiles.active, PROFILE_STORAGE)) useKeybindings.getState().reload();
-        set({ state, profiles, desktop, onboardingOpen: !state.onboarded });
+        set((current) => ({
+          state,
+          profiles,
+          desktop,
+          onboardingOpen: !state.onboarded,
+          error: forgetWarning ? appError(forgetWarning) : current.error,
+        }));
         applyIcons();
         if (bootSession && !get().sessions.some((session) => session.id === bootSession.id)) {
           startSession(
@@ -1432,6 +1442,44 @@ export const useApp = create<AppStore>((set, get) => {
         set((current) => ({
           state: current.state && { ...current.state, history: [], lastUrl: null },
           closedTabs: [],
+        }));
+      } catch (error) {
+        set({ error: appError(error) });
+      }
+    },
+    forgetProfileData: async () => {
+      try {
+        await library.forgetProfileData();
+        set((current) => ({
+          sessions: [],
+          dashboardTabs: [],
+          activeId: null,
+          blankTab: true,
+          state: current.state
+            ? { ...current.state, history: [], lastUrl: null, lastBack: [] }
+            : current.state,
+        }));
+      } catch (error) {
+        set({ error: appError(error) });
+      }
+    },
+
+    setForgetKeepSites: async (sites) => {
+      try {
+        const forgetKeepSites = await library.setForgetKeepSites(sites);
+        set((current) => ({
+          state: current.state && { ...current.state, forgetKeepSites },
+        }));
+      } catch (error) {
+        set({ error: appError(error) });
+      }
+    },
+
+    setForgetOnExit: async (forgetOnExit) => {
+      try {
+        await library.setForgetOnExit(forgetOnExit);
+        set((current) => ({
+          state: current.state && { ...current.state, forgetOnExit },
         }));
       } catch (error) {
         set({ error: appError(error) });
