@@ -298,7 +298,8 @@ fn describe_options(out: &mut String, recipe: &Recipe, states: &BTreeMap<String,
                 | Rule::Redirect { label, .. }
                 | Rule::SponsorBlock { label, .. }
                 | Rule::DislikeCount { label, .. }
-                | Rule::Dark { label, .. } => clean(label, 60),
+                | Rule::Dark { label, .. }
+                | Rule::ScrollStop { label, .. } => clean(label, 60),
             })
             .collect();
         let (shown, tail) = match state {

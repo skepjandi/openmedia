@@ -567,7 +567,10 @@ fn check_script_totals(rules: &[PatchRule], recipe: Option<&Recipe>) -> Result<(
         });
     let added = rules.iter().filter_map(|rule| match rule {
         PatchRule::Script { code, .. } => Some(code.len()),
-        PatchRule::Style { .. } | PatchRule::VideoMenu { .. } | PatchRule::Dark { .. } => None,
+        PatchRule::Style { .. }
+        | PatchRule::VideoMenu { .. }
+        | PatchRule::Dark { .. }
+        | PatchRule::ScrollStop { .. } => None,
     });
     let (count, bytes) = existing
         .chain(added)
@@ -919,7 +922,7 @@ pub fn apply_patch(base: Option<&Recipe>, host_domain: &str, patch: &Patch) -> R
             } => Rule::ScrollStop {
                 id,
                 label: label.clone(),
-                option,
+                option: option_id.clone(),
                 on: None,
                 container: container.clone(),
                 items: items.clone(),
@@ -1011,7 +1014,8 @@ pub fn option_css(recipe: &Recipe, option_id: &str, choice: Option<&str>) -> Str
             | Rule::Redirect { .. }
             | Rule::SponsorBlock { .. }
             | Rule::DislikeCount { .. }
-            | Rule::Dark { .. } => {}
+            | Rule::Dark { .. }
+            | Rule::ScrollStop { .. } => {}
         }
     }
     css

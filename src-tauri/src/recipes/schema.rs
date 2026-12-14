@@ -517,8 +517,8 @@ impl Rule {
             | Self::Redirect { option, .. }
             | Self::SponsorBlock { option, .. }
             | Self::DislikeCount { option, .. }
-            | Self::Dark { option, .. }
-            | Self::ScrollStop { option, .. } => Some(option),
+            | Self::Dark { option, .. } => option.as_deref(),
+            Self::ScrollStop { option, .. } => Some(option.as_str()),
         }
     }
 
