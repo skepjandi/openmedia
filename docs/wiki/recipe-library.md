@@ -17,6 +17,14 @@ Both end in the same place for the person receiving a recipe: a recipe with `ori
 - **Parsed as imported.** Every bundled file goes through the shared-recipe path, which forces `origin: imported`. Files in `recipes/official/` and `recipes/community/` are exempt from the [Script Policy](./script-policy.md) (the maintainers review every one in the pull request), so a script there gets only the size and shape checks and may click, navigate within the site and watch the page; only an official file may also carry `sponsorBlock` and `dislikeCount`. The exemption follows the directory, never a claim in the file, and a recipe about to be shared or imported from anywhere else is still held to the policy. A bundled file that fails to parse fails `cargo test`; at runtime it is skipped.
 - **No network.** The library never talks to a server. Recipes change only when the app does.
 
+## Coverage and candidate evaluation
+
+Run `yarn catalog:coverage` to print the current bundled catalog inventory and gaps. It reads official and community recipe/collector JSON files, recipe categories from `recipes/categories.json`, and the library's category/platform dimensions from `src/features/library/logic.ts`; it does not maintain catalog counts. Collector tags are reported separately from recipe categories. Collectors do not declare mobile/desktop support, so the report leaves their platform coverage unknown rather than assuming it.
+
+Demand is collected only from people who choose to submit a public GitHub issue/request. We do not use browsing history, site visits, installs, usage counters, analytics, or any other telemetry to discover demand. Requesters should avoid sharing private account or browsing details; maintainers consider requests manually, combining duplicates and weighing repeated explicit requests, category/platform gaps, likely usefulness, evidence of a stable public interface, maintenance cost, and site terms/safety. Requests are not promises or a ranked usage dataset.
+
+For a candidate, maintainers record the concrete user benefit and pages/flows it will affect, inspect the site's terms and behavior, and reject scopes that bypass a paywall, login, access control, or site restrictions. Prefer robust, user-controlled adjustments to public page UI; no new backend or telemetry. An official recipe must have scrubbed, deterministic DOM fixtures for its relevant states, pass the existing recipe and fixture checks, and be tried on each target platform before claiming support. Review the selectors, defaults, off-switches, and whether unrelated pages remain unchanged; ship only through a reviewed PR.
+
 ## Sharing a recipe
 
 ### What the person sees

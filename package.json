@@ -28,6 +28,7 @@
     "check:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --all --check && cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings && yarn test:rust",
     "verify": "yarn check:web && yarn check:rust",
     "icons:fetch": "node scripts/fetch-site-icons.mjs",
+    "catalog:coverage": "node scripts/catalog-coverage.mjs",
     "suffix:update": "node scripts/public-suffix.mjs update",
     "suffix:check": "node scripts/public-suffix.mjs check"
   },
