@@ -37,6 +37,12 @@ flowchart LR
 - **Requests carry no cookies and no credentials.** The manager's HTTP client has no cookie store and sends a Safari user agent and, when the download came from a page, that page's origin as `Referer`. A link that only works inside a signed-in session answers with the server's refusal (`HTTP 401/403`). Reusing the web view's session would put the profile's cookies into Rust and is out of scope here.
 - **Incognito.** A download started while incognito is on is marked private: never written to `downloads.json`, and removed (a running one cancelled) when incognito ends.
 
+## Offline reading
+
+Page Tools can save the locally extracted article for the current page to `offline-reading/<profile id>/pages.json` in app data. This is a text-focused snapshot, not a full web archive: at most 20 pages per profile, each with a URL up to 2048 bytes, a title up to 300 characters and article markup up to 100,000 characters. Saving uses the existing Rust-only `reader_extract` evaluation; it makes no request, reuses no cookies, and fetches no images, stylesheets or other resources. The shell renders the saved markup through Reader's allowlist, removing attributes and URLs. A saved copy is labelled as possibly stale or incomplete and offers a return to the live page. Offline reading is unavailable in Incognito and does not read or change the normal profile's saved pages while Incognito is active.
+
+Archives belong to the active profile, and saving the same address replaces its previous copy. *Saved pages* lists, opens and removes copies for that profile. Deleting a profile and the profile-wide *Forget* action both remove only that profile's archive.
+
 ## Storage
 
 `downloads.json` in the app data directory: `{ version, settings, records }`, written atomically on each state change and about every two seconds while running. History keeps the newest 500 finished downloads. Files go to the folder set in Settings, else the device's downloads folder from Tauri's path resolver (`download_dir`), else `<app data>/downloads`.
@@ -54,6 +60,7 @@ All are app commands for the shell; none is reachable from a site view.
 | `downloads_pause`, `downloads_resume`, `downloads_cancel`, `downloads_remove`, `downloads_clear_finished` | Control |
 | `downloads_open`, `downloads_reveal`, `downloads_preview` | The finished file |
 | `downloads_sniff` | Read the page in front (async: the iOS plugin answers from the main thread) |
+| `offline_pages_list`, `offline_page_save`, `offline_page_remove`, `offline_page_for_url` | List, save, remove and find the active profile's local article snapshots |
 
 Event `downloads:changed` carries one download's new state.
 

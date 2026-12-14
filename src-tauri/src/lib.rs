@@ -19,6 +19,7 @@ mod incognito;
 mod keyboard;
 mod library;
 mod link_clean;
+mod offline_reading;
 mod profiles;
 mod reader_mode;
 mod recipe_library;
@@ -275,6 +276,10 @@ pub fn run() {
             commands::set_site_picture_in_picture,
             commands::set_site_desktop,
             commands::find_in_page,
+            offline_reading::offline_pages_list,
+            offline_reading::offline_page_save,
+            offline_reading::offline_page_remove,
+            offline_reading::offline_page_for_url,
             commands::reader_extract,
             commands::find_in_page_step,
             commands::find_in_page_clear,

@@ -11,7 +11,14 @@ import {
   TrashIcon,
   ArrowIcon,
 } from "../../shared/icons";
-import { pageTools, vault, type ReaderArticle, type VaultLogin } from "../../shared/ipc";
+import {
+  offlineReading,
+  pageTools,
+  vault,
+  type OfflinePage,
+  type ReaderArticle,
+  type VaultLogin,
+} from "../../shared/ipc";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { SitePermissions } from "./SitePermissions";
@@ -47,11 +54,13 @@ function ReaderView({
   article,
   font: initialFont,
   tint,
+  offline = false,
   onReturn,
 }: {
   article: ReaderArticle;
   font: ReaderFont;
   tint: "off" | "cream" | "mint" | "blue";
+  offline?: boolean;
   onReturn: () => void;
 }) {
   const t = useT();
@@ -84,12 +93,17 @@ function ReaderView({
           className="rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
           onClick={onReturn}
         >
-          {t("reader.return")}
+          {offline ? "Return to live page" : t("reader.return")}
         </button>
         <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{article.title}</h1>
       </header>
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="relative z-10 mx-auto max-w-2xl px-5 py-6 sm:px-8">
+          {offline && (
+            <p className="mb-4 text-sm opacity-70">
+              Saved copy; it may be stale or incomplete. Return to the live page below.
+            </p>
+          )}
           <article
             className="reader-content"
             style={{ fontFamily: family, fontSize: `${size}px`, lineHeight: 1.7 }}
@@ -179,6 +193,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const t = useT();
   const page = useApp(selectPage);
   const isDesktopApp = useApp((s) => s.desktop);
+  const incognitoActive = useApp((s) => s.incognito.active);
   const desktopSites = useApp((s) => s.state?.desktopSites ?? NO_SITES);
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
   const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
@@ -188,6 +203,10 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [fillCount, setFillCount] = useState(0);
   const [choices, setChoices] = useState<VaultLogin[] | null>(null);
+  const [savedPage, setSavedPage] = useState<OfflinePage | null>(null);
+  const [savedPages, setSavedPages] = useState<OfflinePage[]>([]);
+  const [readingSaved, setReadingSaved] = useState(false);
+  const [showSavedPages, setShowSavedPages] = useState(false);
   const [articleResult, setArticleResult] = useState<{
     url: string;
     article: ReaderArticle;
@@ -198,6 +217,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const url = page?.url ?? null;
   const article = articleResult?.url === url ? articleResult.article : null;
   const web = url !== null && /^https?:\/\//i.test(url);
+  const savedPageForUrl = !incognitoActive && savedPage?.url === url ? savedPage : null;
   const reading = readingUrl !== null && readingUrl === url;
   const site = web ? siteOf(url) : null;
   const desktopOn = site !== null && desktopSites.includes(site);
@@ -230,11 +250,19 @@ export function PageTools({ onDone }: { onDone: () => void }) {
         .readerExtract()
         .then((result) => current && setArticleResult(result ? { url, article: result } : null))
         .catch(() => current && setArticleResult(null));
+      offlineReading
+        .forUrl(url)
+        .then((saved) => current && setSavedPage(saved))
+        .catch(() => current && setSavedPage(null));
     }
+    offlineReading
+      .list()
+      .then((pages) => current && setSavedPages(pages))
+      .catch(() => current && setSavedPages([]));
     return () => {
       current = false;
     };
-  }, [url, web]);
+  }, [url, web, incognitoActive]);
 
   // A number only, no owner check: it decides whether the fill button shows.
   useEffect(() => {
@@ -245,6 +273,90 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       current = false;
     };
   }, [web, url]);
+  const saveOffline = async () => {
+    if (!url || !article) return;
+    try {
+      const saved = await offlineReading.save(url, article);
+      setSavedPage(saved);
+      setSavedPages(await offlineReading.list());
+      setNotice("Saved for offline reading.");
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  const removeSaved = async (id: string) => {
+    try {
+      await offlineReading.remove(id);
+      setSavedPages((pages) => pages.filter((saved) => saved.id !== id));
+      setSavedPage((saved) => (saved?.id === id ? null : saved));
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  if (showSavedPages && !incognitoActive) {
+    return (
+      <section className="fixed inset-0 z-[100] flex flex-col bg-ink px-4 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] text-paper">
+        <header className="flex items-center gap-3 border-b border-hair pb-3">
+          <button
+            type="button"
+            className="rounded-full px-3 py-2 text-sm"
+            onClick={() => setShowSavedPages(false)}
+          >
+            Back
+          </button>
+          <h1 className="text-lg font-semibold">Saved pages</h1>
+        </header>
+        {savedPages.length ? (
+          <ul className="min-h-0 flex-1 divide-y divide-hair overflow-y-auto">
+            {savedPages.map((saved) => (
+              <li key={saved.id} className="flex items-center gap-2 py-3">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 text-start"
+                  onClick={() => {
+                    setSavedPage(saved);
+                    setReadingSaved(true);
+                    setShowSavedPages(false);
+                  }}
+                >
+                  <span className="block truncate font-medium">{saved.article.title}</span>
+                  <span className="block truncate text-xs text-paper/60">{saved.url}</span>
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg px-3 py-2 text-sm"
+                  onClick={() => void removeSaved(saved.id)}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="py-4 text-sm text-paper/60">
+            Pages you save for offline reading appear here.
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  if (readingSaved && savedPage && !incognitoActive) {
+    return (
+      <ReaderView
+        article={savedPage.article}
+        offline
+        font={accessibility?.font ?? "off"}
+        tint={accessibility?.tint ?? "off"}
+        onReturn={() => {
+          setReadingSaved(false);
+          onDone();
+        }}
+      />
+    );
+  }
 
   if (reading && article) {
     return (
@@ -334,6 +446,32 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               Aa
             </span>
             <span className="max-w-full truncate">{t("pageTools.reader")}</span>
+          </button>
+        )}
+        {!incognitoActive && article && (
+          <button type="button" className={tool} onClick={() => void saveOffline()}>
+            <span aria-hidden="true" className="font-semibold">
+              ↓
+            </span>
+            <span className="max-w-full truncate">
+              {savedPage ? "Saved offline" : "Save offline"}
+            </span>
+          </button>
+        )}
+        {!incognitoActive && savedPageForUrl && (
+          <button type="button" className={tool} onClick={() => setReadingSaved(true)}>
+            <span aria-hidden="true" className="font-semibold">
+              Aa
+            </span>
+            <span className="max-w-full truncate">Open saved copy</span>
+          </button>
+        )}
+        {!incognitoActive && (
+          <button type="button" className={tool} onClick={() => setShowSavedPages(true)}>
+            <span aria-hidden="true" className="font-semibold">
+              ▤
+            </span>
+            <span className="max-w-full truncate">Saved pages</span>
           </button>
         )}
         <button type="button" disabled={!web} className={tool} onClick={share}>

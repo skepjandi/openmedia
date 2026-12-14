@@ -17,6 +17,7 @@ A profile is a separate set of everything the user keeps, with its own site sign
 | The incognito set (favorites, folders, recipe choices) | |
 | Keyboard shortcuts (the shell's `localStorage`, keyed by profile id; `src/shared/profileStorage.ts`) | |
 | **Site cookies and storage**: the profile id is the id of its site data store | |
+| Offline article snapshots (`offline-reading/<id>/pages.json`) | |
 
 Usage limits are a commitment device: a second profile must not be a way around them, so they stay with the device.
 
@@ -40,7 +41,7 @@ The app keeps one `Library`, `Recipes`, `Chats` and `Vault`. `profile_switch`:
 
 ## Deleting
 
-The profile in use cannot be deleted. `profile_delete` removes the profile from `profiles.json` (adding it to `unerased`), deletes its files (for the first profile, only its own files in the app data folder), deletes its vault key and its assistant keys from the OS secure store, then asks the site view to erase its data store (`remove_profile`, Rust-only like `clear_site_data`). A store the system will not erase yet (a web view of it is still alive) stays in `unerased` and is erased at the next launch, before any of its pages could open.
+The profile in use cannot be deleted. `profile_delete` removes the profile from `profiles.json` (adding it to `unerased`), deletes its files (including its offline-reading archive; for the first profile, only its own files in the app data folder), deletes its vault key and its assistant keys from the OS secure store, then asks the site view to erase its data store (`remove_profile`, Rust-only like `clear_site_data`). A store the system will not erase yet (a web view of it is still alive) stays in `unerased` and is erased at the next launch, before any of its pages could open.
 
 | Platform | `remove_profile` |
 |---|---|
@@ -51,7 +52,7 @@ The profile in use cannot be deleted. `profile_delete` removes the profile from 
 
 ## Forgetting site data
 
-**Settings → Data and help → Forget** erases the active profile's history and site data after closing its open sessions. On iOS, the keep-list stores registrable domains in that profile's `library.json`; matching cookie and storage records survive. Android cannot enumerate or faithfully restore cookies: `CookieManager` exposes `name=value` without `HttpOnly`, `Secure`, path or expiry attributes, so its keep-list control is disabled and Forget erases the whole profile. The optional *Forget on exit* setting attempts the platform's cleanup once at the next process startup, before its start page opens; shell reloads and profile switches do not repeat it. These settings and the cleanup command are profile-scoped; other profiles are not touched. The keep-list and Forget-on-exit setting remain saved after a cleanup. If startup cleanup fails, the shell still opens with a warning and does not open the site page; retry from Settings → Data and help → Forget.
+**Settings → Data and help → Forget** erases the active profile's history, offline article archive and site data after closing its open sessions. On iOS, the keep-list stores registrable domains in that profile's `library.json`; matching cookie and storage records survive. Android cannot enumerate or faithfully restore cookies: `CookieManager` exposes `name=value` without `HttpOnly`, `Secure`, path or expiry attributes, so its keep-list control is disabled and Forget erases the whole profile. The optional *Forget on exit* setting attempts the platform's cleanup once at the next process startup, before its start page opens; shell reloads and profile switches do not repeat it. These settings and the cleanup command are profile-scoped; other profiles are not touched. The keep-list and Forget-on-exit setting remain saved after a cleanup. If startup cleanup fails, the shell still opens with a warning and does not open the site page; retry from Settings → Data and help → Forget.
 
 ## Icons
 

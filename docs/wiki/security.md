@@ -162,6 +162,13 @@ request; it adds no page-reachable command, event or capability. The shell rebui
 markup from an allowlist of inert text tags, dropping all attributes (including event handlers and
 URLs) and executable or embedded elements before rendering it in its own view.
 
+The shell-only `offline_pages_list`, `offline_page_save`, `offline_page_remove` and
+`offline_page_for_url` commands read and write a bounded article archive beneath the active
+profile's app-data directory. They accept only the article already returned by `reader_extract`;
+they make no network request and grant no site-view command, event or capability. In Incognito the
+commands are unavailable, so its pages cannot read or alter the normal profile's archive. Profile
+Forget and deletion remove only that profile's archive.
+
 ## Downloads
 
 The download manager ([Downloads](./downloads.md)) adds app commands for the shell (`downloads_*`) and no command, event or capability a site view can reach. It widens invariant 1 once: **a download requests the address of a file the user chose to save**, from the host that serves it, which the page in front named. Why that is acceptable and bounded:
