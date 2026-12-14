@@ -335,6 +335,20 @@ pub enum Rule {
         on: Option<Vec<String>>,
         target: Target,
     },
+    /// Pauses one IntersectionObserver-driven feed sentinel at an explicit item cap. It never
+    /// intercepts scrolling or request APIs, and is gated by a user-controlled recipe option.
+    ScrollStop {
+        id: String,
+        label: String,
+        option: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        on: Option<Vec<String>>,
+        container: String,
+        items: String,
+        sentinel: String,
+        limit: usize,
+    },
+
     Css {
         id: String,
         label: String,
@@ -487,7 +501,8 @@ impl Rule {
             | Self::Redirect { id, .. }
             | Self::SponsorBlock { id, .. }
             | Self::DislikeCount { id, .. }
-            | Self::Dark { id, .. } => id,
+            | Self::Dark { id, .. }
+            | Self::ScrollStop { id, .. } => id,
         }
     }
 
@@ -503,6 +518,7 @@ impl Rule {
             | Self::SponsorBlock { option, .. }
             | Self::DislikeCount { option, .. }
             | Self::Dark { option, .. } => option.as_deref(),
+            Self::ScrollStop { option, .. } => Some(option.as_str()),
         }
     }
 
@@ -518,6 +534,7 @@ impl Rule {
             | Self::SponsorBlock { choice, .. }
             | Self::DislikeCount { choice, .. }
             | Self::Dark { choice, .. } => choice.as_deref(),
+            Self::ScrollStop { .. } => None,
         }
     }
 
@@ -532,7 +549,8 @@ impl Rule {
             | Self::Redirect { on, .. }
             | Self::SponsorBlock { on, .. }
             | Self::DislikeCount { on, .. }
-            | Self::Dark { on, .. } => on.as_deref(),
+            | Self::Dark { on, .. }
+            | Self::ScrollStop { on, .. } => on.as_deref(),
         }
     }
 }
@@ -742,6 +760,38 @@ impl Recipe {
                     invert,
                     ..
                 } => validate_dark(id, *mode, *method, invert)?,
+                Rule::ScrollStop {
+                    id,
+                    container,
+                    items,
+                    sentinel,
+                    limit,
+                    ..
+                } => {
+                    if self.origin == Origin::Imported {
+                        return Err(Error::Recipe(format!(
+                            "scroll-stop rule {id} is local-only and cannot be shared or imported"
+                        )));
+                    }
+                    if !(1..=500).contains(limit) {
+                        return Err(Error::Recipe(format!(
+                            "scroll-stop rule {id} limit must be between 1 and 500"
+                        )));
+                    }
+                    for selector in [container, items, sentinel] {
+                        validate_selector(selector)?;
+                        if targets_page_root(selector) {
+                            return Err(Error::Recipe(format!(
+                                "scroll-stop rule {id} may not target the whole page"
+                            )));
+                        }
+                    }
+                    if container == items || container == sentinel || items == sentinel {
+                        return Err(Error::Recipe(format!(
+                            "scroll-stop rule {id} needs distinct container, items and sentinel selectors"
+                        )));
+                    }
+                }
             }
         }
         Ok(())

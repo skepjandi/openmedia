@@ -26,7 +26,7 @@ export interface Power {
 
 export interface ProposalRule {
   label: string;
-  kind: "style" | "script" | "dark";
+  kind: "style" | "script" | "dark" | "scrollStop";
   /** Empty for a script rule; the elements a dark rule flips, comma separated. */
   selector: string;
   /** Elements a style rule hides on the page right now; 0 for a script or dark rule. */

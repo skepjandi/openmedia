@@ -54,6 +54,14 @@ pub enum PatchRule {
         method: Option<DarkFixMethod>,
         invert: Vec<String>,
     },
+    /// Pauses one recipe-selected feed sentinel behind a user-adjustable item cap.
+    ScrollStop {
+        label: String,
+        container: String,
+        items: String,
+        sentinel: String,
+        limit: usize,
+    },
 }
 
 impl PatchRule {
@@ -62,7 +70,8 @@ impl PatchRule {
             Self::Style { label, .. }
             | Self::Script { label, .. }
             | Self::VideoMenu { label, .. }
-            | Self::Dark { label, .. } => label,
+            | Self::Dark { label, .. }
+            | Self::ScrollStop { label, .. } => label,
         }
     }
 }
@@ -171,7 +180,7 @@ pub fn patch_schema() -> Value {
                 "items": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["label", "selector", "declarations", "script", "menu", "dark"],
+                    "required": ["label", "selector", "declarations", "script", "menu", "dark", "scrollStop"],
                     "properties": {
                         "label": { "type": "string", "description": "What this rule changes, at most 60 characters." },
                         "selector": { "type": ["string", "null"], "description": "Style rules: one CSS selector (comma list allowed): at most 300 characters, at most 2 uses of :has(, none of { } ; \\ < @. null for a script rule." },
@@ -200,6 +209,18 @@ pub fn patch_schema() -> Value {
                                 "mode": { "type": ["string", "null"], "enum": ["on", "off", null], "description": "off keeps dark mode away from the site (already dark, or broken by it); on forces it. null leaves it as the user set it." },
                                 "method": { "type": ["string", "null"], "enum": ["dynamic", "filter", "filterplus", "static", null], "description": "The method dark mode must use on this site. null leaves it as the user set it." },
                                 "invert": { "type": ["array", "null"], "items": { "type": "string" }, "description": "At most 20 CSS selectors of elements drawn dark on transparent (logos, icons, charts) whose colours dark mode flips. Never photos. null or empty for none." }
+                            }
+                        },
+                        "scrollStop": {
+                            "type": ["object", "null"],
+                            "description": "User-capped feed loading only: pause the next IntersectionObserver load sentinel after a count of repeated item elements. The user can change this cap, press Show more, or turn it off. Share/import is not permitted. Null for every other rule.",
+                            "additionalProperties": false,
+                            "required": ["container", "items", "sentinel", "limit"],
+                            "properties": {
+                                "container": { "type": "string", "description": "A specific feed container CSS selector; never the whole page." },
+                                "items": { "type": "string", "description": "A specific selector matching each loaded feed item inside the container." },
+                                "sentinel": { "type": "string", "description": "A specific selector for the page's own IntersectionObserver load-more sentinel inside the container." },
+                                "limit": { "type": "integer", "minimum": 1, "maximum": 500, "description": "The initial cap; the user can change it on the page." }
                             }
                         },
                         "declarations": {
@@ -277,8 +298,18 @@ struct RawRule {
     menu: Option<RawMenu>,
     #[serde(default)]
     dark: Option<RawDark>,
+    #[serde(rename = "scrollStop", default)]
+    scroll_stop: Option<RawScrollStop>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawScrollStop {
+    container: String,
+    items: String,
+    sentinel: String,
+    limit: usize,
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RawDark {
@@ -348,6 +379,45 @@ fn plain(text: &str, what: &str, max: usize, allow_empty: bool) -> Result<String
 fn checked_rule(rule: RawRule) -> Result<PatchRule> {
     let label = plain(&rule.label, "a rule label", MAX_LABEL_CHARS, false)?;
     let selector = rule.selector.as_deref().map(str::trim).unwrap_or_default();
+    if let Some(scroll_stop) = rule.scroll_stop {
+        if !selector.is_empty()
+            || rule.script.is_some()
+            || rule.declarations.is_some()
+            || rule.menu.is_some()
+            || rule.dark.is_some()
+        {
+            return Err(reject(
+                "a scroll-stop rule has no selector, script, declarations, menu or dark fix",
+            ));
+        }
+        if !(1..=500).contains(&scroll_stop.limit) {
+            return Err(reject("a scroll-stop limit must be between 1 and 500"));
+        }
+        let selectors = [
+            scroll_stop.container.trim(),
+            scroll_stop.items.trim(),
+            scroll_stop.sentinel.trim(),
+        ];
+        if selectors[0] == selectors[1]
+            || selectors[0] == selectors[2]
+            || selectors[1] == selectors[2]
+        {
+            return Err(reject("scroll-stop selectors must be distinct"));
+        }
+        for selector in selectors {
+            validate_selector(selector)?;
+            if targets_page_root(selector) {
+                return Err(reject("a scroll-stop selector would target the whole page"));
+            }
+        }
+        return Ok(PatchRule::ScrollStop {
+            label,
+            container: selectors[0].to_owned(),
+            items: selectors[1].to_owned(),
+            sentinel: selectors[2].to_owned(),
+            limit: scroll_stop.limit,
+        });
+    }
     if let Some(dark) = rule.dark {
         if !selector.is_empty()
             || rule.script.is_some()
@@ -497,7 +567,10 @@ fn check_script_totals(rules: &[PatchRule], recipe: Option<&Recipe>) -> Result<(
         });
     let added = rules.iter().filter_map(|rule| match rule {
         PatchRule::Script { code, .. } => Some(code.len()),
-        PatchRule::Style { .. } | PatchRule::VideoMenu { .. } | PatchRule::Dark { .. } => None,
+        PatchRule::Style { .. }
+        | PatchRule::VideoMenu { .. }
+        | PatchRule::Dark { .. }
+        | PatchRule::ScrollStop { .. } => None,
     });
     let (count, bytes) = existing
         .chain(added)
@@ -840,6 +913,22 @@ pub fn apply_patch(base: Option<&Recipe>, host_domain: &str, patch: &Patch) -> R
                 method: *method,
                 invert: invert.clone(),
             },
+            PatchRule::ScrollStop {
+                label,
+                container,
+                items,
+                sentinel,
+                limit,
+            } => Rule::ScrollStop {
+                id,
+                label: label.clone(),
+                option: option_id.clone(),
+                on: None,
+                container: container.clone(),
+                items: items.clone(),
+                sentinel: sentinel.clone(),
+                limit: *limit,
+            },
         };
         recipe.rules.push(rule);
     }
@@ -925,7 +1014,8 @@ pub fn option_css(recipe: &Recipe, option_id: &str, choice: Option<&str>) -> Str
             | Rule::Redirect { .. }
             | Rule::SponsorBlock { .. }
             | Rule::DislikeCount { .. }
-            | Rule::Dark { .. } => {}
+            | Rule::Dark { .. }
+            | Rule::ScrollStop { .. } => {}
         }
     }
     css
@@ -1626,7 +1716,8 @@ mod tests {
                 "declarations",
                 "script",
                 "menu",
-                "dark"
+                "dark",
+                "scrollStop"
             ])
         );
         assert_eq!(

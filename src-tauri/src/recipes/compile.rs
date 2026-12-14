@@ -29,6 +29,7 @@ struct PageRecipe {
     crowds: Vec<PageCrowd>,
     darks: Vec<PageDark>,
     targets: Vec<PageTarget>,
+    scroll_stops: Vec<PageScrollStop>,
 }
 
 /// A `dark` rule as the dark mode engine reads it from `openmedia.darkFixes`.
@@ -69,6 +70,22 @@ struct PageTarget {
     declarations: BTreeMap<String, String>,
 }
 
+/// The runtime applies only a recipe-declared container, item selector and load sentinel.
+#[derive(Serialize)]
+struct PageScrollStop {
+    id: String,
+    container: String,
+    items: String,
+    sentinel: String,
+    limit: usize,
+    matchers: Vec<Matcher>,
+}
+
+/// The runtime is embedded only for recipes with an enabled scroll-stop rule.
+const SCROLL_STOP_RUNTIME: &str = include_str!("../scroll_stop.js");
+
+const MAX_PAGE_SCROLL_STOP_RULES: usize = 16;
+
 /// The runtime of the `videoMenu` rules, embedded only in a page script that has some.
 const MENU_RUNTIME: &str = include_str!("../video_menu.js");
 
@@ -103,7 +120,8 @@ fn css_of<'a>(rules: impl Iterator<Item = &'a Rule>) -> String {
             | Rule::Redirect { .. }
             | Rule::SponsorBlock { .. }
             | Rule::DislikeCount { .. }
-            | Rule::Dark { .. } => Ok(()),
+            | Rule::Dark { .. }
+            | Rule::ScrollStop { .. } => Ok(()),
             Rule::Css { target, .. } if target.has_semantics() => Ok(()),
             Rule::Css {
                 target,
@@ -153,6 +171,7 @@ fn page_recipes(
     scopes
         .into_iter()
         .map(|scope| {
+            let matchers = matchers_of(scope.unwrap_or(&recipe.matches))?;
             let scoped = || applying.iter().copied().filter(|rule| rule.on() == scope);
             let indices = scoped()
                 .filter_map(|rule| match rule {
@@ -253,9 +272,29 @@ fn page_recipes(
                     declarations,
                 })
                 .collect();
+            let scroll_stops = scoped()
+                .filter_map(|rule| match rule {
+                    Rule::ScrollStop {
+                        id,
+                        container,
+                        items,
+                        sentinel,
+                        limit,
+                        ..
+                    } => Some(PageScrollStop {
+                        id: id.clone(),
+                        container: container.clone(),
+                        items: items.clone(),
+                        sentinel: sentinel.clone(),
+                        limit: *limit,
+                        matchers: matchers.clone(),
+                    }),
+                    _ => None,
+                })
+                .collect();
             Ok(PageRecipe {
                 id: recipe.id.clone(),
-                matchers: matchers_of(scope.unwrap_or(&recipe.matches))?,
+                matchers,
                 css: css_of(scoped()),
                 scripts: indices,
                 menus,
@@ -264,6 +303,7 @@ fn page_recipes(
                 crowds,
                 darks,
                 targets,
+                scroll_stops,
             })
         })
         .collect()
@@ -283,6 +323,12 @@ pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String
         .flatten()
         .collect();
     let json = serde_json::to_string(&page).map_err(|e| Error::Recipe(e.to_string()))?;
+    let scroll_stop_count: usize = page.iter().map(|recipe| recipe.scroll_stops.len()).sum();
+    if scroll_stop_count > MAX_PAGE_SCROLL_STOP_RULES {
+        return Err(Error::Recipe(format!(
+            "page has more than {MAX_PAGE_SCROLL_STOP_RULES} scroll-stop rules"
+        )));
+    }
     let menu_runtime = if page.iter().any(|recipe| !recipe.menus.is_empty()) {
         MENU_RUNTIME.trim()
     } else {
@@ -305,6 +351,11 @@ pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String
     };
     let target_runtime = if page.iter().any(|recipe| !recipe.targets.is_empty()) {
         TARGET_RUNTIME.trim()
+    } else {
+        "null"
+    };
+    let scroll_stop_runtime = if page.iter().any(|recipe| !recipe.scroll_stops.is_empty()) {
+        SCROLL_STOP_RUNTIME.trim()
     } else {
         "null"
     };
@@ -359,6 +410,15 @@ pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String
     const targetRules = found.reduce((all, recipe) => all.concat(recipe.targets), []);
     if (targetRuntime && targetRules.length) {{
       try {{ targetRuntime(targetRules); }} catch (_) {{}}
+    }}
+    const scrollStopRuntime = {scroll_stop_runtime};
+    const scrollStops = recipes.reduce((all, recipe) => all.concat(recipe.scroll_stops), []);
+    const scrollStopState = window[Symbol.for("openmedia.scrollStop")];
+    if (scrollStopRuntime) {{
+      try {{ scrollStopRuntime(scrollStops); }} catch (_) {{}}
+    }} else if (scrollStopState) {{
+      try {{ scrollStopState.set([]); }} catch (_) {{}}
+    }}
     }}
     const darkFixes = found.reduce((all, recipe) => all.concat(recipe.darks), []);
     const darkKey = Symbol.for("openmedia.darkFixes");

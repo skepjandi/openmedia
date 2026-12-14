@@ -225,7 +225,8 @@ fn check_shared(recipe: &Recipe) -> Result<()> {
         | Rule::Redirect { label, .. }
         | Rule::SponsorBlock { label, .. }
         | Rule::DislikeCount { label, .. }
-        | Rule::Dark { label, .. } => label,
+        | Rule::Dark { label, .. }
+        | Rule::ScrollStop { label, .. } => label,
     });
     let tab_labels = recipe
         .hub
@@ -433,6 +434,22 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             .into_iter()
             .filter_map(|(key, value)| Some((key.to_owned(), value?.to_lowercase())))
             .collect(),
+            code: None,
+        },
+        Rule::ScrollStop {
+            label,
+            container,
+            items,
+            sentinel,
+            limit,
+            ..
+        } => RulePreview {
+            label: label.clone(),
+            kind: "scrollStop",
+            selector: format!(
+                "container: {container}; items: {items}; sentinel: {sentinel}; cap: {limit}"
+            ),
+            declarations: BTreeMap::new(),
             code: None,
         },
         Rule::Script { label, code, .. } => RulePreview {

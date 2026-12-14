@@ -143,6 +143,7 @@ pub enum ProposalRuleKind {
     Style,
     Script,
     Dark,
+    ScrollStop,
 }
 
 /// One policy finding on a script, shown to the user before they accept it.
@@ -171,6 +172,25 @@ impl ProposalRule {
             label,
             kind: ProposalRuleKind::Dark,
             selector: invert.join(", "),
+            matches: 0,
+            code: None,
+            powers: Vec::new(),
+        }
+    }
+
+    fn scroll_stop(
+        label: String,
+        container: &str,
+        items: &str,
+        sentinel: &str,
+        limit: usize,
+    ) -> Self {
+        Self {
+            label,
+            kind: ProposalRuleKind::ScrollStop,
+            selector: format!(
+                "container: {container}; items: {items}; sentinel: {sentinel}; pause at {limit} items"
+            ),
             matches: 0,
             code: None,
             powers: Vec::new(),
@@ -458,7 +478,9 @@ fn selectors_and_css(patch: &Patch, base: Option<&Recipe>) -> (Vec<(String, Stri
                     PatchRule::VideoMenu {
                         label, open, items, ..
                     } => Some((label.clone(), menu_selector(open, items))),
-                    PatchRule::Script { .. } | PatchRule::Dark { .. } => None,
+                    PatchRule::Script { .. }
+                    | PatchRule::Dark { .. }
+                    | PatchRule::ScrollStop { .. } => None,
                 })
                 .collect(),
             patch::preview_css(patch),
@@ -520,6 +542,19 @@ fn shown_rules(
                 PatchRule::Dark { label, invert, .. } => {
                     Some(ProposalRule::dark(label.clone(), invert))
                 }
+                PatchRule::ScrollStop {
+                    label,
+                    container,
+                    items,
+                    sentinel,
+                    limit,
+                } => Some(ProposalRule::scroll_stop(
+                    label.clone(),
+                    container,
+                    items,
+                    sentinel,
+                    *limit,
+                )),
             })
             .collect(),
     }
@@ -533,7 +568,9 @@ fn proposal_for(id: Uuid, job: &Job, patch: &Patch, rules: Vec<ProposalRule>) ->
     let runs_code = rules
         .iter()
         .any(|rule| rule.kind == ProposalRuleKind::Script);
-    let publishable = rules.iter().all(|rule| rule.powers.is_empty());
+    let publishable = rules
+        .iter()
+        .all(|rule| rule.powers.is_empty() && rule.kind != ProposalRuleKind::ScrollStop);
     let (kind, option) = match patch {
         Patch::NewOption {
             label,
