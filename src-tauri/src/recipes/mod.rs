@@ -636,6 +636,46 @@ mod tests {
         assert!(script.contains(".nag{display:none!important}"));
         assert!(!script.contains(".feed"));
     }
+
+    #[test]
+    fn scroll_stop_requires_a_local_option_and_emits_a_bounded_runtime_rule() {
+        let json = TOGGLED.replace(
+            "\"rules\":[",
+            r#""rules":[{"id":"feed-cap","label":"Pause feed","type":"scrollStop","option":"nag","container":".feed","items":"article","sentinel":".load-more","limit":30},"#,
+        );
+        let recipe = Recipe::parse(&json).unwrap();
+        let enabled = page_script(std::slice::from_ref(&recipe), &OptionChoices::new()).unwrap();
+        assert!(enabled.contains("const scrollStopRuntime = (rules) =>"));
+        assert!(enabled.contains("\"sentinel\":\".load-more\""));
+        assert!(enabled.contains("Show more"));
+        assert!(enabled.contains("Turn off"));
+
+        let disabled = page_script(
+            std::slice::from_ref(&recipe),
+            &OptionChoices::from([(
+                recipe.id.clone(),
+                [("nag".to_owned(), OptionValue::Toggle(false))].into(),
+            )]),
+        )
+        .unwrap();
+        assert!(disabled.contains("const scrollStopRuntime = null;"));
+        assert!(disabled.contains("scrollStopState.set([])"));
+    }
+
+    #[test]
+    fn scroll_stop_refuses_imports_and_unknown_fields() {
+        let json = TOGGLED.replace(
+            "\"rules\":[",
+            r#""rules":[{"id":"feed-cap","label":"Pause feed","type":"scrollStop","option":"nag","container":".feed","items":"article","sentinel":".load-more","limit":30},"#,
+        );
+        assert!(
+            Recipe::parse(&json.replace("\"origin\":\"user\"", "\"origin\":\"imported\"")).is_err()
+        );
+        assert!(
+            Recipe::parse(&json.replace("\"limit\":30", "\"limit\":30,\"unknown\":true")).is_err()
+        );
+        assert!(Recipe::parse(&json.replace("\"limit\":30", "\"limit\":501")).is_err());
+    }
     #[test]
     fn video_menus_are_carried_with_their_runtime_only_when_a_recipe_has_one() {
         let without =

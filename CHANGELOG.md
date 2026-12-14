@@ -76,12 +76,13 @@ settings lock refuses to disable them; leaving and closing a page stay available
 **Area:** `docs(recipes)`
 
 **Change:** Schema v1 remains on its existing reversible primitives. The recipe format and roadmap now record why generic class/attribute writes and scroll unlocks lack fixture-backed need and cannot guarantee safe teardown or shared-recipe safety. Issue #576.
-### docs(recipes): defer a generic capped-feed rule
+### feat(recipes): pause a finite feed at a reader-set cap
 
-**Area:** `docs(recipes)`
+**Area:** `feat(recipes)`
 
-**Change:** A generic finite-feed cap remains unimplemented because sites expose no common signal for the next load boundary, and interception would disrupt ordinary scrolling and assistive input. The recipe format and roadmap record the decision and revisit criteria. Issue #584.
+**Change:** A local `scrollStop` rule pauses the next matching `IntersectionObserver` load trigger at the reader's item cap. The on-page control shows the cap, lets the reader adjust it, double it with **Show more**, or turn the feature off. In-flight batches may overshoot; sharing and importing the rule are refused. Issue #584.
 
+**PR:** #601
 
 
 
