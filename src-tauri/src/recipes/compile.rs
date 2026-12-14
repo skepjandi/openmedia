@@ -418,7 +418,7 @@ pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String
       try {{ scrollStopRuntime(scrollStops); }} catch (_) {{}}
     }} else if (scrollStopState) {{
       try {{ scrollStopState.set([]); }} catch (_) {{}}
-    }
+    }}
     }}
     const darkFixes = found.reduce((all, recipe) => all.concat(recipe.darks), []);
     const darkKey = Symbol.for("openmedia.darkFixes");
