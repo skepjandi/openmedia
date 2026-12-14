@@ -126,6 +126,24 @@ Because the page's own scripts share the realm with the bridge handle, **the eng
 - Never mutate in ways that fight the framework (no re-parenting React-managed nodes); prefer hiding.
 - No network from the engine.
 
+
+## Universal annoyance controls (assessed 2026-12-14)
+
+No global heuristic hides sticky bars or newsletter overlays. Existing recipe `hide` and `css`
+rules can target a reviewed element with a per-site option and reversible stylesheet cleanup; a
+generic detector cannot reliably distinguish a dispensable sticky promotion from site navigation,
+playback controls, or an access/consent dialog. The fixtures demonstrate the ambiguity: Facebook
+includes both an app-promotion dialog and a comment dialog, LinkedIn includes sign-in prompts, and
+Movy has a fixed header containing navigation. Hiding every fixed element or dialog would remove
+controls and can conceal consent or access requirements; restoring elements after the heuristic
+fires cannot undo page-script side effects.
+
+Decision: do not add universal annoyance detection, global/per-site switches, or shared rules.
+Use precise, reviewed recipe targets with existing user switches where a nuisance is understood.
+The separate per-site blocking work (#521) remains the home for user-authored site blocking; this
+decision does not duplicate it. Reconsider only with evidence of a cross-site signal that keeps
+essential controls and consent accessible, along with negative fixtures and reliable live rollback.
+
 ## See Also
 
 [Recipe Format](./recipe-format.md) · [Security](./security.md) · [Platform Support](./platform-support.md)
