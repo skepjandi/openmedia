@@ -282,6 +282,9 @@ export const pl: Messages = {
     "Wyłącz lub włącz wszystkie ekrany pauzy. Każda witryna zachowuje własne opóźnienie.",
   "usage.pauseAllEmptyHint":
     "Żadna witryna nie ma jeszcze ekranu pauzy. Otwórz witrynę poniżej, aby go dodać.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pauza przed otwarciem {name}",
   "pause.title": "Zatrzymaj się na chwilę",
   "pause.breathe": "Wdech, wydech. {name} czeka.",

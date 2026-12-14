@@ -19,7 +19,7 @@ use crate::error::{Error, Result};
 use crate::library::{Library, Mode};
 use crate::recipes::Recipes;
 use crate::schedule::Schedule;
-use crate::usage::{Usage, UsageLimits, UsagePolicy};
+use crate::usage::{PauseOptions, Usage, UsageLimits, UsagePolicy};
 use crate::usage_lock::LockStatus;
 
 /// The daily warning and limit of every site and every part of a site the user set one for.
@@ -118,6 +118,17 @@ pub fn set_usage_pause_enabled(
 ) -> Result<UsageLimits> {
     entitlement.require_pro()?;
     usage.set_pause_enabled(enabled)
+}
+
+/// Saves the optional pause-screen behaviors and returns all usage settings.
+#[tauri::command]
+pub fn set_usage_pause_options(
+    usage: State<'_, Usage>,
+    entitlement: State<'_, Entitlement>,
+    options: PauseOptions,
+) -> Result<UsageLimits> {
+    entitlement.require_pro()?;
+    usage.set_pause_options(options)
 }
 
 /// Where the settings lock stands: off, locked, cooling off with the time left, or ready.

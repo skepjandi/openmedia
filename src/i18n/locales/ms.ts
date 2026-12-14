@@ -268,6 +268,9 @@ export const ms: Messages = {
     "Matikan atau hidupkan semua skrin jeda. Setiap laman mengekalkan kelewatannya sendiri.",
   "usage.pauseAllEmptyHint":
     "Belum ada laman dengan skrin jeda. Buka laman di bawah untuk menambahnya.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Jeda sebelum membuka {name}",
   "pause.title": "Ambil sejenak",
   "pause.breathe": "Tarik nafas, hembus nafas. {name} sedang menunggu.",

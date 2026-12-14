@@ -63,9 +63,23 @@ struct UsageData {
     /// Whether pause screens show at all; on unless the user turned them off.
     #[serde(default = "pauses_on")]
     pause_enabled: bool,
+    /// Extra pause-screen features; absent in older usage files means the old pause behavior.
+    #[serde(default)]
+    pause_options: PauseOptions,
     /// The settings lock and its cooling-off request.
     #[serde(default)]
     lock: LockData,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PauseOptions {
+    #[serde(default)]
+    pub intentions: bool,
+    #[serde(default)]
+    pub repause: bool,
+    #[serde(default)]
+    pub escalating_delay: bool,
 }
 
 fn pauses_on() -> bool {
@@ -79,6 +93,7 @@ struct Rules {
     schedules: Schedules,
     pauses: Pauses,
     pause_enabled: bool,
+    pause_options: PauseOptions,
     lock: LockData,
 }
 
@@ -92,6 +107,7 @@ impl UsageData {
             schedules: Schedules::new(),
             pauses: Pauses::new(),
             pause_enabled: true,
+            pause_options: PauseOptions::default(),
             lock: LockData::default(),
         }
     }
@@ -103,6 +119,7 @@ impl UsageData {
             schedules: self.schedules.clone(),
             pauses: self.pauses.clone(),
             pause_enabled: self.pause_enabled,
+            pause_options: self.pause_options.clone(),
             lock: self.lock.clone(),
         }
     }
@@ -113,6 +130,7 @@ impl UsageData {
         self.schedules = rules.schedules;
         self.pauses = rules.pauses;
         self.pause_enabled = rules.pause_enabled;
+        self.pause_options = rules.pause_options;
         self.lock = rules.lock;
     }
 }
@@ -164,6 +182,9 @@ pub struct UsageLimits {
     pub pauses: Pauses,
     /// The global switch for pause screens; off means no site shows one, whatever its delay.
     pub pause_enabled: bool,
+    /// Optional behaviors; all default off to preserve the original pause flow.
+    #[serde(default)]
+    pub pause_options: PauseOptions,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -420,6 +441,18 @@ impl Usage {
             Ok(relaxing)
         })
     }
+    /// Saves optional pause-screen behaviors. The settings lock permits adding friction but not
+    /// removing it; leaving or closing a page is unaffected by these preferences.
+    pub fn set_pause_options(&self, options: PauseOptions) -> Result<UsageLimits> {
+        self.change(|data| {
+            let old = &data.pause_options;
+            let relaxing = (old.intentions && !options.intentions)
+                || (old.repause && !options.repause)
+                || (old.escalating_delay && !options.escalating_delay);
+            data.pause_options = options;
+            Ok(relaxing)
+        })
+    }
 
     /// Where the settings lock stands now.
     pub fn lock_status(&self) -> Result<LockStatus> {
@@ -632,6 +665,7 @@ fn limits_of(data: &UsageData) -> UsageLimits {
         schedules: data.schedules.clone(),
         pauses: data.pauses.clone(),
         pause_enabled: data.pause_enabled,
+        pause_options: data.pause_options.clone(),
     }
 }
 
@@ -1061,7 +1095,8 @@ mod tests {
             concat!(
                 r#"{"version":1,"days":{"2026-11-08":{"youtube.com":{"/watch":7}}},"#,
                 r#""policies":{},"section_policies":{},"schedules":{},"pauses":{},"#,
-                r#""pause_enabled":true,"lock":{"enabled":false,"unlockRequestedAt":null,"#,
+                r#""pause_enabled":true,"pauseOptions":{"intentions":false,"repause":false,"escalatingDelay":false},"#,
+                r#""lock":{"enabled":false,"unlockRequestedAt":null,"#,
                 r#""protectedOptions":{}}}"#
             )
         );
@@ -1496,10 +1531,17 @@ mod time_controls_tests {
             .unwrap();
         h.usage.set_pause("youtube.com", Some(10)).unwrap();
         h.usage.set_pause_enabled(false).unwrap();
+        let options = PauseOptions {
+            intentions: true,
+            repause: true,
+            escalating_delay: true,
+        };
+        h.usage.set_pause_options(options.clone()).unwrap();
         let limits = h.reload().limits().unwrap();
         assert_eq!(limits.schedules["youtube.com"], night(1320, 420));
         assert_eq!(limits.pauses["youtube.com"], 10);
         assert!(!limits.pause_enabled);
+        assert_eq!(limits.pause_options, options);
 
         let old = r#"{"version":1,"days":{},"policies":{"a.com":{"warnSeconds":null,"limitSeconds":60}}}"#;
         let dir = tempfile::tempdir().unwrap();
@@ -1509,6 +1551,7 @@ mod time_controls_tests {
         assert_eq!(limits.sites["a.com"].limit_seconds, Some(60));
         assert!(limits.schedules.is_empty() && limits.pauses.is_empty());
         assert!(limits.pause_enabled, "pause screens default to on");
+        assert_eq!(limits.pause_options, PauseOptions::default());
         assert_eq!(loaded.lock_status().unwrap().phase, LockPhase::Off);
     }
 
@@ -1631,6 +1674,16 @@ mod time_controls_tests {
         assert!(is_locked(h.usage.set_pause("a.com", None)));
         assert!(is_locked(h.usage.set_pause_enabled(false)));
         h.usage.set_pause_enabled(true).unwrap();
+        let options = PauseOptions {
+            intentions: true,
+            repause: true,
+            escalating_delay: true,
+        };
+        h.usage.set_pause_options(options.clone()).unwrap();
+        assert!(is_locked(
+            h.usage.set_pause_options(PauseOptions::default())
+        ));
+        assert_eq!(h.usage.limits().unwrap().pause_options, options);
         assert_eq!(h.usage.limits().unwrap().pauses["a.com"], 30);
     }
 

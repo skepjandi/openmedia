@@ -18,6 +18,16 @@ test dependencies and Rust/Yarn caches are explicit; tests use local fixtures an
 
 **Change:** Adds an official collector for USGS's unauthenticated significant-earthquakes GeoJSON feed, with a deterministic synthetic fixture. RSS/Atom remains out of schema 2 because no source justifies its XML parsing and cross-validator surface. Issue #564.
 
+### feat(usage): configure pause-screen behavior
+
+**Area:** `feat(usage)`
+
+**Change:** Pause screens can ask for an intention, offer an in-page pause-again control, and
+increase the delay after each explicit resume. These options default off, remain local, and the
+settings lock refuses to disable them; leaving and closing a page stay available. Issue #581.
+
+**PR:** #605
+
 ### fix(siteview): scope Android grants to approved resources
 
 **Area:** `fix(siteview)`

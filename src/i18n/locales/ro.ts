@@ -274,6 +274,9 @@ export const ro: Messages = {
     "Dezactivează sau activează toate ecranele de pauză. Fiecare site își păstrează propria întârziere.",
   "usage.pauseAllEmptyHint":
     "Niciun site nu are încă ecran de pauză. Deschide un site de mai jos pentru a adăuga unul.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Pauză înainte de a deschide {name}",
   "pause.title": "Fă o pauză",
   "pause.breathe": "Inspiră, expiră. {name} așteaptă.",

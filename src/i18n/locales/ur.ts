@@ -277,6 +277,9 @@ export const ur: Messages = {
   "usage.pauseAllHint": "تمام وقفہ اسکرینیں بند یا چالو کریں۔ ہر سائٹ اپنی تاخیر برقرار رکھتی ہے۔",
   "usage.pauseAllEmptyHint":
     "ابھی کسی سائٹ پر وقفہ اسکرین نہیں ہے۔ شامل کرنے کے لیے نیچے کوئی سائٹ کھولیں۔",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "{name} کھولنے سے پہلے وقفہ",
   "pause.title": "ذرا رکیں",
   "pause.breathe": "سانس اندر، سانس باہر۔ {name} انتظار کر رہی ہے۔",

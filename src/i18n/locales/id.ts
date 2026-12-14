@@ -266,6 +266,9 @@ export const id: Messages = {
     "Matikan atau nyalakan semua layar jeda. Setiap situs menyimpan jedanya sendiri.",
   "usage.pauseAllEmptyHint":
     "Belum ada situs dengan layar jeda. Buka situs di bawah untuk menambahkannya.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Jeda sebelum membuka {name}",
   "pause.title": "Tenangkan diri sejenak",
   "pause.breathe": "Tarik napas, hembuskan. {name} menunggu.",

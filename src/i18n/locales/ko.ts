@@ -276,6 +276,9 @@ export const ko: Messages = {
   "usage.pauseAllHint": "모든 잠깐 멈춤 화면을 끄거나 켭니다. 대기 시간은 사이트마다 유지됩니다.",
   "usage.pauseAllEmptyHint":
     "아직 잠깐 멈춤 화면이 있는 사이트가 없습니다. 아래에서 사이트를 열어 추가하세요.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "{name} 열기 전 잠깐 멈춤",
   "pause.title": "잠시 쉬어 가세요",
   "pause.breathe": "숨을 들이쉬고 내쉬세요. {name}이(가) 기다리고 있습니다.",

@@ -280,6 +280,9 @@ export const uk: Messages = {
     "Вимкніть або ввімкніть усі екрани паузи. Кожен сайт зберігає власну затримку.",
   "usage.pauseAllEmptyHint":
     "Жоден сайт ще не має екрана паузи. Відкрийте сайт нижче, щоб додати його.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Пауза перед відкриттям {name}",
   "pause.title": "Зупиніться на мить",
   "pause.breathe": "Вдих, видих. {name} чекає.",

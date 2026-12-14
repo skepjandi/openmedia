@@ -281,6 +281,9 @@ export const ru: Messages = {
   "usage.pauseAllHint": "Выключить или включить все экраны паузы. У каждого сайта своя задержка.",
   "usage.pauseAllEmptyHint":
     "Ни у одного сайта пока нет экрана паузы. Откройте сайт ниже, чтобы добавить его.",
+  "usage.pauseIntentions": "Ask me what I came here to do",
+  "usage.pauseRepause": "Show a pause-again action",
+  "usage.pauseEscalation": "Increase the wait after each resume",
   "pause.label": "Пауза перед открытием {name}",
   "pause.title": "Сделайте паузу",
   "pause.breathe": "Вдох, выдох. {name} ждёт.",
