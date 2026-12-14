@@ -424,6 +424,11 @@ export interface AppStore {
   /** Back in the page; once it has no history of its own, the page saved from before a restart. */
   goBack: () => Promise<void>;
   closeSession: (id: string) => void;
+  /**
+   * Leaves the page in front for another address on the same site: it opens as a new page and the
+   * old one closes. An address on any other origin is refused, whoever asked for it.
+   */
+  leavePage: (url: string) => void;
   /** Reopens a session on the address it was opened with, dropping its Back history. Works on the only open tab too. */
   resetSession: (id: string) => void;
   /** Ends every live session but the visible one. */
@@ -1130,6 +1135,18 @@ export const useApp = create<AppStore>((set, get) => {
       const behind = page.restoredBack[page.restoredBack.length - 1];
       const rest = page.restoredBack.slice(0, -1);
       startSession(behind, page.source, undefined, page.hubId, rest);
+      get().closeSession(page.id);
+    },
+
+    leavePage: (url) => {
+      const page = selectPage(get());
+      if (!page) return;
+      try {
+        if (new URL(url).origin !== new URL(page.url ?? page.openedUrl).origin) return;
+      } catch {
+        return;
+      }
+      startSession(url, page.source, undefined, page.hubId);
       get().closeSession(page.id);
     },
 

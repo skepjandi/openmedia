@@ -4,7 +4,7 @@ mod crowd;
 pub(crate) mod matcher;
 mod performance;
 mod prune;
-mod route;
+pub(crate) mod route;
 mod schema;
 pub mod script_policy;
 pub(crate) mod selector;

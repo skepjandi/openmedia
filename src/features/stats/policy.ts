@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { localDay } from "./format";
+import type { PathSection, PathSections, PathSeconds } from "./pathSections";
 import { closedNow, nextOpening, type Schedule, type Schedules } from "./schedule";
 
 export interface UsagePolicy {
@@ -57,6 +58,8 @@ export interface UsageLimits {
   pauseEnabled: boolean;
   pauseOptions: PauseOptions;
   openPolicies: OpenPolicies;
+  /** Path sections with a daily allowance, keyed by host. */
+  pathSections: PathSections;
 }
 
 export const NO_LIMITS: UsageLimits = {
@@ -67,6 +70,7 @@ export const NO_LIMITS: UsageLimits = {
   pauseEnabled: true,
   pauseOptions: { intentions: false, repause: false, escalatingDelay: false },
   openPolicies: {},
+  pathSections: {},
 };
 
 export interface UsageControl {
@@ -78,6 +82,8 @@ export interface UsageControl {
   sectionSeconds: Record<string, Record<string, number>>;
   /** Today's counted opens per site that carries open controls. */
   opens: Record<string, number>;
+  /** Today's seconds in each path section, per host key and glob. */
+  pathSeconds: PathSeconds;
   ready: boolean;
   /** The heads-up the app shows over the page: a reminder, or a part that is over its limit. */
   warning: {
@@ -94,6 +100,7 @@ export const useUsageControl = create<UsageControl>(() => ({
   seconds: {},
   sectionSeconds: {},
   opens: {},
+  pathSeconds: {},
   ready: false,
   warning: null,
 }));
@@ -281,6 +288,22 @@ export const usageLimits = {
   /** Judges one open and counts it when it may go ahead; see `opens.ts`. */
   beginOpen: (day: string, host: string) => invoke<OpenDecision>("begin_usage_open", { day, host }),
   opensOn: (day: string) => invoke<Record<string, number>>("get_usage_opens", { day }),
+  setPathSection: async (
+    host: string,
+    section: Pick<PathSection, "glob" | "allowanceSeconds" | "exit">,
+  ): Promise<UsageLimits> => {
+    const limits = await invoke<UsageLimits>("set_usage_path_section", { host, section });
+    useUsageControl.setState({ limits });
+    return limits;
+  },
+  removePathSection: async (host: string, glob: string): Promise<UsageLimits> => {
+    const limits = await invoke<UsageLimits>("remove_usage_path_section", { host, glob });
+    useUsageControl.setState({ limits });
+    return limits;
+  },
+  recordPath: (day: string, host: string, glob: string, seconds: number) =>
+    invoke<null>("record_usage_path", { day, host, glob, seconds }),
+  pathSecondsOn: (day: string) => invoke<PathSeconds>("get_usage_path_seconds", { day }),
   setPauseOptions: async (options: PauseOptions): Promise<UsageLimits> => {
     const limits = await invoke<UsageLimits>("set_usage_pause_options", { options });
     useUsageControl.setState({ limits });

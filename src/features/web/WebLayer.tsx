@@ -30,6 +30,7 @@ import { advanceTrail } from "./sessions";
 import { leftSearchForSite } from "../history/searchVisit";
 import { HubBar } from "../hubs/HubBar";
 import { OpenCover } from "../stats/OpenCover";
+import { PathPauseCover } from "../stats/PathPauseCover";
 import { PauseCover } from "../stats/PauseCover";
 import { LimitCover } from "../stats/UsageGuard";
 import { contains } from "../tiling/layout";
@@ -325,6 +326,7 @@ export function WebLayer() {
           <LimitCover />
           <PauseCover />
           <OpenCover />
+          <PathPauseCover />
         </div>
       </div>
       {pageDownload && (

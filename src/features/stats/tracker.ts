@@ -13,6 +13,7 @@ import {
   type UsageLimits,
 } from "./policy";
 import { useOpenControl } from "./opens";
+import { pathReached, matchPathSection, type PathSections } from "./pathSections";
 import { usePauseCover } from "./pause";
 import { usageTargetOf, type UsageTarget } from "./section";
 
@@ -36,6 +37,41 @@ export function currentTarget(store: AppStore, visible: boolean): UsageTarget | 
   const covered =
     usePauseCover.getState().sessionId === page.id || page.id in useOpenControl.getState().blocks;
   return covered ? null : target;
+}
+
+/** Where path-section time is counted: the section the page in front is in, until it is paused. */
+export function currentPathTarget(store: AppStore, visible: boolean): UsageTarget | null {
+  const base = currentTarget(store, visible);
+  const address = selectPage(store)?.url;
+  if (!base || !address) return null;
+  const { limits, pathSeconds } = useUsageControl.getState();
+  const match = matchPathSection(limits.pathSections, base.host, address);
+  if (!match || pathReached(match, pathSeconds)) return null;
+  return { host: match.key, section: match.section.glob };
+}
+
+/** The seconds a section may still count: never past its allowance. */
+function clampToAllowances(
+  entries: UsageEntry[],
+  sections: PathSections,
+  spentSeconds: Record<string, Record<string, number>>,
+): UsageEntry[] {
+  const counted = new Map<string, number>();
+  const kept: UsageEntry[] = [];
+  for (const entry of entries) {
+    const allowance = sections[entry.host]?.find(
+      (section) => section.glob === entry.section,
+    )?.allowanceSeconds;
+    if (allowance === undefined) continue;
+    const key = `${entry.host} ${entry.section}`;
+    const left =
+      allowance - (spentSeconds[entry.host]?.[entry.section] ?? 0) - (counted.get(key) ?? 0);
+    if (left <= 0) continue;
+    const seconds = Math.min(entry.seconds, left);
+    counted.set(key, (counted.get(key) ?? 0) + seconds);
+    kept.push({ ...entry, seconds });
+  }
+  return kept;
 }
 
 /**
@@ -70,14 +106,20 @@ function clampToLimits(
 
 export function startUsageTracking(): () => void {
   let acc = createAccumulator(Date.now());
+  let pathAcc = createAccumulator(Date.now());
   let day = localDay(new Date());
   let pending: UsageEntry[] = [];
+  let pathPending: UsageEntry[] = [];
   let stopped = false;
   let stepping = false;
   let loading = false;
   const target = () =>
     useUsageControl.getState().ready
       ? currentTarget(useApp.getState(), document.visibilityState === "visible")
+      : null;
+  const pathTarget = () =>
+    useUsageControl.getState().ready
+      ? currentPathTarget(useApp.getState(), document.visibilityState === "visible")
       : null;
   const fail = (error: unknown) => useApp.getState().reportError(appError(error));
   const isPro = () => useEntitlementStore.getState().status === "pro";
@@ -88,10 +130,11 @@ export function startUsageTracking(): () => void {
     const requestedDay = day;
     try {
       await writes;
-      const [limits, report, opens] = await Promise.all([
+      const [limits, report, opens, pathSeconds] = await Promise.all([
         usageLimits.get(),
         usage.report(requestedDay, 1),
         usageLimits.opensOn(requestedDay),
+        usageLimits.pathSecondsOn(requestedDay),
       ]);
       if (stopped || requestedDay !== day || !isPro()) return;
       useUsageControl.setState({
@@ -105,6 +148,7 @@ export function startUsageTracking(): () => void {
           ]),
         ),
         opens,
+        pathSeconds,
         ready: true,
       });
     } catch (error) {
@@ -115,13 +159,20 @@ export function startUsageTracking(): () => void {
   };
 
   const flush = () => {
-    if (pending.length === 0) return;
+    if (pending.length === 0 && pathPending.length === 0) return;
     const entries = pending;
+    const pathEntries = pathPending;
     const recordedDay = day;
     pending = [];
+    pathPending = [];
     writes = writes.then(async () => {
       for (const entry of entries) {
         await usage.record(recordedDay, entry.host, entry.section, entry.seconds).catch(fail);
+      }
+      for (const entry of pathEntries) {
+        await usageLimits
+          .recordPath(recordedDay, entry.host, entry.section, entry.seconds)
+          .catch(fail);
       }
     });
   };
@@ -148,6 +199,26 @@ export function startUsageTracking(): () => void {
     acc = { ...acc, target: target() };
   };
 
+  const collectPath = (now: number) => {
+    pathAcc = advance(pathAcc, now, pathTarget());
+    const { entries, rest } = drain(pathAcc);
+    pathAcc = rest;
+    if (entries.length === 0) return;
+    const state = useUsageControl.getState();
+    const kept = clampToAllowances(entries, state.limits.pathSections, state.pathSeconds);
+    if (kept.length === 0) return;
+    pathPending.push(...kept);
+    const pathSeconds = { ...state.pathSeconds };
+    for (const entry of kept) {
+      pathSeconds[entry.host] = {
+        ...pathSeconds[entry.host],
+        [entry.section]: (pathSeconds[entry.host]?.[entry.section] ?? 0) + entry.seconds,
+      };
+    }
+    useUsageControl.setState({ pathSeconds });
+    pathAcc = { ...pathAcc, target: pathTarget() };
+  };
+
   const step = (flushAlways: boolean) => {
     if (stepping || stopped) return;
     stepping = true;
@@ -159,22 +230,28 @@ export function startUsageTracking(): () => void {
       const boundary = midnight.getTime();
       const crossesMidnight = boundary >= acc.lastAt && now - acc.lastAt <= 10_000;
       // Split an ordinary midnight tick between dates, without crediting a suspended night.
-      if (crossesMidnight) collect(boundary);
+      if (crossesMidnight) {
+        collect(boundary);
+        collectPath(boundary);
+      }
       flush();
       day = nextDay;
       acc = createAccumulator(now);
+      pathAcc = createAccumulator(now);
       useUsageControl.setState({
         day,
         seconds: {},
         sectionSeconds: {},
         opens: {},
+        pathSeconds: {},
         warning: null,
         ready: false,
       });
     }
     collect(now);
-    if (flushAlways || pending.reduce((sum, entry) => sum + entry.seconds, 0) >= FLUSH_SECONDS)
-      flush();
+    collectPath(now);
+    const queued = [...pending, ...pathPending].reduce((sum, entry) => sum + entry.seconds, 0);
+    if (flushAlways || queued >= FLUSH_SECONDS) flush();
     stepping = false;
     if (isPro() && !useUsageControl.getState().ready) void load();
   };
@@ -195,6 +272,7 @@ export function startUsageTracking(): () => void {
         seconds: {},
         sectionSeconds: {},
         opens: {},
+        pathSeconds: {},
         warning: null,
         ready: false,
       });
