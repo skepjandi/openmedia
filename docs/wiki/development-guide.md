@@ -61,6 +61,21 @@ Android commands are available with `yarn tauri android dev` and `yarn tauri and
 - Bundled filter lists in `blocklists/` are refreshed only with `scripts/update-blocklists.sh` and shipped with a release; the app never downloads them. Run `cargo test ad_block`, the link-cleaner vitest and `scripts/check-blocklists-webkit.sh` after a refresh; a weekly workflow opens that refresh as a pull request ([Ad Blocking](./ad-blocking.md#updating-the-lists)).
 - The Public Suffix List (which hosts belong to one site) lives once, in `shared/public-suffix/resources/public_suffix_rules.txt`, with the official test vectors and `app-vectors.json` beside it. Refresh it with `yarn suffix:update` (it also regenerates the iOS plugin's `PublicSuffixRules.swift`; `yarn suffix:check` fails when that file is stale). Then run `yarn verify`, `yarn test:swift` and `yarn test:android`: all four matchers (`tauri-plugin-siteview/src/site.rs`, `site.ts`, `PublicSuffix.kt`, `PublicSuffix.swift`) must pass the same vectors. Add a case to `app-vectors.json`, never to a single platform's tests.
 
+## Testing the injected page scripts
+
+Six scripts run inside site pages and have no Rust-side behaviour to test: `ai/snapshot.js`, `accessibility/page.js`, `fill.js`, `find_in_page.js`, `tech_detect.js` and `page_scroll.js` (all under `src-tauri/src/`). Each has a Vitest file in `src/shared/` (`snapshotScript`, `accessibilityPage`, `fillScript`, `findInPageScript`, `techDetectScript`, `pageScrollScript`, all `*.test.ts`) that loads the shipped file and runs it against a jsdom document through `src/test-support/injectedScript.ts` (`scriptSource`, `evaluate`, `resetDocument`; `evaluate` can replace a global such as `location`, `navigator` or `window` by name). No network is used, and fixtures are synthetic markup with sentinel strings, never page captures.
+
+What they pin: the snapshot's redaction boundary (password, typed values, options, editable text, query strings, generated ids and classes, sensitive `data-*` values, long text, node and depth caps, the preview-sheet switch and its restore on failure, no change to the page); the accessibility script's styles, autoplay guard, GIF stills, SVG/marquee stop, font registration and full teardown; find-in-page matching across inline elements, blocks, hidden content, the 1000-match cap, selection and highlight cleanup; fill's origin check, field choice, honeypots, frames and "never clicks or submits"; the technology probe's evidence (cookie names only, no page text, capped URLs); and scroll step sizes and the scroll-panel choice.
+
+What jsdom cannot show, so these stay manual on a device and are listed in the PR that touches them:
+
+- Layout: `getBoundingClientRect`, `checkVisibility`, `offsetWidth` and `display` of inline elements are stubbed or fixed in the tests, so real visibility, overlay size and scroll geometry are not exercised.
+- The CSS Custom Highlight API (`CSS.highlights`, `Highlight`) is a stand-in; real painting, and the selection-only fallback on engines without it, are not.
+- Drawing a GIF's first frame (`canvas.getContext('2d')` is stubbed), `FontFace` loading and `document.fonts`, `navigator.userActivation` timing against real taps and keys, and a real `play()` from the page.
+- Document-start timing: the script running before the page's own (Android's late `onPageStarted` fallback), `MutationObserver` waiting for `documentElement`, frames of other origins and the per-frame injection.
+- The bridge: `evaluate`, the page world on iOS (`page_world`), and the engines' differences (WKWebView, Android WebView, WebView2, WebKitGTK).
+- Real sites: private-browsing cookie behaviour, `performance` resource timing, framework expandos on real renders.
+
 ## Troubleshooting
 
 - **Blank black app, no console errors.** Check for a Tauri command that is not `async` yet calls the plugin: it deadlocks the main thread. `sample <pid> 2` on the `OpenMedia` process shows the main thread inside the command. Fix by making the command `async`.

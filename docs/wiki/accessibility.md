@@ -64,6 +64,10 @@ that view and are discarded when it closes.
 | `src/features/settings/AccessibilitySection.tsx` | The Settings section |
 | `src/shared/accessibility.ts` | `<html>` attributes for the app's own screens |
 
+## Tests
+
+`accessibility/mod.rs` has unit tests for the CSS and config it builds. `src/shared/accessibilityPage.test.ts` runs `page.js` itself against a jsdom document with stand-ins for `FontFace`, `canvas`, `navigator.userActivation` and SVG/marquee methods: styles and top-frame-only styles, the autoplay guard (reader's own play allowed, the 20-pause limit, a browser without `userActivation`), GIF stills (data and `?query` addresses, late loads, undrawable images, no change to non-GIFs), SVG and marquee stop, font registration and a font that cannot be decoded, and teardown with every option off. There is no test of a real page, real layout, a real animated GIF or a real autoplaying video; see [Testing the injected page scripts](./development-guide.md#testing-the-injected-page-scripts) for what the harness cannot exercise.
+
 ## Not verified
 
 On-device rendering on iOS and Android; real pages (icon fonts that do not match the exclusion list, sites whose layout breaks at 0.12em letter spacing); a flashing video; Android views whose scripts are installed through the `onPageStarted` fallback, where the script may run after the page's own.
