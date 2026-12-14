@@ -2682,18 +2682,33 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
 
 
 
-  /// WebKit treats HTTP responses as successful navigations; surface server failures explicitly.
+  /// Confirms main-frame downloads before surfacing HTTP server failures.
   func webView(
-    _ webView: WKWebView,
-    decidePolicyFor navigationResponse: WKNavigationResponse,
+    _ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
     decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
   ) {
-    guard
-      navigationResponse.isForMainFrame,
+    guard navigationResponse.isForMainFrame,
+      let page = pageSession(of: webView),
       let response = navigationResponse.response as? HTTPURLResponse,
-      response.statusCode >= 500,
-      let page = pageSession(of: webView)
+      let url = response.url,
+      url.scheme == "http" || url.scheme == "https"
     else {
+      decisionHandler(.allow)
+      return
+    }
+    let attachment = DomainScope.isAttachmentDisposition(
+      response.value(forHTTPHeaderField: "Content-Disposition")
+    )
+    if attachment || !navigationResponse.canShowMIMEType {
+      send(PageDownloadEvent(
+        session: page.id, url: url.absoluteString,
+        pageUrl: webView.url?.absoluteString ?? url.absoluteString,
+        pageTitle: webView.title
+      ))
+      decisionHandler(.cancel)
+      return
+    }
+    guard response.statusCode >= 500 else {
       decisionHandler(.allow)
       return
     }
@@ -2742,33 +2757,6 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     // the blank page stays hidden (it would be white).
     if let id = activeId, sessions[id]?.view === webView { dropLaunchLogo() }
     reportFailure(error, session: pageSession(of: webView)?.id)
-  }
-  func webView(
-    _ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
-    decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
-  ) {
-    guard navigationResponse.isForMainFrame,
-      let page = pageSession(of: webView),
-      let response = navigationResponse.response as? HTTPURLResponse,
-      let url = response.url,
-      url.scheme == "http" || url.scheme == "https"
-    else {
-      decisionHandler(.allow)
-      return
-    }
-    let attachment = DomainScope.isAttachmentDisposition(
-      response.value(forHTTPHeaderField: "Content-Disposition")
-    )
-    guard attachment || !navigationResponse.canShowMIMEType else {
-      decisionHandler(.allow)
-      return
-    }
-    send(PageDownloadEvent(
-      session: page.id, url: url.absoluteString,
-      pageUrl: webView.url?.absoluteString ?? url.absoluteString,
-      pageTitle: webView.title
-    ))
-    decisionHandler(.cancel)
   }
 
 
