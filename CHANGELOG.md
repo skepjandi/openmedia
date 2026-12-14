@@ -6,7 +6,6 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
-<<<<<<< HEAD
 
 ### test(security): exercise Android site-view IPC isolation
 
@@ -45,8 +44,6 @@ increase the delay after each explicit resume. These options default off, remain
 settings lock refuses to disable them; leaving and closing a page stay available. Issue #581.
 
 **PR:** #605
-<<<<<<< HEAD
-=======
 ### docs(runtime): decline universal annoyance detection
 
 **Area:** `docs(runtime)`
@@ -54,8 +51,6 @@ settings lock refuses to disable them; leaving and closing a page stay available
 **Change:** The runtime and roadmap record why generic sticky-bar and overlay heuristics risk hiding navigation, sign-in, consent and access UI. Reviewed recipe targets remain the safe path; per-site blocking stays in #521. Issue #566.
 
 
->>>>>>> e60d6ee7 (docs(runtime): decline universal annoyance controls)
-=======
 ### docs(recipes): record the class, attribute and scroll-unlock decision
 
 **Area:** `docs(recipes)`
@@ -63,7 +58,6 @@ settings lock refuses to disable them; leaving and closing a page stay available
 **Change:** Schema v1 remains on its existing reversible primitives. The recipe format and roadmap now record why generic class/attribute writes and scroll unlocks lack fixture-backed need and cannot guarantee safe teardown or shared-recipe safety. Issue #576.
 
 
->>>>>>> 72bdf360 (docs(recipes): assess class and scroll rules)
 
 ### fix(siteview): scope Android grants to approved resources
 
