@@ -30,6 +30,22 @@ There is no catalogue server. A shared collector reaches everyone through a revi
 
 The complete first official collector is `collectors/official/nanotek-lk.json` (Nanotek, a computer shop in Sri Lanka: ~2,000 products, price history per item). It is the reference example for the assistant and is embedded in its prompt.
 The second is `collectors/official/cse-lk.json` (the Colombo Stock Exchange: hourly ASPI, S&P SL20, turnover, GICS sector indices and recently traded stocks). Its pages are client-rendered with a POST-only API, so all three steps read a rendered page; it is the reference for `render`, and it cannot run on Windows or Linux.
+
+### Reviewed source expansion
+
+The bundled catalog includes `market.official.usgs-significant-earthquakes`, a one-request JSON
+reader for the USGS significant-earthquakes GeoJSON feed. The USGS documents the GeoJSON summary
+format and provides a stable feed URL without authentication. The collector keeps event id,
+location, magnitude, event time and depth and links to USGS's event page. Its saved fixture is
+synthetic, not a captured event. The source was selected for public science and safety utility,
+documented availability, and a no-account/no-cookie feed.
+
+RSS/Atom is not added to schema 2. Feed formats have extension points and namespace/XHTML behavior
+that would expand the parser grammar; secure XML additionally needs explicit entity/DTD policy,
+depth and byte/item caps, feed-specific link resolution and matching Rust/Worker validators. The
+USGS feed has a documented JSON representation, so XML would add a larger attack surface without
+an added useful source in this review. Revisit only with a specific feed whose value and terms
+justify a strict bounded RSS 2.0/Atom subset and Worker parity.
 The third, `collectors/official/tecroot-lk.json` (TecRoot, a game and audio store in Sri Lanka), is the reference for a site behind a browser check: Cloudflare turns its plain reads away, so both steps render and the site must be opened once in a tab of the profile first.
 
 ```json

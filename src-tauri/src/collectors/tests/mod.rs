@@ -14,6 +14,7 @@ mod read;
 mod schema;
 mod store;
 mod tecroot;
+mod usgs;
 mod values;
 mod vectors;
 

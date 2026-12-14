@@ -1,0 +1,102 @@
+{
+  "schema": 2,
+  "id": "market.official.usgs-significant-earthquakes",
+  "name": "Significant earthquakes",
+  "version": "1.0.0",
+  "meta": {
+    "summary": "USGS significant earthquakes from the past 30 days, with magnitude, depth and location history.",
+    "homepage": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
+    "tags": ["earthquakes", "science", "public-data"]
+  },
+  "source": {
+    "hosts": ["earthquake.usgs.gov"],
+    "delayMs": 400,
+    "maxRequests": 1,
+    "minRecords": 1,
+    "steps": [
+      {
+        "id": "events",
+        "from": "seed",
+        "urls": [
+          "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson"
+        ],
+        "format": "json",
+        "records": {
+          "path": "features[*]",
+          "extract": {
+            "id": { "path": "id" },
+            "place": { "path": "properties.place" },
+            "magnitude": { "path": "properties.mag", "optional": true },
+            "time": { "path": "properties.time" },
+            "depth_km": { "path": "geometry.coordinates[2]", "optional": true },
+            "url": { "path": "properties.url" }
+          }
+        }
+      }
+    ]
+  },
+  "record": {
+    "key": "id",
+    "title": "place",
+    "fields": [
+      { "name": "id", "type": "text", "label": "Event ID" },
+      { "name": "place", "type": "text", "label": "Location" },
+      { "name": "magnitude", "type": "number", "label": "Magnitude", "track": true },
+      { "name": "time", "type": "number", "label": "Time (Unix ms)", "track": true },
+      { "name": "depth_km", "type": "number", "label": "Depth (km)" },
+      { "name": "url", "type": "url", "label": "USGS event" }
+    ]
+  },
+  "schedule": { "everyMinutes": 360 },
+  "retention": { "days": 365 },
+  "metrics": [
+    { "id": "events", "label": "Significant events", "agg": "count" },
+    { "id": "largest", "label": "Largest magnitude", "agg": "max", "field": "magnitude" },
+    { "id": "average", "label": "Average magnitude", "agg": "avg", "field": "magnitude" }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "panels": [
+          { "id": "count", "type": "stat", "title": "Events", "metric": "events", "span": 4 },
+          {
+            "id": "largest",
+            "type": "stat",
+            "title": "Largest magnitude",
+            "metric": "largest",
+            "span": 4
+          },
+          {
+            "id": "average",
+            "type": "stat",
+            "title": "Average magnitude",
+            "metric": "average",
+            "span": 4
+          },
+          {
+            "id": "latest",
+            "type": "table",
+            "title": "Significant earthquakes",
+            "columns": ["place", "magnitude", "depth_km", "time"],
+            "sort": { "field": "time", "dir": "desc" },
+            "pageSize": 25
+          }
+        ]
+      }
+    ],
+    "item": { "chart": ["magnitude"], "facts": ["place", "depth_km", "time", "url"] }
+  },
+  "widgets": [
+    {
+      "id": "largest",
+      "name": "Largest event",
+      "template": "list",
+      "source": {
+        "ranking": { "field": "magnitude", "rank": "riseAbs", "window": "30d", "limit": 5 }
+      },
+      "limit": 5
+    }
+  ]
+}

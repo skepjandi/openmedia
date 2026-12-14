@@ -12,6 +12,11 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Pull requests now run Vitest, TypeScript checking and all workspace Rust tests. Linux Rust
 test dependencies and Rust/Yarn caches are explicit; tests use local fixtures and mocks only. Issue #567.
+### feat(collectors): add the USGS earthquake feed
+
+**Area:** `feat(collectors)`
+
+**Change:** Adds an official collector for USGS's unauthenticated significant-earthquakes GeoJSON feed, with a deterministic synthetic fixture. RSS/Atom remains out of schema 2 because no source justifies its XML parsing and cross-validator surface. Issue #564.
 
 ### fix(siteview): scope Android grants to approved resources
 
