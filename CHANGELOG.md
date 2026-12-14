@@ -19,6 +19,7 @@ All notable changes to OpenMedia are documented here.
 **Area:** `feat(reader)`
 
 **Change:** Page Tools saves bounded, inert article snapshots in the active profile, with a Saved pages list and a clear stale/incomplete notice. Profile deletion and Forget remove its archive; no site resources or cookies are fetched. Issue #596.
+**PR:** [#637](https://github.com/skepjandi/openmedia/pull/637)
 
 ### feat(page-tools): unify current-site controls
 
