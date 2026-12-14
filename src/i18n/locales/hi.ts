@@ -66,6 +66,7 @@ export const hi: Messages = {
   "pageTools.fillChoose": "कोई लॉगिन चुनें",
   "pageTools.fillNothing": "इस पेज पर कोई लॉगिन फ़ील्ड नहीं मिला",
   "pageTools.reader": "रीडर",
+  "pageTools.printPdf": "प्रिंट / PDF के रूप में सहेजें",
   "reader.return": "पेज पर वापस जाएँ",
   "reader.textSize": "टेक्स्ट का आकार",
   "reader.theme": "रीडर थीम",

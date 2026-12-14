@@ -66,6 +66,7 @@ export const vi: Messages = {
   "pageTools.fillChoose": "Chọn một đăng nhập",
   "pageTools.fillNothing": "Không tìm thấy ô đăng nhập nào trên trang này",
   "pageTools.reader": "Chế độ đọc",
+  "pageTools.printPdf": "In / Lưu dưới dạng PDF",
   "reader.return": "Quay lại trang",
   "reader.textSize": "Cỡ chữ",
   "reader.theme": "Giao diện chế độ đọc",

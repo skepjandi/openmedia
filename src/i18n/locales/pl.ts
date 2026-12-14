@@ -78,6 +78,7 @@ export const pl: Messages = {
   "pageTools.fillChoose": "Wybierz login",
   "pageTools.fillNothing": "Nie znaleziono pól logowania na tej stronie",
   "pageTools.reader": "Czytnik",
+  "pageTools.printPdf": "Drukuj / Zapisz jako PDF",
   "reader.return": "Wróć do strony",
   "reader.textSize": "Rozmiar tekstu",
   "reader.theme": "Motyw czytnika",

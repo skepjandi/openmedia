@@ -35,6 +35,15 @@ The site view loads third-party code we do not control, and our injected engine 
 7. **No telemetry; one small server.** The only server of ours is the share Worker ([Recipe Library and Sharing](./recipe-library.md)). It is reached only when the user taps *Share on GitHub*, only from Rust, and it is treated as untrusted by the app: the app sends one recipe or collector definition the user chose and gets back a session id, a poll token and a pull-request address it validates strictly. Collector shares contain no collected readings, history, profile data or credentials. The Worker uses the user's GitHub login only to say who submitted the pull request and creates it with its own GitHub App token, so it never holds a user write token. Recipes and collectors are never downloaded at runtime; they ship inside the app. No purchase identifier, device token or AI key ever reaches it.
 8. **Redact before send; preview by default.**
 
+## Printing and PDF output
+
+The shell-only `print_page` app command asks the site-view plugin to open the platform print UI for
+the page in front. A page cannot invoke the command or reach the native printer APIs. iOS uses
+`WKWebView.viewPrintFormatter()` in `UIPrintInteractionController`; Android uses the WebView print
+document adapter and system `PrintManager`; desktop calls `window.print()` from Rust. The system
+preview covers the full document, and the reader chooses whether to print or save a PDF. OpenMedia
+does not upload or persist print output; any printer or destination is selected in the OS UI.
+
 ## The bridge
 
 **Decided for mobile: option B.** On macOS no page script uses a bridge yet, so none exists; a desktop bridge (A or a native channel) stays open. The macOS site view relies on the ACL, not on a missing IPC object: see below. Candidates considered:

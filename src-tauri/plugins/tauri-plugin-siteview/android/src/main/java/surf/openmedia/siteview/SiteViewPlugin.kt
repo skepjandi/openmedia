@@ -19,6 +19,8 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.RectF
 import android.media.AudioManager
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.net.Uri
 import android.os.Build
 import android.os.Message
@@ -751,6 +753,27 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                     resolveSnapshot(invoke, if (same) "data:image/jpeg;base64,$encoded" else null)
                 }
             }
+        }
+    }
+    @Command
+    fun printPage(invoke: Invoke) {
+        activity.runOnUiThread {
+            val session = activeSession()
+            if (session == null || session.blocked) {
+                invoke.reject("no printable page")
+                return@runOnUiThread
+            }
+            val manager = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+            if (manager == null) {
+                invoke.reject("printing is unavailable")
+                return@runOnUiThread
+            }
+            manager.print(
+                session.view.title ?: "OpenMedia",
+                session.view.createPrintDocumentAdapter(session.view.title ?: "OpenMedia"),
+                PrintAttributes.Builder().build(),
+            )
+            invoke.resolve()
         }
     }
 

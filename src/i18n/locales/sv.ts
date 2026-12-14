@@ -78,6 +78,7 @@ export const sv: Messages = {
   "pageTools.fillChoose": "Välj en inloggning",
   "pageTools.fillNothing": "Inga inloggningsfält hittades på den här sidan",
   "pageTools.reader": "Läsläge",
+  "pageTools.printPdf": "Skriv ut / Spara som PDF",
   "reader.return": "Tillbaka till sidan",
   "reader.textSize": "Textstorlek",
   "reader.theme": "Lästema",

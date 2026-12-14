@@ -77,6 +77,7 @@ export const ar: Messages = {
   "pageTools.fillChoose": "اختر تسجيل دخول",
   "pageTools.fillNothing": "لم يتم العثور على حقول تسجيل الدخول في هذه الصفحة",
   "pageTools.reader": "وضع القراءة",
+  "pageTools.printPdf": "طباعة / حفظ كملف PDF",
   "reader.return": "العودة إلى الصفحة",
   "reader.textSize": "حجم النص",
   "reader.theme": "مظهر القارئ",

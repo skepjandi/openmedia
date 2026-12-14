@@ -65,6 +65,7 @@ export const de: Messages = {
   "pageTools.fillChoose": "Anmeldung auswählen",
   "pageTools.fillNothing": "Auf dieser Seite wurden keine Anmeldefelder gefunden",
   "pageTools.reader": "Lesemodus",
+  "pageTools.printPdf": "Drucken / Als PDF speichern",
   "reader.return": "Zurück zur Seite",
   "reader.textSize": "Textgröße",
   "reader.theme": "Lesemodus-Design",

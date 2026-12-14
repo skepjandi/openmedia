@@ -77,6 +77,7 @@ export const ur: Messages = {
   "pageTools.fillChoose": "لاگ اِن منتخب کریں",
   "pageTools.fillNothing": "اس صفحے پر لاگ اِن کے خانے نہیں ملے",
   "pageTools.reader": "مطالعہ",
+  "pageTools.printPdf": "پرنٹ / PDF کے طور پر محفوظ کریں",
   "reader.return": "صفحے پر واپس جائیں",
   "reader.textSize": "متن کا سائز",
   "reader.theme": "مطالعے کی تھیم",

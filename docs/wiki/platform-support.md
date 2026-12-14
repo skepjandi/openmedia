@@ -400,6 +400,15 @@ Tracked in [Roadmap](./roadmap.md#phase-0--feasibility-spikes). Each needs a rec
 
 The plugin gained Rust-only methods `setDesktopSites`, `share` and `clearSiteData` (no Tauri command, no permission: a site webview cannot reach them; each argument is validated in `validate.rs` before it reaches native code). iOS: `decidePolicyFor:preferences:` now wraps the older policy method, so the desktop choice is made per main-frame navigation and the existing sign-in and popup rules run unchanged. Android: `onShowFileChooser` launches `params.createIntent()` through `ComponentActivity.activityResultRegistry` and hands `parseResult` back; a newer request cancels the waiting one; sign-in popup windows keep no picker. See [UI Design](./ui-design.md#page-tools).
 
+## Print and save as PDF
+
+Page Tools' **Print / Save as PDF** action calls the shell-only `print_page` command. The native
+site-view plugin uses `WKWebView.viewPrintFormatter()` with `UIPrintInteractionController` on iOS
+and `WebView.createPrintDocumentAdapter()` with `PrintManager` on Android. Both use the OS print
+preview, which lays out the full page and offers PDF output where the platform supports it. On
+desktop, Rust evaluates the fixed `window.print()` call in the active child webview and the
+WebView's system print UI handles output. OpenMedia does not upload or keep a copy of the result.
+
 ## See Also
 
 [Architecture](./architecture.md) · [Site Runtime](./site-runtime.md) · [Security](./security.md) · [Roadmap](./roadmap.md)

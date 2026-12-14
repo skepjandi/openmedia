@@ -515,6 +515,8 @@ export const pageTools = {
   findClear: () => command("find_in_page_clear"),
   /** Opens the system share sheet (phones and tablets; desktop copies the address instead). */
   share: (url: string, title: string | null) => command("share_page", { url, title }),
+  /** Opens the platform's local print flow for the active page. */
+  print: () => command("print_page"),
   /** Erases one site's cookies, storage and cache from the page's profile, then reloads it. */
   clearSiteData: (site: string) => command("clear_site_data", { site }),
   permissions: () => invoke<SitePermissionGrant[]>("site_permissions"),

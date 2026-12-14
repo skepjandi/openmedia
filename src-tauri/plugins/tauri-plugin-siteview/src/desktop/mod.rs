@@ -1719,6 +1719,11 @@ impl<R: Runtime> Siteview<R> {
     pub fn go_forward(&self) -> Result<()> {
         platform::go_forward(&self.inner.active_webview()?)
     }
+    /// Hands printing to the system's native browser print facility.
+    pub fn print_page(&self) -> Result<()> {
+        self.inner.active_webview()?.eval("window.print()")?;
+        Ok(())
+    }
 
     /// Applies the stored page zoom to the active web view.
     pub fn set_page_zoom(&self, request: SetPageZoomRequest) -> Result<()> {

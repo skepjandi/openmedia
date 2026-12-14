@@ -382,6 +382,10 @@ impl<R: Runtime> Siteview<R> {
         let response: SnapshotResponse = self.run("snapshotPage", ())?;
         Ok(response.data_url)
     }
+    /// Opens the platform's native print sheet for the visible page.
+    pub fn print_page(&self) -> Result<()> {
+        self.run("printPage", ())
+    }
 
     pub fn set_page_zoom(&self, request: SetPageZoomRequest) -> Result<()> {
         self.run(

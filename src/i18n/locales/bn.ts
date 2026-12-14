@@ -66,6 +66,7 @@ export const bn: Messages = {
   "pageTools.fillChoose": "একটি লগইন বেছে নিন",
   "pageTools.fillNothing": "এই পেজে কোনো লগইন ফিল্ড পাওয়া যায়নি",
   "pageTools.reader": "রিডার",
+  "pageTools.printPdf": "প্রিন্ট / PDF হিসেবে সংরক্ষণ",
   "reader.return": "পাতায় ফিরুন",
   "reader.textSize": "লেখার আকার",
   "reader.theme": "রিডারের থিম",

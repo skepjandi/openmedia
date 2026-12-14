@@ -78,6 +78,7 @@ export const es: Messages = {
   "pageTools.fillChoose": "Elige un inicio de sesión",
   "pageTools.fillNothing": "No se encontraron campos de inicio de sesión en esta página",
   "pageTools.reader": "Lectura",
+  "pageTools.printPdf": "Imprimir / Guardar como PDF",
   "reader.return": "Volver a la página",
   "reader.textSize": "Tamaño del texto",
   "reader.theme": "Tema de lectura",

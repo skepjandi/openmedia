@@ -78,6 +78,7 @@ export const cs: Messages = {
   "pageTools.fillChoose": "Vyberte přihlášení",
   "pageTools.fillNothing": "Na této stránce nebyla nalezena žádná pole pro přihlášení",
   "pageTools.reader": "Čtečka",
+  "pageTools.printPdf": "Tisk / Uložit jako PDF",
   "reader.return": "Zpět na stránku",
   "reader.textSize": "Velikost textu",
   "reader.theme": "Vzhled čtečky",

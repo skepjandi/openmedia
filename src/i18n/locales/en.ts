@@ -103,6 +103,7 @@ export const en = {
   "pageTools.fillChoose": "Choose a login",
   "pageTools.fillNothing": "No login fields found on this page",
   "pageTools.reader": "Reader",
+  "pageTools.printPdf": "Print / Save as PDF",
   "reader.return": "Return to page",
   "reader.textSize": "Text size",
   "reader.theme": "Reader theme",

@@ -77,6 +77,7 @@ export const ru: Messages = {
   "pageTools.fillChoose": "Выберите логин",
   "pageTools.fillNothing": "На этой странице нет полей для входа",
   "pageTools.reader": "Режим чтения",
+  "pageTools.printPdf": "Печать / Сохранить в PDF",
   "reader.return": "Вернуться к странице",
   "reader.textSize": "Размер текста",
   "reader.theme": "Тема чтения",

@@ -77,6 +77,7 @@ export const zhHant: Messages = {
   "pageTools.fillChoose": "選擇一組登入資料",
   "pageTools.fillNothing": "此頁面找不到登入欄位",
   "pageTools.reader": "閱讀模式",
+  "pageTools.printPdf": "列印 / 儲存為 PDF",
   "reader.return": "返回頁面",
   "reader.textSize": "文字大小",
   "reader.theme": "閱讀主題",

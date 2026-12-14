@@ -78,6 +78,7 @@ export const fr: Messages = {
   "pageTools.fillChoose": "Choisissez un identifiant",
   "pageTools.fillNothing": "Aucun champ de connexion trouvé sur cette page",
   "pageTools.reader": "Lecture",
+  "pageTools.printPdf": "Imprimer / Enregistrer en PDF",
   "reader.return": "Retour à la page",
   "reader.textSize": "Taille du texte",
   "reader.theme": "Thème de lecture",

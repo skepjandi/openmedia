@@ -77,6 +77,7 @@ export const ja: Messages = {
   "pageTools.fillChoose": "ログイン情報を選択",
   "pageTools.fillNothing": "このページにログイン欄が見つかりません",
   "pageTools.reader": "リーダー",
+  "pageTools.printPdf": "印刷 / PDFとして保存",
   "reader.return": "ページに戻る",
   "reader.textSize": "文字サイズ",
   "reader.theme": "リーダーのテーマ",

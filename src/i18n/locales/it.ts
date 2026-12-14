@@ -78,6 +78,7 @@ export const it: Messages = {
   "pageTools.fillChoose": "Scegli un accesso",
   "pageTools.fillNothing": "Nessun campo di accesso trovato in questa pagina",
   "pageTools.reader": "Lettura",
+  "pageTools.printPdf": "Stampa / Salva come PDF",
   "reader.return": "Torna alla pagina",
   "reader.textSize": "Dimensione del testo",
   "reader.theme": "Tema di lettura",

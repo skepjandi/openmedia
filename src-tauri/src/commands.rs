@@ -978,6 +978,12 @@ pub async fn share_page(app: AppHandle, url: String, title: Option<String>) -> R
     app.siteview().share(ShareRequest { url, title })?;
     Ok(())
 }
+/// Opens the active page in the platform's local print flow.
+#[tauri::command]
+pub async fn print_page(app: AppHandle) -> Result<()> {
+    app.siteview().print_page()?;
+    Ok(())
+}
 
 /// Erases one site's cookies, storage and cache from the profile of the page in front, then
 /// reloads it: the person is signed out of that site and nothing else. `site` is a registrable

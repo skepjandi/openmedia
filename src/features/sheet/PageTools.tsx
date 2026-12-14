@@ -514,6 +514,14 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
         </button>
       </div>
+      <button
+        type="button"
+        disabled={!web}
+        className="mx-2 mt-1 flex w-[calc(100%-1rem)] items-center justify-center rounded-xl px-3 py-2 text-sm text-paper/80 hover:bg-paper/[0.06] active:bg-paper/[0.08] disabled:opacity-30"
+        onClick={() => pageTools.print().then(onDone).catch(fail)}
+      >
+        {t("pageTools.printPdf")}
+      </button>
       {site && (
         <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/55">
           {t("pageTools.thisSite")}

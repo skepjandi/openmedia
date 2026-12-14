@@ -76,6 +76,7 @@ export const zhHans: Messages = {
   "pageTools.fillChoose": "选择一个登录",
   "pageTools.fillNothing": "此页面未找到登录输入框",
   "pageTools.reader": "阅读模式",
+  "pageTools.printPdf": "打印 / 保存为 PDF",
   "reader.return": "返回页面",
   "reader.textSize": "文字大小",
   "reader.theme": "阅读主题",
