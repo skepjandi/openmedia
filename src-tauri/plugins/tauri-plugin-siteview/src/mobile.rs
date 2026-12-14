@@ -20,7 +20,6 @@ use crate::{Error, Result};
 #[cfg(target_os = "ios")]
 tauri::ios_plugin_binding!(init_plugin_siteview);
 
-
 /// The Kotlin class the Android side loads: `surf.openmedia.siteview.SiteViewPlugin`.
 #[cfg(target_os = "android")]
 const ANDROID_PLUGIN: &str = "surf.openmedia.siteview";
