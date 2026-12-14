@@ -226,7 +226,7 @@ Removes items from the JSON that the page's **own** `fetch` and `XMLHttpRequest`
 - **Trust:** allowed for every origin, including bundled and shared recipes: it is data, starts no request, reads no request body and sends nothing. [Security](./security.md#prune-rules) has the argument; [Script Policy](./script-policy.md) explains why scripts still may not wrap `fetch`.
 - The Worker's validator (`openmedia-worker/src/validate.ts`) must mirror this grammar and these limits before a recipe with a `prune` rule can be shared.
 
-Deferred recipe features: `limit` (daily allowance by count/minutes, local counters), and `text-replace`. A generic user-capped feed scroll stop is not implemented: the app cannot identify which scroll position causes another batch to load without site-specific sentinels or intercepting the user's scroll/keyboard input. Interception would interfere with nested scrollers, accessibility, and unrelated controls; hiding later items would not bound loading and could lose the user's place. Reconsider only with a safe, fixture-backed continuation mechanism that preserves ordinary scrolling.
+Deferred recipe features: `limit` (daily allowance by count/minutes, local counters), and `text-replace`.
 
 ## Conditions
 
