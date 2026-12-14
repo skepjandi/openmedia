@@ -856,6 +856,9 @@ export const sv: Messages = {
   "ai.providerReady": "Redo: {name}{model} svarar på förfrågningar i kommandofältet.",
   "ai.previewToggle": "Förhandsgranska före sändning",
   "ai.previewNote": "Visar exakt den text som skulle skickas till leverantören och väntar på dig.",
+  "ai.compactSnapshotToggle": "Kompakt semantisk ögonblicksbild (experimentell)",
+  "ai.compactSnapshotNote":
+    "Använder kortare JSON men behåller roller, namn, länkar och struktur. Förhandsvisning och sändningsgodkännande ändras inte.",
   "ai.keySaved": "Nyckel sparad",
   "ai.noKey": "Ingen nyckel",
   "ai.use": "Använd {name}",

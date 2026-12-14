@@ -40,6 +40,7 @@ const startup = {
   reloadButton: false,
   fanHidden: [],
   aiPreview: true,
+  aiCompactSnapshot: false,
   locale: "en",
   searchEngine: "google",
   customSearchEngines: [],

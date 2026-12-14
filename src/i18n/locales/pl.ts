@@ -857,6 +857,9 @@ export const pl: Messages = {
   "ai.providerReady": "Gotowe: {name}{model} odpowiada na prośby w pasku poleceń.",
   "ai.previewToggle": "Podgląd przed wysłaniem",
   "ai.previewNote": "Pokazuje dokładny tekst, który trafiłby do dostawcy, i czeka na Ciebie.",
+  "ai.compactSnapshotToggle": "Kompaktowy zrzut semantyczny (eksperymentalny)",
+  "ai.compactSnapshotNote":
+    "Używa krótszego JSON, zachowując role, nazwy, linki i strukturę. Podgląd i potwierdzenie wysłania pozostają bez zmian.",
   "ai.keySaved": "Klucz zapisany",
   "ai.noKey": "Brak klucza",
   "ai.use": "Użyj: {name}",

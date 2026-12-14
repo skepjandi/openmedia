@@ -847,6 +847,9 @@ export const ms: Messages = {
   "ai.providerReady": "Sedia: {name}{model} menjawab permintaan pada bar arahan.",
   "ai.previewToggle": "Pratonton sebelum menghantar",
   "ai.previewNote": "Memaparkan teks tepat yang akan dihantar kepada pembekal, dan menunggu anda.",
+  "ai.compactSnapshotToggle": "Syot semantik padat (eksperimen)",
+  "ai.compactSnapshotNote":
+    "Menggunakan JSON lebih ringkas sambil mengekalkan peranan, nama, pautan dan struktur. Pratonton dan kelulusan hantar kekal sama.",
   "ai.keySaved": "Kunci disimpan",
   "ai.noKey": "Tiada kunci",
   "ai.use": "Guna {name}",

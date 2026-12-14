@@ -6,7 +6,10 @@
 
 use std::fmt::Write;
 
-use serde::Serialize;
+use serde::{
+    Serialize,
+    ser::{SerializeSeq, SerializeStruct},
+};
 use serde_json::Value;
 
 use crate::error::{Error, Result};
@@ -272,6 +275,99 @@ impl Snapshot {
     /// escape their fields or forge prompt-section boundaries.
     pub fn to_prompt_json(&self) -> String {
         serde_json::to_string(self).unwrap_or_else(|_| "{}".into())
+    }
+    /// A selector-oriented semantic view with short keys and empty fields omitted.
+    pub fn to_compact_prompt_json(&self) -> String {
+        serde_json::to_string(&CompactSnapshot {
+            host: &self.host,
+            path: &self.path,
+            viewport: self.viewport,
+            width: self.width,
+            scroll_locked: self.scroll_locked,
+            truncated: self.truncated,
+            root: CompactNode(&self.root),
+        })
+        .unwrap_or_else(|_| "{}".into())
+    }
+}
+#[derive(Serialize)]
+struct CompactSnapshot<'a> {
+    #[serde(rename = "h")]
+    host: &'a str,
+    #[serde(rename = "p")]
+    path: &'a str,
+    #[serde(rename = "v")]
+    viewport: Viewport,
+    #[serde(rename = "w")]
+    width: u32,
+    #[serde(rename = "sl", skip_serializing_if = "is_false")]
+    scroll_locked: bool,
+    #[serde(rename = "tr", skip_serializing_if = "is_false")]
+    truncated: bool,
+    #[serde(rename = "r")]
+    root: CompactNode<'a>,
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
+}
+
+struct CompactNode<'a>(&'a Node);
+
+impl Serialize for CompactNode<'_> {
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let node = self.0;
+        let mut compact = serializer.serialize_struct("Node", 11)?;
+        compact.serialize_field("t", &node.tag)?;
+        if let Some(role) = &node.role {
+            compact.serialize_field("r", role)?;
+        }
+        if let Some(label) = &node.label {
+            compact.serialize_field("l", label)?;
+        }
+        if let Some(id) = &node.id {
+            compact.serialize_field("i", id)?;
+        }
+        if let Some(href) = &node.href {
+            compact.serialize_field("h", href)?;
+        }
+        if !node.data.is_empty() {
+            compact.serialize_field("d", &node.data)?;
+        }
+        if !node.classes.is_empty() {
+            compact.serialize_field("c", &node.classes)?;
+        }
+        if let Some(text) = &node.text {
+            compact.serialize_field("x", text)?;
+        }
+        if !node.flags.is_empty() {
+            compact.serialize_field("f", &node.flags)?;
+        }
+        if node.elided > 0 {
+            compact.serialize_field("e", &node.elided)?;
+        }
+        if !node.children.is_empty() {
+            compact.serialize_field("k", &CompactChildren(&node.children))?;
+        }
+        compact.end()
+    }
+}
+
+struct CompactChildren<'a>(&'a [Node]);
+
+impl Serialize for CompactChildren<'_> {
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let mut children = serializer.serialize_seq(Some(self.0.len()))?;
+        for node in self.0 {
+            children.serialize_element(&CompactNode(node))?;
+        }
+        children.end()
     }
 }
 

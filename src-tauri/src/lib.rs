@@ -329,6 +329,7 @@ pub fn run() {
             commands::ai_set_active,
             commands::ai_test,
             commands::set_ai_preview,
+            commands::set_ai_compact_snapshot,
             commands::ai_prepare,
             ai::collector_commands::collector_author_send,
             ai::collector_commands::collector_author_accept,

@@ -19,7 +19,13 @@ import type { ChatSession } from "../features/ai/ipc";
 import { useEntitlementStore } from "../features/paywall/store";
 
 const appState = (aiPreview: boolean) =>
-  ({ aiPreview, theme: "system", favorites: [], history: [] }) as unknown as AppState;
+  ({
+    aiPreview,
+    aiCompactSnapshot: false,
+    theme: "system",
+    favorites: [],
+    history: [],
+  }) as unknown as AppState;
 
 /** The chats Rust was asked to save, in order. */
 let savedChats: ChatSession[] = [];
@@ -204,6 +210,22 @@ describe("assistant wiring", () => {
     });
     await useApp.getState().setAiPreview(true);
     expect(useApp.getState().state?.aiPreview).toBe(false);
+    expect(useApp.getState().error).toBe("nope");
+  });
+
+  it("persists the compact snapshot setting and rolls back on failure", async () => {
+    mockCommands();
+    await useApp.getState().setAiCompactSnapshot(true);
+    expect(invoke).toHaveBeenCalledWith("set_ai_compact_snapshot", { enabled: true });
+    expect(useApp.getState().state?.aiCompactSnapshot).toBe(true);
+
+    mockCommands({
+      set_ai_compact_snapshot: () => {
+        throw "nope";
+      },
+    });
+    await useApp.getState().setAiCompactSnapshot(false);
+    expect(useApp.getState().state?.aiCompactSnapshot).toBe(true);
     expect(useApp.getState().error).toBe("nope");
   });
 

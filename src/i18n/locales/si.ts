@@ -815,6 +815,9 @@ export const si: Messages = {
   "ai.providerReady": "සූදානම්: {name}{model} කම්කරු තුළ ඉල්ලීම්වලට පිළිතුරු දෙයි.",
   "ai.previewToggle": "එවීමට පෙර පෙරසිටුව",
   "ai.previewNote": "සපයන්නා වෙත යන නිශ්චිත අකුරු පෙන්වා ඔබ සඳහා රැඳී ඇත.",
+  "ai.compactSnapshotToggle": "සංයුක්ත අර්ථමය දසුන (පරීක්ෂණාත්මක)",
+  "ai.compactSnapshotNote":
+    "කෙටි JSON භාවිත කරමින් භූමිකා, නම්, සබැඳි සහ ව්‍යුහය රකී. පෙරදසුන සහ යැවීමේ අනුමැතිය නොවෙනස්ව පවතී.",
   "ai.keySaved": "යතුර සුරකින්නා ඇත",
   "ai.noKey": "යතුරක් නැත",
   "ai.use": "{name} භාවිතය කරන්න",

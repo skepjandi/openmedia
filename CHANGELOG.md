@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(ai): add opt-in compact semantic snapshots
+
+**Area:** `feat(ai)`
+
+**Change:** Add an off-by-default compact snapshot choice that preserves the redacted semantic fields and existing preview/Send flow. Validation-only retries omit repeated page context; labelled offline fixtures record size measurements. (#580)
+
+**PR:** pending
+
 ### design(widgets): separate widget state from collector snapshots
 
 **Area:** `design(widgets)`

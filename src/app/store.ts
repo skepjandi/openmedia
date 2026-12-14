@@ -580,6 +580,8 @@ export interface AppStore {
   setFabEdge: (edge: Edge) => void;
   /** Shows the exact payload before it is sent; on by default. */
   setAiPreview: (enabled: boolean) => Promise<void>;
+  /** Uses a compact semantic page snapshot; off means the existing representation. */
+  setAiCompactSnapshot: (enabled: boolean) => Promise<void>;
   /** Reads the provider settings the command bar needs to know whether the assistant is ready. */
   loadAi: () => Promise<void>;
   /** The text in the command bar, kept in the state so "Ask again" can hand it back. */
@@ -2125,6 +2127,24 @@ export const useApp = create<AppStore>((set, get) => {
           state:
             current.state && previous !== undefined
               ? { ...current.state, aiPreview: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
+    setAiCompactSnapshot: async (enabled) => {
+      const previous = get().state?.aiCompactSnapshot;
+      set((current) => ({
+        state: current.state && { ...current.state, aiCompactSnapshot: enabled },
+      }));
+      try {
+        await assistantIpc.setCompactSnapshot(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, aiCompactSnapshot: previous }
               : current.state,
           error: appError(error),
         }));

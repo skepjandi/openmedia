@@ -844,6 +844,9 @@ export const de: Messages = {
     "Das hat zu lange gedauert, daher wurde nichts gesendet. Bitte versuche es erneut.",
 
   "ai.title": "KI-Assistent",
+  "ai.compactSnapshotToggle": "Kompakte semantische Momentaufnahme (experimentell)",
+  "ai.compactSnapshotNote":
+    "Verwendet kürzeres JSON und behält Rollen, Namen, Links und Struktur bei. Vorschau und Senden-Bestätigung bleiben unverändert.",
   "ai.keySaved": "Schlüssel gespeichert",
   "ai.noKey": "Kein Schlüssel",
   "ai.use": "{name} verwenden",

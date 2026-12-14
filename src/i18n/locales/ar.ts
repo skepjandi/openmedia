@@ -820,6 +820,9 @@ export const ar: Messages = {
   "ai.providerReady": "جاهز: {name}{model} يجيب على الطلبات في شريط العنوان.",
   "ai.previewToggle": "معاينة قبل الإرسال",
   "ai.previewNote": "يعرض النص الدقيق الذي سيصل إلى المزوّد وينتظرك.",
+  "ai.compactSnapshotToggle": "لقطة دلالية مختصرة (تجريبية)",
+  "ai.compactSnapshotNote":
+    "يستخدم JSON أقصر مع الحفاظ على الأدوار والأسماء والروابط والبنية. تظل المعاينة وموافقة الإرسال كما هما.",
   "ai.keySaved": "تم حفظ المفتاح",
   "ai.noKey": "لا مفتاح",
   "ai.use": "استخدام {name}",

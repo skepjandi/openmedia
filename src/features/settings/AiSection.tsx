@@ -85,6 +85,8 @@ export function AiSection() {
 
   const preview = useApp((s) => s.state?.aiPreview ?? true);
   const setAiPreview = useApp((s) => s.setAiPreview);
+  const compactSnapshot = useApp((s) => s.state?.aiCompactSnapshot ?? false);
+  const setAiCompactSnapshot = useApp((s) => s.setAiCompactSnapshot);
   const isPro = useEntitlementStore((state) => state.status === "pro");
 
   return (
@@ -193,6 +195,12 @@ export function AiSection() {
             description={t("ai.previewNote")}
             checked={preview}
             onChange={(on) => void setAiPreview(on)}
+          />
+          <Switch
+            label={t("ai.compactSnapshotToggle")}
+            description={t("ai.compactSnapshotNote")}
+            checked={compactSnapshot}
+            onChange={(on) => void setAiCompactSnapshot(on)}
           />
         </Group>
       )}

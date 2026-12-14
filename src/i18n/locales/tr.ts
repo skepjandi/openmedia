@@ -853,6 +853,9 @@ export const tr: Messages = {
   "ai.providerReady": "Hazır: {name}{model} adres çubuğundaki istekleri yanıtlıyor.",
   "ai.previewToggle": "Göndermeden önce önizle",
   "ai.previewNote": "Sağlayıcıya gidecek tam metni gösterir ve sizi bekler.",
+  "ai.compactSnapshotToggle": "Kompakt anlamsal anlık görüntü (deneysel)",
+  "ai.compactSnapshotNote":
+    "Daha kısa JSON kullanır; rolleri, adları, bağlantıları ve yapıyı korur. Önizleme ve gönderme onayı değişmez.",
   "ai.keySaved": "Anahtar kaydedildi",
   "ai.noKey": "Anahtar yok",
   "ai.use": "{name} öğesini kullan",

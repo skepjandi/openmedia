@@ -842,6 +842,9 @@ export const ko: Messages = {
   "ai.providerReady": "준비됨: {name}{model} — 명령 표시줄에서 요청에 답합니다.",
   "ai.previewToggle": "보내기 전에 미리보기",
   "ai.previewNote": "제공자에게 보낼 텍스트를 그대로 보여 주고 기다립니다.",
+  "ai.compactSnapshotToggle": "간결한 의미 기반 스냅샷(실험적)",
+  "ai.compactSnapshotNote":
+    "더 짧은 JSON을 쓰면서 역할, 이름, 링크, 구조는 유지합니다. 미리보기와 전송 승인은 그대로입니다.",
   "ai.keySaved": "키 저장됨",
   "ai.noKey": "키 없음",
   "ai.use": "{name} 사용",
