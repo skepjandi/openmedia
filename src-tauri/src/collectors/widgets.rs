@@ -40,19 +40,29 @@ pub struct Headline {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WidgetTile {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     pub label: String,
     pub value: String,
     pub unit: Option<String>,
     pub delta: Option<Change>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub goal: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WidgetRow {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     pub title: String,
     pub subtitle: Option<String>,
     pub value: String,
     pub delta: Option<Change>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checked: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -80,6 +90,12 @@ pub struct WidgetEntry {
     pub spark: Option<Vec<f64>>,
     pub tiles: Option<Vec<WidgetTile>>,
     pub rows: Option<Vec<WidgetRow>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_days: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_time: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -101,15 +117,42 @@ pub fn template_name(template: WidgetTemplate) -> &'static str {
     }
 }
 
-/// The snapshot for every widget of every collector the profile may use.
 pub fn snapshot(store: &Store, entries: &[Entry], now: i64) -> Result<Snapshot> {
+    snapshot_with_local(
+        store,
+        entries,
+        &[],
+        &super::local_widgets::WidgetsState::default(),
+        now,
+    )
+}
+
+/// The snapshot for every widget of every collector the profile may use.
+pub fn snapshot_with_local(
+    store: &Store,
+    entries: &[Entry],
+    local_widgets: &[super::local_widgets::LocalWidget],
+    state: &super::local_widgets::WidgetsState,
+    now: i64,
+) -> Result<Snapshot> {
     let mut widgets = Vec::new();
     for entry in entries {
-        let state = store.state(&entry.collector.id)?;
+        let collector_state = store.state(&entry.collector.id)?;
         for widget in &entry.collector.widgets {
-            widgets.push(entry_for(store, &entry.collector, &state, widget, now)?);
+            widgets.push(entry_for(
+                store,
+                &entry.collector,
+                &collector_state,
+                widget,
+                now,
+            )?);
         }
     }
+    widgets.extend(
+        local_widgets
+            .iter()
+            .map(|widget| local_widget_entry(widget, state, now)),
+    );
     let chosen = store.meta(DEFAULT_META)?.and_then(|text| {
         let (collector_id, widget_id) = text.split_once('|')?;
         widgets
@@ -127,6 +170,102 @@ pub fn snapshot(store: &Store, entries: &[Entry], now: i64) -> Result<Snapshot> 
         default,
         widgets,
     })
+}
+
+fn local_widget_entry(
+    widget: &super::local_widgets::LocalWidget,
+    all_state: &super::local_widgets::WidgetsState,
+    now: i64,
+) -> WidgetEntry {
+    use super::local_widgets::LocalWidget;
+
+    let state = all_state.for_widget(widget, now);
+    let (headline, tiles, rows, target, show_days, show_time) = match widget {
+        LocalWidget::Countdown {
+            label,
+            target,
+            show_days,
+            show_time,
+            ..
+        } => (
+            Some(Headline {
+                label: label.clone(),
+                value: target.clone(),
+                unit: None,
+                delta: None,
+            }),
+            None,
+            None,
+            Some(target.clone()),
+            Some(*show_days),
+            Some(*show_time),
+        ),
+        LocalWidget::Counter { counters, .. } => (
+            None,
+            Some(
+                counters
+                    .iter()
+                    .map(|counter| WidgetTile {
+                        id: Some(counter.id.clone()),
+                        label: counter.label.clone(),
+                        value: state
+                            .counters
+                            .get(&counter.id)
+                            .copied()
+                            .unwrap_or(0)
+                            .to_string(),
+                        unit: None,
+                        delta: None,
+                        goal: counter.goal,
+                    })
+                    .collect(),
+            ),
+            None,
+            None,
+            None,
+            None,
+        ),
+        LocalWidget::Checklist { items, .. } => (
+            None,
+            None,
+            Some(
+                items
+                    .iter()
+                    .map(|item| {
+                        let checked = state.checked.contains(&item.id);
+                        WidgetRow {
+                            id: Some(item.id.clone()),
+                            title: item.label.clone(),
+                            subtitle: None,
+                            value: if checked { "Done" } else { "Open" }.to_owned(),
+                            delta: None,
+                            checked: Some(checked),
+                        }
+                    })
+                    .collect(),
+            ),
+            None,
+            None,
+            None,
+        ),
+    };
+    WidgetEntry {
+        collector_id: "local".to_owned(),
+        collector_name: "Local widgets".to_owned(),
+        widget_id: widget.id().to_owned(),
+        name: widget.name().to_owned(),
+        template: widget.kind().to_owned(),
+        status: Status::Ok,
+        updated_at: None,
+        next_run_at: None,
+        headline,
+        spark: None,
+        tiles,
+        rows,
+        target,
+        show_days,
+        show_time,
+    }
 }
 
 /// What a home-screen widget shows when nobody chose: the first widget with data to show, else the
@@ -171,6 +310,9 @@ fn entry_for(
         spark: None,
         tiles: None,
         rows: None,
+        target: None,
+        show_days: None,
+        show_time: None,
     };
     let filled = fill(&ctx, &connection, widget, &mut entry)?;
     entry.status = status_of(&ctx, filled);
@@ -225,10 +367,12 @@ fn fill(
             for tile in &widget.tiles {
                 if let Some((headline, _)) = metric_headline(ctx, connection, &tile.metric, 0)? {
                     tiles.push(WidgetTile {
+                        id: None,
                         label: tile.label.clone().unwrap_or(headline.label),
                         value: headline.value,
                         unit: headline.unit,
                         delta: headline.delta,
+                        goal: None,
                     });
                 }
             }
@@ -351,6 +495,7 @@ fn list_rows(
             .map(|movement| {
                 let row = dashboard::movement_row(ctx, &field.name, ranking.rank, movement);
                 WidgetRow {
+                    id: None,
                     title: row.title,
                     subtitle: row.subtitle,
                     value: row.value,
@@ -358,6 +503,7 @@ fn list_rows(
                         text,
                         tone: row.tone,
                     }),
+                    checked: None,
                 }
             })
             .collect());
@@ -391,6 +537,7 @@ fn list_rows(
         .map(|event| {
             let row = dashboard::event_row(ctx, event);
             WidgetRow {
+                id: None,
                 subtitle: view.subtitle(&event.latest),
                 title: row.title,
                 value: row.new.unwrap_or_else(|| kind_label(row.kind).to_owned()),
@@ -398,6 +545,7 @@ fn list_rows(
                     text,
                     tone: row.tone,
                 }),
+                checked: None,
             }
         })
         .collect())
@@ -470,10 +618,12 @@ fn watch_rows(ctx: &Ctx<'_>, connection: &Connection, widget: &Widget) -> Result
                 _ => None,
             });
         rows.push(WidgetRow {
+            id: None,
             title: view.title(&latest, &key),
             subtitle: view.subtitle(&latest),
             value: row_value(field, current),
             delta,
+            checked: None,
         });
     }
     Ok(rows)

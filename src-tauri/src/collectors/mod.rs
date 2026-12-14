@@ -862,24 +862,83 @@ impl Collectors {
         )
     }
 
-    /// The widget snapshot for every collector the profile may use.
+    /// The widget snapshot for every collector and local widget the profile may use.
     pub fn widget_snapshot(&self, pro: bool, at: i64) -> Result<widgets::Snapshot> {
+        self.widget_snapshot_with_state(pro, at, &local_widgets::WidgetsState::default())
+    }
+
+    pub fn widget_snapshot_with_state(
+        &self,
+        pro: bool,
+        at: i64,
+        state: &local_widgets::WidgetsState,
+    ) -> Result<widgets::Snapshot> {
         let entries: Vec<Entry> = self
             .catalog()?
             .into_iter()
             .filter(|entry| entry.available(pro))
             .collect();
-        widgets::snapshot(&self.store(), &entries, at)
+        let store = self.store();
+        let local_widgets = store
+            .local_widgets()?
+            .iter()
+            .map(|json| local_widgets::LocalWidget::parse(json))
+            .collect::<Result<Vec<_>>>()?;
+        widgets::snapshot_with_local(&store, &entries, &local_widgets, state, at)
+    }
+
+    pub fn local_widgets(&self) -> Result<Vec<local_widgets::LocalWidget>> {
+        self.store()
+            .local_widgets()?
+            .iter()
+            .map(|json| local_widgets::LocalWidget::parse(json))
+            .collect()
+    }
+
+    pub fn save_local_widget(&self, json: &str, pro: bool) -> Result<()> {
+        let widget = local_widgets::LocalWidget::parse(json)?;
+        let store = self.store();
+        let existing = store.local_widgets()?;
+        let is_new = existing
+            .iter()
+            .map(|json| local_widgets::LocalWidget::parse(json))
+            .collect::<Result<Vec<_>>>()?
+            .iter()
+            .all(|saved| saved.id() != widget.id());
+        let cap = if pro { 8 } else { 3 };
+        if is_new && existing.len() >= cap {
+            return Err(Error::Collector(format!(
+                "at most {cap} local widgets can be created"
+            )));
+        }
+        store.save_local_widget(widget.id(), &serde_json::to_string(&widget)?)
+    }
+
+    pub fn delete_local_widget(&self, id: &str) -> Result<()> {
+        if !self.local_widgets()?.iter().any(|widget| widget.id() == id) {
+            return Err(Error::Collector("no such local widget".into()));
+        }
+        self.store().delete_local_widget(id)
+    }
+
+    pub fn reorder_local_widgets(&self, ids: &[String]) -> Result<()> {
+        self.store().reorder_local_widgets(ids)
     }
 
     pub fn set_default_widget(&self, collector_id: &str, widget_id: &str, pro: bool) -> Result<()> {
-        let entry = self.require_available(collector_id, pro)?;
-        if !entry
-            .collector
-            .widgets
-            .iter()
-            .any(|widget| widget.id == widget_id)
-        {
+        let found = if collector_id == "local" {
+            self.local_widgets()?
+                .iter()
+                .any(|widget| widget.id() == widget_id)
+        } else {
+            let entry = self.require_available(collector_id, pro)?;
+            entry
+                .collector
+                .widgets
+                .iter()
+                .any(|widget| widget.id == widget_id)
+        };
+        if !found {
             return Err(Error::Collector("no such widget".into()));
         }
         self.store().set_meta(

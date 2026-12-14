@@ -27,6 +27,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** [#638](https://github.com/skepjandi/openmedia/pull/638)
 
+### feat(widgets): validate and persist local widget definitions
+
+**Area:** `feat(widgets)`
+
+**Change:** Adds closed-grammar validation, SQLite definition storage and shell-only CRUD/reorder commands for local countdowns, counters and checklists. The in-memory action reducer and snapshot projection are partial; native state persistence, authoring UI, rendering and preview remain unimplemented. (#620)
+
+**PR:** pending
+
 ### design(widgets): separate widget state from collector snapshots
 
 **Area:** `design(widgets)`

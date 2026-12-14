@@ -552,6 +552,47 @@ pub fn widgets_set_default(
     Ok(())
 }
 
+#[tauri::command]
+pub fn widgets_local_list(
+    collectors: State<'_, Collectors>,
+) -> Result<Vec<super::local_widgets::LocalWidget>> {
+    collectors.local_widgets()
+}
+
+#[tauri::command]
+pub fn widgets_local_save(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    json: String,
+) -> Result<()> {
+    collectors.save_local_widget(&json, is_pro(&entitlement))?;
+    refresh_widgets(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn widgets_local_delete(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    id: String,
+) -> Result<()> {
+    collectors.delete_local_widget(&id)?;
+    refresh_widgets(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn widgets_local_reorder(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    ids: Vec<String>,
+) -> Result<()> {
+    collectors.reorder_local_widgets(&ids)?;
+    refresh_widgets(&app);
+    Ok(())
+}
+
 /// Asks the launcher to pin one widget to the home screen. Only Android can; elsewhere the shell
 /// shows the platform's own steps.
 #[tauri::command]

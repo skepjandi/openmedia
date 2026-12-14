@@ -166,6 +166,152 @@ impl LocalWidget {
     }
 }
 
+impl LocalWidget {
+    pub fn id(&self) -> &str {
+        match self {
+            Self::Countdown { id, .. } | Self::Counter { id, .. } | Self::Checklist { id, .. } => {
+                id
+            }
+        }
+    }
+
+    pub fn name(&self) -> &str {
+        match self {
+            Self::Countdown { name, .. }
+            | Self::Counter { name, .. }
+            | Self::Checklist { name, .. } => name,
+        }
+    }
+
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Self::Countdown { .. } => "countdown",
+            Self::Counter { .. } => "counter",
+            Self::Checklist { .. } => "checklist",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct WidgetsState {
+    pub schema: u32,
+    #[serde(default)]
+    pub widgets: std::collections::BTreeMap<String, LocalWidgetState>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LocalWidgetState {
+    #[serde(default)]
+    pub counters: std::collections::BTreeMap<String, i64>,
+    #[serde(default)]
+    pub checked: std::collections::BTreeSet<String>,
+    #[serde(default)]
+    pub period_key: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+pub enum LocalWidgetAction {
+    Increment { counter_id: String },
+    Toggle { item_id: String },
+    Reset,
+}
+
+impl WidgetsState {
+    pub fn parse(json: Option<&str>) -> Result<Self> {
+        let Some(json) = json else {
+            return Ok(Self::default());
+        };
+        let state: Self = serde_json::from_str(json)
+            .map_err(|error| invalid("widgetsState", &error.to_string()))?;
+        if state.schema != 1 {
+            return Err(invalid("widgetsState.schema", "unsupported version"));
+        }
+        Ok(state)
+    }
+
+    pub fn apply(
+        &mut self,
+        widget: &LocalWidget,
+        action: LocalWidgetAction,
+        now: i64,
+    ) -> Result<()> {
+        let state = self.widgets.entry(widget.id().to_owned()).or_default();
+        let reset_every = match widget {
+            LocalWidget::Counter { reset_every, .. }
+            | LocalWidget::Checklist { reset_every, .. } => *reset_every,
+            LocalWidget::Countdown { .. } => {
+                return Err(invalid("action", "countdowns do not have editable state"));
+            }
+        };
+        let current_key = reset_key(reset_every, now);
+        if reset_every != ResetEvery::Never && state.period_key.as_deref() != Some(&current_key) {
+            state.counters.clear();
+            state.checked.clear();
+            state.period_key = Some(current_key.clone());
+        }
+        match (widget, action) {
+            (
+                LocalWidget::Counter { counters, .. },
+                LocalWidgetAction::Increment { counter_id },
+            ) => {
+                let counter = counters
+                    .iter()
+                    .find(|counter| counter.id == counter_id)
+                    .ok_or_else(|| invalid("counterId", "does not belong to this widget"))?;
+                let value = state.counters.entry(counter_id).or_default();
+                *value = value.saturating_add(counter.step);
+            }
+            (LocalWidget::Checklist { items, .. }, LocalWidgetAction::Toggle { item_id }) => {
+                if !items.iter().any(|item| item.id == item_id) {
+                    return Err(invalid("itemId", "does not belong to this widget"));
+                }
+                if !state.checked.remove(&item_id) {
+                    state.checked.insert(item_id);
+                }
+            }
+            (
+                LocalWidget::Counter { .. } | LocalWidget::Checklist { .. },
+                LocalWidgetAction::Reset,
+            ) => {
+                state.counters.clear();
+                state.checked.clear();
+                state.period_key = Some(current_key);
+            }
+            _ => return Err(invalid("action", "does not match this widget kind")),
+        }
+        self.schema = 1;
+        Ok(())
+    }
+
+    pub fn for_widget(&self, widget: &LocalWidget, now: i64) -> LocalWidgetState {
+        let state = self.widgets.get(widget.id()).cloned().unwrap_or_default();
+        let reset_every = match widget {
+            LocalWidget::Counter { reset_every, .. }
+            | LocalWidget::Checklist { reset_every, .. } => *reset_every,
+            LocalWidget::Countdown { .. } => ResetEvery::Never,
+        };
+        if reset_every != ResetEvery::Never
+            && state.period_key.as_deref() != Some(&reset_key(reset_every, now))
+        {
+            LocalWidgetState::default()
+        } else {
+            state
+        }
+    }
+}
+
+fn reset_key(reset_every: ResetEvery, now: i64) -> String {
+    let day = now.div_euclid(86_400);
+    match reset_every {
+        ResetEvery::Never => String::new(),
+        ResetEvery::Day => format!("day:{day}"),
+        ResetEvery::Week => format!("week:{}", (day + 3).div_euclid(7)),
+    }
+}
+
 fn invalid(path: &str, message: &str) -> Error {
     Error::Collector(format!("{path}: {message}"))
 }
@@ -308,6 +454,46 @@ mod tests {
                 .collect::<Vec<_>>()
         );
         assert!(LocalWidget::parse(&too_many_items.to_string()).is_err());
+    }
+
+    #[test]
+    fn widget_state_actions_are_scoped_and_reset_by_period() {
+        let widget = LocalWidget::parse(
+            r#"{"kind":"counter","schema":1,"id":"score","name":"Score","counters":[{"id":"wins","label":"Wins","step":2}],"resetEvery":"day"}"#,
+        )
+        .unwrap();
+        let mut state = WidgetsState::default();
+        state
+            .apply(
+                &widget,
+                LocalWidgetAction::Increment {
+                    counter_id: "wins".into(),
+                },
+                86_400,
+            )
+            .unwrap();
+        assert_eq!(state.for_widget(&widget, 86_400).counters["wins"], 2);
+        assert_eq!(
+            state.for_widget(&widget, 172_800).counters.get("wins"),
+            None
+        );
+        assert!(
+            state
+                .apply(
+                    &widget,
+                    LocalWidgetAction::Increment {
+                        counter_id: "missing".into()
+                    },
+                    86_400
+                )
+                .is_err()
+        );
+        let encoded = serde_json::to_string(&state).unwrap();
+        assert_eq!(
+            WidgetsState::parse(Some(&encoded)).unwrap().widgets,
+            state.widgets
+        );
+        assert!(WidgetsState::parse(Some(r#"{"schema":2,"widgets":{}}"#)).is_err());
     }
 
     #[test]
