@@ -370,7 +370,7 @@ export const el: Messages = {
 
   "settings.title": "Ρυθμίσεις",
   "settings.close": "Κλείσιμο ρυθμίσεων",
-  "settings.appearance": "Εμφάνιση",
+  "settings.appearance": "Θέμα εφαρμογής",
   "settings.themeLabel": "Θέμα",
   "settings.themeSystem": "Σύστημα",
   "settings.themeLight": "Φωτεινό",
@@ -617,7 +617,7 @@ export const el: Messages = {
   "recipes.addFavorite": "Προσθήκη {name} στα αγαπημένα",
   "recipes.removeFavorite": "Αφαίρεση {name} από τα αγαπημένα",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Σκοτεινή λειτουργία",
+  "settings.darkMode": "Σκούρες σελίδες",
   "settings.darkEnabled": "Σκούρεμα σελίδων",
   "settings.darkEnabledNote":
     "Ενεργοποιεί τη σκοτεινή λειτουργία σε κάθε ιστότοπο που δεν έχει δική του επιλογή.",
@@ -1022,13 +1022,14 @@ export const el: Messages = {
   "tabs.statShowing": "Εμφανίζεται τώρα",
   "tabs.statIdle": "Χρήση {value}",
   "settings.appearanceNote":
-    "Ισχύει μόνο για την εφαρμογή. Η εμφάνιση των σελίδων ορίζεται στη Σκοτεινή λειτουργία.",
+    "Αλλάζει μόνο τις οθόνες του OpenMedia. Για την εμφάνιση των ιστοσελίδων χρησιμοποιήστε τις «Σκούρες σελίδες».",
   "settings.darkScheduleSystem": "Σύστημα",
   "settings.darkScheduleSystemNote": "Ακολουθεί τη φωτεινή ή σκοτεινή ρύθμιση της συσκευής.",
   "favorites.videoPanel": "Πίνακας ελέγχου",
   "favorites.videoPanelLabel": "Πίνακας ελέγχου βίντεο στο {site}",
   "favorites.darkFollow": "Ακολουθεί τις γενικές",
-  "settings.darkModeNote": "Γενικές ρυθμίσεις, η προεπιλογή για κάθε ιστότοπο",
+  "settings.darkModeNote":
+    "Ορίζει την προεπιλεγμένη εμφάνιση των ιστοσελίδων· το θέμα της εφαρμογής είναι ξεχωριστό.",
   "settings.darkModeTitle": "Γενική σκοτεινή λειτουργία",
   "settings.darkModeSubtitle":
     "Η προεπιλογή για κάθε ιστότοπο. Η δική του επιλογή σκοτεινής λειτουργίας ενός αγαπημένου την παρακάμπτει.",
@@ -1474,4 +1475,26 @@ export const el: Messages = {
   "collectors.addToMine": "Προσθήκη στους συλλέκτες μου",
   "collectors.removeFromPage":
     "Να αφαιρεθεί το {name} από αυτή τη σελίδα; Τα αποθηκευμένα δεδομένα παραμένουν και, αν το προσθέσετε ξανά, θα συνεχίσει από εκεί που είχε σταματήσει.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

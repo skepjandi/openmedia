@@ -353,7 +353,7 @@ export const ms: Messages = {
 
   "settings.title": "Tetapan",
   "settings.close": "Tutup tetapan",
-  "settings.appearance": "Penampilan",
+  "settings.appearance": "Tema apl",
   "settings.themeLabel": "Tema",
   "settings.themeSystem": "Sistem",
   "settings.themeLight": "Cerah",
@@ -597,7 +597,7 @@ export const ms: Messages = {
   "recipes.addFavorite": "Tambah {name} ke kegemaran",
   "recipes.removeFavorite": "Buang {name} daripada kegemaran",
   "recipes.hub": "Hab",
-  "settings.darkMode": "Mod gelap",
+  "settings.darkMode": "Halaman gelap",
   "settings.darkEnabled": "Gelapkan laman",
   "settings.darkEnabledNote":
     "Menghidupkan mod gelap untuk setiap tapak yang tiada pilihan sendiri.",
@@ -1007,13 +1007,14 @@ export const ms: Messages = {
   "tabs.statToday": "{value} hari ini",
   "tabs.statShowing": "Sedang dipaparkan",
   "tabs.statIdle": "Digunakan {value}",
-  "settings.appearanceNote": "Hanya terpakai pada aplikasi. Rupa laman ditetapkan dalam Mod gelap.",
+  "settings.appearanceNote":
+    "Hanya menukar skrin OpenMedia. Gunakan «Halaman gelap» untuk menukar rupa laman web.",
   "settings.darkScheduleSystem": "Sistem",
   "settings.darkScheduleSystemNote": "Mengikut tetapan cerah atau gelap peranti.",
   "favorites.videoPanel": "Panel kawalan",
   "favorites.videoPanelLabel": "Panel kawalan video {site}",
   "favorites.darkFollow": "Ikut tetapan umum",
-  "settings.darkModeNote": "Tetapan umum, lalai untuk setiap tapak",
+  "settings.darkModeNote": "Menetapkan rupa laman web secara lalai; tema apl adalah berasingan.",
   "settings.darkModeTitle": "Mod gelap umum",
   "settings.darkModeSubtitle":
     "Lalai untuk setiap tapak. Pilihan mod gelap kegemaran itu sendiri mengatasinya.",
@@ -1452,4 +1453,26 @@ export const ms: Messages = {
   "collectors.addToMine": "Tambahkan kepada pengumpul saya",
   "collectors.removeFromPage":
     "Alih keluar {name} daripada halaman ini? Data tersimpannya kekal, dan jika ditambah semula, ia akan menyambung dari tempat ia berhenti.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

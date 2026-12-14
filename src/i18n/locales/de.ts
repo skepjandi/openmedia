@@ -354,7 +354,7 @@ export const de: Messages = {
 
   "settings.title": "Einstellungen",
   "settings.close": "Einstellungen schließen",
-  "settings.appearance": "Darstellung",
+  "settings.appearance": "App-Design",
   "settings.themeLabel": "Design",
   "settings.themeSystem": "System",
   "settings.themeLight": "Hell",
@@ -601,7 +601,7 @@ export const de: Messages = {
   "recipes.addFavorite": "{name} zu Favoriten hinzufügen",
   "recipes.removeFavorite": "{name} aus Favoriten entfernen",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Dunkelmodus",
+  "settings.darkMode": "Dunkle Seiten",
   "settings.darkEnabled": "Seiten abdunkeln",
   "settings.darkEnabledNote":
     "Schaltet den Dunkelmodus für jede Seite ein, die keine eigene Wahl hat.",
@@ -1023,13 +1023,14 @@ export const de: Messages = {
   "tabs.statShowing": "Wird angezeigt",
   "tabs.statIdle": "Zuletzt genutzt {value}",
   "settings.appearanceNote":
-    "Gilt nur für die App. Wie Seiten aussehen, legst du im Dunkelmodus fest.",
+    "Ändert nur die Bildschirme von OpenMedia. Wie Websites aussehen, stellen Sie unter „Dunkle Seiten“ ein.",
   "settings.darkScheduleSystem": "System",
   "settings.darkScheduleSystemNote": "Folgt der hellen oder dunklen Einstellung des Geräts.",
   "favorites.videoPanel": "Steuerungsleiste",
   "favorites.videoPanelLabel": "Videosteuerungsleiste auf {site}",
   "favorites.darkFollow": "Allgemein folgen",
-  "settings.darkModeNote": "Allgemeine Einstellungen, der Standard für jede Seite",
+  "settings.darkModeNote":
+    "Legt fest, wie Websites standardmäßig aussehen; das App-Design ist davon getrennt.",
   "settings.darkModeTitle": "Allgemeiner Dunkelmodus",
   "settings.darkModeSubtitle":
     "Der Standard für jede Seite. Die eigene Dunkelmodus-Wahl eines Favoriten überschreibt ihn.",
@@ -1470,4 +1471,26 @@ export const de: Messages = {
   "collectors.addToMine": "Zu meinen Sammlern hinzufügen",
   "collectors.removeFromPage":
     "{name} von dieser Seite entfernen? Die gespeicherten Daten bleiben erhalten, und beim erneuten Hinzufügen wird dort weitergemacht, wo aufgehört wurde.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

@@ -9,6 +9,7 @@ import {
   SearchIcon,
   ShareIcon,
   TrashIcon,
+  ArrowIcon,
 } from "../../shared/icons";
 import { pageTools, vault, type ReaderArticle, type VaultLogin } from "../../shared/ipc";
 import { siteOf } from "../../shared/site";
@@ -16,6 +17,9 @@ import { useFind } from "../find/findStore";
 import { SitePermissions } from "./SitePermissions";
 import { sanitizeArticleHtml } from "./readerArticle";
 import { PageSecurityStatus } from "./PageSecurityStatus";
+import { effectiveDark } from "../../shared/darkMode";
+import { effectiveVideo } from "../../shared/videoControls";
+import { Segmented } from "../settings/Segmented";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -198,6 +202,25 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const site = web ? siteOf(url) : null;
   const desktopOn = site !== null && desktopSites.includes(site);
   const pageZoom = site ? (pageZooms[site] ?? 100) : 100;
+  const darkMode = useApp((s) => s.state?.darkMode);
+  const darkSites = useApp((s) => s.state?.darkSites);
+  const setSiteDarkMode = useApp((s) => s.setSiteDarkMode);
+  const videoControls = useApp((s) => s.state?.videoControls);
+  const videoSites = useApp((s) => s.state?.videoSites);
+  const setSiteVideoControls = useApp((s) => s.setSiteVideoControls);
+  const openSiteSheet = useApp((s) => s.openSiteSheet);
+  const darkChoice: "follow" | "on" | "off" =
+    (site !== null ? darkSites?.[site]?.mode : undefined) ?? "follow";
+  const videoChoice: "follow" | "on" | "off" =
+    site !== null && videoSites?.[site]?.panel !== undefined
+      ? videoSites[site].panel
+        ? "on"
+        : "off"
+      : "follow";
+  const siteName = site ?? "";
+  const darkEffective = darkMode && site ? effectiveDark(darkMode, darkSites?.[site]) : null;
+  const videoEffective =
+    videoControls && site ? effectiveVideo(videoControls, videoSites?.[site]) : null;
   const fail = (error: unknown) => setNotice(describeError(error, t));
 
   useEffect(() => {
@@ -353,6 +376,77 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
         </button>
       </div>
+      {site && (
+        <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/55">
+          {t("pageTools.thisSite")}
+        </h3>
+      )}
+      {site && darkMode && darkSites && (
+        <section className="mt-2 border-t border-hair pt-2">
+          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.darkMode")}</h3>
+          <Segmented
+            label={t("favorites.darkModeLabel", { site: siteName })}
+            value={darkChoice}
+            options={[
+              { value: "follow", label: t("favorites.darkFollow") },
+              { value: "on", label: t("favorites.darkOn") },
+              { value: "off", label: t("favorites.darkOff") },
+            ]}
+            onChange={(value) =>
+              void setSiteDarkMode(site, {
+                ...darkSites[site],
+                mode: value === "follow" ? undefined : value,
+              })
+            }
+          />
+          <p className="px-2 pt-1 text-xs text-paper/55">
+            {t(darkEffective?.enabled ? "favorites.darkEffectiveOn" : "favorites.darkEffectiveOff")}
+          </p>
+          <button
+            type="button"
+            className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs text-paper/70 active:bg-paper/[0.08]"
+            onClick={() => openSiteSheet("site-dark-mode", site, siteName)}
+          >
+            <span>{t("pageTools.darkPageSettings")}</span>
+            <ArrowIcon />
+          </button>
+        </section>
+      )}
+      {site && videoControls && videoSites && (
+        <section className="mt-2 border-t border-hair pt-2">
+          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
+            {t("settings.videoControls")}
+          </h3>
+          <Segmented
+            label={t("favorites.videoPanelLabel", { site: siteName })}
+            value={videoChoice}
+            options={[
+              { value: "follow", label: t("favorites.darkFollow") },
+              { value: "on", label: t("favorites.darkOn") },
+              { value: "off", label: t("favorites.darkOff") },
+            ]}
+            onChange={(value) =>
+              void setSiteVideoControls(site, {
+                ...videoSites[site],
+                panel: value === "follow" ? undefined : value === "on",
+              })
+            }
+          />
+          {videoEffective && (
+            <p className="px-2 pt-1 text-xs text-paper/55">
+              {t(videoEffective.panel ? "pageTools.videoPanelOn" : "pageTools.videoPanelOff")}
+            </p>
+          )}
+          <button
+            type="button"
+            className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs text-paper/70 active:bg-paper/[0.08]"
+            onClick={() => openSiteSheet("site-video", site, siteName)}
+          >
+            <span>{t("pageTools.videoPageSettings")}</span>
+            <ArrowIcon />
+          </button>
+        </section>
+      )}
       <SitePermissions />
 
       <div className="mt-1 flex items-center gap-2 px-3 py-1">

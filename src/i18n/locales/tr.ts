@@ -364,7 +364,7 @@ export const tr: Messages = {
 
   "settings.title": "Ayarlar",
   "settings.close": "Ayarları kapat",
-  "settings.appearance": "Görünüm",
+  "settings.appearance": "Uygulama teması",
   "settings.themeLabel": "Tema",
   "settings.themeSystem": "Sistem",
   "settings.themeLight": "Açık",
@@ -608,7 +608,7 @@ export const tr: Messages = {
   "recipes.addFavorite": "{name} öğesini favorilere ekle",
   "recipes.removeFavorite": "{name} öğesini favorilerden çıkar",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Koyu mod",
+  "settings.darkMode": "Koyu sayfalar",
   "settings.darkEnabled": "Sayfaları koyulaştır",
   "settings.darkEnabledNote": "Kendi seçimi olmayan her sitede koyu modu açar.",
   "settings.darkMethod": "Yöntem",
@@ -1005,13 +1005,14 @@ export const tr: Messages = {
   "tabs.statShowing": "Şu an gösteriliyor",
   "tabs.statIdle": "Kullanıldı {value}",
   "settings.appearanceNote":
-    "Yalnızca uygulama için geçerlidir. Sayfaların görünümü Koyu mod'da ayarlanır.",
+    "Yalnızca OpenMedia’nın kendi ekranlarını değiştirir. Web sitelerinin görünümü için «Koyu sayfalar»ı kullanın.",
   "settings.darkScheduleSystem": "Sistem",
   "settings.darkScheduleSystemNote": "Cihazın açık veya koyu ayarını izler.",
   "favorites.videoPanel": "Kontrol paneli",
   "favorites.videoPanelLabel": "{site} video kontrol paneli",
   "favorites.darkFollow": "Genel olanı izle",
-  "settings.darkModeNote": "Genel ayarlar, her sitenin varsayılanı",
+  "settings.darkModeNote":
+    "Web sitelerinin varsayılan görünümünü belirler; uygulama teması ayrıdır.",
   "settings.darkModeTitle": "Genel koyu mod",
   "settings.darkModeSubtitle":
     "Her sitenin varsayılanı. Bir favorinin kendi koyu mod seçimi bunun yerine geçer.",
@@ -1450,4 +1451,26 @@ export const tr: Messages = {
   "collectors.addToMine": "Veri toplayıcılarıma ekle",
   "collectors.removeFromPage":
     "{name} bu sayfadan kaldırılsın mı? Kaydedilmiş verileri korunur ve yeniden eklediğinizde kaldığı yerden devam eder.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

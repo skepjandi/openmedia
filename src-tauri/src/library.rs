@@ -394,7 +394,9 @@ pub struct AppState {
     pub collectors_button: bool,
     /// Whether the floating button's fan shows the bookmark button. Off by default.
     pub bookmark_button: bool,
-    /// The fan's buttons the user hid (see `FAN_BUTTONS`). Settings is never among them.
+    /// Whether the floating button's fan shows a Reload / Stop button. Off by default.
+    pub reload_button: bool,
+    /// The fan's buttons the user hid (see `FAN_BUTTONS`). Settings is never one of them.
     pub fan_hidden: Vec<String>,
     /// Show the exact AI payload and ask before sending it.
     pub ai_preview: bool,
@@ -520,6 +522,9 @@ struct LibraryData {
     /// Off by default: the fan shows the bookmark button.
     #[serde(default)]
     bookmark_button: bool,
+    /// Off by default: the fan can show a Stop / Reload button.
+    #[serde(default)]
+    reload_button: bool,
     /// Empty by default: the fan buttons the user hid.
     #[serde(default)]
     fan_hidden: BTreeSet<String>,
@@ -690,6 +695,7 @@ impl Library {
             color_picker: data.color_picker,
             tech_detector: data.tech_detector,
             collectors_button: data.collectors_button,
+            reload_button: data.reload_button,
             bookmark_button: data.bookmark_button,
             fan_hidden: data.fan_hidden.iter().cloned().collect(),
             ai_preview: data.ai_preview,
@@ -1303,6 +1309,11 @@ impl Library {
         data.bookmark_button = enabled;
         self.save(&data)
     }
+    pub fn set_reload_button(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.reload_button = enabled;
+        self.save(&data)
+    }
 
     /// Hides or shows one of the fan's buttons. `button` must be one of `FAN_BUTTONS`.
     pub fn set_fan_button_hidden(&self, button: &str, hidden: bool) -> Result<()> {
@@ -1899,6 +1910,7 @@ fn default_data() -> LibraryData {
         tech_detector: false,
         collectors_button: false,
         bookmark_button: false,
+        reload_button: false,
         fan_hidden: BTreeSet::new(),
         ai_preview: true,
         icons: BTreeMap::new(),
@@ -3286,6 +3298,14 @@ mod tests {
         library.set_collectors_button(true).unwrap();
         let state = reload(&dir).state().unwrap();
         assert!(state.color_picker && state.tech_detector && state.collectors_button);
+    }
+
+    #[test]
+    fn the_reload_button_is_off_by_default_and_persists() {
+        let (dir, library) = library();
+        assert!(!library.state().unwrap().reload_button);
+        library.set_reload_button(true).unwrap();
+        assert!(reload(&dir).state().unwrap().reload_button);
     }
 
     #[test]

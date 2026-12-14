@@ -29,7 +29,7 @@ import {
   groupByFolder,
   quickAccess,
 } from "../../shared/favorites";
-import type { Favorite } from "../../shared/ipc";
+import { siteView, type Favorite } from "../../shared/ipc";
 import { withoutHiddenTools } from "./hiddenTools";
 import { ringTabs } from "./ringTabs";
 import { DARK_MODE_DEFAULT, darkActiveFor } from "../../shared/darkMode";
@@ -101,6 +101,8 @@ import {
   ChevronRightIcon,
   ColorPickerIcon,
   DownloadIcon,
+  CloseIcon,
+  ReloadIcon,
   TechIcon,
   CollectorsIcon,
   HistoryIcon,
@@ -417,7 +419,9 @@ function FloatingButton() {
   const darkMode = useApp((s) => s.state?.darkMode ?? DARK_MODE_DEFAULT);
   const darkSites = useApp((s) => s.state?.darkSites);
   const savedFavorites = useApp((s) => s.state?.favorites);
-  const pageUrl = useApp((s) => selectPage(s)?.url);
+  const page = useApp(selectPage);
+  const pageUrl = page?.url ?? page?.openedUrl;
+  const pageLoading = page?.loading ?? false;
   const pageSite = pageUrl ? siteOf(pageUrl) : null;
   const siteVideo = pageSite ? videoSites?.[pageSite] : undefined;
   const controlsOn = effectiveVideo(videoGeneral, siteVideo).panel;
@@ -428,6 +432,7 @@ function FloatingButton() {
   const colorPickerOn = useApp((s) => s.state?.colorPicker ?? false);
   const techDetectorOn = useApp((s) => s.state?.techDetector ?? false);
   const collectorsOn = useApp((s) => s.state?.collectorsButton ?? false);
+  const reloadButtonOn = useApp((s) => s.state?.reloadButton ?? false);
   const downloadsOn = useDownloadsStore((s) => s.settings?.button ?? true);
   const downloadsBadge = useDownloadsStore((s) => s.active + s.unseen);
   const startTechDetect = useApp((s) => s.startTechDetect);
@@ -621,6 +626,9 @@ function FloatingButton() {
     else if (target.kind === "bookmark") {
       if (canBookmark && bookmarked) setConfirmRemove(true);
       else if (canBookmark) void saveBookmark();
+    } else if (target.kind === "reload") {
+      if (pageLoading) void siteView.stop();
+      else void siteView.reload();
     } else if (target.kind === "tab") openSession(target.sessionId);
     else if (target.kind === "folder") setFolderName(target.name);
     else if (target.kind === "darkMode") {
@@ -760,6 +768,7 @@ function FloatingButton() {
       | "techDetector"
       | "collectors"
       | "downloads"
+      | "reload"
       | "bookmark",
     size: number,
     label: string,
@@ -866,6 +875,16 @@ function FloatingButton() {
         : []),
       ...(techDetectorOn
         ? [tool("techDetector", TECH_DETECTOR_SIZE, t("fab.techDetector"), <TechIcon />)]
+        : []),
+      ...(reloadButtonOn && pageUrl
+        ? [
+            tool(
+              "reload",
+              CONTROLS_SIZE,
+              t(pageLoading ? "web.stop" : "commandBar.reload"),
+              pageLoading ? <CloseIcon /> : <ReloadIcon />,
+            ),
+          ]
         : []),
       ...(downloadsOn
         ? [

@@ -368,7 +368,7 @@ export const it: Messages = {
 
   "settings.title": "Impostazioni",
   "settings.close": "Chiudi impostazioni",
-  "settings.appearance": "Aspetto",
+  "settings.appearance": "Tema dell’app",
   "settings.themeLabel": "Tema",
   "settings.themeSystem": "Sistema",
   "settings.themeLight": "Chiaro",
@@ -611,7 +611,7 @@ export const it: Messages = {
   "recipes.addFavorite": "Aggiungi {name} ai preferiti",
   "recipes.removeFavorite": "Rimuovi {name} dai preferiti",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Modalità scura",
+  "settings.darkMode": "Pagine scure",
   "settings.darkEnabled": "Scurisci le pagine",
   "settings.darkEnabledNote":
     "Attiva la modalità scura su ogni sito che non ha una scelta propria.",
@@ -1015,13 +1015,14 @@ export const it: Messages = {
   "tabs.statShowing": "In primo piano",
   "tabs.statIdle": "Usato {value}",
   "settings.appearanceNote":
-    "Si applica solo all’app. L’aspetto delle pagine si imposta nella modalità scura.",
+    "Cambia solo le schermate di OpenMedia. Usa «Pagine scure» per cambiare l’aspetto dei siti web.",
   "settings.darkScheduleSystem": "Sistema",
   "settings.darkScheduleSystemNote": "Segue l'impostazione chiara o scura del dispositivo.",
   "favorites.videoPanel": "Pannello dei controlli",
   "favorites.videoPanelLabel": "Pannello dei controlli video di {site}",
   "favorites.darkFollow": "Segui quella generale",
-  "settings.darkModeNote": "Impostazioni generali, il valore predefinito per ogni sito",
+  "settings.darkModeNote":
+    "Imposta l’aspetto predefinito dei siti web; il tema dell’app è separato.",
   "settings.darkModeTitle": "Modalità scura generale",
   "settings.darkModeSubtitle":
     "Il valore predefinito per ogni sito. La scelta di modalità scura propria di un preferito lo sostituisce.",
@@ -1460,4 +1461,26 @@ export const it: Messages = {
   "collectors.addToMine": "Aggiungi ai miei raccoglitori",
   "collectors.removeFromPage":
     "Rimuovere {name} da questa pagina? I dati salvati restano e, aggiungendolo di nuovo, riprende da dove si era interrotto.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

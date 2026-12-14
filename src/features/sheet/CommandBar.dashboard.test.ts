@@ -29,6 +29,8 @@ vi.mock("../collectors/ipc", () => ({
 }));
 
 import { useApp, type AppStore } from "../../app/store";
+import { DARK_MODE_DEFAULT } from "../../shared/darkMode";
+import { VIDEO_CONTROLS_DEFAULT } from "../../shared/videoControls";
 import { useDataChat } from "../collectors/dataChatStore";
 import { useEntitlementStore } from "../paywall/store";
 import { CommandBar } from "./CommandBar";
@@ -201,5 +203,70 @@ describe("the command bar on a collector's dashboard", () => {
     onDashboardTab({ sheetTrail: [] });
     await mount();
     expect(host.firstElementChild?.className).toContain("z-40");
+  });
+  it("shows Auto's destination and lets the current text use the other route", async () => {
+    useApp.setState({
+      state: {
+        aiPreview: false,
+        commandBarMode: "auto",
+        darkMode: DARK_MODE_DEFAULT,
+        darkSites: {},
+        videoControls: VIDEO_CONTROLS_DEFAULT,
+        videoSites: {},
+      } as never,
+      sessions: [
+        {
+          id: "s",
+          source: "typed",
+          hubId: null,
+          url: "https://youtube.com/watch?v=1",
+          openedUrl: "https://youtube.com/watch?v=1",
+          scope: "youtube.com",
+          title: "YouTube",
+          loading: false,
+          progress: 1,
+          canGoBack: false,
+          canGoForward: false,
+          playing: false,
+          restoredBack: [],
+          failureReason: null,
+          painted: true,
+          lastUsed: 0,
+          openedAt: 0,
+          paintMs: 0,
+          loadStartedAt: null,
+          loadMs: 0,
+        },
+      ],
+      activeId: "s",
+      blankTab: false,
+      sheet: "assistant",
+    });
+    await mount();
+    expect(text()).toContain("pageTools.thisSite");
+    expect(text()).toContain("settings.darkMode");
+    expect(text()).toContain("settings.videoControls");
+    await type("cheap flights");
+    const alwaysOnChoices = [...host.querySelectorAll("button")].filter(
+      (button) => button.textContent === "favorites.darkOn",
+    );
+    expect(alwaysOnChoices).toHaveLength(2);
+    await act(async () => alwaysOnChoices[0]?.click());
+    expect(useApp.getState().state?.darkSites["youtube.com"]?.mode).toBe("on");
+    await act(async () => alwaysOnChoices[1]?.click());
+    expect(useApp.getState().state?.videoSites["youtube.com"]?.panel).toBe(true);
+
+    expect(text()).toContain("commandBar.autoSearch");
+    const assistant = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent === "commandBar.autoAssistantInstead",
+    );
+    await act(async () => assistant?.click());
+    expect(text()).toContain("commandBar.autoNow commandBar.autoAssistantDestination");
+
+    const reset = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent === "commandBar.autoReset",
+    );
+    await act(async () => reset?.click());
+    expect(text()).toContain("commandBar.autoSearch");
   });
 });

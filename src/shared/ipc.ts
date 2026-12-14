@@ -239,6 +239,8 @@ export interface AppState {
   collectorsButton: boolean;
   /** The bookmark button on the fan. Off unless the user turned it on. */
   bookmarkButton: boolean;
+  /** A Stop / Reload button in the floating menu. Off until the user turns it on. */
+  reloadButton: boolean;
   /** The fan buttons (`FanButtonKey`) the user hid. Settings is never one of them. */
   fanHidden: FanButtonKey[];
   aiPreview: boolean;
@@ -852,6 +854,7 @@ export const library = {
   setTechDetector: (enabled: boolean) => command("set_tech_detector", { enabled }),
   setCollectorsButton: (enabled: boolean) => command("set_collectors_button", { enabled }),
   setBookmarkButton: (enabled: boolean) => command("set_bookmark_button", { enabled }),
+  setReloadButton: (enabled: boolean) => command("set_reload_button", { enabled }),
   setFanButtonHidden: (button: FanButtonKey, hidden: boolean) =>
     command("set_fan_button_hidden", { button, hidden }),
   setAccessibility: (accessibility: Accessibility) =>

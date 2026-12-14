@@ -527,6 +527,8 @@ export interface AppStore {
   /** Shows or hides the Collectors button on the floating button's fan. */
   setCollectorsButton: (enabled: boolean) => Promise<void>;
   setBookmarkButton: (enabled: boolean) => Promise<void>;
+  /** Shows or hides the Reload / Stop button on the floating button's fan. */
+  setReloadButton: (enabled: boolean) => Promise<void>;
   setFanButtonHidden: (button: FanButtonKey, hidden: boolean) => Promise<void>;
   /** The technologies panel: being read, or listed; null while closed. */
   tech: TechState | null;
@@ -1806,6 +1808,21 @@ export const useApp = create<AppStore>((set, get) => {
           state:
             current.state && previous !== undefined
               ? { ...current.state, bookmarkButton: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+    setReloadButton: async (enabled) => {
+      const previous = get().state?.reloadButton;
+      set((current) => ({ state: current.state && { ...current.state, reloadButton: enabled } }));
+      try {
+        await library.setReloadButton(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, reloadButton: previous }
               : current.state,
           error: appError(error),
         }));

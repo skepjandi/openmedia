@@ -364,7 +364,7 @@ export const ru: Messages = {
 
   "settings.title": "Настройки",
   "settings.close": "Закрыть настройки",
-  "settings.appearance": "Оформление",
+  "settings.appearance": "Тема приложения",
   "settings.themeLabel": "Тема",
   "settings.themeSystem": "Системная",
   "settings.themeLight": "Светлая",
@@ -608,7 +608,7 @@ export const ru: Messages = {
   "recipes.addFavorite": "Добавить {name} в избранное",
   "recipes.removeFavorite": "Убрать {name} из избранного",
   "recipes.hub": "Хаб",
-  "settings.darkMode": "Тёмный режим",
+  "settings.darkMode": "Тёмные страницы",
   "settings.darkEnabled": "Затемнять страницы",
   "settings.darkEnabledNote":
     "Включает тёмный режим на всех сайтах, у которых нет собственного выбора.",
@@ -1008,13 +1008,13 @@ export const ru: Messages = {
   "tabs.statShowing": "Показывается сейчас",
   "tabs.statIdle": "Использовался {value}",
   "settings.appearanceNote":
-    "Применяется только к приложению. Вид страниц задаётся в тёмном режиме.",
+    "Меняет только экраны OpenMedia. Вид сайтов настраивается в разделе «Тёмные страницы».",
   "settings.darkScheduleSystem": "Система",
   "settings.darkScheduleSystemNote": "Следует светлой или тёмной настройке устройства.",
   "favorites.videoPanel": "Панель управления",
   "favorites.videoPanelLabel": "Панель управления видео на {site}",
   "favorites.darkFollow": "Как в общем",
-  "settings.darkModeNote": "Общие настройки, по умолчанию для каждого сайта",
+  "settings.darkModeNote": "Задаёт вид сайтов по умолчанию; тема приложения — отдельная настройка.",
   "settings.darkModeTitle": "Общий тёмный режим",
   "settings.darkModeSubtitle":
     "По умолчанию для каждого сайта. Собственный выбор тёмного режима у избранного его переопределяет.",
@@ -1453,4 +1453,26 @@ export const ru: Messages = {
   "collectors.addToMine": "Добавить в мои сборщики",
   "collectors.removeFromPage":
     "Удалить {name} с этой страницы? Сохранённые данные останутся, а при повторном добавлении сбор продолжится с того места, где он остановился.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

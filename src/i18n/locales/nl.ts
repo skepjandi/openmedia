@@ -364,7 +364,7 @@ export const nl: Messages = {
 
   "settings.title": "Instellingen",
   "settings.close": "Instellingen sluiten",
-  "settings.appearance": "Uiterlijk",
+  "settings.appearance": "App-thema",
   "settings.themeLabel": "Thema",
   "settings.themeSystem": "Systeem",
   "settings.themeLight": "Licht",
@@ -607,7 +607,7 @@ export const nl: Messages = {
   "recipes.addFavorite": "{name} toevoegen aan favorieten",
   "recipes.removeFavorite": "{name} verwijderen uit favorieten",
   "recipes.hub": "Hub",
-  "settings.darkMode": "Donkere modus",
+  "settings.darkMode": "Donkere pagina’s",
   "settings.darkEnabled": "Pagina's donker maken",
   "settings.darkEnabledNote": "Zet de donkere modus aan voor elke site zonder eigen keuze.",
   "settings.darkMethod": "Methode",
@@ -1013,13 +1013,14 @@ export const nl: Messages = {
   "tabs.statShowing": "Nu zichtbaar",
   "tabs.statIdle": "Gebruikt {value}",
   "settings.appearanceNote":
-    "Geldt alleen voor de app. Hoe pagina's eruitzien stel je in bij Donkere modus.",
+    "Verandert alleen de schermen van OpenMedia. Gebruik ‘Donkere pagina’s’ om te bepalen hoe websites eruitzien.",
   "settings.darkScheduleSystem": "Systeem",
   "settings.darkScheduleSystemNote": "Volgt de lichte of donkere instelling van het apparaat.",
   "favorites.videoPanel": "Bedieningspaneel",
   "favorites.videoPanelLabel": "Videobedieningspaneel van {site}",
   "favorites.darkFollow": "Algemeen volgen",
-  "settings.darkModeNote": "Algemene instellingen, de standaard voor elke site",
+  "settings.darkModeNote":
+    "Bepaalt standaard hoe websites eruitzien; het app-thema staat los hiervan.",
   "settings.darkModeTitle": "Algemene donkere modus",
   "settings.darkModeSubtitle":
     "De standaard voor elke site. De eigen keuze van een favoriet overschrijft hem.",
@@ -1459,4 +1460,26 @@ export const nl: Messages = {
   "collectors.addToMine": "Toevoegen aan mijn verzamelaars",
   "collectors.removeFromPage":
     "{name} van deze pagina verwijderen? De opgeslagen gegevens blijven staan en bij het opnieuw toevoegen gaat het verder waar het was gestopt.",
+
+  "commandBar.autoOpenLink": "Auto will open this link.",
+  "commandBar.autoSearch": "Auto will search the web.",
+  "commandBar.autoAssistant": "Auto will send this to the assistant.",
+  "commandBar.autoAssistantPro": "This request needs Pro to use the assistant.",
+  "commandBar.autoAssistantNoProvider": "Set up an AI provider in Settings to use the assistant.",
+  "commandBar.autoAssistantNoPage": "Open a website before asking the assistant to change a page.",
+  "commandBar.autoNow": "This will go to {destination}.",
+  "commandBar.autoLinkDestination": "the link",
+  "commandBar.autoSearchDestination": "web search",
+  "commandBar.autoAssistantDestination": "the assistant",
+  "commandBar.autoSearchInstead": "Search instead",
+  "commandBar.autoAssistantInstead": "Ask assistant instead",
+  "commandBar.autoReset": "Use Auto",
+  "pageTools.thisSite": "This site",
+  "pageTools.darkPageSettings": "More dark page settings",
+  "pageTools.videoPanelOn": "Video controls panel is on for this site.",
+  "pageTools.videoPanelOff": "Video controls panel is off for this site.",
+  "pageTools.videoPageSettings": "More video control settings",
+  "settings.fanReload": "Reload / stop",
+  "settings.fanReloadNote":
+    "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
 };

@@ -6,6 +6,11 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(page-tools): unify current-site controls
+
+**Area:** `feat(page-tools)`
+
+**Change:** Page Tools now provides per-site dark-page and video-panel choices alongside its existing site actions, with links to advanced settings. Settings distinguish the app theme from website darkening, and Auto shows its destination with a per-input override. The fan can optionally stop or reload the current page, off by default, and all fan buttons are configured in Settings → Controls. Selected items from issue #529; other suggestions remain open.
 
 ### test(runtime): verify the injected page scripts
 
