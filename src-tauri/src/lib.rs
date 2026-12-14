@@ -1,6 +1,7 @@
 mod accessibility;
 mod ad_block;
 mod ai;
+pub mod backup;
 mod boot;
 mod collectors;
 mod color_pick;
@@ -209,6 +210,9 @@ pub fn run() {
             incognito::set_incognito_favorites,
             incognito::get_incognito_folders,
             incognito::set_incognito_folders,
+            backup::data_backup_restore,
+            backup::data_backup_export,
+            backup::data_backup_preview,
             profiles::profiles_list,
             profiles::profile_create,
             profiles::profile_update,

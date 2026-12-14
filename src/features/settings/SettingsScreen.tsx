@@ -43,6 +43,7 @@ import { NavRow } from "./SiteParts";
 import { FloatingButtonSection } from "./FloatingButtonSection";
 import { SettingsIndex, SettingsNav, categoryLabel, type SettingsCategory } from "./SettingsNav";
 import { Group, GroupLabel, Section, primaryButton, quietButton } from "./ui";
+import { BackupSection } from "./BackupSection";
 
 export function SettingsScreen() {
   const open = useApp(selectSettingsOpen);
@@ -648,6 +649,7 @@ function DataSection() {
   return (
     <Section title={t("settings.data")} note={t("settings.dataNote")}>
       <Group>
+        <BackupSection />
         <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <div className="min-w-0">
             <div className="text-base">{t("settings.history")}</div>

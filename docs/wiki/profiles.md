@@ -30,6 +30,29 @@ Usage limits are a commitment device: a second profile must not be a way around 
 
 A new profile starts with the defaults (the guide runs on its first open), in the language and theme of the profile it was made from. At most 10 profiles, each a site data store of its own.
 
+## Backup and restore
+
+Settings → Data exports a user-selected subset to a local JSON archive (`formatVersion: 1`,
+`schemaVersion: 1`) with the source profile ID as informational scope. Favorites and portable
+library settings, user recipes, and local collector definitions are separate categories. Restore
+always applies to the currently selected profile; it never switches profiles or changes profile
+identity.
+
+The library category omits history, last-page/navigation state, site icon cache, browser
+permissions, HTTP approvals, incognito sets, assistant provider settings, and recipe option
+choices. Provider configuration IDs are omitted too, so a restore cannot reconnect to another
+profile's OS keychain entries. Recipe option choices are intentionally not restored because the
+device-wide usage settings lock may protect them. Collector archives contain validated local
+definitions only, not readings, schedules/state, sinks, credentials, or queued deliveries. All
+categories omit keys, vault contents/keys, cookies, site storage, purchases, usage totals/policies,
+and the settings lock. No data is sent to a server.
+
+Before writing, Rust checks archive size/version, category data and IDs, and validates every
+recipe and collector with the normal validators. The preview lists conflicting recipe and
+collector IDs; library settings are one replacement conflict. The user chooses replace, keep
+both (recipes/collectors only), skip, or abort per conflict. Invalid archives and aborts leave
+the profile unchanged.
+
 ## Switching
 
 The app keeps one `Library`, `Recipes`, `Chats` and `Vault`. `profile_switch`:

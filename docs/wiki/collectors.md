@@ -250,7 +250,7 @@ A site's protection (Cloudflare, Akamai, DataDome, Imperva, HUMAN, AWS WAF, Verc
 
 **Sites that need a browser.** A collector step that declares `render` reads through the app's own browser view of the active profile. It checks on every look, until the step's `timeoutMs`, whether the page is still blank or showing a protection's waiting or challenge screen, since a real browser usually clears a non-interactive check by itself, and then reads the page; a check that is still there is reported as "did not clear: open the site once in a tab of this profile, pass the check, then retry". A plain step never falls back to a browser by itself, because a rendered read carries the profile's cookies and the user was told this collector reads without them (invariant 1). The assistant, told a plain read was blocked by a browser check, may propose a `render` step for the site the user pointed it at; the user sees `render` in the proposal and accepts or discards it. Not supported: solving captchas or interactive challenges, imitating a browser's TLS or HTTP/2 fingerprint, rotating addresses or using a proxy. A site that does not want automated readers is respected.
 
-### Store (`collectors.db`, schema version 10)
+### Store (`collectors.db`, schema version 11)
 
 | Table | Holds |
 |---|---|
@@ -265,6 +265,11 @@ A site's protection (Cloudflare, Akamai, DataDome, Imperva, HUMAN, AWS WAF, Verc
 | `sinks`, `outbox` | Pro sinks and their delivery queue |
 
 A database from the first collector design (no `defs` table) is deleted and recreated when opened; it held only cached readings of public values. Sink configurations are not migrated.
+
+The profile backup (`Settings → Data`) exports only each local collector's validated JSON
+definition from `defs`. Restore does not include collected items, history, run/state rows,
+watchlists, sinks or outbox entries; it never restores credentials. The definitions are revalidated
+with the collector schema validator and replaced in a single SQLite transaction.
 
 ## Widget snapshot (`collectors-widget.json`, schema 2)
 

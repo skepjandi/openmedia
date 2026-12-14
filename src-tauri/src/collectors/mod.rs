@@ -552,6 +552,11 @@ impl Collectors {
             .save_def(&collector.id, &serde_json::to_string(collector)?)
     }
 
+    /// Replaces only local collector definitions; readings, state and sinks are left untouched.
+    pub fn replace_backup_defs(&self, definitions: &[(String, String)]) -> Result<()> {
+        self.store().replace_local_defs(definitions)
+    }
+
     /// Puts a library collector on the My collectors page, switched off.
     pub fn add(&self, id: &str, pro: bool, at: i64) -> Result<()> {
         self.require_available(id, pro)?;

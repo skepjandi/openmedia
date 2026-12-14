@@ -155,6 +155,15 @@ Issue #577.
 **Change:** Desktop and Android can receive HTTP(S) links from other apps; the shell validates
 incoming URLs before opening them. iOS default-browser registration is not included. Issue #593.
 
+### feat(data): export and restore profile data
+
+**Area:** `feat(data)`
+
+**Change:** Settings can export selected favorites/settings, recipes, and collector definitions to a
+versioned local archive, preview conflicts, and restore them to the active profile. Secrets,
+site storage, and device-wide usage policy are excluded. Issue #588.
+
+
 ### fix(siteview): scope Android grants to approved resources
 
 **Area:** `fix(siteview)`

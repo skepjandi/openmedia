@@ -475,6 +475,26 @@ impl Store {
             .map_err(sql)
     }
 
+    /// Replaces local definitions as one SQLite transaction. Collector readings and sinks are not
+    /// backup data and are intentionally untouched.
+    pub fn replace_local_defs(&self, definitions: &[(String, String)]) -> Result<()> {
+        let mut connection = self.conn();
+        let transaction = connection.transaction().map_err(sql)?;
+        transaction
+            .execute("DELETE FROM defs WHERE id LIKE 'local.%'", [])
+            .map_err(sql)?;
+        for (id, json) in definitions {
+            transaction
+                .execute(
+                    "INSERT INTO defs (id, json) VALUES (?1, ?2)",
+                    params![id, json],
+                )
+                .map_err(sql)?;
+        }
+        transaction.commit().map_err(sql)?;
+        Ok(())
+    }
+
     pub fn meta(&self, key: &str) -> Result<Option<String>> {
         self.conn()
             .query_row("SELECT value FROM meta WHERE key = ?1", [key], |row| {
@@ -1343,4 +1363,21 @@ pub(super) fn item_count_on(connection: &Connection, id: &str) -> Result<u32> {
             |row| row.get(0),
         )
         .map_err(sql)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replacing_definitions_rolls_back_on_partial_failure() {
+        let store = Store::in_memory().unwrap();
+        store.save_def("local.kept", "{}").unwrap();
+        let result = store.replace_local_defs(&[
+            ("local.new".into(), "{}".into()),
+            ("local.new".into(), "{}".into()),
+        ]);
+        assert!(result.is_err());
+        assert_eq!(store.defs().unwrap(), vec!["{}"]);
+    }
 }
