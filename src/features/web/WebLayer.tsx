@@ -25,7 +25,6 @@ import { createHealthScheduler } from "./ruleHealth";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
-import { BackdropLayer } from "../glass/BackdropLayer";
 import { observeTitle, quickFavoriteOf, type Watch } from "./unreadWatch";
 import { quickAccess } from "../../shared/favorites";
 import { advanceTrail } from "./sessions";
@@ -347,7 +346,6 @@ export function WebLayer() {
         <HubBar />
         <div ref={slot} className="relative min-h-0 flex-1">
           {opening && <OpeningCover />}
-          <BackdropLayer />
           <TileLayer slot={slot} />
           <DashboardLayer />
           <LimitCover />

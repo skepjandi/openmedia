@@ -806,16 +806,6 @@
     "@typescript-eslint/types" "8.75.0"
     eslint-visitor-keys "^5.0.0"
 
-"@ui-sdk/core@0.1.0-beta.24":
-  version "0.1.0-beta.24"
-  resolved "https://registry.yarnpkg.com/@ui-sdk/core/-/core-0.1.0-beta.24.tgz#513bc9e97022b3f27890d45fa70707dd2e8f0ea1"
-  integrity sha512-TuWtM1As1YzkciHUqEgdNho7KbhPYa23LDHAHZTc+Yo+epnKhEYP9EHJxHJaBc0DNqzkAueF+cnNnWSebCIKTQ==
-
-"@ui-sdk/react@0.1.0-beta.13":
-  version "0.1.0-beta.13"
-  resolved "https://registry.yarnpkg.com/@ui-sdk/react/-/react-0.1.0-beta.13.tgz#8436d825b83a5d763fce05b600fa0df5fe187801"
-  integrity sha512-Gz85tAcPJHwnv90WMIAtED3fDamqVD3F3FF3uKsA/TsL+KbaeHSgX1gGdIpNcnzkmDO8YZk9aZBKgCFgpaCcHA==
-
 "@vitejs/plugin-react@^6.3.0":
   version "6.3.0"
   resolved "https://registry.yarnpkg.com/@vitejs/plugin-react/-/plugin-react-6.3.0.tgz#28b3ec6e786601a362fbfdf8b12725931b619669"

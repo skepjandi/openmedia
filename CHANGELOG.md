@@ -415,12 +415,6 @@ first-contentful-paint for page reveal and native load progress where available.
 
 **Change:** iOS navigation failures and Android main-frame failures now carry their session id on `siteview:session-error`; boot buffers and replays only errors for its own session after shell listeners attach, then removes the temporary listener. The existing `siteview:error` string event remains unchanged. Startup failures reach the shell error handler without replaying unrelated profile sessions. Issue #516.
 
-### feat(ui): liquid glass in place of CSS blur
-
-**Area:** `feat(ui)`
-
-**Change:** The floating button, the fan, the back button, every floating panel and dialog, the switches, sliders, tabs and the close and back button of every page now use the Liquid Glass UI kit: real WebGL glass with a bevel, a rim light and a shadow, and springs for press and drag, instead of a translucent blur. The kit lives unedited in `src/components/liquid-glass/`. The glass bends only what the shell draws, never the page behind it, so panels and the floating button are drawn translucent over a blur (the page shows through blurred on iOS and macOS and sharp on Android, where panels keep 90% of their body; desktop stays nearly opaque), the fan's items stay CSS glass for smooth animation, and the command bar, dialogs, folder popups and the open fan draw clear glass that bends a picture of the page behind them (a new shell-only `snapshot_page` command on iOS and Android), and a device without WebGL2 keeps the plain panel. Sliders are drawn left to right in every language. See [UI Design](docs/wiki/ui-design.md#liquid-glass).
-
 ### fix(release): give the iOS widget extension a display name
 
 **Area:** `fix(release)`

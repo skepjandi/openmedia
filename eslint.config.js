@@ -12,7 +12,6 @@ export default tseslint.config(
       "blocklists",
       "node_modules",
       "**/.worktrees/**",
-      "src/components/liquid-glass",
     ],
   },
   js.configs.recommended,

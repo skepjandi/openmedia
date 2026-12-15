@@ -15,4 +15,3 @@ blocklists/brave-clean-urls.json
 blocklists/brave-debounce.json
 blocklists/brave-query-filter.json
 collectors/fixtures
-src/components/liquid-glass
