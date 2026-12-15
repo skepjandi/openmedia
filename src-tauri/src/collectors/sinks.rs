@@ -95,7 +95,7 @@ impl Transport for NetworkTransport<'_> {
             SinkKind::Postgres => {
                 #[cfg(not(any(target_os = "ios", target_os = "android")))]
                 {
-                    send_postgres(&sink.config, rows, secret).await
+                    within(DATABASE_TIMEOUT, send_postgres(&sink.config, rows, secret)).await
                 }
                 #[cfg(any(target_os = "ios", target_os = "android"))]
                 {
@@ -107,7 +107,7 @@ impl Transport for NetworkTransport<'_> {
             SinkKind::Mysql => {
                 #[cfg(not(any(target_os = "ios", target_os = "android")))]
                 {
-                    send_mysql(&sink.config, rows, secret).await
+                    within(DATABASE_TIMEOUT, send_mysql(&sink.config, rows, secret)).await
                 }
                 #[cfg(any(target_os = "ios", target_os = "android"))]
                 {
@@ -126,7 +126,7 @@ impl Transport for NetworkTransport<'_> {
             SinkKind::Postgres => {
                 #[cfg(not(any(target_os = "ios", target_os = "android")))]
                 {
-                    test_postgres(sink, secret).await
+                    within(DATABASE_TIMEOUT, test_postgres(sink, secret)).await
                 }
                 #[cfg(any(target_os = "ios", target_os = "android"))]
                 {
@@ -138,7 +138,7 @@ impl Transport for NetworkTransport<'_> {
             SinkKind::Mysql => {
                 #[cfg(not(any(target_os = "ios", target_os = "android")))]
                 {
-                    test_mysql(sink, secret).await
+                    within(DATABASE_TIMEOUT, test_mysql(sink, secret)).await
                 }
                 #[cfg(any(target_os = "ios", target_os = "android"))]
                 {
@@ -208,6 +208,19 @@ async fn test_http(config: &SinkConfig, secret: &str) -> Result<()> {
         return Err(Error::Collector("sink connection failed".into()));
     }
     Ok(())
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+const DATABASE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+async fn within<T>(
+    limit: std::time::Duration,
+    work: impl Future<Output = Result<T>>,
+) -> Result<T> {
+    tokio::time::timeout(limit, work)
+        .await
+        .unwrap_or_else(|_| Err(Error::Collector("database sink timed out".into())))
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
@@ -399,5 +412,39 @@ mod tests {
         let saved = serde_json::to_string(&store.sinks().unwrap()).unwrap();
         assert!(!saved.contains("private-token-from-input"));
         assert!(secrets.get(secret_id).unwrap().is_some());
+    }
+
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    #[tokio::test]
+    async fn silent_postgres_server_fails_at_the_deadline() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mut sink = config(SinkKind::Postgres);
+        sink.host = "127.0.0.1".into();
+        sink.port = listener.local_addr().unwrap().port();
+        let outcome = within(
+            std::time::Duration::from_millis(200),
+            test_postgres(&sink, "secret"),
+        )
+        .await;
+        assert!(
+            matches!(outcome, Err(Error::Collector(message)) if message == "database sink timed out")
+        );
+    }
+
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    #[tokio::test]
+    async fn silent_mysql_server_fails_at_the_deadline() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mut sink = config(SinkKind::Mysql);
+        sink.host = "127.0.0.1".into();
+        sink.port = listener.local_addr().unwrap().port();
+        let outcome = within(
+            std::time::Duration::from_millis(200),
+            test_mysql(&sink, "secret"),
+        )
+        .await;
+        assert!(
+            matches!(outcome, Err(Error::Collector(message)) if message == "database sink timed out")
+        );
     }
 }
