@@ -386,8 +386,12 @@ function OpenTab({
   const [lifted, setLifted] = useState(false);
   const [offset, setOffset] = useState(0);
   const stats = [
-    session.paintMs !== null ? t("tabs.statPaint", { value: formatMs(session.paintMs) }) : null,
-    session.loadMs !== null ? t("tabs.statLoad", { value: formatMs(session.loadMs) }) : null,
+    session.paintMs !== null
+      ? t("tabs.statPaint", { value: formatMs(session.paintMs, locale) })
+      : null,
+    session.loadMs !== null
+      ? t("tabs.statLoad", { value: formatMs(session.loadMs, locale) })
+      : null,
     secondsToday !== null ? t("tabs.statToday", { value: formatDuration(secondsToday, t) }) : null,
     active ? t("tabs.statShowing") : t("tabs.statIdle", { value: relativeAge(idleMs, locale) }),
   ].filter((part): part is string => part !== null);

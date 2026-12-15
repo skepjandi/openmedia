@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useApp } from "../../app/store";
+import { selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { ActivityList } from "./ActivityList";
 import { AnswerView } from "./AnswerView";
@@ -47,6 +47,7 @@ function LiveBody({ state, compact }: { state: Live; compact: boolean }) {
   const retry = useApp((s) => s.retryAssistant);
   const openSheet = useApp((s) => s.openSheet);
   const t = useT();
+  const locale = useApp(selectLocale);
 
   switch (state.status) {
     case "preparing":
@@ -69,7 +70,7 @@ function LiveBody({ state, compact }: { state: Live; compact: boolean }) {
             {prepared.model ? ` (${prepared.model})` : ""}
           </p>
           <p className="text-xs text-paper/55">
-            {t("assistant.payloadNote", { count: prepared.tokenEstimate.toLocaleString() })}
+            {t("assistant.payloadNote", { count: prepared.tokenEstimate.toLocaleString(locale) })}
           </p>
           <pre
             aria-label={t("assistant.payloadLabel")}

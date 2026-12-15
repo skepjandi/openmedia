@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { useApp } from "../../app/store";
+import { selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { describeError } from "../../i18n/errors";
 import type { RuleHealthStatus, SiteSettings } from "../../shared/ipc";
@@ -50,6 +50,7 @@ function Warning({
   onInspect: () => void;
 }) {
   const t = useT();
+  const locale = useApp(selectLocale);
   const loadSites = useApp((state) => state.loadSites);
   const [repair, dispatch] = useReducer(repairReducer, idleRepair);
   const [error, setError] = useState<string | null>(null);
@@ -177,7 +178,9 @@ function Warning({
             {t("assistant.payloadIntro", { provider: repair.prepared.providerName })}
           </p>
           <p className="text-xs text-paper/55">
-            {t("assistant.payloadNote", { count: repair.prepared.tokenEstimate.toLocaleString() })}
+            {t("assistant.payloadNote", {
+              count: repair.prepared.tokenEstimate.toLocaleString(locale),
+            })}
           </p>
           <pre
             aria-label={t("assistant.payloadLabel")}
