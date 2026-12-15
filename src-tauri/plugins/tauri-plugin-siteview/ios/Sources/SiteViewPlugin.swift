@@ -1,4 +1,5 @@
 import AVFoundation
+import BackgroundTasks
 import LocalAuthentication
 import SafariServices
 import SwiftRs
@@ -517,6 +518,20 @@ struct MemoryWarningEvent: Encodable {
   let type = "memoryWarning"
 }
 
+struct BackgroundRefreshRequestEvent: Encodable {
+  let budgetSeconds: Int
+}
+
+private struct BackgroundRefreshArgs: Decodable {
+  let minutes: Int?
+  let dataDir: String
+  let onRefresh: Channel
+}
+
+private struct FinishBackgroundRefreshArgs: Decodable {
+  let success: Bool
+}
+
 struct NotificationTappedEvent: Encodable {
   let type = "notificationTapped"
   let session: String
@@ -907,6 +922,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private var standbyGeneration = 0
 
   override func load(webview: WKWebView) {
+    registerBackgroundRefresh()
     shell = webview
     webview.isOpaque = false
     webview.backgroundColor = .clear
@@ -1001,6 +1017,98 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     } catch {
       invoke.reject("could not save widget data")
     }
+  }
+
+  // MARK: Background refresh (BGAppRefreshTask)
+  //
+  // iOS decides whether and when this runs; `earliestBeginDate` is a delay, not a timetable. The
+  // handler is registered while the app launches, hands a short slice to the Rust shell, and
+  // always completes the task (also from the expiration handler). Log lines start with
+  // "[OpenMedia] background refresh" and say whether a problem is the scheduler's or the run's.
+
+  private static let refreshIdentifier = "surf.openmedia.collector-refresh"
+  private static let refreshMinutesKey = "surf.openmedia.refreshMinutes"
+  private static var refreshRegistered = false
+  private let refreshGate = BackgroundRefreshGate<BGAppRefreshTask>()
+  private var refreshEvents: Channel?
+
+  private func registerBackgroundRefresh() {
+    guard !Self.refreshRegistered else { return }
+    Self.refreshRegistered = true
+    let registered = BGTaskScheduler.shared.register(
+      forTaskWithIdentifier: Self.refreshIdentifier, using: nil
+    ) { [weak self] task in
+      guard let self, let task = task as? BGAppRefreshTask else {
+        task.setTaskCompleted(success: false)
+        return
+      }
+      self.runBackgroundRefresh(task)
+    }
+    if !registered {
+      NSLog("[OpenMedia] background refresh scheduler: could not register the handler (is the identifier in BGTaskSchedulerPermittedIdentifiers?)")
+    }
+  }
+
+  private func runBackgroundRefresh(_ task: BGAppRefreshTask) {
+    NSLog("[OpenMedia] background refresh scheduler: the system started a refresh")
+    task.expirationHandler = { [weak self] in
+      NSLog("[OpenMedia] background refresh scheduler: the system ended the slice before the run finished")
+      DispatchQueue.main.async { self?.completeBackgroundRefresh(success: false) }
+    }
+    submitBackgroundRefresh(minutes: UserDefaults.standard.integer(forKey: Self.refreshMinutesKey))
+    DispatchQueue.main.async {
+      if let ready = self.refreshGate.arrive(task) { self.requestBackgroundRun(ready) }
+    }
+  }
+
+  private func requestBackgroundRun(_ task: BGAppRefreshTask) {
+    guard let channel = refreshEvents else {
+      NSLog("[OpenMedia] background refresh run: the shell has not attached, so the run waits")
+      return
+    }
+    NSLog("[OpenMedia] background refresh run: requested a slice of \(BackgroundRefreshPlan.budgetSeconds) s")
+    try? channel.send(BackgroundRefreshRequestEvent(budgetSeconds: BackgroundRefreshPlan.budgetSeconds))
+  }
+
+  private func completeBackgroundRefresh(success: Bool) {
+    guard let task = refreshGate.finish() else { return }
+    NSLog("[OpenMedia] background refresh run: finished, success \(success)")
+    task.setTaskCompleted(success: success)
+  }
+
+  private func submitBackgroundRefresh(minutes: Int?) {
+    switch BackgroundRefreshPlan.decide(minutes: minutes) {
+    case .cancel:
+      BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.refreshIdentifier)
+    case .schedule(let after):
+      let request = BGAppRefreshTaskRequest(identifier: Self.refreshIdentifier)
+      request.earliestBeginDate = Date(timeIntervalSinceNow: after)
+      do {
+        try BGTaskScheduler.shared.submit(request)
+      } catch {
+        NSLog("[OpenMedia] background refresh scheduler: could not submit the request: \(error)")
+      }
+    }
+  }
+
+  @objc public func scheduleBackgroundRefresh(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(BackgroundRefreshArgs.self)
+    refreshEvents = args.onRefresh
+    UserDefaults.standard.set(args.minutes ?? 0, forKey: Self.refreshMinutesKey)
+    submitBackgroundRefresh(minutes: args.minutes)
+    if let waiting = refreshGate.becomeReady() { requestBackgroundRun(waiting) }
+    invoke.resolve()
+  }
+
+  @objc public func finishBackgroundRefresh(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(FinishBackgroundRefreshArgs.self)
+    completeBackgroundRefresh(success: args.success)
+    invoke.resolve()
+  }
+
+  @objc public func backgroundRefreshStatus(_ invoke: Invoke) throws {
+    let blocked = UIApplication.shared.backgroundRefreshStatus != .available
+    invoke.resolve(["blocked": blocked])
   }
 
   @objc public func widgetStateGet(_ invoke: Invoke) throws {

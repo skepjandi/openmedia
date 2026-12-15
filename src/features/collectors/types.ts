@@ -12,6 +12,8 @@ export interface BackgroundSettings {
   /** Whether this platform can refresh collectors with the app closed. */
   supported: boolean;
   enabled: boolean;
+  /** Background App Refresh is off for the app in the system settings (iOS). */
+  osBlocked: boolean;
   /** Collectors the user kept out of background refresh. */
   off: string[];
 }

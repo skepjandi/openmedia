@@ -15,3 +15,8 @@ swiftc -o "$out/domain-scope-check" \
   "$plugin/Sources/PublicSuffixRules.swift" \
   "$plugin/Tests/DomainScopeCheck/main.swift"
 "$out/domain-scope-check" "$root/shared/public-suffix"
+
+swiftc -o "$out/background-refresh-check" \
+  "$plugin/Sources/BackgroundRefreshPlan.swift" \
+  "$plugin/Tests/BackgroundRefreshCheck/main.swift"
+"$out/background-refresh-check"

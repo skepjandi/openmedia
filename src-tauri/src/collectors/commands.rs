@@ -171,9 +171,10 @@ pub async fn run_due(app: &AppHandle) -> Result<Vec<String>> {
     Ok(ran)
 }
 
-/// Tells the OS how often to wake a background refresh, or to stop: only Android has a scheduler
-/// wired so far. The data folder goes with it because the worker may run where Tauri never started.
-#[cfg(target_os = "android")]
+/// Tells the OS how often to wake a background refresh, or to stop (Android WorkManager, iOS
+/// BGAppRefreshTask). The data folder goes with it because an Android worker may run where Tauri
+/// never started.
+#[cfg(mobile)]
 pub fn sync_background_schedule(app: &AppHandle) {
     use tauri_plugin_siteview::SiteviewExt;
 
@@ -190,8 +191,54 @@ pub fn sync_background_schedule(app: &AppHandle) {
     }
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(mobile))]
 pub fn sync_background_schedule(_app: &AppHandle) {}
+
+#[cfg(target_os = "ios")]
+fn background_refresh_blocked(app: &AppHandle) -> bool {
+    use tauri_plugin_siteview::SiteviewExt;
+    app.siteview().background_refresh_blocked().unwrap_or(false)
+}
+
+#[cfg(not(target_os = "ios"))]
+fn background_refresh_blocked(_app: &AppHandle) -> bool {
+    false
+}
+
+/// The OS granted a short refresh slice: run what is due that needs no hidden page view, rewrite
+/// the widget snapshot, and tell the OS the slice is over. Only when the user opted in.
+#[cfg(mobile)]
+fn listen_for_background_refresh(app: &AppHandle) {
+    use tauri::Listener;
+    use tauri_plugin_siteview::SiteviewExt;
+
+    let handle = app.clone();
+    app.listen(
+        tauri_plugin_siteview::BACKGROUND_REFRESH_EVENT,
+        move |event| {
+            let seconds: u64 = serde_json::from_str(event.payload()).unwrap_or(0);
+            let app = handle.clone();
+            tauri::async_runtime::spawn(async move {
+                let collectors = app.state::<Collectors>();
+                let pro = is_pro(&app.state::<Entitlement>());
+                let ok = match collectors.background_enabled() {
+                    Ok(true) => collectors
+                        .run_due_background(
+                            &super::background::BackgroundRuntime,
+                            pro,
+                            std::time::Duration::from_secs(seconds),
+                        )
+                        .await
+                        .is_ok(),
+                    Ok(false) => true,
+                    Err(_) => false,
+                };
+                refresh_widgets(&app);
+                let _ = app.siteview().finish_background_refresh(ok);
+            });
+        },
+    );
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -199,12 +246,17 @@ pub struct BackgroundSettings {
     /// Whether this platform can refresh with the app closed.
     supported: bool,
     enabled: bool,
+    /// The user switched background refresh off for the app in the system settings (iOS).
+    os_blocked: bool,
     /// Collectors the user kept out of background refresh.
     off: Vec<String>,
 }
 
 #[tauri::command]
-pub fn collectors_background_get(collectors: State<'_, Collectors>) -> Result<BackgroundSettings> {
+pub fn collectors_background_get(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+) -> Result<BackgroundSettings> {
     let off = collectors
         .catalog()?
         .into_iter()
@@ -212,8 +264,9 @@ pub fn collectors_background_get(collectors: State<'_, Collectors>) -> Result<Ba
         .filter(|id| collectors.background_off(id).unwrap_or(false))
         .collect();
     Ok(BackgroundSettings {
-        supported: cfg!(target_os = "android"),
+        supported: cfg!(mobile),
         enabled: collectors.background_enabled()?,
+        os_blocked: background_refresh_blocked(&app),
         off,
     })
 }
@@ -243,6 +296,8 @@ pub fn collector_set_background(
 
 /// Starts the timer: a tick a minute while the app is open.
 pub fn start(app: &AppHandle) {
+    #[cfg(mobile)]
+    listen_for_background_refresh(app);
     sync_background_schedule(app);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
