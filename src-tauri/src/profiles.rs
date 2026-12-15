@@ -152,6 +152,18 @@ impl Profiles {
         Ok(self.lock()?.active)
     }
 
+    /// The collectors database of the active profile, and only of that one: a background run opens
+    /// nothing else, so one profile's collectors never run against another's data.
+    pub fn active_collectors_file(&self) -> Result<PathBuf> {
+        let data = self.lock()?;
+        Ok(self.dir(&data, data.active).join(COLLECTORS_FILE))
+    }
+
+    /// Whether `root` already holds profiles: a background run never creates a library.
+    pub fn exists_in(root: &Path) -> bool {
+        root.join(FILE).is_file()
+    }
+
     /// The stores of profile `id`, read from its files. A profile whose library is missing gets a
     /// fresh one under its own id, so its site data store stays its own.
     pub fn open(&self, id: Uuid) -> Result<ProfileStores> {

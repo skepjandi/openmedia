@@ -2,6 +2,7 @@
 //! and the bundled collectors, against fixtures and a fake runtime that never touches the network.
 
 mod ask;
+mod background;
 mod cse;
 mod dashboards;
 mod engine;

@@ -16,6 +16,8 @@
 //! can start a purchase itself.
 
 use std::{
+    fs,
+    path::Path,
     sync::{Mutex, MutexGuard, PoisonError},
     thread,
     time::Duration,
@@ -28,6 +30,7 @@ use tauri_plugin_billing::{
 };
 
 use crate::error::{Error, Result};
+use crate::library::write_atomically;
 
 pub const ENTITLEMENT_ID: &str = "pro";
 pub const CHANGED_EVENT: &str = "entitlement:changed";
@@ -250,8 +253,31 @@ fn with_retry<T, E>(
 
 fn publish(app: &AppHandle, transition: Transition) {
     if transition.changed {
-        let _ = app.emit(CHANGED_EVENT, app.state::<Entitlement>().view());
+        let view = app.state::<Entitlement>().view();
+        if let Ok(dir) = app.path().app_data_dir() {
+            remember(&dir, view.status);
+        }
+        let _ = app.emit(CHANGED_EVENT, view);
     }
+}
+
+const CACHE_FILE: &str = "entitlement.cache";
+
+/// Keeps the last answer the store gave, for a background run that has no billing plugin. A
+/// status still loading is not an answer and changes nothing.
+fn remember(dir: &Path, status: Status) {
+    let text = match status {
+        Status::Pro => "pro",
+        Status::Free => "free",
+        Status::Loading => return,
+    };
+    let _ = write_atomically(&dir.join(CACHE_FILE), text.as_bytes());
+}
+
+/// Whether the last answer the store gave was Pro. Missing or unreadable means not Pro, so a
+/// background run never gets more than the free tier by guessing.
+pub fn last_known_pro(dir: &Path) -> bool {
+    fs::read_to_string(dir.join(CACHE_FILE)).is_ok_and(|text| text.trim() == "pro")
 }
 
 fn ensure_configured(app: &AppHandle, entitlement: &Entitlement) -> Result<()> {

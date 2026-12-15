@@ -1,6 +1,7 @@
 mod accessibility;
 mod ad_block;
 mod ai;
+pub mod background;
 pub mod backup;
 mod boot;
 mod collectors;
