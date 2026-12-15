@@ -26,6 +26,7 @@ use uuid::Uuid;
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{Error, Result};
+use crate::library::set_aside;
 use crate::secrets::SecretStore;
 
 /// The secret-store id of the first profile's vault key, from before there were profiles. Every
@@ -120,12 +121,16 @@ impl Vault {
 }
 
 impl Place {
-    /// The vault key, made on first use. A store that cannot hold it is an error: the vault never
-    /// falls back to a key on disk.
+    /// The vault key, made on first use. A vault file left without its key is set aside first, so
+    /// the new key starts an empty vault. A store that cannot hold the key is an error: the vault
+    /// never falls back to a key on disk.
     fn key(&self, store: &dyn SecretStore, create: bool) -> Result<Option<LessSafeKey>> {
         let hex = match store.get(self.key_id)? {
             Some(hex) => hex,
             None if create => {
+                if self.path.exists() {
+                    set_aside(&self.path)?;
+                }
                 let mut raw = Zeroizing::new([0u8; KEY_BYTES]);
                 SystemRandom::new()
                     .fill(raw.as_mut())
@@ -391,6 +396,35 @@ mod tests {
         let (_dir, vault, store) = vault();
         assert!(vault.list(&store).unwrap().is_empty());
         assert!(store.get(KEY_ID).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_vault_file_whose_key_is_gone_is_set_aside_before_a_new_login_is_saved() {
+        let (dir, vault, store) = vault();
+        vault
+            .add_many(
+                &store,
+                vec![new_entry("https://example.com", "me", "old-pw")],
+            )
+            .unwrap();
+        let lost_key = MemoryStore::default();
+        let added = vault
+            .add_many(
+                &lost_key,
+                vec![new_entry("https://example.org", "you", "new-pw")],
+            )
+            .unwrap();
+        assert_eq!(added, 1);
+        let metas = vault.list(&lost_key).unwrap();
+        assert_eq!(metas.len(), 1);
+        let entry = vault.get(&lost_key, metas[0].id).unwrap().unwrap();
+        assert_eq!(entry.password, "new-pw");
+        let kept = fs::read_dir(dir.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|name| name.starts_with("passwords.vault.corrupt-"))
+            .count();
+        assert_eq!(kept, 1);
     }
 
     #[test]

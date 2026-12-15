@@ -2187,10 +2187,11 @@ pub(crate) fn set_aside(path: &Path) -> std::io::Result<PathBuf> {
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_millis());
-    let mut kept = path.with_extension(format!("json.corrupt-{stamp}"));
+    let name = file_name(path);
+    let mut kept = path.with_file_name(format!("{name}.corrupt-{stamp}"));
     let mut copies = 1;
     while kept.exists() {
-        kept = path.with_extension(format!("json.corrupt-{stamp}-{copies}"));
+        kept = path.with_file_name(format!("{name}.corrupt-{stamp}-{copies}"));
         copies += 1;
     }
     fs::rename(path, &kept)?;
