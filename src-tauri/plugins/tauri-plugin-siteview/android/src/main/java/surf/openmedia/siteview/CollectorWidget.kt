@@ -47,6 +47,8 @@ internal data class SnapshotWidget(
     val tone: String? = null,
     /** The resolved look (`accent`, `density`, `background`); null in snapshots from before themes. */
     val theme: JSONObject? = null,
+    /** Local counters and checklists: buttons on the widget; false is display-only. */
+    val interactive: Boolean? = null,
 )
 
 internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List<SnapshotWidget>) {
@@ -84,6 +86,7 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
                         gauge = item.optJSONObject("gauge"),
                         tone = item.optString("tone").takeIf { !it.isNullOrBlank() },
                         theme = item.optJSONObject("theme"),
+                        interactive = item.optBoolean("interactive").takeIf { item.has("interactive") && !item.isNull("interactive") },
                     )
                 }
             }
@@ -199,6 +202,10 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             }
             return
         }
+        if (intent.action == ACTION_LOCAL_WIDGET) {
+            applyLocalAction(context, intent)
+            return
+        }
         if (intent.action == ACTION_COUNTDOWN_REFRESH || intent.action == Intent.ACTION_TIME_CHANGED ||
             intent.action == Intent.ACTION_TIMEZONE_CHANGED
         ) {
@@ -234,6 +241,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
         private const val PREFS = "collector-widgets"
         private const val ACTION_PINNED = "surf.openmedia.siteview.PIN_WIDGET"
         private const val ACTION_COUNTDOWN_REFRESH = "surf.openmedia.siteview.COUNTDOWN_REFRESH"
+        private const val ACTION_LOCAL_WIDGET = "surf.openmedia.siteview.LOCAL_WIDGET_ACTION"
         private const val COUNTDOWN_REQUEST = 624
 
         fun refresh(context: Context) {
@@ -256,6 +264,45 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val pending = PendingIntent.getBroadcast(context, COUNTDOWN_REQUEST, intent, pendingFlags())
             val alarms = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
             alarms.setAndAllowWhileIdle(android.app.AlarmManager.RTC, nextMidnight.timeInMillis, pending)
+        }
+
+        /** A tap on a local widget's button: save it, patch what the widgets read, redraw. */
+        private fun applyLocalAction(context: Context, intent: Intent) {
+            val widgetId = intent.getStringExtra("widgetId") ?: return
+            val file = File(context.filesDir, SNAPSHOT_FILE)
+            val snapshot = runCatching { file.readText() }.getOrNull() ?: return
+            val entries = runCatching { JSONObject(snapshot).getJSONArray("widgets") }.getOrNull() ?: return
+            val entry = (0 until entries.length()).map(entries::getJSONObject)
+                .firstOrNull { it.optString("collectorId") == "local" && it.optString("widgetId") == widgetId } ?: return
+            if (entry.has("interactive") && !entry.optBoolean("interactive", true)) return
+            val spec = LocalSpec.fromEntry(entry) ?: return
+            val action = when (intent.getStringExtra("kind")) {
+                "increment" -> LocalAction.Increment(intent.getStringExtra("itemId") ?: return)
+                "decrement" -> LocalAction.Decrement(intent.getStringExtra("itemId") ?: return)
+                "toggle" -> LocalAction.Toggle(intent.getStringExtra("itemId") ?: return)
+                else -> return
+            }
+            val now = System.currentTimeMillis() / 1000
+            val saved = WidgetStateStore.update(context) { stored ->
+                val next = LocalWidgetReducer.apply(LocalWidgetReducer.parseWidgets(stored.optJSONObject("widgets")), widgetId, spec, action, now)
+                next?.let { LocalWidgetReducer.toJson(it, stored) }
+            } ?: return
+            val patched = LocalWidgetReducer.patchSnapshot(snapshot, widgetId, LocalWidgetReducer.parseWidgets(saved.optJSONObject("widgets")), now)
+            val temporary = File(context.filesDir, "$SNAPSHOT_FILE.tmp")
+            runCatching {
+                temporary.writeText(patched)
+                check(temporary.renameTo(file))
+            }.onSuccess { refresh(context) }
+        }
+
+        private fun localAction(context: Context, requestCode: Int, widgetId: String, kind: String, itemId: String): PendingIntent {
+            val intent = Intent(context, CollectorWidgetProvider::class.java)
+                .setAction(ACTION_LOCAL_WIDGET)
+                .setData(Uri.parse("openmedia-widget://local/$widgetId/$kind/$itemId"))
+                .putExtra("widgetId", widgetId)
+                .putExtra("kind", kind)
+                .putExtra("itemId", itemId)
+            return PendingIntent.getBroadcast(context, requestCode, intent, pendingFlags())
         }
 
         private fun pendingFlags() = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -346,9 +393,12 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 return views
             }
             when (widget.template) {
-                "metrics", "counter" -> showMetrics(views, context, widget.tiles, size)
+                "metrics" -> showMetrics(views, context, widget.tiles, size)
+                "counter" ->
+                    if (canTap(widget, size)) showCounters(views, context, widget, id, size)
+                    else showMetrics(views, context, widget.tiles, size)
                 "list", "watchlist", "checklist" ->
-                    showRows(views, context, widget.rows, size, id, ranked = widget.template == "list")
+                    showRows(views, context, widget.rows, size, id, ranked = widget.template == "list", tapWidget = widget.takeIf { canTap(it, size) && it.template == "checklist" })
                 else -> showHeadline(views, context, widget, size, look, accent)
             }
             return views
@@ -405,6 +455,31 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_headline, View.VISIBLE)
         }
 
+        /** Buttons on a local widget fit medium and large; small stays display-only. */
+        private fun canTap(widget: SnapshotWidget, size: LayoutSize): Boolean =
+            widget.collectorId == "local" && widget.interactive != false && size != LayoutSize.SMALL
+
+        private fun showCounters(views: RemoteViews, context: Context, widget: SnapshotWidget, appWidgetId: Int, size: LayoutSize) {
+            val visible = widget.tiles.filter { it.optString("id").isNotBlank() }.take(if (size == LayoutSize.LARGE) 4 else 2)
+            val top = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
+            val bottom = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
+            visible.forEachIndexed { index, tile ->
+                val id = tile.optString("id")
+                val cell = RemoteViews(context.packageName, R.layout.collector_widget_counter)
+                cell.setTextViewText(R.id.widget_counter_label, tile.optString("label"))
+                cell.setTextViewText(R.id.widget_counter_value, WidgetFormatting.value(tile.optString("value"), tile.optString("unit")))
+                cell.setContentDescription(R.id.widget_counter_minus, context.getString(R.string.widget_counter_subtract) + " " + tile.optString("label"))
+                cell.setContentDescription(R.id.widget_counter_plus, context.getString(R.string.widget_counter_add) + " " + tile.optString("label"))
+                cell.setOnClickPendingIntent(R.id.widget_counter_minus, localAction(context, appWidgetId * 1000 + index * 2 + 1, widget.widgetId, "decrement", id))
+                cell.setOnClickPendingIntent(R.id.widget_counter_plus, localAction(context, appWidgetId * 1000 + index * 2 + 2, widget.widgetId, "increment", id))
+                (if (index < 2) top else bottom).addView(R.id.widget_metric_cells, cell)
+            }
+            views.addView(R.id.widget_metric_row_top, top)
+            if (visible.size > 2) views.addView(R.id.widget_metric_row_bottom, bottom)
+            else views.setViewVisibility(R.id.widget_metric_row_bottom, View.GONE)
+            views.setViewVisibility(R.id.widget_metrics, View.VISIBLE)
+        }
+
         private fun showMetrics(views: RemoteViews, context: Context, tiles: List<JSONObject>, size: LayoutSize) {
             val small = size == LayoutSize.SMALL
             val visible = tiles.take(if (small) 2 else 4)
@@ -423,12 +498,18 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_metrics, View.VISIBLE)
         }
 
-        private fun showRows(views: RemoteViews, context: Context, rows: List<JSONObject>, size: LayoutSize, widgetId: Int, ranked: Boolean) {
+        private fun showRows(views: RemoteViews, context: Context, rows: List<JSONObject>, size: LayoutSize, widgetId: Int, ranked: Boolean, tapWidget: SnapshotWidget? = null) {
             val small = size == LayoutSize.SMALL
-            rows.take(size.rows).forEachIndexed { index, row ->
+            // A tick target needs height: an interactive checklist shows fewer rows.
+            val limit = if (tapWidget != null) (if (size == LayoutSize.LARGE) 4 else 2) else size.rows
+            rows.take(limit).forEachIndexed { index, row ->
                 val line = RemoteViews(context.packageName, R.layout.collector_widget_row)
                 if (index == 0) line.setViewVisibility(R.id.widget_row_divider, View.GONE)
-                line.setTextViewText(R.id.widget_row_title, row.optString("title"))
+                if (tapWidget != null && row.optString("id").isNotBlank()) {
+                    val mark = if (row.optBoolean("checked")) "\u2611 " else "\u2610 "
+                    line.setTextViewText(R.id.widget_row_title, mark + row.optString("title"))
+                    line.setOnClickPendingIntent(R.id.widget_row, localAction(context, widgetId * 1000 + index + 1, tapWidget.widgetId, "toggle", row.optString("id")))
+                } else line.setTextViewText(R.id.widget_row_title, row.optString("title"))
                 if (ranked && !small) {
                     line.setTextViewText(R.id.widget_row_rank, (index + 1).toString())
                     line.setViewVisibility(R.id.widget_row_rank, View.VISIBLE)

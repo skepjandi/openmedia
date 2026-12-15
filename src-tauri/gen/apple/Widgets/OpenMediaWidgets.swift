@@ -5,6 +5,95 @@ import OpenMediaWidgetCore
 
 private let groupID = "group.surf.openmedia.widgets"
 private let snapshotName = "collectors-widget.json"
+private let stateName = "widgets-state.json"
+
+enum LocalWidgetActionError: Error {
+    case unavailable
+    case refused
+}
+
+/// Applies a tap on a local widget: updates `widgets-state.json` (the same coordinated file the
+/// app writes), then the snapshot the widgets read, so the new number or tick shows at once and
+/// the app agrees on its next run. Nothing is shown before it is saved, so a failed write leaves
+/// the widget truthful. No network, no key.
+enum LocalWidgetActions {
+    static func run(widgetId: String, action: LocalWidgetAction) throws {
+        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) else {
+            throw LocalWidgetActionError.unavailable
+        }
+        let snapshotURL = container.appendingPathComponent(snapshotName)
+        var snapshot = try JSONDecoder().decode(WidgetSnapshot.self, from: Data(contentsOf: snapshotURL))
+        guard let entry = snapshot.widgets.first(where: { $0.collectorId == "local" && $0.widgetId == widgetId }),
+              entry.interactive != false,
+              let spec = LocalWidgetSpec(entry: entry) else { throw LocalWidgetActionError.refused }
+        let now = Int64(Date().timeIntervalSince1970)
+        let stateURL = container.appendingPathComponent(stateName)
+        var saved: WidgetsStateFile?
+        var failure: Error?
+        var coordinationError: NSError?
+        NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: stateURL, options: .forReplacing, error: &coordinationError) { url in
+            do {
+                var file = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(WidgetsStateFile.self, from: $0) }
+                    ?? WidgetsStateFile()
+                guard file.schema == 1 else { throw LocalWidgetActionError.refused }
+                try LocalWidgetReducer.apply(&file, widgetId: widgetId, spec: spec, action: action, now: now)
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.sortedKeys]
+                try encoder.encode(file).write(to: url, options: .atomic)
+                saved = file
+            } catch {
+                failure = error
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        if let failure { throw failure }
+        guard let saved else { throw LocalWidgetActionError.unavailable }
+        snapshot.applyLocalState(widgetId: widgetId, file: saved, now: now)
+        try JSONEncoder().encode(snapshot).write(to: snapshotURL, options: .atomic)
+    }
+}
+
+struct LocalCounterIntent: AppIntent {
+    static let title: LocalizedStringResource = "Change a counter"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Widget") var widgetId: String
+    @Parameter(title: "Counter") var counterId: String
+    @Parameter(title: "Subtract") var subtract: Bool
+
+    init() {}
+    init(widgetId: String, counterId: String, subtract: Bool) {
+        self.widgetId = widgetId
+        self.counterId = counterId
+        self.subtract = subtract
+    }
+
+    func perform() async throws -> some IntentResult {
+        try LocalWidgetActions.run(
+            widgetId: widgetId,
+            action: subtract ? .decrement(counterId: counterId) : .increment(counterId: counterId))
+        return .result()
+    }
+}
+
+struct LocalChecklistIntent: AppIntent {
+    static let title: LocalizedStringResource = "Tick an item"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Widget") var widgetId: String
+    @Parameter(title: "Item") var itemId: String
+
+    init() {}
+    init(widgetId: String, itemId: String) {
+        self.widgetId = widgetId
+        self.itemId = itemId
+    }
+
+    func perform() async throws -> some IntentResult {
+        try LocalWidgetActions.run(widgetId: widgetId, action: .toggle(itemId: itemId))
+        return .result()
+    }
+}
 
 struct WidgetChoice: AppEntity, Hashable, Sendable {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Collector widget")
@@ -388,7 +477,46 @@ private struct WidgetView: View {
         }
     }
 
+    /// Buttons on a local widget: medium and large only, where a tap target can be 44 pt.
+    private var tappable: Bool { widget?.collectorId == "local" && widget?.interactive != false && !small }
+
     private func metricTile(_ tile: OpenMediaWidgetCore.Widget.Tile) -> some View {
+        if tappable, widget?.template == "counter", let widgetId = widget?.widgetId, let counterId = tile.id {
+            return AnyView(counterTile(tile, widgetId: widgetId, counterId: counterId))
+        }
+        return AnyView(plainMetricTile(tile))
+    }
+
+    private func counterTile(_ tile: OpenMediaWidgetCore.Widget.Tile, widgetId: String, counterId: String) -> some View {
+        HStack(spacing: 4) {
+            Button(intent: LocalCounterIntent(widgetId: widgetId, counterId: counterId, subtract: true)) {
+                Image(systemName: "minus").frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Subtract from \(tile.label)")
+            VStack(spacing: 1) {
+                Text(tile.label).font(.system(size: 10)).foregroundStyle(palette.secondary).lineLimit(1)
+                Text(value(tile.value, tile.unit))
+                    .font(.system(size: family == .systemLarge ? 24 : 18, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .frame(maxWidth: .infinity)
+            Button(intent: LocalCounterIntent(widgetId: widgetId, counterId: counterId, subtract: false)) {
+                Image(systemName: "plus").frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add to \(tile.label)")
+        }
+        .font(.system(size: 16, weight: .semibold))
+        .foregroundStyle(palette.accent)
+        .padding(.horizontal, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func plainMetricTile(_ tile: OpenMediaWidgetCore.Widget.Tile) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(tile.label).font(.system(size: 10)).foregroundStyle(palette.secondary).lineLimit(1)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -413,11 +541,25 @@ private struct WidgetView: View {
     }
 
     private func rows(_ rows: [OpenMediaWidgetCore.Widget.Row], ranked: Bool) -> some View {
-        let limit = small ? 3 : family == .systemMedium ? 4 : 5
+        let checklist = tappable && widget?.template == "checklist"
+        // A tick target is 44 pt high, so a medium widget fits three rows.
+        let limit = small ? 3 : family == .systemMedium ? (checklist ? 3 : 4) : 5
         return VStack(spacing: 0) {
             ForEach(Array(rows.prefix(limit).enumerated()), id: \.offset) { index, row in
                 Group {
-                    if let url = row.openTarget.flatMap(URL.init(string:)) {
+                    if checklist, let widgetId = widget?.widgetId, let itemId = row.id {
+                        Button(intent: LocalChecklistIntent(widgetId: widgetId, itemId: itemId)) {
+                            HStack(spacing: 8) {
+                                Image(systemName: row.checked == true ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(row.checked == true ? palette.accent : palette.secondary)
+                                    .font(.system(size: 20))
+                                rowContent(index: index, row: row, ranked: false)
+                            }
+                            .frame(minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(row.title), \(row.checked == true ? "done" : "open")")
+                    } else if let url = row.openTarget.flatMap(URL.init(string:)) {
                         Link(destination: url) { rowContent(index: index, row: row, ranked: ranked) }
                     } else {
                         rowContent(index: index, row: row, ranked: ranked)

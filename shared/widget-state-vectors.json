@@ -1,0 +1,868 @@
+{
+  "comment": "Operation vectors for local widget state (#619/#622). Rust, Swift and Kotlin apply `action` to `before` for `widget` at `now` (epoch seconds, UTC) and must produce `after`, or refuse when `after` is null. A period key is day:<epoch day> or week:<(epoch day+3)/7>.",
+  "cases": [
+    {
+      "name": "first increment adds the step",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 3,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "a"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 3
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a second increment accumulates",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 3,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 3
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "a"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 6
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "counters are independent",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 2
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "b"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 2,
+              "b": 1
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a new day clears the counters before adding",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "day",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 9,
+              "b": 4
+            },
+            "checked": [],
+            "periodKey": "day:20705"
+          }
+        }
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "a"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 1
+            },
+            "checked": [],
+            "periodKey": "day:20706"
+          }
+        }
+      }
+    },
+    {
+      "name": "the same day keeps them",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "day",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 9
+            },
+            "checked": [],
+            "periodKey": "day:20706"
+          }
+        }
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "a"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 10
+            },
+            "checked": [],
+            "periodKey": "day:20706"
+          }
+        }
+      }
+    },
+    {
+      "name": "a new week clears a weekly counter",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "week",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 9
+            },
+            "checked": [],
+            "periodKey": "week:2957"
+          }
+        }
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "a"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 1
+            },
+            "checked": [],
+            "periodKey": "week:2958"
+          }
+        }
+      }
+    },
+    {
+      "name": "an unknown counter is refused",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "zzz"
+      },
+      "after": null
+    },
+    {
+      "name": "toggle checks an item",
+      "widget": {
+        "kind": "checklist",
+        "schema": 1,
+        "id": "todo",
+        "name": "Todo",
+        "items": [
+          {
+            "id": "x",
+            "label": "X"
+          },
+          {
+            "id": "y",
+            "label": "Y"
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "toggle",
+        "itemId": "x"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [
+              "x"
+            ],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "toggle again unchecks it",
+      "widget": {
+        "kind": "checklist",
+        "schema": 1,
+        "id": "todo",
+        "name": "Todo",
+        "items": [
+          {
+            "id": "x",
+            "label": "X"
+          },
+          {
+            "id": "y",
+            "label": "Y"
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [
+              "x"
+            ],
+            "periodKey": null
+          }
+        }
+      },
+      "action": {
+        "kind": "toggle",
+        "itemId": "x"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "toggling keeps the others",
+      "widget": {
+        "kind": "checklist",
+        "schema": 1,
+        "id": "todo",
+        "name": "Todo",
+        "items": [
+          {
+            "id": "x",
+            "label": "X"
+          },
+          {
+            "id": "y",
+            "label": "Y"
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [
+              "y"
+            ],
+            "periodKey": null
+          }
+        }
+      },
+      "action": {
+        "kind": "toggle",
+        "itemId": "x"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [
+              "x",
+              "y"
+            ],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a new day unchecks a daily list first",
+      "widget": {
+        "kind": "checklist",
+        "schema": 1,
+        "id": "todo",
+        "name": "Todo",
+        "items": [
+          {
+            "id": "x",
+            "label": "X"
+          },
+          {
+            "id": "y",
+            "label": "Y"
+          }
+        ],
+        "resetEvery": "day",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [
+              "x",
+              "y"
+            ],
+            "periodKey": "day:20705"
+          }
+        }
+      },
+      "action": {
+        "kind": "toggle",
+        "itemId": "y"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [
+              "y"
+            ],
+            "periodKey": "day:20706"
+          }
+        }
+      }
+    },
+    {
+      "name": "an unknown item is refused",
+      "widget": {
+        "kind": "checklist",
+        "schema": 1,
+        "id": "todo",
+        "name": "Todo",
+        "items": [
+          {
+            "id": "x",
+            "label": "X"
+          },
+          {
+            "id": "y",
+            "label": "Y"
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "toggle",
+        "itemId": "nope"
+      },
+      "after": null
+    },
+    {
+      "name": "reset clears counters and stamps the period",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "day",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 5
+            },
+            "checked": [],
+            "periodKey": "day:20706"
+          }
+        }
+      },
+      "action": {
+        "kind": "reset"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {},
+            "checked": [],
+            "periodKey": "day:20706"
+          }
+        }
+      }
+    },
+    {
+      "name": "reset clears checked items",
+      "widget": {
+        "kind": "checklist",
+        "schema": 1,
+        "id": "todo",
+        "name": "Todo",
+        "items": [
+          {
+            "id": "x",
+            "label": "X"
+          },
+          {
+            "id": "y",
+            "label": "Y"
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [
+              "x",
+              "y"
+            ],
+            "periodKey": null
+          }
+        }
+      },
+      "action": {
+        "kind": "reset"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "todo": {
+            "counters": {},
+            "checked": [],
+            "periodKey": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "a counter action on a checklist is refused",
+      "widget": {
+        "kind": "checklist",
+        "schema": 1,
+        "id": "todo",
+        "name": "Todo",
+        "items": [
+          {
+            "id": "x",
+            "label": "X"
+          },
+          {
+            "id": "y",
+            "label": "Y"
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "increment",
+        "counterId": "x"
+      },
+      "after": null
+    },
+    {
+      "name": "a countdown has no state",
+      "widget": {
+        "kind": "countdown",
+        "schema": 1,
+        "id": "cd",
+        "name": "Trip",
+        "label": "Trip",
+        "target": "2027-01-01",
+        "showDays": true,
+        "showTime": false
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "reset"
+      },
+      "after": null
+    },
+    {
+      "name": "decrement subtracts the step",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 3,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 7
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      },
+      "action": {
+        "kind": "decrement",
+        "counterId": "a"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": 4
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a counter may go below zero",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "decrement",
+        "counterId": "a"
+      },
+      "after": {
+        "schema": 1,
+        "widgets": {
+          "steps": {
+            "counters": {
+              "a": -1
+            },
+            "checked": [],
+            "periodKey": null
+          }
+        }
+      }
+    },
+    {
+      "name": "decrementing an unknown counter is refused",
+      "widget": {
+        "kind": "counter",
+        "schema": 1,
+        "id": "steps",
+        "name": "Steps",
+        "counters": [
+          {
+            "id": "a",
+            "label": "A",
+            "step": 1,
+            "goal": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "step": 1,
+            "goal": null
+          }
+        ],
+        "resetEvery": "never",
+        "interactive": true
+      },
+      "now": 1789000000,
+      "before": {
+        "schema": 1,
+        "widgets": {}
+      },
+      "action": {
+        "kind": "decrement",
+        "counterId": "zzz"
+      },
+      "after": null
+    }
+  ]
+}

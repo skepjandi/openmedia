@@ -170,6 +170,8 @@ export type LocalWidget =
       name: string;
       counters: { id: string; label: string; step: number; goal: number | null }[];
       resetEvery: "never" | "day" | "week";
+      /** Buttons on the home-screen widget; false makes it display-only. Default true. */
+      interactive?: boolean;
     }
   | {
       kind: "checklist";
@@ -178,6 +180,7 @@ export type LocalWidget =
       name: string;
       items: { id: string; label: string }[];
       resetEvery: "never" | "day" | "week";
+      interactive?: boolean;
     };
 export type DashboardTarget = { kind: "collector" | "proposal"; id: string };
 export interface DashboardPage {
@@ -347,6 +350,10 @@ export interface WidgetEntry {
   gauge?: { fraction: number; style: "bar" | "ring" } | null;
   /** `status`: the tone of the headline value. */
   tone?: "good" | "bad" | "neutral" | null;
+  /** Local counters and checklists: buttons on the home-screen widget (false is display-only). */
+  interactive?: boolean | null;
+  /** Local counters and checklists: when the numbers reset. */
+  resetEvery?: "never" | "day" | "week" | null;
   /** The look the widget asked for, every part filled in; absent for local widgets. */
   theme?: WidgetThemeValue | null;
   target?: string | null;

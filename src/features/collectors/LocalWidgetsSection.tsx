@@ -16,6 +16,7 @@ function createWidget(
   label: string,
   value: string,
   reset: "never" | "day" | "week",
+  interactive: boolean,
 ): LocalWidget {
   const widgetId = id();
   if (kind === "countdown") {
@@ -43,6 +44,7 @@ function createWidget(
       name,
       counters: values.map((text) => ({ id: itemId(text), label: text, step: 1, goal: null })),
       resetEvery: reset,
+      interactive,
     };
   }
   return {
@@ -52,6 +54,7 @@ function createWidget(
     name,
     items: values.map((text) => ({ id: itemId(text), label: text })),
     resetEvery: reset,
+    interactive,
   };
 }
 
@@ -67,6 +70,7 @@ export function LocalWidgetsSection({
   const [label, setLabel] = useState("");
   const [value, setValue] = useState("");
   const [reset, setReset] = useState<"never" | "day" | "week">("never");
+  const [interactive, setInteractive] = useState(true);
   const [editing, setEditing] = useState<LocalWidget | null>(null);
   const [error, setError] = useState("");
 
@@ -75,6 +79,7 @@ export function LocalWidgetsSection({
     setKind(widget.kind);
     setName(widget.name);
     setReset("resetEvery" in widget ? widget.resetEvery : "never");
+    setInteractive("interactive" in widget ? widget.interactive !== false : true);
     if (widget.kind === "countdown") {
       setLabel(widget.label);
       setValue(widget.target);
@@ -91,7 +96,7 @@ export function LocalWidgetsSection({
   async function save() {
     try {
       setError("");
-      const next = createWidget(kind, name.trim(), label, value, reset);
+      const next = createWidget(kind, name.trim(), label, value, reset, interactive);
       const widget = editing ? ({ ...next, id: editing.id } as LocalWidget) : next;
       await collectors.widgetsLocalSave(widget);
       setEditing(null);
@@ -253,6 +258,14 @@ export function LocalWidgetsSection({
                 <option value="day">Every day</option>
                 <option value="week">Every week</option>
               </select>
+            </label>
+            <label className="flex min-h-11 items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={interactive}
+                onChange={(event) => setInteractive(event.target.checked)}
+              />
+              Buttons on the home-screen widget (turn off to only display it)
             </label>
           </>
         )}

@@ -18,6 +18,7 @@ mod tecroot;
 mod usgs;
 mod values;
 mod vectors;
+mod widget_state;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;

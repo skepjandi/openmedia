@@ -46,6 +46,9 @@ pub enum LocalWidget {
         counters: Vec<Counter>,
         #[serde(default)]
         reset_every: ResetEvery,
+        /// Buttons on the home-screen widget; off makes it display-only.
+        #[serde(default = "yes")]
+        interactive: bool,
     },
     Checklist {
         schema: u32,
@@ -54,6 +57,8 @@ pub enum LocalWidget {
         items: Vec<ChecklistItem>,
         #[serde(default)]
         reset_every: ResetEvery,
+        #[serde(default = "yes")]
+        interactive: bool,
     },
 }
 
@@ -212,11 +217,17 @@ pub struct LocalWidgetState {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
 // Used by the native widget action bridge once platform-owned state is wired.
 #[allow(dead_code)]
 pub enum LocalWidgetAction {
     Increment { counter_id: String },
+    Decrement { counter_id: String },
     Toggle { item_id: String },
     Reset,
 }
@@ -261,14 +272,20 @@ impl WidgetsState {
         match (widget, action) {
             (
                 LocalWidget::Counter { counters, .. },
-                LocalWidgetAction::Increment { counter_id },
+                action
+                @ (LocalWidgetAction::Increment { .. } | LocalWidgetAction::Decrement { .. }),
             ) => {
+                let (counter_id, sign) = match action {
+                    LocalWidgetAction::Increment { counter_id } => (counter_id, 1),
+                    LocalWidgetAction::Decrement { counter_id } => (counter_id, -1),
+                    _ => return Err(invalid("action", "does not match this widget kind")),
+                };
                 let counter = counters
                     .iter()
                     .find(|counter| counter.id == counter_id)
                     .ok_or_else(|| invalid("counterId", "does not belong to this widget"))?;
                 let value = state.counters.entry(counter_id).or_default();
-                *value = value.saturating_add(counter.step);
+                *value = value.saturating_add(counter.step.saturating_mul(sign));
             }
             (LocalWidget::Checklist { items, .. }, LocalWidgetAction::Toggle { item_id }) => {
                 if !items.iter().any(|item| item.id == item_id) {

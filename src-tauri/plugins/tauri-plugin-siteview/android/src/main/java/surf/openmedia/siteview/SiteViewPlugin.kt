@@ -89,6 +89,19 @@ internal data class WidgetStateApplyArgs(
 internal object WidgetStateStore {
     private val lock = Any()
 
+    /**
+     * Reads the stored state, lets `transform` return the new state (or `null` to refuse), and
+     * writes it back, all under the lock the app's own writes take. Returns the new state.
+     */
+    fun update(context: Context, transform: (JSONObject) -> JSONObject?): JSONObject? = synchronized(lock) {
+        val preferences = context.getSharedPreferences("widgets-state", Context.MODE_PRIVATE)
+        val state = read(preferences.getString("state", null))
+        if (state.optInt("schema", 1) != 1) return@synchronized null
+        val next = transform(state) ?: return@synchronized null
+        if (!preferences.edit().putString("state", next.toString()).commit()) return@synchronized null
+        next
+    }
+
     /** The stored state as it is, for a background run that has no widget list to filter by. */
     fun raw(context: Context): String? = synchronized(lock) {
         context.getSharedPreferences("widgets-state", Context.MODE_PRIVATE).getString("state", null)

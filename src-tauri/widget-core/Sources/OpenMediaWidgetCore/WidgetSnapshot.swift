@@ -14,7 +14,7 @@ public struct WidgetSnapshot: Codable, Sendable {
     public let schema: Int
     public let generatedAt: Int64
     public let `default`: Choice?
-    public let widgets: [Widget]
+    public internal(set) var widgets: [Widget]
 
     public func selection(_ choice: Choice?) -> Widget? {
         guard let choice = choice ?? `default` else { return nil }
@@ -52,19 +52,21 @@ public struct Widget: Codable, Identifiable, Sendable {
     public struct Tile: Codable, Sendable {
         public let id: String?
         public let label: String
-        public let value: String
+        public internal(set) var value: String
         public let unit: String?
         public let delta: Delta?
         public let goal: Int64?
+        /// A counter's step: what one tap adds.
+        public let step: Int64?
     }
 
     public struct Row: Codable, Sendable {
         public let id: String?
         public let title: String
         public let subtitle: String?
-        public let value: String?
+        public internal(set) var value: String?
         public let delta: Delta?
-        public let checked: Bool?
+        public internal(set) var checked: Bool?
         public let openTarget: String?
     }
 
@@ -78,12 +80,16 @@ public struct Widget: Codable, Identifiable, Sendable {
     public let nextRunAt: Int64?
     public let headline: Headline?
     public let spark: [Double]?
-    public let tiles: [Tile]?
-    public let rows: [Row]?
+    public internal(set) var tiles: [Tile]?
+    public internal(set) var rows: [Row]?
     public let gauge: Gauge?
     /// `status`: the tone of the headline value.
     public let tone: String?
     public let theme: Theme?
+    /// Local counters and checklists: buttons on the widget (false is display-only).
+    public let interactive: Bool?
+    /// Local counters and checklists: `never`, `day` or `week`.
+    public let resetEvery: String?
     public let target: String?
     public let showDays: Bool?
     public let showTime: Bool?
