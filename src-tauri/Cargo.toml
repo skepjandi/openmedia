@@ -80,6 +80,9 @@ self-update = ["dep:tauri-plugin-updater"]
 # Every other target needs a real OS store, because `keyring` silently falls back to an in-memory
 # mock without one. Linux talks to the Secret Service (GNOME Keyring, KWallet) through zbus, which
 # is pure Rust: no libdbus to bundle in the AppImage. `async-io` keeps zbus off Tauri's tokio runtime.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
 keyring = { version = "3", default-features = false, features = ["apple-native"] }
 [target.'cfg(target_os = "windows")'.dependencies]

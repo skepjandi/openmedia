@@ -1533,6 +1533,12 @@ export const fr: Messages = {
     "Les widgets s’affichent ici lorsqu’un collecteur propose une vue pour l’écran d’accueil.",
   "collectors.widgets.explainer":
     "Les widgets utilisent les dernières données enregistrées pendant l’exécution d’OpenMedia. Pour chaque widget de l’écran d’accueil, vous pouvez choisir le widget de collecteur à afficher.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Suivre les prix de cette boutique",
   "collectors.assistant.exampleJobs": "Surveiller les nouvelles offres sur un site",
   "collectors.assistant.exampleApi": "Créer un graphique à partir d’une API publique",

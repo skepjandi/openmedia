@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): Android background refresh with WorkManager
+
+**Area:** `feat(collectors)`
+
+**Change:** On Android, an opt-in switch (Widgets screen, off by default) keeps collector data and home-screen widgets fresh with the app closed. One unique periodic WorkManager job runs at the shortest interval of the enabled, background-eligible collectors (never below 15 minutes; cancelled when none), needs a connection and a battery that is not low, calls `background::run_due` over JNI, and redraws widgets only when the snapshot changed. Each collector can be kept out. Also repairs the Android build on `main`: `WidgetSnapshotArgs` and `PinWidgetArgs` had been deleted by #644 and `createViews` lost the app widget id in #649. Not verified on a device: Doze/standby behaviour, OEM battery managers, real cadence, battery use. (#624)
+
 ### refactor(collectors): a runner that needs no window
 
 **Area:** `refactor(collectors)`

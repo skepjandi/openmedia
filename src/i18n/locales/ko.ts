@@ -1480,6 +1480,12 @@ export const ko: Messages = {
   "collectors.widgets.noWidgets": "수집기가 홈 화면 보기를 제공하면 여기에 위젯이 표시됩니다.",
   "collectors.widgets.explainer":
     "위젯은 OpenMedia가 실행되는 동안 저장된 최신 데이터를 사용합니다. 홈 화면 위젯마다 표시할 수집기 위젯을 선택할 수 있습니다.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "이 쇼핑몰의 가격 추적",
   "collectors.assistant.exampleJobs": "채용 게시판의 새 공고 확인",
   "collectors.assistant.exampleApi": "공개 API 차트 만들기",

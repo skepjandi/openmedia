@@ -110,6 +110,12 @@ impl<T: Runtime> sinks::Transport for T {
     }
 }
 
+/// Whether background refresh is on at all: off until the user opts in.
+const BACKGROUND_META: &str = "background_refresh";
+const BACKGROUND_OFF_PREFIX: &str = "background_off:";
+/// The OS cannot run periodic work more often than this (Android's WorkManager floor).
+pub const BACKGROUND_MIN_PERIOD_MINUTES: u32 = 15;
+
 /// What a background pass did.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct BackgroundRun {
@@ -814,6 +820,9 @@ impl Collectors {
             let Some(entry) = self.entry(&id)?.filter(|entry| entry.available(pro)) else {
                 continue;
             };
+            if self.background_off(&id)? {
+                continue;
+            }
             if entry.collector.has_render() {
                 outcome.skipped.push(id);
                 continue;
@@ -830,6 +839,52 @@ impl Collectors {
             outcome.ran.push(id);
         }
         Ok(outcome)
+    }
+
+    /// Whether the user switched background refresh on. Off until they do.
+    pub fn background_enabled(&self) -> Result<bool> {
+        Ok(self.store().meta(BACKGROUND_META)?.as_deref() == Some("1"))
+    }
+
+    pub fn set_background_enabled(&self, enabled: bool) -> Result<()> {
+        self.store()
+            .set_meta(BACKGROUND_META, enabled.then_some("1"))
+    }
+
+    /// Whether the user kept this collector out of background refresh.
+    pub fn background_off(&self, id: &str) -> Result<bool> {
+        Ok(self
+            .store()
+            .meta(&format!("{BACKGROUND_OFF_PREFIX}{id}"))?
+            .is_some())
+    }
+
+    pub fn set_background_off(&self, id: &str, off: bool) -> Result<()> {
+        self.store()
+            .set_meta(&format!("{BACKGROUND_OFF_PREFIX}{id}"), off.then_some("1"))
+    }
+
+    /// How often the OS should wake a background refresh: the shortest interval among the enabled
+    /// collectors it can run (no rendered steps, not opted out), never below the OS floor. `None`
+    /// when background refresh is off or nothing qualifies, which cancels the OS schedule.
+    pub fn background_period(&self, pro: bool) -> Result<Option<u32>> {
+        if !self.background_enabled()? {
+            return Ok(None);
+        }
+        let store = self.store();
+        let mut shortest: Option<u32> = None;
+        for entry in self.catalog()? {
+            if !entry.available(pro) || entry.collector.has_render() {
+                continue;
+            }
+            let state = store.state(&entry.collector.id)?;
+            if !state.enabled || state.paused || self.background_off(&entry.collector.id)? {
+                continue;
+            }
+            let interval = effective_interval(&entry.collector, &state);
+            shortest = Some(shortest.map_or(interval, |current| current.min(interval)));
+        }
+        Ok(shortest.map(|minutes| minutes.max(BACKGROUND_MIN_PERIOD_MINUTES)))
     }
 
     /// Delivers queued rows to every sink that is due; one that fails backs off.

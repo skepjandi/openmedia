@@ -171,8 +171,79 @@ pub async fn run_due(app: &AppHandle) -> Result<Vec<String>> {
     Ok(ran)
 }
 
+/// Tells the OS how often to wake a background refresh, or to stop: only Android has a scheduler
+/// wired so far. The data folder goes with it because the worker may run where Tauri never started.
+#[cfg(target_os = "android")]
+pub fn sync_background_schedule(app: &AppHandle) {
+    use tauri_plugin_siteview::SiteviewExt;
+
+    let pro = is_pro(&app.state::<Entitlement>());
+    let period = app
+        .state::<Collectors>()
+        .background_period(pro)
+        .ok()
+        .flatten();
+    if let Ok(dir) = app.path().app_data_dir() {
+        let _ = app
+            .siteview()
+            .schedule_background_refresh(period, dir.to_string_lossy().into_owned());
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn sync_background_schedule(_app: &AppHandle) {}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundSettings {
+    /// Whether this platform can refresh with the app closed.
+    supported: bool,
+    enabled: bool,
+    /// Collectors the user kept out of background refresh.
+    off: Vec<String>,
+}
+
+#[tauri::command]
+pub fn collectors_background_get(collectors: State<'_, Collectors>) -> Result<BackgroundSettings> {
+    let off = collectors
+        .catalog()?
+        .into_iter()
+        .map(|entry| entry.collector.id)
+        .filter(|id| collectors.background_off(id).unwrap_or(false))
+        .collect();
+    Ok(BackgroundSettings {
+        supported: cfg!(target_os = "android"),
+        enabled: collectors.background_enabled()?,
+        off,
+    })
+}
+
+#[tauri::command]
+pub fn collectors_background_set_enabled(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    enabled: bool,
+) -> Result<()> {
+    collectors.set_background_enabled(enabled)?;
+    sync_background_schedule(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn collector_set_background(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    id: String,
+    enabled: bool,
+) -> Result<()> {
+    collectors.set_background_off(&id, !enabled)?;
+    sync_background_schedule(&app);
+    Ok(())
+}
+
 /// Starts the timer: a tick a minute while the app is open.
 pub fn start(app: &AppHandle) {
+    sync_background_schedule(app);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(60));
@@ -248,6 +319,7 @@ pub async fn collector_set_enabled(
     collectors.set_enabled(&id, enabled, is_pro(&entitlement), now())?;
     announce(&app, std::slice::from_ref(&id));
     refresh_widgets(&app);
+    sync_background_schedule(&app);
     if enabled {
         let app = app.clone();
         tauri::async_runtime::spawn(async move {
@@ -267,6 +339,7 @@ pub fn collector_set_interval(
 ) -> Result<()> {
     collectors.set_interval(&id, minutes, is_pro(&entitlement), now())?;
     announce(&app, std::slice::from_ref(&id));
+    sync_background_schedule(&app);
     Ok(())
 }
 

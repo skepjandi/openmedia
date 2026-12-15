@@ -73,8 +73,11 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.util.concurrent.Executors
 
+private data class WidgetSnapshotArgs(val json: String)
+private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
 private data class WidgetStateGetArgs(val widgetIds: List<String>)
-private data class WidgetStateApplyArgs(
+private data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
+internal data class WidgetStateApplyArgs(
     val widgetId: String,
     val widgetIds: List<String>,
     val operation: String,
@@ -83,8 +86,13 @@ private data class WidgetStateApplyArgs(
     val periodKey: String?,
 )
 
-private object WidgetStateStore {
+internal object WidgetStateStore {
     private val lock = Any()
+
+    /** The stored state as it is, for a background run that has no widget list to filter by. */
+    fun raw(context: Context): String? = synchronized(lock) {
+        context.getSharedPreferences("widgets-state", Context.MODE_PRIVATE).getString("state", null)
+    }
 
     fun get(context: Context, widgetIds: List<String>): String = synchronized(lock) {
         val preferences = context.getSharedPreferences("widgets-state", Context.MODE_PRIVATE)
@@ -1003,6 +1011,15 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             CollectorWidgetProvider.refresh(activity)
         }.onSuccess { invoke.resolve() }
             .onFailure { invoke.reject(it.message ?: "widget snapshot write failed") }
+    }
+
+    @Command
+    fun scheduleBackgroundRefresh(invoke: Invoke) {
+        runCatching {
+            val args = invoke.parseArgs(BackgroundRefreshArgs::class.java)
+            BackgroundRefresh.apply(activity.applicationContext, args.minutes, args.dataDir)
+        }.onSuccess { invoke.resolve() }
+            .onFailure { invoke.reject(it.message ?: "could not schedule the background refresh") }
     }
 
     @Command

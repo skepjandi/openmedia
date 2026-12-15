@@ -1528,6 +1528,12 @@ export const el: Messages = {
     "Τα γραφικά στοιχεία εμφανίζονται εδώ όταν ένας συλλέκτης προσφέρει προβολή στην αρχική οθόνη.",
   "collectors.widgets.explainer":
     "Τα γραφικά στοιχεία χρησιμοποιούν τα πιο πρόσφατα δεδομένα που αποθηκεύτηκαν όσο εκτελούνταν το OpenMedia. Σε κάθε γραφικό στοιχείο αρχικής οθόνης μπορείτε να επιλέξετε ποιο γραφικό στοιχείο συλλέκτη θα εμφανίζεται.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Παρακολουθήστε τιμές σε αυτό το κατάστημα",
   "collectors.assistant.exampleJobs": "Παρακολουθήστε νέες θέσεις σε έναν πίνακα αγγελιών",
   "collectors.assistant.exampleApi": "Δημιουργήστε γράφημα από ένα δημόσιο API",

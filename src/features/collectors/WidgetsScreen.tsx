@@ -7,6 +7,7 @@ import { Group, quietButton } from "../settings/ui";
 import { collectors } from "./ipc";
 import { widgetDescriptionKey, widgetStatusKey, widgetTemplateKey } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
+import { BackgroundRefreshSection } from "./BackgroundRefreshSection";
 import { LocalWidgetsSection } from "./LocalWidgetsSection";
 import { WidgetPreview } from "./ui/WidgetPreview";
 import type { LocalWidget, WidgetDefinition, WidgetEntry, WidgetSnapshot } from "./types";
@@ -98,6 +99,7 @@ export function WidgetsScreen() {
             ))}
           </div>
         )}
+        <BackgroundRefreshSection />
         <LocalWidgetsSection widgets={localWidgets} refresh={refresh} />
         {[...groups].map(([collectorId, widgets]) => (
           <section key={collectorId} className="space-y-3">

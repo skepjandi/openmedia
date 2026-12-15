@@ -1507,6 +1507,12 @@ export const ms: Messages = {
     "Widget akan muncul di sini apabila pengumpul menyediakan paparan Skrin Utama.",
   "collectors.widgets.explainer":
     "Widget menggunakan data terkini yang disimpan semasa OpenMedia berjalan. Setiap widget Skrin Utama boleh memilih widget pengumpul yang dipaparkan.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Jejak harga di kedai ini",
   "collectors.assistant.exampleJobs": "Pantau pekerjaan baharu di papan",
   "collectors.assistant.exampleApi": "Carta API awam",

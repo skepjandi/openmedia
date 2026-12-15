@@ -343,6 +343,19 @@ impl<R: Runtime> Siteview<R> {
     pub fn write_widget_snapshot(&self, json: String) -> Result<()> {
         self.run("writeWidgetSnapshot", serde_json::json!({ "json": json }))
     }
+    /// Schedules the periodic background collector refresh every `minutes`, or cancels it when
+    /// `None`. `data_dir` is the app data folder the worker opens (it may run without Tauri).
+    pub fn schedule_background_refresh(
+        &self,
+        minutes: Option<u32>,
+        data_dir: String,
+    ) -> Result<()> {
+        self.run(
+            "scheduleBackgroundRefresh",
+            serde_json::json!({ "minutes": minutes, "dataDir": data_dir }),
+        )
+    }
+
     pub fn widget_state_get(&self, widget_ids: Vec<String>) -> Result<String> {
         #[derive(serde::Deserialize)]
         struct Response {

@@ -8,23 +8,28 @@
 //! to be open. `docs/wiki/collectors.md` has the rules.
 
 use std::path::Path;
+
+use serde::Serialize;
 use std::time::Duration;
 
 use crate::collectors::background::BackgroundRuntime;
 use crate::collectors::local_widgets::WidgetsState;
-use crate::collectors::{Collectors, now};
+use crate::collectors::{BackgroundRun, Collectors, now};
 use crate::entitlement::last_known_pro;
 use crate::error::{Error, Result};
 use crate::profiles::Profiles;
 
 /// What a background pass did, for the native side.
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Summary {
     pub ran: Vec<String>,
     /// Due collectors that refresh only while the app is open.
     pub skipped: Vec<String>,
     /// The JSON the home-screen widgets read, rewritten from what is stored now.
     pub snapshot: String,
+    /// Whether the user switched background refresh on; off means nothing ran.
+    pub enabled: bool,
 }
 
 /// Runs the due collectors of the active profile that need no hidden page view, for at most
@@ -44,15 +49,81 @@ pub async fn run_due(
     let collectors = Collectors::load(profiles.active_collectors_file()?)?;
     let pro = last_known_pro(data_dir);
     let state = WidgetsState::parse(widget_state)?;
-    let run = collectors
-        .run_due_background(&BackgroundRuntime, pro, budget)
-        .await?;
+    let enabled = collectors.background_enabled()?;
+    let run = if enabled {
+        collectors
+            .run_due_background(&BackgroundRuntime, pro, budget)
+            .await?
+    } else {
+        BackgroundRun::default()
+    };
     let snapshot = collectors.widget_snapshot_with_state(pro, now(), &state)?;
     Ok(Summary {
+        enabled,
         ran: run.ran,
         skipped: run.skipped,
         snapshot: serde_json::to_string(&snapshot)?,
     })
+}
+
+/// The reply the native worker reads: the summary, or the reason nothing could run.
+pub fn reply_json(outcome: &Result<Summary>) -> String {
+    match outcome {
+        Ok(summary) => serde_json::json!({ "ok": true, "summary": summary }),
+        Err(error) => serde_json::json!({ "ok": false, "error": error.to_string() }),
+    }
+    .to_string()
+}
+
+/// The call the Android worker makes: `BackgroundRefresh.nativeRunDue`. The worker may run in a
+/// process where Tauri never started, so everything comes in as plain arguments and the answer
+/// goes back as one JSON string ([`reply_json`]).
+#[cfg(target_os = "android")]
+mod android {
+    use std::path::Path;
+    use std::time::Duration;
+
+    use jni::JNIEnv;
+    use jni::objects::{JClass, JString};
+    use jni::sys::{jint, jstring};
+
+    use super::{reply_json, run_due};
+    use crate::error::{Error, Result};
+
+    fn read(env: &mut JNIEnv, value: &JString) -> Option<String> {
+        if value.is_null() {
+            return None;
+        }
+        env.get_string(value).ok().map(String::from)
+    }
+
+    fn run(data_dir: &str, budget: Duration, state: Option<&str>) -> Result<super::Summary> {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .map_err(Error::Storage)?
+            .block_on(run_due(Path::new(data_dir), budget, state))
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_surf_openmedia_siteview_BackgroundRefresh_nativeRunDue<'local>(
+        mut env: JNIEnv<'local>,
+        _class: JClass<'local>,
+        data_dir: JString<'local>,
+        budget_seconds: jint,
+        widget_state: JString<'local>,
+    ) -> jstring {
+        let outcome = match read(&mut env, &data_dir) {
+            Some(dir) => {
+                let state = read(&mut env, &widget_state);
+                let budget = Duration::from_secs(u64::try_from(budget_seconds).unwrap_or(0));
+                run(&dir, budget, state.as_deref())
+            }
+            None => Err(Error::Collector("no data folder given".into())),
+        };
+        env.new_string(reply_json(&outcome))
+            .map_or(std::ptr::null_mut(), |text| text.into_raw())
+    }
 }
 
 #[cfg(test)]
@@ -100,6 +171,24 @@ mod tests {
         assert_ne!(first_file, work_file);
         assert!(work_file.starts_with(dir.path().join("profile-data")));
         assert_eq!(first_file, dir.path().join("collectors.db"));
+    }
+
+    #[test]
+    fn the_reply_tells_the_worker_what_ran_or_why_nothing_did() {
+        let failed = reply_json(&Err(Error::Collector("nope".into())));
+        let failed: serde_json::Value = serde_json::from_str(&failed).unwrap();
+        assert_eq!(failed["ok"], false);
+        assert_eq!(failed["error"], "nope");
+        let done = reply_json(&Ok(Summary {
+            ran: vec!["a".into()],
+            skipped: vec![],
+            snapshot: "{}".into(),
+            enabled: true,
+        }));
+        let done: serde_json::Value = serde_json::from_str(&done).unwrap();
+        assert_eq!(done["ok"], true);
+        assert_eq!(done["summary"]["ran"][0], "a");
+        assert_eq!(done["summary"]["enabled"], true);
     }
 
     #[test]

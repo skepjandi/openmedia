@@ -1390,6 +1390,12 @@ export const th: Messages = {
   "collectors.widgets.noWidgets": "วิดเจ็ตจะแสดงที่นี่เมื่อตัวรวบรวมข้อมูลมีมุมมองสำหรับหน้าจอโฮม",
   "collectors.widgets.explainer":
     "วิดเจ็ตใช้ข้อมูลล่าสุดที่บันทึกไว้ขณะ OpenMedia ทำงาน วิดเจ็ตบนหน้าจอโฮมแต่ละตัวเลือกได้ว่าจะแสดงวิดเจ็ตของตัวรวบรวมข้อมูลใด",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "ติดตามราคาสินค้าในร้านนี้",
   "collectors.assistant.exampleJobs": "ดูงานใหม่บนบอร์ดนี้",
   "collectors.assistant.exampleApi": "สร้างกราฟจาก API สาธารณะ",

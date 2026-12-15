@@ -1454,6 +1454,12 @@ export const ar: Messages = {
     "ستظهر الأدوات المصغّرة هنا عندما يوفّر جامع البيانات عرضًا للشاشة الرئيسية.",
   "collectors.widgets.explainer":
     "تستخدم الأدوات المصغّرة أحدث البيانات المحفوظة أثناء تشغيل OpenMedia. ويمكن لكل أداة على الشاشة الرئيسية اختيار أداة جامع البيانات التي تعرضها.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "تتبّع الأسعار في هذا المتجر",
   "collectors.assistant.exampleJobs": "تابع الوظائف الجديدة على لوحة",
   "collectors.assistant.exampleApi": "أنشئ مخططًا لواجهة API عامة",

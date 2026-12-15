@@ -1501,6 +1501,12 @@ export const ta: Messages = {
     "சேகரிப்பான் முகப்புத் திரைக் காட்சியை வழங்கினால், அதன் விட்ஜெட்டுகள் இங்கே தோன்றும்.",
   "collectors.widgets.explainer":
     "விட்ஜெட்டுகள், OpenMedia இயங்கும்போது சேமிக்கப்பட்ட சமீபத்திய தரவைப் பயன்படுத்தும். ஒவ்வொரு முகப்புத் திரை விட்ஜெட்டும் எந்தச் சேகரிப்பான் விட்ஜெட்டைக் காட்டும் என்பதைத் தேர்ந்தெடுக்கலாம்.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "இந்தக் கடையின் விலைகளைக் கண்காணி",
   "collectors.assistant.exampleJobs": "இந்த வேலைவாய்ப்புப் பலகையில் புதிய வேலைகளைக் கவனி",
   "collectors.assistant.exampleApi": "பொது API-ஐ வரைபடமாக்கு",

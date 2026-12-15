@@ -8,6 +8,14 @@ export interface CollectorAlertRule {
 }
 export type Origin = "official" | "community" | "local";
 export type Delta = { text: string; tone: "good" | "bad" | "neutral" };
+export interface BackgroundSettings {
+  /** Whether this platform can refresh collectors with the app closed. */
+  supported: boolean;
+  enabled: boolean;
+  /** Collectors the user kept out of background refresh. */
+  off: string[];
+}
+
 export interface CollectorItem {
   id: string;
   /** On the My collectors page: your own collectors always are. */

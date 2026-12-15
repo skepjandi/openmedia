@@ -1491,6 +1491,12 @@ export const vi: Messages = {
     "Tiện ích sẽ xuất hiện ở đây khi bộ thu thập có giao diện trên Màn hình chính.",
   "collectors.widgets.explainer":
     "Tiện ích dùng dữ liệu mới nhất được lưu khi OpenMedia đang chạy. Mỗi tiện ích trên Màn hình chính có thể chọn tiện ích của bộ thu thập nào sẽ hiển thị.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Theo dõi giá tại cửa hàng này",
   "collectors.assistant.exampleJobs": "Theo dõi việc làm mới trên bảng tin",
   "collectors.assistant.exampleApi": "Tạo biểu đồ từ API công khai",

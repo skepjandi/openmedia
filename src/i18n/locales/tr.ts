@@ -1505,6 +1505,12 @@ export const tr: Messages = {
     "Bir toplayıcı Ana Ekran görünümü sunduğunda araç takımları burada görünür.",
   "collectors.widgets.explainer":
     "Araç takımları, OpenMedia çalışırken kaydedilen en güncel verileri kullanır. Her Ana Ekran araç takımı, hangi toplayıcı araç takımını göstereceğini seçebilir.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Bu mağazadaki fiyatları takip et",
   "collectors.assistant.exampleJobs": "İş panosundaki yeni ilanları izle",
   "collectors.assistant.exampleApi": "Herkese açık bir API’yi grafiğe dök",
