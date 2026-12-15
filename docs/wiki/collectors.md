@@ -40,6 +40,8 @@ location, magnitude, event time and depth and links to USGS's event page. Its sa
 synthetic, not a captured event. The source was selected for public science and safety utility,
 documented availability, and a no-account/no-cookie feed.
 
+The collector (version 1.1.0) offers four widgets: `latest` (a `list` of newly reported events of the past 7 days; the first run is a baseline, so it fills from the second run on), `strength` (a `status` of the month's largest magnitude: Moderate below 6, Strong from 6, Major from 7, Great from 8), `trend` (a `spark` of the largest magnitude over 30 days) and `summary` (a `metrics` grid). `collectors::tests::usgs` renders them from two runs of the fixture.
+
 RSS/Atom is not added to schema 2. Feed formats have extension points and namespace/XHTML behavior
 that would expand the parser grammar; secure XML additionally needs explicit entity/DTD policy,
 depth and byte/item caps, feed-specific link resolution and matching Rust/Worker validators. The
