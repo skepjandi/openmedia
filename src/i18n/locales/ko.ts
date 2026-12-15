@@ -635,6 +635,22 @@ export const ko: Messages = {
   "incognito.locked": "잠김. 탭하여 Face ID, Touch ID 또는 암호로 잠금 해제하세요.",
 
   "recipes.title": "레시피",
+  "focusModes.title": "집중 모드",
+  "focusModes.note":
+    "레시피 옵션을 이름이 있는 세트로 저장하고 미리 본 뒤 적용하세요. 모드는 이 프로필에 속하며 사용 한도는 기기 전체에서 공유됩니다.",
+  "focusModes.select": "집중 모드",
+  "focusModes.newMode": "새 집중 모드",
+  "focusModes.name": "모드 이름",
+  "focusModes.namePlaceholder": "예: 읽기",
+  "focusModes.include": "현재 옵션 포함",
+  "focusModes.empty": "저장할 수 있는 레시피 옵션이 없습니다.",
+  "focusModes.apply": "모드 적용",
+  "focusModes.defaults": "레시피 기본값 복원",
+  "focusModes.preview": "변경 사항 미리 보기",
+  "focusModes.noChanges": "적용할 변경 사항이 없습니다.",
+  "focusModes.unavailable": "사용할 수 없음: {recipe} / {option}",
+  "focusModes.lockNote": "적용할 때 설정 잠금이 보호된 옵션을 확인합니다.",
+  "focusModes.applied": "{applied}개 적용, {skipped}개 적용할 수 없음.",
   "recipes.note":
     "인기 사이트를 위해 만들어 둔 레시피입니다. 설치 안내와 페이지를 막는 팝업은 기본적으로 숨겨집니다. Reels와 Shorts, 추천 콘텐츠는 숨기기 전까지 표시됩니다. 레시피에 별을 붙이면 해당 사이트가 즐겨찾기에 추가됩니다.",
   "recipes.annoyances": "방해 요소 · 기본으로 숨김",

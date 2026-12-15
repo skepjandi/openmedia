@@ -635,6 +635,22 @@ export const ro: Messages = {
     "Aceste comutatoare se aplică doar cât timp incognito este activ. Pornesc de la valorile implicite ale fiecărei rețete și nu schimbă niciodată rețetele obișnuite.",
   "incognito.locked": "Blocat. Atinge pentru a debloca cu Face ID, Touch ID sau codul.",
   "recipes.title": "Rețete",
+  "focusModes.title": "Moduri de concentrare",
+  "focusModes.note":
+    "Salvează, previzualizează și aplică seturi denumite de opțiuni ale rețetelor. Modurile aparțin acestui profil; limitele de utilizare rămân comune dispozitivului.",
+  "focusModes.select": "Mod de concentrare",
+  "focusModes.newMode": "Mod nou de concentrare",
+  "focusModes.name": "Numele modului",
+  "focusModes.namePlaceholder": "De exemplu: lectură",
+  "focusModes.include": "Include aceste opțiuni actuale",
+  "focusModes.empty": "Nu există opțiuni de rețetă disponibile pentru salvare.",
+  "focusModes.apply": "Aplică modul",
+  "focusModes.defaults": "Restabilește valorile implicite",
+  "focusModes.preview": "Previzualizarea modificărilor",
+  "focusModes.noChanges": "Nu există modificări de aplicat.",
+  "focusModes.unavailable": "Indisponibil: {recipe} / {option}",
+  "focusModes.lockNote": "Blocarea setărilor verifică opțiunile protejate la aplicare.",
+  "focusModes.applied": "{applied} aplicate; {skipped} nu au putut fi aplicate.",
   "recipes.note":
     "Rețete gata făcute pentru site-uri populare. Mesajele de instalare și ferestrele pop-up care blochează pagina sunt ascunse implicit; Reels, Shorts și sugestiile sunt afișate până când le ascunzi. Marchează o rețetă cu stea pentru a adăuga site-ul ei la favorite.",
   "recipes.empty":

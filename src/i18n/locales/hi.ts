@@ -606,6 +606,22 @@ export const hi: Messages = {
   "incognito.locked": "लॉक है। Face ID, Touch ID या पासकोड से खोलने के लिए टैप करें।",
 
   "recipes.title": "रेसिपी",
+  "focusModes.title": "फ़ोकस मोड",
+  "focusModes.note":
+    "रेसिपी विकल्पों के नामित सेट सहेजें, उनका पूर्वावलोकन करें और लागू करें। मोड इस प्रोफ़ाइल के हैं; उपयोग सीमाएँ डिवाइस पर साझा रहती हैं।",
+  "focusModes.select": "फ़ोकस मोड",
+  "focusModes.newMode": "नया फ़ोकस मोड",
+  "focusModes.name": "मोड का नाम",
+  "focusModes.namePlaceholder": "उदाहरण: पढ़ना",
+  "focusModes.include": "ये मौजूदा विकल्प शामिल करें",
+  "focusModes.empty": "सहेजने के लिए कोई रेसिपी विकल्प उपलब्ध नहीं हैं।",
+  "focusModes.apply": "मोड लागू करें",
+  "focusModes.defaults": "रेसिपी के डिफ़ॉल्ट बहाल करें",
+  "focusModes.preview": "बदलावों का पूर्वावलोकन",
+  "focusModes.noChanges": "लागू करने के लिए कोई बदलाव नहीं है।",
+  "focusModes.unavailable": "उपलब्ध नहीं: {recipe} / {option}",
+  "focusModes.lockNote": "लागू करते समय सेटिंग लॉक सुरक्षित विकल्पों की जाँच करता है।",
+  "focusModes.applied": "{applied} लागू हुए; {skipped} लागू नहीं हो सके।",
   "recipes.note":
     "लोकप्रिय साइटों के लिए रेसिपी। ऐप इंस्टॉल करने के निर्देश और पृष्ठ को रोकने वाले पॉप-अप डिफ़ॉल्ट रूप से छिपे रहते हैं; Reels, Shorts और सुझाव तब तक दिखते रहते हैं जब तक आप उन्हें नहीं छिपाते। किसी साइट को पसंदीदा में जोड़ने के लिए रेसिपी को तारांकित करें।",
   "recipes.annoyances": "आवर्ती परेशानियाँ · डिफ़ॉल्ट रूप से छिपी",

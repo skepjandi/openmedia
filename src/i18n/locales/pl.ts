@@ -648,6 +648,22 @@ export const pl: Messages = {
   "incognito.locked": "Zablokowane. Dotknij, aby odblokować przez Face ID, Touch ID lub kod.",
 
   "recipes.title": "Przepisy",
+  "focusModes.title": "Tryby skupienia",
+  "focusModes.note":
+    "Zapisuj, sprawdzaj podgląd i stosuj nazwane zestawy opcji przepisów. Tryby należą do tego profilu; limity użycia pozostają wspólne dla urządzenia.",
+  "focusModes.select": "Tryb skupienia",
+  "focusModes.newMode": "Nowy tryb skupienia",
+  "focusModes.name": "Nazwa trybu",
+  "focusModes.namePlaceholder": "Na przykład: czytanie",
+  "focusModes.include": "Uwzględnij te bieżące opcje",
+  "focusModes.empty": "Brak dostępnych opcji przepisów do zapisania.",
+  "focusModes.apply": "Zastosuj tryb",
+  "focusModes.defaults": "Przywróć domyślne opcje przepisów",
+  "focusModes.preview": "Podgląd zmian",
+  "focusModes.noChanges": "Nie ma zmian do zastosowania.",
+  "focusModes.unavailable": "Niedostępne: {recipe} / {option}",
+  "focusModes.lockNote": "Blokada ustawień sprawdza chronione opcje podczas stosowania.",
+  "focusModes.applied": "Zastosowano: {applied}; nie udało się zastosować: {skipped}.",
   "recipes.note":
     "Przepisy dla popularnych witryn. Monity o instalację i wyskakujące okna zasłaniające stronę są domyślnie ukryte; Reels, Shorts i sugestie są widoczne, dopóki ich nie ukryjesz. Oznacz przepis gwiazdką, aby dodać jego witrynę do ulubionych.",
   "recipes.empty":

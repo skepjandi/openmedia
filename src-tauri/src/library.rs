@@ -445,6 +445,14 @@ pub struct SitePermissionGrant {
     pub allowed: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FocusMode {
+    pub id: String,
+    pub name: String,
+    pub options: OptionChoices,
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct LibraryData {
@@ -484,6 +492,10 @@ struct LibraryData {
     /// like every other setting: the biometric check is a screen lock, not encryption.
     #[serde(default)]
     incognito_site_options: OptionChoices,
+    /// Named snapshots of recipe option values, local to this profile.
+    #[serde(default)]
+    focus_modes: Vec<FocusMode>,
+
     /// The quick-access set shown while incognito. Never in `AppState`; the shell asks for it
     /// after a biometric check. `None` until first read or saved: the set then starts as the
     /// default favorites, with no recipe sites, and an emptied set stays empty.
@@ -1192,6 +1204,73 @@ impl Library {
             .or_default()
             .insert(option.to_owned(), value);
         self.save(&data)
+    }
+    pub fn focus_modes(&self) -> Result<Vec<FocusMode>> {
+        Ok(self.lock()?.focus_modes.clone())
+    }
+
+    pub fn save_focus_mode(
+        &self,
+        id: Option<&str>,
+        name: &str,
+        options: OptionChoices,
+    ) -> Result<Vec<FocusMode>> {
+        let name = name.trim();
+        let option_count = options.values().map(BTreeMap::len).sum::<usize>();
+        if name.is_empty()
+            || name.chars().count() > 40
+            || option_count > 1000
+            || options.len() > 1000
+        {
+            return Err(Error::InvalidFocusMode);
+        }
+
+        let mut data = self.lock()?;
+        let at = id
+            .map(|id| {
+                data.focus_modes
+                    .iter()
+                    .position(|mode| mode.id == id)
+                    .ok_or(Error::UnknownFocusMode)
+            })
+            .transpose()?;
+        if data
+            .focus_modes
+            .iter()
+            .enumerate()
+            .any(|(index, mode)| Some(index) != at && mode.name.eq_ignore_ascii_case(name))
+        {
+            return Err(Error::InvalidFocusMode);
+        }
+        let mode = FocusMode {
+            id: at.map_or_else(
+                || Uuid::new_v4().to_string(),
+                |index| data.focus_modes[index].id.clone(),
+            ),
+            name: name.to_owned(),
+            options,
+        };
+        if let Some(index) = at {
+            data.focus_modes[index] = mode;
+        } else {
+            if data.focus_modes.len() >= 20 {
+                return Err(Error::TooManyFocusModes);
+            }
+            data.focus_modes.push(mode);
+        }
+        self.save(&data)?;
+        Ok(data.focus_modes.clone())
+    }
+
+    pub fn remove_focus_mode(&self, id: &str) -> Result<Vec<FocusMode>> {
+        let mut data = self.lock()?;
+        let old_len = data.focus_modes.len();
+        data.focus_modes.retain(|mode| mode.id != id);
+        if data.focus_modes.len() == old_len {
+            return Err(Error::UnknownFocusMode);
+        }
+        self.save(&data)?;
+        Ok(data.focus_modes.clone())
     }
 
     pub fn bottom_margin(&self) -> Result<u32> {
@@ -2010,6 +2089,7 @@ fn default_data() -> LibraryData {
         ask_before_http: false,
         http_approvals: BTreeMap::new(),
         incognito_site_options: OptionChoices::new(),
+        focus_modes: Vec::new(),
         incognito_favorites: None,
         incognito_folders: Vec::new(),
         site_permissions: BTreeMap::new(),
@@ -3964,5 +4044,49 @@ mod tests {
         );
         let leftovers = fs::read_dir(dir.path()).unwrap().count();
         assert_eq!(leftovers, 1, "no temp file is left behind");
+    }
+    #[test]
+    fn focus_modes_persist_per_profile_and_can_be_edited_or_removed() {
+        let (dir, library) = library();
+        let options = OptionChoices::from([(
+            "recipe".to_owned(),
+            BTreeMap::from([("toggle".to_owned(), OptionValue::Toggle(true))]),
+        )]);
+        let saved = library
+            .save_focus_mode(None, " Reading ", options.clone())
+            .unwrap();
+        let id = saved[0].id.clone();
+        assert_eq!(saved[0].name, "Reading");
+        assert_eq!(reload(&dir).focus_modes().unwrap(), saved);
+
+        let updated = library
+            .save_focus_mode(Some(&id), "Work", OptionChoices::new())
+            .unwrap();
+        assert_eq!(updated[0].id, id);
+        assert_eq!(updated[0].name, "Work");
+        assert!(updated[0].options.is_empty());
+        assert!(matches!(
+            library.save_focus_mode(None, "work", OptionChoices::new()),
+            Err(Error::InvalidFocusMode)
+        ));
+
+        assert!(library.remove_focus_mode(&id).unwrap().is_empty());
+        assert!(reload(&dir).focus_modes().unwrap().is_empty());
+        assert!(matches!(
+            library.remove_focus_mode(&id),
+            Err(Error::UnknownFocusMode)
+        ));
+    }
+
+    #[test]
+    fn older_profile_libraries_load_without_focus_modes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.json");
+        let mut saved = serde_json::to_value(default_data()).unwrap();
+        saved.as_object_mut().unwrap().remove("focusModes");
+        fs::write(&path, serde_json::to_vec(&saved).unwrap()).unwrap();
+
+        let library = Library::load(path).unwrap();
+        assert!(library.focus_modes().unwrap().is_empty());
     }
 }

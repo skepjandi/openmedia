@@ -642,6 +642,22 @@ export const cs: Messages = {
   "incognito.locked": "Zamčeno. Klepnutím odemknete pomocí Face ID, Touch ID nebo kódu.",
 
   "recipes.title": "Recepty",
+  "focusModes.title": "Režimy soustředění",
+  "focusModes.note":
+    "Ukládejte, zobrazujte náhledy a používejte pojmenované sady voleb receptů. Režimy patří k tomuto profilu; limity používání jsou sdílené v zařízení.",
+  "focusModes.select": "Režim soustředění",
+  "focusModes.newMode": "Nový režim soustředění",
+  "focusModes.name": "Název režimu",
+  "focusModes.namePlaceholder": "Například: čtení",
+  "focusModes.include": "Zahrnout tyto aktuální volby",
+  "focusModes.empty": "Nejsou dostupné žádné volby receptů k uložení.",
+  "focusModes.apply": "Použít režim",
+  "focusModes.defaults": "Obnovit výchozí volby receptů",
+  "focusModes.preview": "Náhled změn",
+  "focusModes.noChanges": "Není co změnit.",
+  "focusModes.unavailable": "Nedostupné: {recipe} / {option}",
+  "focusModes.lockNote": "Zámek nastavení při použití ověří chráněné volby.",
+  "focusModes.applied": "Použito: {applied}; nepodařilo se použít: {skipped}.",
   "recipes.note":
     "Recepty pro oblíbené weby. Výzvy k instalaci a vyskakovací okna, které blokují stránku, jsou ve výchozím stavu skryté; Reels, Shorts a návrhy se zobrazují, dokud je neskryjete. Hvězdičkou u receptu přidáte jeho web do oblíbených.",
   "recipes.empty":

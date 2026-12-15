@@ -621,6 +621,22 @@ export const ar: Messages = {
   "incognito.locked": "مقفل. المس للفتح باستخدام Face ID أو Touch ID أو رمز المرور.",
 
   "recipes.title": "وصفات",
+  "focusModes.title": "أوضاع التركيز",
+  "focusModes.note":
+    "احفظ خيارات الوصفات وعاينها وطبّقها كأوضاع مسماة. الأوضاع خاصة بهذا الملف الشخصي؛ تظل حدود الاستخدام مشتركة على الجهاز.",
+  "focusModes.select": "وضع التركيز",
+  "focusModes.newMode": "وضع تركيز جديد",
+  "focusModes.name": "اسم الوضع",
+  "focusModes.namePlaceholder": "مثال: القراءة",
+  "focusModes.include": "الخيارات الحالية المضمنة",
+  "focusModes.empty": "لا توجد خيارات وصفات متاحة للحفظ.",
+  "focusModes.apply": "تطبيق الوضع",
+  "focusModes.defaults": "استعادة الإعدادات الافتراضية للوصفات",
+  "focusModes.preview": "معاينة التغييرات",
+  "focusModes.noChanges": "لا توجد خيارات للتغيير.",
+  "focusModes.unavailable": "غير متاح: {recipe} / {option}",
+  "focusModes.lockNote": "يتحقق قفل الإعدادات من الخيارات المحمية عند التطبيق.",
+  "focusModes.applied": "طُبّق {applied}؛ تعذّر تطبيق {skipped}.",
   "recipes.note":
     "وصفات للمواقع الشائعة. تُخفى مطالبات التثبيت والنوافذ المنبثقة التي تعترض الصفحة افتراضيًا؛ أما Reels وShorts والاقتراحات فتظهر حتى تخفيها. ضع نجمة على وصفة لإضافة موقعها إلى مفضلتك.",
   "recipes.empty": "ليست لديك وصفات بعد. ستجد وصفات جاهزة للمواقع الشائعة في مكتبة الوصفات.",

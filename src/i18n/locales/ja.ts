@@ -637,6 +637,22 @@ export const ja: Messages = {
   "incognito.locked": "ロック中。タップして Face ID、Touch ID、またはパスコードで解除。",
 
   "recipes.title": "レシピ",
+  "focusModes.title": "集中モード",
+  "focusModes.note":
+    "レシピのオプションを名前付きセットとして保存し、変更を確認して適用できます。モードはこのプロフィール用です。利用制限は端末全体で共有されます。",
+  "focusModes.select": "集中モード",
+  "focusModes.newMode": "新しい集中モード",
+  "focusModes.name": "モード名",
+  "focusModes.namePlaceholder": "例：読書",
+  "focusModes.include": "現在のオプションを含める",
+  "focusModes.empty": "保存できるレシピオプションがありません。",
+  "focusModes.apply": "モードを適用",
+  "focusModes.defaults": "レシピの既定値に戻す",
+  "focusModes.preview": "変更内容の確認",
+  "focusModes.noChanges": "適用する変更はありません。",
+  "focusModes.unavailable": "利用不可：{recipe} / {option}",
+  "focusModes.lockNote": "適用時に設定ロックが保護対象のオプションを確認します。",
+  "focusModes.applied": "{applied} 件を適用、{skipped} 件は適用できませんでした。",
   "recipes.note":
     "よく使うサイトのための、完成済みのレシピです。インストールを促す案内やページを妨げるポップアップは初期設定では非表示です。Reels、ショート、関連コンテンツは、非表示にするまで表示されます。レシピに★を付けると、そのサイトがお気に入りに追加されます。",
   "recipes.annoyances": "邪魔するもの · 既定で非表示",

@@ -48,12 +48,12 @@ use crate::error::{Error, Result};
 use crate::find_in_page;
 use crate::incognito::Incognito;
 use crate::library::{
-    Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput, Folder, Library, Mode,
-    SearchEngine, SitePermissionKind, StartPage, Theme,
+    Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput, FocusMode, Folder,
+    Library, Mode, SearchEngine, SitePermissionKind, StartPage, Theme,
 };
 use crate::reader_mode;
 use crate::recipes::{
-    OptionValue, Recipe, Recipes,
+    OptionChoices, OptionValue, Recipe, Recipes,
     bundled::{self, SearchHit},
 };
 use crate::secrets::SecretStore;
@@ -690,6 +690,37 @@ pub fn get_sites(
         &library.site_bottom_margins()?,
         &favorites,
     ))
+}
+#[tauri::command]
+pub fn get_focus_modes(library: State<'_, Library>) -> Result<Vec<FocusMode>> {
+    library.focus_modes()
+}
+
+#[tauri::command]
+pub fn save_focus_mode(
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    id: Option<String>,
+    name: String,
+    options: OptionChoices,
+) -> Result<Vec<FocusMode>> {
+    for (recipe_id, values) in &options {
+        let recipe = recipes.get(recipe_id).ok_or(Error::UnknownOption)?;
+        for (option_id, value) in values {
+            if !recipe
+                .option(option_id)
+                .is_some_and(|option| option.accepts(value))
+            {
+                return Err(Error::UnknownOption);
+            }
+        }
+    }
+    library.save_focus_mode(id.as_deref(), &name, options)
+}
+
+#[tauri::command]
+pub fn remove_focus_mode(library: State<'_, Library>, id: String) -> Result<Vec<FocusMode>> {
+    library.remove_focus_mode(&id)
 }
 
 /// Saves one site setting (a switch's boolean or a choice id) in the normal or the incognito set.

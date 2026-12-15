@@ -647,6 +647,23 @@ export const nl: Messages = {
   "incognito.locked": "Vergrendeld. Tik om te ontgrendelen met Face ID, Touch ID of je code.",
 
   "recipes.title": "Recepten",
+  "focusModes.title": "Focusmodi",
+  "focusModes.note":
+    "Bewaar, bekijk en pas benoemde sets receptopties toe. Modi horen bij dit profiel; gebruikslimieten blijven apparaatbreed.",
+  "focusModes.select": "Focusmodus",
+  "focusModes.newMode": "Nieuwe focusmodus",
+  "focusModes.name": "Modusnaam",
+  "focusModes.namePlaceholder": "Bijvoorbeeld: Lezen",
+  "focusModes.include": "Deze huidige opties opnemen",
+  "focusModes.empty": "Geen receptopties beschikbaar om op te slaan.",
+  "focusModes.apply": "Modus toepassen",
+  "focusModes.defaults": "Standaardopties herstellen",
+  "focusModes.preview": "Wijzigingen bekijken",
+  "focusModes.noChanges": "Er zijn geen wijzigingen om toe te passen.",
+  "focusModes.unavailable": "Niet beschikbaar: {recipe} / {option}",
+  "focusModes.lockNote":
+    "De instellingenvergrendeling controleert beschermde opties bij toepassing.",
+  "focusModes.applied": "{applied} toegepast; {skipped} konden niet worden toegepast.",
   "recipes.note":
     "Recepten voor populaire sites. Installatiemeldingen en pop-ups die de pagina blokkeren, zijn standaard verborgen; Reels, Shorts en suggesties worden getoond tot je ze verbergt. Markeer een recept met een ster om de site aan je favorieten toe te voegen.",
   "recipes.annoyances": "Hinderlijke dingen · standaard verborgen",

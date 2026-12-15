@@ -638,6 +638,22 @@ export const de: Messages = {
   "incognito.locked": "Gesperrt. Tippe zum Entsperren mit Face ID, Touch ID oder deinem Code.",
 
   "recipes.title": "Rezepte",
+  "focusModes.title": "Fokusmodi",
+  "focusModes.note":
+    "Rezeptoptionen als benannte Modi speichern, vorab ansehen und anwenden. Modi gelten für dieses Profil; Nutzungsgrenzen bleiben geräteweit.",
+  "focusModes.select": "Fokusmodus",
+  "focusModes.newMode": "Neuer Fokusmodus",
+  "focusModes.name": "Modusname",
+  "focusModes.namePlaceholder": "Zum Beispiel: Lesen",
+  "focusModes.include": "Diese aktuellen Optionen einschließen",
+  "focusModes.empty": "Keine Rezeptoptionen zum Speichern verfügbar.",
+  "focusModes.apply": "Modus anwenden",
+  "focusModes.defaults": "Rezeptstandards wiederherstellen",
+  "focusModes.preview": "Änderungen ansehen",
+  "focusModes.noChanges": "Es gibt keine Änderungen.",
+  "focusModes.unavailable": "Nicht verfügbar: {recipe} / {option}",
+  "focusModes.lockNote": "Die Einstellungssperre prüft geschützte Optionen beim Anwenden.",
+  "focusModes.applied": "{applied} angewendet; {skipped} nicht anwendbar.",
   "recipes.note":
     "Fertige Rezepte für beliebte Websites. Installationshinweise und Pop-ups, die die Seite blockieren, werden standardmäßig ausgeblendet; Reels, Shorts und Vorschläge werden angezeigt, bis du sie ausblendest. Markiere ein Rezept mit einem Stern, um die Website deinen Favoriten hinzuzufügen.",
   "recipes.empty":

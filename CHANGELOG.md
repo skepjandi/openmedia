@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `feat(ai)`
 
 **Change:** Add an off-by-default compact snapshot choice that preserves the redacted semantic fields and existing preview/Send flow. Validation-only retries omit repeated page context; labelled offline fixtures record size measurements. (#580)
+### feat(settings): add named focus modes
+
+**Area:** `feat(settings)`
+
+**Change:** Save profile-scoped snapshots of selected recipe options, preview changes, apply or edit a mode, and restore current recipe defaults. Missing options are shown rather than guessed; every write uses the existing settings-lock check. Device-wide usage policies remain separate. (#587)
 
 **PR:** pending
 

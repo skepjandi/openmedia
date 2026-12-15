@@ -656,6 +656,23 @@ export const fr: Messages = {
     "Verrouillé. Touchez pour déverrouiller avec Face ID, Touch ID ou votre code.",
 
   "recipes.title": "Recettes",
+  "focusModes.title": "Modes de concentration",
+  "focusModes.note":
+    "Enregistrez, prévisualisez et appliquez des ensembles nommés d’options de recettes. Les modes appartiennent à ce profil ; les limites d’usage restent communes à l’appareil.",
+  "focusModes.select": "Mode de concentration",
+  "focusModes.newMode": "Nouveau mode de concentration",
+  "focusModes.name": "Nom du mode",
+  "focusModes.namePlaceholder": "Par exemple : lecture",
+  "focusModes.include": "Inclure ces options actuelles",
+  "focusModes.empty": "Aucune option de recette à enregistrer.",
+  "focusModes.apply": "Appliquer le mode",
+  "focusModes.defaults": "Rétablir les options par défaut",
+  "focusModes.preview": "Aperçu des changements",
+  "focusModes.noChanges": "Aucun changement à appliquer.",
+  "focusModes.unavailable": "Indisponible : {recipe} / {option}",
+  "focusModes.lockNote":
+    "Le verrouillage des réglages vérifie les options protégées lors de l’application.",
+  "focusModes.applied": "{applied} appliquées ; {skipped} impossibles à appliquer.",
   "recipes.note":
     "Des recettes prêtes à l’emploi pour les sites populaires. Les invites d’installation et les fenêtres contextuelles qui bloquent la page sont masquées par défaut ; Reels, Shorts et les suggestions restent visibles jusqu’à ce que vous les masquiez. Mettez une recette en favori pour ajouter son site à vos favoris.",
   "recipes.empty":

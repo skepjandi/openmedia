@@ -618,6 +618,22 @@ export const bn: Messages = {
   "incognito.locked": "লক করা আছে। Face ID, Touch ID বা পাসকোড দিয়ে খুলতে ট্যাপ করুন।",
 
   "recipes.title": "রেসিপি",
+  "focusModes.title": "ফোকাস মোড",
+  "focusModes.note":
+    "নামযুক্ত মোডে রেসিপির বিকল্প সংরক্ষণ, পূর্বরূপ দেখা ও প্রয়োগ করুন। মোড এই প্রোফাইলের; ব্যবহারসীমা ডিভাইসজুড়ে ভাগ করা থাকে।",
+  "focusModes.select": "ফোকাস মোড",
+  "focusModes.newMode": "নতুন ফোকাস মোড",
+  "focusModes.name": "মোডের নাম",
+  "focusModes.namePlaceholder": "যেমন: পড়া",
+  "focusModes.include": "এই বর্তমান বিকল্পগুলো অন্তর্ভুক্ত করুন",
+  "focusModes.empty": "সংরক্ষণের জন্য কোনো রেসিপি বিকল্প নেই।",
+  "focusModes.apply": "মোড প্রয়োগ করুন",
+  "focusModes.defaults": "রেসিপির ডিফল্টে ফিরুন",
+  "focusModes.preview": "পরিবর্তনের পূর্বরূপ",
+  "focusModes.noChanges": "প্রয়োগ করার মতো কোনো পরিবর্তন নেই।",
+  "focusModes.unavailable": "অনুপলভ্য: {recipe} / {option}",
+  "focusModes.lockNote": "প্রয়োগের সময় সেটিংস লক সুরক্ষিত বিকল্পগুলো যাচাই করবে।",
+  "focusModes.applied": "{applied} প্রয়োগ হয়েছে; {skipped} প্রয়োগ করা যায়নি।",
   "recipes.note":
     "জনপ্রিয় সাইটের জন্য রেসিপি। ইনস্টল করার প্রম্পট ও পেজে বাধা দেওয়া পপ-আপ শুরুতেই লুকানো থাকে; রিলস, শর্টস ও সুপারিশ দেখানো হয় যতক্ষণ না সেগুলো লুকান। কোনো রেসিপিতে তারকা চিহ্ন দিলে তার সাইট পছন্দের তালিকায় যোগ হবে।",
   "recipes.empty":

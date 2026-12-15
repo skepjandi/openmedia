@@ -644,6 +644,22 @@ export const sv: Messages = {
   "incognito.locked": "Låst. Tryck för att låsa upp med Face ID, Touch ID eller din kod.",
 
   "recipes.title": "Recept",
+  "focusModes.title": "Fokuslägen",
+  "focusModes.note":
+    "Spara, förhandsgranska och använd namngivna uppsättningar av receptalternativ. Lägen gäller den här profilen; användningsgränser delas fortfarande på enheten.",
+  "focusModes.select": "Fokusläge",
+  "focusModes.newMode": "Nytt fokusläge",
+  "focusModes.name": "Lägesnamn",
+  "focusModes.namePlaceholder": "Till exempel: Läsning",
+  "focusModes.include": "Ta med dessa aktuella alternativ",
+  "focusModes.empty": "Inga receptalternativ är tillgängliga att spara.",
+  "focusModes.apply": "Använd läge",
+  "focusModes.defaults": "Återställ receptens standardvärden",
+  "focusModes.preview": "Förhandsgranska ändringar",
+  "focusModes.noChanges": "Det finns inga ändringar att använda.",
+  "focusModes.unavailable": "Inte tillgängligt: {recipe} / {option}",
+  "focusModes.lockNote": "Inställningslåset kontrollerar skyddade alternativ när läget används.",
+  "focusModes.applied": "{applied} användes; {skipped} kunde inte användas.",
   "recipes.note":
     "Recept för populära webbplatser. Installationsuppmaningar och popup-fönster som blockerar sidan döljs som standard; Reels, Shorts och förslag visas tills du döljer dem. Stjärnmärk ett recept för att lägga till dess webbplats bland dina favoriter.",
   "recipes.empty":

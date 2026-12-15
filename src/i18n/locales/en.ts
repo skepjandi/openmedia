@@ -661,6 +661,22 @@ export const en = {
   "incognito.locked": "Locked. Tap to unlock with Face ID, Touch ID or your passcode.",
 
   "recipes.title": "Recipes",
+  "focusModes.title": "Focus modes",
+  "focusModes.note":
+    "Save, preview, and apply named recipe option sets. Modes belong to this profile; usage limits remain device-wide.",
+  "focusModes.select": "Focus mode",
+  "focusModes.newMode": "New focus mode",
+  "focusModes.name": "Mode name",
+  "focusModes.namePlaceholder": "For example: Reading",
+  "focusModes.include": "Include these current options",
+  "focusModes.empty": "No recipe options are available to save.",
+  "focusModes.apply": "Apply mode",
+  "focusModes.defaults": "Restore recipe defaults",
+  "focusModes.preview": "Preview changes",
+  "focusModes.noChanges": "There are no changes to apply.",
+  "focusModes.unavailable": "Unavailable: {recipe} / {option}",
+  "focusModes.lockNote": "The settings lock checks protected options when applying.",
+  "focusModes.applied": "{applied} applied; {skipped} could not be applied.",
   "recipes.note":
     "Ready-made recipes for popular sites. Install prompts and pop-ups that block the page are hidden by default; Reels, Shorts and suggestions are shown until you hide them. Star a recipe to add its site to your favorites.",
   "recipes.empty":
