@@ -6,9 +6,9 @@ use tauri::{
 };
 
 use crate::events::{
-    BRIDGE_EVENT, CLOSED_EVENT, DOWNLOAD_REQUESTED_EVENT, ERROR_EVENT, HTTP_REQUEST_EVENT,
-    MEMORY_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT,
-    SITE_PERMISSION_EVENT, STATE_EVENT,
+    BACKGROUND_REFRESH_EVENT, BRIDGE_EVENT, CLOSED_EVENT, DOWNLOAD_REQUESTED_EVENT, ERROR_EVENT,
+    HTTP_REQUEST_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
+    SESSION_ERROR_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -36,6 +36,15 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
     #[cfg(target_os = "android")]
     android_secrets::install(handle.clone());
 
+    let refresh_app = app.clone();
+    let refresh_events = Channel::new(move |body| {
+        if let InvokeResponseBody::Json(json) = body
+            && let Ok(request) = serde_json::from_str::<BackgroundRefreshRequest>(&json)
+        {
+            let _ = refresh_app.emit(BACKGROUND_REFRESH_EVENT, request.budget_seconds);
+        }
+        Ok(())
+    });
     let app = app.clone();
     let sessions = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
     let event_sessions = std::sync::Arc::clone(&sessions);
@@ -48,6 +57,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
     Ok(Siteview {
         handle,
         events,
+        refresh_events,
         sessions,
     })
 }
@@ -143,7 +153,15 @@ fn dispatch_event<R: Runtime>(
 pub struct Siteview<R: Runtime> {
     handle: PluginHandle<R>,
     events: Channel<serde_json::Value>,
+    /// Where the native side reports that the OS granted a background refresh.
+    refresh_events: Channel<serde_json::Value>,
     sessions: std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, SessionInfo>>>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct BackgroundRefreshRequest {
+    budget_seconds: u32,
 }
 
 #[derive(serde::Serialize)]
@@ -352,8 +370,31 @@ impl<R: Runtime> Siteview<R> {
     ) -> Result<()> {
         self.run(
             "scheduleBackgroundRefresh",
-            serde_json::json!({ "minutes": minutes, "dataDir": data_dir }),
+            serde_json::json!({
+                "minutes": minutes,
+                "dataDir": data_dir,
+                "onRefresh": self.refresh_events,
+            }),
         )
+    }
+
+    /// Tells the OS the background refresh it granted is over (iOS: `setTaskCompleted`).
+    pub fn finish_background_refresh(&self, success: bool) -> Result<()> {
+        self.run(
+            "finishBackgroundRefresh",
+            serde_json::json!({ "success": success }),
+        )
+    }
+
+    /// Whether the user has switched background refresh off for the app in the system settings.
+    #[cfg(target_os = "ios")]
+    pub fn background_refresh_blocked(&self) -> Result<bool> {
+        #[derive(serde::Deserialize)]
+        struct Response {
+            blocked: bool,
+        }
+        self.run::<Response>("backgroundRefreshStatus", serde_json::json!({}))
+            .map(|response| response.blocked)
     }
 
     pub fn widget_state_get(&self, widget_ids: Vec<String>) -> Result<String> {

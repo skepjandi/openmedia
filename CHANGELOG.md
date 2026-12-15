@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): iOS background refresh with BGAppRefreshTask (best effort)
+
+**Area:** `feat(collectors)`
+
+**Change:** The same opt-in switch now covers iOS. The app registers a `BGAppRefreshTask` handler at launch, asks for the next refresh no sooner than the shortest eligible collector interval (never under 15 minutes), and when iOS grants a slice runs the due collectors that need no hidden page view for about 20 seconds in the live shell, rewrites the widget snapshot, reloads the widgets and always completes the task (also from the expiration handler). iOS decides whether and when this runs; the UI says so, and says when Background App Refresh is off for the app. Widget "updated" text now counts by itself between timeline reloads. Adds `UIBackgroundModes: fetch` and the permitted task identifier. No push service. Not verified on a device: real cadence, widget reload budget, Low Power Mode, force-quit apps. (#625)
+
 ### feat(collectors): Android background refresh with WorkManager
 
 **Area:** `feat(collectors)`

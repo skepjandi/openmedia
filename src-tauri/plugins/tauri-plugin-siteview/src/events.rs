@@ -10,6 +10,9 @@ pub const SESSION_ERROR_EVENT: &str = "siteview:session-error";
 pub const BRIDGE_EVENT: &str = "siteview:bridge";
 #[cfg(mobile)]
 pub const CLOSED_EVENT: &str = "siteview:closed";
+/// The OS gave the app a short slice of time to refresh collectors; the payload is the seconds.
+#[cfg(mobile)]
+pub const BACKGROUND_REFRESH_EVENT: &str = "siteview:background-refresh";
 #[cfg(mobile)]
 pub const MEMORY_EVENT: &str = "siteview:memory";
 pub const POPUP_BLOCKED_EVENT: &str = "siteview:popup-blocked";

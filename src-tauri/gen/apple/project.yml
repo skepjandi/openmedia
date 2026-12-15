@@ -55,6 +55,8 @@ targets:
         NSMicrophoneUsageDescription: OpenMedia lets you choose whether a website can use your microphone.
         NSLocationWhenInUseUsageDescription: OpenMedia lets you choose whether a website can use your location while open.
         UIRequiredDeviceCapabilities: [arm64, metal]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [surf.openmedia.collector-refresh]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

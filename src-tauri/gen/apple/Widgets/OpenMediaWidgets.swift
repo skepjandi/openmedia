@@ -178,8 +178,8 @@ private struct WidgetView: View {
                 .foregroundStyle(palette.secondary)
                 .lineLimit(1)
             Spacer(minLength: 4)
-            if let age = age(widget.updatedAt) {
-                Text(age)
+            if let updated = updatedDate(widget.updatedAt) {
+                Text(updated, style: .relative)
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(widget.status == "stale" ? palette.warn : palette.secondary)
                     .lineLimit(1)
@@ -236,8 +236,8 @@ private struct WidgetView: View {
                 } else {
                     accessoryValue(widget)
                 }
-                if let age = age(widget.updatedAt) {
-                    Text(age).font(.caption2).lineLimit(1)
+                if let updated = updatedDate(widget.updatedAt) {
+                    Text(updated, style: .relative).font(.caption2).lineLimit(1)
                 }
             } else {
                 Text("Open OpenMedia to choose a widget.").font(.caption2).lineLimit(2)
@@ -458,15 +458,11 @@ private struct WidgetView: View {
         return "\(value) \(unit)"
     }
 
-    private func age(_ timestamp: Int64?) -> String? {
+    /// A date a `Text(_, style: .relative)` counts from by itself, so "updated 12 minutes ago"
+    /// stays right between timeline reloads, which iOS rations.
+    private func updatedDate(_ timestamp: Int64?) -> Date? {
         guard let timestamp else { return nil }
-        let seconds = max(0, Int(Date().timeIntervalSince1970) - Int(timestamp))
-        return switch seconds {
-        case ..<60: "now"
-        case ..<3600: "\(seconds / 60)m ago"
-        case ..<86400: "\(seconds / 3600)h ago"
-        default: "\(seconds / 86400)d ago"
-        }
+        return Date(timeIntervalSince1970: TimeInterval(timestamp))
     }
 }
 

@@ -1512,6 +1512,10 @@ export const en = {
   "collectors.background.switch": "Keep widgets fresh in the background",
   "collectors.background.description":
     "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.descriptionIos":
+    "iOS decides when this runs and may not run it at all, for example in Low Power Mode or if you force-quit the app. Open the app to refresh immediately. Off by default.",
+  "collectors.background.osBlocked":
+    "Background App Refresh is off for OpenMedia in iOS Settings, so nothing will refresh while the app is closed.",
   "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
   "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Track prices on this shop",

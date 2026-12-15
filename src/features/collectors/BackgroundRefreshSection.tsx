@@ -33,13 +33,16 @@ export function BackgroundRefreshSection() {
     }
   }
   if (!settings?.supported) return null;
+  const ios = document.documentElement.dataset.platform === "ios";
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">{t("collectors.background.title")}</h2>
       <Group>
         <Switch
           label={t("collectors.background.switch")}
-          description={t("collectors.background.description")}
+          description={t(
+            ios ? "collectors.background.descriptionIos" : "collectors.background.description",
+          )}
           checked={settings.enabled}
           onChange={(enabled) => void change(() => collectors.setBackground(enabled))}
         />
@@ -57,6 +60,11 @@ export function BackgroundRefreshSection() {
             />
           ))}
       </Group>
+      {settings.enabled && settings.osBlocked && (
+        <p role="status" className="text-sm text-warn">
+          {t("collectors.background.osBlocked")}
+        </p>
+      )}
       {settings.enabled && items.length === 0 && (
         <p className="text-sm text-paper/60">{t("collectors.background.none")}</p>
       )}
