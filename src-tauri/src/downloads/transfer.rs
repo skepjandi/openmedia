@@ -30,6 +30,7 @@ use super::naming::{NameContext, expand_folder, expand_mask, sanitize_component,
 /// A file smaller than twice this is not worth a second connection.
 const MIN_SEGMENT: u64 = 1 << 20;
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
+const HEADER_TIMEOUT: Duration = Duration::from_secs(30);
 const TICK: Duration = Duration::from_millis(300);
 const SAVE_EVERY_TICKS: u32 = 7;
 const MAX_RETRIES: u32 = 3;
@@ -190,9 +191,9 @@ async fn send(
             request = request.header(header::IF_RANGE, validator);
         }
     }
-    let response = request
-        .send()
+    let response = timeout(HEADER_TIMEOUT, request.send())
         .await
+        .map_err(|_| NETWORK_FAILURE.to_owned())?
         .map_err(|_| NETWORK_FAILURE.to_owned())?;
     let status = response.status();
     if status.is_success() {
@@ -221,22 +222,67 @@ fn content_range_total(value: &str) -> Option<u64> {
     value.rsplit_once('/')?.1.trim().parse().ok()
 }
 
-/// The file name a `Content-Disposition` header asks for.
+/// The first and last byte of `Content-Range: bytes 0-9/100`.
+fn content_range_span(value: &str) -> Option<(u64, u64)> {
+    let span = value.trim().strip_prefix("bytes ")?.split_once('/')?.0;
+    let (first, last) = span.split_once('-')?;
+    Some((first.trim().parse().ok()?, last.trim().parse().ok()?))
+}
+
+/// Whether a `Content-Range` covers exactly the bytes a segment asked for, from `pos` up to `end`.
+fn serves_range(content_range: Option<&str>, pos: u64, end: u64) -> bool {
+    content_range
+        .and_then(content_range_span)
+        .is_some_and(|(first, last)| first == pos && (end == u64::MAX || last == end - 1))
+}
+
+/// The file name a `Content-Disposition` header asks for; `filename*` wins over `filename`.
 fn disposition_name(value: &str) -> Option<String> {
     let mut plain = None;
-    for part in value.split(';').skip(1) {
-        let (key, raw) = part.split_once('=')?;
+    let mut extended = None;
+    for part in header_params(value).into_iter().skip(1) {
+        let Some((key, raw)) = part.split_once('=') else {
+            continue;
+        };
         let raw = raw.trim();
         match key.trim().to_ascii_lowercase().as_str() {
-            "filename*" => {
-                let encoded = raw.splitn(3, '\'').nth(2)?;
-                return Some(percent_decode_str(encoded).decode_utf8_lossy().into_owned());
-            }
+            "filename*" => extended = decode_extended(raw).or(extended),
             "filename" => plain = Some(raw.trim_matches('"').to_owned()),
             _ => {}
         }
     }
-    plain
+    extended.or(plain)
+}
+
+/// Splits header parameters on every `;` outside double quotes.
+fn header_params(value: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut start = 0;
+    let mut quoted = false;
+    for (index, c) in value.char_indices() {
+        match c {
+            '"' => quoted = !quoted,
+            ';' if !quoted => {
+                parts.push(&value[start..index]);
+                start = index + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(&value[start..]);
+    parts
+}
+
+/// Decodes an RFC 5987 value such as `UTF-8''caf%C3%A9.txt`.
+fn decode_extended(raw: &str) -> Option<String> {
+    let (charset, rest) = raw.split_once('\'')?;
+    let (_language, encoded) = rest.split_once('\'')?;
+    let bytes: Vec<u8> = percent_decode_str(encoded).collect();
+    match charset.to_ascii_lowercase().as_str() {
+        "" | "utf-8" => Some(String::from_utf8_lossy(&bytes).into_owned()),
+        "iso-8859-1" => Some(bytes.into_iter().map(char::from).collect()),
+        _ => None,
+    }
 }
 
 fn final_file_name(headers: &HeaderMap, provisional: &str) -> String {
@@ -284,6 +330,12 @@ async fn begin(inner: &Arc<Inner>, id: Uuid, job: &Job) -> Result<Started, Outco
     .map_err(Outcome::Failed)?;
     let headers = response.headers().clone();
     let partial = response.status() == StatusCode::PARTIAL_CONTENT;
+    let served_from = header_text(&headers, header::CONTENT_RANGE)
+        .and_then(|v| content_range_span(&v))
+        .map(|(start, _)| start);
+    if partial && served_from.is_some_and(|start| start != 0) {
+        return Err(Outcome::Failed(CHANGED.to_owned()));
+    }
     let (total, resumable) = if partial {
         let total =
             header_text(&headers, header::CONTENT_RANGE).and_then(|v| content_range_total(&v));
@@ -588,27 +640,40 @@ async fn segment(
         let mut response = match first.take() {
             Some(response) => response,
             None if unbounded && pos > 0 => return Err(NETWORK_FAILURE.to_owned()),
-            None => match send(
-                &shared.client,
-                &shared.url,
-                shared.referer.as_deref(),
-                Some(range_header(pos, end)),
-                shared.validator.as_deref().filter(|_| pos > 0),
-            )
-            .await
-            {
-                Ok(response) if response.status() == StatusCode::PARTIAL_CONTENT => response,
-                Ok(_) => return Err(CHANGED.to_owned()),
-                Err(message) if message == NETWORK_FAILURE => {
-                    failures += 1;
-                    if failures > MAX_RETRIES || unbounded {
-                        return Err(message);
+            None => {
+                let sent = tokio::select! {
+                    stop = stopped(&mut ctl) => return Ok(SegmentEnd::Stopped(stop)),
+                    sent = send(
+                        &shared.client,
+                        &shared.url,
+                        shared.referer.as_deref(),
+                        Some(range_header(pos, end)),
+                        shared.validator.as_deref().filter(|_| pos > 0),
+                    ) => sent,
+                };
+                match sent {
+                    Ok(response)
+                        if response.status() == StatusCode::PARTIAL_CONTENT
+                            && serves_range(
+                                header_text(response.headers(), header::CONTENT_RANGE).as_deref(),
+                                pos,
+                                end,
+                            ) =>
+                    {
+                        response
                     }
-                    sleep(Duration::from_millis(400 * u64::from(failures))).await;
-                    continue;
+                    Ok(_) => return Err(CHANGED.to_owned()),
+                    Err(message) if message == NETWORK_FAILURE => {
+                        failures += 1;
+                        if failures > MAX_RETRIES || unbounded {
+                            return Err(message);
+                        }
+                        sleep(Duration::from_millis(400 * u64::from(failures))).await;
+                        continue;
+                    }
+                    Err(message) => return Err(message),
                 }
-                Err(message) => return Err(message),
-            },
+            }
         };
         let mut file = tokio::fs::OpenOptions::new()
             .write(true)
@@ -680,6 +745,26 @@ mod tests {
     }
 
     #[test]
+    fn disposition_parameters_are_read_leniently() {
+        assert_eq!(
+            disposition_name("attachment; flag; filename=\"a;b.txt\""),
+            Some("a;b.txt".to_owned())
+        );
+        assert_eq!(
+            disposition_name("attachment; filename=\"plain.txt\"; filename*=UTF-8''caf%C3%A9.txt"),
+            Some("café.txt".to_owned())
+        );
+        assert_eq!(
+            disposition_name("attachment; filename*=ISO-8859-1''caf%E9.txt"),
+            Some("café.txt".to_owned())
+        );
+        assert_eq!(
+            disposition_name("attachment; filename*=KOI8-R''x.txt; filename=\"fallback.txt\""),
+            Some("fallback.txt".to_owned())
+        );
+    }
+
+    #[test]
     fn a_name_without_an_extension_gets_one_from_the_content_type() {
         let mut headers = HeaderMap::new();
         headers.insert(header::CONTENT_TYPE, "image/png".parse().unwrap());
@@ -706,5 +791,16 @@ mod tests {
                 pos: 0
             }]
         );
+    }
+
+    #[test]
+    fn content_range_must_start_and_end_where_the_segment_asked() {
+        assert_eq!(content_range_span("bytes 10-19/100"), Some((10, 19)));
+        assert_eq!(content_range_span("bytes */100"), None);
+        assert!(serves_range(Some("bytes 10-19/100"), 10, 20));
+        assert!(!serves_range(Some("bytes 0-9/100"), 10, 20));
+        assert!(!serves_range(Some("bytes 10-18/100"), 10, 20));
+        assert!(!serves_range(None, 10, 20));
+        assert!(serves_range(Some("bytes 10-99/100"), 10, u64::MAX));
     }
 }

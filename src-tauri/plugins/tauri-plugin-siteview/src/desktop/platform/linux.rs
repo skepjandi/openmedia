@@ -412,7 +412,7 @@ pub fn place<R: Runtime>(shell: &Webview<R>, page: &Webview<R>, bounds: Rect) ->
 /// system without PolicyKit is an error, so the check fails closed. Waits for the person, so it
 /// must not run on the main thread.
 pub fn authenticate<R: Runtime>(_app: &AppHandle<R>, _reason: &str) -> Result<bool> {
-    match Command::new("pkexec").arg("true").status() {
+    match Command::new("/usr/bin/pkexec").arg("true").status() {
         Ok(status) => Ok(status.success()),
         Err(_) => Err(Error::OwnerCheckUnavailable),
     }

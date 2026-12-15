@@ -11,7 +11,7 @@ use url::Url;
 use super::kind::Kind;
 use crate::error::{Error, Result};
 
-const MAX_COMPONENT_CHARS: usize = 120;
+const MAX_COMPONENT_BYTES: usize = 200;
 const MAX_MASK_CHARS: usize = 200;
 const FALLBACK_NAME: &str = "download";
 const RESERVED: &[&str] = &[
@@ -77,8 +77,8 @@ pub fn sanitize_component(text: &str) -> String {
         cleaned.push(if refused { '_' } else { c });
     }
     let trimmed = cleaned.trim_matches(|c: char| c.is_whitespace() || c == '.');
-    let mut name: String = trimmed.chars().take(MAX_COMPONENT_CHARS).collect();
-    name = name
+    let name = fit_bytes(trimmed);
+    let name = name
         .trim_end_matches(|c: char| c.is_whitespace() || c == '.')
         .to_owned();
     let stem = name
@@ -94,6 +94,26 @@ pub fn sanitize_component(text: &str) -> String {
         };
     }
     name
+}
+
+/// Cuts `name` to `MAX_COMPONENT_BYTES` on a character boundary, keeping a short extension.
+fn fit_bytes(name: &str) -> String {
+    if name.len() <= MAX_COMPONENT_BYTES {
+        return name.to_owned();
+    }
+    let (stem, extension) = split_extension(name);
+    let (budget, suffix) = match extension {
+        Some(extension) => (
+            MAX_COMPONENT_BYTES - extension.len() - 1,
+            &name[stem.len()..],
+        ),
+        None => (MAX_COMPONENT_BYTES, ""),
+    };
+    let mut end = budget.min(stem.len());
+    while !stem.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}{suffix}", &stem[..end])
 }
 
 /// Splits `path` at `/` and cleans each piece; empty pieces vanish.
@@ -291,6 +311,16 @@ mod tests {
         assert_eq!(sanitize_component("a\u{202e}b:c*"), "a_b_c_");
         assert_eq!(sanitize_component("NUL.txt"), "_NUL.txt");
         assert_eq!(sanitize_component(" ... "), "");
+    }
+
+    #[test]
+    fn long_names_fit_a_byte_limit_and_keep_a_short_extension() {
+        let cjk = sanitize_component(&format!("{}.pdf", "漢".repeat(100)));
+        assert!(cjk.len() <= 200);
+        assert!(cjk.starts_with('漢') && cjk.ends_with(".pdf"));
+        let ascii = sanitize_component(&format!("{}.mp4", "a".repeat(300)));
+        assert_eq!(ascii.len(), 200);
+        assert!(ascii.ends_with(".mp4"));
     }
 
     #[test]
