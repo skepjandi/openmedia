@@ -30,6 +30,7 @@ use super::naming::{NameContext, expand_folder, expand_mask, sanitize_component,
 /// A file smaller than twice this is not worth a second connection.
 const MIN_SEGMENT: u64 = 1 << 20;
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
+const HEADER_TIMEOUT: Duration = Duration::from_secs(30);
 const TICK: Duration = Duration::from_millis(300);
 const SAVE_EVERY_TICKS: u32 = 7;
 const MAX_RETRIES: u32 = 3;
@@ -190,9 +191,9 @@ async fn send(
             request = request.header(header::IF_RANGE, validator);
         }
     }
-    let response = request
-        .send()
+    let response = timeout(HEADER_TIMEOUT, request.send())
         .await
+        .map_err(|_| NETWORK_FAILURE.to_owned())?
         .map_err(|_| NETWORK_FAILURE.to_owned())?;
     let status = response.status();
     if status.is_success() {
@@ -219,6 +220,20 @@ fn header_text(headers: &HeaderMap, name: header::HeaderName) -> Option<String> 
 /// The size after the slash of `Content-Range: bytes 0-9/100`.
 fn content_range_total(value: &str) -> Option<u64> {
     value.rsplit_once('/')?.1.trim().parse().ok()
+}
+
+/// The first and last byte of `Content-Range: bytes 0-9/100`.
+fn content_range_span(value: &str) -> Option<(u64, u64)> {
+    let span = value.trim().strip_prefix("bytes ")?.split_once('/')?.0;
+    let (first, last) = span.split_once('-')?;
+    Some((first.trim().parse().ok()?, last.trim().parse().ok()?))
+}
+
+/// Whether a `Content-Range` covers exactly the bytes a segment asked for, from `pos` up to `end`.
+fn serves_range(content_range: Option<&str>, pos: u64, end: u64) -> bool {
+    content_range
+        .and_then(content_range_span)
+        .is_some_and(|(first, last)| first == pos && (end == u64::MAX || last == end - 1))
 }
 
 /// The file name a `Content-Disposition` header asks for.
@@ -284,6 +299,12 @@ async fn begin(inner: &Arc<Inner>, id: Uuid, job: &Job) -> Result<Started, Outco
     .map_err(Outcome::Failed)?;
     let headers = response.headers().clone();
     let partial = response.status() == StatusCode::PARTIAL_CONTENT;
+    let served_from = header_text(&headers, header::CONTENT_RANGE)
+        .and_then(|v| content_range_span(&v))
+        .map(|(start, _)| start);
+    if partial && served_from.is_some_and(|start| start != 0) {
+        return Err(Outcome::Failed(CHANGED.to_owned()));
+    }
     let (total, resumable) = if partial {
         let total =
             header_text(&headers, header::CONTENT_RANGE).and_then(|v| content_range_total(&v));
@@ -588,27 +609,40 @@ async fn segment(
         let mut response = match first.take() {
             Some(response) => response,
             None if unbounded && pos > 0 => return Err(NETWORK_FAILURE.to_owned()),
-            None => match send(
-                &shared.client,
-                &shared.url,
-                shared.referer.as_deref(),
-                Some(range_header(pos, end)),
-                shared.validator.as_deref().filter(|_| pos > 0),
-            )
-            .await
-            {
-                Ok(response) if response.status() == StatusCode::PARTIAL_CONTENT => response,
-                Ok(_) => return Err(CHANGED.to_owned()),
-                Err(message) if message == NETWORK_FAILURE => {
-                    failures += 1;
-                    if failures > MAX_RETRIES || unbounded {
-                        return Err(message);
+            None => {
+                let sent = tokio::select! {
+                    stop = stopped(&mut ctl) => return Ok(SegmentEnd::Stopped(stop)),
+                    sent = send(
+                        &shared.client,
+                        &shared.url,
+                        shared.referer.as_deref(),
+                        Some(range_header(pos, end)),
+                        shared.validator.as_deref().filter(|_| pos > 0),
+                    ) => sent,
+                };
+                match sent {
+                    Ok(response)
+                        if response.status() == StatusCode::PARTIAL_CONTENT
+                            && serves_range(
+                                header_text(response.headers(), header::CONTENT_RANGE).as_deref(),
+                                pos,
+                                end,
+                            ) =>
+                    {
+                        response
                     }
-                    sleep(Duration::from_millis(400 * u64::from(failures))).await;
-                    continue;
+                    Ok(_) => return Err(CHANGED.to_owned()),
+                    Err(message) if message == NETWORK_FAILURE => {
+                        failures += 1;
+                        if failures > MAX_RETRIES || unbounded {
+                            return Err(message);
+                        }
+                        sleep(Duration::from_millis(400 * u64::from(failures))).await;
+                        continue;
+                    }
+                    Err(message) => return Err(message),
                 }
-                Err(message) => return Err(message),
-            },
+            }
         };
         let mut file = tokio::fs::OpenOptions::new()
             .write(true)
@@ -706,5 +740,16 @@ mod tests {
                 pos: 0
             }]
         );
+    }
+
+    #[test]
+    fn content_range_must_start_and_end_where_the_segment_asked() {
+        assert_eq!(content_range_span("bytes 10-19/100"), Some((10, 19)));
+        assert_eq!(content_range_span("bytes */100"), None);
+        assert!(serves_range(Some("bytes 10-19/100"), 10, 20));
+        assert!(!serves_range(Some("bytes 0-9/100"), 10, 20));
+        assert!(!serves_range(Some("bytes 10-18/100"), 10, 20));
+        assert!(!serves_range(None, 10, 20));
+        assert!(serves_range(Some("bytes 10-99/100"), 10, u64::MAX));
     }
 }
