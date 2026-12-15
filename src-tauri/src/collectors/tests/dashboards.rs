@@ -5,11 +5,13 @@ use serde_json::{Value as Json, json};
 use super::json_with;
 use crate::collectors::dashboard::{Cell, Ctx, PanelResult, TableCtx, item_detail, page, panel};
 use crate::collectors::fmt::Tone;
+use crate::collectors::local_widgets::{LocalWidget, LocalWidgetState, WidgetsState};
 use crate::collectors::read::Rec;
 use crate::collectors::schema::{Collector, Sort, SortDir};
 use crate::collectors::store::{RunInput, RunStatus, Store};
 use crate::collectors::value::Value;
 use crate::collectors::widgets::{self, Snapshot, Status};
+
 use crate::collectors::{Entry, Origin};
 
 const DAY: i64 = 86_400;
@@ -659,6 +661,33 @@ fn widget_status_says_why_there_is_nothing_to_show() {
     assert_eq!(status(&empty, now), Status::Empty);
 }
 
+#[test]
+fn refreshing_widget_snapshot_preserves_native_owned_state() {
+    let (store, _, now) = seeded();
+    let widget = LocalWidget::parse(
+        r#"{"kind":"counter","schema":1,"id":"score","name":"Score","counters":[{"id":"wins","label":"Wins","step":2}],"resetEvery":"never"}"#,
+    )
+    .unwrap();
+    let state = WidgetsState {
+        schema: 1,
+        widgets: BTreeMap::from([(
+            "score".into(),
+            LocalWidgetState {
+                counters: BTreeMap::from([("wins".into(), 12)]),
+                ..Default::default()
+            },
+        )]),
+    };
+    let original = state.clone();
+    let local_widgets = [widget];
+
+    for _ in 0..2 {
+        let snapshot =
+            widgets::snapshot_with_local(&store, &[], &local_widgets, &state, now).unwrap();
+        assert_eq!(snapshot.widgets[0].tiles.as_ref().unwrap()[0].value, "12");
+        assert_eq!(state, original);
+    }
+}
 #[test]
 fn a_chosen_default_that_no_longer_exists_gives_way_to_the_fallback() {
     let (store, _, _) = seeded();
