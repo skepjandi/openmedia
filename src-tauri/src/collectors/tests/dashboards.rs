@@ -610,6 +610,57 @@ fn widgets_are_precomputed_and_formatted_for_the_phone() {
 }
 
 #[test]
+fn local_counters_and_checklists_carry_what_a_home_screen_tap_needs() {
+    use crate::collectors::local_widgets::{LocalWidget, WidgetsState};
+    let (store, _, _) = seeded();
+    let counter = LocalWidget::parse(
+        r#"{"kind":"counter","schema":1,"id":"steps","name":"Steps","resetEvery":"day",
+            "counters":[{"id":"a","label":"A","step":5,"goal":null}]}"#,
+    )
+    .unwrap();
+    let list = LocalWidget::parse(
+        r#"{"kind":"checklist","schema":1,"id":"todo","name":"Todo","interactive":false,
+            "items":[{"id":"x","label":"X"}]}"#,
+    )
+    .unwrap();
+    let countdown = LocalWidget::parse(
+        r#"{"kind":"countdown","schema":1,"id":"trip","name":"Trip","label":"Trip","target":"2027-01-01"}"#,
+    )
+    .unwrap();
+    let snapshot = widgets::snapshot_with_local(
+        &store,
+        &[],
+        &[counter, list, countdown],
+        &WidgetsState::default(),
+        FRESH,
+    )
+    .unwrap();
+    let by_id = |id: &str| {
+        snapshot
+            .widgets
+            .iter()
+            .find(|entry| entry.widget_id == id)
+            .unwrap()
+    };
+    let steps = by_id("steps");
+    assert_eq!(
+        steps.interactive,
+        Some(true),
+        "buttons are on unless the user turned them off"
+    );
+    assert_eq!(steps.reset_every.as_deref(), Some("day"));
+    assert_eq!(steps.tiles.as_ref().unwrap()[0].step, Some(5));
+    let todo = by_id("todo");
+    assert_eq!(todo.interactive, Some(false));
+    assert_eq!(todo.reset_every.as_deref(), Some("never"));
+    assert_eq!(
+        by_id("trip").interactive,
+        None,
+        "a countdown has nothing to tap"
+    );
+}
+
+#[test]
 fn a_widget_carries_its_resolved_theme_with_every_default_filled() {
     use crate::collectors::schema::{Accent, Density, WidgetBackground, WidgetTheme};
     let (store, _, _) = seeded();

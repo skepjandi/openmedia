@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/collector_widget_tile"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/widget_counter_minus" android:layout_width="44dp" android:layout_height="match_parent" android:gravity="center" android:minHeight="44dp" android:text="@string/widget_counter_minus" android:textColor="@color/widget_accent" android:textSize="22sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <TextView android:id="@+id/widget_counter_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="@color/widget_secondary" android:textSize="10sp" />
+            <TextView android:id="@+id/widget_counter_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="@color/widget_primary" android:textSize="18sp" android:textStyle="bold" />
+        </LinearLayout>
+        <TextView android:id="@+id/widget_counter_plus" android:layout_width="44dp" android:layout_height="match_parent" android:gravity="center" android:minHeight="44dp" android:text="@string/widget_counter_plus" android:textColor="@color/widget_accent" android:textSize="22sp" android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

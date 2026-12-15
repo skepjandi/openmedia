@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(widgets): buttons on local counter and checklist widgets
+
+**Area:** `feat(widgets)`
+
+**Change:** Medium and large local counters get `+` and `−` buttons and local checklists tick on tap, from the home screen with the app closed (iOS App Intents in the widget extension, Android broadcast actions). Both apply the same reducer as the app, proved by shared operation vectors that the Rust, Swift and Kotlin versions all pass, and patch the snapshot so the tap shows at once. Each local widget has an interactive switch (default on); small widgets and collector widgets stay display-only. Adds `decrement` to the operation set. Not verified on a device. (#622)
+
 ### feat(widgets): themes, tinted and clear looks, Material You
 
 **Area:** `feat(widgets)`

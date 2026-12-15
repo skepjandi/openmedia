@@ -76,6 +76,9 @@ pub struct WidgetTile {
     pub delta: Option<Change>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub goal: Option<i64>,
+    /// A counter's step, so a tap from the home screen adds what the app would.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub step: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -133,6 +136,13 @@ pub struct WidgetEntry {
     /// `status`: the colour of the headline value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tone: Option<Tone>,
+    /// Local counters and checklists: buttons on the home-screen widget (false is display-only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interactive: Option<bool>,
+    /// Local counters and checklists: `never`, `day` or `week`, so a tap from the home screen
+    /// resets state on the same boundary the app does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reset_every: Option<String>,
     /// The resolved look of a collector widget: every field filled, so a renderer never has to
     /// know the defaults. Absent for local widgets and in snapshots from before themes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -223,6 +233,15 @@ pub fn snapshot_with_local(
     })
 }
 
+fn reset_every_name(reset_every: super::local_widgets::ResetEvery) -> &'static str {
+    use super::local_widgets::ResetEvery;
+    match reset_every {
+        ResetEvery::Never => "never",
+        ResetEvery::Day => "day",
+        ResetEvery::Week => "week",
+    }
+}
+
 fn local_widget_entry(
     widget: &super::local_widgets::LocalWidget,
     all_state: &super::local_widgets::WidgetsState,
@@ -268,6 +287,7 @@ fn local_widget_entry(
                         unit: None,
                         delta: None,
                         goal: counter.goal,
+                        step: Some(counter.step),
                     })
                     .collect(),
             ),
@@ -301,6 +321,22 @@ fn local_widget_entry(
             None,
         ),
     };
+    let (interactive, reset_every) = match widget {
+        LocalWidget::Counter {
+            interactive,
+            reset_every,
+            ..
+        }
+        | LocalWidget::Checklist {
+            interactive,
+            reset_every,
+            ..
+        } => (
+            Some(*interactive),
+            Some(reset_every_name(*reset_every).to_owned()),
+        ),
+        LocalWidget::Countdown { .. } => (None, None),
+    };
     WidgetEntry {
         collector_id: "local".to_owned(),
         collector_name: "Local widgets".to_owned(),
@@ -317,6 +353,8 @@ fn local_widget_entry(
         gauge: None,
         tone: None,
         theme: None,
+        interactive,
+        reset_every,
         target,
         show_days,
         show_time,
@@ -373,6 +411,8 @@ fn entry_for(
         gauge: None,
         tone: None,
         theme: Some(widget.theme.unwrap_or_default()),
+        interactive: None,
+        reset_every: None,
         target: None,
         show_days: None,
         show_time: None,
@@ -478,6 +518,7 @@ fn fill(
                         unit: headline.unit,
                         delta: headline.delta,
                         goal: None,
+                        step: None,
                     });
                 }
             }

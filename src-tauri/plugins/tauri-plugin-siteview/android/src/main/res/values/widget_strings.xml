@@ -19,4 +19,8 @@
     <string name="widget_selected">Selected</string>
     <string name="widget_vs_previous">vs previous run</string>
     <string name="widget_sparkline_description">Recent collector values</string>
+    <string name="widget_counter_minus">−</string>
+    <string name="widget_counter_plus">+</string>
+    <string name="widget_counter_subtract">Subtract</string>
+    <string name="widget_counter_add">Add</string>
 </resources>
