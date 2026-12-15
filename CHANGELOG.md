@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ui): widget values no longer clip descenders
+
+**Area:** `fix(ui)`
+
+**Change:** The big headline value on a widget (for example "30 mpg" or "Sunny") was cut off at the bottom of g, p and y; it now has room for them.
+
 ### fix(ui): text boxes share one look
 
 **Area:** `fix(ui)`
