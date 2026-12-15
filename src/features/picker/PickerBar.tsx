@@ -3,7 +3,6 @@ import { selectPage, useApp } from "../../app/store";
 import { useBackHandler } from "../back/useBackHandler";
 import { useT } from "../../i18n/useT";
 import { elementPicker, type PickUnusable } from "../../shared/ipc";
-import { TintedGlass } from "../../shared/TintedGlass";
 import { usePicker } from "./pickerStore";
 
 /** How often the page is asked what the layer holds. */
@@ -83,10 +82,8 @@ export function PickerBar() {
     <div
       data-hit=""
       role="status"
-      data-glass-host=""
       className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex flex-col gap-2 rounded-2xl px-4 py-3 text-sm text-paper"
     >
-      <TintedGlass />
       {added && <p className="min-w-0 break-words">{t("picker.added", { name: added.label })}</p>}
       {reading?.status === "waiting" && <p className="text-paper/70">{t("picker.hint")}</p>}
       {selected && (

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### revert(ui): back to CSS blur for floating panels and buttons
+
+**Area:** `revert(ui)`
+
+**Change:** The Liquid Glass UI kit (#530) and the page-picture switch (#532) are removed. The floating button, fan, back button, panels, dialogs, switches, sliders and tabs return to the CSS blur look (`.glass`, `.fab-glass`) they had before; the `snapshot_page` command, the `glassPageBackdrop` setting and the `@ui-sdk` dependencies go with them. A `glassPageBackdrop` field left in an existing `library.json` is ignored. The picker bar and the page-download confirmation, written against the kit since, use the same blur panels.
+
 ### feat(assistant): make a widget from a prompt, with live preview
 
 **Area:** `feat(assistant)`
