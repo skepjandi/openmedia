@@ -328,9 +328,7 @@ impl Store {
         let before = self.clone();
         self.previous
             .retain(|kept| !(kept.recipe_id == recipe_id && kept.rule.id() == rule_id));
-        self.records
-            .retain(|record| !(record.recipe_id == recipe_id && record.rule_id == rule_id));
-        if let Err(error) = self.save() {
+        if let Err(error) = self.forget_rule(recipe_id, rule_id) {
             *self = before;
             return Err(error);
         }
