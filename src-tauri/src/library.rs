@@ -675,6 +675,32 @@ impl Library {
         Ok(self.lock()?.profile_id)
     }
 
+    /// Settings and favorites that are safe to move to another device. History, session state,
+    /// permissions, profile identity and recipe toggles are deliberately left behind.
+    pub fn backup_data(&self) -> Result<serde_json::Value> {
+        let data = serde_json::to_value(&*self.lock()?)?;
+        Ok(backup_library_value(data))
+    }
+
+    pub fn validate_backup(value: &serde_json::Value) -> Result<()> {
+        let mut candidate = serde_json::to_value(default_data())?;
+        merge_backup_library(&mut candidate, value)?;
+        let text = serde_json::to_string(&candidate)?;
+        parse(&text)?;
+        Ok(())
+    }
+
+    pub fn restore_backup(&self, value: &serde_json::Value) -> Result<()> {
+        let mut current = self.lock()?;
+        let mut candidate = serde_json::to_value(&*current)?;
+        merge_backup_library(&mut candidate, value)?;
+        let text = serde_json::to_string(&candidate)?;
+        let (parsed, _) = parse(&text)?;
+        self.save(&parsed)?;
+        *current = parsed;
+        Ok(())
+    }
+
     /// The language the user picked; `None` follows the device.
     pub fn locale(&self) -> Result<Option<String>> {
         Ok(self.lock()?.locale.clone())
@@ -1973,6 +1999,52 @@ fn parse(text: &str) -> Result<(LibraryData, bool)> {
     Ok((data, migrated))
 }
 
+const BACKUP_EXCLUDED_LIBRARY_KEYS: &[&str] = &[
+    "profileId",
+    "lastUrl",
+    "lastBack",
+    "history",
+    "icons",
+    "siteOptions",
+    "incognitoSiteOptions",
+    "incognitoFavorites",
+    "incognitoFolders",
+    "sitePermissions",
+    "httpApprovals",
+    "onboarded",
+    "ai",
+];
+
+fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
+    if let Some(fields) = value.as_object_mut() {
+        for key in BACKUP_EXCLUDED_LIBRARY_KEYS {
+            fields.remove(*key);
+        }
+    }
+    value
+}
+
+fn merge_backup_library(target: &mut serde_json::Value, source: &serde_json::Value) -> Result<()> {
+    let target_fields = target
+        .as_object_mut()
+        .ok_or_else(|| Error::Import("library settings are invalid".into()))?;
+    let source_fields = source
+        .as_object()
+        .ok_or_else(|| Error::Import("library settings must be an object".into()))?;
+    for (key, value) in source_fields {
+        if BACKUP_EXCLUDED_LIBRARY_KEYS.contains(&key.as_str()) {
+            return Err(Error::Import(
+                "archive contains profile-specific or protected settings".into(),
+            ));
+        }
+        let target = target_fields
+            .get_mut(key)
+            .ok_or_else(|| Error::Import(format!("unknown library setting: {key}")))?;
+        *target = value.clone();
+    }
+    Ok(())
+}
+
 /// A folder icon saved as an emoji becomes the drawn icon that took its place; any other icon that
 /// is not a name is dropped, so the folder shows what is in it. True when any changed.
 fn migrate_folder_icons(folders: &mut [Folder]) -> bool {
@@ -2242,6 +2314,41 @@ mod tests {
             library.forget_known_sites().unwrap(),
             vec!["example.com", "google.com"]
         );
+    }
+
+    #[test]
+    fn backup_moves_only_portable_library_settings_into_the_selected_profile() {
+        let (source_dir, source) = library();
+        source
+            .set_favorites(vec![input("Example", "https://example.com/")])
+            .unwrap();
+        source.add_history("https://private.example/path").unwrap();
+        let backup = source.backup_data().unwrap();
+        let text = backup.to_string();
+        assert!(text.contains("Example"));
+        assert!(backup.get("ai").is_none());
+        for excluded in [
+            "private.example",
+            "profileId",
+            "siteOptions",
+            "password",
+            "cookies",
+            "usageLock",
+            "purchases",
+        ] {
+            assert!(
+                !text.contains(excluded),
+                "backup unexpectedly contains {excluded}"
+            );
+        }
+
+        let (_target_dir, target) = library();
+        let profile_id = target.profile_id().unwrap();
+        target.restore_backup(&backup).unwrap();
+        assert_eq!(target.profile_id().unwrap(), profile_id);
+        assert_eq!(target.favorites().unwrap()[0].name, "Example");
+        assert!(Library::validate_backup(&serde_json::json!({"siteOptions": {}})).is_err());
+        drop(source_dir);
     }
 
     fn input(name: &str, url: &str) -> FavoriteInput {

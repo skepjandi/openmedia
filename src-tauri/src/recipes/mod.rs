@@ -225,12 +225,57 @@ impl Recipes {
             .insert(recipe.id.clone(), recipe.clone());
         Ok(recipe)
     }
+
+    pub fn save_backup(&self, recipe: &Recipe) -> Result<Recipe> {
+        let parsed = parse_backup(&serde_json::to_string(recipe)?)?;
+        if parsed.id.starts_with(CUSTOM_PREFIX) {
+            self.save_made(&parsed)
+        } else if parsed.id.starts_with(share::MARKET_PREFIX) {
+            self.store_imported(parsed)
+        } else {
+            Err(Error::UnknownSite)
+        }
+    }
+
+    pub fn remove_backup(&self, id: &str) -> Result<()> {
+        let custom = self
+            .custom
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(id);
+        let imported = self
+            .imported
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(id);
+        if !custom && !imported {
+            return Err(Error::UnknownSite);
+        }
+        match fs::remove_file(self.file(id)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+            _ => {}
+        }
+        self.custom
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(id);
+        self.imported
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(id);
+        Ok(())
+    }
 }
 
 /// A recipe as the bundled library and the share check read it: its own claims about origin are
 /// ignored, its id must be a `market.` one, and its scripts must pass the policy.
 pub fn parse_bundled_recipe(bytes: &[u8]) -> Result<Recipe> {
     share::parse_shared(bytes, share::Source::Bundled)
+}
+
+/// Validates a recipe restored from the user's own backup using its normal trust-level rules.
+pub fn parse_backup(text: &str) -> Result<Recipe> {
+    parse_custom(text).or_else(|_| share::parse_shared(text.as_bytes(), share::Source::Stored))
 }
 
 fn parse_custom(text: &str) -> Result<Recipe> {
