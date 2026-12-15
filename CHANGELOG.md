@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `feat(assistant)`
 
 **Change:** *Create a widget with the assistant* on the Widgets screen (Pro; the manual form stays free). Describe a widget in a sentence: the assistant proposes a local countdown, counter or checklist, or a new widget for one of your own collectors, or says what is missing instead of making a placeholder. The proposal is validated in Rust and shown as the widget preview before anything is saved; "make it green" changes it. Only the shape of your collectors goes to your provider, and you can see the exact payload first. Widgets never ask the model on a tap. (#628)
+### test(widgets): refreshing the snapshot never changes widget state
+
+**Area:** `test(widgets)`
+
+**Change:** A regression test proves the snapshot builder only reads widget state, so a refresh cannot overwrite what a tap saved; the state-contract wiki pages move from Partial to Implemented now that the shared operation vectors (Rust, Swift, Kotlin) and the native buttons have landed. (#619)
 
 ### feat(widgets): buttons on local counter and checklist widgets
 
