@@ -21,6 +21,7 @@ import { appError, selectPage, useApp, type SessionAction } from "../../app/stor
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
 import { OpeningCover } from "./OpeningCover";
+import { createHealthScheduler } from "./ruleHealth";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
@@ -210,6 +211,12 @@ export function WebLayer() {
     const watches = new Map<string, Watch>();
     /** The last address each session finished loading, to tell when it left a search for a site. */
     const loadedUrls = new Map<string, string>();
+    const loadingStates = new Map<string, boolean>();
+    const health = createHealthScheduler(
+      library.observeRuleHealth,
+      () => void useApp.getState().loadSites(),
+      (failure) => reportError(String(failure)),
+    );
     /** The pages behind each session's page, seeded from the pages saved before a restart. */
     const trails = new Map<string, readonly string[]>();
     const raiseNotification = (page: SiteViewState) => {
@@ -234,6 +241,10 @@ export function WebLayer() {
     let lastSaved = "";
     const unlisten = [
       siteView.onState((page) => {
+        const wasLoading = loadingStates.get(page.session) ?? true;
+        loadingStates.set(page.session, page.loading);
+        if (page.loading) health.loadStarted(page.session);
+        else if (wasLoading && page.url) health.loadFinished(page.session);
         setSessionState(page);
         raiseNotification(page);
         if (!page.loading && page.url) {
@@ -257,6 +268,8 @@ export function WebLayer() {
       }),
       siteView.onClosed((session) => {
         watches.delete(session);
+        loadingStates.delete(session);
+        health.closed(session);
         loadedUrls.delete(session);
         trails.delete(session);
         forgetSessions([session]);
@@ -312,6 +325,7 @@ export function WebLayer() {
     return () => {
       cancelled = true;
       window.clearInterval(sweep);
+      health.clear();
       void Promise.all(unlisten).then((fns) => fns.forEach((fn) => fn()));
     };
   }, [setSessionState, setSessionFailure, forgetSessions, trimSessions, openSession, reportError]);

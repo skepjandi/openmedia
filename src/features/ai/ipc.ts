@@ -196,6 +196,52 @@ export const assistant = {
   },
 };
 
+/** What `recipes_repair_prepare` returns: the exact text `recipes_repair_send` will send. */
+export interface PreparedRepair {
+  id: string;
+  providerName: string;
+  model: string | null;
+  recipeId: string;
+  recipeName: string;
+  ruleId: string;
+  ruleLabel: string;
+  payload: string;
+  tokenEstimate: number;
+}
+
+export interface DiffLine {
+  kind: "same" | "removed" | "added";
+  text: string;
+}
+
+/** A replacement for one rule, previewed on the page and not saved. */
+export interface RepairProposal {
+  id: string;
+  recipeId: string;
+  recipeName: string;
+  ruleId: string;
+  ruleLabel: string;
+  summary: string;
+  before: string;
+  after: string;
+  beforeMatches: number;
+  afterMatches: number;
+  diff: DiffLine[];
+}
+
+/** Repairing one stale rule: nothing is read before `prepare`, sent before `send`, saved before `accept`. */
+export const ruleRepair = {
+  prepare: (recipeId: string, ruleId: string) =>
+    invoke<PreparedRepair>("recipes_repair_prepare", { recipeId, ruleId }),
+  send: (id: string) => invoke<RepairProposal>("recipes_repair_send", { id }),
+  accept: async (id: string): Promise<void> => {
+    await invoke("recipes_repair_accept", { id });
+  },
+  reject: async (id: string): Promise<void> => {
+    await invoke("recipes_repair_reject", { id });
+  },
+};
+
 /** Saved chats. Rust writes nothing in incognito, so a chat there lives only in the shell. */
 export const chats = {
   list: () => invoke<ChatSession[]>("chat_list"),

@@ -114,6 +114,7 @@ fn parse_value(value: serde_json::Value, source: Source) -> Result<Recipe> {
     }
     let mut recipe: Recipe =
         serde_json::from_value(value).map_err(|e| Error::Recipe(e.to_string()))?;
+    recipe.migrate_schema();
     recipe.origin = Origin::Imported;
     recipe.id = shared_id(source, &recipe.id)?;
     recipe.validate_with(trust_of(source, &recipe))?;
@@ -750,6 +751,7 @@ mod tests {
     fn the_same_script_is_accepted_when_the_assistant_wrote_it() {
         let json = script_recipe(LEAKY);
         let mut recipe: Recipe = serde_json::from_str(&json).unwrap();
+        recipe.migrate_schema();
         recipe.origin = Origin::Ai;
         assert!(recipe.validate().is_ok());
     }

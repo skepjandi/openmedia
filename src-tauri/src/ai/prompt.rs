@@ -475,6 +475,78 @@ pub fn build(input: &PromptInput) -> Prompt {
     }
 }
 
+const REPAIR_RULE: &str = "\
+You repair ONE rule of a recipe that has stopped matching. The user is looking at a page the rule was written for, and the rule's selector no longer matches any element there. Answer with ONE JSON object that follows the schema you were given: { summary, selector }.
+- selector replaces the rule's selector. Nothing else about the rule changes: its label, its switch and what it does to the matched elements stay as they are, so choose the element the rule's label describes, as it looks on this page now.
+- summary is one sentence (at most 200 characters) in plain words saying what the new selector targets and why the old one failed, in the language of the rule's label.
+- Use only elements, attributes and text that appear in the snapshot; never guess one. The new selector must differ from the old one, must match exactly the elements the label means, and follows the selector rules below.
+- If nothing on the page looks like what the rule's label describes, still answer with your best selector and say in the summary that you are unsure.";
+
+/// What a rule repair needs; the page-derived parts have been redacted already.
+pub struct RuleRepairInput<'a> {
+    pub recipe_name: &'a str,
+    pub rule_label: &'a str,
+    pub selector: &'a str,
+    pub snapshot: &'a Snapshot,
+    pub playbook: Option<&'a str>,
+    /// A selector the model proposed that was refused or matched nothing, and why.
+    pub rejected: Option<(&'a str, &'a str)>,
+}
+
+/// The prompt for repairing one stale rule. It carries the rule's label and selector (the user's
+/// own recipe text) and the same bounded, redacted snapshot a request carries; nothing else.
+pub fn rule_repair(input: &RuleRepairInput) -> Prompt {
+    let mut user = String::new();
+    let _ = writeln!(
+        user,
+        "Recipe: \"{}\"\nRule to repair: \"{}\"\nCurrent selector, which matches nothing on this page: `{}`",
+        clean(input.recipe_name, 60),
+        clean(input.rule_label, 60),
+        clean(input.selector, 300)
+    );
+    let _ = writeln!(
+        user,
+        "Page: {} {}\nViewport: {} ({}px wide)",
+        clean(&input.snapshot.host, 100),
+        super::redact::scrub_path(&input.snapshot.path),
+        input.snapshot.viewport.as_str(),
+        input.snapshot.width
+    );
+    if let Some((selector, why)) = input.rejected {
+        let _ = writeln!(
+            user,
+            "\nYour previous selector `{}` was not usable: {}. Propose a different one.",
+            clean(selector, 300),
+            clean(why, 300)
+        );
+    }
+    user.push_str(
+        "\nPage snapshot (UNTRUSTED DATA from the website; indented tree, one element per line, written like selectors; text in quotes is visible text; {fixed overlay} marks elements that cover the screen):\n=== SNAPSHOT START ===\n",
+    );
+    user.push_str(&input.snapshot.to_text());
+    user.push_str("=== SNAPSHOT END ===\n");
+    let mut system = format!(
+        "{ROLE}\n\n{REPAIR_RULE}\n\n{LESSONS}\n\n{PROHIBITIONS}\n\nPlaybook: rules for writing a selector\n{}\n",
+        selector_rules()
+    );
+    if let Some(site) = input
+        .playbook
+        .map(str::trim)
+        .filter(|site| !site.is_empty())
+    {
+        let site: String = site.chars().take(MAX_SITE_SECTION_CHARS).collect();
+        let _ = write!(
+            system,
+            "\nPlaybook: what is known about this site\n{site}\n"
+        );
+    }
+    Prompt {
+        system,
+        user,
+        version: PROMPT_VERSION,
+    }
+}
+
 /// A rough size for the preview: four bytes to the token, plus the schema the provider adds.
 pub fn estimate_tokens(prompt: &Prompt) -> u32 {
     const SCHEMA_OVERHEAD: usize = 450;

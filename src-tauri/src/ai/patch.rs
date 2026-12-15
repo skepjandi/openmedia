@@ -21,7 +21,7 @@ pub const MAX_RULES: usize = 8;
 pub const MAX_LABEL_CHARS: usize = 60;
 pub const MAX_DESCRIPTION_CHARS: usize = 160;
 pub const MAX_SUMMARY_CHARS: usize = 200;
-const MAX_ANSWER_BYTES: usize = 32 * 1024;
+pub(super) const MAX_ANSWER_BYTES: usize = 32 * 1024;
 const MAX_ID_CHARS: usize = 40;
 
 /// One rule of a new switch: CSS for the page, or a script that runs after the user accepts.
@@ -344,7 +344,7 @@ struct RawDeclaration {
     value: String,
 }
 
-fn reject(why: impl AsRef<str>) -> Error {
+pub(super) fn reject(why: impl AsRef<str>) -> Error {
     Error::Recipe(format!(
         "the assistant's answer was rejected: {}",
         why.as_ref()
@@ -355,6 +355,11 @@ fn reject(why: impl AsRef<str>) -> Error {
 /// Markdown fence, reasoning tags or a sentence, so the first `{` that starts a valid answer
 /// and ends at the last `}` wins.
 fn parse_raw(text: &str) -> Option<Raw> {
+    parse_embedded(text)
+}
+
+/// The first JSON object in `text` that deserializes as `T`; see [`parse_raw`].
+pub(super) fn parse_embedded<T: serde::de::DeserializeOwned>(text: &str) -> Option<T> {
     let text = text.trim();
     let end = text.rfind('}')?;
     text.match_indices('{')
@@ -362,7 +367,7 @@ fn parse_raw(text: &str) -> Option<Raw> {
         .find_map(|(start, _)| serde_json::from_str(&text[start..=end]).ok())
 }
 
-fn plain(text: &str, what: &str, max: usize, allow_empty: bool) -> Result<String> {
+pub(super) fn plain(text: &str, what: &str, max: usize, allow_empty: bool) -> Result<String> {
     let text = text.trim();
     if text.chars().any(char::is_control) {
         return Err(reject(format!("{what} has control characters")));
@@ -848,6 +853,7 @@ pub fn apply_patch(base: Option<&Recipe>, host_domain: &str, patch: &Patch) -> R
                 option,
                 choice: None,
                 on: None,
+                expect: None,
                 target: Target {
                     css: selector.clone(),
                     ..Target::default()
@@ -864,6 +870,7 @@ pub fn apply_patch(base: Option<&Recipe>, host_domain: &str, patch: &Patch) -> R
                 option,
                 choice: None,
                 on: None,
+                expect: None,
                 target: Target {
                     css: selector.clone(),
                     ..Target::default()
@@ -1001,22 +1008,29 @@ pub fn option_css(recipe: &Recipe, option_id: &str, choice: Option<&str>) -> Str
         .iter()
         .filter(|rule| rule_in(rule, option_id, choice))
     {
-        match rule {
-            Rule::Hide { target, .. } => append_rule_css(&mut css, &target.css, None),
-            Rule::Css {
-                target,
-                declarations,
-                ..
-            } => append_rule_css(&mut css, &target.css, Some(declarations)),
-            Rule::Script { .. }
-            | Rule::VideoMenu { .. }
-            | Rule::Prune { .. }
-            | Rule::Redirect { .. }
-            | Rule::SponsorBlock { .. }
-            | Rule::DislikeCount { .. }
-            | Rule::Dark { .. }
-            | Rule::ScrollStop { .. } => {}
-        }
+        css.push_str(&rule_css(rule));
+    }
+    css
+}
+
+/// The css one hide or style rule applies; empty for every other kind of rule.
+pub fn rule_css(rule: &Rule) -> String {
+    let mut css = String::new();
+    match rule {
+        Rule::Hide { target, .. } => append_rule_css(&mut css, &target.css, None),
+        Rule::Css {
+            target,
+            declarations,
+            ..
+        } => append_rule_css(&mut css, &target.css, Some(declarations)),
+        Rule::Script { .. }
+        | Rule::VideoMenu { .. }
+        | Rule::Prune { .. }
+        | Rule::Redirect { .. }
+        | Rule::SponsorBlock { .. }
+        | Rule::DislikeCount { .. }
+        | Rule::Dark { .. }
+        | Rule::ScrollStop { .. } => {}
     }
     css
 }

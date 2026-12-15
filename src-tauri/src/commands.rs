@@ -24,7 +24,8 @@ use zeroize::Zeroizing;
 
 use crate::accessibility::Accessibility;
 use crate::ad_block::AdBlock;
-use crate::ai::snapshot::Snapshot;
+use crate::ai::rule_repair::{self, PreparedRepair, RepairProposal, RuleRepairs};
+use crate::ai::snapshot::{self, Snapshot};
 use crate::ai::tabs;
 use crate::ai::{
     ProviderConfig, ProviderInput,
@@ -837,6 +838,201 @@ pub async fn set_site_option(
     if mode == app.state::<Incognito>().mode() {
         reload_script(&app, &library, &recipes)?;
     }
+    Ok(())
+}
+
+/// The page the shell names, when it is the one on screen and has a web address. Health
+/// observations and repairs only ever read the page the user is looking at.
+fn visible_session(
+    app: &AppHandle,
+    session: &str,
+) -> Option<(tauri_plugin_siteview::SessionInfo, Url)> {
+    let session = app
+        .siteview()
+        .list_sessions()
+        .into_iter()
+        .find(|candidate| candidate.session == session && candidate.active)?;
+    let url = parse_web_url(&session.url).ok()?;
+    Some((session, url))
+}
+
+/// Counts what the selector rules that expect a match find on the page that just finished
+/// loading. The shell passes a native session id and waits a few seconds first, so a page that
+/// fills in late is not blamed; the page receives no command or reporting authority, and nothing
+/// is recorded in incognito. Only counts are kept (`recipes/health.rs`).
+#[tauri::command]
+pub fn recipes_observe_rule_health(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    session: String,
+) -> Result<()> {
+    let incognito = app.state::<Incognito>();
+    if incognito.is_active() {
+        return Ok(());
+    }
+    let Some((session, url)) = visible_session(&app, &session) else {
+        return Ok(());
+    };
+    let choices = library.site_options(incognito.mode())?;
+    let probes = recipes.health_probes(&url, &choices);
+    if probes.is_empty() {
+        return Ok(());
+    }
+    let selectors: Vec<String> = probes.iter().map(|probe| probe.selector.clone()).collect();
+    let answer = SessionPage {
+        app: &app,
+        session: &session.session,
+    }
+    .evaluate(snapshot::count_script(&selectors))?;
+    let counts: Vec<i64> = serde_json::from_str(&answer)?;
+    if counts.len() != probes.len() {
+        return Ok(());
+    }
+    recipes.record_health(&probes, &counts)
+}
+
+#[tauri::command]
+pub fn recipes_disable_rule(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    recipe_id: String,
+    rule_id: String,
+) -> Result<()> {
+    recipes.disable_rule(&recipe_id, &rule_id)?;
+    reload_script(&app, &library, &recipes)
+}
+
+#[tauri::command]
+pub fn recipes_enable_rule(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    recipe_id: String,
+    rule_id: String,
+) -> Result<()> {
+    recipes.enable_rule(&recipe_id, &rule_id)?;
+    reload_script(&app, &library, &recipes)
+}
+
+#[tauri::command]
+pub fn recipes_dismiss_rule_health(
+    recipes: State<'_, Recipes>,
+    recipe_id: String,
+    rule_id: String,
+    scope: usize,
+) -> Result<()> {
+    recipes.dismiss_rule_health(&recipe_id, &rule_id, scope)
+}
+
+/// Puts back the rule the last accepted repair replaced.
+#[tauri::command]
+pub fn recipes_undo_rule_repair(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    recipe_id: String,
+    rule_id: String,
+) -> Result<()> {
+    recipes.undo_rule_repair(&recipe_id, &rule_id)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// The user asked for a repair proposal for one rule. Reads the open page (bounded, redacted, the
+/// same path a request takes) and builds what would be sent; nothing leaves the device. The page
+/// must be one the rule is written for.
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn recipes_repair_prepare(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    secrets: State<'_, Secrets>,
+    repairs: State<'_, RuleRepairs>,
+    entitlement: State<'_, Entitlement>,
+    recipe_id: String,
+    rule_id: String,
+) -> Result<PreparedRepair> {
+    entitlement.require_pro()?;
+    let (provider, _key) = active_provider(&library, &secrets)?;
+    let current = app
+        .siteview()
+        .list_sessions()
+        .into_iter()
+        .find(|session| session.active)
+        .ok_or_else(|| Error::Connection("The active tab could not be read.".into()))?;
+    let url = parse_web_url(&current.url)?;
+    if !recipes.rule_covers(&recipe_id, &rule_id, &url) {
+        return Err(Error::Connection(
+            "Open a page this rule is written for, then ask again.".into(),
+        ));
+    }
+    let recipe = recipes.get(&recipe_id).ok_or(Error::UnknownSite)?;
+    rule_repair::prepare(
+        &repairs,
+        &SessionPage {
+            app: &app,
+            session: &current.session,
+        },
+        &recipe,
+        &rule_id,
+        provider,
+    )
+}
+
+/// Sends the reviewed repair request to the provider the preview named. The answer is validated
+/// in Rust, previewed on the page and returned as a diff of the one rule; nothing is saved.
+#[tauri::command]
+pub async fn recipes_repair_send(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    repairs: State<'_, RuleRepairs>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<RepairProposal> {
+    entitlement.require_pro()?;
+    let reviewed = repairs.provider(id)?;
+    let config = library.provider(reviewed.id)?;
+    if config != reviewed {
+        return Err(Error::Connection(
+            "The provider changed since this request was prepared. Ask again.".to_owned(),
+        ));
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    rule_repair::send(&repairs, &LivePage(&app), &LiveModel { config, key }, id).await
+}
+
+/// Saves the previewed replacement into the user's own recipe, keeping the old rule so it can be
+/// undone, then reloads the pages under it.
+#[tauri::command]
+pub async fn recipes_repair_accept(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    repairs: State<'_, RuleRepairs>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<()> {
+    entitlement.require_pro()?;
+    let accepted = rule_repair::accept(&repairs, &LivePage(&app), id)?;
+    recipes.replace_rule(
+        &accepted.recipe_id,
+        &accepted.expected,
+        accepted.replacement,
+    )?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Takes the preview off the page and forgets the proposal; the recipe is untouched.
+#[tauri::command]
+pub async fn recipes_repair_reject(
+    app: AppHandle,
+    repairs: State<'_, RuleRepairs>,
+    id: Uuid,
+) -> Result<()> {
+    rule_repair::reject(&repairs, &LivePage(&app), id);
     Ok(())
 }
 

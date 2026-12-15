@@ -5,7 +5,9 @@ use url::Url;
 
 use crate::error::{Error, Result};
 use crate::library::{Favorite, FavoriteInput};
-use crate::recipes::{Hub, OptionChoice, OptionChoices, OptionGroup, OptionValue, Origin, Recipes};
+use crate::recipes::{
+    Hub, OptionChoice, OptionChoices, OptionGroup, OptionValue, Origin, Recipes, RuleHealthStatus,
+};
 
 /// One setting as Settings shows it. `choices` is empty for a switch, whose `value` and `default`
 /// are booleans; for a choice option they are ids from `choices`.
@@ -36,6 +38,11 @@ pub struct SiteSettings {
     pub favorite: bool,
     pub options: Vec<OptionView>,
     pub bottom_margin: Option<u32>,
+    /// The recipe's version, which changes when a repair or undo edits one of its rules.
+    pub recipe_version: String,
+    pub health: Vec<RuleHealthStatus>,
+    /// Rules whose last repair can be undone.
+    pub repaired_rules: Vec<String>,
     /// Who the recipe is from: `imported` (including recipes added from the library) can be removed.
     pub origin: Origin,
     /// Who made the recipe, from its `meta.author`.
@@ -79,6 +86,9 @@ pub fn site_settings(
                     .any(|favorite| is_favorite_of(recipes, &recipe.id, favorite)),
                 options,
                 bottom_margin: margins.get(&recipe.id).copied(),
+                recipe_version: recipe.version.clone(),
+                health: recipes.health_status(&recipe.id),
+                repaired_rules: recipes.repaired_rules(&recipe.id),
                 origin: recipe.origin,
                 author: recipe.meta.as_ref().and_then(|meta| meta.author.clone()),
             }

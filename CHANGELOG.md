@@ -120,6 +120,11 @@ explicit send consent, Rust-only provider keys, and an in-place reversible resul
 
 **Change:** Each site can carry a daily budget of opens, a longest session and a shortest gap between visits, all off until switched on in Limits. An open is a site coming to the front for the first time or after a minute away (the pause-screen signal); reloads, redirects and short looks elsewhere are not counted, and a refused open is not counted. The controls are device-wide, reset at local midnight, cover only the page rectangle, never block Close site and respect the settings lock. Issue #582.
 
+### feat(recipes): local rule health and a reviewed repair for stale rules
+
+**Area:** `feat(recipes)`
+
+**Change:** A `hide` or `css` rule can declare `expect: "match"` (recipe schema 2; schema 1 files load unchanged). The app counts, on the device only, how often such a rule found nothing on pages it is written for, and after three counted zeros in a row (at least ten minutes apart, after the page had time to fill in) shows a warning with *Inspect rule*, *Turn rule off* and *Dismiss*. For a recipe you made, *Propose repair* previews the exact redacted snapshot, asks your assistant for a replacement selector for that one rule, shows a diff and applies it only when you accept; *Undo repair* restores the old rule. No telemetry, no automatic repair. The share Worker accepts schema 2 and `expect`. Issue #583.
 ### test(security): exercise Android site-view IPC isolation
 
 **Area:** `test(security)`

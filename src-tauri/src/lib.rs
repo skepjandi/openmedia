@@ -131,6 +131,7 @@ pub fn run() {
             usage.retire_public_suffix_sites(&app.state::<library::Library>().favorite_hosts()?)?;
             app.manage(usage);
             app.manage(ai::agent::Agent::default());
+            app.manage(ai::rule_repair::RuleRepairs::default());
             app.manage(ai::collector_agent::Authoring::default());
             app.manage(ai::data_agent::DataChats::default());
             app.manage(ai::tabs::Grants::default());
@@ -262,6 +263,15 @@ pub fn run() {
             commands::save_focus_mode,
             commands::remove_focus_mode,
             commands::set_site_option,
+            commands::recipes_observe_rule_health,
+            commands::recipes_disable_rule,
+            commands::recipes_enable_rule,
+            commands::recipes_dismiss_rule_health,
+            commands::recipes_undo_rule_repair,
+            commands::recipes_repair_prepare,
+            commands::recipes_repair_send,
+            commands::recipes_repair_accept,
+            commands::recipes_repair_reject,
             collectors::commands::collectors_list,
             collectors::commands::collector_get,
             collectors::commands::collector_alert_rule,

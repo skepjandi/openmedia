@@ -305,6 +305,9 @@ describe("a hub's quick-access favorite", () => {
       bottomMargin: null,
       origin: "user",
       author: null,
+      recipeVersion: "1.0.0",
+      health: [],
+      repairedRules: [],
       hub: { tabs: [{ label: "WhatsApp", url: "https://web.whatsapp.com/" }] },
     },
   ];

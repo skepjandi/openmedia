@@ -345,6 +345,20 @@ export interface Hub {
   tabs: HubTab[];
 }
 
+/** How often a rule that expects a match found nothing; counts only, kept on this device. */
+export interface RuleHealthStatus {
+  ruleId: string;
+  ruleLabel: string;
+  /** The recipe `match` pattern the count belongs to. */
+  scope: string;
+  scopeIndex: number;
+  zeroes: number;
+  /** Zero matches on enough page loads in a row to be worth a look; never proof. */
+  stale: boolean;
+  dismissed: boolean;
+  disabled: boolean;
+}
+
 export interface SiteSettings {
   recipeId: string;
   name: string;
@@ -361,6 +375,11 @@ export interface SiteSettings {
   author: string | null;
   /** The pages this recipe opens as tabs; null for an ordinary recipe. */
   hub: Hub | null;
+  /** Changes when a repair or undo edits one of the recipe's rules. */
+  recipeVersion: string;
+  health: RuleHealthStatus[];
+  /** Rules whose last repair can be undone. */
+  repairedRules: string[];
 }
 /** Explicit recipe option values saved as a per-profile focus preset. */
 export type FocusModeOptions = Record<string, Record<string, OptionValue>>;
@@ -904,6 +923,19 @@ export const library = {
   saveFocusMode: (id: string | null, name: string, options: FocusModeOptions) =>
     invoke<FocusMode[]>("save_focus_mode", { id, name, options }),
   removeFocusMode: (id: string) => invoke<FocusMode[]>("remove_focus_mode", { id }),
+  /** Counts what the rules that expect a match find on a page that finished loading. Local only. */
+  observeRuleHealth: (session: string) => command("recipes_observe_rule_health", { session }),
+  /** Stops one rule from running without editing its recipe. */
+  disableRule: (recipeId: string, ruleId: string) =>
+    command("recipes_disable_rule", { recipeId, ruleId }),
+  enableRule: (recipeId: string, ruleId: string) =>
+    command("recipes_enable_rule", { recipeId, ruleId }),
+  /** Hides a stale warning until the rule matches again. */
+  dismissRuleHealth: (recipeId: string, ruleId: string, scopeIndex: number) =>
+    command("recipes_dismiss_rule_health", { recipeId, ruleId, scope: scopeIndex }),
+  /** Puts back the rule the last accepted repair replaced. */
+  undoRuleRepair: (recipeId: string, ruleId: string) =>
+    command("recipes_undo_rule_repair", { recipeId, ruleId }),
   /** Lets a site's media keep playing while hidden or in the background; every site pauses by default. */
   setSiteBackgroundMedia: (site: string, enabled: boolean) =>
     command("set_site_background_media", { site, enabled }),

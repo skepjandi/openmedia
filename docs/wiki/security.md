@@ -284,6 +284,10 @@ Imported logins are sealed with AES-256-GCM in `passwords.vault`; the key lives 
 | **Anti-bot / fingerprint heuristics** | Unusual webviews may trigger challenges. | Use the platform webview unmodified; no stealth tricks. |
 | **Play Store policy** | Generally permissive for webview apps; no Accessibility Service use planned. | Avoid the Accessibility route SocialLite uses on Android. |
 
+## Rule health and rule repair
+
+Rule health (`recipes_observe_rule_health`) and repair (`recipes_repair_*`) are shell-only commands; no site webview can call them and none is added to `siteview:default`. The observation evaluates a count function that Rust builds from validated recipe selectors in the page's isolated world and accepts only a JSON array of integers of the same length; anything else is dropped. A hostile page can at worst make its own rule look healthy or stale. The state (counts, timestamps, a dismissed flag, the ids of turned-off rules and the one previous copy of each repaired rule) is a local file, is not written in incognito, and contains no URL, page text or fingerprint. A repair reads the page only after an explicit tap, through the same bounded and redacted snapshot as the assistant, shows the exact payload before sending it, validates the model's selector in Rust like any recipe selector, and saves only after a second explicit tap, into a `custom.` recipe of the user's own.
+
 ## Reporting vulnerabilities
 
 Add `SECURITY.md` with a private contact before first public release (Phase 6).
