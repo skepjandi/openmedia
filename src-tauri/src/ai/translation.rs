@@ -166,8 +166,7 @@ fn split_text(text: &str) -> Vec<&str> {
         let remainder = &text[start..];
         let mut end = remainder.len();
         let mut last_break = None;
-        let mut count = 0;
-        for (offset, character) in remainder.char_indices() {
+        for (count, (offset, character)) in remainder.char_indices().enumerate() {
             if count == CHUNK_CHARS {
                 end = offset;
                 break;
@@ -175,7 +174,6 @@ fn split_text(text: &str) -> Vec<&str> {
             if character.is_whitespace() {
                 last_break = Some((offset, character.len_utf8()));
             }
-            count += 1;
         }
         if end < remainder.len()
             && let Some((boundary, whitespace_bytes)) =
