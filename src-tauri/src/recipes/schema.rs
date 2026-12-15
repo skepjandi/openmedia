@@ -586,7 +586,8 @@ impl Rule {
             | Self::Redirect { label, .. }
             | Self::SponsorBlock { label, .. }
             | Self::DislikeCount { label, .. }
-            | Self::Dark { label, .. } => label,
+            | Self::Dark { label, .. }
+            | Self::ScrollStop { label, .. } => label,
         }
     }
 

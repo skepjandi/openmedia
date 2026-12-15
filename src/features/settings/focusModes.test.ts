@@ -39,6 +39,9 @@ const site: SiteSettings = {
   origin: "user",
   author: null,
   hub: null,
+  recipeVersion: "1.0.0",
+  health: [],
+  repairedRules: [],
 };
 
 const mode: FocusMode = {
