@@ -54,7 +54,7 @@ yarn check:rust                                    # cargo fmt --all --check, cl
 
 - **Never push failing checks.** CI runs `lint`; the pre-commit hook runs `format:check` and `test`. `ts:check` and the Rust checks are on you; run `yarn verify` before pushing.
 - New module → test file mirroring the source path. Rust unit tests live beside the code (`#[cfg(test)]`); integration tests in `src-tauri/tests/`.
-- **Recipe rules are tested against DOM fixtures** (`recipes/fixtures/<site>/`), not live sites. An official recipe (`recipes/official/`) without a fixture test does not ship.
+- **Recipe rules are tested against DOM fixtures** (`recipes/fixtures/<site>/`), not live sites. An official recipe (`recipes/official/`) without a fixture test does not ship. A recipe with no rules, such as the `messages-hub` hub, has no page and needs no fixture.
 - Mock the network. LLM provider tests use recorded request/response fixtures; never call a real provider in tests and never put a real key in a fixture.
 - Do not use screenshots or LLM visual inspection as test evidence. Verify behavior programmatically. Manual on-device testing (iOS/Android/desktop) is the user's; state clearly in the PR what remains unverified.
 
