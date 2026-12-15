@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status: iOS implementation verified on simulators; Android implementation exists but device behavior and store release remain unverified; macOS site views exist and were run by hand on one Mac; Windows and Linux site views are implemented and compile but have not been run on those systems.** The shell includes favorites, History, Usage, 18 site recipes (the official marketplace recipes, not embedded in the app), and an AI assistant with redacted preview and explicit acceptance. See [Platform Support](./platform-support.md) for evidence and limits.
+> **Status: iOS implementation verified on simulators; Android implementation exists but device behavior and store release remain unverified; macOS site views exist and were run by hand on one Mac; Windows and Linux site views are implemented and compile but have not been run on those systems.** The shell includes favorites, History, Usage, 20 bundled official recipes, and an AI assistant with redacted preview and explicit acceptance. See [Platform Support](./platform-support.md) for evidence and limits.
 
 ## Goal
 
@@ -73,12 +73,12 @@ The vertical slice, then breadth.
 
 - Recipe schema in Rust (`serde` + `schemars`), JSON Schema export, generated TS types, validator, migrations scaffold ([Recipe Format](./recipe-format.md)).
 - Recipe store + URL resolution + merged bundle.
-- Engine: CSS-first application, observer fallback, SPA navigation, `hide`/`remove`/`css`/`redirect`/`media`, reversibility, circuit breaker ([Site Runtime](./site-runtime.md)).
+- Engine: CSS-first application, bounded semantic targets, SPA navigation, reversible rule updates and document-start delivery ([Site Runtime](./site-runtime.md)).
 - Match reporting → rule health, stale detection.
-- **First recipe.** Started with **Reddit without app prompts** because it is what the app hit first (see the decision log); it has DOM fixtures and a fixture test. Instagram without Reels is still to do. Done so far: the recipe schema subset, validation, the CSS compile and the document-start delivery, in `src-tauri/src/recipes/` (see [Recipe Format](./recipe-format.md#implemented-subset)).
-- Customize panel: rule list, toggles, delete, undo.
-- **Element picker** (no AI): tap element → proposed target → `hide` rule.
-- Engine test harness: Playwright loads fixtures with the engine, asserts hidden/remaining sets.
+- **First recipe.** The first vertical slice used Reddit without app prompts. The schema, validation, CSS compilation, document-start delivery and fixture validation now support 20 bundled official recipes, including Instagram; see [Recipe Format](./recipe-format.md#implemented-subset).
+- Recipe library and per-recipe controls are implemented; see [Recipe Library](./recipe-library.md) and [Recipe Format: Options](./recipe-format.md#options-user-facing-toggles).
+- **Element picker:** the page overlay proposes a semantic target, and the user confirms before Core creates a `hide` rule; no AI key is needed ([Site Runtime](./site-runtime.md#element-picker)).
+- Tests: recipe fixtures are validated in Rust; deterministic Vitest tests exercise injected scripts. There is no Playwright DOM harness, and tests make no live site calls.
 
 **Exit:** on all three platforms, Instagram web shows no Reels tab and `/reels` redirects home, applied before first paint; user can toggle the rule, add a picker rule, and see staleness when a fixture simulates a site change.
 

@@ -1,6 +1,6 @@
 # UI Design
 
-> **Status: Implemented on iOS.** Source lives in `src/` (`features/fab`, `features/sheet`, `features/settings`, `features/onboarding`, `features/web`). Gestures were exercised with synthetic pointer events, not a real finger; see [Platform Support](./platform-support.md#verified-results).
+> **Status: Implemented in the shared React shell.** iOS simulator behavior has been exercised; gesture details below were tested with synthetic pointer events, not a real finger. Platform-specific site-view and interaction evidence is in [Platform Support](./platform-support.md#verified-results).
 
 ## Idea
 
