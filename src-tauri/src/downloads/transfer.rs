@@ -236,22 +236,53 @@ fn serves_range(content_range: Option<&str>, pos: u64, end: u64) -> bool {
         .is_some_and(|(first, last)| first == pos && (end == u64::MAX || last == end - 1))
 }
 
-/// The file name a `Content-Disposition` header asks for.
+/// The file name a `Content-Disposition` header asks for; `filename*` wins over `filename`.
 fn disposition_name(value: &str) -> Option<String> {
     let mut plain = None;
-    for part in value.split(';').skip(1) {
-        let (key, raw) = part.split_once('=')?;
+    let mut extended = None;
+    for part in header_params(value).into_iter().skip(1) {
+        let Some((key, raw)) = part.split_once('=') else {
+            continue;
+        };
         let raw = raw.trim();
         match key.trim().to_ascii_lowercase().as_str() {
-            "filename*" => {
-                let encoded = raw.splitn(3, '\'').nth(2)?;
-                return Some(percent_decode_str(encoded).decode_utf8_lossy().into_owned());
-            }
+            "filename*" => extended = decode_extended(raw).or(extended),
             "filename" => plain = Some(raw.trim_matches('"').to_owned()),
             _ => {}
         }
     }
-    plain
+    extended.or(plain)
+}
+
+/// Splits header parameters on every `;` outside double quotes.
+fn header_params(value: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut start = 0;
+    let mut quoted = false;
+    for (index, c) in value.char_indices() {
+        match c {
+            '"' => quoted = !quoted,
+            ';' if !quoted => {
+                parts.push(&value[start..index]);
+                start = index + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(&value[start..]);
+    parts
+}
+
+/// Decodes an RFC 5987 value such as `UTF-8''caf%C3%A9.txt`.
+fn decode_extended(raw: &str) -> Option<String> {
+    let (charset, rest) = raw.split_once('\'')?;
+    let (_language, encoded) = rest.split_once('\'')?;
+    let bytes: Vec<u8> = percent_decode_str(encoded).collect();
+    match charset.to_ascii_lowercase().as_str() {
+        "" | "utf-8" => Some(String::from_utf8_lossy(&bytes).into_owned()),
+        "iso-8859-1" => Some(bytes.into_iter().map(char::from).collect()),
+        _ => None,
+    }
 }
 
 fn final_file_name(headers: &HeaderMap, provisional: &str) -> String {
@@ -711,6 +742,26 @@ mod tests {
             r#"attachment; filename="../../evil.sh""#.parse().unwrap(),
         );
         assert_eq!(final_file_name(&headers, "fallback"), "evil.sh");
+    }
+
+    #[test]
+    fn disposition_parameters_are_read_leniently() {
+        assert_eq!(
+            disposition_name("attachment; flag; filename=\"a;b.txt\""),
+            Some("a;b.txt".to_owned())
+        );
+        assert_eq!(
+            disposition_name("attachment; filename=\"plain.txt\"; filename*=UTF-8''caf%C3%A9.txt"),
+            Some("café.txt".to_owned())
+        );
+        assert_eq!(
+            disposition_name("attachment; filename*=ISO-8859-1''caf%E9.txt"),
+            Some("café.txt".to_owned())
+        );
+        assert_eq!(
+            disposition_name("attachment; filename*=KOI8-R''x.txt; filename=\"fallback.txt\""),
+            Some("fallback.txt".to_owned())
+        );
     }
 
     #[test]
