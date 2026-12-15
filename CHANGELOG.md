@@ -51,6 +51,13 @@ All notable changes to OpenMedia are documented here.
 **Area:** `refactor(collectors)`
 
 **Change:** `background::run_due` runs the due collectors of the active profile through a `BackgroundRuntime` within a time budget and returns the widget snapshot, so the Android and iOS background tasks can refresh data with the app closed. Rendered collectors are skipped without counting as failures; sinks and their credentials are not touched; the last known plan is kept in the app data folder. The native schedulers are issues #624 and #625. (#623)
+### feat(widgets): expose counter step and goal controls
+
+**Area:** `feat(widgets)`
+
+**Change:** Let users configure and edit the counter increment and optional target in the local widget form; persist the values through the existing Rust validator. (#620)
+
+**PR:** [#646](https://github.com/skepjandi/openmedia/pull/646)
 
 ### docs(wiki): reconcile runtime, recipes, UI and playbooks
 
