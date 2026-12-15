@@ -57,7 +57,7 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Let users configure and edit the counter increment and optional target in the local widget form; persist the values through the existing Rust validator. (#620)
 
-**PR:** pending
+**PR:** [#646](https://github.com/skepjandi/openmedia/pull/646)
 
 ### docs(wiki): reconcile runtime, recipes, UI and playbooks
 
