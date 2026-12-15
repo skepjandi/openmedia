@@ -8,7 +8,7 @@ Read [AGENTS.md](AGENTS.md) first. It applies to humans and AI agents alike.
 4. All checks must pass before opening a PR:
 
 ```bash
-yarn verify   # ts:check, lint, format:check, test, cargo fmt, clippy -D warnings, cargo test
+yarn verify   # ts:check, lint, format:check, suffix:check, test, cargo fmt, clippy -D warnings, cargo test
 ```
 
 5. Add a `CHANGELOG.md` entry; update the wiki if behavior or architecture changes.

@@ -32,7 +32,7 @@ iOS is the verified platform. Android Kotlin site-view and billing code and an A
 
 Store builds, signing, and prerequisites are in the [store build guide](docs/wiki/store-builds.md); all development commands are in the [development guide](docs/wiki/development-guide.md).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [wiki](docs/wiki/index.md) before changing code. CI checks the frontend and Rust code and builds the Android app.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [wiki](docs/wiki/index.md) before changing code. CI checks formatting, lint, types, frontend and Rust tests, Rust clippy, cargo-deny, the iOS domain-scope rules, and a desktop build on Windows and Linux. The Android unit tests and the Android build are not run in CI.
 
 ## License
 
