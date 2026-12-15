@@ -51,6 +51,7 @@ public struct Widget: Codable, Identifiable, Sendable {
         public let value: String?
         public let delta: Delta?
         public let checked: Bool?
+        public let openTarget: String?
     }
 
     public let collectorId: String
@@ -68,6 +69,7 @@ public struct Widget: Codable, Identifiable, Sendable {
     public let target: String?
     public let showDays: Bool?
     public let showTime: Bool?
+    public let openTarget: String?
 
     public var id: String { "\(collectorId):\(widgetId)" }
 }

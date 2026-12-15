@@ -1,3 +1,4 @@
+import type { WidgetRoute } from "../features/collectors/widgetRoute";
 import { create } from "zustand";
 import {
   addPageAsFavorite,
@@ -328,6 +329,8 @@ export interface AppStore {
   sheetParent: SheetParent;
   /** Collector pages kept mounted beneath the current one, nearest last; empty for every other sheet. */
   sheetTrail: Sheet[];
+  /** One-shot destination delivered by a validated home-screen widget tap. */
+  widgetTarget: WidgetRoute | null;
   /** The collector the Share a collector page starts on, when it was opened from that collector. */
   shareCollectorId: string | null;
   /** The favorite whose editor Settings expands and scrolls into view, consumed once by the favorites list. */
@@ -419,6 +422,8 @@ export interface AppStore {
   openCollectorChat: (editId?: string) => void;
   openShareCollector: (id: string) => void;
   openDashboardTab: (id: string, name: string) => void;
+  openWidgetTarget: (route: WidgetRoute, name?: string) => void;
+  clearWidgetTarget: () => void;
   closeDashboardTab: (id: string) => void;
   /** Ends one live session. Favorites and history are untouched; the last open site stays. */
   /** Back in the page; once it has no history of its own, the page saved from before a restart. */
@@ -915,6 +920,7 @@ export const useApp = create<AppStore>((set, get) => {
     sheet: "none",
     sheetParent: "none",
     sheetTrail: [],
+    widgetTarget: null,
     onboardingOpen: false,
     recipeFocus: null,
     focusFavoriteId: null,
@@ -1129,6 +1135,16 @@ export const useApp = create<AppStore>((set, get) => {
           ? { ...opened, ...showSheet(current, "collector-dashboard") }
           : { ...opened, sheet: "none", sheetTrail: [] };
       }),
+    openWidgetTarget: (route, name) => {
+      if (route.kind === "local") {
+        set({ widgetTarget: null });
+        get().openSheet("collector-widgets");
+      } else {
+        get().openDashboardTab(route.collectorId, name ?? route.collectorId);
+        set({ widgetTarget: route });
+      }
+    },
+    clearWidgetTarget: () => set({ widgetTarget: null }),
     closeDashboardTab: (id) => {
       const current = get();
       if (current.sheet === "collector-dashboard" && current.activeDashboardId === id) {

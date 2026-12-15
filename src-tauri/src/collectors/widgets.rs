@@ -1,6 +1,7 @@
 //! The widget snapshot: everything a phone home-screen widget shows, precomputed here and formatted
 //! as text, so the Android and iOS widgets only lay it out. Schema: `docs/wiki/collectors.md`.
 
+use percent_encoding::{utf8_percent_encode, NON_ALPHANUMERIC};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
@@ -12,6 +13,29 @@ use super::schema::{Collector, Display, FieldDef, Range, Widget, WidgetTemplate}
 use super::store::{State, Store};
 use super::value::Value;
 use crate::error::Result;
+
+fn route_id(id: &str) -> String {
+    utf8_percent_encode(id, NON_ALPHANUMERIC).to_string()
+}
+
+fn collector_route(collector_id: &str, page_id: Option<&str>) -> String {
+    match page_id {
+        Some(page_id) => format!(
+            "openmedia://widget/page/{}/{}",
+            route_id(collector_id),
+            route_id(page_id)
+        ),
+        None => format!("openmedia://widget/collector/{}", route_id(collector_id)),
+    }
+}
+
+fn item_route(collector_id: &str, item_id: &str) -> String {
+    format!(
+        "openmedia://widget/item/{}/{}",
+        route_id(collector_id),
+        route_id(item_id)
+    )
+}
 
 pub const SNAPSHOT_SCHEMA: u32 = 3;
 const DEFAULT_ROWS: u32 = 5;
@@ -63,6 +87,8 @@ pub struct WidgetRow {
     pub delta: Option<Change>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checked: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_target: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -96,6 +122,8 @@ pub struct WidgetEntry {
     pub show_days: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub show_time: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_target: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -240,6 +268,7 @@ fn local_widget_entry(
                             value: if checked { "Done" } else { "Open" }.to_owned(),
                             delta: None,
                             checked: Some(checked),
+                            open_target: None,
                         }
                     })
                     .collect(),
@@ -265,6 +294,7 @@ fn local_widget_entry(
         target,
         show_days,
         show_time,
+        open_target: Some(format!("openmedia://widget/local/{}", route_id(widget.id()))),
     }
 }
 
@@ -297,6 +327,7 @@ fn entry_for(
         now,
     };
     let connection = store.conn();
+    let pages = collector.dashboard.pages.as_slice();
     let mut entry = WidgetEntry {
         collector_id: collector.id.clone(),
         collector_name: collector.name.clone(),
@@ -313,6 +344,10 @@ fn entry_for(
         target: None,
         show_days: None,
         show_time: None,
+        open_target: Some(collector_route(
+            &collector.id,
+            pages.first().map(|page| page.id.as_str()),
+        )),
     };
     let filled = fill(&ctx, &connection, widget, &mut entry)?;
     entry.status = status_of(&ctx, filled);
@@ -504,6 +539,7 @@ fn list_rows(
                         tone: row.tone,
                     }),
                     checked: None,
+                    open_target: Some(item_route(&collector.id, &movement.key)),
                 }
             })
             .collect());
@@ -546,6 +582,7 @@ fn list_rows(
                     tone: row.tone,
                 }),
                 checked: None,
+                open_target: Some(item_route(&collector.id, &event.key)),
             }
         })
         .collect())
@@ -624,6 +661,7 @@ fn watch_rows(ctx: &Ctx<'_>, connection: &Connection, widget: &Widget) -> Result
             value: row_value(field, current),
             delta,
             checked: None,
+            open_target: Some(item_route(&collector.id, &key)),
         });
     }
     Ok(rows)
