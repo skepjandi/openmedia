@@ -14,11 +14,14 @@ import {
 import {
   offlineReading,
   pageTools,
+  readerTranslation,
   vault,
   type OfflinePage,
+  type PreparedTranslation,
   type ReaderArticle,
   type VaultLogin,
 } from "../../shared/ipc";
+import { isStorelessDesktop } from "../../shared/platform";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { SitePermissions } from "./SitePermissions";
@@ -27,6 +30,8 @@ import { PageSecurityStatus } from "./PageSecurityStatus";
 import { effectiveDark } from "../../shared/darkMode";
 import { effectiveVideo } from "../../shared/videoControls";
 import { Segmented } from "../settings/Segmented";
+import { ProRow } from "../paywall/ProRow";
+import { useEntitlementStore } from "../paywall/store";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -64,9 +69,17 @@ function ReaderView({
   onReturn: () => void;
 }) {
   const t = useT();
+  const hasPro = useEntitlementStore((state) => state.status === "pro");
+  const isPro = isStorelessDesktop() || hasPro;
   const [font, setFont] = useState(initialFont);
   const [size, setSize] = useState(18);
   const [theme, setTheme] = useState<ReaderTheme>("light");
+  const [targetLanguage, setTargetLanguage] = useState("");
+  const [translationPreview, setTranslationPreview] = useState<PreparedTranslation | null>(null);
+  const [translationConsent, setTranslationConsent] = useState(false);
+  const [translatedText, setTranslatedText] = useState<string | null>(null);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [translationError, setTranslationError] = useState<string | null>(null);
   const style = THEME_STYLES[theme];
   const family =
     font === "opendyslexic"
@@ -74,6 +87,35 @@ function ReaderView({
       : font === "hyperlegible"
         ? '"Atkinson Hyperlegible", sans-serif'
         : "var(--font-sans)";
+
+  const prepareTranslation = async () => {
+    setTranslationError(null);
+    setTranslationConsent(false);
+    setTranslatedText(null);
+    setShowTranslation(false);
+    try {
+      const preview = await readerTranslation.prepare(targetLanguage);
+      setTranslationPreview(preview);
+    } catch (error) {
+      setTranslationError(describeError(error, t));
+    }
+  };
+  const sendTranslation = async () => {
+    if (!translationPreview || !translationConsent) return;
+    setTranslationError(null);
+    try {
+      setTranslatedText(await readerTranslation.send(translationPreview.id));
+      setShowTranslation(true);
+      setTranslationPreview(null);
+      setTranslationConsent(false);
+    } catch (error) {
+      setTranslationError(describeError(error, t));
+    }
+  };
+  const returnToPage = () => {
+    if (translationPreview) void readerTranslation.cancel(translationPreview.id).catch(() => {});
+    onReturn();
+  };
 
   return (
     <section
@@ -91,7 +133,7 @@ function ReaderView({
         <button
           type="button"
           className="rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
-          onClick={onReturn}
+          onClick={returnToPage}
         >
           {offline ? "Return to live page" : t("reader.return")}
         </button>
@@ -104,11 +146,86 @@ function ReaderView({
               Saved copy; it may be stale or incomplete. Return to the live page below.
             </p>
           )}
+          {!offline && article.text && !isPro && <ProRow className="mb-5" />}
+          {!offline && article.text && isPro && (
+            <section
+              aria-label="Translate page"
+              className="mb-5 rounded-xl border border-current/15 p-3"
+            >
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+                  Translate to
+                  <input
+                    value={targetLanguage}
+                    onChange={(event) => setTargetLanguage(event.target.value)}
+                    maxLength={60}
+                    className="rounded-lg border border-current/20 bg-transparent px-2 py-1.5"
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={!targetLanguage.trim()}
+                  onClick={() => void prepareTranslation()}
+                  className="rounded-lg border border-current/20 px-3 py-2 text-sm disabled:opacity-40"
+                >
+                  Preview request
+                </button>
+              </div>
+              {translationError && (
+                <p role="alert" className="mt-2 text-sm">
+                  {translationError}
+                </p>
+              )}
+              {translationPreview && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-sm">
+                    Exact text sent to {translationPreview.providerName}
+                    {translationPreview.model ? ` (${translationPreview.model})` : ""}:
+                  </p>
+                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-black/10 p-2 text-xs">
+                    {translationPreview.payload}
+                  </pre>
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={translationConsent}
+                      onChange={(event) => setTranslationConsent(event.target.checked)}
+                    />
+                    Send this preview to my configured provider.
+                  </label>
+                  <button
+                    type="button"
+                    disabled={!translationConsent}
+                    onClick={() => void sendTranslation()}
+                    className="rounded-lg border border-current/20 px-3 py-2 text-sm disabled:opacity-40"
+                  >
+                    Send translation
+                  </button>
+                </div>
+              )}
+              {translatedText !== null && (
+                <button
+                  type="button"
+                  className="mt-2 rounded-lg border border-current/20 px-3 py-2 text-sm"
+                  onClick={() => setShowTranslation((shown) => !shown)}
+                >
+                  {showTranslation ? "Show original" : "Show translation"}
+                </button>
+              )}
+            </section>
+          )}
           <article
             className="reader-content"
             style={{ fontFamily: family, fontSize: `${size}px`, lineHeight: 1.7 }}
-            dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html) }}
-          />
+          >
+            {showTranslation && translatedText !== null ? (
+              translatedText
+                .split(/\n{2,}/)
+                .map((paragraph, index) => <p key={index}>{paragraph}</p>)
+            ) : (
+              <div dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html) }} />
+            )}
+          </article>
         </div>
         {tint !== "off" && (
           <div

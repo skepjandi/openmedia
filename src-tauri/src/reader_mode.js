@@ -23,9 +23,15 @@
     var article = candidates[0].element;
     var titleNode = article.querySelector('h1') || document.querySelector('h1');
     var title = (titleNode && titleNode.textContent) || document.title || '';
+    var text = (article.innerText || article.textContent || '')
+      .replace(/[ \t\f\v]+/g, ' ')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
     return {
       title: title.replace(/\s+/g, ' ').trim().slice(0, 300),
       html: article.innerHTML.slice(0, 100000),
+      text: text.slice(0, 30000),
     };
   } catch (_) {
     return null;

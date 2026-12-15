@@ -47,6 +47,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** [#636](https://github.com/skepjandi/openmedia/pull/636)
 
+### feat(reader): translate visible page text with the configured provider
+
+**Area:** `feat(reader)`
+
+**Change:** Adds a bounded, redacted translation flow for Reader with an exact prompt preview,
+explicit send consent, Rust-only provider keys, and an in-place reversible result. Issue #594.
+**PR:** pending
+
 ### feat(reader): save articles for offline reading
 
 **Area:** `feat(reader)`

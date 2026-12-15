@@ -19,7 +19,7 @@ function extract(html: string) {
   const before = document.documentElement.outerHTML;
   const article = window.eval(EXTRACT);
   expect(document.documentElement.outerHTML).toBe(before);
-  return article as { title: string; html: string } | null;
+  return article as { title: string; html: string; text: string } | null;
 }
 
 describe("Reader mode extraction", () => {
@@ -28,6 +28,12 @@ describe("Reader mode extraction", () => {
     expect(article).not.toBeNull();
     expect(article?.title).toBeTruthy();
     expect(article?.html).toContain("<p>");
+    expect(article?.text.length).toBeGreaterThan(300);
+  });
+  it("bounds the extracted visible text", () => {
+    const fixture = `<article><h1>Story</h1>${"<p>Readable text.</p>".repeat(2500)}</article>`;
+    const article = extract(fixture);
+    expect(article?.text.length).toBeLessThanOrEqual(30_000);
   });
 
   it("does not detect a page made of short listing cards", () => {

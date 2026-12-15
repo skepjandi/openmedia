@@ -392,6 +392,20 @@ Times are UTC (`2026-12-08 14:30Z`). Row counts are capped (25 items or rows, 8 
 
 **Commands** (shell-only): `collector_data_ask(request: { chatId, collectorId, message })` returns `{ chatId, text }` and emits `collector-data:step` events (the same step shape as the collector assistant); `collector_data_preview(request)` returns `{ payload, tokenEstimate }`; `collector_data_reset(chatId)` forgets the conversation.
 
+## Reader translation
+
+> Status: Implemented. Code: `src-tauri/src/ai/translation.rs`, its shell-only commands in
+> `commands.rs`, and the translation controls in `features/sheet/PageTools.tsx`.
+
+Reader translation uses the active BYOK provider only after the user requests a preview and
+explicitly consents to send it. Rust re-runs the fixed, read-only Reader extraction, bounds visible
+text to 30,000 characters, applies the shared text redaction, and prepares at most six 5,000-character
+parts. The shell shows the exact prompt payload, provider and model before the user sends it.
+Prepared requests live only in Rust memory (at most eight); provider configuration is checked again
+before sending. API keys never enter the shell or a webview. The translated result is rendered as
+escaped text in Reader and can be toggled off to restore the original article. Translation is
+Pro-gated in Rust; Windows and Linux remain unlocked by their build entitlement.
+
 ## Attached tabs
 
 `collector_tabs_list` returns native site sessions in the active profile;

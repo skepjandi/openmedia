@@ -38,6 +38,7 @@ use crate::ai::{
     inspect,
     prompt::{self, EarlierTurn, Prompt},
     provider::{self, ModelReply, ToolDefinition, Turn},
+    translation::{self, PreparedTranslation, Translations},
     validate_key,
 };
 use crate::boot::{Boot, Startup};
@@ -980,6 +981,48 @@ fn run_find(
 pub async fn reader_extract(app: AppHandle) -> Result<Option<reader_mode::Article>> {
     let result = LivePage(&app).evaluate(reader_mode::SCRIPT.to_owned())?;
     Ok(reader_mode::parse_result(&result))
+}
+
+#[tauri::command]
+pub async fn reader_translate_prepare(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    translations: State<'_, Translations>,
+    entitlement: State<'_, Entitlement>,
+    target_language: String,
+) -> Result<PreparedTranslation> {
+    entitlement.require_pro()?;
+    let (provider, _key) = active_provider(&library, &secrets)?;
+    let result = LivePage(&app).evaluate(reader_mode::SCRIPT.to_owned())?;
+    let article = reader_mode::parse_result(&result)
+        .ok_or_else(|| Error::Connection("No readable article text was found.".into()))?;
+    translations.prepare(provider, &article.text, &target_language)
+}
+
+#[tauri::command]
+pub async fn reader_translate_send(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    translations: State<'_, Translations>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<String> {
+    entitlement.require_pro()?;
+    let (reviewed, prompts) = translations.take(id)?;
+    let config = library.provider(reviewed.id)?;
+    if config != reviewed {
+        return Err(Error::Connection(
+            "The provider changed since this translation was prepared. Review it again.".into(),
+        ));
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    translation::send(&LiveModel { config, key }, &prompts).await
+}
+
+#[tauri::command]
+pub fn reader_translate_cancel(translations: State<'_, Translations>, id: Uuid) {
+    translations.discard(id);
 }
 
 /// Asks a site for its desktop page, or stops. `site` is a registrable domain. Pages already open
