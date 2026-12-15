@@ -703,6 +703,12 @@ export const vi: Messages = {
   "recipes.addFavorite": "Thêm {name} vào yêu thích",
   "recipes.removeFavorite": "Gỡ {name} khỏi yêu thích",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Từ cần ẩn",
+  "recipes.muteWordsNote":
+    "Tùy chọn và chỉ lưu trên thiết bị này. Cụm từ gồm các từ hoàn chỉnh được so khớp không phân biệt chữ hoa chữ thường; Unicode được chuẩn hóa và dấu câu tách các từ. Mỗi dòng một cụm từ. Mặc định tắt và không bao giờ được chia sẻ.",
+  "recipes.muteWordsPlaceholder": "Mỗi dòng một cụm từ",
+  "recipes.muteWordsEnable": "Áp dụng",
+  "recipes.muteWordsSaved": "Đã lưu trên thiết bị này",
   "settings.darkMode": "Trang tối",
   "settings.darkEnabled": "Làm tối trang",
   "settings.darkEnabledNote": "Bật chế độ tối cho mọi trang web không có lựa chọn riêng.",

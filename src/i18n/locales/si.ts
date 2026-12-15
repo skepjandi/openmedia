@@ -688,6 +688,12 @@ export const si: Messages = {
   "recipes.addFavorite": "{name} ආදරණීය අයිතිතයට එකතු කරන්න",
   "recipes.removeFavorite": "{name} ආදරණීය අයිතිතයෙන් ඉවත් කරන්න",
   "recipes.hub": "හබ්",
+  "recipes.muteWordsTitle": "නිහඬ කළ යුතු වචන",
+  "recipes.muteWordsNote":
+    "විකල්පයක් වන අතර මෙම උපාංගයේ පමණක් සුරැකේ. සම්පූර්ණ වචන වාක්‍ය ඛණ්ඩ අකුරු විශාලත්වය නොසලකා ගැළපේ; Unicode සාමාන්‍යකරණය වන අතර විරාම ලකුණු වචන වෙන් කරයි. එක් පේළියකට එක් වාක්‍ය ඛණ්ඩයක්. පෙරනිමියෙන් අක්‍රිය වන අතර කිසිවිටෙක බෙදා නොගනී.",
+  "recipes.muteWordsPlaceholder": "එක් පේළියකට එක් වාක්‍ය ඛණ්ඩයක්",
+  "recipes.muteWordsEnable": "යොදන්න",
+  "recipes.muteWordsSaved": "මෙම උපාංගයේ සුරැකිණි",
   "settings.darkMode": "අඳුරු පිටු",
   "settings.darkEnabled": "පිටු අඳුරු කරන්න",
   "settings.darkEnabledNote": "තමන්ගේම තේරීමක් නැති සියලු අඩවිවල අඳුරු ප්‍රකාරය සක්‍රිය කරයි.",

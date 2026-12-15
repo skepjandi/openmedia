@@ -568,6 +568,12 @@ export interface AppStore {
   /** Re-reads the favorites after Rust changed them on its own, as the guide's quick-access pick does. */
   reloadFavorites: () => Promise<void>;
   setSiteOption: (recipeId: string, optionId: string, value: OptionValue) => Promise<void>;
+  setLocalMuteWords: (
+    recipeId: string,
+    ruleId: string,
+    enabled: boolean,
+    words: string[],
+  ) => Promise<boolean>;
   setBottomMargin: (pixels: number) => Promise<void>;
   /** `null` returns the site to the shared margin. */
   setSiteBottomMargin: (recipeId: string, pixels: number | null) => Promise<void>;
@@ -1812,6 +1818,25 @@ export const useApp = create<AppStore>((set, get) => {
         await library.setSiteOption(recipeId, optionId, value, false);
       } catch (error) {
         set({ sites: before, error: appError(error) });
+      }
+    },
+
+    setLocalMuteWords: async (recipeId, ruleId, enabled, words) => {
+      const before = get().sites;
+      set({
+        sites: updateSite(before, recipeId, (site) => ({
+          ...site,
+          muteTargets: site.muteTargets.map((target) =>
+            target.id === ruleId ? { ...target, enabled, words } : target,
+          ),
+        })),
+      });
+      try {
+        await library.setLocalMuteWords(recipeId, ruleId, enabled, words);
+        return true;
+      } catch (error) {
+        set({ sites: before, error: appError(error) });
+        return false;
       }
     },
 

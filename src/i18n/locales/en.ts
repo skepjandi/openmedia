@@ -736,6 +736,12 @@ export const en = {
   "recipes.addFavorite": "Add {name} to favorites",
   "recipes.removeFavorite": "Remove {name} from favorites",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Mute words",
+  "recipes.muteWordsNote":
+    "Optional and stored only on this device. Whole-word phrases match without case sensitivity; Unicode is normalized and punctuation separates words. One phrase per line. Off by default and never shared.",
+  "recipes.muteWordsPlaceholder": "One phrase per line",
+  "recipes.muteWordsEnable": "Apply",
+  "recipes.muteWordsSaved": "Saved on this device",
   "settings.darkMode": "Dark pages",
   "settings.darkEnabled": "Darken pages",
   "settings.darkEnabledNote": "Turns dark pages on for every site that has no choice of its own.",

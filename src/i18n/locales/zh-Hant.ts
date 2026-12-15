@@ -673,6 +673,12 @@ export const zhHant: Messages = {
   "recipes.addFavorite": "將 {name} 加入我的最愛",
   "recipes.removeFavorite": "從我的最愛移除 {name}",
   "recipes.hub": "聚合頁",
+  "recipes.muteWordsTitle": "靜音詞語",
+  "recipes.muteWordsNote":
+    "可選，僅儲存在此裝置。比對不區分大小寫的完整詞語片語；Unicode 會正規化，標點符號會分隔詞語。每行一個片語。預設關閉，絕不分享。",
+  "recipes.muteWordsPlaceholder": "每行一個片語",
+  "recipes.muteWordsEnable": "套用",
+  "recipes.muteWordsSaved": "已儲存在此裝置",
   "settings.darkMode": "深色頁面",
   "settings.darkEnabled": "將網頁變暗",
   "settings.darkEnabledNote": "為所有沒有個別設定的網站開啟深色模式。",

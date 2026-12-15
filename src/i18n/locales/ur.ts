@@ -716,6 +716,12 @@ export const ur: Messages = {
   "recipes.addFavorite": "{name} کو پسندیدہ میں شامل کریں",
   "recipes.removeFavorite": "{name} کو پسندیدہ سے ہٹائیں",
   "recipes.hub": "ہاب",
+  "recipes.muteWordsTitle": "چھپانے کے الفاظ",
+  "recipes.muteWordsNote":
+    "اختیاری، صرف اسی ڈیوائس پر محفوظ۔ پورے الفاظ کے فقرے بڑے اور چھوٹے حروف سے قطع نظر ملتے ہیں؛ Unicode معمول پر آتا ہے اور رموزِ اوقاف الفاظ کو الگ کرتے ہیں۔ ہر سطر میں ایک فقرہ۔ طے شدہ طور پر بند اور کبھی شیئر نہیں ہوتا۔",
+  "recipes.muteWordsPlaceholder": "ہر سطر میں ایک فقرہ",
+  "recipes.muteWordsEnable": "لاگو کریں",
+  "recipes.muteWordsSaved": "اس ڈیوائس پر محفوظ ہوگیا",
   "settings.darkMode": "گہرے صفحات",
   "settings.darkEnabled": "صفحات گہرے کریں",
   "settings.darkEnabledNote": "ہر اس سائٹ پر ڈارک موڈ آن کرتا ہے جس کی اپنی کوئی پسند نہیں۔",

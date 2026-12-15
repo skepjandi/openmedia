@@ -309,6 +309,7 @@ describe("a hub's quick-access favorite", () => {
       health: [],
       repairedRules: [],
       hub: { tabs: [{ label: "WhatsApp", url: "https://web.whatsapp.com/" }] },
+      muteTargets: [],
     },
   ];
   const inbox = () =>

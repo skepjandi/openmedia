@@ -704,6 +704,12 @@ export const id: Messages = {
   "recipes.addFavorite": "Tambahkan {name} ke favorit",
   "recipes.removeFavorite": "Hapus {name} dari favorit",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Kata yang dibisukan",
+  "recipes.muteWordsNote":
+    "Opsional, hanya disimpan di perangkat ini. Frasa kata utuh dicocokkan tanpa membedakan huruf besar/kecil; Unicode dinormalisasi dan tanda baca memisahkan kata. Satu frasa per baris. Nonaktif secara default dan tidak pernah dibagikan.",
+  "recipes.muteWordsPlaceholder": "Satu frasa per baris",
+  "recipes.muteWordsEnable": "Terapkan",
+  "recipes.muteWordsSaved": "Disimpan di perangkat ini",
   "settings.darkMode": "Halaman gelap",
   "settings.darkEnabled": "Gelapkan halaman",
   "settings.darkEnabledNote":

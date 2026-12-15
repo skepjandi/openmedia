@@ -16,6 +16,7 @@ import { Switch } from "./Switch";
 import { ImportedNotice } from "../library/Links";
 import { ProtectOptions } from "./ProtectOptions";
 import { RecipeDetails } from "./RecipeDetails";
+import { LocalMuteWords } from "./LocalMuteWords";
 import { RequestCard } from "./IssueSections";
 import { Group, GroupLabel, LinkRow, quietButton } from "./ui";
 import { FocusModes } from "./FocusModes";
@@ -175,6 +176,7 @@ function SiteOptions({ site }: { site: SiteSettings }) {
         onChange={(optionId, value) => void setSiteOption(site.recipeId, optionId, value)}
       />
       <ProtectOptions site={site} />
+      <LocalMuteWords site={site} />
       <RecipeDetails site={site} />
     </div>
   );
@@ -225,6 +227,7 @@ function IncognitoSiteOptions({ site }: { site: SiteSettings }) {
         site={site}
         onChange={(optionId, value) => void setIncognitoSiteOption(site.recipeId, optionId, value)}
       />
+      <LocalMuteWords site={site} />
       <RecipeDetails site={site} />
     </div>
   );

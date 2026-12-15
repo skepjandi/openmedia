@@ -670,6 +670,12 @@ export const zhHans: Messages = {
   "recipes.addFavorite": "将 {name} 添加到收藏",
   "recipes.removeFavorite": "从收藏中移除 {name}",
   "recipes.hub": "聚合页",
+  "recipes.muteWordsTitle": "屏蔽词语",
+  "recipes.muteWordsNote":
+    "可选，仅保存在此设备上。匹配不区分大小写的完整词语短语；Unicode 会规范化，标点符号会分隔词语。每行一个短语。默认关闭，且绝不会共享。",
+  "recipes.muteWordsPlaceholder": "每行一个短语",
+  "recipes.muteWordsEnable": "应用",
+  "recipes.muteWordsSaved": "已保存在此设备上",
   "settings.darkMode": "深色页面",
   "settings.darkEnabled": "将网页变暗",
   "settings.darkEnabledNote": "为所有没有单独设置的网站开启深色模式。",

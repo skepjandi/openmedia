@@ -12,6 +12,7 @@ use super::schema::{
 };
 use super::script_policy::wrap;
 use crate::error::{Error, Result};
+use crate::library::LocalMuteWordSettings;
 
 /// The user's saved settings: recipe id, then option id. An option with no entry keeps the
 /// recipe's own default.
@@ -68,6 +69,8 @@ struct PageMenu {
 struct PageTarget {
     target: Target,
     declarations: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    mute_words: Vec<String>,
 }
 
 /// The runtime applies only a recipe-declared container, item selector and load sentinel.
@@ -95,8 +98,6 @@ const REDIRECT_RUNTIME: &str = include_str!("../route_redirect.js");
 /// The bounded semantic target matcher, embedded only for recipes using semantic predicates.
 const TARGET_RUNTIME: &str = include_str!("../target_runtime.js");
 
-/// CSS for the rules of one recipe that currently apply. Hiding is `display: none`, so the
-/// element stays in the DOM and the site's own scripts keep working.
 #[cfg(test)]
 pub fn recipe_css(recipe: &Recipe, choices: &OptionChoices) -> String {
     let saved = choices.get(&recipe.id);
@@ -105,14 +106,28 @@ pub fn recipe_css(recipe: &Recipe, choices: &OptionChoices) -> String {
             .rules
             .iter()
             .filter(|rule| recipe.rule_applies(rule, saved)),
+        &recipe.id,
+        &LocalMuteWordSettings::new(),
     )
 }
 
-fn css_of<'a>(rules: impl Iterator<Item = &'a Rule>) -> String {
+fn has_mute_words(settings: &LocalMuteWordSettings, recipe_id: &str, rule_id: &str) -> bool {
+    settings
+        .get(recipe_id)
+        .and_then(|rules| rules.get(rule_id))
+        .is_some_and(|settings| settings.enabled && !settings.words.is_empty())
+}
+
+fn css_of<'a>(
+    rules: impl Iterator<Item = &'a Rule>,
+    recipe_id: &str,
+    mute_words: &LocalMuteWordSettings,
+) -> String {
     let mut css = String::new();
     for rule in rules {
+        let muted = has_mute_words(mute_words, recipe_id, rule.id());
         let _ = match rule {
-            Rule::Hide { target, .. } if target.has_semantics() => Ok(()),
+            Rule::Hide { target, .. } if target.has_semantics() || muted => Ok(()),
             Rule::Hide { target, .. } => writeln!(css, "{}{{display:none!important}}", target.css),
             Rule::Script { .. }
             | Rule::VideoMenu { .. }
@@ -122,7 +137,7 @@ fn css_of<'a>(rules: impl Iterator<Item = &'a Rule>) -> String {
             | Rule::DislikeCount { .. }
             | Rule::Dark { .. }
             | Rule::ScrollStop { .. } => Ok(()),
-            Rule::Css { target, .. } if target.has_semantics() => Ok(()),
+            Rule::Css { target, .. } if target.has_semantics() || muted => Ok(()),
             Rule::Css {
                 target,
                 declarations,
@@ -151,6 +166,7 @@ fn matchers_of(patterns: &[String]) -> Result<Vec<Matcher>> {
 fn page_recipes(
     recipe: &Recipe,
     choices: &OptionChoices,
+    mute_words: &LocalMuteWordSettings,
     scripts: &mut Vec<String>,
 ) -> Result<Vec<PageRecipe>> {
     let saved = choices.get(&recipe.id);
@@ -255,21 +271,37 @@ fn page_recipes(
                 })
                 .collect();
             let targets = scoped()
-                .filter_map(|rule| match rule {
-                    Rule::Hide { target, .. } if target.has_semantics() => Some((
-                        target.clone(),
-                        BTreeMap::from([("display".into(), "none".into())]),
-                    )),
-                    Rule::Css {
-                        target,
-                        declarations,
-                        ..
-                    } if target.has_semantics() => Some((target.clone(), declarations.clone())),
-                    _ => None,
+                .filter_map(|rule| {
+                    let words = mute_words
+                        .get(&recipe.id)
+                        .and_then(|rules| rules.get(rule.id()))
+                        .filter(|settings| settings.enabled)
+                        .map(|settings| settings.words.clone())
+                        .unwrap_or_default();
+                    match rule {
+                        Rule::Hide { target, .. }
+                            if target.has_semantics() || !words.is_empty() =>
+                        {
+                            Some((
+                                target.clone(),
+                                BTreeMap::from([("display".into(), "none".into())]),
+                                words,
+                            ))
+                        }
+                        Rule::Css {
+                            target,
+                            declarations,
+                            ..
+                        } if target.has_semantics() || !words.is_empty() => {
+                            Some((target.clone(), declarations.clone(), words))
+                        }
+                        _ => None,
+                    }
                 })
-                .map(|(target, declarations)| PageTarget {
+                .map(|(target, declarations, mute_words)| PageTarget {
                     target,
                     declarations,
+                    mute_words,
                 })
                 .collect();
             let scroll_stops = scoped()
@@ -295,7 +327,7 @@ fn page_recipes(
             Ok(PageRecipe {
                 id: recipe.id.clone(),
                 matchers,
-                css: css_of(scoped()),
+                css: css_of(scoped(), &recipe.id, mute_words),
                 scripts: indices,
                 menus,
                 prunes,
@@ -314,10 +346,18 @@ fn page_recipes(
 /// rules are embedded as raw function expressions, each validated to be exactly one, so the page
 /// needs neither `eval` nor `new Function`.
 pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String> {
+    page_script_with_local_mute_words(recipes, choices, &LocalMuteWordSettings::new())
+}
+
+pub fn page_script_with_local_mute_words(
+    recipes: &[Recipe],
+    choices: &OptionChoices,
+    mute_words: &LocalMuteWordSettings,
+) -> Result<String> {
     let mut scripts = Vec::new();
     let page: Vec<PageRecipe> = recipes
         .iter()
-        .map(|recipe| page_recipes(recipe, choices, &mut scripts))
+        .map(|recipe| page_recipes(recipe, choices, mute_words, &mut scripts))
         .collect::<Result<Vec<_>>>()?
         .into_iter()
         .flatten()

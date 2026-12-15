@@ -449,6 +449,18 @@ pub struct SitePermissionGrant {
     pub allowed: bool,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalMuteWords {
+    pub enabled: bool,
+    pub words: Vec<String>,
+}
+
+pub type LocalMuteWordSettings = BTreeMap<String, BTreeMap<String, LocalMuteWords>>;
+
+pub const MAX_LOCAL_MUTE_WORDS: usize = 32;
+pub const MAX_LOCAL_MUTE_WORD_CHARS: usize = 80;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FocusMode {
@@ -499,6 +511,9 @@ struct LibraryData {
     /// like every other setting: the biometric check is a screen lock, not encryption.
     #[serde(default)]
     incognito_site_options: OptionChoices,
+    /// Per-profile words applied only to explicitly selected text-aware recipe rules.
+    #[serde(default)]
+    local_mute_words: LocalMuteWordSettings,
     /// Named snapshots of recipe option values, local to this profile.
     #[serde(default)]
     focus_modes: Vec<FocusMode>,
@@ -1284,6 +1299,59 @@ impl Library {
             .insert(option.to_owned(), value);
         self.save(&data)
     }
+    pub fn local_mute_words(&self) -> Result<LocalMuteWordSettings> {
+        Ok(self.lock()?.local_mute_words.clone())
+    }
+
+    pub fn set_local_mute_words(
+        &self,
+        recipe: &str,
+        rule: &str,
+        enabled: bool,
+        words: Vec<String>,
+    ) -> Result<()> {
+        if words.len() > MAX_LOCAL_MUTE_WORDS {
+            return Err(Error::Recipe("at most 32 mute words are allowed".into()));
+        }
+        let mut normalized = BTreeSet::new();
+        let mut cleaned = Vec::with_capacity(words.len());
+        for word in words {
+            let word = word.trim();
+            let chars = word.chars().count();
+            if chars == 0 || chars > MAX_LOCAL_MUTE_WORD_CHARS || word.chars().any(char::is_control)
+            {
+                return Err(Error::Recipe(
+                    "mute words must be 1-80 printable characters".into(),
+                ));
+            }
+            let key = word
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .to_lowercase();
+            if !normalized.insert(key) {
+                return Err(Error::Recipe("mute words must be unique".into()));
+            }
+            cleaned.push(word.to_owned());
+        }
+        let mut data = self.lock()?;
+        let rules = data.local_mute_words.entry(recipe.to_owned()).or_default();
+        if cleaned.is_empty() {
+            rules.remove(rule);
+            if rules.is_empty() {
+                data.local_mute_words.remove(recipe);
+            }
+        } else {
+            rules.insert(
+                rule.to_owned(),
+                LocalMuteWords {
+                    enabled,
+                    words: cleaned,
+                },
+            );
+        }
+        self.save(&data)
+    }
     pub fn focus_modes(&self) -> Result<Vec<FocusMode>> {
         Ok(self.lock()?.focus_modes.clone())
     }
@@ -2066,6 +2134,7 @@ const BACKUP_EXCLUDED_LIBRARY_KEYS: &[&str] = &[
     "httpApprovals",
     "onboarded",
     "ai",
+    "localMuteWords",
 ];
 
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
@@ -2180,6 +2249,7 @@ fn default_data() -> LibraryData {
         preload_favorites: true,
         glass_page_backdrop: true,
         site_options: OptionChoices::new(),
+        incognito_site_options: OptionChoices::new(),
         bottom_margin: 0,
         site_bottom_margins: BTreeMap::new(),
         background_media_sites: BTreeSet::new(),
@@ -2215,7 +2285,7 @@ fn default_data() -> LibraryData {
         command_bar_mode: CommandBarMode::Auto,
         ask_before_http: false,
         http_approvals: BTreeMap::new(),
-        incognito_site_options: OptionChoices::new(),
+        local_mute_words: LocalMuteWordSettings::new(),
         focus_modes: Vec::new(),
         incognito_favorites: None,
         incognito_folders: Vec::new(),
@@ -2346,6 +2416,56 @@ mod tests {
     }
 
     #[test]
+    fn local_mute_words_are_bounded_unique_and_profile_persisted() {
+        let (dir, library) = library();
+        library
+            .set_local_mute_words(
+                "recipe",
+                "rule",
+                true,
+                vec![" Café noir ".into(), "東京".into()],
+            )
+            .unwrap();
+        let saved = reload(&dir).local_mute_words().unwrap();
+        assert_eq!(
+            saved["recipe"]["rule"],
+            LocalMuteWords {
+                enabled: true,
+                words: vec!["Café noir".into(), "東京".into()],
+            }
+        );
+        assert!(
+            library
+                .set_local_mute_words("recipe", "rule", true, vec!["Word".into(), "word".into()])
+                .is_err()
+        );
+        assert!(
+            library
+                .set_local_mute_words(
+                    "recipe",
+                    "rule",
+                    true,
+                    vec!["x".repeat(MAX_LOCAL_MUTE_WORD_CHARS + 1)],
+                )
+                .is_err()
+        );
+        assert!(
+            library
+                .set_local_mute_words(
+                    "recipe",
+                    "rule",
+                    true,
+                    vec!["word".into(); MAX_LOCAL_MUTE_WORDS + 1],
+                )
+                .is_err()
+        );
+        library
+            .set_local_mute_words("recipe", "rule", false, Vec::new())
+            .unwrap();
+        assert!(reload(&dir).local_mute_words().unwrap().is_empty());
+    }
+
+    #[test]
     fn forget_settings_are_profile_persisted_and_validate_sites() {
         let (dir, library) = library();
         library
@@ -2378,6 +2498,9 @@ mod tests {
             .set_favorites(vec![input("Example", "https://example.com/")])
             .unwrap();
         source.add_history("https://private.example/path").unwrap();
+        source
+            .set_local_mute_words("recipe", "rule", true, vec!["sensitive phrase".to_owned()])
+            .unwrap();
         let backup = source.backup_data().unwrap();
         let text = backup.to_string();
         assert!(text.contains("Example"));
@@ -2386,6 +2509,8 @@ mod tests {
             "private.example",
             "profileId",
             "siteOptions",
+            "sensitive phrase",
+            "localMuteWords",
             "password",
             "cookies",
             "usageLock",

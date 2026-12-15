@@ -709,6 +709,12 @@ export const ms: Messages = {
   "recipes.addFavorite": "Tambah {name} ke kegemaran",
   "recipes.removeFavorite": "Buang {name} daripada kegemaran",
   "recipes.hub": "Hab",
+  "recipes.muteWordsTitle": "Perkataan untuk disenyapkan",
+  "recipes.muteWordsNote":
+    "Pilihan dan disimpan pada peranti ini sahaja. Frasa perkataan penuh dipadankan tanpa mengira huruf besar atau kecil; Unicode dinormalkan dan tanda baca memisahkan perkataan. Satu frasa setiap baris. Dimatikan secara lalai dan tidak dikongsi.",
+  "recipes.muteWordsPlaceholder": "Satu frasa setiap baris",
+  "recipes.muteWordsEnable": "Gunakan",
+  "recipes.muteWordsSaved": "Disimpan pada peranti ini",
   "settings.darkMode": "Halaman gelap",
   "settings.darkEnabled": "Gelapkan laman",
   "settings.darkEnabledNote":

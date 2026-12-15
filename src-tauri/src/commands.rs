@@ -771,11 +771,12 @@ pub fn get_sites(
         Mode::Normal => library.favorites()?,
         Mode::Incognito => library.incognito_favorites()?,
     };
-    Ok(sites::site_settings(
+    Ok(sites::site_settings_with_mute_words(
         &recipes,
         &library.site_options(mode)?,
         &library.site_bottom_margins()?,
         &favorites,
+        &library.local_mute_words()?,
     ))
 }
 #[tauri::command]
@@ -839,6 +840,31 @@ pub async fn set_site_option(
         reload_script(&app, &library, &recipes)?;
     }
     Ok(())
+}
+#[tauri::command]
+pub fn set_local_mute_words(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    recipe_id: String,
+    rule_id: String,
+    enabled: bool,
+    words: Vec<String>,
+) -> Result<()> {
+    let supported = recipes.get(&recipe_id).is_some_and(|recipe| {
+        recipe.rules.iter().any(|rule| match rule {
+            crate::recipes::Rule::Hide { id, target, .. }
+            | crate::recipes::Rule::Css { id, target, .. } => {
+                id == &rule_id && target.text.is_some()
+            }
+            _ => false,
+        })
+    });
+    if !supported {
+        return Err(Error::UnknownOption);
+    }
+    library.set_local_mute_words(&recipe_id, &rule_id, enabled, words)?;
+    reload_script(&app, &library, &recipes)
 }
 
 /// The page the shell names, when it is the one on screen and has a web address. Health
@@ -1050,8 +1076,13 @@ const FEED_PLAYER_SCRIPT: &str = include_str!("feed_player.js");
 
 /// The page script for `mode`. The accessibility choices follow the recipes and apply in both sets,
 /// then the feed player, the video controls and dark mode, which reads the recipes' dark fixes.
-pub(crate) fn script_for(library: &Library, recipes: &Recipes, mode: Mode) -> Result<String> {
-    let recipe_script = recipes.script(&library.site_options(mode)?)?;
+pub(crate) fn script_for(
+    library: &Library,
+    recipes: &Recipes,
+    mode: crate::library::Mode,
+) -> Result<String> {
+    let recipe_script = recipes
+        .script_with_local_mute_words(&library.site_options(mode)?, &library.local_mute_words()?)?;
     Ok(format!(
         "{recipe_script}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}",
         library.accessibility()?.page_script(),

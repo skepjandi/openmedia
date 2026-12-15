@@ -723,6 +723,12 @@ export const pl: Messages = {
   "recipes.addFavorite": "Dodaj {name} do ulubionych",
   "recipes.removeFavorite": "Usuń {name} z ulubionych",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Wyciszane słowa",
+  "recipes.muteWordsNote":
+    "Opcjonalne, zapisywane tylko na tym urządzeniu. Dopasowywane są całe frazy bez rozróżniania wielkości liter; Unicode jest normalizowany, a interpunkcja oddziela słowa. Jedna fraza w wierszu. Domyślnie wyłączone i nigdy nie są udostępniane.",
+  "recipes.muteWordsPlaceholder": "Jedna fraza w wierszu",
+  "recipes.muteWordsEnable": "Zastosuj",
+  "recipes.muteWordsSaved": "Zapisano na tym urządzeniu",
   "settings.darkMode": "Ciemne strony",
   "settings.darkEnabled": "Przyciemniaj strony",
   "settings.darkEnabledNote": "Włącza tryb ciemny na każdej witrynie bez własnego wyboru.",

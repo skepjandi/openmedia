@@ -35,6 +35,7 @@ const site: SiteSettings = {
       default: "show",
     },
   ],
+  muteTargets: [],
   bottomMargin: null,
   origin: "user",
   author: null,

@@ -720,6 +720,12 @@ export const ru: Messages = {
   "recipes.addFavorite": "Добавить {name} в избранное",
   "recipes.removeFavorite": "Убрать {name} из избранного",
   "recipes.hub": "Хаб",
+  "recipes.muteWordsTitle": "Слова для скрытия",
+  "recipes.muteWordsNote":
+    "Необязательно, хранится только на этом устройстве. Целые фразы сопоставляются без учёта регистра; Unicode нормализуется, а знаки препинания разделяют слова. Одна фраза на строку. По умолчанию выключено и никогда не передаётся.",
+  "recipes.muteWordsPlaceholder": "Одна фраза на строку",
+  "recipes.muteWordsEnable": "Применить",
+  "recipes.muteWordsSaved": "Сохранено на этом устройстве",
   "settings.darkMode": "Тёмные страницы",
   "settings.darkEnabled": "Затемнять страницы",
   "settings.darkEnabledNote":

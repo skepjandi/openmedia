@@ -721,6 +721,12 @@ export const uk: Messages = {
   "recipes.addFavorite": "Додати {name} до обраного",
   "recipes.removeFavorite": "Прибрати {name} з обраного",
   "recipes.hub": "Хаб",
+  "recipes.muteWordsTitle": "Слова для приховування",
+  "recipes.muteWordsNote":
+    "Необов’язково, зберігається лише на цьому пристрої. Цілі фрази зіставляються без урахування регістру; Unicode нормалізується, а розділові знаки відокремлюють слова. Одна фраза в рядку. Типово вимкнено й ніколи не передається.",
+  "recipes.muteWordsPlaceholder": "Одна фраза в рядку",
+  "recipes.muteWordsEnable": "Застосувати",
+  "recipes.muteWordsSaved": "Збережено на цьому пристрої",
   "settings.darkMode": "Темні сторінки",
   "settings.darkEnabled": "Затемнювати сторінки",
   "settings.darkEnabledNote": "Вмикає темний режим на кожному сайті, що не має власного вибору.",
