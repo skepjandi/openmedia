@@ -567,6 +567,10 @@ export const sv: Messages = {
   "settings.forgetConfirm": "Radera webbplatsdata och historik för den här profilen?",
   "settings.forgetOnExit": "Radera vid avslut",
   "settings.forgetKeepSites": "Behåll dessa webbplatser",
+  "recovery.reset":
+    "{file} kunde inte läsas. Appen startade med standardinställningarna och den gamla filen sparades som {kept}.",
+  "recovery.favoritesDropped":
+    "{count} favoriter kunde inte läsas och togs bort. Filen i sitt tidigare skick sparades som {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android kan inte behålla en webbplats cookies och radera resten, så Glöm raderar allt där.",
   "settings.forgetSitePlaceholder": "exempel.se",

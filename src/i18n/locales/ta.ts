@@ -565,6 +565,10 @@ export const ta: Messages = {
   "settings.forgetConfirm": "இந்தச் சுயவிவரத்தின் தளத் தரவையும் வரலாற்றையும் அழிக்கவா?",
   "settings.forgetOnExit": "வெளியேறும்போது அழி",
   "settings.forgetKeepSites": "இந்தத் தளங்களை வைத்திரு",
+  "recovery.reset":
+    "{file} படிக்க முடியவில்லை. இயல்புநிலை அமைப்புகளுடன் பயன்பாடு தொடங்கியது; பழைய கோப்பு {kept} எனச் சேமிக்கப்பட்டது.",
+  "recovery.favoritesDropped":
+    "{count} விருப்பங்களைப் படிக்க முடியவில்லை, அவை அகற்றப்பட்டன. கோப்பு இருந்த நிலையில் {backup} எனச் சேமிக்கப்பட்டது.",
   "settings.forgetKeepSitesAndroid":
     "Android ஒரு தளத்தின் குக்கீகளை வைத்துக்கொண்டு மற்றவற்றை அழிக்க முடியாது, எனவே அங்கே மறந்துவிடு அனைத்தையும் அழிக்கும்.",
   "settings.forgetSitePlaceholder": "example.com",

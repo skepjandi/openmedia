@@ -549,6 +549,10 @@ export const vi: Messages = {
   "settings.forgetConfirm": "Xóa dữ liệu trang web và lịch sử của hồ sơ này?",
   "settings.forgetOnExit": "Xóa khi thoát",
   "settings.forgetKeepSites": "Giữ lại các trang web này",
+  "recovery.reset":
+    "Không đọc được {file}. Ứng dụng khởi động với cài đặt mặc định và tệp cũ được giữ lại thành {kept}.",
+  "recovery.favoritesDropped":
+    "Không đọc được {count} mục yêu thích nên đã xóa. Tệp như trước được giữ lại thành {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android không thể giữ cookie của một trang trong khi xóa phần còn lại, nên Quên sẽ xóa tất cả ở đó.",
   "settings.forgetSitePlaceholder": "vidu.com",

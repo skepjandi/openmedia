@@ -573,6 +573,10 @@ export const it: Messages = {
   "settings.forgetConfirm": "Cancellare i dati dei siti e la cronologia di questo profilo?",
   "settings.forgetOnExit": "Cancella all’uscita",
   "settings.forgetKeepSites": "Mantieni questi siti",
+  "recovery.reset":
+    "Impossibile leggere {file}. L’app è partita con le impostazioni predefinite; il file precedente è conservato come {kept}.",
+  "recovery.favoritesDropped":
+    "Impossibile leggere {count} preferiti, che sono stati rimossi. Il file com’era è conservato come {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android non può conservare i cookie di un sito cancellando il resto, quindi Dimentica cancella tutto lì.",
   "settings.forgetSitePlaceholder": "esempio.com",

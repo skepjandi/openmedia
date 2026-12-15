@@ -17,7 +17,7 @@ use uuid::Uuid;
 
 use crate::commands::open_session;
 use crate::error::Result;
-use crate::library::{AppState, Library};
+use crate::library::{AppState, Library, Recovery};
 use crate::profiles::ProfileList;
 use tauri_plugin_siteview::{SESSION_ERROR_EVENT, SessionError};
 
@@ -37,6 +37,8 @@ pub struct Startup {
     pub boot_session: Option<BootSession>,
     /// Every profile and the one in use.
     pub profiles: ProfileList,
+    /// Files set aside or repaired at startup, so the shell can tell the user what happened.
+    pub recovery: Vec<Recovery>,
     /// The page is a child webview beside the shell, not a native layer under it; see
     /// `tauri-plugin-siteview/src/desktop`.
     pub desktop: bool,

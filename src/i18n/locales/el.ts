@@ -575,6 +575,10 @@ export const el: Messages = {
   "settings.forgetConfirm": "Να διαγραφούν τα δεδομένα ιστοτόπων και το ιστορικό αυτού του προφίλ;",
   "settings.forgetOnExit": "Διαγραφή κατά την έξοδο",
   "settings.forgetKeepSites": "Διατήρηση αυτών των ιστοτόπων",
+  "recovery.reset":
+    "Δεν ήταν δυνατή η ανάγνωση του {file}. Η εφαρμογή ξεκίνησε με τις προεπιλογές και το παλιό αρχείο διατηρείται ως {kept}.",
+  "recovery.favoritesDropped":
+    "Δεν ήταν δυνατή η ανάγνωση {count} αγαπημένων, που αφαιρέθηκαν. Το αρχείο όπως ήταν διατηρείται ως {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Το Android δεν μπορεί να κρατήσει τα cookies ενός ιστότοπου διαγράφοντας τα υπόλοιπα, οπότε η Λήθη διαγράφει τα πάντα εκεί.",
   "settings.forgetSitePlaceholder": "example.com",

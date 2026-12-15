@@ -568,6 +568,10 @@ export const nl: Messages = {
   "settings.forgetConfirm": "De sitegegevens en geschiedenis van dit profiel verwijderen?",
   "settings.forgetOnExit": "Verwijderen bij afsluiten",
   "settings.forgetKeepSites": "Deze sites bewaren",
+  "recovery.reset":
+    "{file} kon niet worden gelezen. De app is gestart met de standaardinstellingen; het oude bestand is bewaard als {kept}.",
+  "recovery.favoritesDropped":
+    "{count} favorieten konden niet worden gelezen en zijn verwijderd. Het bestand zoals het was, is bewaard als {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android kan de cookies van één site niet bewaren terwijl de rest wordt gewist, dus Vergeten wist daar alles.",
   "settings.forgetSitePlaceholder": "voorbeeld.nl",

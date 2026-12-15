@@ -539,6 +539,10 @@ export const si: Messages = {
   "settings.forgetConfirm": "මෙම පැතිකඩේ අඩවි දත්ත සහ ඉතිහාසය මකන්නද?",
   "settings.forgetOnExit": "පිටවීමේදී මකන්න",
   "settings.forgetKeepSites": "මෙම අඩවි තබාගන්න",
+  "recovery.reset":
+    "{file} කියවිය නොහැකි විය. යෙදුම පෙරනිමි සැකසුම් සමඟ ආරම්භ විය; පැරණි ගොනුව {kept} ලෙස තබා ඇත.",
+  "recovery.favoritesDropped":
+    "ප්‍රියතම {count} කියවිය නොහැකි වූ බැවින් ඒවා ඉවත් කරන ලදී. ගොනුව එහි මුල් ස්වරූපයෙන් {backup} ලෙස තබා ඇත.",
   "settings.forgetKeepSitesAndroid":
     "Android හට එක් අඩවියක කුකීස් තබා ගනිමින් ඉතිරි සියල්ල මකා දැමිය නොහැක, එබැවින් එහිදී අමතක කරන්න සියල්ල මකයි.",
   "settings.forgetSitePlaceholder": "example.com",

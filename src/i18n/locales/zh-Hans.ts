@@ -524,6 +524,8 @@ export const zhHans: Messages = {
   "settings.forgetConfirm": "清除此个人资料的网站数据和历史记录？",
   "settings.forgetOnExit": "退出时清除",
   "settings.forgetKeepSites": "保留这些网站",
+  "recovery.reset": "无法读取 {file}。应用已使用默认设置启动，原文件已保存为 {kept}。",
+  "recovery.favoritesDropped": "有 {count} 个收藏无法读取，已删除。原文件已保存为 {backup}。",
   "settings.forgetKeepSitesAndroid":
     "Android 无法在清除其余内容的同时保留某个网站的 Cookie，因此在那里“忘记”会清除所有内容。",
   "settings.forgetSitePlaceholder": "example.com",

@@ -557,6 +557,10 @@ export const ms: Messages = {
   "settings.forgetConfirm": "Padam data tapak dan sejarah profil ini?",
   "settings.forgetOnExit": "Padam apabila keluar",
   "settings.forgetKeepSites": "Kekalkan tapak ini",
+  "recovery.reset":
+    "{file} tidak dapat dibaca. Apl dimulakan dengan tetapan lalai; fail lama disimpan sebagai {kept}.",
+  "recovery.favoritesDropped":
+    "{count} kegemaran tidak dapat dibaca dan telah dibuang. Fail seperti asalnya disimpan sebagai {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android tidak boleh menyimpan kuki satu tapak sambil memadam yang lain, jadi Lupakan memadam semuanya di sana.",
   "settings.forgetSitePlaceholder": "contoh.com",

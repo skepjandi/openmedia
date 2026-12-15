@@ -88,6 +88,11 @@ pub async fn get_state(
             if !enabled {
                 return None;
             }
+            if cfg!(desktop) {
+                return library.set_forget_on_exit(false).err().map(|error| {
+                    format!("Forget on exit could not be switched off on this platform: {error}.")
+                });
+            }
             if let Err(error) = forget_profile_data_inner(&app, &library) {
                 return Some(format!(
                     "Forget on exit failed; site data may remain: {error}. Retry in Settings → Data and help → Forget."
@@ -100,10 +105,12 @@ pub async fn get_state(
             })
         })
         .await;
+    let recovery = profiles.take_recovery()?;
     Ok(Startup {
         state: library.state()?,
         boot_session: boot.session(),
         profiles: profiles.list()?,
+        recovery,
         desktop: cfg!(desktop),
         forget_warning,
     })

@@ -559,6 +559,10 @@ export const ja: Messages = {
   "settings.forgetConfirm": "このプロフィールのサイトデータと履歴を消去しますか？",
   "settings.forgetOnExit": "終了時に消去",
   "settings.forgetKeepSites": "保持するサイト",
+  "recovery.reset":
+    "{file} を読み込めませんでした。既定の設定で起動し、元のファイルは {kept} として保存されています。",
+  "recovery.favoritesDropped":
+    "お気に入り {count} 件を読み込めず、削除しました。元のファイルは {backup} として保存されています。",
   "settings.forgetKeepSitesAndroid":
     "Android では特定のサイトの Cookie だけを残して他を消去できないため、そこでは「消去」がすべてを消去します。",
   "settings.forgetSitePlaceholder": "example.com",

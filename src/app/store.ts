@@ -72,6 +72,7 @@ import {
   type Theme,
   type ProfileInput,
   type ProfileList,
+  type Recovery,
 } from "../shared/ipc";
 import { profilesIpc } from "../features/profiles/profiles";
 import { KEYBINDINGS_STORAGE, useKeybindings } from "../features/keybindings/store";
@@ -106,7 +107,7 @@ import { useEntitlementStore } from "../features/paywall/store";
 import { isProRequired } from "../features/paywall/ipc";
 import { detectLocale, resolveLocale, type Locale } from "../i18n/locales";
 import { describeError } from "../i18n/errors";
-import { createTranslator } from "../i18n/translate";
+import { createTranslator, type Translate } from "../i18n/translate";
 import type { Edge } from "../features/fab/geometry";
 import { loadPosition } from "../features/fab/position";
 import { overrideCount } from "../shared/overrides";
@@ -691,6 +692,12 @@ export function appError(error: unknown): string {
   return describeError(error, createTranslator(selectLocale(useApp.getState())));
 }
 
+function recoveryNotice(item: Recovery, t: Translate): string {
+  return item.kind === "reset"
+    ? t("recovery.reset", { file: item.file, kept: item.kept })
+    : t("recovery.favoritesDropped", { count: item.count, backup: item.backup });
+}
+
 /** What the shell keeps in its own storage per profile (`profileStorage`). */
 const PROFILE_STORAGE: readonly string[] = [KEYBINDINGS_STORAGE];
 
@@ -947,16 +954,21 @@ export const useApp = create<AppStore>((set, get) => {
 
     load: async () => {
       try {
-        const { bootSession, desktop, profiles, forgetWarning, ...state } =
+        const { bootSession, desktop, profiles, forgetWarning, recovery, ...state } =
           await library.getState();
         void siteView.setColorScheme(state.theme).catch(() => {});
         if (rememberProfile(profiles.active, PROFILE_STORAGE)) useKeybindings.getState().reload();
+        const t = createTranslator(resolveLocale(state.locale) ?? DEVICE_LOCALE);
+        const notices = [
+          ...recovery.map((item) => recoveryNotice(item, t)),
+          ...(forgetWarning ? [appError(forgetWarning)] : []),
+        ];
         set((current) => ({
           state,
           profiles,
           desktop,
           onboardingOpen: !state.onboarded,
-          error: forgetWarning ? appError(forgetWarning) : current.error,
+          error: notices.length ? notices.join(" ") : current.error,
         }));
         applyIcons();
         if (bootSession && !get().sessions.some((session) => session.id === bootSession.id)) {

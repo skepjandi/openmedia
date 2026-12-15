@@ -561,6 +561,10 @@ export const ro: Messages = {
   "settings.forgetConfirm": "Ștergi datele site-urilor și istoricul acestui profil?",
   "settings.forgetOnExit": "Șterge la ieșire",
   "settings.forgetKeepSites": "Păstrează aceste site-uri",
+  "recovery.reset":
+    "{file} nu a putut fi citit. Aplicația a pornit cu setările implicite, iar fișierul vechi a fost păstrat ca {kept}.",
+  "recovery.favoritesDropped":
+    "Nu s-au putut citi {count} favorite, care au fost șterse. Fișierul în forma inițială a fost păstrat ca {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android nu poate păstra cookie-urile unui site și șterge restul, așa că Uită șterge tot acolo.",
   "settings.forgetSitePlaceholder": "exemplu.ro",

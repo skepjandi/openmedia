@@ -556,6 +556,10 @@ export const ko: Messages = {
   "settings.forgetConfirm": "이 프로필의 사이트 데이터와 기록을 삭제할까요?",
   "settings.forgetOnExit": "종료 시 삭제",
   "settings.forgetKeepSites": "유지할 사이트",
+  "recovery.reset":
+    "{file} 파일을 읽을 수 없어 기본 설정으로 시작했습니다. 이전 파일은 {kept}(으)로 보관했습니다.",
+  "recovery.favoritesDropped":
+    "즐겨찾기 {count}개를 읽을 수 없어 삭제했습니다. 원래 파일은 {backup}(으)로 보관했습니다.",
   "settings.forgetKeepSitesAndroid":
     "Android는 한 사이트의 쿠키만 남기고 나머지를 지울 수 없어서, 그곳에서는 지우기가 모든 것을 지웁니다.",
   "settings.forgetSitePlaceholder": "example.com",

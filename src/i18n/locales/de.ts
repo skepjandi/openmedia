@@ -558,6 +558,10 @@ export const de: Messages = {
   "settings.forgetConfirm": "Websitedaten und Verlauf dieses Profils löschen?",
   "settings.forgetOnExit": "Beim Beenden löschen",
   "settings.forgetKeepSites": "Diese Websites behalten",
+  "recovery.reset":
+    "{file} konnte nicht gelesen werden. Die App startete mit den Standardeinstellungen; die alte Datei ist als {kept} erhalten.",
+  "recovery.favoritesDropped":
+    "{count} Favoriten konnten nicht gelesen und wurden entfernt. Die Datei in ihrem früheren Zustand ist als {backup} erhalten.",
   "settings.forgetKeepSitesAndroid":
     "Android kann die Cookies einer Website nicht behalten und den Rest löschen, daher löscht Vergessen dort alles.",
   "settings.forgetSitePlaceholder": "beispiel.de",

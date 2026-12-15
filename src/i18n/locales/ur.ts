@@ -563,6 +563,10 @@ export const ur: Messages = {
   "settings.forgetConfirm": "اس پروفائل کا سائٹ ڈیٹا اور تاریخ محو کریں؟",
   "settings.forgetOnExit": "باہر نکلنے پر محو کریں",
   "settings.forgetKeepSites": "ان سائٹس کو برقرار رکھیں",
+  "recovery.reset":
+    "{file} پڑھی نہیں جا سکی۔ ایپ ڈیفالٹ ترتیبات کے ساتھ شروع ہوئی، اور پرانی فائل {kept} کے نام سے محفوظ کر دی گئی۔",
+  "recovery.favoritesDropped":
+    "{count} پسندیدہ اشیاء پڑھی نہیں جا سکیں اور حذف کر دی گئیں۔ فائل اپنی اصل حالت میں {backup} کے نام سے محفوظ ہے۔",
   "settings.forgetKeepSitesAndroid":
     "Android ایک سائٹ کی کوکیز رکھ کر باقی سب نہیں مٹا سکتا، اس لیے وہاں بھلائیں سب کچھ مٹا دیتا ہے۔",
   "settings.forgetSitePlaceholder": "example.com",
