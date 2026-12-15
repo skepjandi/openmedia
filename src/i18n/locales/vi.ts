@@ -452,9 +452,6 @@ export const vi: Messages = {
   "settings.preloadFavorites": "Tải trước mục yêu thích",
   "settings.preloadFavoritesNote":
     "Lặng lẽ mở các mục yêu thích bạn dùng nhiều nhất sau khi trang bạn mở tải xong, để chuyển sang chúng ngay lập tức. Tốn một ít dữ liệu và pin.",
-  "settings.glassBackdrop": "Kính hiển thị trang phía sau",
-  "settings.glassBackdropNote":
-    "Thanh lệnh và quạt khúc xạ hình ảnh trang phía sau chúng. Tắt để có giao diện đơn giản và ít tốn công hơn một chút.",
   "httpConsent.warning": "{host} dùng kết nối HTTP không được mã hóa. Tiếp tục?",
   "httpConsent.remember": "Ghi nhớ cho phép HTTP trên {host} trong hai tuần?",
   "web.popupBlocked":

@@ -7,25 +7,17 @@ import {
   type Rect,
   type SiteViewState,
 } from "../../shared/ipc";
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-} from "../../components/liquid-glass/glass-dialog";
 import { startPageDownloadAfterConfirmation } from "./pageDownloadConfirmation";
 import { collectors } from "../collectors/ipc";
 import { appError, selectPage, useApp, type SessionAction } from "../../app/store";
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
 import { OpeningCover } from "./OpeningCover";
+import { PageDownloadDialog } from "./PageDownloadDialog";
 import { createHealthScheduler } from "./ruleHealth";
 import { usePageMargin } from "./usePageMargin";
 import { WARM_DELAY_MS } from "./warm";
 import { readRect, useSiteViewRect } from "./useSiteViewRect";
-import { BackdropLayer } from "../glass/BackdropLayer";
 import { observeTitle, quickFavoriteOf, type Watch } from "./unreadWatch";
 import { quickAccess } from "../../shared/favorites";
 import { advanceTrail } from "./sessions";
@@ -347,7 +339,6 @@ export function WebLayer() {
         <HubBar />
         <div ref={slot} className="relative min-h-0 flex-1">
           {opening && <OpeningCover />}
-          <BackdropLayer />
           <TileLayer slot={slot} />
           <DashboardLayer />
           <LimitCover />
@@ -356,30 +347,7 @@ export function WebLayer() {
           <PathPauseCover />
         </div>
       </div>
-      {pageDownload && (
-        <div data-hit="" className="pointer-events-none fixed inset-0 z-[100]">
-          <GlassDialog
-            alert
-            open
-            onOpenChange={(open) => {
-              if (!open) settlePageDownload(false);
-            }}
-          >
-            <GlassDialogContent data-hit="" className="pointer-events-auto">
-              <GlassDialogTitle>{t("downloads.addTitle")}</GlassDialogTitle>
-              <GlassDialogDescription>{t("downloads.sniffNote")}</GlassDialogDescription>
-              <GlassDialogFooter>
-                <GlassDialogClose onClick={() => settlePageDownload(false)}>
-                  {t("common.cancel")}
-                </GlassDialogClose>
-                <GlassDialogClose variant="solid" onClick={() => settlePageDownload(true)}>
-                  {t("downloads.addButton")}
-                </GlassDialogClose>
-              </GlassDialogFooter>
-            </GlassDialogContent>
-          </GlassDialog>
-        </div>
-      )}
+      {pageDownload && <PageDownloadDialog onAnswer={settlePageDownload} />}
       <div
         aria-hidden="true"
         style={{ height: bottomMargin }}

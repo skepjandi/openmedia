@@ -1693,12 +1693,6 @@ impl<R: Runtime> Siteview<R> {
         Ok(())
     }
 
-    /// The page sits above the shell on desktop and the shell holds its own picture of it for the
-    /// overlays that need one (`precapture`), so there is nothing to hand over here.
-    pub fn snapshot_page(&self) -> Result<Option<String>> {
-        Ok(None)
-    }
-
     pub fn set_covered(&self, request: SetCoveredRequest) -> Result<()> {
         self.inner.state().covered = request.covered;
         self.inner.sync_views();

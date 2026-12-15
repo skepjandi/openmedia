@@ -471,9 +471,6 @@ export const pt: Messages = {
   "settings.preloadFavorites": "Pré-carregar favoritos",
   "settings.preloadFavoritesNote":
     "Abre discretamente os favoritos que mais usa quando a página aberta termina de carregar, para trocar para eles ser instantâneo. Usa um pouco de dados e bateria.",
-  "settings.glassBackdrop": "O vidro mostra a página atrás",
-  "settings.glassBackdropNote":
-    "A barra de comandos e o leque distorcem uma imagem da página atrás deles. Desative para um visual simples e um pouco menos de trabalho.",
   "httpConsent.warning": "{host} usa uma conexão HTTP sem criptografia. Continuar?",
   "httpConsent.remember": "Memorizar a permissão de HTTP para {host} por duas semanas?",
   "web.popupBlocked":

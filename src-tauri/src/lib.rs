@@ -258,7 +258,6 @@ pub fn run() {
             commands::set_cookie_notices,
             commands::set_ad_block_disabled_site,
             commands::set_preload_favorites,
-            commands::set_glass_page_backdrop,
             commands::get_sites,
             commands::get_focus_modes,
             commands::save_focus_mode,

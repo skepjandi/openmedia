@@ -460,9 +460,6 @@ export const ro: Messages = {
   "settings.preloadFavorites": "Preîncarcă favoritele",
   "settings.preloadFavoritesNote":
     "Deschide discret favoritele pe care le folosești cel mai des după ce se încarcă pagina deschisă, astfel încât trecerea la ele să fie instantanee. Consumă puțin trafic și baterie.",
-  "settings.glassBackdrop": "Sticla arată pagina din spate",
-  "settings.glassBackdropNote":
-    "Bara de comenzi și evantaiul refractă o imagine a paginii din spatele lor. Dezactivează pentru un aspect simplu și puțin mai puțină muncă.",
   "httpConsent.warning": "{host} folosește o conexiune HTTP necriptată. Continui?",
   "httpConsent.remember": "Rețin permisiunea HTTP pentru {host} timp de două săptămâni?",
   "web.popupBlocked":

@@ -5,7 +5,6 @@ import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { BackIcon, ChevronLeftIcon, ChevronRightIcon } from "../../shared/icons";
 import { useInsets, useViewport } from "../../shared/viewport";
-import { TintedGlass } from "../../shared/TintedGlass";
 import {
   EDGE_MARGIN,
   FAB_SIZE,
@@ -145,7 +144,6 @@ export function BackButton() {
   if (tucked && dragCenter === null) {
     return (
       <button
-        data-glass-host=""
         type="button"
         data-hit=""
         aria-label={t("fab.show")}
@@ -164,7 +162,6 @@ export function BackButton() {
         }`}
         data-edge={position.edge}
       >
-        <TintedGlass />
         <PeekIcon size={18} />
       </button>
     );
@@ -172,7 +169,6 @@ export function BackButton() {
 
   return (
     <button
-      data-glass-host=""
       type="button"
       data-hit=""
       aria-label={t("common.back")}
@@ -190,7 +186,6 @@ export function BackButton() {
       aria-disabled={!canAct}
       className={`glass fixed z-[80] grid place-items-center rounded-full text-paper ${pushing ? "opacity-45" : canAct ? "" : "opacity-45"}`}
     >
-      <TintedGlass />
       <BackIcon />
     </button>
   );

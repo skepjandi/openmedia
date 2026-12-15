@@ -5,15 +5,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: [
-      "dist",
-      "targets",
-      "src-tauri",
-      "blocklists",
-      "node_modules",
-      "**/.worktrees/**",
-      "src/components/liquid-glass",
-    ],
+    ignores: ["dist", "targets", "src-tauri", "blocklists", "node_modules", "**/.worktrees/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.strict,

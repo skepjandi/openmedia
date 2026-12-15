@@ -458,9 +458,6 @@ export const de: Messages = {
   "settings.preloadFavorites": "Favoriten vorab laden",
   "settings.preloadFavoritesNote":
     "Öffnet die am häufigsten genutzten Favoriten still, sobald die geöffnete Seite geladen ist, damit der Wechsel sofort geht. Verbraucht etwas Daten und Akku.",
-  "settings.glassBackdrop": "Glas zeigt die Seite dahinter",
-  "settings.glassBackdropNote":
-    "Befehlsleiste und Fächer brechen ein Bild der Seite dahinter. Ausschalten für einen schlichten Look und etwas weniger Aufwand.",
   "httpConsent.warning": "{host} verwendet eine unverschlüsselte HTTP-Verbindung. Fortfahren?",
   "httpConsent.remember": "HTTP für {host} zwei Wochen lang zulassen und merken?",
   "web.popupBlocked":

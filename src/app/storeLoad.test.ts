@@ -28,7 +28,6 @@ const startup = {
   blockPopups: true,
   askBeforeHttp: false,
   preloadFavorites: true,
-  glassPageBackdrop: true,
   bottomMargin: 0,
   backgroundMediaSites: [],
   pictureInPictureSites: [],

@@ -483,9 +483,6 @@ export const en = {
   "settings.preloadFavorites": "Preload favorites",
   "settings.preloadFavoritesNote":
     "Quietly opens the favorites you use most once the page you opened has loaded, so switching to them is instant. Uses some data and battery.",
-  "settings.glassBackdrop": "Glass shows the page behind",
-  "settings.glassBackdropNote":
-    "The command bar and the fan bend a picture of the page behind them. Turn it off for a plain look and a little less work.",
   "httpConsent.remember": "Remember allowing HTTP on {host} for two weeks?",
   "httpConsent.warning": "{host} uses an unencrypted HTTP connection. Continue?",
   "web.popupBlocked":

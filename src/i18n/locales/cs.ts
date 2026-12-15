@@ -466,9 +466,6 @@ export const cs: Messages = {
   "settings.preloadFavorites": "Předem načítat oblíbené",
   "settings.preloadFavoritesNote":
     "Po načtení stránky, kterou jste otevřeli, tiše otevře nejpoužívanější oblíbené, takže přepnutí na ně je okamžité. Spotřebuje trochu dat a baterie.",
-  "settings.glassBackdrop": "Sklo ukazuje stránku za sebou",
-  "settings.glassBackdropNote":
-    "Příkazový řádek a vějíř zkreslují obraz stránky za nimi. Vypněte pro prostý vzhled a o něco menší zátěž.",
   "httpConsent.warning": "{host} používá nešifrované připojení HTTP. Pokračovat?",
   "httpConsent.remember": "Zapamatovat si povolení HTTP pro {host} na dva týdny?",
   "web.popupBlocked":

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### revert(ui): back to CSS blur for floating panels and buttons
+
+**Area:** `revert(ui)`
+
+**Change:** The Liquid Glass UI kit (#530) and the page-picture switch (#532) are removed. The floating button, fan, back button, panels, dialogs, switches, sliders and tabs return to the CSS blur look (`.glass`, `.fab-glass`) they had before; the `snapshot_page` command, the `glassPageBackdrop` setting and the `@ui-sdk` dependencies go with them. A `glassPageBackdrop` field left in an existing `library.json` is ignored. The picker bar and the page-download confirmation, written against the kit since, use the same blur panels.
+
 ### feat(assistant): make a widget from a prompt, with live preview
 
 **Area:** `feat(assistant)`
@@ -414,18 +420,6 @@ first-contentful-paint for page reveal and native load progress where available.
 **Area:** `fix(startup)`
 
 **Change:** iOS navigation failures and Android main-frame failures now carry their session id on `siteview:session-error`; boot buffers and replays only errors for its own session after shell listeners attach, then removes the temporary listener. The existing `siteview:error` string event remains unchanged. Startup failures reach the shell error handler without replaying unrelated profile sessions. Issue #516.
-
-### feat(settings): switch for the page picture behind glass
-
-**Area:** `feat(settings)`
-
-**Change:** Settings, Appearance, has a "Glass shows the page behind" switch (on by default). Off, the command bar, the fan and the dialogs keep the plain tinted look and the app never takes the picture of the page.
-
-### feat(ui): liquid glass in place of CSS blur
-
-**Area:** `feat(ui)`
-
-**Change:** The floating button, the fan, the back button, every floating panel and dialog, the switches, sliders, tabs and the close and back button of every page now use the Liquid Glass UI kit: real WebGL glass with a bevel, a rim light and a shadow, and springs for press and drag, instead of a translucent blur. The kit lives unedited in `src/components/liquid-glass/`. The glass bends only what the shell draws, never the page behind it, so panels and the floating button are drawn translucent over a blur (the page shows through blurred on iOS and macOS and sharp on Android, where panels keep 90% of their body; desktop stays nearly opaque), the fan's items stay CSS glass for smooth animation, and the command bar, dialogs, folder popups and the open fan draw clear glass that bends a picture of the page behind them (a new shell-only `snapshot_page` command on iOS and Android), and a device without WebGL2 keeps the plain panel. Sliders are drawn left to right in every language. See [UI Design](docs/wiki/ui-design.md#liquid-glass).
 
 ### fix(release): give the iOS widget extension a display name
 

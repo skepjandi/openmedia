@@ -453,9 +453,6 @@ export const ar: Messages = {
   "settings.preloadFavorites": "تحميل المفضلة مسبقًا",
   "settings.preloadFavoritesNote":
     "يفتح بهدوء المفضلات الأكثر استخدامًا بعد تحميل الصفحة التي فتحتها، فيصبح التبديل إليها فوريًا. يستهلك بعض البيانات والبطارية.",
-  "settings.glassBackdrop": "إظهار الصفحة خلف الزجاج",
-  "settings.glassBackdropNote":
-    "يعرض شريط الأوامر والقائمة صورة للصفحة خلفهما بتأثير الزجاج. أوقفه لمظهر بسيط وجهد أقل.",
   "httpConsent.warning": "يستخدم {host} اتصال HTTP غير مشفر. هل تريد المتابعة؟",
   "httpConsent.remember": "هل تريد تذكر السماح بـ HTTP على {host} لمدة أسبوعين؟",
   "web.popupBlocked":

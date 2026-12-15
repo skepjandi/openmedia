@@ -464,9 +464,6 @@ export const ur: Messages = {
   "settings.preloadFavorites": "پسندیدہ پہلے سے لوڈ کریں",
   "settings.preloadFavoritesNote":
     "آپ کا کھولا ہوا صفحہ لوڈ ہونے کے بعد سب سے زیادہ استعمال ہونے والے پسندیدہ خاموشی سے کھل جاتے ہیں تاکہ ان پر جانا فوری ہو۔ کچھ ڈیٹا اور بیٹری استعمال ہوتی ہے۔",
-  "settings.glassBackdrop": "شیشہ پیچھے کا صفحہ دکھائے",
-  "settings.glassBackdropNote":
-    "کمانڈ بار اور پنکھا اپنے پیچھے کے صفحے کی تصویر کو موڑ کر دکھاتے ہیں۔ سادہ شکل اور قدرے کم کام کے لیے بند کریں۔",
   "httpConsent.warning": "{host} غیر خفیہ HTTP کنکشن استعمال کرتا ہے۔ جاری رکھیں؟",
   "httpConsent.remember": "کیا {host} کے لیے HTTP کی اجازت دو ہفتوں تک یاد رکھنی ہے؟",
   "web.popupBlocked":

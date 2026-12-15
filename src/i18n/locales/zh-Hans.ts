@@ -435,9 +435,6 @@ export const zhHans: Messages = {
   "settings.preloadFavorites": "预加载收藏",
   "settings.preloadFavoritesNote":
     "在你打开的页面加载完成后，悄悄打开最常用的收藏，切换过去即刻完成。会消耗少量流量和电量。",
-  "settings.glassBackdrop": "玻璃显示后方页面",
-  "settings.glassBackdropNote":
-    "命令栏和扇形菜单会折射其后方页面的图像。关闭后外观更简洁，开销也稍低。",
   "httpConsent.warning": "{host} 使用未加密的 HTTP 连接。要继续吗？",
   "httpConsent.remember": "记住对 {host} 允许 HTTP 两周？",
   "web.popupBlocked":

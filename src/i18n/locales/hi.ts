@@ -439,9 +439,6 @@ export const hi: Messages = {
   "settings.preloadFavorites": "पसंदीदा पहले से लोड करें",
   "settings.preloadFavoritesNote":
     "आपके खोले पेज के लोड होने के बाद सबसे ज़्यादा इस्तेमाल होने वाले पसंदीदा चुपचाप खुल जाते हैं, ताकि उन पर जाना तुरंत हो। कुछ डेटा और बैटरी लगती है।",
-  "settings.glassBackdrop": "शीशा पीछे का पेज दिखाए",
-  "settings.glassBackdropNote":
-    "कमांड बार और फ़ैन अपने पीछे के पेज की तस्वीर को मोड़कर दिखाते हैं। सादा रूप और थोड़ा कम काम चाहिए तो इसे बंद करें।",
   "httpConsent.warning": "{host} बिना एन्क्रिप्शन वाला HTTP कनेक्शन इस्तेमाल करता है। जारी रखें?",
   "httpConsent.remember": "{host} पर HTTP की अनुमति दो हफ़्ते तक याद रखें?",
   "web.popupBlocked":

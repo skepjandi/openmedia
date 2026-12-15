@@ -223,7 +223,6 @@ export interface AppState {
   askBeforeHttp: boolean;
   /** Opens the most used favorites quietly once the first page has loaded. */
   preloadFavorites: boolean;
-  glassPageBackdrop: boolean;
   /** Pixels kept clear under every page that has no margin of its own. */
   bottomMargin: number;
   /** The sites (registrable domains) whose media keeps playing while hidden or in the background. */
@@ -911,7 +910,6 @@ export const library = {
   allowHttpRequest: (session: string, url: string, remember: boolean) =>
     command("allow_http_request", { session, url, remember }),
   setPreloadFavorites: (enabled: boolean) => command("set_preload_favorites", { enabled }),
-  setGlassPageBackdrop: (enabled: boolean) => command("set_glass_page_backdrop", { enabled }),
   /** The recipes with their toggles, from the normal choices or the incognito ones. */
   getSites: (incognito: boolean) => invoke<SiteSettings[]>("get_sites", { incognito }),
   /**
@@ -1067,11 +1065,6 @@ export const siteView = {
   /** A page of the shell's own (a new tab) covers the page in front: its media is held. */
   setCovered: (covered: boolean) =>
     command("plugin:siteview|set_covered", { request: { covered } }),
-  /**
-   * A picture of the page in front (a `data:` JPEG, half size), or null where there is none: on
-   * desktop, with no page open, or while the page is shielded. Only for the shell's glass.
-   */
-  snapshotPage: () => invoke<string | null>("plugin:siteview|snapshot_page"),
   goBack: () => command("plugin:siteview|go_back"),
   goForward: () => command("plugin:siteview|go_forward"),
   reload: () => command("plugin:siteview|reload"),

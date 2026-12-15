@@ -448,9 +448,6 @@ export const si: Messages = {
   "settings.preloadFavorites": "ප්‍රියතම කලින් පූරණය කරන්න",
   "settings.preloadFavoritesNote":
     "ඔබ විවෘත කළ පිටුව පූරණය වූ පසු ඔබ වැඩිපුරම භාවිත කරන ප්‍රියතම අඩවි නිශ්ශබ්දව විවෘත කරයි; එවිට ඒවාට මාරු වීම ක්ෂණික වේ. දත්ත සහ බැටරිය ටිකක් භාවිත වේ.",
-  "settings.glassBackdrop": "වීදුරුව පිටුපස පිටුව පෙන්වන්න",
-  "settings.glassBackdropNote":
-    "විධාන තීරුව සහ පංකාව ඒවායේ පිටුපස ඇති පිටුවේ රූපයක් වක්‍ර කර පෙන්වයි. සරල පෙනුමක් සහ තරමක් අඩු වැඩක් සඳහා අක්‍රිය කරන්න.",
   "httpConsent.warning": "{host} සංකේතනය නොකළ HTTP සම්බන්ධතාවයක් භාවිත කරයි. ඉදිරියට යන්නද?",
   "httpConsent.remember": "{host} සඳහා HTTP අවසරය සති දෙකක් මතක තබා ගන්නද?",
   "web.popupBlocked":

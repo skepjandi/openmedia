@@ -463,9 +463,6 @@ export const ja: Messages = {
   "settings.preloadFavorites": "お気に入りを先読み",
   "settings.preloadFavoritesNote":
     "開いたページの読み込みが終わると、よく使うお気に入りを静かに開いておき、すぐに切り替えられます。データとバッテリーを少し使います。",
-  "settings.glassBackdrop": "ガラスの奥にページを表示",
-  "settings.glassBackdropNote":
-    "コマンドバーとファンは、背後のページの画像を屈折させて表示します。シンプルな見た目と少ない負荷にするにはオフにしてください。",
   "httpConsent.warning": "{host} は暗号化されていない HTTP 接続を使用します。続行しますか？",
   "httpConsent.remember": "{host} での HTTP の許可を2週間記憶しますか？",
   "web.popupBlocked":

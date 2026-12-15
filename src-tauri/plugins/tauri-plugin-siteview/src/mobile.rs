@@ -470,10 +470,6 @@ impl<R: Runtime> Siteview<R> {
         Ok(response.data_url)
     }
 
-    pub fn snapshot_page(&self) -> Result<Option<String>> {
-        let response: SnapshotResponse = self.run("snapshotPage", ())?;
-        Ok(response.data_url)
-    }
     /// Opens the platform's native print sheet for the visible page.
     pub fn print_page(&self) -> Result<()> {
         self.run("printPage", ())

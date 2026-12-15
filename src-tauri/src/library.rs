@@ -376,9 +376,6 @@ pub struct AppState {
     /// Opens the most used favorites quietly once the first page has loaded, so switching to one is
     /// instant. On by default.
     pub preload_favorites: bool,
-    /// Lets glass over a modal surface (the command bar, the fan) bend a picture of the page behind
-    /// it. On by default; off keeps the plain tinted look and takes no picture.
-    pub glass_page_backdrop: bool,
     /// Pixels kept clear under every page, unless the site has its own.
     pub bottom_margin: u32,
     /// The sites whose media keeps playing in the background.
@@ -501,8 +498,6 @@ struct LibraryData {
     http_approvals: BTreeMap<String, u64>,
     #[serde(default = "enabled")]
     preload_favorites: bool,
-    #[serde(default = "enabled")]
-    glass_page_backdrop: bool,
     /// Toggles the user changed, by recipe id and then option id. Anything absent keeps the
     /// recipe's default, so shipping a recipe with a new option needs no migration.
     #[serde(default)]
@@ -763,7 +758,6 @@ impl Library {
             cookie_notices: data.cookie_notices,
             block_popups: data.block_popups,
             preload_favorites: data.preload_favorites,
-            glass_page_backdrop: data.glass_page_backdrop,
             ask_before_http: data.ask_before_http,
             bottom_margin: data.bottom_margin,
             background_media_sites: data.background_media_sites.iter().cloned().collect(),
@@ -1262,12 +1256,6 @@ impl Library {
     pub fn set_preload_favorites(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.preload_favorites = enabled;
-        self.save(&data)
-    }
-
-    pub fn set_glass_page_backdrop(&self, enabled: bool) -> Result<()> {
-        let mut data = self.lock()?;
-        data.glass_page_backdrop = enabled;
         self.save(&data)
     }
 
@@ -2247,7 +2235,6 @@ fn default_data() -> LibraryData {
         cookie_notices: false,
         block_popups: true,
         preload_favorites: true,
-        glass_page_backdrop: true,
         site_options: OptionChoices::new(),
         incognito_site_options: OptionChoices::new(),
         bottom_margin: 0,
@@ -3717,14 +3704,6 @@ mod tests {
         assert!(library.state().unwrap().preload_favorites);
         library.set_preload_favorites(false).unwrap();
         assert!(!reload(&dir).state().unwrap().preload_favorites);
-    }
-
-    #[test]
-    fn the_glass_page_backdrop_is_on_by_default_and_remembered() {
-        let (dir, library) = library();
-        assert!(library.state().unwrap().glass_page_backdrop);
-        library.set_glass_page_backdrop(false).unwrap();
-        assert!(!reload(&dir).state().unwrap().glass_page_backdrop);
     }
 
     #[test]

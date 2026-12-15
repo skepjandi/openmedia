@@ -338,12 +338,6 @@ pub struct FetchFaviconRequest {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct SnapshotResponse {
-    pub data_url: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct FaviconResponse {
     pub data_url: Option<String>,
 }

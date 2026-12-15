@@ -470,9 +470,6 @@ export const pl: Messages = {
   "settings.preloadFavorites": "Wczytuj ulubione z wyprzedzeniem",
   "settings.preloadFavoritesNote":
     "Po załadowaniu otwartej strony po cichu otwiera najczęściej używane ulubione, aby przełączenie na nie było natychmiastowe. Zużywa trochę danych i baterii.",
-  "settings.glassBackdrop": "Szkło pokazuje stronę za sobą",
-  "settings.glassBackdropNote":
-    "Pasek poleceń i wachlarz załamują obraz strony za nimi. Wyłącz, aby uzyskać prosty wygląd i nieco mniej pracy.",
   "httpConsent.warning": "{host} używa nieszyfrowanego połączenia HTTP. Kontynuować?",
   "httpConsent.remember": "Zapamiętać zgodę na HTTP dla {host} na dwa tygodnie?",
   "web.popupBlocked":

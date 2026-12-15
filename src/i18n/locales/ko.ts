@@ -460,9 +460,6 @@ export const ko: Messages = {
   "settings.preloadFavorites": "즐겨찾기 미리 불러오기",
   "settings.preloadFavoritesNote":
     "열어 둔 페이지가 로드되면 자주 쓰는 즐겨찾기를 조용히 열어 두어 바로 전환할 수 있습니다. 데이터와 배터리를 조금 사용합니다.",
-  "settings.glassBackdrop": "유리 뒤에 페이지 표시",
-  "settings.glassBackdropNote":
-    "명령 막대와 팬이 뒤에 있는 페이지의 이미지를 굴절시켜 보여 줍니다. 단순한 모양과 약간 적은 작업을 원하면 끄세요.",
   "httpConsent.warning": "{host}에서 암호화되지 않은 HTTP 연결을 사용합니다. 계속할까요?",
   "httpConsent.remember": "{host}의 HTTP 허용을 2주 동안 기억할까요?",
   "web.popupBlocked":

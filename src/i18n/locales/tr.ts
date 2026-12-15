@@ -468,9 +468,6 @@ export const tr: Messages = {
   "settings.preloadFavorites": "Favorileri önceden yükle",
   "settings.preloadFavoritesNote":
     "Açtığınız sayfa yüklendikten sonra en çok kullandığınız favorileri sessizce açar; böylece onlara geçmek anında olur. Biraz veri ve pil kullanır.",
-  "settings.glassBackdrop": "Cam arkadaki sayfayı gösterir",
-  "settings.glassBackdropNote":
-    "Komut çubuğu ve yelpaze, arkalarındaki sayfanın görüntüsünü kırar. Sade bir görünüm ve biraz daha az iş için kapatın.",
   "httpConsent.warning": "{host}, şifrelenmemiş bir HTTP bağlantısı kullanıyor. Devam edilsin mi?",
   "httpConsent.remember": "{host} için HTTP izni iki hafta hatırlansın mı?",
   "web.popupBlocked":

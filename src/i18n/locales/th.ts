@@ -430,9 +430,6 @@ export const th: Messages = {
   "settings.preloadFavorites": "โหลดรายการโปรดล่วงหน้า",
   "settings.preloadFavoritesNote":
     "เปิดรายการโปรดที่คุณใช้บ่อยที่สุดอย่างเงียบ ๆ เมื่อหน้าที่เปิดโหลดเสร็จ เพื่อให้สลับไปได้ทันที ใช้ข้อมูลและแบตเตอรี่เล็กน้อย",
-  "settings.glassBackdrop": "กระจกแสดงหน้าเว็บด้านหลัง",
-  "settings.glassBackdropNote":
-    "แถบคำสั่งและพัดจะหักเหภาพของหน้าเว็บที่อยู่ด้านหลัง ปิดเพื่อให้ดูเรียบง่ายและทำงานน้อยลงเล็กน้อย",
   "httpConsent.warning": "{host} ใช้การเชื่อมต่อ HTTP ที่ไม่เข้ารหัส ดำเนินการต่อหรือไม่?",
   "httpConsent.remember": "จดจำการอนุญาต HTTP สำหรับ {host} เป็นเวลาสองสัปดาห์หรือไม่?",
   "web.popupBlocked":
