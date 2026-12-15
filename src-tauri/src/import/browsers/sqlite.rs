@@ -5,6 +5,7 @@
 use std::{
     fs,
     path::{Path, PathBuf},
+    time::{Duration, SystemTime},
 };
 
 use rusqlite::{Connection, OpenFlags};
@@ -14,6 +15,10 @@ use crate::error::{Error, Result};
 
 /// Larger databases are not copied; a history this large is not worth the wait.
 const MAX_DATABASE_BYTES: u64 = 1024 * 1024 * 1024;
+
+const FOLDER_PREFIX: &str = "openmedia-import-";
+/// Folders left by a run that was killed mid-import; the next import removes them.
+const STALE_AFTER: Duration = Duration::from_secs(60 * 60);
 
 /// A private copy of one database, deleted when dropped.
 pub struct Snapshot {
@@ -32,7 +37,9 @@ impl Snapshot {
                 "that browser's data is too large to read".into(),
             ));
         }
-        let folder = std::env::temp_dir().join(format!("openmedia-import-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir();
+        sweep(&root, SystemTime::now());
+        let folder = root.join(format!("{FOLDER_PREFIX}{}", Uuid::new_v4()));
         private_folder(&folder)?;
         let snapshot = Self {
             database: folder.join("data.sqlite"),
@@ -64,6 +71,33 @@ fn copy(from: &Path, to: &Path) -> Result<()> {
     fs::copy(from, to).map(drop).map_err(|error| denied(&error))
 }
 
+fn sweep(root: &Path, now: SystemTime) {
+    let Ok(entries) = fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if !entry
+            .file_name()
+            .to_string_lossy()
+            .starts_with(FOLDER_PREFIX)
+        {
+            continue;
+        }
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            continue;
+        }
+        let stale = entry
+            .metadata()
+            .and_then(|meta| meta.modified())
+            .ok()
+            .and_then(|modified| now.duration_since(modified).ok())
+            .is_some_and(|age| age > STALE_AFTER);
+        if stale {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
 /// What the person can do about a file that cannot be read.
 pub fn denied(error: &std::io::Error) -> Error {
     if error.kind() == std::io::ErrorKind::PermissionDenied {
@@ -87,4 +121,29 @@ fn private_folder(folder: &Path) -> Result<()> {
 #[cfg(not(unix))]
 fn private_folder(folder: &Path) -> Result<()> {
     fs::create_dir(folder).map_err(|error| denied(&error))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_old_import_folders_are_swept() {
+        let root = std::env::temp_dir().join(format!("openmedia-sweep-test-{}", Uuid::new_v4()));
+        fs::create_dir_all(&root).unwrap();
+        let stale = root.join(format!("{FOLDER_PREFIX}stale"));
+        let unrelated = root.join("other-app");
+        let file = root.join(format!("{FOLDER_PREFIX}file"));
+        fs::create_dir(&stale).unwrap();
+        fs::create_dir(&unrelated).unwrap();
+        fs::write(&file, b"x").unwrap();
+        let now = SystemTime::now();
+        sweep(&root, now);
+        assert!(stale.is_dir());
+        sweep(&root, now + Duration::from_secs(2 * 60 * 60));
+        assert!(!stale.exists());
+        assert!(unrelated.is_dir());
+        assert!(file.is_file());
+        fs::remove_dir_all(&root).unwrap();
+    }
 }

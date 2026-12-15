@@ -10,6 +10,12 @@
 
 use std::cell::OnceCell;
 use std::path::Path;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+use std::{
+    io::Read,
+    process::{Command, Stdio},
+    time::{Duration, Instant},
+};
 
 use zeroize::Zeroizing;
 
@@ -59,15 +65,49 @@ fn text(plain: Zeroizing<Vec<u8>>) -> Option<Zeroizing<String>> {
     String::from_utf8(plain.to_vec()).ok().map(Zeroizing::new)
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+const HELPER_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// Runs a system helper and returns its stdout, or `None` if it fails or outlives `timeout`.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn helper_output(program: &str, args: &[&str], timeout: Duration) -> Option<Vec<u8>> {
+    let mut child = Command::new(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut stdout = child.stdout.take()?;
+    let reader = std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        stdout.read_to_end(&mut bytes).map(|_| bytes)
+    });
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(50)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+        }
+    };
+    let bytes = reader.join().ok()?.ok()?;
+    status.success().then_some(bytes)
+}
+
 #[cfg(target_os = "macos")]
 fn fetch(def: &Def, _user_data: &Path) -> Keys {
     let (service, account) = def.keychain;
-    let secret = std::process::Command::new("security")
-        .args(["find-generic-password", "-w", "-s", service, "-a", account])
-        .output()
-        .ok()
-        .filter(|output| output.status.success())
-        .map(|output| Zeroizing::new(output.stdout));
+    let secret = helper_output(
+        "/usr/bin/security",
+        &["find-generic-password", "-w", "-s", service, "-a", account],
+        HELPER_TIMEOUT,
+    )
+    .map(Zeroizing::new);
     Keys {
         v10: secret.and_then(|secret| Key::cbc_from_secret(secret.trim_ascii_end(), 1003)),
     }
@@ -75,12 +115,13 @@ fn fetch(def: &Def, _user_data: &Path) -> Keys {
 
 #[cfg(target_os = "linux")]
 fn fetch(def: &Def, _user_data: &Path) -> Keys {
-    let secret = std::process::Command::new("secret-tool")
-        .args(["lookup", "application", def.secret_app])
-        .output()
-        .ok()
-        .filter(|output| output.status.success() && !output.stdout.is_empty())
-        .map(|output| Zeroizing::new(output.stdout));
+    let secret = helper_output(
+        "/usr/bin/secret-tool",
+        &["lookup", "application", def.secret_app],
+        HELPER_TIMEOUT,
+    )
+    .filter(|secret| !secret.is_empty())
+    .map(Zeroizing::new);
     Keys {
         v10: Key::cbc_from_secret(b"peanuts", 1),
         v11: secret.and_then(|secret| Key::cbc_from_secret(secret.trim_ascii_end(), 1)),
@@ -103,12 +144,11 @@ fn windows_key(user_data: &Path) -> Option<Key> {
     let sealed = STANDARD
         .decode(state["os_crypt"]["encrypted_key"].as_str()?)
         .ok()?;
-    let key = dpapi_unprotect(sealed.strip_prefix(b"DPAPI")?)?;
-    Some(Key::Gcm(Zeroizing::new(key)))
+    Some(Key::Gcm(dpapi_unprotect(sealed.strip_prefix(b"DPAPI")?)?))
 }
 
 #[cfg(target_os = "windows")]
-fn dpapi_unprotect(sealed: &[u8]) -> Option<Vec<u8>> {
+fn dpapi_unprotect(sealed: &[u8]) -> Option<Zeroizing<Vec<u8>>> {
     use windows_sys::Win32::Foundation::LocalFree;
     use windows_sys::Win32::Security::Cryptography::{CRYPT_INTEGER_BLOB, CryptUnprotectData};
 
@@ -121,7 +161,7 @@ fn dpapi_unprotect(sealed: &[u8]) -> Option<Vec<u8>> {
         pbData: std::ptr::null_mut(),
     };
     // SAFETY: `input` points at `sealed` for the call; on success `output` is a buffer the system
-    // allocated, copied out and freed here, and never used again.
+    // allocated. It is copied out, wiped and freed here, and never used again.
     unsafe {
         let done = CryptUnprotectData(
             &input,
@@ -135,8 +175,31 @@ fn dpapi_unprotect(sealed: &[u8]) -> Option<Vec<u8>> {
         if done == 0 || output.pbData.is_null() {
             return None;
         }
-        let key = std::slice::from_raw_parts(output.pbData, output.cbData as usize).to_vec();
+        let len = output.cbData as usize;
+        let key = Zeroizing::new(std::slice::from_raw_parts(output.pbData, len).to_vec());
+        std::ptr::write_bytes(output.pbData, 0, len);
         LocalFree(output.pbData.cast());
         Some(key)
+    }
+}
+
+#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_helper_that_outlives_its_deadline_is_abandoned() {
+        assert_eq!(
+            helper_output("/bin/sleep", &["30"], Duration::from_millis(100)),
+            None
+        );
+    }
+
+    #[test]
+    fn a_helper_that_answers_in_time_gives_its_output() {
+        assert_eq!(
+            helper_output("/bin/echo", &["secret"], Duration::from_secs(10)),
+            Some(b"secret\n".to_vec())
+        );
     }
 }
