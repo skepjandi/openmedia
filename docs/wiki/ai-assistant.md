@@ -224,7 +224,17 @@ The panel of the video controls offers on every site what the browser knows of a
 
 ## Repair of stale rules
 
-A rule flagged stale (see [Recipe Format](./recipe-format.md#health)) can be repaired with the same pipeline scoped to that rule: send the rule, its last-known intent (`label`), and a fresh snapshot; receive `updateRules[]`.
+> **Status: Implemented** (`src-tauri/src/ai/rule_repair.rs`, commands `recipes_repair_*`, UI in `src/features/settings/RuleHealth.tsx`).
+
+A rule flagged stale (see [Recipe Format](./recipe-format.md#health)) can be repaired with the same pipeline scoped to that one rule. Everything is explicit and in the user's hands:
+
+1. **Propose repair** is the only thing that reads the page. It must be tapped on a rule's warning, in a recipe the user made (`custom.`), with a page the rule is written for on screen. The snapshot is the ordinary one: the page script's filter, then Rust's allow-list redaction and size bounds (`tabs::read_snapshot`). Pro entitlement and an active provider are required, as for any request.
+2. **Preview.** The shell shows the exact system and user message and a token estimate. They hold the recipe name, the rule's label and selector, the page host and scrubbed path, and the snapshot; no other rule, no other recipe, no chat history, no attached tabs. This step cannot be switched off (unlike the request preview).
+3. **Send** goes to the provider the preview named. The model answers `{ summary, selector }`, nothing else; it cannot change the rule's id, label, switch or kind. Rust validates it: unknown fields refused, bounded text without control characters, the same selector validator as any recipe (length, `:has(` count, forbidden characters), not the whole page, and different from the failing selector. A refused answer or one that matches nothing on the page is retried at most twice with the same snapshot the user reviewed, so nothing new about the page leaves the device.
+4. **Diff.** The proposal is shown as a line diff of the rule's JSON (old selector removed, new added) with how many elements each selector matches on this page now. The new selector is previewed on the page like any assistant preview. The recipe is untouched.
+5. **Accept** replaces only that rule, in place, in the user's own recipe, if the rule is still exactly the one that was reviewed; the recipe's patch version goes up, the previous rule is kept so *Undo repair* can put it back, and the rule's health counts start over (a rule the user had turned off comes back on). **Reject**, leaving the screen or a failure leaves the recipe unchanged and removes the page preview.
+
+Repairs never run on installed or library recipes (turn the rule off, or ask the assistant for a new switch) and are never applied without the accept tap.
 
 ## Cost and limits
 

@@ -4,11 +4,13 @@ import { describeError } from "../../i18n/errors";
 import type { SiteSettings } from "../../shared/ipc";
 import { recipeLibrary, type RecipePreview } from "../library/ipc";
 import { RecipeReview } from "../library/RecipeReview";
+import { RuleHealth } from "./RuleHealth";
 
 /** Who made a recipe, and the recipe itself: every rule it applies, loaded when asked for. */
 export function RecipeDetails({ site }: { site: SiteSettings }) {
   const t = useT();
-  const [preview, setPreview] = useState<RecipePreview | null>(null);
+  const [loaded, setLoaded] = useState<{ version: string; preview: RecipePreview } | null>(null);
+  const preview = loaded?.version === site.recipeVersion ? loaded.preview : null;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,7 +19,8 @@ export function RecipeDetails({ site }: { site: SiteSettings }) {
     setOpen(true);
     if (preview) return;
     try {
-      setPreview(await recipeLibrary.installedPreview(site.recipeId));
+      const preview = await recipeLibrary.installedPreview(site.recipeId);
+      setLoaded({ version: site.recipeVersion, preview });
       setError(null);
     } catch (failure) {
       setError(describeError(failure, t));
@@ -37,6 +40,12 @@ export function RecipeDetails({ site }: { site: SiteSettings }) {
       >
         {t("library.review.rules")}
       </button>
+      <RuleHealth
+        site={site}
+        onInspect={() => {
+          if (!open) void toggle();
+        }}
+      />
       {open && error && <p className="px-1 text-sm text-paper/70">{error}</p>}
       {open && preview && <RecipeReview preview={preview} />}
     </div>

@@ -1,6 +1,6 @@
 # Recipe Format
 
-> **Status: Partially implemented.** The Rust validator and Worker implement schema v1, including optional multi-site `hub` metadata, per-rule `on` match scopes and the bounded semantic target grammar below. Fields explicitly marked as design notes remain unsupported. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
+> **Status: Partially implemented.** The Rust validator and Worker implement recipe schema v1 and v2 (v2 adds the optional `expect` rule field; v1 recipes load as v2), optional multi-site `hub` metadata, per-rule `on` match scopes and the bounded semantic target grammar below. Fields marked as design notes remain unsupported. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
 
 A **recipe** is a JSON document describing modifications for one or more URL patterns, optionally with a `hub` launcher spanning several sites. AI proposes data, Rust validates it, and the app applies it after user acceptance.
 
@@ -46,7 +46,7 @@ A `script` rule is the escape hatch for what CSS cannot do. What it may do depen
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `schema` | integer | Format version. Unknown higher version → recipe refused, not guessed at. |
+| `schema` | integer | Format version, currently 2. Version 1 files load unchanged (version 2 only adds the optional rule field `expect`); a higher version → recipe refused, not guessed at. |
 | `id` | string | Stable, `site.slug`. Unique per user. |
 | `name` | string | Display name. |
 | `version` | semver | Bumped by author/AI on change. |
@@ -239,7 +239,19 @@ Any rule may carry `when`:
 
 ## Health
 
-Each rule may declare `expect`: `"match"` (should match ≥1 element on pages satisfying `when`) or `"none"` (best-effort). The engine reports match counts to Core. A rule with `expect: "match"` that matches 0 on K consecutive eligible page loads is marked **stale** in the UI, and offers "Repair with AI" (re-snapshot, ask for a replacement for that rule only). Official recipes use this as their breakage detector in the field, with no telemetry: the state is local and shown to the user.
+> **Status: Implemented** for `hide` and `css` rules (`src-tauri/src/recipes/health.rs`, `src-tauri/src/ai/rule_repair.rs`).
+
+A `hide` or `css` rule may declare `"expect": "match"`: on the pages it is written for it should match at least one element. The field is optional, absent means no expectation (nothing is counted), and no other rule type takes it. It is schema v2; the shell and the Worker both refuse it on any other rule type.
+
+**What is counted.** After a page has finished loading and had five seconds to fill in (a page that starts loading again is not counted), the shell asks the page how many elements each eligible rule's selector matches. A rule is eligible when it expects a match, is not turned off, applies under the options the user has switched (`option`/`choice`), and the page is inside one of the recipe's `match` patterns that the rule's `on` allows. The page only runs a count function the shell injected; it gets no command and reports nothing. Nothing is counted in incognito.
+
+**What is kept.** Per rule and `match` pattern: a count of consecutive zero observations (at most 3), when the last zero was counted, and whether the user dismissed the warning. No URL, selector result, page text or fingerprint; the file (`rule-health.json` in the profile's recipe folder) is at most 256 KiB, holds at most 512 records and never leaves the device. It is also keyed by recipe version, so editing or updating a recipe starts over.
+
+**When a rule is stale.** Three zero observations in a row, at least ten minutes apart (reloading a page does not add up), with no match in between. Any match for the rule in that scope clears the count and any dismissal. This is a hint, not proof: a rule that only matches on some routes of a site (a video page, a logged-in view) will show zeros on others. Authors should narrow such a rule with `match` or `on` so it is only counted where its element exists, and the user can dismiss the warning or turn the rule off.
+
+**What the user can do.** The recipe's Settings page shows a warning for each stale rule with *Inspect rule* (the recipe review), *Turn rule off* / *Turn rule back on* (a local switch; the recipe file is not edited), *Dismiss*, and, without any AI, nothing else is needed. For a recipe the user made (`custom.`), *Propose repair* runs the [rule repair](./ai-assistant.md#repair-of-stale-rules) flow. Installed and library recipes are never edited.
+
+**Schema v2 migration.** Version 2 adds only `expect`. A v1 recipe loads as v2 in memory and is saved as v2; a recipe not using `expect` is otherwise identical. The Worker accepts both versions and applies the same rule: `expect` must be `"match"` on a `hide` or `css` rule.
 
 ## Trust levels
 
@@ -298,8 +310,8 @@ stateDiagram-v2
 
 What the Rust code accepts today, validated with `deny_unknown_fields` so anything else is refused rather than ignored:
 
-- Top level: `schema` (must be 1), `id`, `tags` (required; see [Tags](#tags)), `name`, `version`, `origin`, `match`, `rules`, optional `options`, `meta` (`author`, `summary`, `homepage`, `lastVerified`, `notes`), `hub` (for a multi-site launcher) and `performance` (measured loading data).
-- Rules: `hide`, `css`, `script`, `videoMenu`, `prune`, `redirect`, `dark`, official-only `sponsorBlock` and `dislikeCount`, and local-only `scrollStop`. Top-level `remove` and `media` rules are not part of the accepted schema. Targets accept a bounded `css`, `ariaLabel`, `role`, `href`, `text`, `has`, `closest` and `anyOf` grammar; see [Targets](#targets).
+- Top level: `schema` (1 or 2; version 1 loads as version 2), `id`, `tags` (required; see [Tags](#tags)), `name`, `version`, `origin`, `match`, `rules`, optional `options`, `meta` (`author`, `summary`, `homepage`, `lastVerified`, `notes`), `hub` (for a multi-site launcher) and `performance` (measured loading data).
+- Rules: `hide`, `css`, `script`, `videoMenu`, `prune`, `redirect`, `dark`, official-only `sponsorBlock` and `dislikeCount`, and local-only `scrollStop`. `hide` and `css` rules may declare `expect: "match"` to opt into local rule-health observations. Top-level `remove` and `media` rules are not part of the accepted schema. Targets accept a bounded `css`, `ariaLabel`, `role`, `href`, `text`, `has`, `closest` and `anyOf` grammar; see [Targets](#targets).
 - Selectors: at most 300 characters, no `{ } ; \ < @`, backtick or comments, balanced brackets, at most 20 selectors in a list and 2 `:has(`.
 - `css` declarations: only `display`, `visibility`, `opacity`, `overflow`, `overflow-x`, `overflow-y`, `position`, `pointer-events`, `filter`, `height`, `min-height`, `max-height`, `touch-action`, `backdrop-filter`; values limited to letters, digits and ` .,%#()-`, no `url(`.
 - `match`: `scheme://host/path` with `http`, `https` or `*`; the host may start with `*.` (matches the apex and any subdomain depth); `*` in the path is a glob. An all-sites or otherwise too broad pattern is refused for every recipe.

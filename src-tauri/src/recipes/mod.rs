@@ -3,6 +3,7 @@ mod compile;
 mod crowd;
 #[cfg(test)]
 mod fixture_audit;
+mod health;
 pub(crate) mod matcher;
 mod performance;
 mod prune;
@@ -13,11 +14,13 @@ pub(crate) mod selector;
 mod share;
 
 pub use compile::{OptionChoices, page_script};
+pub(crate) use health::Probe as HealthProbe;
+pub use health::Status as RuleHealthStatus;
 pub(crate) use schema::is_script_text;
 pub use schema::{
-    DarkFixMethod, DarkFixMode, Hub, HubTab, MAX_HUB_LABEL_CHARS, MAX_HUB_TABS, MIN_HUB_TABS, Meta,
-    OptionChoice, OptionGroup, OptionValue, Origin, Recipe, Rule, Selected, SiteOption, Target,
-    TargetValue, VideoMenuKind, current_platform_tag,
+    DarkFixMethod, DarkFixMode, Hub, HubTab, MAX_HUB_LABEL_CHARS, MAX_HUB_TABS, MIN_HUB_TABS,
+    MatchExpectation, Meta, OptionChoice, OptionGroup, OptionValue, Origin, Recipe, Rule, Selected,
+    SiteOption, Target, TargetValue, VideoMenuKind, current_platform_tag,
 };
 pub(crate) use schema::{MENU_SELECTED_ATTRS, validate_dark, validate_video_menu};
 pub(crate) use selector::{
@@ -40,6 +43,28 @@ use crate::library::write_atomically;
 
 const MAX_MADE_BYTES: usize = 256 * 1024;
 
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// `1.2.3` as `1.2.4`; a version of any other shape is left as it is.
+fn bumped_patch(version: &str) -> String {
+    let parts: Vec<&str> = version.split('.').collect();
+    match parts.as_slice() {
+        [major, minor, patch] => patch
+            .parse::<u32>()
+            .ok()
+            .and_then(|patch| patch.checked_add(1))
+            .map_or_else(
+                || version.to_owned(),
+                |next| format!("{major}.{minor}.{next}"),
+            ),
+        _ => version.to_owned(),
+    }
+}
+
 /// Ids of recipes the user or the assistant made. Every other recipe is added from the bundled
 /// library (`bundled`).
 const CUSTOM_PREFIX: &str = "custom.";
@@ -53,6 +78,7 @@ pub struct Recipes {
     dir: RwLock<PathBuf>,
     custom: RwLock<BTreeMap<String, Recipe>>,
     imported: RwLock<BTreeMap<String, Recipe>>,
+    health: RwLock<health::Store>,
 }
 
 impl Recipes {
@@ -76,6 +102,7 @@ impl Recipes {
             }
         }
         Ok(Self {
+            health: RwLock::new(health::Store::load(dir.join(health::FILE_NAME))),
             dir: RwLock::new(dir),
             custom: RwLock::new(custom),
             imported: RwLock::new(imported),
@@ -88,6 +115,7 @@ impl Recipes {
             dir,
             custom,
             imported,
+            health,
         } = other;
         *self.dir.write().unwrap_or_else(PoisonError::into_inner) =
             dir.into_inner().unwrap_or_else(PoisonError::into_inner);
@@ -99,6 +127,164 @@ impl Recipes {
             .unwrap_or_else(PoisonError::into_inner) = imported
             .into_inner()
             .unwrap_or_else(PoisonError::into_inner);
+        *self.health.write().unwrap_or_else(PoisonError::into_inner) =
+            health.into_inner().unwrap_or_else(PoisonError::into_inner);
+    }
+
+    /// The rules of the recipe that were counted without a match, for Settings.
+    pub fn health_status(&self, recipe_id: &str) -> Vec<RuleHealthStatus> {
+        let Some(recipe) = self.get(recipe_id) else {
+            return Vec::new();
+        };
+        self.health().statuses(&recipe)
+    }
+
+    /// The ids of the recipe's rules whose last repair can still be undone.
+    pub fn repaired_rules(&self, recipe_id: &str) -> Vec<String> {
+        self.health().repaired(recipe_id)
+    }
+
+    fn health(&self) -> std::sync::RwLockReadGuard<'_, health::Store> {
+        self.health.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn health_mut(&self) -> std::sync::RwLockWriteGuard<'_, health::Store> {
+        self.health.write().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn known_rule(&self, recipe_id: &str, rule_id: &str) -> Result<Recipe> {
+        let recipe = self.get(recipe_id).ok_or(Error::UnknownSite)?;
+        if recipe.rules.iter().any(|rule| rule.id() == rule_id) {
+            Ok(recipe)
+        } else {
+            Err(Error::UnknownSite)
+        }
+    }
+
+    /// Stops a rule from running without editing its recipe; `enable_rule` puts it back.
+    pub fn disable_rule(&self, recipe_id: &str, rule_id: &str) -> Result<()> {
+        self.known_rule(recipe_id, rule_id)?;
+        self.health_mut().disable(recipe_id, rule_id)
+    }
+
+    pub fn enable_rule(&self, recipe_id: &str, rule_id: &str) -> Result<()> {
+        self.known_rule(recipe_id, rule_id)?;
+        self.health_mut().enable(recipe_id, rule_id)
+    }
+
+    /// Hides the stale warning for one rule and scope until a page shows a match for it again.
+    pub fn dismiss_rule_health(
+        &self,
+        recipe_id: &str,
+        rule_id: &str,
+        scope_index: usize,
+    ) -> Result<()> {
+        let recipe = self.known_rule(recipe_id, rule_id)?;
+        if scope_index >= recipe.matches.len() {
+            return Err(Error::UnknownSite);
+        }
+        self.health_mut().dismiss(recipe_id, rule_id, scope_index)
+    }
+
+    /// Whether the page is one the rule is written for: inside a `match` pattern of the recipe
+    /// and of the rule's own `on`.
+    pub fn rule_covers(&self, recipe_id: &str, rule_id: &str, url: &Url) -> bool {
+        self.get(recipe_id)
+            .and_then(|recipe| {
+                let rule = recipe.rules.iter().find(|rule| rule.id() == rule_id)?;
+                Some(!health::eligible_scopes(&recipe, rule, url).is_empty())
+            })
+            .unwrap_or(false)
+    }
+
+    /// The selectors worth counting on this page, with the recipe scopes it is eligible in.
+    pub(crate) fn health_probes(&self, url: &Url, choices: &OptionChoices) -> Vec<HealthProbe> {
+        health::probes(&self.covering(url), url, choices, &self.health())
+    }
+
+    /// Records one page load: `counts[i]` is what `probes[i]` matched. Probes from an earlier
+    /// recipe version or a rule that is gone are dropped, so a slow page cannot revive them.
+    pub(crate) fn record_health(&self, probes: &[HealthProbe], counts: &[i64]) -> Result<()> {
+        let current: Vec<usize> = probes
+            .iter()
+            .enumerate()
+            .filter(|(_, probe)| {
+                self.get(&probe.recipe_id).is_some_and(|recipe| {
+                    recipe.version == probe.recipe_version
+                        && recipe.rules.iter().any(|rule| rule.id() == probe.rule_id)
+                })
+            })
+            .map(|(index, _)| index)
+            .collect();
+        let probes: Vec<HealthProbe> = current.iter().map(|&i| probes[i].clone()).collect();
+        let counts: Vec<i64> = current.iter().map(|&i| counts[i]).collect();
+        self.health_mut().observe(&probes, &counts, now_secs())
+    }
+
+    /// Replaces one rule of a recipe the user made with `rule` (same id) when it is still
+    /// `expected`, keeping the old rule so the change can be undone, and bumps the recipe's patch
+    /// version. Installed recipes are never edited.
+    pub fn replace_rule(&self, recipe_id: &str, expected: &Rule, rule: Rule) -> Result<Recipe> {
+        let mut recipe = self.known_rule(recipe_id, rule.id())?;
+        if !recipe_id.starts_with(CUSTOM_PREFIX) {
+            return Err(Error::Recipe(
+                "only a recipe you made can be repaired; disable the rule instead".into(),
+            ));
+        }
+        let index = recipe
+            .rules
+            .iter()
+            .position(|existing| existing.id() == rule.id())
+            .ok_or(Error::UnknownSite)?;
+        if recipe.rules[index] != *expected {
+            return Err(Error::Recipe(
+                "the rule changed since the repair was proposed; ask again".into(),
+            ));
+        }
+        let original = recipe.clone();
+        let previous = std::mem::replace(&mut recipe.rules[index], rule);
+        recipe.version = bumped_patch(&recipe.version);
+        let saved = self.save_made(&recipe)?;
+        if let Err(error) = self.health_mut().replaced(recipe_id, previous) {
+            return match self.save_made(&original) {
+                Ok(_) => Err(error),
+                Err(rollback) => Err(Error::Recipe(format!(
+                    "{error}; restoring the original recipe also failed: {rollback}"
+                ))),
+            };
+        }
+        Ok(saved)
+    }
+
+    /// Puts back the rule the last repair replaced.
+    pub fn undo_rule_repair(&self, recipe_id: &str, rule_id: &str) -> Result<Recipe> {
+        let mut recipe = self.known_rule(recipe_id, rule_id)?;
+        let previous = self
+            .health()
+            .previous(recipe_id, rule_id)
+            .ok_or(Error::UnknownSite)?;
+        let index = recipe
+            .rules
+            .iter()
+            .position(|existing| existing.id() == rule_id)
+            .ok_or(Error::UnknownSite)?;
+        let repaired = recipe.rules[index].clone();
+        let original_version = recipe.version.clone();
+        recipe.rules[index] = previous;
+        recipe.version = bumped_patch(&recipe.version);
+        let saved = self.save_made(&recipe)?;
+        if let Err(error) = self.health_mut().undone(recipe_id, rule_id) {
+            let mut rollback = saved.clone();
+            rollback.rules[index] = repaired;
+            rollback.version = original_version;
+            return match self.save_made(&rollback) {
+                Ok(_) => Err(error),
+                Err(rollback_error) => Err(Error::Recipe(format!(
+                    "{error}; restoring the repaired recipe also failed: {rollback_error}"
+                ))),
+            };
+        }
+        Ok(saved)
     }
 
     /// Where the recipe `id` is saved.
@@ -171,7 +357,15 @@ impl Recipes {
 
     /// The script injected into every site view: all recipes, matched by the page itself.
     pub fn script(&self, choices: &OptionChoices) -> Result<String> {
-        page_script(&self.all(), choices)
+        let mut recipes = self.all();
+        let health = self.health();
+        for recipe in &mut recipes {
+            recipe
+                .rules
+                .retain(|rule| !health.is_disabled(&recipe.id, rule.id()));
+        }
+        drop(health);
+        page_script(&recipes, choices)
     }
 
     /// Saves a recipe the assistant made: a `custom.` recipe. It is validated again here,
@@ -216,7 +410,7 @@ impl Recipes {
             .write()
             .unwrap_or_else(PoisonError::into_inner)
             .remove(id);
-        Ok(())
+        self.health_mut().forget_recipe(id)
     }
 
     /// Saves a recipe of the bundled library. It was parsed as a bundled recipe when the app
@@ -338,6 +532,7 @@ impl Recipes {
             dir: RwLock::new(PathBuf::from("/nonexistent/openmedia-test")),
             custom: RwLock::new(BTreeMap::new()),
             imported: RwLock::new(imported),
+            health: RwLock::new(health::Store::default()),
         }
     }
 }
@@ -372,6 +567,7 @@ mod tests {
             dir: RwLock::new(PathBuf::from("/nonexistent/openmedia-test")),
             custom: RwLock::new(BTreeMap::new()),
             imported: RwLock::new(BTreeMap::new()),
+            health: RwLock::new(health::Store::default()),
         };
         let name = |host: &str| none.site_name(&Url::parse(&format!("https://{host}/")).unwrap());
         assert_eq!(name("reddit.com").as_deref(), Some("Reddit"));
@@ -553,6 +749,167 @@ mod tests {
         assert!(css.contains("body{overflow-y:auto!important;}"));
         assert!(css.contains(".always{display:none!important}"));
         assert!(!css.contains(".feed"));
+    }
+
+    #[test]
+    fn match_expectation_is_opt_in_and_limited_to_selector_rules() {
+        let expected = Recipe::parse(
+            r#"{"schema":1,"id":"custom.test","name":"Test","version":"1.0.0","origin":"user","tags":["desktop"],"match":["https://example.com/*"],"rules":[{"id":"r","label":"Rule","type":"hide","expect":"match","target":{"css":".item"}}]}"#,
+        )
+        .unwrap();
+        assert!(expected.rules[0].expects_match());
+        assert_eq!(expected.rules[0].health_selector(), Some(".item"));
+
+        let unsupported = r#"{"schema":1,"id":"custom.test","name":"Test","version":"1.0.0","origin":"user","tags":["desktop"],"match":["https://example.com/*"],"rules":[{"id":"r","label":"Rule","type":"hide","expect":"never","target":{"css":".item"}}]}"#;
+        assert!(Recipe::parse(unsupported).is_err());
+        let script = r#"{"schema":1,"id":"custom.test","name":"Test","version":"1.0.0","origin":"user","tags":["desktop"],"match":["https://example.com/*"],"rules":[{"id":"r","label":"Rule","type":"script","expect":"match","code":"document.title"}]}"#;
+        assert!(Recipe::parse(script).is_err());
+    }
+
+    #[test]
+    fn schema_one_recipes_load_as_schema_two_and_are_saved_that_way() {
+        let old = r#"{"schema":1,"id":"custom.old","name":"Old","version":"1.0.0","origin":"user","tags":["desktop"],"match":["https://example.com/*"],"rules":[{"id":"r","label":"Rule","type":"hide","target":{"css":".item"}}]}"#;
+        let recipe = Recipe::parse(old).unwrap();
+        assert_eq!(recipe.schema, 2);
+        assert!(!recipe.rules[0].expects_match());
+        assert!(
+            serde_json::to_string(&recipe)
+                .unwrap()
+                .contains(r#""schema":2"#)
+        );
+        assert!(Recipe::parse(&old.replace(r#""schema":1"#, r#""schema":3"#)).is_err());
+    }
+
+    const REPAIRABLE: &str = r#"{"schema":2,"id":"custom.test","name":"Test","version":"1.0.9","origin":"ai","tags":["desktop","mobile"],"match":["https://example.com/*"],
+        "options":[{"id":"nag","label":"Nag","description":"A nag","group":"annoyance","default":true}],
+        "rules":[{"id":"nag-box","label":"Nag box","type":"hide","option":"nag","expect":"match","target":{"css":".old"}},
+                 {"id":"other","label":"Other","type":"hide","option":"nag","target":{"css":".other"}}]}"#;
+
+    fn temp_recipes() -> (Recipes, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("openmedia-recipes-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let recipes = Recipes::load(dir.clone()).unwrap();
+        (recipes, dir)
+    }
+
+    #[test]
+    fn a_disabled_rule_leaves_the_page_script_and_comes_back_when_enabled() {
+        let (recipes, dir) = temp_recipes();
+        recipes
+            .save_made(&Recipe::parse(REPAIRABLE).unwrap())
+            .unwrap();
+        let script = |recipes: &Recipes| recipes.script(&OptionChoices::new()).unwrap();
+        assert!(script(&recipes).contains(".old") && script(&recipes).contains(".other"));
+        recipes.disable_rule("custom.test", "nag-box").unwrap();
+        assert!(!script(&recipes).contains(".old") && script(&recipes).contains(".other"));
+        recipes.enable_rule("custom.test", "nag-box").unwrap();
+        assert!(script(&recipes).contains(".old"));
+        assert!(recipes.disable_rule("custom.test", "missing").is_err());
+        assert!(recipes.disable_rule("custom.missing", "nag-box").is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn replacing_a_rule_changes_only_that_rule_and_can_be_undone() {
+        let (recipes, dir) = temp_recipes();
+        let original = Recipe::parse(REPAIRABLE).unwrap();
+        recipes.save_made(&original).unwrap();
+        let replacement = original.rules[0].retargeted(".new").unwrap();
+        let saved = recipes
+            .replace_rule("custom.test", &original.rules[0], replacement.clone())
+            .unwrap();
+        assert_eq!(saved.rules[0], replacement);
+        assert_eq!(saved.rules[1], original.rules[1]);
+        assert_eq!(saved.version, "1.0.10");
+        assert_eq!(recipes.get("custom.test").unwrap().rules[0], replacement);
+        assert_eq!(recipes.repaired_rules("custom.test"), ["nag-box"]);
+
+        let restored = recipes.undo_rule_repair("custom.test", "nag-box").unwrap();
+        assert_eq!(restored.rules[0], original.rules[0]);
+        assert!(recipes.repaired_rules("custom.test").is_empty());
+        assert!(recipes.undo_rule_repair("custom.test", "nag-box").is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_replacement_is_refused_when_the_rule_changed_or_the_recipe_is_not_the_users() {
+        let (recipes, dir) = temp_recipes();
+        let original = Recipe::parse(REPAIRABLE).unwrap();
+        recipes.save_made(&original).unwrap();
+        let replacement = original.rules[0].retargeted(".new").unwrap();
+        let stale = original.rules[0].retargeted(".something-else").unwrap();
+        assert!(
+            recipes
+                .replace_rule("custom.test", &stale, replacement.clone())
+                .is_err()
+        );
+        assert_eq!(recipes.get("custom.test").unwrap(), original);
+
+        let installed = official_recipes().remove(0);
+        let rule = installed
+            .rules
+            .iter()
+            .find(|rule| rule.selector().is_some())
+            .unwrap()
+            .clone();
+        let error = recipes.replace_rule(&installed.id, &rule, rule.retargeted(".x").unwrap());
+        assert!(error.is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_replacement_that_breaks_the_recipe_is_not_saved() {
+        let (recipes, dir) = temp_recipes();
+        let original = Recipe::parse(REPAIRABLE).unwrap();
+        recipes.save_made(&original).unwrap();
+        let broken = original.rules[0].retargeted("html").unwrap();
+        assert!(
+            recipes
+                .replace_rule("custom.test", &original.rules[0], broken)
+                .is_err()
+        );
+        assert_eq!(recipes.get("custom.test").unwrap(), original);
+        assert!(recipes.repaired_rules("custom.test").is_empty());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn health_survives_a_restart_and_a_stale_probe_for_an_older_version_is_dropped() {
+        let (recipes, dir) = temp_recipes();
+        let original = Recipe::parse(REPAIRABLE).unwrap();
+        recipes.save_made(&original).unwrap();
+        let url = Url::parse("https://example.com/page").unwrap();
+        let probes = recipes.health_probes(&url, &OptionChoices::new());
+        assert_eq!(probes.len(), 1);
+        recipes.record_health(&probes, &[0]).unwrap();
+        assert_eq!(recipes.health_status("custom.test")[0].zeroes, 1);
+
+        let reloaded = Recipes::load(dir.clone()).unwrap();
+        assert_eq!(reloaded.health_status("custom.test")[0].zeroes, 1);
+
+        let replacement = original.rules[0].retargeted(".new").unwrap();
+        recipes
+            .replace_rule("custom.test", &original.rules[0], replacement)
+            .unwrap();
+        recipes.record_health(&probes, &[0]).unwrap();
+        assert!(
+            recipes.health_status("custom.test").is_empty(),
+            "a slow count of the old version is ignored"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_rule_is_only_covered_on_the_pages_it_is_written_for() {
+        let (recipes, dir) = temp_recipes();
+        recipes
+            .save_made(&Recipe::parse(REPAIRABLE).unwrap())
+            .unwrap();
+        let covers =
+            |url: &str| recipes.rule_covers("custom.test", "nag-box", &Url::parse(url).unwrap());
+        assert!(covers("https://example.com/a"));
+        assert!(!covers("https://elsewhere.org/"));
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
@@ -1454,7 +1811,7 @@ mod tests {
         );
         let twice = format!("{},{}", hide("a"), hide("b"));
         assert!(Recipe::parse(&base(&twice)).is_err());
-        assert!(Recipe::parse(&base(&hide("a")).replace("\"schema\":1", "\"schema\":2")).is_err());
+        assert!(Recipe::parse(&base(&hide("a")).replace("\"schema\":1", "\"schema\":3")).is_err());
         assert!(
             Recipe::parse(&base(&hide("a")).replace("https://a.com/*", "https://*/*")).is_err()
         );

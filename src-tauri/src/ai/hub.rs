@@ -1053,6 +1053,7 @@ mod tests {
                 option: None,
                 choice: None,
                 on: None,
+                expect: None,
                 target: crate::recipes::Target {
                     css: format!(".rule-{index}"),
                     ..crate::recipes::Target::default()

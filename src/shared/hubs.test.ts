@@ -16,6 +16,9 @@ const site = (recipeId: string, name: string, hub: SiteSettings["hub"]): SiteSet
   bottomMargin: null,
   origin: "user",
   author: null,
+  recipeVersion: "1.0.0",
+  health: [],
+  repairedRules: [],
   hub,
 });
 

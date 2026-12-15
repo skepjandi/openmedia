@@ -156,6 +156,9 @@ describe("incognito mode", () => {
           origin: "user",
           author: null,
           favorite: false,
+          recipeVersion: "1.0.0",
+          health: [],
+          repairedRules: [],
           options: [
             {
               id: "shorts",

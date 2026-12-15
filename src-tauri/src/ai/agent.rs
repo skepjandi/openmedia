@@ -29,29 +29,30 @@ use crate::recipes::{OptionGroup, OptionValue, Recipe, Rule, Target, script_poli
 const MAX_REQUEST_CHARS: usize = 500;
 const MAX_JOBS: usize = 8;
 /// Rounds after the first answer that may repair rules which matched nothing.
-const MAX_REPAIRS: u8 = 2;
+pub(super) const MAX_REPAIRS: u8 = 2;
 
-const MSG_BAD_ANSWER: &str = "The model's answer was not in the expected form.";
-const MSG_NO_JOB: &str = "That request has expired. Ask again.";
-const MSG_BAD_PAGE: &str = "The page could not be read.";
-const MSG_PAGE_CHANGED: &str = "The page changed since this request was prepared. Ask again.";
-const MSG_CANCELLED: &str = "That request was cancelled.";
+pub(super) const MSG_BAD_ANSWER: &str = "The model's answer was not in the expected form.";
+pub(super) const MSG_NO_JOB: &str = "That request has expired. Ask again.";
+pub(super) const MSG_BAD_PAGE: &str = "The page could not be read.";
+pub(super) const MSG_PAGE_CHANGED: &str =
+    "The page changed since this request was prepared. Ask again.";
+pub(super) const MSG_CANCELLED: &str = "That request was cancelled.";
 
 /// Scripts that tie a job to the document it was prepared on. The token lives in the page's own
 /// symbol registry under a random name only this job knows, so another page (another session, or
 /// the same session after it navigated) cannot answer for it.
 const PAGE_MARK_PREFIX: &str =
     "(function(){var k=Symbol.for('openmedia.jobs');var j=window[k]||(window[k]={});j[";
-const PAGE_CHECK_PREFIX: &str =
+pub(super) const PAGE_CHECK_PREFIX: &str =
     "(function(){var j=window[Symbol.for('openmedia.jobs')];return !!(j&&j[";
 
-fn mark_page(page: &impl Page, token: &str) -> Result<()> {
+pub(super) fn mark_page(page: &impl Page, token: &str) -> Result<()> {
     page.evaluate(format!("{PAGE_MARK_PREFIX}'{token}']=1;return 1}})()"))?;
     Ok(())
 }
 
 /// Refuses to go on when the page the user approved is no longer the one being read or changed.
-fn ensure_same_page(page: &impl Page, token: &str) -> Result<()> {
+pub(super) fn ensure_same_page(page: &impl Page, token: &str) -> Result<()> {
     let same = page.evaluate(format!("{PAGE_CHECK_PREFIX}'{token}']===1)}})()"))?;
     if same.trim() == "true" {
         Ok(())
@@ -385,7 +386,7 @@ pub struct PrepareInput<F: FnOnce(&str, &str) -> RecipeContext> {
     pub context: F,
 }
 
-fn snapshot_of(page: &impl Page) -> Result<Snapshot> {
+pub(super) fn snapshot_of(page: &impl Page) -> Result<Snapshot> {
     let json = page.evaluate(snapshot::SNAPSHOT_SCRIPT.to_owned())?;
     let mut snapshot = snapshot::parse_snapshot(&json)?;
     redact::redact(&mut snapshot);
@@ -510,7 +511,7 @@ fn selectors_and_css(patch: &Patch, base: Option<&Recipe>) -> (Vec<(String, Stri
     }
 }
 
-fn counts_of(page: &impl Page, selectors: &[String]) -> Result<Vec<i64>> {
+pub(super) fn counts_of(page: &impl Page, selectors: &[String]) -> Result<Vec<i64>> {
     if selectors.is_empty() {
         return Ok(Vec::new());
     }

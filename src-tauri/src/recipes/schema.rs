@@ -33,7 +33,7 @@ impl Trust {
     }
 }
 
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 const MAX_RULES: usize = 200;
 const MAX_OPTIONS: usize = 40;
 const MAX_LABEL_CHARS: usize = 60;
@@ -111,6 +111,14 @@ pub struct Meta {
 pub enum OptionGroup {
     Annoyance,
     Content,
+}
+
+/// What a selector rule says about the pages it is written for: `match` means at least one
+/// element should match there, so repeated zero matches are worth a look (`recipes/health.rs`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MatchExpectation {
+    Match,
 }
 
 /// One state of a choice option, such as Show, Blur or Hide.
@@ -333,6 +341,8 @@ pub enum Rule {
         /// sites separately); none means every page the recipe matches.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         on: Option<Vec<String>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        expect: Option<MatchExpectation>,
         target: Target,
     },
     /// Pauses one IntersectionObserver-driven feed sentinel at an explicit item cap. It never
@@ -359,6 +369,8 @@ pub enum Rule {
         choice: Option<Vec<String>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         on: Option<Vec<String>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        expect: Option<MatchExpectation>,
         target: Target,
         declarations: BTreeMap<String, String>,
     },
@@ -491,6 +503,32 @@ pub enum Rule {
 }
 
 impl Rule {
+    /// Whether this rule asks for local match-health observations.
+    pub fn expects_match(&self) -> bool {
+        matches!(
+            self,
+            Self::Hide {
+                expect: Some(MatchExpectation::Match),
+                ..
+            } | Self::Css {
+                expect: Some(MatchExpectation::Match),
+                ..
+            }
+        )
+    }
+
+    /// The selector of a rule that selects elements (`hide`, `css`).
+    pub fn selector(&self) -> Option<&str> {
+        match self {
+            Self::Hide { target, .. } | Self::Css { target, .. } => Some(&target.css),
+            _ => None,
+        }
+    }
+
+    /// The CSS selector a match-health observation counts.
+    pub fn health_selector(&self) -> Option<&str> {
+        self.expects_match().then(|| self.selector()).flatten()
+    }
     pub fn id(&self) -> &str {
         match self {
             Self::Hide { id, .. }
@@ -538,6 +576,34 @@ impl Rule {
         }
     }
 
+    pub fn label(&self) -> &str {
+        match self {
+            Self::Hide { label, .. }
+            | Self::Css { label, .. }
+            | Self::Script { label, .. }
+            | Self::VideoMenu { label, .. }
+            | Self::Prune { label, .. }
+            | Self::Redirect { label, .. }
+            | Self::SponsorBlock { label, .. }
+            | Self::DislikeCount { label, .. }
+            | Self::Dark { label, .. }
+            | Self::ScrollStop { label, .. } => label,
+        }
+    }
+
+    /// A copy of a selector rule (`hide`, `css`) that selects `css` instead and is otherwise the
+    /// same; none for a rule without a selector target.
+    pub fn retargeted(&self, css: &str) -> Option<Self> {
+        let mut rule = self.clone();
+        match &mut rule {
+            Self::Hide { target, .. } | Self::Css { target, .. } => {
+                target.css = css.to_owned();
+                Some(rule)
+            }
+            _ => None,
+        }
+    }
+
     /// The `match` patterns this rule is limited to; `None` means all of the recipe's.
     pub fn on(&self) -> Option<&[String]> {
         match self {
@@ -582,9 +648,19 @@ pub struct Recipe {
 
 impl Recipe {
     pub fn parse(json: &str) -> Result<Self> {
-        let recipe: Self = serde_json::from_str(json).map_err(|e| Error::Recipe(e.to_string()))?;
+        let mut recipe: Self =
+            serde_json::from_str(json).map_err(|e| Error::Recipe(e.to_string()))?;
+        recipe.migrate_schema();
         recipe.validate()?;
         Ok(recipe)
+    }
+
+    /// Schema 2 only adds the optional rule field `expect`, so a schema 1 recipe is a schema 2
+    /// recipe that does not use it.
+    pub(super) fn migrate_schema(&mut self) {
+        if self.schema == 1 {
+            self.schema = SCHEMA_VERSION;
+        }
     }
 
     /// Whether one of the recipe's `match` patterns covers this page.
