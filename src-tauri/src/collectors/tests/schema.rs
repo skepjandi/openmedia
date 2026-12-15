@@ -248,6 +248,67 @@ fn widgets_are_checked_against_their_template() {
 }
 
 #[test]
+fn progress_and_status_widgets_are_checked_against_their_template() {
+    let ok = |widget: Json| Collector::parse(&json_with(|c| c["widgets"] = json!([widget])));
+    let progress = |extra: Json| {
+        let mut widget = json!({"id": "w", "name": "W", "template": "progress", "metric": "items", "target": 10});
+        for (key, value) in extra.as_object().unwrap() {
+            widget[key] = value.clone();
+        }
+        ok(widget)
+    };
+    assert!(progress(json!({})).is_ok());
+    assert!(progress(json!({"style": "ring"})).is_ok());
+    assert!(
+        progress(json!({"target": 0})).is_err(),
+        "a zero target never fills"
+    );
+    assert!(progress(json!({"target": -3})).is_err());
+    assert!(progress(json!({"target": 1e13})).is_err());
+    assert!(progress(json!({"metric": "nope"})).is_err());
+    assert!(progress(json!({"limit": 3})).is_err());
+    assert!(
+        ok(json!({"id": "w", "name": "W", "template": "progress", "metric": "items"})).is_err(),
+        "a progress widget needs a target"
+    );
+    assert!(
+        ok(json!({"id": "w", "name": "W", "template": "stat", "metric": "items", "target": 5}))
+            .is_err(),
+        "target belongs to progress only"
+    );
+    let status = |levels: Json| {
+        ok(
+            json!({"id": "w", "name": "W", "template": "status", "metric": "items", "levels": levels}),
+        )
+    };
+    let level = |at: f64, label: &str| json!({"at": at, "label": label, "tone": "good"});
+    assert!(status(json!([level(0.0, "Low"), level(5.0, "Fine")])).is_ok());
+    assert!(status(json!([])).is_err());
+    assert!(
+        status(json!([
+            level(0.0, "a"),
+            level(1.0, "b"),
+            level(2.0, "c"),
+            level(3.0, "d"),
+            level(4.0, "e")
+        ]))
+        .is_err()
+    );
+    assert!(
+        status(json!([level(5.0, "High"), level(1.0, "Low")])).is_err(),
+        "levels ascend"
+    );
+    assert!(status(json!([level(1.0, "A"), level(1.0, "B")])).is_err());
+    assert!(status(json!([level(0.0, "")])).is_err());
+    assert!(status(json!([level(0.0, "A label that is far too long to fit")])).is_err());
+    assert!(
+        ok(json!({"id": "w", "name": "W", "template": "stat", "metric": "items", "levels": [level(0.0, "x")]}))
+            .is_err(),
+        "levels belong to status only"
+    );
+}
+
+#[test]
 fn sharing_needs_a_community_id_summary_and_homepage() {
     let ok = Collector::parse(&minimal_json("market.price-board")).unwrap();
     assert!(ok.validate_for_share().is_ok());

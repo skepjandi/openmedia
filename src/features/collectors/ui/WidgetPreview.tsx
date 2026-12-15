@@ -216,6 +216,67 @@ function Spark({ values, palette }: { values: number[]; palette: Palette }) {
   );
 }
 
+function Gauge({
+  gauge,
+  size,
+  palette,
+}: {
+  gauge: NonNullable<WidgetEntry["gauge"]>;
+  size: Size;
+  palette: Palette;
+}) {
+  const fraction = Math.min(1, Math.max(0, Number.isFinite(gauge.fraction) ? gauge.fraction : 0));
+  const percent = Math.round(fraction * 100);
+  if (gauge.style === "ring") {
+    const radius = 15.9155;
+    return (
+      <svg
+        viewBox="0 0 40 40"
+        role="img"
+        aria-label={`${percent}%`}
+        className={size === "small" ? "h-6" : size === "medium" ? "h-9" : "h-16"}
+      >
+        <circle
+          cx="20"
+          cy="20"
+          r={radius}
+          fill="none"
+          stroke={tint(palette.accent, 0.2)}
+          strokeWidth="4"
+        />
+        <circle
+          cx="20"
+          cy="20"
+          r={radius}
+          fill="none"
+          stroke={palette.accent}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={`${fraction * 100} 100`}
+          pathLength={100}
+          transform="rotate(-90 20 20)"
+        />
+      </svg>
+    );
+  }
+  return (
+    <div
+      role="img"
+      aria-label={`${percent}%`}
+      className="mt-1 h-2.5 w-full overflow-hidden rounded-full"
+      style={{ backgroundColor: tint(palette.accent, 0.2) }}
+    >
+      <div
+        className="h-full rounded-full"
+        style={{
+          width: fraction > 0 ? `max(10px, ${percent}%)` : 0,
+          backgroundColor: palette.accent,
+        }}
+      />
+    </div>
+  );
+}
+
 function Headline({
   widget,
   size,
@@ -238,9 +299,11 @@ function Headline({
         className={`block truncate font-bold leading-none tracking-tight tabular-nums ${
           size === "small" ? "text-[28px]" : size === "medium" ? "text-[40px]" : "text-[56px]"
         }`}
+        style={widget.tone ? { color: palette[widget.tone] } : undefined}
       >
         {withUnit(headline.value, headline.unit)}
       </strong>
+      {widget.gauge && <Gauge gauge={widget.gauge} size={size} palette={palette} />}
       {headline.delta && (
         <div className="flex min-w-0 items-center gap-2 pt-1">
           <DeltaPill delta={headline.delta} palette={palette} />

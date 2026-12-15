@@ -191,6 +191,8 @@ A widget definition picks one of five native templates and binds it to collector
 | `metrics` | `tiles`: 2 to 4 of `{ "metric", "label" }` | A grid of numbers |
 | `list` | `source`: `{ "ranking": <ranking fields> }` or `{ "events": <events fields> }`, `limit` (≤ 8) | Ranked rows with title, value and change |
 | `watchlist` | `field` (tracked number), `limit` (≤ 8) | The user's watched items with current value and change |
+| `progress` | `metric`, `target` (a number above 0), `style` (`bar` default, or `ring`) | The metric's number with a bar or ring filled to value ÷ target (0 to 1, clamped) |
+| `status` | `metric`, `levels`: 1 to 4 of `{ "at", "label", "tone" }`, ascending by `at`, `label` ≤ 24 characters, `tone` `good`/`bad`/`neutral` | One word for where the metric stands: the highest level whose `at` the value has reached (below the first level, the first), coloured by its tone |
 
 Every widget has `id` (unique in the collector, ≤ 4 per collector), `name` (what the user sees in the picker), optional `description`. Which widget a home-screen widget shows is the **user's choice**: Android asks when the widget is placed; iOS offers the list when the widget is edited; the app's Widgets screen also sets a default and (Android) pins one. The assistant decides which widgets a collector offers and can edit them when the user asks.
 
@@ -300,7 +302,7 @@ Written after every change to collector data or state, to the app-private files 
 }
 ```
 
-`status`: `ok`, `stale` (older than three intervals), `off` (collector switched off), `error` (paused or last run failed), `empty` (no data yet or empty watchlist). `headline` is set for `stat`, `spark`; `spark` for `spark`; `tiles` for `metrics`; `rows` for `list` and `watchlist`. `tone`: `good`, `bad`, `neutral`. Sensitive fields never appear. `default` is the user's choice when it still exists; otherwise Rust picks the first widget with data (`ok` or `stale`), else the first of an enabled collector, else the first of all, so a widget placed before any choice is made shows something useful. It is null only when no widget exists. A widget of a collector the user may not use (a local one without Pro) is omitted.
+`status`: `ok`, `stale` (older than three intervals), `off` (collector switched off), `error` (paused or last run failed), `empty` (no data yet or empty watchlist). `headline` is set for `stat`, `spark`, `progress` and `status` (for `status` its value is the level's label); `gauge` (`{ "fraction", "style" }`) for `progress`; `tone` for `status`; `spark` for `spark`; `tiles` for `metrics`; `rows` for `list` and `watchlist`. `tone`: `good`, `bad`, `neutral`. Sensitive fields never appear. `default` is the user's choice when it still exists; otherwise Rust picks the first widget with data (`ok` or `stale`), else the first of an enabled collector, else the first of all, so a widget placed before any choice is made shows something useful. It is null only when no widget exists. A widget of a collector the user may not use (a local one without Pro) is omitted.
 
 ## Agent
 

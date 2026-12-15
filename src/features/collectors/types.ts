@@ -141,11 +141,13 @@ export interface Collector {
   dashboard: { pages: DashboardPageDef[]; item?: { chart?: string[]; facts?: string[] } };
   widgets: WidgetDefinition[];
 }
+export type WidgetTemplate =
+  "stat" | "spark" | "metrics" | "list" | "watchlist" | "progress" | "status";
 export interface WidgetDefinition {
   id: string;
   name: string;
   description?: string;
-  template: "stat" | "spark" | "metrics" | "list" | "watchlist";
+  template: WidgetTemplate;
   [key: string]: unknown;
 }
 export type LocalWidget =
@@ -339,6 +341,10 @@ export interface WidgetEntry {
     checked?: boolean | null;
     openTarget?: string | null;
   }[];
+  /** `progress`: how full the gauge is, 0 to 1, drawn as a bar or a ring. */
+  gauge?: { fraction: number; style: "bar" | "ring" } | null;
+  /** `status`: the tone of the headline value. */
+  tone?: "good" | "bad" | "neutral" | null;
   target?: string | null;
   showDays?: boolean | null;
   showTime?: boolean | null;

@@ -9,7 +9,9 @@ use super::Entry;
 use super::dashboard::{self, Ctx, ItemView};
 use super::fmt::{self, Tone};
 use super::query::{self, Sql};
-use super::schema::{Collector, Display, FieldDef, Range, Widget, WidgetTemplate};
+use super::schema::{
+    Collector, Display, FieldDef, GaugeStyle, LevelTone, Range, Widget, WidgetTemplate,
+};
 use super::store::{State, Store};
 use super::value::Value;
 use crate::error::Result;
@@ -103,6 +105,15 @@ pub enum Status {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct Gauge {
+    /// How full the gauge is, 0 to 1 (a value past the target stays full, a negative one empty).
+    pub fraction: f64,
+    /// `bar` or `ring`.
+    pub style: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WidgetEntry {
     pub collector_id: String,
     pub collector_name: String,
@@ -116,6 +127,12 @@ pub struct WidgetEntry {
     pub spark: Option<Vec<f64>>,
     pub tiles: Option<Vec<WidgetTile>>,
     pub rows: Option<Vec<WidgetRow>>,
+    /// `progress`: the gauge under the headline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gauge: Option<Gauge>,
+    /// `status`: the colour of the headline value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tone: Option<Tone>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -142,6 +159,8 @@ pub fn template_name(template: WidgetTemplate) -> &'static str {
         WidgetTemplate::Metrics => "metrics",
         WidgetTemplate::List => "list",
         WidgetTemplate::Watchlist => "watchlist",
+        WidgetTemplate::Progress => "progress",
+        WidgetTemplate::Status => "status",
     }
 }
 
@@ -291,6 +310,8 @@ fn local_widget_entry(
         spark: None,
         tiles,
         rows,
+        gauge: None,
+        tone: None,
         target,
         show_days,
         show_time,
@@ -344,6 +365,8 @@ fn entry_for(
         spark: None,
         tiles: None,
         rows: None,
+        gauge: None,
+        tone: None,
         target: None,
         show_days: None,
         show_time: None,
@@ -400,6 +423,44 @@ fn fill(
             }
             Ok(true)
         }
+        WidgetTemplate::Progress => {
+            let metric = widget.metric.as_deref().unwrap_or_default();
+            let Some((headline, values)) = metric_headline(ctx, connection, metric, 0)? else {
+                return Ok(false);
+            };
+            let current = values.last().copied().unwrap_or(0.0);
+            let target = widget.target.unwrap_or(1.0);
+            entry.gauge = Some(Gauge {
+                fraction: progress_fraction(current, target),
+                style: match widget.style {
+                    Some(GaugeStyle::Ring) => "ring",
+                    _ => "bar",
+                }
+                .to_owned(),
+            });
+            entry.headline = Some(headline);
+            Ok(true)
+        }
+        WidgetTemplate::Status => {
+            let metric = widget.metric.as_deref().unwrap_or_default();
+            let Some((headline, values)) = metric_headline(ctx, connection, metric, 0)? else {
+                return Ok(false);
+            };
+            let current = values.last().copied().unwrap_or(0.0);
+            let level = status_level(&widget.levels, current);
+            entry.tone = Some(match level.map_or(LevelTone::Neutral, |level| level.tone) {
+                LevelTone::Good => Tone::Good,
+                LevelTone::Bad => Tone::Bad,
+                LevelTone::Neutral => Tone::Neutral,
+            });
+            entry.headline = Some(Headline {
+                label: headline.label,
+                value: level.map_or(headline.value, |level| level.label.clone()),
+                unit: None,
+                delta: None,
+            });
+            Ok(true)
+        }
         WidgetTemplate::Metrics => {
             let mut tiles = Vec::new();
             for tile in &widget.tiles {
@@ -432,6 +493,26 @@ fn fill(
             Ok(filled)
         }
     }
+}
+
+/// `value` against `target` as 0 to 1; a target that is not above zero reads as empty.
+fn progress_fraction(value: f64, target: f64) -> f64 {
+    if !value.is_finite() || !target.is_finite() || target <= 0.0 {
+        return 0.0;
+    }
+    (value / target).clamp(0.0, 1.0)
+}
+
+/// The highest level whose threshold `value` has reached; below the first one, the first.
+fn status_level(
+    levels: &[super::schema::StatusLevel],
+    value: f64,
+) -> Option<&super::schema::StatusLevel> {
+    levels
+        .iter()
+        .rev()
+        .find(|level| value >= level.at)
+        .or(levels.first())
 }
 
 fn metric_headline(
@@ -668,4 +749,19 @@ fn watch_rows(ctx: &Ctx<'_>, connection: &Connection, widget: &Widget) -> Result
         });
     }
     Ok(rows)
+}
+
+#[cfg(test)]
+mod progress_tests {
+    use super::progress_fraction;
+
+    #[test]
+    fn a_fraction_is_clamped_and_never_not_a_number() {
+        assert!((progress_fraction(5.0, 10.0) - 0.5).abs() < 1e-9);
+        assert_eq!(progress_fraction(50.0, 10.0), 1.0);
+        assert_eq!(progress_fraction(-3.0, 10.0), 0.0);
+        assert_eq!(progress_fraction(0.0, 10.0), 0.0);
+        assert_eq!(progress_fraction(f64::NAN, 10.0), 0.0);
+        assert_eq!(progress_fraction(5.0, 0.0), 0.0);
+    }
 }

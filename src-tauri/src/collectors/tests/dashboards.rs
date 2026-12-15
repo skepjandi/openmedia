@@ -610,6 +610,51 @@ fn widgets_are_precomputed_and_formatted_for_the_phone() {
 }
 
 #[test]
+fn progress_and_status_widgets_say_where_a_metric_stands() {
+    let (store, _, _) = seeded();
+    let collector = with_widgets(json!([
+        {"id": "half", "name": "Half", "template": "progress", "metric": "items", "target": 12},
+        {"id": "past", "name": "Past", "template": "progress", "metric": "items", "target": 4, "style": "ring"},
+        {"id": "stock", "name": "Stock", "template": "status", "metric": "items", "levels": [
+            {"at": 0, "label": "Thin", "tone": "bad"},
+            {"at": 5, "label": "Stocked", "tone": "good"},
+            {"at": 100, "label": "Overflowing", "tone": "neutral"}]},
+        {"id": "below", "name": "Below", "template": "status", "metric": "items", "levels": [
+            {"at": 50, "label": "Big", "tone": "good"}]}
+    ]));
+    let snapshot = snapshot_of(&store, &collector, FRESH);
+    let by_id = |id: &str| {
+        snapshot
+            .widgets
+            .iter()
+            .find(|entry| entry.widget_id == id)
+            .unwrap()
+    };
+    let half = by_id("half");
+    assert_eq!(half.status, Status::Ok);
+    let gauge = half.gauge.as_ref().unwrap();
+    assert!((gauge.fraction - 0.5).abs() < 1e-9);
+    assert_eq!(gauge.style, "bar");
+    assert_eq!(half.headline.as_ref().unwrap().value, "6");
+    let past = by_id("past").gauge.as_ref().unwrap();
+    assert!(
+        (past.fraction - 1.0).abs() < 1e-9,
+        "past the target stays full"
+    );
+    assert_eq!(past.style, "ring");
+    let stock = by_id("stock");
+    assert_eq!(stock.headline.as_ref().unwrap().value, "Stocked");
+    assert_eq!(stock.tone, Some(Tone::Good));
+    assert!(stock.gauge.is_none());
+    let below = by_id("below");
+    assert_eq!(
+        below.headline.as_ref().unwrap().value,
+        "Big",
+        "below the first level reads as the first"
+    );
+}
+
+#[test]
 fn a_watchlist_widget_shows_watched_items_and_an_events_widget_the_feed() {
     let (store, _, _) = seeded();
     let now = FRESH;

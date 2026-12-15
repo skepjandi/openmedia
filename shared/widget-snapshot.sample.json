@@ -148,6 +148,36 @@
       "spark": null,
       "tiles": null,
       "rows": null
+    },
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek",
+      "widgetId": "goal",
+      "name": "Stock goal",
+      "template": "progress",
+      "status": "ok",
+      "updatedAt": 1789000000,
+      "nextRunAt": 1789003600,
+      "headline": { "label": "Products", "value": "1,410", "unit": null, "delta": null },
+      "spark": null,
+      "tiles": null,
+      "rows": null,
+      "gauge": { "fraction": 0.47, "style": "ring" }
+    },
+    {
+      "collectorId": "market.official.nanotek-lk",
+      "collectorName": "Nanotek",
+      "widgetId": "stock",
+      "name": "Stock level",
+      "template": "status",
+      "status": "ok",
+      "updatedAt": 1789000000,
+      "nextRunAt": 1789003600,
+      "headline": { "label": "Products", "value": "Well stocked", "unit": null, "delta": null },
+      "spark": null,
+      "tiles": null,
+      "rows": null,
+      "tone": "good"
     }
   ]
 }
