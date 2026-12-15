@@ -2,7 +2,7 @@ import { useState } from "react";
 import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { useEntitlementStore } from "../paywall/store";
-import { primaryBlockButton, quietBlockButton } from "../settings/ui";
+import { field, primaryBlockButton, quietBlockButton } from "../settings/ui";
 import { collectors } from "./ipc";
 import type { WidgetProposal } from "./types";
 import { WidgetPreview } from "./ui/WidgetPreview";
@@ -114,7 +114,7 @@ export function WidgetAssistant({ refresh }: { refresh: () => Promise<void> }) {
             ? t("collectors.widgetAssistant.changeIt")
             : t("collectors.widgetAssistant.placeholder")
         }
-        className="block w-full rounded-xl border border-hair bg-paper/5 px-3 py-2"
+        className={field}
         value={message}
         onChange={(event) => setMessage(event.target.value)}
       />

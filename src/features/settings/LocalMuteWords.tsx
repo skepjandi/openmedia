@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useT } from "../../i18n/useT";
 import type { SiteSettings } from "../../shared/ipc";
 import { useApp } from "../../app/store";
-import { Group, GroupLabel } from "./ui";
+import { Group, GroupLabel, field } from "./ui";
 
 export function LocalMuteWords({ site }: { site: SiteSettings }) {
   const t = useT();
@@ -59,7 +59,7 @@ export function LocalMuteWords({ site }: { site: SiteSettings }) {
                 rows={3}
                 maxLength={32 * 80 + 31}
                 placeholder={t("recipes.muteWordsPlaceholder")}
-                className="w-full resize-y rounded-lg border border-hair bg-paper/[0.04] px-3 py-2 text-sm text-paper outline-none focus:border-accent"
+                className={`${field} resize-y`}
               />
               <div className="mt-2 flex items-center justify-between gap-3">
                 {saved === target.id ? (

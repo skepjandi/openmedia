@@ -10,7 +10,7 @@ import { PlayingBadge } from "../../shared/PlayingBadge";
 import { SiteTile } from "../../shared/SiteTile";
 import { describeAddress } from "../history/address";
 import { formatDuration, localDay } from "../stats/format";
-import { Group, GroupLabel, primaryBlockButton, quietButton } from "../settings/ui";
+import { Group, GroupLabel, field, primaryBlockButton, quietButton } from "../settings/ui";
 import { findFavoriteSession, type Session } from "../web/sessions";
 import { AddToFolderDialog } from "./AddToFolderDialog";
 import { FavoriteRows } from "./FavoriteRows";
@@ -108,7 +108,7 @@ function TabsPage({ covered }: { covered: boolean }) {
                   setTabQuery(event.currentTarget.value);
                   setDrag(null);
                 }}
-                className="mb-3 w-full rounded-xl border border-paper/15 bg-ink/20 px-3 py-2 text-sm text-paper placeholder:text-paper/45"
+                className={`${field} mb-3`}
               />
               {visibleTabs.length === 0 ? (
                 <Empty text={t("tabs.noSearchResults")} />

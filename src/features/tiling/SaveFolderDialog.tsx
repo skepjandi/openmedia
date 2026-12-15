@@ -4,6 +4,7 @@ import { useT } from "../../i18n/useT";
 import { MAX_FAVORITE_NAME_CHARS } from "../../shared/favorites";
 import { useBackHandler } from "../back/useBackHandler";
 import { useFolderDialog } from "./folderDialog";
+import { field } from "../settings/ui";
 
 /** Names the folder the windows are saved as, which keeps their layout. */
 export function SaveFolderDialog() {
@@ -63,7 +64,7 @@ function DialogBody() {
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              className="rounded-xl border border-hair bg-transparent px-3 py-2.5 text-sm outline-none focus:border-accent"
+              className={field}
             />
             <p className="text-xs leading-snug text-paper/55">{t("tile.saveHint")}</p>
           </>

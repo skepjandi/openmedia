@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { selectPage, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
-import { primaryButton, quietButton } from "../settings/ui";
+import { field, primaryButton, quietButton } from "../settings/ui";
 import { closesSite } from "./policy";
 import {
   escalatedPauseDelay,
@@ -67,7 +67,7 @@ function PauseScreen({ host, delaySeconds, askIntention, onContinue, onClose }: 
           <input
             aria-label={t("usage.pauseIntentions")}
             placeholder={t("usage.pauseIntentions")}
-            className="mt-4 w-full rounded-xl border border-hair bg-paper/[0.04] px-3 py-2 text-start"
+            className={`${field} mt-4 text-start`}
             value={intention}
             onChange={(event) => setIntention(event.target.value)}
           />

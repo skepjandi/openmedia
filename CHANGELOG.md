@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ui): text boxes share one look
+
+**Area:** `fix(ui)`
+
+**Change:** The custom search engine form (name, nickname, URL template) had unstyled browser inputs. It and every other text box that drifted from the shared `field` style (widget form and assistant, page translate, folder names, tab search, mute words, pause intention, schedule times, keep-sites, restore conflicts) now use the same rounded box, border and accent focus ring as the rest of Settings.
+
 ### revert(ui): back to CSS blur for floating panels and buttons
 
 **Area:** `revert(ui)`
