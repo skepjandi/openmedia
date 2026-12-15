@@ -302,7 +302,7 @@ function Headline({
         {headline.label}
       </p>
       <strong
-        className={`block truncate font-bold leading-none tracking-tight tabular-nums ${
+        className={`block truncate font-bold leading-tight tracking-tight tabular-nums ${
           compact
             ? size === "small"
               ? "text-[22px]"
