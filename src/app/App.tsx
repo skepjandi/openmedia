@@ -42,6 +42,7 @@ import { useEntitlementStore } from "../features/paywall/store";
 import { DownloadToast } from "../features/downloads/DownloadToast";
 import { useDownloadEvents } from "../features/downloads/useDownloadEvents";
 import { collectors } from "../features/collectors/ipc";
+import { parseWidgetRoute, type WidgetRoute } from "../features/collectors/widgetRoute";
 import { TintedGlass } from "../shared/TintedGlass";
 
 /** Heavy screens load after the first page shows; most launches never open them. */
@@ -216,15 +217,62 @@ export function App() {
     let appReady = false;
     let initialResolved = false;
     let pendingUrls: string[] = [];
+    let pendingWidgetRoutes: (WidgetRoute | null)[] = [];
     let stopListening: (() => void) | undefined;
+    const openWidgetRoute = async (route: WidgetRoute | null) => {
+      const store = useApp.getState();
+      if (localStorage.getItem("openmedia.widgetTapTargets") === "false") {
+        store.openSheet("collector-widgets");
+        return;
+      }
+      let collectorName: string | undefined;
+      try {
+        if (!route) throw new Error("invalid widget route");
+        if (route.kind === "local") {
+          const widgets = await collectors.widgetsLocalList();
+          if (!widgets.some((widget) => widget.id === route.widgetId))
+            throw new Error("unknown local widget");
+        } else {
+          const available = await collectors.list();
+          const collector = available.find((item) => item.id === route.collectorId);
+          if (!collector) throw new Error("unknown collector");
+          collectorName = collector.name;
+          if (route.kind === "page") {
+            const page = await collectors.dashboardPage(
+              { kind: "collector", id: route.collectorId },
+              route.pageId,
+            );
+            if (page.page.id !== route.pageId) throw new Error("unknown collector page");
+          } else if (route.kind === "item") {
+            await collectors.itemDetail({ kind: "collector", id: route.collectorId }, route.itemId);
+          }
+        }
+        store.openWidgetTarget(route, collectorName);
+      } catch {
+        store.openSheet("collector-widgets");
+      }
+    };
     const flushPendingUrls = () => {
       if (disposed || !appReady || !initialResolved) return;
       for (const url of pendingUrls) useApp.getState().openAddress(url);
       pendingUrls = [];
+      for (const route of pendingWidgetRoutes) void openWidgetRoute(route);
+      pendingWidgetRoutes = [];
     };
     const receiveUrls = (urls: string[]) => {
       if (disposed) return;
       for (const value of urls) {
+        let widgetLink = false;
+        try {
+          const url = new URL(value);
+          widgetLink = url.protocol === "openmedia:" && url.hostname === "widget";
+        } catch {}
+        if (widgetLink) {
+          const route = parseWidgetRoute(value);
+          if (!appReady || !initialResolved) pendingWidgetRoutes.push(route);
+          else void openWidgetRoute(route);
+          continue;
+        }
         const url = externalWebUrl(value);
         if (!url) continue;
         if (!appReady || !initialResolved) {

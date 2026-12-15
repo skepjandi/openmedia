@@ -75,7 +75,13 @@
     "deep-link": {
       "desktop": {
         "schemes": ["http", "https"]
-      }
+      },
+      "mobile": [
+        {
+          "scheme": ["openmedia"],
+          "appLink": false
+        }
+      ]
     }
   }
 }

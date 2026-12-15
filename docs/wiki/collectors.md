@@ -182,6 +182,7 @@ The iOS App Group store uses a coordinated file (`widgets-state.json`) so app an
 The snapshot remains a replaceable projection owned by Rust. Schema 3 is additive; iOS and Android readers continue to accept schema 2. Refreshing or replacing `collectors-widget.json` cannot write widget-owned state.
 
 A widget definition picks one of five native templates and binds it to collector data. Native widgets draw only what Rust precomputed into the widget snapshot (below), so Rust, Kotlin and Swift share no query logic.
+**Widget destinations.** Each snapshot widget may carry an `openTarget` route to its collector dashboard; list rows may carry their own item-detail route. Native widgets use `openmedia://widget/page/<collector>/<page>`, `openmedia://widget/collector/<collector>`, and `openmedia://widget/item/<collector>/<item>`; local widgets route to the Widgets screen. The app parses bounded, percent-encoded IDs, then resolves them against the active profile before navigation. Invalid or unavailable routes fall back to the widget screen. No website URL or page-supplied text is accepted as a widget destination.
 
 | `template` | Fields | Layout |
 |---|---|---|

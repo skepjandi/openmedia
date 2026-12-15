@@ -13,6 +13,14 @@ All notable changes to OpenMedia are documented here.
 **Change:** Align implementation claims and the rule inventory across the wiki; remove repeated site-playbook blocks. (#574)
 
 **PR:** [#643](https://github.com/skepjandi/openmedia/pull/643)
+### feat(widgets): open dashboard destinations from widgets
+
+**Area:** `feat(widgets)`
+
+**Change:** Add ID-only widget deep links for collectors, dashboard pages, and items on iOS and Android, plus a global switch to return taps to the Widgets screen. Malformed or unavailable routes fall back to the Widgets screen; device behavior remains unverified. (#621)
+
+**PR:** pending
+
 ### feat(widgets): persist widget-owned state separately
 
 **Area:** `feat(widgets)`

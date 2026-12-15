@@ -15,6 +15,9 @@ export function WidgetsScreen() {
   const open = useApp((state) => state.sheet === "collector-widgets");
   const close = useApp((state) => state.closeSheet);
   const t = useT();
+  const [widgetTapTargets, setWidgetTapTargets] = useState(
+    () => localStorage.getItem("openmedia.widgetTapTargets") !== "false",
+  );
   const [snapshot, setSnapshot] = useState<WidgetSnapshot | null>(null);
   const [localWidgets, setLocalWidgets] = useState<LocalWidget[]>([]);
   const [error, setError] = useState("");
@@ -57,6 +60,18 @@ export function WidgetsScreen() {
         <p className="max-w-2xl text-sm leading-relaxed text-paper/75">
           {t("collectors.widgets.explainer")}
         </p>
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={widgetTapTargets}
+            onChange={(event) => {
+              const enabled = event.target.checked;
+              setWidgetTapTargets(enabled);
+              localStorage.setItem("openmedia.widgetTapTargets", String(enabled));
+            }}
+          />
+          Widget taps open their destination
+        </label>
         {!canPin && document.documentElement.dataset.platform === "ios" && (
           <p className="rounded-xl border border-hair bg-paper/[.04] px-4 py-3 text-sm text-paper/75">
             {t("collectors.widgets.platformInstruction")}

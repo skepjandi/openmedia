@@ -135,7 +135,7 @@ private struct WidgetView: View {
                     .containerBackground(for: .widget) { background }
             }
         }
-        .widgetURL(URL(string: "openmedia://collectors"))
+        .widgetURL(widget?.openTarget.flatMap(URL.init(string:)) ?? URL(string: "openmedia://collectors"))
     }
 
     private var background: some View {
@@ -362,33 +362,42 @@ private struct WidgetView: View {
         let limit = small ? 3 : family == .systemMedium ? 4 : 5
         return VStack(spacing: 0) {
             ForEach(Array(rows.prefix(limit).enumerated()), id: \.offset) { index, row in
-                if index > 0 { palette.hairline.opacity(0.1).frame(height: 1) }
-                HStack(spacing: 8) {
-                    if ranked && !small {
-                        Text("\(index + 1)")
-                            .font(.system(size: 10, weight: .bold))
-                            .monospacedDigit()
-                            .foregroundStyle(palette.accent)
-                            .frame(width: 20, height: 20)
-                            .background(palette.accent.opacity(0.16), in: Circle())
-                    }
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(row.title).font(.system(size: small ? 12 : 13, weight: .semibold)).lineLimit(1)
-                        if !small, let subtitle = row.subtitle, !subtitle.isEmpty {
-                            Text(subtitle).font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
-                        }
-                    }
-                    Spacer(minLength: 4)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        if let value = row.value, !small || row.delta == nil {
-                            Text(value).font(.system(size: small ? 12 : 13, weight: .bold)).monospacedDigit().lineLimit(1)
-                        }
-                        if let delta = row.delta { pill(delta) }
+                Group {
+                    if let url = row.openTarget.flatMap(URL.init(string:)) {
+                        Link(destination: url) { rowContent(index: index, row: row, ranked: ranked) }
+                    } else {
+                        rowContent(index: index, row: row, ranked: ranked)
                     }
                 }
-                .frame(maxHeight: .infinity)
             }
         }
+    }
+
+    private func rowContent(index: Int, row: OpenMediaWidgetCore.Widget.Row, ranked: Bool) -> some View {
+        HStack(spacing: 8) {
+            if ranked && !small {
+                Text("\(index + 1)")
+                    .font(.system(size: 10, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(palette.accent)
+                    .frame(width: 20, height: 20)
+                    .background(palette.accent.opacity(0.16), in: Circle())
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.title).font(.system(size: small ? 12 : 13, weight: .semibold)).lineLimit(1)
+                if !small, let subtitle = row.subtitle, !subtitle.isEmpty {
+                    Text(subtitle).font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 4)
+            VStack(alignment: .trailing, spacing: 2) {
+                if let value = row.value, !small || row.delta == nil {
+                    Text(value).font(.system(size: small ? 12 : 13, weight: .bold)).monospacedDigit().lineLimit(1)
+                }
+                if let delta = row.delta { pill(delta) }
+            }
+        }
+        .frame(maxHeight: .infinity)
     }
 
     private func pill(_ delta: OpenMediaWidgetCore.Widget.Delta) -> some View {

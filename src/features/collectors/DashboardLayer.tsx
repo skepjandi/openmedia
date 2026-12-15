@@ -161,6 +161,14 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       setError(appError(reason));
     }
   }
+  const widgetTarget = useApp((state) => state.widgetTarget);
+  const clearWidgetTarget = useApp((state) => state.clearWidgetTarget);
+  useEffect(() => {
+    if (!widgetTarget || widgetTarget.kind === "local" || widgetTarget.collectorId !== tab.id) return;
+    if (widgetTarget.kind === "page") setPageId(widgetTarget.pageId);
+    else if (widgetTarget.kind === "item") void openItem(widgetTarget.itemId);
+    clearWidgetTarget();
+  }, [widgetTarget, tab.id, clearWidgetTarget]);
   async function changePanel(panelId: string, ctx: PanelContext) {
     setLoadingPanels((current) => new Set(current).add(panelId));
     try {

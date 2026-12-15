@@ -327,10 +327,12 @@ export interface WidgetEntry {
     value: string;
     delta: Delta | null;
     checked?: boolean | null;
+    openTarget?: string | null;
   }[];
   target?: string | null;
   showDays?: boolean | null;
   showTime?: boolean | null;
+  openTarget?: string | null;
 }
 export interface WidgetSnapshot {
   schema: number;

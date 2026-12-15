@@ -14,6 +14,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import android.os.Build
+import android.net.Uri
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -39,6 +40,7 @@ internal data class SnapshotWidget(
     val target: String?,
     val showDays: Boolean?,
     val showTime: Boolean?,
+    val openTarget: String?,
 )
 
 internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List<SnapshotWidget>) {
@@ -72,6 +74,7 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
                         target = item.optString("target").takeIf { !it.isNullOrBlank() },
                         showDays = item.optBoolean("showDays").takeIf { item.has("showDays") && !item.isNull("showDays") },
                         showTime = item.optBoolean("showTime").takeIf { item.has("showTime") && !item.isNull("showTime") },
+                        openTarget = item.optString("openTarget").takeIf { !it.isNullOrBlank() },
                     )
                 }
             }
@@ -252,8 +255,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val snapshot = runCatching { WidgetSnapshot.parse(File(context.filesDir, SNAPSHOT_FILE).readText()) }.getOrNull()
             val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val widget = snapshot?.select(WidgetChoiceStore.read(preferences, id))
-            val clickIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-                ?.let { PendingIntent.getActivity(context, id, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+            val clickIntent = clickIntent(context, id, widget?.openTarget)
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 RemoteViews(
                     mapOf(
@@ -283,6 +285,16 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             SMALL(R.layout.collector_widget, R.layout.collector_widget_metric, 3, 26f, 120, 32),
             MEDIUM(R.layout.collector_widget_medium, R.layout.collector_widget_metric, 4, 36f, 240, 52),
             LARGE(R.layout.collector_widget_large, R.layout.collector_widget_metric_large, 5, 48f, 240, 96),
+        }
+        private fun clickIntent(context: Context, requestCode: Int, target: String?): PendingIntent? {
+            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+            if (!target.isNullOrBlank()) launch.data = Uri.parse(target)
+            return PendingIntent.getActivity(
+                context,
+                requestCode,
+                launch,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
         }
 
         private enum class StateKind { OFF, ERROR, EMPTY, NONE }
@@ -321,7 +333,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             when (widget.template) {
                 "metrics", "counter" -> showMetrics(views, context, widget.tiles, size)
                 "list", "watchlist", "checklist" ->
-                    showRows(views, context, widget.rows, size, ranked = widget.template == "list")
+                    showRows(views, context, widget.rows, size, id, ranked = widget.template == "list")
                 else -> showHeadline(views, context, widget, size)
             }
             return views
@@ -391,7 +403,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_metrics, View.VISIBLE)
         }
 
-        private fun showRows(views: RemoteViews, context: Context, rows: List<JSONObject>, size: LayoutSize, ranked: Boolean) {
+        private fun showRows(views: RemoteViews, context: Context, rows: List<JSONObject>, size: LayoutSize, widgetId: Int, ranked: Boolean) {
             val small = size == LayoutSize.SMALL
             rows.take(size.rows).forEachIndexed { index, row ->
                 val line = RemoteViews(context.packageName, R.layout.collector_widget_row)
@@ -410,6 +422,11 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 val value = row.optString("value")
                 if (value.isBlank() || (small && hasDelta)) line.setViewVisibility(R.id.widget_row_value, View.GONE)
                 else line.setTextViewText(R.id.widget_row_value, value)
+                row.optString("openTarget").takeIf { it.isNotBlank() }?.let { target ->
+                    clickIntent(context, widgetId * 100 + index + 1, target)?.let {
+                        line.setOnClickPendingIntent(R.id.widget_row, it)
+                    }
+                }
                 views.addView(R.id.widget_rows, line)
             }
             views.setViewVisibility(R.id.widget_rows, View.VISIBLE)
