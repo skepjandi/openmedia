@@ -2197,28 +2197,75 @@ pub(crate) fn set_aside(path: &Path) -> std::io::Result<PathBuf> {
     Ok(kept)
 }
 
-const BACKUP_EXCLUDED_LIBRARY_KEYS: &[&str] = &[
+/// The library settings a backup carries: each means the same on any device. Every other field of
+/// `LibraryData` stays on the device it was set on; `LOCAL_LIBRARY_KEYS` lists them.
+const BACKUP_LIBRARY_KEYS: &[&str] = &[
+    "version",
+    "favorites",
+    "folders",
+    "theme",
+    "cookieNotices",
+    "preloadFavorites",
+    "bottomMargin",
+    "backgroundMediaSites",
+    "pictureInPictureSites",
+    "desktopSites",
+    "backButton",
+    "colorPicker",
+    "techDetector",
+    "collectorsButton",
+    "bookmarkButton",
+    "reloadButton",
+    "fanHidden",
+    "aiPreview",
+    "aiCompactSnapshot",
+    "locale",
+    "searchEngine",
+    "accessibility",
+    "videoControls",
+    "videoSites",
+    "darkMode",
+    "pageZooms",
+    "darkSites",
+    "bookmarks",
+    "bookmarkFolders",
+    "bookmark",
+    "startPage",
+    "commandBarMode",
+    "focusModes",
+    "siteBottomMargins",
+];
+
+/// The fields a backup leaves out: they belong to one profile, one session, the device's own
+/// privacy and security choices, or a secret store.
+const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "profileId",
+    "history",
     "lastUrl",
     "lastBack",
-    "history",
-    "icons",
+    "onboarded",
+    "adBlock",
+    "adBlockDisabledSites",
+    "blockPopups",
+    "askBeforeHttp",
+    "forgetOnExit",
+    "forgetKeepSites",
+    "customSearchEngines",
+    "activeCustomSearchEngine",
     "siteOptions",
     "incognitoSiteOptions",
     "incognitoFavorites",
     "incognitoFolders",
     "sitePermissions",
     "httpApprovals",
-    "onboarded",
+    "icons",
     "ai",
     "localMuteWords",
 ];
 
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
     if let Some(fields) = value.as_object_mut() {
-        for key in BACKUP_EXCLUDED_LIBRARY_KEYS {
-            fields.remove(*key);
-        }
+        fields.retain(|key, _| BACKUP_LIBRARY_KEYS.contains(&key.as_str()));
     }
     value
 }
@@ -2231,17 +2278,47 @@ fn merge_backup_library(target: &mut serde_json::Value, source: &serde_json::Val
         .as_object()
         .ok_or_else(|| Error::Import("library settings must be an object".into()))?;
     for (key, value) in source_fields {
-        if BACKUP_EXCLUDED_LIBRARY_KEYS.contains(&key.as_str()) {
-            return Err(Error::Import(
-                "archive contains profile-specific or protected settings".into(),
-            ));
+        if !BACKUP_LIBRARY_KEYS.contains(&key.as_str()) {
+            let message = if LOCAL_LIBRARY_KEYS.contains(&key.as_str()) {
+                "archive contains profile-specific or protected settings".to_owned()
+            } else {
+                format!("unknown library setting: {key}")
+            };
+            return Err(Error::Import(message));
         }
-        let target = target_fields
-            .get_mut(key)
-            .ok_or_else(|| Error::Import(format!("unknown library setting: {key}")))?;
-        *target = value.clone();
+        target_fields.insert(key.clone(), value.clone());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod backup_key_tests {
+    use super::{BACKUP_LIBRARY_KEYS, LOCAL_LIBRARY_KEYS, default_data};
+
+    const NEVER_WRITTEN: &[&str] = &["bookmark"];
+
+    #[test]
+    fn every_library_field_is_classified_exactly_once() {
+        let value = serde_json::to_value(default_data()).unwrap();
+        let fields = value.as_object().unwrap();
+        for key in fields.keys() {
+            let portable = BACKUP_LIBRARY_KEYS.contains(&key.as_str());
+            let local = LOCAL_LIBRARY_KEYS.contains(&key.as_str());
+            assert!(
+                portable ^ local,
+                "{key} must be listed once, as portable or local"
+            );
+        }
+        for key in BACKUP_LIBRARY_KEYS.iter().chain(LOCAL_LIBRARY_KEYS) {
+            assert!(
+                fields.contains_key(*key) || NEVER_WRITTEN.contains(key),
+                "{key} is not a library field"
+            );
+        }
+        for key in NEVER_WRITTEN {
+            assert!(BACKUP_LIBRARY_KEYS.contains(key) ^ LOCAL_LIBRARY_KEYS.contains(key));
+        }
+    }
 }
 
 /// A folder icon saved as an emoji becomes the drawn icon that took its place; any other icon that
@@ -2591,6 +2668,8 @@ mod tests {
             "cookies",
             "usageLock",
             "purchases",
+            "forgetOnExit",
+            "askBeforeHttp",
         ] {
             assert!(
                 !text.contains(excluded),
@@ -2604,6 +2683,7 @@ mod tests {
         assert_eq!(target.profile_id().unwrap(), profile_id);
         assert_eq!(target.favorites().unwrap()[0].name, "Example");
         assert!(Library::validate_backup(&serde_json::json!({"siteOptions": {}})).is_err());
+        assert!(Library::validate_backup(&serde_json::json!({"forgetOnExit": true})).is_err());
         drop(source_dir);
     }
 
