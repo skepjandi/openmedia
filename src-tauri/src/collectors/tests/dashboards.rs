@@ -610,6 +610,44 @@ fn widgets_are_precomputed_and_formatted_for_the_phone() {
 }
 
 #[test]
+fn refreshing_the_snapshot_never_changes_widget_state() {
+    use crate::collectors::local_widgets::{LocalWidget, LocalWidgetAction, WidgetsState};
+    let (store, _, _) = seeded();
+    let counter = LocalWidget::parse(
+        r#"{"kind":"counter","schema":1,"id":"steps","name":"Steps","resetEvery":"never",
+            "counters":[{"id":"a","label":"A","step":2,"goal":null}]}"#,
+    )
+    .unwrap();
+    let mut state = WidgetsState::default();
+    state
+        .apply(
+            &counter,
+            LocalWidgetAction::Increment {
+                counter_id: "a".into(),
+            },
+            FRESH,
+        )
+        .unwrap();
+    let before = state.clone();
+    for _ in 0..3 {
+        let snapshot = widgets::snapshot_with_local(
+            &store,
+            &[],
+            std::slice::from_ref(&counter),
+            &state,
+            FRESH + 60,
+        )
+        .unwrap();
+        let shown = snapshot.widgets[0].tiles.as_ref().unwrap();
+        assert_eq!(
+            shown[0].value, "2",
+            "the snapshot shows what the state says"
+        );
+    }
+    assert_eq!(state, before, "a refresh reads state and never writes it");
+}
+
+#[test]
 fn local_counters_and_checklists_carry_what_a_home_screen_tap_needs() {
     use crate::collectors::local_widgets::{LocalWidget, WidgetsState};
     let (store, _, _) = seeded();
