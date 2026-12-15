@@ -58,6 +58,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.ProfileStore
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebStorageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.tauri.annotation.Command
@@ -1085,9 +1086,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     /**
-     * Erases one site's cookies, storage and cache from the active page's profile, then reloads the
-     * page. Rust-only: no webview can call it. Android lists no cookies, so the ones erased are
-     * those the site and its `www` host (and the page's own host) send, with the path `/`.
+     * Erases one site's cookies (HttpOnly included), storage and network cache from the active
+     * page's profile, then reloads the page. Rust-only: no webview can call it. WebView applies the
+     * erase to the site's registrable domain and every host under it.
      */
     @Command
     fun clearSiteData(invoke: Invoke) {
@@ -1101,28 +1102,18 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 invoke.reject("no site view is open")
                 return@runOnUiThread
             }
-            val pageHost = runCatching { Uri.parse(session.topUrl).host }.getOrNull()
-            val hosts = setOfNotNull(
-                args.site,
-                "www.${args.site}",
-                pageHost?.takeIf { DomainScope.contains(args.site, it) },
-            )
-            val cookies = profile.cookieManager
-            for (host in hosts) {
-                val origin = "https://$host"
-                cookies.getCookie(origin)?.split(";")?.forEach { pair ->
-                    val name = pair.substringBefore("=").trim()
-                    if (name.isEmpty()) return@forEach
-                    cookies.setCookie(origin, "$name=; Max-Age=0; Path=/")
-                    cookies.setCookie(origin, "$name=; Max-Age=0; Path=/; Domain=${args.site}")
-                }
-                profile.webStorage.deleteOrigin(origin)
-                profile.webStorage.deleteOrigin("http://$host")
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+                invoke.reject("site data cannot be erased in this WebView")
+                return@runOnUiThread
             }
-            cookies.flush()
-            session.view.clearCache(true)
-            if (!session.blocked) session.view.reload()
-            invoke.resolve()
+            try {
+                WebStorageCompat.deleteBrowsingDataForSite(profile.webStorage, args.site) {
+                    if (!session.blocked) session.view.reload()
+                    invoke.resolve()
+                }
+            } catch (error: IllegalArgumentException) {
+                invoke.reject("the site could not be read as a domain")
+            }
         }
     }
 
