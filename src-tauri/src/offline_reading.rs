@@ -17,7 +17,7 @@ use crate::{
     incognito::Incognito,
     library::write_atomically,
     profiles::Profiles,
-    reader_mode::Article,
+    reader_mode::{Article, MAX_TEXT_CHARS},
 };
 
 const DIR: &str = "offline-reading";
@@ -58,6 +58,7 @@ fn valid_archive(url: &str, article: &Article) -> bool {
         && url.len() <= MAX_URL_BYTES
         && article.title.chars().count() <= MAX_TITLE_CHARS
         && article.html.chars().count() <= MAX_HTML_CHARS
+        && article.text.chars().count() <= MAX_TEXT_CHARS
         && !article.title.trim().is_empty()
         && !article.html.trim().is_empty()
 }
@@ -199,6 +200,7 @@ mod tests {
             article: Article {
                 title: "Story".into(),
                 html: "<p>Text</p>".into(),
+                text: "Text".into(),
             },
         }
     }
@@ -297,6 +299,7 @@ mod tests {
         let article = Article {
             title: "Story".into(),
             html: "<p>Text</p>".into(),
+            text: "Text".into(),
         };
         assert!(valid_archive("https://example.test/story", &article));
         assert!(!valid_archive(
@@ -307,14 +310,24 @@ mod tests {
             "https://example.test/story",
             &Article {
                 title: "Story".into(),
-                html: "x".repeat(MAX_HTML_CHARS + 1)
+                html: "x".repeat(MAX_HTML_CHARS + 1),
+                text: String::new(),
             },
         ));
         assert!(!valid_archive(
             "https://example.test/story",
             &Article {
                 title: " ".into(),
-                html: "<p>Text</p>".into()
+                html: "<p>Text</p>".into(),
+                text: "Text".into(),
+            },
+        ));
+        assert!(!valid_archive(
+            "https://example.test/story",
+            &Article {
+                title: "Story".into(),
+                html: "<p>Text</p>".into(),
+                text: "x".repeat(MAX_TEXT_CHARS + 1),
             },
         ));
     }

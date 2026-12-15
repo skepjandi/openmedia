@@ -499,6 +499,7 @@ export interface SitePermissionDecision {
 export interface ReaderArticle {
   title: string;
   html: string;
+  text: string;
 }
 
 export interface OfflinePage {
@@ -535,6 +536,22 @@ export const pageTools = {
     command("remove_site_permission", { site, kind }),
   /** Reads the current page locally without changing it or exposing a page-reachable command. */
   readerExtract: () => invoke<ReaderArticle | null>("reader_extract"),
+};
+
+export interface PreparedTranslation {
+  id: string;
+  providerName: string;
+  model: string | null;
+  targetLanguage: string;
+  payload: string;
+  tokenEstimate: number;
+}
+
+export const readerTranslation = {
+  prepare: (targetLanguage: string) =>
+    invoke<PreparedTranslation>("reader_translate_prepare", { targetLanguage }),
+  send: (id: string) => invoke<string>("reader_translate_send", { id }),
+  cancel: (id: string) => command("reader_translate_cancel", { id }),
 };
 
 export type PageScroll =
