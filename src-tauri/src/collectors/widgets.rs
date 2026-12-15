@@ -13,7 +13,7 @@ use super::store::{State, Store};
 use super::value::Value;
 use crate::error::Result;
 
-pub const SNAPSHOT_SCHEMA: u32 = 2;
+pub const SNAPSHOT_SCHEMA: u32 = 3;
 const DEFAULT_ROWS: u32 = 5;
 const DEFAULT_SPARK_DAYS: i64 = 30;
 pub const DEFAULT_META: &str = "widget_default";

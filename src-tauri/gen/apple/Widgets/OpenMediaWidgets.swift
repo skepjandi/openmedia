@@ -57,7 +57,8 @@ private struct Entry: TimelineEntry {
 private func readSnapshot() -> WidgetSnapshot? {
     guard let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID)?.appendingPathComponent(snapshotName),
           let data = try? Data(contentsOf: url),
-          let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data), snapshot.schema == 2 else { return nil }
+          let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data),
+          (2...3).contains(snapshot.schema) else { return nil }
     return snapshot
 }
 

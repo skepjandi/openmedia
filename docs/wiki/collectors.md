@@ -173,13 +173,13 @@ A record whose key or required field cannot be extracted is skipped and counted.
 
 ### `widgets`: phone home-screen widgets
 
-> **Status: Design (#619).** Collector definitions and their derived display values are Rust-owned and may be rewritten in `collectors-widget.json`. Interactive state is separate, native-owned data; it is keyed by definition and never included in the snapshot. The decisions below are the contract; native storage and commands remain unimplemented.
+> **Status: Partial (#619).** Rust owns the replaceable `collectors-widget.json` snapshot; iOS and Android store widget-owned action state separately in `widgets-state.json`. Shell-only siteview plugin operations read state and apply `set`, `inc`, `toggle` and `reset`; refresh projects the state into the snapshot but never writes state. Native persistence and the projection are implemented; shared operation vectors and a refresh/state regression test remain outstanding.
 
 The widget state model is versioned JSON with a `schema` and values keyed by widget id. State is one per widget definition within its owning scope: local widgets are device-global; collector widgets are scoped to the active profile. When a definition disappears, native storage prunes its state on the next reconciliation. State stores only action values (`set`, `inc`, `toggle`, `reset`), never collector fields or sensitive values. Time-based resets compare their stored day/week key when read, so midnight does not depend on a timeline reload.
 
-The iOS App Group store uses a coordinated file (`widgets-state.json`) so an app and extension update cannot lose one another's operations; Android uses an app-private `SharedPreferences` file with serialized read-modify-write in the app process. Plugin calls are shell-only. A schema newer than the reader's is ignored without deletion. Definitions are user data and are included in export/restore; widget state is device-local and is not exported or restored.
+The iOS App Group store uses a coordinated file (`widgets-state.json`) so app and extension updates cannot lose one another's operations; Android uses app-private `SharedPreferences` with serialized read-modify-write in the app process. Plugin calls are shell-only. A schema newer than the reader's is ignored without deletion. Definitions are user data and are included in export/restore; widget state is device-local and is not exported or restored.
 
-The snapshot remains a replaceable projection owned by Rust. Its schema will advance additively, and readers continue to accept the current schema 2. Refreshing or replacing `collectors-widget.json` cannot write widget-owned state.
+The snapshot remains a replaceable projection owned by Rust. Schema 3 is additive; iOS and Android readers continue to accept schema 2. Refreshing or replacing `collectors-widget.json` cannot write widget-owned state.
 
 A widget definition picks one of five native templates and binds it to collector data. Native widgets draw only what Rust precomputed into the widget snapshot (below), so Rust, Kotlin and Swift share no query logic.
 
@@ -271,13 +271,13 @@ definition from `defs`. Restore does not include collected items, history, run/s
 watchlists, sinks or outbox entries; it never restores credentials. The definitions are revalidated
 with the collector schema validator and replaced in a single SQLite transaction.
 
-## Widget snapshot (`collectors-widget.json`, schema 2)
+## Widget snapshot (`collectors-widget.json`, schema 3)
 
 Written after every change to collector data or state, to the app-private files directory (Android), the App Group (iOS) or the app data directory (desktop, unused). Timestamps are Unix seconds. Strings are already formatted by Rust (thousands separators, units, signed percents); native code only lays them out.
 
 ```json
 {
-  "schema": 2,
+  "schema": 3,
   "generatedAt": 1790000000,
   "default": { "collectorId": "market.official.nanotek-lk", "widgetId": "drops" },
   "widgets": [

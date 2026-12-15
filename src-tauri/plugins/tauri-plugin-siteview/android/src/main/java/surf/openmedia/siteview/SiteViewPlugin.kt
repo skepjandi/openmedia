@@ -73,8 +73,88 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.util.concurrent.Executors
 
-private data class WidgetSnapshotArgs(val json: String)
-private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
+private data class WidgetStateGetArgs(val widgetIds: List<String>)
+private data class WidgetStateApplyArgs(
+    val widgetId: String,
+    val widgetIds: List<String>,
+    val operation: String,
+    val itemId: String?,
+    val value: Int?,
+    val periodKey: String?,
+)
+
+private object WidgetStateStore {
+    private val lock = Any()
+
+    fun get(context: Context, widgetIds: List<String>): String = synchronized(lock) {
+        val preferences = context.getSharedPreferences("widgets-state", Context.MODE_PRIVATE)
+        val state = read(preferences.getString("state", null))
+        val schema = state.optInt("schema", 1)
+        if (schema != 1) return@synchronized state.toString()
+        val widgets = state.optJSONObject("widgets") ?: JSONObject()
+        val active = widgetIds.toSet()
+        val iterator = widgets.keys()
+        while (iterator.hasNext()) if (iterator.next() !in active) iterator.remove()
+        preferences.edit().putString("state", state.toString()).commit()
+        state.toString()
+    }
+
+    fun apply(context: Context, args: WidgetStateApplyArgs): String = synchronized(lock) {
+        require(args.widgetId.isNotBlank() && args.widgetId.length <= 160)
+        val preferences = context.getSharedPreferences("widgets-state", Context.MODE_PRIVATE)
+        val state = read(preferences.getString("state", null))
+        require(state.optInt("schema", 1) == 1) { "unsupported widget state schema" }
+        val widgets = state.optJSONObject("widgets") ?: JSONObject()
+        val active = args.widgetIds.toSet()
+        val iterator = widgets.keys()
+        while (iterator.hasNext()) if (iterator.next() !in active) iterator.remove()
+        val widget = widgets.optJSONObject(args.widgetId) ?: JSONObject()
+        val counters = widget.optJSONObject("counters") ?: JSONObject()
+        val checked = widget.optJSONArray("checked") ?: JSONArray()
+        if (args.periodKey != null && widget.optString("periodKey") != args.periodKey) {
+            counters.keys().asSequence().toList().forEach(counters::remove)
+            while (checked.length() > 0) checked.remove(checked.length() - 1)
+        }
+        when (args.operation) {
+            "set" -> {
+                val id = requireNotNull(args.itemId)
+                val value = requireNotNull(args.value)
+                require(id.isNotBlank() && value in -1_000_000_000..1_000_000_000)
+                counters.put(id, value)
+            }
+            "inc" -> {
+                val id = requireNotNull(args.itemId)
+                val amount = requireNotNull(args.value)
+                require(id.isNotBlank() && amount in -1_000_000..1_000_000)
+                val current = counters.optLong(id, 0).coerceIn(-1_000_000_000, 1_000_000_000)
+                counters.put(id, (current + amount).coerceIn(-1_000_000_000, 1_000_000_000))
+            }
+            "toggle" -> {
+                val id = requireNotNull(args.itemId)
+                require(id.isNotBlank())
+                val found = (0 until checked.length()).firstOrNull { checked.optString(it) == id }
+                if (found == null) checked.put(id) else checked.remove(found)
+            }
+            "reset" -> {
+                counters.keys().asSequence().toList().forEach(counters::remove)
+                while (checked.length() > 0) checked.remove(checked.length() - 1)
+            }
+            else -> error("unsupported widget state operation")
+        }
+        widget.put("periodKey", args.periodKey)
+        widget.put("counters", counters)
+        widget.put("checked", checked)
+        state.put("widgets", widgets)
+        val json = state.toString()
+        check(preferences.edit().putString("state", json).commit()) { "could not save widget state" }
+        json
+    }
+
+    private fun read(json: String?): JSONObject {
+        if (json == null) return JSONObject().put("schema", 1).put("widgets", JSONObject())
+        return JSONObject(json)
+    }
+}
 
 internal fun activeAdBlockScriptlet(
     scriptlet: String?,
@@ -923,6 +1003,27 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             CollectorWidgetProvider.refresh(activity)
         }.onSuccess { invoke.resolve() }
             .onFailure { invoke.reject(it.message ?: "widget snapshot write failed") }
+    }
+
+    @Command
+    fun widgetStateGet(invoke: Invoke) {
+        runCatching {
+            val args = invoke.parseArgs(WidgetStateGetArgs::class.java)
+            WidgetStateStore.get(activity, args.widgetIds)
+        }.onSuccess {
+            invoke.resolve(JSObject().put("json", it))
+        }.onFailure { invoke.reject(it.message ?: "could not read widget state") }
+    }
+
+    @Command
+    fun widgetStateApply(invoke: Invoke) {
+        runCatching {
+            val args = invoke.parseArgs(WidgetStateApplyArgs::class.java)
+            WidgetStateStore.apply(activity, args)
+        }.onSuccess {
+            CollectorWidgetProvider.refresh(activity)
+            invoke.resolve(JSObject().put("json", it))
+        }.onFailure { invoke.reject(it.message ?: "could not apply widget state") }
     }
 
     @Command
