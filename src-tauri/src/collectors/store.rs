@@ -334,7 +334,7 @@ impl Store {
                          was_active INTEGER NOT NULL DEFAULT 0,
                          last_notified INTEGER
                      );
-                    "CREATE TABLE local_widgets (id TEXT PRIMARY KEY, json TEXT NOT NULL, position INTEGER NOT NULL);
+                     CREATE TABLE local_widgets (id TEXT PRIMARY KEY, json TEXT NOT NULL, position INTEGER NOT NULL);
                      PRAGMA user_version = {SCHEMA_VERSION};"
                 ))
                 .map_err(sql)?;
