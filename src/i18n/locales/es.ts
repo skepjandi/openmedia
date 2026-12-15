@@ -471,9 +471,6 @@ export const es: Messages = {
   "settings.preloadFavorites": "Precargar favoritos",
   "settings.preloadFavoritesNote":
     "Abre en silencio los favoritos que más usas cuando carga la página que abriste, para que cambiar a ellos sea instantáneo. Usa algo de datos y batería.",
-  "settings.glassBackdrop": "El cristal muestra la página detrás",
-  "settings.glassBackdropNote":
-    "La barra de comandos y el abanico deforman una imagen de la página que tienen detrás. Desactívalo para un aspecto sencillo y algo menos de trabajo.",
   "httpConsent.warning": "{host} usa una conexión HTTP sin cifrar. ¿Continuar?",
   "httpConsent.remember": "¿Recordar que se permite HTTP en {host} durante dos semanas?",
   "web.popupBlocked":

@@ -468,9 +468,6 @@ export const sv: Messages = {
   "settings.preloadFavorites": "Förladda favoriter",
   "settings.preloadFavoritesNote":
     "Öppnar tyst de favoriter du använder mest när sidan du öppnade har laddats, så att det går direkt att byta till dem. Använder lite data och batteri.",
-  "settings.glassBackdrop": "Glaset visar sidan bakom",
-  "settings.glassBackdropNote":
-    "Kommandoraden och solfjädern bryter en bild av sidan bakom dem. Stäng av för ett enkelt utseende och lite mindre arbete.",
   "httpConsent.warning": "{host} använder en okrypterad HTTP-anslutning. Fortsätta?",
   "httpConsent.remember": "Kom ihåg att tillåta HTTP för {host} i två veckor?",
   "web.popupBlocked":

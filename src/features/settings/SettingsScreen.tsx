@@ -391,8 +391,6 @@ function ThemePreview({ theme }: { theme: Theme }) {
 function AppearanceSection() {
   const theme = useApp((s) => s.state?.theme ?? "system");
   const setTheme = useApp((s) => s.setTheme);
-  const glassBackdrop = useApp((s) => s.state?.glassPageBackdrop ?? true);
-  const setGlassBackdrop = useApp((s) => s.setGlassPageBackdrop);
   const t = useT();
 
   return (
@@ -423,14 +421,6 @@ function AppearanceSection() {
           );
         })}
       </div>
-      <Group>
-        <Switch
-          label={t("settings.glassBackdrop")}
-          description={t("settings.glassBackdropNote")}
-          checked={glassBackdrop}
-          onChange={(on) => void setGlassBackdrop(on)}
-        />
-      </Group>
     </Section>
   );
 }

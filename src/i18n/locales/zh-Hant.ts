@@ -437,9 +437,6 @@ export const zhHant: Messages = {
   "settings.preloadFavorites": "預先載入我的最愛",
   "settings.preloadFavoritesNote":
     "在你開啟的頁面載入完成後，靜靜地開啟最常用的我的最愛，切換過去即刻完成。會耗用少量流量與電量。",
-  "settings.glassBackdrop": "玻璃顯示後方頁面",
-  "settings.glassBackdropNote":
-    "指令列和扇形選單會折射其後方頁面的影像。關閉後外觀更簡潔，負擔也稍低。",
   "httpConsent.warning": "{host} 使用未加密的 HTTP 連線。要繼續嗎？",
   "httpConsent.remember": "記住對 {host} 允許 HTTP 兩週？",
   "web.popupBlocked":

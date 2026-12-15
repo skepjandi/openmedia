@@ -445,9 +445,6 @@ export const bn: Messages = {
   "settings.preloadFavorites": "প্রিয়গুলো আগেভাগে লোড করুন",
   "settings.preloadFavoritesNote":
     "আপনার খোলা পেজ লোড হওয়ার পর সবচেয়ে বেশি ব্যবহৃত প্রিয় সাইটগুলো নীরবে খোলে, ফলে সেগুলোতে যাওয়া তাৎক্ষণিক হয়। কিছু ডেটা ও ব্যাটারি খরচ হয়।",
-  "settings.glassBackdrop": "গ্লাসের পেছনে পৃষ্ঠা দেখান",
-  "settings.glassBackdropNote":
-    "কমান্ড বার ও ফ্যান তাদের পেছনের পৃষ্ঠার ছবি বাঁকিয়ে দেখায়। সাদামাটা চেহারা ও কিছুটা কম কাজের জন্য বন্ধ করুন।",
   "httpConsent.warning": "{host} এনক্রিপশনবিহীন HTTP সংযোগ ব্যবহার করে। চালিয়ে যাবেন?",
   "httpConsent.remember": "দুই সপ্তাহের জন্য {host}-এ HTTP অনুমতি মনে রাখবেন?",
   "web.popupBlocked":

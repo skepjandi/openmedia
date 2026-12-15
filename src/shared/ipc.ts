@@ -223,7 +223,6 @@ export interface AppState {
   askBeforeHttp: boolean;
   /** Opens the most used favorites quietly once the first page has loaded. */
   preloadFavorites: boolean;
-  glassPageBackdrop: boolean;
   /** Pixels kept clear under every page that has no margin of its own. */
   bottomMargin: number;
   /** The sites (registrable domains) whose media keeps playing while hidden or in the background. */
@@ -911,7 +910,6 @@ export const library = {
   allowHttpRequest: (session: string, url: string, remember: boolean) =>
     command("allow_http_request", { session, url, remember }),
   setPreloadFavorites: (enabled: boolean) => command("set_preload_favorites", { enabled }),
-  setGlassPageBackdrop: (enabled: boolean) => command("set_glass_page_backdrop", { enabled }),
   /** The recipes with their toggles, from the normal choices or the incognito ones. */
   getSites: (incognito: boolean) => invoke<SiteSettings[]>("get_sites", { incognito }),
   /**

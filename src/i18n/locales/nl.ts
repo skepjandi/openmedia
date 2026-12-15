@@ -468,9 +468,6 @@ export const nl: Messages = {
   "settings.preloadFavorites": "Favorieten vooraf laden",
   "settings.preloadFavoritesNote":
     "Opent stilletjes je meestgebruikte favorieten zodra de geopende pagina geladen is, zodat overschakelen direct gaat. Gebruikt wat data en batterij.",
-  "settings.glassBackdrop": "Glas toont de pagina erachter",
-  "settings.glassBackdropNote":
-    "De opdrachtbalk en de waaier buigen een beeld van de pagina erachter. Zet uit voor een eenvoudige look en iets minder werk.",
   "httpConsent.warning": "{host} gebruikt een niet-versleutelde HTTP-verbinding. Doorgaan?",
   "httpConsent.remember": "HTTP voor {host} twee weken lang toestaan en onthouden?",
   "web.popupBlocked":
