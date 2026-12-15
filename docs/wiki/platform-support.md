@@ -170,6 +170,10 @@ A single black or white frame at the moment a new page is revealed remained afte
 
 Testing: on a device in a debug build, pause in lldb and run `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"surf.openmedia.collector-refresh"]` (private API, never shipped). Claim no cadence before several real days of logs. Unverified: whether a reload requested from a background refresh counts against WidgetKit's rolling budget.
 
+## Widget buttons (local widgets)
+
+Medium and large local counter and checklist widgets have buttons (iOS 17 `Button(intent:)`, `isDiscoverable = false`; Android broadcast `PendingIntent`s, 44 to 48 dp targets, fewer rows so a row is tall enough); small is display-only, as is any widget whose *interactive* switch is off. Behaviour with the app closed, killed or the device locked: the tap runs in the widget extension (iOS) or the app's receiver (Android) and works without the app; on a locked iPhone the system keeps controls inactive until the user unlocks. Not verified on a device: extension launch latency, StandBy and lock-screen families, tinted rendering of the buttons, rapid-tap behaviour under real load.
+
 ## Widget look (accent, density, background)
 
 The snapshot carries each widget's resolved `theme` (`accent`, `density`, `background`, see `collectors.md`); the three renderers (SwiftUI, RemoteViews, `WidgetPreview.tsx`) draw the same palette from `shared/widget-theme.json`. iOS: the background sits in `containerBackground(for: .widget)` so the system can remove it, and the headline value, dot and gauge/sparkline are `widgetAccentable()`, so the iOS 18 tinted and iOS 26 clear looks tint them instead of drawing a solid block (the drawn shapes are never images). Android 12+: the default accent is Material You (`system_accent1_600`/`_200` in `values-v31`, `values-night-v31`) and the card uses `system_app_widget_background_radius`; below 12 the static theme applies. A `transparent` background keeps a faint scrim so text stays readable on a busy wallpaper. Not verified on a device: rendering in the tinted and clear looks, wallpaper blur on launchers, OEM launcher differences.
