@@ -28,3 +28,11 @@ jobs:
       # recipe validator, and checks the id and directory rules. Bundled scripts are reviewed in
       # the pull request, not scanned against the script policy.
       - run: "cargo test --manifest-path src-tauri/Cargo.toml -p openmedia --lib recipes::"
+      # Report only: one row per community script with the policy findings it would get as an
+      # imported one. The table goes to the job summary; nothing here fails the job.
+      - run: |
+          {
+            echo "### Community scripts: policy findings (report only)"
+            echo
+            cargo test --manifest-path src-tauri/Cargo.toml -p openmedia --lib script_policy::tests::community_scripts_report -- --ignored --nocapture | grep '^|'
+          } >> "$GITHUB_STEP_SUMMARY"

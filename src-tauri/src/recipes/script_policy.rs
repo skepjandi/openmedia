@@ -1824,6 +1824,33 @@ mod tests {
         let _ = scan(&ifs);
     }
 
+    /// Report only, for CI: one table row per script in the community library with the findings
+    /// the policy would give it as an imported script. Nothing here fails.
+    #[test]
+    #[ignore = "report only; run by .github/workflows/recipes.yml"]
+    fn community_scripts_report() {
+        use crate::recipes::bundled::{self, Channel};
+        use crate::recipes::schema::Rule;
+        println!("| Recipe | Rule | Policy findings |");
+        println!("|---|---|---|");
+        for bundled in bundled::all()
+            .iter()
+            .filter(|bundled| bundled.channel == Channel::Community)
+        {
+            for rule in &bundled.recipe.rules {
+                if let Rule::Script { id, code, .. } = rule {
+                    let codes: Vec<&str> = scan(code).iter().map(|finding| finding.code).collect();
+                    let shown = if codes.is_empty() {
+                        "none".to_owned()
+                    } else {
+                        codes.join(", ")
+                    };
+                    println!("| `{}` | `{id}` | {shown} |", bundled.recipe.id);
+                }
+            }
+        }
+    }
+
     #[test]
     fn scan_survives_garbage() {
         let nasties = [
