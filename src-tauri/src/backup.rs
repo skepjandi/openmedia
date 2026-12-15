@@ -55,7 +55,6 @@ impl Archive {
             return Err(invalid("archive contains no selected data categories"));
         }
         if let Some(value) = &archive.library {
-            reject_private_fields(value)?;
             Library::validate_backup(value)
                 .map_err(|_| invalid("library settings failed validation"))?;
         }
@@ -408,36 +407,39 @@ fn validate_ids(entries: &[Value], kind: &str) -> Result<()> {
     Ok(())
 }
 
+const USER_KEYED_FIELDS: &[&str] = &["context", "extract", "declarations"];
+const PRIVATE_KEY_PARTS: &[&str] = &[
+    "password",
+    "vault",
+    "apikey",
+    "secret",
+    "cookie",
+    "sitedata",
+    "sitestorage",
+    "webviewstorage",
+    "purchase",
+    "usage",
+    "settingslock",
+    "sink",
+    "outbox",
+];
+
 fn reject_private_fields(value: &Value) -> Result<()> {
     match value {
         Value::Object(object) => {
             for (key, nested) in object {
-                let normalized = key
-                    .chars()
-                    .filter(|character| character.is_ascii_alphanumeric())
-                    .flat_map(char::to_lowercase)
-                    .collect::<String>();
-                if [
-                    "password",
-                    "vault",
-                    "apikey",
-                    "secret",
-                    "cookie",
-                    "sitedata",
-                    "sitestorage",
-                    "webviewstorage",
-                    "purchase",
-                    "usage",
-                    "settingslock",
-                    "sink",
-                    "outbox",
-                ]
-                .iter()
-                .any(|private| normalized.contains(private))
+                if USER_KEYED_FIELDS.contains(&key.as_str())
+                    && let Value::Object(entries) = nested
                 {
-                    return Err(invalid(
-                        "archive contains excluded private or device-wide data",
-                    ));
+                    for entry in entries.values() {
+                        reject_private_fields(entry)?;
+                    }
+                    continue;
+                }
+                if is_private_key(key) {
+                    return Err(invalid(&format!(
+                        "archive contains excluded private or device-wide data: {key}"
+                    )));
                 }
                 reject_private_fields(nested)?;
             }
@@ -450,6 +452,17 @@ fn reject_private_fields(value: &Value) -> Result<()> {
         _ => {}
     }
     Ok(())
+}
+
+fn is_private_key(key: &str) -> bool {
+    let normalized = key
+        .chars()
+        .filter(|character| character.is_ascii_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect::<String>();
+    PRIVATE_KEY_PARTS
+        .iter()
+        .any(|private| normalized.contains(private))
 }
 
 fn invalid(message: &str) -> Error {
@@ -540,6 +553,24 @@ mod tests {
             );
             assert!(Archive::parse(&value).is_err(), "{field}");
         }
+    }
+
+    #[test]
+    fn accepts_library_keys_and_domains_that_contain_private_words() {
+        let value = format!(
+            r#"{{"formatVersion":1,"schemaVersion":1,"profileScope":"{}","library":{{"cookieNotices":false,"pageZooms":{{"1password.com":100}}}}}}"#,
+            Uuid::nil()
+        );
+        assert!(Archive::parse(&value).is_ok());
+    }
+
+    #[test]
+    fn reads_user_keyed_map_entries_without_scanning_their_names() {
+        assert!(reject_private_fields(&serde_json::json!({"extract": {"disk_usage": {}}})).is_ok());
+        assert!(
+            reject_private_fields(&serde_json::json!({"extract": {"price": {"cookies": 1}}}))
+                .is_err()
+        );
     }
 
     #[test]
