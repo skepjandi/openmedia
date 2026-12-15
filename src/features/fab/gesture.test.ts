@@ -97,6 +97,15 @@ describe("floating button gesture", () => {
     expect(effects).toEqual([{ type: "openFan" }, { type: "closeFan" }]);
     expect(state.phase).toBe("idle");
   });
+
+  it("a keyboard open goes straight to the fan, and dismiss closes it", () => {
+    const opened = run([{ type: "keyOpen" }]);
+    expect(opened.effects).toEqual([{ type: "openFan" }]);
+    expect(opened.state.phase).toBe("fan");
+    const closed = run([{ type: "dismiss" }], opened.state);
+    expect(closed.effects).toEqual([{ type: "closeFan" }]);
+    expect(closed.state.phase).toBe("idle");
+  });
 });
 
 describe("carry hold", () => {
