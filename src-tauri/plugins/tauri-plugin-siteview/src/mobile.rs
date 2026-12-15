@@ -343,6 +343,44 @@ impl<R: Runtime> Siteview<R> {
     pub fn write_widget_snapshot(&self, json: String) -> Result<()> {
         self.run("writeWidgetSnapshot", serde_json::json!({ "json": json }))
     }
+    pub fn widget_state_get(&self, widget_ids: Vec<String>) -> Result<String> {
+        #[derive(serde::Deserialize)]
+        struct Response {
+            json: String,
+        }
+        self.run::<Response>(
+            "widgetStateGet",
+            serde_json::json!({ "widgetIds": widget_ids }),
+        )
+        .map(|response| response.json)
+    }
+
+    pub fn widget_state_apply(
+        &self,
+        widget_id: String,
+        widget_ids: Vec<String>,
+        operation: String,
+        item_id: Option<String>,
+        value: Option<i64>,
+        period_key: Option<String>,
+    ) -> Result<String> {
+        #[derive(serde::Deserialize)]
+        struct Response {
+            json: String,
+        }
+        self.run::<Response>(
+            "widgetStateApply",
+            serde_json::json!({
+                "widgetId": widget_id,
+                "widgetIds": widget_ids,
+                "operation": operation,
+                "itemId": item_id,
+                "value": value,
+                "periodKey": period_key,
+            }),
+        )
+        .map(|response| response.json)
+    }
     pub fn pin_collector_widget(&self, collector_id: String, widget_id: String) -> Result<()> {
         self.run(
             "pinCollectorWidget",

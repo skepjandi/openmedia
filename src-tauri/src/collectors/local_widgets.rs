@@ -231,7 +231,7 @@ impl WidgetsState {
         let state: Self = serde_json::from_str(json)
             .map_err(|error| invalid("widgetsState", &error.to_string()))?;
         if state.schema != 1 {
-            return Err(invalid("widgetsState.schema", "unsupported version"));
+            return Ok(Self::default());
         }
         Ok(state)
     }
@@ -499,7 +499,12 @@ mod tests {
             WidgetsState::parse(Some(&encoded)).unwrap().widgets,
             state.widgets
         );
-        assert!(WidgetsState::parse(Some(r#"{"schema":2,"widgets":{}}"#)).is_err());
+        assert_eq!(
+            WidgetsState::parse(Some(r#"{"schema":2,"widgets":{}}"#))
+                .unwrap()
+                .schema,
+            0
+        );
     }
 
     #[test]

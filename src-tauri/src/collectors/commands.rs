@@ -109,16 +109,38 @@ fn announce(app: &AppHandle, ids: &[String]) {
     }
 }
 
+#[cfg(mobile)]
+fn widget_snapshot_for_native(
+    app: &AppHandle,
+    collectors: &Collectors,
+    pro: bool,
+    at: i64,
+) -> Result<widgets::Snapshot> {
+    use tauri_plugin_siteview::SiteviewExt;
+
+    let widget_ids = collectors
+        .local_widgets()?
+        .iter()
+        .map(|widget| widget.id().to_owned())
+        .collect();
+    let json = app
+        .siteview()
+        .widget_state_get(widget_ids)
+        .map_err(|_| Error::Collector("cannot read widget state".into()))?;
+    let state = super::local_widgets::WidgetsState::parse(Some(&json))?;
+    collectors.widget_snapshot_with_state(pro, at, &state)
+}
+
 /// Rewrites the file the home-screen widgets read. Only phones have widgets.
 pub fn refresh_widgets(app: &AppHandle) {
     #[cfg(mobile)]
     {
-        use tauri_plugin_siteview::SiteviewExt;
         let pro = is_pro(&app.state::<Entitlement>());
         let collectors = app.state::<Collectors>();
-        if let Ok(snapshot) = collectors.widget_snapshot(pro, now())
+        if let Ok(snapshot) = widget_snapshot_for_native(app, &collectors, pro, now())
             && let Ok(json) = serde_json::to_string(&snapshot)
         {
+            use tauri_plugin_siteview::SiteviewExt;
             let _ = app.siteview().write_widget_snapshot(json);
         }
     }
@@ -534,6 +556,9 @@ pub fn widgets_list(
     collectors: State<'_, Collectors>,
     entitlement: State<'_, Entitlement>,
 ) -> Result<widgets::Snapshot> {
+    #[cfg(mobile)]
+    let snapshot = widget_snapshot_for_native(&app, &collectors, is_pro(&entitlement), now())?;
+    #[cfg(not(mobile))]
     let snapshot = collectors.widget_snapshot(is_pro(&entitlement), now())?;
     refresh_widgets(&app);
     Ok(snapshot)

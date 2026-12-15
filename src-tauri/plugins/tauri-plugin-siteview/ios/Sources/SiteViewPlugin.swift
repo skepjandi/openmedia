@@ -741,6 +741,92 @@ private struct WriteWidgetSnapshotArgs: Decodable {
 }
 
 private let widgetAppGroup = "group.surf.openmedia.widgets"
+private struct WidgetStateGetArgs: Decodable {
+  let widgetIds: [String]
+}
+
+private struct WidgetStateApplyArgs: Decodable {
+  let widgetId: String
+  let widgetIds: [String]
+  let operation: String
+  let itemId: String?
+  let value: Int?
+  let periodKey: String?
+}
+
+private let widgetStateName = "widgets-state.json"
+private enum WidgetStateStore {
+  static func get(container: URL, widgetIds: [String]) throws -> String {
+    try update(container: container, widgetIds: widgetIds, action: nil)
+  }
+
+  static func apply(container: URL, widgetIds: [String], action: WidgetStateApplyArgs) throws -> String {
+    try update(container: container, widgetIds: widgetIds, action: action)
+  }
+
+  private static func update(
+    container: URL,
+    widgetIds: [String],
+    action: WidgetStateApplyArgs?
+  ) throws -> String {
+    let file = container.appendingPathComponent(widgetStateName)
+    var result: String?
+    var coordinationError: NSError?
+    let coordinator = NSFileCoordinator(filePresenter: nil)
+    coordinator.coordinate(writingItemAt: file, options: .forReplacing, error: &coordinationError) { url in
+      var state = (try? Data(contentsOf: url))
+        .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+        ?? ["schema": 1, "widgets": [String: Any]()]
+      guard let schema = state["schema"] as? Int, schema == 1,
+            var widgets = state["widgets"] as? [String: [String: Any]] else {
+        if let data = try? Data(contentsOf: url) { result = String(data: data, encoding: .utf8) }
+        return
+      }
+      let active = Set(widgetIds)
+      widgets = widgets.filter { active.contains($0.key) }
+      if let action {
+        guard !action.widgetId.isEmpty, action.widgetId.utf8.count <= 160 else { return }
+        var counters = widget["counters"] as? [String: Int] ?? [:]
+        var checked = Set(widget["checked"] as? [String] ?? [])
+        if let periodKey = action.periodKey, widget["periodKey"] as? String != periodKey {
+          counters.removeAll()
+          checked.removeAll()
+        }
+        switch action.operation {
+        case "set":
+          guard let id = action.itemId, let value = action.value, (-1_000_000_000...1_000_000_000).contains(value) else { return }
+          counters[id] = value
+        case "inc":
+          guard let id = action.itemId, let amount = action.value, (-1_000_000...1_000_000).contains(amount) else { return }
+          counters[id] = max(-1_000_000_000, min(1_000_000_000, (counters[id] ?? 0) + amount))
+        case "toggle":
+          guard let id = action.itemId else { return }
+          if !checked.insert(id).inserted { checked.remove(id) }
+        case "reset":
+          counters.removeAll()
+          checked.removeAll()
+        default:
+          return
+        }
+        widget["periodKey"] = action.periodKey
+        widget["counters"] = counters
+        widget["checked"] = checked.sorted()
+      }
+      state["widgets"] = widgets
+      guard let data = try? JSONSerialization.data(withJSONObject: state, options: [.sortedKeys]),
+            let json = String(data: data, encoding: .utf8) else { return }
+      do {
+        try data.write(to: url, options: .atomic)
+        result = json
+      } catch {
+        return
+      }
+    }
+    if let coordinationError { throw coordinationError }
+    guard let result else { throw CocoaError(.fileWriteUnknown) }
+    return result
+  }
+}
 
 /// Hosts native WKWebViews *below* the Tauri shell webview, one per session, only one visible. The
 class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotificationCenterDelegate {
@@ -913,6 +999,34 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       invoke.resolve()
     } catch {
       invoke.reject("could not save widget data")
+    }
+  }
+
+  @objc public func widgetStateGet(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(WidgetStateGetArgs.self)
+    guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: widgetAppGroup) else {
+      invoke.reject("widget app group is unavailable")
+      return
+    }
+    do {
+      invoke.resolve(["json": try WidgetStateStore.get(container: container, widgetIds: args.widgetIds)])
+    } catch {
+      invoke.reject("could not read widget state")
+    }
+  }
+
+  @objc public func widgetStateApply(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(WidgetStateApplyArgs.self)
+    guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: widgetAppGroup) else {
+      invoke.reject("widget app group is unavailable")
+      return
+    }
+    do {
+      let json = try WidgetStateStore.apply(container: container, widgetIds: args.widgetIds, action: args)
+      WidgetCenter.shared.reloadAllTimelines()
+      invoke.resolve(["json": json])
+    } catch {
+      invoke.reject("could not apply widget state")
     }
   }
 
