@@ -717,6 +717,12 @@ export const cs: Messages = {
   "recipes.addFavorite": "Přidat {name} do oblíbených",
   "recipes.removeFavorite": "Odebrat {name} z oblíbených",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Ztlumená slova",
+  "recipes.muteWordsNote":
+    "Volitelné, uložené jen v tomto zařízení. Celé fráze se porovnávají bez rozlišení velikosti písmen; Unicode se normalizuje a interpunkce odděluje slova. Jedna fráze na řádek. Ve výchozím stavu vypnuto, nikdy se nesdílí.",
+  "recipes.muteWordsPlaceholder": "Jedna fráze na řádek",
+  "recipes.muteWordsEnable": "Použít",
+  "recipes.muteWordsSaved": "Uloženo v tomto zařízení",
   "settings.darkMode": "Tmavé stránky",
   "settings.darkEnabled": "Ztmavit stránky",
   "settings.darkEnabledNote": "Zapne tmavý režim na všech webech, které nemají vlastní volbu.",

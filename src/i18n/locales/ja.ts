@@ -709,6 +709,12 @@ export const ja: Messages = {
   "recipes.addFavorite": "{name}をお気に入りに追加",
   "recipes.removeFavorite": "{name}をお気に入りから外す",
   "recipes.hub": "ハブ",
+  "recipes.muteWordsTitle": "ミュートする語句",
+  "recipes.muteWordsNote":
+    "任意の設定で、このデバイスにのみ保存されます。大文字・小文字を区別せず、Unicodeを正規化して単語単位のフレーズを照合します。句読点は単語の区切りです。1行に1フレーズ。初期状態はオフで、共有されません。",
+  "recipes.muteWordsPlaceholder": "1行に1フレーズ",
+  "recipes.muteWordsEnable": "適用",
+  "recipes.muteWordsSaved": "このデバイスに保存しました",
   "settings.darkMode": "ダークページ",
   "settings.darkEnabled": "ページを暗くする",
   "settings.darkEnabledNote": "サイト個別の設定がないすべてのサイトでダークモードをオンにします。",

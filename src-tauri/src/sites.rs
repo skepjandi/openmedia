@@ -4,7 +4,7 @@ use serde::Serialize;
 use url::Url;
 
 use crate::error::{Error, Result};
-use crate::library::{Favorite, FavoriteInput};
+use crate::library::{Favorite, FavoriteInput, LocalMuteWordSettings};
 use crate::recipes::{
     Hub, OptionChoice, OptionChoices, OptionGroup, OptionValue, Origin, Recipes, RuleHealthStatus,
 };
@@ -24,6 +24,15 @@ pub struct OptionView {
     pub default_value: OptionValue,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MuteTargetView {
+    pub id: String,
+    pub label: String,
+    pub enabled: bool,
+    pub words: Vec<String>,
+}
+
 /// A recipe as Settings shows it: its toggles with the user's choices applied, its
 /// own bottom margin if it has one, and whether the user has it among their favorites.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -37,6 +46,7 @@ pub struct SiteSettings {
     pub hub: Option<Hub>,
     pub favorite: bool,
     pub options: Vec<OptionView>,
+    pub mute_targets: Vec<MuteTargetView>,
     pub bottom_margin: Option<u32>,
     /// The recipe's version, which changes when a repair or undo edits one of its rules.
     pub recipe_version: String,
@@ -49,11 +59,28 @@ pub struct SiteSettings {
     pub author: Option<String>,
 }
 
-pub fn site_settings(
+#[cfg(test)]
+fn site_settings(
     recipes: &Recipes,
     choices: &OptionChoices,
     margins: &BTreeMap<String, u32>,
     favorites: &[Favorite],
+) -> Vec<SiteSettings> {
+    site_settings_with_mute_words(
+        recipes,
+        choices,
+        margins,
+        favorites,
+        &LocalMuteWordSettings::new(),
+    )
+}
+
+pub fn site_settings_with_mute_words(
+    recipes: &Recipes,
+    choices: &OptionChoices,
+    margins: &BTreeMap<String, u32>,
+    favorites: &[Favorite],
+    local_mute_words: &LocalMuteWordSettings,
 ) -> Vec<SiteSettings> {
     recipes
         .all()
@@ -76,6 +103,29 @@ pub fn site_settings(
                 })
                 .collect();
             options.sort_by_key(|option| option.group);
+            let saved_mute_words = local_mute_words.get(&recipe.id);
+            let mute_targets = recipe
+                .rules
+                .iter()
+                .filter_map(|rule| {
+                    let (id, label) = match rule {
+                        crate::recipes::Rule::Hide {
+                            id, label, target, ..
+                        }
+                        | crate::recipes::Rule::Css {
+                            id, label, target, ..
+                        } if target.text.is_some() => (id, label),
+                        _ => return None,
+                    };
+                    let saved = saved_mute_words.and_then(|rules| rules.get(id.as_str()));
+                    Some(MuteTargetView {
+                        id: id.clone(),
+                        label: label.clone(),
+                        enabled: saved.is_some_and(|settings| settings.enabled),
+                        words: saved.map_or_else(Vec::new, |settings| settings.words.clone()),
+                    })
+                })
+                .collect();
             SiteSettings {
                 recipe_id: recipe.id.clone(),
                 name: recipe.name.clone(),
@@ -85,6 +135,7 @@ pub fn site_settings(
                     .iter()
                     .any(|favorite| is_favorite_of(recipes, &recipe.id, favorite)),
                 options,
+                mute_targets,
                 bottom_margin: margins.get(&recipe.id).copied(),
                 recipe_version: recipe.version.clone(),
                 health: recipes.health_status(&recipe.id),
@@ -179,6 +230,57 @@ mod tests {
             assert!(!site.favorite);
             assert!(site.homepage.is_some(), "{} cannot be favorited", site.name);
         }
+    }
+
+    #[test]
+    fn mute_word_settings_expose_only_text_aware_hide_and_css_rules() {
+        let directory = tempfile::tempdir().unwrap();
+        let recipes = Recipes::load(directory.path().join("recipes")).unwrap();
+        recipes
+            .save_made(
+                &crate::recipes::Recipe::parse(
+                    r#"{
+                        "schema":1,"id":"custom.example","name":"Example","version":"1.0.0",
+                        "origin":"ai","tags":["desktop"],"match":["https://example.com/*"],
+                        "rules":[
+                            {"id":"text-hide","label":"Text hide","type":"hide","target":{"css":"article","text":{"contains":"post"}}},
+                            {"id":"plain-hide","label":"Plain hide","type":"hide","target":{"css":"aside"}},
+                            {"id":"text-css","label":"Text CSS","type":"css","target":{"css":"p","text":{"contains":"post"}},"declarations":{"opacity":"0"}}
+                        ]
+                    }"#,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        let settings = LocalMuteWordSettings::from([(
+            "custom.example".to_owned(),
+            [(
+                "text-hide".to_owned(),
+                crate::library::LocalMuteWords {
+                    enabled: true,
+                    words: vec!["spoiler".to_owned()],
+                },
+            )]
+            .into(),
+        )]);
+        let sites = site_settings_with_mute_words(
+            &recipes,
+            &OptionChoices::new(),
+            &BTreeMap::new(),
+            &[],
+            &settings,
+        );
+        let targets = &site(&sites, "custom.example").mute_targets;
+        assert_eq!(
+            targets
+                .iter()
+                .map(|target| target.id.as_str())
+                .collect::<Vec<_>>(),
+            ["text-hide", "text-css"]
+        );
+        assert!(targets[0].enabled);
+        assert_eq!(targets[0].words, ["spoiler"]);
+        assert!(!targets[1].enabled);
     }
     #[test]
     fn site_settings_exposes_hub_tabs_to_the_shell() {

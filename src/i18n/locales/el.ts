@@ -731,6 +731,12 @@ export const el: Messages = {
   "recipes.addFavorite": "Προσθήκη {name} στα αγαπημένα",
   "recipes.removeFavorite": "Αφαίρεση {name} από τα αγαπημένα",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Σίγαση λέξεων",
+  "recipes.muteWordsNote":
+    "Προαιρετικό, αποθηκεύεται μόνο σε αυτήν τη συσκευή. Ταιριάζουν ολόκληρες φράσεις χωρίς διάκριση πεζών/κεφαλαίων· το Unicode κανονικοποιείται και τα σημεία στίξης χωρίζουν λέξεις. Μία φράση ανά γραμμή. Απενεργοποιημένο από προεπιλογή και δεν κοινοποιείται.",
+  "recipes.muteWordsPlaceholder": "Μία φράση ανά γραμμή",
+  "recipes.muteWordsEnable": "Εφαρμογή",
+  "recipes.muteWordsSaved": "Αποθηκεύτηκε σε αυτήν τη συσκευή",
   "settings.darkMode": "Σκούρες σελίδες",
   "settings.darkEnabled": "Σκούρεμα σελίδων",
   "settings.darkEnabledNote":

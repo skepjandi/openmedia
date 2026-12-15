@@ -707,6 +707,12 @@ export const ko: Messages = {
   "recipes.addFavorite": "{name} 즐겨찾기에 추가",
   "recipes.removeFavorite": "{name} 즐겨찾기에서 제거",
   "recipes.hub": "허브",
+  "recipes.muteWordsTitle": "숨길 단어",
+  "recipes.muteWordsNote":
+    "선택 사항이며 이 기기에만 저장됩니다. 대소문자를 구분하지 않고 Unicode를 정규화해 완전한 단어 구문을 일치시킵니다. 문장 부호는 단어를 구분합니다. 한 줄에 하나의 구문을 입력하세요. 기본값은 꺼짐이며 공유되지 않습니다.",
+  "recipes.muteWordsPlaceholder": "한 줄에 하나의 구문",
+  "recipes.muteWordsEnable": "적용",
+  "recipes.muteWordsSaved": "이 기기에 저장됨",
   "settings.darkMode": "어두운 페이지",
   "settings.darkEnabled": "페이지 어둡게 하기",
   "settings.darkEnabledNote": "개별 설정이 없는 모든 사이트에서 다크 모드를 켭니다.",

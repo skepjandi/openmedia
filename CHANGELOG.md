@@ -27,6 +27,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Emit the additive widget snapshot schema 3 and keep iOS and Android readers compatible with existing schema-2 snapshots. The separate native widget-state store and commands remain unimplemented. (#619)
 
+### feat(recipes): add optional local mute words
+
+**Area:** `feat(recipes)`
+
+**Change:** Let users add bounded, profile-local mute phrases to text-aware hide/CSS rules. Phrases use whole Unicode-token matching, stay out of recipes, prompts, logs and shares, and are excluded from profile backups. (#586)
+
 **PR:** pending
 
 ### docs(ai): assess native on-device provider

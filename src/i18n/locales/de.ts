@@ -713,6 +713,12 @@ export const de: Messages = {
   "recipes.addFavorite": "{name} zu Favoriten hinzufügen",
   "recipes.removeFavorite": "{name} aus Favoriten entfernen",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Stummzuschaltende Wörter",
+  "recipes.muteWordsNote":
+    "Optional und nur auf diesem Gerät gespeichert. Ganze Wortfolgen werden ohne Beachtung der Groß-/Kleinschreibung verglichen; Unicode wird normalisiert, Satzzeichen trennen Wörter. Eine Wortfolge pro Zeile. Standardmäßig aus und niemals geteilt.",
+  "recipes.muteWordsPlaceholder": "Eine Wortfolge pro Zeile",
+  "recipes.muteWordsEnable": "Anwenden",
+  "recipes.muteWordsSaved": "Auf diesem Gerät gespeichert",
   "settings.darkMode": "Dunkle Seiten",
   "settings.darkEnabled": "Seiten abdunkeln",
   "settings.darkEnabledNote":

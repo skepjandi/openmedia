@@ -15,6 +15,7 @@ const hide = { display: "none" };
 type TargetRule = {
   target: Record<string, unknown>;
   declarations: Record<string, string>;
+  muteWords?: string[];
 };
 
 function setup(markup: string, rules: TargetRule[]) {
@@ -135,6 +136,38 @@ describe("bounded semantic target runtime", () => {
     expect(dom.window.document.querySelector("[data-openmedia-target]")).toBeNull();
     added.textContent = "New topic after disable";
     expect(marked("p")).toHaveLength(0);
+    dom.window.close();
+  });
+  it("matches case-folded Unicode whole-word phrases on dynamic text and after disabling", async () => {
+    const rules: TargetRule[] = [
+      {
+        target: { css: "article", text: { contains: "post" } },
+        declarations: hide,
+        muteWords: ["café noir", "東京", "cat"],
+      },
+    ];
+    const { dom, marked } = setup(
+      "<!doctype html><body><article>Post: cafe\u0301—noir!</article><article>Post: cafe noir</article><article>Post: catapult</article><article>Post: 東京</article></body>",
+      rules,
+    );
+    const matching = () => marked("article").map((element) => element.textContent);
+    expect(matching()).toEqual(["Post: café—noir!", "Post: 東京"]);
+
+    const dynamic = dom.window.document.createElement("article");
+    dynamic.textContent = "POST: CAT.";
+    const added = waitForMarker(dom.window, "article:last-child");
+    dom.window.document.body.append(dynamic);
+    await added;
+    expect(matching()).toContain("POST: CAT.");
+
+    const unmuted = rules.map((rule) => ({ ...rule, muteWords: [] }));
+    dom.window.eval(`${runtime}(${JSON.stringify(unmuted)})`);
+    const afterDisable = dom.window.document.createElement("article");
+    afterDisable.textContent = "Post: no words";
+    const restarted = waitForMarker(dom.window, "article:last-child");
+    dom.window.document.body.append(afterDisable);
+    await restarted;
+    expect(matching()).toHaveLength(6);
     dom.window.close();
   });
   it("caps matched candidates per rule", () => {

@@ -13,7 +13,7 @@ pub mod script_policy;
 pub(crate) mod selector;
 mod share;
 
-pub use compile::{OptionChoices, page_script};
+pub use compile::{OptionChoices, page_script, page_script_with_local_mute_words};
 pub(crate) use health::Probe as HealthProbe;
 pub use health::Status as RuleHealthStatus;
 pub(crate) use schema::is_script_text;
@@ -39,7 +39,7 @@ use std::{
 use url::Url;
 
 use crate::error::{Error, Result};
-use crate::library::write_atomically;
+use crate::library::{LocalMuteWordSettings, write_atomically};
 
 const MAX_MADE_BYTES: usize = 256 * 1024;
 
@@ -366,6 +366,22 @@ impl Recipes {
         }
         drop(health);
         page_script(&recipes, choices)
+    }
+
+    pub fn script_with_local_mute_words(
+        &self,
+        choices: &OptionChoices,
+        mute_words: &LocalMuteWordSettings,
+    ) -> Result<String> {
+        let mut recipes = self.all();
+        let health = self.health();
+        for recipe in &mut recipes {
+            recipe
+                .rules
+                .retain(|rule| !health.is_disabled(&recipe.id, rule.id()));
+        }
+        drop(health);
+        page_script_with_local_mute_words(&recipes, choices, mute_words)
     }
 
     /// Saves a recipe the assistant made: a `custom.` recipe. It is validated again here,

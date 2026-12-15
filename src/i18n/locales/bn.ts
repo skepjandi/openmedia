@@ -693,6 +693,12 @@ export const bn: Messages = {
   "recipes.addFavorite": "{name} পছন্দের তালিকায় যোগ করুন",
   "recipes.removeFavorite": "{name} পছন্দের তালিকা থেকে সরান",
   "recipes.hub": "হাব",
+  "recipes.muteWordsTitle": "নীরব শব্দ",
+  "recipes.muteWordsNote":
+    "ঐচ্ছিক, শুধু এই ডিভাইসে সংরক্ষিত। বড়-ছোট অক্ষর উপেক্ষা করে সম্পূর্ণ শব্দের বাক্যাংশ মেলে; Unicode স্বাভাবিক করা হয়, যতিচিহ্ন শব্দ আলাদা করে। প্রতি লাইনে একটি বাক্যাংশ। ডিফল্টে বন্ধ, কখনো শেয়ার হয় না।",
+  "recipes.muteWordsPlaceholder": "প্রতি লাইনে একটি বাক্যাংশ",
+  "recipes.muteWordsEnable": "প্রয়োগ করুন",
+  "recipes.muteWordsSaved": "এই ডিভাইসে সংরক্ষিত",
   "settings.darkMode": "ডার্ক পেজ",
   "settings.darkEnabled": "পেজ গাঢ় করুন",
   "settings.darkEnabledNote": "যে সাইটের নিজস্ব কোনো পছন্দ নেই, সেই সব সাইটে ডার্ক মোড চালু করে।",

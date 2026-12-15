@@ -367,6 +367,8 @@ export interface SiteSettings {
   /** Whether any favorite opens this site. */
   favorite: boolean;
   options: SiteOption[];
+  /** Local mute-word settings for text-aware hide/CSS rules. */
+  muteTargets: { id: string; label: string; enabled: boolean; words: string[] }[];
   /** The site's own bottom margin, or null to use the shared one. */
   bottomMargin: number | null;
   /** Who the recipe is from; `imported` (a pasted bundle or the recipe library) can be removed. */
@@ -919,6 +921,9 @@ export const library = {
    */
   setSiteOption: (recipeId: string, optionId: string, value: OptionValue, incognito: boolean) =>
     command("set_site_option", { recipeId, optionId, value, incognito }),
+  /** Stores private words locally for one explicitly chosen text-aware rule. */
+  setLocalMuteWords: (recipeId: string, ruleId: string, enabled: boolean, words: string[]) =>
+    command("set_local_mute_words", { recipeId, ruleId, enabled, words }),
   getFocusModes: () => invoke<FocusMode[]>("get_focus_modes"),
   saveFocusMode: (id: string | null, name: string, options: FocusModeOptions) =>
     invoke<FocusMode[]>("save_focus_mode", { id, name, options }),

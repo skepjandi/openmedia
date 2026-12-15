@@ -663,6 +663,12 @@ export const th: Messages = {
   "recipes.addFavorite": "เพิ่ม {name} ในรายการโปรด",
   "recipes.removeFavorite": "นำ {name} ออกจากรายการโปรด",
   "recipes.hub": "ฮับ",
+  "recipes.muteWordsTitle": "คำที่ต้องการซ่อน",
+  "recipes.muteWordsNote":
+    "ตั้งค่าได้ตามต้องการและบันทึกไว้ในอุปกรณ์นี้เท่านั้น จับคู่วลีแบบคำเต็มโดยไม่สนใจตัวพิมพ์ใหญ่เล็ก และปรับรูปแบบ Unicode โดยเครื่องหมายวรรคตอนจะแบ่งคำ หนึ่งวลีต่อบรรทัด ปิดไว้โดยค่าเริ่มต้นและไม่แชร์",
+  "recipes.muteWordsPlaceholder": "หนึ่งวลีต่อบรรทัด",
+  "recipes.muteWordsEnable": "ใช้",
+  "recipes.muteWordsSaved": "บันทึกไว้ในอุปกรณ์นี้แล้ว",
   "settings.darkMode": "หน้าเว็บมืด",
   "settings.darkEnabled": "ทำให้หน้าเว็บมืด",
   "settings.darkEnabledNote": "เปิดโหมดมืดให้ทุกเว็บไซต์ที่ไม่ได้เลือกไว้เอง",

@@ -719,6 +719,12 @@ export const sv: Messages = {
   "recipes.addFavorite": "Lägg till {name} i favoriter",
   "recipes.removeFavorite": "Ta bort {name} från favoriter",
   "recipes.hub": "Hubb",
+  "recipes.muteWordsTitle": "Ord att dölja",
+  "recipes.muteWordsNote":
+    "Valfritt och sparas bara på den här enheten. Hela ordfraser matchas utan hänsyn till skiftläge; Unicode normaliseras och skiljetecken separerar ord. En fras per rad. Av som standard och delas aldrig.",
+  "recipes.muteWordsPlaceholder": "En fras per rad",
+  "recipes.muteWordsEnable": "Använd",
+  "recipes.muteWordsSaved": "Sparat på den här enheten",
   "settings.darkMode": "Mörka sidor",
   "settings.darkEnabled": "Mörka sidor",
   "settings.darkEnabledNote":

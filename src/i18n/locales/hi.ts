@@ -678,6 +678,12 @@ export const hi: Messages = {
   "recipes.addFavorite": "{name} को पसंदीदा में जोड़ें",
   "recipes.removeFavorite": "{name} को पसंदीदा से हटाएँ",
   "recipes.hub": "हब",
+  "recipes.muteWordsTitle": "म्यूट शब्द",
+  "recipes.muteWordsNote":
+    "वैकल्पिक, केवल इस डिवाइस पर सहेजे जाते हैं। पूरे शब्दों वाले वाक्यांश केस की परवाह किए बिना मिलते हैं; Unicode सामान्यीकृत होता है और विराम-चिह्न शब्द अलग करते हैं। हर पंक्ति में एक वाक्यांश। डिफ़ॉल्ट रूप से बंद और कभी साझा नहीं होते।",
+  "recipes.muteWordsPlaceholder": "हर पंक्ति में एक वाक्यांश",
+  "recipes.muteWordsEnable": "लागू करें",
+  "recipes.muteWordsSaved": "इस डिवाइस पर सहेजा गया",
   "settings.darkMode": "डार्क पेज",
   "settings.darkEnabled": "पेज गहरे करें",
   "settings.darkEnabledNote": "हर उस साइट पर डार्क मोड चालू करता है जिसकी अपनी कोई पसंद नहीं है।",

@@ -20,6 +20,7 @@ const site = (recipeId: string, name: string, hub: SiteSettings["hub"]): SiteSet
   health: [],
   repairedRules: [],
   hub,
+  muteTargets: [],
 });
 
 describe("tabHost", () => {

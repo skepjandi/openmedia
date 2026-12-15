@@ -7,7 +7,18 @@
   var maxWork = 10000;
   var maxNodesPerScope = 1000;
   var maxQueuedNodes = 1000;
+  var wordPattern;
+  try {
+    wordPattern = new RegExp("[\\p{L}\\p{N}\\p{M}]+", "gu");
+  } catch (_) {
+    wordPattern = /[A-Za-z0-9]+/g;
+  }
   var counters = rules.map(function () { return 0; });
+  var muteTokens = rules.map(function (rule) {
+    return (rule.muteWords || []).map(function (word) {
+      return wordTokens(word);
+    }).filter(function (tokens) { return tokens.length > 0; });
+  });
   var active = true;
   var scheduled = false;
   var queued = new Set();
@@ -107,6 +118,37 @@
     }
     return null;
   }
+  function wordTokens(value) {
+    var text = String(value || "");
+    try {
+      if (typeof text.normalize === "function") text = text.normalize("NFKC");
+      return text.toLowerCase().match(wordPattern) || [];
+    } catch (_) {
+      return [];
+    }
+  }
+  function muteWordsMatch(el, index, budget) {
+    var phrases = muteTokens[index];
+    if (!phrases || !phrases.length) return true;
+    var text = typeof el.innerText === "string" ? el.innerText : el.textContent || "";
+    var words = wordTokens(text.slice(0, 512));
+    budget.left -= words.length * phrases.length;
+    if (budget.left < 0) return false;
+    for (var p = 0; p < phrases.length; p++) {
+      var phrase = phrases[p];
+      for (var i = 0; i <= words.length - phrase.length; i++) {
+        var found = true;
+        for (var j = 0; j < phrase.length; j++) {
+          if (words[i + j] !== phrase[j]) {
+            found = false;
+            break;
+          }
+        }
+        if (found) return true;
+      }
+    }
+    return false;
+  }
   function visit(root, budget) {
     if (!active || !root) return;
     for (var r = 0; r < rules.length && budget.left > 0; r++) {
@@ -115,7 +157,7 @@
       var node = root.nodeType === 1 ? root : null;
       var visited = 0;
       while (node && visited++ < maxNodesPerScope && budget.left > 0 && counters[r] < maxMatches) {
-        if (matches(node, rule.target, budget, 0)) {
+        if (matches(node, rule.target, budget, 0) && muteWordsMatch(node, r, budget)) {
           var output = targetElement(node, rule.target, budget);
           if (output) mark(output, r);
         }

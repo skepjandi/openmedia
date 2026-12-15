@@ -24,6 +24,8 @@
 
 The site view loads third-party code we do not control, and our injected engine shares its JS realm. Assume the page can read and call anything the engine can.
 
+Local mute words are sensitive profile data. They are applied only to an explicitly selected text-aware recipe rule, remain outside recipe documents and AI requests, and are excluded from profile backup exports. The injected matcher uses them locally without writing them into DOM attributes or emitting them through events or IPC; page text is never reported, logged, shared or sent to a service.
+
 ## Invariants
 
 1. **Keys never leave Rust.** Not to the shell, not to a site view, not to logs. Network destinations include the sites the user opens, user-configured LLM endpoints, selected downloads and sharing services, plus the hosts an enabled collector declares (cookie-free HTTPS `GET`s from Rust, public addresses only) and each user-configured Pro sink endpoint/database host. Sink sends are HTTPS/TLS only, occur only for enabled sinks, and carry selected new collector change rows; credentials remain in the OS secure store and never enter SQLite, JSON, exports or errors.

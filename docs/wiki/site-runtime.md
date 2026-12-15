@@ -21,6 +21,7 @@ The recipe bundle is delivered with the script (embedded as a JSON literal in th
 2. **Semantic predicates.** `target_runtime.js` evaluates bounded role, accessible-label, href-path and visible-text predicates against CSS candidates. `has` searches descendants; `closest` uses `Element.closest` semantics, including the candidate itself. `anyOf` is OR; fields on a target otherwise combine with AND.
 3. **Bounded observation.** One observer per active target bundle visits added subtrees and changed text/attributes, queues at most 1,000 changed roots per delivery, evaluates at most 10,000 candidates per animation frame, examines at most 1,000 nodes per scope and marks at most 500 matches per rule. A target tree is nested at most 4 levels and `anyOf` has at most 8 alternatives.
 4. **Reversible.** Each runtime run stops the prior observer, removes its style element, restores the temporary matching attributes and clears queued nodes before applying the new bundle. The runtime reads text only in the page to match a rule; it does not report or export that text.
+5. **Local mute words.** `src-tauri/src/target_runtime.js` tokenizes only the matched candidate's capped visible text and suppresses a text-aware rule when a saved phrase matches. Its observer remains the existing bounded target observer; replacing the bundle or disabling/clearing a target restores normal matching. Phrase settings are loaded from the profile library and passed only to the injected matcher.
 
 ## SPA navigation
 

@@ -272,6 +272,7 @@ pub fn run() {
             commands::recipes_repair_send,
             commands::recipes_repair_accept,
             commands::recipes_repair_reject,
+            commands::set_local_mute_words,
             collectors::commands::collectors_list,
             collectors::commands::collector_get,
             collectors::commands::collector_alert_rule,

@@ -171,6 +171,7 @@ describe("incognito mode", () => {
             },
           ],
           bottomMargin: null,
+          muteTargets: [],
         },
       ],
     });

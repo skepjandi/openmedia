@@ -725,6 +725,12 @@ export const es: Messages = {
   "recipes.addFavorite": "Añadir {name} a favoritos",
   "recipes.removeFavorite": "Quitar {name} de favoritos",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Silenciar palabras",
+  "recipes.muteWordsNote":
+    "Opcional y guardado solo en este dispositivo. Coinciden frases de palabras completas sin distinguir mayúsculas; Unicode se normaliza y la puntuación separa palabras. Una frase por línea. Desactivado de forma predeterminada y nunca se comparte.",
+  "recipes.muteWordsPlaceholder": "Una frase por línea",
+  "recipes.muteWordsEnable": "Aplicar",
+  "recipes.muteWordsSaved": "Guardado en este dispositivo",
   "settings.darkMode": "Páginas oscuras",
   "settings.darkEnabled": "Oscurecer páginas",
   "settings.darkEnabledNote":

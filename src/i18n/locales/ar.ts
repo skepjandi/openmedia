@@ -695,6 +695,12 @@ export const ar: Messages = {
   "recipes.addFavorite": "إضافة {name} إلى المفضلة",
   "recipes.removeFavorite": "إزالة {name} من المفضلة",
   "recipes.hub": "مركز",
+  "recipes.muteWordsTitle": "كلمات الكتم",
+  "recipes.muteWordsNote":
+    "اختياري ومحفوظ على هذا الجهاز فقط. يطابق العبارات الكاملة بلا حساسية لحالة الأحرف، مع تطبيع Unicode؛ علامات الترقيم تفصل الكلمات. عبارة واحدة في كل سطر. معطّل افتراضيًا ولا تتم مشاركته.",
+  "recipes.muteWordsPlaceholder": "عبارة واحدة في كل سطر",
+  "recipes.muteWordsEnable": "تطبيق",
+  "recipes.muteWordsSaved": "حُفظ على هذا الجهاز",
   "settings.darkMode": "الصفحات الداكنة",
   "settings.darkEnabled": "تغميق الصفحات",
   "settings.darkEnabledNote": "يفعّل الوضع الداكن لكل موقع ليس له اختيار خاص.",

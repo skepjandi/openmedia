@@ -720,6 +720,12 @@ export const tr: Messages = {
   "recipes.addFavorite": "{name} öğesini favorilere ekle",
   "recipes.removeFavorite": "{name} öğesini favorilerden çıkar",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Sessize alınacak kelimeler",
+  "recipes.muteWordsNote":
+    "İsteğe bağlıdır ve yalnızca bu cihazda saklanır. Tam kelime öbekleri büyük/küçük harfe duyarsız eşleştirilir; Unicode normalleştirilir ve noktalama işaretleri kelimeleri ayırır. Her satıra bir öbek. Varsayılan olarak kapalıdır ve paylaşılmaz.",
+  "recipes.muteWordsPlaceholder": "Her satıra bir öbek",
+  "recipes.muteWordsEnable": "Uygula",
+  "recipes.muteWordsSaved": "Bu cihaza kaydedildi",
   "settings.darkMode": "Koyu sayfalar",
   "settings.darkEnabled": "Sayfaları koyulaştır",
   "settings.darkEnabledNote": "Kendi seçimi olmayan her sitede koyu modu açar.",

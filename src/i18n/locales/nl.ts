@@ -720,6 +720,12 @@ export const nl: Messages = {
   "recipes.addFavorite": "{name} toevoegen aan favorieten",
   "recipes.removeFavorite": "{name} verwijderen uit favorieten",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Te dempen woorden",
+  "recipes.muteWordsNote":
+    "Optioneel en alleen op dit apparaat opgeslagen. Hele woordgroepen worden hoofdletterongevoelig vergeleken; Unicode wordt genormaliseerd en leestekens scheiden woorden. Eén woordgroep per regel. Standaard uit en nooit gedeeld.",
+  "recipes.muteWordsPlaceholder": "Eén woordgroep per regel",
+  "recipes.muteWordsEnable": "Toepassen",
+  "recipes.muteWordsSaved": "Op dit apparaat opgeslagen",
   "settings.darkMode": "Donkere pagina’s",
   "settings.darkEnabled": "Pagina's donker maken",
   "settings.darkEnabledNote": "Zet de donkere modus aan voor elke site zonder eigen keuze.",

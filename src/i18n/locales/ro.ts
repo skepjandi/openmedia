@@ -710,6 +710,12 @@ export const ro: Messages = {
   "recipes.addFavorite": "Adaugă {name} la favorite",
   "recipes.removeFavorite": "Elimină {name} din favorite",
   "recipes.hub": "Hub",
+  "recipes.muteWordsTitle": "Cuvinte de ascuns",
+  "recipes.muteWordsNote":
+    "Opțional, salvat doar pe acest dispozitiv. Expresiile cu cuvinte întregi sunt potrivite fără diferențiere între majuscule și minuscule; Unicode este normalizat, iar semnele de punctuație separă cuvintele. O expresie pe rând. Dezactivat implicit și niciodată partajat.",
+  "recipes.muteWordsPlaceholder": "O expresie pe rând",
+  "recipes.muteWordsEnable": "Aplică",
+  "recipes.muteWordsSaved": "Salvat pe acest dispozitiv",
   "settings.darkMode": "Pagini întunecate",
   "settings.darkEnabled": "Întunecă paginile",
   "settings.darkEnabledNote":
