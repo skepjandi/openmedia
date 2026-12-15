@@ -319,18 +319,6 @@
           "markdownDescription": "Denies the close command without any pre-configured scope."
         },
         {
-          "description": "Enables the delete_profile_data command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-delete-profile-data",
-          "markdownDescription": "Enables the delete_profile_data command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the delete_profile_data command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-delete-profile-data",
-          "markdownDescription": "Denies the delete_profile_data command without any pre-configured scope."
-        },
-        {
           "description": "Enables the fetch_favicon command without any pre-configured scope.",
           "type": "string",
           "const": "allow-fetch-favicon",
@@ -497,18 +485,6 @@
           "type": "string",
           "const": "deny-set-rect",
           "markdownDescription": "Denies the set_rect command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the set_visible command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-set-visible",
-          "markdownDescription": "Enables the set_visible command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the set_visible command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-set-visible",
-          "markdownDescription": "Denies the set_visible command without any pre-configured scope."
         },
         {
           "description": "Enables the stop command without any pre-configured scope.",

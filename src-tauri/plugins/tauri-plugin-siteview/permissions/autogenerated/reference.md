@@ -82,32 +82,6 @@ Denies the close command without any pre-configured scope.
 <tr>
 <td>
 
-`siteview:allow-delete-profile-data`
-
-</td>
-<td>
-
-Enables the delete_profile_data command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`siteview:deny-delete-profile-data`
-
-</td>
-<td>
-
-Denies the delete_profile_data command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
 `siteview:allow-fetch-favicon`
 
 </td>
@@ -465,32 +439,6 @@ Enables the set_rect command without any pre-configured scope.
 <td>
 
 Denies the set_rect command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`siteview:allow-set-visible`
-
-</td>
-<td>
-
-Enables the set_visible command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`siteview:deny-set-visible`
-
-</td>
-<td>
-
-Denies the set_visible command without any pre-configured scope.
 
 </td>
 </tr>
