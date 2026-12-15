@@ -8,7 +8,7 @@ import {
   previewBackup,
   restoreBackup,
 } from "./backup";
-import { primaryButton, quietButton } from "./ui";
+import { field, primaryButton, quietButton } from "./ui";
 
 const CATEGORIES: { id: BackupCategory; label: string }[] = [
   { id: "library", label: "Favorites and settings" },
@@ -176,7 +176,7 @@ export function BackupSection() {
               <label key={`${category}:${id}`} className="grid gap-1 text-sm">
                 <span>{label} already exists</span>
                 <select
-                  className="rounded-lg border border-paper/20 bg-paper/5 px-3 py-2"
+                  className={field}
                   value={resolutions[`${category}:${id}`] ?? ""}
                   onChange={(event) =>
                     setResolutions((current) => ({

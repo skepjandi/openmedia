@@ -11,6 +11,7 @@ import {
 } from "../../shared/favorites";
 import { FolderTile } from "../../shared/FolderTile";
 import { useBackHandler } from "../back/useBackHandler";
+import { field } from "../settings/ui";
 
 const OPTION =
   "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm active:bg-paper/[0.06]";
@@ -126,7 +127,7 @@ export function AddToFolderDialog({
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              className="min-w-0 flex-1 rounded-xl border border-hair bg-transparent px-3 py-2.5 text-sm outline-none focus:border-accent"
+              className={field}
             />
             <button
               type="submit"

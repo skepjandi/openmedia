@@ -339,7 +339,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
             </span>
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[1.375rem] leading-none font-semibold tracking-tight">
+            <h1 className="truncate text-[1.375rem] leading-snug font-semibold tracking-tight">
               {tab.name}
             </h1>
             <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-paper/55">

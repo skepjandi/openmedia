@@ -42,7 +42,7 @@ import { Picker } from "./Picker";
 import { NavRow } from "./SiteParts";
 import { FloatingButtonSection } from "./FloatingButtonSection";
 import { SettingsIndex, SettingsNav, categoryLabel, type SettingsCategory } from "./SettingsNav";
-import { Group, GroupLabel, Section, primaryButton, quietButton } from "./ui";
+import { Group, GroupLabel, Section, field, primaryButton, quietButton } from "./ui";
 import { BackupSection } from "./BackupSection";
 
 export function SettingsScreen() {
@@ -571,11 +571,19 @@ function BrowsingSection() {
           ))}
           <label className="flex flex-col gap-1 text-xs text-paper/60">
             Engine name
-            <input value={engineName} onChange={(event) => setEngineName(event.target.value)} />
+            <input
+              className={field}
+              value={engineName}
+              onChange={(event) => setEngineName(event.target.value)}
+            />
           </label>
           <label className="flex flex-col gap-1 text-xs text-paper/60">
             Nickname
             <input
+              className={field}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={engineNickname}
               onChange={(event) => setEngineNickname(event.target.value)}
             />
@@ -583,6 +591,11 @@ function BrowsingSection() {
           <label className="flex flex-col gap-1 text-xs text-paper/60">
             HTTPS URL template (%s)
             <input
+              className={field}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              inputMode="url"
               value={engineTemplate}
               onChange={(event) => setEngineTemplate(event.target.value)}
             />
@@ -590,7 +603,11 @@ function BrowsingSection() {
           <button type="button" className={quietButton} onClick={() => void addEngine()}>
             Add search engine
           </button>
-          {engineError && <div role="alert">{engineError}</div>}
+          {engineError && (
+            <div role="alert" className="text-sm text-danger">
+              {engineError}
+            </div>
+          )}
         </div>
         <div className="flex flex-col gap-2 px-4 py-3.5">
           <div className="text-xs text-paper/60">{t("settings.startPage")}</div>
@@ -717,7 +734,7 @@ function DataSection() {
               <div className="flex gap-2">
                 <input
                   disabled={android}
-                  className="min-w-0 flex-1 rounded-lg border border-paper/15 bg-paper/5 px-3 py-2 text-sm"
+                  className={field}
                   value={keepSite}
                   placeholder={t("settings.forgetSitePlaceholder")}
                   onChange={(event) => setKeepSite(event.target.value)}

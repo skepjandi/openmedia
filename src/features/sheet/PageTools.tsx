@@ -162,7 +162,7 @@ function ReaderView({
                     value={targetLanguage}
                     onChange={(event) => setTargetLanguage(event.target.value)}
                     maxLength={60}
-                    className="rounded-lg border border-current/20 bg-transparent px-2 py-1.5"
+                    className="rounded-lg border border-current/20 bg-transparent px-2 py-1.5 outline-none focus:border-current/50"
                   />
                 </label>
                 <button

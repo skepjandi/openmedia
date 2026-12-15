@@ -2,7 +2,7 @@ import { useState } from "react";
 import { selectLocale, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
-import { quietButton } from "../settings/ui";
+import { field, quietButton } from "../settings/ui";
 import { refusesRelaxing, scheduleRelaxes, useUsageLock } from "./lock";
 import { usageLimits } from "./policy";
 import {
@@ -37,7 +37,7 @@ function WindowRow({ window, names, host, onChange, onRemove }: WindowRowProps) 
         value={toTimeValue(minute)}
         onChange={(event) => apply(event.target.value)}
         dir="ltr"
-        className="min-h-11 rounded-xl border border-hair bg-paper/[0.06] px-3 text-base text-paper"
+        className={`${field} min-h-11`}
       />
     </label>
   );

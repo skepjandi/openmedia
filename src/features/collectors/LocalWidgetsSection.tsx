@@ -2,6 +2,7 @@ import { useState } from "react";
 import { collectors } from "./ipc";
 import type { LocalWidget, WidgetEntry } from "./types";
 import { WidgetPreview } from "./ui/WidgetPreview";
+import { field } from "../settings/ui";
 
 const id = () => crypto.randomUUID();
 const itemId = (label: string) =>
@@ -230,7 +231,7 @@ export function LocalWidgetsSection({
         <label className="block text-sm">
           Type
           <select
-            className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+            className={`${field} mt-1 block min-h-11`}
             value={kind}
             onChange={(event) => setKind(event.target.value as LocalWidget["kind"])}
           >
@@ -244,7 +245,7 @@ export function LocalWidgetsSection({
           <input
             required
             maxLength={40}
-            className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+            className={`${field} mt-1 block min-h-11`}
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
@@ -256,7 +257,7 @@ export function LocalWidgetsSection({
               <input
                 required
                 maxLength={60}
-                className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+                className={`${field} mt-1 block min-h-11`}
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
               />
@@ -266,7 +267,7 @@ export function LocalWidgetsSection({
               <input
                 required
                 type="date"
-                className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+                className={`${field} mt-1 block min-h-11`}
                 value={value.slice(0, 10)}
                 onChange={(event) => setValue(event.target.value)}
               />
@@ -279,7 +280,7 @@ export function LocalWidgetsSection({
               <textarea
                 required
                 rows={3}
-                className="mt-1 block w-full rounded-xl border border-hair bg-paper/5 px-3 py-2"
+                className={`${field} mt-1 block`}
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
               />
@@ -287,7 +288,7 @@ export function LocalWidgetsSection({
             <label className="block text-sm">
               Reset
               <select
-                className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+                className={`${field} mt-1 block min-h-11`}
                 value={reset}
                 onChange={(event) => setReset(event.target.value as typeof reset)}
               >
@@ -322,7 +323,7 @@ export function LocalWidgetsSection({
                           type="number"
                           min={1}
                           max={1_000_000}
-                          className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+                          className={`${field} mt-1 block min-h-11`}
                           value={settings.step}
                           onChange={(event) =>
                             setCounterSettings((current) => ({
@@ -338,7 +339,7 @@ export function LocalWidgetsSection({
                           type="number"
                           min={1}
                           max={1_000_000}
-                          className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+                          className={`${field} mt-1 block min-h-11`}
                           value={settings.goal}
                           onChange={(event) =>
                             setCounterSettings((current) => ({
