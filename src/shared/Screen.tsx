@@ -108,7 +108,7 @@ export function Screen({
         {back && button}
         <div className="min-w-0 flex-1">
           <h1
-            className={`leading-none font-semibold tracking-tight ${back ? "truncate text-[1.375rem]" : "text-[2rem]"}`}
+            className={`font-semibold tracking-tight ${back ? "truncate text-[1.375rem] leading-snug" : "text-[2rem] leading-none"}`}
           >
             {title}
           </h1>

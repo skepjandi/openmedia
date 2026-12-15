@@ -10,7 +10,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `fix(ui)`
 
-**Change:** The custom search engine form (name, nickname, URL template) had unstyled browser inputs. It and every other text box that drifted from the shared `field` style (widget form and assistant, page translate, folder names, tab search, mute words, pause intention, schedule times, keep-sites, restore conflicts) now use the same rounded box, border and accent focus ring as the rest of Settings.
+**Change:** The custom search engine form (name, nickname, URL template) had unstyled browser inputs. It and every other text box that drifted from the shared `field` style (widget form and assistant, page translate, folder names, tab search, mute words, pause intention, schedule times, keep-sites, restore conflicts) now use the same rounded box, border and accent focus ring as the rest of Settings. Screen titles with a back button no longer clip descenders (the "g" in Browsing).
 
 ### revert(ui): back to CSS blur for floating panels and buttons
 
