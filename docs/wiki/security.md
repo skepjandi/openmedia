@@ -265,6 +265,8 @@ Custom/history favicons are fetched with an ephemeral, cookie-free native URLSes
 
 Imported logins are sealed with AES-256-GCM in `passwords.vault`; the key lives only in the OS secure store and is read only in Rust, like an API key (invariant 2). Listing, showing, deleting and filling need an unlock window opened by the plugin's Rust-only owner check; no command, event or capability is reachable from a site webview (invariant 3). A fill is one tap by the person: Rust sends the password only to a secure page whose origin matches the login's, the script re-checks `location.origin`, fills two fields and submits nothing (invariant 7). The pending import files are held in memory for ten minutes and never leave the device. Full design and limits: [Import and the password vault](./import-and-passwords.md).
 
+If `passwords.vault` survives without its key (for example after a device restore that carried the file but not the key), Rust sets the file aside as `passwords.vault.corrupt-<millis>` before it creates a new key and an empty vault, so an import is not blocked. The old file is kept on disk, never deleted.
+
 ## Privacy
 
 - The page snapshot sent to the configured AI provider and the bounded Reader text sent through
