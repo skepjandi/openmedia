@@ -214,10 +214,7 @@ async fn test_http(config: &SinkConfig, secret: &str) -> Result<()> {
 const DATABASE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-async fn within<T>(
-    limit: std::time::Duration,
-    work: impl Future<Output = Result<T>>,
-) -> Result<T> {
+async fn within<T>(limit: std::time::Duration, work: impl Future<Output = Result<T>>) -> Result<T> {
     tokio::time::timeout(limit, work)
         .await
         .unwrap_or_else(|_| Err(Error::Collector("database sink timed out".into())))
