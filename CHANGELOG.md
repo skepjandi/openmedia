@@ -12,7 +12,7 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Align implementation claims and the rule inventory across the wiki; remove repeated site-playbook blocks. (#574)
 
-**PR:** pending
+**PR:** [#643](https://github.com/skepjandi/openmedia/pull/643)
 
 ### docs(ai): assess native on-device provider
 
