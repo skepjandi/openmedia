@@ -12,6 +12,7 @@ use super::data_agent::{self, DataChats, DataReply, DataRequest};
 use super::prompt::AttachedTab;
 use super::provider::{self, ModelReply, ToolDefinition, Turn};
 use super::tabs::MAX_ATTACHED_TABS;
+use super::widget_agent::{self, WidgetReply, WidgetRequest};
 use crate::collectors::Collectors;
 use crate::collectors::commands::{self as collector_commands, NetRuntime};
 use crate::collectors::preview::Previews;
@@ -104,6 +105,69 @@ pub async fn collector_author_send(
         on_step: &on_step,
     };
     collector_agent::send(&ctx, &request, &attached).await
+}
+
+/// The widget assistant: one model call, Pro only, answered as a validated proposal or a plain
+/// "cannot". The key is read here and nowhere else.
+#[tauri::command]
+pub async fn widget_author_send(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    entitlement: State<'_, Entitlement>,
+    collectors: State<'_, Collectors>,
+    request: WidgetRequest,
+) -> Result<WidgetReply> {
+    entitlement.require_pro()?;
+    let (config, key) = active_provider(&library, &secrets)?;
+    let brain = ProviderBrain { config, key };
+    widget_agent::send(
+        &brain,
+        &collectors,
+        true,
+        &request,
+        crate::collectors::now(),
+    )
+    .await
+}
+
+/// What `widget_author_send` would send, shown before it is sent. Nothing leaves.
+#[tauri::command]
+pub fn widget_author_preview(
+    entitlement: State<'_, Entitlement>,
+    collectors: State<'_, Collectors>,
+    request: WidgetRequest,
+) -> Result<String> {
+    entitlement.require_pro()?;
+    widget_agent::payload(&collectors, true, &request)
+}
+
+/// Saves an accepted widget for one of the user's own collectors. The widget is validated again
+/// here: the shell is not trusted to have shown only what passed.
+#[tauri::command]
+pub fn widget_author_accept_collector(
+    app: AppHandle,
+    entitlement: State<'_, Entitlement>,
+    collectors: State<'_, Collectors>,
+    collector_id: String,
+    widget: serde_json::Value,
+) -> Result<()> {
+    let pro = entitlement.require_pro().is_ok();
+    let entry = collectors
+        .entry(&collector_id)?
+        .filter(|entry| entry.available(pro))
+        .ok_or_else(|| Error::Collector("no such collector".into()))?;
+    if entry.origin != crate::collectors::Origin::Local {
+        return Err(Error::Collector(
+            "only your own collectors can be changed".into(),
+        ));
+    }
+    let widget: crate::collectors::schema::Widget = serde_json::from_value(widget)
+        .map_err(|error| Error::Collector(format!("widget: {error}")))?;
+    let updated = widget_agent::with_widget(&entry.collector, &widget)?;
+    collectors.save_local(&updated, pro)?;
+    let _ = app.emit(collector_commands::CHANGED_EVENT, vec![collector_id]);
+    collector_commands::refresh_widgets(&app);
+    Ok(())
 }
 
 #[derive(Serialize)]

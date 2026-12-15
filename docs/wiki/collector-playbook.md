@@ -88,6 +88,8 @@ A collector's dashboard is its product. Make it the kind of page someone returns
 
 ## Widgets (phone home screen)
 
+The widget assistant (a separate, smaller assistant on the Widgets screen) writes one widget at a time for a collector the user owns, or a local countdown, counter or checklist. It uses the templates below and only metrics this collector declares; when none fits it says what is missing instead of inventing a metric.
+
 Optional `theme` on a widget: `{ "accent": "teal", "density": "compact", "background": "transparent" }` (accents: auto, blue, green, orange, purple, pink, teal). Leave it out unless the user asks for a look; never invent other keys or colours.
 
 At most 4 per collector. The user picks which of them a home-screen widget shows, so offer **2 to 4 distinct, useful choices** with names that read well in a picker. Templates:

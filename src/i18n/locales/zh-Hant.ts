@@ -1411,6 +1411,24 @@ export const zhHant: Messages = {
   "collectors.widgets.noWidgets": "收集器提供主畫面檢視後，小工具就會顯示在這裡。",
   "collectors.widgets.explainer":
     "小工具會使用 OpenMedia 執行期間儲存的最新資料。每個主畫面小工具都能選擇要顯示哪個收集器的小工具。",
+  "collectors.widgetAssistant.open": "Create a widget with the assistant",
+  "collectors.widgetAssistant.title": "What do you want on your home screen?",
+  "collectors.widgetAssistant.explainer":
+    "Describe it in a sentence. The assistant makes a countdown, counter or checklist, or adds a widget to one of your own collectors, and shows it here before anything is saved. If your collectors cannot show what you ask for, it says what is missing.",
+  "collectors.widgetAssistant.placeholder": "A countdown to our January 14 launch",
+  "collectors.widgetAssistant.changeIt":
+    "Change it: make it green, bigger numbers, reset every day",
+  "collectors.widgetAssistant.exampleCountdown": "A countdown to our January 14 launch",
+  "collectors.widgetAssistant.exampleScoreboard": "A scoreboard for game night",
+  "collectors.widgetAssistant.exampleGoal": "A goal ring for the items on my price board",
+  "collectors.widgetAssistant.willSend": "What will be sent to your AI provider",
+  "collectors.widgetAssistant.typeFirst": "Type what you want first.",
+  "collectors.widgetAssistant.send": "Ask",
+  "collectors.widgetAssistant.add": "Add this widget",
+  "collectors.widgetAssistant.discard": "Discard",
+  "collectors.widgetAssistant.saved": "Added. Place it from your home screen.",
+  "collectors.widgetAssistant.forCollector": "A widget for {name}",
+  "collectors.widgetAssistant.cannot": "Not possible yet",
   "collectors.background.title": "Refresh while the app is closed",
   "collectors.background.switch": "Keep widgets fresh in the background",
   "collectors.background.description":

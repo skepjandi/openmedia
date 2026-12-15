@@ -1448,6 +1448,24 @@ export const hi: Messages = {
     "जब कोई डेटा संग्रहक होम स्क्रीन के लिए दृश्य देता है, तो उसके विजेट यहाँ दिखते हैं।",
   "collectors.widgets.explainer":
     "विजेट OpenMedia के चलते रहने के दौरान सहेजे गए सबसे नए डेटा का उपयोग करते हैं। हर होम स्क्रीन विजेट में चुनें कि कौन-सा संग्रहक विजेट दिखाना है।",
+  "collectors.widgetAssistant.open": "Create a widget with the assistant",
+  "collectors.widgetAssistant.title": "What do you want on your home screen?",
+  "collectors.widgetAssistant.explainer":
+    "Describe it in a sentence. The assistant makes a countdown, counter or checklist, or adds a widget to one of your own collectors, and shows it here before anything is saved. If your collectors cannot show what you ask for, it says what is missing.",
+  "collectors.widgetAssistant.placeholder": "A countdown to our January 14 launch",
+  "collectors.widgetAssistant.changeIt":
+    "Change it: make it green, bigger numbers, reset every day",
+  "collectors.widgetAssistant.exampleCountdown": "A countdown to our January 14 launch",
+  "collectors.widgetAssistant.exampleScoreboard": "A scoreboard for game night",
+  "collectors.widgetAssistant.exampleGoal": "A goal ring for the items on my price board",
+  "collectors.widgetAssistant.willSend": "What will be sent to your AI provider",
+  "collectors.widgetAssistant.typeFirst": "Type what you want first.",
+  "collectors.widgetAssistant.send": "Ask",
+  "collectors.widgetAssistant.add": "Add this widget",
+  "collectors.widgetAssistant.discard": "Discard",
+  "collectors.widgetAssistant.saved": "Added. Place it from your home screen.",
+  "collectors.widgetAssistant.forCollector": "A widget for {name}",
+  "collectors.widgetAssistant.cannot": "Not possible yet",
   "collectors.background.title": "Refresh while the app is closed",
   "collectors.background.switch": "Keep widgets fresh in the background",
   "collectors.background.description":

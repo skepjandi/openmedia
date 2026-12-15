@@ -17,6 +17,7 @@ pub mod rule_repair;
 pub mod snapshot;
 pub mod tabs;
 pub mod translation;
+pub mod widget_agent;
 
 use serde::{Deserialize, Serialize};
 use url::Url;

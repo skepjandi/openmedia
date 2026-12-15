@@ -1444,6 +1444,24 @@ export const si: Messages = {
   "collectors.widgets.noWidgets": "දත්ත රැස්කරන්නෙකු මුල් තිර දසුනක් සපයන විට විජට් මෙහි පෙන්වයි.",
   "collectors.widgets.explainer":
     "OpenMedia ක්‍රියාත්මකව තිබියදී සුරැකි නවතම දත්ත විජට් භාවිත කරයි. මුල් තිරයේ එක් එක් විජට්ට පෙන්විය යුතු දත්ත රැස්කරන විජට්ටුව තෝරාගත හැක.",
+  "collectors.widgetAssistant.open": "Create a widget with the assistant",
+  "collectors.widgetAssistant.title": "What do you want on your home screen?",
+  "collectors.widgetAssistant.explainer":
+    "Describe it in a sentence. The assistant makes a countdown, counter or checklist, or adds a widget to one of your own collectors, and shows it here before anything is saved. If your collectors cannot show what you ask for, it says what is missing.",
+  "collectors.widgetAssistant.placeholder": "A countdown to our January 14 launch",
+  "collectors.widgetAssistant.changeIt":
+    "Change it: make it green, bigger numbers, reset every day",
+  "collectors.widgetAssistant.exampleCountdown": "A countdown to our January 14 launch",
+  "collectors.widgetAssistant.exampleScoreboard": "A scoreboard for game night",
+  "collectors.widgetAssistant.exampleGoal": "A goal ring for the items on my price board",
+  "collectors.widgetAssistant.willSend": "What will be sent to your AI provider",
+  "collectors.widgetAssistant.typeFirst": "Type what you want first.",
+  "collectors.widgetAssistant.send": "Ask",
+  "collectors.widgetAssistant.add": "Add this widget",
+  "collectors.widgetAssistant.discard": "Discard",
+  "collectors.widgetAssistant.saved": "Added. Place it from your home screen.",
+  "collectors.widgetAssistant.forCollector": "A widget for {name}",
+  "collectors.widgetAssistant.cannot": "Not possible yet",
   "collectors.background.title": "Refresh while the app is closed",
   "collectors.background.switch": "Keep widgets fresh in the background",
   "collectors.background.description":
