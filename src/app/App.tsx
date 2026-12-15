@@ -262,23 +262,25 @@ export function App() {
     const receiveUrls = (urls: string[]) => {
       if (disposed) return;
       for (const value of urls) {
-        let widgetLink = false;
+        let url: URL;
         try {
-          const url = new URL(value);
-          widgetLink = url.protocol === "openmedia:" && url.hostname === "widget";
-        } catch {}
+          url = new URL(value);
+        } catch {
+          continue;
+        }
+        const widgetLink = url.protocol === "openmedia:" && url.hostname === "widget";
         if (widgetLink) {
           const route = parseWidgetRoute(value);
           if (!appReady || !initialResolved) pendingWidgetRoutes.push(route);
           else void openWidgetRoute(route);
           continue;
         }
-        const url = externalWebUrl(value);
-        if (!url) continue;
+        const externalUrl = externalWebUrl(value);
+        if (!externalUrl) continue;
         if (!appReady || !initialResolved) {
-          if (!pendingUrls.includes(url)) pendingUrls.push(url);
+          if (!pendingUrls.includes(externalUrl)) pendingUrls.push(externalUrl);
         } else {
-          useApp.getState().openAddress(url);
+          useApp.getState().openAddress(externalUrl);
         }
       }
       flushPendingUrls();
@@ -288,12 +290,12 @@ export function App() {
         if (disposed) unlisten();
         else stopListening = unlisten;
       })
-      .catch(() => {})
+      .catch(() => undefined)
       .then(() => getCurrent())
       .then((urls) => {
         if (urls) receiveUrls(urls);
       })
-      .catch(() => {})
+      .catch(() => undefined)
       .finally(() => {
         initialResolved = true;
         flushPendingUrls();

@@ -153,22 +153,28 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       setError(appError(reason));
     }
   }
-  async function openItem(key: string) {
-    try {
-      setError("");
-      setItem(await collectors.itemDetail(target, key));
-    } catch (reason) {
-      setError(appError(reason));
-    }
-  }
+  const openItem = useCallback(
+    async (key: string) => {
+      try {
+        setError("");
+        setItem(await collectors.itemDetail(target, key));
+      } catch (reason) {
+        setError(appError(reason));
+      }
+    },
+    [target],
+  );
   const widgetTarget = useApp((state) => state.widgetTarget);
   const clearWidgetTarget = useApp((state) => state.clearWidgetTarget);
   useEffect(() => {
-    if (!widgetTarget || widgetTarget.kind === "local" || widgetTarget.collectorId !== tab.id) return;
-    if (widgetTarget.kind === "page") setPageId(widgetTarget.pageId);
-    else if (widgetTarget.kind === "item") void openItem(widgetTarget.itemId);
-    clearWidgetTarget();
-  }, [widgetTarget, tab.id, clearWidgetTarget]);
+    if (!widgetTarget || widgetTarget.kind === "local" || widgetTarget.collectorId !== tab.id)
+      return;
+    queueMicrotask(() => {
+      if (widgetTarget.kind === "page") setPageId(widgetTarget.pageId);
+      else if (widgetTarget.kind === "item") void openItem(widgetTarget.itemId);
+      clearWidgetTarget();
+    });
+  }, [widgetTarget, tab.id, clearWidgetTarget, openItem]);
   async function changePanel(panelId: string, ctx: PanelContext) {
     setLoadingPanels((current) => new Set(current).add(panelId));
     try {

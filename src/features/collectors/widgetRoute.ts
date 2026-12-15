@@ -12,7 +12,9 @@ function decodeId(value: string): string | null {
     const decoded = decodeURIComponent(value);
     return decoded.length > 0 &&
       decoded.length <= MAX_ID_LENGTH &&
-      !/[\u0000-\u001f\u007f]/.test(decoded)
+      !Array.from(decoded).some(
+        (character) => character.charCodeAt(0) <= 31 || character.charCodeAt(0) === 127,
+      )
       ? decoded
       : null;
   } catch {
