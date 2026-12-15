@@ -6,6 +6,7 @@ import {
   DesktopIcon,
   KeyIcon,
   MobileIcon,
+  PickElementIcon,
   SearchIcon,
   ShareIcon,
   TrashIcon,
@@ -24,6 +25,7 @@ import {
 import { isStorelessDesktop } from "../../shared/platform";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
+import { usePicker } from "../picker/pickerStore";
 import { SitePermissions } from "./SitePermissions";
 import { sanitizeArticleHtml } from "./readerArticle";
 import { PageSecurityStatus } from "./PageSecurityStatus";
@@ -306,7 +308,7 @@ function ReaderView({
   );
 }
 
-/** The page's own actions that a browser's menu has: find, share, desktop site, clear site data. */
+/** The page's own actions that a browser's menu has: find, pick an element, share, desktop site, clear site data. */
 export function PageTools({ onDone }: { onDone: () => void }) {
   const t = useT();
   const page = useApp(selectPage);
@@ -320,6 +322,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const adBlockDisabledSites = useApp((s) => s.state?.adBlockDisabledSites ?? NO_SITES);
   const setSiteAdBlockDisabled = useApp((s) => s.setSiteAdBlockDisabled);
   const openFind = useFind((s) => s.openBar);
+  const startPicker = usePicker((s) => s.start);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [fillCount, setFillCount] = useState(0);
@@ -566,6 +569,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
         >
           <SearchIcon />
           <span className="max-w-full truncate">{t("pageTools.find")}</span>
+        </button>
+        <button
+          type="button"
+          disabled={!web}
+          className={tool}
+          onClick={() => {
+            void startPicker();
+            onDone();
+          }}
+        >
+          <PickElementIcon />
+          <span className="max-w-full truncate">{t("pageTools.pickElement")}</span>
         </button>
         {article && (
           <button type="button" className={tool} onClick={() => url && setReadingUrl(url)}>

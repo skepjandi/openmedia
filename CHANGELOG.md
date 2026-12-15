@@ -82,6 +82,11 @@ explicit send consent, Rust-only provider keys, and an in-place reversible resul
 **Area:** `feat(blocking)`
 
 **Change:** Page Tools can now turn ad and tracker blocking off for one registrable domain in the active profile without changing the global switch or other sites. The optional bundled EasyList Cookie group is off by default and obeys both global and per-site blocking. Issue #521.
+### feat(recipes): add a free no-AI element picker
+
+**Area:** `feat(recipes)`
+
+**Change:** Page tools gains *Pick an element*: tap an element, widen or narrow the choice, read the proposed rule with its match count, preview it, then add it as a switchable `hide` rule in your own recipe for the site, with undo. Rust validates the page's candidate; nothing is sent anywhere and no key is needed. Issue #575.
 
 ### feat(page-tools): unify current-site controls
 

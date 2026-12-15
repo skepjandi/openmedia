@@ -21,7 +21,7 @@ pub use schema::{
 };
 pub(crate) use schema::{MENU_SELECTED_ATTRS, validate_dark, validate_video_menu};
 pub(crate) use selector::{
-    CSS_PROPERTIES, targets_page_root, validate_declarations, validate_selector,
+    CSS_PROPERTIES, is_selector_list, targets_page_root, validate_declarations, validate_selector,
 };
 pub(crate) use share::{MARKET_PREFIX, MAX_RECIPE_BYTES, MAX_SUMMARY_CHARS, is_plain_text};
 pub use share::{RecipePreview, preview as preview_recipe};
@@ -184,6 +184,23 @@ impl Recipes {
             .unwrap_or_else(PoisonError::into_inner)
             .insert(saved.id.clone(), saved.clone());
         Ok(saved)
+    }
+
+    /// Deletes a `custom.` recipe the user made, as the picker's undo does when its rule was the
+    /// recipe's first.
+    pub fn remove_made(&self, id: &str) -> Result<()> {
+        if !id.starts_with(CUSTOM_PREFIX) {
+            return Err(Error::UnknownSite);
+        }
+        match fs::remove_file(self.file(id)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+            _ => {}
+        }
+        self.custom
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(id);
+        Ok(())
     }
 
     /// Deletes an installed recipe, a library one or one an earlier version imported from text; its saved switches are left behind and are harmless.

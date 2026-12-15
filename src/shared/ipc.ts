@@ -477,6 +477,52 @@ export const colorPick = {
   cancel: () => command("color_pick_cancel"),
 };
 
+/** Why the element chosen cannot become a rule. */
+export type PickUnusable = "noStableSelector" | "invalid" | "tooBroad" | "notOnPage";
+
+/** What the picking layer holds. `selector` is the one Rust vetted; `matches` is counted by Rust on the page. */
+export type PickReading =
+  | { status: "idle" }
+  | { status: "cancelled" }
+  | { status: "waiting" }
+  | {
+      status: "selected";
+      selector: string;
+      tag: string;
+      excerpt: string;
+      matches: number;
+      broad: boolean;
+      canWiden: boolean;
+      canNarrow: boolean;
+    }
+  | {
+      status: "unusable";
+      reason: PickUnusable;
+      tag: string;
+      excerpt: string;
+      canWiden: boolean;
+      canNarrow: boolean;
+    };
+
+/** The rule the picker saved: the user's recipe, its switch and the switch's name. */
+export interface PickAdded {
+  recipeId: string;
+  optionId: string;
+  label: string;
+}
+
+/** The element picker: tap an element on the page in front, review the rule, add or undo it. */
+export const elementPicker = {
+  start: () => invoke<PickReading>("picker_start"),
+  read: () => invoke<PickReading>("picker_read"),
+  widen: () => invoke<PickReading>("picker_widen"),
+  narrow: () => invoke<PickReading>("picker_narrow"),
+  preview: (enabled: boolean) => command("picker_preview", { enabled }),
+  accept: (selector: string) => invoke<PickAdded>("picker_accept", { selector }),
+  undo: () => command("picker_undo"),
+  cancel: () => command("picker_cancel"),
+};
+
 /** Where a search of the page in front stands. `index` counts from 1 and is 0 with no match. */
 export interface FindResult {
   count: number;
