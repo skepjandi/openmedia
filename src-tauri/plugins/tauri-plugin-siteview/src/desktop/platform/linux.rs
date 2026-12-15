@@ -67,9 +67,11 @@ pub fn go_forward<R: Runtime>(webview: &Webview<R>) -> Result<()> {
     with_view(webview, |view| view.go_forward())
 }
 
+type Shape = Option<Vec<(Rect, f64)>>;
+
 /// What the shell is shaped to (`None`: nothing, it shows whole), kept for a shell whose window
 /// does not exist yet, or is made again.
-static SHELL_SHAPE: Mutex<Option<Option<Vec<(Rect, f64)>>>> = Mutex::new(None);
+static SHELL_SHAPE: Mutex<Option<Shape>> = Mutex::new(None);
 
 static DRAG_REGION: Mutex<Option<Rect>> = Mutex::new(None);
 
