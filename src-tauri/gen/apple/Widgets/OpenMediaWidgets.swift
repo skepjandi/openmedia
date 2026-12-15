@@ -99,6 +99,13 @@ private struct Palette {
         good: Color(hex: 0x047857), bad: Color(hex: 0xB91C1C), warn: Color(hex: 0xB45309), accent: Color(hex: 0x0A7FC2)
     )
 
+    func with(accent: Color) -> Palette {
+        Palette(
+            background: background, glow: accent, tile: tile, hairline: hairline, primary: primary,
+            secondary: secondary, good: good, bad: bad, warn: warn, accent: accent
+        )
+    }
+
     func tone(_ tone: String) -> Color {
         switch tone {
         case "good": good
@@ -118,12 +125,37 @@ private extension Color {
     }
 }
 
+/// The named widget accents (`shared/widget-theme.json`). `auto` is the app's own blue.
+private enum WidgetAccents {
+    static func color(_ name: String?, dark: Bool) -> Color? {
+        let hex: (dark: UInt32, light: UInt32)
+        switch name {
+        case "blue": hex = (0x06AFF8, 0x0A7FC2)
+        case "green": hex = (0x4ADE80, 0x047857)
+        case "orange": hex = (0xFB923C, 0xB45309)
+        case "purple": hex = (0xA78BFA, 0x6D28D9)
+        case "pink": hex = (0xF472B6, 0xBE185D)
+        case "teal": hex = (0x2DD4BF, 0x0F766E)
+        default: return nil
+        }
+        return Color(hex: dark ? hex.dark : hex.light)
+    }
+}
+
 private struct WidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let widget: OpenMediaWidgetCore.Widget?
 
-    private var palette: Palette { scheme == .dark ? .dark : .light }
+    private var palette: Palette {
+        let base: Palette = scheme == .dark ? .dark : .light
+        guard let accent = WidgetAccents.color(widget?.theme?.accent, dark: scheme == .dark) else { return base }
+        return base.with(accent: accent)
+    }
+    private var compact: Bool { widget?.theme?.density == "compact" }
+    private var transparent: Bool { widget?.theme?.background == "transparent" }
+    private var valueScale: CGFloat { compact ? 0.8 : 1 }
     private var small: Bool { family == .systemSmall }
 
     var body: some View {
@@ -132,7 +164,11 @@ private struct WidgetView: View {
                 accessoryContent
             } else {
                 systemContent
-                    .containerBackground(for: .widget) { background }
+                    .containerBackground(for: .widget) {
+                        // Behind a transparent widget: enough scrim to keep text readable on a
+                        // busy wallpaper. In the tinted and clear looks the system draws its own.
+                        if transparent { palette.background.opacity(0.2) } else { background }
+                    }
             }
         }
         .widgetURL(widget?.openTarget.flatMap(URL.init(string:)) ?? URL(string: "openmedia://collectors"))
@@ -173,6 +209,7 @@ private struct WidgetView: View {
             Circle()
                 .fill(widget.status == "error" ? palette.bad : widget.status == "stale" ? palette.warn : palette.accent)
                 .frame(width: 6, height: 6)
+                .widgetAccentable()
             Text(widget.name)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(palette.secondary)
@@ -298,13 +335,15 @@ private struct WidgetView: View {
             Spacer(minLength: 0)
             Text(headline.label).font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
             Text(value(headline.value, headline.unit))
-                .font(.system(size: small ? 28 : family == .systemMedium ? 40 : 56, weight: .bold, design: .rounded))
+                .font(.system(size: (small ? 28 : family == .systemMedium ? 40 : 56) * valueScale, weight: .bold, design: .rounded))
+                .widgetAccentable()
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(tone.map { palette.tone($0) } ?? palette.primary)
             if let gauge {
                 GaugeView(fraction: min(1, max(0, gauge.fraction)), ring: gauge.style == "ring", color: palette.accent)
+                    .widgetAccentable()
                     .frame(height: small ? 24 : family == .systemMedium ? 36 : 64)
                     .padding(.top, 6)
                     .accessibilityLabel("\(Int((min(1, max(0, gauge.fraction)) * 100).rounded())) percent of the target")
@@ -320,6 +359,7 @@ private struct WidgetView: View {
             }
             if spark.count > 1 {
                 Sparkline(values: spark, color: palette.accent)
+                    .widgetAccentable()
                     .frame(height: small ? 32 : family == .systemMedium ? 52 : 96)
                     .padding(.top, 6)
                     .accessibilityLabel("Recent collector values")

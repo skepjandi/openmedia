@@ -1,0 +1,6 @@
+<resources>
+    <!-- Android 12+: the accent follows the wallpaper (Material You). -->
+    <color name="widget_accent">@android:color/system_accent1_600</color>
+    <color name="widget_accent_tint">#29000000</color>
+    <color name="widget_glow">#24000000</color>
+</resources>

@@ -3,6 +3,7 @@ import { selectLocale, useApp } from "../../../app/store";
 import { useT } from "../../../i18n/useT";
 import { deltaArrow, relativeTimeLabel, sparklinePath } from "../logic";
 import type { WidgetEntry } from "../types";
+import { accentColor } from "../widgetTheme";
 
 type Size = "small" | "medium" | "large";
 type Delta = NonNullable<WidgetEntry["headline"]>["delta"];
@@ -122,11 +123,15 @@ function Frame({
   widget: WidgetEntry;
   children: ReactNode;
 }) {
+  const transparent = widget.theme?.background === "transparent";
   const style: CSSProperties = {
     color: palette.primary,
     borderColor: tint(palette.hair, 0.14),
-    backgroundColor: palette.background,
-    backgroundImage: `radial-gradient(120% 90% at 0% 0%, ${tint(palette.glow, 0.14)}, transparent 60%)`,
+    // Behind a transparent widget: just enough scrim to keep the text readable.
+    backgroundColor: transparent ? tint(palette.background, 0.2) : palette.background,
+    backgroundImage: transparent
+      ? undefined
+      : `radial-gradient(120% 90% at 0% 0%, ${tint(palette.glow, 0.14)}, transparent 60%)`,
   };
   return (
     <div
@@ -289,6 +294,7 @@ function Headline({
   const t = useT();
   const headline = widget.headline;
   const values = widget.template === "spark" ? (widget.spark ?? []) : [];
+  const compact = widget.theme?.density === "compact";
   if (!headline) return null;
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-end gap-1">
@@ -297,7 +303,17 @@ function Headline({
       </p>
       <strong
         className={`block truncate font-bold leading-none tracking-tight tabular-nums ${
-          size === "small" ? "text-[28px]" : size === "medium" ? "text-[40px]" : "text-[56px]"
+          compact
+            ? size === "small"
+              ? "text-[22px]"
+              : size === "medium"
+                ? "text-[32px]"
+                : "text-[44px]"
+            : size === "small"
+              ? "text-[28px]"
+              : size === "medium"
+                ? "text-[40px]"
+                : "text-[56px]"
         }`}
         style={widget.tone ? { color: palette[widget.tone] } : undefined}
       >
@@ -416,7 +432,10 @@ function Rows({ widget, size, palette }: { widget: WidgetEntry; size: Size; pale
 
 export function WidgetPreview({ widget, size = "medium" }: { widget: WidgetEntry; size?: Size }) {
   const t = useT();
-  const palette = document.documentElement.dataset.theme === "light" ? light : dark;
+  const mode = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  const base = mode === "light" ? light : dark;
+  const accent = widget.theme ? accentColor(widget.theme.accent, mode) : null;
+  const palette = accent ? { ...base, accent, glow: accent } : base;
   const hasData =
     widget.status === "ok" || widget.status === "stale"
       ? widget.template === "metrics" || widget.template === "counter"

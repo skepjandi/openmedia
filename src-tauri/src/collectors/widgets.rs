@@ -10,7 +10,7 @@ use super::dashboard::{self, Ctx, ItemView};
 use super::fmt::{self, Tone};
 use super::query::{self, Sql};
 use super::schema::{
-    Collector, Display, FieldDef, GaugeStyle, LevelTone, Range, Widget, WidgetTemplate,
+    Collector, Display, FieldDef, GaugeStyle, LevelTone, Range, Widget, WidgetTemplate, WidgetTheme,
 };
 use super::store::{State, Store};
 use super::value::Value;
@@ -133,6 +133,10 @@ pub struct WidgetEntry {
     /// `status`: the colour of the headline value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tone: Option<Tone>,
+    /// The resolved look of a collector widget: every field filled, so a renderer never has to
+    /// know the defaults. Absent for local widgets and in snapshots from before themes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme: Option<WidgetTheme>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -312,6 +316,7 @@ fn local_widget_entry(
         rows,
         gauge: None,
         tone: None,
+        theme: None,
         target,
         show_days,
         show_time,
@@ -367,6 +372,7 @@ fn entry_for(
         rows: None,
         gauge: None,
         tone: None,
+        theme: Some(widget.theme.unwrap_or_default()),
         target: None,
         show_days: None,
         show_time: None,

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(widgets): themes, tinted and clear looks, Material You
+
+**Area:** `feat(widgets)`
+
+**Change:** Widgets follow the home screen: Android 12+ uses the wallpaper accent and the system corner radius; iOS marks the headline, dot and gauge accentable so the tinted and clear looks tint them. A widget can ask for a closed `theme` (named accent, compact density, transparent background), resolved in the snapshot and drawn by the SwiftUI, Android and in-app preview renderers from one palette. A test checks every accent's contrast against both surfaces and that the renderers share the palette. Not verified on a device: tinted/clear rendering, launcher differences. (#626)
+
 ### feat(collectors): iOS background refresh with BGAppRefreshTask (best effort)
 
 **Area:** `feat(collectors)`

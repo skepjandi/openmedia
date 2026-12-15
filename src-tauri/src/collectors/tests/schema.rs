@@ -248,6 +248,32 @@ fn widgets_are_checked_against_their_template() {
 }
 
 #[test]
+fn a_widget_theme_is_a_closed_choice_not_a_style_sheet() {
+    let ok = |theme: Json| {
+        Collector::parse(&json_with(|c| {
+            c["widgets"] = json!([{"id": "w", "name": "W", "template": "stat", "metric": "items", "theme": theme}]);
+        }))
+    };
+    assert!(ok(json!({})).is_ok(), "every part has a default");
+    assert!(
+        ok(json!({"accent": "teal", "density": "compact", "background": "transparent"})).is_ok()
+    );
+    assert!(ok(json!({"accent": "auto"})).is_ok());
+    assert!(
+        ok(json!({"accent": "#ff00ff"})).is_err(),
+        "no free-form colours"
+    );
+    assert!(
+        ok(json!({"accent": "magenta"})).is_err(),
+        "an unknown accent"
+    );
+    assert!(ok(json!({"density": "huge"})).is_err());
+    assert!(ok(json!({"background": "image"})).is_err());
+    assert!(ok(json!({"font": "serif"})).is_err(), "no fonts or layout");
+    assert!(ok(json!({"cornerRadius": 4})).is_err());
+}
+
+#[test]
 fn progress_and_status_widgets_are_checked_against_their_template() {
     let ok = |widget: Json| Collector::parse(&json_with(|c| c["widgets"] = json!([widget])));
     let progress = |extra: Json| {
