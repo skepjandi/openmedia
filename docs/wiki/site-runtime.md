@@ -1,6 +1,6 @@
 # Site Runtime (the injected engine)
 
-> **Status: Partially implemented.** Recipe targets are compiled by Rust; CSS-only rules are emitted as a stylesheet and bounded semantic predicates use `src-tauri/src/target_runtime.js`. A single general-purpose engine bundle and the remaining design described below are not implemented.
+> **Status: Implemented.** Rust compiles the bundled recipes into a self-contained document-start script. CSS-only rules are emitted as a stylesheet; bounded semantic targets use `src-tauri/src/target_runtime.js`.
 
 The engine is one self-contained script injected into every frame of every site view at document start. It has no dependencies on the page and must never assume the page's globals are intact (sites monkey-patch `fetch`, `Array.prototype`, etc.).
 
@@ -92,15 +92,17 @@ The feed pages are the ones the feed player knows. A page it does not know is ad
 
 `src-tauri/src/crowd_data.js` is a function expression embedded in the document-start script only when a rule that currently applies is a `sponsorBlock` or `dislikeCount` rule; the page script calls it with the rules, and when none applies it calls `window[Symbol.for('openmedia.crowd')].set([])` so a live page is cleaned after a switch. Top frame only. A 500 ms timer compares the page's address with each rule's `videoId`; when the id changes it loads data for the new video and, for `dislikeCount`, removes the old count. `sponsorBlock` listens for `timeupdate` on the document (capture) and sets `currentTime` of the video that fired it, once per segment. `dislikeCount` keeps one `span[data-openmedia-dislikes]` inside the target, putting it back when the site re-renders. What it sends is listed in [Security](./security.md#crowd-rules). Tested in `src/shared/crowdData.test.ts` (fake `fetch` and video, no network) and `recipes/crowd.rs`, `recipes/compile.rs`.
 
+## Scroll-stop rules
+
+An opted-in, local `scrollStop` rule wraps the page's `IntersectionObserver` callbacks and holds only entries for its configured sentinel inside its configured feed container once the item count reaches the limit. It is not installed when `IntersectionObserver` is unavailable. The in-page panel shows the configured limit, lets the reader change it up to 5,000, and offers **Show more** or **Turn off**. It does not intercept scrolling or requests, and a load already in progress may exceed the cap. Replacing the rule releases held callbacks and removes the panel; when no rules remain, the runtime restores the observer and history hooks if they are still its own. Shared and imported recipes cannot carry this rule.
+
 ## Snapshot
 
 `__om.snapshot(opts)` returns a pruned tree used by the [AI Assistant](./ai-assistant.md).
 
-- Skips `script`, `style`, `noscript`, `svg` internals, hidden elements (unless requested), and off-screen virtualized rows beyond a cap.
-- Keeps per node: tag, `role`, `aria-label`, `id`, `href` **path only (no query/fragment)**, `data-testid`-style stable attributes, and class tokens that look human-authored (hashed-looking tokens dropped).
-- Text: only short UI-label text (≤ 40 chars) on interactive/landmark nodes; everything else replaced by a length bucket. Form values, `contenteditable`, `textarea`, `input`, and `[type=password]` content are never read.
-- Budgets: depth ≤ 12, nodes ≤ ~1500, serialized size cap tuned to the model's context. Subtrees are collapsed with `…(n children)` when the budget is exhausted, largest-first.
-- The engine does the first redaction pass. Core does a second pass (see AI Assistant) so a compromised or buggy page cannot widen what is sent.
+- The page script skips script/style/template metadata, hidden elements and password inputs; it never reads form values or `contenteditable` text. It keeps tags, valid roles and labels, stable IDs and `data-*` attributes, same-site path or other-host links, selected human-authored classes, and short text (≤ 40 characters) on links, buttons, headings, summaries, labels and role-bearing elements. Generated identifiers and sensitive-looking attribute names/values are omitted or blanked.
+- Page-side bounds are 600 nodes, depth 14, 4,000 visits, an estimated 120,000 serialized characters and tag chains of 8. Core independently rejects input over 400 KiB and caps parsed data at 700 nodes, depth 16 and tag chains of 10. Nodes that do not fit are elided in traversal order and the snapshot is marked truncated.
+- The page script is a best-effort first filter. Core parses the bounded result and applies the second redaction pass before prompt construction. An optional compact semantic representation shortens JSON keys and omits empty fields without changing the redacted content, preview or consent flow; it is off by default and the existing representation remains selectable.
 
 ## Reader mode
 

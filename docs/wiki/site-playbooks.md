@@ -1,6 +1,6 @@
 # Site Playbooks
 
-> **Status: Implemented for 13 sites.** The first five are Instagram, Facebook, X, Reddit and YouTube; Threads, Telegram, Discord, LinkedIn, WhatsApp, Snapchat, TikTok and Twitch were added later from logged-out research only. WeChat and QQ have no recipe: their logged-out pages offer nothing to hide. The recipes are `recipes/official/<site>.json` (published to the marketplace as `market.official.<site>`, not embedded in the app); their DOM fixtures are in `recipes/fixtures/`. This page is the knowledge behind them, written so that a weaker model (the in-app assistant, see [AI Assistant](./ai-assistant.md)) can write correct selectors for these sites and for new ones. When a selector here stops matching, fix the recipe and this page together.
+> **Status: Implemented for 13 site playbooks.** The first five cover Instagram, Facebook, X, Reddit and YouTube; Threads, Telegram, Discord, LinkedIn, WhatsApp, Snapchat, TikTok and Twitch were added later from logged-out research. WeChat and QQ have no recipe because their logged-out pages offer nothing to hide. The app currently bundles 20 official recipe files under `recipes/official/`; this page documents 13 detailed site sections, with fixtures under `recipes/fixtures/`. The playbook is compiled into the assistant prompt, which includes the general selector rules and only the section matching the requested site. When a selector here stops matching, fix the recipe and this page together.
 
 Researched 2026-11-07 with an iPhone user agent at 390×844 in headless Chromium (not WebKit, so iOS rendering of these selectors is untested), logged out, plus community filter lists. **Nobody on this team could log in during research, so every logged-in selector below is `SOURCE` or `INFERRED`, not `LIVE`.** On-device checks on a real, logged-in account remain the user's.
 
@@ -82,11 +82,6 @@ Re-checked 2026-11-13 (headless Chrome, iPhone UA 390x844, logged out: `/nasa/`,
 
 **Pitfalls.** Logged-out bottom bar links are `/u/direct/` and `/u/profile/`, not `/direct/inbox/`; the logged-out 404 page (`/p/<bad>/`) shows `nav` with only Log in and Open app, `footer` and `main`. `a[href*="applink.instagram.com"] img` also matches the avatar-sized tile link (13 in all, 12 tiles): scope grids with `hr ~ div`. `header section` is the profile header only; the site's top `header` has no `section`. The avatar sits inside an `a > object > a > img` chain with a sibling `canvas` story ring.
 
-Re-checked 2026-11-13 (headless Chrome, iPhone UA 390x844, logged out: `/nasa/`, a `/p/` page). Choice options (Show / Blur / Hide) are marked `choice`: the first state is the untouched one and no rule lists it.
-
-**CSS cannot:** (added) tell a photo post from a video post except through `Video player`; hide the like count by text; match avatars inside comments (no stable attribute).
-
-**Pitfalls.** Logged-out bottom bar links are `/u/direct/` and `/u/profile/`, not `/direct/inbox/`; the logged-out 404 page (`/p/<bad>/`) shows `nav` with only Log in and Open app, `footer` and `main`. `a[href*="applink.instagram.com"] img` also matches the avatar-sized tile link (13 in all, 12 tiles): scope grids with `hr ~ div`. `header section` is the profile header only; the site's top `header` has no `section`. The avatar sits inside an `a > object > a > img` chain with a sibling `canvas` story ring.
 
 ## Facebook (`facebook.default`)
 
@@ -119,11 +114,6 @@ Re-checked 2026-11-13: `m.facebook.com/watch/`, iPhone UA 390x844, headless Chro
 
 **Pitfalls.** Bloks exposes language-independent hooks that the old playbook missed: `data-log-comp-type` (`navbar:logo`, `navbar:login`, `navbar:open_app`, `seed_post:ufi_*`, `feed_post:ufi_*`), `data-type` (`video`, `image`, `container`, `vscroller`, `text`), `data-video-id`, `data-testid="story-photo-N"` (on the video cards). Everything else wraps in `data-mcomponent="MContainer"`; do not select by it. `/watch/` cards are children of one `data-type="vscroller"` (68 children); there is no per-post wrapper attribute. Avatar labels are capitalised ("Profile Picture") in the card but lower-case in some server dumps; list both.
 
-Re-checked 2026-11-13: `m.facebook.com/watch/`, iPhone UA 390x844, headless Chrome, logged out. Choice options (Show / Blur / Hide): the first state is the untouched one.
-
-**CSS cannot:** (added) match Reels, Stories or Sponsored by visible text; find the Bloks feed unit boundary logged out; blur only photos in a post (`img[data-type="image"]` also covers 16 px reaction icons, thumbnails and avatars: 46 on `/watch/`).
-
-**Pitfalls.** Bloks exposes language-independent hooks that the old playbook missed: `data-log-comp-type` (`navbar:logo`, `navbar:login`, `navbar:open_app`, `seed_post:ufi_*`, `feed_post:ufi_*`), `data-type` (`video`, `image`, `container`, `vscroller`, `text`), `data-video-id`, `data-testid="story-photo-N"` (on the video cards). Everything else wraps in `data-mcomponent="MContainer"`; do not select by it. `/watch/` cards are children of one `data-type="vscroller"` (68 children); there is no per-post wrapper attribute. Avatar labels are capitalised ("Profile Picture") in the card but lower-case in some server dumps; list both.
 
 ## X / Twitter (`twitter.default`)
 
@@ -158,14 +148,6 @@ Rebuilt front end re-checked logged out on 2026-11-13 on `/elonmusk` with an iPh
 - `[data-slot="xds-context-menu-trigger"]` is also on other menus: keep the `article` prefix (4 inside articles on the profile, more outside).
 - Embedded quote posts contain their own `article` and `data-post-avatar`, so avatar and media rules also affect them, which is intended.
 
-Rebuilt front end re-checked logged out on 2026-11-13 on `/elonmusk` with an iPhone UA and a 1440 px desktop UA: both got the rebuilt app (0 `data-testid`, 0 `[data-testid]` anywhere), same DOM. New hooks seen: `data-post-avatar`, `data-engagement-action` (`reply`, `retweet`, `like`, `generic` = views, `bookmark`, `share`), `data-slot="embedded-tweet-frame"` (quote box), `data-slot="xds-context-menu-trigger"` (media holder), `data-press-control`, `nav[aria-label="Footer"]` (desktop only).
-
-**CSS cannot (add):** hide the desktop "Log in or sign up for X" card and the "See the full profile" bar; they are `aside` elements and the only visible log-in/sign-up controls on desktop (the header `mobile-top-bar-log-in` link measures 0x0 there), so hiding them would remove the way in. Hide only "Posts"/"Replies" profile tabs (their hrefs are `launch_app_store` links, a rule would hit all 50).
-
-**Pitfalls (add).**
-- Phone profile links are absolute `https://m.x.com/...?launch_app_store=true...` URLs; desktop ones are relative. Rules on `href` need both `$=` and `*="...?"` forms.
-- `[data-slot="xds-context-menu-trigger"]` is also on other menus: keep the `article` prefix (4 inside articles on the profile, more outside).
-- Embedded quote posts contain their own `article` and `data-post-avatar`, so avatar and media rules also affect them, which is intended.
 
 ## YouTube (`youtube.default`)
 
@@ -255,14 +237,6 @@ Rebuilt front end re-checked logged out on 2026-11-13 on `/elonmusk` with an iPh
 - Comment nesting is the `depth` attribute (0, 1, 2...); `shreddit-comment` elements nest inside their parent's `children` slot, so one rule on `depth="1"` covers every deeper reply.
 - A post URL needs the full slug to resolve; `/comments/<id>/` alone returned "not found" for a logged-out phone UA.
 
-**CSS cannot (add):** hide or blur vote scores and comment counts on feed posts (they are `faceplate-number` inside the `shreddit-post` shadow root, together with the vote buttons); hide the post "..." menu without also touching the action row (`shreddit-post-overflow-menu` is light DOM but removing it is not requested). A desktop UA in headless Chrome got a JS challenge page (`?js_challenge=1`), so only the mobile shreddit DOM was re-checked on 2026-11-13.
-
-**Pitfalls (add).**
-- `[slot="post-media-container"]` also exists inside `shreddit-ad-post` (4 on `/`); prefixing `shreddit-post` or `article shreddit-post` avoids touching ads (hidden separately by `ads`).
-- Post pages put `shreddit-post` outside any `article`: always prefix feed-only rules with `article`.
-- `[slot="text-body"]` on a post page is the post body: never match it without the `article` prefix.
-- Comment nesting is the `depth` attribute (0, 1, 2...); `shreddit-comment` elements nest inside their parent's `children` slot, so one rule on `depth="1"` covers every deeper reply.
-- A post URL needs the full slug to resolve; `/comments/<id>/` alone returned "not found" for a logged-out phone UA.
 
 ## Bottom margin
 
@@ -422,13 +396,6 @@ Matches `https://*.telegram.org/*` and `https://t.me/*`. Lands on the `t.me/<nam
 - `[data-pressable-container]` is the post card; images are lazy, so counts grow while scrolling.
 - Fixture `post-details.html` is a hand-condensed copy of the observed structure (picture/carousel wrappers reduced).
 
-**CSS cannot (add):** collapse the media box of a post without hiding a hashed-class carousel ancestor (measured: the post height only dropped when the 10th ancestor of the `img` was hidden, `div` with `overflow: auto`, no stable attribute); match `@` handles (`@` is rejected in selectors, so `a[href^="/@"]` cannot be used: use structure and `draggable` instead); match localized `alt`/`aria-label` text outside English; tell replies from the post continuation (`threads_post_page_{n}` holds both); hide follower counts in the profile header (plain text spans, no hook).
-
-**Pitfalls (add).**
-- Avatars and post images are both `img` in a `[data-pressable-container]`. The stable separator is `draggable="false"` (+ `aria-hidden="true"`) on media and no `draggable` on avatars; the `alt` is "<user>'s profile picture" and localized.
-- The action-row buttons are `div[role="button"]`, never `button`. Only the four count buttons have `svg + span[dir="auto"]`.
-- `[data-pressable-container]` is the post card; images are lazy, so counts grow while scrolling.
-- Fixture `post-details.html` is a hand-condensed copy of the observed structure (picture/carousel wrappers reduced).
 
 ## TikTok (`tiktok.default`)
 

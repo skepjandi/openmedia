@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### docs(wiki): reconcile runtime, recipes, UI and playbooks
+
+**Area:** `docs(wiki)`
+
+**Change:** Align implementation claims and the rule inventory across the wiki; remove repeated site-playbook blocks. (#574)
+
+**PR:** [#643](https://github.com/skepjandi/openmedia/pull/643)
+
 ### docs(ai): assess native on-device provider
 
 **Area:** `docs(ai)`
