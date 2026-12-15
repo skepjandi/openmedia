@@ -8,6 +8,7 @@
 
 pub mod alerts;
 pub mod ask;
+pub mod background;
 pub mod block;
 pub mod bundled;
 pub mod commands;
@@ -107,6 +108,15 @@ impl<T: Runtime> sinks::Transport for T {
     async fn test(&self, sink: &SinkConfig, secret: &str) -> Result<()> {
         self.sink_test(sink, secret).await
     }
+}
+
+/// What a background pass did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct BackgroundRun {
+    /// Collectors that ran (successfully or not).
+    pub ran: Vec<String>,
+    /// Due collectors that need the app open (they read rendered pages).
+    pub skipped: Vec<String>,
 }
 
 /// Where a collector came from.
@@ -684,6 +694,20 @@ impl Collectors {
         pro: bool,
         replace_after: Option<Duration>,
     ) -> Result<RunReport> {
+        self.run_limited(runtime, id, pro, replace_after, engine::Limits::full())
+            .await
+    }
+
+    /// Runs one collector under `limits`. A crawl that hits the wall-clock cap keeps what it read
+    /// and is stored as `Partial`.
+    pub(crate) async fn run_limited<R: Runtime>(
+        &self,
+        runtime: &R,
+        id: &str,
+        pro: bool,
+        replace_after: Option<Duration>,
+        limits: engine::Limits,
+    ) -> Result<RunReport> {
         let entry = self.require_available(id, pro)?;
         let guard = self.begin(id, replace_after).await?;
         let control = Arc::clone(&guard.control);
@@ -692,7 +716,6 @@ impl Collectors {
         let state = store.state(id)?;
         let interval = effective_interval(collector, &state);
         let started = runtime.now();
-        let limits = engine::Limits::full();
         let report = |progress: engine::Progress| runtime.progress(id, progress);
         let crawl = tokio::select! {
             result = engine::crawl(collector, runtime, limits, &control, &report) => result,
@@ -771,6 +794,42 @@ impl Collectors {
             ran.push(id);
         }
         Ok(ran)
+    }
+
+    /// Runs the due collectors that can be read without the app's hidden page view, one after
+    /// another, within `budget`. A collector with a rendered step is left for the next foreground
+    /// run and is neither run nor counted as failing. The run that is going when the budget ends
+    /// keeps what it read and is stored as `Partial`; collectors not reached stay due. Sinks are
+    /// not touched, so their credentials are never read here.
+    pub async fn run_due_background<R: Runtime>(
+        &self,
+        runtime: &R,
+        pro: bool,
+        budget: Duration,
+    ) -> Result<BackgroundRun> {
+        let _tick = self.ticking.lock().await;
+        let deadline = tokio::time::Instant::now() + budget;
+        let mut outcome = BackgroundRun::default();
+        for id in self.store().due(runtime.now())? {
+            let Some(entry) = self.entry(&id)?.filter(|entry| entry.available(pro)) else {
+                continue;
+            };
+            if entry.collector.has_render() {
+                outcome.skipped.push(id);
+                continue;
+            }
+            let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
+            if remaining.is_zero() {
+                break;
+            }
+            let limits = engine::Limits {
+                max_run: remaining.min(engine::Limits::full().max_run),
+                ..engine::Limits::full()
+            };
+            let _ = self.run_limited(runtime, &id, pro, None, limits).await;
+            outcome.ran.push(id);
+        }
+        Ok(outcome)
     }
 
     /// Delivers queued rows to every sink that is due; one that fails backs off.

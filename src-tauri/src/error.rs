@@ -92,6 +92,10 @@ pub enum Error {
     Recipe(String),
     #[error("{0}")]
     Collector(String),
+    /// A background run has no hidden page view, so a collector that reads rendered pages waits
+    /// for the app to be open. Not a failure of the collector.
+    #[error("this collector reads rendered pages, so it refreshes only while the app is open")]
+    ForegroundOnly,
     /// A site that did not answer at all: no connection, no reply in time.
     #[error("{0}")]
     Unreachable(&'static str),

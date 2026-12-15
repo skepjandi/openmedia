@@ -1,7 +1,7 @@
 //! The widget snapshot: everything a phone home-screen widget shows, precomputed here and formatted
 //! as text, so the Android and iOS widgets only lay it out. Schema: `docs/wiki/collectors.md`.
 
-use percent_encoding::{utf8_percent_encode, NON_ALPHANUMERIC};
+use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
@@ -294,7 +294,10 @@ fn local_widget_entry(
         target,
         show_days,
         show_time,
-        open_target: Some(format!("openmedia://widget/local/{}", route_id(widget.id()))),
+        open_target: Some(format!(
+            "openmedia://widget/local/{}",
+            route_id(widget.id())
+        )),
     }
 }
 

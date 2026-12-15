@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### refactor(collectors): a runner that needs no window
+
+**Area:** `refactor(collectors)`
+
+**Change:** `background::run_due` runs the due collectors of the active profile through a `BackgroundRuntime` within a time budget and returns the widget snapshot, so the Android and iOS background tasks can refresh data with the app closed. Rendered collectors are skipped without counting as failures; sinks and their credentials are not touched; the last known plan is kept in the app data folder. The native schedulers are issues #624 and #625. (#623)
+
 ### docs(wiki): reconcile runtime, recipes, UI and playbooks
 
 **Area:** `docs(wiki)`
