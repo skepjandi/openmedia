@@ -786,6 +786,7 @@ private enum WidgetStateStore {
       widgets = widgets.filter { active.contains($0.key) }
       if let action {
         guard !action.widgetId.isEmpty, action.widgetId.utf8.count <= 160 else { return }
+        var widget = widgets[action.widgetId] ?? ["counters": [String: Int](), "checked": [String]()]
         var counters = widget["counters"] as? [String: Int] ?? [:]
         var checked = Set(widget["checked"] as? [String] ?? [])
         if let periodKey = action.periodKey, widget["periodKey"] as? String != periodKey {

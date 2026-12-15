@@ -560,7 +560,7 @@ fn widgets_are_precomputed_and_formatted_for_the_phone() {
     let collector = widget_collector();
     // Re-key the seeded data under the widget collector (same id, same fields).
     let snapshot = snapshot_of(&store, &collector, now);
-    assert_eq!(snapshot.schema, 2);
+    assert_eq!(snapshot.schema, 3);
     assert_eq!(snapshot.widgets.len(), 4);
     let by_id = |id: &str| {
         snapshot
