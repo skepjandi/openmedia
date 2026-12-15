@@ -693,6 +693,35 @@ pub enum WidgetTemplate {
     Metrics,
     List,
     Watchlist,
+    /// One metric against a fixed target, as a bar or a ring.
+    Progress,
+    /// One word for where a metric stands, from ordered thresholds.
+    Status,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum GaugeStyle {
+    Bar,
+    Ring,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum LevelTone {
+    Good,
+    Bad,
+    Neutral,
+}
+
+/// A threshold of a `status` widget: from `at` upwards (until the next level) the widget says
+/// `label`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct StatusLevel {
+    pub at: f64,
+    pub label: String,
+    pub tone: LevelTone,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -766,6 +795,15 @@ pub struct Widget {
     pub field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u32>,
+    /// `progress`: the value that fills the gauge.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<f64>,
+    /// `progress`: a bar (the default) or a ring.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style: Option<GaugeStyle>,
+    /// `status`: one to four thresholds, ascending by `at`.
+    #[serde(default, skip_serializing_if = "is_empty")]
+    pub levels: Vec<StatusLevel>,
 }
 
 /// Metric ids every collector has, read from the run summary.
@@ -1635,7 +1673,56 @@ impl Collector {
                 Ok(())
             }
         };
+        if widget.template != WidgetTemplate::Progress {
+            stray(widget.target.is_some(), "target")?;
+            stray(widget.style.is_some(), "style")?;
+        }
+        if widget.template != WidgetTemplate::Status {
+            stray(!widget.levels.is_empty(), "levels")?;
+        }
         match widget.template {
+            WidgetTemplate::Progress => {
+                metric_ok(
+                    required(&widget.metric, path, "metric")?,
+                    &format!("{path}.metric"),
+                )?;
+                let target = required(&widget.target, path, "target")?;
+                if !target.is_finite() || *target <= 0.0 || *target > 1e12 {
+                    return Err(invalid(
+                        &format!("{path}.target"),
+                        "must be a number above 0",
+                    ));
+                }
+                stray(!widget.tiles.is_empty(), "tiles")?;
+                stray(widget.source.is_some(), "source")?;
+                stray(widget.field.is_some(), "field")?;
+                stray(widget.limit.is_some(), "limit")?;
+                stray(widget.range.is_some(), "range")?;
+            }
+            WidgetTemplate::Status => {
+                metric_ok(
+                    required(&widget.metric, path, "metric")?,
+                    &format!("{path}.metric"),
+                )?;
+                if !(1..=4).contains(&widget.levels.len()) {
+                    return Err(invalid(&format!("{path}.levels"), "list 1 to 4 levels"));
+                }
+                for (index, level) in widget.levels.iter().enumerate() {
+                    let at = format!("{path}.levels[{index}]");
+                    if !level.at.is_finite() || level.at.abs() > 1e12 {
+                        return Err(invalid(&format!("{at}.at"), "must be a number"));
+                    }
+                    if index > 0 && level.at <= widget.levels[index - 1].at {
+                        return Err(invalid(&format!("{at}.at"), "levels ascend by `at`"));
+                    }
+                    text(&level.label, &format!("{at}.label"), 1, 24)?;
+                }
+                stray(!widget.tiles.is_empty(), "tiles")?;
+                stray(widget.source.is_some(), "source")?;
+                stray(widget.field.is_some(), "field")?;
+                stray(widget.limit.is_some(), "limit")?;
+                stray(widget.range.is_some(), "range")?;
+            }
             WidgetTemplate::Stat | WidgetTemplate::Spark => {
                 metric_ok(
                     required(&widget.metric, path, "metric")?,

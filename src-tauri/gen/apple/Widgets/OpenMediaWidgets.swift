@@ -255,7 +255,9 @@ private struct WidgetView: View {
         case "countdown":
             countdown(widget)
         default:
-            if let headline = widget.headline { headlineView(headline, spark: widget.template == "spark" ? widget.spark ?? [] : []) }
+            if let headline = widget.headline {
+                headlineView(headline, spark: widget.template == "spark" ? widget.spark ?? [] : [], gauge: widget.gauge, tone: widget.tone)
+            }
         }
     }
 
@@ -286,7 +288,12 @@ private struct WidgetView: View {
         return formatter.date(from: value)
     }
 
-    private func headlineView(_ headline: OpenMediaWidgetCore.Widget.Headline, spark: [Double]) -> some View {
+    private func headlineView(
+        _ headline: OpenMediaWidgetCore.Widget.Headline,
+        spark: [Double],
+        gauge: OpenMediaWidgetCore.Widget.Gauge? = nil,
+        tone: String? = nil
+    ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Spacer(minLength: 0)
             Text(headline.label).font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
@@ -295,6 +302,13 @@ private struct WidgetView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                .foregroundStyle(tone.map { palette.tone($0) } ?? palette.primary)
+            if let gauge {
+                GaugeView(fraction: min(1, max(0, gauge.fraction)), ring: gauge.style == "ring", color: palette.accent)
+                    .frame(height: small ? 24 : family == .systemMedium ? 36 : 64)
+                    .padding(.top, 6)
+                    .accessibilityLabel("\(Int((min(1, max(0, gauge.fraction)) * 100).rounded())) percent of the target")
+            }
             if let delta = headline.delta {
                 HStack(spacing: 8) {
                     pill(delta)
@@ -463,6 +477,35 @@ private struct WidgetView: View {
     private func updatedDate(_ timestamp: Int64?) -> Date? {
         guard let timestamp else { return nil }
         return Date(timeIntervalSince1970: TimeInterval(timestamp))
+    }
+}
+
+private struct GaugeView: View {
+    let fraction: Double
+    let ring: Bool
+    let color: Color
+
+    var body: some View {
+        if ring {
+            ZStack {
+                Circle().stroke(color.opacity(0.2), lineWidth: 6)
+                Circle()
+                    .trim(from: 0, to: fraction)
+                    .stroke(color, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+        } else {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(color.opacity(0.2))
+                    Capsule().fill(color).frame(width: fraction > 0 ? max(proxy.size.height * 0.3, proxy.size.width * fraction) : 0)
+                }
+                .frame(height: min(proxy.size.height, 10))
+                .frame(maxHeight: .infinity, alignment: .center)
+            }
+        }
     }
 }
 

@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `feat(collectors)`
 
 **Change:** The same opt-in switch now covers iOS. The app registers a `BGAppRefreshTask` handler at launch, asks for the next refresh no sooner than the shortest eligible collector interval (never under 15 minutes), and when iOS grants a slice runs the due collectors that need no hidden page view for about 20 seconds in the live shell, rewrites the widget snapshot, reloads the widgets and always completes the task (also from the expiration handler). iOS decides whether and when this runs; the UI says so, and says when Background App Refresh is off for the app. Widget "updated" text now counts by itself between timeline reloads. Adds `UIBackgroundModes: fetch` and the permitted task identifier. No push service. Not verified on a device: real cadence, widget reload budget, Low Power Mode, force-quit apps. (#625)
+### feat(widgets): progress and status widget templates
+
+**Area:** `feat(widgets)`
+
+**Change:** Two more closed-grammar widget templates, precomputed in Rust like the others: `progress` (a metric against a target, as a bar or a ring) and `status` (one word from ordered thresholds on a metric, coloured by tone). They render on iOS, Android and the in-app preview; an older reader that does not know them still shows the headline. `bars` and `table` from the issue are not built: no bundled collector needs them, and the dashboard already has both as panels. (#627)
 
 ### feat(collectors): Android background refresh with WorkManager
 

@@ -1,3 +1,5 @@
+import type { WidgetTemplate } from "./types";
+
 export const INTERVAL_PRESETS = [15, 30, 60, 120, 180, 300, 360, 720, 1440, 2880, 10080] as const;
 export function formatInterval(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
@@ -56,13 +58,13 @@ export function groupEventsByDay<T extends { at: number }>(
 }
 
 export function widgetTemplateKey(
-  template: "stat" | "spark" | "metrics" | "list" | "watchlist",
-): `collectors.widget.template.${"stat" | "spark" | "metrics" | "list" | "watchlist"}` {
+  template: WidgetTemplate,
+): `collectors.widget.template.${WidgetTemplate}` {
   return `collectors.widget.template.${template}`;
 }
 export function widgetDescriptionKey(
-  template: "stat" | "spark" | "metrics" | "list" | "watchlist",
-): `collectors.widget.description.${"stat" | "spark" | "metrics" | "list" | "watchlist"}` {
+  template: WidgetTemplate,
+): `collectors.widget.description.${WidgetTemplate}` {
   return `collectors.widget.description.${template}`;
 }
 export function libraryOriginKey(

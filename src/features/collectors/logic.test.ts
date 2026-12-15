@@ -42,6 +42,8 @@ describe("collector display and paging logic", () => {
   });
   it("maps widget templates, descriptions, and non-healthy statuses to localized keys", () => {
     expect(widgetTemplateKey("watchlist")).toBe("collectors.widget.template.watchlist");
+    expect(widgetTemplateKey("progress")).toBe("collectors.widget.template.progress");
+    expect(widgetDescriptionKey("status")).toBe("collectors.widget.description.status");
     expect(widgetTemplateKey("stat")).toBe("collectors.widget.template.stat");
     expect(widgetDescriptionKey("watchlist")).toBe("collectors.widget.description.watchlist");
     expect(widgetDescriptionKey("stat")).toBe("collectors.widget.description.stat");

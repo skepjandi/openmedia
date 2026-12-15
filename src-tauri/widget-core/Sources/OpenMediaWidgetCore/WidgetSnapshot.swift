@@ -35,6 +35,12 @@ public struct Widget: Codable, Identifiable, Sendable {
         public let delta: Delta?
     }
 
+    /// `progress`: how full the gauge is (0 to 1) and whether it is drawn as a `bar` or a `ring`.
+    public struct Gauge: Codable, Sendable {
+        public let fraction: Double
+        public let style: String
+    }
+
     public struct Tile: Codable, Sendable {
         public let id: String?
         public let label: String
@@ -66,6 +72,9 @@ public struct Widget: Codable, Identifiable, Sendable {
     public let spark: [Double]?
     public let tiles: [Tile]?
     public let rows: [Row]?
+    public let gauge: Gauge?
+    /// `status`: the tone of the headline value.
+    public let tone: String?
     public let target: String?
     public let showDays: Bool?
     public let showTime: Bool?

@@ -97,6 +97,8 @@ At most 4 per collector. The user picks which of them a home-screen widget shows
 | `metrics` | `tiles`: 2 to 4 of `{ "metric", "label" }` | a small summary board |
 | `list` | `source`: `{ "ranking": { ... } }` or `{ "events": { ... } }`, `limit` ≤ 8 | the biggest drops, the newest posts, the latest changes |
 | `watchlist` | `field` (tracked number), `limit` ≤ 8 | items the user chose to watch, with current value |
+| `progress` | `metric`, `target` (number above 0), `style` `bar`/`ring` | a number with a goal: items collected against a quota, a level against a limit |
+| `status` | `metric`, `levels` 1 to 4 of `{ "at", "label", "tone" }` ascending by `at` | a number that really means a word: "In stock", "Price low", "Quiet" |
 
 Good sets: a price tracker offers `list` (biggest drops), `watchlist`, `metrics` and `spark`. A feed offers `list` (newest items) and `stat` (items today). An API board offers `metrics`, `spark` and `list`. Widgets show only metrics, rankings and events that the collector defines, so define the metric first. Widgets never carry sensitive fields.
 

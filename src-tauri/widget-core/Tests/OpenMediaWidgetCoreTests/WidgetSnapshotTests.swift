@@ -14,7 +14,7 @@ final class WidgetSnapshotTests: XCTestCase {
             .replacingOccurrences(of: "\"schema\": 2", with: "\"schema\": 3")
         let current = try JSONDecoder().decode(WidgetSnapshot.self, from: Data(currentJSON.utf8))
         XCTAssertEqual(current.schema, 3)
-        XCTAssertEqual(snapshot.widgets.count, 7)
+        XCTAssertEqual(snapshot.widgets.count, 9)
         XCTAssertEqual(snapshot.selection(nil)?.widgetId, "drops")
         XCTAssertNil(snapshot.selection(.init(collectorId: "missing", widgetId: "missing")))
         XCTAssertEqual(snapshot.selection(.init(collectorId: "market.official.nanotek-lk", widgetId: "avg"))?.status, "stale")

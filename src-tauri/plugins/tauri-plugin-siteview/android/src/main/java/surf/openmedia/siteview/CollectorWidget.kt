@@ -41,6 +41,10 @@ internal data class SnapshotWidget(
     val showDays: Boolean?,
     val showTime: Boolean?,
     val openTarget: String?,
+    /** `progress`: how full the gauge is (`fraction`, 0 to 1) and its `style` (`bar` or `ring`). */
+    val gauge: JSONObject? = null,
+    /** `status`: the tone of the headline value. */
+    val tone: String? = null,
 )
 
 internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List<SnapshotWidget>) {
@@ -75,6 +79,8 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
                         showDays = item.optBoolean("showDays").takeIf { item.has("showDays") && !item.isNull("showDays") },
                         showTime = item.optBoolean("showTime").takeIf { item.has("showTime") && !item.isNull("showTime") },
                         openTarget = item.optString("openTarget").takeIf { !it.isNullOrBlank() },
+                        gauge = item.optJSONObject("gauge"),
+                        tone = item.optString("tone").takeIf { !it.isNullOrBlank() },
                     )
                 }
             }
@@ -378,10 +384,15 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_headline_caption, if (size == LayoutSize.SMALL) View.GONE else View.VISIBLE)
                 views.setViewVisibility(R.id.widget_headline_delta_row, View.VISIBLE)
             } else views.setViewVisibility(R.id.widget_headline_delta_row, View.GONE)
-            if (widget.template == "spark" && widget.spark.size > 1) {
+            val gauge = widget.gauge
+            if (gauge != null) {
+                views.setImageViewBitmap(R.id.widget_chart, gaugeBitmap(context, gauge.optDouble("fraction", 0.0), gauge.optString("style") == "ring", size))
+                views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
+            } else if (widget.template == "spark" && widget.spark.size > 1) {
                 views.setImageViewBitmap(R.id.widget_chart, sparkline(context, widget.spark, size))
                 views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
             } else views.setViewVisibility(R.id.widget_chart, View.GONE)
+            widget.tone?.let { views.setTextColor(R.id.widget_headline_value, toneColor(context, JSONObject().put("tone", it))) }
             views.setViewVisibility(R.id.widget_headline, View.VISIBLE)
         }
 
@@ -514,6 +525,45 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             return bitmap
         }
 
+        /** A bar or a ring filled to `fraction` (0 to 1), in the same box the sparkline uses. */
+        private fun gaugeBitmap(context: Context, fraction: Double, ring: Boolean, size: LayoutSize): Bitmap {
+            val density = context.resources.displayMetrics.density
+            val bitmap = Bitmap.createBitmap(
+                (size.chartWidthDp * density).toInt().coerceAtLeast(2),
+                (size.chartHeightDp * density).toInt().coerceAtLeast(2),
+                Bitmap.Config.ARGB_8888,
+            )
+            val filled = GaugeGeometry.clamp(fraction)
+            val accent = context.getColor(R.color.widget_accent)
+            val track = (accent and 0x00FFFFFF) or 0x33000000
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            if (ring) {
+                val stroke = (bitmap.height * 0.16f).coerceAtLeast(3f * density)
+                val diameter = bitmap.height - stroke
+                val left = (bitmap.width - diameter) / 2f
+                val box = android.graphics.RectF(left, stroke / 2f, left + diameter, stroke / 2f + diameter)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = stroke
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.color = track
+                canvas.drawArc(box, 0f, 360f, false, paint)
+                paint.color = accent
+                if (filled > 0.0) canvas.drawArc(box, -90f, (filled * 360.0).toFloat(), false, paint)
+            } else {
+                val thickness = (bitmap.height * 0.28f).coerceIn(6f * density, 14f * density)
+                val top = (bitmap.height - thickness) / 2f
+                val radius = thickness / 2f
+                paint.style = Paint.Style.FILL
+                paint.color = track
+                canvas.drawRoundRect(0f, top, bitmap.width.toFloat(), top + thickness, radius, radius, paint)
+                paint.color = accent
+                val end = GaugeGeometry.fillWidth(bitmap.width.toFloat(), thickness, filled)
+                if (end > 0f) canvas.drawRoundRect(0f, top, end, top + thickness, radius, radius, paint)
+            }
+            return bitmap
+        }
+
         internal fun statusText(status: String): String = when (status) {
             "ok" -> ""
             "stale" -> "Stale"
@@ -531,5 +581,16 @@ private fun JSONArray?.numberValues(): List<Double> = this?.let { array ->
 private fun JSONArray?.objects(): List<JSONObject> = this?.let { array ->
     (0 until array.length()).mapNotNull(array::optJSONObject)
 }.orEmpty()
+
+/** The arithmetic behind the progress gauge, apart from the canvas so it can be tested. */
+internal object GaugeGeometry {
+    fun clamp(fraction: Double): Double = if (fraction.isNaN()) 0.0 else fraction.coerceIn(0.0, 1.0)
+
+    /** Width of the filled part of a bar: a rounded cap is never narrower than its own height. */
+    fun fillWidth(total: Float, thickness: Float, fraction: Double): Float {
+        val clamped = clamp(fraction)
+        return if (clamped <= 0.0) 0f else maxOf(thickness, (total * clamped).toFloat())
+    }
+}
 
 internal const val SNAPSHOT_FILE = "collectors-widget.json"
