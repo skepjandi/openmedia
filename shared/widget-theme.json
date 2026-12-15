@@ -1,0 +1,15 @@
+{
+  "surface": { "dark": "#131d2a", "light": "#f4f7fc" },
+  "text": {
+    "primary": { "dark": "#eef3fa", "light": "#0b1220" },
+    "secondary": { "dark": "#9fb0c6", "light": "#4b5b73" }
+  },
+  "accents": {
+    "blue": { "dark": "#06aff8", "light": "#0a7fc2" },
+    "green": { "dark": "#4ade80", "light": "#047857" },
+    "orange": { "dark": "#fb923c", "light": "#b45309" },
+    "purple": { "dark": "#a78bfa", "light": "#6d28d9" },
+    "pink": { "dark": "#f472b6", "light": "#be185d" },
+    "teal": { "dark": "#2dd4bf", "light": "#0f766e" }
+  }
+}

@@ -13,4 +13,6 @@
     <color name="widget_good_tint">#29047857</color>
     <color name="widget_bad_tint">#29B91C1C</color>
     <color name="widget_neutral_tint">#294B5B73</color>
+    <!-- Behind a transparent widget: enough to keep text readable on a busy wallpaper. -->
+    <color name="widget_scrim">#33FFFFFF</color>
 </resources>

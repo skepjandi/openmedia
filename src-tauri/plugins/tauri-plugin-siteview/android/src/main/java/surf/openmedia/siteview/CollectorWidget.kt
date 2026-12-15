@@ -45,6 +45,8 @@ internal data class SnapshotWidget(
     val gauge: JSONObject? = null,
     /** `status`: the tone of the headline value. */
     val tone: String? = null,
+    /** The resolved look (`accent`, `density`, `background`); null in snapshots from before themes. */
+    val theme: JSONObject? = null,
 )
 
 internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List<SnapshotWidget>) {
@@ -81,6 +83,7 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
                         openTarget = item.optString("openTarget").takeIf { !it.isNullOrBlank() },
                         gauge = item.optJSONObject("gauge"),
                         tone = item.optString("tone").takeIf { !it.isNullOrBlank() },
+                        theme = item.optJSONObject("theme"),
                     )
                 }
             }
@@ -313,8 +316,14 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_rows, View.GONE)
             views.setViewVisibility(R.id.widget_state, View.GONE)
 
+            val look = WidgetLook.from(widget?.theme)
+            val accent = accentColor(context, look)
+            if (look.transparent) {
+                views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.collector_widget_background_clear)
+            }
+
             if (widget == null) {
-                showHeader(views, context, context.getString(R.string.widget_title), null, context.getColor(R.color.widget_accent), false)
+                showHeader(views, context, context.getString(R.string.widget_title), null, accent, false)
                 showState(views, context, StateKind.NONE, size)
                 return views
             }
@@ -323,7 +332,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val dot = when (widget.status) {
                 "error" -> context.getColor(R.color.widget_bad)
                 "stale" -> context.getColor(R.color.widget_warn)
-                else -> context.getColor(R.color.widget_accent)
+                else -> accent
             }
             showHeader(views, context, widget.name, widget.updatedAt, dot, stale)
 
@@ -340,7 +349,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 "metrics", "counter" -> showMetrics(views, context, widget.tiles, size)
                 "list", "watchlist", "checklist" ->
                     showRows(views, context, widget.rows, size, id, ranked = widget.template == "list")
-                else -> showHeadline(views, context, widget, size)
+                else -> showHeadline(views, context, widget, size, look, accent)
             }
             return views
         }
@@ -372,13 +381,13 @@ class CollectorWidgetProvider : AppWidgetProvider() {
 
         private data class StateStyle(val icon: Int, val circle: Int, val color: Int, val title: Int, val hint: Int)
 
-        private fun showHeadline(views: RemoteViews, context: Context, widget: SnapshotWidget, size: LayoutSize) {
+        private fun showHeadline(views: RemoteViews, context: Context, widget: SnapshotWidget, size: LayoutSize, look: WidgetLook, accent: Int) {
             val headline = widget.headline ?: return
             val value = widget.target?.let { WidgetFormatting.countdown(it) }
                 ?: WidgetFormatting.value(headline.optString("value"), headline.optString("unit"))
             views.setTextViewText(R.id.widget_headline_label, headline.optString("label"))
             views.setTextViewText(R.id.widget_headline_value, value)
-            views.setTextViewTextSize(R.id.widget_headline_value, TypedValue.COMPLEX_UNIT_SP, WidgetFormatting.valueSize(size.valueSp, value))
+            views.setTextViewTextSize(R.id.widget_headline_value, TypedValue.COMPLEX_UNIT_SP, WidgetFormatting.valueSize(size.valueSp * (if (look.compact) COMPACT_SCALE else 1f), value))
             val delta = headline.optJSONObject("delta")
             if (styleDelta(views, context, R.id.widget_headline_delta, delta, pill = true)) {
                 views.setViewVisibility(R.id.widget_headline_caption, if (size == LayoutSize.SMALL) View.GONE else View.VISIBLE)
@@ -386,10 +395,10 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             } else views.setViewVisibility(R.id.widget_headline_delta_row, View.GONE)
             val gauge = widget.gauge
             if (gauge != null) {
-                views.setImageViewBitmap(R.id.widget_chart, gaugeBitmap(context, gauge.optDouble("fraction", 0.0), gauge.optString("style") == "ring", size))
+                views.setImageViewBitmap(R.id.widget_chart, gaugeBitmap(context, gauge.optDouble("fraction", 0.0), gauge.optString("style") == "ring", size, accent))
                 views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
             } else if (widget.template == "spark" && widget.spark.size > 1) {
-                views.setImageViewBitmap(R.id.widget_chart, sparkline(context, widget.spark, size))
+                views.setImageViewBitmap(R.id.widget_chart, sparkline(context, widget.spark, size, accent))
                 views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
             } else views.setViewVisibility(R.id.widget_chart, View.GONE)
             widget.tone?.let { views.setTextColor(R.id.widget_headline_value, toneColor(context, JSONObject().put("tone", it))) }
@@ -462,6 +471,15 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             else -> R.drawable.collector_widget_pill_neutral
         }
 
+        /** The accent a widget asks for by name, else the platform's (Material You on Android 12+). */
+        private fun accentColor(context: Context, look: WidgetLook): Int {
+            val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            return WidgetAccents.color(look.accent, night) ?: context.getColor(R.color.widget_accent)
+        }
+
+        private const val COMPACT_SCALE = 0.8f
+
         private fun toneColor(context: Context, delta: JSONObject?): Int = when (delta?.optString("tone")) {
             "good" -> context.getColor(R.color.widget_good)
             "bad" -> context.getColor(R.color.widget_bad)
@@ -478,7 +496,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun sparkline(context: Context, values: List<Double>, size: LayoutSize): Bitmap {
+        private fun sparkline(context: Context, values: List<Double>, size: LayoutSize, accent: Int): Bitmap {
             val density = context.resources.displayMetrics.density
             val bitmap = Bitmap.createBitmap(
                 (size.chartWidthDp * density).toInt().coerceAtLeast(2),
@@ -500,7 +518,6 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 endX = x
                 endY = y
             }
-            val accent = context.getColor(R.color.widget_accent)
             val area = Path(line).apply {
                 lineTo(endX, bitmap.height.toFloat())
                 lineTo(inset, bitmap.height.toFloat())
@@ -526,7 +543,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
         }
 
         /** A bar or a ring filled to `fraction` (0 to 1), in the same box the sparkline uses. */
-        private fun gaugeBitmap(context: Context, fraction: Double, ring: Boolean, size: LayoutSize): Bitmap {
+        private fun gaugeBitmap(context: Context, fraction: Double, ring: Boolean, size: LayoutSize, accent: Int): Bitmap {
             val density = context.resources.displayMetrics.density
             val bitmap = Bitmap.createBitmap(
                 (size.chartWidthDp * density).toInt().coerceAtLeast(2),
@@ -534,7 +551,6 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 Bitmap.Config.ARGB_8888,
             )
             val filled = GaugeGeometry.clamp(fraction)
-            val accent = context.getColor(R.color.widget_accent)
             val track = (accent and 0x00FFFFFF) or 0x33000000
             val canvas = Canvas(bitmap)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)

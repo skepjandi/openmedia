@@ -162,7 +162,8 @@
       "spark": null,
       "tiles": null,
       "rows": null,
-      "gauge": { "fraction": 0.47, "style": "ring" }
+      "gauge": { "fraction": 0.47, "style": "ring" },
+      "theme": { "accent": "teal", "density": "compact", "background": "default" }
     },
     {
       "collectorId": "market.official.nanotek-lk",

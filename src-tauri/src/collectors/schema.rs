@@ -714,6 +714,49 @@ pub enum LevelTone {
     Neutral,
 }
 
+/// The named accents a widget may use; `auto` follows the platform (Material You on Android 12+,
+/// the app's blue elsewhere). Colours come from `shared/widget-theme.json`, never from user text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Accent {
+    #[default]
+    Auto,
+    Blue,
+    Green,
+    Orange,
+    Purple,
+    Pink,
+    Teal,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Density {
+    #[default]
+    Comfortable,
+    Compact,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WidgetBackground {
+    #[default]
+    Default,
+    Transparent,
+}
+
+/// How a widget looks. A closed set: no free colours, fonts or layout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct WidgetTheme {
+    #[serde(default)]
+    pub accent: Accent,
+    #[serde(default)]
+    pub density: Density,
+    #[serde(default)]
+    pub background: WidgetBackground,
+}
+
 /// A threshold of a `status` widget: from `at` upwards (until the next level) the widget says
 /// `label`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -804,6 +847,8 @@ pub struct Widget {
     /// `status`: one to four thresholds, ascending by `at`.
     #[serde(default, skip_serializing_if = "is_empty")]
     pub levels: Vec<StatusLevel>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme: Option<WidgetTheme>,
 }
 
 /// Metric ids every collector has, read from the run summary.

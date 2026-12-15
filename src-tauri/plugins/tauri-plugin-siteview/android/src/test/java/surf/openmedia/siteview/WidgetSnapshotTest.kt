@@ -42,6 +42,19 @@ class WidgetSnapshotTest {
     }
 
     @Test
+    fun aWidgetsLookResolvesNamedAccentsAndFallsBackToTheDefault() {
+        assertEquals(WidgetLook.DEFAULT, WidgetLook.from(null))
+        val look = WidgetLook.from(org.json.JSONObject("""{"accent":"teal","density":"compact","background":"transparent"}"""))
+        assertEquals(WidgetLook("teal", compact = true, transparent = true), look)
+        assertEquals(WidgetLook("auto", compact = false, transparent = false), WidgetLook.from(org.json.JSONObject("{}")))
+        assertEquals(0xFF2DD4BFL.toInt(), WidgetAccents.color("teal", night = true))
+        assertEquals(0xFF0F766EL.toInt(), WidgetAccents.color("teal", night = false))
+        assertNull("auto is the platform's own colour", WidgetAccents.color("auto", night = true))
+        assertNull("an unknown name draws nothing of its own", WidgetAccents.color("#ff00ff", night = false))
+        assertEquals(setOf("blue", "green", "orange", "purple", "pink", "teal"), WidgetAccents.names)
+    }
+
+    @Test
     fun theGaugeIsClampedAndNeverNarrowerThanItsCap() {
         assertEquals(0.0, GaugeGeometry.clamp(-2.0), 0.0)
         assertEquals(1.0, GaugeGeometry.clamp(7.0), 0.0)

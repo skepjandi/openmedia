@@ -1,3 +1,5 @@
+import type { WidgetThemeValue } from "./widgetTheme";
+
 export type AlertComparison = "below" | "atOrBelow" | "above" | "atOrAbove";
 export interface CollectorAlertRule {
   field: string;
@@ -345,6 +347,8 @@ export interface WidgetEntry {
   gauge?: { fraction: number; style: "bar" | "ring" } | null;
   /** `status`: the tone of the headline value. */
   tone?: "good" | "bad" | "neutral" | null;
+  /** The look the widget asked for, every part filled in; absent for local widgets. */
+  theme?: WidgetThemeValue | null;
   target?: string | null;
   showDays?: boolean | null;
   showTime?: boolean | null;

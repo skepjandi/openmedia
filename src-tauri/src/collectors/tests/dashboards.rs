@@ -610,6 +610,34 @@ fn widgets_are_precomputed_and_formatted_for_the_phone() {
 }
 
 #[test]
+fn a_widget_carries_its_resolved_theme_with_every_default_filled() {
+    use crate::collectors::schema::{Accent, Density, WidgetBackground, WidgetTheme};
+    let (store, _, _) = seeded();
+    let collector = with_widgets(json!([
+        {"id": "plain", "name": "Plain", "template": "stat", "metric": "items"},
+        {"id": "styled", "name": "Styled", "template": "stat", "metric": "items",
+         "theme": {"accent": "orange", "density": "compact"}}
+    ]));
+    let snapshot = snapshot_of(&store, &collector, FRESH);
+    let theme = |id: &str| {
+        snapshot
+            .widgets
+            .iter()
+            .find(|entry| entry.widget_id == id)
+            .and_then(|entry| entry.theme)
+    };
+    assert_eq!(theme("plain"), Some(WidgetTheme::default()));
+    assert_eq!(
+        theme("styled"),
+        Some(WidgetTheme {
+            accent: Accent::Orange,
+            density: Density::Compact,
+            background: WidgetBackground::Default,
+        })
+    );
+}
+
+#[test]
 fn progress_and_status_widgets_say_where_a_metric_stands() {
     let (store, _, _) = seeded();
     let collector = with_widgets(json!([

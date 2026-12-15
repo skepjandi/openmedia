@@ -1,0 +1,5 @@
+<resources>
+    <color name="widget_accent">@android:color/system_accent1_200</color>
+    <color name="widget_accent_tint">#29FFFFFF</color>
+    <color name="widget_glow">#24FFFFFF</color>
+</resources>

@@ -35,6 +35,14 @@ public struct Widget: Codable, Identifiable, Sendable {
         public let delta: Delta?
     }
 
+    /// The look the widget asked for, every part filled in by the Rust side: an accent name
+    /// (`auto` or one of `WidgetAccents`), `comfortable` or `compact`, `default` or `transparent`.
+    public struct Theme: Codable, Sendable {
+        public let accent: String
+        public let density: String
+        public let background: String
+    }
+
     /// `progress`: how full the gauge is (0 to 1) and whether it is drawn as a `bar` or a `ring`.
     public struct Gauge: Codable, Sendable {
         public let fraction: Double
@@ -75,6 +83,7 @@ public struct Widget: Codable, Identifiable, Sendable {
     public let gauge: Gauge?
     /// `status`: the tone of the headline value.
     public let tone: String?
+    public let theme: Theme?
     public let target: String?
     public let showDays: Bool?
     public let showTime: Bool?
