@@ -59,7 +59,8 @@ pub struct SiteSettings {
     pub author: Option<String>,
 }
 
-pub fn site_settings(
+#[cfg(test)]
+fn site_settings(
     recipes: &Recipes,
     choices: &OptionChoices,
     margins: &BTreeMap<String, u32>,

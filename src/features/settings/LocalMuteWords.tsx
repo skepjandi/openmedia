@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useT } from "../../i18n/useT";
 import type { SiteSettings } from "../../shared/ipc";
 import { useApp } from "../../app/store";
@@ -7,15 +7,11 @@ import { Group, GroupLabel } from "./ui";
 export function LocalMuteWords({ site }: { site: SiteSettings }) {
   const t = useT();
   const saveMuteWords = useApp((store) => store.setLocalMuteWords);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [drafts, setDrafts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(site.muteTargets.map((target) => [target.id, target.words.join("\n")])),
+  );
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDrafts(
-      Object.fromEntries(site.muteTargets.map((target) => [target.id, target.words.join("\n")])),
-    );
-  }, [site.muteTargets]);
 
   if (site.muteTargets.length === 0) return null;
 
