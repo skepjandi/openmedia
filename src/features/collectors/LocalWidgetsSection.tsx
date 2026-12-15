@@ -283,7 +283,10 @@ export function LocalWidgetsSection({
           <div className="flex flex-wrap gap-2">
             <button
               className="min-h-11 rounded-full border border-hair px-3 text-sm"
-              onClick={() => edit(widgets[index]!)}
+              onClick={() => {
+                const source = widgets[index];
+                if (source) edit(source);
+              }}
             >
               Edit
             </button>
