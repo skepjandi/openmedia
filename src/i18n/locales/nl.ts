@@ -860,6 +860,9 @@ export const nl: Messages = {
   "ai.providerReady": "Klaar: {name}{model} beantwoordt verzoeken in de opdrachtbalk.",
   "ai.previewToggle": "Voorbeeld tonen voor het versturen",
   "ai.previewNote": "Toont de exacte tekst die naar de aanbieder zou gaan en wacht op jou.",
+  "ai.compactSnapshotToggle": "Compact semantisch overzicht (experimenteel)",
+  "ai.compactSnapshotNote":
+    "Gebruikt kortere JSON met behoud van rollen, namen, links en structuur. Voorbeeld en verzendbevestiging blijven gelijk.",
   "ai.keySaved": "Sleutel opgeslagen",
   "ai.noKey": "Geen sleutel",
   "ai.use": "{name} gebruiken",

@@ -793,6 +793,9 @@ export const zhHant: Messages = {
   "ai.providerReady": "已就緒：{name}{model} 可以在指令列中回答要求。",
   "ai.previewToggle": "傳送前預覽",
   "ai.previewNote": "顯示將傳送給服務商的完整文字，並等待你的確認。",
+  "ai.compactSnapshotToggle": "精簡語意快照（實驗性）",
+  "ai.compactSnapshotNote":
+    "使用較短的 JSON，同時保留角色、名稱、連結和結構。預覽和傳送確認維持不變。",
   "ai.keySaved": "金鑰已儲存",
   "ai.noKey": "沒有金鑰",
   "ai.use": "使用 {name}",

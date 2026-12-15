@@ -790,6 +790,9 @@ export const zhHans: Messages = {
   "ai.providerReady": "已就绪：{name}{model} 可以在命令栏中回答请求。",
   "ai.previewToggle": "发送前预览",
   "ai.previewNote": "显示将发送给提供商的完整文本，并等待你的确认。",
+  "ai.compactSnapshotToggle": "紧凑语义快照（实验性）",
+  "ai.compactSnapshotNote":
+    "使用更短的 JSON，同时保留角色、名称、链接和结构。预览和发送确认保持不变。",
   "ai.keySaved": "密钥已保存",
   "ai.noKey": "没有密钥",
   "ai.use": "使用 {name}",

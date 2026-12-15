@@ -313,6 +313,7 @@ pub struct Job {
     pub earlier: Vec<EarlierTurn>,
     pub attached_tabs: Vec<AttachedTab>,
     pub snapshot: Snapshot,
+    compact_snapshot: bool,
     pub patch: Option<Patch>,
     /// Names this job in the page it was prepared on; see [`ensure_same_page`].
     page_token: String,
@@ -378,6 +379,7 @@ pub struct PrepareInput<F: FnOnce(&str, &str) -> RecipeContext> {
     pub provider: ProviderConfig,
     /// The earlier requests of the chat this one continues; only the user's words and outcomes.
     pub earlier: Vec<EarlierTurn>,
+    pub compact_snapshot: bool,
     pub attached_tabs: Vec<AttachedTab>,
     /// Given the page's host and path.
     pub context: F,
@@ -402,6 +404,7 @@ fn build_prompt(
         path: &snapshot.path,
         recipe: job.base.as_ref(),
         option_states: &job.option_states,
+        compact_snapshot: job.compact_snapshot,
         snapshot,
         attached_tabs: &job.attached_tabs,
         playbook: prompt::site_section(&snapshot.host),
@@ -433,6 +436,7 @@ pub fn prepare<F: FnOnce(&str, &str) -> RecipeContext>(
         request,
         domain,
         provider: input.provider,
+        compact_snapshot: input.compact_snapshot,
         base: context.base,
         option_states: context.option_states,
         earlier: input.earlier,
@@ -965,6 +969,7 @@ mod tests {
         PrepareInput {
             request: "hide the promo".into(),
             provider: provider(),
+            compact_snapshot: false,
             earlier: Vec::new(),
             attached_tabs: Vec::new(),
             context: move |_: &str, _: &str| RecipeContext {

@@ -851,6 +851,9 @@ export const cs: Messages = {
   "ai.providerReady": "Připraveno: {name}{model} odpovídá na požadavky v příkazovém řádku.",
   "ai.previewToggle": "Náhled před odesláním",
   "ai.previewNote": "Zobrazí přesný text, který by se odeslal poskytovateli, a počká na vás.",
+  "ai.compactSnapshotToggle": "Kompaktní sémantický snímek (experimentální)",
+  "ai.compactSnapshotNote":
+    "Používá kratší JSON a zachovává role, názvy, odkazy i strukturu. Náhled a potvrzení odeslání se nemění.",
   "ai.keySaved": "Klíč uložen",
   "ai.noKey": "Bez klíče",
   "ai.use": "Použít {name}",

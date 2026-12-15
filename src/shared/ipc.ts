@@ -248,6 +248,7 @@ export interface AppState {
   /** The fan buttons (`FanButtonKey`) the user hid. Settings is never one of them. */
   fanHidden: FanButtonKey[];
   aiPreview: boolean;
+  aiCompactSnapshot: boolean;
   /** The language the user picked, as a BCP 47 tag; null follows the device's language. */
   locale: string | null;
   searchEngine: SearchEngine;

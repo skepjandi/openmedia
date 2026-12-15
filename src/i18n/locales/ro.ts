@@ -845,6 +845,9 @@ export const ro: Messages = {
   "ai.providerReady": "Gata: {name}{model} răspunde cererilor din bara de comenzi.",
   "ai.previewToggle": "Previzualizare înainte de trimitere",
   "ai.previewNote": "Arată exact textul care ar ajunge la furnizor și așteaptă confirmarea ta.",
+  "ai.compactSnapshotToggle": "Instantaneu semantic compact (experimental)",
+  "ai.compactSnapshotNote":
+    "Folosește JSON mai scurt, păstrând rolurile, numele, linkurile și structura. Previzualizarea și confirmarea trimiterii rămân la fel.",
   "ai.keySaved": "Cheie salvată",
   "ai.noKey": "Fără cheie",
   "ai.use": "Folosește {name}",

@@ -833,6 +833,9 @@ export const vi: Messages = {
   "ai.providerReady": "Sẵn sàng: {name}{model} trả lời yêu cầu trong thanh lệnh.",
   "ai.previewToggle": "Xem trước trước khi gửi",
   "ai.previewNote": "Hiện chính xác nội dung sẽ gửi tới nhà cung cấp, và chờ bạn.",
+  "ai.compactSnapshotToggle": "Ảnh chụp ngữ nghĩa gọn (thử nghiệm)",
+  "ai.compactSnapshotNote":
+    "Dùng JSON ngắn hơn nhưng giữ vai trò, tên, liên kết và cấu trúc. Xem trước và xác nhận gửi không thay đổi.",
   "ai.keySaved": "Đã lưu khóa",
   "ai.noKey": "Chưa có khóa",
   "ai.use": "Dùng {name}",

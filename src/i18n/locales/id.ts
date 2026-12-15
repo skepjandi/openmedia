@@ -844,6 +844,9 @@ export const id: Messages = {
   "ai.providerReady": "Siap: {name}{model} menjawab permintaan di bilah perintah.",
   "ai.previewToggle": "Pratinjau sebelum mengirim",
   "ai.previewNote": "Menampilkan teks persis yang akan dikirim ke penyedia, lalu menunggu Anda.",
+  "ai.compactSnapshotToggle": "Snapshot semantik ringkas (eksperimental)",
+  "ai.compactSnapshotNote":
+    "Memakai JSON lebih singkat sambil mempertahankan peran, nama, tautan, dan struktur. Pratinjau dan persetujuan kirim tetap sama.",
   "ai.keySaved": "Kunci tersimpan",
   "ai.noKey": "Belum ada kunci",
   "ai.use": "Gunakan {name}",

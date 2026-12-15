@@ -846,6 +846,9 @@ export const ja: Messages = {
   "ai.providerReady": "準備完了：{name}{model} がコマンドバーでリクエストに応答します。",
   "ai.previewToggle": "送信前にプレビュー",
   "ai.previewNote": "プロバイダーに送られるテキストをそのまま表示し、確定を待ちます。",
+  "ai.compactSnapshotToggle": "コンパクトなセマンティックスナップショット（実験的）",
+  "ai.compactSnapshotNote":
+    "短いJSONを使いつつ、役割・名前・リンク・構造を保持します。プレビューと送信確認は変わりません。",
   "ai.keySaved": "キーを保存しました",
   "ai.noKey": "キーなし",
   "ai.use": "{name}を使用",

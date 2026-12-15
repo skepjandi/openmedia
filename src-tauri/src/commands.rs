@@ -1176,6 +1176,17 @@ pub fn set_ai_preview(
     library.set_ai_preview(enabled)
 }
 
+/// Selects the compact semantic snapshot for future AI requests.
+#[tauri::command]
+pub fn set_ai_compact_snapshot(
+    library: State<'_, Library>,
+    entitlement: State<'_, Entitlement>,
+    enabled: bool,
+) -> Result<()> {
+    entitlement.require_pro()?;
+    library.set_ai_compact_snapshot(enabled)
+}
+
 /// A provider as the shell sees it: settings plus whether a key exists, never the key itself.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -1454,6 +1465,7 @@ pub async fn ai_prepare(
     chat: ChatRequest,
 ) -> Result<PreparedRequest> {
     entitlement.require_pro()?;
+    let compact_snapshot = library.state()?.ai_compact_snapshot;
     let (provider, _key) = active_provider(&library, &secrets)?;
     let choices = library.site_options(app.state::<Incognito>().mode())?;
     let mut sessions = app.siteview().list_sessions();
@@ -1478,7 +1490,11 @@ pub async fn ai_prepare(
             app: &app,
             session: session_id,
         })?;
-        let snapshot_text = snapshot.to_text();
+        let snapshot_text = if compact_snapshot {
+            snapshot.to_compact_prompt_json()
+        } else {
+            snapshot.to_text()
+        };
         attached_tabs.push(prompt::AttachedTab {
             title: session.title.clone(),
             host: snapshot.host,
@@ -1497,6 +1513,7 @@ pub async fn ai_prepare(
             earlier: chat.earlier,
             attached_tabs,
             provider,
+            compact_snapshot,
             context: |host: &str, path: &str| {
                 let base = Url::parse(&format!("https://{host}{path}"))
                     .ok()

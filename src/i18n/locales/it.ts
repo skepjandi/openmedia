@@ -864,6 +864,9 @@ export const it: Messages = {
   "ai.previewToggle": "Anteprima prima di inviare",
   "ai.previewNote":
     "Mostra il testo esatto che verrebbe inviato al provider e aspetta la tua conferma.",
+  "ai.compactSnapshotToggle": "Snapshot semantico compatto (sperimentale)",
+  "ai.compactSnapshotNote":
+    "Usa JSON più breve mantenendo ruoli, nomi, link e struttura. Anteprima e conferma dell’invio restano invariate.",
   "ai.keySaved": "Chiave salvata",
   "ai.noKey": "Nessuna chiave",
   "ai.use": "Usa {name}",

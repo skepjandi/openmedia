@@ -858,6 +858,9 @@ export const pt: Messages = {
   "ai.providerReady": "Pronto: {name}{model} responde aos pedidos na barra de comandos.",
   "ai.previewToggle": "Pré-visualização antes de enviar",
   "ai.previewNote": "Mostra o texto exato que seria enviado ao provedor e espera sua confirmação.",
+  "ai.compactSnapshotToggle": "Instantâneo semântico compacto (experimental)",
+  "ai.compactSnapshotNote":
+    "Usa JSON mais curto e mantém funções, nomes, links e estrutura. A pré-visualização e a confirmação do envio não mudam.",
   "ai.keySaved": "Chave salva",
   "ai.noKey": "Sem chave",
   "ai.use": "Usar {name}",

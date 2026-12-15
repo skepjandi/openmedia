@@ -190,6 +190,10 @@ export const assistant = {
   setPreview: async (enabled: boolean): Promise<void> => {
     await invoke("set_ai_preview", { enabled });
   },
+  /** Selects the compact semantic snapshot for subsequent AI requests. */
+  setCompactSnapshot: async (enabled: boolean): Promise<void> => {
+    await invoke("set_ai_compact_snapshot", { enabled });
+  },
 };
 
 /** Saved chats. Rust writes nothing in incognito, so a chat there lives only in the shell. */

@@ -870,6 +870,9 @@ export const en = {
   "ai.providerReady": "Ready: {name}{model} answers requests in the command bar.",
   "ai.previewToggle": "Preview before sending",
   "ai.previewNote": "Shows the exact text that would go to the provider, and waits for you.",
+  "ai.compactSnapshotToggle": "Compact semantic snapshot (experimental)",
+  "ai.compactSnapshotNote":
+    "Uses shorter JSON while keeping roles, names, links and structure. Preview and Send approval are unchanged.",
   "ai.keySaved": "Key saved",
   "ai.noKey": "No key",
   "ai.use": "Use {name}",

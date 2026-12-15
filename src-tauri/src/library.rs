@@ -403,6 +403,8 @@ pub struct AppState {
     pub fan_hidden: Vec<String>,
     /// Show the exact AI payload and ask before sending it.
     pub ai_preview: bool,
+    /// Prefer compact, semantic page data in assistant requests.
+    pub ai_compact_snapshot: bool,
     /// The language the user picked, as a BCP 47 tag. `None` follows the device's language.
     pub locale: Option<String>,
     /// The engine the command bar searches with.
@@ -534,6 +536,9 @@ struct LibraryData {
     /// On by default: the assistant shows what it will send and waits for the user.
     #[serde(default = "enabled")]
     ai_preview: bool,
+    /// Off by default: use the compact semantic AI snapshot.
+    #[serde(default)]
+    ai_compact_snapshot: bool,
     /// Site icons by host. They come from the sites themselves and hold nothing private.
     #[serde(default)]
     icons: BTreeMap<String, String>,
@@ -708,6 +713,7 @@ impl Library {
             bookmark_button: data.bookmark_button,
             fan_hidden: data.fan_hidden.iter().cloned().collect(),
             ai_preview: data.ai_preview,
+            ai_compact_snapshot: data.ai_compact_snapshot,
             locale: data.locale.clone(),
             search_engine: data.search_engine,
             custom_search_engines: data.custom_search_engines.clone(),
@@ -1472,6 +1478,12 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn set_ai_compact_snapshot(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.ai_compact_snapshot = enabled;
+        self.save(&data)
+    }
+
     /// The pages of `urls` whose site has no cached icon yet, as `(host, page url)`. A site is
     /// known by its domain, so `www.example.com` and `example.com` count as one.
     pub fn missing_icons(&self, urls: &[String]) -> Result<Vec<(String, String)>> {
@@ -1976,6 +1988,7 @@ fn default_data() -> LibraryData {
         reload_button: false,
         fan_hidden: BTreeSet::new(),
         ai_preview: true,
+        ai_compact_snapshot: false,
         icons: BTreeMap::new(),
         history: Vec::new(),
         ai: AiSettings::default(),
@@ -3420,23 +3433,37 @@ mod tests {
     }
 
     #[test]
-    fn the_ai_preview_is_on_by_default_and_the_choice_persists() {
+    fn the_ai_snapshot_modes_default_safely_and_persist() {
         let (dir, library) = library();
-        assert!(library.state().unwrap().ai_preview);
+        let state = library.state().unwrap();
+        assert!(state.ai_preview);
+        assert!(!state.ai_compact_snapshot);
         library.set_ai_preview(false).unwrap();
-        assert!(!reload(&dir).state().unwrap().ai_preview);
+        library.set_ai_compact_snapshot(true).unwrap();
+        let state = reload(&dir).state().unwrap();
+        assert!(!state.ai_preview);
+        assert!(state.ai_compact_snapshot);
     }
 
     #[test]
-    fn a_file_saved_before_the_ai_preview_existed_keeps_it_on() {
+    fn a_file_saved_before_ai_snapshot_modes_defaults_both_safely() {
         let (dir, library) = library();
         let path = dir.path().join("library.json");
         let mut saved: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         assert!(saved.as_object_mut().unwrap().remove("aiPreview").is_some());
+        assert!(
+            saved
+                .as_object_mut()
+                .unwrap()
+                .remove("aiCompactSnapshot")
+                .is_some()
+        );
         fs::write(&path, saved.to_string()).unwrap();
         drop(library);
-        assert!(reload(&dir).state().unwrap().ai_preview);
+        let state = reload(&dir).state().unwrap();
+        assert!(state.ai_preview);
+        assert!(!state.ai_compact_snapshot);
     }
 
     #[test]
