@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### docs(ai): assess native on-device provider
+
+**Area:** `docs(ai)`
+
+**Change:** Record why the existing local-server path is preferable for now, with platform availability, context, storage and quality evidence. No native provider is added. (#568)
+
+**PR:** pending
+
 ### feat(ai): add opt-in compact semantic snapshots
 
 **Area:** `feat(ai)`
@@ -17,7 +25,7 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Save profile-scoped snapshots of selected recipe options, preview changes, apply or edit a mode, and restore current recipe defaults. Missing options are shown rather than guessed; every write uses the existing settings-lock check. Device-wide usage policies remain separate. (#587)
 
-**PR:** pending
+**PR:** [#638](https://github.com/skepjandi/openmedia/pull/638)
 
 ### design(widgets): separate widget state from collector snapshots
 
