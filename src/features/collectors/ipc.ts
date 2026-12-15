@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   AuthorReply,
+  CollectorAlertRule,
   AuthorRequest,
   AuthorStep,
   Collector,
@@ -25,6 +26,11 @@ export const collectors = {
   get: (id: string) =>
     invoke<{ definition: Collector; item: CollectorItem }>("collector_get", { id }),
   add: (id: string) => invoke<null>("collector_add", { id }),
+  alertRule: (id: string) => invoke<CollectorAlertRule | null>("collector_alert_rule", { id }),
+  setAlertRule: (id: string, rule: CollectorAlertRule) =>
+    invoke<null>("collector_set_alert_rule", { id, rule }),
+  onAlert: (handler: (id: string) => void): Promise<UnlistenFn> =>
+    listen<string>("collectors:alert", (event) => handler(event.payload)),
   setEnabled: (id: string, enabled: boolean) =>
     invoke<null>("collector_set_enabled", { id, enabled }),
   setInterval: (id: string, minutes: number) =>

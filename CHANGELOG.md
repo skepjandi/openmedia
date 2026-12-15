@@ -84,6 +84,14 @@ All notable changes to OpenMedia are documented here.
 **Area:** `test(security)`
 
 **Change:** A native Android WebView test exercises the production bridge installer with a remote-origin fixture, checks bridge delivery, and attempts non-bridge Tauri commands. Issue #571.
+
+
+### feat(collectors): add opt-in local alerts
+
+**Area:** `feat(collectors)`
+
+**Change:** Adds profile-local numeric threshold rules with opt-in notifications, repeat suppression and missing-value handling. Notification content is generic; alerts run only after collection while the app is open. Issue #565.
+
 ### ci(tests): run frontend and workspace Rust tests on pull requests
 
 **Area:** `ci(tests)`

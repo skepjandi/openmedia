@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
 use uuid::Uuid;
 
+use super::alerts::AlertRule;
 use super::dashboard::{self, Ctx, DashboardPage, ItemDetail, PanelOut, TableCtx};
 use super::engine::Progress;
 use super::preview::Previews;
@@ -18,6 +19,7 @@ use crate::error::{Error, Result};
 
 pub const CHANGED_EVENT: &str = "collectors:changed";
 pub const PROGRESS_EVENT: &str = "collectors:progress";
+pub const ALERT_EVENT: &str = "collectors:alert";
 
 fn is_pro(entitlement: &Entitlement) -> bool {
     entitlement.require_pro().is_ok()
@@ -69,6 +71,9 @@ impl Runtime for NetRuntime {
                 records: progress.records,
             },
         );
+    }
+    fn alert(&self, collector_id: &str) {
+        let _ = self.app.emit(ALERT_EVENT, collector_id);
     }
 
     async fn sink_secret(&self, id: Uuid) -> Result<zeroize::Zeroizing<String>> {
@@ -186,6 +191,28 @@ pub fn collector_get(
         item: collectors.item_for(&id, pro, now())?,
         definition: entry.collector,
     })
+}
+
+#[tauri::command]
+pub fn collector_alert_rule(
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+) -> Result<Option<AlertRule>> {
+    collectors.alert_rule(&id, is_pro(&entitlement))
+}
+
+#[tauri::command]
+pub fn collector_set_alert_rule(
+    app: AppHandle,
+    collectors: State<'_, Collectors>,
+    entitlement: State<'_, Entitlement>,
+    id: String,
+    rule: AlertRule,
+) -> Result<()> {
+    collectors.set_alert_rule(&id, &rule, is_pro(&entitlement))?;
+    announce(&app, std::slice::from_ref(&id));
+    Ok(())
 }
 
 #[tauri::command]

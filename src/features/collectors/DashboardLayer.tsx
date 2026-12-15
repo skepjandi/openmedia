@@ -13,7 +13,14 @@ import { useTrackpadSwipeBack } from "../back/useTrackpadSwipeBack";
 import { useT } from "../../i18n/useT";
 import { collectors } from "./ipc";
 import { CollectorTools } from "./CollectorTools";
-import type { CollectorItem, DashboardPage, ItemDetail, PanelContext } from "./types";
+import type {
+  AlertComparison,
+  CollectorAlertRule,
+  CollectorItem,
+  DashboardPage,
+  ItemDetail,
+  PanelContext,
+} from "./types";
 import {
   collectorStatus,
   formatInterval,
@@ -66,6 +73,8 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
   const [tools, setTools] = useState<"export" | "sinks" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [intervalOpen, setIntervalOpen] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertRule, setAlertRule] = useState<CollectorAlertRule | null>(null);
   const menuList = useRef<HTMLDivElement>(null);
   const tabListRef = useRef<HTMLElement | null>(null);
   const [removeConfirm, setRemoveConfirm] = useState(false);
@@ -112,6 +121,20 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       void progressListener.then((stop) => stop());
     };
   }, [tab, refresh]);
+  useEffect(() => {
+    let active = true;
+    collectors
+      .alertRule(tab.id)
+      .then((rule) => {
+        if (active) setAlertRule(rule);
+      })
+      .catch((reason: unknown) => {
+        if (active) setError(appError(reason));
+      });
+    return () => {
+      active = false;
+    };
+  }, [tab.id]);
   useEffect(() => {
     const list = tabListRef.current;
     const selected = list?.querySelector<HTMLElement>('[aria-selected="true"]');
@@ -193,6 +216,32 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       onSelect: () => {
         setMenuOpen(false);
         setIntervalOpen(true);
+      },
+    },
+    {
+      label: "Local alert",
+      value: alertRule?.enabled ? "On" : "Off",
+      onSelect: () => {
+        setMenuOpen(false);
+        void collectors
+          .alertRule(tab.id)
+          .then((saved) => {
+            const field =
+              collector?.fields.find(
+                (candidate) => candidate.type === "number" && !candidate.sensitive,
+              )?.name ?? "";
+            setAlertRule(
+              saved ?? {
+                field,
+                comparison: "below",
+                threshold: 0,
+                frequencyMinutes: 60,
+                enabled: false,
+              },
+            );
+            setAlertOpen(true);
+          })
+          .catch((reason: unknown) => setError(appError(reason)));
       },
     },
     {
@@ -370,6 +419,101 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
             act(collectors.setInterval(tab.id, minutes));
           }}
         />
+      )}
+      {alertOpen && alertRule && (
+        <BottomSheet label="Local alert" onClose={() => setAlertOpen(false)} list={menuList}>
+          <div ref={menuList} className="space-y-4 p-4">
+            <p className="text-sm text-paper/65">
+              Alerts run only while OpenMedia is open. Notifications contain no field values.
+            </p>
+            <label className="block space-y-1.5 text-sm">
+              <span>Numeric field</span>
+              <select
+                className={field}
+                value={alertRule.field}
+                onChange={(event) =>
+                  setAlertRule({ ...alertRule, field: event.currentTarget.value })
+                }
+              >
+                {collector?.fields
+                  .filter((candidate) => candidate.type === "number" && !candidate.sensitive)
+                  .map((candidate) => (
+                    <option key={candidate.name} value={candidate.name}>
+                      {candidate.label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              <span>Condition</span>
+              <select
+                className={field}
+                value={alertRule.comparison}
+                onChange={(event) =>
+                  setAlertRule({
+                    ...alertRule,
+                    comparison: event.currentTarget.value as AlertComparison,
+                  })
+                }
+              >
+                <option value="below">Below</option>
+                <option value="atOrBelow">At or below</option>
+                <option value="above">Above</option>
+                <option value="atOrAbove">At or above</option>
+              </select>
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              <span>Threshold</span>
+              <input
+                className={field}
+                type="number"
+                step="any"
+                value={alertRule.threshold}
+                onChange={(event) =>
+                  setAlertRule({ ...alertRule, threshold: Number(event.currentTarget.value) })
+                }
+              />
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              <span>Repeat interval (minutes, 15–43200)</span>
+              <input
+                className={field}
+                type="number"
+                min={15}
+                max={43200}
+                value={alertRule.frequencyMinutes}
+                onChange={(event) =>
+                  setAlertRule({
+                    ...alertRule,
+                    frequencyMinutes: Number(event.currentTarget.value),
+                  })
+                }
+              />
+            </label>
+            <label className="flex items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={alertRule.enabled}
+                onChange={(event) =>
+                  setAlertRule({ ...alertRule, enabled: event.currentTarget.checked })
+                }
+              />
+              Notify me for this condition
+            </label>
+            <button
+              className={primaryButton}
+              disabled={!alertRule.field || !Number.isFinite(alertRule.threshold)}
+              onClick={() => {
+                void collectors
+                  .setAlertRule(tab.id, alertRule)
+                  .then(() => setAlertOpen(false))
+                  .catch((reason: unknown) => setError(appError(reason)));
+              }}
+            >
+              Save alert
+            </button>
+          </div>
+        </BottomSheet>
       )}
       {error && (
         <p

@@ -12,6 +12,8 @@ vi.mock("./ipc", () => ({
     get: vi.fn(() => new Promise(() => undefined)),
     onChanged: vi.fn(() => Promise.resolve(() => undefined)),
     onProgress: vi.fn(() => Promise.resolve(() => undefined)),
+    alertRule: vi.fn(() => Promise.resolve(null)),
+    setAlertRule: vi.fn(() => Promise.resolve(null)),
   },
 }));
 

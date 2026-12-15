@@ -16,6 +16,7 @@ import {
   GlassDialogTitle,
 } from "../../components/liquid-glass/glass-dialog";
 import { startPageDownloadAfterConfirmation } from "./pageDownloadConfirmation";
+import { collectors } from "../collectors/ipc";
 import { appError, selectPage, useApp, type SessionAction } from "../../app/store";
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
@@ -191,6 +192,18 @@ export function WebLayer() {
     const unlisten = siteView.onFocus(openSession);
     return () => void unlisten.then((stop) => stop());
   }, [openSession]);
+  useEffect(() => {
+    const unlisten = collectors.onAlert(() => {
+      const { activeId, sessions } = useApp.getState();
+      const session = activeId ?? sessions[0]?.id;
+      if (session) {
+        void siteView
+          .notify(session, "OpenMedia", "A collector alert condition was met.")
+          .catch(() => {});
+      }
+    });
+    return () => void unlisten.then((stop) => stop());
+  }, []);
 
   useEffect(() => {
     let lastPopupWarning = 0;
