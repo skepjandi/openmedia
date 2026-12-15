@@ -50,7 +50,7 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
     companion object {
         fun parse(json: String): WidgetSnapshot {
             val root = JSONObject(json)
-            require(root.getInt("schema") == 2) { "unsupported widget snapshot schema" }
+            require(root.getInt("schema") in 2..3) { "unsupported widget snapshot schema" }
             val default = root.optJSONObject("default")?.let {
                 WidgetChoice(it.getString("collectorId"), it.getString("widgetId"))
             }

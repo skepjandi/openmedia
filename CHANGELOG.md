@@ -13,6 +13,13 @@ All notable changes to OpenMedia are documented here.
 **Change:** Align implementation claims and the rule inventory across the wiki; remove repeated site-playbook blocks. (#574)
 
 **PR:** [#643](https://github.com/skepjandi/openmedia/pull/643)
+### fix(widgets): read additive snapshot schema 3
+
+**Area:** `fix(widgets)`
+
+**Change:** Emit the additive widget snapshot schema 3 and keep iOS and Android readers compatible with existing schema-2 snapshots. The separate native widget-state store and commands remain unimplemented. (#619)
+
+**PR:** pending
 
 ### docs(ai): assess native on-device provider
 

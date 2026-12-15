@@ -15,6 +15,7 @@ class WidgetSnapshotTest {
         assertEquals("drops", snapshot.select(null)?.widgetId)
         assertNull(snapshot.select(WidgetChoice("missing", "missing")))
         assertNotNull(snapshot.widgets.firstOrNull { it.status == "stale" })
+        assertEquals(7, WidgetSnapshot.parse(fixture.replaceFirst("\"schema\":2", "\"schema\":3")).widgets.size)
         assertEquals("Stale", CollectorWidgetProvider.statusText("stale"))
         assertEquals("Off", CollectorWidgetProvider.statusText("off"))
         assertEquals("Error", CollectorWidgetProvider.statusText("error"))

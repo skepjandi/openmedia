@@ -179,7 +179,7 @@ The widget state model is versioned JSON with a `schema` and values keyed by wid
 
 The iOS App Group store uses a coordinated file (`widgets-state.json`) so an app and extension update cannot lose one another's operations; Android uses an app-private `SharedPreferences` file with serialized read-modify-write in the app process. Plugin calls are shell-only. A schema newer than the reader's is ignored without deletion. Definitions are user data and are included in export/restore; widget state is device-local and is not exported or restored.
 
-The snapshot remains a replaceable projection owned by Rust. Its schema will advance additively, and readers continue to accept the current schema 2. Refreshing or replacing `collectors-widget.json` cannot write widget-owned state.
+The snapshot remains a replaceable projection owned by Rust. Schema 3 is additive; iOS and Android readers continue to accept schema 2. Refreshing or replacing `collectors-widget.json` cannot write widget-owned state.
 
 A widget definition picks one of five native templates and binds it to collector data. Native widgets draw only what Rust precomputed into the widget snapshot (below), so Rust, Kotlin and Swift share no query logic.
 
@@ -271,13 +271,13 @@ definition from `defs`. Restore does not include collected items, history, run/s
 watchlists, sinks or outbox entries; it never restores credentials. The definitions are revalidated
 with the collector schema validator and replaced in a single SQLite transaction.
 
-## Widget snapshot (`collectors-widget.json`, schema 2)
+## Widget snapshot (`collectors-widget.json`, schema 3)
 
 Written after every change to collector data or state, to the app-private files directory (Android), the App Group (iOS) or the app data directory (desktop, unused). Timestamps are Unix seconds. Strings are already formatted by Rust (thousands separators, units, signed percents); native code only lays them out.
 
 ```json
 {
-  "schema": 2,
+  "schema": 3,
   "generatedAt": 1790000000,
   "default": { "collectorId": "market.official.nanotek-lk", "widgetId": "drops" },
   "widgets": [
