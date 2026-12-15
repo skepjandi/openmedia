@@ -581,6 +581,9 @@ function BrowsingSection() {
             Nickname
             <input
               className={field}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={engineNickname}
               onChange={(event) => setEngineNickname(event.target.value)}
             />
@@ -589,6 +592,10 @@ function BrowsingSection() {
             HTTPS URL template (%s)
             <input
               className={field}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              inputMode="url"
               value={engineTemplate}
               onChange={(event) => setEngineTemplate(event.target.value)}
             />
@@ -596,7 +603,11 @@ function BrowsingSection() {
           <button type="button" className={quietButton} onClick={() => void addEngine()}>
             Add search engine
           </button>
-          {engineError && <div role="alert">{engineError}</div>}
+          {engineError && (
+            <div role="alert" className="text-sm text-danger">
+              {engineError}
+            </div>
+          )}
         </div>
         <div className="flex flex-col gap-2 px-4 py-3.5">
           <div className="text-xs text-paper/60">{t("settings.startPage")}</div>

@@ -35,7 +35,6 @@ import { Segmented } from "../settings/Segmented";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Switch } from "../settings/Switch";
-import { field } from "../settings/ui";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -163,7 +162,7 @@ function ReaderView({
                     value={targetLanguage}
                     onChange={(event) => setTargetLanguage(event.target.value)}
                     maxLength={60}
-                    className={field}
+                    className="rounded-lg border border-current/20 bg-transparent px-2 py-1.5 outline-none focus:border-current/50"
                   />
                 </label>
                 <button
