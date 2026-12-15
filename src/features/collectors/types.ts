@@ -446,3 +446,20 @@ export interface CollectorTab {
   title: string | null;
   host: string;
 }
+
+/** What the widget assistant proposes: validated in Rust, with a preview over the stored data. */
+export type WidgetProposal =
+  | { kind: "local"; summary: string; widget: LocalWidget; preview: WidgetEntry }
+  | {
+      kind: "collector";
+      summary: string;
+      collectorId: string;
+      collectorName: string;
+      widget: WidgetDefinition;
+      preview: WidgetEntry;
+    }
+  | { kind: "cannot"; reason: string; suggestion: string | null };
+export interface WidgetReply {
+  text: string;
+  proposal: WidgetProposal | null;
+}

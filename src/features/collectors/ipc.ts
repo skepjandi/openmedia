@@ -19,6 +19,7 @@ import type {
   SinkConfig,
   SinkState,
   ShareStart,
+  WidgetReply,
   WidgetSnapshot,
   LocalWidget,
 } from "./types";
@@ -95,6 +96,12 @@ export const collectors = {
     invoke<null>("collector_tabs_attach", { chatId, sessionIds }),
   tabsEnd: (chatId: string) => invoke<null>("collector_tabs_end", { chatId }),
   authorSend: (request: AuthorRequest) => invoke<AuthorReply>("collector_author_send", { request }),
+  widgetAuthorSend: (message: string, previous: unknown) =>
+    invoke<WidgetReply>("widget_author_send", { request: { message, previous } }),
+  widgetAuthorPreview: (message: string, previous: unknown) =>
+    invoke<string>("widget_author_preview", { request: { message, previous } }),
+  widgetAuthorAcceptCollector: (collectorId: string, widget: unknown) =>
+    invoke<null>("widget_author_accept_collector", { collectorId, widget }),
   authorAccept: (proposalId: string) =>
     invoke<{ id: string }>("collector_author_accept", { proposalId }),
   authorDiscard: (proposalId: string) => invoke<null>("collector_author_discard", { proposalId }),

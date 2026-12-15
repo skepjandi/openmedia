@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(assistant): make a widget from a prompt, with live preview
+
+**Area:** `feat(assistant)`
+
+**Change:** *Create a widget with the assistant* on the Widgets screen (Pro; the manual form stays free). Describe a widget in a sentence: the assistant proposes a local countdown, counter or checklist, or a new widget for one of your own collectors, or says what is missing instead of making a placeholder. The proposal is validated in Rust and shown as the widget preview before anything is saved; "make it green" changes it. Only the shape of your collectors goes to your provider, and you can see the exact payload first. Widgets never ask the model on a tap. (#628)
+
 ### feat(widgets): buttons on local counter and checklist widgets
 
 **Area:** `feat(widgets)`

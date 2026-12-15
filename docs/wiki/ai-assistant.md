@@ -373,6 +373,22 @@ A page that is neither JSON nor markup (a site's `robots.txt`) is returned as wr
 
 Authoring and acceptance require Pro and an active provider with a key.
 
+## Widget assistant
+
+*Create a widget with the assistant* on the Widgets screen (`src/features/collectors/WidgetAssistant.tsx`, `src-tauri/src/ai/widget_agent.rs`, commands `widget_author_send`, `widget_author_preview`, `widget_author_accept_collector`). Pro; the no-AI form below it (countdown, counter, checklist) stays free. One model call (up to three when a proposal is rejected and the model is asked to fix it), three tools, exactly one of which the model calls:
+
+- `propose_local_widget`: a countdown, counter or checklist (the same JSON the form saves). The id is always replaced by a new one, except when the user is changing the widget on screen and the model kept its id, so a proposal can never overwrite a widget the user did not mean.
+- `propose_collector_widget`: one new or replaced widget (at most four per collector) for one of the user's **own** collectors, using only metrics and tracked fields that collector declares. Library collectors cannot be edited.
+- `cannot`: what is missing and, maybe, what would fix it (for example a collector that reads a particular public API). This is a proposal kind of its own, shown as such. **A widget never asks the model on a tap or on a refresh, and there is no placeholder widget:** if the grammar and the user's collectors cannot meet the request, the answer is `cannot`.
+
+Iteration ("make it green", "reset every day") sends the proposal on screen back as `previous`; the model returns a new proposal for the same widget. A `theme` (named accent, density, background) is the only look the assistant can set.
+
+What goes to the provider: the rules, the user's words, the proposal being changed and the *shape* of the user's collectors (ids, names, metric ids and labels, widget ids). No stored value, no `sensitive` field, no page. The exact payload is shown under *What will be sent* before the user taps Ask (`widget_author_preview`). The key is read in Rust only (invariant 2).
+
+Output is untrusted (invariant 4): every answer goes through `LocalWidget::parse` or the collector schema validator (`Collector::validate`, with `deny_unknown_fields` on the widget) before it is shown, with a preview built over the data stored now by the same code that builds the snapshot (`widgets::preview_*`), so the preview is the entry the native widgets will get. A rejected answer is not shown: the model is told why, once or twice. Nothing is saved until the user taps *Add this widget*, and the accept command validates again. Not in scope: widgets that call the user's model on each refresh.
+
+Tests (`ai/widget_agent/tests.rs`, scripted model, no provider, no key): countdown, scoreboard, a widget for an existing collector, change keeps the id, an unsatisfiable request, a question back, hostile or malformed output (unknown template or tool, undeclared metric, someone else's collector, extra field, free-form colour, bad date), a rejected answer corrected on the second try, the four-widget limit, and preview parity with the saved snapshot entry.
+
 ## Questions about collected data
 
 > Status: Implemented. Code: `src-tauri/src/ai/data_agent.rs` (the loop and its commands in `collector_commands.rs`), `src-tauri/src/collectors/ask.rs` (the skills), `src/features/collectors/DataChatPane.tsx` and `dataChatStore.ts` (the chat). Knowledge: [data-playbook.md](./data-playbook.md), compiled into the system prompt.

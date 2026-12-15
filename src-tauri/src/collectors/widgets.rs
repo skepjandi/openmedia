@@ -242,6 +242,22 @@ fn reset_every_name(reset_every: super::local_widgets::ResetEvery) -> &'static s
     }
 }
 
+/// How a local widget looks with no state yet, for a proposal's preview.
+pub fn preview_local(widget: &super::local_widgets::LocalWidget, now: i64) -> WidgetEntry {
+    local_widget_entry(widget, &super::local_widgets::WidgetsState::default(), now)
+}
+
+/// How `widget` of `collector` looks over the data stored now, for a proposal's preview.
+pub fn preview_collector_widget(
+    store: &Store,
+    collector: &Collector,
+    widget: &Widget,
+    now: i64,
+) -> Result<WidgetEntry> {
+    let state = store.state(&collector.id)?;
+    entry_for(store, collector, &state, widget, now)
+}
+
 fn local_widget_entry(
     widget: &super::local_widgets::LocalWidget,
     all_state: &super::local_widgets::WidgetsState,

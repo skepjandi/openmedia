@@ -8,6 +8,7 @@ import { collectors } from "./ipc";
 import { widgetDescriptionKey, widgetStatusKey, widgetTemplateKey } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
 import { BackgroundRefreshSection } from "./BackgroundRefreshSection";
+import { WidgetAssistant } from "./WidgetAssistant";
 import { LocalWidgetsSection } from "./LocalWidgetsSection";
 import { WidgetPreview } from "./ui/WidgetPreview";
 import type { LocalWidget, WidgetDefinition, WidgetEntry, WidgetSnapshot } from "./types";
@@ -99,6 +100,7 @@ export function WidgetsScreen() {
             ))}
           </div>
         )}
+        <WidgetAssistant refresh={refresh} />
         <BackgroundRefreshSection />
         <LocalWidgetsSection widgets={localWidgets} refresh={refresh} />
         {[...groups].map(([collectorId, widgets]) => (
