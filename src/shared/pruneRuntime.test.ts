@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 
@@ -454,5 +454,93 @@ describe("prune runtime: XMLHttpRequest", () => {
     install();
     install([]);
     expect(xhr("/api/feed", body).responseText).toBe(body);
+  });
+});
+
+const COMPILED = JSON.parse(readFileSync("recipes/fixtures-compiled/youtube.json", "utf8")) as {
+  prunes: Rule[];
+};
+const OFFICIAL_RESPONSES = readdirSync("recipes/fixtures-json/youtube")
+  .sort()
+  .map(
+    (name) =>
+      JSON.parse(readFileSync(`recipes/fixtures-json/youtube/${name}`, "utf8")) as {
+        url: string;
+        body: unknown;
+      },
+  );
+
+function count(text: string, word: string) {
+  return text.split(word).length - 1;
+}
+
+// The rules are what Rust compiles from recipes/official/youtube.json (pinned by
+// `recipes::fixture_audit`), the responses are the scrubbed fixtures the Rust prune test uses.
+describe("prune runtime: the official YouTube rules", () => {
+  it("has a response fixture for each rule, so none is tested on an invented shape", () => {
+    expect(COMPILED.prunes).toHaveLength(2);
+    for (const rule of COMPILED.prunes) {
+      expect(
+        OFFICIAL_RESPONSES.some((response) => new RegExp(rule.urls[0] ?? "").test(response.url)),
+      ).toBe(true);
+    }
+  });
+
+  it.each(OFFICIAL_RESPONSES.map((response) => [response.url, response] as const))(
+    "%s: drops the Shorts and keeps everything the fixture marks to keep, by fetch and by XMLHttpRequest",
+    async (url, response) => {
+      const original = JSON.stringify(response.body);
+      expect(count(original, "shortsLockupViewModel")).toBeGreaterThan(0);
+      const { install, fetch, xhr } = page(() => json(response.body));
+      install(COMPILED.prunes);
+
+      const fetched = JSON.stringify(await (await fetch(url)).json());
+      const requested = xhr(url, original).responseText;
+      for (const pruned of [fetched, requested]) {
+        expect(count(pruned, "shortsLockupViewModel")).toBe(0);
+        expect(pruned).not.toMatch(/short-\d/);
+        expect(count(pruned, '"dataKeep":true')).toBe(count(original, '"dataKeep":true'));
+        expect(count(pruned, "keep-token")).toBe(1);
+      }
+    },
+  );
+
+  it("leaves other YouTube API calls and other origins alone", async () => {
+    const [response] = OFFICIAL_RESPONSES;
+    const original = JSON.stringify(response?.body);
+    const { install, fetch, xhr } = page(() => json(response?.body));
+    install(COMPILED.prunes);
+    expect(JSON.stringify(await (await fetch("/youtubei/v1/next")).json())).toBe(original);
+    expect(JSON.stringify(await (await fetch("/youtubei/v1/browse/extra")).json())).toBe(original);
+    expect(
+      JSON.stringify(await (await fetch("https://other.example/youtubei/v1/browse")).json()),
+    ).toBe(original);
+    expect(xhr("/youtubei/v1/next", original).responseText).toBe(original);
+  });
+
+  it("returns every response unchanged when the shorts option is off, and prunes again when it is back on", async () => {
+    const [response] = OFFICIAL_RESPONSES;
+    const original = JSON.stringify(response?.body);
+    const { install, fetch } = page(() => json(response?.body));
+    install(COMPILED.prunes);
+    install([]);
+    expect(JSON.stringify(await (await fetch(response?.url ?? "")).json())).toBe(original);
+    install(COMPILED.prunes);
+    expect(
+      count(
+        JSON.stringify(await (await fetch(response?.url ?? "")).json()),
+        "shortsLockupViewModel",
+      ),
+    ).toBe(0);
+  });
+
+  it("sends nothing of its own: the page's request goes through once with its own arguments", async () => {
+    const [response] = OFFICIAL_RESPONSES;
+    const { install, fetch, calls } = page(() => json(response?.body));
+    install(COMPILED.prunes);
+    const init = { method: "POST", body: '{"context":{}}' };
+    await fetch(response?.url ?? "", init);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.init).toBe(init);
   });
 });

@@ -1,0 +1,20 @@
+name: Recipe freshness
+
+# A monthly reminder, not a gate: it lists the bundled recipes whose meta.lastVerified is old,
+# missing or malformed as workflow warnings and a job summary. It reads only files in this
+# repository, never opens a site, and never files an issue.
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/recipe-freshness.mjs --github

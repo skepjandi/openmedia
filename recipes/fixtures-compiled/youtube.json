@@ -1,0 +1,66 @@
+{
+  "crowds": [
+    {
+      "categories": ["sponsor", "selfpromo", "interaction", "intro", "outro"],
+      "id": "sponsorblock-skip",
+      "kind": "sponsorBlock",
+      "videoId": {
+        "query": "v"
+      }
+    },
+    {
+      "id": "dislike-count-watch",
+      "kind": "dislikeCount",
+      "target": "dislike-button-view-model",
+      "videoId": {
+        "query": "v"
+      }
+    }
+  ],
+  "note": "What the page script hands the prune and crowd runtimes for the official YouTube recipe with shorts, sponsorblock and dislike-count on. Checked against the Rust compiler by recipes::fixture_audit; read by the runtime tests in src/shared.",
+  "prunes": [
+    {
+      "remove": [
+        {
+          "steps": [
+            "onResponseReceivedCommands",
+            "*",
+            "appendContinuationItemsAction",
+            "continuationItems",
+            "*",
+            "itemSectionRenderer",
+            "contents",
+            "*",
+            "gridShelfViewModel",
+            "contents",
+            "*",
+            "shortsLockupViewModel"
+          ],
+          "when": null
+        }
+      ],
+      "urls": ["^/youtubei/v1/search$"]
+    },
+    {
+      "remove": [
+        {
+          "steps": [
+            "onResponseReceivedActions",
+            "*",
+            "appendContinuationItemsAction",
+            "continuationItems",
+            "*",
+            "richSectionRenderer",
+            "content",
+            "gridShelfViewModel",
+            "contents",
+            "*",
+            "shortsLockupViewModel"
+          ],
+          "when": null
+        }
+      ],
+      "urls": ["^/youtubei/v1/browse$"]
+    }
+  ]
+}

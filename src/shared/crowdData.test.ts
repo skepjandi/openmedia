@@ -297,3 +297,77 @@ describe("dislikeCount", () => {
     expect(page.calls).toHaveLength(1);
   });
 });
+
+const OFFICIAL = (
+  JSON.parse(readFileSync("recipes/fixtures-compiled/youtube.json", "utf8")) as { crowds: Rule[] }
+).crowds;
+const OFFICIAL_CATEGORIES = ["sponsor", "selfpromo", "interaction", "intro", "outro"];
+
+// The rules are what Rust compiles from recipes/official/youtube.json (pinned by
+// `recipes::fixture_audit`); the services are answered by the test, never reached.
+describe("the official YouTube crowd rules", () => {
+  const watch = `https://www.youtube.com/watch?v=${VIDEO}`;
+
+  it("ask exactly two public services, with the id or its hash prefix and no cookies or referrer", async () => {
+    const page = open(watch, (url) =>
+      url.includes("sponsor.ajay.app") ? segments() : { ok: true, body: { dislikes: 5 } },
+    );
+    page.run(OFFICIAL);
+    await flush();
+    const hosts = page.calls.map((call) => new URL(call.url).host).sort();
+    expect(hosts).toEqual(["returnyoutubedislikeapi.com", "sponsor.ajay.app"]);
+    for (const call of page.calls) {
+      expect(call.init).toMatchObject({ credentials: "omit", referrerPolicy: "no-referrer" });
+    }
+    const sponsor = page.calls.find((call) => call.url.includes("sponsor.ajay.app"));
+    expect(sponsor?.url).not.toContain(VIDEO);
+    expect(JSON.parse(new URL(sponsor?.url ?? "").searchParams.get("categories") ?? "[]")).toEqual(
+      OFFICIAL_CATEGORIES,
+    );
+  });
+
+  it("skip only the categories the recipe lists, even when the service sends more", async () => {
+    const page = open(watch, () =>
+      segments([
+        { segment: [300, 310], category: "filler", actionType: "skip", videoDuration: 600 },
+        { segment: [400, 410], category: "music_offtopic", actionType: "skip", videoDuration: 600 },
+        { segment: [50, 60], category: "selfpromo", actionType: "skip", videoDuration: 600 },
+      ]),
+    );
+    page.run(OFFICIAL.filter((rule) => rule.kind === "sponsorBlock"));
+    await flush();
+    const video = new FakeVideo();
+    page.play(video, 52);
+    expect(video.currentTime).toBe(60);
+    page.play(video, 305);
+    expect(video.currentTime).toBe(305);
+    page.play(video, 405);
+    expect(video.currentTime).toBe(405);
+  });
+
+  it("send nothing from a page without a video id, and nothing from a frame", () => {
+    const home = open("https://www.youtube.com/", () => segments());
+    home.run(OFFICIAL);
+    const search = open("https://www.youtube.com/results?search_query=v", () => segments());
+    search.run(OFFICIAL);
+    const frame = open(watch, () => segments(), { top: false });
+    frame.run(OFFICIAL);
+    expect(home.calls.length + search.calls.length + frame.calls.length).toBe(0);
+  });
+
+  it("stop at once when their options are switched off: no skipping, no dislike count left behind", async () => {
+    const page = open(watch, (url) =>
+      url.includes("sponsor.ajay.app") ? segments() : { ok: true, body: { dislikes: 5 } },
+    );
+    page.run(OFFICIAL);
+    await flush();
+    page.tick();
+    expect(page.host.children).toHaveLength(1);
+    page.run([]);
+    expect(page.host.children).toHaveLength(0);
+    const video = new FakeVideo();
+    page.play(video, 12);
+    expect(video.currentTime).toBe(12);
+    expect(page.calls).toHaveLength(2);
+  });
+});

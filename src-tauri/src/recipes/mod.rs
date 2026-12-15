@@ -1,6 +1,8 @@
 pub mod bundled;
 mod compile;
 mod crowd;
+#[cfg(test)]
+mod fixture_audit;
 pub(crate) mod matcher;
 mod performance;
 mod prune;

@@ -85,6 +85,33 @@ The app contacts the Worker only when the user taps *Share on GitHub*; the Worke
 
 Recipes are no longer downloaded from a server at runtime: they are part of the release the store reviews, like any other app content, and user-generated content now reaches the app only through a reviewed pull request and an app release. That removes the user-generated-content moderation and the downloaded-code concerns of the marketplace design (Apple 2.5.2 for downloaded scripts, UGC filtering for comments). Scripts in bundled recipes are still code that changes the behaviour of web pages the user visits: they run in the site web view, pass the [Script Policy](./script-policy.md), and ship inside the signed binary. [INFERENCE] This is the posture of an app that ships built-in site customizations; it has not been through store review.
 
+## Keeping recipes fresh
+
+A fixture shows that a rule reaches the structure it was written for; it cannot show that the live site still serves it. Sites change without notice, so the project keeps three separate records and checks each only for what it can prove.
+
+**What the tests prove (offline, deterministic, no network).**
+
+| Rule type | Evidence in the repository |
+|-----------|----------------------------|
+| `hide`, `css` | Every rule matches something in `recipes/fixtures/<site>/`, and nothing a fixture marks `data-keep` (or an ancestor) is hidden (`recipes::tests`). |
+| `redirect` | An address-only fixture (`<meta name="openmedia-fixture-url">`, empty body) that the rule fires on. A fixture with an empty body must declare an address its recipe covers (`recipes::fixture_audit`); the one-line `following-*.html` fixtures are exactly that, not empty by mistake. |
+| `prune` | Scrubbed API responses in `recipes/fixtures-json/<site>/`: each rule must remove something and nothing marked `dataKeep`. The runtime is then run on the rules **as Rust compiles them** (`recipes/fixtures-compiled/youtube.json`, pinned to the compiler by `recipes::fixture_audit`) against those responses, over mocked `fetch` and `XMLHttpRequest`: other URLs and origins untouched, option off returns the original response (`src/shared/pruneRuntime.test.ts`). |
+| `sponsorBlock`, `dislikeCount` | The same compiled rules run against the crowd runtime with the two services answered by the test: only the two hosts, hash prefix or id, no cookies or referrer, only the listed categories, nothing sent from a page without a video id or a frame, everything removed when the option goes off (`src/shared/crowdData.test.ts`). Option on/off delivery is checked in Rust (`recipes::fixture_audit`). |
+| `script` | `src/shared/officialScriptRules.test.ts` runs each official script on its fixture or a stubbed location: the Following redirect (Facebook, Instagram) with its three-tries-in-five-seconds limit, the Following tab (X), hiding the posts labelled Suggested (LinkedIn); in a frame nothing runs, and the option switching off stops it and undoes what it changed. A script that calls `fetch` fails these tests. |
+
+**Fixture provenance.** A fixture says in its header comment or title when it is *synthetic*, *hand-written* or a *reconstruction*; those show a selector is well-formed and leaves protected content alone, not that the site serves the element. `recipes::fixture_audit::rules_reached_only_by_reconstructed_fixtures_do_not_grow` keeps a per-recipe count of hide and css rules that only such a fixture reaches (Miruro, Movy, YouTube Music and Apple Music lead it). The count may fall but not rise: a new rule needs a captured, scrubbed fixture, or a deliberate entry in that table. Small files are not a defect by themselves: the review of the fixtures under 700 bytes found the address-only ones above, the generic synthetic stand-ins for the sites whose `meta.notes` record live checks but whose DOM was not captured, and a few trimmed captures that keep only the element a rule targets.
+
+**`lastVerified`.** `meta.lastVerified` is a promise that a person opened the real site, logged out, and checked the selectors on the date given. Update it only when that happened; a fixture or a test run is not a verification. `yarn recipes:freshness` lists every bundled recipe whose date is older than 90 days (`--max-days N`), missing, malformed or in the future; it is offline, read-only and exits 0 unless `--strict` is given. A monthly workflow (`.github/workflows/recipe-freshness.yml`) runs it and shows the findings as workflow warnings and a job summary. It never opens an issue and never opens a site: an old date is a prompt to look, not proof of breakage.
+
+**Review procedure (a maintainer, by hand, when the list is not empty or a user reports breakage).**
+
+1. Open the page the recipe targets in a normal browser or the app, logged out, once per user agent the recipe has fixtures for (desktop and phone). One page load per address; do not script repeated loads.
+2. Check that the page is the page. A block page, captcha, "verify you are human", consent wall, regional redirect, or a login wall is *not a failure of the recipe*: note it in `meta.notes` as "not verifiable" and leave `lastVerified` alone. Do not use credentials, accounts, proxies, header spoofing or any other way around bot detection.
+3. Count each selector's matches. Content that varies by experiment bucket, region, time or login state (carousels, promos, A/B layouts) can legitimately be absent once; treat a rule as broken only when it matches nothing on the expected page in two loads on different days, and fix it by capturing a new scrubbed fixture first, then the selector.
+4. Update the fixtures (scrub names, handles, messages, tokens and cookies), `meta.notes` (what was seen, what was not), `version`, then `lastVerified`.
+
+Automated live-site checks are deliberately not part of CI or the monthly workflow: they would need to reach sites without a person (rate limits, terms of use, anti-bot walls that look like failures), and a flaky red check on someone else's redesign would teach maintainers to ignore it.
+
 ## Not in scope
 
 Runtime download of recipes or updates outside an app release, ratings, comments, install counts, accounts, payments for recipes, a moderation API. If recipe updates ever need to ship faster than the app, that is a new mechanism to design, not a catalog.

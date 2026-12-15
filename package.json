@@ -30,7 +30,8 @@
     "icons:fetch": "node scripts/fetch-site-icons.mjs",
     "catalog:coverage": "node scripts/catalog-coverage.mjs",
     "suffix:update": "node scripts/public-suffix.mjs update",
-    "suffix:check": "node scripts/public-suffix.mjs check"
+    "suffix:check": "node scripts/public-suffix.mjs check",
+    "recipes:freshness": "node scripts/recipe-freshness.mjs"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
