@@ -91,6 +91,55 @@ OpenRouter and OpenCode Zen (now OpenCode Console) are `openAiCompatible` preset
 
 Free tiers and model availability change. "Test connection" lists models; it does not prove that a model is free, authorized for this client, or supports structured output. Check the provider's current pricing, restrictions and data policy.
 
+### On-device integration assessment (2026-12-15)
+
+**Decision: do not add a native on-device provider yet.** OpenMedia already reaches
+user-managed local Ollama and LM Studio models through the OpenAI-compatible adapter. That
+path works on every supported desktop/mobile OS, lets the user choose and update the model,
+and keeps redacted page data on the device when pointed at a local server. A native OS
+integration could reduce endpoint setup, but it would add separate platform implementations
+without evidence that it improves recipe quality enough to offset its availability and
+maintenance costs.
+
+| Path | Availability and model lifecycle | Fit and limits for this assistant |
+|------|----------------------------------|-----------------------------------|
+| Existing local endpoint | Ollama, LM Studio or another OpenAI-compatible server can run on the user's hardware. The user installs and maintains the runtime and model; model storage and memory depend on the selected model and quantization. | Already available through Settings on iOS, Android, macOS, Windows and Linux. Same Rust redaction, payload preview, provider adapter, schema validation and proposal flow; page data stays local when the configured endpoint is local. |
+| Apple Foundation Models | The Foundation Models framework is available from iOS/iPadOS/macOS 26, but its system model is conditional on Apple Intelligence eligibility, language, region, storage and model readiness. Apple documents a 3B Core model with a 4–8K token context and a 20B Core Advanced model with an 8K context; OS updates can change the model variant. Apple Intelligence may use up to 8 GB of storage on supported devices, or up to 14 GB on some newer devices (system-wide model storage, not an app allocation). | Would require a Swift/native bridge and availability/download/error handling. The current rough whole-prompt token estimate is about 8.7K even with compact snapshots, before response budget, so it exceeds the documented 8K ceiling and the smaller model's range. Existing prompt/schema work would need a separate bounded native path and quality proof. |
+| Android Gemini Nano | ML Kit Prompt API calls Gemini Nano through the AICore system service. Direct access is listed for selected devices, including Pixel 9/10/11 and Galaxy S25/S26 families; availability and model version vary with RAM, OS and AICore updates. The API requires Android API 26+, and `checkStatus()` can report unavailable, downloadable or downloading; AICore manages model delivery and updates. Its per-app inference quota can limit use to protect battery and device health. | Would require a Kotlin/native bridge and a separate availability/download lifecycle. As checked, ML Kit's structured output and function calling remain experimental—the assistant's main response contract depends on structured output. Model/runtime support is not uniform across Android devices. |
+| Hosted provider | Existing Anthropic and OpenAI-compatible adapters send only after explicit user action; the user configures the endpoint and key. | Broad model choice and no local model storage requirement, in exchange for network latency and the provider receiving the redacted payload. This is already an option; it is not an on-device substitute. |
+
+**Quality evidence is intentionally limited to offline fixtures.** The deterministic agent
+test `canned_provider_quality_comparison_is_reproducible_offline` sends the same expected
+selector outcome through a direct answer and a repair: each yields zero unmatched rules and
+two matches; the repair needs two model turns versus one. The labelled synthetic article,
+store and repair fixtures assert that compact snapshots retain their accessible names, links
+and stable anchors. These canned outcomes exercise the shared validation/repair contract, not
+the quality of any real local, hosted or OS model. No model calls, device latency measurements,
+memory measurements or battery measurements were made; there is therefore no evidence that a
+native provider would improve recipe quality. Model output remains untrusted and Rust
+validation, redaction, preview/consent and explicit Accept/Reject remain required for every
+provider.
+
+This is an evaluation, not a claim that local inference is free of hardware cost. Apple's
+model/storage figures and Android's runtime availability are vendor limits, not benchmarks
+for OpenMedia. Revisit only after a representative device study shows a material setup or
+quality benefit: use the same labelled, redacted fixtures and canned expected outcomes across
+the native, local-server and hosted paths, record rule match and repair results, and separately
+measure latency, peak memory, storage and battery on each supported platform. Keep unavailable
+devices on the existing provider path; never download or bundle a model without a separate
+privacy, storage and release decision.
+
+Sources checked 2026-12-15:
+
+- [Apple Foundation Models availability and model variants](https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models)
+- [Apple Foundation Models context window](https://developer.apple.com/documentation/foundationmodels/managing-the-context-window)
+- [Apple Intelligence device, storage and language requirements](https://support.apple.com/en-us/121115)
+- [Android Gemini Nano and AICore overview](https://developer.android.com/ai/gemini-nano)
+- [ML Kit Prompt API availability and download lifecycle](https://developers.google.com/ml-kit/genai/prompt/android/get-started)
+- [ML Kit Prompt API structured output and function-calling status](https://developers.google.com/ml-kit/genai/prompt/android)
+- [ML Kit GenAI supported-device list and inference quotas](https://developers.google.com/ml-kit/genai)
+
+
 All requests go through Rust (`reqwest`). The webview never sees the key and never makes the request.
 
 ## Key handling
