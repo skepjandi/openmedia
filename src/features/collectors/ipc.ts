@@ -19,6 +19,7 @@ import type {
   SinkState,
   ShareStart,
   WidgetSnapshot,
+  LocalWidget,
 } from "./types";
 
 export const collectors = {
@@ -74,6 +75,11 @@ export const collectors = {
     invoke<null>("widgets_set_default", { collectorId, widgetId }),
   widgetsPin: (collectorId: string, widgetId: string) =>
     invoke<null>("widgets_pin", { collectorId, widgetId }),
+  widgetsLocalList: () => invoke<LocalWidget[]>("widgets_local_list"),
+  widgetsLocalSave: (widget: LocalWidget) =>
+    invoke<null>("widgets_local_save", { json: JSON.stringify(widget) }),
+  widgetsLocalDelete: (id: string) => invoke<null>("widgets_local_delete", { id }),
+  widgetsLocalReorder: (ids: string[]) => invoke<null>("widgets_local_reorder", { ids }),
   sharePreview: (collectorId: string) =>
     invoke<string>("collectors_share_preview", { collectorId }),
   shareStart: (collectorJson: string) =>
@@ -141,4 +147,5 @@ export type {
   SinkState,
   ShareStart,
   WidgetSnapshot,
+  LocalWidget,
 } from "./types";

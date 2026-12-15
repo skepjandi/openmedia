@@ -213,6 +213,8 @@ pub struct LocalWidgetState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+// Used by the native widget action bridge once platform-owned state is wired.
+#[allow(dead_code)]
 pub enum LocalWidgetAction {
     Increment { counter_id: String },
     Toggle { item_id: String },
@@ -220,6 +222,8 @@ pub enum LocalWidgetAction {
 }
 
 impl WidgetsState {
+    // Native state persistence is a later part of #620; keep its parser ready for that boundary.
+    #[allow(dead_code)]
     pub fn parse(json: Option<&str>) -> Result<Self> {
         let Some(json) = json else {
             return Ok(Self::default());
@@ -232,6 +236,8 @@ impl WidgetsState {
         Ok(state)
     }
 
+    // Native state persistence is a later part of #620; keep its reducer ready for that boundary.
+    #[allow(dead_code)]
     pub fn apply(
         &mut self,
         widget: &LocalWidget,

@@ -193,7 +193,7 @@ A widget definition picks one of five native templates and binds it to collector
 
 Every widget has `id` (unique in the collector, ≤ 4 per collector), `name` (what the user sees in the picker), optional `description`. Which widget a home-screen widget shows is the **user's choice**: Android asks when the widget is placed; iOS offers the list when the widget is edited; the app's Widgets screen also sets a default and (Android) pins one. The assistant decides which widgets a collector offers and can edit them when the user asks.
 
-> **Status: Partial (#620).** `src-tauri/src/collectors/local_widgets.rs` validates the closed `countdown`, `counter` and `checklist` definition grammar and implements bounded in-memory counter/checklist actions with day/week reset keys. SQLite stores definitions; shell-only commands list, save, delete and reorder them, with a 3-widget free / 8-widget Pro cap. The Rust snapshot includes these definitions, but app authoring UI, native state persistence/action integration, native rendering and preview parity are not implemented.
+> **Status: Partial (#620).** `src-tauri/src/collectors/local_widgets.rs` validates the closed `countdown`, `counter` and `checklist` definition grammar and projects validated definitions into the collector-widget snapshot. The Widgets screen can author, edit and delete local definitions, and Rust provides an in-memory counter/checklist action reducer. Native renderers and the shell preview use the shared snapshot; Android schedules a local-midnight redraw for countdowns. SQLite stores definitions, with a 3-widget free / 8-widget Pro cap. Native action storage/integration and durable reducer state remain unimplemented.
 
 | Local kind | Definition data | Bounds |
 |---|---|---|
@@ -201,7 +201,7 @@ Every widget has `id` (unique in the collector, ≤ 4 per collector), `name` (wh
 | `counter` | 1 to 3 named counters (`id`, `label`, `step`, optional `goal`) | `step` is 1–1,000,000 |
 | `checklist` | 1 to 8 `{ id, label }` items | Up to eight items |
 
-The local grammar is separate from collectors and does not add a source, network request or site-specific behavior. The current `WidgetsState` action reducer is an in-memory core only; it is not yet persisted to the platform widget store or connected to native interactions. No device verification has been done.
+The local grammar is separate from collectors and does not add a source, network request or site-specific behavior. The `WidgetsState` action reducer is an in-memory core only; it is not yet persisted to platform widget storage or connected to native interactions. The shell preview and snapshot-based native rendering are implemented, but no local widget has been placed on a device.
 
 ### `schedule` and `retention`
 

@@ -27,6 +27,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** [#638](https://github.com/skepjandi/openmedia/pull/638)
 
+### feat(widgets): add local widget authoring and rendering
+
+**Area:** `feat(widgets)`
+
+**Change:** Adds the local widget editor, snapshot-backed preview and countdown/counter/checklist rendering on iOS and Android. Durable native action state is still pending for #620.
+
+**PR:** pending
+
 ### feat(widgets): validate and persist local widget definitions
 
 **Area:** `feat(widgets)`

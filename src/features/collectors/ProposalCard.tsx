@@ -7,7 +7,7 @@ import { ItemDetailView } from "./ItemDetailView";
 import { WidgetPreview } from "./ui/WidgetPreview";
 import { widgetStatusKey, widgetTemplateKey } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
-import type { DashboardPage, ItemDetail, PanelContext, Proposal } from "./types";
+import type { DashboardPage, ItemDetail, PanelContext, Proposal, WidgetDefinition } from "./types";
 
 /** What a proposed collector will read, how its test went, and its widgets; the dashboard opens on demand. */
 export function ProposalCard({ proposal }: { proposal: Proposal }) {
@@ -115,7 +115,9 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
                   >
                     {t(widgetStatusKey(widget.status) ?? "collectors.statusOk")}
                   </StatusDot>
-                  <span>{t(widgetTemplateKey(widget.template))}</span>
+                  <span>
+                    {t(widgetTemplateKey(widget.template as WidgetDefinition["template"]))}
+                  </span>
                 </div>
                 <WidgetPreview widget={widget} size="small" />
               </div>
