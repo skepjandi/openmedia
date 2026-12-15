@@ -33,7 +33,7 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Adds the local widget editor, snapshot-backed preview and countdown/counter/checklist rendering on iOS and Android. Durable native action state is still pending for #620.
 
-**PR:** pending
+**PR:** [#639](https://github.com/skepjandi/openmedia/pull/639)
 
 ### feat(widgets): validate and persist local widget definitions
 
