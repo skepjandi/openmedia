@@ -78,6 +78,7 @@ export const ta: Messages = {
   "pageTools.fillChoose": "ஒரு உள்நுழைவைத் தேர்ந்தெடு",
   "pageTools.fillNothing": "இந்தப் பக்கத்தில் உள்நுழைவு புலங்கள் எதுவும் இல்லை",
   "pageTools.reader": "வாசிப்பு",
+  "pageTools.printPdf": "அச்சிடு / PDF ஆகச் சேமி",
   "reader.return": "பக்கத்திற்குத் திரும்பு",
   "reader.textSize": "உரை அளவு",
   "reader.theme": "வாசிப்பு தோற்றம்",

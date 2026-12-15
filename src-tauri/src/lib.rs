@@ -293,6 +293,7 @@ pub fn run() {
             offline_reading::offline_page_save,
             offline_reading::offline_page_remove,
             offline_reading::offline_page_for_url,
+            commands::print_page,
             commands::reader_extract,
             commands::find_in_page_step,
             commands::find_in_page_clear,

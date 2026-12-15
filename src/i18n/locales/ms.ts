@@ -66,6 +66,7 @@ export const ms: Messages = {
   "pageTools.fillChoose": "Pilih log masuk",
   "pageTools.fillNothing": "Tiada medan log masuk ditemui pada halaman ini",
   "pageTools.reader": "Pembaca",
+  "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
   "reader.return": "Kembali ke halaman",
   "reader.textSize": "Saiz teks",
   "reader.theme": "Tema pembaca",

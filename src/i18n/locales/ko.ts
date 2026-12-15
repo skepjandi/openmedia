@@ -77,6 +77,7 @@ export const ko: Messages = {
   "pageTools.fillChoose": "로그인 정보 선택",
   "pageTools.fillNothing": "이 페이지에서 로그인 입력란을 찾지 못했습니다",
   "pageTools.reader": "리더",
+  "pageTools.printPdf": "인쇄 / PDF로 저장",
   "reader.return": "페이지로 돌아가기",
   "reader.textSize": "텍스트 크기",
   "reader.theme": "리더 테마",

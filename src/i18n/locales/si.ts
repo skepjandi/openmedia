@@ -77,6 +77,7 @@ export const si: Messages = {
   "pageTools.fillChoose": "පිවිසුමක් තෝරන්න",
   "pageTools.fillNothing": "මෙම පිටුවේ පිවිසුම් ක්ෂේත්‍ර හමු නොවීය",
   "pageTools.reader": "කියවීම",
+  "pageTools.printPdf": "මුද්‍රණය / PDF ලෙස සුරකින්න",
   "reader.return": "පිටුවට ආපසු",
   "reader.textSize": "පෙළ ප්‍රමාණය",
   "reader.theme": "කියවීමේ තේමාව",

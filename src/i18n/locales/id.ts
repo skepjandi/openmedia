@@ -66,6 +66,7 @@ export const id: Messages = {
   "pageTools.fillChoose": "Pilih login",
   "pageTools.fillNothing": "Tidak ada kolom login di halaman ini",
   "pageTools.reader": "Mode baca",
+  "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
   "reader.return": "Kembali ke halaman",
   "reader.textSize": "Ukuran teks",
   "reader.theme": "Tema mode baca",

@@ -78,6 +78,7 @@ export const el: Messages = {
   "pageTools.fillChoose": "Επιλέξτε σύνδεση",
   "pageTools.fillNothing": "Δεν βρέθηκαν πεδία σύνδεσης σε αυτή τη σελίδα",
   "pageTools.reader": "Ανάγνωση",
+  "pageTools.printPdf": "Εκτύπωση / Αποθήκευση ως PDF",
   "reader.return": "Επιστροφή στη σελίδα",
   "reader.textSize": "Μέγεθος κειμένου",
   "reader.theme": "Θέμα ανάγνωσης",

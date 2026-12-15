@@ -77,6 +77,7 @@ export const tr: Messages = {
   "pageTools.fillChoose": "Bir giriş seçin",
   "pageTools.fillNothing": "Bu sayfada giriş alanı bulunamadı",
   "pageTools.reader": "Okuyucu",
+  "pageTools.printPdf": "Yazdır / PDF olarak kaydet",
   "reader.return": "Sayfaya dön",
   "reader.textSize": "Metin boyutu",
   "reader.theme": "Okuyucu teması",

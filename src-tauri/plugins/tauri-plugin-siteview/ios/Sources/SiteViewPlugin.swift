@@ -1227,6 +1227,34 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
     }
   }
+  /// Presents WebKit's document through the system print sheet; its preview spans the full page.
+  @objc public func printPage(_ invoke: Invoke) {
+    DispatchQueue.main.async {
+      guard let id = self.activeId, let session = self.sessions[id], !session.blocked,
+        UIPrintInteractionController.isPrintingAvailable
+      else {
+        invoke.reject("no printable page")
+        return
+      }
+      let controller = UIPrintInteractionController.shared
+      let info = UIPrintInfo(dictionary: nil)
+      info.outputType = .general
+      info.jobName = session.view.title ?? "OpenMedia"
+      controller.printInfo = info
+      controller.printFormatter = session.view.viewPrintFormatter()
+      controller.present(
+        from: session.view.bounds,
+        in: session.view,
+        animated: true
+      ) { _, _, error in
+        if error != nil {
+          invoke.reject("printing failed")
+        } else {
+          invoke.resolve()
+        }
+      }
+    }
+  }
 
   /// Swaps the rule lists on every open session. The visible page reloads under them now; hidden
   /// ones reload when they are next shown. With no session open there is nothing to change; the

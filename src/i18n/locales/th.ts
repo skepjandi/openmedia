@@ -76,6 +76,7 @@ export const th: Messages = {
   "pageTools.fillChoose": "เลือกข้อมูลเข้าสู่ระบบ",
   "pageTools.fillNothing": "ไม่พบช่องเข้าสู่ระบบในหน้านี้",
   "pageTools.reader": "โหมดอ่าน",
+  "pageTools.printPdf": "พิมพ์ / บันทึกเป็น PDF",
   "reader.return": "กลับไปยังหน้าเว็บ",
   "reader.textSize": "ขนาดข้อความ",
   "reader.theme": "ธีมโหมดอ่าน",

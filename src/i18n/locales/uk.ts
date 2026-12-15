@@ -77,6 +77,7 @@ export const uk: Messages = {
   "pageTools.fillChoose": "Виберіть вхід",
   "pageTools.fillNothing": "На цій сторінці немає полів для входу",
   "pageTools.reader": "Режим читання",
+  "pageTools.printPdf": "Друк / Зберегти в PDF",
   "reader.return": "Повернутися на сторінку",
   "reader.textSize": "Розмір тексту",
   "reader.theme": "Тема читання",

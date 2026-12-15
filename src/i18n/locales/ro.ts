@@ -76,6 +76,7 @@ export const ro: Messages = {
   "pageTools.fillChoose": "Alege o autentificare",
   "pageTools.fillNothing": "Nu s-au găsit câmpuri de autentificare pe această pagină",
   "pageTools.reader": "Citire",
+  "pageTools.printPdf": "Tipărește / Salvează ca PDF",
   "reader.return": "Înapoi la pagină",
   "reader.textSize": "Dimensiunea textului",
   "reader.theme": "Tema cititorului",

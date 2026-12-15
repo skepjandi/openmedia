@@ -105,6 +105,15 @@ settings lock refuses to disable them; leaving and closing a page stay available
 **PR:** #605
 ### docs(runtime): decline universal annoyance detection
 
+### feat(page-tools): add local print and PDF output
+
+**Area:** `feat(page-tools)`
+
+**Change:** Page Tools now opens the platform's native print preview for the full page. Users can
+print or save a PDF through iOS, Android or desktop system UI; OpenMedia does not upload or retain
+the output. Issue #595.
+
+
 **Area:** `docs(runtime)`
 
 **Change:** The runtime and roadmap record why generic sticky-bar and overlay heuristics risk hiding navigation, sign-in, consent and access UI. Reviewed recipe targets remain the safe path; per-site blocking stays in #521. Issue #566.

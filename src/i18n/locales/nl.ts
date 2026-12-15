@@ -77,6 +77,7 @@ export const nl: Messages = {
   "pageTools.fillChoose": "Kies een login",
   "pageTools.fillNothing": "Geen inlogvelden gevonden op deze pagina",
   "pageTools.reader": "Leesmodus",
+  "pageTools.printPdf": "Afdrukken / Opslaan als PDF",
   "reader.return": "Terug naar pagina",
   "reader.textSize": "Tekstgrootte",
   "reader.theme": "Thema leesmodus",
