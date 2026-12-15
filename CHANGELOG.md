@@ -18,6 +18,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** The custom search engine form (name, nickname, URL template) had unstyled browser inputs. It and every other text box that drifted from the shared `field` style (widget form and assistant, page translate, folder names, tab search, mute words, pause intention, schedule times, keep-sites, restore conflicts) now use the same rounded box, border and accent focus ring as the rest of Settings. Screen titles with a back button no longer clip descenders (the "g" in Browsing).
 
+### feat(recipes): bundled recipes and collectors use the current formats
+
+**Area:** `feat(recipes)`, `feat(collectors)`
+
+**Change:** Every official recipe is now schema 2. Miruro opts its two poster rules into local rule health (`expect: "match"`): its notes record live matches for them and its saved pages show them on every page; the other recipes do not, because a rule written for one site's desktop or phone layout, or for one route, would count a normal zero on the other and warn wrongly. The USGS collector (1.1.0) gets four widgets: new earthquakes of the week (the old list ranked changes of a magnitude, which an event rarely has), a *Strongest quake* status (Moderate, Strong, Major, Great), a 30-day sparkline of the largest magnitude, and a month summary. Installed copies update from the library; `lastVerified` is unchanged because no live site was opened.
+
 ### revert(ui): back to CSS blur for floating panels and buttons
 
 **Area:** `revert(ui)`

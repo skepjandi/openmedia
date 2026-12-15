@@ -2,7 +2,7 @@
   "schema": 2,
   "id": "market.official.usgs-significant-earthquakes",
   "name": "Significant earthquakes",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "meta": {
     "summary": "USGS significant earthquakes from the past 30 days, with magnitude, depth and location history.",
     "homepage": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
@@ -90,13 +90,42 @@
   },
   "widgets": [
     {
-      "id": "largest",
-      "name": "Largest event",
+      "id": "latest",
+      "name": "New earthquakes",
+      "description": "Significant earthquakes that appeared in the past week.",
       "template": "list",
-      "source": {
-        "ranking": { "field": "magnitude", "rank": "riseAbs", "window": "30d", "limit": 5 }
-      },
+      "source": { "events": { "kinds": ["new"], "window": "7d", "limit": 5 } },
       "limit": 5
+    },
+    {
+      "id": "strength",
+      "name": "Strongest quake",
+      "description": "The largest magnitude of the month, named by its USGS class.",
+      "template": "status",
+      "metric": "largest",
+      "levels": [
+        { "at": 0, "label": "Moderate", "tone": "neutral" },
+        { "at": 6, "label": "Strong", "tone": "bad" },
+        { "at": 7, "label": "Major", "tone": "bad" },
+        { "at": 8, "label": "Great", "tone": "bad" }
+      ]
+    },
+    {
+      "id": "trend",
+      "name": "Largest magnitude",
+      "template": "spark",
+      "metric": "largest",
+      "range": "30d"
+    },
+    {
+      "id": "summary",
+      "name": "Month at a glance",
+      "template": "metrics",
+      "tiles": [
+        { "metric": "events", "label": "Events" },
+        { "metric": "largest", "label": "Largest" },
+        { "metric": "average", "label": "Average" }
+      ]
     }
   ]
 }

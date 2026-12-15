@@ -252,6 +252,8 @@ A `hide` or `css` rule may declare `"expect": "match"`: on the pages it is writt
 
 **What the user can do.** The recipe's Settings page shows a warning for each stale rule with *Inspect rule* (the recipe review), *Turn rule off* / *Turn rule back on* (a local switch; the recipe file is not edited), *Dismiss*, and, without any AI, nothing else is needed. For a recipe the user made (`custom.`), *Propose repair* runs the [rule repair](./ai-assistant.md#repair-of-stale-rules) flow. Installed and library recipes are never edited.
 
+**Official recipes.** All files in `recipes/official/` are schema 2. A rule gets `expect: "match"` there only when its saved pages show it on every page of the layouts the recipe covers (every non-address fixture of each platform family), it has no `on` scope, and the page it matches does not depend on a login, a dismissed banner or an experiment. Health counts are not platform-aware, so a rule for the desktop DOM would count zero on every phone. Rules that match any page (`footer`, `html, body`) or only an English `aria-label` are left out too. Today that is the two Miruro poster rules (`posters-blur`, `posters-hide`); a platform-aware expectation would let the paired desktop/mobile rules of the other recipes opt in.
+
 **Schema v2 migration.** Version 2 adds only `expect`. A v1 recipe loads as v2 in memory and is saved as v2; a recipe not using `expect` is otherwise identical. The Worker accepts both versions and applies the same rule: `expect` must be `"match"` on a `hide` or `css` rule.
 
 ## Trust levels

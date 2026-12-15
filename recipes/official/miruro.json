@@ -1,8 +1,8 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "market.official.miruro",
   "name": "Miruro",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "origin": "user",
   "tags": ["desktop", "mobile"],
   "match": ["https://*.miruro.to/*", "https://*.miruro.tv/*"],
@@ -336,6 +336,7 @@
       "id": "posters-blur",
       "label": "Posters and banners",
       "type": "css",
+      "expect": "match",
       "option": "posters",
       "choice": ["blur"],
       "target": {
@@ -349,6 +350,7 @@
       "id": "posters-hide",
       "label": "Posters and banners",
       "type": "hide",
+      "expect": "match",
       "option": "posters",
       "choice": ["hide"],
       "target": {
