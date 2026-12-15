@@ -10,6 +10,8 @@ const itemId = (label: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || id();
 
+type CounterSettings = Record<string, { step: string; goal: string }>;
+
 function createWidget(
   kind: LocalWidget["kind"],
   name: string,
@@ -17,6 +19,7 @@ function createWidget(
   value: string,
   reset: "never" | "day" | "week",
   interactive: boolean,
+  counterSettings: CounterSettings,
 ): LocalWidget {
   const widgetId = id();
   if (kind === "countdown") {
@@ -42,7 +45,16 @@ function createWidget(
       schema: 1,
       id: widgetId,
       name,
-      counters: values.map((text) => ({ id: itemId(text), label: text, step: 1, goal: null })),
+      counters: values.map((text) => {
+        const counterId = itemId(text);
+        const settings = counterSettings[counterId] ?? { step: "1", goal: "" };
+        return {
+          id: counterId,
+          label: text,
+          step: Number(settings.step),
+          goal: settings.goal === "" ? null : Number(settings.goal),
+        };
+      }),
       resetEvery: reset,
       interactive,
     };
@@ -71,6 +83,7 @@ export function LocalWidgetsSection({
   const [value, setValue] = useState("");
   const [reset, setReset] = useState<"never" | "day" | "week">("never");
   const [interactive, setInteractive] = useState(true);
+  const [counterSettings, setCounterSettings] = useState<CounterSettings>({});
   const [editing, setEditing] = useState<LocalWidget | null>(null);
   const [error, setError] = useState("");
 
@@ -90,19 +103,43 @@ export function LocalWidgetsSection({
           .join("\n"),
       );
       setValue("");
+      if (widget.kind === "counter") {
+        setCounterSettings(
+          Object.fromEntries(
+            widget.counters.map((counter) => [
+              counter.id,
+              {
+                step: String(counter.step),
+                goal: counter.goal == null ? "" : String(counter.goal),
+              },
+            ]),
+          ),
+        );
+      } else {
+        setCounterSettings({});
+      }
     }
   }
 
   async function save() {
     try {
       setError("");
-      const next = createWidget(kind, name.trim(), label, value, reset, interactive);
+      const next = createWidget(
+        kind,
+        name.trim(),
+        label,
+        value,
+        reset,
+        interactive,
+        counterSettings,
+      );
       const widget = editing ? ({ ...next, id: editing.id } as LocalWidget) : next;
       await collectors.widgetsLocalSave(widget);
       setEditing(null);
       setName("");
       setLabel("");
       setValue("");
+      setCounterSettings({});
       await refresh();
     } catch (reason) {
       setError(String(reason));
@@ -267,6 +304,53 @@ export function LocalWidgetsSection({
               />
               Buttons on the home-screen widget (turn off to only display it)
             </label>
+            {kind === "counter" &&
+              label
+                .split("\n")
+                .map((text) => text.trim())
+                .filter(Boolean)
+                .slice(0, 3)
+                .map((text) => {
+                  const counterId = itemId(text);
+                  const settings = counterSettings[counterId] ?? { step: "1", goal: "" };
+                  return (
+                    <div key={counterId} className="grid grid-cols-2 gap-3">
+                      <label className="block text-sm">
+                        {text} step
+                        <input
+                          required
+                          type="number"
+                          min={1}
+                          max={1_000_000}
+                          className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+                          value={settings.step}
+                          onChange={(event) =>
+                            setCounterSettings((current) => ({
+                              ...current,
+                              [counterId]: { ...settings, step: event.target.value },
+                            }))
+                          }
+                        />
+                      </label>
+                      <label className="block text-sm">
+                        {text} goal (optional)
+                        <input
+                          type="number"
+                          min={1}
+                          max={1_000_000}
+                          className="mt-1 block min-h-11 w-full rounded-xl border border-hair bg-paper/5 px-3"
+                          value={settings.goal}
+                          onChange={(event) =>
+                            setCounterSettings((current) => ({
+                              ...current,
+                              [counterId]: { ...settings, goal: event.target.value },
+                            }))
+                          }
+                        />
+                      </label>
+                    </div>
+                  );
+                })}
           </>
         )}
         <div className="flex gap-2">
