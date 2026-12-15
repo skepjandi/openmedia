@@ -99,6 +99,11 @@ explicit send consent, Rust-only provider keys, and an in-place reversible resul
 **Area:** `feat(collectors)`
 
 **Change:** Adds profile-local numeric threshold rules with opt-in notifications, repeat suppression and missing-value handling. Notification content is generic; alerts run only after collection while the app is open. Issue #565.
+### feat(recipes): report catalog coverage and evaluate demand privately
+
+**Area:** `feat(recipes)`
+
+**Change:** Add a repository-local coverage report derived from bundled recipes and collectors, plus an opt-in, request-only demand and candidate evaluation policy. (#578)
 
 ### ci(tests): run frontend and workspace Rust tests on pull requests
 
