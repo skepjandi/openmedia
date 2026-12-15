@@ -89,7 +89,7 @@ in the site-view plugin manifest.
 - Collector sink tokens and database passwords use the same Rust-only `SecretStore` as provider keys; the sink database stores only a random secret reference. The shell receives sink host/configuration for disclosure but never receives the saved credential.
 **Collector export:** Export text is returned only to the trusted shell after a Pro check. Sensitive fields are excluded by default; CSV text values beginning with `=`, `+`, `-` or `@` are prefixed with an apostrophe.
 - Optional biometric gate to *reveal/replace* the key (not required for use). Not built.
-**Profile export:** `src-tauri/src/backup.rs` builds a local-only archive from the selected library, recipe and collector-definition stores. It never receives a `SecretStore`, vault or usage-store handle. Rust rejects private/device-wide fields, and profile backup omits site storage and collector readings/sinks; the commands are shell-only under the `main` capability.
+**Profile export:** `src-tauri/src/backup.rs` builds a local-only archive from the selected library, recipe and collector-definition stores. It never receives a `SecretStore`, vault or usage-store handle. Rust rejects private and device-wide schema keys; names chosen by the user inside per-site maps and collector fields are not scanned, only their values are. Profile backup omits site storage and collector readings/sinks; the commands are shell-only under the `main` capability.
 
 ## Recipes as an attack surface
 
