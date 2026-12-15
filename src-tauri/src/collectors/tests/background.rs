@@ -98,3 +98,68 @@ fn the_background_runtime_never_reads_a_sink_credential_or_delivers_to_a_sink() 
         Err(Error::ForegroundOnly)
     ));
 }
+
+fn every(json: &str, minutes: u32) -> String {
+    let mut value: serde_json::Value = serde_json::from_str(json).unwrap();
+    value["schedule"]["everyMinutes"] = minutes.into();
+    value.to_string()
+}
+
+#[test]
+fn background_refresh_is_off_until_the_user_opts_in() {
+    let collectors = collectors();
+    enabled(&collectors, &minimal_json("local.plain"));
+    assert!(!collectors.background_enabled().unwrap());
+    assert_eq!(collectors.background_period(true).unwrap(), None);
+    collectors.set_background_enabled(true).unwrap();
+    assert!(collectors.background_enabled().unwrap());
+    collectors.set_background_enabled(false).unwrap();
+    assert_eq!(collectors.background_period(true).unwrap(), None);
+}
+
+#[test]
+fn the_period_is_the_shortest_interval_of_what_can_run_and_never_below_the_os_floor() {
+    let floor = collectors();
+    let collectors = collectors();
+    collectors.set_background_enabled(true).unwrap();
+    assert_eq!(collectors.background_period(true).unwrap(), None);
+    enabled(&collectors, &every(&minimal_json("local.hourly"), 120));
+    assert_eq!(collectors.background_period(true).unwrap(), Some(120));
+    enabled(&collectors, &every(&minimal_json("local.often"), 30));
+    assert_eq!(collectors.background_period(true).unwrap(), Some(30));
+    floor.set_background_enabled(true).unwrap();
+    let fastest = every(&minimal_json("local.fast"), 15);
+    enabled(&floor, &fastest);
+    assert_eq!(
+        floor.background_period(true).unwrap(),
+        Some(crate::collectors::BACKGROUND_MIN_PERIOD_MINUTES)
+    );
+}
+
+#[test]
+fn rendered_opted_out_and_switched_off_collectors_do_not_set_the_period() {
+    let collectors = collectors();
+    collectors.set_background_enabled(true).unwrap();
+    enabled(&collectors, &every(&rendered("local.rendered"), 30));
+    assert_eq!(collectors.background_period(true).unwrap(), None);
+    let kept = enabled(&collectors, &every(&minimal_json("local.kept"), 90));
+    assert_eq!(collectors.background_period(true).unwrap(), Some(90));
+    collectors.set_background_off(&kept, true).unwrap();
+    assert!(collectors.background_off(&kept).unwrap());
+    assert_eq!(collectors.background_period(true).unwrap(), None);
+    collectors.set_background_off(&kept, false).unwrap();
+    collectors.set_enabled(&kept, false, true, NOW).unwrap();
+    assert_eq!(collectors.background_period(true).unwrap(), None);
+}
+
+#[test]
+fn a_collector_the_user_kept_out_is_left_alone_not_even_listed_as_skipped() {
+    let collectors = collectors();
+    let id = enabled(&collectors, &minimal_json("local.plain"));
+    collectors.set_background_off(&id, true).unwrap();
+    let runtime = shop();
+    let run =
+        block_on(collectors.run_due_background(&runtime, true, Duration::from_secs(60))).unwrap();
+    assert!(run.ran.is_empty() && run.skipped.is_empty());
+    assert_eq!(runtime.0.requests(), 0);
+}

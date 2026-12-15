@@ -1411,6 +1411,12 @@ export const zhHant: Messages = {
   "collectors.widgets.noWidgets": "收集器提供主畫面檢視後，小工具就會顯示在這裡。",
   "collectors.widgets.explainer":
     "小工具會使用 OpenMedia 執行期間儲存的最新資料。每個主畫面小工具都能選擇要顯示哪個收集器的小工具。",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "追蹤這家商店的價格",
   "collectors.assistant.exampleJobs": "關注職缺看板上的新職缺",
   "collectors.assistant.exampleApi": "將公開 API 資料繪製成圖表",

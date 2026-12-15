@@ -1493,6 +1493,12 @@ export const ja: Messages = {
     "コレクターがホーム画面表示に対応している場合、ここにウィジェットが表示されます。",
   "collectors.widgets.explainer":
     "ウィジェットには、OpenMedia の実行中に保存された最新データが使われます。ホーム画面の各ウィジェットで表示するコレクターウィジェットを選べます。",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "このショップの価格を追跡",
   "collectors.assistant.exampleJobs": "求人ボードの新着求人を確認",
   "collectors.assistant.exampleApi": "公開 API をグラフ化",

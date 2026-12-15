@@ -15,6 +15,7 @@ import type {
   ItemDetail,
   PanelContext,
   PanelResult,
+  BackgroundSettings,
   SinkConfig,
   SinkState,
   ShareStart,
@@ -45,6 +46,11 @@ export const collectors = {
       changed: number;
       gone: number;
     }>("collector_run", { id }),
+  background: () => invoke<BackgroundSettings>("collectors_background_get"),
+  setBackground: (enabled: boolean) =>
+    invoke<null>("collectors_background_set_enabled", { enabled }),
+  setCollectorBackground: (id: string, enabled: boolean) =>
+    invoke<null>("collector_set_background", { id, enabled }),
   tick: () => invoke<string[]>("collectors_tick"),
   resume: (id: string) => invoke<null>("collector_resume", { id }),
   clearData: (id: string) => invoke<null>("collector_clear_data", { id }),

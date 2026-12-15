@@ -1526,6 +1526,12 @@ export const de: Messages = {
     "Hier erscheinen Widgets, wenn ein Sammler eine Startbildschirmansicht anbietet.",
   "collectors.widgets.explainer":
     "Widgets verwenden die neuesten Daten, die während der Laufzeit von OpenMedia gespeichert wurden. Für jedes Startbildschirm-Widget lässt sich das angezeigte Sammler-Widget auswählen.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Preise in diesem Shop verfolgen",
   "collectors.assistant.exampleJobs": "Neue Jobs auf einer Jobbörse beobachten",
   "collectors.assistant.exampleApi": "Eine öffentliche API grafisch darstellen",

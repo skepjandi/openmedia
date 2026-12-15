@@ -1464,6 +1464,12 @@ export const bn: Messages = {
   "collectors.widgets.noWidgets": "কোনো তথ্যসংগ্রাহক হোম স্ক্রিনের দৃশ্য দিলে উইজেট এখানে দেখা যাবে।",
   "collectors.widgets.explainer":
     "OpenMedia চালু থাকা অবস্থায় সংরক্ষিত সর্বশেষ তথ্য উইজেটে ব্যবহৃত হয়। প্রতিটি হোম স্ক্রিন উইজেটে কোন তথ্যসংগ্রাহক উইজেট দেখাবে তা বেছে নেওয়া যায়।",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "এই দোকানের দাম ট্র্যাক করুন",
   "collectors.assistant.exampleJobs": "বোর্ডে নতুন চাকরির খবর দেখুন",
   "collectors.assistant.exampleApi": "একটি পাবলিক API-এর চার্ট তৈরি করুন",

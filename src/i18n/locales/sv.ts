@@ -1505,6 +1505,12 @@ export const sv: Messages = {
     "Widgetar visas här när en insamlare erbjuder en vy för hemskärmen.",
   "collectors.widgets.explainer":
     "Widgetar använder de senaste sparade uppgifterna medan OpenMedia har varit igång. Varje widget på hemskärmen kan visa en vald insamlarwidget.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Följ priserna i den här butiken",
   "collectors.assistant.exampleJobs": "Bevaka nya jobb på en anslagstavla",
   "collectors.assistant.exampleApi": "Skapa ett diagram från ett öppet API",

@@ -1498,6 +1498,12 @@ export const ur: Messages = {
     "جب کسی ڈیٹا جمع کرنے والے کا ہوم اسکرین ویو دستیاب ہو، تو ویجٹس یہاں دکھائی دیں گے۔",
   "collectors.widgets.explainer":
     "ویجٹس OpenMedia کے چلنے کے دوران محفوظ کیا گیا تازہ ترین ڈیٹا دکھاتے ہیں۔ ہر ہوم اسکرین ویجٹ منتخب کر سکتا ہے کہ کون سا ڈیٹا جمع کرنے والا ویجٹ دکھائے۔",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "اس دکان کی قیمتیں دیکھیں",
   "collectors.assistant.exampleJobs": "بورڈ پر نئی نوکریاں دیکھیں",
   "collectors.assistant.exampleApi": "عوامی API کا چارٹ بنائیں",

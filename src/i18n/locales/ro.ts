@@ -1496,6 +1496,12 @@ export const ro: Messages = {
     "Widgeturile apar aici când un colector oferă o vizualizare pentru ecranul principal.",
   "collectors.widgets.explainer":
     "Widgeturile folosesc cele mai recente date salvate cât timp OpenMedia a fost în funcțiune. Fiecare widget de pe ecranul principal poate afișa widgetul unui colector ales.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Urmărește prețurile acestui magazin",
   "collectors.assistant.exampleJobs": "Urmărește noile locuri de muncă de pe un panou",
   "collectors.assistant.exampleApi": "Creează un grafic pentru un API public",

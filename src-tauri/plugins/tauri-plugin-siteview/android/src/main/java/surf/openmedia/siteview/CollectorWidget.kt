@@ -259,9 +259,9 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 RemoteViews(
                     mapOf(
-                        SizeF(110f, 70f) to createViews(context, widget, clickIntent, LayoutSize.SMALL),
-                        SizeF(180f, 110f) to createViews(context, widget, clickIntent, LayoutSize.MEDIUM),
-                        SizeF(250f, 180f) to createViews(context, widget, clickIntent, LayoutSize.LARGE),
+                        SizeF(110f, 70f) to createViews(context, id, widget, clickIntent, LayoutSize.SMALL),
+                        SizeF(180f, 110f) to createViews(context, id, widget, clickIntent, LayoutSize.MEDIUM),
+                        SizeF(250f, 180f) to createViews(context, id, widget, clickIntent, LayoutSize.LARGE),
                     ),
                 )
             } else {
@@ -269,7 +269,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
                 val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
                 val size = if (width >= 250 && height >= 180) LayoutSize.LARGE else if (width >= 180) LayoutSize.MEDIUM else LayoutSize.SMALL
-                createViews(context, widget, clickIntent, size)
+                createViews(context, id, widget, clickIntent, size)
             }
             manager.updateAppWidget(id, views)
         }
@@ -299,7 +299,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
 
         private enum class StateKind { OFF, ERROR, EMPTY, NONE }
 
-        private fun createViews(context: Context, widget: SnapshotWidget?, clickIntent: PendingIntent?, size: LayoutSize): RemoteViews {
+        private fun createViews(context: Context, id: Int, widget: SnapshotWidget?, clickIntent: PendingIntent?, size: LayoutSize): RemoteViews {
             val views = RemoteViews(context.packageName, size.layout)
             clickIntent?.let { views.setOnClickPendingIntent(R.id.widget_root, it) }
             views.setViewVisibility(R.id.widget_headline, View.GONE)

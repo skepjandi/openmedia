@@ -1508,6 +1508,12 @@ export const ru: Messages = {
     "Здесь появятся виджеты, если сборщик данных поддерживает отображение на главном экране.",
   "collectors.widgets.explainer":
     "Виджеты используют последние данные, сохранённые во время работы OpenMedia. Для каждого виджета на главном экране можно выбрать виджет сборщика данных.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Следить за ценами в этом магазине",
   "collectors.assistant.exampleJobs": "Следить за новыми вакансиями на доске объявлений",
   "collectors.assistant.exampleApi": "Построить график по открытому API",

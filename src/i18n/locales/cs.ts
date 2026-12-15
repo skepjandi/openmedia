@@ -1498,6 +1498,12 @@ export const cs: Messages = {
   "collectors.widgets.noWidgets": "Widgety se zobrazí zde, když sběrač nabízí zobrazení na ploše.",
   "collectors.widgets.explainer":
     "Widgety používají nejnovější data uložená za běhu OpenMedia. Každý widget na ploše může zobrazovat zvolený widget sběrače.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "Sledujte ceny v tomto obchodě",
   "collectors.assistant.exampleJobs": "Sledujte nové nabídky práce",
   "collectors.assistant.exampleApi": "Vytvořte graf z veřejného API",

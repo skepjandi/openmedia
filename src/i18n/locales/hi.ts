@@ -1448,6 +1448,12 @@ export const hi: Messages = {
     "जब कोई डेटा संग्रहक होम स्क्रीन के लिए दृश्य देता है, तो उसके विजेट यहाँ दिखते हैं।",
   "collectors.widgets.explainer":
     "विजेट OpenMedia के चलते रहने के दौरान सहेजे गए सबसे नए डेटा का उपयोग करते हैं। हर होम स्क्रीन विजेट में चुनें कि कौन-सा संग्रहक विजेट दिखाना है।",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "इस दुकान में कीमतों पर नज़र रखें",
   "collectors.assistant.exampleJobs": "जॉब बोर्ड पर नई नौकरियाँ देखें",
   "collectors.assistant.exampleApi": "किसी सार्वजनिक API का चार्ट बनाएँ",

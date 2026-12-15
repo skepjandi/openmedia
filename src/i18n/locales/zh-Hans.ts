@@ -1407,6 +1407,12 @@ export const zhHans: Messages = {
   "collectors.widgets.noWidgets": "采集器提供主屏幕视图后，小组件会显示在这里。",
   "collectors.widgets.explainer":
     "小组件使用 OpenMedia 运行期间保存的最新数据。每个主屏幕小组件都可选择要显示哪个采集器的小组件。",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "跟踪这家商店的价格",
   "collectors.assistant.exampleJobs": "关注招聘板上的新职位",
   "collectors.assistant.exampleApi": "绘制公共 API 数据图表",

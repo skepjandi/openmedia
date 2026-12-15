@@ -1444,6 +1444,12 @@ export const si: Messages = {
   "collectors.widgets.noWidgets": "දත්ත රැස්කරන්නෙකු මුල් තිර දසුනක් සපයන විට විජට් මෙහි පෙන්වයි.",
   "collectors.widgets.explainer":
     "OpenMedia ක්‍රියාත්මකව තිබියදී සුරැකි නවතම දත්ත විජට් භාවිත කරයි. මුල් තිරයේ එක් එක් විජට්ට පෙන්විය යුතු දත්ත රැස්කරන විජට්ටුව තෝරාගත හැක.",
+  "collectors.background.title": "Refresh while the app is closed",
+  "collectors.background.switch": "Keep widgets fresh in the background",
+  "collectors.background.description":
+    "Android runs a short refresh in the background, as often as your fastest collector is due and never more than every 15 minutes. It uses the network and some battery, and Android may delay it. Off by default.",
+  "collectors.background.needsApp": "Needs the app open (reads a rendered page)",
+  "collectors.background.none": "Switch on a collector to include it here.",
   "collectors.assistant.examplePrices": "මෙම වෙළඳසැලේ මිල ගණන් නිරීක්ෂණය කරන්න",
   "collectors.assistant.exampleJobs": "පුවරුවක අලුත් රැකියා නිරීක්ෂණය කරන්න",
   "collectors.assistant.exampleApi": "පොදු API එකක ප්‍රස්ථාරයක් සාදන්න",
