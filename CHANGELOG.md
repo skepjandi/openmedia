@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### spike(widgets): document the background runner boundary
+
+**Area:** `spike(widgets)`
+
+**Change:** Record current iOS/Android scheduling and startup limits for background collector runs, including the confirmed data-directory profile-store path and the missing persisted entitlement state. No scheduler or background runner is added. (#623)
+
+**PR:** pending
+
 ### docs(wiki): reconcile runtime, recipes, UI and playbooks
 
 **Area:** `docs(wiki)`
