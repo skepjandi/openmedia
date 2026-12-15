@@ -22,7 +22,7 @@ import {
   type ReaderArticle,
   type VaultLogin,
 } from "../../shared/ipc";
-import { isStorelessDesktop } from "../../shared/platform";
+import { isMac, isStorelessDesktop } from "../../shared/platform";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { usePicker } from "../picker/pickerStore";
@@ -314,6 +314,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const page = useApp(selectPage);
   const isDesktopApp = useApp((s) => s.desktop);
   const incognitoActive = useApp((s) => s.incognito.active);
+  const canClearSiteData = !isDesktopApp || isMac();
   const desktopSites = useApp((s) => s.state?.desktopSites ?? NO_SITES);
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
   const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
@@ -645,16 +646,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             </span>
           </button>
         )}
-        <button
-          type="button"
-          disabled={!site}
-          aria-expanded={confirming}
-          className={`${tool} ${confirming ? "text-warning" : ""}`}
-          onClick={() => setConfirming((now) => !now)}
-        >
-          <TrashIcon />
-          <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
-        </button>
+        {canClearSiteData && (
+          <button
+            type="button"
+            disabled={!site}
+            aria-expanded={confirming}
+            className={`${tool} ${confirming ? "text-warning" : ""}`}
+            onClick={() => setConfirming((now) => !now)}
+          >
+            <TrashIcon />
+            <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
+          </button>
+        )}
       </div>
       <button
         type="button"
