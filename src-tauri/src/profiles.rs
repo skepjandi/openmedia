@@ -489,9 +489,9 @@ pub async fn profile_switch(app: AppHandle, id: Uuid) -> Result<()> {
     push_background_media(&app, stores.library.background_media_sites()?)?;
     push_picture_in_picture(&app, stores.library.picture_in_picture_sites()?)?;
     push_desktop_sites(&app, stores.library.desktop_sites()?)?;
+    app.state::<crate::downloads::Manager>().purge_private()?;
     profiles.set_active(id)?;
     app.state::<Incognito>().leave();
-    app.state::<crate::downloads::Manager>().purge_private();
     app.state::<Unlock>().close();
     let library = app.state::<Library>();
     let recipes = app.state::<Recipes>();

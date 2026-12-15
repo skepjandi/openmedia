@@ -111,7 +111,7 @@ impl Inner {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn save(&self, state: &State) {
+    fn save(&self, state: &State) -> Result<()> {
         let records = state
             .records
             .iter()
@@ -122,26 +122,25 @@ impl Inner {
             settings: &state.settings,
             records,
         };
-        // A list that cannot be written is lost on the next launch; the downloads themselves go on.
-        let _ = write_atomically(&self.file, &saved);
+        if let Some(parent) = self.file.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        crate::library::write_atomically(&self.file, &serde_json::to_vec(&saved)?)?;
+        Ok(())
     }
 
-    /// Changes a record, saves the list when `save` and tells the shell. `None` when it is gone.
-    pub fn mutate(
-        &self,
-        id: Uuid,
-        save: bool,
-        change: impl FnOnce(&mut Record),
-    ) -> Option<Download> {
+    /// Writes the whole list. A failure leaves the file as it was, and the caller reports it.
+    pub fn persist(&self) -> Result<()> {
+        self.save(&self.lock())
+    }
+
+    /// Changes a record and tells the shell. `None` when it is gone. The caller persists the list.
+    pub fn update(&self, id: Uuid, change: impl FnOnce(&mut Record)) -> Option<Download> {
         let snapshot = {
             let mut state = self.lock();
             let record = state.records.iter_mut().find(|r| r.download.id == id)?;
             change(record);
-            let snapshot = record.download.clone();
-            if save {
-                self.save(&state);
-            }
-            snapshot
+            record.download.clone()
         };
         (self.emit)(&snapshot);
         Some(snapshot)
@@ -151,15 +150,6 @@ impl Inner {
     pub fn release(&self, id: Uuid) {
         self.lock().controls.remove(&id);
     }
-}
-
-fn write_atomically(file: &Path, value: &impl Serialize) -> std::io::Result<()> {
-    if let Some(parent) = file.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let temporary = file.with_extension("json.tmp");
-    fs::write(&temporary, serde_json::to_vec(value)?)?;
-    fs::rename(temporary, file)
 }
 
 fn trim_history(records: &mut Vec<Record>) {
@@ -236,7 +226,7 @@ impl Manager {
         let settings = settings.validated()?;
         let mut state = self.inner.lock();
         state.settings = settings.clone();
-        self.inner.save(&state);
+        self.inner.save(&state)?;
         Ok(settings)
     }
 
@@ -280,7 +270,7 @@ impl Manager {
             })
             .collect::<Result<_>>()?;
         let mut added = Vec::with_capacity(parsed.len());
-        {
+        let saved = {
             let mut state = self.inner.lock();
             for (index, (request, url)) in parsed.into_iter().enumerate() {
                 let file_name = url_file_name(&url);
@@ -319,12 +309,13 @@ impl Manager {
                 });
             }
             trim_history(&mut state.records);
-            self.inner.save(&state);
-        }
+            self.inner.save(&state)
+        };
         for download in &added {
             (self.inner.emit)(download);
             self.start(download.id);
         }
+        saved?;
         Ok(added)
     }
 
@@ -357,16 +348,16 @@ impl Manager {
     }
 
     /// Carries on a paused or failed download, or starts a cancelled one over.
-    pub fn resume(&self, id: Uuid) {
+    pub fn resume(&self, id: Uuid) -> Result<()> {
         let Some(status) = self.status_of(id) else {
-            return;
+            return Ok(());
         };
         if !matches!(status, Status::Paused | Status::Failed | Status::Cancelled)
             || self.inner.lock().controls.contains_key(&id)
         {
-            return;
+            return Ok(());
         }
-        self.inner.mutate(id, true, |record| {
+        self.inner.update(id, |record| {
             if record.resume.is_none() || status == Status::Cancelled {
                 discard_partial(record);
             }
@@ -374,24 +365,28 @@ impl Manager {
             record.download.error = None;
             record.download.finished_at = None;
         });
+        let saved = self.inner.persist();
         self.start(id);
+        saved
     }
 
-    pub fn cancel(&self, id: Uuid) {
+    pub fn cancel(&self, id: Uuid) -> Result<()> {
         if self.signal(id, Ctl::Cancel) {
-            return;
+            return Ok(());
         }
         if matches!(self.status_of(id), Some(Status::Paused | Status::Failed)) {
-            self.inner.mutate(id, true, |record| {
+            self.inner.update(id, |record| {
                 discard_partial(record);
                 record.download.status = Status::Cancelled;
                 record.download.error = None;
             });
+            self.inner.persist()?;
         }
+        Ok(())
     }
 
     /// Takes a download off the list. A running one is cancelled; a finished file stays on disk.
-    pub fn remove(&self, id: Uuid) {
+    pub fn remove(&self, id: Uuid) -> Result<()> {
         self.signal(id, Ctl::Cancel);
         let mut state = self.inner.lock();
         if let Some(position) = state.records.iter().position(|r| r.download.id == id) {
@@ -399,20 +394,21 @@ impl Manager {
             if record.download.status != Status::Done {
                 remove_partial(&record);
             }
-            self.inner.save(&state);
+            self.inner.save(&state)?;
         }
+        Ok(())
     }
 
-    pub fn clear_finished(&self) {
+    pub fn clear_finished(&self) -> Result<()> {
         let mut state = self.inner.lock();
         state
             .records
             .retain(|record| !record.download.status.is_finished());
-        self.inner.save(&state);
+        self.inner.save(&state)
     }
 
     /// Drops what incognito downloaded, once incognito ends. Running ones are cancelled.
-    pub fn purge_private(&self) {
+    pub fn purge_private(&self) -> Result<()> {
         let ids: Vec<Uuid> = self
             .inner
             .lock()
@@ -422,8 +418,9 @@ impl Manager {
             .map(|r| r.download.id)
             .collect();
         for id in ids {
-            self.remove(id);
+            self.remove(id)?;
         }
+        Ok(())
     }
 }
 

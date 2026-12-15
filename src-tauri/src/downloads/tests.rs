@@ -210,7 +210,7 @@ fn pausing_keeps_the_bytes_and_resuming_finishes_the_file() {
     let paused = wait_for(&manager, id, |d| d.status == Status::Paused);
     assert!(paused.received < LARGE as u64);
     assert!(paused.resumable);
-    manager.resume(id);
+    manager.resume(id).unwrap();
     let download = finished(&manager, id);
     assert_eq!(download.status, Status::Done, "{:?}", download.error);
     assert_eq!(std::fs::read(download.path.unwrap()).unwrap(), body(LARGE));
@@ -226,7 +226,7 @@ fn cancelling_leaves_no_file_behind() {
         .unwrap()[0]
         .id;
     wait_for(&manager, id, |d| d.received > 0);
-    manager.cancel(id);
+    manager.cancel(id).unwrap();
     let download = wait_for(&manager, id, |d| d.status == Status::Cancelled);
     assert_eq!(download.path, None);
     let files = dir.path().join("files");
@@ -248,7 +248,7 @@ fn a_refusal_fails_with_the_status_and_a_retry_can_run_again() {
         download.error.as_deref(),
         Some("The server refused the download (HTTP 404).")
     );
-    manager.resume(id);
+    manager.resume(id).unwrap();
     assert_eq!(finished(&manager, id).status, Status::Failed);
 }
 
@@ -284,6 +284,16 @@ fn the_server_names_the_file_and_a_rule_routes_it_without_leaving_the_folder() {
 }
 
 #[test]
+fn a_list_that_cannot_be_written_is_reported_not_dropped() {
+    let dir = tempfile::tempdir().unwrap();
+    let manager = manager(dir.path());
+    let state = dir.path().join("state");
+    let _ = std::fs::remove_dir_all(&state);
+    std::fs::write(&state, b"a file, not a folder").unwrap();
+    assert!(manager.set_settings(Settings::default()).is_err());
+}
+
+#[test]
 fn the_same_name_twice_gets_a_number_and_incognito_downloads_are_not_saved() {
     let server = start_server();
     let dir = tempfile::tempdir().unwrap();
@@ -298,7 +308,7 @@ fn the_same_name_twice_gets_a_number_and_incognito_downloads_are_not_saved() {
     assert!(names.contains(&"pic.png".to_owned()) && names.contains(&"pic (1).png".to_owned()));
     let saved = std::fs::read_to_string(dir.path().join("state/d.json")).unwrap();
     assert_eq!(saved.matches("\"private\":true").count(), 0);
-    manager.purge_private();
+    manager.purge_private().unwrap();
     assert_eq!(manager.list().len(), 1);
 }
 
