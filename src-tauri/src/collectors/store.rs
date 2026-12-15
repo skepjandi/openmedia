@@ -280,6 +280,11 @@ CREATE TABLE alert_rules (
     was_active INTEGER NOT NULL DEFAULT 0,
     last_notified INTEGER
 );
+CREATE TABLE local_widgets (
+    id TEXT PRIMARY KEY,
+    json TEXT NOT NULL,
+    position INTEGER NOT NULL
+);
 ";
 
 const LEGACY_TABLES: [&str; 6] = ["samples", "local", "dashboards", "state", "sinks", "outbox"];
@@ -316,6 +321,7 @@ impl Store {
                          was_active INTEGER NOT NULL DEFAULT 0,
                          last_notified INTEGER
                      );
+                     CREATE TABLE local_widgets (id TEXT PRIMARY KEY, json TEXT NOT NULL, position INTEGER NOT NULL);
                      PRAGMA user_version = {SCHEMA_VERSION};"
                 ))
                 .map_err(sql)?;
@@ -328,6 +334,7 @@ impl Store {
                          was_active INTEGER NOT NULL DEFAULT 0,
                          last_notified INTEGER
                      );
+                     CREATE TABLE local_widgets (id TEXT PRIMARY KEY, json TEXT NOT NULL, position INTEGER NOT NULL);
                      PRAGMA user_version = {SCHEMA_VERSION};"
                 ))
                 .map_err(sql)?;
@@ -475,6 +482,82 @@ impl Store {
             .map_err(sql)?
             .collect::<std::result::Result<_, _>>()
             .map_err(sql)
+    }
+
+    pub fn local_widgets(&self) -> Result<Vec<String>> {
+        let connection = self.conn();
+        let mut statement = connection
+            .prepare("SELECT json FROM local_widgets ORDER BY position, id")
+            .map_err(sql)?;
+        statement
+            .query_map([], |row| row.get(0))
+            .map_err(sql)?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(sql)
+    }
+
+    pub fn save_local_widget(&self, id: &str, json: &str) -> Result<()> {
+        self.conn()
+            .execute(
+                "INSERT INTO local_widgets (id, json, position)
+                 VALUES (?1, ?2, COALESCE((SELECT MAX(position) + 1 FROM local_widgets), 0))
+                 ON CONFLICT(id) DO UPDATE SET json = excluded.json",
+                params![id, json],
+            )
+            .map_err(sql)?;
+        Ok(())
+    }
+
+    pub fn delete_local_widget(&self, id: &str) -> Result<()> {
+        let mut connection = self.conn();
+        let transaction = connection.transaction().map_err(sql)?;
+        transaction
+            .execute("DELETE FROM local_widgets WHERE id = ?1", [id])
+            .map_err(sql)?;
+        transaction
+            .execute(
+                "UPDATE local_widgets SET position = (
+                    SELECT COUNT(*) FROM local_widgets AS before
+                    WHERE before.position < local_widgets.position
+                       OR (before.position = local_widgets.position AND before.id < local_widgets.id)
+                )",
+                [],
+            )
+            .map_err(sql)?;
+        transaction.commit().map_err(sql)
+    }
+
+    pub fn reorder_local_widgets(&self, ids: &[String]) -> Result<()> {
+        let mut connection = self.conn();
+        let transaction = connection.transaction().map_err(sql)?;
+        let current: std::collections::HashSet<String> = {
+            let mut statement = transaction
+                .prepare("SELECT id FROM local_widgets")
+                .map_err(sql)?;
+            statement
+                .query_map([], |row| row.get(0))
+                .map_err(sql)?
+                .collect::<std::result::Result<_, _>>()
+                .map_err(sql)?
+        };
+        let requested: std::collections::HashSet<&str> = ids.iter().map(String::as_str).collect();
+        if current.len() != ids.len()
+            || requested.len() != ids.len()
+            || current.iter().any(|id| !requested.contains(id.as_str()))
+        {
+            return Err(Error::Collector(
+                "widget order must contain every local widget once".into(),
+            ));
+        }
+        for (position, id) in ids.iter().enumerate() {
+            transaction
+                .execute(
+                    "UPDATE local_widgets SET position = ?1 WHERE id = ?2",
+                    params![position as i64, id],
+                )
+                .map_err(sql)?;
+        }
+        transaction.commit().map_err(sql)
     }
 
     pub fn save_def(&self, id: &str, json: &str) -> Result<()> {
@@ -1560,5 +1643,32 @@ mod tests {
         ]);
         assert!(result.is_err());
         assert_eq!(store.defs().unwrap(), vec!["{}"])
+    }
+}
+
+#[cfg(test)]
+mod local_widget_store_tests {
+    use super::*;
+
+    #[test]
+    fn migrates_schema_eleven_and_preserves_local_widget_order() {
+        let connection = Connection::open_in_memory().unwrap();
+        connection
+            .execute_batch("PRAGMA user_version = 11;")
+            .unwrap();
+        let store = Store::with(connection).unwrap();
+        assert_eq!(SCHEMA_VERSION, 12);
+        store.save_local_widget("one", r#"{"id":"one"}"#).unwrap();
+        store.save_local_widget("two", r#"{"id":"two"}"#).unwrap();
+        store
+            .reorder_local_widgets(&["two".into(), "one".into()])
+            .unwrap();
+        assert_eq!(
+            store.local_widgets().unwrap(),
+            [r#"{"id":"two"}"#, r#"{"id":"one"}"#]
+        );
+        store.delete_local_widget("two").unwrap();
+        assert_eq!(store.local_widgets().unwrap(), [r#"{"id":"one"}"#]);
+        assert!(store.reorder_local_widgets(&["missing".into()]).is_err());
     }
 }

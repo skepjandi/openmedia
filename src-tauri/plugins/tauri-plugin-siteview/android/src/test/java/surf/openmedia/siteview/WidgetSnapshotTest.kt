@@ -41,6 +41,18 @@ class WidgetSnapshotTest {
     }
 
     @Test
+    fun countdownUsesCalendarDaysAcrossDaylightSavingTransitions() {
+        val today = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/Los_Angeles")).apply {
+            clear()
+            set(2026, java.util.Calendar.MARCH, 8, 23, 0)
+        }
+        assertEquals("tomorrow", WidgetFormatting.countdown("2026-03-09", today))
+        assertEquals("today", WidgetFormatting.countdown("2026-03-08", today))
+        assertEquals("2026-02-30", WidgetFormatting.countdown("2026-02-30", today))
+    }
+
+
+    @Test
     fun valueShrinksForLongTextAndOnlyWidgetsWithDataDrawContent() {
         assertEquals(36f, WidgetFormatting.valueSize(36f, "1,410"), 0.01f)
         assertEquals(36f * 0.8f, WidgetFormatting.valueSize(36f, "68,400 LKR"), 0.01f)

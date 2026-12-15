@@ -36,6 +36,9 @@ internal data class SnapshotWidget(
     val spark: List<Double>,
     val tiles: List<JSONObject>,
     val rows: List<JSONObject>,
+    val target: String?,
+    val showDays: Boolean?,
+    val showTime: Boolean?,
 )
 
 internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List<SnapshotWidget>) {
@@ -66,6 +69,9 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
                         spark = item.optJSONArray("spark").numberValues(),
                         tiles = item.optJSONArray("tiles").objects(),
                         rows = item.optJSONArray("rows").objects(),
+                        target = item.optString("target").takeIf { !it.isNullOrBlank() },
+                        showDays = item.optBoolean("showDays").takeIf { item.has("showDays") && !item.isNull("showDays") },
+                        showTime = item.optBoolean("showTime").takeIf { item.has("showTime") && !item.isNull("showTime") },
                     )
                 }
             }
@@ -73,6 +79,7 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
         }
     }
 }
+
 
 internal object WidgetFormatting {
     fun value(value: String?, unit: String?): String = listOf(value, unit)
@@ -99,11 +106,37 @@ internal object WidgetFormatting {
     }
 
     fun hasData(widget: SnapshotWidget): Boolean {
-        if ((widget.status != "ok" && widget.status != "stale") || widget.updatedAt == null) return false
+        if (widget.status != "ok" && widget.status != "stale") return false
         return when (widget.template) {
-            "metrics" -> widget.tiles.isNotEmpty()
-            "list", "watchlist" -> widget.rows.isNotEmpty()
-            else -> widget.headline != null
+            "countdown" -> widget.target != null
+            "counter" -> widget.tiles.isNotEmpty()
+            "checklist" -> widget.rows.isNotEmpty()
+            "metrics" -> widget.updatedAt != null && widget.tiles.isNotEmpty()
+            "list", "watchlist" -> widget.updatedAt != null && widget.rows.isNotEmpty()
+            else -> widget.updatedAt != null && widget.headline != null
+        }
+    }
+
+    fun countdown(target: String, today: java.util.Calendar = java.util.Calendar.getInstance()): String {
+        val utc = java.util.TimeZone.getTimeZone("UTC")
+        val date = runCatching {
+            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).apply {
+                isLenient = false
+                timeZone = utc
+            }.parse(target.take(10))
+        }.getOrNull() ?: return target
+        val targetDay = java.util.Calendar.getInstance(utc).apply { time = date }
+        val todayDay = java.util.Calendar.getInstance(utc).apply {
+            clear()
+            set(today.get(java.util.Calendar.YEAR), today.get(java.util.Calendar.MONTH), today.get(java.util.Calendar.DAY_OF_MONTH))
+        }
+        val days = ((targetDay.timeInMillis - todayDay.timeInMillis) / 86_400_000L).toInt()
+        return when {
+            days == 1 -> "tomorrow"
+            days > 1 -> "in $days days"
+            days == -1 -> "yesterday"
+            days < -1 -> "${-days} days ago"
+            else -> "today"
         }
     }
 
@@ -154,6 +187,12 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             }
             return
         }
+        if (intent.action == ACTION_COUNTDOWN_REFRESH || intent.action == Intent.ACTION_TIME_CHANGED ||
+            intent.action == Intent.ACTION_TIMEZONE_CHANGED
+        ) {
+            refresh(context)
+            return
+        }
         super.onReceive(context, intent)
     }
 
@@ -161,6 +200,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { render(context, manager, it) }
+        if (ids.isNotEmpty()) scheduleCountdownRefresh(context)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle) {
@@ -172,15 +212,41 @@ class CollectorWidgetProvider : AppWidgetProvider() {
         appWidgetIds.forEach { WidgetChoiceStore.clear(preferences, it) }
     }
 
+    override fun onDisabled(context: Context) {
+        val intent = Intent(context, CollectorWidgetProvider::class.java).setAction(ACTION_COUNTDOWN_REFRESH)
+        val pending = PendingIntent.getBroadcast(context, COUNTDOWN_REQUEST, intent, pendingFlags())
+        (context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager).cancel(pending)
+    }
+
     companion object {
         private const val PREFS = "collector-widgets"
         private const val ACTION_PINNED = "surf.openmedia.siteview.PIN_WIDGET"
+        private const val ACTION_COUNTDOWN_REFRESH = "surf.openmedia.siteview.COUNTDOWN_REFRESH"
+        private const val COUNTDOWN_REQUEST = 624
 
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            manager.getAppWidgetIds(ComponentName(context, CollectorWidgetProvider::class.java))
-                .forEach { render(context, manager, it) }
+            val ids = manager.getAppWidgetIds(ComponentName(context, CollectorWidgetProvider::class.java))
+            ids.forEach { render(context, manager, it) }
+            if (ids.isNotEmpty()) scheduleCountdownRefresh(context)
         }
+
+
+        private fun scheduleCountdownRefresh(context: Context) {
+            val nextMidnight = java.util.Calendar.getInstance().apply {
+                add(java.util.Calendar.DAY_OF_YEAR, 1)
+                set(java.util.Calendar.HOUR_OF_DAY, 0)
+                set(java.util.Calendar.MINUTE, 0)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            val intent = Intent(context, CollectorWidgetProvider::class.java).setAction(ACTION_COUNTDOWN_REFRESH)
+            val pending = PendingIntent.getBroadcast(context, COUNTDOWN_REQUEST, intent, pendingFlags())
+            val alarms = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+            alarms.setAndAllowWhileIdle(android.app.AlarmManager.RTC, nextMidnight.timeInMillis, pending)
+        }
+
+        private fun pendingFlags() = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
         private fun render(context: Context, manager: AppWidgetManager, id: Int) {
             val snapshot = runCatching { WidgetSnapshot.parse(File(context.filesDir, SNAPSHOT_FILE).readText()) }.getOrNull()
@@ -253,8 +319,9 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 return views
             }
             when (widget.template) {
-                "metrics" -> showMetrics(views, context, widget.tiles, size)
-                "list", "watchlist" -> showRows(views, context, widget.rows, size, ranked = widget.template == "list")
+                "metrics", "counter" -> showMetrics(views, context, widget.tiles, size)
+                "list", "watchlist", "checklist" ->
+                    showRows(views, context, widget.rows, size, ranked = widget.template == "list")
                 else -> showHeadline(views, context, widget, size)
             }
             return views
@@ -289,7 +356,8 @@ class CollectorWidgetProvider : AppWidgetProvider() {
 
         private fun showHeadline(views: RemoteViews, context: Context, widget: SnapshotWidget, size: LayoutSize) {
             val headline = widget.headline ?: return
-            val value = WidgetFormatting.value(headline.optString("value"), headline.optString("unit"))
+            val value = widget.target?.let { WidgetFormatting.countdown(it) }
+                ?: WidgetFormatting.value(headline.optString("value"), headline.optString("unit"))
             views.setTextViewText(R.id.widget_headline_label, headline.optString("label"))
             views.setTextViewText(R.id.widget_headline_value, value)
             views.setTextViewTextSize(R.id.widget_headline_value, TypedValue.COMPLEX_UNIT_SP, WidgetFormatting.valueSize(size.valueSp, value))

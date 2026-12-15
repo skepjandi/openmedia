@@ -187,11 +187,18 @@ private struct WidgetView: View {
     }
 
     private func hasData(_ widget: OpenMediaWidgetCore.Widget) -> Bool {
-        guard widget.status == "ok" || widget.status == "stale", widget.updatedAt != nil else { return false }
+        guard widget.status == "ok" || widget.status == "stale" else { return false }
         switch widget.template {
-        case "metrics": return !(widget.tiles ?? []).isEmpty
-        case "list", "watchlist": return !(widget.rows ?? []).isEmpty
-        default: return widget.headline != nil
+        case "countdown": return widget.target != nil
+        case "counter": return !(widget.tiles ?? []).isEmpty
+        case "checklist": return !(widget.rows ?? []).isEmpty
+        default:
+            guard widget.updatedAt != nil else { return false }
+            switch widget.template {
+            case "metrics": return !(widget.tiles ?? []).isEmpty
+            case "list", "watchlist": return !(widget.rows ?? []).isEmpty
+            default: return widget.headline != nil
+            }
         }
     }
 
@@ -240,13 +247,42 @@ private struct WidgetView: View {
     @ViewBuilder
     private func templateContent(_ widget: OpenMediaWidgetCore.Widget) -> some View {
         switch widget.template {
-        case "metrics":
+        case "metrics", "counter":
             metrics(widget.tiles ?? [])
-        case "list", "watchlist":
+        case "list", "watchlist", "checklist":
             rows(widget.rows ?? [], ranked: widget.template == "list")
+        case "countdown":
+            countdown(widget)
         default:
             if let headline = widget.headline { headlineView(headline, spark: widget.template == "spark" ? widget.spark ?? [] : []) }
         }
+    }
+
+    @ViewBuilder
+    private func countdown(_ widget: OpenMediaWidgetCore.Widget) -> some View {
+        if let target = widget.target.flatMap(targetDate) {
+            VStack(alignment: .leading, spacing: 4) {
+                Spacer(minLength: 0)
+                Text(widget.headline?.label ?? widget.name)
+                    .font(.caption2)
+                    .foregroundStyle(palette.secondary)
+                    .lineLimit(1)
+                Text(target, style: widget.showTime == true ? .timer : .relative)
+                    .font(.system(size: small ? 28 : family == .systemMedium ? 40 : 56, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+        }
+    }
+
+    private func targetDate(_ value: String) -> Date? {
+        if let date = ISO8601DateFormatter().date(from: value) { return date }
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.date(from: value)
     }
 
     private func headlineView(_ headline: OpenMediaWidgetCore.Widget.Headline, spark: [Double]) -> some View {

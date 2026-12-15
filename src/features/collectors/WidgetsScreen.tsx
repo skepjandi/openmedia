@@ -7,19 +7,25 @@ import { Group, quietButton } from "../settings/ui";
 import { collectors } from "./ipc";
 import { widgetDescriptionKey, widgetStatusKey, widgetTemplateKey } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
+import { LocalWidgetsSection } from "./LocalWidgetsSection";
 import { WidgetPreview } from "./ui/WidgetPreview";
-import type { WidgetEntry, WidgetSnapshot } from "./types";
+import type { LocalWidget, WidgetDefinition, WidgetEntry, WidgetSnapshot } from "./types";
 
 export function WidgetsScreen() {
   const open = useApp((state) => state.sheet === "collector-widgets");
   const close = useApp((state) => state.closeSheet);
   const t = useT();
   const [snapshot, setSnapshot] = useState<WidgetSnapshot | null>(null);
+  const [localWidgets, setLocalWidgets] = useState<LocalWidget[]>([]);
   const [error, setError] = useState("");
   const refresh = useCallback(async () => {
     try {
-      const next = await collectors.widgetsList();
+      const [next, local] = await Promise.all([
+        collectors.widgetsList(),
+        collectors.widgetsLocalList(),
+      ]);
       setSnapshot(next);
+      setLocalWidgets(local);
       setError("");
     } catch (reason) {
       setError(String(reason));
@@ -41,8 +47,10 @@ export function WidgetsScreen() {
     }
   }
   const groups = new Map<string, WidgetEntry[]>();
-  for (const widget of snapshot?.widgets ?? [])
+  for (const widget of snapshot?.widgets ?? []) {
+    if (widget.collectorId === "local") continue;
     groups.set(widget.collectorId, [...(groups.get(widget.collectorId) ?? []), widget]);
+  }
   return (
     <Screen title={t("collectors.widgets")} closeLabel={t("common.back")} onClose={close} back>
       <div className="space-y-6">
@@ -75,11 +83,7 @@ export function WidgetsScreen() {
             ))}
           </div>
         )}
-        {snapshot?.widgets.length === 0 && (
-          <p className="rounded-2xl border border-hair p-5 text-sm text-paper/75">
-            {t("collectors.widgets.noWidgets")}
-          </p>
-        )}
+        <LocalWidgetsSection widgets={localWidgets} refresh={refresh} />
         {[...groups].map(([collectorId, widgets]) => (
           <section key={collectorId} className="space-y-3">
             <h2 className="text-lg font-semibold">{widgets[0]?.collectorName}</h2>
@@ -106,12 +110,12 @@ export function WidgetsScreen() {
                           {t(statusKey ?? "collectors.statusOk")}
                         </StatusDot>
                         <span className="text-xs text-paper/65">
-                          {t(widgetTemplateKey(widget.template))}
+                          {t(widgetTemplateKey(widget.template as WidgetDefinition["template"]))}
                         </span>
                       </div>
                     </div>
                     <p className="text-sm leading-snug text-paper/70">
-                      {t(widgetDescriptionKey(widget.template))}
+                      {t(widgetDescriptionKey(widget.template as WidgetDefinition["template"]))}
                     </p>
                     <div className="flex max-w-full flex-wrap items-start gap-4">
                       <div className="contents">

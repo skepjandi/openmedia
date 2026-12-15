@@ -36,17 +36,21 @@ public struct Widget: Codable, Identifiable, Sendable {
     }
 
     public struct Tile: Codable, Sendable {
+        public let id: String?
         public let label: String
         public let value: String
         public let unit: String?
         public let delta: Delta?
+        public let goal: Int64?
     }
 
     public struct Row: Codable, Sendable {
+        public let id: String?
         public let title: String
         public let subtitle: String?
         public let value: String?
         public let delta: Delta?
+        public let checked: Bool?
     }
 
     public let collectorId: String
@@ -61,6 +65,9 @@ public struct Widget: Codable, Identifiable, Sendable {
     public let spark: [Double]?
     public let tiles: [Tile]?
     public let rows: [Row]?
+    public let target: String?
+    public let showDays: Bool?
+    public let showTime: Bool?
 
     public var id: String { "\(collectorId):\(widgetId)" }
 }

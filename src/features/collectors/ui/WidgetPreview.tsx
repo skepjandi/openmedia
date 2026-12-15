@@ -356,9 +356,11 @@ export function WidgetPreview({ widget, size = "medium" }: { widget: WidgetEntry
   const palette = document.documentElement.dataset.theme === "light" ? light : dark;
   const hasData =
     widget.status === "ok" || widget.status === "stale"
-      ? widget.template === "metrics"
+      ? widget.template === "metrics" || widget.template === "counter"
         ? (widget.tiles ?? []).length > 0
-        : widget.template === "list" || widget.template === "watchlist"
+        : widget.template === "list" ||
+            widget.template === "watchlist" ||
+            widget.template === "checklist"
           ? (widget.rows ?? []).length > 0
           : widget.headline !== null
       : false;
@@ -393,9 +395,11 @@ export function WidgetPreview({ widget, size = "medium" }: { widget: WidgetEntry
 
   return (
     <Frame size={size} palette={palette} widget={widget}>
-      {widget.template === "metrics" ? (
+      {widget.template === "metrics" || widget.template === "counter" ? (
         <Metrics widget={widget} size={size} palette={palette} />
-      ) : widget.template === "list" || widget.template === "watchlist" ? (
+      ) : widget.template === "list" ||
+        widget.template === "watchlist" ||
+        widget.template === "checklist" ? (
         <Rows widget={widget} size={size} palette={palette} />
       ) : (
         <Headline widget={widget} size={size} palette={palette} />

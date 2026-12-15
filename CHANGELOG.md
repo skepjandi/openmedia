@@ -27,6 +27,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** [#638](https://github.com/skepjandi/openmedia/pull/638)
 
+### feat(widgets): add local widget authoring and rendering
+
+**Area:** `feat(widgets)`
+
+**Change:** Adds validated, SQLite-backed local countdowns, counters and checklists; authoring and reorder controls; snapshot-backed previews and iOS/Android rendering, with a 3-widget free / 8-widget Pro cap. Widget action state remains in-memory only pending the native state follow-up. (#620)
+
+**PR:** [#639](https://github.com/skepjandi/openmedia/pull/639)
+
 ### design(widgets): separate widget state from collector snapshots
 
 **Area:** `design(widgets)`

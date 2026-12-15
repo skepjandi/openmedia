@@ -8,14 +8,13 @@ OpenMedia has no accounts. Its one server (the share Worker, see [Recipe Library
 
 | Free, always | Pro |
 |---|---|
-| Opening any link or site, web search from the command bar, favorites (all five quick-access slots and More favorites), bookmarks and bookmark folders (the bookmark button in the fan is off by default), history, adding recipes (official and community) from the recipe library and their switches, importing recipes, sharing a recipe as a GitHub pull request, library collectors (one switched on at a time) with their dashboards, watchlists and widgets, ad and tracker blocking, Settings, theme, language | All AI features (providers, keys, test, assistant, preview, accept), the collector assistant and your own collectors, 25 collectors switched on at once, collector export and sinks |
+| Opening any link or site, web search from the command bar, favorites (all five quick-access slots and More favorites), bookmarks and bookmark folders (the bookmark button in the fan is off by default), history, adding recipes (official and community) from the recipe library and their switches, importing recipes, sharing a recipe as a GitHub pull request, library collectors (one switched on at a time) with their dashboards, watchlists and widgets, up to 3 local widgets, ad and tracker blocking, Settings, theme, language | All AI features (providers, keys, test, assistant, preview, accept), the collector assistant and your own collectors, 25 collectors switched on at once, up to 8 local widgets, collector export and sinks |
 | Incognito mode, deleting AI providers and keys, unblocking a site, recording usage | Usage: Stats, daily policies and limits, blocking an exhausted site |
 
-**Where the paywall says it.** `PaywallSheet` lists the Pro features: the AI assistant, Collectors (your own with the assistant, 25 switched on at once, export and sinks) and Usage. Free library collectors are not on that list.
+**Where the paywall says it.** `PaywallSheet` lists the Pro features: the AI assistant, Collectors (your own with the assistant, 25 switched on at once, export and sinks) and Usage. Free library collectors and local widgets are not on that list.
 
-Local-widget limits are not implemented or decided yet; the collector widget pricing above still describes only library collector widgets. #620 owns the local-widget free/Pro limit decision.
+**Where the new gates are enforced.** Local widget creation uses a 3-widget free / 8-widget Pro cap in Rust; the shell reflects save failures. The onboarding slot count is in Rust only. Sharing a recipe stays free. Collector gates (`FREE_ACTIVE_CAP`, export, sinks, local collectors) are enforced in `src-tauri/src/collectors/`; see [Collectors](./collectors.md).
 
-**Where the new gates are enforced.** The onboarding slot count: in Rust only. Sharing a recipe stays free. Collector gates (`FREE_ACTIVE_CAP`, export, sinks, local collectors) are enforced in `src-tauri/src/collectors/`; see [Collectors](./collectors.md).
 
 **Windows and Linux.** There is no store there, so Pro is bypassed locally (above). The client-side gates are open there.
 

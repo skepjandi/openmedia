@@ -138,6 +138,33 @@ export interface WidgetDefinition {
   template: "stat" | "spark" | "metrics" | "list" | "watchlist";
   [key: string]: unknown;
 }
+export type LocalWidget =
+  | {
+      kind: "countdown";
+      schema: 1;
+      id: string;
+      name: string;
+      label: string;
+      target: string;
+      showDays: boolean;
+      showTime: boolean;
+    }
+  | {
+      kind: "counter";
+      schema: 1;
+      id: string;
+      name: string;
+      counters: { id: string; label: string; step: number; goal: number | null }[];
+      resetEvery: "never" | "day" | "week";
+    }
+  | {
+      kind: "checklist";
+      schema: 1;
+      id: string;
+      name: string;
+      items: { id: string; label: string }[];
+      resetEvery: "never" | "day" | "week";
+    };
 export type DashboardTarget = { kind: "collector" | "proposal"; id: string };
 export interface DashboardPage {
   collectorId: string;
@@ -287,14 +314,23 @@ export interface WidgetEntry {
   collectorName: string;
   widgetId: string;
   name: string;
-  template: WidgetDefinition["template"];
+  template: WidgetDefinition["template"] | LocalWidget["kind"];
   status: "ok" | "stale" | "off" | "error" | "empty";
   updatedAt: number | null;
   nextRunAt: number | null;
   headline: { label: string; value: string; unit: string | null; delta: Delta | null } | null;
   spark: number[];
   tiles: { label: string; value: string; unit: string | null; delta: Delta | null }[];
-  rows: { title: string; subtitle: string | null; value: string; delta: Delta | null }[];
+  rows: {
+    title: string;
+    subtitle: string | null;
+    value: string;
+    delta: Delta | null;
+    checked?: boolean | null;
+  }[];
+  target?: string | null;
+  showDays?: boolean | null;
+  showTime?: boolean | null;
 }
 export interface WidgetSnapshot {
   schema: number;
