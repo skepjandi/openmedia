@@ -26,13 +26,13 @@ defer { try? FileManager.default.removeItem(at: storeDirectory) }
 
 var failures = 0
 
-func report(_ name: String, _ started: Date, _ size: Int, _ error: Error?) {
+func report(_ name: String, _ started: Date, _ size: Int, _ count: Int, _ error: Error?) {
   let seconds = String(format: "%.1f", Date().timeIntervalSince(started))
   if let error {
     print("FAIL \(name): \(error)")
     failures += 1
   } else {
-    print("ok   \(name): \(size / 1024) KB of JSON, compiled in \(seconds) s")
+    print("ok   \(name): \(count) rules, \(size / 1024) KB of JSON, compiled in \(seconds) s")
   }
 }
 
@@ -46,10 +46,11 @@ Task { @MainActor in
     let started = Date()
     do {
       let json = try String(contentsOf: file, encoding: .utf8)
+      let count = (try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [Any])?.count ?? 0
       _ = try await store.compileContentRuleList(forIdentifier: name, encodedContentRuleList: json)
-      report(name, started, json.utf8.count, nil)
+      report(name, started, json.utf8.count, count, nil)
     } catch {
-      report(name, started, 0, error)
+      report(name, started, 0, 0, error)
     }
   }
   exit(failures == 0 ? 0 : 1)

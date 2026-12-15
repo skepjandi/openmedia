@@ -24,6 +24,7 @@ const startup = {
   onboarded: true,
   theme: "system",
   adBlock: false,
+  cookieNotices: false,
   blockPopups: true,
   askBeforeHttp: false,
   preloadFavorites: true,
@@ -32,6 +33,7 @@ const startup = {
   backgroundMediaSites: [],
   pictureInPictureSites: [],
   desktopSites: [],
+  adBlockDisabledSites: [],
   backButton: true,
   colorPicker: true,
   techDetector: true,
@@ -108,6 +110,21 @@ describe("app startup", () => {
       type: "preload",
       opens: [{ url: "https://favorite.example/" }],
     });
+  });
+  it("turns blocking off for one site and puts the choice back when saving fails", async () => {
+    await useApp.getState().load();
+    await useApp.getState().setSiteAdBlockDisabled("example.com", true);
+
+    expect(useApp.getState().state?.adBlockDisabledSites).toEqual(["example.com"]);
+    expect(invoke).toHaveBeenCalledWith("set_ad_block_disabled_site", {
+      site: "example.com",
+      disabled: true,
+    });
+
+    invoke.mockRejectedValueOnce({ kind: "unknownSite" });
+    await useApp.getState().setSiteAdBlockDisabled("example.com", false);
+    expect(useApp.getState().state?.adBlockDisabledSites).toEqual(["example.com"]);
+    expect(useApp.getState().error).not.toBeNull();
   });
   it("persists the optional reload button setting", async () => {
     await useApp.getState().load();

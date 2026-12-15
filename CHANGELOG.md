@@ -77,6 +77,11 @@ explicit send consent, Rust-only provider keys, and an in-place reversible resul
 
 **Change:** Page Tools saves bounded, inert article snapshots in the active profile, with a Saved pages list and a clear stale/incomplete notice. Profile deletion and Forget remove its archive; no site resources or cookies are fetched. Issue #596.
 **PR:** [#637](https://github.com/skepjandi/openmedia/pull/637)
+### feat(blocking): turn blocking off for one site and opt in to cookie-notice filters
+
+**Area:** `feat(blocking)`
+
+**Change:** Page Tools can now turn ad and tracker blocking off for one registrable domain in the active profile without changing the global switch or other sites. The optional bundled EasyList Cookie group is off by default and obeys both global and per-site blocking. Issue #521.
 
 ### feat(page-tools): unify current-site controls
 

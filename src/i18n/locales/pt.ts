@@ -418,6 +418,13 @@ export const pt: Messages = {
   "settings.browsingNote":
     "O bloqueio de anúncios usa listas incorporadas ao app; se um site parar de funcionar, desative-o e a página será recarregada. O botão de voltar fica oposto ao botão principal, para sites que não têm o próprio. Uma receita pode definir sua própria margem inferior.",
   "settings.adBlock": "Bloquear anúncios e rastreadores",
+  "pageTools.adBlockOff": "Desativar o bloqueio neste site",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Ocultar avisos de cookies",
+  "settings.cookieNoticesNote":
+    "Usa a lista opcional EasyList Cookie incluída na aplicação. Só se aplica quando o bloqueio está ativo e não aos sites excluídos.",
   "settings.blockPopups": "Bloquear pop-ups e redirecionamentos",
   "settings.blockPopupsNote":
     "Descarta janelas e redirecionamentos que uma página abre sozinha, exceto inícios de sessão. Vale para as páginas que abrir a seguir.",

@@ -384,6 +384,13 @@ export const zhHant: Messages = {
   "settings.browsingNote":
     "廣告阻擋使用 App 內建的清單；若某個網站無法運作，關閉後頁面會重新載入。返回按鈕位於主要按鈕的對面，供沒有自己返回功能的網站使用。配方可以有自己的底部邊距。",
   "settings.adBlock": "阻擋廣告與追蹤程式",
+  "pageTools.adBlockOff": "在此網站關閉封鎖",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "隱藏 Cookie 提示",
+  "settings.cookieNoticesNote":
+    "使用應用程式內建的選用 EasyList Cookie 清單。僅在封鎖開啟時生效，且不套用於已排除的網站。",
   "settings.blockPopups": "封鎖彈出視窗與重新導向",
   "settings.blockPopupsNote":
     "捨棄頁面自行開啟的視窗與重新導向（登入除外）。對之後開啟的頁面生效。",

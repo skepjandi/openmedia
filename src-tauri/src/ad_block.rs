@@ -55,12 +55,20 @@ const BRAVE_FIRSTPARTY: &str = include_str!("../../blocklists/brave-firstparty.t
 const BRAVE_FIRSTPARTY_CNAME: &str = include_str!("../../blocklists/brave-firstparty-cname.txt");
 const BRAVE_FIRSTPARTY_REGIONAL: &str =
     include_str!("../../blocklists/brave-firstparty-regional.txt");
+const EASYLIST_COOKIE: &str = include_str!("../../blocklists/easylist-cookie.txt");
 
 /// An exception (`@@`, `#@#`) only overrides rules in the same WebKit content-rule list, so the
 /// uBlock lists that exist to undo breakage ride in every group instead of being a list of their
 /// own, where they would override nothing. The few blocks they carry are duplicated, which is
 /// harmless.
 const SHARED_EXCEPTIONS: [&str; 2] = [UBLOCK_UNBREAK, UBLOCK_QUICK_FIXES];
+
+fn cookie_group() -> Source {
+    let lists = std::iter::once(EASYLIST_COOKIE)
+        .chain(SHARED_EXCEPTIONS)
+        .collect();
+    Source::new("cookie", lists)
+}
 
 /// One content-rule list. Its source lists convert together, so exceptions in one list apply to
 /// the blocks of another in the same group.
@@ -137,6 +145,7 @@ impl Source {
 struct Inner {
     dir: PathBuf,
     sources: Vec<Source>,
+    cookie_source: Source,
     /// One conversion at a time: the launch-time warm-up and the first `open_site` can overlap.
     conversion: Mutex<()>,
     /// Built once on the first scriptlet query and reused for every starting URL.
@@ -156,6 +165,7 @@ impl AdBlock {
         Self(Arc::new(Inner {
             dir,
             sources,
+            cookie_source: cookie_group(),
             conversion: Mutex::new(()),
             scriptlet_engine: Mutex::new(None),
         }))
@@ -216,6 +226,56 @@ impl AdBlock {
         self.remove_stale_files()?;
         Ok(lists)
     }
+
+    /// The optional EasyList Cookie group, kept separate below WebKit's per-list rule cap.
+    pub fn rule_lists_with_cookie(&self) -> Result<Vec<ContentRuleList>> {
+        let mut lists = self.rule_lists()?;
+        let _one_at_a_time = self
+            .0
+            .conversion
+            .lock()
+            .map_err(|_| Error::AdBlock("a conversion panicked".into()))?;
+        let source = &self.0.cookie_source;
+        let path = self.0.dir.join(format!("{}.json", source.id));
+        if !path.exists() {
+            write_atomically(&path, content_rules_json(&source.lists)?.as_bytes())?;
+        }
+        lists.push(ContentRuleList {
+            id: source.id.clone(),
+            path: path
+                .to_str()
+                .ok_or_else(|| Error::AdBlock("the cache path is not valid UTF-8".into()))?
+                .to_owned(),
+        });
+        Ok(lists)
+    }
+
+    /// Optional cookie list variants without element-hiding rules.
+    pub fn rule_lists_without_hiding_with_cookie(&self) -> Result<Vec<ContentRuleList>> {
+        let lists = self.rule_lists_with_cookie()?;
+        let _one_at_a_time = self
+            .0
+            .conversion
+            .lock()
+            .map_err(|_| Error::AdBlock("a conversion panicked".into()))?;
+        lists
+            .into_iter()
+            .map(|list| {
+                let net_path = PathBuf::from(&list.path)
+                    .with_file_name(format!("{}{VARIANT_SUFFIX}.json", list.id));
+                if !net_path.exists() {
+                    write_atomically(&net_path, without_hiding(&list.path)?.as_bytes())?;
+                }
+                Ok(ContentRuleList {
+                    id: format!("{}{VARIANT_SUFFIX}", list.id),
+                    path: net_path
+                        .to_str()
+                        .ok_or_else(|| Error::AdBlock("the cache path is not valid UTF-8".into()))?
+                        .to_owned(),
+                })
+            })
+            .collect()
+    }
     /// Scriptlet code matched to the page's opening URL. Native integration owns activation and timing.
     ///
     /// Sites move between `example.com`, `www.example.com` and `m.example.com` on their own (a
@@ -275,10 +335,14 @@ impl AdBlock {
         path.file_name()
             .and_then(|n| n.to_str())
             .is_some_and(|name| {
-                self.0.sources.iter().any(|s| {
-                    name == format!("{}.json", s.id)
-                        || name == format!("{}{VARIANT_SUFFIX}.json", s.id)
-                })
+                self.0
+                    .sources
+                    .iter()
+                    .chain(std::iter::once(&self.0.cookie_source))
+                    .any(|s| {
+                        name == format!("{}.json", s.id)
+                            || name == format!("{}{VARIANT_SUFFIX}.json", s.id)
+                    })
             })
     }
 }
@@ -544,6 +608,15 @@ mod tests {
             );
         }
     }
+    #[test]
+    fn cookie_list_converts_within_webkit_rule_limit() {
+        let group = cookie_group();
+        let count = group_rules(&group.lists).len();
+        assert!(
+            (1..=MAX_RULES_PER_LIST).contains(&count),
+            "EasyList Cookie produced {count} rules"
+        );
+    }
 
     #[test]
     fn an_exception_in_one_list_overrides_a_block_in_another_of_the_same_group() {
@@ -659,6 +732,7 @@ mod tests {
         AdBlock(Arc::new(Inner {
             dir: dir.to_owned(),
             sources: vec![Source::new("test", vec![text])],
+            cookie_source: cookie_group(),
             conversion: Mutex::new(()),
             scriptlet_engine: Mutex::new(None),
         }))
@@ -752,9 +826,14 @@ mod tests {
     #[ignore = "run by scripts/check-blocklists-webkit.sh"]
     fn write_rule_lists() {
         let dir = std::env::var("OPENMEDIA_RULE_DIR").expect("OPENMEDIA_RULE_DIR is set");
+        let started = std::time::Instant::now();
         let lists = AdBlock::bundled(PathBuf::from(dir))
-            .rule_lists()
+            .rule_lists_with_cookie()
             .expect("lists convert");
+        eprintln!(
+            "Rust converted all groups, including the opt-in cookie list, in {:.2}s",
+            started.elapsed().as_secs_f64()
+        );
         assert!(!lists.is_empty());
     }
 

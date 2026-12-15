@@ -73,6 +73,7 @@ pub fn run() {
             app.manage(profiles);
             let library = stores.library;
             let ad_block_enabled = library.ad_block_enabled()?;
+            let cookie_notices_enabled = library.cookie_notices_enabled()?;
             let background_media = library.background_media_sites()?;
             let picture_in_picture = library.picture_in_picture_sites()?;
             let desktop_sites = library.desktop_sites()?;
@@ -115,9 +116,14 @@ pub fn run() {
             let boot = boot::Boot::start(app.handle(), &app.state::<library::Library>())?;
             app.manage(boot);
             if ad_block_enabled {
-                // Converting the lists takes seconds on the first run; do it while the shell loads
-                // so the first page open does not wait. A failure surfaces when a page opens.
-                tauri::async_runtime::spawn_blocking(move || ad_block.rule_lists());
+                // Convert the optional cookie group only when the reader opted in.
+                tauri::async_runtime::spawn_blocking(move || {
+                    if cookie_notices_enabled {
+                        ad_block.rule_lists_with_cookie()
+                    } else {
+                        ad_block.rule_lists()
+                    }
+                });
             }
             let usage = usage::Usage::load(data_dir.join("usage.json"))?;
             usage.retire_public_suffix_sites(&app.state::<library::Library>().favorite_hosts()?)?;
@@ -244,6 +250,8 @@ pub fn run() {
             commands::set_ask_before_http,
             commands::http_request_needs_approval,
             commands::allow_http_request,
+            commands::set_cookie_notices,
+            commands::set_ad_block_disabled_site,
             commands::set_preload_favorites,
             commands::set_glass_page_backdrop,
             commands::get_sites,

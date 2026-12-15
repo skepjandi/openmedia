@@ -415,6 +415,13 @@ export const tr: Messages = {
   "settings.browsingNote":
     "Reklam engelleme, uygulamaya gömülü listeleri kullanır. Bir site çalışmaz hâle gelirse kapatın, sayfa yeniden yüklenir. Geri düğmesi, kendi geri düğmesi olmayan siteler için ana düğmenin karşısında durur. Bir tarif kendi alt kenar boşluğunu ayarlayabilir.",
   "settings.adBlock": "Reklamları ve izleyicileri engelle",
+  "pageTools.adBlockOff": "Bu sitede engellemeyi kapat",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Çerez bildirimlerini gizle",
+  "settings.cookieNoticesNote":
+    "Uygulamaya eklenmiş isteğe bağlı EasyList Cookie listesini kullanır. Yalnızca engelleme açıkken geçerlidir ve hariç tutulan sitelerde uygulanmaz.",
   "settings.blockPopups": "Açılır pencereleri ve yönlendirmeleri engelle",
   "settings.blockPopupsNote":
     "Bir sayfanın kendiliğinden açtığı pencereleri ve yönlendirmeleri, oturum açma hariç, atar. Bundan sonra açtığınız sayfalara uygulanır.",

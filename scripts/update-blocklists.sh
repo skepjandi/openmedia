@@ -50,6 +50,7 @@ title_is() {
 }
 
 valid_easylist() { abp_header "$1"; }
+valid_easylist_cookie() { title_is "$1" 'Easylist Cookie List'; }
 valid_peter_lowe() { abp_header "$1"; }
 valid_adguard_mobile() { title_is "$1" 'AdGuard Mobile Ads filter'; }
 valid_ublock_filters() { title_is "$1" 'uBlock filters'; }
@@ -92,6 +93,7 @@ UBLOCK="https://raw.githubusercontent.com/uBlockOrigin/uAssets/$UBLOCK_ASSETS_RE
 BRAVE="https://raw.githubusercontent.com/brave/adblock-lists/$BRAVE_LISTS_REVISION/brave-lists"
 
 fetch easylist.txt https://easylist.to/easylist/easylist.txt valid_easylist
+fetch easylist-cookie.txt https://secure.fanboy.co.nz/fanboy-cookiemonster.txt valid_easylist_cookie
 fetch easyprivacy.txt https://easylist.to/easylist/easyprivacy.txt valid_easylist
 fetch peter-lowe.txt \
   "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext" \

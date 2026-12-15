@@ -417,6 +417,13 @@ export const pl: Messages = {
   "settings.browsingNote":
     "Blokowanie reklam korzysta z list wbudowanych w aplikację; jeśli witryna przestanie działać, wyłącz je, a strona zostanie wczytana ponownie. Przycisk wstecz znajduje się naprzeciw głównego przycisku, dla witryn, które nie mają własnego. Przepis może ustawić własny dolny margines.",
   "settings.adBlock": "Blokuj reklamy i skrypty śledzące",
+  "pageTools.adBlockOff": "Wyłącz blokowanie w tej witrynie",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Ukrywaj komunikaty o plikach cookie",
+  "settings.cookieNoticesNote":
+    "Korzysta z opcjonalnej listy EasyList Cookie dołączonej do aplikacji. Działa tylko przy włączonym blokowaniu i nie obejmuje wykluczonych witryn.",
   "settings.blockPopups": "Blokuj wyskakujące okna i przekierowania",
   "settings.blockPopupsNote":
     "Odrzuca okna i przekierowania, które strona otwiera sama, poza logowaniem. Dotyczy stron otwieranych później.",

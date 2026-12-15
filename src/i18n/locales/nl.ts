@@ -415,6 +415,13 @@ export const nl: Messages = {
   "settings.browsingNote":
     "Advertentieblokkering gebruikt lijsten die in de app zijn ingebouwd; als een site niet meer werkt, zet je het uit en wordt de pagina opnieuw geladen. De terugknop staat tegenover de hoofdknop, voor sites zonder eigen terugknop. Een recept kan zijn eigen ondermarge instellen.",
   "settings.adBlock": "Advertenties en trackers blokkeren",
+  "pageTools.adBlockOff": "Blokkering op deze site uitzetten",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Cookie-meldingen verbergen",
+  "settings.cookieNoticesNote":
+    "Gebruikt de optionele EasyList Cookie-lijst die in de app is opgenomen. Geldt alleen als blokkering aanstaat en niet voor uitgesloten sites.",
   "settings.blockPopups": "Pop-ups en doorverwijzingen blokkeren",
   "settings.blockPopupsNote":
     "Weigert vensters en doorverwijzingen die een pagina zelf opent, behalve inlogacties. Geldt voor pagina's die je hierna opent.",

@@ -392,6 +392,13 @@ export const bn: Messages = {
   "settings.browsingNote":
     "বিজ্ঞাপন বন্ধ করার জন্য অ্যাপে তৈরি তালিকা ব্যবহার করা হয়; কোনো সাইট কাজ না করলে সেটি বন্ধ করুন, পেজটি আবার লোড হয়। সাইটে নিজস্ব ব্যাক বোতাম না থাকলে ব্যাক বোতামটি প্রধান বোতামের উল্টো দিকে থাকে। রেসিপি নিজস্ব নিচের মার্জিন নির্ধারণ করতে পারে।",
   "settings.adBlock": "বিজ্ঞাপন ও ট্র্যাকার ব্লক করুন",
+  "pageTools.adBlockOff": "এই সাইটে ব্লকিং বন্ধ",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "কুকি বিজ্ঞপ্তি লুকান",
+  "settings.cookieNoticesNote":
+    "অ্যাপে থাকা ঐচ্ছিক EasyList Cookie তালিকা ব্যবহার করে। ব্লকিং চালু থাকলেই কাজ করে এবং ব্যতিক্রম করা সাইটে প্রযোজ্য নয়।",
   "settings.blockPopups": "পপ-আপ ও রিডাইরেক্ট ব্লক করুন",
   "settings.blockPopupsNote":
     "পেজ নিজে থেকে যে উইন্ডো ও রিডাইরেক্ট খোলে তা বন্ধ করে, সাইন-ইন বাদে। পরে যে পেজ খুলবেন সেগুলোতে প্রযোজ্য।",

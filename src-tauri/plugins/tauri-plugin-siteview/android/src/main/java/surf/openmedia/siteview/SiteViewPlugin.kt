@@ -114,7 +114,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         val profile: String,
         val permissionChoices: MutableMap<String, Boolean>,
         @Volatile var topUrl: String = initialUrl,
-        var scope: String,
+        @Volatile var scope: String,
+        @Volatile var blocking: AdBlockSelection = AdBlockSelection(false, emptySet()),
         var settled: Boolean = false,
         // Redirect allowance must not weaken the cross-domain POST guard while unsettled.
         @Volatile var userNavigationPending: Boolean = false,
@@ -143,7 +144,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         var shield: View? = null,
         var recipe: String? = null,
         var adBlockScriptlet: String? = null,
-        var adBlockEnabled: Boolean = false,
+        @Volatile var adBlockEnabled: Boolean = false,
         var scriptHandler: ScriptHandler? = null,
         var adBlockScriptHandler: ScriptHandler? = null,
         var paintHandler: ScriptHandler? = null,
@@ -433,6 +434,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             initialUrl = url.toString(),
             profile = args.profile,
             scope = DomainScope.registrableDomain(url.host),
+            blocking = AdBlockSelection(args.adBlockGloballyEnabled, args.adBlockDisabledSites.toSet()),
             recipe = args.documentStartScript,
             adBlockScriptlet = args.adBlockScriptlet,
             adBlockEnabled = args.adBlockEnabled,
@@ -447,9 +449,11 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         }
         sessions[session.id] = session
         if (!args.background) activeId = session.id
-        // The rule lists arrive with every open; without this nothing is blocked until the user
-        // flips the setting.
-        args.contentRuleLists?.let { lists -> applyRuleLists(lists.map { it.path }) }
+        val androidLists = args.androidContentRuleLists?.takeIf { it.isNotEmpty() }
+            ?: args.contentRuleLists.orEmpty()
+        if (args.adBlockEnabled || androidLists.isNotEmpty()) {
+            applyRuleLists(androidLists.map { it.path })
+        }
         events = args.onEvent ?: events
         blockPopups = args.blockPopups
 
@@ -802,7 +806,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (paths.isEmpty()) rules.clear() else rules.load(paths)
             activity.runOnUiThread {
                 for (session in sessions.values) {
-                    session.adBlockEnabled = args.enabled
+                    session.blocking = AdBlockSelection(args.enabled, args.disabledSites.toSet())
+                    session.adBlockEnabled = session.blocking.enabledFor(session.scope)
                     installScripts(session, session.recipe)
                     reloadUnder(session)
                 }
@@ -943,6 +948,15 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
      * What a page is asked for: Chrome's user agent without the phone and WebView tokens, and a
      * wide layout viewport. Turning it off puts the WebView's own user agent back.
      */
+    private fun updateBlockingScope(session: Session, host: String) {
+        val scope = DomainScope.registrableDomain(host)
+        session.scope = scope
+        val enabled = session.blocking.enabledFor(scope)
+        if (session.adBlockEnabled == enabled) return
+        session.adBlockEnabled = enabled
+        installScripts(session, session.recipe)
+    }
+
     private fun applyDesktop(session: Session, scope: String) {
         val wanted = scope in desktopSites
         if (wanted == session.desktop) return
@@ -1877,7 +1891,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 ) {
                     DomainScope.Verdict.ALLOW -> {
                         url.host?.takeIf { request.isForMainFrame && it.isNotEmpty() }?.let {
-                            applyDesktop(session, DomainScope.registrableDomain(it))
+                            updateBlockingScope(session, it)
+                            applyDesktop(session, session.scope)
                         }
                         false
                     }
@@ -1903,7 +1918,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 // change the scope; it then stays pinned to the destination domain.
                 if (!session.settled) {
                     val host = Uri.parse(url).host
-                    if (host != null) session.scope = DomainScope.registrableDomain(host)
+                    if (host != null) updateBlockingScope(session, host)
                 }
                 injectLate(session, session.recipe)
                 sendState(session)
@@ -2038,6 +2053,14 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 ) {
                     return blockedResponse()
                 }
+                val requestScope = if (request.isForMainFrame) {
+                    request.url.host?.let(DomainScope::registrableDomain)
+                } else {
+                    null
+                }
+                val blockingEnabled = requestScope?.let(session.blocking::enabledFor)
+                    ?: session.adBlockEnabled
+                if (!blockingEnabled) return null
                 val url = request.url.toString()
                 val top = session.topUrl
                 if (!rules.blocks(url, request.isForMainFrame, top)) return null

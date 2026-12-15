@@ -366,6 +366,8 @@ pub struct AppState {
     pub onboarded: bool,
     pub theme: Theme,
     pub ad_block: bool,
+    /// App-wide cookie-notice filters, off unless enabled by the reader.
+    pub cookie_notices: bool,
     /// Drops the pop-ups and redirects a page opens on its own that are no sign-in. Part of ad
     /// blocking: it has no effect while ad blocking is off.
     pub block_popups: bool,
@@ -388,6 +390,8 @@ pub struct AppState {
     /// Sites whose cookies and storage survive Forget, stored as registrable domains.
     pub forget_keep_sites: Vec<String>,
     pub forget_on_exit: bool,
+    /// The registrable domains where ad blocking is disabled.
+    pub ad_block_disabled_sites: Vec<String>,
     pub back_button: bool,
     /// Whether the floating button fans out the color picker. Off by default.
     pub color_picker: bool,
@@ -471,6 +475,9 @@ struct LibraryData {
     /// On by default; the shell can turn blocking off.
     #[serde(default = "enabled")]
     ad_block: bool,
+    /// Off by default; this adds the bundled EasyList Cookie rules when blocking applies.
+    #[serde(default)]
+    cookie_notices: bool,
     /// On by default, and only in force while `ad_block` is on.
     #[serde(default = "enabled")]
     block_popups: bool,
@@ -509,6 +516,9 @@ struct LibraryData {
     /// Per-site bottom margins by recipe id; a site without an entry uses `bottom_margin`.
     #[serde(default)]
     site_bottom_margins: BTreeMap<String, u32>,
+    /// The sites where ad blocking is disabled, by registrable domain.
+    #[serde(default)]
+    ad_block_disabled_sites: BTreeSet<String>,
     /// The sites (registrable domains) whose media keeps playing while their page is hidden or the
     /// app is in the background. Every other site's media is paused then.
     #[serde(default)]
@@ -735,6 +745,7 @@ impl Library {
             onboarded: data.onboarded,
             theme: data.theme,
             ad_block: data.ad_block,
+            cookie_notices: data.cookie_notices,
             block_popups: data.block_popups,
             preload_favorites: data.preload_favorites,
             glass_page_backdrop: data.glass_page_backdrop,
@@ -743,6 +754,7 @@ impl Library {
             background_media_sites: data.background_media_sites.iter().cloned().collect(),
             picture_in_picture_sites: data.picture_in_picture_sites.iter().cloned().collect(),
             desktop_sites: data.desktop_sites.iter().cloned().collect(),
+            ad_block_disabled_sites: data.ad_block_disabled_sites.iter().cloned().collect(),
             back_button: data.back_button,
             color_picker: data.color_picker,
             tech_detector: data.tech_detector,
@@ -1129,6 +1141,47 @@ impl Library {
     pub fn set_ad_block(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.ad_block = enabled;
+        self.save(&data)
+    }
+    pub fn cookie_notices_enabled(&self) -> Result<bool> {
+        Ok(self.lock()?.cookie_notices)
+    }
+
+    pub fn set_cookie_notices(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.cookie_notices = enabled;
+        self.save(&data)
+    }
+
+    pub fn ad_block_disabled_sites(&self) -> Result<Vec<String>> {
+        Ok(self
+            .lock()?
+            .ad_block_disabled_sites
+            .iter()
+            .cloned()
+            .collect())
+    }
+
+    /// The sites that would have blocking off after `site` is switched, without saving.
+    pub fn ad_block_disabled_sites_with(&self, site: &str, disabled: bool) -> Result<Vec<String>> {
+        let site = checked_site(site)?;
+        let mut sites = self.lock()?.ad_block_disabled_sites.clone();
+        if disabled {
+            sites.insert(site);
+        } else {
+            sites.remove(&site);
+        }
+        Ok(sites.into_iter().collect())
+    }
+
+    pub fn set_ad_block_disabled_site(&self, site: &str, disabled: bool) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        if disabled {
+            data.ad_block_disabled_sites.insert(site);
+        } else {
+            data.ad_block_disabled_sites.remove(&site);
+        }
         self.save(&data)
     }
 
@@ -2122,6 +2175,7 @@ fn default_data() -> LibraryData {
         onboarded: false,
         theme: Theme::System,
         ad_block: true,
+        cookie_notices: false,
         block_popups: true,
         preload_favorites: true,
         glass_page_backdrop: true,
@@ -2131,6 +2185,7 @@ fn default_data() -> LibraryData {
         background_media_sites: BTreeSet::new(),
         picture_in_picture_sites: BTreeSet::new(),
         desktop_sites: BTreeSet::new(),
+        ad_block_disabled_sites: BTreeSet::new(),
         back_button: false,
         color_picker: false,
         tech_detector: false,
@@ -3810,6 +3865,49 @@ mod tests {
         assert_eq!(choices["a.default"]["x"], OptionValue::Toggle(true));
         assert_eq!(choices["a.default"]["y"], OptionValue::Toggle(false));
         assert_eq!(choices["b.default"]["x"], OptionValue::Toggle(false));
+    }
+
+    #[test]
+    fn ad_blocking_exceptions_persist_by_site_and_can_be_removed() {
+        let (dir, library) = library();
+        library
+            .set_ad_block_disabled_site("example.com", true)
+            .unwrap();
+        assert_eq!(
+            reload(&dir).ad_block_disabled_sites().unwrap(),
+            ["example.com"]
+        );
+        library
+            .set_ad_block_disabled_site("example.com", false)
+            .unwrap();
+        assert!(reload(&dir).ad_block_disabled_sites().unwrap().is_empty());
+    }
+    #[test]
+    fn switching_a_site_is_computed_before_it_is_saved_and_rejects_bad_names() {
+        let (_dir, library) = library();
+        library
+            .set_ad_block_disabled_site("b.example", true)
+            .unwrap();
+        assert_eq!(
+            library
+                .ad_block_disabled_sites_with("A.example", true)
+                .unwrap(),
+            ["a.example", "b.example"]
+        );
+        assert_eq!(library.ad_block_disabled_sites().unwrap(), ["b.example"]);
+        assert!(
+            library
+                .ad_block_disabled_sites_with("not a site", true)
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn cookie_notices_are_opt_in_and_persist() {
+        let (dir, library) = library();
+        assert!(!library.cookie_notices_enabled().unwrap());
+        library.set_cookie_notices(true).unwrap();
+        assert!(reload(&dir).cookie_notices_enabled().unwrap());
     }
 
     #[test]

@@ -395,6 +395,13 @@ export const si: Messages = {
   "settings.browsingNote":
     "දැනුම්දීම් අවුරුදු කිරීම ඇප් එකේ ඇතුළත් ලැයිස්තු භාවිතයෙන් සිදු කරයි; යම් අඩවියක් අපැය නොකළ නම් එය අක්‍රිය කර පිටුව නැවත පෙන්වන්න. අපේම පිටුමාණ නොමැති අඩවි සඳහා ප්‍රධාන බොත්තට පටුපස තබා ඇති බැකුණු බොත්ත දැන්ම ඇත. ක්‍රමයකට එයට එකම පිට දුරස්ථයක් තිබිය හැකිය.",
   "settings.adBlock": "දැනුම්දීම් සහ ලකුණු අවලංගු කරන්න",
+  "pageTools.adBlockOff": "මෙම අඩවියේ අවහිර කිරීම අක්‍රිය කරන්න",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "කුකී දැනුම්දීම් සඟවන්න",
+  "settings.cookieNoticesNote":
+    "යෙදුමට ඇතුළත් කර ඇති විකල්ප EasyList Cookie ලැයිස්තුව භාවිත කරයි. අවහිර කිරීම ක්‍රියාත්මක විට පමණක් බලපාන අතර නිදහස් කළ අඩවිවලට බලපාන්නේ නැත.",
   "settings.blockPopups": "උත්පතන සහ යළි-යොමු අවහිර කරන්න",
   "settings.blockPopupsNote":
     "පිටුවක් තනිවම විවෘත කරන කවුළු සහ යළි-යොමු, පිවිසීම් හැර, ඉවත දමයි. ඔබ ඊළඟට විවෘත කරන පිටුවලට අදාළ වේ.",

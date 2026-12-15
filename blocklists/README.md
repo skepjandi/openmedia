@@ -8,6 +8,7 @@ pull request when upstream changed.
 | File                                                                      | List                                                                                    | Blocks                                                               | Group         |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------- |
 | `easylist.txt`                                                            | [EasyList](https://easylist.to/)                                                         | Ads                                                                  | `easylist`    |
+| `easylist-cookie.txt`                                                     | [EasyList Cookie](https://easylist.to/)                                     | Cookie notices (opt-in)                                             | `cookie`       |
 | `easyprivacy.txt`                                                         | [EasyPrivacy](https://easylist.to/)                                                      | Trackers, analytics, tags                                            | `easyprivacy` |
 | `ublock-privacy.txt`                                                      | [uBlock filters, Privacy](https://github.com/uBlockOrigin/uAssets)                       | Trackers EasyPrivacy misses                                          | `easyprivacy` |
 | `ublock-filters.txt`                                                      | [uBlock filters](https://github.com/uBlockOrigin/uAssets)                                | Ads and annoyances EasyList misses                                   | `ublock`      |
@@ -27,25 +28,28 @@ pull request when upstream changed.
 | `brave-resources.json`                                                    | [Brave adblock resources](https://github.com/brave/adblock-resources)                    | Scriptlet code referenced by filter rules                            | none          |
 
 A group is one WebKit content-rule list. Exceptions only apply inside their own list, which is why
-the Unbreak lists are copied into every group. EasyList, EasyPrivacy, AdGuard Mobile and Peter
-Lowe's list are fetched from their current published version and keep their upstream header
-(`Version`, `Last modified`); the uBlock files, the Brave lists and the resource bundle are pinned
-to the revisions at the top of `scripts/update-blocklists.sh`. Downloads are normalized to LF line
-endings so that list ids stay stable. Only default, zero permissions are used for scriptlets;
-privileged scriptlets are not enabled.
+the Unbreak lists are copied into every group, including the separate opt-in cookie group. EasyList,
+EasyList Cookie, EasyPrivacy, AdGuard Mobile and Peter Lowe are fetched from their current
+published versions and keep their upstream headers (`Version`, `Last modified`); the uBlock files,
+the Brave lists and the resource bundle are pinned to the revisions at the top of
+`scripts/update-blocklists.sh`. Downloads are normalized to LF line endings so that list ids stay
+stable. Only default, zero permissions are used for scriptlets; privileged scriptlets are not enabled.
 
-Measured and left out: EasyList Cookie (Fanboy Cookiemonster), AdGuard Base, AdGuard Tracking
-Protection, Hagezi Pro, URLhaus and Brave Social. See `docs/wiki/ad-blocking.md#not-built`.
+Measured and left out: AdGuard Base, AdGuard Tracking Protection, Hagezi Pro, URLhaus and Brave
+Social. See `docs/wiki/ad-blocking.md#not-built`.
 
 ## License
 
-EasyList and EasyPrivacy are dual-licensed by the EasyList authors under
-[CC BY-SA 3.0 and GPLv3](https://easylist.to/pages/licence.html). The uBlock lists are published
-under the uAssets licence (`LICENSE` in [uBlockOrigin/uAssets](https://github.com/uBlockOrigin/uAssets))
-and the AdGuard list under the AdguardFilters licence (`LICENSE` in
+EasyList and EasyPrivacy are dual-licensed by the EasyList authors under [CC BY-SA 3.0 and
+GPLv3](https://easylist.to/pages/licence.html). The EasyList Cookie List's own header specifies
+[CC BY 3.0](http://creativecommons.org/licenses/by/3.0/); it is redistributed unmodified as
+opt-in data with attribution to EasyList. The uBlock lists are published under the uAssets licence
+(`LICENSE` in [uBlockOrigin/uAssets](https://github.com/uBlockOrigin/uAssets)) and the AdGuard list under the
+AdguardFilters licence (`LICENSE` in
 [AdguardTeam/AdguardFilters](https://github.com/AdguardTeam/AdguardFilters)); both are named in
-the list headers, and both are believed to be GPLv3 **[INFERENCE: the licence files were not
-read]**. Peter Lowe's list is published for free use by [pgl.yoyo.org](https://pgl.yoyo.org/adservers/).
+their list headers and are believed to be GPLv3 **[INFERENCE: licence files not checked]**. Peter
+Lowe's list is published for free use by [pgl.yoyo.org](https://pgl.yoyo.org/adservers/).
 Brave list, link-cleaning data and resource data are MPL-2.0. All are redistributed unmodified, as
 data, with attribution here. The project license is MPL-2.0 (`LICENSE`); confirm the uBlock and
 AdGuard terms before the first public release.
+  

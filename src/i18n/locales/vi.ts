@@ -399,6 +399,13 @@ export const vi: Messages = {
   "settings.browsingNote":
     "Chặn quảng cáo dùng các danh sách có sẵn trong ứng dụng; nếu một trang ngừng hoạt động, hãy tắt và trang sẽ tải lại. Nút quay lại nằm đối diện với nút chính, dành cho các trang không có nút riêng. Một công thức có thể đặt lề dưới riêng.",
   "settings.adBlock": "Chặn quảng cáo và trình theo dõi",
+  "pageTools.adBlockOff": "Tắt chặn trên trang này",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Ẩn thông báo cookie",
+  "settings.cookieNoticesNote":
+    "Dùng danh sách EasyList Cookie tùy chọn được tích hợp trong ứng dụng. Chỉ áp dụng khi tính năng chặn bật và không áp dụng cho trang đã loại trừ.",
   "settings.blockPopups": "Chặn cửa sổ bật lên và chuyển hướng",
   "settings.blockPopupsNote":
     "Loại bỏ cửa sổ và chuyển hướng mà trang tự mở, trừ đăng nhập. Áp dụng cho các trang bạn mở tiếp theo.",

@@ -410,6 +410,13 @@ export const ja: Messages = {
   "settings.browsingNote":
     "広告ブロックはアプリに内蔵されたリストを使います。サイトが表示されなくなった場合はオフにすると、ページが再読み込みされます。戻るボタンはメインボタンの反対側にあり、ページに元の戻る機能がないサイト向けのものです。レシピには独自の下余白を設定できます。",
   "settings.adBlock": "広告とトラッカーをブロック",
+  "pageTools.adBlockOff": "このサイトではブロックをオフ",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Cookie通知を非表示",
+  "settings.cookieNoticesNote":
+    "アプリに同梱された任意のEasyList Cookieリストを使用します。ブロックが有効な場合のみ適用され、除外したサイトには適用されません。",
   "settings.blockPopups": "ポップアップとリダイレクトをブロック",
   "settings.blockPopupsNote":
     "ページが自動で開くウィンドウやリダイレクトを、ログインを除いて破棄します。このあと開くページに適用されます。",

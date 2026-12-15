@@ -40,6 +40,9 @@ class OpenArgs {
     var adBlockEnabled: Boolean = false
     var blockPopups: Boolean = true
     var askBeforeHttp: Boolean = false
+    var adBlockGloballyEnabled: Boolean = false
+    var adBlockDisabledSites: List<String> = emptyList()
+    var androidContentRuleLists: List<RuleListArgs>? = null
     var contentRuleLists: List<RuleListArgs>? = null
     var elementHiding: Boolean = true
     var background: Boolean = false
@@ -129,6 +132,7 @@ class SetContentRuleListsArgs {
     var enabled: Boolean = false
     var lists: List<RuleListArgs> = emptyList()
     var variants: List<RuleListArgs> = emptyList()
+    var disabledSites: List<String> = emptyList()
 }
 
 @InvokeArg

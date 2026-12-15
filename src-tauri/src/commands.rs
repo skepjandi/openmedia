@@ -400,17 +400,18 @@ const SITE_ERROR_EVENT: &str = "siteview:error";
 
 /// Builds the rule lists on a blocking thread: the first run converts the bundled lists, which
 /// parses several megabytes.
+/// Builds the selected rule groups off the main thread.
 async fn build_rule_lists(
     ad_block: &AdBlock,
     element_hiding: bool,
+    cookie_notices: bool,
 ) -> Result<Vec<ContentRuleList>> {
     let ad_block = ad_block.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        if element_hiding {
-            ad_block.rule_lists()
-        } else {
-            ad_block.rule_lists_without_hiding()
-        }
+    tauri::async_runtime::spawn_blocking(move || match (element_hiding, cookie_notices) {
+        (true, true) => ad_block.rule_lists_with_cookie(),
+        (false, true) => ad_block.rule_lists_without_hiding_with_cookie(),
+        (true, false) => ad_block.rule_lists(),
+        (false, false) => ad_block.rule_lists_without_hiding(),
     })
     .await
     .map_err(|e| Error::AdBlock(e.to_string()))?
@@ -442,14 +443,20 @@ pub(crate) async fn open_session(
     let recipes = app.state::<Recipes>();
     parse_session_id(&session)?;
     let page = parse_web_url(&url)?;
-    let page_zoom = library.page_zoom(&site_of_host(page.host_str().unwrap_or_default()))?;
+    let site = site_of_host(page.host_str().unwrap_or_default());
+    let page_zoom = library.page_zoom(&site)?;
     let element_hiding = !recipes.skips_element_hiding(&page);
     let url = recipes.entry_for(&page).map_or(url, String::from);
     let ad_block = app.state::<AdBlock>();
-    let ad_block_enabled = library.ad_block_enabled()?;
+    let ad_block_disabled_sites = library.ad_block_disabled_sites()?;
+    let site_ad_block_disabled = ad_block_disabled_sites
+        .iter()
+        .any(|disabled_site| disabled_site == &site);
+    let ad_block_globally_enabled = library.ad_block_enabled()?;
+    let ad_block_enabled = ad_block_globally_enabled && !site_ad_block_disabled;
     let mut blocking_failures = Vec::new();
-    let content_rule_lists = if ad_block_enabled {
-        build_rule_lists(&ad_block, element_hiding)
+    let rule_lists = if ad_block_globally_enabled {
+        build_rule_lists(&ad_block, element_hiding, library.cookie_notices_enabled()?)
             .await
             .unwrap_or_else(|error| {
                 blocking_failures.push(error.to_string());
@@ -458,12 +465,28 @@ pub(crate) async fn open_session(
     } else {
         Vec::new()
     };
-    let ad_block_scriptlet = match build_page_script(&ad_block, url.clone()).await {
-        Ok(scriptlet) => Some(scriptlet),
-        Err(error) => {
-            blocking_failures.push(error.to_string());
-            None
+    let content_rule_lists = if ad_block_enabled {
+        rule_lists.clone()
+    } else {
+        Vec::new()
+    };
+    let android_content_rule_lists = if ad_block_globally_enabled && !ad_block_enabled {
+        rule_lists
+    } else {
+        Vec::new()
+    };
+    // Built whenever blocking is on anywhere: the native side only registers it while the site's
+    // own switch is on, so turning the site back on needs no new open.
+    let ad_block_scriptlet = if ad_block_globally_enabled {
+        match build_page_script(&ad_block, url.clone()).await {
+            Ok(scriptlet) => Some(scriptlet),
+            Err(error) => {
+                blocking_failures.push(error.to_string());
+                None
+            }
         }
+    } else {
+        None
     };
     // The app's own appearance (backdrop, status bar icons) must be right before the first frame.
     // On iOS and Android it never reaches the page: how pages look is the dark mode setting.
@@ -497,6 +520,9 @@ pub(crate) async fn open_session(
         document_start_script: Some(document_start_script),
         ad_block_scriptlet,
         ad_block_enabled,
+        ad_block_globally_enabled,
+        ad_block_disabled_sites,
+        android_content_rule_lists,
         block_popups: library.popup_blocking_enabled()?,
         content_rule_lists,
         element_hiding,
@@ -574,10 +600,11 @@ pub async fn set_ad_block(
     ad_block: State<'_, AdBlock>,
     enabled: bool,
 ) -> Result<()> {
+    let cookie_notices = library.cookie_notices_enabled()?;
     let (lists, variants) = if enabled {
         (
-            build_rule_lists(&ad_block, true).await?,
-            build_rule_lists(&ad_block, false).await?,
+            build_rule_lists(&ad_block, true, cookie_notices).await?,
+            build_rule_lists(&ad_block, false, cookie_notices).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -587,6 +614,7 @@ pub async fn set_ad_block(
             enabled,
             lists,
             variants,
+            disabled_sites: library.ad_block_disabled_sites()?,
         })?;
     library.set_ad_block(enabled)
 }
@@ -672,6 +700,63 @@ fn unix_time_seconds() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |duration| duration.as_secs())
+}
+
+/// Turns ad and tracker blocking off for one registrable domain.
+#[tauri::command]
+pub async fn set_ad_block_disabled_site(
+    app: AppHandle,
+    library: State<'_, Library>,
+    ad_block: State<'_, AdBlock>,
+    site: String,
+    disabled: bool,
+) -> Result<()> {
+    let disabled_sites = library.ad_block_disabled_sites_with(&site, disabled)?;
+    let enabled = library.ad_block_enabled()?;
+    let cookie_notices = library.cookie_notices_enabled()?;
+    let (lists, variants) = if enabled {
+        (
+            build_rule_lists(&ad_block, true, cookie_notices).await?,
+            build_rule_lists(&ad_block, false, cookie_notices).await?,
+        )
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    app.siteview()
+        .set_content_rule_lists(SetContentRuleListsRequest {
+            enabled,
+            lists,
+            variants,
+            disabled_sites,
+        })?;
+    library.set_ad_block_disabled_site(&site, disabled)
+}
+
+/// Enables or disables the optional bundled cookie-notice filters.
+#[tauri::command]
+pub async fn set_cookie_notices(
+    app: AppHandle,
+    library: State<'_, Library>,
+    ad_block: State<'_, AdBlock>,
+    enabled: bool,
+) -> Result<()> {
+    let blocking = library.ad_block_enabled()?;
+    let (lists, variants) = if blocking {
+        (
+            build_rule_lists(&ad_block, true, enabled).await?,
+            build_rule_lists(&ad_block, false, enabled).await?,
+        )
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    app.siteview()
+        .set_content_rule_lists(SetContentRuleListsRequest {
+            enabled: blocking,
+            lists,
+            variants,
+            disabled_sites: library.ad_block_disabled_sites()?,
+        })?;
+    library.set_cookie_notices(enabled)
 }
 
 #[tauri::command(async)]

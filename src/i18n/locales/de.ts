@@ -405,6 +405,13 @@ export const de: Messages = {
   "settings.browsingNote":
     "Der Werbeblocker verwendet Listen, die in der App integriert sind; wenn eine Website nicht mehr funktioniert, schalte ihn aus und die Seite wird neu geladen. Die Zurück-Taste befindet sich gegenüber der Haupttaste, für Websites ohne eigene Zurück-Schaltfläche. Ein Rezept kann einen eigenen unteren Rand festlegen.",
   "settings.adBlock": "Werbung und Tracker blockieren",
+  "pageTools.adBlockOff": "Blockierung auf dieser Website aus",
+  "pageTools.adBlockOffNote":
+    "Reloads the page exactly as the site made it. Other sites keep blocking.",
+  "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
+  "settings.cookieNotices": "Cookie-Hinweise ausblenden",
+  "settings.cookieNoticesNote":
+    "Verwendet die optionale, in der App enthaltene EasyList-Cookie-Liste. Gilt nur bei aktivierter Blockierung und nicht für ausgenommene Websites.",
   "settings.blockPopups": "Pop-ups und Weiterleitungen blockieren",
   "settings.blockPopupsNote":
     "Verwirft Fenster und Weiterleitungen, die eine Seite von selbst öffnet, außer Anmeldungen. Gilt für Seiten, die du danach öffnest.",

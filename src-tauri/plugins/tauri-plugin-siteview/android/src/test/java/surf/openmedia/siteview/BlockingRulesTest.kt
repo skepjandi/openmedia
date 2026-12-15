@@ -54,6 +54,18 @@ class BlockingRulesTest {
         assertTrue(activeAdBlockScriptlet(scriptlet, enabled = false, documentStartSupported = true) == null)
         assertTrue(activeAdBlockScriptlet(scriptlet, enabled = true, documentStartSupported = false) == null)
     }
+
+    @Test
+    fun perSiteBlockingUsesTheNavigatedScopeAndHonorsTheGlobalSwitch() {
+        val selection = AdBlockSelection(globallyEnabled = true, disabledSites = setOf("example.com"))
+        var scope = DomainScope.registrableDomain("www.example.com")
+        assertFalse(selection.enabledFor(scope))
+
+        scope = DomainScope.registrableDomain("news.org")
+        assertTrue(selection.enabledFor(scope))
+        assertFalse(AdBlockSelection(globallyEnabled = false, disabledSites = emptySet()).enabledFor(scope))
+    }
+
     @Test
     fun hostIsReadWithoutAndroidsUri() {
         assertTrue(BlockingRules.hostOfUrl("https://user:pw@Example.COM:8080/a?b") == "example.com")
