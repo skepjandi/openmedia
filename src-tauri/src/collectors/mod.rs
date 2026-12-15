@@ -66,6 +66,7 @@ pub struct Fetched {
 }
 
 /// What a collector run needs from the outside world.
+#[allow(async_fn_in_trait)]
 pub trait Runtime: Sync {
     fn get(&self, url: &Url) -> impl Future<Output = Result<Fetched>> + Send;
     /// Loads the page in a hidden view of the active profile and returns the rendered document.
