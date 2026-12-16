@@ -5,11 +5,11 @@ import { useDownloadsStore } from "./store";
 /** Keeps the shell's list in step with the manager for as long as the app runs. */
 export function useDownloadEvents(): void {
   useEffect(() => {
-    const { load, apply } = useDownloadsStore.getState();
-    const listening = downloads.onChanged(apply);
+    const { load, apply, reportSaveError } = useDownloadsStore.getState();
+    const listening = [downloads.onChanged(apply), downloads.onSaveFailed(reportSaveError)];
     void load().catch(() => undefined);
     return () => {
-      void listening.then((unlisten) => unlisten());
+      for (const pending of listening) void pending.then((unlisten) => unlisten());
     };
   }, []);
 }

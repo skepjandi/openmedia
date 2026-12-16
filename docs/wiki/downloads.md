@@ -45,7 +45,7 @@ Archives belong to the active profile, and saving the same address replaces its 
 
 ## Storage
 
-`downloads.json` in the app data directory: `{ version, settings, records }`, written atomically on each state change and about every two seconds while running. History keeps the newest 500 finished downloads. Files go to the folder set in Settings, else the device's downloads folder from Tauri's path resolver (`download_dir`), else `<app data>/downloads`.
+`downloads.json` in the app data directory: `{ version, settings, records }`, written atomically on each state change and about every two seconds while running. History keeps the newest 500 finished downloads. Files go to the folder set in Settings, else the device's downloads folder from Tauri's path resolver (`download_dir`), else `<app data>/downloads`. A failed write of the list returns the error to the command that caused it; a write nobody awaits (the one after a download ends) emits `downloads:save-failed` with a sentence, which the downloads sheet shows until dismissed.
 
 Settings: the button on the floating button's fan (on by default; its switch is in Settings → Controls with the other fan buttons), the general mask, connections per file (1 to 8), the folder (a full path), and up to 50 rules. Rule masks and folders, the general mask and regular expressions are validated in Rust before saving (regular expressions with a compile-size limit; the `regex` crate matches in linear time).
 

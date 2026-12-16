@@ -38,6 +38,8 @@ pub(super) enum Ctl {
 }
 
 pub(super) type Emit = dyn Fn(&Download) + Send + Sync;
+/// Tells the shell that something about the saved list needs the person's attention.
+pub(super) type Report = dyn Fn(&str) + Send + Sync;
 
 #[derive(Serialize)]
 struct SavedRef<'a> {
@@ -64,6 +66,7 @@ pub(super) struct Inner {
     pub default_root: PathBuf,
     pub client: reqwest::Client,
     pub emit: Box<Emit>,
+    pub report: Box<Report>,
     pub permits: Arc<Semaphore>,
     pub state: Mutex<State>,
 }
@@ -134,6 +137,13 @@ impl Inner {
         self.save(&self.lock())
     }
 
+    /// Writes the list from a task nobody awaits, and reports a failure to the shell instead.
+    pub fn persist_reporting(&self) {
+        if let Err(error) = self.persist() {
+            (self.report)(&format!("The download list could not be saved: {error}"));
+        }
+    }
+
     /// Changes a record and tells the shell. `None` when it is gone. The caller persists the list.
     pub fn update(&self, id: Uuid, change: impl FnOnce(&mut Record)) -> Option<Download> {
         let snapshot = {
@@ -170,7 +180,12 @@ fn trim_history(records: &mut Vec<Record>) {
 impl Manager {
     /// Loads the saved list. A download that was running when the app closed comes back paused when
     /// its bytes are still there to carry on from, failed otherwise.
-    pub fn load(file: PathBuf, default_root: PathBuf, emit: Box<Emit>) -> Result<Self> {
+    pub fn load(
+        file: PathBuf,
+        default_root: PathBuf,
+        emit: Box<Emit>,
+        report: Box<Report>,
+    ) -> Result<Self> {
         let saved = match fs::read(&file) {
             Ok(bytes) => {
                 let saved: Saved = serde_json::from_slice(&bytes)?;
@@ -200,6 +215,7 @@ impl Manager {
                 default_root,
                 client,
                 emit,
+                report,
                 permits: Arc::new(Semaphore::new(MAX_AT_ONCE)),
                 state: Mutex::new(State {
                     settings,
@@ -479,6 +495,7 @@ mod tests {
             dir.path().join("d.json"),
             dir.path().into(),
             Box::new(|_| {}),
+            Box::new(|_| {}),
         )
         .unwrap();
         let bad = |url: &str| AddRequest {
@@ -503,6 +520,26 @@ mod tests {
                 .is_err()
         );
         assert!(manager.list().is_empty());
+    }
+
+    #[test]
+    fn a_list_that_cannot_be_saved_is_reported_to_the_shell() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("state");
+        let reports = Arc::new(Mutex::new(Vec::<String>::new()));
+        let sink = Arc::clone(&reports);
+        let manager = Manager::load(
+            folder.join("d.json"),
+            dir.path().into(),
+            Box::new(|_| {}),
+            Box::new(move |message| sink.lock().unwrap().push(message.to_owned())),
+        )
+        .unwrap();
+        fs::write(&folder, b"a file where the folder should be").unwrap();
+        manager.inner.persist_reporting();
+        let reports = reports.lock().unwrap();
+        assert_eq!(reports.len(), 1);
+        assert!(reports[0].starts_with("The download list could not be saved"));
     }
 
     #[test]

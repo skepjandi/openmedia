@@ -103,6 +103,7 @@ pub fn run() {
             app.manage(import_commands::Unlock::default());
             app.manage(stores.vault);
             let emitter = app.handle().clone();
+            let reporter = app.handle().clone();
             let downloads = downloads::Manager::load(
                 data_dir.join("downloads.json"),
                 app.path()
@@ -110,6 +111,9 @@ pub fn run() {
                     .unwrap_or_else(|_| data_dir.join("downloads")),
                 Box::new(move |download| {
                     let _ = emitter.emit("downloads:changed", download);
+                }),
+                Box::new(move |message| {
+                    let _ = reporter.emit("downloads:save-failed", message);
                 }),
             )?;
             app.manage(downloads);

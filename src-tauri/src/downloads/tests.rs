@@ -139,6 +139,7 @@ fn manager(root: &Path) -> Manager {
         root.join("state/d.json"),
         root.join("files"),
         Box::new(|_| {}),
+        Box::new(|_| {}),
     )
     .unwrap()
 }
