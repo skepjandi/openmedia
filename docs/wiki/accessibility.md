@@ -52,6 +52,13 @@ the selected page tint. Its font choice defaults to the Accessibility setting bu
 for the current reading view; text size and the light, sepia and dark reader themes are local to
 that view and are discarded when it closes.
 
+## Keyboard and focus in the app
+
+- **Dialogs and sheets.** Every dialog the app draws (pickers, the command palette, filters, folder and tile pickers, the page-download and tech panels, page tools, onboarding) runs `useModalFocus` (`src/shared/useModalFocus.ts`). On open it moves focus to the first control; Tab and Shift+Tab stay inside the dialog; the page behind it is made `inert`; on close focus returns to the element that had it. The Picker's close button is 44 px.
+- **Tabs and radio groups.** Each group has one tab stop, on the selected item. Arrow keys move focus and select, Home and End jump to the first and last item; in right-to-left layout the horizontal arrows swap. Disabled and locked items are skipped (`src/shared/roving.ts`).
+
+Not device-verified: VoiceOver and TalkBack announcements of these behaviors.
+
 ## Files
 
 | File | Role |
