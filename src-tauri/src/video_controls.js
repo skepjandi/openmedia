@@ -18,6 +18,7 @@
   var IS_FEED = Symbol.for('openmedia.isFeed');
   var CURRENT = Symbol.for('openmedia.currentVideo');
   var NO_AUTOPLAY = Symbol.for('openmedia.noAutoplay');
+  var ASK_AUTOPLAY = Symbol.for('openmedia.askAutoplay');
   var MINI_WINDOW = Symbol.for('openmedia.miniWindow');
   var REFRESH_HOLD = Symbol.for('openmedia.holdRefresh');
   // A recipe's script offers the options of its site's player (quality, captions, audio) with
@@ -2274,7 +2275,7 @@
     on(document, 'ended', function (event) {
       var video = event.target;
       if (!wantsAdvance || !(video instanceof HTMLVideoElement)) return;
-      if (!active() || document[NO_AUTOPLAY] || video !== current()) return;
+      if (!active() || (document[NO_AUTOPLAY] || document[ASK_AUTOPLAY]) || video !== current()) return;
       advance(video);
     }, true);
 

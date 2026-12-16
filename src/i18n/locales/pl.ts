@@ -864,6 +864,16 @@ export const pl: Messages = {
     "Hub otwiera kilka stron naraz. Każda strona to osobna witryna, z własnymi plikami cookie.",
   "favorites.bottomMargin": "Dolny margines",
   "favorites.grayscaleLabel": "Skala szarości: {site}",
+  "settings.autoplay": "Automatyczne odtwarzanie",
+  "settings.autoplayNote": "Zezwalaj stronom na uruchamianie wideo i dźwięku albo pytaj najpierw.",
+  "settings.autoplaySubtitle":
+    "Czy strony mogą uruchamiać wideo i dźwięk, których nie uruchomiono ręcznie.",
+  "settings.autoplayAllow": "Zezwól",
+  "settings.autoplayAsk": "Pytaj najpierw",
+  "settings.autoplayAskNote":
+    "Przy „Pytaj najpierw” wideo i dźwięk, które strona uruchamia bez dotknięcia lub klawisza, są wstrzymywane. To, co uruchomisz sam, działa normalnie.",
+  "settings.autoplayFollow": "Użyj ustawienia ogólnego",
+  "favorites.autoplayLabel": "Automatyczne odtwarzanie dla: {site}",
   "favorites.darkModeLabel": "Tryb ciemny dla {site}",
   "favorites.darkOn": "Zawsze włączony",
   "favorites.darkOff": "Wyłączony",

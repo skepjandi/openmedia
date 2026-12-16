@@ -358,6 +358,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const setSiteDarkMode = useApp((s) => s.setSiteDarkMode);
   const grayscaleSites = useApp((s) => s.state?.grayscaleSites);
   const setSiteGrayscale = useApp((s) => s.setSiteGrayscale);
+  const autoplaySites = useApp((s) => s.state?.autoplaySites);
+  const setSiteAutoplay = useApp((s) => s.setSiteAutoplay);
   const videoControls = useApp((s) => s.state?.videoControls);
   const videoSites = useApp((s) => s.state?.videoSites);
   const setSiteVideoControls = useApp((s) => s.setSiteVideoControls);
@@ -722,6 +724,21 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               { value: "off", label: t("favorites.darkOff") },
             ]}
             onChange={(value) => void setSiteGrayscale(site, value === "follow" ? null : value)}
+          />
+        </section>
+      )}
+      {site && autoplaySites && (
+        <section className="mt-2 border-t border-hair pt-2">
+          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.autoplay")}</h3>
+          <Segmented
+            label={t("favorites.autoplayLabel", { site: siteName })}
+            value={autoplaySites[site] ?? "follow"}
+            options={[
+              { value: "follow", label: t("settings.autoplayFollow") },
+              { value: "allow", label: t("settings.autoplayAllow") },
+              { value: "ask", label: t("settings.autoplayAsk") },
+            ]}
+            onChange={(value) => void setSiteAutoplay(site, value === "follow" ? null : value)}
           />
         </section>
       )}

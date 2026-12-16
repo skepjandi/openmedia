@@ -846,6 +846,16 @@ export const ko: Messages = {
     "허브는 여러 사이트를 한 번에 엽니다. 각 페이지는 별도의 사이트이며 자체 쿠키를 사용합니다.",
   "favorites.bottomMargin": "하단 여백",
   "favorites.grayscaleLabel": "{site} 그레이스케일",
+  "settings.autoplay": "자동 재생",
+  "settings.autoplayNote": "페이지가 동영상과 소리를 스스로 재생하도록 허용하거나 먼저 묻습니다.",
+  "settings.autoplaySubtitle":
+    "직접 재생하지 않은 동영상이나 소리를 페이지가 시작해도 되는지 정합니다.",
+  "settings.autoplayAllow": "허용",
+  "settings.autoplayAsk": "먼저 묻기",
+  "settings.autoplayAskNote":
+    "‘먼저 묻기’를 선택하면, 탭이나 키 입력 없이 페이지가 시작한 동영상과 소리는 일시 정지됩니다. 직접 재생한 것은 그대로 작동합니다.",
+  "settings.autoplayFollow": "전체 설정 사용",
+  "favorites.autoplayLabel": "{site} 자동 재생",
   "favorites.darkModeLabel": "{site} 다크 모드",
   "favorites.darkOn": "항상 켜기",
   "favorites.darkOff": "끄기",

@@ -93,6 +93,10 @@ Options beyond the browser's tracks come from three places, in this order (`read
 
 The feed pages are the ones the feed player knows. A page it does not know is added by a script rule from the assistant, `document[Symbol.for('openmedia.feedPaths')] = ['^/clips/']` (up to 8 case-insensitive path patterns), which also turns on the autoplay of the feed player there. Hiding parts of a feed (title, channel, buttons) is ordinary `hide` rules.
 
+## Autoplay
+
+`src-tauri/src/autoplay/page.js` runs in every frame of every page, whatever the mode is, so a page already open loses a guard an earlier run put on it. In **Allow** (the default) the page and the browser are left as the site made them. In **Ask to play** a video or sound that starts without a tap, click or key press of the reader's is paused; the page's own play buttons still work, because they run inside the reader's gesture. The choice is global (Settings → Autoplay) and per site (Page tools); a site's own choice wins, and a player in an iframe follows the page it sits on. It acts on what the page is (media elements), never on where it is. The feed player and the video controls keep autoplay quiet in Ask mode so they do not start a video the reader did not choose. Saved as `autoplay` and `autoplaySites` in the library and carried in backups. The off switch is the setting itself: Allow restores the site's behaviour exactly.
+
 ## Prune rules
 
 `src-tauri/src/prune_runtime.js` is a function expression, embedded in the document-start script (like `video_menu.js`) only when a rule that currently applies is a `prune` rule. The page script hands it the rules of every recipe entry matching the page: each rule's `urls` compiled by Rust to anchored path regexes (`recipes/prune.rs`) and each `remove` path parsed by Rust into steps (a string is a key, `"*"` every array element, a number an index), so the page never parses the grammar. It runs in every frame whose own URL a recipe matches, in the page's own world, because that is where the page's `fetch` lives.

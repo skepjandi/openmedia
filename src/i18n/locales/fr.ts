@@ -879,6 +879,16 @@ export const fr: Messages = {
     "Un hub ouvre plusieurs sites à la fois. Chaque page est un site à part entière, avec ses propres cookies.",
   "favorites.bottomMargin": "Marge inférieure",
   "favorites.grayscaleLabel": "Niveaux de gris de {site}",
+  "settings.autoplay": "Lecture automatique",
+  "settings.autoplayNote": "Autoriser les pages à lancer vidéo et son, ou demander d'abord.",
+  "settings.autoplaySubtitle":
+    "Si les pages peuvent lancer une vidéo ou un son que vous n'avez pas lancé.",
+  "settings.autoplayAllow": "Autoriser",
+  "settings.autoplayAsk": "Demander d'abord",
+  "settings.autoplayAskNote":
+    "Avec « Demander d'abord », la vidéo et le son qu'une page lance sans toucher l'écran ni appuyer sur une touche sont mis en pause. Ce que vous lancez vous-même continue de fonctionner.",
+  "settings.autoplayFollow": "Utiliser le réglage général",
+  "favorites.autoplayLabel": "Lecture automatique pour {site}",
   "favorites.darkModeLabel": "Mode sombre de {site}",
   "favorites.darkOn": "Toujours activé",
   "favorites.darkOff": "Désactivé",

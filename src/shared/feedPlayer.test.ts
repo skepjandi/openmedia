@@ -73,6 +73,8 @@ interface Page {
   addNode: () => number;
   /** Epilepsy protection: the page script that stops autoplay sets this flag. */
   setCalm: () => void;
+  /** The autoplay guard in ask mode: the page script that pauses unasked media sets this flag. */
+  setAsk: () => void;
   /** The video the controls read as the one in view. */
   currentVideo: () => FakeVideo | null;
   /** Opens or closes a sheet over the page, such as Instagram's share menu. */
@@ -179,6 +181,9 @@ function load(options: {
     },
     setCalm() {
       (document as Record<symbol, unknown>)[Symbol.for("openmedia.noAutoplay")] = true;
+    },
+    setAsk() {
+      (document as Record<symbol, unknown>)[Symbol.for("openmedia.askAutoplay")] = true;
     },
     currentVideo() {
       return (document as Record<symbol, FakeVideo | null>)[Symbol.for("openmedia.currentVideo")];
@@ -385,6 +390,15 @@ describe("feed player", () => {
     await page.settle();
     expect(outgoing.paused).toBe(false);
     expect(incoming.playCalls).toBe(0);
+  });
+
+  it("starts none while autoplay asks, as in calm mode", async () => {
+    const video = new FakeVideo();
+    const page = load({ videos: [video] });
+    page.setAsk();
+    await page.settle();
+    await page.tick();
+    expect(video.playCalls).toBe(0);
   });
 
   it("still reports the video in view in calm mode, and starts none", async () => {

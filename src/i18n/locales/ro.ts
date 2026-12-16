@@ -855,6 +855,17 @@ export const ro: Messages = {
     "Un hub deschide mai multe site-uri deodată. Fiecare pagină este un site propriu, cu cookie-urile proprii.",
   "favorites.bottomMargin": "Margine inferioară",
   "favorites.grayscaleLabel": "Nuanțe de gri pentru {site}",
+  "settings.autoplay": "Redare automată",
+  "settings.autoplayNote":
+    "Permiteți paginilor să pornească video și sunet sau întrebați mai întâi.",
+  "settings.autoplaySubtitle":
+    "Dacă paginile pot porni video și sunet pe care nu le-ați pornit dumneavoastră.",
+  "settings.autoplayAllow": "Permite",
+  "settings.autoplayAsk": "Întreabă mai întâi",
+  "settings.autoplayAskNote":
+    "Cu „Întreabă mai întâi”, videoclipul și sunetul pornite de o pagină fără atingere sau apăsare de tastă sunt puse pe pauză. Ce porniți singur funcționează în continuare.",
+  "settings.autoplayFollow": "Folosește setarea generală",
+  "favorites.autoplayLabel": "Redare automată pentru {site}",
   "favorites.darkModeLabel": "Mod întunecat {site}",
   "favorites.darkOn": "Mereu activat",
   "favorites.darkOff": "Dezactivat",

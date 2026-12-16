@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Merging the scroll-stop and target-predicate changes left the generated page script with a stray `}` and without its closing `catch`, so the browser refused the whole script on every page and no recipe rule, option or built-in page feature ran. The template is repaired, and tests now parse the generated script with Node (the recipe script and the composed script for normal and incognito mode).
 
+### feat(autoplay): ask before media starts on its own
+
+**Area:** `feat(autoplay)`
+
+**Change:** A new Autoplay setting, global and per site. In Ask to play, video and sound that start without the reader's tap or key press are paused in every frame; the page's own play buttons still work. Allow (the default) leaves pages as the site made them. Verified on an Android emulator and in WebKit on local pages; iOS, macOS and live sites are not yet checked. Refs #688.
+
 ### fix(siteview): Android no longer crashes at launch registering the permission launcher
 
 **Area:** `fix(siteview)`

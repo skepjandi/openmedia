@@ -16,6 +16,7 @@ use uuid::Uuid;
 
 use crate::accessibility::Accessibility;
 use crate::ai::{AiSettings, MAX_PROVIDERS, ProviderConfig, ProviderInput};
+use crate::autoplay::AutoplayMode;
 use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::error::{Error, Result};
 use crate::grayscale::Grayscale;
@@ -424,6 +425,10 @@ pub struct AppState {
     pub dark_sites: BTreeMap<String, SiteDark>,
     pub grayscale: Grayscale,
     pub grayscale_sites: BTreeMap<String, SiteDarkMode>,
+    /// What the user chose for autoplay: `allow` or `ask`.
+    pub autoplay: AutoplayMode,
+    /// Per-site autoplay choices by registrable domain; a site without one follows `autoplay`.
+    pub autoplay_sites: BTreeMap<String, AutoplayMode>,
     /// The pages saved to remember, and their folders.
     pub bookmarks: Bookmarks,
     /// What the app opens at launch.
@@ -628,6 +633,12 @@ struct LibraryData {
     /// `grayscale`.
     #[serde(default)]
     grayscale_sites: BTreeMap<String, SiteDarkMode>,
+    /// Whether media may start on its own; allow until changed.
+    #[serde(default)]
+    autoplay: AutoplayMode,
+    /// Per-site autoplay choices by registrable domain; a site without one follows `autoplay`.
+    #[serde(default)]
+    autoplay_sites: BTreeMap<String, AutoplayMode>,
     /// The pages saved to remember, newest first. Normal set only: nothing is saved while incognito.
     #[serde(default)]
     bookmarks: Vec<Bookmark>,
@@ -844,6 +855,8 @@ impl Library {
             dark_sites: data.dark_sites.clone(),
             grayscale: data.grayscale.clone(),
             grayscale_sites: data.grayscale_sites.clone(),
+            autoplay: data.autoplay,
+            autoplay_sites: data.autoplay_sites.clone(),
             bookmarks: bookmarks_of(&data),
             start_page: data.start_page,
             command_bar_mode: data.command_bar_mode,
@@ -1732,6 +1745,35 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn autoplay(&self) -> Result<AutoplayMode> {
+        Ok(self.lock()?.autoplay)
+    }
+
+    pub fn set_autoplay(&self, mode: AutoplayMode) -> Result<()> {
+        let mut data = self.lock()?;
+        data.autoplay = mode;
+        self.save(&data)
+    }
+
+    pub fn autoplay_sites(&self) -> Result<BTreeMap<String, AutoplayMode>> {
+        Ok(self.lock()?.autoplay_sites.clone())
+    }
+
+    /// Saves one site's autoplay choice; `None` returns the site to the global choice.
+    pub fn set_site_autoplay(&self, site: &str, mode: Option<AutoplayMode>) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        match mode {
+            Some(mode) => {
+                data.autoplay_sites.insert(site, mode);
+            }
+            None => {
+                data.autoplay_sites.remove(&site);
+            }
+        }
+        self.save(&data)
+    }
+
     pub fn grayscale_sites(&self) -> Result<BTreeMap<String, SiteDarkMode>> {
         Ok(self.lock()?.grayscale_sites.clone())
     }
@@ -2272,6 +2314,8 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "darkSites",
     "grayscale",
     "grayscaleSites",
+    "autoplay",
+    "autoplaySites",
     "bookmarks",
     "bookmarkFolders",
     "bookmark",
@@ -2478,6 +2522,8 @@ fn default_data() -> LibraryData {
         dark_sites: BTreeMap::new(),
         grayscale: Grayscale::default(),
         grayscale_sites: BTreeMap::new(),
+        autoplay: AutoplayMode::default(),
+        autoplay_sites: BTreeMap::new(),
         bookmarks: Vec::new(),
         bookmark_folders: Vec::new(),
         bookmark: None,
@@ -3938,6 +3984,29 @@ mod tests {
         );
         library.set_site_grayscale("youtube.com", None).unwrap();
         assert!(reload(&dir).grayscale_sites().unwrap().is_empty());
+    }
+
+    #[test]
+    fn autoplay_is_allow_until_changed_and_site_choices_survive_reload() {
+        let (dir, library) = library();
+        assert_eq!(library.autoplay().unwrap(), AutoplayMode::Allow);
+        assert!(library.autoplay_sites().unwrap().is_empty());
+        library.set_autoplay(AutoplayMode::Ask).unwrap();
+        assert_eq!(reload(&dir).autoplay().unwrap(), AutoplayMode::Ask);
+        library
+            .set_site_autoplay("YouTube.com", Some(AutoplayMode::Allow))
+            .unwrap();
+        assert_eq!(
+            reload(&dir).autoplay_sites().unwrap()["youtube.com"],
+            AutoplayMode::Allow
+        );
+        assert!(
+            library
+                .set_site_autoplay("https://a.example/", Some(AutoplayMode::Ask))
+                .is_err()
+        );
+        library.set_site_autoplay("youtube.com", None).unwrap();
+        assert!(reload(&dir).autoplay_sites().unwrap().is_empty());
     }
 
     #[test]

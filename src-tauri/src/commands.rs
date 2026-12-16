@@ -42,6 +42,7 @@ use crate::ai::{
     translation::{self, PreparedTranslation, Translations},
     validate_key,
 };
+use crate::autoplay::AutoplayMode;
 use crate::boot::{Boot, Startup};
 use crate::color_pick;
 use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
@@ -1078,7 +1079,8 @@ pub(crate) fn current_script(
 const FEED_PLAYER_SCRIPT: &str = include_str!("feed_player.js");
 
 /// The page script for `mode`. The accessibility choices follow the recipes and apply in both sets,
-/// then the feed player, the video controls and dark mode, which reads the recipes' dark fixes.
+/// then autoplay, the feed player, the video controls and dark mode, which reads the recipes' dark
+/// fixes.
 pub(crate) fn script_for(
     library: &Library,
     recipes: &Recipes,
@@ -1087,8 +1089,9 @@ pub(crate) fn script_for(
     let recipe_script = recipes
         .script_with_local_mute_words(&library.site_options(mode)?, &library.local_mute_words()?)?;
     Ok(format!(
-        "{recipe_script}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}",
+        "{recipe_script}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}",
         library.accessibility()?.page_script(),
+        crate::autoplay::page_script(library.autoplay()?, &library.autoplay_sites()?),
         library
             .video_controls()?
             .page_script(&library.video_sites()?),
@@ -1576,6 +1579,32 @@ pub async fn set_site_grayscale(
     mode: Option<SiteDarkMode>,
 ) -> Result<()> {
     library.set_site_grayscale(&site, mode)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves the autoplay choice for every site. Open pages take it at once.
+#[tauri::command]
+pub async fn set_autoplay(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    mode: AutoplayMode,
+) -> Result<()> {
+    library.set_autoplay(mode)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves one site's autoplay choice (`site` is a registrable domain); `None` returns the site to
+/// the global choice. Open pages take it at once.
+#[tauri::command]
+pub async fn set_site_autoplay(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    site: String,
+    mode: Option<AutoplayMode>,
+) -> Result<()> {
+    library.set_site_autoplay(&site, mode)?;
     reload_script(&app, &library, &recipes)
 }
 
