@@ -19,6 +19,8 @@ mod grayscale;
 mod import;
 mod import_commands;
 mod incognito;
+#[cfg(test)]
+mod js_syntax;
 mod keyboard;
 mod library;
 mod link_clean;

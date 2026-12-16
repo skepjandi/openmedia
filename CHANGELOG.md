@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(recipes): the page script is valid JavaScript again
+
+**Area:** `fix(recipes)`
+
+**Change:** Merging the scroll-stop and target-predicate changes left the generated page script with a stray `}` and without its closing `catch`, so the browser refused the whole script on every page and no recipe rule, option or built-in page feature ran. The template is repaired, and tests now parse the generated script with Node (the recipe script and the composed script for normal and incognito mode).
+
 ### fix(data): quarantine unreadable state, portable backups, vault and download-list saves
 
 **Area:** `fix(data)`

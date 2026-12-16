@@ -2242,4 +2242,20 @@ mod tests {
         assert!(!secrets.0.exists(provider.id).unwrap());
         assert!(library.provider(provider.id).is_err());
     }
+
+    #[test]
+    fn the_composed_page_script_is_valid_javascript() {
+        let dir = tempfile::tempdir().unwrap();
+        let (library, _) =
+            crate::library::Library::open(dir.path().join("library.json"), uuid::Uuid::new_v4())
+                .unwrap();
+        let recipes = crate::recipes::Recipes::load(dir.path().join("recipes")).unwrap();
+        for mode in [
+            crate::library::Mode::Normal,
+            crate::library::Mode::Incognito,
+        ] {
+            let script = script_for(&library, &recipes, mode).unwrap();
+            crate::js_syntax::assert_parses("composed-page-script", &script);
+        }
+    }
 }

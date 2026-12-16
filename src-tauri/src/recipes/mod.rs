@@ -1118,6 +1118,27 @@ mod tests {
     }
 
     #[test]
+    fn the_page_script_is_valid_javascript_with_and_without_its_rules() {
+        let json = TOGGLED.replace(
+            "\"rules\":[",
+            r#""rules":[{"id":"feed-cap","label":"Pause feed","type":"scrollStop","option":"nag","container":".feed","items":"article","sentinel":".load-more","limit":30},"#,
+        );
+        let recipe = Recipe::parse(&json).unwrap();
+        let off = OptionChoices::from([(
+            recipe.id.clone(),
+            [("nag".to_owned(), OptionValue::Toggle(false))].into(),
+        )]);
+        for (name, recipes, choices) in [
+            ("none", Vec::new(), OptionChoices::new()),
+            ("enabled", vec![recipe.clone()], OptionChoices::new()),
+            ("disabled", vec![recipe], off),
+        ] {
+            let script = page_script(&recipes, &choices).unwrap();
+            crate::js_syntax::assert_parses(&format!("page-script-{name}"), &script);
+        }
+    }
+
+    #[test]
     fn scroll_stop_refuses_imports_and_unknown_fields() {
         let json = TOGGLED.replace(
             "\"rules\":[",
