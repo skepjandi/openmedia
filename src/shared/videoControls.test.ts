@@ -263,6 +263,7 @@ interface Page {
   userPauses: Array<[FakeVideo, boolean]>;
   scrolls: Array<Record<string, unknown>>;
   setCalm: () => void;
+  setAsk: () => void;
   setCurrent: (video: FakeVideo | null) => void;
   teardown: () => void;
   /** What the page told the app about the small player. */
@@ -576,6 +577,9 @@ function load(options: {
     },
     setCalm: () => {
       document[Symbol.for("openmedia.noAutoplay")] = true;
+    },
+    setAsk: () => {
+      document[Symbol.for("openmedia.askAutoplay")] = true;
     },
     setCurrent: (video) => {
       current = video;
@@ -2454,6 +2458,15 @@ describe("video controls", () => {
     const page = load({ controls: wideOpen(), videos: [only], current: only });
     page.fire("ended", { target: only });
     expect(page.scrolls).toEqual([{ top: 800, behavior: "smooth" }]);
+  });
+
+  it("does not move on while autoplay asks, as in calm mode", () => {
+    const first = new FakeVideo(0);
+    const next = new FakeVideo(800);
+    const asking = load({ controls: wideOpen(), videos: [first, next], current: first });
+    asking.setAsk();
+    asking.fire("ended", { target: first });
+    expect(next.scrolledIntoView).toBe(0);
   });
 
   it("does not move on unless the reader asked, and not in calm mode", () => {
