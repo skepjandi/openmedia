@@ -1872,4 +1872,18 @@ export const sv: Messages = {
   "shortcuts.tool.incognito": "Slå på eller av inkognito",
   "shortcuts.app.palette": "Kommandopalett",
   "shortcuts.app.fab": "Visa eller dölj den flytande knappen",
+  "settings.myFilters": "Mina filter",
+  "settings.myFiltersNote":
+    "Blockera eller dölj saker med regler du skriver själv. De stannar på den här enheten.",
+  "settings.myFiltersOn": "På. Dina regler används.",
+  "settings.myFiltersSubtitle":
+    "Dina egna regler för att blockera och dölja. Av tills du lägger till några.",
+  "settings.myFiltersRefusedNote":
+    "En regel per rad. Skript, omdirigeringar, ändrade rubriker och avancerade regler avvisas.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} rader behölls, {refused} avvisades, {rules} regler skapades.",
+  "settings.myFiltersCheck": "Kontrollera",
+  "settings.myFiltersSave": "Spara",
+  "settings.myFiltersTooLong": "Reglerna är över 256 KB. Korta ned dem för att spara.",
 };

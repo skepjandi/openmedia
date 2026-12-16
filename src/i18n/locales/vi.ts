@@ -1854,4 +1854,16 @@ export const vi: Messages = {
   "shortcuts.tool.incognito": "Bật hoặc tắt chế độ ẩn danh",
   "shortcuts.app.palette": "Bảng lệnh",
   "shortcuts.app.fab": "Hiện hoặc ẩn nút nổi",
+  "settings.myFilters": "Bộ lọc của tôi",
+  "settings.myFiltersNote":
+    "Chặn hoặc ẩn nội dung bằng các quy tắc do bạn viết. Chúng chỉ nằm trên thiết bị này.",
+  "settings.myFiltersOn": "Bật. Các quy tắc của bạn đang được dùng.",
+  "settings.myFiltersSubtitle": "Quy tắc chặn và ẩn của riêng bạn. Tắt cho đến khi bạn thêm.",
+  "settings.myFiltersRefusedNote":
+    "Mỗi dòng một quy tắc. Tập lệnh, chuyển hướng, thay đổi tiêu đề và quy tắc nâng cao bị từ chối.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport": "Giữ {accepted} dòng, từ chối {refused}, tạo {rules} quy tắc.",
+  "settings.myFiltersCheck": "Kiểm tra",
+  "settings.myFiltersSave": "Lưu",
+  "settings.myFiltersTooLong": "Các quy tắc này vượt quá 256 KB. Hãy rút ngắn để lưu.",
 };

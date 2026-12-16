@@ -60,6 +60,7 @@ const loadDarkMode = () => import("../features/settings/DarkModeScreen");
 const loadGrayscale = () => import("../features/settings/GrayscaleScreen");
 const loadAutoplay = () => import("../features/settings/AutoplayScreen");
 const loadGpc = () => import("../features/settings/GpcScreen");
+const loadMyFilters = () => import("../features/settings/MyFiltersScreen");
 const loadSiteVideoControls = () => import("../features/settings/SiteVideoControlsScreen");
 const loadSiteDarkMode = () => import("../features/settings/SiteDarkModeScreen");
 const loadImport = () => import("../features/import/ImportScreen");
@@ -116,6 +117,9 @@ const AutoplayScreen = lazy(() =>
   loadAutoplay().then((module) => ({ default: module.AutoplayScreen })),
 );
 const GpcScreen = lazy(() => loadGpc().then((module) => ({ default: module.GpcScreen })));
+const MyFiltersScreen = lazy(() =>
+  loadMyFilters().then((module) => ({ default: module.MyFiltersScreen })),
+);
 
 const SiteDarkModeScreen = lazy(() =>
   loadSiteDarkMode().then((module) => ({ default: module.SiteDarkModeScreen })),
@@ -396,6 +400,7 @@ export function App() {
       <Suspense fallback={null}>{sheet === "grayscale" && <GrayscaleScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "autoplay" && <AutoplayScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "gpc" && <GpcScreen />}</Suspense>
+      <Suspense fallback={null}>{sheet === "my-filters" && <MyFiltersScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "site-video" && <SiteVideoControlsScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "site-dark-mode" && <SiteDarkModeScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "keybindings" && <KeybindingsScreen />}</Suspense>

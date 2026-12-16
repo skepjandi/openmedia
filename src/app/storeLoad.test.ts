@@ -25,6 +25,7 @@ const startup = {
   theme: "system",
   adBlock: false,
   cookieNotices: false,
+  userFilters: false,
   blockPopups: true,
   askBeforeHttp: false,
   preloadFavorites: true,

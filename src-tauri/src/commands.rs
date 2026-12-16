@@ -23,7 +23,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 use crate::accessibility::Accessibility;
-use crate::ad_block::AdBlock;
+use crate::ad_block::{self, AdBlock};
 use crate::ai::rule_repair::{self, PreparedRepair, RepairProposal, RuleRepairs};
 use crate::ai::snapshot::{self, Snapshot};
 use crate::ai::tabs;
@@ -66,6 +66,7 @@ use crate::secrets::SecretStore;
 use crate::sites::{self, SiteSettings};
 use crate::tech_detect;
 use crate::usage::{Usage, UsageReport};
+use crate::user_filters;
 use crate::video_controls::{SiteVideo, VideoControls};
 
 /// The secret store, behind a trait so tests can swap it.
@@ -417,23 +418,52 @@ async fn build_rule_lists(
     ad_block: &AdBlock,
     element_hiding: bool,
     cookie_notices: bool,
+    user_filters: String,
 ) -> Result<Vec<ContentRuleList>> {
     let ad_block = ad_block.clone();
-    tauri::async_runtime::spawn_blocking(move || match (element_hiding, cookie_notices) {
-        (true, true) => ad_block.rule_lists_with_cookie(),
-        (false, true) => ad_block.rule_lists_without_hiding_with_cookie(),
-        (true, false) => ad_block.rule_lists(),
-        (false, false) => ad_block.rule_lists_without_hiding(),
+    tauri::async_runtime::spawn_blocking(move || {
+        ad_block.rule_lists_for(element_hiding, cookie_notices, &user_filters)
     })
     .await
     .map_err(|e| Error::AdBlock(e.to_string()))?
 }
 
-async fn build_page_script(ad_block: &AdBlock, url: String) -> Result<String> {
+/// The page script with the reader's own `##` rules added where the lists cannot hide them
+/// (Android). Pages that opt out of element hiding keep the lists' network rules only, so the
+/// reader's hiding stays off there on every platform.
+fn with_user_hiding(
+    mut script: String,
+    user_filters: &str,
+    element_hiding: bool,
+    lists_cannot_hide: bool,
+) -> String {
+    if element_hiding
+        && lists_cannot_hide
+        && let Some(hiding) = user_filters::hide_script(user_filters)
+    {
+        script.push_str(&hiding);
+    }
+    script
+}
+
+async fn build_page_script(
+    ad_block: &AdBlock,
+    url: String,
+    user_filters: String,
+    element_hiding: bool,
+) -> Result<String> {
     let ad_block = AdBlock::clone(ad_block);
-    tauri::async_runtime::spawn_blocking(move || ad_block.page_script_for_url(&url))
-        .await
-        .map_err(|error| Error::AdBlock(error.to_string()))?
+    tauri::async_runtime::spawn_blocking(move || {
+        let script = ad_block.page_script_for_url(&url)?;
+        Ok(with_user_hiding(
+            script,
+            &user_filters,
+            element_hiding,
+            cfg!(target_os = "android"),
+        ))
+    })
+    .await
+    .map_err(|error| Error::AdBlock(error.to_string()))?
 }
 
 /// Opens the page in the native site view with its recipe script, URL-matched adblock scriptlet,
@@ -468,12 +498,17 @@ pub(crate) async fn open_session(
     let ad_block_enabled = ad_block_globally_enabled && !site_ad_block_disabled;
     let mut blocking_failures = Vec::new();
     let rule_lists = if ad_block_globally_enabled {
-        build_rule_lists(&ad_block, element_hiding, library.cookie_notices_enabled()?)
-            .await
-            .unwrap_or_else(|error| {
-                blocking_failures.push(error.to_string());
-                Vec::new()
-            })
+        build_rule_lists(
+            &ad_block,
+            element_hiding,
+            library.cookie_notices_enabled()?,
+            library.user_filters()?,
+        )
+        .await
+        .unwrap_or_else(|error| {
+            blocking_failures.push(error.to_string());
+            Vec::new()
+        })
     } else {
         Vec::new()
     };
@@ -490,7 +525,14 @@ pub(crate) async fn open_session(
     // Built whenever blocking is on anywhere: the native side only registers it while the site's
     // own switch is on, so turning the site back on needs no new open.
     let ad_block_scriptlet = if ad_block_globally_enabled {
-        match build_page_script(&ad_block, url.clone()).await {
+        match build_page_script(
+            &ad_block,
+            url.clone(),
+            library.user_filters()?,
+            element_hiding,
+        )
+        .await
+        {
             Ok(scriptlet) => Some(scriptlet),
             Err(error) => {
                 blocking_failures.push(error.to_string());
@@ -613,10 +655,11 @@ pub async fn set_ad_block(
     enabled: bool,
 ) -> Result<()> {
     let cookie_notices = library.cookie_notices_enabled()?;
+    let user_filters = library.user_filters()?;
     let (lists, variants) = if enabled {
         (
-            build_rule_lists(&ad_block, true, cookie_notices).await?,
-            build_rule_lists(&ad_block, false, cookie_notices).await?,
+            build_rule_lists(&ad_block, true, cookie_notices, user_filters.clone()).await?,
+            build_rule_lists(&ad_block, false, cookie_notices, user_filters).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -720,10 +763,11 @@ pub async fn set_ad_block_disabled_site(
     let disabled_sites = library.ad_block_disabled_sites_with(&site, disabled)?;
     let enabled = library.ad_block_enabled()?;
     let cookie_notices = library.cookie_notices_enabled()?;
+    let user_filters = library.user_filters()?;
     let (lists, variants) = if enabled {
         (
-            build_rule_lists(&ad_block, true, cookie_notices).await?,
-            build_rule_lists(&ad_block, false, cookie_notices).await?,
+            build_rule_lists(&ad_block, true, cookie_notices, user_filters.clone()).await?,
+            build_rule_lists(&ad_block, false, cookie_notices, user_filters).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -747,10 +791,11 @@ pub async fn set_cookie_notices(
     enabled: bool,
 ) -> Result<()> {
     let blocking = library.ad_block_enabled()?;
+    let user_filters = library.user_filters()?;
     let (lists, variants) = if blocking {
         (
-            build_rule_lists(&ad_block, true, enabled).await?,
-            build_rule_lists(&ad_block, false, enabled).await?,
+            build_rule_lists(&ad_block, true, enabled, user_filters.clone()).await?,
+            build_rule_lists(&ad_block, false, enabled, user_filters).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -763,6 +808,50 @@ pub async fn set_cookie_notices(
             disabled_sites: library.ad_block_disabled_sites()?,
         })?;
     library.set_cookie_notices(enabled)
+}
+
+/// What a text of the reader's own filter rules would become, without saving it.
+#[tauri::command(async)]
+pub fn check_user_filters(text: String) -> Result<user_filters::Report> {
+    ad_block::check_user_filters(&text)
+}
+
+/// The reader's own filter rules as written, for the editor.
+#[tauri::command(async)]
+pub fn get_user_filters(library: State<'_, Library>) -> Result<String> {
+    library.user_filters()
+}
+
+/// Saves the reader's own filter rules and applies them to every open page. The rules are cut
+/// down to plain block and hide rules when they are converted; the text is kept as written.
+/// Nothing is saved if the rules cannot be built, so a failure leaves the earlier ones in force.
+#[tauri::command]
+pub async fn set_user_filters(
+    app: AppHandle,
+    library: State<'_, Library>,
+    ad_block: State<'_, AdBlock>,
+    text: String,
+) -> Result<user_filters::Report> {
+    let report = ad_block::check_user_filters(&text)?;
+    let blocking = library.ad_block_enabled()?;
+    let cookie_notices = library.cookie_notices_enabled()?;
+    let (lists, variants) = if blocking {
+        (
+            build_rule_lists(&ad_block, true, cookie_notices, text.clone()).await?,
+            build_rule_lists(&ad_block, false, cookie_notices, text.clone()).await?,
+        )
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    app.siteview()
+        .set_content_rule_lists(SetContentRuleListsRequest {
+            enabled: blocking,
+            lists,
+            variants,
+            disabled_sites: library.ad_block_disabled_sites()?,
+        })?;
+    library.set_user_filters(&text)?;
+    Ok(report)
 }
 
 #[tauri::command(async)]
@@ -2249,6 +2338,27 @@ mod tests {
     use super::*;
     use crate::ai::ProviderKind;
     use crate::secrets::MemoryStore;
+
+    #[test]
+    fn the_readers_hiding_is_added_only_where_lists_cannot_hide_and_the_page_allows_it() {
+        let filters = "example.org##.banner";
+        let added = with_user_hiding("base();".into(), filters, true, true);
+        assert!(added.starts_with("base();") && added.contains(".banner"));
+        assert_eq!(
+            with_user_hiding("base();".into(), filters, false, true),
+            "base();",
+            "a page that opted out of element hiding keeps none"
+        );
+        assert_eq!(
+            with_user_hiding("base();".into(), filters, true, false),
+            "base();",
+            "where the lists hide, no second copy is injected"
+        );
+        assert_eq!(
+            with_user_hiding("base();".into(), "||ads^", true, true),
+            "base();"
+        );
+    }
 
     fn setup() -> (tempfile::TempDir, Library, Secrets, ProviderConfig) {
         let dir = tempfile::tempdir().unwrap();

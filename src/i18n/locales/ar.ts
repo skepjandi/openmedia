@@ -1812,4 +1812,15 @@ export const ar: Messages = {
   "shortcuts.tool.incognito": "تشغيل وضع التصفح المتخفي أو إيقافه",
   "shortcuts.app.palette": "لوحة الأوامر",
   "shortcuts.app.fab": "إظهار الزر العائم أو إخفاؤه",
+  "settings.myFilters": "مرشحاتي",
+  "settings.myFiltersNote": "احجب أو أخفِ عناصر بقواعد تكتبها. تبقى على هذا الجهاز.",
+  "settings.myFiltersOn": "مفعّل. قواعدك قيد الاستخدام.",
+  "settings.myFiltersSubtitle": "قواعد الحجب والإخفاء الخاصة بك. متوقفة حتى تضيف بعضها.",
+  "settings.myFiltersRefusedNote":
+    "قاعدة واحدة في كل سطر. تُرفض النصوص البرمجية وإعادة التوجيه وتغييرات الترويسات والقواعد المتقدمة.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport": "تم قبول {accepted} سطرًا، ورفض {refused}، وإنشاء {rules} قاعدة.",
+  "settings.myFiltersCheck": "تحقق",
+  "settings.myFiltersSave": "حفظ",
+  "settings.myFiltersTooLong": "تتجاوز هذه القواعد 256 كيلوبايت. اختصرها لتتمكن من الحفظ.",
 };

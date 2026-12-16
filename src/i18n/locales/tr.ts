@@ -1873,4 +1873,18 @@ export const tr: Messages = {
   "shortcuts.tool.incognito": "Gizli modu aç veya kapat",
   "shortcuts.app.palette": "Komut paleti",
   "shortcuts.app.fab": "Yüzen düğmeyi göster veya gizle",
+  "settings.myFilters": "Filtrelerim",
+  "settings.myFiltersNote":
+    "Yazdığınız kurallarla öğeleri engelleyin veya gizleyin. Kurallar bu cihazda kalır.",
+  "settings.myFiltersOn": "Açık. Kurallarınız kullanılıyor.",
+  "settings.myFiltersSubtitle":
+    "Kendi engelleme ve gizleme kurallarınız. Siz ekleyene kadar kapalı.",
+  "settings.myFiltersRefusedNote":
+    "Satır başına bir kural. Betikler, yönlendirmeler, başlık değişiklikleri ve gelişmiş kurallar reddedilir.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} satır tutuldu, {refused} reddedildi, {rules} kural oluşturuldu.",
+  "settings.myFiltersCheck": "Denetle",
+  "settings.myFiltersSave": "Kaydet",
+  "settings.myFiltersTooLong": "Bu kurallar 256 KB'ı aşıyor. Kaydetmek için kısaltın.",
 };

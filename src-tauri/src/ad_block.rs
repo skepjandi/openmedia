@@ -24,6 +24,7 @@ use tauri_plugin_siteview::{ContentRuleList, VARIANT_SUFFIX};
 use crate::error::{Error, Result};
 use crate::library::write_atomically;
 use crate::link_clean;
+use crate::user_filters;
 
 /// WebKit refuses to compile a list with more rules than this.
 const MAX_RULES_PER_LIST: usize = 150_000;
@@ -32,6 +33,9 @@ const MAX_RULES_PER_LIST: usize = 150_000;
 /// the conversion produces, so lists the old conversion made are rebuilt instead of reused from
 /// WebKit's store.
 const CONVERTER_REVISION: &str = "adblock-0.13.5-lone-exceptions";
+
+/// Every id of a list built from the reader's own rules starts with this.
+const USER_LIST_PREFIX: &str = "openmedia-mine-";
 
 const EASYLIST: &str = include_str!("../../blocklists/easylist.txt");
 const EASYPRIVACY: &str = include_str!("../../blocklists/easyprivacy.txt");
@@ -120,21 +124,27 @@ struct Source {
     lists: Vec<&'static str>,
 }
 
+/// The id a list gets from its content: the first 8 bytes of the SHA-256 of the converter
+/// revision and every chunk, as 16 lowercase hex characters. sha2 0.11 digests no longer
+/// implement `LowerHex`.
+fn short_hash<'a>(chunks: impl IntoIterator<Item = &'a str>) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(CONVERTER_REVISION.as_bytes());
+    for chunk in chunks {
+        hasher.update([0]);
+        hasher.update(chunk.as_bytes());
+    }
+    hasher
+        .finalize()
+        .iter()
+        .take(8)
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 impl Source {
     fn new(name: &str, lists: Vec<&'static str>) -> Self {
-        let mut hasher = Sha256::new();
-        hasher.update(CONVERTER_REVISION.as_bytes());
-        for list in &lists {
-            hasher.update([0]);
-            hasher.update(list.as_bytes());
-        }
-        // The first 8 bytes, as 16 lowercase hex characters. sha2 0.11 digests no longer implement `LowerHex`.
-        let short: String = hasher
-            .finalize()
-            .iter()
-            .take(8)
-            .map(|b| format!("{b:02x}"))
-            .collect();
+        let short = short_hash(lists.iter().copied());
         Self {
             id: format!("openmedia-{name}-{short}"),
             lists,
@@ -276,6 +286,114 @@ impl AdBlock {
             })
             .collect()
     }
+
+    /// The lists for a page: the bundled groups, the optional cookie group and the reader's own
+    /// rules. With `element_hiding` off every list comes without its hiding rules.
+    pub fn rule_lists_for(
+        &self,
+        element_hiding: bool,
+        cookie_notices: bool,
+        user_filters: &str,
+    ) -> Result<Vec<ContentRuleList>> {
+        let mut lists = match (element_hiding, cookie_notices) {
+            (true, true) => self.rule_lists_with_cookie()?,
+            (false, true) => self.rule_lists_without_hiding_with_cookie()?,
+            (true, false) => self.rule_lists()?,
+            (false, false) => self.rule_lists_without_hiding()?,
+        };
+        if let Some(mine) = self.user_filter_list(user_filters)? {
+            if element_hiding {
+                lists.push(mine);
+            } else if let Some(without_hiding) = self.without_hiding_variant(&mine)? {
+                lists.push(without_hiding);
+            }
+        }
+        Ok(lists)
+    }
+
+    /// The reader's own rules ("My filters") as one more list beside the bundled ones, or `None`
+    /// when the text has no usable rule. The text is first cut down to plain block and hide rules,
+    /// so what comes from a backup is held to the same limits as what is typed. The id follows the
+    /// content: a change compiles a new list and the old one is removed.
+    pub fn user_filter_list(&self, text: &str) -> Result<Option<ContentRuleList>> {
+        let clean = user_filters::sanitize(text);
+        let _one_at_a_time = self
+            .0
+            .conversion
+            .lock()
+            .map_err(|_| Error::AdBlock("a conversion panicked".into()))?;
+        if clean.accepted == 0 {
+            self.remove_user_filter_files(None)?;
+            return Ok(None);
+        }
+        fs::create_dir_all(&self.0.dir)?;
+        let id = format!("{USER_LIST_PREFIX}{}", short_hash([clean.text.as_str()]));
+        let path = self.0.dir.join(format!("{id}.json"));
+        if !path.exists() {
+            let rules = convert(&[clean.text.as_str()])?;
+            if rules.is_empty() {
+                self.remove_user_filter_files(None)?;
+                return Ok(None);
+            }
+            write_atomically(&path, serialize(&rules)?.as_bytes())?;
+        }
+        self.remove_user_filter_files(Some(&id))?;
+        Ok(Some(ContentRuleList {
+            id,
+            path: path
+                .to_str()
+                .ok_or_else(|| Error::AdBlock("the cache path is not valid UTF-8".into()))?
+                .to_owned(),
+        }))
+    }
+
+    /// The same list without its element-hiding rules, or `None` when it has nothing else.
+    fn without_hiding_variant(&self, list: &ContentRuleList) -> Result<Option<ContentRuleList>> {
+        let _one_at_a_time = self
+            .0
+            .conversion
+            .lock()
+            .map_err(|_| Error::AdBlock("a conversion panicked".into()))?;
+        let path =
+            PathBuf::from(&list.path).with_file_name(format!("{}{VARIANT_SUFFIX}.json", list.id));
+        if !path.exists() {
+            match without_hiding(&list.path) {
+                Ok(json) => write_atomically(&path, json.as_bytes())?,
+                Err(Error::AdBlock(_)) => return Ok(None),
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(Some(ContentRuleList {
+            id: format!("{}{VARIANT_SUFFIX}", list.id),
+            path: path
+                .to_str()
+                .ok_or_else(|| Error::AdBlock("the cache path is not valid UTF-8".into()))?
+                .to_owned(),
+        }))
+    }
+
+    /// Deletes the reader's old rule files, keeping only the list with id `keep`.
+    fn remove_user_filter_files(&self, keep: Option<&str>) -> Result<()> {
+        let Ok(entries) = fs::read_dir(&self.0.dir) else {
+            return Ok(());
+        };
+        for path in entries
+            .map(|entry| entry.map(|e| e.path()))
+            .collect::<std::io::Result<Vec<_>>>()?
+        {
+            let name = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or_default();
+            let current = keep.is_some_and(|id| {
+                name == format!("{id}.json") || name == format!("{id}{VARIANT_SUFFIX}.json")
+            });
+            if name.starts_with(USER_LIST_PREFIX) && !current {
+                fs::remove_file(path)?;
+            }
+        }
+        Ok(())
+    }
     /// Scriptlet code matched to the page's opening URL. Native integration owns activation and timing.
     ///
     /// Sites move between `example.com`, `www.example.com` and `m.example.com` on their own (a
@@ -335,14 +453,16 @@ impl AdBlock {
         path.file_name()
             .and_then(|n| n.to_str())
             .is_some_and(|name| {
-                self.0
-                    .sources
-                    .iter()
-                    .chain(std::iter::once(&self.0.cookie_source))
-                    .any(|s| {
-                        name == format!("{}.json", s.id)
-                            || name == format!("{}{VARIANT_SUFFIX}.json", s.id)
-                    })
+                name.starts_with(USER_LIST_PREFIX)
+                    || self
+                        .0
+                        .sources
+                        .iter()
+                        .chain(std::iter::once(&self.0.cookie_source))
+                        .any(|s| {
+                            name == format!("{}.json", s.id)
+                                || name == format!("{}{VARIANT_SUFFIX}.json", s.id)
+                        })
             })
     }
 }
@@ -413,6 +533,17 @@ fn is_cache_file(path: &Path) -> bool {
 /// cannot express (scriptlets, procedural cosmetics, `$redirect`) are dropped by the converter.
 /// The lists are converted together so an exception in one applies to the blocks of another.
 fn content_rules_json(lists: &[&str]) -> Result<String> {
+    let rules = convert(lists)?;
+    if rules.is_empty() {
+        return Err(Error::AdBlock(
+            "a filter list produced no rules; WebKit accepts 1 or more".into(),
+        ));
+    }
+    serialize(&rules)
+}
+
+/// The rules the lists make, refused when there are more than WebKit accepts. May be empty.
+fn convert(lists: &[&str]) -> Result<Vec<CbRule>> {
     let mut set = FilterSet::new(true);
     for list in lists {
         set.add_filter_list((*list).to_owned(), ParseOptions::default());
@@ -420,15 +551,41 @@ fn content_rules_json(lists: &[&str]) -> Result<String> {
     let (mut rules, _converted) = set
         .into_content_blocking()
         .map_err(|()| Error::AdBlock("the filter list could not be converted".into()))?;
-    if rules.is_empty() || rules.len() > MAX_RULES_PER_LIST {
+    if rules.len() > MAX_RULES_PER_LIST {
         return Err(Error::AdBlock(format!(
-            "a filter list produced {} rules; WebKit accepts 1 to {MAX_RULES_PER_LIST}",
+            "a filter list produced {} rules; WebKit accepts at most {MAX_RULES_PER_LIST}",
             rules.len()
         )));
     }
     drop_hides_made_from_lone_exceptions(&mut rules, lists);
     include_subdomains(&mut rules);
-    serde_json::to_string(&rules).map_err(|e| Error::AdBlock(e.to_string()))
+    Ok(rules)
+}
+
+fn serialize(rules: &[CbRule]) -> Result<String> {
+    serde_json::to_string(rules).map_err(|e| Error::AdBlock(e.to_string()))
+}
+
+/// What the reader's filter text turns into, without saving or compiling anything: how many lines
+/// are kept, how many are refused, and how many rules the engine gets.
+pub fn check_user_filters(text: &str) -> Result<user_filters::Report> {
+    if text.len() > user_filters::MAX_BYTES {
+        return Err(Error::AdBlock(format!(
+            "the filters are over {} KB",
+            user_filters::MAX_BYTES / 1024
+        )));
+    }
+    let clean = user_filters::sanitize(text);
+    let rules = if clean.accepted == 0 {
+        0
+    } else {
+        convert(&[clean.text.as_str()])?.len()
+    };
+    Ok(user_filters::Report {
+        accepted: clean.accepted,
+        refused: clean.refused,
+        rules,
+    })
 }
 
 /// The JSON of the list at `path` without its `css-display-none` rules. Exceptions stay: they only
@@ -1020,5 +1177,147 @@ mod tests {
         for probe in &must_load {
             assert!(!blocked(&lists, probe), "{} is blocked", probe.url);
         }
+    }
+
+    fn user_list_rules(list: &ContentRuleList) -> Vec<Value> {
+        serde_json::from_str(&fs::read_to_string(&list.path).expect("list file"))
+            .expect("list is a JSON array")
+    }
+
+    fn mine_files(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir)
+            .expect("dir")
+            .map(|entry| {
+                entry
+                    .expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .filter(|name| name.starts_with(USER_LIST_PREFIX))
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn the_readers_rules_become_a_list_of_plain_blocks_and_hides_only() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let ad_block = AdBlock::bundled(dir.path().to_path_buf());
+        let list = ad_block
+            .user_filter_list(
+                "||tracker.example.net^\nexample.org##.banner\nexample.org##+js(set-constant, a, b)\n||x.net^$redirect=noopjs",
+            )
+            .expect("converts")
+            .expect("has rules");
+        assert!(list.id.starts_with(USER_LIST_PREFIX));
+        let rules = user_list_rules(&list);
+        assert_eq!(of_type(&rules, "block").len(), 1);
+        assert_eq!(of_type(&rules, "css-display-none").len(), 1);
+        let other: Vec<&Value> = rules
+            .iter()
+            .filter(|rule| {
+                !["block", "css-display-none", "ignore-previous-rules"]
+                    .contains(&rule["action"]["type"].as_str().unwrap_or_default())
+            })
+            .collect();
+        assert!(
+            other.is_empty(),
+            "nothing but blocks and hides got through: {other:?}"
+        );
+    }
+
+    #[test]
+    fn text_with_no_usable_rule_makes_no_list_and_clears_the_old_one() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let ad_block = AdBlock::bundled(dir.path().to_path_buf());
+        ad_block
+            .user_filter_list("||tracker.example.net^")
+            .expect("converts")
+            .expect("has rules");
+        assert_eq!(mine_files(dir.path()).len(), 1);
+        let none = ad_block
+            .user_filter_list("example.org##+js(set-constant, a, b)\n! only a comment")
+            .expect("converts");
+        assert!(none.is_none());
+        assert_eq!(mine_files(dir.path()), Vec::<String>::new());
+    }
+
+    #[test]
+    fn changing_the_text_replaces_the_list_and_keeps_no_stale_file() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let ad_block = AdBlock::bundled(dir.path().to_path_buf());
+        let first = ad_block
+            .user_filter_list("||one.example.net^")
+            .expect("converts")
+            .expect("has rules");
+        let again = ad_block
+            .user_filter_list("||one.example.net^")
+            .expect("converts")
+            .expect("has rules");
+        assert_eq!(first.id, again.id, "the same text keeps its id");
+        let second = ad_block
+            .user_filter_list("||two.example.net^")
+            .expect("converts")
+            .expect("has rules");
+        assert_ne!(first.id, second.id);
+        assert_eq!(mine_files(dir.path()), vec![format!("{}.json", second.id)]);
+    }
+
+    #[test]
+    fn the_cache_cleanup_leaves_the_readers_list_alone() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let ad_block = AdBlock::bundled(dir.path().to_path_buf());
+        assert!(ad_block.is_current(&dir.path().join("openmedia-mine-0123456789abcdef.json")));
+        assert!(!ad_block.is_current(&dir.path().join("openmedia-old-0123456789abcdef.json")));
+    }
+
+    #[test]
+    fn without_element_hiding_the_readers_list_keeps_blocks_and_is_dropped_when_it_only_hides() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let ad_block = AdBlock::bundled(dir.path().to_path_buf());
+        let mixed = ad_block
+            .user_filter_list("||tracker.example.net^\nexample.org##.banner")
+            .expect("converts")
+            .expect("has rules");
+        let net = ad_block
+            .without_hiding_variant(&mixed)
+            .expect("derives")
+            .expect("has a block");
+        assert_eq!(net.id, format!("{}{VARIANT_SUFFIX}", mixed.id));
+        let rules = user_list_rules(&net);
+        assert!(of_type(&rules, "css-display-none").is_empty());
+        assert_eq!(of_type(&rules, "block").len(), 1);
+        let hides_only = ad_block
+            .user_filter_list("example.org##.banner")
+            .expect("converts")
+            .expect("has rules");
+        assert!(
+            ad_block
+                .without_hiding_variant(&hides_only)
+                .expect("derives")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn the_report_counts_kept_refused_and_converted_lines() {
+        let report = check_user_filters(
+            "! mine\n||a.example.net^\n||b.example.net^\nexample.org##+js(x)\nexample.org##.banner",
+        )
+        .expect("checks");
+        assert_eq!((report.accepted, report.refused), (3, 1));
+        assert!(report.rules >= 3, "{report:?}");
+        let nothing = check_user_filters("! only a comment").expect("checks");
+        assert_eq!(
+            (nothing.accepted, nothing.refused, nothing.rules),
+            (0, 0, 0)
+        );
+    }
+
+    #[test]
+    fn text_over_the_limit_is_refused_before_anything_converts() {
+        let too_long = "a".repeat(user_filters::MAX_BYTES + 1);
+        assert!(check_user_filters(&too_long).is_err());
     }
 }

@@ -1909,4 +1909,19 @@ export const el: Messages = {
   "shortcuts.tool.incognito": "Ενεργοποίηση ή απενεργοποίηση λειτουργίας ανώνυμης περιήγησης",
   "shortcuts.app.palette": "Παλέτα εντολών",
   "shortcuts.app.fab": "Εμφάνιση ή απόκρυψη του πλωτού κουμπιού",
+  "settings.myFilters": "Τα φίλτρα μου",
+  "settings.myFiltersNote":
+    "Αποκλείστε ή κρύψτε στοιχεία με κανόνες που γράφετε εσείς. Μένουν σε αυτή τη συσκευή.",
+  "settings.myFiltersOn": "Ενεργό. Οι κανόνες σας χρησιμοποιούνται.",
+  "settings.myFiltersSubtitle":
+    "Οι δικοί σας κανόνες αποκλεισμού και απόκρυψης. Ανενεργό μέχρι να προσθέσετε.",
+  "settings.myFiltersRefusedNote":
+    "Ένας κανόνας ανά γραμμή. Δεν γίνονται δεκτά σενάρια, ανακατευθύνσεις, αλλαγές κεφαλίδων και σύνθετοι κανόνες.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} γραμμές διατηρήθηκαν, {refused} απορρίφθηκαν, δημιουργήθηκαν {rules} κανόνες.",
+  "settings.myFiltersCheck": "Έλεγχος",
+  "settings.myFiltersSave": "Αποθήκευση",
+  "settings.myFiltersTooLong":
+    "Οι κανόνες υπερβαίνουν τα 256 KB. Συντομεύστε τους για να αποθηκευτούν.",
 };

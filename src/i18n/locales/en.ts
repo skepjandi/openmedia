@@ -1847,4 +1847,15 @@ export const en = {
   "shortcuts.tool.incognito": "Turn incognito on or off",
   "shortcuts.app.palette": "Command palette",
   "shortcuts.app.fab": "Show or hide the floating button",
+  "settings.myFilters": "My filters",
+  "settings.myFiltersNote": "Block or hide things with rules you write. They stay on this device.",
+  "settings.myFiltersOn": "On. Your rules are in use.",
+  "settings.myFiltersSubtitle": "Your own block and hide rules. Off until you add some.",
+  "settings.myFiltersRefusedNote":
+    "One rule per line. Scripts, redirects, header changes and advanced rules are refused.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport": "{accepted} lines kept, {refused} refused, {rules} rules made.",
+  "settings.myFiltersCheck": "Check",
+  "settings.myFiltersSave": "Save",
+  "settings.myFiltersTooLong": "These rules are over 256 KB. Shorten them to save.",
 } as const;

@@ -1802,4 +1802,15 @@ export const hi: Messages = {
   "shortcuts.tool.incognito": "इनकॉग्निटो चालू या बंद करें",
   "shortcuts.app.palette": "कमांड पैलेट",
   "shortcuts.app.fab": "फ़्लोटिंग बटन दिखाएँ या छिपाएँ",
+  "settings.myFilters": "मेरे फ़िल्टर",
+  "settings.myFiltersNote": "अपने लिखे नियमों से चीज़ें ब्लॉक या छिपाएँ। वे इसी डिवाइस पर रहते हैं।",
+  "settings.myFiltersOn": "चालू। आपके नियम उपयोग में हैं।",
+  "settings.myFiltersSubtitle": "आपके अपने ब्लॉक और छिपाने के नियम। जब तक आप जोड़ें नहीं, बंद।",
+  "settings.myFiltersRefusedNote":
+    "हर पंक्ति में एक नियम। स्क्रिप्ट, रीडायरेक्ट, हेडर बदलाव और उन्नत नियम स्वीकार नहीं किए जाते।",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport": "{accepted} पंक्तियाँ रखी गईं, {refused} अस्वीकार, {rules} नियम बने।",
+  "settings.myFiltersCheck": "जाँचें",
+  "settings.myFiltersSave": "सहेजें",
+  "settings.myFiltersTooLong": "ये नियम 256 KB से बड़े हैं। सहेजने के लिए इन्हें छोटा करें।",
 };

@@ -1878,4 +1878,18 @@ export const ms: Messages = {
   "shortcuts.tool.incognito": "Hidupkan atau matikan mod inkognito",
   "shortcuts.app.palette": "Palet arahan",
   "shortcuts.app.fab": "Papar atau sembunyikan butang terapung",
+  "settings.myFilters": "Penapis saya",
+  "settings.myFiltersNote":
+    "Sekat atau sembunyikan sesuatu dengan peraturan yang anda tulis. Ia kekal pada peranti ini.",
+  "settings.myFiltersOn": "Hidup. Peraturan anda sedang digunakan.",
+  "settings.myFiltersSubtitle":
+    "Peraturan sekat dan sembunyi anda sendiri. Mati sehingga anda menambahnya.",
+  "settings.myFiltersRefusedNote":
+    "Satu peraturan setiap baris. Skrip, pengalihan, perubahan pengepala dan peraturan lanjutan ditolak.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} baris dikekalkan, {refused} ditolak, {rules} peraturan dibuat.",
+  "settings.myFiltersCheck": "Semak",
+  "settings.myFiltersSave": "Simpan",
+  "settings.myFiltersTooLong": "Peraturan ini melebihi 256 KB. Pendekkan untuk menyimpan.",
 };

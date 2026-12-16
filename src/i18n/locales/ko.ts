@@ -1839,4 +1839,16 @@ export const ko: Messages = {
   "shortcuts.tool.incognito": "시크릿 모드 켜기 또는 끄기",
   "shortcuts.app.palette": "명령 팔레트",
   "shortcuts.app.fab": "플로팅 버튼 표시 또는 숨기기",
+  "settings.myFilters": "내 필터",
+  "settings.myFiltersNote":
+    "직접 쓴 규칙으로 요소를 차단하거나 숨깁니다. 규칙은 이 기기에만 저장됩니다.",
+  "settings.myFiltersOn": "켜짐. 내 규칙이 사용 중입니다.",
+  "settings.myFiltersSubtitle": "직접 만든 차단 및 숨김 규칙입니다. 추가하기 전까지 꺼져 있습니다.",
+  "settings.myFiltersRefusedNote":
+    "한 줄에 규칙 하나. 스크립트, 리디렉션, 헤더 변경, 고급 규칙은 허용되지 않습니다.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport": "{accepted}줄 사용, {refused}줄 제외, 규칙 {rules}개 생성.",
+  "settings.myFiltersCheck": "확인",
+  "settings.myFiltersSave": "저장",
+  "settings.myFiltersTooLong": "규칙이 256KB를 넘습니다. 저장하려면 줄여 주세요.",
 };

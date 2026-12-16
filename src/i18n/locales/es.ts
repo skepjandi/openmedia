@@ -1890,4 +1890,18 @@ export const es: Messages = {
   "shortcuts.tool.incognito": "Activar o desactivar el modo incógnito",
   "shortcuts.app.palette": "Paleta de comandos",
   "shortcuts.app.fab": "Mostrar u ocultar el botón flotante",
+  "settings.myFilters": "Mis filtros",
+  "settings.myFiltersNote":
+    "Bloquea u oculta elementos con reglas que escribas tú. Se quedan en este dispositivo.",
+  "settings.myFiltersOn": "Activado. Tus reglas están en uso.",
+  "settings.myFiltersSubtitle":
+    "Tus propias reglas de bloqueo y ocultación. Desactivado hasta que añadas alguna.",
+  "settings.myFiltersRefusedNote":
+    "Una regla por línea. Se rechazan los scripts, las redirecciones, los cambios de encabezados y las reglas avanzadas.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} líneas aceptadas, {refused} rechazadas, {rules} reglas creadas.",
+  "settings.myFiltersCheck": "Comprobar",
+  "settings.myFiltersSave": "Guardar",
+  "settings.myFiltersTooLong": "Estas reglas superan los 256 KB. Acórtalas para guardar.",
 };

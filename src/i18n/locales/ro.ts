@@ -1869,4 +1869,18 @@ export const ro: Messages = {
   "shortcuts.tool.incognito": "Activează sau dezactivează modul incognito",
   "shortcuts.app.palette": "Paleta de comenzi",
   "shortcuts.app.fab": "Afișează sau ascunde butonul plutitor",
+  "settings.myFilters": "Filtrele mele",
+  "settings.myFiltersNote":
+    "Blochează sau ascunde elemente cu reguli scrise de tine. Rămân pe acest dispozitiv.",
+  "settings.myFiltersOn": "Activ. Regulile tale sunt folosite.",
+  "settings.myFiltersSubtitle":
+    "Propriile tale reguli de blocare și ascundere. Dezactivat până adaugi unele.",
+  "settings.myFiltersRefusedNote":
+    "O regulă pe rând. Scripturile, redirecționările, modificările de antet și regulile avansate sunt respinse.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} rânduri păstrate, {refused} respinse, {rules} reguli create.",
+  "settings.myFiltersCheck": "Verifică",
+  "settings.myFiltersSave": "Salvează",
+  "settings.myFiltersTooLong": "Aceste reguli depășesc 256 KB. Scurtează-le pentru a salva.",
 };

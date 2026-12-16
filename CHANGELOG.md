@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(ad-block): My filters, the reader's own block and hide rules
+
+**Area:** `feat(ad-block)`
+
+Settings > Ad blocking > My filters takes pasted rules (`||host^`, `/path.js`, `##.selector`, `example.com##.selector`, exceptions) and applies them as one more rule list, with a count of the lines kept and refused before saving. Scriptlets, redirects, header and body rewrites and procedural rules are refused. The text stays on the device and is not part of a backup. Android, which reads only network rules, hides `##` selectors through a page script. Verified on an iOS simulator, a macOS VM and an Android emulator; see the ad-blocking wiki page. Closes #694.
+
 ### feat(display): a soft grayscale step in usage limits
 
 **Area:** `feat(display)`

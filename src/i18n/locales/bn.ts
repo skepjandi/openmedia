@@ -1822,4 +1822,16 @@ export const bn: Messages = {
   "shortcuts.tool.incognito": "ইনকগনিটো চালু বা বন্ধ করুন",
   "shortcuts.app.palette": "কমান্ড প্যালেট",
   "shortcuts.app.fab": "ভাসমান বোতাম দেখান বা লুকান",
+  "settings.myFilters": "আমার ফিল্টার",
+  "settings.myFiltersNote": "আপনার লেখা নিয়মে কিছু আটকান বা লুকান। এগুলো এই ডিভাইসেই থাকে।",
+  "settings.myFiltersOn": "চালু। আপনার নিয়ম ব্যবহার হচ্ছে।",
+  "settings.myFiltersSubtitle": "আপনার নিজের আটকানো ও লুকানোর নিয়ম। যোগ না করা পর্যন্ত বন্ধ।",
+  "settings.myFiltersRefusedNote":
+    "প্রতি লাইনে একটি নিয়ম। স্ক্রিপ্ট, রিডাইরেক্ট, হেডার পরিবর্তন ও উন্নত নিয়ম গ্রহণ করা হয় না।",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted}টি লাইন রাখা হয়েছে, {refused}টি বাদ, {rules}টি নিয়ম তৈরি হয়েছে।",
+  "settings.myFiltersCheck": "যাচাই করুন",
+  "settings.myFiltersSave": "সংরক্ষণ করুন",
+  "settings.myFiltersTooLong": "এই নিয়মগুলো ২৫৬ কিলোবাইটের বেশি। সংরক্ষণ করতে ছোট করুন।",
 };

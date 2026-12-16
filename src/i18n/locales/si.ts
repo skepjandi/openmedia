@@ -1797,4 +1797,16 @@ export const si: Messages = {
   "shortcuts.tool.incognito": "අනාමික ප්‍රකාරය ක්‍රියාත්මක හෝ අක්‍රිය කරන්න",
   "shortcuts.app.palette": "විධාන පැනලය",
   "shortcuts.app.fab": "පාවෙන බොත්තම පෙන්වන්න හෝ සඟවන්න",
+  "settings.myFilters": "මගේ පෙරහන්",
+  "settings.myFiltersNote": "ඔබ ලියන නීති වලින් දේවල් අවහිර කරන්න හෝ සඟවන්න. ඒවා මෙම උපාංගයේම තබයි.",
+  "settings.myFiltersOn": "සක්‍රියයි. ඔබේ නීති භාවිතා වේ.",
+  "settings.myFiltersSubtitle": "ඔබේම අවහිර කිරීමේ සහ සැඟවීමේ නීති. ඔබ එකතු කරන තුරු අක්‍රියයි.",
+  "settings.myFiltersRefusedNote":
+    "පේළියකට එක් නීතියක්. ස්ක්‍රිප්ට්, යළි යොමු කිරීම්, ශීර්ෂ වෙනස්කම් සහ උසස් නීති ප්‍රතික්ෂේප කෙරේ.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "පේළි {accepted}ක් තබා ගත්තා, {refused}ක් ප්‍රතික්ෂේප කළා, නීති {rules}ක් සෑදුවා.",
+  "settings.myFiltersCheck": "පරීක්ෂා කරන්න",
+  "settings.myFiltersSave": "සුරකින්න",
+  "settings.myFiltersTooLong": "මෙම නීති 256 KB ට වඩා වැඩියි. සුරැකීමට කෙටි කරන්න.",
 };

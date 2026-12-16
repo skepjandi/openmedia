@@ -1878,4 +1878,18 @@ export const uk: Messages = {
   "shortcuts.tool.incognito": "Увімкнути або вимкнути режим інкогніто",
   "shortcuts.app.palette": "Палітра команд",
   "shortcuts.app.fab": "Показати або сховати плаваючу кнопку",
+  "settings.myFilters": "Мої фільтри",
+  "settings.myFiltersNote":
+    "Блокуйте або приховуйте елементи за правилами, які пишете самі. Вони залишаються на цьому пристрої.",
+  "settings.myFiltersOn": "Увімкнено. Ваші правила використовуються.",
+  "settings.myFiltersSubtitle":
+    "Ваші власні правила блокування й приховування. Вимкнено, доки ви їх не додасте.",
+  "settings.myFiltersRefusedNote":
+    "Одне правило в рядку. Скрипти, переспрямування, зміни заголовків і складні правила відхиляються.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "Прийнято рядків: {accepted}, відхилено: {refused}, створено правил: {rules}.",
+  "settings.myFiltersCheck": "Перевірити",
+  "settings.myFiltersSave": "Зберегти",
+  "settings.myFiltersTooLong": "Правила більші за 256 КБ. Скоротіть їх, щоб зберегти.",
 };

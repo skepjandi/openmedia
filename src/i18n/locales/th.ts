@@ -1740,4 +1740,15 @@ export const th: Messages = {
   "shortcuts.tool.incognito": "เปิดหรือปิดโหมดไม่ระบุตัวตน",
   "shortcuts.app.palette": "คำสั่งด่วน",
   "shortcuts.app.fab": "แสดงหรือซ่อนปุ่มลอย",
+  "settings.myFilters": "ตัวกรองของฉัน",
+  "settings.myFiltersNote": "บล็อกหรือซ่อนสิ่งต่าง ๆ ด้วยกฎที่คุณเขียนเอง กฎจะอยู่บนอุปกรณ์นี้",
+  "settings.myFiltersOn": "เปิด กฎของคุณกำลังใช้งาน",
+  "settings.myFiltersSubtitle": "กฎบล็อกและซ่อนของคุณเอง ปิดอยู่จนกว่าคุณจะเพิ่ม",
+  "settings.myFiltersRefusedNote":
+    "หนึ่งกฎต่อหนึ่งบรรทัด ไม่รับสคริปต์ การเปลี่ยนเส้นทาง การแก้ไขส่วนหัว และกฎขั้นสูง",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport": "เก็บไว้ {accepted} บรรทัด ปฏิเสธ {refused} บรรทัด สร้าง {rules} กฎ",
+  "settings.myFiltersCheck": "ตรวจสอบ",
+  "settings.myFiltersSave": "บันทึก",
+  "settings.myFiltersTooLong": "กฎเหล่านี้เกิน 256 KB ย่อให้สั้นลงเพื่อบันทึก",
 };

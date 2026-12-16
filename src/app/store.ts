@@ -57,6 +57,7 @@ import {
   type Grayscale,
   type AutoplayMode,
   type GpcMode,
+  type UserFiltersReport,
   type SiteDark,
   type SiteVideo,
   type VideoControls,
@@ -153,6 +154,7 @@ export type Sheet =
   | "grayscale"
   | "autoplay"
   | "gpc"
+  | "my-filters"
   | "site-video"
   | "site-dark-mode"
   | "keybindings"
@@ -187,6 +189,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "grayscale",
   "autoplay",
   "gpc",
+  "my-filters",
   "site-video",
   "site-dark-mode",
   "keybindings",
@@ -534,6 +537,7 @@ export interface AppStore {
   setAdBlock: (enabled: boolean) => Promise<void>;
   setPageZoom: (site: string, percent: number) => Promise<void>;
   setCookieNotices: (enabled: boolean) => Promise<void>;
+  setUserFilters: (text: string) => Promise<UserFiltersReport | null>;
   setBlockPopups: (enabled: boolean) => Promise<void>;
   setAskBeforeHttp: (enabled: boolean) => Promise<void>;
   setPreloadFavorites: (enabled: boolean) => Promise<void>;
@@ -1732,6 +1736,18 @@ export const useApp = create<AppStore>((set, get) => {
               : current.state,
           error: appError(error),
         }));
+      }
+    },
+    setUserFilters: async (text) => {
+      try {
+        const report = await library.setUserFilters(text);
+        set((current) => ({
+          state: current.state && { ...current.state, userFilters: text.trim() !== "" },
+        }));
+        return report;
+      } catch (error) {
+        set({ error: appError(error) });
+        return null;
       }
     },
 
