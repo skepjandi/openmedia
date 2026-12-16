@@ -9,7 +9,13 @@ import type { RecipePreview, RulePreview } from "./ipc";
  * Everything a recipe would do, rule by rule, from what Rust validated. Nothing here is the
  * sender's own formatting: the strings are plain text and are shown as text, never as markup.
  */
-export function RecipeReview({ preview }: { preview: RecipePreview }) {
+export function RecipeReview({
+  preview,
+  onEdit,
+}: {
+  preview: RecipePreview;
+  onEdit?: (rule: RulePreview) => void;
+}) {
   const t = useT();
 
   return (
@@ -79,7 +85,7 @@ export function RecipeReview({ preview }: { preview: RecipePreview }) {
         <GroupLabel>{t("library.review.rules")}</GroupLabel>
         <Group>
           {preview.rules.map((rule) => (
-            <RuleRow key={`${rule.kind}:${rule.selector}:${rule.label}`} rule={rule} />
+            <RuleRow key={rule.id} rule={rule} onEdit={onEdit} />
           ))}
         </Group>
       </div>
@@ -130,7 +136,7 @@ const REVIEW_VERBS = {
   dark: "library.review.restyles",
 } as const;
 
-function RuleRow({ rule }: { rule: RulePreview }) {
+function RuleRow({ rule, onEdit }: { rule: RulePreview; onEdit?: (rule: RulePreview) => void }) {
   const t = useT();
   if (rule.kind === "script") return <ScriptRuleRow rule={rule} />;
   const declarations = Object.entries(rule.declarations);
@@ -147,6 +153,15 @@ function RuleRow({ rule }: { rule: RulePreview }) {
         <code className="mt-1 block text-[13px] leading-snug break-all text-paper/70">
           {declarations.map(([property, value]) => `${property}: ${value}`).join("; ")}
         </code>
+      )}
+      {onEdit && rule.kind === "css" && (
+        <button
+          type="button"
+          className="mt-2 text-sm font-medium text-accent"
+          onClick={() => onEdit(rule)}
+        >
+          {t("rules.editor.edit")}
+        </button>
       )}
     </div>
   );

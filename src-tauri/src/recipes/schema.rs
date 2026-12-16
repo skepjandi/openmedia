@@ -1230,7 +1230,7 @@ fn describe(findings: &[Finding]) -> String {
 }
 
 /// Whether declarations would make the elements they style disappear or stop reacting.
-fn hides_content(declarations: &BTreeMap<String, String>) -> bool {
+pub(crate) fn hides_content(declarations: &BTreeMap<String, String>) -> bool {
     let value = |property: &str| {
         declarations
             .get(property)

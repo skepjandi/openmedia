@@ -1663,4 +1663,36 @@ export const ta: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "விதி எழுதுக",
+  "rules.editor.edit": "திருத்து",
+  "rules.editor.note":
+    "இந்த தளத்துக்கான தனிச் சுவிட்சாக இந்த விதி மாறும்; எப்போது வேண்டுமானாலும் அதை அணைக்கலாம்.",
+  "rules.editor.name": "பெயர்",
+  "rules.editor.selector": "CSS தேர்வி",
+  "rules.editor.selectorHelp":
+    "மாற்ற வேண்டிய கூறுகளைத் தேர்ந்தெடுக்கும், எடுத்துக்காட்டாக .banner அல்லது #sidebar > div.",
+  "rules.editor.styles": "பாணிகள்",
+  "rules.editor.property": "பண்பு",
+  "rules.editor.value": "மதிப்பு",
+  "rules.editor.addStyle": "பாணியைச் சேர்",
+  "rules.editor.removeStyle": "இந்தப் பாணியை நீக்கு",
+  "rules.editor.save": "விதியைச் சேமி",
+  "rules.editor.cancel": "ரத்து செய்",
+  "rules.editor.error.label": "விதிக்கு 1 முதல் 60 எழுத்துகள் வரையிலான பெயர் தேவை.",
+  "rules.editor.error.selectorEmpty": "மாற்ற வேண்டிய கூறை உள்ளிடவும், எடுத்துக்காட்டாக .banner.",
+  "rules.editor.error.selectorTooLong": "தேர்வி 300 எழுத்துகளுக்கு மேல் உள்ளது. சுருக்கவும்.",
+  "rules.editor.error.selectorCharacters": "தேர்வியில் விதியால் பயன்படுத்த முடியாத எழுத்து உள்ளது.",
+  "rules.editor.error.selectorBrackets": "தேர்வியில் உள்ள அடைப்புக்குறிகள் அல்லது மேற்கோள்கள் மூடப்படவில்லை.",
+  "rules.editor.error.selectorComplex": "தேர்வி அதிகப் பகுதிகளை இணைக்கிறது. எளிமையானதை முயலவும்.",
+  "rules.editor.error.pageHidden": "முழுப் பக்கத்தையும் குறிவைக்கும் விதியால் அதை மறைக்க முடியாது.",
+  "rules.editor.error.declarationsEmpty": "குறைந்தது ஒரு பண்பும் மதிப்பும் சேர்க்கவும்.",
+  "rules.editor.error.propertyUnknown":
+    "விதியால் அந்தப் பண்பை அமைக்க முடியாது. பரிந்துரைகளில் ஒன்றைத் தேர்வு செய்யவும்.",
+  "rules.editor.error.propertyRepeated": "அதே பண்பு ஒன்றுக்கு மேற்பட்ட முறை கொடுக்கப்பட்டுள்ளது.",
+  "rules.editor.error.valueInvalid":
+    "அந்த மதிப்பு அனுமதிக்கப்படவில்லை. எழுத்துகள், எண்கள், இடைவெளிகள் மற்றும் . , % # ( ) - பயன்படுத்தவும்",
+  "rules.editor.error.siteUnnamed": "விதியைச் சேமிக்க இந்தத் தளத்துக்கு டொமைன் இல்லை.",
+  "rules.editor.error.recipeMismatch": "இந்தத் தளத்தின் செய்முறை இந்த முகவரியை உள்ளடக்கவில்லை.",
+  "rules.editor.error.notEditable": "இங்கே உங்கள் சொந்த செய்முறையில் உள்ள விதியை மட்டுமே திருத்த முடியும்.",
+  "rules.editor.error.ruleNotFound": "அந்த விதி இனி செய்முறையில் இல்லை.",
 };

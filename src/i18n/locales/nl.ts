@@ -1677,4 +1677,41 @@ export const nl: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Een regel schrijven",
+  "rules.editor.edit": "Bewerken",
+  "rules.editor.note":
+    "De regel wordt een eigen schakelaar voor deze site, die je altijd kunt uitzetten.",
+  "rules.editor.name": "Naam",
+  "rules.editor.selector": "CSS-selector",
+  "rules.editor.selectorHelp":
+    "Kiest de elementen die je wilt aanpassen, bijvoorbeeld .banner of #sidebar > div.",
+  "rules.editor.styles": "Stijlen",
+  "rules.editor.property": "Eigenschap",
+  "rules.editor.value": "Waarde",
+  "rules.editor.addStyle": "Stijl toevoegen",
+  "rules.editor.removeStyle": "Deze stijl verwijderen",
+  "rules.editor.save": "Regel opslaan",
+  "rules.editor.cancel": "Annuleren",
+  "rules.editor.error.label": "De regel heeft een naam van 1 tot 60 tekens nodig.",
+  "rules.editor.error.selectorEmpty":
+    "Vul het element in dat je wilt aanpassen, bijvoorbeeld .banner.",
+  "rules.editor.error.selectorTooLong": "De selector is langer dan 300 tekens. Maak hem korter.",
+  "rules.editor.error.selectorCharacters":
+    "De selector bevat een teken dat een regel niet kan gebruiken.",
+  "rules.editor.error.selectorBrackets":
+    "Haakjes of aanhalingstekens in de selector zijn niet gesloten.",
+  "rules.editor.error.selectorComplex":
+    "De selector combineert te veel onderdelen. Probeer een eenvoudigere.",
+  "rules.editor.error.pageHidden": "Een regel die de hele pagina raakt, kan die niet verbergen.",
+  "rules.editor.error.declarationsEmpty": "Voeg minstens één eigenschap en waarde toe.",
+  "rules.editor.error.propertyUnknown":
+    "Een regel kan die eigenschap niet instellen. Kies er een uit de suggesties.",
+  "rules.editor.error.propertyRepeated": "Dezelfde eigenschap staat meer dan één keer.",
+  "rules.editor.error.valueInvalid":
+    "Die waarde is niet toegestaan. Gebruik letters, cijfers, spaties en . , % # ( ) -",
+  "rules.editor.error.siteUnnamed":
+    "Deze site heeft geen domein waaronder de regel kan worden opgeslagen.",
+  "rules.editor.error.recipeMismatch": "Het recept van deze site dekt dit adres niet.",
+  "rules.editor.error.notEditable": "Hier kan alleen een regel uit je eigen recept worden bewerkt.",
+  "rules.editor.error.ruleNotFound": "Deze regel staat niet meer in het recept.",
 };

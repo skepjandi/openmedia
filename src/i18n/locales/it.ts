@@ -1680,4 +1680,39 @@ export const it: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Scrivi una regola",
+  "rules.editor.edit": "Modifica",
+  "rules.editor.note":
+    "La regola diventa un interruttore separato per questo sito, che puoi disattivare in qualsiasi momento.",
+  "rules.editor.name": "Nome",
+  "rules.editor.selector": "Selettore CSS",
+  "rules.editor.selectorHelp":
+    "Sceglie gli elementi da modificare, per esempio .banner o #sidebar > div.",
+  "rules.editor.styles": "Stili",
+  "rules.editor.property": "Proprietà",
+  "rules.editor.value": "Valore",
+  "rules.editor.addStyle": "Aggiungi uno stile",
+  "rules.editor.removeStyle": "Rimuovi questo stile",
+  "rules.editor.save": "Salva regola",
+  "rules.editor.cancel": "Annulla",
+  "rules.editor.error.label": "La regola richiede un nome di 1-60 caratteri.",
+  "rules.editor.error.selectorEmpty": "Inserisci l'elemento da modificare, per esempio .banner.",
+  "rules.editor.error.selectorTooLong": "Il selettore supera i 300 caratteri. Accorcialo.",
+  "rules.editor.error.selectorCharacters":
+    "Il selettore contiene un carattere che una regola non può usare.",
+  "rules.editor.error.selectorBrackets":
+    "Parentesi quadre, tonde o virgolette nel selettore non sono chiuse.",
+  "rules.editor.error.selectorComplex":
+    "Il selettore unisce troppe parti. Prova con uno più semplice.",
+  "rules.editor.error.pageHidden": "Una regola che riguarda l'intera pagina non può nasconderla.",
+  "rules.editor.error.declarationsEmpty": "Aggiungi almeno una proprietà e un valore.",
+  "rules.editor.error.propertyUnknown":
+    "Una regola non può impostare questa proprietà. Scegline una dai suggerimenti.",
+  "rules.editor.error.propertyRepeated": "La stessa proprietà è indicata più di una volta.",
+  "rules.editor.error.valueInvalid":
+    "Questo valore non è consentito. Usa lettere, numeri, spazi e . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Questo sito non ha un dominio sotto cui salvare la regola.",
+  "rules.editor.error.recipeMismatch": "La ricetta di questo sito non copre questo indirizzo.",
+  "rules.editor.error.notEditable": "Qui si può modificare solo una regola della tua ricetta.",
+  "rules.editor.error.ruleNotFound": "Questa regola non è più nella ricetta.",
 };

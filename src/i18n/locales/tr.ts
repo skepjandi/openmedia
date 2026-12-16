@@ -1666,4 +1666,37 @@ export const tr: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Kural yaz",
+  "rules.editor.edit": "Düzenle",
+  "rules.editor.note": "Kural bu site için kendi anahtarı olur ve istediğin zaman kapatabilirsin.",
+  "rules.editor.name": "Ad",
+  "rules.editor.selector": "CSS seçici",
+  "rules.editor.selectorHelp":
+    "Değiştirilecek öğeleri seçer, örneğin .banner ya da #sidebar > div.",
+  "rules.editor.styles": "Stiller",
+  "rules.editor.property": "Özellik",
+  "rules.editor.value": "Değer",
+  "rules.editor.addStyle": "Stil ekle",
+  "rules.editor.removeStyle": "Bu stili kaldır",
+  "rules.editor.save": "Kuralı kaydet",
+  "rules.editor.cancel": "İptal",
+  "rules.editor.error.label": "Kuralın 1 ila 60 karakterlik bir adı olmalı.",
+  "rules.editor.error.selectorEmpty": "Değiştirilecek öğeyi yaz, örneğin .banner.",
+  "rules.editor.error.selectorTooLong": "Seçici 300 karakterden uzun. Kısaltın.",
+  "rules.editor.error.selectorCharacters":
+    "Seçici, bir kuralın kullanamayacağı bir karakter içeriyor.",
+  "rules.editor.error.selectorBrackets": "Seçicideki parantezler veya tırnaklar kapanmamış.",
+  "rules.editor.error.selectorComplex":
+    "Seçici çok fazla parça birleştiriyor. Daha basit bir tane deneyin.",
+  "rules.editor.error.pageHidden": "Tüm sayfayı hedefleyen bir kural onu gizleyemez.",
+  "rules.editor.error.declarationsEmpty": "En az bir özellik ve değer ekleyin.",
+  "rules.editor.error.propertyUnknown":
+    "Bir kural bu özelliği ayarlayamaz. Önerilerden birini seçin.",
+  "rules.editor.error.propertyRepeated": "Aynı özellik birden fazla verilmiş.",
+  "rules.editor.error.valueInvalid":
+    "Bu değere izin verilmiyor. Harf, rakam, boşluk ve . , % # ( ) - kullanın",
+  "rules.editor.error.siteUnnamed": "Bu sitenin kuralın kaydedileceği bir alan adı yok.",
+  "rules.editor.error.recipeMismatch": "Bu sitenin tarifi bu adresi kapsamıyor.",
+  "rules.editor.error.notEditable": "Burada yalnızca kendi tarifinizdeki bir kural düzenlenebilir.",
+  "rules.editor.error.ruleNotFound": "Bu kural artık tarifte yok.",
 };

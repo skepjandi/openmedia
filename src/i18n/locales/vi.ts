@@ -1651,4 +1651,36 @@ export const vi: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Viết quy tắc",
+  "rules.editor.edit": "Sửa",
+  "rules.editor.note":
+    "Quy tắc sẽ thành một công tắc riêng cho trang này, bạn có thể tắt bất cứ lúc nào.",
+  "rules.editor.name": "Tên",
+  "rules.editor.selector": "Bộ chọn CSS",
+  "rules.editor.selectorHelp": "Chọn các phần tử cần đổi kiểu, ví dụ .banner hoặc #sidebar > div.",
+  "rules.editor.styles": "Kiểu",
+  "rules.editor.property": "Thuộc tính",
+  "rules.editor.value": "Giá trị",
+  "rules.editor.addStyle": "Thêm kiểu",
+  "rules.editor.removeStyle": "Xóa kiểu này",
+  "rules.editor.save": "Lưu quy tắc",
+  "rules.editor.cancel": "Hủy",
+  "rules.editor.error.label": "Quy tắc cần tên từ 1 đến 60 ký tự.",
+  "rules.editor.error.selectorEmpty": "Nhập phần tử cần đổi kiểu, ví dụ .banner.",
+  "rules.editor.error.selectorTooLong": "Bộ chọn dài hơn 300 ký tự. Hãy rút ngắn.",
+  "rules.editor.error.selectorCharacters": "Bộ chọn có ký tự mà quy tắc không dùng được.",
+  "rules.editor.error.selectorBrackets": "Dấu ngoặc hoặc dấu nháy trong bộ chọn chưa đóng.",
+  "rules.editor.error.selectorComplex":
+    "Bộ chọn ghép quá nhiều phần. Hãy thử một bộ chọn đơn giản hơn.",
+  "rules.editor.error.pageHidden": "Quy tắc nhắm vào toàn bộ trang thì không thể ẩn trang.",
+  "rules.editor.error.declarationsEmpty": "Thêm ít nhất một thuộc tính và giá trị.",
+  "rules.editor.error.propertyUnknown":
+    "Quy tắc không thể đặt thuộc tính này. Hãy chọn một trong các gợi ý.",
+  "rules.editor.error.propertyRepeated": "Cùng một thuộc tính được ghi nhiều lần.",
+  "rules.editor.error.valueInvalid":
+    "Giá trị này không được phép. Chỉ dùng chữ, số, khoảng trắng và . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Trang này không có tên miền để lưu quy tắc.",
+  "rules.editor.error.recipeMismatch": "Công thức của trang này không bao phủ địa chỉ này.",
+  "rules.editor.error.notEditable": "Chỉ có thể sửa quy tắc trong công thức của chính bạn tại đây.",
+  "rules.editor.error.ruleNotFound": "Quy tắc này không còn trong công thức.",
 };

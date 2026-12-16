@@ -124,19 +124,38 @@ fn strip_not_groups(text: &str) -> String {
     out
 }
 
+/// Why a selector is refused. Shown to the reader who writes a rule by hand.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SelectorFault {
+    Empty,
+    TooLong,
+    Characters,
+    Brackets,
+    Complex,
+}
+
 /// A deliberately small safe subset: enough for real selectors, nothing that can open a
 /// declaration block, start an at-rule, or reference a URL.
-pub fn validate_selector(selector: &str) -> Result<()> {
+pub(crate) fn selector_fault(selector: &str) -> Option<SelectorFault> {
     let bad_char = |c: char| c.is_control() || "{};\\<`@".contains(c);
-    if selector.trim().is_empty()
-        || selector.chars().count() > MAX_SELECTOR_CHARS
-        || selector.chars().any(bad_char)
-        || selector.contains("/*")
-        || selector.matches(',').count() >= MAX_UNION
+    if selector.trim().is_empty() {
+        Some(SelectorFault::Empty)
+    } else if selector.chars().count() > MAX_SELECTOR_CHARS {
+        Some(SelectorFault::TooLong)
+    } else if selector.chars().any(bad_char) || selector.contains("/*") {
+        Some(SelectorFault::Characters)
+    } else if !brackets_balanced(selector) {
+        Some(SelectorFault::Brackets)
+    } else if selector.matches(',').count() >= MAX_UNION
         || selector.to_ascii_lowercase().matches(":has(").count() > MAX_HAS
     {
-        return Err(invalid("selector", selector));
+        Some(SelectorFault::Complex)
+    } else {
+        None
     }
+}
+
+fn brackets_balanced(selector: &str) -> bool {
     let (mut square, mut round, mut quote) = (0_i32, 0_i32, None::<char>);
     for c in selector.chars() {
         match (quote, c) {
@@ -150,36 +169,62 @@ pub fn validate_selector(selector: &str) -> Result<()> {
             _ => {}
         }
         if square < 0 || round < 0 {
-            return Err(invalid("selector", selector));
+            return false;
         }
     }
-    if square != 0 || round != 0 || quote.is_some() {
+    square == 0 && round == 0 && quote.is_none()
+}
+
+pub fn validate_selector(selector: &str) -> Result<()> {
+    if selector_fault(selector).is_some() {
         return Err(invalid("selector", selector));
     }
     Ok(())
 }
 
-pub fn validate_declarations(declarations: &BTreeMap<String, String>) -> Result<()> {
+/// Why a declaration block is refused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DeclarationFault<'a> {
+    Empty,
+    Property(&'a str),
+    Value(&'a str),
+}
+
+pub(crate) fn declaration_fault(
+    declarations: &BTreeMap<String, String>,
+) -> Option<DeclarationFault<'_>> {
     if declarations.is_empty() {
-        return Err(Error::Recipe("a css rule needs declarations".into()));
+        return Some(DeclarationFault::Empty);
     }
-    for (property, value) in declarations {
-        let lowered = value.to_ascii_lowercase();
-        let safe_value = !value.trim().is_empty()
-            && value.chars().count() <= MAX_VALUE_CHARS
-            && value
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || " .,%#()-".contains(c))
-            && !lowered.contains("url(")
-            && !lowered.contains("expression");
+    declarations.iter().find_map(|(property, value)| {
         if !CSS_PROPERTIES.contains(&property.as_str()) {
-            return Err(invalid("css property", property));
+            Some(DeclarationFault::Property(property.as_str()))
+        } else if !safe_value(value) {
+            Some(DeclarationFault::Value(value.as_str()))
+        } else {
+            None
         }
-        if !safe_value {
-            return Err(invalid("css value", value));
-        }
+    })
+}
+
+fn safe_value(value: &str) -> bool {
+    let lowered = value.to_ascii_lowercase();
+    !value.trim().is_empty()
+        && value.chars().count() <= MAX_VALUE_CHARS
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || " .,%#()-".contains(c))
+        && !lowered.contains("url(")
+        && !lowered.contains("expression")
+}
+
+pub fn validate_declarations(declarations: &BTreeMap<String, String>) -> Result<()> {
+    match declaration_fault(declarations) {
+        None => Ok(()),
+        Some(DeclarationFault::Empty) => Err(Error::Recipe("a css rule needs declarations".into())),
+        Some(DeclarationFault::Property(property)) => Err(invalid("css property", property)),
+        Some(DeclarationFault::Value(value)) => Err(invalid("css value", value)),
     }
-    Ok(())
 }
 
 #[cfg(test)]

@@ -1665,4 +1665,39 @@ export const sv: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Skriv en regel",
+  "rules.editor.edit": "Redigera",
+  "rules.editor.note":
+    "Regeln blir en egen omkopplare för den här webbplatsen, som du kan stänga av när som helst.",
+  "rules.editor.name": "Namn",
+  "rules.editor.selector": "CSS-väljare",
+  "rules.editor.selectorHelp":
+    "Väljer de element som ska ändras, till exempel .banner eller #sidebar > div.",
+  "rules.editor.styles": "Stilar",
+  "rules.editor.property": "Egenskap",
+  "rules.editor.value": "Värde",
+  "rules.editor.addStyle": "Lägg till en stil",
+  "rules.editor.removeStyle": "Ta bort den här stilen",
+  "rules.editor.save": "Spara regel",
+  "rules.editor.cancel": "Avbryt",
+  "rules.editor.error.label": "Regeln behöver ett namn på 1 till 60 tecken.",
+  "rules.editor.error.selectorEmpty": "Ange elementet som ska ändras, till exempel .banner.",
+  "rules.editor.error.selectorTooLong": "Väljaren är längre än 300 tecken. Korta ner den.",
+  "rules.editor.error.selectorCharacters":
+    "Väljaren innehåller ett tecken som en regel inte kan använda.",
+  "rules.editor.error.selectorBrackets":
+    "Hakparenteser, parenteser eller citattecken i väljaren är inte stängda.",
+  "rules.editor.error.selectorComplex": "Väljaren sätter ihop för många delar. Prova en enklare.",
+  "rules.editor.error.pageHidden": "En regel som gäller hela sidan kan inte dölja den.",
+  "rules.editor.error.declarationsEmpty": "Lägg till minst en egenskap och ett värde.",
+  "rules.editor.error.propertyUnknown":
+    "En regel kan inte ange den egenskapen. Välj en av förslagen.",
+  "rules.editor.error.propertyRepeated": "Samma egenskap anges mer än en gång.",
+  "rules.editor.error.valueInvalid":
+    "Värdet är inte tillåtet. Använd bokstäver, siffror, mellanslag och . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Den här webbplatsen har ingen domän att spara regeln under.",
+  "rules.editor.error.recipeMismatch":
+    "Receptet för den här webbplatsen täcker inte den här adressen.",
+  "rules.editor.error.notEditable": "Bara en regel i ditt eget recept kan redigeras här.",
+  "rules.editor.error.ruleNotFound": "Regeln finns inte längre i receptet.",
 };

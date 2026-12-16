@@ -1694,4 +1694,43 @@ export const el: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Γράψε κανόνα",
+  "rules.editor.edit": "Επεξεργασία",
+  "rules.editor.note":
+    "Ο κανόνας γίνεται δικός του διακόπτης για αυτόν τον ιστότοπο, τον οποίο μπορείς να απενεργοποιήσεις όποτε θέλεις.",
+  "rules.editor.name": "Όνομα",
+  "rules.editor.selector": "Επιλογέας CSS",
+  "rules.editor.selectorHelp":
+    "Επιλέγει τα στοιχεία που θέλεις να αλλάξεις, π.χ. .banner ή #sidebar > div.",
+  "rules.editor.styles": "Στυλ",
+  "rules.editor.property": "Ιδιότητα",
+  "rules.editor.value": "Τιμή",
+  "rules.editor.addStyle": "Πρόσθεσε στυλ",
+  "rules.editor.removeStyle": "Αφαίρεση αυτού του στυλ",
+  "rules.editor.save": "Αποθήκευση κανόνα",
+  "rules.editor.cancel": "Ακύρωση",
+  "rules.editor.error.label": "Ο κανόνας χρειάζεται όνομα 1 έως 60 χαρακτήρων.",
+  "rules.editor.error.selectorEmpty": "Γράψε το στοιχείο που θέλεις να αλλάξεις, π.χ. .banner.",
+  "rules.editor.error.selectorTooLong":
+    "Ο επιλογέας είναι μεγαλύτερος από 300 χαρακτήρες. Κόψ' τον.",
+  "rules.editor.error.selectorCharacters":
+    "Ο επιλογέας περιέχει χαρακτήρα που ένας κανόνας δεν μπορεί να χρησιμοποιήσει.",
+  "rules.editor.error.selectorBrackets":
+    "Οι αγκύλες, οι παρενθέσεις ή τα εισαγωγικά του επιλογέα δεν κλείνουν.",
+  "rules.editor.error.selectorComplex":
+    "Ο επιλογέας ενώνει πάρα πολλά μέρη. Δοκίμασε έναν απλούστερο.",
+  "rules.editor.error.pageHidden":
+    "Ένας κανόνας που στοχεύει ολόκληρη τη σελίδα δεν μπορεί να την κρύψει.",
+  "rules.editor.error.declarationsEmpty": "Πρόσθεσε τουλάχιστον μία ιδιότητα και τιμή.",
+  "rules.editor.error.propertyUnknown":
+    "Ένας κανόνας δεν μπορεί να ορίσει αυτή την ιδιότητα. Διάλεξε μία από τις προτάσεις.",
+  "rules.editor.error.propertyRepeated": "Η ίδια ιδιότητα δίνεται περισσότερες από μία φορές.",
+  "rules.editor.error.valueInvalid":
+    "Αυτή η τιμή δεν επιτρέπεται. Χρησιμοποίησε γράμματα, αριθμούς, κενά και . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Αυτός ο ιστότοπος δεν έχει domain για αποθήκευση του κανόνα.",
+  "rules.editor.error.recipeMismatch":
+    "Η συνταγή αυτού του ιστότοπου δεν καλύπτει αυτή τη διεύθυνση.",
+  "rules.editor.error.notEditable":
+    "Εδώ μπορεί να επεξεργαστεί μόνο κανόνας από τη δική σου συνταγή.",
+  "rules.editor.error.ruleNotFound": "Αυτός ο κανόνας δεν υπάρχει πια στη συνταγή.",
 };

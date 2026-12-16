@@ -1644,4 +1644,37 @@ export const en = {
   "collectors.addToMine": "Add to my collectors",
   "collectors.removeFromPage":
     "Take {name} off this page? Its saved data stays, and adding it again picks up where it stopped.",
+  "rules.editor.write": "Write a rule",
+  "rules.editor.edit": "Edit",
+  "rules.editor.note":
+    "The rule becomes its own switch on this site, so you can turn it off any time.",
+  "rules.editor.name": "Name",
+  "rules.editor.selector": "CSS selector",
+  "rules.editor.selectorHelp":
+    "Picks the elements to restyle, for example .banner or #sidebar > div.",
+  "rules.editor.styles": "Styles",
+  "rules.editor.property": "Property",
+  "rules.editor.value": "Value",
+  "rules.editor.addStyle": "Add a style",
+  "rules.editor.removeStyle": "Remove this style",
+  "rules.editor.save": "Save rule",
+  "rules.editor.cancel": "Cancel",
+  "rules.editor.error.label": "The rule needs a name of 1 to 60 characters.",
+  "rules.editor.error.selectorEmpty": "Enter the element to restyle, such as .banner.",
+  "rules.editor.error.selectorTooLong": "The selector is longer than 300 characters. Shorten it.",
+  "rules.editor.error.selectorCharacters": "The selector uses a character a rule cannot use.",
+  "rules.editor.error.selectorBrackets":
+    "The selector's brackets, parentheses or quotes do not close.",
+  "rules.editor.error.selectorComplex": "The selector joins too many parts. Try a simpler one.",
+  "rules.editor.error.pageHidden": "A rule that targets the whole page cannot hide it.",
+  "rules.editor.error.declarationsEmpty": "Add at least one property and value.",
+  "rules.editor.error.propertyUnknown":
+    "A rule cannot set that property. Pick one from the suggestions.",
+  "rules.editor.error.propertyRepeated": "The same property is given more than once.",
+  "rules.editor.error.valueInvalid":
+    "That value is not allowed. Use letters, numbers, spaces and . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "This site has no domain to save the rule under.",
+  "rules.editor.error.recipeMismatch": "This site's recipe does not cover this address.",
+  "rules.editor.error.notEditable": "Only a rule in your own recipe can be edited here.",
+  "rules.editor.error.ruleNotFound": "That rule is no longer in the recipe.",
 } as const;

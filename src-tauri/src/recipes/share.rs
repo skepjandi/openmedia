@@ -92,6 +92,8 @@ pub struct TabPreview {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RulePreview {
+    /// The rule's id in its recipe, which the rule editor addresses.
+    pub id: String,
     pub label: String,
     pub kind: &'static str,
     pub selector: String,
@@ -369,6 +371,7 @@ fn crowd_video_id(video_id: &VideoId) -> String {
 fn rule_preview(rule: &Rule) -> RulePreview {
     match rule {
         Rule::Hide { label, target, .. } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "hide",
             selector: target.css.clone(),
@@ -381,6 +384,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             remove,
             ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "prune",
             selector: urls.join(", "),
@@ -393,6 +397,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             video_id,
             ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "sponsorBlock",
             selector: crowd_video_id(video_id),
@@ -412,6 +417,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             target,
             ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "dislikeCount",
             selector: format!("{} → {}", crowd_video_id(video_id), target.css),
@@ -425,6 +431,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             invert,
             ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "dark",
             selector: invert.join(", "),
@@ -445,6 +452,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             limit,
             ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "scrollStop",
             selector: format!(
@@ -454,6 +462,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             code: None,
         },
         Rule::Script { label, code, .. } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "script",
             selector: String::new(),
@@ -463,6 +472,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
         Rule::VideoMenu {
             label, open, items, ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "script",
             selector: String::new(),
@@ -479,6 +489,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
         Rule::Redirect {
             label, when, to, ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "redirect",
             selector: format!("{} → {to}", when.path),
@@ -491,6 +502,7 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             declarations,
             ..
         } => RulePreview {
+            id: rule.id().to_owned(),
             label: label.clone(),
             kind: "css",
             selector: target.css.clone(),
