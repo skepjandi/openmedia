@@ -76,12 +76,16 @@ export function remainingAt(status: LockStatus, readAt: number, now: number): nu
 const thresholdRelaxes = (old: number | null, next: number | null): boolean =>
   old !== null && (next === null || next > old);
 
-/** A policy that allows more than the old one did; a site with no policy cannot be relaxed. */
+/**
+ * A policy that allows more than the old one did: a higher or dropped threshold, or the grayscale
+ * step switched off. A site with no policy cannot be relaxed.
+ */
 export function policyRelaxes(old: UsagePolicy | undefined, next: UsagePolicy): boolean {
   return (
     old !== undefined &&
     (thresholdRelaxes(old.warnSeconds, next.warnSeconds) ||
-      thresholdRelaxes(old.limitSeconds, next.limitSeconds))
+      thresholdRelaxes(old.limitSeconds, next.limitSeconds) ||
+      (old.grayscaleOnWarn === true && next.grayscaleOnWarn !== true))
   );
 }
 

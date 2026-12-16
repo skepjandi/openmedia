@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(usage): the settings lock now refuses to switch the grayscale step off
+
+**Area:** `fix(usage)`
+
+With the usage lock on, lowering or dropping a warning or limit was already refused, but turning off a site's grayscale step was not, so it could be removed without the cooling-off wait. Both the Rust check (`policy_relaxed`) and the editor's (`policyRelaxes`) now treat it as loosening; switching it on stays allowed.
+
 ### feat(ad-block): My filters, the reader's own block and hide rules
 
 **Area:** `feat(ad-block)`

@@ -41,6 +41,15 @@ describe("what the lock refuses", () => {
     expect(policyRelaxes(undefined, policy(null, 600))).toBe(false);
   });
 
+  it("treats switching the grayscale step off as relaxing and switching it on as stricter", () => {
+    const grey = (on: boolean | undefined) => ({ ...policy(300, null), grayscaleOnWarn: on });
+    expect(policyRelaxes(grey(true), grey(false))).toBe(true);
+    expect(policyRelaxes(grey(true), grey(undefined))).toBe(true);
+    expect(policyRelaxes(grey(true), grey(true))).toBe(false);
+    expect(policyRelaxes(grey(false), grey(true))).toBe(false);
+    expect(policyRelaxes(grey(undefined), grey(false))).toBe(false);
+  });
+
   it("treats a shorter or dropped pause as relaxing", () => {
     expect(pauseRelaxes(undefined, 5)).toBe(false);
     expect(pauseRelaxes(10, 30)).toBe(false);
