@@ -141,7 +141,7 @@ fn hide_rule(line: &str) -> Option<HideRule> {
     Some(rule)
 }
 
-/// A script that hides the reader's `##` selectors on the top frame. The lists' own hiding rules
+/// A script that hides the reader's `##` selectors in each frame it runs in. The lists' own hiding rules
 /// do not reach Android, whose blocker reads only the network rules, so this is how `##` lines
 /// work there. Each selector goes in as a rule of its own, so one that does not parse, or one
 /// trying to close its rule early, is dropped alone and nothing else enters the stylesheet.
@@ -152,7 +152,7 @@ pub fn hide_script(text: &str) -> Option<String> {
     }
     let json = serde_json::to_string(&rules).ok()?;
     Some(format!(
-        "(function(){{if(window.top!==window)return;var r={json};var h=location.hostname.toLowerCase();\
+        "(function(){{var r={json};var h=location.hostname.toLowerCase();\
 function m(d){{return h===d||h.endsWith('.'+d)}}\
 var s=document.createElement('style');(document.head||document.documentElement).appendChild(s);\
 for(var i=0;i<r.length;i++){{var x=r[i];\

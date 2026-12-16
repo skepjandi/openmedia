@@ -428,20 +428,39 @@ async fn build_rule_lists(
     .map_err(|e| Error::AdBlock(e.to_string()))?
 }
 
+/// The page script with the reader's own `##` rules added where the lists cannot hide them
+/// (Android). Pages that opt out of element hiding keep the lists' network rules only, so the
+/// reader's hiding stays off there on every platform.
+fn with_user_hiding(
+    mut script: String,
+    user_filters: &str,
+    element_hiding: bool,
+    lists_cannot_hide: bool,
+) -> String {
+    if element_hiding
+        && lists_cannot_hide
+        && let Some(hiding) = user_filters::hide_script(user_filters)
+    {
+        script.push_str(&hiding);
+    }
+    script
+}
+
 async fn build_page_script(
     ad_block: &AdBlock,
     url: String,
     user_filters: String,
+    element_hiding: bool,
 ) -> Result<String> {
     let ad_block = AdBlock::clone(ad_block);
     tauri::async_runtime::spawn_blocking(move || {
-        let mut script = ad_block.page_script_for_url(&url)?;
-        if cfg!(target_os = "android")
-            && let Some(hiding) = user_filters::hide_script(&user_filters)
-        {
-            script.push_str(&hiding);
-        }
-        Ok(script)
+        let script = ad_block.page_script_for_url(&url)?;
+        Ok(with_user_hiding(
+            script,
+            &user_filters,
+            element_hiding,
+            cfg!(target_os = "android"),
+        ))
     })
     .await
     .map_err(|error| Error::AdBlock(error.to_string()))?
@@ -506,7 +525,14 @@ pub(crate) async fn open_session(
     // Built whenever blocking is on anywhere: the native side only registers it while the site's
     // own switch is on, so turning the site back on needs no new open.
     let ad_block_scriptlet = if ad_block_globally_enabled {
-        match build_page_script(&ad_block, url.clone(), library.user_filters()?).await {
+        match build_page_script(
+            &ad_block,
+            url.clone(),
+            library.user_filters()?,
+            element_hiding,
+        )
+        .await
+        {
             Ok(scriptlet) => Some(scriptlet),
             Err(error) => {
                 blocking_failures.push(error.to_string());
@@ -2312,6 +2338,27 @@ mod tests {
     use super::*;
     use crate::ai::ProviderKind;
     use crate::secrets::MemoryStore;
+
+    #[test]
+    fn the_readers_hiding_is_added_only_where_lists_cannot_hide_and_the_page_allows_it() {
+        let filters = "example.org##.banner";
+        let added = with_user_hiding("base();".into(), filters, true, true);
+        assert!(added.starts_with("base();") && added.contains(".banner"));
+        assert_eq!(
+            with_user_hiding("base();".into(), filters, false, true),
+            "base();",
+            "a page that opted out of element hiding keeps none"
+        );
+        assert_eq!(
+            with_user_hiding("base();".into(), filters, true, false),
+            "base();",
+            "where the lists hide, no second copy is injected"
+        );
+        assert_eq!(
+            with_user_hiding("base();".into(), "||ads^", true, true),
+            "base();"
+        );
+    }
 
     fn setup() -> (tempfile::TempDir, Library, Secrets, ProviderConfig) {
         let dir = tempfile::tempdir().unwrap();
