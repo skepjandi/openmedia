@@ -18,11 +18,14 @@ interface DownloadsStore {
   /** How many ended since the list was last opened. */
   unseen: number;
   announcement: Announcement | null;
+  /** The last time the saved list could not be written, until the person dismisses it. */
+  saveError: string | null;
   load: () => Promise<void>;
   apply: (update: Download) => void;
   saveSettings: (settings: DownloadSettings) => Promise<DownloadSettings>;
   markSeen: () => void;
   dismissAnnouncement: () => void;
+  reportSaveError: (message: string | null) => void;
 }
 
 const countActive = (items: Download[]) => items.filter(isActive).length;
@@ -34,6 +37,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get) => ({
   active: 0,
   unseen: 0,
   announcement: null,
+  saveError: null,
   load: async () => {
     const snapshot = await downloads.state();
     set({
@@ -63,6 +67,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get) => ({
   },
   markSeen: () => set({ unseen: 0 }),
   dismissAnnouncement: () => set({ announcement: null }),
+  reportSaveError: (message) => set({ saveError: message }),
 }));
 
 /** Removes a download from the local list once Rust has dropped it (events only carry updates). */

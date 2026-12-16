@@ -18,6 +18,8 @@ export function DownloadsSheet() {
   const closeSheet = useApp((s) => s.closeSheet);
   const active = useDownloadsStore((s) => s.active);
   const markSeen = useDownloadsStore((s) => s.markSeen);
+  const saveError = useDownloadsStore((s) => s.saveError);
+  const reportSaveError = useDownloadsStore((s) => s.reportSaveError);
   const [tab, setTab] = useState<Tab>("files");
   const [error, setError] = useState<string | null>(null);
   const t = useT();
@@ -59,9 +61,18 @@ export function DownloadsSheet() {
             setTab(next);
           }}
         />
-        {error && (
+        {(error ?? saveError) && (
           <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
-            {error}
+            {error ?? saveError}
+            {!error && (
+              <button
+                type="button"
+                className="ms-2 underline"
+                onClick={() => reportSaveError(null)}
+              >
+                {t("common.done")}
+              </button>
+            )}
           </p>
         )}
         {tab === "files" && <FilesTab onError={fail} />}

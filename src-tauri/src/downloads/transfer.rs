@@ -142,9 +142,7 @@ fn settle(inner: &Inner, id: Uuid, outcome: &Outcome) {
             }
         }
     });
-    if let Err(error) = inner.persist() {
-        eprintln!("The download list could not be saved: {error}");
-    }
+    inner.persist_reporting();
 }
 
 fn now_ms() -> u64 {

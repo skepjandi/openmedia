@@ -908,6 +908,9 @@ export const downloads = {
   sniff: () => invoke<SniffedPage>("downloads_sniff"),
   onChanged: (handler: (download: Download) => void): Promise<UnlistenFn> =>
     listen<Download>("downloads:changed", (event) => handler(event.payload)),
+  /** Rust could not write the saved list; the payload says so in words. */
+  onSaveFailed: (handler: (message: string) => void): Promise<UnlistenFn> =>
+    listen<string>("downloads:save-failed", (event) => handler(event.payload)),
 };
 
 async function command(name: string, args?: Record<string, unknown>): Promise<void> {
