@@ -22,9 +22,10 @@ pub use schema::{
     MatchExpectation, Meta, OptionChoice, OptionGroup, OptionValue, Origin, Recipe, Rule, Selected,
     SiteOption, Target, TargetValue, VideoMenuKind, current_platform_tag,
 };
-pub(crate) use schema::{MENU_SELECTED_ATTRS, validate_dark, validate_video_menu};
+pub(crate) use schema::{MENU_SELECTED_ATTRS, hides_content, validate_dark, validate_video_menu};
 pub(crate) use selector::{
-    CSS_PROPERTIES, is_selector_list, targets_page_root, validate_declarations, validate_selector,
+    CSS_PROPERTIES, DeclarationFault, SelectorFault, declaration_fault, is_selector_list,
+    selector_fault, targets_page_root, validate_declarations, validate_selector,
 };
 pub(crate) use share::{MARKET_PREFIX, MAX_RECIPE_BYTES, MAX_SUMMARY_CHARS, is_plain_text};
 pub use share::{RecipePreview, preview as preview_recipe};
@@ -254,6 +255,23 @@ impl Recipes {
             };
         }
         Ok(saved)
+    }
+
+    /// Replaces the rule with the same id in a recipe the user made, and bumps the recipe's patch
+    /// version. Installed recipes are never edited.
+    pub fn update_made_rule(&self, recipe_id: &str, rule: Rule) -> Result<Recipe> {
+        if !recipe_id.starts_with(CUSTOM_PREFIX) {
+            return Err(Error::UnknownSite);
+        }
+        let mut recipe = self.get(recipe_id).ok_or(Error::UnknownSite)?;
+        let index = recipe
+            .rules
+            .iter()
+            .position(|existing| existing.id() == rule.id())
+            .ok_or(Error::UnknownSite)?;
+        recipe.rules[index] = rule;
+        recipe.version = bumped_patch(&recipe.version);
+        self.save_made(&recipe)
     }
 
     /// Puts back the rule the last repair replaced.

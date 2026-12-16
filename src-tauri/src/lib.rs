@@ -30,6 +30,7 @@ mod profiles;
 mod reader_mode;
 mod recipe_library;
 pub mod recipes;
+mod rule_editor;
 mod schedule;
 mod secrets;
 mod self_update;
@@ -373,6 +374,8 @@ pub fn run() {
             commands::color_pick_cancel,
             picker_commands::picker_start,
             picker_commands::picker_read,
+            rule_editor::rule_editor_add,
+            rule_editor::rule_editor_update,
             picker_commands::picker_widen,
             picker_commands::picker_narrow,
             picker_commands::picker_preview,

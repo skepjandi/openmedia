@@ -92,6 +92,8 @@ pub enum Error {
     UnsupportedVersion(u32),
     #[error("invalid recipe: {0}")]
     Recipe(String),
+    #[error(transparent)]
+    RuleEditor(#[from] crate::rule_editor::RuleEditorError),
     #[error("{0}")]
     Collector(String),
     /// A background run has no hidden page view, so a collector that reads rendered pages waits
@@ -139,6 +141,9 @@ pub enum Error {
 
 impl Serialize for Error {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.to_string())
+        match self {
+            Self::RuleEditor(error) => serializer.serialize_str(error.code()),
+            other => serializer.serialize_str(&other.to_string()),
+        }
     }
 }
