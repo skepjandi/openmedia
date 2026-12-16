@@ -865,12 +865,14 @@ fn limits_of(data: &UsageData) -> UsageLimits {
     }
 }
 
-/// True when moving to `new` lets a site use more than `old` did: a higher or dropped threshold.
+/// True when moving to `new` lets a site use more than `old` did: a higher or dropped threshold,
+/// or the grayscale step switched off.
 /// A site that had no policy cannot be relaxed by adding one.
 fn policy_relaxed(old: Option<&UsagePolicy>, new: &UsagePolicy) -> bool {
     old.is_some_and(|old| {
         limit_relaxed(old.warn_seconds, new.warn_seconds)
             || limit_relaxed(old.limit_seconds, new.limit_seconds)
+            || (old.grayscale_on_warn && !new.grayscale_on_warn)
     })
 }
 
@@ -1840,6 +1842,23 @@ mod time_controls_tests {
         let limits = h.usage.limits().unwrap();
         assert_eq!(limits.sites["a.com"], policy(Some(200), Some(500)));
         assert_eq!(limits.sites["b.com"], policy(None, Some(900)));
+    }
+
+    #[test]
+    fn a_locked_lock_refuses_to_switch_the_grayscale_step_off_and_allows_switching_it_on() {
+        let h = harness();
+        let with_grey = |grey| UsagePolicy {
+            warn_seconds: Some(300),
+            limit_seconds: None,
+            grayscale_on_warn: grey,
+        };
+        h.usage.set_limit("a.com", with_grey(true)).unwrap();
+        h.usage.enable_lock().unwrap();
+        assert!(is_locked(h.usage.set_limit("a.com", with_grey(false))));
+        assert!(h.usage.limits().unwrap().sites["a.com"].grayscale_on_warn);
+        h.usage.set_limit("b.com", with_grey(false)).unwrap();
+        h.usage.set_limit("b.com", with_grey(true)).unwrap();
+        assert!(h.usage.limits().unwrap().sites["b.com"].grayscale_on_warn);
     }
 
     #[test]
