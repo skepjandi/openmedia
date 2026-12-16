@@ -32,6 +32,7 @@ pub struct Def {
     /// Under `~/.config`.
     pub linux: Option<&'static str>,
     /// The macOS Keychain item: service and account.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub keychain: (&'static str, &'static str),
     /// The `application` attribute of its Secret Service item on Linux.
     #[cfg(target_os = "linux")]
