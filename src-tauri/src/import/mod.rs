@@ -435,6 +435,7 @@ fn new_entry(credential: &Credential) -> Option<NewEntry> {
         name: credential.name.chars().take(100).collect(),
         username: credential.username.clone(),
         password: Zeroizing::new(credential.password.to_string()),
+        totp: None,
     })
 }
 

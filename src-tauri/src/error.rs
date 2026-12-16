@@ -48,6 +48,8 @@ pub enum Error {
     VaultLocked,
     #[error("password vault: {0}")]
     Vault(&'static str),
+    #[error("{0}")]
+    LoginForm(&'static str),
     #[error("the bottom margin can be at most {0} pixels")]
     InvalidMargin(u32),
     #[error("page zoom must be from 50% to 300% in 10% steps")]
