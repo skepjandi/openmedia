@@ -6,6 +6,54 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(data): quarantine unreadable state, portable backups, vault and download-list saves
+
+**Area:** `fix(data)`
+
+**Change:** A corrupt or newer `library.json` or `profiles.json` is set aside as `.corrupt-<time>` and the app starts from defaults with a notice, instead of failing to launch. Backups export and restore an allowlist of portable settings, so local switches such as Forget on exit no longer travel, and valid exports with keys like `1password.com` are accepted. A vault file whose key is gone is set aside, and the download list is saved atomically. PR: #703.
+
+### fix(collectors,downloads,import): timeouts, naming and CSV
+
+**Area:** `fix(collectors)`
+
+**Change:** Database sinks time out instead of hanging. A stalled download range request can be stopped and its `Content-Range` is checked. File names are capped by bytes and keep their extension, and `Content-Disposition` handles quotes and `filename*`. CSV export only escapes text cells. Browser import sweeps stale temp folders and runs helpers by absolute path with a deadline. The Linux owner check runs `/usr/bin/pkexec`. PR: #701.
+
+### fix(siteview): Android Clear data reaches HttpOnly cookies
+
+**Area:** `fix(siteview)`
+
+**Change:** Android erases a site's data through `WebStorageCompat.deleteBrowsingDataForSite` and no longer clears the whole profile cache. Not yet confirmed on a device. PR: #699.
+
+### fix(a11y,i18n): keyboard, dialogs, tabs and locale formatting
+
+**Area:** `fix(a11y)`
+
+**Change:** The floating button opens from the keyboard. Dialogs take focus, trap it, make the page behind inert and restore focus on close. Tab strips and radio groups use arrow keys, Home and End. Sizes, speeds, dates and numbers follow the app language, Clear data is hidden on Windows and Linux, and more strings are translated. PRs: #700, #704.
+
+### feat(privacy): clean links on share, copy and typed addresses; grayscale look
+
+**Area:** `feat(privacy)`
+
+**Change:** The link cleaner now also runs on Share, a new Copy clean link action and addresses typed or pasted into the shell. A separate grayscale look has its own schedule and per-site switch. With dark mode's Filter methods only one root filter applies at a time. PR: #707.
+
+### feat(passwords): add logins, generate passwords and one-time codes
+
+**Area:** `feat(passwords)`
+
+**Change:** The vault takes logins typed in by hand, generates passwords from the system random source and stores an optional TOTP key (RFC 6238) that never leaves Rust. Vaults in the older format still open. PR: #706.
+
+### feat(recipes): hand-written rule editor
+
+**Area:** `feat(recipes)`
+
+**Change:** Recipe details have a rule editor for a selector plus declarations, validated in Rust with the same rules as recipes and saved into the user's own recipe, free and without AI. PR: #705.
+
+### ci: gate formatting, clippy and cargo-deny, pin actions, assert the IPC allowlist
+
+**Area:** `ci`
+
+**Change:** CI runs format, suffix and shared-manifest checks, clippy with warnings as errors and cargo-deny; third-party actions are pinned to commit SHAs; a test asserts the site-view permission set. PR: #702.
+
 ### fix(ui): widget values no longer clip descenders
 
 **Area:** `fix(ui)`
