@@ -13,6 +13,10 @@ describe("describeError", () => {
     expect(describeError("login-duplicate", t)).toBe(t("passwords.errDuplicate"));
   });
 
+  it("explains a rule the editor refused", () => {
+    expect(describeError("rule-selector-empty", t)).toBe(t("rules.editor.error.selectorEmpty"));
+  });
+
   it("passes other Rust messages through", () => {
     expect(describeError("invalid usage record: invalid host", t)).toBe(
       "invalid usage record: invalid host",

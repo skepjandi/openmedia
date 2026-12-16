@@ -14,7 +14,6 @@ import {
   ArrowIcon,
 } from "../../shared/icons";
 import {
-  links,
   offlineReading,
   pageTools,
   readerTranslation,
@@ -25,7 +24,7 @@ import {
   type VaultLogin,
 } from "../../shared/ipc";
 import { isMac, isStorelessDesktop } from "../../shared/platform";
-import { copyCleanAddress } from "../../shared/clipboard";
+import { cleanOrKeep, copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { usePicker } from "../picker/pickerStore";
@@ -540,8 +539,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     if (!web) return;
     setConfirming(false);
     if (!isDesktopApp) {
-      links
-        .clean(url)
+      cleanOrKeep(url)
         .then((address) => pageTools.share(address, page?.title ?? null))
         .catch(fail);
       return;

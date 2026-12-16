@@ -727,7 +727,7 @@
   function filterCss(method, theme) {
     var chain = INVERT + ' brightness(' + percent(theme.brightness * 100) + ') contrast(' +
       percent(theme.contrast * 100) + ') sepia(' + percent(theme.sepia * 100) + ') grayscale(' +
-      percent(theme.grayscale * 100) + ')';
+      percent(theme.grayscale * 100) + ') var(--openmedia-grayscale,)';
     var media = 'img,video,canvas,svg image,[style*="background-image"]';
     var background = method === 'filterplus' ?
       'html{background-color:' + colorToCss(prefilter(theme.bg)) + '!important}' :
