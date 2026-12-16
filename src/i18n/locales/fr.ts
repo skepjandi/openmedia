@@ -1697,4 +1697,40 @@ export const fr: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Écrire une règle",
+  "rules.editor.edit": "Modifier",
+  "rules.editor.note":
+    "La règle devient un interrupteur à part sur ce site, que vous pouvez désactiver à tout moment.",
+  "rules.editor.name": "Nom",
+  "rules.editor.selector": "Sélecteur CSS",
+  "rules.editor.selectorHelp":
+    "Choisit les éléments à modifier, par exemple .banner ou #sidebar > div.",
+  "rules.editor.styles": "Styles",
+  "rules.editor.property": "Propriété",
+  "rules.editor.value": "Valeur",
+  "rules.editor.addStyle": "Ajouter un style",
+  "rules.editor.removeStyle": "Retirer ce style",
+  "rules.editor.save": "Enregistrer la règle",
+  "rules.editor.cancel": "Annuler",
+  "rules.editor.error.label": "La règle doit avoir un nom de 1 à 60 caractères.",
+  "rules.editor.error.selectorEmpty": "Indiquez l'élément à modifier, par exemple .banner.",
+  "rules.editor.error.selectorTooLong": "Le sélecteur dépasse 300 caractères. Raccourcissez-le.",
+  "rules.editor.error.selectorCharacters":
+    "Le sélecteur contient un caractère qu'une règle ne peut pas utiliser.",
+  "rules.editor.error.selectorBrackets":
+    "Les crochets, parenthèses ou guillemets du sélecteur ne sont pas fermés.",
+  "rules.editor.error.selectorComplex":
+    "Le sélecteur combine trop d'éléments. Essayez-en un plus simple.",
+  "rules.editor.error.pageHidden": "Une règle qui vise toute la page ne peut pas la masquer.",
+  "rules.editor.error.declarationsEmpty": "Ajoutez au moins une propriété et une valeur.",
+  "rules.editor.error.propertyUnknown":
+    "Une règle ne peut pas définir cette propriété. Choisissez-en une parmi les suggestions.",
+  "rules.editor.error.propertyRepeated": "La même propriété est donnée plusieurs fois.",
+  "rules.editor.error.valueInvalid":
+    "Cette valeur n'est pas autorisée. Utilisez des lettres, des chiffres, des espaces et . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Ce site n'a pas de domaine sous lequel enregistrer la règle.",
+  "rules.editor.error.recipeMismatch": "La recette de ce site ne couvre pas cette adresse.",
+  "rules.editor.error.notEditable":
+    "Seule une règle de votre propre recette peut être modifiée ici.",
+  "rules.editor.error.ruleNotFound": "Cette règle n'est plus dans la recette.",
 };

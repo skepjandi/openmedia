@@ -1670,4 +1670,37 @@ export const pt: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Escrever uma regra",
+  "rules.editor.edit": "Editar",
+  "rules.editor.note":
+    "A regra vira um interruptor próprio deste site, que você pode desligar a qualquer momento.",
+  "rules.editor.name": "Nome",
+  "rules.editor.selector": "Seletor CSS",
+  "rules.editor.selectorHelp":
+    "Escolhe os elementos a ajustar, por exemplo .banner ou #sidebar > div.",
+  "rules.editor.styles": "Estilos",
+  "rules.editor.property": "Propriedade",
+  "rules.editor.value": "Valor",
+  "rules.editor.addStyle": "Adicionar um estilo",
+  "rules.editor.removeStyle": "Remover este estilo",
+  "rules.editor.save": "Salvar regra",
+  "rules.editor.cancel": "Cancelar",
+  "rules.editor.error.label": "A regra precisa de um nome de 1 a 60 caracteres.",
+  "rules.editor.error.selectorEmpty": "Informe o elemento a ajustar, por exemplo .banner.",
+  "rules.editor.error.selectorTooLong": "O seletor tem mais de 300 caracteres. Encurte-o.",
+  "rules.editor.error.selectorCharacters":
+    "O seletor usa um caractere que uma regra não pode usar.",
+  "rules.editor.error.selectorBrackets": "Colchetes, parênteses ou aspas do seletor não fecham.",
+  "rules.editor.error.selectorComplex": "O seletor junta partes demais. Tente um mais simples.",
+  "rules.editor.error.pageHidden": "Uma regra que vale para a página inteira não pode ocultá-la.",
+  "rules.editor.error.declarationsEmpty": "Adicione pelo menos uma propriedade e um valor.",
+  "rules.editor.error.propertyUnknown":
+    "Uma regra não pode definir essa propriedade. Escolha uma das sugestões.",
+  "rules.editor.error.propertyRepeated": "A mesma propriedade aparece mais de uma vez.",
+  "rules.editor.error.valueInvalid":
+    "Esse valor não é permitido. Use letras, números, espaços e . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Este site não tem um domínio sob o qual salvar a regra.",
+  "rules.editor.error.recipeMismatch": "A receita deste site não cobre este endereço.",
+  "rules.editor.error.notEditable": "Só uma regra da sua própria receita pode ser editada aqui.",
+  "rules.editor.error.ruleNotFound": "Essa regra não está mais na receita.",
 };

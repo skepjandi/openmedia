@@ -1666,4 +1666,39 @@ export const id: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Tulis aturan",
+  "rules.editor.edit": "Ubah",
+  "rules.editor.note":
+    "Aturan menjadi sakelar tersendiri untuk situs ini, yang bisa kamu matikan kapan saja.",
+  "rules.editor.name": "Nama",
+  "rules.editor.selector": "Selektor CSS",
+  "rules.editor.selectorHelp":
+    "Memilih elemen yang ingin diubah, misalnya .banner atau #sidebar > div.",
+  "rules.editor.styles": "Gaya",
+  "rules.editor.property": "Properti",
+  "rules.editor.value": "Nilai",
+  "rules.editor.addStyle": "Tambah gaya",
+  "rules.editor.removeStyle": "Hapus gaya ini",
+  "rules.editor.save": "Simpan aturan",
+  "rules.editor.cancel": "Batal",
+  "rules.editor.error.label": "Aturan membutuhkan nama 1 sampai 60 karakter.",
+  "rules.editor.error.selectorEmpty": "Isi elemen yang ingin diubah, misalnya .banner.",
+  "rules.editor.error.selectorTooLong": "Selektor lebih dari 300 karakter. Persingkat.",
+  "rules.editor.error.selectorCharacters":
+    "Selektor memuat karakter yang tidak bisa dipakai aturan.",
+  "rules.editor.error.selectorBrackets": "Kurung atau tanda kutip di selektor belum tertutup.",
+  "rules.editor.error.selectorComplex":
+    "Selektor menggabungkan terlalu banyak bagian. Coba yang lebih sederhana.",
+  "rules.editor.error.pageHidden":
+    "Aturan yang menargetkan seluruh halaman tidak bisa menyembunyikannya.",
+  "rules.editor.error.declarationsEmpty": "Tambahkan setidaknya satu properti dan nilai.",
+  "rules.editor.error.propertyUnknown":
+    "Aturan tidak bisa mengatur properti itu. Pilih salah satu dari saran.",
+  "rules.editor.error.propertyRepeated": "Properti yang sama diberikan lebih dari sekali.",
+  "rules.editor.error.valueInvalid":
+    "Nilai itu tidak diizinkan. Gunakan huruf, angka, spasi, dan . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Situs ini tidak punya domain untuk menyimpan aturan.",
+  "rules.editor.error.recipeMismatch": "Resep situs ini tidak mencakup alamat ini.",
+  "rules.editor.error.notEditable": "Hanya aturan dari resepmu sendiri yang bisa diubah di sini.",
+  "rules.editor.error.ruleNotFound": "Aturan ini sudah tidak ada di resep.",
 };

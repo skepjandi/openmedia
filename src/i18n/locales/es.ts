@@ -1682,4 +1682,40 @@ export const es: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Escribir una regla",
+  "rules.editor.edit": "Editar",
+  "rules.editor.note":
+    "La regla pasa a ser un interruptor propio de este sitio, así que puedes desactivarla cuando quieras.",
+  "rules.editor.name": "Nombre",
+  "rules.editor.selector": "Selector CSS",
+  "rules.editor.selectorHelp":
+    "Elige los elementos que quieres cambiar, por ejemplo .banner o #sidebar > div.",
+  "rules.editor.styles": "Estilos",
+  "rules.editor.property": "Propiedad",
+  "rules.editor.value": "Valor",
+  "rules.editor.addStyle": "Añadir un estilo",
+  "rules.editor.removeStyle": "Quitar este estilo",
+  "rules.editor.save": "Guardar regla",
+  "rules.editor.cancel": "Cancelar",
+  "rules.editor.error.label": "La regla necesita un nombre de 1 a 60 caracteres.",
+  "rules.editor.error.selectorEmpty":
+    "Escribe el elemento que quieres cambiar, por ejemplo .banner.",
+  "rules.editor.error.selectorTooLong": "El selector tiene más de 300 caracteres. Acórtalo.",
+  "rules.editor.error.selectorCharacters":
+    "El selector usa un carácter que una regla no puede usar.",
+  "rules.editor.error.selectorBrackets":
+    "Los corchetes, paréntesis o comillas del selector no se cierran.",
+  "rules.editor.error.selectorComplex":
+    "El selector une demasiadas partes. Prueba uno más sencillo.",
+  "rules.editor.error.pageHidden": "Una regla que afecta a toda la página no puede ocultarla.",
+  "rules.editor.error.declarationsEmpty": "Añade al menos una propiedad y un valor.",
+  "rules.editor.error.propertyUnknown":
+    "Una regla no puede establecer esa propiedad. Elige una de las sugerencias.",
+  "rules.editor.error.propertyRepeated": "La misma propiedad aparece más de una vez.",
+  "rules.editor.error.valueInvalid":
+    "Ese valor no está permitido. Usa letras, números, espacios y . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Este sitio no tiene un dominio bajo el que guardar la regla.",
+  "rules.editor.error.recipeMismatch": "La receta de este sitio no cubre esta dirección.",
+  "rules.editor.error.notEditable": "Solo se puede editar aquí una regla de tu propia receta.",
+  "rules.editor.error.ruleNotFound": "Esa regla ya no está en la receta.",
 };

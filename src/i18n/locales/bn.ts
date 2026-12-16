@@ -1620,4 +1620,36 @@ export const bn: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "একটি নিয়ম লিখুন",
+  "rules.editor.edit": "সম্পাদনা",
+  "rules.editor.note": "নিয়মটি এই সাইটের জন্য আলাদা একটি সুইচ হবে, যা যেকোনো সময় বন্ধ করা যাবে।",
+  "rules.editor.name": "নাম",
+  "rules.editor.selector": "CSS সিলেক্টর",
+  "rules.editor.selectorHelp":
+    "যে উপাদানগুলো বদলাতে চান সেগুলো বেছে নেয়, যেমন .banner বা #sidebar > div।",
+  "rules.editor.styles": "স্টাইল",
+  "rules.editor.property": "বৈশিষ্ট্য",
+  "rules.editor.value": "মান",
+  "rules.editor.addStyle": "একটি স্টাইল যোগ করুন",
+  "rules.editor.removeStyle": "এই স্টাইল সরান",
+  "rules.editor.save": "নিয়ম সংরক্ষণ করুন",
+  "rules.editor.cancel": "বাতিল",
+  "rules.editor.error.label": "নিয়মের নাম ১ থেকে ৬০ অক্ষরের মধ্যে হতে হবে।",
+  "rules.editor.error.selectorEmpty": "যে উপাদানটি বদলাতে চান সেটি লিখুন, যেমন .banner।",
+  "rules.editor.error.selectorTooLong": "সিলেক্টর ৩০০ অক্ষরের বেশি। ছোট করুন।",
+  "rules.editor.error.selectorCharacters":
+    "সিলেক্টরে এমন একটি অক্ষর আছে যা নিয়ম ব্যবহার করতে পারে না।",
+  "rules.editor.error.selectorBrackets": "সিলেক্টরের বন্ধনী বা উদ্ধৃতি চিহ্ন বন্ধ হয়নি।",
+  "rules.editor.error.selectorComplex": "সিলেক্টর অনেকগুলো অংশ যুক্ত করেছে। আরও সহজ একটি চেষ্টা করুন।",
+  "rules.editor.error.pageHidden": "পুরো পাতা লক্ষ্য করা একটি নিয়ম সেটি লুকাতে পারবে না।",
+  "rules.editor.error.declarationsEmpty": "অন্তত একটি বৈশিষ্ট্য ও মান যোগ করুন।",
+  "rules.editor.error.propertyUnknown":
+    "একটি নিয়ম এই বৈশিষ্ট্য সেট করতে পারে না। পরামর্শ থেকে একটি বেছে নিন।",
+  "rules.editor.error.propertyRepeated": "একই বৈশিষ্ট্য একাধিকবার দেওয়া হয়েছে।",
+  "rules.editor.error.valueInvalid":
+    "এই মানটি অনুমোদিত নয়। অক্ষর, সংখ্যা, স্পেস এবং . , % # ( ) - ব্যবহার করুন।",
+  "rules.editor.error.siteUnnamed": "এই সাইটের জন্য নিয়ম সংরক্ষণের কোনো ডোমেন নেই।",
+  "rules.editor.error.recipeMismatch": "এই সাইটের রেসিপি এই ঠিকানা কভার করে না।",
+  "rules.editor.error.notEditable": "এখানে শুধু আপনার নিজের রেসিপির নিয়ম সম্পাদনা করা যায়।",
+  "rules.editor.error.ruleNotFound": "এই নিয়মটি আর রেসিপিতে নেই।",
 };

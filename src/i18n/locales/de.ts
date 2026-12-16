@@ -1688,4 +1688,42 @@ export const de: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Regel schreiben",
+  "rules.editor.edit": "Bearbeiten",
+  "rules.editor.note":
+    "Die Regel wird ein eigener Schalter für diese Seite, den du jederzeit ausschalten kannst.",
+  "rules.editor.name": "Name",
+  "rules.editor.selector": "CSS-Selektor",
+  "rules.editor.selectorHelp":
+    "Wählt die Elemente aus, die du gestalten willst, z. B. .banner oder #sidebar > div.",
+  "rules.editor.styles": "Stile",
+  "rules.editor.property": "Eigenschaft",
+  "rules.editor.value": "Wert",
+  "rules.editor.addStyle": "Stil hinzufügen",
+  "rules.editor.removeStyle": "Diesen Stil entfernen",
+  "rules.editor.save": "Regel speichern",
+  "rules.editor.cancel": "Abbrechen",
+  "rules.editor.error.label": "Die Regel braucht einen Namen mit 1 bis 60 Zeichen.",
+  "rules.editor.error.selectorEmpty": "Gib das Element an, das du gestalten willst, z. B. .banner.",
+  "rules.editor.error.selectorTooLong": "Der Selektor ist länger als 300 Zeichen. Kürze ihn.",
+  "rules.editor.error.selectorCharacters":
+    "Der Selektor enthält ein Zeichen, das eine Regel nicht verwenden kann.",
+  "rules.editor.error.selectorBrackets":
+    "Klammern oder Anführungszeichen im Selektor sind nicht geschlossen.",
+  "rules.editor.error.selectorComplex":
+    "Der Selektor verknüpft zu viele Teile. Versuche einen einfacheren.",
+  "rules.editor.error.pageHidden":
+    "Eine Regel, die die ganze Seite betrifft, kann sie nicht ausblenden.",
+  "rules.editor.error.declarationsEmpty": "Füge mindestens eine Eigenschaft und einen Wert hinzu.",
+  "rules.editor.error.propertyUnknown":
+    "Eine Regel kann diese Eigenschaft nicht setzen. Wähle eine aus den Vorschlägen.",
+  "rules.editor.error.propertyRepeated": "Dieselbe Eigenschaft ist mehrfach angegeben.",
+  "rules.editor.error.valueInvalid":
+    "Dieser Wert ist nicht erlaubt. Verwende Buchstaben, Ziffern, Leerzeichen und . , % # ( ) -",
+  "rules.editor.error.siteUnnamed":
+    "Für diese Seite gibt es keine Domain, unter der die Regel gespeichert werden kann.",
+  "rules.editor.error.recipeMismatch": "Das Rezept dieser Seite deckt diese Adresse nicht ab.",
+  "rules.editor.error.notEditable":
+    "Hier kann nur eine Regel aus deinem eigenen Rezept bearbeitet werden.",
+  "rules.editor.error.ruleNotFound": "Diese Regel ist nicht mehr im Rezept.",
 };

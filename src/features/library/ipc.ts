@@ -1,12 +1,21 @@
 import { invoke } from "@tauri-apps/api/core";
 
 export interface RulePreview {
+  /** The rule's id in its recipe; the rule editor addresses a rule by it. */
+  id: string;
   label: string;
   kind: "hide" | "css" | "script" | "redirect" | "prune" | "sponsorBlock" | "dislikeCount" | "dark";
   selector: string;
   declarations: Record<string, string>;
   /** The script text of a `script` rule, shown in full; absent for other rules. */
   code?: string | null;
+}
+
+/** A hand-written rule: one selector and the declarations it sets. */
+export interface RuleDraft {
+  label: string;
+  selector: string;
+  declarations: { property: string; value: string }[];
 }
 
 export interface OptionPreview {
@@ -148,6 +157,15 @@ export const recipeLibrary = {
   installedPreview: (recipeId: string) => invoke<RecipePreview>("recipe_preview", { recipeId }),
   install: (recipeId: string) => command("library_install", { recipeId }),
   uninstall: (recipeId: string) => command("library_uninstall", { recipeId }),
+};
+
+/** Writing a rule by hand: the user's own recipe, never an installed one. Rejects with a code the i18n errors map. */
+export const ruleEditor = {
+  /** Adds the rule to the user's recipe for this site, creating that recipe if needed; resolves with its id. */
+  add: (siteUrl: string, draft: RuleDraft) => invoke<string>("rule_editor_add", { siteUrl, draft }),
+  /** Replaces the rule in place, keeping its position and the rest of the recipe. */
+  update: (recipeId: string, ruleId: string, draft: RuleDraft) =>
+    invoke<string>("rule_editor_update", { recipeId, ruleId, draft }),
 };
 
 export const onboarding = {

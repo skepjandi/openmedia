@@ -1670,4 +1670,40 @@ export const ru: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Написать правило",
+  "rules.editor.edit": "Изменить",
+  "rules.editor.note":
+    "Правило станет отдельным переключателем для этого сайта, который можно выключить в любой момент.",
+  "rules.editor.name": "Название",
+  "rules.editor.selector": "CSS-селектор",
+  "rules.editor.selectorHelp":
+    "Выбирает элементы, которые нужно изменить, например .banner или #sidebar > div.",
+  "rules.editor.styles": "Стили",
+  "rules.editor.property": "Свойство",
+  "rules.editor.value": "Значение",
+  "rules.editor.addStyle": "Добавить стиль",
+  "rules.editor.removeStyle": "Убрать этот стиль",
+  "rules.editor.save": "Сохранить правило",
+  "rules.editor.cancel": "Отмена",
+  "rules.editor.error.label": "Правилу нужно название от 1 до 60 символов.",
+  "rules.editor.error.selectorEmpty": "Укажите элемент, который нужно изменить, например .banner.",
+  "rules.editor.error.selectorTooLong": "Селектор длиннее 300 символов. Сократите его.",
+  "rules.editor.error.selectorCharacters":
+    "Селектор содержит символ, который правило не может использовать.",
+  "rules.editor.error.selectorBrackets": "Скобки или кавычки в селекторе не закрыты.",
+  "rules.editor.error.selectorComplex":
+    "Селектор объединяет слишком много частей. Попробуйте более простой.",
+  "rules.editor.error.pageHidden": "Правило, которое касается всей страницы, не может её скрыть.",
+  "rules.editor.error.declarationsEmpty": "Добавьте хотя бы одно свойство и значение.",
+  "rules.editor.error.propertyUnknown":
+    "Правило не может задать это свойство. Выберите одно из подсказок.",
+  "rules.editor.error.propertyRepeated": "Одно и то же свойство указано больше одного раза.",
+  "rules.editor.error.valueInvalid":
+    "Это значение не допускается. Используйте буквы, цифры, пробелы и . , % # ( ) -",
+  "rules.editor.error.siteUnnamed":
+    "У этого сайта нет домена, под которым можно сохранить правило.",
+  "rules.editor.error.recipeMismatch": "Рецепт этого сайта не охватывает этот адрес.",
+  "rules.editor.error.notEditable":
+    "Здесь можно изменить только правило из вашего собственного рецепта.",
+  "rules.editor.error.ruleNotFound": "Этого правила больше нет в рецепте.",
 };

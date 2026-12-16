@@ -1672,4 +1672,37 @@ export const uk: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Написати правило",
+  "rules.editor.edit": "Редагувати",
+  "rules.editor.note":
+    "Правило стає окремим перемикачем для цього сайту, який можна вимкнути будь-коли.",
+  "rules.editor.name": "Назва",
+  "rules.editor.selector": "CSS-селектор",
+  "rules.editor.selectorHelp":
+    "Вибирає елементи, які треба змінити, наприклад .banner або #sidebar > div.",
+  "rules.editor.styles": "Стилі",
+  "rules.editor.property": "Властивість",
+  "rules.editor.value": "Значення",
+  "rules.editor.addStyle": "Додати стиль",
+  "rules.editor.removeStyle": "Прибрати цей стиль",
+  "rules.editor.save": "Зберегти правило",
+  "rules.editor.cancel": "Скасувати",
+  "rules.editor.error.label": "Правилу потрібна назва від 1 до 60 символів.",
+  "rules.editor.error.selectorEmpty": "Укажіть елемент, який треба змінити, наприклад .banner.",
+  "rules.editor.error.selectorTooLong": "Селектор довший за 300 символів. Скоротіть його.",
+  "rules.editor.error.selectorCharacters":
+    "Селектор містить символ, який правило не може використати.",
+  "rules.editor.error.selectorBrackets": "Дужки або лапки в селекторі не закриті.",
+  "rules.editor.error.selectorComplex": "Селектор об'єднує забагато частин. Спробуйте простіший.",
+  "rules.editor.error.pageHidden": "Правило, що стосується всієї сторінки, не може її приховати.",
+  "rules.editor.error.declarationsEmpty": "Додайте принаймні одну властивість і значення.",
+  "rules.editor.error.propertyUnknown":
+    "Правило не може задати цю властивість. Оберіть одну з підказок.",
+  "rules.editor.error.propertyRepeated": "Одна й та сама властивість вказана більше одного разу.",
+  "rules.editor.error.valueInvalid":
+    "Це значення не дозволено. Використовуйте літери, цифри, пробіли та . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Цей сайт не має домену, під яким можна зберегти правило.",
+  "rules.editor.error.recipeMismatch": "Рецепт цього сайту не охоплює цю адресу.",
+  "rules.editor.error.notEditable": "Тут можна редагувати лише правило з вашого власного рецепта.",
+  "rules.editor.error.ruleNotFound": "Цього правила більше немає в рецепті.",
 };

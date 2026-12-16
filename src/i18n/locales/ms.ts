@@ -1670,4 +1670,40 @@ export const ms: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Tulis peraturan",
+  "rules.editor.edit": "Sunting",
+  "rules.editor.note":
+    "Peraturan menjadi suis tersendiri untuk tapak ini, yang boleh anda matikan bila-bila masa.",
+  "rules.editor.name": "Nama",
+  "rules.editor.selector": "Pemilih CSS",
+  "rules.editor.selectorHelp":
+    "Memilih elemen yang hendak diubah suai, contohnya .banner atau #sidebar > div.",
+  "rules.editor.styles": "Gaya",
+  "rules.editor.property": "Sifat",
+  "rules.editor.value": "Nilai",
+  "rules.editor.addStyle": "Tambah gaya",
+  "rules.editor.removeStyle": "Alih keluar gaya ini",
+  "rules.editor.save": "Simpan peraturan",
+  "rules.editor.cancel": "Batal",
+  "rules.editor.error.label": "Peraturan memerlukan nama 1 hingga 60 aksara.",
+  "rules.editor.error.selectorEmpty": "Masukkan elemen yang hendak diubah suai, contohnya .banner.",
+  "rules.editor.error.selectorTooLong": "Pemilih melebihi 300 aksara. Pendekkan.",
+  "rules.editor.error.selectorCharacters":
+    "Pemilih mengandungi aksara yang tidak boleh digunakan oleh peraturan.",
+  "rules.editor.error.selectorBrackets": "Kurungan atau tanda petikan dalam pemilih belum ditutup.",
+  "rules.editor.error.selectorComplex":
+    "Pemilih menggabungkan terlalu banyak bahagian. Cuba yang lebih mudah.",
+  "rules.editor.error.pageHidden":
+    "Peraturan yang menyasarkan seluruh halaman tidak boleh menyembunyikannya.",
+  "rules.editor.error.declarationsEmpty": "Tambah sekurang-kurangnya satu sifat dan nilai.",
+  "rules.editor.error.propertyUnknown":
+    "Peraturan tidak boleh menetapkan sifat itu. Pilih satu daripada cadangan.",
+  "rules.editor.error.propertyRepeated": "Sifat yang sama diberi lebih daripada sekali.",
+  "rules.editor.error.valueInvalid":
+    "Nilai itu tidak dibenarkan. Gunakan huruf, nombor, ruang dan . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Tapak ini tiada domain untuk menyimpan peraturan.",
+  "rules.editor.error.recipeMismatch": "Resipi tapak ini tidak meliputi alamat ini.",
+  "rules.editor.error.notEditable":
+    "Hanya peraturan dalam resipi anda sendiri boleh disunting di sini.",
+  "rules.editor.error.ruleNotFound": "Peraturan ini tiada lagi dalam resipi.",
 };

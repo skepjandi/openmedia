@@ -1,3 +1,4 @@
+import type { MessageKey } from "./messages";
 import type { Translate } from "./translate";
 
 /** The code Rust sends when the settings lock refuses to relax a restriction. */
@@ -14,6 +15,25 @@ const LOGIN_FORM_MESSAGES = new Map<string, MessageKey>([
   ["login-invalid", "passwords.errInvalid"],
 ]);
 
+/** The codes Rust sends when the rule editor refuses a rule, each with its sentence. */
+const RULE_EDITOR_ERRORS: Partial<Record<string, MessageKey>> = {
+  "rule-label-invalid": "rules.editor.error.label",
+  "rule-selector-empty": "rules.editor.error.selectorEmpty",
+  "rule-selector-too-long": "rules.editor.error.selectorTooLong",
+  "rule-selector-characters": "rules.editor.error.selectorCharacters",
+  "rule-selector-brackets": "rules.editor.error.selectorBrackets",
+  "rule-selector-complex": "rules.editor.error.selectorComplex",
+  "rule-page-hidden": "rules.editor.error.pageHidden",
+  "rule-declarations-empty": "rules.editor.error.declarationsEmpty",
+  "rule-property-unknown": "rules.editor.error.propertyUnknown",
+  "rule-property-repeated": "rules.editor.error.propertyRepeated",
+  "rule-value-invalid": "rules.editor.error.valueInvalid",
+  "rule-site-unnamed": "rules.editor.error.siteUnnamed",
+  "rule-recipe-mismatch": "rules.editor.error.recipeMismatch",
+  "rule-not-editable": "rules.editor.error.notEditable",
+  "rule-not-found": "rules.editor.error.ruleNotFound",
+};
+
 /**
  * The message for something that went wrong. Rust sends short fixed texts, so what reaches the
  * user is already safe to show; anything the app cannot describe gets a translated line.
@@ -21,7 +41,7 @@ const LOGIN_FORM_MESSAGES = new Map<string, MessageKey>([
 export function describeError(error: unknown, t: Translate): string {
   if (error === USAGE_LOCKED) return t("usage.lock.refused");
   if (typeof error === "string") {
-    const message = LOGIN_FORM_MESSAGES.get(error);
+    const message = LOGIN_FORM_MESSAGES.get(error) ?? RULE_EDITOR_ERRORS[error];
     return message ? t(message) : error;
   }
   return error instanceof Error ? error.message : t("app.unknownError");

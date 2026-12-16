@@ -1656,4 +1656,36 @@ export const cs: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Napsat pravidlo",
+  "rules.editor.edit": "Upravit",
+  "rules.editor.note":
+    "Pravidlo se stane vlastním přepínačem pro tento web, který můžete kdykoli vypnout.",
+  "rules.editor.name": "Název",
+  "rules.editor.selector": "CSS selektor",
+  "rules.editor.selectorHelp":
+    "Vybere prvky, které chcete upravit, například .banner nebo #sidebar > div.",
+  "rules.editor.styles": "Styly",
+  "rules.editor.property": "Vlastnost",
+  "rules.editor.value": "Hodnota",
+  "rules.editor.addStyle": "Přidat styl",
+  "rules.editor.removeStyle": "Odebrat tento styl",
+  "rules.editor.save": "Uložit pravidlo",
+  "rules.editor.cancel": "Zrušit",
+  "rules.editor.error.label": "Pravidlo potřebuje název o délce 1 až 60 znaků.",
+  "rules.editor.error.selectorEmpty": "Zadejte prvek, který chcete upravit, například .banner.",
+  "rules.editor.error.selectorTooLong": "Selektor má přes 300 znaků. Zkraťte jej.",
+  "rules.editor.error.selectorCharacters": "Selektor obsahuje znak, který pravidlo nemůže použít.",
+  "rules.editor.error.selectorBrackets": "Závorky nebo uvozovky v selektoru nejsou uzavřeny.",
+  "rules.editor.error.selectorComplex": "Selektor spojuje příliš mnoho částí. Zkuste jednodušší.",
+  "rules.editor.error.pageHidden": "Pravidlo, které cílí na celou stránku, ji nemůže skrýt.",
+  "rules.editor.error.declarationsEmpty": "Přidejte alespoň jednu vlastnost a hodnotu.",
+  "rules.editor.error.propertyUnknown":
+    "Pravidlo tuto vlastnost nemůže nastavit. Vyberte jednu z návrhů.",
+  "rules.editor.error.propertyRepeated": "Stejná vlastnost je uvedena vícekrát.",
+  "rules.editor.error.valueInvalid":
+    "Tato hodnota není povolena. Použijte písmena, číslice, mezery a znaky . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Tento web nemá doménu, pod kterou by se pravidlo dalo uložit.",
+  "rules.editor.error.recipeMismatch": "Recept tohoto webu tuto adresu nepokrývá.",
+  "rules.editor.error.notEditable": "Zde lze upravit jen pravidlo z vašeho vlastního receptu.",
+  "rules.editor.error.ruleNotFound": "Toto pravidlo už v receptu není.",
 };

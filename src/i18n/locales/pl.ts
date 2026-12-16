@@ -1667,4 +1667,36 @@ export const pl: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Napisz regułę",
+  "rules.editor.edit": "Edytuj",
+  "rules.editor.note":
+    "Reguła staje się osobnym przełącznikiem dla tej strony, który możesz w każdej chwili wyłączyć.",
+  "rules.editor.name": "Nazwa",
+  "rules.editor.selector": "Selektor CSS",
+  "rules.editor.selectorHelp":
+    "Wybiera elementy do zmiany, na przykład .banner lub #sidebar > div.",
+  "rules.editor.styles": "Style",
+  "rules.editor.property": "Właściwość",
+  "rules.editor.value": "Wartość",
+  "rules.editor.addStyle": "Dodaj styl",
+  "rules.editor.removeStyle": "Usuń ten styl",
+  "rules.editor.save": "Zapisz regułę",
+  "rules.editor.cancel": "Anuluj",
+  "rules.editor.error.label": "Reguła potrzebuje nazwy o długości 1–60 znaków.",
+  "rules.editor.error.selectorEmpty": "Podaj element do zmiany, na przykład .banner.",
+  "rules.editor.error.selectorTooLong": "Selektor ma więcej niż 300 znaków. Skróć go.",
+  "rules.editor.error.selectorCharacters": "Selektor zawiera znak, którego reguła nie może użyć.",
+  "rules.editor.error.selectorBrackets": "Nawiasy lub cudzysłowy w selektorze nie są zamknięte.",
+  "rules.editor.error.selectorComplex": "Selektor łączy zbyt wiele części. Spróbuj prostszego.",
+  "rules.editor.error.pageHidden": "Reguła obejmująca całą stronę nie może jej ukryć.",
+  "rules.editor.error.declarationsEmpty": "Dodaj przynajmniej jedną właściwość i wartość.",
+  "rules.editor.error.propertyUnknown":
+    "Reguła nie może ustawić tej właściwości. Wybierz jedną z podpowiedzi.",
+  "rules.editor.error.propertyRepeated": "Ta sama właściwość występuje więcej niż raz.",
+  "rules.editor.error.valueInvalid":
+    "Ta wartość jest niedozwolona. Użyj liter, cyfr, spacji i znaków . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Ta strona nie ma domeny, pod którą można zapisać regułę.",
+  "rules.editor.error.recipeMismatch": "Przepis tej strony nie obejmuje tego adresu.",
+  "rules.editor.error.notEditable": "Tutaj można edytować tylko regułę z własnego przepisu.",
+  "rules.editor.error.ruleNotFound": "Tej reguły nie ma już w przepisie.",
 };

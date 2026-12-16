@@ -1661,4 +1661,39 @@ export const ro: Messages = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "rules.editor.write": "Scrie o regulă",
+  "rules.editor.edit": "Modifică",
+  "rules.editor.note":
+    "Regula devine un comutator propriu pentru acest site, pe care îl poți opri oricând.",
+  "rules.editor.name": "Nume",
+  "rules.editor.selector": "Selector CSS",
+  "rules.editor.selectorHelp":
+    "Alege elementele de modificat, de exemplu .banner sau #sidebar > div.",
+  "rules.editor.styles": "Stiluri",
+  "rules.editor.property": "Proprietate",
+  "rules.editor.value": "Valoare",
+  "rules.editor.addStyle": "Adaugă un stil",
+  "rules.editor.removeStyle": "Elimină acest stil",
+  "rules.editor.save": "Salvează regula",
+  "rules.editor.cancel": "Renunță",
+  "rules.editor.error.label": "Regula are nevoie de un nume de 1 până la 60 de caractere.",
+  "rules.editor.error.selectorEmpty": "Scrie elementul de modificat, de exemplu .banner.",
+  "rules.editor.error.selectorTooLong": "Selectorul are mai mult de 300 de caractere. Scurtează-l.",
+  "rules.editor.error.selectorCharacters":
+    "Selectorul conține un caracter pe care o regulă nu îl poate folosi.",
+  "rules.editor.error.selectorBrackets":
+    "Parantezele sau ghilimelele din selector nu sunt închise.",
+  "rules.editor.error.selectorComplex":
+    "Selectorul îmbină prea multe părți. Încearcă unul mai simplu.",
+  "rules.editor.error.pageHidden": "O regulă care vizează toată pagina nu o poate ascunde.",
+  "rules.editor.error.declarationsEmpty": "Adaugă cel puțin o proprietate și o valoare.",
+  "rules.editor.error.propertyUnknown":
+    "O regulă nu poate seta această proprietate. Alege una din sugestii.",
+  "rules.editor.error.propertyRepeated": "Aceeași proprietate apare de mai multe ori.",
+  "rules.editor.error.valueInvalid":
+    "Valoarea nu este permisă. Folosește litere, cifre, spații și . , % # ( ) -",
+  "rules.editor.error.siteUnnamed": "Acest site nu are un domeniu sub care să fie salvată regula.",
+  "rules.editor.error.recipeMismatch": "Rețeta acestui site nu acoperă această adresă.",
+  "rules.editor.error.notEditable": "Aici poate fi modificată doar o regulă din propria ta rețetă.",
+  "rules.editor.error.ruleNotFound": "Regula nu mai există în rețetă.",
 };
