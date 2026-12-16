@@ -760,6 +760,13 @@ export const ms: Messages = {
   "settings.darkPresetWarm": "Hangat",
   "settings.darkBackground": "Warna latar belakang",
   "settings.darkText": "Warna teks",
+  "settings.grayscale": "Skala kelabu",
+  "settings.grayscaleNote": "Halaman hitam putih, dengan atau tanpa mod gelap.",
+  "settings.grayscaleSubtitle":
+    "Halaman hitam putih, untuk semua laman web atau hanya yang dipilih.",
+  "settings.grayscaleEnabled": "Halaman skala kelabu",
+  "settings.grayscaleEnabledNote":
+    "Menghidupkan paparan hitam putih untuk setiap laman web yang tiada pilihan sendiri.",
   "settings.darkSchedule": "Jadual",
   "settings.darkScheduleAlways": "Sentiasa",
   "settings.darkScheduleTime": "Masa",
@@ -784,6 +791,7 @@ export const ms: Messages = {
   "recipes.hubNote":
     "Hab membuka beberapa laman sekali gus. Setiap halaman ialah laman sendiri, dengan cookie sendiri.",
   "favorites.bottomMargin": "Margin bawah",
+  "favorites.grayscaleLabel": "Skala kelabu untuk {site}",
   "favorites.darkModeLabel": "Mod gelap {site}",
   "favorites.darkOn": "Sentiasa hidup",
   "favorites.darkOff": "Mati",

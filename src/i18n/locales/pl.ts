@@ -773,6 +773,12 @@ export const pl: Messages = {
   "settings.darkPresetWarm": "Ciepły",
   "settings.darkBackground": "Kolor tła",
   "settings.darkText": "Kolor tekstu",
+  "settings.grayscale": "Skala szarości",
+  "settings.grayscaleNote": "Strony w czerni i bieli, z trybem ciemnym lub bez.",
+  "settings.grayscaleSubtitle":
+    "Strony w czerni i bieli, dla wszystkich witryn lub tylko wybranych.",
+  "settings.grayscaleEnabled": "Strony w skali szarości",
+  "settings.grayscaleEnabledNote": "Włącza czerń i biel dla każdej witryny bez własnego wyboru.",
   "settings.darkSchedule": "Harmonogram",
   "settings.darkScheduleAlways": "Zawsze",
   "settings.darkScheduleTime": "Godziny",
@@ -798,6 +804,7 @@ export const pl: Messages = {
   "recipes.hubNote":
     "Hub otwiera kilka stron naraz. Każda strona to osobna witryna, z własnymi plikami cookie.",
   "favorites.bottomMargin": "Dolny margines",
+  "favorites.grayscaleLabel": "Skala szarości: {site}",
   "favorites.darkModeLabel": "Tryb ciemny dla {site}",
   "favorites.darkOn": "Zawsze włączony",
   "favorites.darkOff": "Wyłączony",

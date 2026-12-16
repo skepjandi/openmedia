@@ -7,6 +7,7 @@ import {
 } from "../../app/store";
 import { keyboard, siteView, type PageScroll } from "../../shared/ipc";
 import type { Theme } from "../../shared/ipc";
+import { copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
 import { runBackHandler } from "../back/backStack";
 import { useFind } from "../find/findStore";
@@ -102,7 +103,7 @@ const toggleFocus: Runner = () => {
 
 const copyAddress: Runner = async () => {
   const url = selectPage(app())?.url;
-  if (url) await navigator.clipboard.writeText(url);
+  if (url) await copyCleanAddress(url);
 };
 
 function zoomPage(direction: -1 | 0 | 1): Runner {

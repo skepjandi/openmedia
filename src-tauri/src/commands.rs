@@ -44,15 +44,17 @@ use crate::ai::{
 };
 use crate::boot::{Boot, Startup};
 use crate::color_pick;
-use crate::dark_mode::{DarkMode, SiteDark};
+use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
 use crate::find_in_page;
+use crate::grayscale::Grayscale;
 use crate::incognito::Incognito;
 use crate::library::{
     Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput, FocusMode, Folder,
     Library, Mode, SearchEngine, SitePermissionKind, StartPage, Theme,
 };
+use crate::link_clean;
 use crate::reader_mode;
 use crate::recipes::{
     OptionChoices, OptionValue, Recipe, Recipes,
@@ -1085,11 +1087,14 @@ pub(crate) fn script_for(
     let recipe_script = recipes
         .script_with_local_mute_words(&library.site_options(mode)?, &library.local_mute_words()?)?;
     Ok(format!(
-        "{recipe_script}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}",
+        "{recipe_script}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}",
         library.accessibility()?.page_script(),
         library
             .video_controls()?
             .page_script(&library.video_sites()?),
+        library
+            .grayscale()?
+            .page_script(&library.grayscale_sites()?),
         library.dark_mode()?.page_script(&library.dark_sites()?)
     ))
 }
@@ -1365,6 +1370,22 @@ pub async fn share_page(app: AppHandle, url: String, title: Option<String>) -> R
     app.siteview().share(ShareRequest { url, title })?;
     Ok(())
 }
+
+/// The address as the link cleaner would rewrite a link to it, for copying, sharing and typed
+/// addresses, which never pass through a click. Unchanged while blocking is off everywhere or for
+/// the address's site, the same switches that decide whether the cleaner reaches the page.
+#[tauri::command]
+pub async fn clean_link(library: State<'_, Library>, url: String) -> Result<String> {
+    let Ok(page) = Url::parse(&url) else {
+        return Ok(url);
+    };
+    let site = site_of_host(page.host_str().unwrap_or_default());
+    let site_disabled = library.ad_block_disabled_sites()?.contains(&site);
+    if !library.ad_block_enabled()? || site_disabled {
+        return Ok(url);
+    }
+    link_clean::clean(&url)
+}
 /// Opens the active page in the platform's local print flow.
 #[tauri::command]
 pub async fn print_page(app: AppHandle) -> Result<()> {
@@ -1529,6 +1550,32 @@ pub async fn set_site_video_controls(
     video: SiteVideo,
 ) -> Result<()> {
     library.set_site_video(&site, video)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves the grayscale look. Open pages take it at once.
+#[tauri::command]
+pub async fn set_grayscale(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    grayscale: Grayscale,
+) -> Result<()> {
+    library.set_grayscale(grayscale)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves one site's grayscale choice (`site` is a registrable domain); `None` returns the site to
+/// the global switch. Open pages take it at once.
+#[tauri::command]
+pub async fn set_site_grayscale(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    site: String,
+    mode: Option<SiteDarkMode>,
+) -> Result<()> {
+    library.set_site_grayscale(&site, mode)?;
     reload_script(&app, &library, &recipes)
 }
 

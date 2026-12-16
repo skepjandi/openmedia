@@ -123,14 +123,14 @@ describe("assistant wiring", () => {
     expect(useApp.getState().assistant.status).toBe("idle");
   });
 
-  it("keeps the command bar, links and searches free while Usage opens the paywall", () => {
-    mockCommands({ add_history: () => [] });
+  it("keeps the command bar, links and searches free while Usage opens the paywall", async () => {
+    mockCommands({ add_history: () => [], clean_link: (args) => (args as { url: string }).url });
     useEntitlementStore.setState({ status: "free", configured: true, snapshot: null });
     useApp.getState().openSheet("assistant");
     expect(useApp.getState().sheet).toBe("assistant");
     useApp.getState().openSheet("stats");
     expect(useApp.getState().sheet).toBe("paywall");
-    useApp.getState().openAddress("https://example.com/");
+    await useApp.getState().openAddress("https://example.com/");
     expect(useApp.getState().action).toMatchObject({ type: "open", url: "https://example.com/" });
     expect(useApp.getState().sheet).toBe("none");
     useApp.getState().openSearch("https://duckduckgo.com/?q=cats");

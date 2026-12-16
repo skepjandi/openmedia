@@ -1,20 +1,14 @@
 import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
-import {
-  DARK_METHODS,
-  DARK_PRESETS,
-  DARK_SCHEDULES,
-  activePreset,
-  isClockTime,
-  strokeLabel,
-} from "../../shared/darkMode";
+import { DARK_METHODS, DARK_PRESETS, activePreset, strokeLabel } from "../../shared/darkMode";
 import type { DarkMode, SiteDark } from "../../shared/ipc";
 import { ColorInput } from "./ColorInput";
+import { ScheduleControl } from "./ScheduleControl";
 import { Segmented } from "./Segmented";
 import { FollowGeneral, type SiteOverrides } from "./SiteParts";
 import { StepSlider } from "./StepSlider";
 import { Switch } from "./Switch";
-import { Group, Section, field } from "./ui";
+import { Group, Section } from "./ui";
 
 const percent = (value: number) => `${value} %`;
 const pixels = (tenths: number) => `${strokeLabel(tenths)} px`;
@@ -77,9 +71,6 @@ export function DarkModeControls({ value, change, overrides }: DarkModeControlsP
   const t = useT();
   const method = DARK_METHODS.find((entry) => entry.value === value.method) ?? DARK_METHODS[0];
   const preset = activePreset(value);
-  const setTime = (key: "from" | "to", time: string) => {
-    if (isClockTime(time)) change({ schedule: { ...value.schedule, [key]: time } });
-  };
   const follows = (fields: (keyof SiteDark)[], label: MessageKey, className?: string) => (
     <FollowGeneral overrides={overrides} fields={fields} label={t(label)} className={className} />
   );
@@ -176,42 +167,7 @@ export function DarkModeControls({ value, change, overrides }: DarkModeControlsP
 
       <Section title={t("settings.darkSchedule")}>
         <div className="flex flex-col gap-2">
-          <Segmented
-            label={t("settings.darkSchedule")}
-            value={value.schedule.kind}
-            options={DARK_SCHEDULES.map((entry) => ({
-              value: entry.value,
-              label: t(entry.label),
-            }))}
-            onChange={(kind) => change({ schedule: { ...value.schedule, kind } })}
-          />
-          {value.schedule.kind === "system" && (
-            <p className="px-1 text-[13px] leading-snug text-paper/50">
-              {t("settings.darkScheduleSystemNote")}
-            </p>
-          )}
-          {value.schedule.kind === "time" && (
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
-              <label className="flex min-w-0 flex-col gap-1.5 text-xs text-paper/60">
-                {t("settings.darkFrom")}
-                <input
-                  type="time"
-                  value={value.schedule.from}
-                  onChange={(event) => setTime("from", event.target.value)}
-                  className={`${field} appearance-none`}
-                />
-              </label>
-              <label className="flex min-w-0 flex-col gap-1.5 text-xs text-paper/60">
-                {t("settings.darkTo")}
-                <input
-                  type="time"
-                  value={value.schedule.to}
-                  onChange={(event) => setTime("to", event.target.value)}
-                  className={`${field} appearance-none`}
-                />
-              </label>
-            </div>
-          )}
+          <ScheduleControl value={value.schedule} onChange={(schedule) => change({ schedule })} />
           {follows(["schedule"], "settings.darkSchedule", "px-1")}
         </div>
       </Section>

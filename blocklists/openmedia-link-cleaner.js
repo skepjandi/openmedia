@@ -84,7 +84,9 @@
   function fromBase64(value) {
     try {
       const standard = value.replace(/-/g, "+").replace(/_/g, "/");
-      return atob(standard + "=".repeat((4 - (standard.length % 4)) % 4));
+      const binary = atob(standard + "=".repeat((4 - (standard.length % 4)) % 4));
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {
       return null;
     }

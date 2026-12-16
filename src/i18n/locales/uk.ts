@@ -771,6 +771,13 @@ export const uk: Messages = {
   "settings.darkPresetWarm": "Тепла",
   "settings.darkBackground": "Колір фону",
   "settings.darkText": "Колір тексту",
+  "settings.grayscale": "Відтінки сірого",
+  "settings.grayscaleNote": "Сторінки в чорно-білому вигляді, з темною темою чи без неї.",
+  "settings.grayscaleSubtitle":
+    "Сторінки в чорно-білому вигляді, для всіх сайтів або лише вибраних.",
+  "settings.grayscaleEnabled": "Сторінки у відтінках сірого",
+  "settings.grayscaleEnabledNote":
+    "Вмикає чорно-білий вигляд для кожного сайту без власного вибору.",
   "settings.darkSchedule": "Розклад",
   "settings.darkScheduleAlways": "Завжди",
   "settings.darkScheduleTime": "Час",
@@ -796,6 +803,7 @@ export const uk: Messages = {
   "recipes.hubNote":
     "Хаб відкриває кілька сайтів одразу. Кожна сторінка — окремий сайт із власними cookie.",
   "favorites.bottomMargin": "Нижнє поле",
+  "favorites.grayscaleLabel": "Відтінки сірого: {site}",
   "favorites.darkModeLabel": "Темний режим для {site}",
   "favorites.darkOn": "Завжди ввімкнено",
   "favorites.darkOff": "Вимкнено",

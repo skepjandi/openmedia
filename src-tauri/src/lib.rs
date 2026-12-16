@@ -15,6 +15,7 @@ mod entitlement;
 pub mod error;
 mod fill;
 mod find_in_page;
+mod grayscale;
 mod import;
 mod import_commands;
 mod incognito;
@@ -337,6 +338,7 @@ pub fn run() {
             commands::find_in_page_step,
             commands::find_in_page_clear,
             commands::share_page,
+            commands::clean_link,
             commands::clear_site_data,
             commands::site_permissions,
             commands::set_site_permission,
@@ -382,6 +384,8 @@ pub fn run() {
             commands::set_site_video_controls,
             commands::set_dark_mode,
             commands::set_site_dark_mode,
+            commands::set_grayscale,
+            commands::set_site_grayscale,
             commands::ai_state,
             commands::ai_save_provider,
             commands::ai_delete_provider,

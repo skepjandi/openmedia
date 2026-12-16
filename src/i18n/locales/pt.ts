@@ -773,6 +773,12 @@ export const pt: Messages = {
   "settings.darkPresetWarm": "Quente",
   "settings.darkBackground": "Cor de fundo",
   "settings.darkText": "Cor do texto",
+  "settings.grayscale": "Escala de cinza",
+  "settings.grayscaleNote": "Páginas em preto e branco, com ou sem modo escuro.",
+  "settings.grayscaleSubtitle":
+    "Páginas em preto e branco, para todos os sites ou só para os escolhidos.",
+  "settings.grayscaleEnabled": "Páginas em escala de cinza",
+  "settings.grayscaleEnabledNote": "Ativa o preto e branco em todos os sites sem escolha própria.",
   "settings.darkSchedule": "Agendamento",
   "settings.darkScheduleAlways": "Sempre",
   "settings.darkScheduleTime": "Horário",
@@ -798,6 +804,7 @@ export const pt: Messages = {
   "recipes.hubNote":
     "Um hub abre vários sites ao mesmo tempo. Cada página é um site próprio, com os seus próprios cookies.",
   "favorites.bottomMargin": "Margem inferior",
+  "favorites.grayscaleLabel": "Escala de cinza de {site}",
   "favorites.darkModeLabel": "Modo escuro de {site}",
   "favorites.darkOn": "Sempre ligado",
   "favorites.darkOff": "Desligado",

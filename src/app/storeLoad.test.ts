@@ -52,6 +52,8 @@ const startup = {
   darkMode: DARK_MODE_DEFAULT,
   pageZooms: {},
   darkSites: {},
+  grayscale: { enabled: false, schedule: { kind: "always", from: "22:00", to: "07:00" } },
+  grayscaleSites: {},
   bookmarks: { items: [], folders: [] },
   startPage: "lastPage",
   commandBarMode: "auto",

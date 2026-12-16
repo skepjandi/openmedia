@@ -57,6 +57,7 @@ const loadShareRecipe = () => import("../features/library/ShareRecipeScreen");
 const loadShareCollector = () => import("../features/collectors/ShareCollectorScreen");
 const loadVideoControls = () => import("../features/settings/VideoControlsScreen");
 const loadDarkMode = () => import("../features/settings/DarkModeScreen");
+const loadGrayscale = () => import("../features/settings/GrayscaleScreen");
 const loadSiteVideoControls = () => import("../features/settings/SiteVideoControlsScreen");
 const loadSiteDarkMode = () => import("../features/settings/SiteDarkModeScreen");
 const loadImport = () => import("../features/import/ImportScreen");
@@ -106,6 +107,10 @@ const DarkModeScreen = lazy(() =>
 const SiteVideoControlsScreen = lazy(() =>
   loadSiteVideoControls().then((module) => ({ default: module.SiteVideoControlsScreen })),
 );
+const GrayscaleScreen = lazy(() =>
+  loadGrayscale().then((module) => ({ default: module.GrayscaleScreen })),
+);
+
 const SiteDarkModeScreen = lazy(() =>
   loadSiteDarkMode().then((module) => ({ default: module.SiteDarkModeScreen })),
 );
@@ -382,6 +387,7 @@ export function App() {
       <Suspense fallback={null}>{sheet === "share-collector" && <ShareCollectorScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "video-controls" && <VideoControlsScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "dark-mode" && <DarkModeScreen />}</Suspense>
+      <Suspense fallback={null}>{sheet === "grayscale" && <GrayscaleScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "site-video" && <SiteVideoControlsScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "site-dark-mode" && <SiteDarkModeScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "keybindings" && <KeybindingsScreen />}</Suspense>

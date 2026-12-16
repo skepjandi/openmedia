@@ -16,8 +16,9 @@ use uuid::Uuid;
 
 use crate::accessibility::Accessibility;
 use crate::ai::{AiSettings, MAX_PROVIDERS, ProviderConfig, ProviderInput};
-use crate::dark_mode::{DarkMode, SiteDark};
+use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::error::{Error, Result};
+use crate::grayscale::Grayscale;
 use crate::recipes::{OptionChoices, OptionValue};
 use crate::tiles::Tiles;
 use crate::video_controls::{MAX_HEIGHT as MAX_VIDEO_HEIGHT, SiteVideo, VideoControls};
@@ -421,6 +422,8 @@ pub struct AppState {
     pub page_zooms: BTreeMap<String, u16>,
     /// What the user chose for one site's dark mode, by registrable domain.
     pub dark_sites: BTreeMap<String, SiteDark>,
+    pub grayscale: Grayscale,
+    pub grayscale_sites: BTreeMap<String, SiteDarkMode>,
     /// The pages saved to remember, and their folders.
     pub bookmarks: Bookmarks,
     /// What the app opens at launch.
@@ -618,6 +621,13 @@ struct LibraryData {
     /// `dark_mode`.
     #[serde(default)]
     dark_sites: BTreeMap<String, SiteDark>,
+    /// The grayscale look for pages; off until switched on.
+    #[serde(default)]
+    grayscale: Grayscale,
+    /// Per-site grayscale choices by registrable domain; a site without an entry follows
+    /// `grayscale`.
+    #[serde(default)]
+    grayscale_sites: BTreeMap<String, SiteDarkMode>,
     /// The pages saved to remember, newest first. Normal set only: nothing is saved while incognito.
     #[serde(default)]
     bookmarks: Vec<Bookmark>,
@@ -832,6 +842,8 @@ impl Library {
             dark_mode: data.dark_mode.clone(),
             page_zooms: data.page_zooms.clone(),
             dark_sites: data.dark_sites.clone(),
+            grayscale: data.grayscale.clone(),
+            grayscale_sites: data.grayscale_sites.clone(),
             bookmarks: bookmarks_of(&data),
             start_page: data.start_page,
             command_bar_mode: data.command_bar_mode,
@@ -1709,6 +1721,36 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn grayscale(&self) -> Result<Grayscale> {
+        Ok(self.lock()?.grayscale.clone())
+    }
+
+    pub fn set_grayscale(&self, grayscale: Grayscale) -> Result<()> {
+        grayscale.validate()?;
+        let mut data = self.lock()?;
+        data.grayscale = grayscale;
+        self.save(&data)
+    }
+
+    pub fn grayscale_sites(&self) -> Result<BTreeMap<String, SiteDarkMode>> {
+        Ok(self.lock()?.grayscale_sites.clone())
+    }
+
+    /// Saves one site's grayscale choice; `None` returns the site to the global switch.
+    pub fn set_site_grayscale(&self, site: &str, mode: Option<SiteDarkMode>) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        match mode {
+            Some(mode) => {
+                data.grayscale_sites.insert(site, mode);
+            }
+            None => {
+                data.grayscale_sites.remove(&site);
+            }
+        }
+        self.save(&data)
+    }
+
     /// Stores a per-site page zoom percentage; values are bounded to keep pages usable.
     pub fn set_page_zoom(&self, site: &str, percent: u16) -> Result<()> {
         let site = site_of_host(&checked_site(site)?);
@@ -2228,6 +2270,8 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "darkMode",
     "pageZooms",
     "darkSites",
+    "grayscale",
+    "grayscaleSites",
     "bookmarks",
     "bookmarkFolders",
     "bookmark",
@@ -2432,6 +2476,8 @@ fn default_data() -> LibraryData {
         dark_mode: DarkMode::default(),
         page_zooms: BTreeMap::new(),
         dark_sites: BTreeMap::new(),
+        grayscale: Grayscale::default(),
+        grayscale_sites: BTreeMap::new(),
         bookmarks: Vec::new(),
         bookmark_folders: Vec::new(),
         bookmark: None,
@@ -3854,6 +3900,46 @@ mod tests {
             .unwrap();
         assert!(reload(&dir).dark_sites().unwrap().is_empty());
     }
+    #[test]
+    fn grayscale_is_off_until_chosen_and_site_choices_survive_reload() {
+        let (dir, library) = library();
+        assert!(!library.grayscale().unwrap().enabled);
+        assert!(library.grayscale_sites().unwrap().is_empty());
+        let chosen = Grayscale {
+            enabled: true,
+            schedule: DarkSchedule {
+                kind: ScheduleKind::Time,
+                from: "22:00".into(),
+                to: "06:00".into(),
+            },
+        };
+        library.set_grayscale(chosen.clone()).unwrap();
+        assert_eq!(reload(&dir).grayscale().unwrap(), chosen);
+        let bad = Grayscale {
+            schedule: DarkSchedule {
+                from: "9pm".into(),
+                ..chosen.schedule.clone()
+            },
+            ..chosen.clone()
+        };
+        assert!(library.set_grayscale(bad).is_err());
+        assert_eq!(library.grayscale().unwrap(), chosen);
+        library
+            .set_site_grayscale("YouTube.com", Some(SiteDarkMode::On))
+            .unwrap();
+        assert_eq!(
+            reload(&dir).grayscale_sites().unwrap()["youtube.com"],
+            SiteDarkMode::On
+        );
+        assert!(
+            library
+                .set_site_grayscale("https://a.example/", Some(SiteDarkMode::Off))
+                .is_err()
+        );
+        library.set_site_grayscale("youtube.com", None).unwrap();
+        assert!(reload(&dir).grayscale_sites().unwrap().is_empty());
+    }
+
     #[test]
     fn page_zoom_is_saved_per_site_and_survives_reload() {
         let (dir, library) = library();

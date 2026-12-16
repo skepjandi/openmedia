@@ -761,6 +761,13 @@ export const ro: Messages = {
   "settings.darkPresetWarm": "Cald",
   "settings.darkBackground": "Culoare fundal",
   "settings.darkText": "Culoare text",
+  "settings.grayscale": "Nuanțe de gri",
+  "settings.grayscaleNote": "Pagini alb-negru, cu sau fără modul întunecat.",
+  "settings.grayscaleSubtitle":
+    "Pagini alb-negru, pentru toate site-urile sau doar pentru cele alese.",
+  "settings.grayscaleEnabled": "Pagini în nuanțe de gri",
+  "settings.grayscaleEnabledNote":
+    "Activează alb-negrul pentru fiecare site fără o alegere proprie.",
   "settings.darkSchedule": "Program",
   "settings.darkScheduleAlways": "Mereu",
   "settings.darkScheduleTime": "Oră",
@@ -787,6 +794,7 @@ export const ro: Messages = {
   "recipes.hubNote":
     "Un hub deschide mai multe site-uri deodată. Fiecare pagină este un site propriu, cu cookie-urile proprii.",
   "favorites.bottomMargin": "Margine inferioară",
+  "favorites.grayscaleLabel": "Nuanțe de gri pentru {site}",
   "favorites.darkModeLabel": "Mod întunecat {site}",
   "favorites.darkOn": "Mereu activat",
   "favorites.darkOff": "Dezactivat",

@@ -25,6 +25,7 @@ function page(options: { top?: boolean; rules?: unknown } = {}) {
   const win: Record<string, unknown> = {
     URL,
     atob,
+    TextDecoder,
     decodeURIComponent,
     __openmediaLinkRules: options.rules ?? RULES,
     addEventListener: (type: string, handler: (event: unknown) => void) =>
@@ -100,6 +101,13 @@ describe("openmedia-link-cleaner", () => {
     expect(follow(`https://pvn.mediamarkt.de/trck/eclick/x?url64fb=${encoded}`)).toBe(destination);
   });
 
+  it("decodes a base64 destination as UTF-8, not byte by byte", () => {
+    const { follow } = page();
+    const destination = "https://store.example.net/café?q=ü";
+    const encoded = Buffer.from(destination).toString("base64url");
+    expect(follow(`https://pvn.mediamarkt.de/trck/eclick/x?url64fb=${encoded}`)).toBe(destination);
+  });
+
   it("takes the destination from the path when the rule says so", () => {
     const { follow } = page();
     expect(follow("https://click.redditmail.com/CL0/https:%2F%2Fexample.com%2Fpage/1/abc")).toBe(
@@ -140,6 +148,7 @@ describe("openmedia-link-cleaner", () => {
     const win: Record<string, unknown> = {
       URL,
       atob,
+      TextDecoder,
       decodeURIComponent,
       __openmediaLinkRules: RULES,
       addEventListener: (...args: unknown[]) => calls.push(args),

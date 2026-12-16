@@ -42,6 +42,7 @@ import {
   type SessionSource,
 } from "../features/web/sessions";
 import {
+  links,
   ai,
   library,
   colorPick,
@@ -53,6 +54,7 @@ import {
   type Accessibility,
   type Bookmarks,
   type DarkMode,
+  type Grayscale,
   type SiteDark,
   type SiteVideo,
   type VideoControls,
@@ -146,6 +148,7 @@ export type Sheet =
   | "paywall"
   | "video-controls"
   | "dark-mode"
+  | "grayscale"
   | "site-video"
   | "site-dark-mode"
   | "keybindings"
@@ -177,6 +180,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "paywall",
   "video-controls",
   "dark-mode",
+  "grayscale",
   "site-video",
   "site-dark-mode",
   "keybindings",
@@ -398,7 +402,7 @@ export interface AppStore {
   resetGuide: () => Promise<void>;
   finishGuide: () => Promise<void>;
   /** An address the user typed: always a new session, and remembered in history. */
-  openAddress: (url: string) => void;
+  openAddress: (url: string) => Promise<void>;
   /** A web search the user typed: a new session, kept out of history so queries are not listed. */
   openSearch: (url: string) => void;
   /** A site the user reached from a search: remembered in history, without opening anything. */
@@ -569,6 +573,10 @@ export interface AppStore {
   setDarkMode: (changes: Partial<DarkMode>) => Promise<void>;
   /** One site's own dark mode choice; an empty one returns the site to the shared choice. */
   setSiteDarkMode: (site: string, dark: SiteDark) => Promise<void>;
+  /** Changes some of the grayscale choices; the rest keep their value. */
+  setGrayscale: (changes: Partial<Grayscale>) => Promise<void>;
+  /** One site's grayscale choice; `null` returns the site to the global switch. */
+  setSiteGrayscale: (site: string, mode: "on" | "off" | null) => Promise<void>;
   loadSites: () => Promise<void>;
   /** Re-reads the favorites after Rust changed them on its own, as the guide's quick-access pick does. */
   reloadFavorites: () => Promise<void>;
@@ -1092,10 +1100,14 @@ export const useApp = create<AppStore>((set, get) => {
       }
     },
 
-    openAddress: (url) => {
-      startSession(url, "typed");
-      recordHistory(url).catch((error: unknown) => set({ error: appError(error) }));
-    },
+    openAddress: (url) =>
+      links
+        .clean(url)
+        .then((address) => {
+          startSession(address, "typed");
+          recordHistory(address).catch((error: unknown) => set({ error: appError(error) }));
+        })
+        .catch((error: unknown) => set({ error: appError(error) })),
 
     recordVisit: (url) => void recordHistory(url).catch(() => {}),
 
@@ -2098,6 +2110,37 @@ export const useApp = create<AppStore>((set, get) => {
       } catch (error) {
         set((current) => ({
           state: current.state && { ...current.state, darkSites: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setGrayscale: async (changes) => {
+      const previous = get().state?.grayscale;
+      if (!previous) return;
+      const next = { ...previous, ...changes };
+      set((current) => ({ state: current.state && { ...current.state, grayscale: next } }));
+      try {
+        await library.setGrayscale(next);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, grayscale: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setSiteGrayscale: async (site, mode) => {
+      const previous = get().state?.grayscaleSites;
+      if (!previous) return;
+      const others = Object.fromEntries(Object.entries(previous).filter(([key]) => key !== site));
+      const next = mode === null ? others : { ...others, [site]: mode };
+      set((current) => ({ state: current.state && { ...current.state, grayscaleSites: next } }));
+      try {
+        await library.setSiteGrayscale(site, mode);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, grayscaleSites: previous },
           error: appError(error),
         }));
       }

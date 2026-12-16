@@ -115,6 +115,12 @@ export interface DarkMode {
   textStroke: number;
 }
 
+/** The grayscale look, which works without dark mode: pages in black and white, always or on a schedule. */
+export interface Grayscale {
+  enabled: boolean;
+  schedule: DarkSchedule;
+}
+
 /** One site's own dark mode choice (by registrable domain); a field that is missing follows the shared one. */
 export interface SiteDark {
   /** `on` forces dark mode on whatever the schedule says; `off` keeps it off. */
@@ -266,6 +272,10 @@ export interface AppState {
   pageZooms: Record<string, number>;
   /** Per-site dark mode choices. */
   darkSites: Record<string, SiteDark>;
+  /** The grayscale look for pages; off until switched on. */
+  grayscale: Grayscale;
+  /** Per-site grayscale choices: `on` or `off`; a site without one follows `grayscale`. */
+  grayscaleSites: Record<string, "on" | "off">;
   bookmarks: Bookmarks;
   startPage: StartPage;
   /** What the command bar has selected when it opens; chat needs Pro, so Auto opens instead without it. */
@@ -592,6 +602,11 @@ export const offlineReading = {
     invoke<OfflinePage>("offline_page_save", { url, article }),
   remove: (id: string) => command("offline_page_remove", { id }),
   forUrl: (url: string) => invoke<OfflinePage | null>("offline_page_for_url", { url }),
+};
+
+/** Addresses leaving the shell (copy, share, typed) with the link cleaner's tracking removal applied. */
+export const links = {
+  clean: (url: string) => invoke<string>("clean_link", { url }),
 };
 
 /** Find in page, and the other actions on the page in front that a browser's menu offers. */
@@ -964,6 +979,9 @@ export const library = {
   setBottomMargin: (pixels: number) => command("set_bottom_margin", { pixels }),
   /** Saves one site's dark mode choice; an empty choice returns the site to the shared one. */
   setSiteDarkMode: (site: string, dark: SiteDark) => command("set_site_dark_mode", { site, dark }),
+  /** Saves one site's grayscale choice; `null` returns the site to the global switch. */
+  setSiteGrayscale: (site: string, mode: "on" | "off" | null) =>
+    command("set_site_grayscale", { site, mode }),
   setSiteBottomMargin: (recipeId: string, pixels: number | null) =>
     command("set_site_bottom_margin", { recipeId, pixels }),
   /** The margin that applies to this page: its site's own, else the shared one. */
@@ -1014,6 +1032,7 @@ export const library = {
   setVideoControls: (videoControls: VideoControls) =>
     command("set_video_controls", { videoControls }),
   setDarkMode: (darkMode: DarkMode) => command("set_dark_mode", { darkMode }),
+  setGrayscale: (grayscale: Grayscale) => command("set_grayscale", { grayscale }),
   setPageZoom: (site: string, percent: number) => command("set_page_zoom", { site, percent }),
 };
 

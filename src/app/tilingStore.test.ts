@@ -116,11 +116,14 @@ describe("windows in the store", () => {
     expect(open).not.toContain("g");
   });
 
-  it("a page that fails to open gives its window back to the page it had replaced", () => {
+  it("a page that fails to open gives its window back to the page it had replaced", async () => {
     setup(["a", "b"], row(pane("a"), pane("b")), "b");
     useApp.getState().openSession("a");
     useApp.setState({ layout: row(pane("a"), pane("b")), activeId: "b" });
-    useApp.getState().openAddress("https://typed.example/");
+    invoke.mockImplementation(async (command: string, args?: { url?: string }) =>
+      command === "clean_link" ? args?.url : undefined,
+    );
+    await useApp.getState().openAddress("https://typed.example/");
     const opened = useApp.getState().action;
     expect(opened?.type).toBe("open");
     const id = opened?.type === "open" ? opened.id : "";

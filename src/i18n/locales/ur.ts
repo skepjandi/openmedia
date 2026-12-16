@@ -766,6 +766,12 @@ export const ur: Messages = {
   "settings.darkPresetWarm": "گرم",
   "settings.darkBackground": "پس منظر کا رنگ",
   "settings.darkText": "متن کا رنگ",
+  "settings.grayscale": "گرے اسکیل",
+  "settings.grayscaleNote": "سیاہ و سفید صفحات، ڈارک موڈ کے ساتھ یا اس کے بغیر۔",
+  "settings.grayscaleSubtitle": "سیاہ و سفید صفحات، تمام سائٹوں کے لیے یا صرف منتخب سائٹوں کے لیے۔",
+  "settings.grayscaleEnabled": "گرے اسکیل صفحات",
+  "settings.grayscaleEnabledNote":
+    "ہر اس سائٹ کے لیے سیاہ و سفید انداز آن کرتا ہے جس کی اپنی پسند نہ ہو۔",
   "settings.darkSchedule": "شیڈول",
   "settings.darkScheduleAlways": "ہمیشہ",
   "settings.darkScheduleTime": "وقت",
@@ -791,6 +797,7 @@ export const ur: Messages = {
   "recipes.hubNote":
     "ہب ایک وقت میں کئی سائٹس کھولتا ہے۔ ہر صفحہ اپنی سائٹ ہے، اپنے کوکیز کے ساتھ۔",
   "favorites.bottomMargin": "نیچے کا مارجن",
+  "favorites.grayscaleLabel": "{site} گرے اسکیل",
   "favorites.darkModeLabel": "{site} کا ڈارک موڈ",
   "favorites.darkOn": "ہمیشہ آن",
   "favorites.darkOff": "بند",

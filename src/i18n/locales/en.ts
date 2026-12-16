@@ -786,6 +786,12 @@ export const en = {
   "settings.darkPresetWarm": "Warm",
   "settings.darkBackground": "Background color",
   "settings.darkText": "Text color",
+  "settings.grayscale": "Grayscale",
+  "settings.grayscaleNote": "Black and white pages, with or without dark mode.",
+  "settings.grayscaleSubtitle": "Black and white pages, for every site or only chosen ones.",
+  "settings.grayscaleEnabled": "Grayscale pages",
+  "settings.grayscaleEnabledNote":
+    "Turns the black-and-white look on for every site that has no choice of its own.",
   "settings.darkSchedule": "Schedule",
   "settings.darkScheduleAlways": "Always",
   "settings.darkScheduleTime": "Time",
@@ -811,6 +817,7 @@ export const en = {
   "recipes.hubNote":
     "A hub opens several sites at once. Each page is a site of its own, with its own cookies.",
   "favorites.bottomMargin": "Bottom margin",
+  "favorites.grayscaleLabel": "{site} grayscale",
   "favorites.darkModeLabel": "{site} dark mode",
   "favorites.darkOn": "Always on",
   "favorites.darkOff": "Off",

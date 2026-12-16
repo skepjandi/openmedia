@@ -759,6 +759,12 @@ export const ja: Messages = {
   "settings.darkPresetWarm": "ウォーム",
   "settings.darkBackground": "背景色",
   "settings.darkText": "文字色",
+  "settings.grayscale": "グレースケール",
+  "settings.grayscaleNote": "白黒のページ。ダークモードの有無は問いません。",
+  "settings.grayscaleSubtitle":
+    "白黒のページ。すべてのサイト、または選んだサイトだけに適用します。",
+  "settings.grayscaleEnabled": "グレースケールのページ",
+  "settings.grayscaleEnabledNote": "独自の設定がないサイトすべてで白黒表示を有効にします。",
   "settings.darkSchedule": "スケジュール",
   "settings.darkScheduleAlways": "常時",
   "settings.darkScheduleTime": "時刻",
@@ -782,6 +788,7 @@ export const ja: Messages = {
   "recipes.hubNote":
     "ハブは複数のサイトを一度に開きます。各ページはそれぞれ独立したサイトで、Cookieも別々です。",
   "favorites.bottomMargin": "下余白",
+  "favorites.grayscaleLabel": "{site}のグレースケール",
   "favorites.darkModeLabel": "{site} のダークモード",
   "favorites.darkOn": "常にオン",
   "favorites.darkOff": "オフ",
