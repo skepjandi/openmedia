@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(siteview): the page script reaches iframes on desktop
+
+**Area:** `fix(siteview)`
+
+**Change:** On macOS and Linux the page script was injected into the top frame only, so a video inside an embedded player ignored the autoplay setting (Ask) and every other iframe-dependent rule, while iOS, Android and Windows already ran it in every frame. It is now injected in every frame on desktop, as `site-runtime.md` says. Checked on a macOS 27 VM with a cross-origin iframe player (Ask holds it, Allow plays it) and a real click that starts a held video.
+
 ### feat(privacy): optional Global Privacy Control signal
 
 **Area:** `feat(privacy)`

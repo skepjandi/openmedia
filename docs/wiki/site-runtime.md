@@ -8,7 +8,7 @@ The engine is one self-contained script injected into every frame of every site 
 
 | Platform | Mechanism | Timing |
 |----------|-----------|--------|
-| Desktop | Tauri/wry `initialization_script` (documented to run before `window.onload`; all-frames variant exists) | Document start |
+| Desktop | Tauri/wry `initialization_script_for_all_frames` (documented to run before `window.onload`), so frames get the engine on every platform | Document start |
 | iOS | `WKUserScript` at `.atDocumentStart`, all frames | Document start |
 | Android | `WebViewCompat.addDocumentStartJavaScript` with an allowed-origin list when `WebViewFeature.DOCUMENT_START_SCRIPT` is supported | Document start |
 | Android fallback | Script evaluated from `onPageStarted` | **Not guaranteed before page scripts** → possible flash; engine must tolerate late start |
