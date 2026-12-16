@@ -741,6 +741,29 @@ export interface VaultLogin {
   origin: string;
   name: string;
   username: string;
+  hasTotp: boolean;
+}
+
+/** A one-time code and the seconds until it changes. The authenticator key never reaches the shell. */
+export interface VaultCode {
+  code: string;
+  remaining: number;
+}
+
+/** What the add and edit forms send. `password` and `totp` are `null` when left empty: kept on edit, none on add. */
+export interface VaultLoginForm {
+  url: string;
+  username: string;
+  password: string | null;
+  totp: string | null;
+}
+
+export interface PasswordOptions {
+  length: number;
+  lowercase: boolean;
+  uppercase: boolean;
+  digits: boolean;
+  symbols: boolean;
 }
 
 export interface VaultFilled {
@@ -762,6 +785,14 @@ export const vault = {
   clear: () => command("vault_clear"),
   /** Puts the login in the page's username and password fields; submits nothing. */
   fill: (id: string, url: string) => invoke<VaultFilled>("vault_fill", { id, url }),
+  /** Saves a login typed in; returns its id. A login for the same site and username is refused. */
+  addLogin: (login: VaultLoginForm) => invoke<string>("vault_add_login", { login }),
+  updateLogin: (id: string, login: VaultLoginForm) => command("vault_update_login", { id, login }),
+  /** A new password from the system random source, made with the owner check already open. */
+  generatePassword: (options: PasswordOptions) =>
+    invoke<string>("vault_generate_password", { options }),
+  /** The current one-time code of a login that has an authenticator key. */
+  totpCode: (id: string) => invoke<VaultCode>("vault_totp_code", { id }),
 };
 
 export type DownloadKind = "image" | "video" | "audio" | "document" | "archive" | "other";

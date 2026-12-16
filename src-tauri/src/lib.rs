@@ -23,6 +23,7 @@ mod keyboard;
 mod library;
 mod link_clean;
 mod offline_reading;
+mod password_gen;
 mod picker;
 mod picker_commands;
 mod profiles;
@@ -36,6 +37,7 @@ mod share;
 mod sites;
 mod tech_detect;
 mod tiles;
+mod totp;
 mod usage;
 mod usage_commands;
 mod usage_lock;
@@ -359,6 +361,10 @@ pub fn run() {
             import_commands::vault_delete,
             import_commands::vault_clear,
             import_commands::vault_fill,
+            import_commands::vault_add_login,
+            import_commands::vault_update_login,
+            import_commands::vault_generate_password,
+            import_commands::vault_totp_code,
             commands::set_back_button,
             commands::set_color_picker,
             commands::color_pick_start,

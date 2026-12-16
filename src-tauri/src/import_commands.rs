@@ -12,6 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+use serde::Deserialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_siteview::{AuthenticateRequest, EvaluateRequest, SiteviewExt};
 use uuid::Uuid;
@@ -22,8 +23,10 @@ use crate::error::{Error, Result};
 use crate::fill;
 use crate::import::{self, Choices, ImportResult, ImportState, Preview};
 use crate::library::Library;
+use crate::password_gen;
 use crate::recipes::{bundled, current_platform_tag};
-use crate::vault::{Meta, Vault};
+use crate::totp;
+use crate::vault::{LoginEdit, Meta, NewEntry, TotpChange, Vault};
 
 /// How long the vault stays open after the owner proved they are present.
 pub const UNLOCK_SECONDS: u64 = 120;
@@ -369,4 +372,133 @@ pub async fn vault_fill(
         }
     }
     Ok(filled)
+}
+
+/// A login as the add and edit forms send it. `password` is `None` when the form left it empty
+/// (kept, on edit); `totp` is `None` when the field was left out.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoginForm {
+    url: String,
+    username: String,
+    password: Option<String>,
+    totp: Option<String>,
+}
+
+/// Longest address, username, or password a form may send.
+const FIELD_BYTES: usize = 1024;
+
+fn form_origin(url: &str) -> Result<fill::PageOrigin> {
+    if url.len() > FIELD_BYTES {
+        return Err(Error::LoginForm("login-url"));
+    }
+    let address = if url.contains("://") {
+        url.trim().to_string()
+    } else {
+        format!("https://{}", url.trim())
+    };
+    fill::page_origin(&address).ok_or(Error::LoginForm("login-url"))
+}
+
+fn username_text(text: &str) -> Result<String> {
+    if text.len() > FIELD_BYTES {
+        return Err(Error::LoginForm("login-invalid"));
+    }
+    Ok(text.trim().to_string())
+}
+
+fn password_text(text: &str) -> Result<Zeroizing<String>> {
+    if text.is_empty() || text.len() > FIELD_BYTES {
+        return Err(Error::LoginForm("login-password"));
+    }
+    Ok(Zeroizing::new(text.to_string()))
+}
+
+/// Adds a login the person typed in. Its site is the one the address names.
+#[tauri::command]
+pub fn vault_add_login(
+    unlock: State<'_, Unlock>,
+    vault: State<'_, Vault>,
+    secrets: State<'_, Secrets>,
+    login: LoginForm,
+) -> Result<Uuid> {
+    unlock.require()?;
+    let fill::PageOrigin { origin, site } = form_origin(&login.url)?;
+    let password = password_text(login.password.as_deref().unwrap_or_default())?;
+    let totp = match login.totp.as_deref().map(str::trim) {
+        Some(text) if !text.is_empty() => Some(totp::parse(text)?),
+        _ => None,
+    };
+    vault.add_login(
+        secrets.0.as_ref(),
+        NewEntry {
+            name: site.clone(),
+            site,
+            origin,
+            username: username_text(&login.username)?,
+            password,
+            totp,
+        },
+    )
+}
+
+/// Changes a saved login. An empty password keeps the saved one; an empty authenticator key
+/// removes it, and an omitted one keeps it.
+#[tauri::command]
+pub fn vault_update_login(
+    unlock: State<'_, Unlock>,
+    vault: State<'_, Vault>,
+    secrets: State<'_, Secrets>,
+    id: Uuid,
+    login: LoginForm,
+) -> Result<()> {
+    unlock.require()?;
+    let fill::PageOrigin { origin, site } = form_origin(&login.url)?;
+    let password = login.password.as_deref().map(password_text).transpose()?;
+    let totp = match login.totp.as_deref() {
+        None => TotpChange::Keep,
+        Some(text) if text.trim().is_empty() => TotpChange::Remove,
+        Some(text) => TotpChange::Set(totp::parse(text)?),
+    };
+    vault.update_login(
+        secrets.0.as_ref(),
+        id,
+        LoginEdit {
+            site,
+            origin,
+            username: username_text(&login.username)?,
+            password,
+            totp,
+        },
+    )
+}
+
+/// A new password from the system's secure random source, for the person to keep or change.
+#[tauri::command]
+pub fn vault_generate_password(
+    unlock: State<'_, Unlock>,
+    options: password_gen::Options,
+) -> Result<String> {
+    unlock.require()?;
+    Ok(password_gen::generate(options)?.to_string())
+}
+
+/// The current one-time code of a login that has an authenticator key: the code and the seconds
+/// until it changes. The key itself never leaves Rust.
+#[tauri::command]
+pub fn vault_totp_code(
+    unlock: State<'_, Unlock>,
+    vault: State<'_, Vault>,
+    secrets: State<'_, Secrets>,
+    id: Uuid,
+) -> Result<totp::Code> {
+    unlock.require()?;
+    let entry = vault
+        .get(secrets.0.as_ref(), id)?
+        .ok_or(Error::Vault("no such login"))?;
+    let key = entry
+        .totp
+        .as_ref()
+        .ok_or(Error::Vault("that login has no authenticator key"))?;
+    totp::code_now(key)
 }

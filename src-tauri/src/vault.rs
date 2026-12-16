@@ -1,4 +1,4 @@
-//! The password vault: logins brought in from another browser, kept encrypted on disk.
+//! The password vault: logins brought in from another browser, or typed in, kept encrypted on disk.
 //!
 //! One file per profile, `passwords.vault`, holds that profile's logins as JSON sealed with
 //! AES-256-GCM. Each profile's 256-bit key
@@ -6,10 +6,11 @@
 //! Android Keystore) through [`SecretStore`]; it is read in Rust and never leaves it. A file
 //! copied off the device is noise without the key, and the key without the file opens nothing.
 //!
-//! Nothing here is reachable from a site webview. The shell may list metadata (never a password)
-//! and ask for one password to show on screen, both only inside an unlock window that a device
-//! owner check opened (`vault_commands`). A fill sends a password to one page, on one tap, after
-//! the page's origin was checked against the login's (`fill`).
+//! Nothing here is reachable from a site webview. The shell may list metadata (never a password
+//! or a one-time key), add and edit logins, and ask for one password to show on screen, all only
+//! inside an unlock window that a device owner check opened (`import_commands`). A fill sends a
+//! password to one page, on one tap, after the page's origin was checked against the login's
+//! (`fill`).
 
 use std::{
     fs,
@@ -28,13 +29,17 @@ use zeroize::{Zeroize, Zeroizing};
 use crate::error::{Error, Result};
 use crate::library::set_aside;
 use crate::secrets::SecretStore;
+use crate::totp::Totp;
 
 /// The secret-store id of the first profile's vault key, from before there were profiles. Every
 /// other profile's key is kept under that profile's id, so clearing one vault never touches
 /// another's key.
 pub const KEY_ID: Uuid = Uuid::from_u128(0x6f70_656e_6d65_6469_612d_7661_756c_7431);
 
-const MAGIC: &[u8; 4] = b"OMV1";
+const MAGIC: &[u8; 4] = b"OMV2";
+/// The first format. Still read, so an existing vault keeps opening; the next write seals it as
+/// [`MAGIC`].
+const MAGIC_V1: &[u8; 4] = b"OMV1";
 const KEY_BYTES: usize = 32;
 /// Most logins one vault holds.
 pub const MAX_ENTRIES: usize = 20_000;
@@ -50,6 +55,9 @@ pub struct Entry {
     pub name: String,
     pub username: String,
     pub password: String,
+    /// The authenticator key, when the site asked for a second factor.
+    #[serde(default)]
+    pub totp: Option<Totp>,
 }
 
 impl Drop for Entry {
@@ -58,7 +66,7 @@ impl Drop for Entry {
     }
 }
 
-/// A login without its password: what the shell may list.
+/// A login without its password or authenticator key: what the shell may list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Meta {
@@ -67,6 +75,7 @@ pub struct Meta {
     pub origin: String,
     pub name: String,
     pub username: String,
+    pub has_totp: bool,
 }
 
 impl From<&Entry> for Meta {
@@ -77,6 +86,7 @@ impl From<&Entry> for Meta {
             origin: entry.origin.clone(),
             name: entry.name.clone(),
             username: entry.username.clone(),
+            has_totp: entry.totp.is_some(),
         }
     }
 }
@@ -88,6 +98,23 @@ pub struct NewEntry {
     pub name: String,
     pub username: String,
     pub password: Zeroizing<String>,
+    pub totp: Option<Totp>,
+}
+
+/// What an edit does to a login's authenticator key.
+pub enum TotpChange {
+    Keep,
+    Remove,
+    Set(Totp),
+}
+
+/// A login's new details. `password: None` keeps the saved one.
+pub struct LoginEdit {
+    pub site: String,
+    pub origin: String,
+    pub username: String,
+    pub password: Option<Zeroizing<String>>,
+    pub totp: TotpChange,
 }
 
 pub struct Vault {
@@ -154,15 +181,21 @@ impl Place {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(e) => return Err(e.into()),
         };
-        let header = MAGIC.len() + NONCE_LEN;
-        if sealed.len() < header || &sealed[..MAGIC.len()] != MAGIC {
+        let Some(magic) = [MAGIC, MAGIC_V1]
+            .into_iter()
+            .find(|magic| sealed.starts_with(*magic))
+        else {
             return Err(Error::Vault("the vault file is not one of ours"));
+        };
+        let header = magic.len() + NONCE_LEN;
+        if sealed.len() < header {
+            return Err(Error::Vault("the vault file is damaged"));
         }
-        let nonce = Nonce::try_assume_unique_for_key(&sealed[MAGIC.len()..header])
+        let nonce = Nonce::try_assume_unique_for_key(&sealed[magic.len()..header])
             .map_err(|_| Error::Vault("the vault file is damaged"))?;
         let mut body = Zeroizing::new(sealed[header..].to_vec());
         let plain = key
-            .open_in_place(nonce, Aad::from(MAGIC), &mut body)
+            .open_in_place(nonce, Aad::from(magic), &mut body)
             .map_err(|_| Error::Vault("the vault cannot be opened with this device's key"))?;
         Ok(serde_json::from_slice(plain)?)
     }
@@ -206,6 +239,7 @@ impl Vault {
                 .position(|entry| entry.origin == item.origin && entry.username == item.username);
             if let Some(at) = position {
                 if entries[at].password != *item.password {
+                    entries[at].password.zeroize();
                     entries[at].password = item.password.to_string();
                     changed += 1;
                 }
@@ -217,6 +251,7 @@ impl Vault {
                     name: item.name,
                     username: item.username,
                     password: item.password.to_string(),
+                    totp: item.totp,
                 });
                 changed += 1;
             } else {
@@ -227,6 +262,70 @@ impl Vault {
             place.write(&key, &entries)?;
         }
         Ok(changed)
+    }
+
+    /// Adds one login the person typed. A login for the same origin and username is refused, so
+    /// the person edits that one instead.
+    pub fn add_login(&self, store: &dyn SecretStore, item: NewEntry) -> Result<Uuid> {
+        let place = self.lock()?;
+        let key = place
+            .key(store, true)?
+            .ok_or(Error::Vault("the vault key is missing"))?;
+        let mut entries = place.read(&key)?;
+        if entries.len() >= MAX_ENTRIES {
+            return Err(Error::Vault("the vault is full"));
+        }
+        if entries
+            .iter()
+            .any(|entry| entry.origin == item.origin && entry.username == item.username)
+        {
+            return Err(Error::LoginForm("login-duplicate"));
+        }
+        let id = Uuid::new_v4();
+        entries.push(Entry {
+            id,
+            site: item.site,
+            origin: item.origin,
+            name: item.name,
+            username: item.username,
+            password: item.password.to_string(),
+            totp: item.totp,
+        });
+        place.write(&key, &entries)?;
+        Ok(id)
+    }
+
+    /// Changes a saved login. Its origin and username must stay unique among the logins.
+    pub fn update_login(&self, store: &dyn SecretStore, id: Uuid, edit: LoginEdit) -> Result<()> {
+        let place = self.lock()?;
+        let key = place
+            .key(store, false)?
+            .ok_or(Error::Vault("no such login"))?;
+        let mut entries = place.read(&key)?;
+        let at = entries
+            .iter()
+            .position(|entry| entry.id == id)
+            .ok_or(Error::Vault("no such login"))?;
+        let clash = entries.iter().enumerate().any(|(other, entry)| {
+            other != at && entry.origin == edit.origin && entry.username == edit.username
+        });
+        if clash {
+            return Err(Error::LoginForm("login-duplicate"));
+        }
+        let entry = &mut entries[at];
+        entry.site = edit.site;
+        entry.origin = edit.origin;
+        entry.username = edit.username;
+        if let Some(password) = edit.password {
+            entry.password.zeroize();
+            entry.password = password.to_string();
+        }
+        match edit.totp {
+            TotpChange::Keep => {}
+            TotpChange::Remove => entry.totp = None,
+            TotpChange::Set(totp) => entry.totp = Some(totp),
+        }
+        place.write(&key, &entries)
     }
 
     /// Every login without its password, by site then username.
@@ -313,6 +412,8 @@ mod tests {
     use super::*;
     use crate::secrets::MemoryStore;
 
+    const TOTP_KEY: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+
     fn new_entry(origin: &str, username: &str, password: &str) -> NewEntry {
         NewEntry {
             site: "example.com".into(),
@@ -320,6 +421,7 @@ mod tests {
             name: "Example".into(),
             username: username.into(),
             password: Zeroizing::new(password.into()),
+            totp: None,
         }
     }
 
@@ -327,6 +429,21 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let vault = Vault::new(dir.path().join("passwords.vault"), KEY_ID);
         (dir, vault, MemoryStore::default())
+    }
+
+    fn seal_as(magic: &[u8; 4], store: &MemoryStore, entries: &serde_json::Value) -> Vec<u8> {
+        let hex = store.get(KEY_ID).unwrap().unwrap();
+        let raw = from_hex(&hex).unwrap();
+        let key = LessSafeKey::new(UnboundKey::new(&AES_256_GCM, &raw).unwrap());
+        let nonce = [7u8; NONCE_LEN];
+        let mut body = serde_json::to_vec(entries).unwrap();
+        key.seal_in_place_append_tag(
+            Nonce::assume_unique_for_key(nonce),
+            Aad::from(magic),
+            &mut body,
+        )
+        .unwrap();
+        [magic.as_slice(), nonce.as_slice(), body.as_slice()].concat()
     }
 
     #[test]
@@ -491,5 +608,135 @@ mod tests {
         assert!(from_hex(&"0f".repeat(32)).is_some());
         assert!(from_hex(&"0f".repeat(31)).is_none());
         assert!(from_hex(&"zz".repeat(32)).is_none());
+    }
+
+    #[test]
+    fn a_vault_written_before_the_current_format_still_opens_and_is_resealed_on_write() {
+        let (dir, vault, store) = vault();
+        vault
+            .add_many(&store, vec![new_entry("https://example.com", "a", "1")])
+            .unwrap();
+        let legacy = serde_json::json!([{
+            "id": Uuid::new_v4().to_string(),
+            "site": "example.org",
+            "origin": "https://example.org",
+            "name": "Example",
+            "username": "old",
+            "password": "old-pw",
+        }]);
+        let path = dir.path().join("passwords.vault");
+        fs::write(&path, seal_as(MAGIC_V1, &store, &legacy)).unwrap();
+
+        let metas = vault.list(&store).unwrap();
+        assert_eq!(metas.len(), 1);
+        assert!(!metas[0].has_totp);
+        let entry = vault.get(&store, metas[0].id).unwrap().unwrap();
+        assert_eq!(entry.password, "old-pw");
+
+        vault
+            .add_many(&store, vec![new_entry("https://example.com", "b", "2")])
+            .unwrap();
+        assert!(fs::read(&path).unwrap().starts_with(MAGIC));
+        assert_eq!(vault.list(&store).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_changed_file_magic_does_not_open() {
+        let (dir, vault, store) = vault();
+        vault
+            .add_many(&store, vec![new_entry("https://example.com", "me", "pw")])
+            .unwrap();
+        let path = dir.path().join("passwords.vault");
+        let mut raw = fs::read(&path).unwrap();
+        raw[..MAGIC_V1.len()].copy_from_slice(MAGIC_V1);
+        fs::write(&path, raw).unwrap();
+        assert!(vault.list(&store).is_err());
+    }
+
+    #[test]
+    fn a_manual_login_is_refused_when_one_for_the_same_origin_and_user_exists() {
+        let (_dir, vault, store) = vault();
+        vault
+            .add_login(&store, new_entry("https://example.com", "me", "one"))
+            .unwrap();
+        let again = vault.add_login(&store, new_entry("https://example.com", "me", "two"));
+        assert!(matches!(again, Err(Error::LoginForm("login-duplicate"))));
+        assert_eq!(vault.list(&store).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_one_time_key_stays_out_of_the_listing_and_reads_back_from_the_login() {
+        let (_dir, vault, store) = vault();
+        let mut item = new_entry("https://example.com", "me", "pw");
+        item.totp = Some(crate::totp::parse(TOTP_KEY).unwrap());
+        vault.add_login(&store, item).unwrap();
+        let metas = vault.list(&store).unwrap();
+        assert!(metas[0].has_totp);
+        assert!(!serde_json::to_string(&metas).unwrap().contains(TOTP_KEY));
+        let entry = vault.get(&store, metas[0].id).unwrap().unwrap();
+        assert_eq!(
+            entry.totp.as_ref().map(|t| t.secret.as_str()),
+            Some(TOTP_KEY)
+        );
+    }
+
+    #[test]
+    fn an_edit_keeps_removes_or_sets_the_one_time_key_and_keeps_the_password_unless_given() {
+        let (_dir, vault, store) = vault();
+        let mut item = new_entry("https://example.com", "me", "pw");
+        item.totp = Some(crate::totp::parse(TOTP_KEY).unwrap());
+        let id = vault.add_login(&store, item).unwrap();
+        let edit = |password: Option<&str>, totp: TotpChange| LoginEdit {
+            site: "example.com".into(),
+            origin: "https://example.com".into(),
+            username: "me".into(),
+            password: password.map(|text| Zeroizing::new(text.into())),
+            totp,
+        };
+
+        vault
+            .update_login(&store, id, edit(None, TotpChange::Keep))
+            .unwrap();
+        let kept = vault.get(&store, id).unwrap().unwrap();
+        assert_eq!(kept.password, "pw");
+        assert!(kept.totp.is_some());
+
+        vault
+            .update_login(&store, id, edit(Some("new-pw"), TotpChange::Remove))
+            .unwrap();
+        let removed = vault.get(&store, id).unwrap().unwrap();
+        assert_eq!(removed.password, "new-pw");
+        assert!(removed.totp.is_none());
+
+        vault
+            .update_login(
+                &store,
+                id,
+                edit(None, TotpChange::Set(crate::totp::parse(TOTP_KEY).unwrap())),
+            )
+            .unwrap();
+        assert!(vault.get(&store, id).unwrap().unwrap().totp.is_some());
+    }
+
+    #[test]
+    fn an_edit_cannot_take_the_origin_and_user_of_another_login() {
+        let (_dir, vault, store) = vault();
+        vault
+            .add_login(&store, new_entry("https://example.com", "me", "one"))
+            .unwrap();
+        let second = vault
+            .add_login(&store, new_entry("https://example.org", "me", "two"))
+            .unwrap();
+        let clash = LoginEdit {
+            site: "example.com".into(),
+            origin: "https://example.com".into(),
+            username: "me".into(),
+            password: None,
+            totp: TotpChange::Keep,
+        };
+        assert!(matches!(
+            vault.update_login(&store, second, clash),
+            Err(Error::LoginForm("login-duplicate"))
+        ));
     }
 }

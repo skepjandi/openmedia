@@ -1,6 +1,6 @@
 # Import and the password vault
 
-> **Status: Implemented; not run on a device.** Code: `src-tauri/src/import/` (`parse.rs`, `mod.rs`, `browsers/`; `browsers::read_folder` for a chosen folder), `vault.rs`, `fill.rs` + `fill.js`, `import_commands.rs`; shell: `features/import/ImportScreen.tsx`, `features/passwords/PasswordsScreen.tsx`, the Fill button in `features/sheet/PageTools.tsx`.
+> **Status: Implemented; not run on a device.** Code: `src-tauri/src/import/` (`parse.rs`, `mod.rs`, `browsers/`; `browsers::read_folder` for a chosen folder), `vault.rs`, `totp.rs` (one-time codes), `password_gen.rs` (the generator), `fill.rs` + `fill.js`, `import_commands.rs`; shell: `features/import/ImportScreen.tsx`, `features/passwords/PasswordsScreen.tsx`, the Fill button in `features/sheet/PageTools.tsx`.
 
 A person leaving another browser brings what it holds in one of three ways. Settings > *Import from another browser*:
 
@@ -49,17 +49,20 @@ Parsers are tolerant: unknown text is an empty result. A web address is `http`/`
 
 ## The vault
 
-`passwords.vault` in the app data folder holds every login as JSON sealed with **AES-256-GCM** (`ring`; random 96-bit nonce per write, the file magic is the associated data). The 256-bit key is random and lives only in the OS secure store (`SecretStore`: Keychain, Credential Manager, Secret Service, Android Keystore) under a fixed id; if the store cannot keep it, the vault refuses (no key on disk). The file is written through a temporary file with mode `0600`. A copied file is noise without the key.
+`passwords.vault` in the app data folder holds every login as JSON sealed with **AES-256-GCM** (`ring`; random 96-bit nonce per write, the file magic `OMV2` is the associated data). Files written before this change start with `OMV1`: they still open, and the next write seals them as `OMV2`. The 256-bit key is random and lives only in the OS secure store (`SecretStore`: Keychain, Credential Manager, Secret Service, Android Keystore) under a fixed id; if the store cannot keep it, the vault refuses (no key on disk). The file is written through a temporary file with mode `0600`. A copied file is noise without the key.
 
 If `passwords.vault` is present but its key is gone (for example after a device restore that carried the file but not the key), no key on this device can open it. Rust then sets the file aside as `passwords.vault.corrupt-<millis>` before it creates a new key, so the next import starts an empty vault. The old file is kept on disk, never deleted.
 
 Passwords are `Zeroizing` where Rust holds them, `Debug` never prints them, and the listing type (`Meta`) has no password field. The shell can:
 
-- list logins (site, username) and ask for **one** password to show for 15 seconds, only inside an **unlock window**: `vault_unlock` runs the device owner check (Face ID, Touch ID, Hello, passcode; fails closed where there is none) and opens the window for 120 seconds; leaving the Passwords page closes it. A call outside the window is the `vault-locked` error;
+- list logins (site, username, and whether the login has a one-time code: `hasTotp`; no password and no authenticator key) and ask for **one** password to show for 15 seconds, only inside an **unlock window**: `vault_unlock` runs the device owner check (Face ID, Touch ID, Hello, passcode; fails closed where there is none) and opens the window for 120 seconds; leaving the Passwords page closes it. A call outside the window is the `vault-locked` error;
 - ask how many logins match the page's site (`vault_count_for_page`, a number, no unlock) to decide whether to show Fill;
-- delete one login, or everything (the file and the key).
+- delete one login, or everything (the file and the key);
+- add a login typed in (`vault_add_login`: address, username, password, and an optional authenticator key) and change one (`vault_update_login`). The address takes `https://` when none is typed; an `http` or hostless address is refused, and so is a second login for the same origin and username. An empty password on edit keeps the saved one; an omitted authenticator key keeps the saved one, an empty one removes it. The vault holds at most 20,000 logins;
+- generate a password (`vault_generate_password`, 8 to 128 characters from the classes asked for; the Passwords page always asks for all four: lowercase, uppercase, digits and symbols). Each character is drawn from `ring`'s system random source with rejection sampling, so every character of the set is equally likely, and one character of each class is always present;
+- show a one-time code (`vault_totp_code`) for a login that has an authenticator key: RFC 6238 with HMAC-SHA-1, -SHA-256 or -SHA-512, 6 to 8 digits, a 1 to 300 second period. The key is a base32 secret or an `otpauth://totp/` link (its `algorithm`, `digits` and `period` apply; the defaults are SHA-1, 6 digits and 30 seconds). The command returns only the current code and the seconds until it changes; the key is decrypted and used in Rust and never sent to the shell.
 
-Nothing here is reachable from a site webview: the commands are shell commands, the native calls they make are Rust-only.
+The authenticator key is stored with the login, sealed like its password; a login's listing never shows it. Nothing here is reachable from a site webview: the commands are shell commands, the native calls they make are Rust-only.
 
 ## Fill
 
