@@ -9,6 +9,10 @@ describe("describeError", () => {
     expect(describeError(USAGE_LOCKED, t)).toBe(t("usage.lock.refused"));
   });
 
+  it("explains a login the form refused", () => {
+    expect(describeError("login-duplicate", t)).toBe(t("passwords.errDuplicate"));
+  });
+
   it("passes other Rust messages through", () => {
     expect(describeError("invalid usage record: invalid host", t)).toBe(
       "invalid usage record: invalid host",

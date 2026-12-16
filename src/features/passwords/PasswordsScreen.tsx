@@ -5,12 +5,20 @@ import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { vault, type VaultLogin } from "../../shared/ipc";
 import { BiometricIcon } from "../incognito/BiometricIcon";
-import { Group, dangerButton, primaryBlockButton, quietButton } from "../settings/ui";
+import {
+  Group,
+  dangerButton,
+  primaryBlockButton,
+  quietBlockButton,
+  quietButton,
+} from "../settings/ui";
+import { LoginEditor } from "./LoginEditor";
+import { OneTimeCode } from "./OneTimeCode";
 
 /** How long a shown password stays on screen. */
 const SHOWN_MS = 15_000;
 
-/** The imported logins, behind the device owner check. Passwords show only when asked, briefly. */
+/** The imported and typed-in logins, behind the device owner check. Passwords show only when asked, briefly. */
 export function PasswordsScreen() {
   const open = useApp((s) => s.sheet === "passwords");
   const parent = useApp((s) => s.sheetParent);
@@ -19,6 +27,8 @@ export function PasswordsScreen() {
   const [logins, setLogins] = useState<VaultLogin[] | null>(null);
   const [shown, setShown] = useState<{ id: string; password: string } | null>(null);
   const [confirmingAll, setConfirmingAll] = useState(false);
+  const [editing, setEditing] = useState<VaultLogin | "new" | null>(null);
+  const [codeFor, setCodeFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const hide = useRef<number | undefined>(undefined);
 
@@ -27,6 +37,8 @@ export function PasswordsScreen() {
     setShown(null);
     setLogins(null);
     setConfirmingAll(false);
+    setEditing(null);
+    setCodeFor(null);
     void vault.lock().catch(() => {});
   };
 
@@ -69,10 +81,21 @@ export function PasswordsScreen() {
     }
   };
 
+  const saved = async () => {
+    setEditing(null);
+    setShown(null);
+    try {
+      setLogins(await vault.list());
+    } catch (failure) {
+      fail(failure);
+    }
+  };
+
   const remove = async (login: VaultLogin) => {
     try {
       await vault.remove(login.id);
       setShown(null);
+      setCodeFor(null);
       setLogins(await vault.list());
     } catch (failure) {
       fail(failure);
@@ -98,7 +121,7 @@ export function PasswordsScreen() {
     >
       <div className="flex flex-col gap-5">
         {error && (
-          <p role="alert" className="text-sm text-error">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
@@ -107,60 +130,98 @@ export function PasswordsScreen() {
             <BiometricIcon />
             {t("passwords.unlock")}
           </button>
-        ) : logins.length === 0 ? (
-          <p className="text-sm text-paper/65">{t("passwords.empty")}</p>
+        ) : editing !== null ? (
+          <LoginEditor
+            login={editing === "new" ? undefined : editing}
+            onSaved={() => void saved()}
+            onCancel={() => setEditing(null)}
+            onError={fail}
+          />
         ) : (
           <>
-            <Group>
-              {logins.map((login) => (
-                <div key={login.id} className="flex flex-col gap-2 px-4 py-3">
-                  <div className="min-w-0">
-                    <span className="block truncate text-base font-medium">{login.site}</span>
-                    <span className="block truncate text-sm text-paper/55">
-                      {login.username || login.origin}
-                    </span>
+            {logins.length === 0 ? (
+              <p className="text-sm text-paper/65">{t("passwords.empty")}</p>
+            ) : (
+              <Group>
+                {logins.map((login) => (
+                  <div key={login.id} className="flex flex-col gap-2 px-4 py-3">
+                    <div className="min-w-0">
+                      <span className="block truncate text-base font-medium">{login.site}</span>
+                      <span className="block truncate text-sm text-paper/55">
+                        {login.username || login.origin}
+                      </span>
+                    </div>
+                    {shown?.id === login.id && (
+                      <code className="rounded-lg bg-paper/[0.06] px-3 py-2 text-sm break-all select-all">
+                        {shown.password}
+                      </code>
+                    )}
+                    {codeFor === login.id && <OneTimeCode id={login.id} onFailure={fail} />}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className={quietButton}
+                        onClick={() => void show(login)}
+                      >
+                        {t(shown?.id === login.id ? "passwords.hide" : "passwords.show")}
+                      </button>
+                      {login.hasTotp && (
+                        <button
+                          type="button"
+                          className={quietButton}
+                          onClick={() => setCodeFor(codeFor === login.id ? null : login.id)}
+                        >
+                          {t(codeFor === login.id ? "passwords.hide" : "passwords.code")}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className={quietButton}
+                        onClick={() => setEditing(login)}
+                      >
+                        {t("passwords.edit")}
+                      </button>
+                      <button
+                        type="button"
+                        className={quietButton}
+                        onClick={() => void remove(login)}
+                      >
+                        {t("passwords.delete")}
+                      </button>
+                    </div>
                   </div>
-                  {shown?.id === login.id && (
-                    <code className="rounded-lg bg-paper/[0.06] px-3 py-2 text-sm break-all select-all">
-                      {shown.password}
-                    </code>
-                  )}
-                  <div className="flex gap-2">
-                    <button type="button" className={quietButton} onClick={() => void show(login)}>
-                      {t(shown?.id === login.id ? "passwords.hide" : "passwords.show")}
-                    </button>
+                ))}
+              </Group>
+            )}
+            <button type="button" className={quietBlockButton} onClick={() => setEditing("new")}>
+              {t("passwords.add")}
+            </button>
+            {logins.length > 0 &&
+              (confirmingAll ? (
+                <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-paper/[0.05] p-4">
+                  <p className="text-sm text-paper/80">{t("passwords.deleteAllConfirm")}</p>
+                  <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       className={quietButton}
-                      onClick={() => void remove(login)}
+                      onClick={() => setConfirmingAll(false)}
                     >
-                      {t("passwords.delete")}
+                      {t("common.cancel")}
+                    </button>
+                    <button type="button" className={dangerButton} onClick={() => void clearAll()}>
+                      {t("passwords.deleteAll")}
                     </button>
                   </div>
                 </div>
+              ) : (
+                <button
+                  type="button"
+                  className={quietButton}
+                  onClick={() => setConfirmingAll(true)}
+                >
+                  {t("passwords.deleteAll")}
+                </button>
               ))}
-            </Group>
-            {confirmingAll ? (
-              <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-paper/[0.05] p-4">
-                <p className="text-sm text-paper/80">{t("passwords.deleteAllConfirm")}</p>
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    className={quietButton}
-                    onClick={() => setConfirmingAll(false)}
-                  >
-                    {t("common.cancel")}
-                  </button>
-                  <button type="button" className={dangerButton} onClick={() => void clearAll()}>
-                    {t("passwords.deleteAll")}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button type="button" className={quietButton} onClick={() => setConfirmingAll(true)}>
-                {t("passwords.deleteAll")}
-              </button>
-            )}
           </>
         )}
       </div>
