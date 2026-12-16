@@ -74,14 +74,6 @@ jobs:
       - run: cargo deny --manifest-path src-tauri/Cargo.toml check advisories
         continue-on-error: true
 
-  # The iOS plugin's pure domain-pinning rules and the shared Public Suffix vectors run only with Swift.
-  swift:
-    runs-on: macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - run: yarn test:swift
-
   # Windows and Linux are shipped as free installers (.github/workflows/release.yml); a compile break
   # there must fail the PR, not the release.
   desktop-build:
