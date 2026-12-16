@@ -25,8 +25,10 @@ function frame(host: string, topHost = host): Frame {
   return {
     top: { location: { hostname: topHost } },
     location: { hostname: host },
-    addEventListener: (...args) => window.addEventListener(...args),
-    removeEventListener: (...args) => window.removeEventListener(...args),
+    addEventListener: (...args: Parameters<Window["addEventListener"]>) =>
+      window.addEventListener(...args),
+    removeEventListener: (...args: Parameters<Window["removeEventListener"]>) =>
+      window.removeEventListener(...args),
   };
 }
 
@@ -120,7 +122,10 @@ describe("autoplay page script", () => {
 
   it("reads the browser's own activation when it reports one", () => {
     const activation = { isActive: true };
-    run({ mode: "ask" }, { window: frame("example.com"), navigator: { userActivation: activation } });
+    run(
+      { mode: "ask" },
+      { window: frame("example.com"), navigator: { userActivation: activation } },
+    );
     started(media());
     expect(pause).not.toHaveBeenCalled();
     activation.isActive = false;
@@ -129,10 +134,7 @@ describe("autoplay page script", () => {
   });
 
   it("applies a site's own choice over the global one", () => {
-    run(
-      { mode: "ask", sites: { "example.com": "allow" } },
-      { window: frame("shop.example.com") },
-    );
+    run({ mode: "ask", sites: { "example.com": "allow" } }, { window: frame("shop.example.com") });
     started(media());
     expect(pause).not.toHaveBeenCalled();
   });

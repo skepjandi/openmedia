@@ -115,6 +115,9 @@ export interface DarkMode {
   textStroke: number;
 }
 
+/** Whether a page may start media the reader did not start: `allow` lets it, `ask` pauses it until a tap or key press. */
+export type AutoplayMode = "allow" | "ask";
+
 /** The grayscale look, which works without dark mode: pages in black and white, always or on a schedule. */
 export interface Grayscale {
   enabled: boolean;
@@ -276,6 +279,10 @@ export interface AppState {
   grayscale: Grayscale;
   /** Per-site grayscale choices: `on` or `off`; a site without one follows `grayscale`. */
   grayscaleSites: Record<string, "on" | "off">;
+  /** Autoplay for pages: `allow` lets media start on its own, `ask` pauses it until the reader taps. */
+  autoplay: AutoplayMode;
+  /** Per-site autoplay choices; a site without one follows `autoplay`. */
+  autoplaySites: Record<string, AutoplayMode>;
   bookmarks: Bookmarks;
   startPage: StartPage;
   /** What the command bar has selected when it opens; chat needs Pro, so Auto opens instead without it. */
@@ -1016,6 +1023,10 @@ export const library = {
   /** Saves one site's grayscale choice; `null` returns the site to the global switch. */
   setSiteGrayscale: (site: string, mode: "on" | "off" | null) =>
     command("set_site_grayscale", { site, mode }),
+  /** Saves one site's autoplay choice; `null` returns the site to the global choice. */
+  setSiteAutoplay: (site: string, mode: AutoplayMode | null) =>
+    command("set_site_autoplay", { site, mode }),
+  setAutoplay: (mode: AutoplayMode) => command("set_autoplay", { mode }),
   setSiteBottomMargin: (recipeId: string, pixels: number | null) =>
     command("set_site_bottom_margin", { recipeId, pixels }),
   /** The margin that applies to this page: its site's own, else the shared one. */

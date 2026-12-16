@@ -55,6 +55,7 @@ import {
   type Bookmarks,
   type DarkMode,
   type Grayscale,
+  type AutoplayMode,
   type SiteDark,
   type SiteVideo,
   type VideoControls,
@@ -149,6 +150,7 @@ export type Sheet =
   | "video-controls"
   | "dark-mode"
   | "grayscale"
+  | "autoplay"
   | "site-video"
   | "site-dark-mode"
   | "keybindings"
@@ -181,6 +183,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "video-controls",
   "dark-mode",
   "grayscale",
+  "autoplay",
   "site-video",
   "site-dark-mode",
   "keybindings",
@@ -577,6 +580,10 @@ export interface AppStore {
   setGrayscale: (changes: Partial<Grayscale>) => Promise<void>;
   /** One site's grayscale choice; `null` returns the site to the global switch. */
   setSiteGrayscale: (site: string, mode: "on" | "off" | null) => Promise<void>;
+  /** Changes the autoplay choice for every site without its own. */
+  setAutoplay: (mode: AutoplayMode) => Promise<void>;
+  /** One site's autoplay choice; `null` returns the site to the global choice. */
+  setSiteAutoplay: (site: string, mode: AutoplayMode | null) => Promise<void>;
   loadSites: () => Promise<void>;
   /** Re-reads the favorites after Rust changed them on its own, as the guide's quick-access pick does. */
   reloadFavorites: () => Promise<void>;
@@ -2140,6 +2147,36 @@ export const useApp = create<AppStore>((set, get) => {
       } catch (error) {
         set((current) => ({
           state: current.state && { ...current.state, grayscaleSites: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setAutoplay: async (mode) => {
+      const previous = get().state?.autoplay;
+      if (!previous) return;
+      set((current) => ({ state: current.state && { ...current.state, autoplay: mode } }));
+      try {
+        await library.setAutoplay(mode);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, autoplay: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setSiteAutoplay: async (site, mode) => {
+      const previous = get().state?.autoplaySites;
+      if (!previous) return;
+      const others = Object.fromEntries(Object.entries(previous).filter(([key]) => key !== site));
+      const next = mode === null ? others : { ...others, [site]: mode };
+      set((current) => ({ state: current.state && { ...current.state, autoplaySites: next } }));
+      try {
+        await library.setSiteAutoplay(site, mode);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, autoplaySites: previous },
           error: appError(error),
         }));
       }

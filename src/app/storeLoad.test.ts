@@ -54,6 +54,8 @@ const startup = {
   darkSites: {},
   grayscale: { enabled: false, schedule: { kind: "always", from: "22:00", to: "07:00" } },
   grayscaleSites: {},
+  autoplay: "allow",
+  autoplaySites: {},
   bookmarks: { items: [], folders: [] },
   startPage: "lastPage",
   commandBarMode: "auto",
