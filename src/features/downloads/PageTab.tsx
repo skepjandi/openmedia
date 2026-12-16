@@ -10,6 +10,7 @@ import {
   KIND_FILTERS,
   type KindFilter,
 } from "./sniffFilter";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 /** The links, images, video and audio on the page in front, to pick from. */
 export function PageTab({
@@ -77,6 +78,7 @@ export function PageTab({
       .then(onAdded, (error: unknown) => onError(String(error)));
   };
 
+  const visible = KIND_FILTERS.filter((entry) => entry === "all" || counts[entry] > 0);
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm leading-relaxed text-paper/60">{t("downloads.sniffNote")}</p>
@@ -84,13 +86,15 @@ export function PageTab({
         className="flex flex-wrap gap-1.5"
         role="radiogroup"
         aria-label={t("downloads.sniffTitle")}
+        onKeyDown={(event) => moveRovingFocus(event, "radio")}
       >
-        {KIND_FILTERS.filter((entry) => entry === "all" || counts[entry] > 0).map((entry) => (
+        {visible.map((entry, index) => (
           <button
             key={entry}
             type="button"
             role="radio"
             aria-checked={kind === entry}
+            tabIndex={rovingStop(index, visible.indexOf(kind))}
             onClick={() => setKind(entry)}
             className={`rounded-full border px-3 py-1 text-sm ${
               kind === entry

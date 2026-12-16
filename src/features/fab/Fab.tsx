@@ -118,6 +118,7 @@ import { Glyph, isGlyph } from "../../shared/glyphs";
 import { ProfileAvatar } from "../profiles/ProfileAvatar";
 import { selectActiveProfile, shownProfile } from "../profiles/profiles";
 import { useBackHandler } from "../back/useBackHandler";
+import { useModalFocus } from "../../shared/useModalFocus";
 import logoMark from "../../assets/logo-mark.svg";
 import { useEntitlementStore } from "../paywall/store";
 import { useDownloadsStore } from "../downloads/store";
@@ -1427,40 +1428,54 @@ function FloatingButton() {
         </svg>
       </button>
       {confirmRemove && (
-        <div
-          data-hit=""
-          onPointerDown={() => setConfirmRemove(false)}
-          className="fixed inset-0 z-[90] bg-black/40"
-        >
-          <div
-            role="alertdialog"
-            aria-label={t("bookmark.removeConfirm")}
-            onPointerDown={(event) => event.stopPropagation()}
-            className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
-          >
-            <p className="text-base font-semibold">{t("bookmark.removeConfirm")}</p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmRemove(false)}
-                className="rounded-full border border-hair px-4 py-2 text-sm font-medium text-paper/85"
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmRemove(false);
-                  if (pageUrl) void removeBookmark(pageUrl);
-                }}
-                className="rounded-full bg-danger/15 px-5 py-2 text-sm font-semibold text-danger"
-              >
-                {t("common.remove")}
-              </button>
-            </div>
-          </div>
-        </div>
+        <RemoveConfirm
+          onCancel={() => setConfirmRemove(false)}
+          onConfirm={() => {
+            setConfirmRemove(false);
+            if (pageUrl) void removeBookmark(pageUrl);
+          }}
+        />
       )}
+    </div>
+  );
+}
+
+function RemoveConfirm({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  const t = useT();
+  const overlay = useRef<HTMLDivElement>(null);
+  useModalFocus(overlay);
+  return (
+    <div
+      ref={overlay}
+      data-hit=""
+      onPointerDown={onCancel}
+      className="fixed inset-0 z-[90] bg-black/40"
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={t("bookmark.removeConfirm")}
+        onPointerDown={(event) => event.stopPropagation()}
+        className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
+      >
+        <p className="text-base font-semibold">{t("bookmark.removeConfirm")}</p>
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-11 rounded-full border border-hair px-4 py-2 text-sm font-medium text-paper/85"
+          >
+            {t("common.cancel")}
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="min-h-11 rounded-full bg-danger/15 px-5 py-2 text-sm font-semibold text-danger"
+          >
+            {t("common.remove")}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { selectPage, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
@@ -120,8 +121,12 @@ function ReaderView({
     onReturn();
   };
 
+  const overlay = useRef<HTMLElement>(null);
+  useModalFocus(overlay);
+
   return (
     <section
+      ref={overlay}
       role="dialog"
       aria-label={t("pageTools.reader")}
       aria-modal="true"
@@ -135,7 +140,7 @@ function ReaderView({
       <header className="flex shrink-0 items-center gap-3 border-b border-current/15 px-4 pb-3">
         <button
           type="button"
-          className="rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
+          className="min-h-11 rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
           onClick={returnToPage}
         >
           {offline ? "Return to live page" : t("reader.return")}

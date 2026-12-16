@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { useT } from "../../i18n/useT";
 import type { MessageKey } from "../../i18n/messages";
 import type { LibraryTag } from "./ipc";
@@ -51,8 +52,11 @@ export function FilterSheet<Id extends string>({
   onClose,
 }: FilterSheetProps<Id>) {
   const t = useT();
+  const overlay = useRef<HTMLDivElement>(null);
+  useModalFocus(overlay);
   return (
     <div
+      ref={overlay}
       data-hit=""
       role="dialog"
       aria-modal="true"

@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { appError, useApp } from "../../app/store";
 import logoMark from "../../assets/logo-mark.svg";
 import { useT } from "../../i18n/useT";
@@ -396,8 +404,12 @@ function OnboardingBody() {
     return applyError ? t("common.retry") : t("onboarding.start");
   };
 
+  const overlay = useRef<HTMLDivElement>(null);
+  useModalFocus(overlay);
+
   return (
     <div
+      ref={overlay}
       data-hit=""
       role="dialog"
       aria-modal="true"
@@ -409,7 +421,7 @@ function OnboardingBody() {
         <button
           type="button"
           onClick={() => void finishGuide()}
-          className="px-2 py-3 text-xs tracking-[0.2em] text-paper/60 uppercase"
+          className="min-h-11 px-2 py-3 text-xs tracking-[0.2em] text-paper/60 uppercase"
         >
           {t("onboarding.skip")}
         </button>

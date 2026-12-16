@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { appError } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { collectors } from "./ipc";
@@ -8,10 +8,12 @@ import { WidgetPreview } from "./ui/WidgetPreview";
 import { widgetStatusKey, widgetTemplateKey } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
 import type { DashboardPage, ItemDetail, PanelContext, Proposal, WidgetDefinition } from "./types";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 /** What a proposed collector will read, how its test went, and its widgets; the dashboard opens on demand. */
 export function ProposalCard({ proposal }: { proposal: Proposal }) {
   const t = useT();
+  const uid = useId();
   const [page, setPage] = useState<DashboardPage | null>(null);
   const [pageId, setPageId] = useState<string | undefined>();
   const [item, setItem] = useState<ItemDetail | null>(null);
@@ -134,13 +136,20 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
             <nav
               role="tablist"
               aria-label={t("collectors.dashboardTabs")}
+              onKeyDown={(event) => moveRovingFocus(event, "tab")}
               className="flex snap-x snap-mandatory flex-nowrap gap-5 overflow-x-auto border-b border-hair pb-0"
             >
-              {page.pages.map((entry) => (
+              {page.pages.map((entry, index) => (
                 <button
                   key={entry.id}
+                  id={`${uid}-tab-${entry.id}`}
                   role="tab"
                   aria-selected={page.page.id === entry.id}
+                  aria-controls={`${uid}-panel`}
+                  tabIndex={rovingStop(
+                    index,
+                    page.pages.findIndex((tab) => tab.id === page.page.id),
+                  )}
                   className={`min-h-11 shrink-0 snap-start border-b-2 px-1 text-sm ${page.page.id === entry.id ? "border-accent font-medium text-paper" : "border-transparent text-paper/65"}`}
                   onClick={() => setPageId(entry.id)}
                 >
@@ -148,7 +157,12 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
                 </button>
               ))}
             </nav>
-            <div className="collector-panel-grid grid grid-cols-12 gap-3">
+            <div
+              role="tabpanel"
+              id={`${uid}-panel`}
+              aria-labelledby={`${uid}-tab-${page.page.id}`}
+              className="collector-panel-grid grid grid-cols-12 gap-3"
+            >
               {page.panels.map((panel) => (
                 <article
                   key={panel.id}

@@ -1,3 +1,5 @@
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
+
 interface SegmentedProps<V extends string> {
   label: string;
   value: V;
@@ -16,14 +18,19 @@ export function Segmented<V extends string>({
     <div
       role="radiogroup"
       aria-label={label}
+      onKeyDown={(event) => moveRovingFocus(event, "radio")}
       className="flex gap-1 rounded-2xl border border-hair bg-paper/[0.04] p-1"
     >
-      {options.map((option) => (
+      {options.map((option, index) => (
         <button
           key={option.value}
           type="button"
           role="radio"
           aria-checked={value === option.value}
+          tabIndex={rovingStop(
+            index,
+            options.findIndex((item) => item.value === value),
+          )}
           onClick={() => onChange(option.value)}
           className={`min-w-0 flex-1 rounded-xl px-2 py-2.5 text-sm font-medium desktop:py-2 ${
             value === option.value

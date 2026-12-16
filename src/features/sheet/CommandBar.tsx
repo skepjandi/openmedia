@@ -33,6 +33,7 @@ import { DataChatPane } from "../collectors/DataChatPane";
 import { useDataChat, selectDataChat } from "../collectors/dataChatStore";
 import { useEntitlementStore } from "../paywall/store";
 import { DEFAULT_SEARCH_ENGINE } from "../../shared/searchEngines";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 const primary =
   "rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent disabled:opacity-40";
@@ -459,9 +460,10 @@ export function CommandBar() {
               <div
                 role="radiogroup"
                 aria-label={t("commandBar.modeLabel")}
+                onKeyDown={(event) => moveRovingFocus(event, "radio")}
                 className="mt-2 flex gap-1 px-1"
               >
-                {INPUT_MODES.map((option) => {
+                {INPUT_MODES.map((option, index) => {
                   // Chat uses the assistant; without Pro it opens the plans.
                   const locked = option === "chat" && !isPro;
                   return (
@@ -470,6 +472,7 @@ export function CommandBar() {
                       type="button"
                       role="radio"
                       aria-checked={mode === option}
+                      tabIndex={rovingStop(index, INPUT_MODES.indexOf(mode))}
                       aria-disabled={locked}
                       data-testid={`commandBar.mode.${option}`}
                       onClick={() => {

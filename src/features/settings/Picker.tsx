@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useT } from "../../i18n/useT";
 import { useBackHandler } from "../back/useBackHandler";
 import { CheckIcon, CloseIcon, ProIcon } from "../../shared/icons";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { field } from "./ui";
 
 export interface PickerOption {
@@ -111,23 +112,22 @@ export function BottomSheet({
   children: ReactNode;
 }) {
   const t = useT();
+  const overlay = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   useBackHandler(true, onClose);
   useDragToDismiss(true, sheet, list, onClose);
+  useModalFocus(overlay);
   return createPortal(
     <div
+      ref={overlay}
       data-hit=""
       className="fixed inset-0 z-[70] flex flex-col justify-end desktop:items-center desktop:justify-center"
     >
-      <button
-        type="button"
-        aria-label={t("common.cancel")}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/55"
-      />
+      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/55" />
       <div
         ref={sheet}
         role="dialog"
+        aria-modal="true"
         aria-label={label}
         className="screen relative flex max-h-[70%] flex-col overflow-hidden rounded-t-3xl border-t border-hair bg-ink desktop:w-full desktop:max-w-sm desktop:rounded-2xl desktop:border desktop:shadow-2xl"
       >
@@ -141,7 +141,7 @@ export function BottomSheet({
             type="button"
             aria-label={t("common.cancel")}
             onClick={onClose}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-paper/[0.08] text-paper/80 active:bg-paper/[0.16]"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-paper/[0.08] text-paper/80 active:bg-paper/[0.16]"
           >
             <CloseIcon />
           </button>

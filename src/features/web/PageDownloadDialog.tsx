@@ -1,12 +1,17 @@
+import { useRef } from "react";
 import { useBackHandler } from "../back/useBackHandler";
 import { useT } from "../../i18n/useT";
+import { useModalFocus } from "../../shared/useModalFocus";
 
 export function PageDownloadDialog({ onAnswer }: { onAnswer: (confirmed: boolean) => void }) {
   const t = useT();
   useBackHandler(true, () => onAnswer(false));
+  const overlay = useRef<HTMLDivElement>(null);
+  useModalFocus(overlay);
 
   return (
     <div
+      ref={overlay}
       data-hit=""
       onPointerDown={() => onAnswer(false)}
       className="pointer-events-auto fixed inset-0 z-[100] grid place-items-center bg-black/40 p-6"

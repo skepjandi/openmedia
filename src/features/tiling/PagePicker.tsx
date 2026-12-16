@@ -7,6 +7,7 @@ import { SearchIcon } from "../../shared/icons";
 import { iconForUrl } from "../../shared/siteIcons";
 import { normalizeWebUrl } from "../../shared/url";
 import { useBackHandler } from "../back/useBackHandler";
+import { useModalFocus } from "../../shared/useModalFocus";
 import type { Side } from "./layout";
 
 const PROMPTS = {
@@ -38,10 +39,10 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
   const dropPage = useApp((s) => s.dropPage);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   useBackHandler(true, onClose);
-  useEffect(() => input.current?.focus(), []);
+  useModalFocus(overlay);
 
   const choices = useMemo(() => {
     const all: Choice[] = [
@@ -108,9 +109,15 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
   };
 
   return (
-    <div data-hit="" onPointerDown={onClose} className="fixed inset-0 z-[90] bg-black/40">
+    <div
+      ref={overlay}
+      data-hit=""
+      onPointerDown={onClose}
+      className="fixed inset-0 z-[90] bg-black/40"
+    >
       <div
         role="dialog"
+        aria-modal="true"
         aria-label={t(PROMPTS[side])}
         onPointerDown={(event) => event.stopPropagation()}
         className="glass absolute inset-x-3 top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col overflow-hidden rounded-2xl text-paper shadow-2xl"
@@ -120,7 +127,6 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
             <SearchIcon />
           </span>
           <input
-            ref={input}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);

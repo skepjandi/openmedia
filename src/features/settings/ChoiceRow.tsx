@@ -1,4 +1,5 @@
 import type { OptionChoice } from "../../shared/ipc";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 interface ChoiceRowProps {
   label: string;
@@ -21,14 +22,19 @@ export function ChoiceRow({ label, description, choices, value, onChange }: Choi
       <div
         role="radiogroup"
         aria-label={label}
+        onKeyDown={(event) => moveRovingFocus(event, "radio")}
         className="flex gap-1 rounded-2xl border border-hair bg-paper/[0.04] p-1"
       >
-        {choices.map((choice) => (
+        {choices.map((choice, index) => (
           <button
             key={choice.id}
             type="button"
             role="radio"
             aria-checked={value === choice.id}
+            tabIndex={rovingStop(
+              index,
+              choices.findIndex((item) => item.id === value),
+            )}
             onClick={() => onChange(choice.id)}
             className={`min-w-0 flex-1 truncate rounded-xl px-2 py-2 text-sm font-medium ${
               value === choice.id ? "bg-accent text-on-accent" : "text-paper/75"

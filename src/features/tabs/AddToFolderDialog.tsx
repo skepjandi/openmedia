@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { selectQuickFavorites, selectQuickFolders, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import {
@@ -59,29 +60,37 @@ export function AddToFolderDialog({
     if (saved) onClose();
   };
 
+  const overlay = useRef<HTMLDivElement>(null);
+  useModalFocus(overlay);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (fresh.trim()) void file(fresh);
   };
 
   return (
-    <div data-hit="" onPointerDown={onClose} className="fixed inset-0 z-[90] bg-black/40">
+    <div
+      ref={overlay}
+      data-hit=""
+      onPointerDown={onClose}
+      className="fixed inset-0 z-[90] bg-black/40"
+    >
       <div
         role="dialog"
+        aria-modal="true"
         aria-label={t("folders.addToTitle", { name })}
         onPointerDown={(event) => event.stopPropagation()}
         className="glass absolute inset-x-3 top-[12vh] mx-auto flex max-h-[76vh] max-w-md flex-col gap-3 rounded-2xl p-5 text-paper shadow-2xl"
       >
         <h2 className="truncate text-base font-semibold">{t("folders.addToTitle", { name })}</h2>
         <div className="flex min-h-0 flex-col overflow-y-auto">
-          {choices.map((folder, position) => {
+          {choices.map((folder) => {
             const here = folderKey(folder.name) === current;
             return (
               <button
                 key={folder.name}
                 type="button"
                 disabled={busy}
-                autoFocus={position === 0}
                 aria-current={here ? "true" : undefined}
                 onClick={() => void file(folder.name)}
                 className={OPTION}
@@ -119,7 +128,6 @@ export function AddToFolderDialog({
           <div className="flex gap-2">
             <input
               id="new-folder"
-              autoFocus={choices.length === 0}
               value={fresh}
               onChange={(event) => setFresh(event.target.value)}
               maxLength={MAX_FAVORITE_NAME_CHARS}

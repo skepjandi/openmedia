@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isMac } from "../../shared/platform";
 import { useBackHandler } from "../back/useBackHandler";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { useT } from "../../i18n/useT";
 import { useApp } from "../../app/store";
 import { SearchIcon } from "../../shared/icons";
@@ -30,7 +31,7 @@ function PaletteBody() {
   const mac = isMac();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const { actions, bindings } = useBindings();
   const matches = useMemo(() => {
@@ -42,9 +43,7 @@ function PaletteBody() {
   }, [actions, query]);
 
   useBackHandler(true, () => setOpen(false));
-  useEffect(() => {
-    input.current?.focus();
-  }, []);
+  useModalFocus(overlay);
   useEffect(() => {
     list.current?.children[selected]?.scrollIntoView({ block: "nearest" });
   }, [selected]);
@@ -69,12 +68,14 @@ function PaletteBody() {
 
   return (
     <div
+      ref={overlay}
       data-hit=""
       onPointerDown={() => setOpen(false)}
       className="fixed inset-0 z-[90] bg-black/40"
     >
       <div
         role="dialog"
+        aria-modal="true"
         aria-label={t("keys.palette")}
         onPointerDown={(event) => event.stopPropagation()}
         className="glass absolute inset-x-3 top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col overflow-hidden rounded-2xl text-paper shadow-2xl"
@@ -84,7 +85,6 @@ function PaletteBody() {
             <SearchIcon />
           </span>
           <input
-            ref={input}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);

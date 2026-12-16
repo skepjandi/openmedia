@@ -7,6 +7,7 @@ import { MarginSlider } from "./MarginSlider";
 import { Picker } from "./Picker";
 import { Switch } from "./Switch";
 import { Group, GroupLabel, Section } from "./ui";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 const TINTS: { value: Tint; label: MessageKey; swatch: string | null }[] = [
   { value: "off", label: "settings.tintOff", swatch: null },
@@ -67,14 +68,19 @@ export function AccessibilitySection() {
             <div
               role="radiogroup"
               aria-label={t("settings.tint")}
+              onKeyDown={(event) => moveRovingFocus(event, "radio")}
               className="grid grid-cols-4 gap-1 rounded-2xl border border-hair bg-paper/[0.04] p-1"
             >
-              {TINTS.map((option) => (
+              {TINTS.map((option, index) => (
                 <button
                   key={option.value}
                   type="button"
                   role="radio"
                   aria-checked={accessibility.tint === option.value}
+                  tabIndex={rovingStop(
+                    index,
+                    TINTS.findIndex((item) => item.value === accessibility.tint),
+                  )}
                   onClick={() => void setAccessibility({ tint: option.value })}
                   className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium ${
                     accessibility.tint === option.value
