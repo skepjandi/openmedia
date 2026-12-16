@@ -48,6 +48,7 @@ mod usage_commands;
 mod usage_lock;
 mod usage_opens;
 mod usage_paths;
+mod user_filters;
 mod vault;
 mod video_controls;
 
@@ -85,6 +86,7 @@ pub fn run() {
             let library = stores.library;
             let ad_block_enabled = library.ad_block_enabled()?;
             let cookie_notices_enabled = library.cookie_notices_enabled()?;
+            let user_filters = library.user_filters()?;
             let background_media = library.background_media_sites()?;
             let picture_in_picture = library.picture_in_picture_sites()?;
             let desktop_sites = library.desktop_sites()?;
@@ -133,11 +135,7 @@ pub fn run() {
             if ad_block_enabled {
                 // Convert the optional cookie group only when the reader opted in.
                 tauri::async_runtime::spawn_blocking(move || {
-                    if cookie_notices_enabled {
-                        ad_block.rule_lists_with_cookie()
-                    } else {
-                        ad_block.rule_lists()
-                    }
+                    ad_block.rule_lists_for(true, cookie_notices_enabled, &user_filters)
                 });
             }
             let usage = usage::Usage::load(data_dir.join("usage.json"))?;
@@ -268,6 +266,9 @@ pub fn run() {
             commands::http_request_needs_approval,
             commands::allow_http_request,
             commands::set_cookie_notices,
+            commands::check_user_filters,
+            commands::get_user_filters,
+            commands::set_user_filters,
             commands::set_ad_block_disabled_site,
             commands::set_preload_favorites,
             commands::get_sites,

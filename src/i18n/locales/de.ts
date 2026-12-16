@@ -1901,4 +1901,18 @@ export const de: Messages = {
   "shortcuts.tool.incognito": "Inkognito ein- oder ausschalten",
   "shortcuts.app.palette": "Befehlspalette",
   "shortcuts.app.fab": "Schwebende Schaltfläche ein- oder ausblenden",
+  "settings.myFilters": "Meine Filter",
+  "settings.myFiltersNote":
+    "Blockiere oder verstecke Dinge mit selbst geschriebenen Regeln. Sie bleiben auf diesem Gerät.",
+  "settings.myFiltersOn": "Ein. Deine Regeln sind aktiv.",
+  "settings.myFiltersSubtitle":
+    "Deine eigenen Block- und Verstecken-Regeln. Aus, bis du welche hinzufügst.",
+  "settings.myFiltersRefusedNote":
+    "Eine Regel pro Zeile. Skripte, Weiterleitungen, Header-Änderungen und erweiterte Regeln werden abgelehnt.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} Zeilen übernommen, {refused} abgelehnt, {rules} Regeln erstellt.",
+  "settings.myFiltersCheck": "Prüfen",
+  "settings.myFiltersSave": "Speichern",
+  "settings.myFiltersTooLong": "Diese Regeln sind größer als 256 KB. Kürze sie, um zu speichern.",
 };

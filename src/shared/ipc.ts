@@ -120,6 +120,18 @@ export type AutoplayMode = "allow" | "ask";
 
 /** Whether pages are told the reader opts out of the sale or sharing of their data (Global Privacy Control). */
 export type GpcMode = "off" | "on";
+/** The most text of "My filters" the app keeps, in bytes. */
+export const USER_FILTERS_MAX_BYTES = 256 * 1024;
+
+/** What a text of the reader's own filter rules turned into. */
+export interface UserFiltersReport {
+  /** Lines that are block or hide rules. */
+  accepted: number;
+  /** Lines left out: scripts, redirects, header changes and procedural rules. */
+  refused: number;
+  /** Rules the browser engine ends up with. */
+  rules: number;
+}
 
 /** The grayscale look, which works without dark mode: pages in black and white, always or on a schedule. */
 export interface Grayscale {
@@ -229,6 +241,8 @@ export interface AppState {
   adBlock: boolean;
   /** The optional bundled cookie-notice filter group. */
   cookieNotices: boolean;
+  /** Whether the reader has written filter rules of their own ("My filters"). */
+  userFilters: boolean;
   /** Drops pop-ups and redirects that are no sign-in; in force only while `adBlock` is on. */
   blockPopups: boolean;
   /** Warn before an HTTP connection to a public, cert-capable hostname. */
@@ -1019,6 +1033,12 @@ export const library = {
     command("set_site_desktop", { site, enabled }),
   /** Turns ad and tracker blocking off for one registrable domain. */
   setCookieNotices: (enabled: boolean) => command("set_cookie_notices", { enabled }),
+  /** What a text of the reader's own filter rules would become, without saving it. */
+  checkUserFilters: (text: string) => invoke<UserFiltersReport>("check_user_filters", { text }),
+  /** The reader's own filter rules as written. */
+  getUserFilters: () => invoke<string>("get_user_filters"),
+  /** Saves the reader's own filter rules and applies them to open pages. */
+  setUserFilters: (text: string) => invoke<UserFiltersReport>("set_user_filters", { text }),
   setAdBlockDisabledSite: (site: string, disabled: boolean) =>
     command("set_ad_block_disabled_site", { site, disabled }),
   /** Saves one site's video controls choice; an empty choice returns the site to the shared one. */

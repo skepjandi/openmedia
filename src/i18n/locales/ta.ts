@@ -1866,4 +1866,18 @@ export const ta: Messages = {
   "shortcuts.tool.incognito": "மறைநிலைப் பயன்முறையை இயக்கு அல்லது முடக்கு",
   "shortcuts.app.palette": "கட்டளைத் தட்டு",
   "shortcuts.app.fab": "மிதக்கும் பொத்தானைக் காட்டு அல்லது மறை",
+  "settings.myFilters": "என் வடிகட்டிகள்",
+  "settings.myFiltersNote":
+    "நீங்கள் எழுதும் விதிகளால் உள்ளடக்கத்தைத் தடுக்கலாம் அல்லது மறைக்கலாம். அவை இந்தச் சாதனத்திலேயே இருக்கும்.",
+  "settings.myFiltersOn": "இயக்கத்தில். உங்கள் விதிகள் பயன்பாட்டில் உள்ளன.",
+  "settings.myFiltersSubtitle":
+    "உங்கள் சொந்த தடுப்பு மற்றும் மறைப்பு விதிகள். நீங்கள் சேர்க்கும் வரை அணைந்திருக்கும்.",
+  "settings.myFiltersRefusedNote":
+    "ஒரு வரிக்கு ஒரு விதி. ஸ்கிரிப்டுகள், வழிமாற்றுகள், தலைப்பு மாற்றங்கள், மேம்பட்ட விதிகள் ஏற்கப்படாது.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} வரிகள் வைக்கப்பட்டன, {refused} நிராகரிக்கப்பட்டன, {rules} விதிகள் உருவாக்கப்பட்டன.",
+  "settings.myFiltersCheck": "சரிபார்",
+  "settings.myFiltersSave": "சேமி",
+  "settings.myFiltersTooLong": "இந்த விதிகள் 256 KB-ஐ மீறுகின்றன. சேமிக்க சுருக்கவும்.",
 };

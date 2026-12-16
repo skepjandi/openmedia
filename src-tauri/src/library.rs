@@ -371,6 +371,8 @@ pub struct AppState {
     pub ad_block: bool,
     /// App-wide cookie-notice filters, off unless enabled by the reader.
     pub cookie_notices: bool,
+    /// Whether the reader has written filter rules of their own ("My filters").
+    pub user_filters: bool,
     /// Drops the pop-ups and redirects a page opens on its own that are no sign-in. Part of ad
     /// blocking: it has no effect while ad blocking is off.
     pub block_popups: bool,
@@ -500,6 +502,10 @@ struct LibraryData {
     /// Off by default; this adds the bundled EasyList Cookie rules when blocking applies.
     #[serde(default)]
     cookie_notices: bool,
+    /// The reader's own block and hide rules, one per line. Empty until written; always cut down
+    /// to plain rules before it is converted, whatever put it here.
+    #[serde(default)]
+    user_filters: String,
     /// On by default, and only in force while `ad_block` is on.
     #[serde(default = "enabled")]
     block_popups: bool,
@@ -841,6 +847,7 @@ impl Library {
             theme: data.theme,
             ad_block: data.ad_block,
             cookie_notices: data.cookie_notices,
+            user_filters: !data.user_filters.is_empty(),
             block_popups: data.block_popups,
             preload_favorites: data.preload_favorites,
             ask_before_http: data.ask_before_http,
@@ -1250,6 +1257,22 @@ impl Library {
     pub fn set_cookie_notices(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.cookie_notices = enabled;
+        self.save(&data)
+    }
+
+    pub fn user_filters(&self) -> Result<String> {
+        Ok(self.lock()?.user_filters.clone())
+    }
+
+    pub fn set_user_filters(&self, text: &str) -> Result<()> {
+        if text.len() > crate::user_filters::MAX_BYTES {
+            return Err(Error::AdBlock(format!(
+                "the filters are over {} KB",
+                crate::user_filters::MAX_BYTES / 1024
+            )));
+        }
+        let mut data = self.lock()?;
+        data.user_filters = text.to_owned();
         self.save(&data)
     }
 
@@ -2404,6 +2427,7 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "onboarded",
     "adBlock",
     "adBlockDisabledSites",
+    "userFilters",
     "blockPopups",
     "askBeforeHttp",
     "forgetOnExit",
@@ -2557,6 +2581,7 @@ fn default_data() -> LibraryData {
         theme: Theme::System,
         ad_block: true,
         cookie_notices: false,
+        user_filters: String::new(),
         block_popups: true,
         preload_favorites: true,
         site_options: OptionChoices::new(),
@@ -4465,6 +4490,26 @@ mod tests {
         assert!(!library.cookie_notices_enabled().unwrap());
         library.set_cookie_notices(true).unwrap();
         assert!(reload(&dir).cookie_notices_enabled().unwrap());
+    }
+
+    #[test]
+    fn user_filters_are_empty_until_written_and_persist() {
+        let (dir, library) = library();
+        assert_eq!(library.user_filters().unwrap(), "");
+        assert!(!library.state().unwrap().user_filters);
+        library.set_user_filters("||ads.example.com^").unwrap();
+        let reloaded = reload(&dir);
+        assert_eq!(reloaded.user_filters().unwrap(), "||ads.example.com^");
+        assert!(reloaded.state().unwrap().user_filters);
+    }
+
+    #[test]
+    fn user_filters_over_the_limit_are_refused_and_change_nothing() {
+        let (_dir, library) = library();
+        library.set_user_filters("||keep.example.com^").unwrap();
+        let too_long = "a".repeat(crate::user_filters::MAX_BYTES + 1);
+        assert!(library.set_user_filters(&too_long).is_err());
+        assert_eq!(library.user_filters().unwrap(), "||keep.example.com^");
     }
 
     #[test]

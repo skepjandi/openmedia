@@ -1873,4 +1873,18 @@ export const id: Messages = {
   "shortcuts.tool.incognito": "Nyalakan atau matikan mode penyamaran",
   "shortcuts.app.palette": "Palet perintah",
   "shortcuts.app.fab": "Tampilkan atau sembunyikan tombol mengambang",
+  "settings.myFilters": "Filter saya",
+  "settings.myFiltersNote":
+    "Blokir atau sembunyikan sesuatu dengan aturan yang Anda tulis. Tetap ada di perangkat ini.",
+  "settings.myFiltersOn": "Aktif. Aturan Anda sedang digunakan.",
+  "settings.myFiltersSubtitle":
+    "Aturan blokir dan sembunyikan milik Anda sendiri. Mati sampai Anda menambahkannya.",
+  "settings.myFiltersRefusedNote":
+    "Satu aturan per baris. Skrip, pengalihan, perubahan header, dan aturan lanjutan ditolak.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} baris disimpan, {refused} ditolak, {rules} aturan dibuat.",
+  "settings.myFiltersCheck": "Periksa",
+  "settings.myFiltersSave": "Simpan",
+  "settings.myFiltersTooLong": "Aturan ini melebihi 256 KB. Persingkat untuk menyimpan.",
 };

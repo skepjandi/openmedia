@@ -1858,4 +1858,18 @@ export const cs: Messages = {
   "shortcuts.tool.incognito": "Zapnout nebo vypnout anonymní režim",
   "shortcuts.app.palette": "Paleta příkazů",
   "shortcuts.app.fab": "Zobrazit nebo skrýt plovoucí tlačítko",
+  "settings.myFilters": "Moje filtry",
+  "settings.myFiltersNote":
+    "Blokujte nebo skrývejte věci pravidly, která napíšete. Zůstávají v tomto zařízení.",
+  "settings.myFiltersOn": "Zapnuto. Vaše pravidla se používají.",
+  "settings.myFiltersSubtitle":
+    "Vaše vlastní pravidla blokování a skrývání. Vypnuto, dokud nějaká nepřidáte.",
+  "settings.myFiltersRefusedNote":
+    "Jedno pravidlo na řádek. Skripty, přesměrování, změny hlaviček a pokročilá pravidla se odmítají.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "Ponecháno řádků: {accepted}, odmítnuto: {refused}, vytvořeno pravidel: {rules}.",
+  "settings.myFiltersCheck": "Zkontrolovat",
+  "settings.myFiltersSave": "Uložit",
+  "settings.myFiltersTooLong": "Pravidla mají přes 256 KB. Zkraťte je, abyste je mohli uložit.",
 };

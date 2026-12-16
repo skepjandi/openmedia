@@ -1880,4 +1880,18 @@ export const ru: Messages = {
   "shortcuts.tool.incognito": "Включить или выключить режим инкогнито",
   "shortcuts.app.palette": "Палитра команд",
   "shortcuts.app.fab": "Показать или скрыть плавающую кнопку",
+  "settings.myFilters": "Мои фильтры",
+  "settings.myFiltersNote":
+    "Блокируйте или скрывайте элементы по правилам, которые пишете сами. Они остаются на этом устройстве.",
+  "settings.myFiltersOn": "Включено. Ваши правила используются.",
+  "settings.myFiltersSubtitle":
+    "Ваши собственные правила блокировки и скрытия. Выключено, пока вы их не добавите.",
+  "settings.myFiltersRefusedNote":
+    "Одно правило в строке. Скрипты, перенаправления, изменения заголовков и сложные правила отклоняются.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "Принято строк: {accepted}, отклонено: {refused}, создано правил: {rules}.",
+  "settings.myFiltersCheck": "Проверить",
+  "settings.myFiltersSave": "Сохранить",
+  "settings.myFiltersTooLong": "Правила больше 256 КБ. Сократите их, чтобы сохранить.",
 };

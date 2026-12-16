@@ -1877,4 +1877,18 @@ export const pt: Messages = {
   "shortcuts.tool.incognito": "Ativar ou desativar o modo anônimo",
   "shortcuts.app.palette": "Paleta de comandos",
   "shortcuts.app.fab": "Mostrar ou ocultar o botão flutuante",
+  "settings.myFilters": "Meus filtros",
+  "settings.myFiltersNote":
+    "Bloqueie ou oculte itens com regras que você escreve. Elas ficam neste dispositivo.",
+  "settings.myFiltersOn": "Ativado. Suas regras estão em uso.",
+  "settings.myFiltersSubtitle":
+    "Suas próprias regras de bloqueio e ocultação. Desativado até você adicionar alguma.",
+  "settings.myFiltersRefusedNote":
+    "Uma regra por linha. Scripts, redirecionamentos, alterações de cabeçalhos e regras avançadas são recusados.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} linhas mantidas, {refused} recusadas, {rules} regras criadas.",
+  "settings.myFiltersCheck": "Verificar",
+  "settings.myFiltersSave": "Salvar",
+  "settings.myFiltersTooLong": "Estas regras passam de 256 KB. Encurte-as para salvar.",
 };

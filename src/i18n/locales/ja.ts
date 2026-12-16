@@ -1857,4 +1857,17 @@ export const ja: Messages = {
   "shortcuts.tool.incognito": "シークレットモードのオン/オフ",
   "shortcuts.app.palette": "コマンドパレット",
   "shortcuts.app.fab": "フローティングボタンの表示/非表示",
+  "settings.myFilters": "マイフィルター",
+  "settings.myFiltersNote":
+    "自分で書いたルールで、要素をブロックしたり隠したりします。ルールはこの端末に残ります。",
+  "settings.myFiltersOn": "オン。ルールが使われています。",
+  "settings.myFiltersSubtitle": "自分用のブロックと非表示のルールです。追加するまでオフです。",
+  "settings.myFiltersRefusedNote":
+    "1行に1つのルールを書きます。スクリプト、リダイレクト、ヘッダーの変更、高度なルールは受け付けません。",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} 行を採用、{refused} 行を除外、{rules} 件のルールを作成しました。",
+  "settings.myFiltersCheck": "確認",
+  "settings.myFiltersSave": "保存",
+  "settings.myFiltersTooLong": "ルールが256 KBを超えています。保存するには短くしてください。",
 };

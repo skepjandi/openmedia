@@ -1886,4 +1886,17 @@ export const nl: Messages = {
   "shortcuts.tool.incognito": "Incognito aan- of uitzetten",
   "shortcuts.app.palette": "Opdrachtenpalet",
   "shortcuts.app.fab": "Zwevende knop tonen of verbergen",
+  "settings.myFilters": "Mijn filters",
+  "settings.myFiltersNote":
+    "Blokkeer of verberg dingen met regels die je zelf schrijft. Ze blijven op dit apparaat.",
+  "settings.myFiltersOn": "Aan. Je regels worden gebruikt.",
+  "settings.myFiltersSubtitle": "Je eigen blokkeer- en verbergregels. Uit totdat je er toevoegt.",
+  "settings.myFiltersRefusedNote":
+    "Eén regel per regel. Scripts, omleidingen, headerwijzigingen en geavanceerde regels worden geweigerd.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} regels behouden, {refused} geweigerd, {rules} regels gemaakt.",
+  "settings.myFiltersCheck": "Controleren",
+  "settings.myFiltersSave": "Opslaan",
+  "settings.myFiltersTooLong": "Deze regels zijn groter dan 256 KB. Maak ze korter om op te slaan.",
 };

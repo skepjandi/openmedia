@@ -1859,4 +1859,16 @@ export const ur: Messages = {
   "shortcuts.tool.incognito": "انکوگنیٹو آن یا آف کریں",
   "shortcuts.app.palette": "کمانڈ پیلیٹ",
   "shortcuts.app.fab": "فلوٹنگ بٹن دکھائیں یا چھپائیں",
+  "settings.myFilters": "میرے فلٹر",
+  "settings.myFiltersNote":
+    "اپنے لکھے ہوئے اصولوں سے چیزیں بلاک یا چھپائیں۔ یہ اسی آلے پر رہتے ہیں۔",
+  "settings.myFiltersOn": "آن۔ آپ کے اصول استعمال ہو رہے ہیں۔",
+  "settings.myFiltersSubtitle": "آپ کے اپنے بلاک اور چھپانے کے اصول۔ جب تک آپ شامل نہ کریں، بند۔",
+  "settings.myFiltersRefusedNote":
+    "ہر سطر میں ایک اصول۔ اسکرپٹ، ری ڈائریکٹ، ہیڈر کی تبدیلیاں اور جدید اصول قبول نہیں کیے جاتے۔",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport": "{accepted} سطریں رکھی گئیں، {refused} مسترد، {rules} اصول بنے۔",
+  "settings.myFiltersCheck": "جانچیں",
+  "settings.myFiltersSave": "محفوظ کریں",
+  "settings.myFiltersTooLong": "یہ اصول 256 KB سے زیادہ ہیں۔ محفوظ کرنے کے لیے مختصر کریں۔",
 };

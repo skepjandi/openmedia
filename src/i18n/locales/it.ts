@@ -1887,4 +1887,18 @@ export const it: Messages = {
   "shortcuts.tool.incognito": "Attiva o disattiva la navigazione in incognito",
   "shortcuts.app.palette": "Tavolozza dei comandi",
   "shortcuts.app.fab": "Mostra o nascondi il pulsante mobile",
+  "settings.myFilters": "I miei filtri",
+  "settings.myFiltersNote":
+    "Blocca o nascondi elementi con regole scritte da te. Restano su questo dispositivo.",
+  "settings.myFiltersOn": "Attivo. Le tue regole sono in uso.",
+  "settings.myFiltersSubtitle":
+    "Le tue regole di blocco e nascondimento. Disattivato finché non ne aggiungi.",
+  "settings.myFiltersRefusedNote":
+    "Una regola per riga. Script, reindirizzamenti, modifiche alle intestazioni e regole avanzate vengono rifiutati.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} righe mantenute, {refused} rifiutate, {rules} regole create.",
+  "settings.myFiltersCheck": "Controlla",
+  "settings.myFiltersSave": "Salva",
+  "settings.myFiltersTooLong": "Queste regole superano i 256 KB. Accorciale per salvare.",
 };

@@ -1872,4 +1872,18 @@ export const pl: Messages = {
   "shortcuts.tool.incognito": "Włącz lub wyłącz tryb incognito",
   "shortcuts.app.palette": "Paleta poleceń",
   "shortcuts.app.fab": "Pokaż lub ukryj pływający przycisk",
+  "settings.myFilters": "Moje filtry",
+  "settings.myFiltersNote":
+    "Blokuj lub ukrywaj elementy regułami, które sam piszesz. Zostają na tym urządzeniu.",
+  "settings.myFiltersOn": "Włączone. Twoje reguły są używane.",
+  "settings.myFiltersSubtitle":
+    "Twoje własne reguły blokowania i ukrywania. Wyłączone, dopóki jakichś nie dodasz.",
+  "settings.myFiltersRefusedNote":
+    "Jedna reguła w wierszu. Skrypty, przekierowania, zmiany nagłówków i reguły zaawansowane są odrzucane.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "Zachowano wierszy: {accepted}, odrzucono: {refused}, utworzono reguł: {rules}.",
+  "settings.myFiltersCheck": "Sprawdź",
+  "settings.myFiltersSave": "Zapisz",
+  "settings.myFiltersTooLong": "Reguły przekraczają 256 KB. Skróć je, aby zapisać.",
 };

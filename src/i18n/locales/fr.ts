@@ -1908,4 +1908,18 @@ export const fr: Messages = {
   "shortcuts.tool.incognito": "Activer ou désactiver la navigation privée",
   "shortcuts.app.palette": "Palette de commandes",
   "shortcuts.app.fab": "Afficher ou masquer le bouton flottant",
+  "settings.myFilters": "Mes filtres",
+  "settings.myFiltersNote":
+    "Bloquez ou masquez des éléments avec des règles que vous écrivez. Elles restent sur cet appareil.",
+  "settings.myFiltersOn": "Activé. Vos règles sont utilisées.",
+  "settings.myFiltersSubtitle":
+    "Vos propres règles de blocage et de masquage. Désactivé tant que vous n'en ajoutez pas.",
+  "settings.myFiltersRefusedNote":
+    "Une règle par ligne. Les scripts, redirections, modifications d'en-têtes et règles avancées sont refusés.",
+  "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
+  "settings.myFiltersReport":
+    "{accepted} lignes conservées, {refused} refusées, {rules} règles créées.",
+  "settings.myFiltersCheck": "Vérifier",
+  "settings.myFiltersSave": "Enregistrer",
+  "settings.myFiltersTooLong": "Ces règles dépassent 256 Ko. Raccourcissez-les pour enregistrer.",
 };
