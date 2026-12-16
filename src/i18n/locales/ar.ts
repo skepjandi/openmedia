@@ -1823,4 +1823,6 @@ export const ar: Messages = {
   "settings.myFiltersCheck": "تحقق",
   "settings.myFiltersSave": "حفظ",
   "settings.myFiltersTooLong": "تتجاوز هذه القواعد 256 كيلوبايت. اختصرها لتتمكن من الحفظ.",
+  "settings.myFiltersImport": "استيراد ملف",
+  "settings.myFiltersImportFailed": "تعذّرت قراءة الملف، أو أنه يتجاوز 256 كيلوبايت.",
 };

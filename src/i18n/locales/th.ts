@@ -1751,4 +1751,6 @@ export const th: Messages = {
   "settings.myFiltersCheck": "ตรวจสอบ",
   "settings.myFiltersSave": "บันทึก",
   "settings.myFiltersTooLong": "กฎเหล่านี้เกิน 256 KB ย่อให้สั้นลงเพื่อบันทึก",
+  "settings.myFiltersImport": "นำเข้าไฟล์",
+  "settings.myFiltersImportFailed": "อ่านไฟล์ไม่ได้ หรือไฟล์ใหญ่เกิน 256 KB",
 };

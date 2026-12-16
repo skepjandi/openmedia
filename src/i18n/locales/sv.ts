@@ -1886,4 +1886,6 @@ export const sv: Messages = {
   "settings.myFiltersCheck": "Kontrollera",
   "settings.myFiltersSave": "Spara",
   "settings.myFiltersTooLong": "Reglerna är över 256 KB. Korta ned dem för att spara.",
+  "settings.myFiltersImport": "Importera en fil",
+  "settings.myFiltersImportFailed": "Filen kunde inte läsas eller är över 256 KB.",
 };

@@ -1834,4 +1834,6 @@ export const bn: Messages = {
   "settings.myFiltersCheck": "যাচাই করুন",
   "settings.myFiltersSave": "সংরক্ষণ করুন",
   "settings.myFiltersTooLong": "এই নিয়মগুলো ২৫৬ কিলোবাইটের বেশি। সংরক্ষণ করতে ছোট করুন।",
+  "settings.myFiltersImport": "ফাইল আমদানি করুন",
+  "settings.myFiltersImportFailed": "ফাইলটি পড়া যায়নি, অথবা এটি 256 KB-এর বেশি।",
 };

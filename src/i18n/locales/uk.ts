@@ -1892,4 +1892,6 @@ export const uk: Messages = {
   "settings.myFiltersCheck": "Перевірити",
   "settings.myFiltersSave": "Зберегти",
   "settings.myFiltersTooLong": "Правила більші за 256 КБ. Скоротіть їх, щоб зберегти.",
+  "settings.myFiltersImport": "Імпортувати файл",
+  "settings.myFiltersImportFailed": "Не вдалося прочитати файл, або він більший за 256 КБ.",
 };

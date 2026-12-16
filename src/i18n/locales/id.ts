@@ -1887,4 +1887,6 @@ export const id: Messages = {
   "settings.myFiltersCheck": "Periksa",
   "settings.myFiltersSave": "Simpan",
   "settings.myFiltersTooLong": "Aturan ini melebihi 256 KB. Persingkat untuk menyimpan.",
+  "settings.myFiltersImport": "Impor file",
+  "settings.myFiltersImportFailed": "File tidak dapat dibaca atau melebihi 256 KB.",
 };

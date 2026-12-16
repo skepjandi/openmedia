@@ -1809,4 +1809,6 @@ export const si: Messages = {
   "settings.myFiltersCheck": "පරීක්ෂා කරන්න",
   "settings.myFiltersSave": "සුරකින්න",
   "settings.myFiltersTooLong": "මෙම නීති 256 KB ට වඩා වැඩියි. සුරැකීමට කෙටි කරන්න.",
+  "settings.myFiltersImport": "ගොනුවක් ආයාත කරන්න",
+  "settings.myFiltersImportFailed": "ගොනුව කියවිය නොහැක, නැතහොත් එය 256 KB ඉක්මවයි.",
 };

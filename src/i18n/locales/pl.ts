@@ -1886,4 +1886,6 @@ export const pl: Messages = {
   "settings.myFiltersCheck": "Sprawdź",
   "settings.myFiltersSave": "Zapisz",
   "settings.myFiltersTooLong": "Reguły przekraczają 256 KB. Skróć je, aby zapisać.",
+  "settings.myFiltersImport": "Importuj plik",
+  "settings.myFiltersImportFailed": "Nie można odczytać pliku albo przekracza on 256 KB.",
 };

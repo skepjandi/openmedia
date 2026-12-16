@@ -1858,4 +1858,6 @@ export const en = {
   "settings.myFiltersCheck": "Check",
   "settings.myFiltersSave": "Save",
   "settings.myFiltersTooLong": "These rules are over 256 KB. Shorten them to save.",
+  "settings.myFiltersImport": "Import a file",
+  "settings.myFiltersImportFailed": "That file could not be read, or it is over 256 KB.",
 } as const;

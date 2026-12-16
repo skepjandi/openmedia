@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 With the usage lock on, lowering or dropping a warning or limit was already refused, but turning off a site's grayscale step was not, so it could be removed without the cooling-off wait. Both the Rust check (`policy_relaxed`) and the editor's (`policyRelaxes`) now treat it as loosening; switching it on stays allowed.
 
+### feat(ad-block): My filters can import a file, and Android honours `#@#`
+
+**Area:** `feat(ad-block)`
+
+My filters gains an *Import a file* button: a local `.txt` or `.list` file (up to 256 KB) is read in place and added to the text, then goes through the same Check and Save; nothing is fetched. On Android, where hiding comes from a page script, `example.com#@#.ad` now lifts a hide the way it does on iOS and macOS. Limits, stated plainly: Windows and Linux do not block requests and take nothing from My filters; on Android a hide edit applies from the next page opened, and `##` hiding needs document-start script support; the wiki's verified results list what was and was not run on a device.
+
 ### feat(ad-block): My filters, the reader's own block and hide rules
 
 **Area:** `feat(ad-block)`

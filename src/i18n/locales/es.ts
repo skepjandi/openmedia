@@ -1904,4 +1904,6 @@ export const es: Messages = {
   "settings.myFiltersCheck": "Comprobar",
   "settings.myFiltersSave": "Guardar",
   "settings.myFiltersTooLong": "Estas reglas superan los 256 KB. Acórtalas para guardar.",
+  "settings.myFiltersImport": "Importar un archivo",
+  "settings.myFiltersImportFailed": "No se pudo leer el archivo o supera los 256 KB.",
 };

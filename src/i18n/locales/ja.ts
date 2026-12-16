@@ -1870,4 +1870,6 @@ export const ja: Messages = {
   "settings.myFiltersCheck": "確認",
   "settings.myFiltersSave": "保存",
   "settings.myFiltersTooLong": "ルールが256 KBを超えています。保存するには短くしてください。",
+  "settings.myFiltersImport": "ファイルを読み込む",
+  "settings.myFiltersImportFailed": "ファイルを読み取れないか、256 KBを超えています。",
 };

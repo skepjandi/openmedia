@@ -1924,4 +1924,6 @@ export const el: Messages = {
   "settings.myFiltersSave": "Αποθήκευση",
   "settings.myFiltersTooLong":
     "Οι κανόνες υπερβαίνουν τα 256 KB. Συντομεύστε τους για να αποθηκευτούν.",
+  "settings.myFiltersImport": "Εισαγωγή αρχείου",
+  "settings.myFiltersImportFailed": "Το αρχείο δεν μπόρεσε να διαβαστεί ή ξεπερνά τα 256 KB.",
 };

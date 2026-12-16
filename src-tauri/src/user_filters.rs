@@ -109,10 +109,18 @@ struct HideRule {
     /// Hosts the rule is switched off on.
     x: Vec<String>,
     s: String,
+    /// An exception (`#@#`): the selector is not hidden on the pages it covers.
+    e: bool,
 }
 
 fn hide_rule(line: &str) -> Option<HideRule> {
-    let (hosts, selector) = line.split_once("##")?;
+    let (hosts, selector, exception) = match line.split_once("#@#") {
+        Some((hosts, selector)) if !hosts.contains('#') => (hosts, selector, true),
+        _ => {
+            let (hosts, selector) = line.split_once("##")?;
+            (hosts, selector, false)
+        }
+    };
     let selector = selector.trim();
     if selector.is_empty() || selector.starts_with('@') {
         return None;
@@ -121,6 +129,7 @@ fn hide_rule(line: &str) -> Option<HideRule> {
         d: Vec::new(),
         x: Vec::new(),
         s: selector.to_owned(),
+        e: exception,
     };
     for host in hosts.split(',').map(|host| host.trim().to_lowercase()) {
         if host.is_empty() {
@@ -141,22 +150,25 @@ fn hide_rule(line: &str) -> Option<HideRule> {
     Some(rule)
 }
 
-/// A script that hides the reader's `##` selectors in each frame it runs in. The lists' own hiding rules
-/// do not reach Android, whose blocker reads only the network rules, so this is how `##` lines
-/// work there. Each selector goes in as a rule of its own, so one that does not parse, or one
-/// trying to close its rule early, is dropped alone and nothing else enters the stylesheet.
+/// A script that hides the reader's `##` selectors in each frame it runs in, minus the ones a `#@#`
+/// line excepts on that page. The lists' own hiding rules do not reach Android, whose blocker reads
+/// only the network rules, so this is how `##` lines work there. Each selector goes in as a rule of
+/// its own, so one that does not parse, or one trying to close its rule early, is dropped alone and
+/// nothing else enters the stylesheet.
 pub fn hide_script(text: &str) -> Option<String> {
     let rules: Vec<HideRule> = sanitize(text).text.lines().filter_map(hide_rule).collect();
-    if rules.is_empty() {
+    if rules.iter().all(|rule| rule.e) {
         return None;
     }
     let json = serde_json::to_string(&rules).ok()?;
     Some(format!(
         "(function(){{var r={json};var h=location.hostname.toLowerCase();\
 function m(d){{return h===d||h.endsWith('.'+d)}}\
+function on(x){{return!((x.d.length&&!x.d.some(m))||x.x.some(m))}}\
+var off={{}},i,x;for(i=0;i<r.length;i++){{x=r[i];if(x.e&&on(x))off[x.s]=1}}\
 var s=document.createElement('style');(document.head||document.documentElement).appendChild(s);\
-for(var i=0;i<r.length;i++){{var x=r[i];\
-if((x.d.length&&!x.d.some(m))||x.x.some(m))continue;\
+for(i=0;i<r.length;i++){{x=r[i];\
+if(x.e||!on(x)||off[x.s])continue;\
 try{{s.sheet.insertRule(x.s+'{{display:none!important}}')}}catch(_){{}}}}}})();"
     ))
 }
@@ -279,5 +291,64 @@ mod tests {
         if let Ok(status) = checked {
             assert!(status.success());
         }
+    }
+
+    /// Runs the script the way a page would see it and returns the selectors it inserted, or
+    /// `None` when `node` is not installed.
+    fn inserted_on(host: &str, script: &str) -> Option<Vec<String>> {
+        let harness = format!(
+            "globalThis.location={{hostname:{host:?}}};const out=[];\
+globalThis.document={{createElement:()=>({{sheet:{{insertRule:(r)=>out.push(r.replace('{{display:none!important}}',''))}}}}),\
+documentElement:{{appendChild(){{}}}}}};{script}\nconsole.log(JSON.stringify(out));"
+        );
+        let output = std::process::Command::new("node")
+            .args(["-e", &harness])
+            .output()
+            .ok()?;
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        serde_json::from_slice(&output.stdout).ok()
+    }
+
+    #[test]
+    fn hide_script_scopes_by_host_and_honours_exceptions() {
+        let script = hide_script(
+            "##.ad\n##.promo\nexample.org#@#.ad\nshop.test##.only-shop\n~news.test##.not-news\nnews.test#@#.missing",
+        )
+        .expect("rules");
+        let Some(on_example) = inserted_on("example.org", &script) else {
+            return;
+        };
+        assert_eq!(
+            on_example,
+            [".promo", ".not-news"],
+            "the exception lifts .ad here"
+        );
+        assert_eq!(
+            inserted_on("www.example.org", &script).expect("node"),
+            [".promo", ".not-news"],
+            "a subdomain is covered like its parent"
+        );
+        assert_eq!(
+            inserted_on("other.net", &script).expect("node"),
+            [".ad", ".promo", ".not-news"]
+        );
+        assert_eq!(
+            inserted_on("shop.test", &script).expect("node"),
+            [".ad", ".promo", ".only-shop", ".not-news"]
+        );
+        assert_eq!(
+            inserted_on("news.test", &script).expect("node"),
+            [".ad", ".promo"],
+            "~news.test leaves news.test out, and an exception for a selector nothing hides is harmless"
+        );
+    }
+
+    #[test]
+    fn hide_script_is_absent_when_only_exceptions_are_given() {
+        assert!(hide_script("example.org#@#.ad").is_none());
     }
 }

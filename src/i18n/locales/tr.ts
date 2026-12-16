@@ -1887,4 +1887,6 @@ export const tr: Messages = {
   "settings.myFiltersCheck": "Denetle",
   "settings.myFiltersSave": "Kaydet",
   "settings.myFiltersTooLong": "Bu kurallar 256 KB'ı aşıyor. Kaydetmek için kısaltın.",
+  "settings.myFiltersImport": "Dosya içe aktar",
+  "settings.myFiltersImportFailed": "Dosya okunamadı ya da 256 KB'ı aşıyor.",
 };

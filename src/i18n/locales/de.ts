@@ -1915,4 +1915,7 @@ export const de: Messages = {
   "settings.myFiltersCheck": "Prüfen",
   "settings.myFiltersSave": "Speichern",
   "settings.myFiltersTooLong": "Diese Regeln sind größer als 256 KB. Kürze sie, um zu speichern.",
+  "settings.myFiltersImport": "Datei importieren",
+  "settings.myFiltersImportFailed":
+    "Die Datei konnte nicht gelesen werden oder ist größer als 256 KB.",
 };
