@@ -324,6 +324,9 @@ export const fr: Messages = {
   "usage.pauseAfterHint": "Le verrouille jusqu’à minuit. Les autres sites restent ouverts.",
   "usage.remindAt": "Me rappeler à",
   "usage.remindAtHint": "Un avertissement tant qu’il reste du temps pour terminer.",
+  "usage.greyAtReminder": "Passer le site en gris dès le rappel",
+  "usage.greyAtReminderHint":
+    "La page s'affiche en niveaux de gris le reste de la journée. Rien n'est fermé, et le choix de gris que vous avez fait pour ce site l'emporte.",
   "usage.sliderLimit": "Limite quotidienne pour {host}",
   "usage.sliderReminder": "Rappel pour {host}",
   "usage.partsTitle": "Parts de ce site",

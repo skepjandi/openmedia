@@ -21,6 +21,8 @@ export const DEFAULT_LIMIT_MINUTES = 60;
 export interface Thresholds {
   warn: number | null;
   limit: number | null;
+  /** Turn the site grey from the reminder on; only meaningful while `warn` is set. */
+  grayscale?: boolean;
 }
 
 export function toMinutes(seconds: number): number {
@@ -31,6 +33,7 @@ export function thresholdsOf(policy: UsagePolicy | undefined): Thresholds {
   return {
     warn: policy?.warnSeconds == null ? null : toMinutes(policy.warnSeconds),
     limit: policy?.limitSeconds == null ? null : toMinutes(policy.limitSeconds),
+    ...(policy?.grayscaleOnWarn ? { grayscale: true } : {}),
   };
 }
 
@@ -38,6 +41,7 @@ export function policyOf(thresholds: Thresholds): UsagePolicy {
   return {
     warnSeconds: thresholds.warn === null ? null : thresholds.warn * 60,
     limitSeconds: thresholds.limit === null ? null : thresholds.limit * 60,
+    ...(thresholds.warn !== null && thresholds.grayscale ? { grayscaleOnWarn: true } : {}),
   };
 }
 

@@ -78,7 +78,11 @@ export function LimitEditor({ host, section, policy, spentSeconds }: LimitEditor
   const part = section === null ? null : sectionLabel(section, t);
 
   const save = async (next: Thresholds) => {
-    if (next.warn === committed.warn && next.limit === committed.limit) {
+    if (
+      next.warn === committed.warn &&
+      next.limit === committed.limit &&
+      (next.grayscale ?? false) === (committed.grayscale ?? false)
+    ) {
       setDraft(null);
       return;
     }
@@ -187,6 +191,14 @@ export function LimitEditor({ host, section, policy, spentSeconds }: LimitEditor
                   onCommit={(minutes) => void save(moved("warn", minutes))}
                 />
               </div>
+            )}
+            {shown.warn !== null && part === null && (
+              <Switch
+                label={t("usage.greyAtReminder")}
+                description={t("usage.greyAtReminderHint")}
+                checked={shown.grayscale === true}
+                onChange={(on) => void save({ ...shown, grayscale: on })}
+              />
             )}
           </div>
         </div>

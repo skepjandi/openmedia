@@ -319,6 +319,9 @@ export const ru: Messages = {
   "usage.pauseAfterHint": "Блокирует его до полуночи. Остальные сайты остаются открытыми.",
   "usage.remindAt": "Напомнить в",
   "usage.remindAtHint": "Предупреждение, пока ещё есть время закончить.",
+  "usage.greyAtReminder": "Делать сайт серым после напоминания",
+  "usage.greyAtReminderHint":
+    "Страница показывается в оттенках серого до конца дня. Ничего не закрывается, а ваш выбор серого для этого сайта главнее.",
   "usage.sliderLimit": "Дневной лимит для {host}",
   "usage.sliderReminder": "Напоминание для {host}",
   "usage.partsTitle": "Разделы этого сайта",

@@ -312,6 +312,9 @@ export const ro: Messages = {
   "usage.pauseAfterHint": "Îl blochează până la miezul nopții. Celelalte site-uri rămân deschise.",
   "usage.remindAt": "Reamintește-mi la",
   "usage.remindAtHint": "Un avertisment cât mai ai timp să închei.",
+  "usage.greyAtReminder": "Fă site-ul gri de la memento încolo",
+  "usage.greyAtReminderHint":
+    "Pagina este afișată în tonuri de gri până la sfârșitul zilei. Nu se închide nimic, iar alegerea ta de gri pentru acest site are prioritate.",
   "usage.sliderLimit": "Limita zilnică pentru {host}",
   "usage.sliderReminder": "Memento pentru {host}",
   "usage.partsTitle": "Părțile acestui site",

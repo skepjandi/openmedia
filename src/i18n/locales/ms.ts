@@ -306,6 +306,9 @@ export const ms: Messages = {
   "usage.pauseAfterHint": "Mengunci laman sehingga tengah malam. Laman lain kekal terbuka.",
   "usage.remindAt": "Ingatkan saya pada",
   "usage.remindAtHint": "Pemberitahuan awal ketika masih ada masa untuk menyudahkan.",
+  "usage.greyAtReminder": "Jadikan laman kelabu selepas peringatan",
+  "usage.greyAtReminderHint":
+    "Halaman dipaparkan dalam skala kelabu untuk baki hari itu. Tiada apa yang ditutup, dan pilihan skala kelabu anda untuk laman ini diutamakan.",
   "usage.sliderLimit": "Had harian untuk {host}",
   "usage.sliderReminder": "Peringatan untuk {host}",
   "usage.partsTitle": "Bahagian laman ini",

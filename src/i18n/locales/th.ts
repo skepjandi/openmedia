@@ -298,6 +298,9 @@ export const th: Messages = {
   "usage.pauseAfterHint": "ล็อกจนถึงเที่ยงคืน เว็บไซต์อื่นยังเปิดได้",
   "usage.remindAt": "เตือนฉันเมื่อ",
   "usage.remindAtHint": "แจ้งล่วงหน้าขณะที่ยังมีเวลาสรุปให้เสร็จ",
+  "usage.greyAtReminder": "ทำให้เว็บเป็นสีเทาตั้งแต่การแจ้งเตือน",
+  "usage.greyAtReminderHint":
+    "หน้านี้จะแสดงเป็นโทนสีเทาไปตลอดทั้งวัน ไม่มีอะไรถูกปิด และตัวเลือกโทนสีเทาที่คุณตั้งไว้สำหรับเว็บนี้มีผลก่อน",
   "usage.sliderLimit": "ขีดจำกัดรายวันสำหรับ {host}",
   "usage.sliderReminder": "การเตือนสำหรับ {host}",
   "usage.partsTitle": "ส่วนต่าง ๆ ของเว็บไซต์นี้",

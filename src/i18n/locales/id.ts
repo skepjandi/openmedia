@@ -304,6 +304,9 @@ export const id: Messages = {
   "usage.pauseAfterHint": "Mengunci situs sampai tengah malam. Situs lain tetap terbuka.",
   "usage.remindAt": "Ingatkan saya pada",
   "usage.remindAtHint": "Pemberitahuan saat masih ada waktu untuk menyelesaikan.",
+  "usage.greyAtReminder": "Ubah situs jadi abu-abu sejak pengingat",
+  "usage.greyAtReminderHint":
+    "Halaman ditampilkan dalam skala abu-abu sampai akhir hari. Tidak ada yang ditutup, dan pilihan abu-abu yang Anda atur untuk situs ini diutamakan.",
   "usage.sliderLimit": "Batas harian untuk {host}",
   "usage.sliderReminder": "Pengingat untuk {host}",
   "usage.partsTitle": "Bagian situs ini",

@@ -6,6 +6,7 @@
   if (window.top !== window) return;
 
   var KEY = '__openmediaGrayscale';
+  var USAGE = '__openmediaGrayscaleUsage';
   var STYLE_ID = 'openmedia-grayscale';
   var CSS = 'html{--openmedia-grayscale:grayscale(1)}:where(html){filter:var(--openmedia-grayscale)!important}';
 
@@ -14,6 +15,7 @@
   var schedule = cfg.schedule || {};
   var sites = cfg.sites || {};
   var undo = [];
+  var usage = false;
 
   function siteChoice(host) {
     var name = String(host || '').toLowerCase();
@@ -51,6 +53,7 @@
     var choice = siteChoice(location.hostname);
     if (choice === 'on') return true;
     if (choice === 'off') return false;
+    if (usage) return true;
     return !!cfg.enabled && scheduleActive();
   }
 
@@ -102,7 +105,16 @@
       });
       var style = document.getElementById(STYLE_ID);
       if (style) style.remove();
+      delete document[USAGE];
       delete document[KEY];
+    },
+  });
+  // The app says only whether this very page is grey because of its usage reminder.
+  Object.defineProperty(document, USAGE, {
+    configurable: true,
+    value: function (on) {
+      usage = on === true;
+      apply();
     },
   });
 

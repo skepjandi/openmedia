@@ -303,6 +303,9 @@ export const zhHant: Messages = {
   "usage.pauseAfterHint": "鎖定到午夜。其他網站保持開放。",
   "usage.remindAt": "提醒我，時間為",
   "usage.remindAtHint": "在還有時間收尾時提前提醒。",
+  "usage.greyAtReminder": "提醒之後將網站變為灰色",
+  "usage.greyAtReminderHint":
+    "當天剩餘時間內頁面以灰階顯示。不會關閉任何內容，你為該網站設定的灰階選項優先。",
   "usage.sliderLimit": "{host} 的每日限制",
   "usage.sliderReminder": "{host} 的提醒",
   "usage.partsTitle": "此網站的分頁",

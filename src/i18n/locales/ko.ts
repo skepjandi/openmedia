@@ -314,6 +314,9 @@ export const ko: Messages = {
   "usage.pauseAfterHint": "자정까지 잠깁니다. 다른 사이트는 계속 열 수 있습니다.",
   "usage.remindAt": "알림 시점",
   "usage.remindAtHint": "마무리할 시간이 남아 있을 때 미리 알려 드립니다.",
+  "usage.greyAtReminder": "알림 이후 사이트를 회색으로 표시",
+  "usage.greyAtReminderHint":
+    "남은 하루 동안 페이지를 회색조로 보여 줍니다. 아무것도 닫히지 않으며, 이 사이트에 직접 정한 회색조 설정이 우선합니다.",
   "usage.sliderLimit": "{host}의 일일 한도",
   "usage.sliderReminder": "{host}의 알림",
   "usage.partsTitle": "이 사이트의 섹션",

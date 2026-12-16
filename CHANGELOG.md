@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(display): a soft grayscale step in usage limits
+
+**Area:** `feat(display)`
+
+**Change:** A usage reminder can now turn the site grey for the rest of the day (off by default, per site, Pro like usage limits). It does not close the site or reload the page; the reader's own per-site grayscale choice wins over it. Checked with page-script, policy and Rust tests, and in the running app: Android emulator, iOS simulator and macOS (Tart VM), each with the step on (page goes from no filter to `grayscale(1)` when usage crosses the reminder, report counter continuing) and off (filter stays none). See the PR for what was run.
+
 ### fix(siteview): the page script reaches iframes on desktop
 
 **Area:** `fix(siteview)`

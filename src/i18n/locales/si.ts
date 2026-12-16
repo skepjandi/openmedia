@@ -306,6 +306,9 @@ export const si: Messages = {
   "usage.pauseAfterHint": "එය මධ්‍යම රාත්‍රිය දක්වා අගුළු දමයි. අනෙක් අඩවි විවෘතව පවතී.",
   "usage.remindAt": "මට මතක් කරන්න",
   "usage.remindAtHint": "අවසන් කිරීමට තවම කාලය ඇති විට ඉස්සරහට දැනුම්දීමක්.",
+  "usage.greyAtReminder": "මතක් කිරීමෙන් පසු අඩවිය අළු පාට කරන්න",
+  "usage.greyAtReminderHint":
+    "දවසේ ඉතිරි කාලය තුළ පිටුව අළු වර්ණවලින් පෙන්වයි. කිසිවක් වසන්නේ නැත, මේ අඩවිය සඳහා ඔබ තෝරාගත් අළු පාට තේරීම ප්‍රමුඛ වේ.",
   "usage.sliderLimit": "{host} සඳහා දෛනික සීමාව",
   "usage.sliderReminder": "{host} සඳහා මතක්කිරීම",
   "usage.partsTitle": "මෙම සටහනේ කොටස්",

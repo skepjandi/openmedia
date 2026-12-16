@@ -321,6 +321,9 @@ export const it: Messages = {
   "usage.pauseAfterHint": "Lo blocca fino a mezzanotte. Gli altri siti restano aperti.",
   "usage.remindAt": "Ricordamelo a",
   "usage.remindAtHint": "Un avviso quando c'è ancora tempo per concludere.",
+  "usage.greyAtReminder": "Rendi il sito grigio dal promemoria in poi",
+  "usage.greyAtReminderHint":
+    "La pagina è mostrata in scala di grigi per il resto della giornata. Non si chiude nulla e la scelta di grigi che hai fatto per questo sito ha la precedenza.",
   "usage.sliderLimit": "Limite giornaliero per {host}",
   "usage.sliderReminder": "Promemoria per {host}",
   "usage.partsTitle": "Parti di questo sito",

@@ -301,6 +301,9 @@ export const bn: Messages = {
   "usage.pauseAfterHint": "মধ্যরাত পর্যন্ত লক থাকবে। অন্য সাইট খোলা থাকবে।",
   "usage.remindAt": "রিমাইন্ড করুন",
   "usage.remindAtHint": "শেষ করার মতো সময় থাকতেই একটি আগাম সতর্কতা।",
+  "usage.greyAtReminder": "অনুস্মারকের পর সাইটটি ধূসর করুন",
+  "usage.greyAtReminderHint":
+    "দিনের বাকি সময় পৃষ্ঠাটি ধূসর রঙে দেখানো হবে। কিছুই বন্ধ হয় না, আর এই সাইটের জন্য আপনার বেছে নেওয়া ধূসর পছন্দ প্রাধান্য পায়।",
   "usage.sliderLimit": "{host} এর দৈনিক সীমা",
   "usage.sliderReminder": "{host} এর রিমাইন্ডার",
   "usage.partsTitle": "এই সাইটের অংশ",

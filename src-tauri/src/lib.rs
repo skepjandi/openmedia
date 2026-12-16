@@ -403,6 +403,7 @@ pub fn run() {
             commands::set_site_dark_mode,
             commands::set_grayscale,
             commands::set_site_grayscale,
+            commands::set_usage_grayscale,
             commands::set_autoplay,
             commands::set_site_autoplay,
             commands::set_gpc,

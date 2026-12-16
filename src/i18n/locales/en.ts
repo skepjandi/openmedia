@@ -341,6 +341,9 @@ export const en = {
   "usage.pauseAfterHint": "Locks it until midnight. Other sites stay open.",
   "usage.remindAt": "Remind me at",
   "usage.remindAtHint": "A heads-up while there is still time to wrap up.",
+  "usage.greyAtReminder": "Turn the site grey from the reminder on",
+  "usage.greyAtReminderHint":
+    "The page is drawn in greys for the rest of the day. Nothing is closed, and a grayscale choice you made for this site wins.",
   "usage.sliderLimit": "Daily limit for {host}",
   "usage.sliderReminder": "Reminder for {host}",
   "usage.partsTitle": "Parts of this site",
