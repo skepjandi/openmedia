@@ -34,6 +34,7 @@ import { Panel } from "./panels/Panel";
 import { BottomSheet } from "../settings/Picker";
 import { dangerButton, field, primaryButton, quietButton } from "../settings/ui";
 import { BackIcon, CheckIcon, ReloadIcon } from "../../shared/icons";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 export function DashboardLayer({ asPage = false }: { asPage?: boolean }) {
   const id = useApp((state) => state.activeDashboardId);
   const tab = useApp((state) => state.dashboardTabs.find((entry) => entry.id === id));
@@ -547,13 +548,20 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
             aria-label={t("collectors.dashboardTabs")}
             id="collector-page-tabs"
             role="tablist"
+            onKeyDown={(event) => moveRovingFocus(event, "tab")}
             className="collector-tabs -mx-4 flex h-11 snap-x snap-mandatory gap-6 overflow-x-auto whitespace-nowrap border-b border-hair px-4"
           >
-            {page.pages.map((entry) => (
+            {page.pages.map((entry, index) => (
               <button
                 key={entry.id}
+                id={`collector-page-tab-${entry.id}`}
                 role="tab"
                 aria-selected={page.page.id === entry.id}
+                aria-controls="collector-page-panel"
+                tabIndex={rovingStop(
+                  index,
+                  page.pages.findIndex((tab) => tab.id === page.page.id),
+                )}
                 onClick={() => setPageId(entry.id)}
                 className={`min-h-11 shrink-0 snap-start border-b-2 px-1 text-sm font-medium ${page.page.id === entry.id ? "border-accent text-accent" : "border-transparent text-paper/65 hover:text-paper"}`}
               >
@@ -561,7 +569,12 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
               </button>
             ))}
           </nav>
-          <div className="collector-panel-grid grid grid-cols-12 gap-3">
+          <div
+            role="tabpanel"
+            id="collector-page-panel"
+            aria-labelledby={`collector-page-tab-${page.page.id}`}
+            className="collector-panel-grid grid grid-cols-12 gap-3"
+          >
             {page.panels.map(({ id: panelId, span, hint, result }) => (
               <article
                 key={panelId}

@@ -1,8 +1,10 @@
-import { useApp } from "../../app/store";
+import { useRef } from "react";
+import { useApp, type TechState } from "../../app/store";
 import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
 import type { DetectedTech, TechCategory } from "../../shared/ipc";
 import { Spinner } from "../../shared/Spinner";
+import { useModalFocus } from "../../shared/useModalFocus";
 
 const CATEGORIES: { id: TechCategory; label: MessageKey }[] = [
   { id: "framework", label: "tech.cat.framework" },
@@ -25,14 +27,20 @@ export function groupTech(items: DetectedTech[]) {
 /** What the page in front is built with, as a card over the page. */
 export function TechPanel() {
   const tech = useApp((s) => s.tech);
+  return tech ? <TechCard tech={tech} /> : null;
+}
+
+function TechCard({ tech }: { tech: TechState }) {
   const endTechDetect = useApp((s) => s.endTechDetect);
   const t = useT();
-  if (!tech) return null;
+  const card = useRef<HTMLDivElement>(null);
+  useModalFocus(card, false);
 
   const groups = tech.status === "done" ? groupTech(tech.items) : [];
 
   return (
     <div
+      ref={card}
       data-hit=""
       role="dialog"
       aria-label={t("tech.title")}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useT } from "../i18n/useT";
 import { GLYPHS, Glyph, isGlyph } from "./glyphs";
+import { moveRovingFocus, rovingStop } from "./roving";
 
 interface GlyphPickerProps {
   label: string;
@@ -15,6 +16,7 @@ interface GlyphPickerProps {
 export function GlyphPicker({ label, value, onChange, none }: GlyphPickerProps) {
   const t = useT();
   const current = isGlyph(value) ? value : undefined;
+  const selected = current === undefined ? 0 : GLYPHS.indexOf(current) + 1;
   const choice = (selected: boolean) =>
     `grid size-11 place-items-center rounded-xl border ${
       selected
@@ -23,11 +25,17 @@ export function GlyphPicker({ label, value, onChange, none }: GlyphPickerProps) 
     }`;
 
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={(event) => moveRovingFocus(event, "radio")}
+      className="flex flex-wrap gap-2"
+    >
       <button
         type="button"
         role="radio"
         aria-checked={current === undefined}
+        tabIndex={rovingStop(0, selected)}
         aria-label={none.label}
         title={none.label}
         onClick={() => onChange(undefined)}
@@ -35,12 +43,13 @@ export function GlyphPicker({ label, value, onChange, none }: GlyphPickerProps) 
       >
         {none.content}
       </button>
-      {GLYPHS.map((name) => (
+      {GLYPHS.map((name, index) => (
         <button
           key={name}
           type="button"
           role="radio"
           aria-checked={current === name}
+          tabIndex={rovingStop(index + 1, selected)}
           aria-label={t(`glyph.${name}`)}
           title={t(`glyph.${name}`)}
           onClick={() => onChange(name)}

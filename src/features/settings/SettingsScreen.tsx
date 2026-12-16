@@ -44,6 +44,7 @@ import { FloatingButtonSection } from "./FloatingButtonSection";
 import { SettingsIndex, SettingsNav, categoryLabel, type SettingsCategory } from "./SettingsNav";
 import { Group, GroupLabel, Section, field, primaryButton, quietButton } from "./ui";
 import { BackupSection } from "./BackupSection";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 export function SettingsScreen() {
   const open = useApp(selectSettingsOpen);
@@ -398,9 +399,10 @@ function AppearanceSection() {
       <div
         role="radiogroup"
         aria-label={t("settings.themeLabel")}
+        onKeyDown={(event) => moveRovingFocus(event, "radio")}
         className="grid grid-cols-3 gap-3"
       >
-        {THEMES.map((option) => {
+        {THEMES.map((option, index) => {
           const chosen = theme === option.value;
           return (
             <button
@@ -408,6 +410,10 @@ function AppearanceSection() {
               type="button"
               role="radio"
               aria-checked={chosen}
+              tabIndex={rovingStop(
+                index,
+                THEMES.findIndex((item) => item.value === theme),
+              )}
               onClick={() => void setTheme(option.value)}
               className={`flex flex-col gap-2 rounded-2xl border p-2 text-sm font-medium transition-colors desktop:rounded-xl ${
                 chosen

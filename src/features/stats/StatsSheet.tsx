@@ -6,6 +6,7 @@ import { Screen } from "../../shared/Screen";
 import { ActivityTab } from "./ActivityTab";
 import { LimitsTab } from "./LimitsTab";
 import { useUsageView, type UsageTab } from "./view";
+import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 const TABS: { id: UsageTab; label: MessageKey }[] = [
   { id: "activity", label: "stats.tabActivity" },
@@ -37,14 +38,21 @@ export function StatsSheet() {
       <div
         role="tablist"
         aria-label={t("stats.title")}
+        onKeyDown={(event) => moveRovingFocus(event, "tab")}
         className="mb-6 flex gap-7 border-b border-hair"
       >
-        {TABS.map(({ id, label }) => (
+        {TABS.map(({ id, label }, index) => (
           <button
             key={id}
+            id={`stats-tab-${id}`}
             type="button"
             role="tab"
             aria-selected={tab === id}
+            aria-controls="stats-tabpanel"
+            tabIndex={rovingStop(
+              index,
+              TABS.findIndex((item) => item.id === tab),
+            )}
             onClick={() => setTab(id)}
             className={`-mb-px border-b-2 px-1 pb-3 text-base font-semibold ${
               tab === id ? "border-accent text-paper" : "border-transparent text-paper/50"
@@ -54,7 +62,9 @@ export function StatsSheet() {
           </button>
         ))}
       </div>
-      {tab === "activity" ? <ActivityTab days={days} onDays={setDays} /> : <LimitsTab />}
+      <div role="tabpanel" id="stats-tabpanel" aria-labelledby={`stats-tab-${tab}`}>
+        {tab === "activity" ? <ActivityTab days={days} onDays={setDays} /> : <LimitsTab />}
+      </div>
     </Screen>
   );
 }

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { MAX_FAVORITE_NAME_CHARS } from "../../shared/favorites";
 import { useBackHandler } from "../back/useBackHandler";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { useFolderDialog } from "./folderDialog";
 import { field } from "../settings/ui";
 
@@ -21,9 +22,9 @@ function DialogBody() {
   const saveWindowsToFolder = useApp((s) => s.saveWindowsToFolder);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   useBackHandler(true, close);
-  useEffect(() => input.current?.focus(), []);
+  useModalFocus(overlay);
 
   const blocked = incognito
     ? t("tile.saveIncognito")
@@ -41,9 +42,15 @@ function DialogBody() {
   };
 
   return (
-    <div data-hit="" onPointerDown={close} className="fixed inset-0 z-[90] bg-black/40">
+    <div
+      ref={overlay}
+      data-hit=""
+      onPointerDown={close}
+      className="fixed inset-0 z-[90] bg-black/40"
+    >
       <form
         role="dialog"
+        aria-modal="true"
         aria-label={t("tile.saveTitle")}
         onSubmit={(event) => void submit(event)}
         onPointerDown={(event) => event.stopPropagation()}
@@ -55,7 +62,6 @@ function DialogBody() {
         ) : (
           <>
             <input
-              ref={input}
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={MAX_FAVORITE_NAME_CHARS}

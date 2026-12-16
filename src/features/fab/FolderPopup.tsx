@@ -5,6 +5,7 @@ import { FolderIcon } from "../../shared/icons";
 import { PlayingBadge } from "../../shared/PlayingBadge";
 import type { Favorite } from "../../shared/ipc";
 import { useBackHandler } from "../back/useBackHandler";
+import { useModalFocus } from "../../shared/useModalFocus";
 import { CARRY_HOLD_MS, carryHold, strayedFromPress, type CarryHold } from "./gesture";
 
 /** How far a held favorite moves before it is a drag out of the popup. */
@@ -48,14 +49,17 @@ export function FolderPopup({
   onOpenAll?: () => void;
 }) {
   const t = useT();
+  const overlay = useRef<HTMLDivElement>(null);
   useBackHandler(true, onClose);
+  useModalFocus(overlay);
 
   return (
-    <>
+    <div ref={overlay} className="contents">
       <div data-hit="" onPointerDown={onClose} className="fixed inset-0 z-[60] bg-black/45" />
       <div
         data-hit=""
         role="dialog"
+        aria-modal="true"
         aria-label={t("favorites.folderOpen", { name })}
         className="glass assistant-dock fixed top-1/2 left-1/2 z-[61] max-h-[70vh] w-[min(88vw,22rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl p-4 text-paper"
       >
@@ -83,7 +87,7 @@ export function FolderPopup({
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
