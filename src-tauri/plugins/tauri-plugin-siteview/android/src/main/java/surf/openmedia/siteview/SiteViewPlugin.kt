@@ -309,17 +309,6 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private var pendingWebPermissionResult: ((Boolean) -> Unit)? = null
     private var webPermissionLauncher: ActivityResultLauncher<Array<String>>? = null
 
-    init {
-        (activity as? ComponentActivity)?.let { owner ->
-            webPermissionLauncher = owner.registerForActivityResult(
-                ActivityResultContracts.RequestMultiplePermissions(),
-            ) { results ->
-                val granted = results.isNotEmpty() && results.values.all { it }
-                pendingWebPermissionResult?.invoke(granted)
-                pendingWebPermissionResult = null
-            }
-        }
-    }
     private val backgroundViews: MutableMap<String, WebView> = java.util.Collections.synchronizedMap(HashMap())
 
     /** The sites (registrable domains) whose media keeps playing while hidden or in the background. */
@@ -2335,11 +2324,19 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             complete(session.id == activeId && !session.blocked)
             return
         }
-        val launcher = webPermissionLauncher
-        if (launcher == null || pendingWebPermissionResult != null) {
+        val owner = activity as? ComponentActivity
+        if (owner == null || pendingWebPermissionResult != null) {
             complete(false)
             return
         }
+        val launcher = webPermissionLauncher ?: owner.activityResultRegistry.register(
+            WEB_PERMISSION_KEY,
+            ActivityResultContracts.RequestMultiplePermissions(),
+        ) { results ->
+            val granted = results.isNotEmpty() && results.values.all { it }
+            pendingWebPermissionResult?.invoke(granted)
+            pendingWebPermissionResult = null
+        }.also { webPermissionLauncher = it }
         pendingWebPermissionResult = { granted ->
             complete(granted && session.id == activeId && !session.blocked)
         }
@@ -2979,6 +2976,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     companion object {
         private const val FILE_CHOOSER_KEY = "surf.openmedia.siteview.fileChooser"
+        private const val WEB_PERMISSION_KEY = "surf.openmedia.siteview.webPermission"
 
         /**
          * Pauses what plays and remembers which elements it paused, so only those resume. A script

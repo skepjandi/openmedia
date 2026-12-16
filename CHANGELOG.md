@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** Merging the scroll-stop and target-predicate changes left the generated page script with a stray `}` and without its closing `catch`, so the browser refused the whole script on every page and no recipe rule, option or built-in page feature ran. The template is repaired, and tests now parse the generated script with Node (the recipe script and the composed script for normal and incognito mode).
 
+### fix(siteview): Android no longer crashes at launch registering the permission launcher
+
+**Area:** `fix(siteview)`
+
+**Change:** `SiteViewPlugin` registered its web-permission launcher in its constructor, which AndroidX refuses once the activity is started (`LifecycleOwner ... is attempting to register while current state is RESUMED`), so the app aborted at startup on an Android 37 emulator. The launcher is now registered on first use through the activity's result registry, as the file chooser already is. Seen and fixed on an emulator; other Android versions and devices unchecked.
+
 ### fix(data): quarantine unreadable state, portable backups, vault and download-list saves
 
 **Area:** `fix(data)`
