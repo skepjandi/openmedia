@@ -692,6 +692,9 @@ fn defaults(profile_id: Uuid) -> LibraryData {
 pub struct Library {
     path: Mutex<PathBuf>,
     data: Mutex<LibraryData>,
+    /// Sites a usage warning has turned grey today. Held in memory only: the shell sends it
+    /// again whenever it reads the day's usage, so a restart or a new day starts from none.
+    usage_grayscale: Mutex<BTreeSet<String>>,
 }
 
 impl Library {
@@ -736,6 +739,7 @@ impl Library {
         let library = Self {
             path: Mutex::new(path),
             data: Mutex::new(data),
+            usage_grayscale: Mutex::new(BTreeSet::new()),
         };
         if save {
             let data = library.lock()?;
@@ -1818,6 +1822,27 @@ impl Library {
 
     pub fn grayscale_sites(&self) -> Result<BTreeMap<String, SiteDarkMode>> {
         Ok(self.lock()?.grayscale_sites.clone())
+    }
+
+    /// The per-site grayscale choices the page script gets: the reader's own, plus "on" for every
+    /// site a usage warning turned grey. A choice the reader made for a site, on or off, wins.
+    pub fn grayscale_script_sites(&self) -> Result<BTreeMap<String, SiteDarkMode>> {
+        let mut sites = self.lock()?.grayscale_sites.clone();
+        let pressed = self.usage_grayscale.lock().map_err(|_| Error::Poisoned)?;
+        for site in pressed.iter() {
+            sites.entry(site.clone()).or_insert(SiteDarkMode::On);
+        }
+        Ok(sites)
+    }
+
+    /// Replaces the sites a usage reminder has turned grey today.
+    pub fn set_usage_grayscale(&self, sites: &[String]) -> Result<()> {
+        let sites = sites
+            .iter()
+            .map(|site| checked_site(site))
+            .collect::<Result<BTreeSet<_>>>()?;
+        *self.usage_grayscale.lock().map_err(|_| Error::Poisoned)? = sites;
+        Ok(())
     }
 
     /// Saves one site's grayscale choice; `None` returns the site to the global switch.
@@ -3992,6 +4017,31 @@ mod tests {
             .unwrap();
         assert!(reload(&dir).dark_sites().unwrap().is_empty());
     }
+    #[test]
+    fn a_usage_reminder_turns_sites_grey_without_overriding_the_readers_choice() {
+        let (dir, library) = library();
+        library
+            .set_usage_grayscale(&["youtube.com".into(), "reddit.com".into()])
+            .unwrap();
+        let sites = library.grayscale_script_sites().unwrap();
+        assert_eq!(sites["youtube.com"], SiteDarkMode::On);
+        assert_eq!(sites["reddit.com"], SiteDarkMode::On);
+        assert!(library.grayscale_sites().unwrap().is_empty());
+
+        library
+            .set_site_grayscale("youtube.com", Some(SiteDarkMode::Off))
+            .unwrap();
+        assert_eq!(
+            library.grayscale_script_sites().unwrap()["youtube.com"],
+            SiteDarkMode::Off
+        );
+
+        library.set_usage_grayscale(&[]).unwrap();
+        assert_eq!(library.grayscale_script_sites().unwrap().len(), 1);
+        assert!(library.set_usage_grayscale(&["not a site".into()]).is_err());
+        assert!(reload(&dir).grayscale_script_sites().unwrap().len() == 1);
+    }
+
     #[test]
     fn grayscale_is_off_until_chosen_and_site_choices_survive_reload() {
         let (dir, library) = library();

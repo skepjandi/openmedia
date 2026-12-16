@@ -7,9 +7,11 @@ import { formatDuration, sectionLabel } from "./format";
 import { limitStatus, secondsUntilMidnight } from "./limits";
 import {
   closesSite,
+  greySites,
   pageLock,
   policyForHost,
   policyForSection,
+  sameSite,
   sectionUsageSeconds,
   usageSeconds,
   useUsageControl,
@@ -293,6 +295,18 @@ export function UsageGuard() {
       queues.current.set(session.id, queued);
     }
   }, [control, sessions, reportError, isPro, now]);
+
+  const greyHosts = isPro && control.ready ? greySites(control.limits.sites, control.seconds) : [];
+  const greyList = greyHosts.join(",");
+  const targetHost = target?.host ?? null;
+  const targetGrey = targetHost !== null && greyHosts.some((site) => sameSite(targetHost, site));
+  useEffect(() => {
+    if (!control.ready) return;
+    void invoke("set_usage_grayscale", {
+      sites: greyList === "" ? [] : greyList.split(","),
+      active: targetGrey,
+    }).catch((error: unknown) => reportError(appError(error)));
+  }, [control.ready, greyList, targetGrey, targetHost, reportError]);
 
   useEffect(() => {
     if (!control.ready || !target) return;

@@ -302,6 +302,9 @@ export const zhHans: Messages = {
   "usage.pauseAfterHint": "锁定到午夜。其他网站保持开放。",
   "usage.remindAt": "提醒我，时间为",
   "usage.remindAtHint": "在还有时间收尾时提前提醒。",
+  "usage.greyAtReminder": "提醒之后将网站变为灰色",
+  "usage.greyAtReminderHint":
+    "当天剩余时间内页面以灰度显示。不会关闭任何内容，你为该网站设置的灰度选项优先。",
   "usage.sliderLimit": "{host} 的每日限制",
   "usage.sliderReminder": "{host} 的提醒",
   "usage.partsTitle": "此网站的分版",

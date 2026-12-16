@@ -7,6 +7,8 @@ import { closedNow, nextOpening, type Schedule, type Schedules } from "./schedul
 export interface UsagePolicy {
   warnSeconds: number | null;
   limitSeconds: number | null;
+  /** Draws the site in greys from the reminder on, for the rest of the day. Closes nothing. */
+  grayscaleOnWarn?: boolean;
 }
 
 /** The limit of every site the user set one for, keyed by host. */
@@ -113,6 +115,7 @@ const least = (a: number | null, b: number | null): number | null =>
 const strictest = (a: UsagePolicy | undefined, b: UsagePolicy): UsagePolicy => ({
   warnSeconds: least(a?.warnSeconds ?? null, b.warnSeconds),
   limitSeconds: least(a?.limitSeconds ?? null, b.limitSeconds),
+  ...(a?.grayscaleOnWarn || b.grayscaleOnWarn ? { grayscaleOnWarn: true } : {}),
 });
 
 /** True when `site` is `host` itself or a domain around it: a parent domain or a subdomain. */
@@ -310,3 +313,15 @@ export const usageLimits = {
     return limits;
   },
 };
+
+/** The sites whose usage has reached a reminder that asks for the grey look, keyed as the policies are. */
+export function greySites(limits: UsagePolicies, seconds: Record<string, number>): string[] {
+  return Object.entries(limits)
+    .filter(
+      ([host, policy]) =>
+        policy.grayscaleOnWarn === true &&
+        policy.warnSeconds !== null &&
+        usageSeconds(seconds, host) >= policy.warnSeconds,
+    )
+    .map(([host]) => host);
+}

@@ -5,6 +5,7 @@ import {
   limitSites,
   limitStatus,
   policyKeyFor,
+  policyOf,
   reconcile,
   secondsUntilMidnight,
   siteParts,
@@ -209,5 +210,14 @@ describe("suggestHosts", () => {
   it("caps the list", () => {
     const history = Array.from({ length: 20 }, (_, index) => `site${index}.test`);
     expect(suggestHosts(history, {}, new Set(), 3)).toHaveLength(3);
+  });
+});
+
+describe("the grey step in the editor", () => {
+  it("round-trips through a policy and is dropped when the reminder is off", () => {
+    const on = { warn: 5, limit: null, grayscale: true };
+    expect(policyOf(on)).toEqual({ warnSeconds: 300, limitSeconds: null, grayscaleOnWarn: true });
+    expect(thresholdsOf(policyOf(on))).toEqual(on);
+    expect(policyOf({ ...on, warn: null })).toEqual({ warnSeconds: null, limitSeconds: null });
   });
 });

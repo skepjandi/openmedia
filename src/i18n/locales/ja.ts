@@ -316,6 +316,9 @@ export const ja: Messages = {
   "usage.pauseAfterHint": "午前0時までロックします。ほかのサイトは開いたままです。",
   "usage.remindAt": "リマインドする時間",
   "usage.remindAtHint": "まだ切り上げられるうちにお知らせします。",
+  "usage.greyAtReminder": "リマインダー以降はサイトをグレーにする",
+  "usage.greyAtReminderHint":
+    "その日の残りの間、ページをグレースケールで表示します。何も閉じられず、このサイトに設定したグレースケールの選択が優先されます。",
   "usage.sliderLimit": "{host}の1日の上限",
   "usage.sliderReminder": "{host}のリマインダー",
   "usage.partsTitle": "このサイトの各部分",

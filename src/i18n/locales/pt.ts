@@ -320,6 +320,9 @@ export const pt: Messages = {
   "usage.pauseAfterHint": "Bloqueia até a meia-noite. Os outros sites continuam abertos.",
   "usage.remindAt": "Lembrar-me em",
   "usage.remindAtHint": "Um aviso enquanto ainda dá tempo de concluir.",
+  "usage.greyAtReminder": "Deixar o site em cinza a partir do lembrete",
+  "usage.greyAtReminderHint":
+    "A página é mostrada em tons de cinza no resto do dia. Nada é fechado, e a sua escolha de cinza para este site tem prioridade.",
   "usage.sliderLimit": "Limite diário de {host}",
   "usage.sliderReminder": "Lembrete de {host}",
   "usage.partsTitle": "Partes deste site",

@@ -316,6 +316,9 @@ export const ur: Messages = {
   "usage.pauseAfterHint": "اسے آدھی رات تک مقفل کرتا ہے۔ دیگر سائٹس کھلی رہتی ہیں۔",
   "usage.remindAt": "مجھے اس وقت یاد دلائیں",
   "usage.remindAtHint": "کام سمیٹنے کے لیے وقت باقی ہونے پر پیشگی اطلاع۔",
+  "usage.greyAtReminder": "یاددہانی کے بعد سائٹ کو سرمئی کریں",
+  "usage.greyAtReminderHint":
+    "دن کے باقی حصے میں صفحہ سرمئی رنگوں میں دکھایا جاتا ہے۔ کچھ بند نہیں ہوتا، اور اس سائٹ کے لیے آپ کا چنا ہوا سرمئی انتخاب مقدم رہتا ہے۔",
   "usage.sliderLimit": "{host} کے لیے روزانہ کی حد",
   "usage.sliderReminder": "{host} کے لیے یاد دہانی",
   "usage.partsTitle": "اس سائٹ کے حصے",

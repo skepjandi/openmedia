@@ -318,6 +318,9 @@ export const tr: Messages = {
   "usage.pauseAfterHint": "Gece yarısına kadar kilitler. Diğer siteler açık kalır.",
   "usage.remindAt": "Şu sürede hatırlat",
   "usage.remindAtHint": "İşi bitirmek için hâlâ zaman varken bir uyarı.",
+  "usage.greyAtReminder": "Hatırlatmadan sonra siteyi griye çevir",
+  "usage.greyAtReminderHint":
+    "Sayfa günün geri kalanında gri tonlarda gösterilir. Hiçbir şey kapanmaz ve bu site için yaptığınız gri seçimi önceliklidir.",
   "usage.sliderLimit": "{host} için günlük sınır",
   "usage.sliderReminder": "{host} için hatırlatma",
   "usage.partsTitle": "Bu sitenin bölümleri",

@@ -306,6 +306,9 @@ export const de: Messages = {
   "usage.pauseAfterHint": "Sperrt sie bis Mitternacht. Andere Websites bleiben offen.",
   "usage.remindAt": "Erinnere mich bei",
   "usage.remindAtHint": "Ein Hinweis, solange noch Zeit zum Abschließen bleibt.",
+  "usage.greyAtReminder": "Ab der Erinnerung die Seite grau darstellen",
+  "usage.greyAtReminderHint":
+    "Die Seite wird für den Rest des Tages in Graustufen gezeigt. Nichts wird geschlossen, und deine Grau-Einstellung für diese Seite hat Vorrang.",
   "usage.sliderLimit": "Tageslimit für {host}",
   "usage.sliderReminder": "Erinnerung für {host}",
   "usage.partsTitle": "Teile dieser Website",

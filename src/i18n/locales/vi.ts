@@ -305,6 +305,9 @@ export const vi: Messages = {
   "usage.pauseAfterHint": "Khóa trang đến nửa đêm. Các trang khác vẫn mở.",
   "usage.remindAt": "Nhắc tôi lúc",
   "usage.remindAtHint": "Một lời báo trước khi vẫn còn thời gian để kết thúc.",
+  "usage.greyAtReminder": "Chuyển trang sang màu xám từ lúc nhắc",
+  "usage.greyAtReminderHint":
+    "Trang được hiển thị bằng tông xám trong phần còn lại của ngày. Không có gì bị đóng, và lựa chọn thang xám bạn đặt cho trang này được ưu tiên.",
   "usage.sliderLimit": "Giới hạn hằng ngày cho {host}",
   "usage.sliderReminder": "Nhắc nhở cho {host}",
   "usage.partsTitle": "Các phần của trang này",

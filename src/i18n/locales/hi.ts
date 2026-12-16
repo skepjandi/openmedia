@@ -297,6 +297,9 @@ export const hi: Messages = {
   "usage.pauseAfterHint": "इसे आधी रात तक लॉक कर देता है। अन्य साइटें खुली रहती हैं।",
   "usage.remindAt": "मुझे इस पर याद दिलाएँ",
   "usage.remindAtHint": "समय रहते काम समेटने के लिए एक पूर्व सूचना।",
+  "usage.greyAtReminder": "अनुस्मारक के बाद साइट को धूसर करें",
+  "usage.greyAtReminderHint":
+    "दिन के बाकी समय पेज धूसर रंगों में दिखेगा। कुछ भी बंद नहीं होता, और इस साइट के लिए आपका चुना हुआ ग्रेस्केल विकल्प ही चलेगा।",
   "usage.sliderLimit": "{host} की दैनिक सीमा",
   "usage.sliderReminder": "{host} का रिमाइंडर",
   "usage.partsTitle": "इस साइट के हिस्से",

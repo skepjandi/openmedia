@@ -318,6 +318,9 @@ export const nl: Messages = {
   "usage.pauseAfterHint": "Vergrendelt de site tot middernacht. Andere sites blijven open.",
   "usage.remindAt": "Herinner me om",
   "usage.remindAtHint": "Een seintje terwijl je nog tijd hebt om af te ronden.",
+  "usage.greyAtReminder": "Maak de site grijs vanaf de herinnering",
+  "usage.greyAtReminderHint":
+    "De pagina wordt de rest van de dag in grijstinten getoond. Er wordt niets gesloten en je eigen grijskeuze voor deze site gaat voor.",
   "usage.sliderLimit": "Dagelijkse limiet voor {host}",
   "usage.sliderReminder": "Herinnering voor {host}",
   "usage.partsTitle": "Delen van deze site",

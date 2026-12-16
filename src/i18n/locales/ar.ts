@@ -312,6 +312,9 @@ export const ar: Messages = {
   "usage.pauseAfterHint": "يقفله حتى منتصف الليل. تبقى المواقع الأخرى مفتوحة.",
   "usage.remindAt": "ذكّرني عند",
   "usage.remindAtHint": "تنبيه مسبق بينما يتوفر وقت كافٍ للإنهاء.",
+  "usage.greyAtReminder": "حوّل الموقع إلى الرمادي بعد التذكير",
+  "usage.greyAtReminderHint":
+    "تُعرض الصفحة بدرجات الرمادي لبقية اليوم. لا يُغلق شيء، وخيار الرمادي الذي حددته لهذا الموقع هو الذي يسري.",
   "usage.sliderLimit": "الحد اليومي لـ {host}",
   "usage.sliderReminder": "التذكير لـ {host}",
   "usage.partsTitle": "أقسام هذا الموقع",

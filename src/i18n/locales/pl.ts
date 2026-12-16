@@ -319,6 +319,9 @@ export const pl: Messages = {
   "usage.pauseAfterHint": "Blokuje ją do północy. Inne witryny pozostają otwarte.",
   "usage.remindAt": "Przypomnij o",
   "usage.remindAtHint": "Sygnał, gdy jest jeszcze czas na dokończenie.",
+  "usage.greyAtReminder": "Zszarz witrynę od przypomnienia",
+  "usage.greyAtReminderHint":
+    "Strona jest wyświetlana w odcieniach szarości do końca dnia. Nic się nie zamyka, a wybrany przez Ciebie dla tej witryny tryb szarości ma pierwszeństwo.",
   "usage.sliderLimit": "Dzienny limit dla {host}",
   "usage.sliderReminder": "Przypomnienie dla {host}",
   "usage.partsTitle": "Części tej witryny",

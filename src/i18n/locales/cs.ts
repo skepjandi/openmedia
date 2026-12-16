@@ -319,6 +319,9 @@ export const cs: Messages = {
   "usage.pauseAfterHint": "Zamkne ho do půlnoci. Ostatní weby zůstanou otevřené.",
   "usage.remindAt": "Připomenout v",
   "usage.remindAtHint": "Upozornění, dokud ještě zbývá čas na dokončení.",
+  "usage.greyAtReminder": "Od připomenutí zešednout web",
+  "usage.greyAtReminderHint":
+    "Stránka se do konce dne zobrazuje v odstínech šedi. Nic se nezavírá a vaše volba šedé pro tento web má přednost.",
   "usage.sliderLimit": "Denní limit pro {host}",
   "usage.sliderReminder": "Připomenutí pro {host}",
   "usage.partsTitle": "Části tohoto webu",

@@ -1099,7 +1099,7 @@ pub(crate) fn script_for(
             .page_script(&library.video_sites()?),
         library
             .grayscale()?
-            .page_script(&library.grayscale_sites()?),
+            .page_script(&library.grayscale_script_sites()?),
         library.dark_mode()?.page_script(&library.dark_sites()?)
     ))
 }
@@ -1582,6 +1582,27 @@ pub async fn set_site_grayscale(
 ) -> Result<()> {
     library.set_site_grayscale(&site, mode)?;
     reload_script(&app, &library, &recipes)
+}
+
+/// Sets the sites a usage reminder has turned grey today, and tells the page in front whether it
+/// is one of them. Nothing is saved: the shell sends it again whenever it reads the day's usage or
+/// the page in front changes. The page is told that one fact about itself, not the list, and
+/// nothing reloads.
+#[tauri::command]
+pub async fn set_usage_grayscale(
+    app: AppHandle,
+    library: State<'_, Library>,
+    sites: Vec<String>,
+    active: bool,
+) -> Result<()> {
+    library.set_usage_grayscale(&sites)?;
+    let _ = app.siteview().evaluate(EvaluateRequest {
+        script: format!(
+            "(function(){{var f=document.__openmediaGrayscaleUsage;if(typeof f==='function')f({active});return 1}})()"
+        ),
+        page_world: true,
+    });
+    Ok(())
 }
 
 /// Saves the autoplay choice for every site. Open pages take it at once.

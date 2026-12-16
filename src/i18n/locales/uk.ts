@@ -318,6 +318,9 @@ export const uk: Messages = {
   "usage.pauseAfterHint": "Блокує його до опівночі. Інші сайти залишаються відкритими.",
   "usage.remindAt": "Нагадати о",
   "usage.remindAtHint": "Попередження, поки ще є час завершити справи.",
+  "usage.greyAtReminder": "Робити сайт сірим після нагадування",
+  "usage.greyAtReminderHint":
+    "Сторінка показується в сірих відтінках до кінця дня. Нічого не закривається, а ваш вибір сірого для цього сайту має пріоритет.",
   "usage.sliderLimit": "Денний ліміт для {host}",
   "usage.sliderReminder": "Нагадування для {host}",
   "usage.partsTitle": "Частини цього сайту",

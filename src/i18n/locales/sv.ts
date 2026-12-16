@@ -318,6 +318,9 @@ export const sv: Messages = {
   "usage.pauseAfterHint": "Låser den till midnatt. Andra webbplatser förblir öppna.",
   "usage.remindAt": "Påminn mig vid",
   "usage.remindAtHint": "En varning medan det ännu finns tid att avsluta.",
+  "usage.greyAtReminder": "Gör sidan grå från påminnelsen",
+  "usage.greyAtReminderHint":
+    "Sidan visas i gråskala resten av dagen. Inget stängs, och ditt eget gråskaleval för sidan gäller i första hand.",
   "usage.sliderLimit": "Daglig gräns för {host}",
   "usage.sliderReminder": "Påminnelse för {host}",
   "usage.partsTitle": "Delar av den här webbplatsen",

@@ -172,6 +172,10 @@ pub struct UsagePolicy {
     /// Seconds after which the app closes the site for the day; `None` never closes it.
     #[serde(default)]
     pub limit_seconds: Option<u32>,
+    /// Draws the site in greys from the warning on, for the rest of the day. It closes nothing
+    /// and the reader's own grayscale choice for the site wins over it.
+    #[serde(default)]
+    pub grayscale_on_warn: bool,
 }
 
 impl UsagePolicy {
@@ -922,6 +926,7 @@ fn policy_for_host(policies: &UsagePolicies, host: &str) -> Option<UsagePolicy> 
         .reduce(|best, policy| UsagePolicy {
             warn_seconds: strictest(best.warn_seconds, policy.warn_seconds),
             limit_seconds: strictest(best.limit_seconds, policy.limit_seconds),
+            grayscale_on_warn: best.grayscale_on_warn || policy.grayscale_on_warn,
         })
 }
 
@@ -951,6 +956,7 @@ fn section_policy_for_host(
         .reduce(|best, policy| UsagePolicy {
             warn_seconds: strictest(best.warn_seconds, policy.warn_seconds),
             limit_seconds: strictest(best.limit_seconds, policy.limit_seconds),
+            grayscale_on_warn: best.grayscale_on_warn || policy.grayscale_on_warn,
         })
 }
 
@@ -1300,6 +1306,7 @@ mod tests {
         UsagePolicy {
             warn_seconds: warn,
             limit_seconds: limit,
+            grayscale_on_warn: false,
         }
     }
 
@@ -1327,6 +1334,32 @@ mod tests {
             reload(&dir).limits().unwrap().sites.get("reddit.com"),
             Some(&policy(None, Some(600)))
         );
+    }
+
+    #[test]
+    fn the_grey_step_persists_and_an_old_policy_reads_without_it() {
+        let (dir, usage) = usage();
+        let grey = UsagePolicy {
+            grayscale_on_warn: true,
+            ..policy(Some(300), Some(3600))
+        };
+        usage.set_limit("youtube.com", grey.clone()).unwrap();
+        assert_eq!(
+            reload(&dir).limits().unwrap().sites.get("youtube.com"),
+            Some(&grey)
+        );
+        let old: UsagePolicy =
+            serde_json::from_str(r#"{"warnSeconds":300,"limitSeconds":null}"#).unwrap();
+        assert!(!old.grayscale_on_warn);
+        let around = policy_for_host(
+            &UsagePolicies::from([
+                ("example.com".to_owned(), grey),
+                ("m.example.com".to_owned(), policy(Some(600), None)),
+            ]),
+            "m.example.com",
+        )
+        .unwrap();
+        assert!(around.grayscale_on_warn);
     }
 
     #[test]
@@ -1700,6 +1733,7 @@ mod time_controls_tests {
         UsagePolicy {
             warn_seconds: warn,
             limit_seconds: limit,
+            grayscale_on_warn: false,
         }
     }
 

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   closesSite,
+  greySites,
   isUsageBlocked,
   pageLock,
   limitReached,
@@ -183,5 +184,25 @@ describe("open controls", () => {
   it("applies nothing to a site without controls or a lookalike domain", () => {
     expect(openPolicyFor(controls, "notexample.com")).toBeUndefined();
     expect(openPolicyFor({}, "example.com")).toBeUndefined();
+  });
+});
+
+describe("the grey step of a reminder", () => {
+  const limits = {
+    "youtube.com": { warnSeconds: 300, limitSeconds: null, grayscaleOnWarn: true },
+    "reddit.com": { warnSeconds: 300, limitSeconds: null },
+    "news.com": { warnSeconds: null, limitSeconds: 600, grayscaleOnWarn: true },
+  };
+
+  it("names the sites that asked for it once their reminder is reached", () => {
+    expect(greySites(limits, { "youtube.com": 299 })).toEqual([]);
+    expect(greySites(limits, { "youtube.com": 300, "reddit.com": 900 })).toEqual(["youtube.com"]);
+  });
+
+  it("counts the usage of the domains around the site, and needs a reminder to follow", () => {
+    expect(greySites(limits, { "m.youtube.com": 200, "www.youtube.com": 150 })).toEqual([
+      "youtube.com",
+    ]);
+    expect(greySites(limits, { "news.com": 100000 })).toEqual([]);
   });
 });
