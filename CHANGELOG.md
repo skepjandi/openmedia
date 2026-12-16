@@ -16,7 +16,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `feat(autoplay)`
 
-**Change:** A new Autoplay setting, global and per site. In Ask to play, video and sound that start without the reader's tap or key press are paused in every frame; the page's own play buttons still work. Allow (the default) leaves pages as the site made them. Not yet run on a device or on three live sites. Closes #688.
+**Change:** A new Autoplay setting, global and per site. In Ask to play, video and sound that start without the reader's tap or key press are paused in every frame; the page's own play buttons still work. Allow (the default) leaves pages as the site made them. Verified on an Android emulator and in WebKit on local pages; iOS, macOS and live sites are not yet checked. Refs #688.
 
 ### fix(siteview): Android no longer crashes at launch registering the permission launcher
 
