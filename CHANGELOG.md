@@ -11,6 +11,7 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(recipes)`
 
 **Change:** Merging the scroll-stop and target-predicate changes left the generated page script with a stray `}` and without its closing `catch`, so the browser refused the whole script on every page and no recipe rule, option or built-in page feature ran. The template is repaired, and tests now parse the generated script with Node (the recipe script and the composed script for normal and incognito mode).
+
 ### feat(autoplay): ask before media starts on its own
 
 **Area:** `feat(autoplay)`
