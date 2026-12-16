@@ -459,7 +459,6 @@ pub fn page_script_with_local_mute_words(
     }} else if (scrollStopState) {{
       try {{ scrollStopState.set([]); }} catch (_) {{}}
     }}
-    }}
     const darkFixes = found.reduce((all, recipe) => all.concat(recipe.darks), []);
     const darkKey = Symbol.for("openmedia.darkFixes");
     if (darkFixes.length) document[darkKey] = darkFixes;
@@ -483,6 +482,7 @@ pub fn page_script_with_local_mute_words(
         if (document.documentElement) {{ observer.disconnect(); attach(); }}
       }}).observe(document, {{ childList: true }});
     }}
+  }} catch (_) {{}}
 }})();"#
     ))
 }
