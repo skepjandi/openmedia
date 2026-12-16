@@ -558,6 +558,10 @@ export const ar: Messages = {
   "settings.forgetConfirm": "محو بيانات المواقع والسجل لهذا الملف الشخصي؟",
   "settings.forgetOnExit": "المحو عند الخروج",
   "settings.forgetKeepSites": "احتفظ بهذه المواقع",
+  "recovery.reset":
+    "تعذّرت قراءة {file}. بدأ التطبيق بالإعدادات الافتراضية، وحُفظ الملف القديم باسم {kept}.",
+  "recovery.favoritesDropped":
+    "تعذّرت قراءة {count} من المفضلة فحُذفت. الملف كما كان محفوظ باسم {backup}.",
   "settings.forgetKeepSitesAndroid":
     "لا يستطيع Android الاحتفاظ بملفات تعريف الارتباط لموقع واحد مع مسح البقية، لذلك يمسح «النسيان» كل شيء هناك.",
   "settings.forgetSitePlaceholder": "example.com",

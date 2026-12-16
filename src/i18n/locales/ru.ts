@@ -577,6 +577,10 @@ export const ru: Messages = {
   "settings.forgetConfirm": "Удалить данные сайтов и историю этого профиля?",
   "settings.forgetOnExit": "Очищать при выходе",
   "settings.forgetKeepSites": "Сохранить эти сайты",
+  "recovery.reset":
+    "Не удалось прочитать {file}. Приложение запустилось с настройками по умолчанию, а старый файл сохранён как {kept}.",
+  "recovery.favoritesDropped":
+    "Не удалось прочитать избранное ({count}), оно удалено. Файл в прежнем виде сохранён как {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android не может сохранить cookie одного сайта и стереть остальные, поэтому «Забыть» стирает там всё.",
   "settings.forgetSitePlaceholder": "example.com",

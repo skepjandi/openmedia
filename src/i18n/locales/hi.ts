@@ -541,6 +541,10 @@ export const hi: Messages = {
   "settings.forgetConfirm": "इस प्रोफ़ाइल का साइट डेटा और इतिहास मिटाएँ?",
   "settings.forgetOnExit": "बाहर निकलने पर मिटाएँ",
   "settings.forgetKeepSites": "इन साइटों को रखें",
+  "recovery.reset":
+    "{file} पढ़ी नहीं जा सकी। ऐप डिफ़ॉल्ट सेटिंग्स के साथ शुरू हुआ; पुरानी फ़ाइल {kept} नाम से रखी गई है।",
+  "recovery.favoritesDropped":
+    "{count} पसंदीदा आइटम पढ़े नहीं जा सके और हटा दिए गए। फ़ाइल जैसी थी, वैसी {backup} नाम से रखी गई है।",
   "settings.forgetKeepSitesAndroid":
     "Android एक साइट की कुकीज़ रखकर बाकी सब नहीं मिटा सकता, इसलिए वहाँ भुलाएँ सब कुछ मिटा देता है।",
   "settings.forgetSitePlaceholder": "example.com",

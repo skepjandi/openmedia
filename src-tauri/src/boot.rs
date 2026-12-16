@@ -17,7 +17,7 @@ use uuid::Uuid;
 
 use crate::commands::open_session;
 use crate::error::Result;
-use crate::library::{AppState, Library};
+use crate::library::{AppState, Library, Recovery};
 use crate::profiles::ProfileList;
 use tauri_plugin_siteview::{SESSION_ERROR_EVENT, SessionError};
 
@@ -37,6 +37,8 @@ pub struct Startup {
     pub boot_session: Option<BootSession>,
     /// Every profile and the one in use.
     pub profiles: ProfileList,
+    /// Files set aside or repaired at startup, so the shell can tell the user what happened.
+    pub recovery: Vec<Recovery>,
     /// The page is a child webview beside the shell, not a native layer under it; see
     /// `tauri-plugin-siteview/src/desktop`.
     pub desktop: bool,
@@ -160,7 +162,7 @@ impl Boot {
     /// Begins opening the start page, if there is one. Needs the library, recipes and ad-block
     /// state to be managed already, because the open runs at once on another thread.
     pub fn start(app: &AppHandle, library: &Library) -> Result<Self> {
-        let launch = if library.forget_on_exit()? {
+        let launch = if !cfg!(desktop) && library.forget_on_exit()? {
             Launch::IDLE
         } else {
             Launch::begin(app, library)?

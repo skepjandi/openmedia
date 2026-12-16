@@ -51,6 +51,8 @@ Parsers are tolerant: unknown text is an empty result. A web address is `http`/`
 
 `passwords.vault` in the app data folder holds every login as JSON sealed with **AES-256-GCM** (`ring`; random 96-bit nonce per write, the file magic is the associated data). The 256-bit key is random and lives only in the OS secure store (`SecretStore`: Keychain, Credential Manager, Secret Service, Android Keystore) under a fixed id; if the store cannot keep it, the vault refuses (no key on disk). The file is written through a temporary file with mode `0600`. A copied file is noise without the key.
 
+If `passwords.vault` is present but its key is gone (for example after a device restore that carried the file but not the key), no key on this device can open it. Rust then sets the file aside as `passwords.vault.corrupt-<millis>` before it creates a new key, so the next import starts an empty vault. The old file is kept on disk, never deleted.
+
 Passwords are `Zeroizing` where Rust holds them, `Debug` never prints them, and the listing type (`Meta`) has no password field. The shell can:
 
 - list logins (site, username) and ask for **one** password to show for 15 seconds, only inside an **unlock window**: `vault_unlock` runs the device owner check (Face ID, Touch ID, Hello, passcode; fails closed where there is none) and opens the window for 120 seconds; leaving the Passwords page closes it. A call outside the window is the `vault-locked` error;

@@ -587,6 +587,10 @@ export const fr: Messages = {
   "settings.forgetConfirm": "Effacer les données des sites et l’historique de ce profil ?",
   "settings.forgetOnExit": "Effacer à la fermeture",
   "settings.forgetKeepSites": "Conserver ces sites",
+  "recovery.reset":
+    "Impossible de lire {file}. L’application a démarré avec les réglages par défaut ; l’ancien fichier est conservé sous le nom {kept}.",
+  "recovery.favoritesDropped":
+    "{count} favoris n’ont pas pu être lus et ont été supprimés. Le fichier tel qu’il était est conservé sous le nom {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android ne peut pas conserver les cookies d'un site tout en effaçant le reste, donc Oublier y efface tout.",
   "settings.forgetSitePlaceholder": "exemple.com",

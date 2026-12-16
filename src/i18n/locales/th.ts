@@ -530,6 +530,9 @@ export const th: Messages = {
   "settings.forgetConfirm": "ล้างข้อมูลเว็บไซต์และประวัติของโปรไฟล์นี้หรือไม่",
   "settings.forgetOnExit": "ล้างข้อมูลเมื่อออก",
   "settings.forgetKeepSites": "เก็บเว็บไซต์เหล่านี้ไว้",
+  "recovery.reset": "อ่าน {file} ไม่ได้ แอปเริ่มต้นด้วยการตั้งค่าเริ่มต้น และเก็บไฟล์เดิมไว้เป็น {kept}",
+  "recovery.favoritesDropped":
+    "อ่านรายการโปรด {count} รายการไม่ได้ จึงลบออกแล้ว ไฟล์เดิมเก็บไว้เป็น {backup}",
   "settings.forgetKeepSitesAndroid":
     "Android เก็บคุกกี้ของไซต์เดียวไว้แล้วลบที่เหลือไม่ได้ ดังนั้นที่นั่น «ลืม» จะลบทุกอย่าง",
   "settings.forgetSitePlaceholder": "example.com",

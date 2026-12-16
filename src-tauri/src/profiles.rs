@@ -37,7 +37,9 @@ use crate::commands::{
 use crate::error::{Error, Result};
 use crate::import_commands::Unlock;
 use crate::incognito::Incognito;
-use crate::library::{Library, Theme, is_icon_name, write_atomically};
+use crate::library::{
+    Library, Recovery, Theme, file_name, is_icon_name, set_aside, write_atomically,
+};
 use crate::recipes::Recipes;
 use crate::vault::{self, Vault};
 
@@ -107,40 +109,48 @@ pub struct ProfileStores {
 pub struct Profiles {
     root: PathBuf,
     data: Mutex<ProfilesData>,
+    recovery: Mutex<Vec<Recovery>>,
 }
 
 impl Profiles {
     /// Reads `profiles.json` in `root`, the app data folder. Without one, the library in `root`
     /// (made now on a first launch) becomes the first profile, under its own id.
     pub fn load(root: PathBuf) -> Result<Self> {
-        let (data, created) = match fs::read_to_string(root.join(FILE)) {
-            Ok(text) => (parse(&text)?, false),
+        let mut recovery = Vec::new();
+        let (data, created) = match fs::read(root.join(FILE)) {
+            Ok(bytes) => match parse(&bytes) {
+                Ok(data) => (data, false),
+                Err(Error::Corrupt(_) | Error::UnsupportedVersion(_)) => {
+                    let kept = set_aside(&root.join(FILE))?;
+                    recovery.push(Recovery::Reset {
+                        file: FILE.to_owned(),
+                        kept: file_name(&kept),
+                    });
+                    (fallback(&root, &mut recovery)?, true)
+                }
+                Err(error) => return Err(error),
+            },
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                let first = Library::load(root.join(LIBRARY_FILE))?.profile_id()?;
-                let data = ProfilesData {
-                    version: FORMAT_VERSION,
-                    active: first,
-                    first,
-                    profiles: vec![Profile {
-                        id: first,
-                        name: None,
-                        icon: None,
-                    }],
-                    unerased: Vec::new(),
-                };
-                (data, true)
+                (fallback(&root, &mut recovery)?, true)
             }
             Err(e) => return Err(e.into()),
         };
         let profiles = Self {
             root,
             data: Mutex::new(data),
+            recovery: Mutex::new(recovery),
         };
         if created {
             let data = profiles.lock()?;
             profiles.save(&data)?;
         }
         Ok(profiles)
+    }
+
+    /// The notices for files that were set aside or repaired since the last call.
+    pub fn take_recovery(&self) -> Result<Vec<Recovery>> {
+        let mut notices = self.recovery.lock().map_err(|_| Error::Poisoned)?;
+        Ok(std::mem::take(&mut *notices))
     }
 
     pub fn list(&self) -> Result<ProfileList> {
@@ -176,8 +186,13 @@ impl Profiles {
         if !library.exists() {
             Library::create(&library, id, None, Theme::System)?;
         }
+        let (library, notices) = Library::open(library, id)?;
+        self.recovery
+            .lock()
+            .map_err(|_| Error::Poisoned)?
+            .extend(notices);
         Ok(ProfileStores {
-            library: Library::load(library)?,
+            library,
             recipes: Recipes::load(dir.join(RECIPES_DIR))?,
             chats: Chats::load(dir.join(CHATS_FILE))?,
             vault: Vault::new(dir.join(VAULT_FILE), vault_key(&data, id)),
@@ -318,8 +333,8 @@ pub struct Removed {
     pub secrets: Vec<Uuid>,
 }
 
-fn parse(text: &str) -> Result<ProfilesData> {
-    let mut data: ProfilesData = serde_json::from_str(text)?;
+fn parse(bytes: &[u8]) -> Result<ProfilesData> {
+    let mut data: ProfilesData = serde_json::from_slice(bytes)?;
     if data.version != FORMAT_VERSION {
         return Err(Error::UnsupportedVersion(data.version));
     }
@@ -338,6 +353,25 @@ fn parse(text: &str) -> Result<ProfilesData> {
         data.active = data.profiles[0].id;
     }
     Ok(data)
+}
+
+/// The profile list for a root whose `profiles.json` cannot be used: the library in `root` (made
+/// now if it is missing) becomes the first profile.
+fn fallback(root: &Path, recovery: &mut Vec<Recovery>) -> Result<ProfilesData> {
+    let (library, notices) = Library::open(root.join(LIBRARY_FILE), Uuid::new_v4())?;
+    recovery.extend(notices);
+    let first = library.profile_id()?;
+    Ok(ProfilesData {
+        version: FORMAT_VERSION,
+        active: first,
+        first,
+        profiles: vec![Profile {
+            id: first,
+            name: None,
+            icon: None,
+        }],
+        unerased: Vec::new(),
+    })
 }
 
 fn list_of(data: &ProfilesData) -> ProfileList {
@@ -455,9 +489,9 @@ pub async fn profile_switch(app: AppHandle, id: Uuid) -> Result<()> {
     push_background_media(&app, stores.library.background_media_sites()?)?;
     push_picture_in_picture(&app, stores.library.picture_in_picture_sites()?)?;
     push_desktop_sites(&app, stores.library.desktop_sites()?)?;
+    app.state::<crate::downloads::Manager>().purge_private()?;
     profiles.set_active(id)?;
     app.state::<Incognito>().leave();
-    app.state::<crate::downloads::Manager>().purge_private();
     app.state::<Unlock>().close();
     let library = app.state::<Library>();
     let recipes = app.state::<Recipes>();

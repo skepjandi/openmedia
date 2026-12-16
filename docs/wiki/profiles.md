@@ -34,6 +34,12 @@ whether a protected change is allowed.
 
 A new profile starts with the defaults (the guide runs on its first open), in the language and theme of the profile it was made from. At most 10 profiles, each a site data store of its own.
 
+## Unreadable files
+
+A `library.json` or `profiles.json` that cannot be read at startup is set aside, never deleted. A file that is not valid JSON, or that declares a format version this build does not know (one written by a newer app, for instance), is renamed in the same folder to `<name>.corrupt-<millis>` (a number is added if the name is taken). The profile then starts with defaults, and the shell shows a notice that names the file and the copy kept.
+
+A readable `library.json` from an older format, or one with a favorite that cannot be read, is migrated. Before the migrated file is written, its original is copied to `library.json.bak`. Each dropped favorite is counted; the notice gives the count and names the `.bak` copy, which holds the file as it was before the repair.
+
 ## Backup and restore
 
 Settings → Data exports a user-selected subset to a local JSON archive (`formatVersion: 1`,
@@ -42,14 +48,7 @@ library settings, user recipes, and local collector definitions are separate cat
 always applies to the currently selected profile; it never switches profiles or changes profile
 identity.
 
-The library category omits history, last-page/navigation state, site icon cache, browser
-permissions, HTTP approvals, incognito sets, assistant provider settings, and recipe option
-choices. Provider configuration IDs are omitted too, so a restore cannot reconnect to another
-profile's OS keychain entries. Recipe option choices are intentionally not restored because the
-device-wide usage settings lock may protect them. Collector archives contain validated local
-definitions only, not readings, schedules/state, sinks, credentials, or queued deliveries. All
-categories omit keys, vault contents/keys, cookies, site storage, purchases, usage totals/policies,
-and the settings lock. No data is sent to a server.
+The library category carries only the settings that mean the same on any device: the keys in `BACKUP_LIBRARY_KEYS` (`library.rs`), such as favorites and folders, theme, button layout, search engine, accessibility, video controls, dark mode, bookmarks, start page and focus modes. Export leaves every other library key on the device it was set on: history, last-page/navigation state, site icon cache, browser permissions, HTTP approvals, ad and pop-up blocking, *Ask before using HTTP*, *Forget on exit*, custom search engines, per-site options, incognito sets, assistant provider settings and recipe option choices. An archive whose library settings name a key outside that list, profile-local or unknown, is rejected and the profile stays unchanged. Provider configuration IDs are omitted too, so a restore cannot reconnect to another profile's OS keychain entries. Recipe option choices are intentionally not restored because the device-wide usage settings lock may protect them. Collector archives contain validated local definitions only, not readings, schedules/state, sinks, credentials, or queued deliveries. All categories omit keys, vault contents/keys, cookies, site storage, purchases, usage totals/policies, and the settings lock. No data is sent to a server.
 
 Before writing, Rust checks archive size/version, category data and IDs, and validates every
 recipe and collector with the normal validators. The preview lists conflicting recipe and
@@ -79,7 +78,7 @@ The profile in use cannot be deleted. `profile_delete` removes the profile from 
 
 ## Forgetting site data
 
-**Settings → Data and help → Forget** erases the active profile's history, offline article archive and site data after closing its open sessions. On iOS, the keep-list stores registrable domains in that profile's `library.json`; matching cookie and storage records survive. Android cannot enumerate or faithfully restore cookies: `CookieManager` exposes `name=value` without `HttpOnly`, `Secure`, path or expiry attributes, so its keep-list control is disabled and Forget erases the whole profile. The optional *Forget on exit* setting attempts the platform's cleanup once at the next process startup, before its start page opens; shell reloads and profile switches do not repeat it. These settings and the cleanup command are profile-scoped; other profiles are not touched. The keep-list and Forget-on-exit setting remain saved after a cleanup. If startup cleanup fails, the shell still opens with a warning and does not open the site page; retry from Settings → Data and help → Forget.
+**Settings → Data and help → Forget** erases the active profile's history, offline article archive and site data after closing its open sessions. On iOS, the keep-list stores registrable domains in that profile's `library.json`; matching cookie and storage records survive. Android cannot enumerate or faithfully restore cookies: `CookieManager` exposes `name=value` without `HttpOnly`, `Secure`, path or expiry attributes, so its keep-list control is disabled and Forget erases the whole profile. The optional *Forget on exit* setting attempts the platform's cleanup once at the next process startup, before its start page opens; shell reloads and profile switches do not repeat it. On desktop, where Forget is not supported, a stored *Forget on exit* is switched off at startup and the start page opens normally. Profile backups never carry the Forget settings. These settings and the cleanup command are profile-scoped; other profiles are not touched. The keep-list and Forget-on-exit setting remain saved after a cleanup. If startup cleanup fails, the shell still opens with a warning and does not open the site page; retry from Settings → Data and help → Forget.
 
 ## Icons
 

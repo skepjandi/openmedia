@@ -89,7 +89,7 @@ in the site-view plugin manifest.
 - Collector sink tokens and database passwords use the same Rust-only `SecretStore` as provider keys; the sink database stores only a random secret reference. The shell receives sink host/configuration for disclosure but never receives the saved credential.
 **Collector export:** Export text is returned only to the trusted shell after a Pro check. Sensitive fields are excluded by default; CSV text values beginning with `=`, `+`, `-` or `@` are prefixed with an apostrophe.
 - Optional biometric gate to *reveal/replace* the key (not required for use). Not built.
-**Profile export:** `src-tauri/src/backup.rs` builds a local-only archive from the selected library, recipe and collector-definition stores. It never receives a `SecretStore`, vault or usage-store handle. Rust rejects private/device-wide fields, and profile backup omits site storage and collector readings/sinks; the commands are shell-only under the `main` capability.
+**Profile export:** `src-tauri/src/backup.rs` builds a local-only archive from the selected library, recipe and collector-definition stores. It never receives a `SecretStore`, vault or usage-store handle. Rust rejects private and device-wide schema keys; names chosen by the user inside per-site maps and collector fields are not scanned, only their values are. Profile backup omits site storage and collector readings/sinks; the commands are shell-only under the `main` capability.
 
 ## Recipes as an attack surface
 
@@ -264,6 +264,8 @@ Custom/history favicons are fetched with an ephemeral, cookie-free native URLSes
 ## Password vault
 
 Imported logins are sealed with AES-256-GCM in `passwords.vault`; the key lives only in the OS secure store and is read only in Rust, like an API key (invariant 2). Listing, showing, deleting and filling need an unlock window opened by the plugin's Rust-only owner check; no command, event or capability is reachable from a site webview (invariant 3). A fill is one tap by the person: Rust sends the password only to a secure page whose origin matches the login's, the script re-checks `location.origin`, fills two fields and submits nothing (invariant 7). The pending import files are held in memory for ten minutes and never leave the device. Full design and limits: [Import and the password vault](./import-and-passwords.md).
+
+If `passwords.vault` survives without its key (for example after a device restore that carried the file but not the key), Rust sets the file aside as `passwords.vault.corrupt-<millis>` before it creates a new key and an empty vault, so an import is not blocked. The old file is kept on disk, never deleted.
 
 ## Privacy
 

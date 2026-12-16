@@ -580,6 +580,10 @@ export const pl: Messages = {
   "settings.forgetConfirm": "Usunąć dane witryn i historię tego profilu?",
   "settings.forgetOnExit": "Czyść przy wyjściu",
   "settings.forgetKeepSites": "Zachowaj te witryny",
+  "recovery.reset":
+    "Nie można odczytać pliku {file}. Aplikacja uruchomiła się z domyślnymi ustawieniami, a stary plik zachowano jako {kept}.",
+  "recovery.favoritesDropped":
+    "Nie można odczytać {count} ulubionych, więc je usunięto. Plik w dotychczasowej postaci zachowano jako {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android nie potrafi zachować plików cookie jednej witryny i usunąć reszty, więc Zapomnij usuwa tam wszystko.",
   "settings.forgetSitePlaceholder": "przyklad.pl",

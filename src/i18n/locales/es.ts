@@ -583,6 +583,10 @@ export const es: Messages = {
   "settings.forgetConfirm": "¿Borrar los datos de sitios y el historial de este perfil?",
   "settings.forgetOnExit": "Borrar al salir",
   "settings.forgetKeepSites": "Conservar estos sitios",
+  "recovery.reset":
+    "No se pudo leer {file}. La app se abrió con los valores predeterminados y el archivo anterior se guarda como {kept}.",
+  "recovery.favoritesDropped":
+    "No se pudieron leer {count} favoritos, que se han eliminado. El archivo tal como estaba se guarda como {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android no puede conservar las cookies de un sitio y borrar el resto, así que Olvidar lo borra todo allí.",
   "settings.forgetSitePlaceholder": "ejemplo.com",

@@ -115,23 +115,23 @@ pub fn downloads_pause(manager: State<'_, Manager>, id: Uuid) {
 }
 
 #[tauri::command]
-pub fn downloads_resume(manager: State<'_, Manager>, id: Uuid) {
-    manager.resume(id);
+pub fn downloads_resume(manager: State<'_, Manager>, id: Uuid) -> Result<()> {
+    manager.resume(id)
 }
 
 #[tauri::command]
-pub fn downloads_cancel(manager: State<'_, Manager>, id: Uuid) {
-    manager.cancel(id);
+pub fn downloads_cancel(manager: State<'_, Manager>, id: Uuid) -> Result<()> {
+    manager.cancel(id)
 }
 
 #[tauri::command]
-pub fn downloads_remove(manager: State<'_, Manager>, id: Uuid) {
-    manager.remove(id);
+pub fn downloads_remove(manager: State<'_, Manager>, id: Uuid) -> Result<()> {
+    manager.remove(id)
 }
 
 #[tauri::command]
-pub fn downloads_clear_finished(manager: State<'_, Manager>) {
-    manager.clear_finished();
+pub fn downloads_clear_finished(manager: State<'_, Manager>) -> Result<()> {
+    manager.clear_finished()
 }
 
 fn finished_file(manager: &Manager, id: Uuid) -> Result<String> {

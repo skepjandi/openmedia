@@ -305,7 +305,13 @@ export interface Startup extends AppState {
   desktop: boolean;
   /** Failure from the process's "Forget on exit" attempt. */
   forgetWarning: string | null;
+  recovery: Recovery[];
 }
+
+/** Something the app set aside or dropped while it read a state file, shown to the user once. */
+export type Recovery =
+  | { kind: "reset"; file: string; kept: string }
+  | { kind: "favoritesDropped"; count: number; backup: string };
 
 export type OptionGroup = "annoyance" | "content";
 

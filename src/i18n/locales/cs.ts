@@ -574,6 +574,10 @@ export const cs: Messages = {
   "settings.forgetConfirm": "Smazat data webů a historii tohoto profilu?",
   "settings.forgetOnExit": "Smazat při ukončení",
   "settings.forgetKeepSites": "Zachovat tyto weby",
+  "recovery.reset":
+    "Soubor {file} nelze načíst. Aplikace se spustila s výchozím nastavením a původní soubor je uložen jako {kept}.",
+  "recovery.favoritesDropped":
+    "Nelze načíst {count} oblíbených položek, byly odstraněny. Soubor v původní podobě je uložen jako {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android neumí ponechat soubory cookie jednoho webu a smazat ostatní, proto tam Zapomenout maže všechno.",
   "settings.forgetSitePlaceholder": "example.com",

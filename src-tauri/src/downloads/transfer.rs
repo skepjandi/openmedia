@@ -105,7 +105,7 @@ pub(super) async fn run(inner: Arc<Inner>, id: Uuid, mut ctl: watch::Receiver<Ct
     let Some(_permit) = permit else {
         return;
     };
-    inner.mutate(id, false, |record| {
+    inner.update(id, |record| {
         record.download.status = Status::Downloading;
         record.download.error = None;
     });
@@ -115,7 +115,7 @@ pub(super) async fn run(inner: Arc<Inner>, id: Uuid, mut ctl: watch::Receiver<Ct
 
 fn settle(inner: &Inner, id: Uuid, outcome: &Outcome) {
     inner.release(id);
-    inner.mutate(id, true, |record| {
+    inner.update(id, |record| {
         let download = &mut record.download;
         download.speed = 0;
         match outcome {
@@ -142,6 +142,9 @@ fn settle(inner: &Inner, id: Uuid, outcome: &Outcome) {
             }
         }
     });
+    if let Err(error) = inner.persist() {
+        eprintln!("The download list could not be saved: {error}");
+    }
 }
 
 fn now_ms() -> u64 {
@@ -375,7 +378,7 @@ async fn begin(inner: &Arc<Inner>, id: Uuid, job: &Job) -> Result<Started, Outco
         file.set_len(total)
             .map_err(|_| Outcome::Failed(DISK_FAILURE.to_owned()))?;
     }
-    inner.mutate(id, true, |record| {
+    inner.update(id, |record| {
         let download = &mut record.download;
         download.file_name = path
             .file_name()
@@ -385,6 +388,9 @@ async fn begin(inner: &Arc<Inner>, id: Uuid, job: &Job) -> Result<Started, Outco
         download.total = total;
         download.resumable = resumable;
     });
+    inner
+        .persist()
+        .map_err(|_| Outcome::Failed(DISK_FAILURE.to_owned()))?;
     Ok(Started {
         response,
         total,
@@ -564,19 +570,23 @@ async fn transfer(inner: &Arc<Inner>, id: Uuid, ctl: &mut watch::Receiver<Ctl>) 
                 ticks += 1;
                 let save = ticks.is_multiple_of(SAVE_EVERY_TICKS);
                 let resume = save.then(|| snapshot(&shared));
-                inner.mutate(id, save, |record| {
+                inner.update(id, |record| {
                     record.download.received = received;
                     record.download.speed = speed;
                     if let Some(resume) = resume {
                         record.resume = resumable.then_some(resume);
                     }
                 });
+                if save && inner.persist().is_err() {
+                    failure.get_or_insert_with(|| DISK_FAILURE.to_owned());
+                    set.abort_all();
+                }
             }
         }
     }
     let received = shared.received.load(Ordering::Relaxed);
     let resume = resumable.then(|| snapshot(&shared));
-    inner.mutate(id, false, |record| {
+    inner.update(id, |record| {
         record.download.received = received;
         record.resume = resume;
     });
@@ -608,7 +618,7 @@ fn finish_file(inner: &Inner, id: Uuid, part: &Path, received: u64) -> Outcome {
     if fs::rename(part, &path).is_err() {
         return Outcome::Failed(DISK_FAILURE.to_owned());
     }
-    inner.mutate(id, false, |record| {
+    inner.update(id, |record| {
         record.download.received = received;
         record.download.total = Some(received);
     });

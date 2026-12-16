@@ -595,6 +595,10 @@ export const en = {
   "settings.forgetConfirm": "Forget this profile’s site data and history?",
   "settings.forgetOnExit": "Forget on exit",
   "settings.forgetKeepSites": "Keep these sites",
+  "recovery.reset":
+    "{file} could not be read. The app started with defaults; the old file is kept as {kept}.",
+  "recovery.favoritesDropped":
+    "Could not read {count} favorites, so they were removed. The file as it was is kept as {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android cannot keep one site's cookies while erasing the rest, so Forget erases everything there.",
   "settings.forgetSitePlaceholder": "example.com",

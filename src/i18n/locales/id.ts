@@ -564,6 +564,10 @@ export const id: Messages = {
   "settings.forgetConfirm": "Hapus data situs dan riwayat profil ini?",
   "settings.forgetOnExit": "Hapus saat keluar",
   "settings.forgetKeepSites": "Simpan situs ini",
+  "recovery.reset":
+    "{file} tidak dapat dibaca. Aplikasi dimulai dengan pengaturan standar; berkas lama disimpan sebagai {kept}.",
+  "recovery.favoritesDropped":
+    "{count} favorit tidak dapat dibaca dan telah dihapus. Berkas seperti semula disimpan sebagai {backup}.",
   "settings.forgetKeepSitesAndroid":
     "Android tidak dapat menyimpan cookie satu situs sambil menghapus sisanya, jadi Lupakan menghapus semuanya di sana.",
   "settings.forgetSitePlaceholder": "contoh.com",

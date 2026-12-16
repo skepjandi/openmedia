@@ -577,6 +577,10 @@ export const tr: Messages = {
   "settings.forgetConfirm": "Bu profilin site verileri ve geçmişi silinsin mi?",
   "settings.forgetOnExit": "Çıkışta sil",
   "settings.forgetKeepSites": "Bu siteleri koru",
+  "recovery.reset":
+    "{file} okunamadı. Uygulama varsayılan ayarlarla başladı ve eski dosya {kept} olarak saklandı.",
+  "recovery.favoritesDropped":
+    "{count} favori okunamadı ve silindi. Dosyanın önceki hali {backup} olarak saklandı.",
   "settings.forgetKeepSitesAndroid":
     "Android bir sitenin çerezlerini tutup geri kalanını silemez, bu yüzden orada Unut her şeyi siler.",
   "settings.forgetSitePlaceholder": "ornek.com",

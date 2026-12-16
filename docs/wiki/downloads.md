@@ -8,7 +8,7 @@ OpenMedia saves files from the web through its own manager instead of leaving ea
 
 | Feature | Behavior |
 |---------|----------|
-| **List** | Queued, running, paused, finished, failed and cancelled downloads with progress, speed and time left. Pause, resume, cancel, retry, open, show in folder, remove, clear finished. The list survives a restart. |
+| **List** | Queued, running, paused, finished, failed and cancelled downloads with progress, speed and time left. Pause, resume, cancel, retry, open, show in folder, remove, clear finished. The list survives a restart. Each save writes a new temporary file, syncs it and renames it over `downloads.json`, so a crash never leaves a half-written list. A change the list cannot save is returned to the shell as an error; a running download whose progress cannot be saved fails with a disk error; a final save that fails after a download has ended is only logged. |
 | **Segments** | A file the server serves with `Range` and that is at least 2 MiB is fetched on up to 8 connections (Settings, default 4). A server without `Range` gets one connection. |
 | **Pause and resume** | With `Range` support a pause keeps each connection's position in the `.part` file; resume asks only for what is missing (with `If-Range` on the `ETag` or `Last-Modified` seen at the start; a changed file fails with a message instead of a corrupt file). Without it a pause starts the file over. A download running when the app closed comes back paused when its bytes are still there, failed otherwise. |
 | **Queue** | Three downloads run at once; the rest wait. |

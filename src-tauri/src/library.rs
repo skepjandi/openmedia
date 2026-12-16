@@ -636,6 +636,23 @@ struct LibraryData {
     command_bar_mode: CommandBarMode,
 }
 
+/// Something the app set aside or dropped while it read a library file. Shown to the user once.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Recovery {
+    /// The file could not be read. It is kept as `kept`, and the defaults took its place.
+    Reset { file: String, kept: String },
+    /// `count` favorites could not be read and were removed. The file as it was is kept as `backup`.
+    FavoritesDropped { count: usize, backup: String },
+}
+
+fn defaults(profile_id: Uuid) -> LibraryData {
+    LibraryData {
+        profile_id,
+        ..default_data()
+    }
+}
+
 /// The user's favorites, page, theme and provider settings, persisted as one JSON file per
 /// profile. Holds no secrets and no cookies: site sessions live in the native data store of
 /// `profile_id`, and API keys in the OS secure store. A switch of profile puts another profile's
@@ -647,20 +664,52 @@ pub struct Library {
 
 impl Library {
     pub fn load(path: PathBuf) -> Result<Self> {
-        let (data, needs_save) = match fs::read_to_string(&path) {
-            Ok(text) => parse(&text)?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (default_data(), true),
-            Err(e) => return Err(e.into()),
+        Ok(Self::open(path, Uuid::new_v4())?.0)
+    }
+
+    /// Opens the library at `path`. A file that cannot be read is set aside and the defaults for
+    /// `profile_id` take its place. Favorites that cannot be read are dropped, and the file as it
+    /// was before the repair is kept beside it. What was set aside or dropped is returned.
+    pub fn open(path: PathBuf, profile_id: Uuid) -> Result<(Self, Vec<Recovery>)> {
+        let mut recovery = Vec::new();
+        let (data, save) = match fs::read(&path) {
+            Ok(bytes) => match parse(&bytes) {
+                Ok(parsed) => {
+                    if parsed.migrated {
+                        fs::copy(&path, backup_path(&path))?;
+                    }
+                    if parsed.unreadable > 0 {
+                        recovery.push(Recovery::FavoritesDropped {
+                            count: parsed.unreadable,
+                            backup: file_name(&backup_path(&path)),
+                        });
+                    }
+                    (parsed.data, parsed.migrated)
+                }
+                Err(Error::Corrupt(_) | Error::UnsupportedVersion(_)) => {
+                    let kept = set_aside(&path)?;
+                    recovery.push(Recovery::Reset {
+                        file: file_name(&path),
+                        kept: file_name(&kept),
+                    });
+                    (defaults(profile_id), true)
+                }
+                Err(error) => return Err(error),
+            },
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                (defaults(profile_id), true)
+            }
+            Err(error) => return Err(error.into()),
         };
         let library = Self {
             path: Mutex::new(path),
             data: Mutex::new(data),
         };
-        if needs_save {
+        if save {
             let data = library.lock()?;
             library.save(&data)?;
         }
-        Ok(library)
+        Ok((library, recovery))
     }
 
     /// Writes a new profile's library at `path`: the defaults, with the site data store
@@ -706,7 +755,7 @@ impl Library {
         let mut candidate = serde_json::to_value(default_data())?;
         merge_backup_library(&mut candidate, value)?;
         let text = serde_json::to_string(&candidate)?;
-        parse(&text)?;
+        parse(text.as_bytes())?;
         Ok(())
     }
 
@@ -715,7 +764,7 @@ impl Library {
         let mut candidate = serde_json::to_value(&*current)?;
         merge_backup_library(&mut candidate, value)?;
         let text = serde_json::to_string(&candidate)?;
-        let (parsed, _) = parse(&text)?;
+        let parsed = parse(text.as_bytes())?.data;
         self.save(&parsed)?;
         *current = parsed;
         Ok(())
@@ -2037,14 +2086,15 @@ fn with_icons(data: &LibraryData, favorites: &[Favorite]) -> Vec<Favorite> {
 const FAVORITE_LISTS: [&str; 2] = ["favorites", "incognitoFavorites"];
 
 /// Gives a favorite whose id is not a UUID a new one and drops a favorite that still cannot be
-/// read. True when anything changed, so the caller saves the repaired file.
-fn repair_favorites(file: &mut serde_json::Value) -> bool {
+/// read. Returns how many favorites were dropped and whether an id changed, so the caller saves
+/// the repaired file.
+fn repair_favorites(file: &mut serde_json::Value) -> (usize, bool) {
+    let mut dropped = 0;
     let mut repaired = false;
     for key in FAVORITE_LISTS {
         let Some(list) = file.get_mut(key).and_then(serde_json::Value::as_array_mut) else {
             continue;
         };
-        let before = list.len();
         list.retain_mut(|entry| {
             if let Some(id) = entry.get_mut("id")
                 && !id
@@ -2054,16 +2104,25 @@ fn repair_favorites(file: &mut serde_json::Value) -> bool {
                 *id = serde_json::Value::String(Uuid::new_v4().to_string());
                 repaired = true;
             }
-            serde_json::from_value::<Favorite>(entry.clone()).is_ok()
+            let readable = serde_json::from_value::<Favorite>(entry.clone()).is_ok();
+            dropped += usize::from(!readable);
+            readable
         });
-        repaired |= list.len() != before;
     }
-    repaired
+    (dropped, repaired)
 }
 
-fn parse(text: &str) -> Result<(LibraryData, bool)> {
-    let mut file: serde_json::Value = serde_json::from_str(text)?;
-    let repaired = repair_favorites(&mut file);
+/// A library file as read: its data, whether it must be written back, and how many of its
+/// favorites could not be read and were dropped.
+struct Parsed {
+    data: LibraryData,
+    migrated: bool,
+    unreadable: usize,
+}
+
+fn parse(bytes: &[u8]) -> Result<Parsed> {
+    let mut file: serde_json::Value = serde_json::from_slice(bytes)?;
+    let (unreadable, repaired) = repair_favorites(&mut file);
     let mut data: LibraryData = serde_json::from_value(file)?;
     match data.version {
         2 => {
@@ -2103,33 +2162,111 @@ fn parse(text: &str) -> Result<(LibraryData, bool)> {
     };
     let redrawn =
         migrate_folder_icons(&mut data.folders) | migrate_folder_icons(&mut data.incognito_folders);
-    let migrated = data.version != FORMAT_VERSION || dropped || redrawn || moved || repaired;
+    let migrated =
+        data.version != FORMAT_VERSION || dropped || redrawn || moved || repaired || unreadable > 0;
     data.version = FORMAT_VERSION;
-    Ok((data, migrated))
+    Ok(Parsed {
+        data,
+        migrated,
+        unreadable,
+    })
 }
 
-const BACKUP_EXCLUDED_LIBRARY_KEYS: &[&str] = &[
+/// Where a library file's previous contents are kept when a repaired copy replaces it.
+fn backup_path(path: &Path) -> PathBuf {
+    path.with_extension("json.bak")
+}
+
+pub(crate) fn file_name(path: &Path) -> String {
+    path.file_name()
+        .map_or_else(String::new, |name| name.to_string_lossy().into_owned())
+}
+
+/// Moves a file that cannot be read aside under a name no other file has, and returns that name.
+pub(crate) fn set_aside(path: &Path) -> std::io::Result<PathBuf> {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_millis());
+    let name = file_name(path);
+    let mut kept = path.with_file_name(format!("{name}.corrupt-{stamp}"));
+    let mut copies = 1;
+    while kept.exists() {
+        kept = path.with_file_name(format!("{name}.corrupt-{stamp}-{copies}"));
+        copies += 1;
+    }
+    fs::rename(path, &kept)?;
+    Ok(kept)
+}
+
+/// The library settings a backup carries: each means the same on any device. Every other field of
+/// `LibraryData` stays on the device it was set on; `LOCAL_LIBRARY_KEYS` lists them.
+const BACKUP_LIBRARY_KEYS: &[&str] = &[
+    "version",
+    "favorites",
+    "folders",
+    "theme",
+    "cookieNotices",
+    "preloadFavorites",
+    "bottomMargin",
+    "backgroundMediaSites",
+    "pictureInPictureSites",
+    "desktopSites",
+    "backButton",
+    "colorPicker",
+    "techDetector",
+    "collectorsButton",
+    "bookmarkButton",
+    "reloadButton",
+    "fanHidden",
+    "aiPreview",
+    "aiCompactSnapshot",
+    "locale",
+    "searchEngine",
+    "accessibility",
+    "videoControls",
+    "videoSites",
+    "darkMode",
+    "pageZooms",
+    "darkSites",
+    "bookmarks",
+    "bookmarkFolders",
+    "bookmark",
+    "startPage",
+    "commandBarMode",
+    "focusModes",
+    "siteBottomMargins",
+];
+
+/// The fields a backup leaves out: they belong to one profile, one session, the device's own
+/// privacy and security choices, or a secret store.
+const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "profileId",
+    "history",
     "lastUrl",
     "lastBack",
-    "history",
-    "icons",
+    "onboarded",
+    "adBlock",
+    "adBlockDisabledSites",
+    "blockPopups",
+    "askBeforeHttp",
+    "forgetOnExit",
+    "forgetKeepSites",
+    "customSearchEngines",
+    "activeCustomSearchEngine",
     "siteOptions",
     "incognitoSiteOptions",
     "incognitoFavorites",
     "incognitoFolders",
     "sitePermissions",
     "httpApprovals",
-    "onboarded",
+    "icons",
     "ai",
     "localMuteWords",
 ];
 
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
     if let Some(fields) = value.as_object_mut() {
-        for key in BACKUP_EXCLUDED_LIBRARY_KEYS {
-            fields.remove(*key);
-        }
+        fields.retain(|key, _| BACKUP_LIBRARY_KEYS.contains(&key.as_str()));
     }
     value
 }
@@ -2142,17 +2279,47 @@ fn merge_backup_library(target: &mut serde_json::Value, source: &serde_json::Val
         .as_object()
         .ok_or_else(|| Error::Import("library settings must be an object".into()))?;
     for (key, value) in source_fields {
-        if BACKUP_EXCLUDED_LIBRARY_KEYS.contains(&key.as_str()) {
-            return Err(Error::Import(
-                "archive contains profile-specific or protected settings".into(),
-            ));
+        if !BACKUP_LIBRARY_KEYS.contains(&key.as_str()) {
+            let message = if LOCAL_LIBRARY_KEYS.contains(&key.as_str()) {
+                "archive contains profile-specific or protected settings".to_owned()
+            } else {
+                format!("unknown library setting: {key}")
+            };
+            return Err(Error::Import(message));
         }
-        let target = target_fields
-            .get_mut(key)
-            .ok_or_else(|| Error::Import(format!("unknown library setting: {key}")))?;
-        *target = value.clone();
+        target_fields.insert(key.clone(), value.clone());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod backup_key_tests {
+    use super::{BACKUP_LIBRARY_KEYS, LOCAL_LIBRARY_KEYS, default_data};
+
+    const NEVER_WRITTEN: &[&str] = &["bookmark"];
+
+    #[test]
+    fn every_library_field_is_classified_exactly_once() {
+        let value = serde_json::to_value(default_data()).unwrap();
+        let fields = value.as_object().unwrap();
+        for key in fields.keys() {
+            let portable = BACKUP_LIBRARY_KEYS.contains(&key.as_str());
+            let local = LOCAL_LIBRARY_KEYS.contains(&key.as_str());
+            assert!(
+                portable ^ local,
+                "{key} must be listed once, as portable or local"
+            );
+        }
+        for key in BACKUP_LIBRARY_KEYS.iter().chain(LOCAL_LIBRARY_KEYS) {
+            assert!(
+                fields.contains_key(*key) || NEVER_WRITTEN.contains(key),
+                "{key} is not a library field"
+            );
+        }
+        for key in NEVER_WRITTEN {
+            assert!(BACKUP_LIBRARY_KEYS.contains(key) ^ LOCAL_LIBRARY_KEYS.contains(key));
+        }
+    }
 }
 
 /// A folder icon saved as an emoji becomes the drawn icon that took its place; any other icon that
@@ -2502,6 +2669,8 @@ mod tests {
             "cookies",
             "usageLock",
             "purchases",
+            "forgetOnExit",
+            "askBeforeHttp",
         ] {
             assert!(
                 !text.contains(excluded),
@@ -2515,6 +2684,7 @@ mod tests {
         assert_eq!(target.profile_id().unwrap(), profile_id);
         assert_eq!(target.favorites().unwrap()[0].name, "Example");
         assert!(Library::validate_backup(&serde_json::json!({"siteOptions": {}})).is_err());
+        assert!(Library::validate_backup(&serde_json::json!({"forgetOnExit": true})).is_err());
         drop(source_dir);
     }
 
@@ -3083,23 +3253,26 @@ mod tests {
     }
 
     #[test]
-    fn corrupt_or_foreign_files_are_reported_not_overwritten() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("library.json");
-        fs::write(&path, "{not json").unwrap();
-        assert!(matches!(
-            Library::load(path.clone()),
-            Err(Error::Corrupt(_))
-        ));
-        assert_eq!(fs::read_to_string(&path).unwrap(), "{not json");
-
+    fn unreadable_library_files_are_set_aside_and_defaults_take_their_place() {
         let old = r#"{"version":1,"profileId":"6f1a1c1e-0000-4000-8000-00000000000a","favorites":[],"lastUrl":null}"#;
-        fs::write(&path, old).unwrap();
-        assert!(matches!(
-            Library::load(path.clone()),
-            Err(Error::UnsupportedVersion(1))
-        ));
-        assert_eq!(fs::read_to_string(path).unwrap(), old);
+        let mut future = serde_json::to_value(default_data()).unwrap();
+        future["version"] = serde_json::json!(FORMAT_VERSION + 1);
+        let future = future.to_string();
+        for text in ["{not json", old, future.as_str()] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("library.json");
+            fs::write(&path, text).unwrap();
+            let id = Uuid::new_v4();
+            let (library, recovery) = Library::open(path.clone(), id).unwrap();
+            let [Recovery::Reset { file, kept }] = recovery.as_slice() else {
+                panic!("expected one reset, got {recovery:?}");
+            };
+            assert_eq!(file, "library.json");
+            assert!(kept.starts_with("library.json.corrupt-"));
+            assert_eq!(fs::read_to_string(dir.path().join(kept)).unwrap(), text);
+            assert_eq!(library.profile_id().unwrap(), id);
+            assert!(fs::read_to_string(&path).unwrap().contains(&id.to_string()));
+        }
     }
 
     #[test]
@@ -3119,11 +3292,15 @@ mod tests {
         ]);
         fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
 
-        let favorites = Library::load(path.clone())
-            .unwrap()
-            .state()
-            .unwrap()
-            .favorites;
+        let (opened, recovery) = Library::open(path.clone(), Uuid::new_v4()).unwrap();
+        assert_eq!(
+            recovery,
+            [Recovery::FavoritesDropped {
+                count: 1,
+                backup: "library.json.bak".into(),
+            }]
+        );
+        let favorites = opened.state().unwrap().favorites;
         let names: Vec<_> = favorites.iter().map(|f| f.name.as_str()).collect();
         assert_eq!(names, ["ex", "num", "ok"]);
         assert!(!favorites[0].notify);
@@ -3134,6 +3311,8 @@ mod tests {
 
         let saved = fs::read_to_string(&path).unwrap();
         assert!(!saved.contains("\"f1\"") && !saved.contains("\"f2\""));
+        let backup = fs::read_to_string(dir.path().join("library.json.bak")).unwrap();
+        assert!(backup.contains("\"f2\""));
         let again = Library::load(path).unwrap().state().unwrap().favorites;
         assert_eq!(
             again.iter().map(|f| f.id).collect::<Vec<_>>(),

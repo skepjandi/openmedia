@@ -550,6 +550,10 @@ export const bn: Messages = {
   "settings.forgetConfirm": "এই প্রোফাইলের সাইটের ডেটা ও ইতিহাস মুছে ফেলবেন?",
   "settings.forgetOnExit": "বের হলে মুছুন",
   "settings.forgetKeepSites": "এই সাইটগুলো রাখুন",
+  "recovery.reset":
+    "{file} পড়া যায়নি। অ্যাপ ডিফল্ট সেটিংস নিয়ে শুরু হয়েছে; পুরনো ফাইলটি {kept} নামে রাখা হয়েছে।",
+  "recovery.favoritesDropped":
+    "{count}টি প্রিয় আইটেম পড়া যায়নি এবং সেগুলো মুছে ফেলা হয়েছে। ফাইলটির আগের রূপ {backup} নামে রাখা হয়েছে।",
   "settings.forgetKeepSitesAndroid":
     "Android একটি সাইটের কুকি রেখে বাকি সব মুছতে পারে না, তাই সেখানে «ভুলে যান» সবকিছু মুছে দেয়।",
   "settings.forgetSitePlaceholder": "example.com",

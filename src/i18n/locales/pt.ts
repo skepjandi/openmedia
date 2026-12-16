@@ -580,6 +580,10 @@ export const pt: Messages = {
   "settings.forgetConfirm": "Apagar os dados dos sites e o histórico deste perfil?",
   "settings.forgetOnExit": "Apagar ao sair",
   "settings.forgetKeepSites": "Manter estes sites",
+  "recovery.reset":
+    "Não foi possível ler {file}. O app abriu com as configurações padrão e o arquivo anterior foi guardado como {kept}.",
+  "recovery.favoritesDropped":
+    "Não foi possível ler {count} favoritos, que foram removidos. O arquivo como estava foi guardado como {backup}.",
   "settings.forgetKeepSitesAndroid":
     "O Android não consegue manter os cookies de um site e apagar o resto, então Esquecer apaga tudo lá.",
   "settings.forgetSitePlaceholder": "exemplo.com",

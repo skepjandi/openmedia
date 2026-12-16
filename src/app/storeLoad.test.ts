@@ -58,6 +58,7 @@ const startup = {
   bootSession: { id: "boot-session", url: "https://m.youtube.com/watch?v=example" },
   profiles: { active: "default", profiles: [{ id: "default" }] },
   forgetWarning: null,
+  recovery: [],
   desktop: false,
 } satisfies Startup;
 
