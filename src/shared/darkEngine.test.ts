@@ -555,7 +555,7 @@ describe("generated css", () => {
       E.buildTheme({ brightness: 110, contrast: 90, sepia: 10, grayscale: 20 }),
     );
     expect(css).toContain(
-      "html{filter:invert(1) hue-rotate(180deg) brightness(1.1) contrast(0.9) sepia(0.1) grayscale(0.2)!important}",
+      "html{filter:invert(1) hue-rotate(180deg) brightness(1.1) contrast(0.9) sepia(0.1) grayscale(0.2) var(--openmedia-grayscale,)!important}",
     );
     expect(css).toContain(
       'img,video,canvas,svg image,[style*="background-image"]{filter:invert(1) hue-rotate(180deg)!important}',

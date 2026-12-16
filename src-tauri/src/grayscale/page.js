@@ -7,7 +7,7 @@
 
   var KEY = '__openmediaGrayscale';
   var STYLE_ID = 'openmedia-grayscale';
-  var CSS = 'html{filter:grayscale(1)!important}';
+  var CSS = 'html{--openmedia-grayscale:grayscale(1)}:where(html){filter:var(--openmedia-grayscale)!important}';
 
   if (typeof document[KEY] === 'function') document[KEY]();
 

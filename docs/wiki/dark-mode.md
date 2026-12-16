@@ -36,9 +36,7 @@ Three layers, the last one winning:
 
 A separate switch from dark mode, for black-and-white pages with or without a dark scheme. Settings → Grayscale (a row under Dark pages) sets the general switch and its schedule; Page Tools → *This site* sets a site's own choice (Follow general, On, Off). Stored in `library.json` as `grayscale: { enabled, schedule }` (`schedule` has the same kinds as dark mode) and `grayscaleSites: { "<registrable domain>": "on" | "off" }`; a site without an entry follows the general switch. Everything is off until chosen.
 
-`src-tauri/src/grayscale/page.js` sets `html{filter:grayscale(1)!important}` in the top frame. A site's choice `on` forces it, ignoring the schedule, as a dark `on` does; `off` is never grayscale; otherwise it applies when the general switch is on and the schedule matches (`system` follows the device's dark appearance, `time` is a window that may wrap past midnight, `always` is always). A `time` schedule is re-checked every 30 seconds; a `system` schedule when the device's appearance changes. Changes reach open pages without a reload (`set_grayscale`, `set_site_grayscale`).
-
-**Known limitation.** Dark mode's Filter and Filter+ methods also set `html{filter}` with `!important`. Both cannot apply to the root at once: the later `<style>` element wins and replaces the other filter, so with both on, one of them does not show as designed. The dynamic and static methods do not use the root filter and are not affected. Not resolved in this change.
+`src-tauri/src/grayscale/page.js` sets `--openmedia-grayscale: grayscale(1)` on `html` and a zero-specificity `:where(html){filter:var(--openmedia-grayscale)!important}` in the top frame; dark mode's Filter methods append `var(--openmedia-grayscale,)` to their own root filter, so the two compose instead of replacing each other. A site's choice `on` forces it, ignoring the schedule, as a dark `on` does; `off` is never grayscale; otherwise it applies when the general switch is on and the schedule matches (`system` follows the device's dark appearance, `time` is a window that may wrap past midnight, `always` is always). A `time` schedule is re-checked every 30 seconds; a `system` schedule when the device's appearance changes. Changes reach open pages without a reload (`set_grayscale`, `set_site_grayscale`).
 
 ## The methods
 
@@ -111,7 +109,7 @@ The in-app assistant knows the dark mode: the system prompt describes the method
 
 ## Not verified
 
-On-device rendering on iOS and Android; real sites with heavy CSS-in-JS (the engine is tested on local fixtures); the cost on a long, complex page on a phone. The grayscale look on real pages, and its interaction with dark mode's Filter methods (see above).
+On-device rendering on iOS and Android; real sites with heavy CSS-in-JS (the engine is tested on local fixtures); the cost on a long, complex page on a phone. The grayscale look on real pages, and its composition with dark mode's Filter methods.
 
 ## See Also
 

@@ -61,7 +61,7 @@ Tests: `src/features/picker/picker.test.ts` (jsdom: page handlers never hear the
 
 ## Feed player
 
-`src-tauri/src/grayscale/page.js` is appended after the video controls script, in the top frame only, and before the dark mode script. It adds `html{filter:grayscale(1)!important}` while the grayscale look applies, and removes it when it does not, on each run. See [Dark Mode for Pages](./dark-mode.md#grayscale-look).
+`src-tauri/src/grayscale/page.js` is appended after the video controls script, in the top frame only, and before the dark mode script. It adds `html{--openmedia-grayscale:grayscale(1)}` and `:where(html){filter:var(--openmedia-grayscale)!important}` while the grayscale look applies, and removes it when it does not, on each run. See [Dark Mode for Pages](./dark-mode.md#grayscale-look).
 
 `src-tauri/src/dark_mode/page.js` is appended after the grayscale script, in every frame, when the reader has dark mode on (or a site/recipe asks for it); with it off it still runs, to remove what an earlier run left. See [Dark Mode for Pages](./dark-mode.md).
 

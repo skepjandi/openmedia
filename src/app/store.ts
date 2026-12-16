@@ -23,6 +23,7 @@ import {
   type ChatSession,
   type PreparedRequest,
 } from "../features/ai/ipc";
+import { cleanOrKeep } from "../shared/clipboard";
 import { hubForFavorite } from "../shared/hubs";
 import { localDay } from "../features/stats/format";
 import { WARM_USAGE_DAYS, pickWarmFavorites } from "../features/web/warm";
@@ -42,7 +43,6 @@ import {
   type SessionSource,
 } from "../features/web/sessions";
 import {
-  links,
   ai,
   library,
   colorPick,
@@ -1101,8 +1101,7 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     openAddress: (url) =>
-      links
-        .clean(url)
+      cleanOrKeep(url)
         .then((address) => {
           startSession(address, "typed");
           recordHistory(address).catch((error: unknown) => set({ error: appError(error) }));
