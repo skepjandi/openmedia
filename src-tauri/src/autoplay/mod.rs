@@ -44,7 +44,7 @@ mod tests {
         let script = page_script(AutoplayMode::Ask, &sites);
         assert!(script.contains(r#""mode":"ask""#));
         assert!(script.contains(r#""sites":{"example.com":"allow"}"#));
-        assert!(script.starts_with("(function"));
+        assert!(script.contains("(function (cfg)"));
     }
 
     #[test]
