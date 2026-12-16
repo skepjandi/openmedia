@@ -7,8 +7,7 @@ import { primaryButton, quietButton } from "./ui";
 
 /** Where a hand-written rule goes: a new one for a site, or a change to one already in the recipe. */
 export type RuleEditorTarget =
-  | { kind: "new"; siteUrl: string }
-  | { kind: "edit"; recipeId: string; rule: RulePreview };
+  { kind: "new"; siteUrl: string } | { kind: "edit"; recipeId: string; rule: RulePreview };
 
 type Row = { key: string; property: string; value: string };
 
