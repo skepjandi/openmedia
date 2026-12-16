@@ -879,6 +879,15 @@ export const es: Messages = {
     "Con «Preguntar antes», el vídeo y el sonido que una página inicie sin un toque o una tecla se pausan. Lo que inicies tú sigue funcionando.",
   "settings.autoplayFollow": "Usar el ajuste general",
   "favorites.autoplayLabel": "Reproducción automática de {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "Dile a los sitios que no quieres que tus datos se vendan ni se compartan.",
+  "settings.gpcSubtitle":
+    "Una señal de privacidad que las páginas pueden leer. Desactivada hasta que la actives.",
+  "settings.gpcOn": "Activado",
+  "settings.gpcOff": "Desactivado",
+  "settings.gpcOnNote":
+    "Si está activado, las páginas que la buscan pueden leer que rechazas la venta o el uso compartido de tus datos. Algunos sitios la ignoran y unos pocos pueden comportarse de otra forma. La app no envía nada adicional.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Modo oscuro de {site}",
   "favorites.darkOn": "Siempre activado",
   "favorites.darkOff": "Desactivado",

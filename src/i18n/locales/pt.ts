@@ -875,6 +875,16 @@ export const pt: Messages = {
     'Com "Perguntar antes", o vídeo e o som que uma página inicia sem toque ou tecla são pausados. O que você inicia continua funcionando.',
   "settings.autoplayFollow": "Usar a configuração geral",
   "favorites.autoplayLabel": "Reprodução automática de {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote":
+    "Diga aos sites que você não quer que seus dados sejam vendidos ou compartilhados.",
+  "settings.gpcSubtitle":
+    "Um sinal de privacidade que as páginas podem ler. Desativado até você ativar.",
+  "settings.gpcOn": "Ativado",
+  "settings.gpcOff": "Desativado",
+  "settings.gpcOnNote":
+    "Quando ativado, as páginas que o procuram podem ler que você recusa a venda ou o compartilhamento dos seus dados. Alguns sites o ignoram e poucos podem se comportar de forma diferente. O app não envia nada a mais.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Modo escuro de {site}",
   "favorites.darkOn": "Sempre ligado",
   "favorites.darkOff": "Desligado",

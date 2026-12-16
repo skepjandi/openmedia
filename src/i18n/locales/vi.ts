@@ -853,6 +853,15 @@ export const vi: Messages = {
     'Với "Hỏi trước", video và âm thanh mà trang tự phát khi bạn không chạm hoặc nhấn phím sẽ bị tạm dừng. Những gì bạn tự phát vẫn hoạt động bình thường.',
   "settings.autoplayFollow": "Dùng cài đặt chung",
   "favorites.autoplayLabel": "Tự động phát cho {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "Cho các trang web biết bạn không muốn dữ liệu của mình bị bán hoặc chia sẻ.",
+  "settings.gpcSubtitle":
+    "Một tín hiệu quyền riêng tư mà trang có thể đọc. Tắt cho đến khi bạn bật.",
+  "settings.gpcOn": "Bật",
+  "settings.gpcOff": "Tắt",
+  "settings.gpcOnNote":
+    "Khi bật, các trang tìm tín hiệu này có thể đọc được rằng bạn từ chối việc bán hoặc chia sẻ dữ liệu của mình. Một số trang bỏ qua nó và vài trang có thể hoạt động khác đi. Ứng dụng không gửi thêm gì.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Chế độ tối của {site}",
   "favorites.darkOn": "Luôn bật",
   "favorites.darkOff": "Tắt",

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(privacy): optional Global Privacy Control signal
+
+**Area:** `feat(privacy)`
+
+**Change:** A new Global Privacy Control setting, global and per site, off by default. When on, pages can read `navigator.globalPrivacyControl === true`. The `Sec-GPC` header is not sent (a page script cannot add it). Checked with page-script tests and in WebKit/Android; see the PR for what was run. Refs #690.
+
 ### fix(recipes): the page script is valid JavaScript again
 
 **Area:** `fix(recipes)`

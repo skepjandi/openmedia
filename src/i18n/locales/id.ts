@@ -856,6 +856,15 @@ export const id: Messages = {
     'Dengan "Tanya dulu", video dan suara yang dimulai halaman tanpa ketukan atau tombol akan dijeda. Yang Anda mulai sendiri tetap berfungsi.',
   "settings.autoplayFollow": "Gunakan pengaturan global",
   "favorites.autoplayLabel": "Pemutaran otomatis untuk {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "Beri tahu situs bahwa Anda tidak ingin data Anda dijual atau dibagikan.",
+  "settings.gpcSubtitle":
+    "Sinyal privasi yang dapat dibaca halaman. Mati sampai Anda menyalakannya.",
+  "settings.gpcOn": "Nyala",
+  "settings.gpcOff": "Mati",
+  "settings.gpcOnNote":
+    "Saat menyala, halaman yang mencarinya dapat membaca bahwa Anda menolak penjualan atau pembagian data Anda. Beberapa situs mengabaikannya dan sebagian mungkin berperilaku berbeda. Aplikasi tidak mengirim apa pun tambahan.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mode gelap {site}",
   "favorites.darkOn": "Selalu aktif",
   "favorites.darkOff": "Mati",

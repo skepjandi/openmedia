@@ -865,6 +865,15 @@ export const ur: Messages = {
     '"پہلے پوچھیں" چننے پر، صفحے کی جانب سے بغیر ٹیپ یا کلید دبائے شروع ہونے والی ویڈیو اور آواز روک دی جاتی ہے۔ جو آپ خود شروع کریں وہ معمول کے مطابق چلتا ہے۔',
   "settings.autoplayFollow": "عمومی ترتیب استعمال کریں",
   "favorites.autoplayLabel": "{site} کے لیے خودکار چلنا",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "سائٹس کو بتائیں کہ آپ اپنے ڈیٹا کی فروخت یا شیئرنگ نہیں چاہتے۔",
+  "settings.gpcSubtitle":
+    "ایک رازداری کا اشارہ جسے صفحات پڑھ سکتے ہیں۔ آپ کے آن کرنے تک بند رہتا ہے۔",
+  "settings.gpcOn": "آن",
+  "settings.gpcOff": "آف",
+  "settings.gpcOnNote":
+    "آن ہونے پر، اسے تلاش کرنے والے صفحات پڑھ سکتے ہیں کہ آپ اپنے ڈیٹا کی فروخت یا شیئرنگ سے انکار کرتے ہیں۔ کچھ سائٹس اسے نظر انداز کرتی ہیں اور چند مختلف برتاؤ کر سکتی ہیں۔ ایپ کوئی اضافی چیز نہیں بھیجتی۔",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} کا ڈارک موڈ",
   "favorites.darkOn": "ہمیشہ آن",
   "favorites.darkOff": "بند",

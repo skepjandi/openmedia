@@ -871,6 +871,15 @@ export const nl: Messages = {
     'Bij "Eerst vragen" wordt video of geluid dat een pagina zonder tik of toetsdruk start, gepauzeerd. Wat u zelf start, blijft werken.',
   "settings.autoplayFollow": "Algemene instelling gebruiken",
   "favorites.autoplayLabel": "Automatisch afspelen voor {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote":
+    "Laat sites weten dat u niet wilt dat uw gegevens worden verkocht of gedeeld.",
+  "settings.gpcSubtitle": "Een privacysignaal dat pagina’s kunnen lezen. Uit tot u het inschakelt.",
+  "settings.gpcOn": "Aan",
+  "settings.gpcOff": "Uit",
+  "settings.gpcOnNote":
+    "Als het aan staat, kunnen pagina’s die ernaar zoeken lezen dat u bezwaar maakt tegen verkoop of deling van uw gegevens. Sommige sites negeren het en een paar gedragen zich mogelijk anders. De app verstuurt niets extra’s.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Donkere modus voor {site}",
   "favorites.darkOn": "Altijd aan",
   "favorites.darkOff": "Uit",

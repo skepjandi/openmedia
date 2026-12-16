@@ -866,6 +866,15 @@ export const ro: Messages = {
     "Cu „Întreabă mai întâi”, videoclipul și sunetul pornite de o pagină fără atingere sau apăsare de tastă sunt puse pe pauză. Ce porniți singur funcționează în continuare.",
   "settings.autoplayFollow": "Folosește setarea generală",
   "favorites.autoplayLabel": "Redare automată pentru {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "Spune site-urilor că nu vrei ca datele tale să fie vândute sau partajate.",
+  "settings.gpcSubtitle":
+    "Un semnal de confidențialitate pe care paginile îl pot citi. Dezactivat până îl activezi.",
+  "settings.gpcOn": "Activat",
+  "settings.gpcOff": "Dezactivat",
+  "settings.gpcOnNote":
+    "Când este activat, paginile care îl caută pot citi că refuzi vânzarea sau partajarea datelor tale. Unele site-uri îl ignoră, iar câteva se pot comporta diferit. Aplicația nu trimite nimic în plus.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mod întunecat {site}",
   "favorites.darkOn": "Mereu activat",
   "favorites.darkOff": "Dezactivat",

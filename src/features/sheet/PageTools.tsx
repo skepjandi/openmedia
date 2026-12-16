@@ -360,6 +360,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const setSiteGrayscale = useApp((s) => s.setSiteGrayscale);
   const autoplaySites = useApp((s) => s.state?.autoplaySites);
   const setSiteAutoplay = useApp((s) => s.setSiteAutoplay);
+  const gpcSites = useApp((s) => s.state?.gpcSites);
+  const setSiteGpc = useApp((s) => s.setSiteGpc);
   const videoControls = useApp((s) => s.state?.videoControls);
   const videoSites = useApp((s) => s.state?.videoSites);
   const setSiteVideoControls = useApp((s) => s.setSiteVideoControls);
@@ -739,6 +741,21 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               { value: "ask", label: t("settings.autoplayAsk") },
             ]}
             onChange={(value) => void setSiteAutoplay(site, value === "follow" ? null : value)}
+          />
+        </section>
+      )}
+      {site && gpcSites && (
+        <section className="mt-2 border-t border-hair pt-2">
+          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.gpc")}</h3>
+          <Segmented
+            label={t("favorites.gpcLabel", { site: siteName })}
+            value={gpcSites[site] ?? "follow"}
+            options={[
+              { value: "follow", label: t("settings.autoplayFollow") },
+              { value: "off", label: t("settings.gpcOff") },
+              { value: "on", label: t("settings.gpcOn") },
+            ]}
+            onChange={(value) => void setSiteGpc(site, value === "follow" ? null : value)}
           />
         </section>
       )}
