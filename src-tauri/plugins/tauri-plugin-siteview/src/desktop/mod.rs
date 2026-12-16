@@ -711,7 +711,7 @@ impl<R: Runtime> Inner<R> {
         }
         builder = builder.initialization_script(POPUP_CLOSE_SCRIPT);
         if !script.is_empty() {
-            builder = builder.initialization_script(script);
+            builder = builder.initialization_script_for_all_frames(script);
         }
         if PIP_GUARD {
             builder = builder.initialization_script_for_all_frames(PIP_GUARD_SCRIPT);
