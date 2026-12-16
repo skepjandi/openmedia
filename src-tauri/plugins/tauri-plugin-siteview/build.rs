@@ -10,6 +10,7 @@ const COMMANDS: &[&str] = &[
     "go_back",
     "go_forward",
     "reload",
+    "stop",
     "set_color_scheme",
     "fetch_favicon",
     "set_content_rule_lists",

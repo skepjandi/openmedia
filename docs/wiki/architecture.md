@@ -43,7 +43,7 @@ flowchart LR
 
 ### SiteView (Rust API; native iOS/Android and macOS child-webview implementations)
 
-The Rust API is shared; Swift on iOS and Kotlin on Android provide the native web views, and macOS uses Tauri child webviews. Windows and Linux currently return `DesktopUnsupported`.
+The Rust API is shared; Swift on iOS and Kotlin on Android provide the native web views, and desktop (macOS, Windows and Linux) uses Tauri child webviews. Windows and Linux lay the page out differently from macOS; see [Platform Support](./platform-support.md).
 
 | Operation | Purpose |
 |-----------|---------|
@@ -56,7 +56,7 @@ The Rust API is shared; Swift on iOS and Kotlin on Android provide the native we
 | `events` | Stream: navigation, title, load state, match reports, picker results |
 
 - **macOS:** a Tauri child webview per session, beside the shell rather than under it; see [The macOS site view](./platform-support.md#the-macos-site-view).
-- **Windows and Linux:** no site view; the plugin returns `DesktopUnsupported`.
+- **Windows and Linux:** the page sits above the shell and keeps clear of its controls instead of letting clicks through; see [Platform Support](./platform-support.md).
 - **Mobile** (iOS/Android): the in-repository Tauri plugin hosts a native `WKWebView` / Android `WebView` and exposes the shared API. See [Platform Support](./platform-support.md).
 
 ### Recipe store (Rust)
@@ -69,7 +69,7 @@ Rust has Anthropic and OpenAI-compatible adapters (including Gemini, OpenRouter,
 
 ### Secret store (Rust)
 
-The in-repository `SecretStore` uses the iOS Keychain and Android Keystore-backed storage. Desktop credential stores are not implemented. See [Security](./security.md).
+The in-repository `SecretStore` uses the iOS Keychain and Android Keystore-backed storage. On desktop, `KeychainStore` stores secrets in the OS credential store through `keyring`. See [Security](./security.md).
 
 ### Recipe page script (Rust-generated)
 
