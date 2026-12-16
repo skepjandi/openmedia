@@ -770,6 +770,12 @@ export const nl: Messages = {
   "settings.darkPresetWarm": "Warm",
   "settings.darkBackground": "Achtergrondkleur",
   "settings.darkText": "Tekstkleur",
+  "settings.grayscale": "Grijstinten",
+  "settings.grayscaleNote": "Pagina's in zwart-wit, met of zonder donkere modus.",
+  "settings.grayscaleSubtitle":
+    "Pagina's in zwart-wit, voor alle sites of alleen voor gekozen sites.",
+  "settings.grayscaleEnabled": "Pagina's in grijstinten",
+  "settings.grayscaleEnabledNote": "Zet zwart-wit aan voor elke site die geen eigen keuze heeft.",
   "settings.darkSchedule": "Schema",
   "settings.darkScheduleAlways": "Altijd",
   "settings.darkScheduleTime": "Tijd",
@@ -795,6 +801,7 @@ export const nl: Messages = {
   "recipes.hubNote":
     "Een hub opent meerdere sites tegelijk. Elke pagina is een eigen site, met eigen cookies.",
   "favorites.bottomMargin": "Ondermarge",
+  "favorites.grayscaleLabel": "Grijstinten voor {site}",
   "favorites.darkModeLabel": "Donkere modus voor {site}",
   "favorites.darkOn": "Altijd aan",
   "favorites.darkOff": "Uit",

@@ -769,6 +769,12 @@ export const ta: Messages = {
   "settings.darkPresetWarm": "சூடான",
   "settings.darkBackground": "பின்னணி நிறம்",
   "settings.darkText": "உரை நிறம்",
+  "settings.grayscale": "சாம்பல் நிறம்",
+  "settings.grayscaleNote": "கருப்பு வெள்ளைப் பக்கங்கள், இருண்ட பயன்முறையுடனோ இல்லாமலோ.",
+  "settings.grayscaleSubtitle":
+    "கருப்பு வெள்ளைப் பக்கங்கள், எல்லா தளங்களுக்கும் அல்லது தேர்ந்த தளங்களுக்கு மட்டும்.",
+  "settings.grayscaleEnabled": "சாம்பல் நிறப் பக்கங்கள்",
+  "settings.grayscaleEnabledNote": "தனி தேர்வு இல்லாத ஒவ்வொரு தளத்துக்கும் கருப்பு வெள்ளைத் தோற்றத்தை இயக்கும்.",
   "settings.darkSchedule": "அட்டவணை",
   "settings.darkScheduleAlways": "எப்போதும்",
   "settings.darkScheduleTime": "நேரம்",
@@ -794,6 +800,7 @@ export const ta: Messages = {
   "recipes.hubNote":
     "ஒரு ஹப் ஒரே நேரத்தில் பல தளங்களைத் திறக்கிறது. ஒவ்வொரு பக்கமும் தனி தளம், தனது குக்கீகளுடன்.",
   "favorites.bottomMargin": "கீழ் விளிச்சை",
+  "favorites.grayscaleLabel": "{site} சாம்பல் நிறம்",
   "favorites.darkModeLabel": "{site} இருண்ட பயன்முறை",
   "favorites.darkOn": "எப்போதும் இயக்கம்",
   "favorites.darkOff": "முடக்கு",

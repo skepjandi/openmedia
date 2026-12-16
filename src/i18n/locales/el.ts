@@ -782,6 +782,13 @@ export const el: Messages = {
   "settings.darkPresetWarm": "Ζεστό",
   "settings.darkBackground": "Χρώμα φόντου",
   "settings.darkText": "Χρώμα κειμένου",
+  "settings.grayscale": "Αποχρώσεις του γκρι",
+  "settings.grayscaleNote": "Σελίδες ασπρόμαυρες, με ή χωρίς σκοτεινή λειτουργία.",
+  "settings.grayscaleSubtitle":
+    "Σελίδες ασπρόμαυρες, για όλους τους ιστότοπους ή μόνο για τους επιλεγμένους.",
+  "settings.grayscaleEnabled": "Σελίδες σε αποχρώσεις του γκρι",
+  "settings.grayscaleEnabledNote":
+    "Ενεργοποιεί το ασπρόμαυρο για κάθε ιστότοπο χωρίς δική του επιλογή.",
   "settings.darkSchedule": "Πρόγραμμα",
   "settings.darkScheduleAlways": "Πάντα",
   "settings.darkScheduleTime": "Ώρα",
@@ -808,6 +815,7 @@ export const el: Messages = {
   "recipes.hubNote":
     "Ένα hub ανοίγει πολλά site ταυτόχρονα. Κάθε σελίδα είναι δικό της site, με δικά της cookies.",
   "favorites.bottomMargin": "Κάτω περιθώριο",
+  "favorites.grayscaleLabel": "Αποχρώσεις του γκρι για {site}",
   "favorites.darkModeLabel": "Σκοτεινή λειτουργία για {site}",
   "favorites.darkOn": "Πάντα ενεργό",
   "favorites.darkOff": "Ανενεργό",

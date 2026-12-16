@@ -764,6 +764,12 @@ export const de: Messages = {
   "settings.darkPresetWarm": "Warm",
   "settings.darkBackground": "Hintergrundfarbe",
   "settings.darkText": "Textfarbe",
+  "settings.grayscale": "Graustufen",
+  "settings.grayscaleNote": "Schwarzweiße Seiten, mit oder ohne Dunkelmodus.",
+  "settings.grayscaleSubtitle": "Schwarzweiße Seiten, für alle Websites oder nur ausgewählte.",
+  "settings.grayscaleEnabled": "Seiten in Graustufen",
+  "settings.grayscaleEnabledNote":
+    "Schaltet die Graustufen für jede Website ein, die keine eigene Wahl hat.",
   "settings.darkSchedule": "Zeitplan",
   "settings.darkScheduleAlways": "Immer",
   "settings.darkScheduleTime": "Zeit",
@@ -789,6 +795,7 @@ export const de: Messages = {
   "recipes.hubNote":
     "Ein Hub öffnet mehrere Websites auf einmal. Jede Seite ist eine eigene Website mit eigenen Cookies.",
   "favorites.bottomMargin": "Unterer Rand",
+  "favorites.grayscaleLabel": "{site} Graustufen",
   "favorites.darkModeLabel": "Dunkelmodus für {site}",
   "favorites.darkOn": "Immer an",
   "favorites.darkOff": "Aus",

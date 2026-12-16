@@ -32,6 +32,14 @@ Three layers, the last one winning:
 2. **Specific** (Settings → Favorites, the expanded favorite's **Dark mode** row, which opens its own page `Dark mode: <name>`): the same controls as general (on/off for this site, method, brightness, contrast, sepia, grayscale, text stroke, scheme colours, schedule, skip dark pages, dark controls, scrollbars, images), each one either following general or overriding it. A control the site overrides shows a dot and a *Follow general* button that clears only that field; *Reset all to general* clears the site's entry. Stored as `darkSites[<registrable domain>]`, every field optional (`mode`, `method`, `brightness`, `contrast`, `sepia`, `grayscale`, `background`, `text`, `schedule` as a whole, `skipDarkPages`, `systemControls`, `scrollbars`, `images`, `textStroke`); the page engine overlays the entry on the general config (`effectiveConfig`), so a missing field follows general.
 3. **The floating button:** a moon button in the fan, after Incognito and the video controls switch. A tap turns dark mode on or off for the page in view and overrides what the favorite says (it writes that site's specific `mode`; with no page open it flips the general `enabled`). Holding it opens that favorite's *Dark mode* page when the page is a favorite, and the general page otherwise.
 
+## Grayscale look
+
+A separate switch from dark mode, for black-and-white pages with or without a dark scheme. Settings → Grayscale (a row under Dark pages) sets the general switch and its schedule; Page Tools → *This site* sets a site's own choice (Follow general, On, Off). Stored in `library.json` as `grayscale: { enabled, schedule }` (`schedule` has the same kinds as dark mode) and `grayscaleSites: { "<registrable domain>": "on" | "off" }`; a site without an entry follows the general switch. Everything is off until chosen.
+
+`src-tauri/src/grayscale/page.js` sets `html{filter:grayscale(1)!important}` in the top frame. A site's choice `on` forces it, ignoring the schedule, as a dark `on` does; `off` is never grayscale; otherwise it applies when the general switch is on and the schedule matches (`system` follows the device's dark appearance, `time` is a window that may wrap past midnight, `always` is always). A `time` schedule is re-checked every 30 seconds; a `system` schedule when the device's appearance changes. Changes reach open pages without a reload (`set_grayscale`, `set_site_grayscale`).
+
+**Known limitation.** Dark mode's Filter and Filter+ methods also set `html{filter}` with `!important`. Both cannot apply to the root at once: the later `<style>` element wins and replaces the other filter, so with both on, one of them does not show as designed. The dynamic and static methods do not use the root filter and are not affected. Not resolved in this change.
+
 ## The methods
 
 - **Dynamic** (default). The engine reads the page's stylesheets and writes an override sheet next to each one that holds only the colour declarations, recoloured. Light backgrounds scale down to the scheme background, dark text becomes light, grey takes the scheme's hue, blue links stay readable, borders go to mid tones. Brightness, contrast, sepia and grayscale are applied to every colour it writes. Photos are never touched.
@@ -82,6 +90,7 @@ The in-app assistant knows the dark mode: the system prompt describes the method
 | File | Role |
 |------|------|
 | `src-tauri/src/dark_mode/mod.rs` | `DarkMode`, `DarkMethod`, `DarkSchedule`, `SiteDark`; validation; builds the config; unit tests |
+| `src-tauri/src/grayscale/{mod.rs,page.js}` | The grayscale look: settings, per-site choices, the top-frame script |
 | `src-tauri/src/dark_mode/page.js` | The engine: colour pipeline, stylesheet rewriting, observers, image analysis, filter and static methods, schedule, teardown |
 | `src-tauri/src/library.rs` | `dark_mode` and `dark_sites` in `AppState` and `LibraryData` |
 | `src-tauri/src/commands.rs` | `set_dark_mode`, `set_site_dark_mode`, `script_for` |
@@ -96,13 +105,13 @@ The in-app assistant knows the dark mode: the system prompt describes the method
 - A stylesheet the page cannot read and the fetch cannot get (no CORS) stays light; the engine's base colours keep the page usable and the Filter methods cover it.
 - Colours set by script on every frame (canvas drawing, WebGL, a chart library drawing to a canvas) are not recoloured.
 - Images whose pixels cannot be read are left as they are.
-- Filter methods filter the page root, which changes how `position: fixed` elements behave on some pages.
+- Filter methods filter the page root, which changes how `position: fixed` elements behave on some pages. The grayscale look does the same while it is on.
 - Sunrise and sunset schedules are not offered (they need a location); a time window is.
 - Dark Reader's per-site fix database is not copied: fixes are recipes.
 
 ## Not verified
 
-On-device rendering on iOS and Android; real sites with heavy CSS-in-JS (the engine is tested on local fixtures); the cost on a long, complex page on a phone.
+On-device rendering on iOS and Android; real sites with heavy CSS-in-JS (the engine is tested on local fixtures); the cost on a long, complex page on a phone. The grayscale look on real pages, and its interaction with dark mode's Filter methods (see above).
 
 ## See Also
 

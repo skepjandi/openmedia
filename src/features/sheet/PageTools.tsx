@@ -13,6 +13,7 @@ import {
   ArrowIcon,
 } from "../../shared/icons";
 import {
+  links,
   offlineReading,
   pageTools,
   readerTranslation,
@@ -23,6 +24,7 @@ import {
   type VaultLogin,
 } from "../../shared/ipc";
 import { isMac, isStorelessDesktop } from "../../shared/platform";
+import { copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { usePicker } from "../picker/pickerStore";
@@ -346,6 +348,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const darkMode = useApp((s) => s.state?.darkMode);
   const darkSites = useApp((s) => s.state?.darkSites);
   const setSiteDarkMode = useApp((s) => s.setSiteDarkMode);
+  const grayscaleSites = useApp((s) => s.state?.grayscaleSites);
+  const setSiteGrayscale = useApp((s) => s.setSiteGrayscale);
   const videoControls = useApp((s) => s.state?.videoControls);
   const videoSites = useApp((s) => s.state?.videoSites);
   const setSiteVideoControls = useApp((s) => s.setSiteVideoControls);
@@ -531,11 +535,13 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     if (!web) return;
     setConfirming(false);
     if (!isDesktopApp) {
-      pageTools.share(url, page?.title ?? null).catch(fail);
+      links
+        .clean(url)
+        .then((address) => pageTools.share(address, page?.title ?? null))
+        .catch(fail);
       return;
     }
-    navigator.clipboard
-      .writeText(url)
+    copyCleanAddress(url)
       .then(() => setNotice(t("pageTools.linkCopied")))
       .catch(fail);
   };
@@ -697,6 +703,21 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <span>{t("pageTools.darkPageSettings")}</span>
             <ArrowIcon />
           </button>
+        </section>
+      )}
+      {site && grayscaleSites && (
+        <section className="mt-2 border-t border-hair pt-2">
+          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.grayscale")}</h3>
+          <Segmented
+            label={t("favorites.grayscaleLabel", { site: siteName })}
+            value={grayscaleSites[site] ?? "follow"}
+            options={[
+              { value: "follow", label: t("favorites.darkFollow") },
+              { value: "on", label: t("favorites.darkOn") },
+              { value: "off", label: t("favorites.darkOff") },
+            ]}
+            onChange={(value) => void setSiteGrayscale(site, value === "follow" ? null : value)}
+          />
         </section>
       )}
       {site && videoControls && videoSites && (

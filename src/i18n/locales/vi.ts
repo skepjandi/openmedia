@@ -753,6 +753,12 @@ export const vi: Messages = {
   "settings.darkPresetWarm": "Ấm",
   "settings.darkBackground": "Màu nền",
   "settings.darkText": "Màu chữ",
+  "settings.grayscale": "Thang độ xám",
+  "settings.grayscaleNote": "Trang đen trắng, có hoặc không dùng chế độ tối.",
+  "settings.grayscaleSubtitle": "Trang đen trắng, cho mọi trang web hoặc chỉ những trang đã chọn.",
+  "settings.grayscaleEnabled": "Trang thang độ xám",
+  "settings.grayscaleEnabledNote":
+    "Bật chế độ đen trắng cho mọi trang web không có lựa chọn riêng.",
   "settings.darkSchedule": "Lịch",
   "settings.darkScheduleAlways": "Luôn luôn",
   "settings.darkScheduleTime": "Thời gian",
@@ -777,6 +783,7 @@ export const vi: Messages = {
   "recipes.hubNote":
     "Một hub mở nhiều trang web cùng lúc. Mỗi trang là một trang web riêng, với cookie riêng.",
   "favorites.bottomMargin": "Lề dưới",
+  "favorites.grayscaleLabel": "Thang độ xám của {site}",
   "favorites.darkModeLabel": "Chế độ tối của {site}",
   "favorites.darkOn": "Luôn bật",
   "favorites.darkOff": "Tắt",

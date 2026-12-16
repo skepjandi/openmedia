@@ -771,6 +771,13 @@ export const ru: Messages = {
   "settings.darkPresetWarm": "Тёплая",
   "settings.darkBackground": "Цвет фона",
   "settings.darkText": "Цвет текста",
+  "settings.grayscale": "Оттенки серого",
+  "settings.grayscaleNote": "Страницы в чёрно-белом виде, с тёмной темой или без неё.",
+  "settings.grayscaleSubtitle":
+    "Страницы в чёрно-белом виде, для всех сайтов или только выбранных.",
+  "settings.grayscaleEnabled": "Страницы в оттенках серого",
+  "settings.grayscaleEnabledNote":
+    "Включает чёрно-белый вид для каждого сайта без собственного выбора.",
   "settings.darkSchedule": "Расписание",
   "settings.darkScheduleAlways": "Всегда",
   "settings.darkScheduleTime": "Время",
@@ -796,6 +803,7 @@ export const ru: Messages = {
   "recipes.hubNote":
     "Хаб открывает несколько сайтов сразу. Каждая страница — отдельный сайт со своими cookie.",
   "favorites.bottomMargin": "Нижнее поле",
+  "favorites.grayscaleLabel": "Оттенки серого: {site}",
   "favorites.darkModeLabel": "Тёмный режим для {site}",
   "favorites.darkOn": "Всегда включён",
   "favorites.darkOff": "Выключен",

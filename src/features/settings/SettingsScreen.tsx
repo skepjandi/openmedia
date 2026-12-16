@@ -29,6 +29,7 @@ import { isAndroid } from "../../shared/platform";
 import { AccessibilitySection } from "./AccessibilitySection";
 import { KeybindingsLink } from "../keybindings/KeybindingsScreen";
 import { DarkModeLink } from "./DarkModeScreen";
+import { GrayscaleLink } from "./GrayscaleScreen";
 import { VideoControlsLink } from "./VideoControlsScreen";
 import { AiSection } from "./AiSection";
 import { BookmarkSection } from "./BookmarkSection";
@@ -148,6 +149,7 @@ function CategoryPanel({
         <>
           <BrowsingSection />
           <DarkModeLink />
+          <GrayscaleLink />
           <VideoControlsLink />
           <DownloadsLink />
           <ImportLinks />

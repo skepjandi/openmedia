@@ -776,6 +776,13 @@ export const es: Messages = {
   "settings.darkPresetWarm": "Cálido",
   "settings.darkBackground": "Color de fondo",
   "settings.darkText": "Color del texto",
+  "settings.grayscale": "Escala de grises",
+  "settings.grayscaleNote": "Páginas en blanco y negro, con o sin modo oscuro.",
+  "settings.grayscaleSubtitle":
+    "Páginas en blanco y negro, para todos los sitios o solo para los elegidos.",
+  "settings.grayscaleEnabled": "Páginas en escala de grises",
+  "settings.grayscaleEnabledNote":
+    "Activa el modo en blanco y negro en todos los sitios que no tengan una elección propia.",
   "settings.darkSchedule": "Horario",
   "settings.darkScheduleAlways": "Siempre",
   "settings.darkScheduleTime": "Hora",
@@ -802,6 +809,7 @@ export const es: Messages = {
   "recipes.hubNote":
     "Un hub abre varios sitios a la vez. Cada página es un sitio propio, con sus propias cookies.",
   "favorites.bottomMargin": "Margen inferior",
+  "favorites.grayscaleLabel": "Escala de grises de {site}",
   "favorites.darkModeLabel": "Modo oscuro de {site}",
   "favorites.darkOn": "Siempre activado",
   "favorites.darkOff": "Desactivado",

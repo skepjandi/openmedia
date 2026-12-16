@@ -48,6 +48,16 @@ pub struct DarkSchedule {
     pub to: String,
 }
 
+impl DarkSchedule {
+    /// Rejects times that are not `HH:MM`.
+    pub fn validate(&self) -> Result<()> {
+        if !is_clock(&self.from) || !is_clock(&self.to) {
+            return Err(Error::InvalidDarkMode("times must be HH:MM"));
+        }
+        Ok(())
+    }
+}
+
 impl Default for DarkSchedule {
     fn default() -> Self {
         Self {
@@ -188,10 +198,8 @@ impl SiteDark {
                 return Err(Error::InvalidDarkMode("colours must be #rrggbb"));
             }
         }
-        if let Some(schedule) = &self.schedule
-            && (!is_clock(&schedule.from) || !is_clock(&schedule.to))
-        {
-            return Err(Error::InvalidDarkMode("times must be HH:MM"));
+        if let Some(schedule) = &self.schedule {
+            schedule.validate()?;
         }
         Ok(())
     }
@@ -248,9 +256,7 @@ impl DarkMode {
         if !is_color(&self.background) || !is_color(&self.text) {
             return Err(Error::InvalidDarkMode("colours must be #rrggbb"));
         }
-        if !is_clock(&self.schedule.from) || !is_clock(&self.schedule.to) {
-            return Err(Error::InvalidDarkMode("times must be HH:MM"));
-        }
+        self.schedule.validate()?;
         Ok(())
     }
 
