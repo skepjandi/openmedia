@@ -3,6 +3,7 @@ import { collectors } from "./ipc";
 import type { LocalWidget, WidgetEntry } from "./types";
 import { WidgetPreview } from "./ui/WidgetPreview";
 import { field } from "../settings/ui";
+import { useT } from "../../i18n/useT";
 
 const id = () => crypto.randomUUID();
 const itemId = (label: string) =>
@@ -78,6 +79,7 @@ export function LocalWidgetsSection({
   widgets: LocalWidget[];
   refresh: () => Promise<void>;
 }) {
+  const t = useT();
   const [kind, setKind] = useState<LocalWidget["kind"]>("countdown");
   const [name, setName] = useState("");
   const [label, setLabel] = useState("");
@@ -201,7 +203,7 @@ export function LocalWidgetsSection({
             ? widget.items.map(({ label: itemLabel }) => ({
                 title: itemLabel,
                 subtitle: null,
-                value: "Open",
+                value: t("tabs.isOpen"),
                 delta: null,
                 checked: false,
               }))
@@ -214,7 +216,7 @@ export function LocalWidgetsSection({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Local widgets</h2>
+      <h2 className="text-lg font-semibold">{t("collectors.widgets.title")}</h2>
       {error && (
         <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm">
           {error}
@@ -227,21 +229,23 @@ export function LocalWidgetsSection({
           void save();
         }}
       >
-        <h3 className="font-medium">{editing ? "Edit widget" : "Create widget"}</h3>
+        <h3 className="font-medium">
+          {editing ? t("collectors.widgets.edit") : t("collectors.widgets.create")}
+        </h3>
         <label className="block text-sm">
-          Type
+          {t("collectors.widgets.type")}
           <select
             className={`${field} mt-1 block min-h-11`}
             value={kind}
             onChange={(event) => setKind(event.target.value as LocalWidget["kind"])}
           >
-            <option value="countdown">Countdown</option>
-            <option value="counter">Counter / scoreboard</option>
-            <option value="checklist">Checklist</option>
+            <option value="countdown">{t("collectors.widgets.countdown")}</option>
+            <option value="counter">{t("collectors.widgets.counter")}</option>
+            <option value="checklist">{t("collectors.widgets.checklist")}</option>
           </select>
         </label>
         <label className="block text-sm">
-          Widget name
+          {t("collectors.widgets.name")}
           <input
             required
             maxLength={40}
@@ -253,7 +257,7 @@ export function LocalWidgetsSection({
         {kind === "countdown" ? (
           <>
             <label className="block text-sm">
-              Label
+              {t("collectors.widgets.label")}
               <input
                 required
                 maxLength={60}
@@ -263,7 +267,7 @@ export function LocalWidgetsSection({
               />
             </label>
             <label className="block text-sm">
-              Target date
+              {t("collectors.widgets.targetDate")}
               <input
                 required
                 type="date"
@@ -276,7 +280,9 @@ export function LocalWidgetsSection({
         ) : (
           <>
             <label className="block text-sm">
-              {kind === "counter" ? "Counters" : "Checklist items"} (one per line)
+              {kind === "counter"
+                ? t("collectors.widgets.countersLabel")
+                : t("collectors.widgets.checklistItemsLabel")}
               <textarea
                 required
                 rows={3}
@@ -286,15 +292,15 @@ export function LocalWidgetsSection({
               />
             </label>
             <label className="block text-sm">
-              Reset
+              {t("collectors.widgets.reset")}
               <select
                 className={`${field} mt-1 block min-h-11`}
                 value={reset}
                 onChange={(event) => setReset(event.target.value as typeof reset)}
               >
-                <option value="never">Never</option>
-                <option value="day">Every day</option>
-                <option value="week">Every week</option>
+                <option value="never">{t("collectors.widgets.never")}</option>
+                <option value="day">{t("collectors.widgets.everyDay")}</option>
+                <option value="week">{t("collectors.widgets.everyWeek")}</option>
               </select>
             </label>
             <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -303,7 +309,7 @@ export function LocalWidgetsSection({
                 checked={interactive}
                 onChange={(event) => setInteractive(event.target.checked)}
               />
-              Buttons on the home-screen widget (turn off to only display it)
+              {t("collectors.widgets.homeButtons")}
             </label>
             {kind === "counter" &&
               label
@@ -317,7 +323,7 @@ export function LocalWidgetsSection({
                   return (
                     <div key={counterId} className="grid grid-cols-2 gap-3">
                       <label className="block text-sm">
-                        {text} step
+                        {t("collectors.widgets.step", { text })}
                         <input
                           required
                           type="number"
@@ -334,7 +340,7 @@ export function LocalWidgetsSection({
                         />
                       </label>
                       <label className="block text-sm">
-                        {text} goal (optional)
+                        {t("collectors.widgets.goal", { text })}
                         <input
                           type="number"
                           min={1}
@@ -359,7 +365,7 @@ export function LocalWidgetsSection({
             type="submit"
             className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-ink"
           >
-            {editing ? "Save changes" : "Add widget"}
+            {editing ? t("collectors.widgets.save") : t("collectors.widgets.add")}
           </button>
           {editing && (
             <button
@@ -367,7 +373,7 @@ export function LocalWidgetsSection({
               className="min-h-11 rounded-full border border-hair px-4 text-sm"
               onClick={() => setEditing(null)}
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           )}
         </div>
@@ -386,27 +392,27 @@ export function LocalWidgetsSection({
                 if (source) edit(source);
               }}
             >
-              Edit
+              {t("common.edit")}
             </button>
             <button
               className="min-h-11 rounded-full border border-hair px-3 text-sm"
               onClick={() => void move(index, -1)}
               disabled={index === 0}
             >
-              Move up
+              {t("collectors.widgets.moveUp")}
             </button>
             <button
               className="min-h-11 rounded-full border border-hair px-3 text-sm"
               onClick={() => void move(index, 1)}
               disabled={index === widgets.length - 1}
             >
-              Move down
+              {t("collectors.widgets.moveDown")}
             </button>
             <button
               className="min-h-11 rounded-full border border-danger/40 px-3 text-sm text-danger"
               onClick={() => void remove(widget.widgetId)}
             >
-              Delete
+              {t("common.delete")}
             </button>
           </div>
         </article>

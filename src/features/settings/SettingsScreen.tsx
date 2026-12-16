@@ -578,7 +578,7 @@ function BrowsingSection() {
             </div>
           ))}
           <label className="flex flex-col gap-1 text-xs text-paper/60">
-            Engine name
+            {t("settings.engine.name")}
             <input
               className={field}
               value={engineName}
@@ -586,7 +586,7 @@ function BrowsingSection() {
             />
           </label>
           <label className="flex flex-col gap-1 text-xs text-paper/60">
-            Nickname
+            {t("settings.engine.nickname")}
             <input
               className={field}
               autoCapitalize="none"
@@ -597,7 +597,7 @@ function BrowsingSection() {
             />
           </label>
           <label className="flex flex-col gap-1 text-xs text-paper/60">
-            HTTPS URL template (%s)
+            {t("settings.engine.urlTemplate")}
             <input
               className={field}
               autoCapitalize="none"
@@ -609,7 +609,7 @@ function BrowsingSection() {
             />
           </label>
           <button type="button" className={quietButton} onClick={() => void addEngine()}>
-            Add search engine
+            {t("settings.engine.add")}
           </button>
           {engineError && (
             <div role="alert" className="text-sm text-danger">

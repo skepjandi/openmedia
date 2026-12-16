@@ -144,7 +144,7 @@ function ReaderView({
           className="min-h-11 rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
           onClick={returnToPage}
         >
-          {offline ? "Return to live page" : t("reader.return")}
+          {offline ? t("pageTools.returnLive") : t("reader.return")}
         </button>
         <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{article.title}</h1>
       </header>
@@ -173,7 +173,7 @@ function ReaderView({
                   onClick={() => void prepareTranslation()}
                   className="rounded-lg border border-current/20 px-3 py-2 text-sm disabled:opacity-40"
                 >
-                  Preview request
+                  {t("pageTools.previewRequest")}
                 </button>
               </div>
               {translationError && (
@@ -184,8 +184,12 @@ function ReaderView({
               {translationPreview && (
                 <div className="mt-3 space-y-2">
                   <p className="text-sm">
-                    Exact text sent to {translationPreview.providerName}
-                    {translationPreview.model ? ` (${translationPreview.model})` : ""}:
+                    {translationPreview.model
+                      ? t("pageTools.previewSentToModel", {
+                          provider: translationPreview.providerName,
+                          model: translationPreview.model,
+                        })
+                      : t("pageTools.previewSentTo", { provider: translationPreview.providerName })}
                   </p>
                   <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-black/10 p-2 text-xs">
                     {translationPreview.payload}
@@ -196,7 +200,7 @@ function ReaderView({
                       checked={translationConsent}
                       onChange={(event) => setTranslationConsent(event.target.checked)}
                     />
-                    Send this preview to my configured provider.
+                    {t("pageTools.sendPreview")}
                   </label>
                   <button
                     type="button"
@@ -204,7 +208,7 @@ function ReaderView({
                     onClick={() => void sendTranslation()}
                     className="rounded-lg border border-current/20 px-3 py-2 text-sm disabled:opacity-40"
                   >
-                    Send translation
+                    {t("pageTools.sendTranslation")}
                   </button>
                 </div>
               )}
@@ -214,7 +218,7 @@ function ReaderView({
                   className="mt-2 rounded-lg border border-current/20 px-3 py-2 text-sm"
                   onClick={() => setShowTranslation((shown) => !shown)}
                 >
-                  {showTranslation ? "Show original" : "Show translation"}
+                  {showTranslation ? t("pageTools.showOriginal") : t("pageTools.showTranslation")}
                 </button>
               )}
             </section>
@@ -414,7 +418,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       const saved = await offlineReading.save(url, article);
       setSavedPage(saved);
       setSavedPages(await offlineReading.list());
-      setNotice("Saved for offline reading.");
+      setNotice(t("pageTools.savedForOffline"));
     } catch (error) {
       fail(error);
     }
@@ -464,15 +468,13 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                   className="rounded-lg px-3 py-2 text-sm"
                   onClick={() => void removeSaved(saved.id)}
                 >
-                  Remove
+                  {t("common.remove")}
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="py-4 text-sm text-paper/60">
-            Pages you save for offline reading appear here.
-          </p>
+          <p className="py-4 text-sm text-paper/60">{t("pageTools.savedEmpty")}</p>
         )}
       </section>
     );

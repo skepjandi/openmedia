@@ -234,8 +234,8 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       },
     },
     {
-      label: "Local alert",
-      value: alertRule?.enabled ? "On" : "Off",
+      label: t("collectors.alert.title"),
+      value: alertRule?.enabled ? t("collectors.alert.on") : t("collectors.alert.off"),
       onSelect: () => {
         setMenuOpen(false);
         void collectors
@@ -293,7 +293,9 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
         setMenuOpen(false);
         void collectors
           .fork(tab.id)
-          .then((forked) => openDashboardTab(forked.id, `${tab.name} copy`))
+          .then((forked) =>
+            openDashboardTab(forked.id, t("collectors.copyName", { name: tab.name })),
+          )
           .catch((reason: unknown) => setError(appError(reason)));
       },
     },
@@ -436,13 +438,15 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
         />
       )}
       {alertOpen && alertRule && (
-        <BottomSheet label="Local alert" onClose={() => setAlertOpen(false)} list={menuList}>
+        <BottomSheet
+          label={t("collectors.alert.title")}
+          onClose={() => setAlertOpen(false)}
+          list={menuList}
+        >
           <div ref={menuList} className="space-y-4 p-4">
-            <p className="text-sm text-paper/65">
-              Alerts run only while OpenMedia is open. Notifications contain no field values.
-            </p>
+            <p className="text-sm text-paper/65">{t("collectors.alert.description")}</p>
             <label className="block space-y-1.5 text-sm">
-              <span>Numeric field</span>
+              <span>{t("collectors.alert.numericField")}</span>
               <select
                 className={field}
                 value={alertRule.field}
@@ -460,7 +464,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
               </select>
             </label>
             <label className="block space-y-1.5 text-sm">
-              <span>Condition</span>
+              <span>{t("collectors.alert.condition")}</span>
               <select
                 className={field}
                 value={alertRule.comparison}
@@ -471,14 +475,14 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
                   })
                 }
               >
-                <option value="below">Below</option>
-                <option value="atOrBelow">At or below</option>
-                <option value="above">Above</option>
-                <option value="atOrAbove">At or above</option>
+                <option value="below">{t("collectors.alert.below")}</option>
+                <option value="atOrBelow">{t("collectors.alert.atOrBelow")}</option>
+                <option value="above">{t("collectors.alert.above")}</option>
+                <option value="atOrAbove">{t("collectors.alert.atOrAbove")}</option>
               </select>
             </label>
             <label className="block space-y-1.5 text-sm">
-              <span>Threshold</span>
+              <span>{t("collectors.alert.threshold")}</span>
               <input
                 className={field}
                 type="number"
@@ -490,7 +494,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
               />
             </label>
             <label className="block space-y-1.5 text-sm">
-              <span>Repeat interval (minutes, 15–43200)</span>
+              <span>{t("collectors.alert.repeatInterval")}</span>
               <input
                 className={field}
                 type="number"
@@ -513,7 +517,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
                   setAlertRule({ ...alertRule, enabled: event.currentTarget.checked })
                 }
               />
-              Notify me for this condition
+              {t("collectors.alert.notify")}
             </label>
             <button
               className={primaryButton}
@@ -525,7 +529,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
                   .catch((reason: unknown) => setError(appError(reason)));
               }}
             >
-              Save alert
+              {t("collectors.alert.save")}
             </button>
           </div>
         </BottomSheet>

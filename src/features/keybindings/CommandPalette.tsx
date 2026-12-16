@@ -5,7 +5,7 @@ import { useModalFocus } from "../../shared/useModalFocus";
 import { useT } from "../../i18n/useT";
 import { useApp } from "../../app/store";
 import { SearchIcon } from "../../shared/icons";
-import { GROUP_TITLES } from "./actionList";
+import { GROUP_TITLES, actionLabel } from "./actionList";
 import { formatSequence } from "./chord";
 import { usePalette } from "./paletteStore";
 import { runAction } from "./runActions";
@@ -37,10 +37,10 @@ function PaletteBody() {
   const matches = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return actions.filter((info) => {
-      const label = info.label.toLowerCase();
+      const label = actionLabel(t, info).toLowerCase();
       return words.every((word) => label.includes(word));
     });
-  }, [actions, query]);
+  }, [actions, query, t]);
 
   useBackHandler(true, () => setOpen(false));
   useModalFocus(overlay);
@@ -121,8 +121,10 @@ function PaletteBody() {
                     current ? "bg-accent/15" : ""
                   }`}
                 >
-                  <span className="min-w-0 flex-1 truncate">{info.label}</span>
-                  <span className="shrink-0 text-xs text-paper/40">{GROUP_TITLES[info.group]}</span>
+                  <span className="min-w-0 flex-1 truncate">{actionLabel(t, info)}</span>
+                  <span className="shrink-0 text-xs text-paper/40">
+                    {t(GROUP_TITLES[info.group])}
+                  </span>
                   {keys && <kbd className="keycap shrink-0">{formatSequence(keys, mac)}</kbd>}
                 </button>
               </li>

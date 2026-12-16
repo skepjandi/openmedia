@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { useApp } from "../../app/store";
+import { useT } from "../../i18n/useT";
+import type { Translate } from "../../i18n/translate";
 import { keyboard, type MenuShortcut } from "../../shared/ipc";
 import { isMac } from "../../shared/platform";
 import { runBackHandler } from "../back/backStack";
-import { GROUP_TITLES, type ActionInfo } from "../keybindings/actionList";
+import { GROUP_TITLES, actionLabel, type ActionInfo } from "../keybindings/actionList";
 import { chordFromEvent, toAccelerator } from "../keybindings/chord";
 import { isTyping } from "../keybindings/dom";
 import { Matcher } from "../keybindings/keymap";
@@ -16,6 +18,7 @@ const SEQUENCE_MS = 1000;
 
 /** Each action that has a menu-safe binding, once per such binding, for the menu bar. */
 function menuShortcuts(
+  t: Translate,
   actions: readonly ActionInfo[],
   bindings: ReadonlyMap<string, readonly string[]>,
 ): MenuShortcut[] {
@@ -28,8 +31,8 @@ function menuShortcuts(
       copy += 1;
       shortcuts.push({
         id: copy === 1 ? info.id : `${info.id}#${copy}`,
-        label: info.label,
-        group: GROUP_TITLES[info.group],
+        label: actionLabel(t, info),
+        group: t(GROUP_TITLES[info.group]),
         accelerator,
       });
     }
@@ -50,6 +53,7 @@ export function useDesktopInput() {
   const capturing = useKeybindings((s) => s.capturing);
   const mac = isMac();
   const { actions, byId, bindings } = useBindings();
+  const t = useT();
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-desktop", desktop);
@@ -58,9 +62,9 @@ export function useDesktopInput() {
   useEffect(() => {
     if (!desktop) return;
     void keyboard
-      .setMenuShortcuts(enabled && !capturing ? menuShortcuts(actions, bindings) : [])
+      .setMenuShortcuts(enabled && !capturing ? menuShortcuts(t, actions, bindings) : [])
       .catch(() => undefined);
-  }, [desktop, enabled, capturing, actions, bindings]);
+  }, [desktop, enabled, capturing, actions, bindings, t]);
 
   useEffect(() => {
     if (!desktop || !enabled) return;

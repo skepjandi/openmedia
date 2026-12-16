@@ -22,6 +22,7 @@ import {
   TabsIcon,
 } from "../../shared/icons";
 import { useBackHandler } from "../back/useBackHandler";
+import { actionLabel } from "../keybindings/actionList";
 import { formatSequence } from "../keybindings/chord";
 import { useBindings } from "../keybindings/useBindings";
 import { onboarding } from "../library/ipc";
@@ -164,16 +165,18 @@ const SHOWN_ACTIONS = [
 
 function KeysVisual() {
   const { byId, bindings } = useBindings();
+  const t = useT();
   return (
     <ul className="flex w-72 flex-col gap-2">
       {SHOWN_ACTIONS.map((id) => {
         const sequence = bindings.get(id)?.[0];
-        return sequence ? (
+        const info = byId.get(id);
+        return sequence && info ? (
           <li
             key={id}
             className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
           >
-            <span className="min-w-0 truncate text-sm text-paper/80">{byId.get(id)?.label}</span>
+            <span className="min-w-0 truncate text-sm text-paper/80">{actionLabel(t, info)}</span>
             <Keys sequence={sequence} />
           </li>
         ) : null;
