@@ -848,6 +848,16 @@ export const ja: Messages = {
     "ハブは複数のサイトを一度に開きます。各ページはそれぞれ独立したサイトで、Cookieも別々です。",
   "favorites.bottomMargin": "下余白",
   "favorites.grayscaleLabel": "{site}のグレースケール",
+  "settings.autoplay": "自動再生",
+  "settings.autoplayNote":
+    "ページが動画や音声を自動で再生することを許可するか、確認するかを選びます。",
+  "settings.autoplaySubtitle": "ページがあなたの操作なしに動画や音声を再生してよいかどうか。",
+  "settings.autoplayAllow": "許可",
+  "settings.autoplayAsk": "確認する",
+  "settings.autoplayAskNote":
+    "「確認する」を選ぶと、タップやキー操作なしにページが始めた動画や音声は一時停止します。自分で再生したものはそのまま使えます。",
+  "settings.autoplayFollow": "全体の設定を使う",
+  "favorites.autoplayLabel": "{site} の自動再生",
   "favorites.darkModeLabel": "{site} のダークモード",
   "favorites.darkOn": "常にオン",
   "favorites.darkOff": "オフ",

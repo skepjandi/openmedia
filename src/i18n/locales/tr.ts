@@ -860,6 +860,17 @@ export const tr: Messages = {
     "Bir hub aynı anda birkaç siteyi açar. Her sayfa kendi site'ıdır ve kendi çerezleri vardır.",
   "favorites.bottomMargin": "Alt kenar boşluğu",
   "favorites.grayscaleLabel": "{site} gri tonlaması",
+  "settings.autoplay": "Otomatik oynatma",
+  "settings.autoplayNote":
+    "Sayfaların video ve sesi kendiliğinden başlatmasına izin verin ya da önce sorun.",
+  "settings.autoplaySubtitle":
+    "Sayfaların sizin başlatmadığınız video ve sesi başlatıp başlatamayacağı.",
+  "settings.autoplayAllow": "İzin ver",
+  "settings.autoplayAsk": "Önce sor",
+  "settings.autoplayAskNote":
+    '"Önce sor" seçiliyken, bir sayfanın dokunma veya tuş basma olmadan başlattığı video ve ses duraklatılır. Kendiniz başlattıklarınız normal çalışır.',
+  "settings.autoplayFollow": "Genel ayarı kullan",
+  "favorites.autoplayLabel": "{site} için otomatik oynatma",
   "favorites.darkModeLabel": "{site} koyu modu",
   "favorites.darkOn": "Her zaman açık",
   "favorites.darkOff": "Kapalı",

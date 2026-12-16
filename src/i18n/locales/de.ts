@@ -857,6 +857,16 @@ export const de: Messages = {
     "Ein Hub öffnet mehrere Websites auf einmal. Jede Seite ist eine eigene Website mit eigenen Cookies.",
   "favorites.bottomMargin": "Unterer Rand",
   "favorites.grayscaleLabel": "{site} Graustufen",
+  "settings.autoplay": "Automatische Wiedergabe",
+  "settings.autoplayNote": "Seiten erlauben, Video und Ton selbst zu starten, oder vorher fragen.",
+  "settings.autoplaySubtitle":
+    "Ob Seiten Video und Ton starten dürfen, die Sie nicht selbst gestartet haben.",
+  "settings.autoplayAllow": "Erlauben",
+  "settings.autoplayAsk": "Vorher fragen",
+  "settings.autoplayAskNote":
+    "Bei „Vorher fragen“ werden Video und Ton, die eine Seite ohne Tippen oder Tastendruck startet, angehalten. Was Sie selbst starten, funktioniert weiter.",
+  "settings.autoplayFollow": "Globale Einstellung verwenden",
+  "favorites.autoplayLabel": "Automatische Wiedergabe für {site}",
   "favorites.darkModeLabel": "Dunkelmodus für {site}",
   "favorites.darkOn": "Immer an",
   "favorites.darkOff": "Aus",

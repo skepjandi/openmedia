@@ -864,6 +864,16 @@ export const ru: Messages = {
     "Хаб открывает несколько сайтов сразу. Каждая страница — отдельный сайт со своими cookie.",
   "favorites.bottomMargin": "Нижнее поле",
   "favorites.grayscaleLabel": "Оттенки серого: {site}",
+  "settings.autoplay": "Автовоспроизведение",
+  "settings.autoplayNote":
+    "Разрешить сайтам запускать видео и звук самостоятельно или спрашивать сначала.",
+  "settings.autoplaySubtitle": "Могут ли страницы запускать видео и звук, которые вы не запускали.",
+  "settings.autoplayAllow": "Разрешить",
+  "settings.autoplayAsk": "Спрашивать",
+  "settings.autoplayAskNote":
+    "При режиме «Спрашивать» видео и звук, которые страница запускает без касания или нажатия клавиши, ставятся на паузу. То, что вы запускаете сами, работает как обычно.",
+  "settings.autoplayFollow": "Как в общих настройках",
+  "favorites.autoplayLabel": "Автовоспроизведение для {site}",
   "favorites.darkModeLabel": "Тёмный режим для {site}",
   "favorites.darkOn": "Всегда включён",
   "favorites.darkOff": "Выключен",

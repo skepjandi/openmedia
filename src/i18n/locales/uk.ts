@@ -863,6 +863,16 @@ export const uk: Messages = {
     "Хаб відкриває кілька сайтів одразу. Кожна сторінка — окремий сайт із власними cookie.",
   "favorites.bottomMargin": "Нижнє поле",
   "favorites.grayscaleLabel": "Відтінки сірого: {site}",
+  "settings.autoplay": "Автовідтворення",
+  "settings.autoplayNote":
+    "Дозволити сторінкам запускати відео та звук самостійно або спершу питати.",
+  "settings.autoplaySubtitle": "Чи можуть сторінки запускати відео та звук, які ви не запускали.",
+  "settings.autoplayAllow": "Дозволити",
+  "settings.autoplayAsk": "Спершу питати",
+  "settings.autoplayAskNote":
+    "У режимі «Спершу питати» відео та звук, які сторінка запускає без дотику чи натискання клавіші, призупиняються. Те, що ви запускаєте самі, працює як звичайно.",
+  "settings.autoplayFollow": "Використовувати загальне налаштування",
+  "favorites.autoplayLabel": "Автовідтворення для {site}",
   "favorites.darkModeLabel": "Темний режим для {site}",
   "favorites.darkOn": "Завжди ввімкнено",
   "favorites.darkOff": "Вимкнено",

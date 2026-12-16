@@ -860,6 +860,16 @@ export const ta: Messages = {
     "ஒரு ஹப் ஒரே நேரத்தில் பல தளங்களைத் திறக்கிறது. ஒவ்வொரு பக்கமும் தனி தளம், தனது குக்கீகளுடன்.",
   "favorites.bottomMargin": "கீழ் விளிச்சை",
   "favorites.grayscaleLabel": "{site} சாம்பல் நிறம்",
+  "settings.autoplay": "தானியங்கு இயக்கம்",
+  "settings.autoplayNote":
+    "பக்கங்கள் வீடியோவையும் ஒலியையும் தானாகத் தொடங்க அனுமதிக்கவும், அல்லது முதலில் கேட்கவும்.",
+  "settings.autoplaySubtitle": "நீங்கள் தொடங்காத வீடியோ அல்லது ஒலியை பக்கங்கள் தொடங்கலாமா என்பது.",
+  "settings.autoplayAllow": "அனுமதி",
+  "settings.autoplayAsk": "முதலில் கேள்",
+  "settings.autoplayAskNote":
+    '"முதலில் கேள்" என்பதைத் தேர்ந்தால், தட்டாமல் அல்லது விசையை அழுத்தாமல் பக்கம் தொடங்கும் வீடியோவும் ஒலியும் இடைநிறுத்தப்படும். நீங்கள் தொடங்குபவை வழக்கம்போல் செயல்படும்.',
+  "settings.autoplayFollow": "பொது அமைப்பைப் பயன்படுத்து",
+  "favorites.autoplayLabel": "{site} க்கான தானியங்கு இயக்கம்",
   "favorites.darkModeLabel": "{site} இருண்ட பயன்முறை",
   "favorites.darkOn": "எப்போதும் இயக்கம்",
   "favorites.darkOff": "முடக்கு",

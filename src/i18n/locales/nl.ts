@@ -861,6 +861,16 @@ export const nl: Messages = {
     "Een hub opent meerdere sites tegelijk. Elke pagina is een eigen site, met eigen cookies.",
   "favorites.bottomMargin": "Ondermarge",
   "favorites.grayscaleLabel": "Grijstinten voor {site}",
+  "settings.autoplay": "Automatisch afspelen",
+  "settings.autoplayNote": "Pagina's toestaan video en geluid zelf te starten, of eerst vragen.",
+  "settings.autoplaySubtitle":
+    "Of pagina's video en geluid mogen starten die u zelf niet hebt gestart.",
+  "settings.autoplayAllow": "Toestaan",
+  "settings.autoplayAsk": "Eerst vragen",
+  "settings.autoplayAskNote":
+    'Bij "Eerst vragen" wordt video of geluid dat een pagina zonder tik of toetsdruk start, gepauzeerd. Wat u zelf start, blijft werken.',
+  "settings.autoplayFollow": "Algemene instelling gebruiken",
+  "favorites.autoplayLabel": "Automatisch afspelen voor {site}",
   "favorites.darkModeLabel": "Donkere modus voor {site}",
   "favorites.darkOn": "Altijd aan",
   "favorites.darkOff": "Uit",

@@ -851,6 +851,16 @@ export const ms: Messages = {
     "Hab membuka beberapa laman sekali gus. Setiap halaman ialah laman sendiri, dengan cookie sendiri.",
   "favorites.bottomMargin": "Margin bawah",
   "favorites.grayscaleLabel": "Skala kelabu untuk {site}",
+  "settings.autoplay": "Main balik automatik",
+  "settings.autoplayNote": "Benarkan halaman memulakan video dan bunyi, atau tanya dahulu.",
+  "settings.autoplaySubtitle":
+    "Sama ada halaman boleh memulakan video dan bunyi yang tidak anda mulakan.",
+  "settings.autoplayAllow": "Benarkan",
+  "settings.autoplayAsk": "Tanya dahulu",
+  "settings.autoplayAskNote":
+    'Dengan "Tanya dahulu", video dan bunyi yang dimulakan halaman tanpa ketikan atau kekunci akan dijeda. Apa yang anda mulakan sendiri terus berfungsi.',
+  "settings.autoplayFollow": "Guna tetapan global",
+  "favorites.autoplayLabel": "Main balik automatik untuk {site}",
   "favorites.darkModeLabel": "Mod gelap {site}",
   "favorites.darkOn": "Sentiasa hidup",
   "favorites.darkOff": "Mati",

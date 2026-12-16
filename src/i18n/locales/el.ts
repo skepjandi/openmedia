@@ -877,6 +877,16 @@ export const el: Messages = {
     "Ένα hub ανοίγει πολλά site ταυτόχρονα. Κάθε σελίδα είναι δικό της site, με δικά της cookies.",
   "favorites.bottomMargin": "Κάτω περιθώριο",
   "favorites.grayscaleLabel": "Αποχρώσεις του γκρι για {site}",
+  "settings.autoplay": "Αυτόματη αναπαραγωγή",
+  "settings.autoplayNote": "Επιτρέψτε στις σελίδες να ξεκινούν βίντεο και ήχο ή ρωτήστε πρώτα.",
+  "settings.autoplaySubtitle":
+    "Αν οι σελίδες μπορούν να ξεκινούν βίντεο και ήχο που δεν ξεκινήσατε εσείς.",
+  "settings.autoplayAllow": "Να επιτρέπεται",
+  "settings.autoplayAsk": "Ερώτηση πρώτα",
+  "settings.autoplayAskNote":
+    "Με «Ερώτηση πρώτα», το βίντεο και ο ήχος που ξεκινά μια σελίδα χωρίς πάτημα ή πλήκτρο σταματούν. Ό,τι ξεκινάτε εσείς συνεχίζει να λειτουργεί.",
+  "settings.autoplayFollow": "Χρήση της γενικής ρύθμισης",
+  "favorites.autoplayLabel": "Αυτόματη αναπαραγωγή για {site}",
   "favorites.darkModeLabel": "Σκοτεινή λειτουργία για {site}",
   "favorites.darkOn": "Πάντα ενεργό",
   "favorites.darkOff": "Ανενεργό",

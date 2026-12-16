@@ -846,6 +846,16 @@ export const id: Messages = {
     "Hub membuka beberapa situs sekaligus. Setiap halaman adalah situsnya sendiri, dengan cookie sendiri.",
   "favorites.bottomMargin": "Margin bawah",
   "favorites.grayscaleLabel": "Skala abu-abu {site}",
+  "settings.autoplay": "Pemutaran otomatis",
+  "settings.autoplayNote": "Izinkan halaman memulai video dan suara, atau tanya dulu.",
+  "settings.autoplaySubtitle":
+    "Apakah halaman boleh memulai video dan suara yang tidak Anda mulai.",
+  "settings.autoplayAllow": "Izinkan",
+  "settings.autoplayAsk": "Tanya dulu",
+  "settings.autoplayAskNote":
+    'Dengan "Tanya dulu", video dan suara yang dimulai halaman tanpa ketukan atau tombol akan dijeda. Yang Anda mulai sendiri tetap berfungsi.',
+  "settings.autoplayFollow": "Gunakan pengaturan global",
+  "favorites.autoplayLabel": "Pemutaran otomatis untuk {site}",
   "favorites.darkModeLabel": "Mode gelap {site}",
   "favorites.darkOn": "Selalu aktif",
   "favorites.darkOff": "Mati",

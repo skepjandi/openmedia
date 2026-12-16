@@ -843,6 +843,16 @@ export const vi: Messages = {
     "Một hub mở nhiều trang web cùng lúc. Mỗi trang là một trang web riêng, với cookie riêng.",
   "favorites.bottomMargin": "Lề dưới",
   "favorites.grayscaleLabel": "Thang độ xám của {site}",
+  "settings.autoplay": "Tự động phát",
+  "settings.autoplayNote": "Cho phép trang tự phát video và âm thanh, hoặc hỏi trước.",
+  "settings.autoplaySubtitle":
+    "Trang có được phép phát video hoặc âm thanh mà bạn không tự phát hay không.",
+  "settings.autoplayAllow": "Cho phép",
+  "settings.autoplayAsk": "Hỏi trước",
+  "settings.autoplayAskNote":
+    'Với "Hỏi trước", video và âm thanh mà trang tự phát khi bạn không chạm hoặc nhấn phím sẽ bị tạm dừng. Những gì bạn tự phát vẫn hoạt động bình thường.',
+  "settings.autoplayFollow": "Dùng cài đặt chung",
+  "favorites.autoplayLabel": "Tự động phát cho {site}",
   "favorites.darkModeLabel": "Chế độ tối của {site}",
   "favorites.darkOn": "Luôn bật",
   "favorites.darkOff": "Tắt",
