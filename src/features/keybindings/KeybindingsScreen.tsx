@@ -7,7 +7,7 @@ import { Segmented } from "../settings/Segmented";
 import { NavRow } from "../settings/SiteParts";
 import { Switch } from "../settings/Switch";
 import { Group, field, quietButton } from "../settings/ui";
-import { GROUP_ORDER, GROUP_TITLES, type ActionInfo } from "./actionList";
+import { GROUP_ORDER, GROUP_TITLES, actionLabel, type ActionInfo } from "./actionList";
 import { chordFromEvent, formatSequence } from "./chord";
 import { checkBinding } from "./keymap";
 import { PROFILES, type Profile } from "./presets";
@@ -120,7 +120,7 @@ function ActionRow({
   const mac = isMac();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-      <span className="min-w-0 flex-1 basis-48 text-base">{info.label}</span>
+      <span className="min-w-0 flex-1 basis-48 text-base">{actionLabel(t, info)}</span>
       <span className="flex flex-wrap items-center justify-end gap-2">
         {sequences.length === 0 && !recording && (
           <span className="text-sm text-paper/40">{t("keys.unbound")}</span>
@@ -190,7 +190,12 @@ export function KeybindingsScreen() {
           ? t("keys.reserved", { keys })
           : t("keys.conflict", {
               keys,
-              name: check.with.map((other) => byId.get(other)?.label ?? other).join(", "),
+              name: check.with
+                .map((other) => {
+                  const info = byId.get(other);
+                  return info ? actionLabel(t, info) : other;
+                })
+                .join(", "),
             });
       setProblem({ id, message });
       return;
@@ -205,7 +210,9 @@ export function KeybindingsScreen() {
     emacs: t("keys.profileEmacs"),
   };
   const visible = (info: ActionInfo) =>
-    words.every((word) => `${info.label} ${GROUP_TITLES[info.group]}`.toLowerCase().includes(word));
+    words.every((word) =>
+      `${actionLabel(t, info)} ${t(GROUP_TITLES[info.group])}`.toLowerCase().includes(word),
+    );
 
   return (
     <Screen
@@ -247,11 +254,10 @@ export function KeybindingsScreen() {
           if (infos.length === 0) return null;
           return (
             <section key={group} className="flex flex-col gap-2">
-              <h2 className="eyebrow px-1">{GROUP_TITLES[group]}</h2>
+              <h2 className="eyebrow px-1">{t(GROUP_TITLES[group])}</h2>
               {group === "favorites" && (
                 <p className="px-1 text-[13px] leading-snug text-paper/50">
-                  Give a favorite or a folder keys to open it from anywhere. Folders open their
-                  saved windows.
+                  {t("favorites.keysHint")}
                 </p>
               )}
               <Group>

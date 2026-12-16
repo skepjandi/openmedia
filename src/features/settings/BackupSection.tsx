@@ -8,15 +8,23 @@ import {
   previewBackup,
   restoreBackup,
 } from "./backup";
+import { useT } from "../../i18n/useT";
+import type { MessageKey } from "../../i18n/messages";
 import { field, primaryButton, quietButton } from "./ui";
 
-const CATEGORIES: { id: BackupCategory; label: string }[] = [
-  { id: "library", label: "Favorites and settings" },
-  { id: "recipes", label: "User recipes" },
-  { id: "collectors", label: "Local collectors" },
+const CATEGORIES: { id: BackupCategory; labelKey: MessageKey }[] = [
+  { id: "library", labelKey: "settings.backup.favoritesAndSettings" },
+  { id: "recipes", labelKey: "settings.backup.userRecipes" },
+  { id: "collectors", labelKey: "settings.backup.localCollectors" },
 ];
+const CATEGORY_LABELS: Record<BackupCategory, MessageKey> = {
+  library: "settings.backup.favoritesAndSettings",
+  recipes: "settings.backup.userRecipes",
+  collectors: "settings.backup.localCollectors",
+};
 
 export function BackupSection() {
+  const t = useT();
   const fileInput = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<BackupCategory[]>([]);
   const [archive, setArchive] = useState<string | null>(null);
@@ -32,19 +40,19 @@ export function BackupSection() {
               {
                 category: "library" as const,
                 id: "library-settings",
-                label: "Favorites and settings",
+                label: t("settings.backup.favoritesAndSettings"),
               },
             ]
           : []),
         ...preview.recipeConflicts.map((id) => ({
           category: "recipes" as const,
           id,
-          label: `Recipe: ${id}`,
+          label: t("settings.backup.recipe", { id }),
         })),
         ...preview.collectorConflicts.map((id) => ({
           category: "collectors" as const,
           id,
-          label: `Collector: ${id}`,
+          label: t("settings.backup.collector", { id }),
         })),
       ]
     : [];
@@ -61,7 +69,7 @@ export function BackupSection() {
       link.download = `openmedia-backup-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       URL.revokeObjectURL(url);
-      setMessage("Backup exported. It contains only the selected categories.");
+      setMessage(t("settings.backup.exported"));
     } catch (error) {
       setMessage(String(error));
     } finally {
@@ -72,7 +80,7 @@ export function BackupSection() {
   async function readArchive(file: File | undefined) {
     if (!file) return;
     if (file.size > 16 * 1024 * 1024) {
-      setMessage("Backup file is larger than the 16 MiB limit.");
+      setMessage(t("settings.backup.tooLarge"));
       return;
     }
     setBusy(true);
@@ -104,7 +112,7 @@ export function BackupSection() {
     setMessage("");
     try {
       await restoreBackup(archive, choices);
-      setMessage("Selected backup data restored to this profile.");
+      setMessage(t("settings.backup.restored"));
       setArchive(null);
       setPreview(null);
       setResolutions({});
@@ -118,12 +126,9 @@ export function BackupSection() {
   return (
     <div className="border-b border-paper/10 px-4 py-4">
       <div className="text-base">Backup and restore</div>
-      <p className="mt-1 text-sm text-paper/55">
-        Local JSON backup for this profile. Passwords, keys, assistant provider settings, cookies,
-        site storage, purchases and usage limits are never included.
-      </p>
+      <p className="mt-1 text-sm text-paper/55">{t("settings.backup.intro")}</p>
       <div className="mt-3 grid gap-2">
-        {CATEGORIES.map(({ id, label }) => (
+        {CATEGORIES.map(({ id, labelKey }) => (
           <label key={id} className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -136,7 +141,7 @@ export function BackupSection() {
                 )
               }
             />
-            {label}
+            {t(labelKey)}
           </label>
         ))}
       </div>
@@ -147,7 +152,7 @@ export function BackupSection() {
           disabled={busy || selected.length === 0}
           onClick={() => void exportSelected()}
         >
-          Export selected
+          {t("settings.backup.exportSelected")}
         </button>
         <button
           type="button"
@@ -155,26 +160,30 @@ export function BackupSection() {
           disabled={busy}
           onClick={() => fileInput.current?.click()}
         >
-          Choose backup
+          {t("settings.backup.chooseBackup")}
         </button>
         <input
           ref={fileInput}
           className="hidden"
           type="file"
           accept="application/json,.json"
-          aria-label="Choose a backup file"
+          aria-label={t("settings.backup.chooseFile")}
           onChange={(event) => void readArchive(event.currentTarget.files?.[0])}
         />
       </div>
       {preview && (
         <div className="mt-4 grid gap-3 rounded-xl border border-paper/10 p-3">
           <div className="text-sm font-medium">
-            Restore preview · {preview.categories.join(", ")}
+            {t("settings.backup.restorePreview", {
+              categories: preview.categories
+                .map((category) => t(CATEGORY_LABELS[category]))
+                .join(", "),
+            })}
           </div>
           {conflicts.length > 0 ? (
             conflicts.map(({ category, id, label }) => (
               <label key={`${category}:${id}`} className="grid gap-1 text-sm">
-                <span>{label} already exists</span>
+                <span>{t("settings.backup.alreadyExists", { label })}</span>
                 <select
                   className={field}
                   value={resolutions[`${category}:${id}`] ?? ""}
@@ -185,16 +194,18 @@ export function BackupSection() {
                     }))
                   }
                 >
-                  <option value="">Choose how to resolve</option>
-                  <option value="replace">Replace existing</option>
-                  {category !== "library" && <option value="keepBoth">Keep both</option>}
-                  <option value="skip">Skip this item</option>
-                  <option value="abort">Abort restore</option>
+                  <option value="">{t("settings.backup.chooseResolve")}</option>
+                  <option value="replace">{t("settings.backup.replace")}</option>
+                  {category !== "library" && (
+                    <option value="keepBoth">{t("settings.backup.keepBoth")}</option>
+                  )}
+                  <option value="skip">{t("settings.backup.skip")}</option>
+                  <option value="abort">{t("settings.backup.abort")}</option>
                 </select>
               </label>
             ))
           ) : (
-            <div className="text-sm text-paper/55">No ID conflicts found.</div>
+            <div className="text-sm text-paper/55">{t("settings.backup.noConflicts")}</div>
           )}
           <button
             type="button"
@@ -202,7 +213,7 @@ export function BackupSection() {
             disabled={busy || !complete}
             onClick={() => void restore()}
           >
-            Restore selected data
+            {t("settings.backup.restoreSelected")}
           </button>
           <button
             type="button"
@@ -212,7 +223,7 @@ export function BackupSection() {
               setPreview(null);
             }}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         </div>
       )}

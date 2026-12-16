@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ACTIONS, folderActionId, libraryActions } from "./actionList";
+import { ACTIONS, actionLabel, folderActionId, libraryActions } from "./actionList";
+import { createTranslator } from "../../i18n/translate";
 import { checkBinding, conflictsOf, effectiveBindings, Matcher, type Press } from "./keymap";
 import { PROFILES, profileBindings } from "./presets";
 
@@ -149,7 +150,8 @@ describe("favorite and folder actions", () => {
 
   it("name one action per favorite and per folder", () => {
     const actions = libraryActions([{ ...favorite, folder: "work" }], [{ name: "Work" }]);
-    expect(actions.map((info) => info.label)).toEqual(["Open Mail", "Open folder Work"]);
+    const t = createTranslator("en");
+    expect(actions.map((info) => actionLabel(t, info))).toEqual(["Open Mail", "Open folder Work"]);
     expect(actions[1].id).toBe(folderActionId("WORK "));
   });
 

@@ -72,7 +72,7 @@ export function WidgetsScreen() {
               localStorage.setItem("openmedia.widgetTapTargets", String(enabled));
             }}
           />
-          Widget taps open their destination
+          {t("collectors.widgets.tapOpens")}
         </label>
         {!canPin && document.documentElement.dataset.platform === "ios" && (
           <p className="rounded-xl border border-hair bg-paper/[.04] px-4 py-3 text-sm text-paper/75">
