@@ -1,6 +1,7 @@
 mod accessibility;
 mod ad_block;
 mod ai;
+mod autoplay;
 pub mod background;
 pub mod backup;
 mod boot;
@@ -401,6 +402,8 @@ pub fn run() {
             commands::set_site_dark_mode,
             commands::set_grayscale,
             commands::set_site_grayscale,
+            commands::set_autoplay,
+            commands::set_site_autoplay,
             commands::ai_state,
             commands::ai_save_provider,
             commands::ai_delete_provider,
