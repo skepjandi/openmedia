@@ -387,7 +387,7 @@ fn restore_recipes(recipes: &Recipes, original: &[crate::recipes::Recipe]) -> Re
         }
     }
     for recipe in original {
-        recipes.save_backup(recipe)?;
+        recipes.restore_original(recipe)?;
     }
     Ok(())
 }

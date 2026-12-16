@@ -746,6 +746,14 @@ impl Recipe {
         self.validate_with(Trust::Untrusted)
     }
 
+    /// The rules for a recipe whose claimed `origin` cannot be believed: it is checked as if it
+    /// had been imported.
+    pub(super) fn validate_untrusted_copy(&self) -> Result<()> {
+        let mut copy = self.clone();
+        copy.origin = Origin::Imported;
+        copy.validate_with(Trust::Untrusted)
+    }
+
     /// A reviewed recipe (`Trust::Community` or `Trust::Official`) may carry `videoMenu` rules and
     /// scripts that are not held to the script policy (they may click, navigate within the site
     /// and watch the page); only an official one may carry the crowd rules. Every other imported
