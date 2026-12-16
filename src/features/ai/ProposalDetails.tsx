@@ -57,7 +57,7 @@ function RuleItem({ rule }: { rule: ProposalRule }) {
       <li className="text-xs">
         <div className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 truncate text-paper/80">{rule.label}</span>
-          <Chip>Local only</Chip>
+          <Chip>{t("ai.localOnly")}</Chip>
         </div>
         <code className="mt-0.5 block break-all text-paper/55">{rule.selector}</code>
       </li>

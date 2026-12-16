@@ -1,5 +1,6 @@
 import { displayHost } from "../../shared/favorites";
 import type { UsageReport } from "../../shared/ipc";
+import { formatUnit } from "../../shared/units";
 import { scopeCovers, type Session } from "../web/sessions";
 /** Open tabs matching a case-insensitive title or host search. */
 export function searchTabs(sessions: readonly Session[], query: string): Session[] {
@@ -68,9 +69,11 @@ export function secondsTodayFor(report: UsageReport | null, scope: string | null
   return sites.length === 0 ? null : sites.reduce((total, site) => total + site.seconds, 0);
 }
 
-/** A duration in ms as the user reads it: `340 ms`, `1.2 s`, `12 s`. */
-export function formatMs(ms: number): string {
-  if (ms < 1000) return `${Math.round(ms)} ms`;
+/** A duration in ms in the app language: `340 ms`, `1.2 sec`, `12 sec`. */
+export function formatMs(ms: number, locale: string): string {
+  if (ms < 1000) return formatUnit(Math.round(ms), "millisecond", locale);
   const seconds = ms / 1000;
-  return seconds < 10 ? `${seconds.toFixed(1)} s` : `${Math.round(seconds)} s`;
+  return seconds < 10
+    ? formatUnit(seconds, "second", locale, 1)
+    : formatUnit(Math.round(seconds), "second", locale);
 }

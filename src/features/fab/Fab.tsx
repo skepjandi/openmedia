@@ -269,6 +269,8 @@ interface DialButtonProps {
   onCarry: (event: PointerEvent<HTMLElement>, carry: Carry) => void;
   /** The hold of a finger that slid onto this button from the floating button, for the same look. */
   slidHold: CarryHold;
+  /** The dial was opened from the keyboard: its first button takes focus. */
+  focusOnOpen: { current: boolean };
 }
 
 /** One button on the dial. It sits at its stop, follows a finger turning the dial, and fades out of the arc. */
@@ -290,6 +292,7 @@ function DialButton({
   carry,
   onCarry,
   slidHold,
+  focusOnOpen,
 }: DialButtonProps) {
   const hold = holdOf(entry.target.kind);
   const press = useRef<{ point: Point; at: number; strayed: boolean } | null>(null);
@@ -302,6 +305,10 @@ function DialButton({
     setPressHold("idle");
   };
   useEffect(() => () => clearTimeout(armTimer.current), []);
+  const itemRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (fanOpen && index === 0 && focusOnOpen.current) itemRef.current?.focus();
+  }, [fanOpen, index, focusOnOpen]);
   const style: FanStyle = {
     "--x": `${slot.center.x}px`,
     "--y": `${slot.center.y}px`,
@@ -318,6 +325,7 @@ function DialButton({
   return (
     <button
       type="button"
+      ref={itemRef}
       data-open={fanOpen}
       data-faded={slot.opacity < TOUCHABLE_OPACITY}
       data-turn={turn ?? undefined}
@@ -471,6 +479,8 @@ function FloatingButton() {
   const ignorePress = useRef(false);
   const controlsHold = useRef(0);
   const controlsHeld = useRef(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const openedFromKeyboard = useRef(false);
   const [darkCharging, setDarkCharging] = useState(false);
   const stopDarkHold = () => {
     clearTimeout(darkHold.current);
@@ -1007,6 +1017,11 @@ function FloatingButton() {
   };
   useBackHandler(fanOpen, () => dispatch({ type: "dismiss" }));
   useBackHandler(confirmRemove, () => setConfirmRemove(false));
+  useEffect(() => {
+    if (fanOpen || !openedFromKeyboard.current) return;
+    openedFromKeyboard.current = false;
+    triggerRef.current?.focus();
+  }, [fanOpen]);
 
   const pointOf = (event: PointerEvent | WheelEvent): Point => ({
     x: event.clientX,
@@ -1275,6 +1290,7 @@ function FloatingButton() {
           count={entries.length}
           origin={center}
           fanOpen={fanOpen}
+          focusOnOpen={openedFromKeyboard}
           hovered={sameTarget(hover, entry.target)}
           turn={turn}
           holdOf={holdOf}
@@ -1355,6 +1371,22 @@ function FloatingButton() {
         aria-hidden={tucked || undefined}
         aria-label={t("fab.assistant")}
         aria-expanded={fanOpen}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            if (!fanOpen) return;
+            event.preventDefault();
+            dispatch({ type: "dismiss" });
+            return;
+          }
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          if (fanOpen) dispatch({ type: "dismiss" });
+          else if (gestureRef.current.phase === "idle") {
+            openedFromKeyboard.current = true;
+            dispatch({ type: "keyOpen" });
+          }
+        }}
+        ref={triggerRef}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

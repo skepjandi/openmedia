@@ -125,11 +125,11 @@ function HoldVisual() {
 function DragVisual() {
   return (
     <div className="relative h-56 w-56 overflow-hidden">
-      <div className="absolute inset-y-0 right-3 w-px bg-hair" />
-      <div className="demo-slide absolute top-1/2 right-0 -mt-8">
+      <div className="absolute inset-y-0 end-3 w-px bg-hair" />
+      <div className="demo-slide absolute top-1/2 end-0 -mt-8">
         <MiniButton />
       </div>
-      <span className="demo-peek glass absolute top-1/2 right-0 grid h-14 w-[22px] -translate-y-1/2 place-items-center rounded-s-xl text-paper/80">
+      <span className="demo-peek glass absolute top-1/2 end-0 grid h-14 w-[22px] -translate-y-1/2 place-items-center rounded-s-xl text-paper/80">
         <ChevronLeftIcon size={18} />
       </span>
     </div>

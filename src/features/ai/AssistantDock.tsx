@@ -1,4 +1,4 @@
-import { useApp } from "../../app/store";
+import { selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { stepLabel } from "./ActivityList";
 import { AssistantPanel } from "./AssistantPanel";
@@ -13,6 +13,7 @@ export function AssistantDock() {
   const openSheet = useApp((s) => s.openSheet);
   const cancel = useApp((s) => s.cancelAssistant);
   const t = useT();
+  const locale = useApp(selectLocale);
   if (sheet !== "none" || assistant.status === "idle") return null;
 
   const card =
@@ -24,7 +25,7 @@ export function AssistantDock() {
   const running = assistant.steps[assistant.steps.length - 1];
   const busyText =
     running && running.status === "running"
-      ? stepLabel(running, assistant.provider ?? t("assistant.theModel"), t)
+      ? stepLabel(running, assistant.provider ?? t("assistant.theModel"), t, locale)
       : t("assistant.working");
 
   return (

@@ -423,6 +423,8 @@ Tracked in [Roadmap](./roadmap.md#phase-0--feasibility-spikes). Each needs a rec
 
 The plugin gained Rust-only methods `setDesktopSites`, `share` and `clearSiteData` (no Tauri command, no permission: a site webview cannot reach them; each argument is validated in `validate.rs` before it reaches native code). iOS: `decidePolicyFor:preferences:` now wraps the older policy method, so the desktop choice is made per main-frame navigation and the existing sign-in and popup rules run unchanged. Android: `onShowFileChooser` launches `params.createIntent()` through `ComponentActivity.activityResultRegistry` and hands `parseResult` back; a newer request cancels the waiting one; sign-in popup windows keep no picker. See [UI Design](./ui-design.md#page-tools).
 
+Clear data is hidden on Windows and Linux, where the plugin's `clearSiteData` returns `DesktopUnsupported`.
+
 ## Print and save as PDF
 
 Page Tools' **Print / Save as PDF** action calls the shell-only `print_page` command. The native

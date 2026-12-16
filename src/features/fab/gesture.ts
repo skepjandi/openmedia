@@ -32,7 +32,8 @@ export type GestureEvent =
   | { type: "move"; point: Point; hit: FanTarget | null }
   | { type: "up"; point: Point; hit: FanTarget | null }
   | { type: "holdElapsed" }
-  | { type: "dismiss" };
+  | { type: "dismiss" }
+  | { type: "keyOpen" };
 
 export type GestureEffect =
   | { type: "tap" }
@@ -58,6 +59,9 @@ export function reduceGesture(state: GestureState, event: GestureEvent): Gesture
 
   switch (state.phase) {
     case "idle":
+      if (event.type === "keyOpen") {
+        return { state: { phase: "fan", hover: null }, effects: [{ type: "openFan" }] };
+      }
       return event.type === "down"
         ? { state: { phase: "pressing", start: event.point }, effects: [] }
         : stay;

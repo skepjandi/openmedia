@@ -1,4 +1,5 @@
 import type { VideoControls } from "../../shared/ipc";
+import { useT } from "../../i18n/useT";
 
 /** Phone screens are about this many times taller than the preview; the panel's height scales with it. */
 const SCALE = 0.5;
@@ -8,6 +9,7 @@ const SCALE = 0.5;
  * panel rides higher or lower as its height changes, and is gone when it is off.
  */
 export function VideoPanelPreview({ value }: { value: VideoControls }) {
+  const t = useT();
   const panelBottom = 12 + value.height * SCALE;
   return (
     <div
@@ -61,8 +63,12 @@ export function VideoPanelPreview({ value }: { value: VideoControls }) {
               <span className="block h-full w-2/3 rounded-full bg-white" />
             </span>
             <span className="ms-auto flex items-center gap-1.5">
-              <span className="rounded-sm border border-white/60 px-0.5">CC</span>
-              <span className="rounded-sm border border-white/60 px-0.5">HD</span>
+              <span className="rounded-sm border border-white/60 px-0.5">
+                {t("settings.videoPreviewCc")}
+              </span>
+              <span className="rounded-sm border border-white/60 px-0.5">
+                {t("settings.videoPreviewHd")}
+              </span>
             </span>
             <span className="rounded-full bg-white/20 px-1.5 py-0.5">1×</span>
           </div>

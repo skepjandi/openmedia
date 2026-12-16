@@ -176,7 +176,7 @@ export function Panel({
               {edge(result.bins[0].from)}
             </span>
             <span
-              className="min-w-0 truncate text-right"
+              className="min-w-0 truncate text-end"
               title={edge(result.bins[result.bins.length - 1].to)}
             >
               {edge(result.bins[result.bins.length - 1].to)}
@@ -322,7 +322,7 @@ export function Panel({
             </svg>
           </button>
         </div>
-        <table className="mt-3 hidden min-w-full text-left text-sm sm:table">
+        <table className="mt-3 hidden min-w-full text-start text-sm sm:table">
           <thead>
             <tr>
               {result.columns.map((column, index) => (
@@ -360,10 +360,10 @@ export function Panel({
               >
                 {row.cells.map((cell, index) => (
                   <td
-                    className={`max-w-64 p-2 ${result.columns[index]?.align === "end" ? "text-right" : "text-left"}`}
+                    className={`max-w-64 p-2 ${result.columns[index]?.align === "end" ? "text-end" : "text-start"}`}
                     key={index}
                   >
-                    {renderCell(cell, result.columns[index])}
+                    {renderCell(cell, result.columns[index], locale)}
                   </td>
                 ))}
               </tr>
@@ -379,7 +379,7 @@ export function Panel({
           {visibleRows.map((row) => (
             <li key={row.key}>
               <button
-                className="flex min-h-16 w-full min-w-0 items-center gap-3 py-2 text-left"
+                className="flex min-h-16 w-full min-w-0 items-center gap-3 py-2 text-start"
                 aria-label={`${t("collectors.openItemPage")}: ${row.key}`}
                 onClick={() => onItem(row.key)}
               >
@@ -397,17 +397,22 @@ export function Panel({
                   <span className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
                     {priceIndex >= 0 && (
                       <span className="font-medium">
-                        {renderCell(row.cells[priceIndex], result.columns[priceIndex])}
+                        {renderCell(row.cells[priceIndex], result.columns[priceIndex], locale)}
                       </span>
                     )}
                     {trendIndex >= 0 && (
                       <span>
-                        {renderCell(row.cells[trendIndex], result.columns[trendIndex], true)}
+                        {renderCell(
+                          row.cells[trendIndex],
+                          result.columns[trendIndex],
+                          locale,
+                          true,
+                        )}
                       </span>
                     )}
                     {changeIndex >= 0 && row.cells[changeIndex] != null && (
                       <span className="rounded-full border border-hair px-2 py-0.5 text-xs">
-                        {renderCell(row.cells[changeIndex], result.columns[changeIndex])}
+                        {renderCell(row.cells[changeIndex], result.columns[changeIndex], locale)}
                       </span>
                     )}
                   </span>
@@ -496,7 +501,7 @@ export function Panel({
                     return (
                       <li key={row.key}>
                         <button
-                          className="flex min-h-14 w-full min-w-0 items-center gap-3 py-2 text-left"
+                          className="flex min-h-14 w-full min-w-0 items-center gap-3 py-2 text-start"
                           onClick={() => onItem(row.key)}
                         >
                           <EventMark kind={row.kind} delta={row.deltaText} tone={row.tone} />
@@ -543,7 +548,7 @@ export function Panel({
           {result.rows.map((row, index) => (
             <li key={row.key} className="py-2">
               <button
-                className="flex min-h-14 w-full min-w-0 items-center gap-2 text-left"
+                className="flex min-h-14 w-full min-w-0 items-center gap-2 text-start"
                 onClick={() => onItem(row.key)}
               >
                 <span className="mt-1 shrink-0" aria-hidden="true">
@@ -797,7 +802,7 @@ function Spark({ values, compact = false }: { values: number[]; compact?: boolea
     </svg>
   );
 }
-function renderCell(cell: Cell, column: Column | undefined, compact = false) {
+function renderCell(cell: Cell, column: Column | undefined, locale: string, compact = false) {
   if (cell == null) return "—";
   if (Array.isArray(cell)) return <Spark values={cell} compact={compact} />;
   if (typeof cell === "object")
@@ -825,6 +830,6 @@ function renderCell(cell: Cell, column: Column | undefined, compact = false) {
       </button>
     );
   if (typeof cell === "number" && column?.kind === "date")
-    return new Date(cell * 1000).toLocaleString();
+    return new Date(cell * 1000).toLocaleString(locale);
   return String(cell);
 }

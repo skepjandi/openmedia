@@ -1,17 +1,23 @@
 import { useT } from "../../i18n/useT";
+import { selectLocale, useApp } from "../../app/store";
 import { Spinner } from "../../shared/Spinner";
 import type { Translate } from "../../i18n/translate";
 import type { ActivityStep } from "./ipc";
 
 /** The sentence for one step. `provider` is the name the user gave the provider that was asked. */
-export function stepLabel(step: ActivityStep, provider: string, t: Translate): string {
+export function stepLabel(
+  step: ActivityStep,
+  provider: string,
+  t: Translate,
+  locale: string,
+): string {
   const running = step.status === "running";
   const failed = step.status === "failed";
   switch (step.kind) {
     case "readPage":
       return running
         ? t("assistant.reading")
-        : t("assistant.stepReadPage", { count: (step.total ?? 0).toLocaleString() });
+        : t("assistant.stepReadPage", { count: (step.total ?? 0).toLocaleString(locale) });
     case "askModel":
       if (running) return t("assistant.asking", { provider });
       return t(failed ? "assistant.stepAskFailed" : "assistant.stepAsked", { provider });
@@ -49,6 +55,7 @@ export function ActivityList({
   provider: string | null;
 }) {
   const t = useT();
+  const locale = useApp(selectLocale);
   if (steps.length === 0) return null;
   const name = provider ?? t("assistant.theModel");
 
@@ -62,7 +69,7 @@ export function ActivityList({
           }`}
         >
           <StepMark status={step.status} />
-          <span className="min-w-0">{stepLabel(step, name, t)}</span>
+          <span className="min-w-0">{stepLabel(step, name, t, locale)}</span>
         </li>
       ))}
     </ul>

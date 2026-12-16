@@ -22,7 +22,7 @@ import {
   type ReaderArticle,
   type VaultLogin,
 } from "../../shared/ipc";
-import { isStorelessDesktop } from "../../shared/platform";
+import { isMac, isStorelessDesktop } from "../../shared/platform";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
 import { usePicker } from "../picker/pickerStore";
@@ -144,20 +144,16 @@ function ReaderView({
       </header>
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="relative z-10 mx-auto max-w-2xl px-5 py-6 sm:px-8">
-          {offline && (
-            <p className="mb-4 text-sm opacity-70">
-              Saved copy; it may be stale or incomplete. Return to the live page below.
-            </p>
-          )}
+          {offline && <p className="mb-4 text-sm opacity-70">{t("pageTools.savedCopyNote")}</p>}
           {!offline && article.text && !isPro && <ProRow className="mb-5" />}
           {!offline && article.text && isPro && (
             <section
-              aria-label="Translate page"
+              aria-label={t("pageTools.translatePage")}
               className="mb-5 rounded-xl border border-current/15 p-3"
             >
               <div className="flex flex-wrap items-end gap-2">
                 <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-                  Translate to
+                  {t("pageTools.translateTo")}
                   <input
                     value={targetLanguage}
                     onChange={(event) => setTargetLanguage(event.target.value)}
@@ -314,6 +310,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const page = useApp(selectPage);
   const isDesktopApp = useApp((s) => s.desktop);
   const incognitoActive = useApp((s) => s.incognito.active);
+  const canClearSiteData = !isDesktopApp || isMac();
   const desktopSites = useApp((s) => s.state?.desktopSites ?? NO_SITES);
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
   const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
@@ -434,9 +431,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             className="rounded-full px-3 py-2 text-sm"
             onClick={() => setShowSavedPages(false)}
           >
-            Back
+            {t("common.back")}
           </button>
-          <h1 className="text-lg font-semibold">Saved pages</h1>
+          <h1 className="text-lg font-semibold">{t("pageTools.savedPages")}</h1>
         </header>
         {savedPages.length ? (
           <ul className="min-h-0 flex-1 divide-y divide-hair overflow-y-auto">
@@ -596,7 +593,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               ↓
             </span>
             <span className="max-w-full truncate">
-              {savedPage ? "Saved offline" : "Save offline"}
+              {savedPage ? t("pageTools.savedOffline") : t("pageTools.saveOffline")}
             </span>
           </button>
         )}
@@ -605,7 +602,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <span aria-hidden="true" className="font-semibold">
               Aa
             </span>
-            <span className="max-w-full truncate">Open saved copy</span>
+            <span className="max-w-full truncate">{t("pageTools.openSavedCopy")}</span>
           </button>
         )}
         {!incognitoActive && (
@@ -613,7 +610,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <span aria-hidden="true" className="font-semibold">
               ▤
             </span>
-            <span className="max-w-full truncate">Saved pages</span>
+            <span className="max-w-full truncate">{t("pageTools.savedPages")}</span>
           </button>
         )}
         <button type="button" disabled={!web} className={tool} onClick={share}>
@@ -645,16 +642,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             </span>
           </button>
         )}
-        <button
-          type="button"
-          disabled={!site}
-          aria-expanded={confirming}
-          className={`${tool} ${confirming ? "text-warning" : ""}`}
-          onClick={() => setConfirming((now) => !now)}
-        >
-          <TrashIcon />
-          <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
-        </button>
+        {canClearSiteData && (
+          <button
+            type="button"
+            disabled={!site}
+            aria-expanded={confirming}
+            className={`${tool} ${confirming ? "text-warning" : ""}`}
+            onClick={() => setConfirming((now) => !now)}
+          >
+            <TrashIcon />
+            <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
+          </button>
+        )}
       </div>
       <button
         type="button"

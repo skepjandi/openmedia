@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
+import type { Translate } from "../../i18n/translate";
 import { downloads, type Download, type DownloadPreview } from "../../shared/ipc";
 import { isAndroid, isIos } from "../../shared/platform";
 import { quietButton } from "../settings/ui";
@@ -51,16 +53,18 @@ export function FilesTab({ onError }: { onError: (message: string) => void }) {
   );
 }
 
-function statusLine(download: Download, t: ReturnType<typeof useT>): string {
+function statusLine(download: Download, t: Translate, locale: string): string {
   const { status, received, total, speed } = download;
   if (status === "queued") return t("downloads.statusQueued");
   if (status === "failed") return download.error ?? t("downloads.statusFailed");
   if (status === "cancelled") return t("downloads.statusCancelled");
-  if (status === "done") return formatBytes(total ?? received);
-  const size = total ? `${formatBytes(received)} / ${formatBytes(total)}` : formatBytes(received);
+  if (status === "done") return formatBytes(total ?? received, locale);
+  const size = total
+    ? `${formatBytes(received, locale)} / ${formatBytes(total, locale)}`
+    : formatBytes(received, locale);
   if (status === "paused") return `${t("downloads.statusPaused")} · ${size}`;
-  const eta = total ? formatEta(total - received, speed) : null;
-  return [size, speed > 0 ? formatSpeed(speed) : null, eta].filter(Boolean).join(" · ");
+  const eta = total ? formatEta(total - received, speed, locale) : null;
+  return [size, speed > 0 ? formatSpeed(speed, locale) : null, eta].filter(Boolean).join(" · ");
 }
 
 function FileRow({
@@ -71,6 +75,7 @@ function FileRow({
   onError: (message: string) => void;
 }) {
   const t = useT();
+  const locale = useApp(selectLocale);
   const [preview, setPreview] = useState<DownloadPreview | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const done = download.status === "done";
@@ -107,7 +112,7 @@ function FileRow({
               download.status === "failed" ? "text-danger" : "text-paper/55"
             }`}
           >
-            {statusLine(download, t)}
+            {statusLine(download, t, locale)}
             {download.private && ` · ${t("downloads.private")}`}
           </div>
         </div>

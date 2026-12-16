@@ -102,8 +102,9 @@ describe("secondsTodayFor", () => {
 
 describe("formatMs", () => {
   it("reads milliseconds under a second and seconds above", () => {
-    expect(formatMs(340)).toBe("340 ms");
-    expect(formatMs(1234)).toBe("1.2 s");
-    expect(formatMs(12_400)).toBe("12 s");
+    expect(formatMs(340, "en")).toBe("340 ms");
+    expect(formatMs(1234, "en")).toBe("1.2 sec");
+    expect(formatMs(12_400, "en")).toBe("12 sec");
+    expect(formatMs(1234, "de")).toContain("1,2");
   });
 });
