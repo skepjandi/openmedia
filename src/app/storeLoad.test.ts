@@ -56,6 +56,8 @@ const startup = {
   grayscaleSites: {},
   autoplay: "allow",
   autoplaySites: {},
+  gpc: "off",
+  gpcSites: {},
   bookmarks: { items: [], folders: [] },
   startPage: "lastPage",
   commandBarMode: "auto",

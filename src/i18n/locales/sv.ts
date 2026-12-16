@@ -871,6 +871,15 @@ export const sv: Messages = {
     'Med "Fråga först" pausas video och ljud som en sida startar utan tryck eller knapptryckning. Det du startar själv fungerar som vanligt.',
   "settings.autoplayFollow": "Använd den allmänna inställningen",
   "favorites.autoplayLabel": "Automatisk uppspelning för {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote":
+    "Berätta för webbplatser att du inte vill att dina uppgifter säljs eller delas.",
+  "settings.gpcSubtitle": "En integritetssignal som sidor kan läsa. Av tills du slår på den.",
+  "settings.gpcOn": "På",
+  "settings.gpcOff": "Av",
+  "settings.gpcOnNote":
+    "När den är på kan sidor som letar efter den läsa att du motsätter dig försäljning eller delning av dina uppgifter. Vissa webbplatser ignorerar den och några kan bete sig annorlunda. Appen skickar inget extra.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mörkt läge för {site}",
   "favorites.darkOn": "Alltid på",
   "favorites.darkOff": "Av",

@@ -49,6 +49,7 @@ use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
 use crate::find_in_page;
+use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
 use crate::incognito::Incognito;
 use crate::library::{
@@ -1089,9 +1090,10 @@ pub(crate) fn script_for(
     let recipe_script = recipes
         .script_with_local_mute_words(&library.site_options(mode)?, &library.local_mute_words()?)?;
     Ok(format!(
-        "{recipe_script}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}",
+        "{recipe_script}\n{}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}",
         library.accessibility()?.page_script(),
         crate::autoplay::page_script(library.autoplay()?, &library.autoplay_sites()?),
+        crate::gpc::page_script(library.gpc()?, &library.gpc_sites()?),
         library
             .video_controls()?
             .page_script(&library.video_sites()?),
@@ -1605,6 +1607,32 @@ pub async fn set_site_autoplay(
     mode: Option<AutoplayMode>,
 ) -> Result<()> {
     library.set_site_autoplay(&site, mode)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves the Global Privacy Control choice for every site. Open pages take it at once.
+#[tauri::command]
+pub async fn set_gpc(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    mode: GpcMode,
+) -> Result<()> {
+    library.set_gpc(mode)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves one site's Global Privacy Control choice (`site` is a registrable domain); `None` returns the site to
+/// the global choice. Open pages take it at once.
+#[tauri::command]
+pub async fn set_site_gpc(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    site: String,
+    mode: Option<GpcMode>,
+) -> Result<()> {
+    library.set_site_gpc(&site, mode)?;
     reload_script(&app, &library, &recipes)
 }
 

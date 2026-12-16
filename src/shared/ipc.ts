@@ -118,6 +118,9 @@ export interface DarkMode {
 /** Whether a page may start media the reader did not start: `allow` lets it, `ask` pauses it until a tap or key press. */
 export type AutoplayMode = "allow" | "ask";
 
+/** Whether pages are told the reader opts out of the sale or sharing of their data (Global Privacy Control). */
+export type GpcMode = "off" | "on";
+
 /** The grayscale look, which works without dark mode: pages in black and white, always or on a schedule. */
 export interface Grayscale {
   enabled: boolean;
@@ -283,6 +286,10 @@ export interface AppState {
   autoplay: AutoplayMode;
   /** Per-site autoplay choices; a site without one follows `autoplay`. */
   autoplaySites: Record<string, AutoplayMode>;
+  /** Global Privacy Control for pages: `on` lets pages read the signal, `off` (the default) sends nothing. */
+  gpc: GpcMode;
+  /** Per-site Global Privacy Control choices; a site without one follows `gpc`. */
+  gpcSites: Record<string, GpcMode>;
   bookmarks: Bookmarks;
   startPage: StartPage;
   /** What the command bar has selected when it opens; chat needs Pro, so Auto opens instead without it. */
@@ -1027,6 +1034,9 @@ export const library = {
   setSiteAutoplay: (site: string, mode: AutoplayMode | null) =>
     command("set_site_autoplay", { site, mode }),
   setAutoplay: (mode: AutoplayMode) => command("set_autoplay", { mode }),
+  /** Saves one site's Global Privacy Control choice; `null` returns the site to the global choice. */
+  setSiteGpc: (site: string, mode: GpcMode | null) => command("set_site_gpc", { site, mode }),
+  setGpc: (mode: GpcMode) => command("set_gpc", { mode }),
   setSiteBottomMargin: (recipeId: string, pixels: number | null) =>
     command("set_site_bottom_margin", { recipeId, pixels }),
   /** The margin that applies to this page: its site's own, else the shared one. */

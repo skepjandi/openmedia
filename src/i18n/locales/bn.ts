@@ -838,6 +838,15 @@ export const bn: Messages = {
     "“আগে জিজ্ঞাসা করুন” বেছে নিলে, আপনার ট্যাপ বা কী চাপ ছাড়া পৃষ্ঠা যে ভিডিও বা শব্দ চালায়, তা থেমে যাবে। আপনি নিজে যা শুরু করেন তা আগের মতোই কাজ করবে।",
   "settings.autoplayFollow": "সাধারণ সেটিং ব্যবহার করুন",
   "favorites.autoplayLabel": "{site} স্বয়ংক্রিয় চালু",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "সাইটগুলোকে জানান যে আপনি আপনার ডেটা বিক্রি বা শেয়ার করা চান না।",
+  "settings.gpcSubtitle":
+    "একটি গোপনীয়তা সংকেত যা পেজগুলো পড়তে পারে। আপনি চালু না করা পর্যন্ত বন্ধ থাকে।",
+  "settings.gpcOn": "চালু",
+  "settings.gpcOff": "বন্ধ",
+  "settings.gpcOnNote":
+    "চালু থাকলে যেসব পেজ এটি খোঁজে তারা পড়তে পারে যে আপনি ডেটা বিক্রি বা শেয়ার করতে চান না। কিছু সাইট এটি উপেক্ষা করে এবং কয়েকটি ভিন্নভাবে কাজ করতে পারে। অ্যাপ বাড়তি কিছু পাঠায় না।",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} ডার্ক মোড",
   "favorites.darkOn": "সবসময় চালু",
   "favorites.darkOff": "বন্ধ",

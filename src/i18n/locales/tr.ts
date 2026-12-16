@@ -871,6 +871,16 @@ export const tr: Messages = {
     '"Önce sor" seçiliyken, bir sayfanın dokunma veya tuş basma olmadan başlattığı video ve ses duraklatılır. Kendiniz başlattıklarınız normal çalışır.',
   "settings.autoplayFollow": "Genel ayarı kullan",
   "favorites.autoplayLabel": "{site} için otomatik oynatma",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote":
+    "Sitelere verilerinizin satılmasını veya paylaşılmasını istemediğinizi bildirin.",
+  "settings.gpcSubtitle":
+    "Sayfaların okuyabildiği bir gizlilik sinyali. Siz açana kadar kapalıdır.",
+  "settings.gpcOn": "Açık",
+  "settings.gpcOff": "Kapalı",
+  "settings.gpcOnNote":
+    "Açıkken, bunu arayan sayfalar verilerinizin satışını veya paylaşımını reddettiğinizi okuyabilir. Bazı siteler bunu yok sayar ve birkaçı farklı davranabilir. Uygulama fazladan hiçbir şey göndermez.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} koyu modu",
   "favorites.darkOn": "Her zaman açık",
   "favorites.darkOff": "Kapalı",

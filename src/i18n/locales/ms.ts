@@ -861,6 +861,15 @@ export const ms: Messages = {
     'Dengan "Tanya dahulu", video dan bunyi yang dimulakan halaman tanpa ketikan atau kekunci akan dijeda. Apa yang anda mulakan sendiri terus berfungsi.',
   "settings.autoplayFollow": "Guna tetapan global",
   "favorites.autoplayLabel": "Main balik automatik untuk {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "Beritahu laman bahawa anda tidak mahu data anda dijual atau dikongsi.",
+  "settings.gpcSubtitle":
+    "Isyarat privasi yang boleh dibaca oleh halaman. Mati sehingga anda menghidupkannya.",
+  "settings.gpcOn": "Hidup",
+  "settings.gpcOff": "Mati",
+  "settings.gpcOnNote":
+    "Apabila dihidupkan, halaman yang mencarinya boleh membaca bahawa anda menolak penjualan atau perkongsian data anda. Sesetengah laman mengabaikannya dan beberapa mungkin berfungsi secara berbeza. Apl tidak menghantar apa-apa tambahan.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mod gelap {site}",
   "favorites.darkOn": "Sentiasa hidup",
   "favorites.darkOff": "Mati",

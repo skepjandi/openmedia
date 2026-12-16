@@ -56,6 +56,7 @@ import {
   type DarkMode,
   type Grayscale,
   type AutoplayMode,
+  type GpcMode,
   type SiteDark,
   type SiteVideo,
   type VideoControls,
@@ -151,6 +152,7 @@ export type Sheet =
   | "dark-mode"
   | "grayscale"
   | "autoplay"
+  | "gpc"
   | "site-video"
   | "site-dark-mode"
   | "keybindings"
@@ -184,6 +186,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "dark-mode",
   "grayscale",
   "autoplay",
+  "gpc",
   "site-video",
   "site-dark-mode",
   "keybindings",
@@ -584,6 +587,10 @@ export interface AppStore {
   setAutoplay: (mode: AutoplayMode) => Promise<void>;
   /** One site's autoplay choice; `null` returns the site to the global choice. */
   setSiteAutoplay: (site: string, mode: AutoplayMode | null) => Promise<void>;
+  /** Changes the Global Privacy Control choice for every site without its own. */
+  setGpc: (mode: GpcMode) => Promise<void>;
+  /** One site's Global Privacy Control choice; `null` returns the site to the global choice. */
+  setSiteGpc: (site: string, mode: GpcMode | null) => Promise<void>;
   loadSites: () => Promise<void>;
   /** Re-reads the favorites after Rust changed them on its own, as the guide's quick-access pick does. */
   reloadFavorites: () => Promise<void>;
@@ -2177,6 +2184,35 @@ export const useApp = create<AppStore>((set, get) => {
       } catch (error) {
         set((current) => ({
           state: current.state && { ...current.state, autoplaySites: previous },
+          error: appError(error),
+        }));
+      }
+    },
+    setGpc: async (mode) => {
+      const previous = get().state?.gpc;
+      if (!previous) return;
+      set((current) => ({ state: current.state && { ...current.state, gpc: mode } }));
+      try {
+        await library.setGpc(mode);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, gpc: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setSiteGpc: async (site, mode) => {
+      const previous = get().state?.gpcSites;
+      if (!previous) return;
+      const others = Object.fromEntries(Object.entries(previous).filter(([key]) => key !== site));
+      const next = mode === null ? others : { ...others, [site]: mode };
+      set((current) => ({ state: current.state && { ...current.state, gpcSites: next } }));
+      try {
+        await library.setSiteGpc(site, mode);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, gpcSites: previous },
           error: appError(error),
         }));
       }

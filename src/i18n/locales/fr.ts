@@ -889,6 +889,16 @@ export const fr: Messages = {
     "Avec « Demander d'abord », la vidéo et le son qu'une page lance sans toucher l'écran ni appuyer sur une touche sont mis en pause. Ce que vous lancez vous-même continue de fonctionner.",
   "settings.autoplayFollow": "Utiliser le réglage général",
   "favorites.autoplayLabel": "Lecture automatique pour {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote":
+    "Indiquez aux sites que vous ne voulez pas que vos données soient vendues ou partagées.",
+  "settings.gpcSubtitle":
+    "Un signal de confidentialité que les pages peuvent lire. Désactivé tant que vous ne l’activez pas.",
+  "settings.gpcOn": "Activé",
+  "settings.gpcOff": "Désactivé",
+  "settings.gpcOnNote":
+    "Lorsqu’il est activé, les pages qui le recherchent peuvent lire que vous refusez la vente ou le partage de vos données. Certains sites l’ignorent et quelques-uns peuvent se comporter différemment. L’app n’envoie rien de plus.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mode sombre de {site}",
   "favorites.darkOn": "Toujours activé",
   "favorites.darkOff": "Désactivé",

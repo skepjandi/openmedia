@@ -59,6 +59,7 @@ const loadVideoControls = () => import("../features/settings/VideoControlsScreen
 const loadDarkMode = () => import("../features/settings/DarkModeScreen");
 const loadGrayscale = () => import("../features/settings/GrayscaleScreen");
 const loadAutoplay = () => import("../features/settings/AutoplayScreen");
+const loadGpc = () => import("../features/settings/GpcScreen");
 const loadSiteVideoControls = () => import("../features/settings/SiteVideoControlsScreen");
 const loadSiteDarkMode = () => import("../features/settings/SiteDarkModeScreen");
 const loadImport = () => import("../features/import/ImportScreen");
@@ -114,6 +115,7 @@ const GrayscaleScreen = lazy(() =>
 const AutoplayScreen = lazy(() =>
   loadAutoplay().then((module) => ({ default: module.AutoplayScreen })),
 );
+const GpcScreen = lazy(() => loadGpc().then((module) => ({ default: module.GpcScreen })));
 
 const SiteDarkModeScreen = lazy(() =>
   loadSiteDarkMode().then((module) => ({ default: module.SiteDarkModeScreen })),
@@ -393,6 +395,7 @@ export function App() {
       <Suspense fallback={null}>{sheet === "dark-mode" && <DarkModeScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "grayscale" && <GrayscaleScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "autoplay" && <AutoplayScreen />}</Suspense>
+      <Suspense fallback={null}>{sheet === "gpc" && <GpcScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "site-video" && <SiteVideoControlsScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "site-dark-mode" && <SiteDarkModeScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "keybindings" && <KeybindingsScreen />}</Suspense>

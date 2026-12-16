@@ -874,6 +874,16 @@ export const pl: Messages = {
     "Przy „Pytaj najpierw” wideo i dźwięk, które strona uruchamia bez dotknięcia lub klawisza, są wstrzymywane. To, co uruchomisz sam, działa normalnie.",
   "settings.autoplayFollow": "Użyj ustawienia ogólnego",
   "favorites.autoplayLabel": "Automatyczne odtwarzanie dla: {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote":
+    "Poinformuj strony, że nie chcesz, aby Twoje dane były sprzedawane ani udostępniane.",
+  "settings.gpcSubtitle":
+    "Sygnał prywatności, który mogą odczytać strony. Wyłączony, dopóki go nie włączysz.",
+  "settings.gpcOn": "Włączone",
+  "settings.gpcOff": "Wyłączone",
+  "settings.gpcOnNote":
+    "Gdy jest włączony, strony, które go sprawdzają, mogą odczytać, że sprzeciwiasz się sprzedaży lub udostępnianiu Twoich danych. Niektóre strony go ignorują, a kilka może działać inaczej. Aplikacja nie wysyła nic dodatkowego.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Tryb ciemny dla {site}",
   "favorites.darkOn": "Zawsze włączony",
   "favorites.darkOff": "Wyłączony",

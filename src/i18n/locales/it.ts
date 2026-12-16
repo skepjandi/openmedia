@@ -878,6 +878,15 @@ export const it: Messages = {
     "Con «Chiedi prima», video e audio che una pagina avvia senza un tocco o un tasto vengono messi in pausa. Ciò che avvii tu continua a funzionare.",
   "settings.autoplayFollow": "Usa l'impostazione generale",
   "favorites.autoplayLabel": "Riproduzione automatica per {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote": "Dì ai siti che non vuoi che i tuoi dati vengano venduti o condivisi.",
+  "settings.gpcSubtitle":
+    "Un segnale di privacy che le pagine possono leggere. Disattivato finché non lo attivi.",
+  "settings.gpcOn": "Attivo",
+  "settings.gpcOff": "Disattivo",
+  "settings.gpcOnNote":
+    "Quando è attivo, le pagine che lo cercano possono leggere che rifiuti la vendita o la condivisione dei tuoi dati. Alcuni siti lo ignorano e alcuni possono comportarsi in modo diverso. L’app non invia nulla in più.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Modalità scura di {site}",
   "favorites.darkOn": "Sempre attiva",
   "favorites.darkOff": "Disattivata",

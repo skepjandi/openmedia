@@ -16,6 +16,7 @@ mod entitlement;
 pub mod error;
 mod fill;
 mod find_in_page;
+mod gpc;
 mod grayscale;
 mod import;
 mod import_commands;
@@ -404,6 +405,8 @@ pub fn run() {
             commands::set_site_grayscale,
             commands::set_autoplay,
             commands::set_site_autoplay,
+            commands::set_gpc,
+            commands::set_site_gpc,
             commands::ai_state,
             commands::ai_save_provider,
             commands::ai_delete_provider,

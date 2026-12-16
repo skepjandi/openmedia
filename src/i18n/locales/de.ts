@@ -867,6 +867,16 @@ export const de: Messages = {
     "Bei „Vorher fragen“ werden Video und Ton, die eine Seite ohne Tippen oder Tastendruck startet, angehalten. Was Sie selbst starten, funktioniert weiter.",
   "settings.autoplayFollow": "Globale Einstellung verwenden",
   "favorites.autoplayLabel": "Automatische Wiedergabe für {site}",
+  "settings.gpc": "Global Privacy Control",
+  "settings.gpcNote":
+    "Teilen Sie Websites mit, dass Ihre Daten nicht verkauft oder weitergegeben werden sollen.",
+  "settings.gpcSubtitle":
+    "Ein Datenschutzsignal, das Seiten lesen können. Aus, bis Sie es einschalten.",
+  "settings.gpcOn": "Ein",
+  "settings.gpcOff": "Aus",
+  "settings.gpcOnNote":
+    "Wenn eingeschaltet, können Seiten, die danach suchen, lesen, dass Sie dem Verkauf oder der Weitergabe Ihrer Daten widersprechen. Manche Websites ignorieren es, und einige verhalten sich eventuell anders. Die App sendet nichts zusätzlich.",
+  "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Dunkelmodus für {site}",
   "favorites.darkOn": "Immer an",
   "favorites.darkOff": "Aus",

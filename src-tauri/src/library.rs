@@ -19,6 +19,7 @@ use crate::ai::{AiSettings, MAX_PROVIDERS, ProviderConfig, ProviderInput};
 use crate::autoplay::AutoplayMode;
 use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::error::{Error, Result};
+use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
 use crate::recipes::{OptionChoices, OptionValue};
 use crate::tiles::Tiles;
@@ -429,6 +430,10 @@ pub struct AppState {
     pub autoplay: AutoplayMode,
     /// Per-site autoplay choices by registrable domain; a site without one follows `autoplay`.
     pub autoplay_sites: BTreeMap<String, AutoplayMode>,
+    /// Whether pages are told the reader opts out of the sale or sharing of their data: `off` or `on`.
+    pub gpc: GpcMode,
+    /// Per-site Global Privacy Control choices by registrable domain; a site without one follows `gpc`.
+    pub gpc_sites: BTreeMap<String, GpcMode>,
     /// The pages saved to remember, and their folders.
     pub bookmarks: Bookmarks,
     /// What the app opens at launch.
@@ -639,6 +644,12 @@ struct LibraryData {
     /// Per-site autoplay choices by registrable domain; a site without one follows `autoplay`.
     #[serde(default)]
     autoplay_sites: BTreeMap<String, AutoplayMode>,
+    /// Whether pages are sent the Global Privacy Control signal; off until changed.
+    #[serde(default)]
+    gpc: GpcMode,
+    /// Per-site Global Privacy Control choices by registrable domain; a site without one follows `gpc`.
+    #[serde(default)]
+    gpc_sites: BTreeMap<String, GpcMode>,
     /// The pages saved to remember, newest first. Normal set only: nothing is saved while incognito.
     #[serde(default)]
     bookmarks: Vec<Bookmark>,
@@ -857,6 +868,8 @@ impl Library {
             grayscale_sites: data.grayscale_sites.clone(),
             autoplay: data.autoplay,
             autoplay_sites: data.autoplay_sites.clone(),
+            gpc: data.gpc,
+            gpc_sites: data.gpc_sites.clone(),
             bookmarks: bookmarks_of(&data),
             start_page: data.start_page,
             command_bar_mode: data.command_bar_mode,
@@ -1774,6 +1787,35 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn gpc(&self) -> Result<GpcMode> {
+        Ok(self.lock()?.gpc)
+    }
+
+    pub fn set_gpc(&self, mode: GpcMode) -> Result<()> {
+        let mut data = self.lock()?;
+        data.gpc = mode;
+        self.save(&data)
+    }
+
+    pub fn gpc_sites(&self) -> Result<BTreeMap<String, GpcMode>> {
+        Ok(self.lock()?.gpc_sites.clone())
+    }
+
+    /// Saves one site's Global Privacy Control choice; `None` returns the site to the global choice.
+    pub fn set_site_gpc(&self, site: &str, mode: Option<GpcMode>) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        match mode {
+            Some(mode) => {
+                data.gpc_sites.insert(site, mode);
+            }
+            None => {
+                data.gpc_sites.remove(&site);
+            }
+        }
+        self.save(&data)
+    }
+
     pub fn grayscale_sites(&self) -> Result<BTreeMap<String, SiteDarkMode>> {
         Ok(self.lock()?.grayscale_sites.clone())
     }
@@ -2316,6 +2358,8 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "grayscaleSites",
     "autoplay",
     "autoplaySites",
+    "gpc",
+    "gpcSites",
     "bookmarks",
     "bookmarkFolders",
     "bookmark",
@@ -2524,6 +2568,8 @@ fn default_data() -> LibraryData {
         grayscale_sites: BTreeMap::new(),
         autoplay: AutoplayMode::default(),
         autoplay_sites: BTreeMap::new(),
+        gpc: GpcMode::default(),
+        gpc_sites: BTreeMap::new(),
         bookmarks: Vec::new(),
         bookmark_folders: Vec::new(),
         bookmark: None,
@@ -4007,6 +4053,29 @@ mod tests {
         );
         library.set_site_autoplay("youtube.com", None).unwrap();
         assert!(reload(&dir).autoplay_sites().unwrap().is_empty());
+    }
+
+    #[test]
+    fn gpc_is_off_until_changed_and_site_choices_survive_reload() {
+        let (dir, library) = library();
+        assert_eq!(library.gpc().unwrap(), GpcMode::Off);
+        assert!(library.gpc_sites().unwrap().is_empty());
+        library.set_gpc(GpcMode::On).unwrap();
+        assert_eq!(reload(&dir).gpc().unwrap(), GpcMode::On);
+        library
+            .set_site_gpc("YouTube.com", Some(GpcMode::Off))
+            .unwrap();
+        assert_eq!(
+            reload(&dir).gpc_sites().unwrap()["youtube.com"],
+            GpcMode::Off
+        );
+        assert!(
+            library
+                .set_site_gpc("https://a.example/", Some(GpcMode::On))
+                .is_err()
+        );
+        library.set_site_gpc("youtube.com", None).unwrap();
+        assert!(reload(&dir).gpc_sites().unwrap().is_empty());
     }
 
     #[test]
