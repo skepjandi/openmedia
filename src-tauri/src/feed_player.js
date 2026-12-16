@@ -10,6 +10,7 @@
   // swipe, or a pause the site makes itself, is never taken for the reader's.
   var KEY = Symbol.for('openmedia.feedPlayer');
   var NO_AUTOPLAY = Symbol.for('openmedia.noAutoplay');
+  var ASK_AUTOPLAY = Symbol.for('openmedia.askAutoplay');
   var PLAY_NOW = Symbol.for('openmedia.feedPlayNow');
   var IS_FEED = Symbol.for('openmedia.isFeed');
   var CURRENT = Symbol.for('openmedia.currentVideo');
@@ -111,7 +112,7 @@
 
     // Calm mode (epilepsy protection) keeps the video in view known but never starts one.
     function active() {
-      return tracking() && !document[NO_AUTOPLAY] && !dialogOpen();
+      return tracking() && !(document[NO_AUTOPLAY] || document[ASK_AUTOPLAY]) && !dialogOpen();
     }
 
     // How much of the viewport a box covers, and how much of the box is on screen, both 0 to 1.
