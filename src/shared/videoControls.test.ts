@@ -10,7 +10,8 @@ const SOURCE = read("video_controls.js")
   .replace("/*@DETECTORS@*/", () => read("video_detectors.js"))
   .replace("/*@BOOST@*/", () => read("volume_boost.js"))
   .replace("/*@AUDIO_ONLY@*/", () => read("audio_only.js"))
-  .replace("/*@QUALITY@*/", () => read("video_quality.js"));
+  .replace("/*@QUALITY@*/", () => read("video_quality.js"))
+  .replace("/*@AMBIENT_GLOW@*/", () => read("ambient_glow.js"));
 
 type Listener = (event: Record<string, unknown>) => void;
 
@@ -285,6 +286,16 @@ class FakeElement {
   }
 }
 
+/** A canvas that draws nothing and reads back a still frame, which is all the glow needs. */
+class FakeCanvas extends FakeElement {
+  getContext() {
+    return {
+      drawImage() {},
+      getImageData: () => ({ data: new Uint8ClampedArray(32 * 18 * 4) }),
+    };
+  }
+}
+
 /** A frame of the page: another site's player, which the page cannot reach into. */
 class FakeFrame extends FakeElement {
   sent: unknown[] = [];
@@ -408,9 +419,11 @@ function load(options: {
     documentElement: body,
     getElementById: () => null,
     createElement: (tag?: string) =>
-      tag === "video" && options.volumeLocked
-        ? Object.defineProperty({}, "volume", { get: () => 1, set: () => {} })
-        : new FakeElement(),
+      tag === "canvas"
+        ? new FakeCanvas()
+        : tag === "video" && options.volumeLocked
+          ? Object.defineProperty({}, "volume", { get: () => 1, set: () => {} })
+          : new FakeElement(),
     createElementNS: () => new FakeElement(),
     createComment: () => new FakeElement(),
     querySelector: () =>
@@ -2911,5 +2924,57 @@ describe("video controls", () => {
     const page = load({ controls: { audioOnly: false }, videos: [video], current: video });
     page.fire("loadstart", { target: video });
     expect(styles.has("visibility")).toBe(false);
+  });
+  it("puts a glow behind the playing video on a desktop when glow is on", () => {
+    const { video } = styledVideo();
+    const page = load({
+      controls: { glow: true },
+      videos: [video],
+      current: video,
+      win: { matchMedia: () => ({ matches: true }) },
+    });
+    page.tick();
+    const glows = page.body.children.filter((child) => child.attributes["aria-hidden"] === "true");
+    expect(glows).toHaveLength(1);
+  });
+
+  it("puts no glow on a phone, even with glow on", () => {
+    const { video } = styledVideo();
+    const page = load({
+      controls: { glow: true },
+      videos: [video],
+      current: video,
+      win: { matchMedia: () => ({ matches: false }) },
+    });
+    page.tick();
+    const glows = page.body.children.filter((child) => child.attributes["aria-hidden"] === "true");
+    expect(glows).toHaveLength(0);
+  });
+
+  it("puts no glow behind the video while glow is off", () => {
+    const { video } = styledVideo();
+    const page = load({
+      controls: { glow: false },
+      videos: [video],
+      current: video,
+      win: { matchMedia: () => ({ matches: true }) },
+    });
+    page.tick();
+    const glows = page.body.children.filter((child) => child.attributes["aria-hidden"] === "true");
+    expect(glows).toHaveLength(0);
+  });
+
+  it("takes the glow away when the page is replaced", () => {
+    const { video } = styledVideo();
+    const page = load({
+      controls: { glow: true },
+      videos: [video],
+      current: video,
+      win: { matchMedia: () => ({ matches: true }) },
+    });
+    page.tick();
+    page.teardown();
+    const glows = page.body.children.filter((child) => child.attributes["aria-hidden"] === "true");
+    expect(glows).toHaveLength(0);
   });
 });
