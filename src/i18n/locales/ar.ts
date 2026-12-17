@@ -635,6 +635,11 @@ export const ar: Messages = {
     "المسافة التي تقفزها أزرار الرجوع والتقدم والنقر المزدوج على جانبي الفيديو.",
   "settings.videoSkipLabel": "مدة تخطي الفيديو",
   "settings.videoSkipSeconds": "{seconds} ث",
+  "settings.videoQuality": "أقصى جودة",
+  "settings.videoQualityNote":
+    "يُشغَّل الفيديو بجودة لا تتجاوز هذه لتوفير البيانات. «تلقائي» يترك الاختيار للمشغِّل.",
+  "settings.videoQualityLabel": "أقصى جودة للفيديو",
+  "settings.videoQualityAuto": "تلقائي",
   "settings.videoRemember": "تذكّر السرعة والصوت",
   "settings.videoRememberNote": "يبدأ الفيديو التالي بآخر سرعة ومستوى صوت اخترتهما.",
   "settings.videoLoopOff": "إيقاف تكرار الفيديوهات",

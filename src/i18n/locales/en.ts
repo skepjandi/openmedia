@@ -673,6 +673,11 @@ export const en = {
     "How far the back and forward buttons, and a double tap on either side of the video, jump.",
   "settings.videoSkipLabel": "Video skip length",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Maximum quality",
+  "settings.videoQualityNote":
+    "Plays video no sharper than this, to save data. Auto leaves the choice to the player.",
+  "settings.videoQualityLabel": "Maximum video quality",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Remember speed and sound",
   "settings.videoRememberNote": "The next video starts at the speed and volume you last chose.",
   "settings.videoLoopOff": "Stop videos from looping",

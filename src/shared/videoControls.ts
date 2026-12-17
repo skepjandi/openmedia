@@ -13,10 +13,14 @@ export const VIDEO_CONTROLS_DEFAULT: VideoControls = {
   autoAdvance: false,
   boost: false,
   audioOnly: false,
+  maxQuality: 0,
 };
 
 /** The seconds the skip buttons and a double tap can jump by. */
 export const VIDEO_SKIP_CHOICES = [5, 10, 15, 30] as const;
+
+/** The highest quality a video may play at, in pixels; 0 leaves the choice to the player. */
+export const VIDEO_QUALITY_CHOICES = [0, 1080, 720, 480, 360, 144] as const;
 
 /** The most pixels the panel can sit above the bottom edge; the same cap as the bottom margin. */
 export const MAX_VIDEO_HEIGHT = 200;

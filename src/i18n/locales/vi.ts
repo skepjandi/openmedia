@@ -637,6 +637,11 @@ export const vi: Messages = {
     "Các nút lùi và tiến, cùng thao tác chạm đúp ở hai bên video, nhảy bao xa.",
   "settings.videoSkipLabel": "Độ dài tua video",
   "settings.videoSkipSeconds": "{seconds} giây",
+  "settings.videoQuality": "Chất lượng tối đa",
+  "settings.videoQualityNote":
+    "Video không phát nét hơn mức này, để tiết kiệm dữ liệu. Tự động để trình phát chọn.",
+  "settings.videoQualityLabel": "Chất lượng video tối đa",
+  "settings.videoQualityAuto": "Tự động",
   "settings.videoRemember": "Nhớ tốc độ và âm thanh",
   "settings.videoRememberNote":
     "Video tiếp theo bắt đầu với tốc độ và âm lượng bạn chọn lần gần nhất.",

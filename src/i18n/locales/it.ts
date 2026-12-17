@@ -663,6 +663,11 @@ export const it: Messages = {
     "Di quanto saltano i pulsanti indietro e avanti e un doppio tocco su un lato del video.",
   "settings.videoSkipLabel": "Durata del salto video",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Qualità massima",
+  "settings.videoQualityNote":
+    "Il video non viene riprodotto più nitido di così, per risparmiare dati. Automatico lascia la scelta al lettore.",
+  "settings.videoQualityLabel": "Qualità video massima",
+  "settings.videoQualityAuto": "Automatico",
   "settings.videoRemember": "Ricorda velocità e audio",
   "settings.videoRememberNote":
     "Il video successivo parte con la velocità e il volume scelti l’ultima volta.",

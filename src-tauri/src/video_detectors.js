@@ -63,7 +63,8 @@
         label: 'Quality',
         items: labels.map(function (label, index) { return { label: label, selected: selected === index }; }),
         select: pick,
-        lowest: lowest < 0 ? -1 : lowest + 1
+        lowest: lowest < 0 ? -1 : lowest + 1,
+        levels: levels
       };
     }
 
@@ -186,6 +187,7 @@
           var list = plyr.options && plyr.options.quality;
           if (!Array.isArray(list) || list.length < 2) return null;
           var current = plyr.quality;
+          var levels = list.map(function (value) { return { height: typeof value === 'number' ? value : 0 }; });
           return {
             kind: 'quality',
             label: 'Quality',
@@ -193,7 +195,8 @@
               return { label: typeof value === 'number' ? value + 'p' : String(value), selected: value === current };
             }),
             select: function (at) { plyr.quality = list[at]; },
-            lowest: lowestIndex(list.map(function (value) { return { height: typeof value === 'number' ? value : 0 }; }))
+            lowest: lowestIndex(levels),
+            levels: levels
           };
         }
       },
@@ -215,7 +218,8 @@
             label: 'Quality',
             items: levels.map(function (level, index) { return { label: String(level.label), selected: index === current }; }),
             select: function (at) { jw.setCurrentQuality(at); },
-            lowest: lowestIndex(levels)
+            lowest: lowestIndex(levels),
+            levels: levels
           };
         }
       },

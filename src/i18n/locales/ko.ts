@@ -649,6 +649,11 @@ export const ko: Messages = {
     "뒤로·앞으로 버튼과 동영상 양쪽 가장자리를 두 번 탭할 때 이동하는 길이입니다.",
   "settings.videoSkipLabel": "동영상 건너뛰기 간격",
   "settings.videoSkipSeconds": "{seconds}초",
+  "settings.videoQuality": "최대 화질",
+  "settings.videoQualityNote":
+    "데이터를 아끼려고 이 화질보다 선명하게 재생하지 않습니다. 자동은 플레이어에 맡깁니다.",
+  "settings.videoQualityLabel": "동영상 최대 화질",
+  "settings.videoQualityAuto": "자동",
   "settings.videoRemember": "속도와 소리 기억",
   "settings.videoRememberNote": "다음 동영상은 마지막으로 고른 속도와 음량으로 시작합니다.",
   "settings.videoLoopOff": "동영상 반복 재생 중지",

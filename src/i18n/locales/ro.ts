@@ -653,6 +653,11 @@ export const ro: Messages = {
     "Cât sar butoanele înapoi și înainte și o atingere dublă pe oricare parte a videoclipului.",
   "settings.videoSkipLabel": "Durata săriturii videoclipului",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Calitate maximă",
+  "settings.videoQualityNote":
+    "Videoclipul nu se redă mai clar decât atât, ca să economisească date. Automat lasă alegerea playerului.",
+  "settings.videoQualityLabel": "Calitatea maximă a videoclipului",
+  "settings.videoQualityAuto": "Automat",
   "settings.videoRemember": "Ține minte viteza și sunetul",
   "settings.videoRememberNote":
     "Următorul videoclip începe cu viteza și volumul alese ultima dată.",

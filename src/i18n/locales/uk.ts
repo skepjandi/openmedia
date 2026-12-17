@@ -657,6 +657,11 @@ export const uk: Messages = {
     "На скільки перемотують кнопки назад і вперед і подвійний дотик збоку відео.",
   "settings.videoSkipLabel": "Крок перемотування відео",
   "settings.videoSkipSeconds": "{seconds} с",
+  "settings.videoQuality": "Найвища якість",
+  "settings.videoQualityNote":
+    "Відео не відтворюється чіткіше за це, щоб заощадити трафік. «Авто» лишає вибір плеєру.",
+  "settings.videoQualityLabel": "Найвища якість відео",
+  "settings.videoQualityAuto": "Авто",
   "settings.videoRemember": "Запам’ятовувати швидкість і звук",
   "settings.videoRememberNote":
     "Наступне відео почнеться з останньої обраної швидкості та гучності.",

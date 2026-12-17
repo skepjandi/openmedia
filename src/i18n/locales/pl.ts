@@ -658,6 +658,11 @@ export const pl: Messages = {
     "O ile skaczą przyciski wstecz i do przodu oraz podwójne stuknięcie po dowolnej stronie wideo.",
   "settings.videoSkipLabel": "Długość przewijania wideo",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Najwyższa jakość",
+  "settings.videoQualityNote":
+    "Wideo nie odtwarza się ostrzej niż to, żeby oszczędzać dane. Auto zostawia wybór odtwarzaczowi.",
+  "settings.videoQualityLabel": "Najwyższa jakość wideo",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Zapamiętaj prędkość i dźwięk",
   "settings.videoRememberNote":
     "Następne wideo zaczyna się z ostatnio wybraną prędkością i głośnością.",

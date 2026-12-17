@@ -627,6 +627,11 @@ export const bn: Messages = {
     "পিছনে ও সামনে বোতাম এবং ভিডিওর যেকোনো পাশে দুইবার ট্যাপ করলে কতটা লাফ দেবে।",
   "settings.videoSkipLabel": "ভিডিও এড়ানোর দৈর্ঘ্য",
   "settings.videoSkipSeconds": "{seconds} সে.",
+  "settings.videoQuality": "সর্বোচ্চ মান",
+  "settings.videoQualityNote":
+    "ডেটা বাঁচাতে এর চেয়ে বেশি স্পষ্ট করে ভিডিও চলবে না। স্বয়ংক্রিয় হলে প্লেয়ার বেছে নেয়।",
+  "settings.videoQualityLabel": "ভিডিওর সর্বোচ্চ মান",
+  "settings.videoQualityAuto": "স্বয়ংক্রিয়",
   "settings.videoRemember": "গতি ও শব্দ মনে রাখুন",
   "settings.videoRememberNote": "পরের ভিডিও আপনার সর্বশেষ বেছে নেওয়া গতি ও ভলিউমে শুরু হয়।",
   "settings.videoLoopOff": "ভিডিও লুপ করা বন্ধ করুন",

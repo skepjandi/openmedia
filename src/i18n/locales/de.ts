@@ -650,6 +650,11 @@ export const de: Messages = {
     "Wie weit die Zurück- und Vor-Tasten und ein Doppeltippen auf eine Seite des Videos springen.",
   "settings.videoSkipLabel": "Sprungweite im Video",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Höchste Qualität",
+  "settings.videoQualityNote":
+    "Videos werden nicht schärfer abgespielt als hier gewählt, das spart Daten. Auto überlässt die Wahl dem Player.",
+  "settings.videoQualityLabel": "Höchste Videoqualität",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Tempo und Ton merken",
   "settings.videoRememberNote":
     "Das nächste Video startet mit dem zuletzt gewählten Tempo und der Lautstärke.",

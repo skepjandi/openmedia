@@ -625,6 +625,11 @@ export const si: Messages = {
   "settings.videoSkipNote": "පසුපසට සහ ඉදිරියට බොත්තම් සහ වීඩියෝවේ දෙපසින් දෙවරක් තට්ටු කිරීම කොපමණ පැනීමද.",
   "settings.videoSkipLabel": "වීඩියෝ මඟ හැරීමේ දිග",
   "settings.videoSkipSeconds": "{seconds} තත්.",
+  "settings.videoQuality": "උපරිම ගුණාත්මකභාවය",
+  "settings.videoQualityNote":
+    "දත්ත ඉතිරි කිරීමට වීඩියෝව මෙයට වඩා පැහැදිලිව වාදනය නොවේ. ස්වයංක්‍රීය නම් වාදකය තීරණය කරයි.",
+  "settings.videoQualityLabel": "වීඩියෝවේ උපරිම ගුණාත්මකභාවය",
+  "settings.videoQualityAuto": "ස්වයංක්‍රීය",
   "settings.videoRemember": "වේගය සහ ශබ්දය මතක තබාගන්න",
   "settings.videoRememberNote": "ඊළඟ වීඩියෝව ඔබ අවසන් වරට තෝරාගත් වේගයෙන් සහ ශබ්ද මට්ටමෙන් ආරම්භ වේ.",
   "settings.videoLoopOff": "වීඩියෝ නැවත නැවත ධාවනය නවත්වන්න",

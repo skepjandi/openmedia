@@ -618,6 +618,11 @@ export const hi: Messages = {
     "पीछे और आगे के बटन, और वीडियो के किसी भी ओर दो बार टैप करने पर कितना आगे-पीछे जाएगा।",
   "settings.videoSkipLabel": "वीडियो छोड़ने की अवधि",
   "settings.videoSkipSeconds": "{seconds} से.",
+  "settings.videoQuality": "अधिकतम गुणवत्ता",
+  "settings.videoQualityNote":
+    "डेटा बचाने के लिए वीडियो इससे ज़्यादा साफ़ नहीं चलेगा। स्वतः चुनने पर प्लेयर तय करता है।",
+  "settings.videoQualityLabel": "वीडियो की अधिकतम गुणवत्ता",
+  "settings.videoQualityAuto": "स्वतः",
   "settings.videoRemember": "स्पीड और आवाज़ याद रखें",
   "settings.videoRememberNote": "अगला वीडियो आपकी पिछली चुनी हुई स्पीड और वॉल्यूम पर शुरू होता है।",
   "settings.videoLoopOff": "वीडियो को दोबारा चलने से रोकें",
