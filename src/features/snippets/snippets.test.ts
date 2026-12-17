@@ -62,20 +62,37 @@ describe("snippet insertion from page tools", () => {
     host.tabIndex = 0;
     host.textContent = "Hi ";
     field(host);
+    const text = host.firstChild;
+    if (!(text instanceof Text)) throw new Error("expected a text node");
     const range = document.createRange();
-    range.setStart(host.firstChild!, 3);
+    range.setStart(text, 3);
     range.collapse(true);
-    window.getSelection()!.removeAllRanges();
-    window.getSelection()!.addRange(range);
+    const selection = window.getSelection();
+    if (!selection) throw new Error("expected a selection");
+    selection.removeAllRanges();
+    selection.addRange(range);
     expect(insertInto(location.origin, "there")).toEqual({ inserted: true });
     expect(host.textContent).toBe("Hi there");
   });
 
   it.each([
-    ["a password field", () => field(Object.assign(document.createElement("input"), { type: "password" }))],
-    ["a one-time-code field", () => field(Object.assign(document.createElement("input"), { autocomplete: "one-time-code" }))],
-    ["a card number field", () => field(Object.assign(document.createElement("input"), { name: "cc-card-number" }))],
-    ["a read-only field", () => field(Object.assign(document.createElement("input"), { readOnly: true }))],
+    [
+      "a password field",
+      () => field(Object.assign(document.createElement("input"), { type: "password" })),
+    ],
+    [
+      "a one-time-code field",
+      () =>
+        field(Object.assign(document.createElement("input"), { autocomplete: "one-time-code" })),
+    ],
+    [
+      "a card number field",
+      () => field(Object.assign(document.createElement("input"), { name: "cc-card-number" })),
+    ],
+    [
+      "a read-only field",
+      () => field(Object.assign(document.createElement("input"), { readOnly: true })),
+    ],
   ])("refuses %s", (_label, make) => {
     const input = make();
     expect(insertInto(location.origin, "secret")).toEqual({ inserted: false });
