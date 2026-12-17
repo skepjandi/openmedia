@@ -250,7 +250,10 @@ mod tests {
     fn file_name_host_is_capped_so_the_name_stays_a_valid_file_name() {
         let long_host = "a".repeat(200);
         let name = capture_file_name(Some(&long_host), 0);
-        assert_eq!(name.len(), "openmedia-".len() + 63 + "-19700101-000000.png".len());
+        assert_eq!(
+            name.len(),
+            "openmedia-".len() + 63 + "-19700101-000000.png".len()
+        );
     }
 
     #[test]
@@ -297,5 +300,28 @@ mod tests {
         assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
         let decoded = image::load_from_memory_with_format(&png, ImageFormat::Png).expect("decode");
         assert_eq!((decoded.width(), decoded.height()), (4, 3));
+    }
+
+    #[test]
+    fn store_writes_the_png_and_reports_its_size() {
+        let mut png = Cursor::new(Vec::new());
+        image::RgbaImage::new(3, 2)
+            .write_to(&mut png, ImageFormat::Png)
+            .expect("encode the test picture");
+        let bytes = png.into_inner();
+        let path =
+            std::env::temp_dir().join(format!("openmedia-store-test-{}.png", std::process::id()));
+        let captured = store(&bytes, &path).expect("store the picture");
+        let written = std::fs::read(&path).expect("read the stored picture");
+        std::fs::remove_file(&path).expect("remove the test file");
+        assert_eq!(
+            captured,
+            CapturedPage {
+                width: 3,
+                height: 2,
+                expected_height: 2,
+            }
+        );
+        assert_eq!(written, bytes);
     }
 }
