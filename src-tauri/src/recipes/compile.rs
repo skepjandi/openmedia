@@ -8,7 +8,7 @@ use super::matcher::Matcher;
 use super::prune::{self, PRUNE_RUNTIME, PagePrune};
 use super::route::RouteGlob;
 use super::schema::{
-    BlockKey, DarkFixMethod, DarkFixMode, OptionValue, Recipe, Rule, Selected, Target,
+    BlockKey, DarkFixMethod, DarkFixMode, OptionValue, Recipe, Reveal, Rule, Selected, Target,
     VideoMenuKind,
 };
 use super::script_policy::wrap;
@@ -73,6 +73,8 @@ struct PageMenu {
 struct PageTarget {
     target: Target,
     declarations: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reveal: Option<Reveal>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     mute_words: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -161,17 +163,33 @@ fn css_of<'a>(
             Rule::Css {
                 target,
                 declarations,
+                reveal,
                 ..
             } => {
                 let body: String = declarations
                     .iter()
                     .map(|(property, value)| format!("{property}:{value}!important;"))
                     .collect();
-                writeln!(css, "{}{{{body}}}", target.css)
+                writeln!(css, "{}", reveal_css(&target.css, *reveal, &body))
             }
         };
     }
     css
+}
+
+/// The CSS a css rule compiles to: its declarations apply while the element is not revealed.
+/// A hover reveal applies only where the device can hover; elsewhere it reveals on press, so a
+/// sticky touch hover never reveals and a tap is never taken from the site.
+fn reveal_css(selector: &str, reveal: Option<Reveal>, body: &str) -> String {
+    let block = format!("{{{body}}}");
+    match reveal {
+        None => format!("{selector}{{{body}}}"),
+        Some(Reveal::Hover) => format!(
+            "@media (hover: hover){{:is({selector}):not(:hover):not(:focus-within){block}}}\
+             @media not all and (hover: hover){{:is({selector}):not(:active){block}}}"
+        ),
+        Some(Reveal::Press) => format!(":is({selector}):not(:active){{{body}}}"),
+    }
 }
 
 fn matchers_of(patterns: &[String]) -> Result<Vec<Matcher>> {
@@ -306,22 +324,25 @@ fn page_recipes(
                             Some((
                                 target.clone(),
                                 BTreeMap::from([("display".into(), "none".into())]),
+                                None,
                                 words,
                             ))
                         }
                         Rule::Css {
                             target,
                             declarations,
+                            reveal,
                             ..
                         } if target.has_semantics() || !words.is_empty() => {
-                            Some((target.clone(), declarations.clone(), words))
+                            Some((target.clone(), declarations.clone(), *reveal, words))
                         }
                         _ => None,
                     }
                 })
-                .map(|(target, declarations, mute_words)| PageTarget {
+                .map(|(target, declarations, reveal, mute_words)| PageTarget {
                     target,
                     declarations,
+                    reveal,
                     mute_words,
                     block: None,
                 })
@@ -334,6 +355,7 @@ fn page_recipes(
                     Some(PageTarget {
                         target: item.clone(),
                         declarations: BTreeMap::from([("display".into(), "none".into())]),
+                        reveal: None,
                         mute_words: Vec::new(),
                         block: Some(PageBlock {
                             recipe: recipe.id.clone(),
@@ -543,4 +565,34 @@ pub fn page_script_with_local_settings(
   }} catch (_) {{}}
 }})();"#
     ))
+}
+
+#[cfg(test)]
+mod reveal_tests {
+    use super::{Reveal, reveal_css};
+
+    #[test]
+    fn without_a_reveal_the_declarations_apply_to_the_selector() {
+        assert_eq!(
+            reveal_css("img", None, "filter:blur(8px)!important;"),
+            "img{filter:blur(8px)!important;}"
+        );
+    }
+
+    #[test]
+    fn a_press_reveal_drops_the_declarations_while_the_element_is_active() {
+        assert_eq!(
+            reveal_css("img", Some(Reveal::Press), "filter:blur(8px)!important;"),
+            ":is(img):not(:active){filter:blur(8px)!important;}"
+        );
+    }
+
+    #[test]
+    fn a_hover_reveal_falls_back_to_press_where_the_device_cannot_hover() {
+        assert_eq!(
+            reveal_css("img", Some(Reveal::Hover), "filter:blur(8px)!important;"),
+            "@media (hover: hover){:is(img):not(:hover):not(:focus-within){filter:blur(8px)!important;}}\
+             @media not all and (hover: hover){:is(img):not(:active){filter:blur(8px)!important;}}"
+        );
+    }
 }

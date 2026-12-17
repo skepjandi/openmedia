@@ -805,14 +805,14 @@ mod tests {
     fn schema_one_recipes_load_as_the_current_schema_and_are_saved_that_way() {
         let old = r#"{"schema":1,"id":"custom.old","name":"Old","version":"1.0.0","origin":"user","tags":["desktop"],"match":["https://example.com/*"],"rules":[{"id":"r","label":"Rule","type":"hide","target":{"css":".item"}}]}"#;
         let recipe = Recipe::parse(old).unwrap();
-        assert_eq!(recipe.schema, 3);
+        assert_eq!(recipe.schema, 4);
         assert!(!recipe.rules[0].expects_match());
         assert!(
             serde_json::to_string(&recipe)
                 .unwrap()
-                .contains(r#""schema":3"#)
+                .contains(r#""schema":4"#)
         );
-        assert!(Recipe::parse(&old.replace(r#""schema":1"#, r#""schema":4"#)).is_err());
+        assert!(Recipe::parse(&old.replace(r#""schema":1"#, r#""schema":5"#)).is_err());
     }
 
     const REPAIRABLE: &str = r#"{"schema":2,"id":"custom.test","name":"Test","version":"1.0.9","origin":"ai","tags":["desktop","mobile"],"match":["https://example.com/*"],
@@ -1845,6 +1845,23 @@ mod tests {
     }
 
     #[test]
+    fn a_reveal_on_a_pseudo_element_is_refused() {
+        let base = |extra: &str| {
+            format!(
+                r#"{{"schema":4,"id":"x.y","name":"n","version":"1.0.0","origin":"user","tags":["mobile"],"match":["https://a.com/*"],"rules":[{extra}]}}"#
+            )
+        };
+        let reveal = |css: &str| {
+            format!(
+                r#"{{"id":"r","label":"l","type":"css","target":{{"css":"{css}"}},"declarations":{{"filter":"blur(8px)"}},"reveal":"hover"}}"#
+            )
+        };
+        assert!(Recipe::parse(&base(&reveal("img"))).is_ok());
+        assert!(Recipe::parse(&base(&reveal("img::before"))).is_err());
+        assert!(Recipe::parse(&base(&reveal("img:after"))).is_err());
+    }
+
+    #[test]
     fn unsupported_or_unsafe_recipes_are_refused() {
         let base = |extra: &str| {
             format!(
@@ -1894,7 +1911,7 @@ mod tests {
         );
         let twice = format!("{},{}", hide("a"), hide("b"));
         assert!(Recipe::parse(&base(&twice)).is_err());
-        assert!(Recipe::parse(&base(&hide("a")).replace("\"schema\":1", "\"schema\":4")).is_err());
+        assert!(Recipe::parse(&base(&hide("a")).replace("\"schema\":1", "\"schema\":5")).is_err());
         assert!(
             Recipe::parse(&base(&hide("a")).replace("https://a.com/*", "https://*/*")).is_err()
         );

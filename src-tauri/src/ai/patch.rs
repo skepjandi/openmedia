@@ -854,6 +854,7 @@ pub fn apply_patch(base: Option<&Recipe>, host_domain: &str, patch: &Patch) -> R
                 choice: None,
                 on: None,
                 expect: None,
+                reveal: None,
                 target: Target {
                     css: selector.clone(),
                     ..Target::default()

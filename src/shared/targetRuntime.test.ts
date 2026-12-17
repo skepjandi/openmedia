@@ -17,6 +17,7 @@ type TargetRule = {
   declarations: Record<string, string>;
   muteWords?: string[];
   block?: Record<string, unknown>;
+  reveal?: "hover" | "press";
 };
 
 const accountRule = (blocked: string[], allowed: string[] = []): TargetRule => ({
@@ -233,5 +234,38 @@ describe("account blocks", () => {
     expect(accountAt(dom, "elsewhere")).toBeNull();
     expect(accountAt(dom, "long")).toBeNull();
     dom.window.close();
+  });
+});
+
+describe("reveal on hover or press", () => {
+  const cssFor = (rule: TargetRule) => {
+    const dom = new JSDOM("<main><article>x</article></main>", {
+      runScripts: "outside-only",
+      url: "https://example.test/page",
+    });
+    dom.window.eval(`${runtime}(${JSON.stringify([rule])})`);
+    const text =
+      dom.window.document.querySelector("style[data-openmedia-target]")?.textContent ?? "";
+    dom.window.close();
+    return text.replace(/data-om-target-[a-z0-9]+/g, "TOKEN");
+  };
+
+  it("applies the declarations without a reveal", () => {
+    expect(cssFor({ target: { css: "article" }, declarations: hide })).toBe(
+      '[TOKEN~="0"]{display:none !important;}',
+    );
+  });
+
+  it("drops the declarations while a press holds the element", () => {
+    expect(cssFor({ target: { css: "article" }, declarations: hide, reveal: "press" })).toBe(
+      ':is([TOKEN~="0"]):not(:active){display:none !important;}',
+    );
+  });
+
+  it("drops the declarations on hover, and on press where the device cannot hover", () => {
+    expect(cssFor({ target: { css: "article" }, declarations: hide, reveal: "hover" })).toBe(
+      '@media (hover: hover){:is([TOKEN~="0"]):not(:hover):not(:focus-within){display:none !important;}}' +
+        '@media not all and (hover: hover){:is([TOKEN~="0"]):not(:active){display:none !important;}}',
+    );
   });
 });

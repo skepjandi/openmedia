@@ -33,7 +33,7 @@ impl Trust {
     }
 }
 
-pub const SCHEMA_VERSION: u32 = 3;
+pub const SCHEMA_VERSION: u32 = 4;
 const MAX_RULES: usize = 200;
 const MAX_BLOCK_KEY_ATTR_CHARS: usize = 64;
 const MAX_OPTIONS: usize = 40;
@@ -120,6 +120,15 @@ pub enum OptionGroup {
 #[serde(rename_all = "lowercase")]
 pub enum MatchExpectation {
     Match,
+}
+
+/// When a css rule that hides or blurs its target stops doing so: while the pointer is over the
+/// element (`hover`) or while it is pressed (`press`). Touch screens without hover get `press`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Reveal {
+    Hover,
+    Press,
 }
 
 /// One state of a choice option, such as Show, Blur or Hide.
@@ -403,6 +412,8 @@ pub enum Rule {
         on: Option<Vec<String>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         expect: Option<MatchExpectation>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reveal: Option<Reveal>,
         target: Target,
         declarations: BTreeMap<String, String>,
     },
@@ -813,10 +824,17 @@ impl Recipe {
                 Rule::Css {
                     target,
                     declarations,
+                    reveal,
                     ..
                 } => {
                     validate_recipe_target(target, 0)?;
                     validate_declarations(declarations)?;
+                    if reveal.is_some() && has_pseudo_element(&target.css) {
+                        return Err(Error::Recipe(format!(
+                            "rule {} reveals a pseudo-element, which cannot be held",
+                            rule.id()
+                        )));
+                    }
                     if targets_page_root(&target.css)
                         && !target.has_semantics()
                         && hides_content(declarations)
@@ -1325,6 +1343,16 @@ pub(crate) fn hides_content(declarations: &BTreeMap<String, String>) -> bool {
         || value("pointer-events").as_deref() == Some("none")
         || matches!(value("height").as_deref(), Some("0" | "0px"))
         || matches!(value("max-height").as_deref(), Some("0" | "0px"))
+}
+
+/// A pseudo-element is invalid inside `:is()`, so a revealed rule that targets one would be
+/// dropped whole by the browser and its content would show unblurred.
+fn has_pseudo_element(selector: &str) -> bool {
+    let lower = selector.to_ascii_lowercase();
+    lower.contains("::")
+        || [":before", ":after", ":first-line", ":first-letter"]
+            .iter()
+            .any(|pseudo| lower.contains(pseudo))
 }
 
 /// A redirect is a path glob and a path of the same site; being declarative it is as safe in a

@@ -44,9 +44,19 @@
     var declarations = Object.keys(rule.declarations).map(function (property) {
       return property + ":" + rule.declarations[property] + " !important;";
     }).join("");
-    return "[" + attr + "~=\"" + i + "\"]{" + declarations + "}";
+    return revealCss(rule.reveal, "[" + attr + "~=\"" + i + "\"]", declarations);
   }).join("\n");
   (document.head || document.documentElement).appendChild(style);
+
+  function revealCss(reveal, selector, declarations) {
+    var block = "{" + declarations + "}";
+    if (reveal === "hover") {
+      return "@media (hover: hover){:is(" + selector + "):not(:hover):not(:focus-within)" + block + "}" +
+        "@media not all and (hover: hover){:is(" + selector + "):not(:active)" + block + "}";
+    }
+    if (reveal === "press") return ":is(" + selector + "):not(:active)" + block;
+    return selector + block;
+  }
 
   function valueMatches(actual, predicate, caseInsensitive) {
     if (!predicate) return true;
