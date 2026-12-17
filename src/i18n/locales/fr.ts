@@ -140,6 +140,26 @@ export const fr: Messages = {
   "pageTools.fillReason": "Remplir un identifiant enregistré",
   "pageTools.fillChoose": "Choisissez un identifiant",
   "pageTools.fillNothing": "Aucun champ de connexion trouvé sur cette page",
+  "pageTools.snippets": "Extraits",
+  "snippets.title": "Extraits",
+  "snippets.note":
+    "Texte réutilisable pour les pages web. {date}, {time} et {cursor} sont remplis à l'insertion.",
+  "snippets.empty": "Aucun extrait pour l'instant.",
+  "snippets.new": "Nouvel extrait",
+  "snippets.name": "Nom",
+  "snippets.text": "Texte",
+  "snippets.trigger": "Déclencheur saisi (facultatif)",
+  "snippets.triggerNote":
+    "Saisissez-le au début d'un mot sur une page pour insérer l'extrait. Sans espace ; commence par un symbole, comme ;sig.",
+  "snippets.triggersOn": "Déclencheurs saisis sur les pages",
+  "snippets.triggersOnNote":
+    "Désactivé par défaut. Saisir le déclencheur d'un extrait dans un champ de texte insère l'extrait. Rechargez les pages ouvertes après modification.",
+  "snippets.siteTriggers": "Déclencheurs saisis sur ce site",
+  "snippets.siteTriggersNote": "Remplace le réglage général pour ce site uniquement.",
+  "snippets.useGlobal": "Utiliser le réglage général",
+  "snippets.insertHint":
+    "Insère dans le champ de texte où vous avez tapé en dernier sur cette page.",
+  "snippets.noField": "Touchez d'abord un champ de texte de la page, puis réessayez.",
   "pageTools.reader": "Lecture",
   "pageTools.printPdf": "Imprimer / Enregistrer en PDF",
   "pageTools.showOriginal": "Afficher l'original",

@@ -187,6 +187,14 @@ profile's app-data directory. They accept only the article already returned by `
 they make no network request and grant no site-view command, event or capability. In Incognito the
 commands are unavailable, so its pages cannot read or alter the normal profile's archive. Profile
 Forget and deletion remove only that profile's archive.
+## Text snippets
+
+Snippets are plain text the user keeps in the profile's library and inserts into a field they are typing in (see [Snippets](./snippets.md)). They are not secrets and are not vault-sealed. They add no site-reachable command, event or capability.
+
+- Page Tools insertion (`snippet_insert`, shell-only) evaluates a one-off script in the site view with `page_world: false`, like `vault_fill`. The script inserts only when the page's origin matches the origin Rust checked and the focused element is an eligible field; the site never receives the snippet list or the text except as characters in its own field.
+- Typed triggers are compiled into the document-start page script as a closure argument, the same way the grayscale and autoplay options are. Page JavaScript cannot read the trigger table. The script runs only in the top frame and is off until the global or per-site switch turns it on.
+- Fields with `autocomplete` one-time-code, current-password, new-password or cc-*, and fields named like card, cvc, cvv, otp or totp, never receive insertion.
+
 ## URLs opened from other apps
 
 Desktop and Android OS URL handlers accept external `http` and `https` addresses only. The shell

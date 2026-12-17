@@ -960,6 +960,35 @@ export const vault = {
   totpCode: (id: string) => invoke<VaultCode>("vault_totp_code", { id }),
 };
 
+/** A text snippet. Its text may hold `{date}`, `{time}` and `{cursor}`. */
+export interface Snippet {
+  id: string;
+  name: string;
+  /** A typed trigger such as `;sig`, or absent when the snippet is only offered in Page tools. */
+  trigger?: string;
+  text: string;
+}
+
+export interface SnippetSettings {
+  snippets: Snippet[];
+  /** Whether typed triggers are on everywhere; a site may override it. */
+  triggers: boolean;
+  triggerSites: Record<string, boolean>;
+}
+
+/** Snippets and their typed triggers. Snippet text never reaches a site; a trigger only expands in its field. */
+export const snippets = {
+  settings: () => invoke<SnippetSettings>("snippet_settings"),
+  save: (snippet: Snippet) => invoke<Snippet>("snippet_save", { snippet }),
+  remove: (id: string) => command("snippet_delete", { id }),
+  setTriggers: (enabled: boolean) => command("snippet_set_triggers", { enabled }),
+  /** `enabled` of `null` removes the site's override so the global switch applies again. */
+  setTriggerSite: (site: string, enabled: boolean | null) =>
+    command("snippet_set_trigger_site", { site, enabled }),
+  /** Inserts into the focused field of the page at `url`; false when no eligible field has focus. */
+  insert: (url: string, id: string) => invoke<boolean>("snippet_insert", { url, id }),
+};
+
 export type DownloadKind = "image" | "video" | "audio" | "document" | "archive" | "other";
 export type DownloadStatus = "queued" | "downloading" | "paused" | "done" | "failed" | "cancelled";
 

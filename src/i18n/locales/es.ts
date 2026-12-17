@@ -140,6 +140,26 @@ export const es: Messages = {
   "pageTools.fillReason": "Rellenar un inicio de sesión guardado",
   "pageTools.fillChoose": "Elige un inicio de sesión",
   "pageTools.fillNothing": "No se encontraron campos de inicio de sesión en esta página",
+  "pageTools.snippets": "Fragmentos",
+  "snippets.title": "Fragmentos",
+  "snippets.note":
+    "Texto reutilizable para páginas web. {date}, {time} y {cursor} se rellenan al insertarlo.",
+  "snippets.empty": "Aún no hay fragmentos.",
+  "snippets.new": "Nuevo fragmento",
+  "snippets.name": "Nombre",
+  "snippets.text": "Texto",
+  "snippets.trigger": "Disparador escrito (opcional)",
+  "snippets.triggerNote":
+    "Escríbelo al principio de una palabra en una página para insertar el fragmento. Sin espacios; empieza por un símbolo, como ;sig.",
+  "snippets.triggersOn": "Disparadores escritos en páginas",
+  "snippets.triggersOnNote":
+    "Desactivado de forma predeterminada. Al escribir el disparador de un fragmento en un campo de texto, se inserta el fragmento. Recarga las páginas abiertas tras cambiarlo.",
+  "snippets.siteTriggers": "Disparadores escritos en este sitio",
+  "snippets.siteTriggersNote": "Sustituye el ajuste general solo para este sitio.",
+  "snippets.useGlobal": "Usar ajuste general",
+  "snippets.insertHint":
+    "Se inserta en el campo de texto que tocaste por última vez en esta página.",
+  "snippets.noField": "Toca primero un campo de texto de la página y vuelve a intentarlo.",
   "pageTools.reader": "Lectura",
   "pageTools.printPdf": "Imprimir / Guardar como PDF",
   "pageTools.showOriginal": "Mostrar original",

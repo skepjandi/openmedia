@@ -521,6 +521,23 @@ pub struct FocusMode {
     pub options: OptionChoices,
 }
 
+/// A text snippet, inserted from Page tools or by typing its trigger where that is switched on.
+/// Its text may hold `{date}`, `{time}` and `{cursor}`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Snippet {
+    pub id: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger: Option<String>,
+    pub text: String,
+}
+
+pub const MAX_SNIPPETS: usize = 100;
+pub const MAX_SNIPPET_NAME_CHARS: usize = 80;
+pub const MAX_SNIPPET_TRIGGER_CHARS: usize = 32;
+pub const MAX_SNIPPET_TEXT_CHARS: usize = 4000;
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct LibraryData {
@@ -728,6 +745,16 @@ struct LibraryData {
     /// Auto until the user picks the mode the command bar opens in.
     #[serde(default)]
     command_bar_mode: CommandBarMode,
+    /// The snippets the user saved for this profile, in the order they were added.
+    #[serde(default)]
+    snippets: Vec<Snippet>,
+    /// Whether typing a snippet's trigger expands it on pages; off until switched on.
+    #[serde(default)]
+    snippet_triggers: bool,
+    /// Typed-trigger choices by exact host name; a site without an entry follows
+    /// `snippet_triggers`.
+    #[serde(default)]
+    snippet_trigger_sites: BTreeMap<String, bool>,
 }
 
 /// Something the app set aside or dropped while it read a library file. Shown to the user once.
@@ -1944,6 +1971,77 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn snippets(&self) -> Result<Vec<Snippet>> {
+        Ok(self.lock()?.snippets.clone())
+    }
+
+    /// Adds a snippet when its id is blank, or replaces the snippet with that id.
+    pub fn save_snippet(&self, snippet: Snippet) -> Result<Snippet> {
+        let mut snippet = checked_snippet(snippet)?;
+        let mut data = self.lock()?;
+        let clash = snippet.trigger.is_some()
+            && data
+                .snippets
+                .iter()
+                .any(|other| other.id != snippet.id && other.trigger == snippet.trigger);
+        if clash {
+            return Err(Error::InvalidSnippet(
+                "another snippet already uses this trigger",
+            ));
+        }
+        if snippet.id.is_empty() {
+            if data.snippets.len() >= MAX_SNIPPETS {
+                return Err(Error::TooManySnippets);
+            }
+            snippet.id = Uuid::new_v4().to_string();
+            data.snippets.push(snippet.clone());
+        } else {
+            let existing = data
+                .snippets
+                .iter_mut()
+                .find(|saved| saved.id == snippet.id)
+                .ok_or(Error::UnknownSnippet)?;
+            *existing = snippet.clone();
+        }
+        self.save(&data)?;
+        Ok(snippet)
+    }
+
+    pub fn delete_snippet(&self, id: &str) -> Result<()> {
+        let mut data = self.lock()?;
+        let before = data.snippets.len();
+        data.snippets.retain(|saved| saved.id != id);
+        if data.snippets.len() == before {
+            return Err(Error::UnknownSnippet);
+        }
+        self.save(&data)
+    }
+
+    pub fn snippet_triggers(&self) -> Result<bool> {
+        Ok(self.lock()?.snippet_triggers)
+    }
+
+    pub fn set_snippet_triggers(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.snippet_triggers = enabled;
+        self.save(&data)
+    }
+
+    pub fn snippet_trigger_sites(&self) -> Result<BTreeMap<String, bool>> {
+        Ok(self.lock()?.snippet_trigger_sites.clone())
+    }
+
+    /// Saves one site's typed-trigger choice; `None` returns the site to the global switch.
+    pub fn set_snippet_trigger_site(&self, site: &str, enabled: Option<bool>) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        match enabled {
+            Some(enabled) => data.snippet_trigger_sites.insert(site, enabled),
+            None => data.snippet_trigger_sites.remove(&site),
+        };
+        self.save(&data)
+    }
+
     pub fn grayscale(&self) -> Result<Grayscale> {
         Ok(self.lock()?.grayscale.clone())
     }
@@ -2320,6 +2418,46 @@ fn checked_site(site: &str) -> Result<String> {
     }
 }
 
+/// A snippet as the user sent it, trimmed and checked. A blank id asks for a new snippet.
+fn checked_snippet(snippet: Snippet) -> Result<Snippet> {
+    let name = snippet.name.trim().to_owned();
+    if name.is_empty()
+        || name.chars().count() > MAX_SNIPPET_NAME_CHARS
+        || name.chars().any(char::is_control)
+    {
+        return Err(Error::InvalidSnippet("a name of 1-80 characters is needed"));
+    }
+    let text = snippet.text.replace("\r\n", "\n");
+    if text.trim().is_empty()
+        || text.chars().count() > MAX_SNIPPET_TEXT_CHARS
+        || text
+            .chars()
+            .any(|c| c.is_control() && c != '\n' && c != '\t')
+    {
+        return Err(Error::InvalidSnippet("the text must be 1-4000 characters"));
+    }
+    let trigger = snippet
+        .trigger
+        .map(|trigger| trigger.trim().to_owned())
+        .filter(|trigger| !trigger.is_empty());
+    if let Some(trigger) = &trigger {
+        let valid = trigger.chars().count() <= MAX_SNIPPET_TRIGGER_CHARS
+            && !trigger.chars().any(|c| c.is_whitespace() || c.is_control())
+            && trigger.chars().next().is_some_and(|c| !c.is_alphanumeric());
+        if !valid {
+            return Err(Error::InvalidSnippet(
+                "a trigger is up to 32 characters with no spaces, starting with a symbol",
+            ));
+        }
+    }
+    Ok(Snippet {
+        id: snippet.id,
+        name,
+        trigger,
+        text,
+    })
+}
+
 fn enabled() -> bool {
     true
 }
@@ -2692,6 +2830,9 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "ai",
     "localMuteWords",
     "localBlockLists",
+    "snippets",
+    "snippetTriggers",
+    "snippetTriggerSites",
 ];
 
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
@@ -2878,6 +3019,9 @@ fn default_data() -> LibraryData {
         bookmark: None,
         start_page: StartPage::LastPage,
         command_bar_mode: CommandBarMode::Auto,
+        snippets: Vec::new(),
+        snippet_triggers: false,
+        snippet_trigger_sites: BTreeMap::new(),
         ask_before_http: false,
         http_approvals: BTreeMap::new(),
         local_mute_words: LocalMuteWordSettings::new(),
@@ -3038,6 +3182,46 @@ mod tests {
 
     fn reload(dir: &tempfile::TempDir) -> Library {
         Library::load(dir.path().join("library.json")).unwrap()
+    }
+
+    #[test]
+    fn snippets_are_normalised_unique_and_persist_with_trigger_settings() {
+        let (dir, library) = library();
+        let saved = library
+            .save_snippet(Snippet {
+                id: String::new(),
+                name: " Sign-off ".into(),
+                trigger: Some(";sig".into()),
+                text: "Thanks,\r\nAna".into(),
+            })
+            .unwrap();
+        assert!(!saved.id.is_empty());
+        assert_eq!(saved.name, "Sign-off");
+        assert_eq!(saved.text, "Thanks,\nAna");
+        assert!(
+            library
+                .save_snippet(Snippet {
+                    id: String::new(),
+                    name: "Other".into(),
+                    trigger: Some(";sig".into()),
+                    text: "Other".into(),
+                })
+                .is_err()
+        );
+        library.set_snippet_triggers(true).unwrap();
+        library
+            .set_snippet_trigger_site("example.com", Some(false))
+            .unwrap();
+        let reloaded = reload(&dir);
+        assert_eq!(reloaded.snippets().unwrap(), vec![saved.clone()]);
+        assert!(reloaded.snippet_triggers().unwrap());
+        assert!(!reloaded.snippet_trigger_sites().unwrap()["example.com"]);
+        reloaded
+            .set_snippet_trigger_site("example.com", None)
+            .unwrap();
+        assert!(reload(&dir).snippet_trigger_sites().unwrap().is_empty());
+        reloaded.delete_snippet(&saved.id).unwrap();
+        assert!(reload(&dir).snippets().unwrap().is_empty());
     }
 
     #[test]

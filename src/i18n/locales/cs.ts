@@ -136,6 +136,26 @@ export const cs: Messages = {
   "pageTools.fillReason": "Vyplnit uložené přihlášení",
   "pageTools.fillChoose": "Vyberte přihlášení",
   "pageTools.fillNothing": "Na této stránce nebyla nalezena žádná pole pro přihlášení",
+  "pageTools.snippets": "Úryvky",
+  "snippets.title": "Úryvky",
+  "snippets.note":
+    "Opakovaně použitelný text pro webové stránky. Při vložení se vyplní {date}, {time} a {cursor}.",
+  "snippets.empty": "Zatím žádné úryvky.",
+  "snippets.new": "Nový úryvek",
+  "snippets.name": "Název",
+  "snippets.text": "Text",
+  "snippets.trigger": "Psaný spouštěč (volitelné)",
+  "snippets.triggerNote":
+    "Napište jej na začátek slova na stránce a úryvek se vloží. Bez mezer; začíná symbolem, například ;sig.",
+  "snippets.triggersOn": "Psané spouštěče na stránkách",
+  "snippets.triggersOnNote":
+    "Ve výchozím stavu vypnuto. Napíšete-li spouštěč úryvku do textového pole, úryvek se vloží. Po změně znovu načtěte otevřené stránky.",
+  "snippets.siteTriggers": "Psané spouštěče na tomto webu",
+  "snippets.siteTriggersNote": "Přepíše globální nastavení pouze pro tento web.",
+  "snippets.useGlobal": "Použít globální nastavení",
+  "snippets.insertHint":
+    "Vloží se do textového pole, na které jste na této stránce naposledy klepli.",
+  "snippets.noField": "Nejprve klepněte na textové pole na stránce a zkuste to znovu.",
   "pageTools.reader": "Čtečka",
   "pageTools.printPdf": "Tisk / Uložit jako PDF",
   "pageTools.showOriginal": "Zobrazit originál",
