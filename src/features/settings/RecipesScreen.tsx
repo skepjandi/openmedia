@@ -21,6 +21,7 @@ import { LocalBlockLists } from "./LocalBlockLists";
 import { RequestCard } from "./IssueSections";
 import { Group, GroupLabel, LinkRow, quietButton } from "./ui";
 import { FocusModes } from "./FocusModes";
+import { UserCssImport } from "./UserCssImport";
 
 const GROUPS: { group: OptionGroup; title: MessageKey }[] = [
   { group: "annoyance", title: "recipes.annoyances" },
@@ -64,6 +65,7 @@ export function RecipesScreen() {
           <GuideLink slug="change-a-site" labelKey="guides.customizeSite" />
         </div>
       </div>
+      <UserCssImport />
       {!incognitoActive && <FocusModes sites={sites} />}
       {sites.length === 0 && (
         <div className="flex flex-col items-start gap-3 px-1">
