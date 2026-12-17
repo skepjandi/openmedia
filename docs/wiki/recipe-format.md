@@ -291,7 +291,23 @@ Implemented in `src-tauri/src/recipes/share.rs`. A recipe that arrives from outs
 - refuses a `meta.homepage` that the recipe's own `match` patterns do not cover, because a favorite made from a recipe opens its homepage under the recipe's name;
 - limits a recipe to 256 KiB and refuses duplicate ids. Only the bundled recipes may use `market.` ids (a legacy prefix kept so earlier installs keep working), and only `recipes/official/` may use `market.official.` ids ([Recipe Library](./recipe-library.md#the-library)).
 
-There is no import or export of recipes as text.
+Recipes are not exported or imported as text, with one exception: a Stylus UserCSS file can be converted into a recipe on the device (see [UserCSS import](#usercss-import)).
+
+## UserCSS import
+
+Implemented in `src-tauri/src/recipes/usercss.rs`, reached from the Recipes screen (`src/features/settings/UserCssImport.tsx`) through the `usercss_convert` and `usercss_save` commands. The file is read on the device with `file.text()`; no request is made. Files over 256 KiB are refused before they are read.
+
+`convert` is pure: it returns a candidate recipe and a report, and saves nothing. Each report line is `converted`, `skipped` or `note`. The report text is English and is not localized; the labels around it are.
+
+- `@-moz-document domain("x")` becomes the match `*://*.x/*`. The match must pass `Matcher::parse` and must not be broad or suffix-wide. Other conditions (`url-prefix`, `url`, `regexp`) skip the section.
+- Top-level selector blocks outside `@-moz-document` are skipped, because they would apply to every site. `@import`, `@font-face`, `@media`, `@supports` and `@keyframes` are skipped with a reason. `@charset` is a note.
+- A declaration is kept only if its property is in `CSS_PROPERTIES`, its value has no `url(`, and `declaration_fault` accepts it. `!important` is stripped. A block with no surviving declaration is skipped.
+- `@var checkbox` becomes a switch option. `@var select` becomes a choice option with at most three values plus `unchanged`; a block that uses a select with more values is skipped, and so is a block that uses two switch or select variables. `text`, `color`, `number` and `range` variables are fixed to their default and reported as a note.
+- The `@preprocessor` must be `default` or absent. A missing `==UserStyle==` header, a missing `@name`, or another preprocessor is refused.
+- The recipe gets the id `custom.<slug>`, origin `user`, and the current platform tag (`desktop` or `mobile`). The report notes that the selectors were not checked against any site.
+- Each candidate rule is validated alone, with only the options it uses. A rule that fails is reported as skipped. If no rule survives, nothing is saved.
+- Saving runs `Recipe::parse` (the untrusted validation path), then `save_made`, then the engine reload. The feature is not Pro-gated, matching the hand-written rule editor.
+- The converter emits only CSS rules. It produces no script, click, navigation or request, so it does not need the script policy.
 
 ## Validation (Rust, before anything reaches a webview)
 
