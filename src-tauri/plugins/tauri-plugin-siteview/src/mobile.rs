@@ -5,6 +5,7 @@ use tauri::{
     plugin::{PluginApi, PluginHandle},
 };
 
+use crate::clear::{ClearBrowsingRequest, ClearCapabilities};
 use crate::events::{
     BACKGROUND_REFRESH_EVENT, BRIDGE_EVENT, CLOSED_EVENT, DOWNLOAD_REQUESTED_EVENT, ERROR_EVENT,
     HTTP_REQUEST_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
@@ -570,11 +571,25 @@ impl<R: Runtime> Siteview<R> {
         )
     }
 
-    /// Erases one site's cookies, storage and cache from the active page's profile, then reloads
-    /// the page. Rust-only: no webview can call it.
-    pub fn clear_site_data(&self, request: ClearSiteDataRequest) -> Result<()> {
-        let site = check_site(&request.site)?;
-        self.run("clearSiteData", serde_json::json!({ "site": site }))
+    /// Erases the site data a request names, after checking it against what this platform can
+    /// clear: one site on Android, which has no kinds or ranges; kinds and a range on iOS too.
+    /// Rust-only: no webview can call it.
+    pub fn clear_browsing(&self, request: ClearBrowsingRequest) -> Result<()> {
+        let plan = crate::clear::validate(&request, ClearCapabilities::current())?;
+        #[cfg(target_os = "android")]
+        {
+            let site = plan
+                .site
+                .ok_or(Error::ClearUnsupported("clearing all sites"))?;
+            self.run("clearSiteData", serde_json::json!({ "site": site }))
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            self.run(
+                "clearBrowsingData",
+                serde_json::json!({ "site": plan.site, "kinds": plan.kinds, "since": plan.since }),
+            )
+        }
     }
 
     /// Erases the selected profile's site data, after closing every live session in it. Rust-only:
@@ -621,7 +636,7 @@ impl<R: Runtime> Siteview<R> {
             }),
         )
     }
-    /// Erases a deleted profile's whole site data store. Rust-only, like `clear_site_data`. The
+    /// Erases a deleted profile's whole site data store. Rust-only, like `clear_browsing`. The
     /// system refuses while a view of the profile is alive.
     pub fn remove_profile(&self, request: RemoveProfileRequest) -> Result<()> {
         let profile = parse_profile_id(&request.profile)?;

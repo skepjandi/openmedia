@@ -393,16 +393,8 @@ pub struct ShareRequest {
     pub title: Option<String>,
 }
 
-/// A site whose cookies, storage and cache are erased from the active page's profile. Rust-only:
-/// it is deliberately not a Tauri command and has no permission, so no webview can erase data.
-#[derive(Debug, Clone, Deserialize)]
-pub struct ClearSiteDataRequest {
-    /// A registrable domain.
-    pub site: String,
-}
-
-/// A deleted profile whose whole site data store is erased. Rust-only like `ClearSiteDataRequest`:
-/// not a Tauri command, so no webview can erase a store.
+/// A deleted profile whose whole site data store is erased. Rust-only: not a Tauri command, so
+/// no webview can erase a store.
 #[derive(Debug, Clone, Deserialize)]
 pub struct RemoveProfileRequest {
     /// The profile's id, a UUID.

@@ -17,18 +17,27 @@ use std::{
     io,
     process::{Command, ExitStatus},
     sync::{Mutex, PoisonError, mpsc},
-    time::Duration,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 use gtk::prelude::*;
 use tauri::{AppHandle, Runtime, Webview};
-use webkit2gtk::WebViewExt;
+use webkit2gtk::{
+    WebViewExt, WebsiteData, WebsiteDataManager, WebsiteDataManagerExt,
+    WebsiteDataManagerExtManual, WebsiteDataTypes, gio::Cancellable, glib::TimeSpan,
+};
 
 use super::Clearance;
-use crate::{Error, Rect, Result, desktop::layout};
+use crate::{
+    Error, Rect, Result,
+    clear::{ClearPlan, DataKind, record_belongs_to},
+    desktop::layout,
+};
 
 /// How long to wait for the main thread. It only has to answer between two events.
 const MAIN_THREAD_WAIT: Duration = Duration::from_secs(3);
+/// How long a clear may take: WebKitGTK does the disk work before it reports back.
+const CLEAR_DATA_WAIT: Duration = Duration::from_secs(15);
 /// The name that marks the layer the page views live in.
 const PAGES_LAYER: &str = "openmedia-pages";
 
@@ -58,6 +67,105 @@ pub fn history<R: Runtime>(webview: &Webview<R>) -> Result<(bool, bool)> {
 /// WebKitGTK's native estimate of the current main-frame load.
 pub fn estimated_progress<R: Runtime>(webview: &Webview<R>) -> Result<f64> {
     with_view(webview, |view| view.estimated_load_progress())
+}
+
+/// Clears `plan` from the session's website data: every site, or only the records of one site.
+/// A time range clears what changed within it. Waits until WebKitGTK reports the removal done.
+pub fn clear_browsing<R: Runtime>(webview: &Webview<R>, plan: &ClearPlan) -> Result<()> {
+    let types = data_types(&plan.kinds);
+    let span = time_span(plan.since);
+    let site = plan.site.clone();
+    let (done, finished) = mpsc::channel();
+    with_view(webview, move |view| {
+        let Some(manager) = view.website_data_manager() else {
+            let _ = done.send(Err(Error::Native(
+                "the web view has no website data".into(),
+            )));
+            return;
+        };
+        match site {
+            Some(site) => remove_site(&manager, types, site, done),
+            None => clear_all(&manager, types, span, done),
+        }
+    })?;
+    finished
+        .recv_timeout(CLEAR_DATA_WAIT)
+        .map_err(|_| Error::PageTimeout)?
+}
+
+/// The WebKitGTK data types behind the kinds the user picked.
+fn data_types(kinds: &[DataKind]) -> WebsiteDataTypes {
+    kinds.iter().fold(WebsiteDataTypes::empty(), |types, kind| {
+        types
+            | match kind {
+                DataKind::Cache => WebsiteDataTypes::DISK_CACHE | WebsiteDataTypes::MEMORY_CACHE,
+                DataKind::Cookies => WebsiteDataTypes::COOKIES,
+                DataKind::Storage => {
+                    WebsiteDataTypes::LOCAL_STORAGE
+                        | WebsiteDataTypes::SESSION_STORAGE
+                        | WebsiteDataTypes::INDEXEDDB_DATABASES
+                        | WebsiteDataTypes::WEBSQL_DATABASES
+                        | WebsiteDataTypes::SERVICE_WORKER_REGISTRATIONS
+                        | WebsiteDataTypes::DOM_CACHE
+                }
+            }
+    })
+}
+
+/// The WebKitGTK time span that reaches back to `since` (seconds since the epoch), or a span of 0,
+/// which WebKitGTK reads as all data.
+fn time_span(since: Option<u64>) -> TimeSpan {
+    let Some(since) = since else {
+        return TimeSpan(0);
+    };
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs());
+    let micros = now.saturating_sub(since).max(1).saturating_mul(1_000_000);
+    TimeSpan(i64::try_from(micros).unwrap_or(i64::MAX))
+}
+
+fn native(error: webkit2gtk::glib::Error) -> Error {
+    Error::Native(error.to_string())
+}
+
+/// Clears the records of `types` changed within `span`, for every site.
+fn clear_all(
+    manager: &WebsiteDataManager,
+    types: WebsiteDataTypes,
+    span: TimeSpan,
+    done: mpsc::Sender<Result<()>>,
+) {
+    manager.clear(types, span, None::<&Cancellable>, move |outcome| {
+        let _ = done.send(outcome.map_err(native));
+    });
+}
+
+/// Clears the records of `types` that belong to `site`, leaving every other site's records alone.
+fn remove_site(
+    manager: &WebsiteDataManager,
+    types: WebsiteDataTypes,
+    site: String,
+    done: mpsc::Sender<Result<()>>,
+) {
+    let remover = manager.clone();
+    manager.fetch(types, None::<&Cancellable>, move |fetched| match fetched {
+        Err(error) => {
+            let _ = done.send(Err(native(error)));
+        }
+        Ok(records) => {
+            let matching: Vec<&WebsiteData> = records
+                .iter()
+                .filter(|data| {
+                    data.name()
+                        .is_some_and(|name| record_belongs_to(&name, &site))
+                })
+                .collect();
+            remover.remove(types, &matching, None::<&Cancellable>, move |outcome| {
+                let _ = done.send(outcome.map_err(native));
+            });
+        }
+    });
 }
 
 pub fn go_back<R: Runtime>(webview: &Webview<R>) -> Result<()> {

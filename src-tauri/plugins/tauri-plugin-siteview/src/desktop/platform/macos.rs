@@ -10,17 +10,22 @@ use objc2::{
     rc::Retained,
     runtime::{AnyObject, Bool},
 };
-use objc2_foundation::{NSArray, NSEdgeInsets, NSError, NSRect, NSString, NSUUID};
+use objc2_foundation::{NSArray, NSDate, NSEdgeInsets, NSError, NSRect, NSSet, NSString, NSUUID};
 use objc2_local_authentication::{LAContext, LAPolicy};
 use objc2_web_kit::{
     WKContentRuleList, WKContentRuleListStore, WKUserContentController, WKUserScript,
     WKUserScriptInjectionTime, WKWebView, WKWebsiteDataRecord, WKWebsiteDataStore,
+    WKWebsiteDataTypeCookies, WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeIndexedDBDatabases,
+    WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeMemoryCache,
+    WKWebsiteDataTypeServiceWorkerRegistrations, WKWebsiteDataTypeSessionStorage,
+    WKWebsiteDataTypeWebSQLDatabases,
 };
 use tauri::{AppHandle, Runtime, Webview, webview::WebviewBuilder};
 use url::Url;
 use uuid::Uuid;
 
 use super::{Clearance, PageSnapshot, Track};
+use crate::clear::{ClearPlan, DataKind, record_belongs_to};
 use crate::{ContentRuleList, Error, Rect, Result};
 
 pub mod notify;
@@ -480,48 +485,85 @@ pub fn authenticate<R: Runtime>(_app: &AppHandle<R>, reason: &str) -> Result<boo
     }
 }
 
-/// Whether a data record's name (a host, sometimes with a leading dot) belongs to `site`.
-fn record_belongs_to(name: &str, site: &str) -> bool {
-    let name = name.trim_start_matches('.').to_ascii_lowercase();
-    name == site || name.ends_with(&format!(".{site}"))
+/// The WebKit data types that the chosen kinds of data cover.
+fn data_types(kinds: &[DataKind]) -> Retained<NSSet<NSString>> {
+    let mut names: Vec<&NSString> = Vec::new();
+    // SAFETY: WebKit's data-type constants are process-wide and never change.
+    unsafe {
+        for kind in kinds {
+            match kind {
+                DataKind::Cache => {
+                    names.extend([WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]);
+                }
+                DataKind::Cookies => names.push(WKWebsiteDataTypeCookies),
+                DataKind::Storage => names.extend([
+                    WKWebsiteDataTypeLocalStorage,
+                    WKWebsiteDataTypeSessionStorage,
+                    WKWebsiteDataTypeIndexedDBDatabases,
+                    WKWebsiteDataTypeWebSQLDatabases,
+                    WKWebsiteDataTypeServiceWorkerRegistrations,
+                ]),
+            }
+        }
+    }
+    NSSet::from_slice(&names)
 }
 
-/// Erases `site`'s cookies, local storage, caches and every other kind of website data from the
-/// data store the session's web view uses, which is the session's profile only.
-pub fn clear_site_data<R: Runtime>(webview: &Webview<R>, site: &str) -> Result<()> {
+/// Erases the planned kinds of website data from the data store the session's web view uses,
+/// which is the session's profile only. For one site that is its records; for all sites it is
+/// everything changed since the planned time, or everything when there is no time.
+pub fn clear_browsing<R: Runtime>(webview: &Webview<R>, plan: &ClearPlan) -> Result<()> {
     let (done, finished) = mpsc::channel();
-    let site = site.to_owned();
+    let plan = plan.clone();
     with_view(webview, move |view| {
-        let Some(main) = MainThreadMarker::new() else {
-            let _ = done.send(());
+        // Without the main thread WebKit must not be touched; the dropped sender reports it.
+        if MainThreadMarker::new().is_none() {
             return;
-        };
+        }
         // SAFETY: WebKit calls on the main thread; the blocks run there too and own what they use.
         unsafe {
             let store = view.configuration().websiteDataStore();
-            let types = WKWebsiteDataStore::allWebsiteDataTypes(main);
-            let removing_store = store.clone();
-            let removing_types = types.clone();
-            let fetched = RcBlock::new(move |records: NonNull<NSArray<WKWebsiteDataRecord>>| {
-                let matching: Vec<Retained<WKWebsiteDataRecord>> = records
-                    .as_ref()
-                    .iter()
-                    .filter(|record| record_belongs_to(&record.displayName().to_string(), &site))
-                    .collect();
-                if matching.is_empty() {
-                    let _ = done.send(());
-                    return;
+            let types = data_types(&plan.kinds);
+            match plan.site {
+                None => {
+                    let since = match plan.since {
+                        Some(secs) => NSDate::dateWithTimeIntervalSince1970(secs as f64),
+                        None => NSDate::distantPast(),
+                    };
+                    let finish = RcBlock::new(move || {
+                        let _ = done.send(());
+                    });
+                    store
+                        .removeDataOfTypes_modifiedSince_completionHandler(&types, &since, &finish);
                 }
-                let finished = done.clone();
-                removing_store.removeDataOfTypes_forDataRecords_completionHandler(
-                    &removing_types,
-                    &NSArray::from_retained_slice(&matching),
-                    &RcBlock::new(move || {
-                        let _ = finished.send(());
-                    }),
-                );
-            });
-            store.fetchDataRecordsOfTypes_completionHandler(&types, &fetched);
+                Some(site) => {
+                    let removing_store = store.clone();
+                    let removing_types = types.clone();
+                    let fetched =
+                        RcBlock::new(move |records: NonNull<NSArray<WKWebsiteDataRecord>>| {
+                            let matching: Vec<Retained<WKWebsiteDataRecord>> = records
+                                .as_ref()
+                                .iter()
+                                .filter(|record| {
+                                    record_belongs_to(&record.displayName().to_string(), &site)
+                                })
+                                .collect();
+                            if matching.is_empty() {
+                                let _ = done.send(());
+                                return;
+                            }
+                            let finished = done.clone();
+                            removing_store.removeDataOfTypes_forDataRecords_completionHandler(
+                                &removing_types,
+                                &NSArray::from_retained_slice(&matching),
+                                &RcBlock::new(move || {
+                                    let _ = finished.send(());
+                                }),
+                            );
+                        });
+                    store.fetchDataRecordsOfTypes_completionHandler(&types, &fetched);
+                }
+            }
         }
     })?;
     finished
