@@ -374,6 +374,13 @@ export const th: Messages = {
   "usage.adjust": "ปรับขีดจำกัด",
   "usage.seeUsage": "ดูการใช้งาน",
   "usage.browseOther": "เรียกดูส่วนอื่น",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "วันนี้ {value} · หยุดใช้ในอีก {left}",
   "usage.pausedNotice":
     "{name} ถูกหยุดใช้งานหลังจากใช้ไป {value} วันนี้ จะเปิดอีกครั้งเมื่อถึงเที่ยงคืน ในอีก {left} เว็บไซต์อื่นยังใช้ได้ตามปกติ",

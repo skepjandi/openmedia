@@ -155,6 +155,7 @@ describe("making a bookmark a favorite", () => {
     await useApp.getState().bookmarkToFavorite(url);
     expect(calls("set_favorites")[0]?.[1]).toEqual({
       favorites: [{ name: "saved.example", url: "https://saved.example/", landing: url }],
+      reason: expect.any(String),
     });
     expect(calls("remove_bookmark")).toEqual([["remove_bookmark", { url }]]);
     expect(useApp.getState().state?.bookmarks).toEqual(EMPTY);

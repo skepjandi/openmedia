@@ -382,6 +382,13 @@ export const vi: Messages = {
   "usage.adjust": "Điều chỉnh giới hạn",
   "usage.seeUsage": "Xem mức sử dụng",
   "usage.browseOther": "Duyệt các phần khác",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "Hôm nay {value} · tạm dừng sau {left}",
   "usage.pausedNotice":
     "{name} đã tạm dừng sau {value} hôm nay. Trang sẽ mở lại vào nửa đêm, sau {left}. Các trang khác vẫn dùng được.",

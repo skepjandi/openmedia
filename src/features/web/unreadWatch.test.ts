@@ -109,6 +109,11 @@ describe("quick-access lookups", () => {
     expect(unreadByFavorite([], favorites, null)).toEqual([0, 0]);
   });
 
+  it("hides the badge of a locked favorite and keeps counting the others", () => {
+    const locked = [favorites[0], { ...favorites[1], lock: true }];
+    expect(unreadByFavorite(sessions, locked, null)).toEqual([4, 0]);
+  });
+
   it("marks the favorites whose session is playing media, the active one included", () => {
     const playing = [
       session("s1", "https://www.messenger.com/", "Messenger"),

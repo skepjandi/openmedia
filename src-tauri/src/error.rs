@@ -34,6 +34,8 @@ pub enum Error {
     InvalidLanding,
     #[error("no such site to favorite")]
     UnknownSite,
+    #[error("this page is not behind a lock")]
+    NotLocked,
     #[error("only mailto, tel and sms links can open in another app")]
     NotSystemLink,
     #[error(

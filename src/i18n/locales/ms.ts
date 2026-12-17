@@ -385,6 +385,13 @@ export const ms: Messages = {
   "usage.adjust": "Laras had",
   "usage.seeUsage": "Lihat penggunaan",
   "usage.browseOther": "Layari bahagian lain",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} hari ini · dijeda dalam {left}",
   "usage.pausedNotice":
     "{name} dijeda selepas {value} hari ini. Ia dibuka semula pada tengah malam, dalam {left}. Laman lain masih tersedia.",

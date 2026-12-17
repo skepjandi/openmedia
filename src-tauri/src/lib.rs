@@ -15,6 +15,8 @@ mod desktop_menu;
 mod downloads;
 mod entitlement;
 pub mod error;
+mod favorite_lock;
+mod favorite_lock_commands;
 mod fill;
 mod find_in_page;
 mod focus_session;
@@ -152,6 +154,7 @@ pub fn run() {
             let usage = usage::Usage::load(data_dir.join("usage.json"))?;
             usage.retire_public_suffix_sites(&app.state::<library::Library>().favorite_hosts()?)?;
             app.manage(usage);
+            app.manage(favorite_lock::FavoriteLocks::default());
             app.manage(clear_data::AutoClear::default());
             #[cfg(desktop)]
             clear_data::spawn_watcher(app.handle().clone());
@@ -231,6 +234,10 @@ pub fn run() {
             usage_commands::set_usage_limit,
             usage_commands::set_usage_section_limit,
             usage_commands::set_usage_blocked,
+            favorite_lock_commands::favorite_lock_status,
+            favorite_lock_commands::favorite_lock_unlock,
+            favorite_lock_commands::favorite_lock_leave,
+            favorite_lock_commands::favorite_lock_resume,
             usage_commands::set_usage_schedule,
             usage_commands::set_usage_pause,
             usage_commands::set_usage_pause_enabled,

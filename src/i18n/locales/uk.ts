@@ -397,6 +397,13 @@ export const uk: Messages = {
   "usage.adjust": "Налаштувати ліміт",
   "usage.seeUsage": "Переглянути використання",
   "usage.browseOther": "Переглянути інші розділи",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "Сьогодні {value} · призупиниться за {left}",
   "usage.pausedNotice":
     "Сайт {name} призупинено після {value} сьогодні. Він знову відкриється опівночі, через {left}. Інші сайти доступні.",

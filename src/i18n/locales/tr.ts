@@ -397,6 +397,13 @@ export const tr: Messages = {
   "usage.adjust": "Sınırı ayarla",
   "usage.seeUsage": "Kullanımı gör",
   "usage.browseOther": "Diğer bölümlere göz at",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "Bugün {value} · {left} sonra duraklar",
   "usage.pausedNotice":
     "{name}, bugün {value} kullanıldıktan sonra duraklatıldı. Gece yarısı, {left} sonra yeniden açılır. Diğer siteler kullanılabilir durumda.",

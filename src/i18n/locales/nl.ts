@@ -399,6 +399,13 @@ export const nl: Messages = {
   "usage.adjust": "Limiet aanpassen",
   "usage.seeUsage": "Gebruik bekijken",
   "usage.browseOther": "Andere delen bekijken",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} vandaag · pauze over {left}",
   "usage.pausedNotice":
     "{name} is gepauzeerd na {value} vandaag. De site gaat om middernacht weer open, over {left}. Andere sites blijven beschikbaar.",

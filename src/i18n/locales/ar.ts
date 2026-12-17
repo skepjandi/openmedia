@@ -390,6 +390,13 @@ export const ar: Messages = {
   "usage.adjust": "ضبط الحد",
   "usage.seeUsage": "عرض الاستخدام",
   "usage.browseOther": "تصفح أجزاء أخرى",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} اليوم · يتوقف بعد {left}",
   "usage.pausedNotice":
     "تم إيقاف {name} بعد {value} اليوم. سيُفتح مجددًا عند منتصف الليل، بعد {left}. المواقع الأخرى متاحة.",

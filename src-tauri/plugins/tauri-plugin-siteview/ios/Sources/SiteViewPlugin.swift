@@ -298,8 +298,8 @@ private let playingScript =
 /// fair share of the screen. Muted counts (a feed starts muted); a small looping clip does not.
 private let watchingScript =
   "(function(){var w=innerWidth*innerHeight,v=document.querySelectorAll('video');for(var i=0;i<v.length;i++){var e=v[i];if(e.paused||e.ended||e.readyState<3)continue;if(e.webkitDisplayingFullscreen||document.fullscreenElement||document.webkitFullscreenElement)return true;var r=e.getBoundingClientRect(),x=Math.min(r.right,innerWidth)-Math.max(r.left,0),y=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(x>0&&y>0&&x*y>=0.15*w)return true}return false})()"
-/// What the native shield says when the app has closed a site for the day.
-private let shieldMessage = "This site is closed for today. It opens again tomorrow."
+/// What the native shield says while a site is covered: its daily limit or a favorite lock.
+private let shieldMessage = "This page is hidden."
 /// How many closed sessions are remembered. A closed session stays closed, so it cannot be
 /// reopened and walked past the limit; the oldest entries are forgotten first.
 private let maxRememberedBlocked = 32

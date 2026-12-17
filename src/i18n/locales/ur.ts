@@ -394,6 +394,13 @@ export const ur: Messages = {
   "usage.adjust": "حد ایڈجسٹ کریں",
   "usage.seeUsage": "استعمال دیکھیں",
   "usage.browseOther": "دیگر حصے دیکھیں",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "آج {value} · {left} میں رک جائے گی",
   "usage.pausedNotice":
     "{name} آج {value} کے بعد روک دی گئی ہے۔ یہ آدھی رات کو، {left} میں دوبارہ کھلے گی۔ دیگر سائٹس دستیاب ہیں۔",

@@ -396,6 +396,13 @@ export const ja: Messages = {
   "usage.adjust": "上限を調整",
   "usage.seeUsage": "利用状況を見る",
   "usage.browseOther": "他のページを見る",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "今日 {value} · あと{left}で一時停止",
   "usage.pausedNotice":
     "{name}は今日{value}使用したため一時停止中です。{left}後の午前0時に再び開けます。ほかのサイトは引き続き利用できます。",

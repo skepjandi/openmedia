@@ -397,6 +397,13 @@ export const cs: Messages = {
   "usage.adjust": "Upravit limit",
   "usage.seeUsage": "Zobrazit využití",
   "usage.browseOther": "Procházet jiné části",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "Dnes {value} · pozastavení za {left}",
   "usage.pausedNotice":
     "Web {name} je po {value} dnes pozastaven. Znovu se otevře o půlnoci, za {left}. Ostatní weby jsou dál dostupné.",

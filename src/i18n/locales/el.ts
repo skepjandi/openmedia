@@ -404,6 +404,13 @@ export const el: Messages = {
   "usage.adjust": "Προσαρμογή ορίου",
   "usage.seeUsage": "Προβολή χρήσης",
   "usage.browseOther": "Περιήγηση σε άλλα μέρη",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} σήμερα · παύση σε {left}",
   "usage.pausedNotice":
     "Ο ιστότοπος {name} τέθηκε σε παύση μετά από {value} σήμερα. Ανοίγει ξανά τα μεσάνυχτα, σε {left}. Οι άλλοι ιστότοποι είναι διαθέσιμοι.",

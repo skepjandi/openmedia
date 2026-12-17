@@ -400,6 +400,13 @@ export const pt: Messages = {
   "usage.adjust": "Ajustar limite",
   "usage.seeUsage": "Ver uso",
   "usage.browseOther": "Explorar outras secções",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} hoje · pausa em {left}",
   "usage.pausedNotice":
     "{name} está pausado após {value} hoje. Ele abre de novo à meia-noite, em {left}. Os outros sites continuam disponíveis.",

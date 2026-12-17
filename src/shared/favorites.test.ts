@@ -221,6 +221,10 @@ describe("asInput", () => {
       "Social",
     );
   });
+
+  it("keeps the lock", () => {
+    expect(asInput({ name: "A", url: "https://a.example/", lock: true }).lock).toBe(true);
+  });
 });
 
 describe("folder management", () => {

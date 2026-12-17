@@ -383,6 +383,13 @@ export const si: Messages = {
   "usage.adjust": "සීමාව සකසන්න",
   "usage.seeUsage": "භාවිතය බලන්න",
   "usage.browseOther": "වෙනත් කොටස් බලන්න",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "අද {value} · {left} කින් විරාම වේ",
   "usage.pausedNotice":
     "අද {value} කට පසු {name} විරාම කර ඇත. එය මධ්‍යම රාත්‍රියේදී, {left} කින් නැවත විවෘත වේ. අනෙක් අඩවි තවමත් ලබාගත හැක.",
