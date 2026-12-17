@@ -1872,4 +1872,6 @@ export const cs: Messages = {
   "settings.myFiltersCheck": "Zkontrolovat",
   "settings.myFiltersSave": "Uložit",
   "settings.myFiltersTooLong": "Pravidla mají přes 256 KB. Zkraťte je, abyste je mohli uložit.",
+  "settings.myFiltersImport": "Importovat soubor",
+  "settings.myFiltersImportFailed": "Soubor nelze přečíst, nebo má přes 256 KB.",
 };

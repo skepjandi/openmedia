@@ -1894,4 +1894,6 @@ export const ru: Messages = {
   "settings.myFiltersCheck": "Проверить",
   "settings.myFiltersSave": "Сохранить",
   "settings.myFiltersTooLong": "Правила больше 256 КБ. Сократите их, чтобы сохранить.",
+  "settings.myFiltersImport": "Импортировать файл",
+  "settings.myFiltersImportFailed": "Не удалось прочитать файл, или он больше 256 КБ.",
 };

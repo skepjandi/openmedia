@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { library, type UserFiltersReport } from "../../shared/ipc";
 import { Screen } from "../../shared/Screen";
-import { filtersTooLong, ruleLineCount } from "./myFilters";
+import { filtersTooLong, fitsFiltersLimit, ruleLineCount, withImportedRules } from "./myFilters";
 import { NavRow } from "./SiteParts";
 import { Group, Section, field, primaryButton, quietButton } from "./ui";
 
@@ -39,6 +39,8 @@ export function MyFiltersScreen() {
   const [text, setText] = useState<string | null>(null);
   const [report, setReport] = useState<UserFiltersReport | null>(null);
   const [busy, setBusy] = useState(false);
+  const [importFailed, setImportFailed] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -60,6 +62,20 @@ export function MyFiltersScreen() {
   const edit = (next: string) => {
     setText(next);
     setReport(null);
+  };
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (fileInput.current) fileInput.current.value = "";
+    if (!fitsFiltersLimit(file.size)) {
+      setImportFailed(true);
+      return;
+    }
+    try {
+      edit(withImportedRules(text, await file.text()));
+      setImportFailed(false);
+    } catch {
+      setImportFailed(true);
+    }
   };
   const check = async () => {
     setBusy(true);
@@ -111,7 +127,28 @@ export function MyFiltersScreen() {
             })}
           </p>
         )}
+        {importFailed && (
+          <p role="alert" className="mt-2 text-sm text-danger">
+            {t("settings.myFiltersImportFailed")}
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={quietButton}
+            disabled={busy}
+            onClick={() => fileInput.current?.click()}
+          >
+            {t("settings.myFiltersImport")}
+          </button>
+          <input
+            ref={fileInput}
+            className="hidden"
+            type="file"
+            accept="text/plain,.txt,.list"
+            aria-label={t("settings.myFiltersImport")}
+            onChange={(event) => void importFile(event.currentTarget.files?.[0])}
+          />
           <button
             type="button"
             className={quietButton}

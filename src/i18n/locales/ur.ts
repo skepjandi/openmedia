@@ -1871,4 +1871,6 @@ export const ur: Messages = {
   "settings.myFiltersCheck": "جانچیں",
   "settings.myFiltersSave": "محفوظ کریں",
   "settings.myFiltersTooLong": "یہ اصول 256 KB سے زیادہ ہیں۔ محفوظ کرنے کے لیے مختصر کریں۔",
+  "settings.myFiltersImport": "فائل درآمد کریں",
+  "settings.myFiltersImportFailed": "فائل پڑھی نہیں جا سکی، یا وہ 256 KB سے بڑی ہے۔",
 };

@@ -1851,4 +1851,6 @@ export const ko: Messages = {
   "settings.myFiltersCheck": "확인",
   "settings.myFiltersSave": "저장",
   "settings.myFiltersTooLong": "규칙이 256KB를 넘습니다. 저장하려면 줄여 주세요.",
+  "settings.myFiltersImport": "파일 가져오기",
+  "settings.myFiltersImportFailed": "파일을 읽을 수 없거나 256KB를 넘습니다.",
 };

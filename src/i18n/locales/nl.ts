@@ -1899,4 +1899,6 @@ export const nl: Messages = {
   "settings.myFiltersCheck": "Controleren",
   "settings.myFiltersSave": "Opslaan",
   "settings.myFiltersTooLong": "Deze regels zijn groter dan 256 KB. Maak ze korter om op te slaan.",
+  "settings.myFiltersImport": "Bestand importeren",
+  "settings.myFiltersImportFailed": "Het bestand kon niet worden gelezen of is groter dan 256 KB.",
 };

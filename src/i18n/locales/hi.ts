@@ -1813,4 +1813,6 @@ export const hi: Messages = {
   "settings.myFiltersCheck": "जाँचें",
   "settings.myFiltersSave": "सहेजें",
   "settings.myFiltersTooLong": "ये नियम 256 KB से बड़े हैं। सहेजने के लिए इन्हें छोटा करें।",
+  "settings.myFiltersImport": "फ़ाइल आयात करें",
+  "settings.myFiltersImportFailed": "फ़ाइल पढ़ी नहीं जा सकी, या वह 256 KB से बड़ी है।",
 };

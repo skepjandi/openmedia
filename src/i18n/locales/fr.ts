@@ -1922,4 +1922,6 @@ export const fr: Messages = {
   "settings.myFiltersCheck": "Vérifier",
   "settings.myFiltersSave": "Enregistrer",
   "settings.myFiltersTooLong": "Ces règles dépassent 256 Ko. Raccourcissez-les pour enregistrer.",
+  "settings.myFiltersImport": "Importer un fichier",
+  "settings.myFiltersImportFailed": "Le fichier n'a pas pu être lu ou dépasse 256 Ko.",
 };

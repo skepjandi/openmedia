@@ -1880,4 +1880,6 @@ export const ta: Messages = {
   "settings.myFiltersCheck": "சரிபார்",
   "settings.myFiltersSave": "சேமி",
   "settings.myFiltersTooLong": "இந்த விதிகள் 256 KB-ஐ மீறுகின்றன. சேமிக்க சுருக்கவும்.",
+  "settings.myFiltersImport": "கோப்பை இறக்குமதி செய்",
+  "settings.myFiltersImportFailed": "கோப்பைப் படிக்க முடியவில்லை, அல்லது அது 256 KB-ஐ விட பெரியது.",
 };

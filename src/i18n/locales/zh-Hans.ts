@@ -1765,4 +1765,6 @@ export const zhHans: Messages = {
   "settings.myFiltersCheck": "检查",
   "settings.myFiltersSave": "保存",
   "settings.myFiltersTooLong": "这些规则超过 256 KB。请缩短后再保存。",
+  "settings.myFiltersImport": "导入文件",
+  "settings.myFiltersImportFailed": "无法读取该文件，或文件超过 256 KB。",
 };

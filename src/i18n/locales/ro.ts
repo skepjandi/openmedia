@@ -1883,4 +1883,6 @@ export const ro: Messages = {
   "settings.myFiltersCheck": "Verifică",
   "settings.myFiltersSave": "Salvează",
   "settings.myFiltersTooLong": "Aceste reguli depășesc 256 KB. Scurtează-le pentru a salva.",
+  "settings.myFiltersImport": "Importă un fișier",
+  "settings.myFiltersImportFailed": "Fișierul nu a putut fi citit sau depășește 256 KB.",
 };

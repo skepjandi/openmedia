@@ -1770,4 +1770,6 @@ export const zhHant: Messages = {
   "settings.myFiltersCheck": "檢查",
   "settings.myFiltersSave": "儲存",
   "settings.myFiltersTooLong": "這些規則超過 256 KB。請縮短後再儲存。",
+  "settings.myFiltersImport": "匯入檔案",
+  "settings.myFiltersImportFailed": "無法讀取該檔案，或檔案超過 256 KB。",
 };

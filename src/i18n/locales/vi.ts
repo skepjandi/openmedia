@@ -1866,4 +1866,6 @@ export const vi: Messages = {
   "settings.myFiltersCheck": "Kiểm tra",
   "settings.myFiltersSave": "Lưu",
   "settings.myFiltersTooLong": "Các quy tắc này vượt quá 256 KB. Hãy rút ngắn để lưu.",
+  "settings.myFiltersImport": "Nhập tệp",
+  "settings.myFiltersImportFailed": "Không đọc được tệp, hoặc tệp lớn hơn 256 KB.",
 };
