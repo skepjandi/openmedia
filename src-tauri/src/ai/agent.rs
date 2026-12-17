@@ -1179,7 +1179,7 @@ mod tests {
             run: &(dyn Fn(&str, &Value) -> Result<String> + Sync),
         ) -> Result<String> {
             *self.looked.lock().unwrap() += 1;
-            assert_eq!(tools.len(), 3);
+            assert_eq!(tools.len(), 4);
             assert!(run("list_media", &json!({})).is_ok());
             self.outcome
                 .map(str::to_owned)

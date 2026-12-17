@@ -223,7 +223,8 @@ fn contrast_ratio(a: Rgba, b: Rgba) -> f64 {
 
 /// Whether text at this size and weight counts as large under WCAG 1.4.3.
 fn is_large_text(font_size: f64, font_weight: f64) -> bool {
-    font_size >= LARGE_TEXT_PX || (font_size >= LARGE_BOLD_TEXT_PX && font_weight >= LARGE_BOLD_WEIGHT)
+    font_size >= LARGE_TEXT_PX
+        || (font_size >= LARGE_BOLD_TEXT_PX && font_weight >= LARGE_BOLD_WEIGHT)
 }
 
 /// The contrast of the text against what is painted behind it, with the page's canvas white when
@@ -239,7 +240,10 @@ fn text_contrast(probe: &Probe) -> Option<f64> {
         .take(MAX_LAYERS)
         .map(|layer| parse_color(layer))
         .collect::<Option<Vec<_>>>()?;
-    let behind = layers.iter().rev().fold(WHITE, |below, layer| over(*layer, below));
+    let behind = layers
+        .iter()
+        .rev()
+        .fold(WHITE, |below, layer| over(*layer, below));
     let shown = over(text, behind);
     Some(contrast_ratio(shown, behind))
 }
@@ -285,7 +289,11 @@ fn probe_findings(probe: &Probe) -> Vec<Finding> {
                 "tiny-text",
                 Severity::Medium,
                 selector,
-                format!("Text is {} px, under {} px", probe.font_size.round(), TINY_TEXT_PX),
+                format!(
+                    "Text is {} px, under {} px",
+                    probe.font_size.round(),
+                    TINY_TEXT_PX
+                ),
             ));
         }
         if probe.clipped {
@@ -305,20 +313,23 @@ fn probe_findings(probe: &Probe) -> Vec<Finding> {
             "Text is hidden with opacity or visibility".to_owned(),
         ));
     }
-    if probe.interactive && !probe.inline && !probe.hidden && on_screen {
-        if probe.width < MIN_TAP_TARGET_PX || probe.height < MIN_TAP_TARGET_PX {
-            found.push(finding(
-                "small-tap-target",
-                Severity::Medium,
-                selector,
-                format!(
-                    "Target is {} x {} px, under {} px",
-                    probe.width.round(),
-                    probe.height.round(),
-                    MIN_TAP_TARGET_PX
-                ),
-            ));
-        }
+    if probe.interactive
+        && !probe.inline
+        && !probe.hidden
+        && on_screen
+        && (probe.width < MIN_TAP_TARGET_PX || probe.height < MIN_TAP_TARGET_PX)
+    {
+        found.push(finding(
+            "small-tap-target",
+            Severity::Medium,
+            selector,
+            format!(
+                "Target is {} x {} px, under {} px",
+                probe.width.round(),
+                probe.height.round(),
+                MIN_TAP_TARGET_PX
+            ),
+        ));
     }
     if probe.broken_image {
         found.push(finding(
@@ -349,15 +360,17 @@ pub fn analyze(measurements: &Measurements) -> Report {
                     "skipped-heading",
                     Severity::Low,
                     &probe.selector,
-                    format!("Heading level {} follows level {}", probe.level, previous_level),
+                    format!(
+                        "Heading level {} follows level {}",
+                        probe.level, previous_level
+                    ),
                 ));
             }
             previous_level = probe.level;
         }
     }
-    let blank = !truncated
-        && measurements.visible_text_chars < BLANK_TEXT_CHARS
-        && measurements.media == 0;
+    let blank =
+        !truncated && measurements.visible_text_chars < BLANK_TEXT_CHARS && measurements.media == 0;
     if blank {
         all.push(finding(
             "blank-page",
@@ -412,6 +425,15 @@ pub fn highlight_script(selector: &str) -> Result<String> {
     Ok(format!("({HIGHLIGHT})({json})"))
 }
 
+/// Reads the highlight script's answer. Anything other than a known state counts as missing.
+pub fn parse_highlight(json: &str) -> &'static str {
+    match serde_json::from_str::<String>(json).as_deref() {
+        Ok("shown") => "shown",
+        Ok("cleared") => "cleared",
+        _ => "missing",
+    }
+}
+
 const MSG_BAD_SELECTOR: &str = "That element cannot be highlighted.";
 
 #[cfg(test)]
@@ -458,10 +480,7 @@ mod tests {
         );
         assert_eq!(parse_color("rgba(0, 0, 0, 0.5)").map(|c| c.a), Some(0.5));
         assert_eq!(parse_color("rgb(0 0 0 / 50%)").map(|c| c.a), Some(0.5));
-        assert_eq!(
-            parse_color("color(srgb 1 0 0)").map(|c| c.r),
-            Some(255.0)
-        );
+        assert_eq!(parse_color("color(srgb 1 0 0)").map(|c| c.r), Some(255.0));
         assert_eq!(parse_color("transparent"), None);
         assert_eq!(parse_color("rgb(a, b, c)"), None);
     }
@@ -517,7 +536,10 @@ mod tests {
         // Black text on a dark grey card over white: the card wins, so contrast is low.
         let probe = Probe {
             color: "rgb(0, 0, 0)".to_owned(),
-            backgrounds: vec!["rgb(40, 40, 40)".to_owned(), "rgb(255, 255, 255)".to_owned()],
+            backgrounds: vec![
+                "rgb(40, 40, 40)".to_owned(),
+                "rgb(255, 255, 255)".to_owned(),
+            ],
             ..probe("div.card")
         };
         let ratio = text_contrast(&probe).unwrap_or(21.0);
@@ -660,5 +682,13 @@ mod tests {
         let script = highlight_script("a\");alert(1);(\"").unwrap_or_default();
         assert!(script.ends_with("(\"a\\\");alert(1);(\\\"\")"));
         assert!(highlight_script(&"a".repeat(MAX_SELECTOR_CHARS + 1)).is_err());
+    }
+
+    #[test]
+    fn highlight_answers_are_read_and_anything_else_is_missing() {
+        assert_eq!(parse_highlight("\"shown\""), "shown");
+        assert_eq!(parse_highlight("\"cleared\""), "cleared");
+        assert_eq!(parse_highlight("\"nope\""), "missing");
+        assert_eq!(parse_highlight("null"), "missing");
     }
 }

@@ -49,7 +49,6 @@ use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
 use crate::find_in_page;
-use crate::page_audit;
 use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
 use crate::incognito::Incognito;
@@ -58,6 +57,7 @@ use crate::library::{
     Library, Mode, SearchEngine, SitePermissionKind, StartPage, Theme,
 };
 use crate::link_clean;
+use crate::page_audit;
 use crate::reader_mode;
 use crate::recipes::{
     OptionChoices, OptionValue, Recipe, Recipes,
@@ -1438,9 +1438,9 @@ pub async fn page_audit(app: AppHandle) -> Result<page_audit::Report> {
 /// Marks one element of the page in front, or clears the mark when the selector is empty. The
 /// selector comes from an audit report and is passed as a JSON string, never as code.
 #[tauri::command]
-pub async fn page_audit_highlight(app: AppHandle, selector: String) -> Result<()> {
-    LivePage(&app).evaluate(page_audit::highlight_script(&selector)?)?;
-    Ok(())
+pub async fn page_audit_highlight(app: AppHandle, selector: String) -> Result<String> {
+    let answer = LivePage(&app).evaluate(page_audit::highlight_script(&selector)?)?;
+    Ok(page_audit::parse_highlight(&answer).to_owned())
 }
 
 fn run_find(
