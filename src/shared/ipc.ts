@@ -756,6 +756,13 @@ export type ClearBrowsingRequest = {
   since: number | null;
 };
 
+/** How much of the page to capture as a picture. */
+export type CaptureMode = "visible" | "fullPage";
+/** The capture modes this system can make. */
+export type CaptureCapabilities = { visible: boolean; fullPage: boolean };
+/** What became of a saved page image: written to a chosen file, shared, or cancelled. */
+export type SaveOutcome = "saved" | "shared" | "cancelled";
+
 /** Find in page, and the other actions on the page in front that a browser's menu offers. */
 export const pageTools = {
   find: (query: string) => invoke<FindResult>("find_in_page", { query }),
@@ -792,6 +799,11 @@ export const pageTools = {
     command("remove_site_permission", { site, kind }),
   /** Reads the current page locally without changing it or exposing a page-reachable command. */
   readerExtract: () => invoke<ReaderArticle | null>("reader_extract"),
+  /** What this system can capture of the page in front as a picture; full page is iOS only. */
+  captureCapabilities: () => invoke<CaptureCapabilities>("page_capture_capabilities"),
+  /** Captures the page in front as a PNG, then saves it through a dialog or hands it to the share sheet. */
+  savePageImage: (url: string, mode: CaptureMode) =>
+    invoke<SaveOutcome>("save_page_image", { url, mode }),
 };
 
 export interface PreparedTranslation {
