@@ -76,10 +76,7 @@ mod tests {
 
     #[test]
     fn apply_script_carries_text_as_escaped_data() {
-        let pairs = [(
-            "Hello \"); alert(1); //".to_owned(),
-            "Bonjour".to_owned(),
-        )];
+        let pairs = [("Hello \"); alert(1); //".to_owned(), "Bonjour".to_owned())];
         let script = apply_script("https://example.com/", Mode::Bilingual, &pairs);
         assert!(script.starts_with("((function"));
         assert!(script.contains(r#""text":"Hello \"); alert(1); //""#));
@@ -96,8 +93,8 @@ mod tests {
 
     #[test]
     fn parse_scan_reads_units_and_rejects_extra_fields() {
-        let reply = parse_scan(r#"{"url":"https://a.test/","units":[{"text":"Hi","tag":"p"}]}"#)
-            .unwrap();
+        let reply =
+            parse_scan(r#"{"url":"https://a.test/","units":[{"text":"Hi","tag":"p"}]}"#).unwrap();
         assert_eq!(reply.units.len(), 1);
         assert_eq!(reply.units[0].text, "Hi");
         assert!(parse_scan(r#"{"url":"https://a.test/","units":[],"extra":1}"#).is_err());
@@ -108,7 +105,10 @@ mod tests {
     fn parse_apply_requires_both_fields() {
         assert_eq!(
             parse_apply(r#"{"applied":2,"moved":false}"#).unwrap(),
-            ApplyReply { applied: 2, moved: false }
+            ApplyReply {
+                applied: 2,
+                moved: false
+            }
         );
         assert!(parse_apply(r#"{"applied":2}"#).is_err());
     }

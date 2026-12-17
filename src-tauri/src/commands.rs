@@ -1747,9 +1747,8 @@ pub async fn page_translate_prepare(
 ) -> Result<Preview> {
     entitlement.require_pro()?;
     let (provider, _key) = active_provider(&library, &secrets)?;
-    let scan = page_translate::parse_scan(
-        &LivePage(&app).evaluate(page_translate::scan_script(false))?,
-    )?;
+    let scan =
+        page_translate::parse_scan(&LivePage(&app).evaluate(page_translate::scan_script(false))?)?;
     translations.prepare(&scan.url, provider, &target_language, mode, &scan.units)
 }
 
@@ -1809,9 +1808,8 @@ pub async fn page_translate_update(
     if config != session.provider {
         return Err(provider_changed());
     }
-    let scan = page_translate::parse_scan(
-        &LivePage(&app).evaluate(page_translate::scan_script(true))?,
-    )?;
+    let scan =
+        page_translate::parse_scan(&LivePage(&app).evaluate(page_translate::scan_script(true))?)?;
     if scan.url != session.url {
         return end_session(&app, &translations);
     }
