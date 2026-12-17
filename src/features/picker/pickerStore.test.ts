@@ -8,7 +8,7 @@ import { useApp } from "../../app/store";
 import type { PickReading } from "../../shared/ipc";
 import { usePicker } from "./pickerStore";
 
-const selected = (selector: string): PickReading => ({
+const selected = (selector: string): Extract<PickReading, { status: "selected" }> => ({
   status: "selected",
   selector,
   tag: "div",
@@ -17,7 +17,16 @@ const selected = (selector: string): PickReading => ({
   broad: false,
   canWiden: true,
   canNarrow: false,
+  account: null,
 });
+
+const account = {
+  recipeId: "video.example.org",
+  ruleId: "accounts",
+  key: "/@ann",
+  label: "Ann",
+  matches: 3,
+};
 
 beforeEach(() => {
   invoke.mockReset();
@@ -91,6 +100,7 @@ describe("element picker store", () => {
       excerpt: "",
       canWiden: false,
       canNarrow: true,
+      account: null,
     });
     invoke.mockClear();
     await usePicker.getState().accept();
@@ -117,5 +127,54 @@ describe("element picker store", () => {
     await usePicker.getState().accept();
     expect(usePicker.getState().added).toBeNull();
     expect(useApp.getState().error).toBeTruthy();
+  });
+
+  it("hides the account the page offered, then says what was hidden", async () => {
+    await usePicker.getState().start();
+    usePicker.getState().apply({ ...selected("#a"), account });
+    await usePicker.getState().blockAccount();
+    expect(invoke).toHaveBeenLastCalledWith("picker_block_account", {
+      recipeId: "video.example.org",
+      ruleId: "accounts",
+      key: "/@ann",
+    });
+    expect(usePicker.getState()).toMatchObject({ reading: null, blocked: account });
+    // A late poll cannot reopen the layer after the account was hidden.
+    usePicker.getState().apply({ ...selected("#a"), account });
+    expect(usePicker.getState().reading).toBeNull();
+  });
+
+  it("hides an account even when its element cannot become a rule", async () => {
+    await usePicker.getState().start();
+    usePicker.getState().apply({
+      status: "unusable",
+      reason: "noStableSelector",
+      tag: "a",
+      excerpt: "Ann",
+      canWiden: true,
+      canNarrow: false,
+      account,
+    });
+    await usePicker.getState().blockAccount();
+    expect(invoke).toHaveBeenLastCalledWith("picker_block_account", expect.any(Object));
+    expect(usePicker.getState().blocked).toEqual(account);
+  });
+
+  it("does nothing when the page offered no account", async () => {
+    await usePicker.getState().start();
+    usePicker.getState().apply(selected("#a"));
+    invoke.mockClear();
+    await usePicker.getState().blockAccount();
+    expect(invoke).not.toHaveBeenCalled();
+    expect(usePicker.getState().blocked).toBeNull();
+  });
+
+  it("keeps the choice open and reports it when the account cannot be hidden", async () => {
+    await usePicker.getState().start();
+    usePicker.getState().apply({ ...selected("#a"), account });
+    invoke.mockRejectedValueOnce("a block list holds at most 500 accounts");
+    await usePicker.getState().blockAccount();
+    expect(usePicker.getState().blocked).toBeNull();
+    expect(useApp.getState().error).toContain("500");
   });
 });

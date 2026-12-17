@@ -16,7 +16,20 @@ type TargetRule = {
   target: Record<string, unknown>;
   declarations: Record<string, string>;
   muteWords?: string[];
+  block?: Record<string, unknown>;
 };
+
+const accountRule = (blocked: string[], allowed: string[] = []): TargetRule => ({
+  target: { css: "article" },
+  declarations: hide,
+  block: {
+    recipe: "video.example.org",
+    rule: "accounts",
+    key: { css: "a.channel", attr: "href", segments: 1 },
+    blocked,
+    allowed,
+  },
+});
 
 function setup(markup: string, rules: TargetRule[]) {
   const dom = new JSDOM(markup, {
@@ -176,6 +189,49 @@ describe("bounded semantic target runtime", () => {
       { target: { css: "button", text: { equals: "match" } }, declarations: hide },
     ]);
     expect(marked("button")).toHaveLength(500);
+    dom.window.close();
+  });
+});
+
+describe("account blocks", () => {
+  const markup = `<!doctype html><body><main>
+    <article id="spam-video"><a class="channel" href="/@spam">Spam Ann</a></article>
+    <article id="spam-again"><a class="channel" href="/@spam">Spam Ann</a></article>
+    <article id="kept"><a class="channel" href="/@ok">Ok Bob</a></article>
+    <article id="elsewhere"><a class="channel" href="https://other.test/@spam">Elsewhere</a></article>
+    <article id="long"><a class="channel" href="/@${"a".repeat(250)}">Long</a></article>
+  </main></body>`;
+
+  const accountAt = (dom: JSDOM, id: string) => {
+    const window = dom.window as unknown as Record<string, unknown>;
+    window.picked = dom.window.document.getElementById(id)?.querySelector("a");
+    return dom.window.eval(
+      "window[Symbol.for('openmedia.targetRuntime')].account(window.picked)",
+    ) as unknown;
+  };
+
+  it("hides only the blocked account's items and keeps allowed ones", () => {
+    const { dom, marked } = setup(markup, [accountRule(["/@spam"], ["/@ok"])]);
+    expect(marked("article").map((element) => element.id)).toEqual(["spam-video", "spam-again"]);
+    dom.window.close();
+  });
+
+  it("reads the account an item belongs to, with how many items show it", () => {
+    const { dom } = setup(markup, [accountRule(["/@spam"])]);
+    expect(accountAt(dom, "spam-video")).toEqual({
+      recipe: "video.example.org",
+      rule: "accounts",
+      key: "/@spam",
+      label: "Spam Ann",
+      matches: 2,
+    });
+    dom.window.close();
+  });
+
+  it("reads no account for a link it cannot store as a key", () => {
+    const { dom } = setup(markup, [accountRule(["/@spam"])]);
+    expect(accountAt(dom, "elsewhere")).toBeNull();
+    expect(accountAt(dom, "long")).toBeNull();
     dom.window.close();
   });
 });
