@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useModalFocus } from "../../shared/useModalFocus";
 import { selectLocale, selectPage, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
@@ -28,6 +28,7 @@ import {
   type VaultLogin,
 } from "../../shared/ipc";
 import { isStorelessDesktop } from "../../shared/platform";
+import { SHEET_TOOLS, sheetToolShown, type SheetTool } from "../../shared/sheetTools";
 import { cleanOrKeep, copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
@@ -371,6 +372,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const page = useApp(selectPage);
   const isDesktopApp = useApp((s) => s.desktop);
   const incognitoActive = useApp((s) => s.incognito.active);
+  const sheetTools = useApp((s) => s.state?.sheetTools ?? null);
+  const [panel, setPanel] = useState<"site" | "more" | null>(null);
   const desktopSites = useApp((s) => s.state?.desktopSites ?? NO_SITES);
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
   const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
@@ -654,54 +657,64 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       .catch(fail);
   };
 
-  return (
-    <div className="mt-2 border-t border-hair pt-1">
-      <div className="flex">
-        <button
-          type="button"
-          disabled={!web}
-          className={tool}
-          onClick={() => {
-            openFind();
-            onDone();
-          }}
-        >
-          <SearchIcon />
-          <span className="max-w-full truncate">{t("pageTools.find")}</span>
-        </button>
-        <button
-          type="button"
-          disabled={!web}
-          className={tool}
-          onClick={() => {
-            void startPicker();
-            onDone();
-          }}
-        >
-          <PickElementIcon />
-          <span className="max-w-full truncate">{t("pageTools.pickElement")}</span>
-        </button>
-        <button
-          type="button"
-          disabled={!web}
-          className={tool}
-          onClick={() => {
-            openAudit();
-            onDone();
-          }}
-        >
-          <CheckIcon />
-          <span className="max-w-full truncate">{t("pageTools.audit")}</span>
-        </button>
-        {article && (
+  const renderTool = (id: SheetTool): ReactNode => {
+    switch (id) {
+      case "find":
+        return (
+          <button
+            type="button"
+            disabled={!web}
+            className={tool}
+            onClick={() => {
+              openFind();
+              onDone();
+            }}
+          >
+            <SearchIcon />
+            <span className="max-w-full truncate">{t("pageTools.find")}</span>
+          </button>
+        );
+      case "pickElement":
+        return (
+          <button
+            type="button"
+            disabled={!web}
+            className={tool}
+            onClick={() => {
+              void startPicker();
+              onDone();
+            }}
+          >
+            <PickElementIcon />
+            <span className="max-w-full truncate">{t("pageTools.pickElement")}</span>
+          </button>
+        );
+      case "audit":
+        return (
+          <button
+            type="button"
+            disabled={!web}
+            className={tool}
+            onClick={() => {
+              openAudit();
+              onDone();
+            }}
+          >
+            <CheckIcon />
+            <span className="max-w-full truncate">{t("pageTools.audit")}</span>
+          </button>
+        );
+      case "reader":
+        return article ? (
           <button type="button" className={tool} onClick={() => url && setReadingUrl(url)}>
             <span aria-hidden="true" className="font-semibold">
               Aa
             </span>
             <span className="max-w-full truncate">{t("pageTools.reader")}</span>
           </button>
-        )}
-        {!incognitoActive && article && (
+        ) : null;
+      case "saveOffline":
+        return !incognitoActive && article ? (
           <button type="button" className={tool} onClick={() => void saveOffline()}>
             <span aria-hidden="true" className="font-semibold">
               ↓
@@ -710,46 +723,55 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               {savedPage ? t("pageTools.savedOffline") : t("pageTools.saveOffline")}
             </span>
           </button>
-        )}
-        {!incognitoActive && savedPageForUrl && (
-          <button type="button" className={tool} onClick={() => setReadingSaved(true)}>
-            <span aria-hidden="true" className="font-semibold">
-              Aa
-            </span>
-            <span className="max-w-full truncate">{t("pageTools.openSavedCopy")}</span>
-          </button>
-        )}
-        {!incognitoActive && (
-          <button type="button" className={tool} onClick={() => setShowSavedPages(true)}>
-            <span aria-hidden="true" className="font-semibold">
-              ▤
-            </span>
-            <span className="max-w-full truncate">{t("pageTools.savedPages")}</span>
-          </button>
-        )}
-        {web && url && (
+        ) : null;
+      case "savedPages":
+        return incognitoActive ? null : (
+          <>
+            {savedPageForUrl && (
+              <button type="button" className={tool} onClick={() => setReadingSaved(true)}>
+                <span aria-hidden="true" className="font-semibold">
+                  Aa
+                </span>
+                <span className="max-w-full truncate">{t("pageTools.openSavedCopy")}</span>
+              </button>
+            )}
+            <button type="button" className={tool} onClick={() => setShowSavedPages(true)}>
+              <span aria-hidden="true" className="font-semibold">
+                ▤
+              </span>
+              <span className="max-w-full truncate">{t("pageTools.savedPages")}</span>
+            </button>
+          </>
+        );
+      case "snippets":
+        return web && url ? (
           <button type="button" className={tool} onClick={() => setShowSnippets(true)}>
             <span aria-hidden="true" className="font-semibold">
               ✎
             </span>
             <span className="max-w-full truncate">{t("pageTools.snippets")}</span>
           </button>
-        )}
-        <button type="button" className={tool} onClick={() => setShowQr(true)}>
-          <span aria-hidden="true" className="font-semibold">
-            ▦
-          </span>
-          <span className="max-w-full truncate">{t("pageTools.qrCode")}</span>
-        </button>
-        {web && (
+        ) : null;
+      case "qrCode":
+        return (
+          <button type="button" className={tool} onClick={() => setShowQr(true)}>
+            <span aria-hidden="true" className="font-semibold">
+              ▦
+            </span>
+            <span className="max-w-full truncate">{t("pageTools.qrCode")}</span>
+          </button>
+        );
+      case "rewrite":
+        return web ? (
           <button type="button" className={tool} onClick={() => setShowRewrite(true)}>
             <span aria-hidden="true" className="font-semibold">
               ✍
             </span>
             <span className="max-w-full truncate">{t("pageTools.rewrite")}</span>
           </button>
-        )}
-        {web && url && (
+        ) : null;
+      case "pageTranslate":
+        return web && url ? (
           <button
             type="button"
             className={tool}
@@ -762,14 +784,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               {t(pageTranslated ? "pageTools.pageTranslateRestore" : "pageTools.pageTranslate")}
             </span>
           </button>
-        )}
-        <button type="button" disabled={!web} className={tool} onClick={share}>
-          <ShareIcon />
-          <span className="max-w-full truncate">
-            {t(isDesktopApp ? "pageTools.copyLink" : "pageTools.share")}
-          </span>
-        </button>
-        {!incognitoActive && capture?.visible && (
+        ) : null;
+      case "share":
+        return (
+          <button type="button" disabled={!web} className={tool} onClick={share}>
+            <ShareIcon />
+            <span className="max-w-full truncate">
+              {t(isDesktopApp ? "pageTools.copyLink" : "pageTools.share")}
+            </span>
+          </button>
+        );
+      case "saveImage":
+        return !incognitoActive && capture?.visible ? (
           <button
             type="button"
             disabled={!web}
@@ -781,8 +807,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             </span>
             <span className="max-w-full truncate">{t("pageTools.saveImage")}</span>
           </button>
-        )}
-        {!incognitoActive && capture?.fullPage && (
+        ) : null;
+      case "saveFullPage":
+        return !incognitoActive && capture?.fullPage ? (
           <button
             type="button"
             disabled={!web}
@@ -794,8 +821,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             </span>
             <span className="max-w-full truncate">{t("pageTools.saveFullPage")}</span>
           </button>
-        )}
-        {web && (
+        ) : null;
+      case "myDetails":
+        return web ? (
           <button
             type="button"
             className={tool}
@@ -810,14 +838,16 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             </span>
             <span className="max-w-full truncate">{t("pageTools.myDetails")}</span>
           </button>
-        )}
-        {fillCount > 0 && (
+        ) : null;
+      case "fill":
+        return fillCount > 0 ? (
           <button type="button" className={tool} onClick={() => void fill()}>
             <KeyIcon />
             <span className="max-w-full truncate">{t("pageTools.fill")}</span>
           </button>
-        )}
-        {!isDesktopApp && (
+        ) : null;
+      case "desktop":
+        return !isDesktopApp ? (
           <button
             type="button"
             disabled={!site}
@@ -833,8 +863,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               {t(desktopOn ? "pageTools.mobileSite" : "pageTools.desktopSite")}
             </span>
           </button>
-        )}
-        {clearCaps && (clearCaps.allSites || (clearCaps.oneSite && site)) && (
+        ) : null;
+      case "clearData":
+        return clearCaps && (clearCaps.allSites || (clearCaps.oneSite && site)) ? (
           <button
             type="button"
             aria-expanded={confirming}
@@ -844,193 +875,248 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <TrashIcon />
             <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
           </button>
-        )}
-      </div>
-      <button
-        type="button"
-        disabled={!web}
-        className="mx-2 mt-1 flex w-[calc(100%-1rem)] items-center justify-center rounded-xl px-3 py-2 text-sm text-paper/80 hover:bg-paper/[0.06] active:bg-paper/[0.08] disabled:opacity-30"
-        onClick={() => pageTools.print().then(onDone).catch(fail)}
-      >
-        {t("pageTools.printPdf")}
-      </button>
-      {site && (
-        <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/55">
-          {t("pageTools.thisSite")}
-        </h3>
-      )}
-      {site && darkMode && darkSites && (
-        <section className="mt-2 border-t border-hair pt-2">
-          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.darkMode")}</h3>
-          <Segmented
-            label={t("favorites.darkModeLabel", { site: siteName })}
-            value={darkChoice}
-            options={[
-              { value: "follow", label: t("favorites.darkFollow") },
-              { value: "on", label: t("favorites.darkOn") },
-              { value: "off", label: t("favorites.darkOff") },
-            ]}
-            onChange={(value) =>
-              void setSiteDarkMode(site, {
-                ...darkSites[site],
-                mode: value === "follow" ? undefined : value,
-              })
-            }
-          />
-          <p className="px-2 pt-1 text-xs text-paper/55">
-            {t(darkEffective?.enabled ? "favorites.darkEffectiveOn" : "favorites.darkEffectiveOff")}
-          </p>
-          <button
-            type="button"
-            className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs text-paper/70 active:bg-paper/[0.08]"
-            onClick={() => openSiteSheet("site-dark-mode", site, siteName)}
-          >
-            <span>{t("pageTools.darkPageSettings")}</span>
-            <ArrowIcon />
-          </button>
-        </section>
-      )}
-      {site && grayscaleSites && (
-        <section className="mt-2 border-t border-hair pt-2">
-          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.grayscale")}</h3>
-          <Segmented
-            label={t("favorites.grayscaleLabel", { site: siteName })}
-            value={grayscaleSites[site] ?? "follow"}
-            options={[
-              { value: "follow", label: t("favorites.darkFollow") },
-              { value: "on", label: t("favorites.darkOn") },
-              { value: "off", label: t("favorites.darkOff") },
-            ]}
-            onChange={(value) => void setSiteGrayscale(site, value === "follow" ? null : value)}
-          />
-        </section>
-      )}
-      {site && autoplaySites && (
-        <section className="mt-2 border-t border-hair pt-2">
-          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.autoplay")}</h3>
-          <Segmented
-            label={t("favorites.autoplayLabel", { site: siteName })}
-            value={autoplaySites[site] ?? "follow"}
-            options={[
-              { value: "follow", label: t("settings.autoplayFollow") },
-              { value: "allow", label: t("settings.autoplayAllow") },
-              { value: "ask", label: t("settings.autoplayAsk") },
-            ]}
-            onChange={(value) => void setSiteAutoplay(site, value === "follow" ? null : value)}
-          />
-        </section>
-      )}
-      {site && gpcSites && (
-        <section className="mt-2 border-t border-hair pt-2">
-          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.gpc")}</h3>
-          <Segmented
-            label={t("favorites.gpcLabel", { site: siteName })}
-            value={gpcSites[site] ?? "follow"}
-            options={[
-              { value: "follow", label: t("settings.autoplayFollow") },
-              { value: "off", label: t("settings.gpcOff") },
-              { value: "on", label: t("settings.gpcOn") },
-            ]}
-            onChange={(value) => void setSiteGpc(site, value === "follow" ? null : value)}
-          />
-        </section>
-      )}
-      {site && videoControls && videoSites && (
-        <section className="mt-2 border-t border-hair pt-2">
-          <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
-            {t("settings.videoControls")}
-          </h3>
-          <Segmented
-            label={t("favorites.videoPanelLabel", { site: siteName })}
-            value={videoChoice}
-            options={[
-              { value: "follow", label: t("favorites.darkFollow") },
-              { value: "on", label: t("favorites.darkOn") },
-              { value: "off", label: t("favorites.darkOff") },
-            ]}
-            onChange={(value) =>
-              void setSiteVideoControls(site, {
-                ...videoSites[site],
-                panel: value === "follow" ? undefined : value === "on",
-              })
-            }
-          />
-          {videoEffective && (
-            <p className="px-2 pt-1 text-xs text-paper/55">
-              {t(videoEffective.panel ? "pageTools.videoPanelOn" : "pageTools.videoPanelOff")}
-            </p>
-          )}
-          <button
-            type="button"
-            className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs text-paper/70 active:bg-paper/[0.08]"
-            onClick={() => openSiteSheet("site-video", site, siteName)}
-          >
-            <span>{t("pageTools.videoPageSettings")}</span>
-            <ArrowIcon />
-          </button>
-        </section>
-      )}
-      {site && (
-        <section className="mt-2 border-t border-hair pt-1">
-          <Switch
-            label={t("pageTools.adBlockOff")}
-            description={t(
-              adBlockOn ? "pageTools.adBlockOffNote" : "pageTools.adBlockGlobalOffNote",
-            )}
-            checked={adBlockDisabled}
-            disabled={!adBlockOn}
-            onChange={toggleAdBlock}
-          />
-        </section>
-      )}
-      {site && (
-        <section className="mt-2 border-t border-hair pt-1">
-          <Switch
-            label={t("settings.systemLinks")}
-            description={t("settings.systemLinksNote")}
-            checked={!systemLinkDisabled}
-            disabled={!systemLinksOn}
-            onChange={(on) => void setSiteSystemLinkDisabled(site, !on).catch(fail)}
-          />
-        </section>
-      )}
-      <SitePermissions />
+        ) : null;
+    }
+  };
 
-      <div className="mt-1 flex items-center gap-2 px-3 py-1">
-        <span className="me-auto text-xs text-paper/60">{t("pageTools.zoom")}</span>
+  return (
+    <div className="mt-2 border-t border-hair pt-1">
+      <div className="flex">
+        {SHEET_TOOLS.filter((id) => sheetToolShown(id, sheetTools)).map((id) => (
+          <Fragment key={id}>{renderTool(id)}</Fragment>
+        ))}
         <button
           type="button"
-          aria-label={t("pageTools.zoomOut")}
-          disabled={!site || pageZoom <= 50}
-          className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
-          onClick={() => site && void setPageZoom(site, pageZoom - 10)}
+          disabled={!site}
+          aria-expanded={panel === "site"}
+          className={tool}
+          onClick={() => setPanel((open) => (open === "site" ? null : "site"))}
         >
-          A−
+          <span aria-hidden="true" className="font-semibold">
+            ◉
+          </span>
+          <span className="max-w-full truncate">{t("pageTools.thisSite")}</span>
         </button>
         <button
           type="button"
-          aria-label={t("pageTools.zoomReset")}
-          disabled={!site || pageZoom === 100}
-          className="min-w-12 rounded-lg px-2 py-1.5 text-xs text-paper/70 active:bg-paper/[0.08] disabled:opacity-30"
-          onClick={() => site && void setPageZoom(site, 100)}
+          aria-expanded={panel === "more"}
+          className={tool}
+          onClick={() => setPanel((open) => (open === "more" ? null : "more"))}
         >
-          {pageZoom}%
-        </button>
-        <button
-          type="button"
-          aria-label={t("pageTools.zoomIn")}
-          disabled={!site || pageZoom >= 300}
-          className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
-          onClick={() => site && void setPageZoom(site, pageZoom + 10)}
-        >
-          A+
+          <span aria-hidden="true" className="font-semibold">
+            ⋯
+          </span>
+          <span className="max-w-full truncate">{t("pageTools.more")}</span>
         </button>
       </div>
-      <PageSecurityStatus
-        url={url}
-        painted={page?.painted ?? false}
-        failed={page?.failureReason !== null && page?.failureReason !== undefined}
-      />
+      {panel === "more" && (
+        <div className="mt-1">
+          <div className="grid grid-cols-3 px-1">
+            {SHEET_TOOLS.filter((id) => !sheetToolShown(id, sheetTools)).map((id) => (
+              <Fragment key={id}>{renderTool(id)}</Fragment>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={!web}
+            className="mx-2 mt-1 flex w-[calc(100%-1rem)] items-center justify-center rounded-xl px-3 py-2 text-sm text-paper/80 hover:bg-paper/[0.06] active:bg-paper/[0.08] disabled:opacity-30"
+            onClick={() => pageTools.print().then(onDone).catch(fail)}
+          >
+            {t("pageTools.printPdf")}
+          </button>
+        </div>
+      )}
+      {panel === "site" && (
+        <>
+          {site && (
+            <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/55">
+              {t("pageTools.thisSite")}
+            </h3>
+          )}
+          {site && darkMode && darkSites && (
+            <section className="mt-2 border-t border-hair pt-2">
+              <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
+                {t("settings.darkMode")}
+              </h3>
+              <Segmented
+                label={t("favorites.darkModeLabel", { site: siteName })}
+                value={darkChoice}
+                options={[
+                  { value: "follow", label: t("favorites.darkFollow") },
+                  { value: "on", label: t("favorites.darkOn") },
+                  { value: "off", label: t("favorites.darkOff") },
+                ]}
+                onChange={(value) =>
+                  void setSiteDarkMode(site, {
+                    ...darkSites[site],
+                    mode: value === "follow" ? undefined : value,
+                  })
+                }
+              />
+              <p className="px-2 pt-1 text-xs text-paper/55">
+                {t(
+                  darkEffective?.enabled
+                    ? "favorites.darkEffectiveOn"
+                    : "favorites.darkEffectiveOff",
+                )}
+              </p>
+              <button
+                type="button"
+                className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs text-paper/70 active:bg-paper/[0.08]"
+                onClick={() => openSiteSheet("site-dark-mode", site, siteName)}
+              >
+                <span>{t("pageTools.darkPageSettings")}</span>
+                <ArrowIcon />
+              </button>
+            </section>
+          )}
+          {site && grayscaleSites && (
+            <section className="mt-2 border-t border-hair pt-2">
+              <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
+                {t("settings.grayscale")}
+              </h3>
+              <Segmented
+                label={t("favorites.grayscaleLabel", { site: siteName })}
+                value={grayscaleSites[site] ?? "follow"}
+                options={[
+                  { value: "follow", label: t("favorites.darkFollow") },
+                  { value: "on", label: t("favorites.darkOn") },
+                  { value: "off", label: t("favorites.darkOff") },
+                ]}
+                onChange={(value) => void setSiteGrayscale(site, value === "follow" ? null : value)}
+              />
+            </section>
+          )}
+          {site && autoplaySites && (
+            <section className="mt-2 border-t border-hair pt-2">
+              <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
+                {t("settings.autoplay")}
+              </h3>
+              <Segmented
+                label={t("favorites.autoplayLabel", { site: siteName })}
+                value={autoplaySites[site] ?? "follow"}
+                options={[
+                  { value: "follow", label: t("settings.autoplayFollow") },
+                  { value: "allow", label: t("settings.autoplayAllow") },
+                  { value: "ask", label: t("settings.autoplayAsk") },
+                ]}
+                onChange={(value) => void setSiteAutoplay(site, value === "follow" ? null : value)}
+              />
+            </section>
+          )}
+          {site && gpcSites && (
+            <section className="mt-2 border-t border-hair pt-2">
+              <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">{t("settings.gpc")}</h3>
+              <Segmented
+                label={t("favorites.gpcLabel", { site: siteName })}
+                value={gpcSites[site] ?? "follow"}
+                options={[
+                  { value: "follow", label: t("settings.autoplayFollow") },
+                  { value: "off", label: t("settings.gpcOff") },
+                  { value: "on", label: t("settings.gpcOn") },
+                ]}
+                onChange={(value) => void setSiteGpc(site, value === "follow" ? null : value)}
+              />
+            </section>
+          )}
+          {site && videoControls && videoSites && (
+            <section className="mt-2 border-t border-hair pt-2">
+              <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
+                {t("settings.videoControls")}
+              </h3>
+              <Segmented
+                label={t("favorites.videoPanelLabel", { site: siteName })}
+                value={videoChoice}
+                options={[
+                  { value: "follow", label: t("favorites.darkFollow") },
+                  { value: "on", label: t("favorites.darkOn") },
+                  { value: "off", label: t("favorites.darkOff") },
+                ]}
+                onChange={(value) =>
+                  void setSiteVideoControls(site, {
+                    ...videoSites[site],
+                    panel: value === "follow" ? undefined : value === "on",
+                  })
+                }
+              />
+              {videoEffective && (
+                <p className="px-2 pt-1 text-xs text-paper/55">
+                  {t(videoEffective.panel ? "pageTools.videoPanelOn" : "pageTools.videoPanelOff")}
+                </p>
+              )}
+              <button
+                type="button"
+                className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs text-paper/70 active:bg-paper/[0.08]"
+                onClick={() => openSiteSheet("site-video", site, siteName)}
+              >
+                <span>{t("pageTools.videoPageSettings")}</span>
+                <ArrowIcon />
+              </button>
+            </section>
+          )}
+          {site && (
+            <section className="mt-2 border-t border-hair pt-1">
+              <Switch
+                label={t("pageTools.adBlockOff")}
+                description={t(
+                  adBlockOn ? "pageTools.adBlockOffNote" : "pageTools.adBlockGlobalOffNote",
+                )}
+                checked={adBlockDisabled}
+                disabled={!adBlockOn}
+                onChange={toggleAdBlock}
+              />
+            </section>
+          )}
+          {site && (
+            <section className="mt-2 border-t border-hair pt-1">
+              <Switch
+                label={t("settings.systemLinks")}
+                description={t("settings.systemLinksNote")}
+                checked={!systemLinkDisabled}
+                disabled={!systemLinksOn}
+                onChange={(on) => void setSiteSystemLinkDisabled(site, !on).catch(fail)}
+              />
+            </section>
+          )}
+          <SitePermissions />
+
+          <div className="mt-1 flex items-center gap-2 px-3 py-1">
+            <span className="me-auto text-xs text-paper/60">{t("pageTools.zoom")}</span>
+            <button
+              type="button"
+              aria-label={t("pageTools.zoomOut")}
+              disabled={!site || pageZoom <= 50}
+              className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
+              onClick={() => site && void setPageZoom(site, pageZoom - 10)}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              aria-label={t("pageTools.zoomReset")}
+              disabled={!site || pageZoom === 100}
+              className="min-w-12 rounded-lg px-2 py-1.5 text-xs text-paper/70 active:bg-paper/[0.08] disabled:opacity-30"
+              onClick={() => site && void setPageZoom(site, 100)}
+            >
+              {pageZoom}%
+            </button>
+            <button
+              type="button"
+              aria-label={t("pageTools.zoomIn")}
+              disabled={!site || pageZoom >= 300}
+              className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
+              onClick={() => site && void setPageZoom(site, pageZoom + 10)}
+            >
+              A+
+            </button>
+          </div>
+          <PageSecurityStatus
+            url={url}
+            painted={page?.painted ?? false}
+            failed={page?.failureReason !== null && page?.failureReason !== undefined}
+          />
+        </>
+      )}
       {choices && (
         <div role="group" aria-label={t("pageTools.fillChoose")} className="mt-1 flex flex-col">
           {choices.map((login) => (
