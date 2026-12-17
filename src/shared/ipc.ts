@@ -901,6 +901,21 @@ export interface PreparedRewrite {
   tokenEstimate: number;
 }
 
+export type PageTranslateMode = "bilingual" | "replace";
+
+export interface PageTranslatePreview {
+  id: string;
+  providerName: string;
+  model: string | null;
+  targetLanguage: string;
+  mode: PageTranslateMode;
+  units: number;
+  chars: number;
+  skipped: number;
+  payload: string;
+  tokenEstimate: number;
+}
+
 export interface RewriteResult {
   id: string;
   text: string;
@@ -913,6 +928,19 @@ export const assistantRewrite = {
   send: (id: string) => invoke<RewriteResult>("rewrite_send", { id }),
   apply: (id: string) => invoke<RewriteOutcome>("rewrite_apply", { id }),
   cancel: (id: string) => command("rewrite_cancel", { id }),
+};
+
+export interface PageTranslateProgress {
+  applied: number;
+  done: boolean;
+}
+
+export const pageTranslate = {
+  prepare: (targetLanguage: string, mode: PageTranslateMode) =>
+    invoke<PageTranslatePreview>("page_translate_prepare", { targetLanguage, mode }),
+  send: (id: string) => invoke<PageTranslateProgress>("page_translate_send", { id }),
+  update: () => invoke<PageTranslateProgress>("page_translate_update"),
+  stop: () => command("page_translate_stop"),
 };
 
 export type PageScroll =
