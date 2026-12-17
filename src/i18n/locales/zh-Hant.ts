@@ -859,6 +859,13 @@ export const zhHant: Messages = {
   "settings.startPageSearch": "{engine} 首頁",
   "settings.startPageNote": "App 啟動時開啟的頁面。變更會在下次啟動時生效。",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "命令列開啟時的類型",
   "settings.commandBarModeNote":
     "開啟命令列時選取的輸入類型。聊天需要 Pro；沒有 Pro 時命令列會以自動開啟。",

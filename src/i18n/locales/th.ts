@@ -852,6 +852,13 @@ export const th: Messages = {
   "settings.startPageLast": "หน้าล่าสุดที่ฉันเปิดอยู่",
   "settings.startPageSearch": "หน้าแรกของ {engine}",
   "settings.startPageNote": "สิ่งที่แอปเปิดเมื่อเริ่มทำงาน การเปลี่ยนแปลงจะมีผลตั้งแต่การเปิดครั้งถัดไป",
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "แถบคำสั่งเปิดในโหมด",
   "settings.commandBarModeNote":
     "ประเภทการป้อนที่เลือกไว้เมื่อเปิดแถบคำสั่ง แชตต้องใช้ Pro หากไม่มี Pro แถบจะเปิดในโหมดอัตโนมัติ",

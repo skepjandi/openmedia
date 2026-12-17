@@ -871,6 +871,13 @@ export const hi: Messages = {
   "settings.startPageSearch": "{engine} का होम पेज",
   "settings.startPageNote": "ऐप शुरू होने पर क्या खोलता है। बदलाव अगली बार ऐप खोलने पर लागू होगा।",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "कमांड बार इसमें खुलता है",
   "settings.commandBarModeNote":
     "कमांड बार खुलने पर चुना हुआ इनपुट का प्रकार। चैट के लिए Pro चाहिए; Pro के बिना बार ऑटो में खुलता है।",

@@ -244,6 +244,10 @@ describe("the command bar on a collector's dashboard", () => {
     });
     await mount();
     expect(text()).toContain("pageTools.thisSite");
+    const thisSite = [...host.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("pageTools.thisSite"),
+    );
+    await act(async () => thisSite?.click());
     expect(text()).toContain("settings.darkMode");
     expect(text()).toContain("settings.videoControls");
     await type("cheap flights");

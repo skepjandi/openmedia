@@ -916,6 +916,13 @@ export const pl: Messages = {
   "settings.startPageNote":
     "Co aplikacja otwiera przy uruchomieniu. Zmiana działa od następnego uruchomienia.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Pasek poleceń otwiera się w trybie",
   "settings.commandBarModeNote":
     "Rodzaj wpisu wybrany po otwarciu paska poleceń. Czat wymaga Pro; bez Pro pasek otwiera się w trybie Auto.",

@@ -914,6 +914,13 @@ export const ru: Messages = {
   "settings.startPageNote":
     "Что приложение открывает при запуске. Изменение вступит в силу при следующем запуске.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Командная строка открывается в режиме",
   "settings.commandBarModeNote":
     "Тип ввода, выбранный при открытии командной строки. Для чата нужен Pro; без него строка открывается в режиме «Авто».",

@@ -918,6 +918,13 @@ export const pt: Messages = {
   "settings.startPageNote":
     "O que o app abre ao iniciar. A mudança vale a partir da próxima abertura.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "A barra de comandos abre em",
   "settings.commandBarModeNote":
     "O tipo de entrada selecionado quando a barra de comandos abre. O Chat exige Pro; sem Pro, a barra abre em Auto.",

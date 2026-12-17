@@ -206,6 +206,32 @@ pub enum CommandBarMode {
     Chat,
 }
 
+/// A tool the command sheet can show inline. A tool not shown inline sits behind the More popup.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SheetTool {
+    Find,
+    PickElement,
+    Audit,
+    Reader,
+    SaveOffline,
+    SavedPages,
+    Snippets,
+    QrCode,
+    Rewrite,
+    PageTranslate,
+    Share,
+    SaveImage,
+    SaveFullPage,
+    MyDetails,
+    Fill,
+    Desktop,
+    ClearData,
+}
+
+/// The tools a new library shows inline on the command sheet.
+pub const DEFAULT_SHEET_TOOLS: &[SheetTool] = &[SheetTool::Find, SheetTool::Share];
+
 /// What the app opens at launch.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -461,6 +487,8 @@ pub struct AppState {
     pub start_page: StartPage,
     /// What the command bar has selected when it opens.
     pub command_bar_mode: CommandBarMode,
+    /// The tools the command sheet shows inline, or None until the user chooses (every tool inline).
+    pub sheet_tools: Option<Vec<SheetTool>>,
 }
 
 /// A camera, microphone, or location permission a site has requested.
@@ -829,6 +857,9 @@ struct LibraryData {
     /// Auto until the user picks the mode the command bar opens in.
     #[serde(default)]
     command_bar_mode: CommandBarMode,
+    /// None for a library saved before the choice existed: every tool stays inline.
+    #[serde(default)]
+    sheet_tools: Option<Vec<SheetTool>>,
     /// The snippets the user saved for this profile, in the order they were added.
     #[serde(default)]
     snippets: Vec<Snippet>,
@@ -1058,6 +1089,7 @@ impl Library {
             bookmarks: bookmarks_of(&data),
             start_page: data.start_page,
             command_bar_mode: data.command_bar_mode,
+            sheet_tools: data.sheet_tools.clone(),
             forget_keep_sites: data.forget_keep_sites.clone(),
             forget_on_exit: data.forget_on_exit,
             auto_clear_idle_minutes: data.auto_clear_idle_minutes,
@@ -1254,6 +1286,12 @@ impl Library {
     pub fn set_command_bar_mode(&self, mode: CommandBarMode) -> Result<()> {
         let mut data = self.lock()?;
         data.command_bar_mode = mode;
+        self.save(&data)
+    }
+
+    pub fn set_sheet_tools(&self, tools: Vec<SheetTool>) -> Result<()> {
+        let mut data = self.lock()?;
+        data.sheet_tools = Some(tools);
         self.save(&data)
     }
 
@@ -3071,6 +3109,7 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "bookmark",
     "startPage",
     "commandBarMode",
+    "sheetTools",
     "focusModes",
     "siteBottomMargins",
 ];
@@ -3294,6 +3333,7 @@ fn default_data() -> LibraryData {
         bookmark: None,
         start_page: StartPage::LastPage,
         command_bar_mode: CommandBarMode::Auto,
+        sheet_tools: Some(DEFAULT_SHEET_TOOLS.to_vec()),
         snippets: Vec::new(),
         snippet_triggers: false,
         vocabulary: Vec::new(),
@@ -4170,6 +4210,28 @@ mod tests {
         saved.as_object_mut().unwrap().remove("commandBarMode");
         let data: LibraryData = serde_json::from_value(saved).unwrap();
         assert_eq!(data.command_bar_mode, CommandBarMode::Auto);
+    }
+
+    #[test]
+    fn the_sheet_shows_find_and_share_until_the_user_chooses_and_the_choice_persists() {
+        let (dir, library) = library();
+        assert_eq!(
+            library.state().unwrap().sheet_tools,
+            Some(vec![SheetTool::Find, SheetTool::Share])
+        );
+        library.set_sheet_tools(vec![SheetTool::Audit]).unwrap();
+        assert_eq!(
+            reload(&dir).state().unwrap().sheet_tools,
+            Some(vec![SheetTool::Audit])
+        );
+    }
+
+    #[test]
+    fn a_library_saved_before_sheet_tools_keeps_every_tool_inline() {
+        let mut saved = serde_json::to_value(default_data()).unwrap();
+        saved.as_object_mut().unwrap().remove("sheetTools");
+        let data: LibraryData = serde_json::from_value(saved).unwrap();
+        assert_eq!(data.sheet_tools, None);
     }
 
     #[test]

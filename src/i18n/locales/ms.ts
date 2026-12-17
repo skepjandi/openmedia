@@ -904,6 +904,13 @@ export const ms: Messages = {
   "settings.startPageNote":
     "Perkara yang dibuka oleh apl apabila ia bermula. Perubahan berkuat kuasa pada pelancaran seterusnya.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Bar arahan dibuka dalam",
   "settings.commandBarModeNote":
     "Jenis input yang dipilih apabila bar arahan dibuka. Sembang memerlukan Pro; tanpa Pro, bar dibuka dalam Auto.",

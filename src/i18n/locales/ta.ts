@@ -912,6 +912,13 @@ export const ta: Messages = {
   "settings.startPageSearch": "{engine} முகப்புப் பக்கம்",
   "settings.startPageNote": "ஆப் தொடங்கும்போது திறப்பது. மாற்றம் அடுத்த முறை தொடங்கும்போது நடைமுறைக்கு வரும்.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "கட்டளைப் பட்டி திறக்கும் வகை",
   "settings.commandBarModeNote":
     "கட்டளைப் பட்டி திறக்கும்போது தேர்ந்தெடுக்கப்பட்டிருக்கும் உள்ளீட்டு வகை. அரட்டைக்கு Pro தேவை; Pro இல்லையெனில் பட்டி தானியங்கி என்பதில் திறக்கும்.",

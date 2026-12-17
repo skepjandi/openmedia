@@ -929,6 +929,13 @@ export const en = {
   "settings.startPageNote":
     "What the app opens when it starts. The change applies from the next launch.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Command bar opens in",
   "settings.commandBarModeNote":
     "The input type selected when the command bar opens. Chat needs Pro; without it the bar opens in Auto.",

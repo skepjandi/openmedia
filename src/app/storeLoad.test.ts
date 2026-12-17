@@ -65,6 +65,7 @@ const startup = {
   bookmarks: { items: [], folders: [] },
   startPage: "lastPage",
   commandBarMode: "auto",
+  sheetTools: null,
   bootSession: { id: "boot-session", url: "https://m.youtube.com/watch?v=example" },
   profiles: { active: "default", profiles: [{ id: "default" }] },
   forgetWarning: null,

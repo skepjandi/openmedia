@@ -58,8 +58,8 @@ use crate::grayscale::Grayscale;
 use crate::incognito::Incognito;
 use crate::library::{
     BlockedAccount, Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput,
-    FocusMode, Folder, Library, LocalBlockList, Mode, SearchEngine, SitePermissionKind, StartPage,
-    Theme, VocabWord,
+    FocusMode, Folder, Library, LocalBlockList, Mode, SearchEngine, SheetTool, SitePermissionKind,
+    StartPage, Theme, VocabWord,
 };
 use crate::link_clean;
 use crate::page_audit;
@@ -452,6 +452,12 @@ pub fn set_start_page(library: State<'_, Library>, start_page: StartPage) -> Res
 #[tauri::command]
 pub fn set_command_bar_mode(library: State<'_, Library>, mode: CommandBarMode) -> Result<()> {
     library.set_command_bar_mode(mode)
+}
+
+/// Remembers which tools the command sheet shows inline; the rest sit behind its More popup.
+#[tauri::command]
+pub fn set_sheet_tools(library: State<'_, Library>, tools: Vec<SheetTool>) -> Result<()> {
+    library.set_sheet_tools(tools)
 }
 
 /// Reads the local favicon cache without making a network request.

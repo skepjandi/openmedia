@@ -882,6 +882,13 @@ export const bn: Messages = {
   "settings.startPageSearch": "{engine}-এর হোম পেজ",
   "settings.startPageNote": "অ্যাপ চালু হলে যা খোলে। পরিবর্তনটি পরের বার চালু করলে কার্যকর হবে।",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "কমান্ড বার খোলে",
   "settings.commandBarModeNote":
     "কমান্ড বার খোলার সময় নির্বাচিত ইনপুটের ধরন। চ্যাটের জন্য Pro লাগে; Pro ছাড়া বারটি স্বয়ংক্রিয়-এ খোলে।",

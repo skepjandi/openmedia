@@ -52,6 +52,9 @@ import { BackupSection } from "./BackupSection";
 import { AutoClearRow } from "./AutoClearSection";
 import { SnippetsSection } from "../snippets/SnippetsSection";
 import { moveRovingFocus, rovingStop } from "../../shared/roving";
+import { SHEET_TOOLS, SHEET_TOOL_LIMIT } from "../../shared/sheetTools";
+import { SheetToolChoices } from "../sheet/SheetToolChoices";
+import { toggleSelection } from "../onboarding/selection";
 
 export function SettingsScreen() {
   const open = useApp(selectSettingsOpen);
@@ -155,6 +158,7 @@ function CategoryPanel({
       return (
         <>
           <BrowsingSection />
+          <CommandSheetSection />
           <MyFiltersLink />
           <VocabularyLink />
           <DarkModeLink />
@@ -682,6 +686,25 @@ function BrowsingSection() {
             {t("settings.commandBarModeNote")}
           </div>
         </div>
+      </Group>
+    </Section>
+  );
+}
+
+function CommandSheetSection() {
+  const sheetTools = useApp((s) => s.state?.sheetTools ?? null);
+  const setSheetTools = useApp((s) => s.setSheetTools);
+  const t = useT();
+  // null: a library saved before the choice existed keeps every tool inline.
+  const selected = sheetTools ?? [...SHEET_TOOLS];
+  return (
+    <Section title={t("settings.commandSheet")} note={t("settings.commandSheetNote")}>
+      <Group>
+        <SheetToolChoices
+          selected={selected}
+          limit={SHEET_TOOL_LIMIT}
+          onToggle={(tool) => void setSheetTools(toggleSelection(selected, tool, SHEET_TOOL_LIMIT))}
+        />
       </Group>
     </Section>
   );

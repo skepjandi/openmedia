@@ -914,6 +914,13 @@ export const tr: Messages = {
   "settings.startPageNote":
     "Uygulamanın açılırken gösterdiği sayfa. Değişiklik bir sonraki açılışta geçerli olur.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Komut çubuğu şununla açılır",
   "settings.commandBarModeNote":
     "Komut çubuğu açıldığında seçili olan giriş türü. Sohbet için Pro gerekir; Pro yoksa çubuk Otomatik ile açılır.",

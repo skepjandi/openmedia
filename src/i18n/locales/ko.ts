@@ -905,6 +905,13 @@ export const ko: Messages = {
   "settings.startPageNote":
     "앱을 시작할 때 여는 페이지입니다. 변경 사항은 다음 실행부터 적용됩니다.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "명령 막대를 열 때 선택",
   "settings.commandBarModeNote":
     "명령 막대를 열 때 선택되어 있는 입력 유형입니다. 채팅은 Pro가 필요하며, Pro가 없으면 자동으로 열립니다.",

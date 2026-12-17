@@ -310,6 +310,7 @@ pub fn run() {
             commands::remove_bookmark_folder,
             commands::set_start_page,
             commands::set_command_bar_mode,
+            commands::set_sheet_tools,
             commands::refresh_icons,
             commands::get_icons,
             commands::open_site,

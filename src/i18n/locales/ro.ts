@@ -911,6 +911,13 @@ export const ro: Messages = {
   "settings.startPageSearch": "Pagina principală {engine}",
   "settings.startPageNote":
     "Ce deschide aplicația la pornire. Schimbarea se aplică de la următoarea pornire.",
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Bara de comenzi se deschide în",
   "settings.commandBarModeNote":
     "Tipul de intrare selectat când se deschide bara de comenzi. Chat necesită Pro; fără Pro, bara se deschide în Auto.",

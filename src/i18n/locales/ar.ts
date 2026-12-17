@@ -887,6 +887,13 @@ export const ar: Messages = {
   "settings.startPageSearch": "الصفحة الرئيسية لـ {engine}",
   "settings.startPageNote": "ما يفتحه التطبيق عند تشغيله. يسري التغيير من التشغيل التالي.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "يفتح شريط الأوامر على",
   "settings.commandBarModeNote":
     "نوع الإدخال المحدد عند فتح شريط الأوامر. الدردشة تتطلب Pro؛ وبدونه يفتح الشريط على تلقائي.",

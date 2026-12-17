@@ -900,6 +900,13 @@ export const id: Messages = {
   "settings.startPageNote":
     "Yang dibuka aplikasi saat dimulai. Perubahan berlaku mulai peluncuran berikutnya.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Bilah perintah terbuka di",
   "settings.commandBarModeNote":
     "Jenis input yang dipilih saat bilah perintah dibuka. Obrolan memerlukan Pro; tanpa Pro, bilah terbuka di Otomatis.",

@@ -917,6 +917,13 @@ export const nl: Messages = {
   "settings.startPageNote":
     "Wat de app opent bij het starten. De wijziging geldt vanaf de volgende start.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Opdrachtbalk opent met",
   "settings.commandBarModeNote":
     "Het invoertype dat is geselecteerd wanneer de opdrachtbalk opent. Chat vereist Pro; zonder Pro opent de balk met Auto.",
