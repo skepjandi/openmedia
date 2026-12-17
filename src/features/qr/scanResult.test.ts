@@ -14,7 +14,7 @@ describe("describeScan", () => {
   it("warns about plain http, shorteners and punycode names", () => {
     const result = describeScan("http://bit.ly/x");
     expect(result).toMatchObject({ kind: "address", warnings: ["plainHttp", "shortener"] });
-    expect(describeScan("https://xn--pple-5sa.com")).toMatchObject({
+    expect(describeScan("https://xn--mnchen-3ya.de")).toMatchObject({
       kind: "address",
       warnings: ["punycode"],
     });
