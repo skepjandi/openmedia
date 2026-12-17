@@ -64,6 +64,7 @@ use crate::recipes::{
 };
 use crate::secrets::SecretStore;
 use crate::sites::{self, SiteSettings};
+use crate::system_link::{self, SystemLink};
 use crate::tech_detect;
 use crate::usage::{Usage, UsageReport};
 use crate::user_filters;
@@ -340,6 +341,53 @@ pub fn open_external(app: AppHandle, url: String) -> Result<()> {
     app.opener()
         .open_url(url.as_str(), None::<&str>)
         .map_err(|e| Error::Connection(e.to_string()))
+}
+
+/// Whether this site's `mailto:`, `tel:` and `sms:` links may be handed to the system app. When they
+/// may, returns the canonical link to show the user before anything opens.
+#[tauri::command]
+pub fn system_link_prompt(
+    library: State<'_, Library>,
+    site: String,
+    url: String,
+) -> Result<Option<SystemLink>> {
+    if !library.system_links_allowed(&site)? {
+        return Ok(None);
+    }
+    Ok(system_link::parse(&url))
+}
+
+/// Hands a `mailto:`, `tel:` or `sms:` link the user confirmed to the system app. The link is parsed
+/// again here, so only what the confirmation showed can open.
+#[tauri::command]
+pub fn system_link_open(
+    app: AppHandle,
+    library: State<'_, Library>,
+    site: String,
+    url: String,
+) -> Result<()> {
+    use tauri_plugin_opener::OpenerExt;
+    if !library.system_links_allowed(&site)? {
+        return Err(Error::NotSystemLink);
+    }
+    let link = system_link::parse(&url).ok_or(Error::NotSystemLink)?;
+    app.opener()
+        .open_url(link.url.as_str(), None::<&str>)
+        .map_err(|e| Error::Connection(e.to_string()))
+}
+
+#[tauri::command]
+pub fn set_system_links(library: State<'_, Library>, enabled: bool) -> Result<()> {
+    library.set_system_links(enabled)
+}
+
+#[tauri::command]
+pub fn set_system_link_disabled_site(
+    library: State<'_, Library>,
+    site: String,
+    disabled: bool,
+) -> Result<Vec<String>> {
+    library.set_system_link_disabled_site(&site, disabled)
 }
 
 #[tauri::command]

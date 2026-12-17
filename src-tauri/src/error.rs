@@ -34,6 +34,8 @@ pub enum Error {
     InvalidLanding,
     #[error("no such site to favorite")]
     UnknownSite,
+    #[error("only mailto, tel and sms links can open in another app")]
+    NotSystemLink,
     #[error(
         "search engines need a name, a short nickname, and one HTTPS URL template containing %s"
     )]

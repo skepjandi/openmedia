@@ -41,6 +41,7 @@ mod self_update;
 mod share;
 mod shortcuts;
 mod sites;
+mod system_link;
 mod tech_detect;
 mod tiles;
 mod totp;
@@ -272,6 +273,10 @@ pub fn run() {
             commands::set_user_filters,
             commands::set_ad_block_disabled_site,
             commands::set_preload_favorites,
+            commands::system_link_prompt,
+            commands::system_link_open,
+            commands::set_system_links,
+            commands::set_system_link_disabled_site,
             commands::get_sites,
             commands::get_focus_modes,
             commands::save_focus_mode,

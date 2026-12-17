@@ -381,6 +381,10 @@ pub struct AppState {
     /// Opens the most used favorites quietly once the first page has loaded, so switching to one is
     /// instant. On by default.
     pub preload_favorites: bool,
+    /// Hands `mailto:`, `tel:` and `sms:` links to the system app once the user confirms. On by default.
+    pub system_links: bool,
+    /// The sites whose `mailto:`, `tel:` and `sms:` links are not handed to the system app.
+    pub system_link_disabled_sites: Vec<String>,
     /// Pixels kept clear under every page, unless the site has its own.
     pub bottom_margin: u32,
     /// The sites whose media keeps playing in the background.
@@ -517,6 +521,10 @@ struct LibraryData {
     http_approvals: BTreeMap<String, u64>,
     #[serde(default = "enabled")]
     preload_favorites: bool,
+    #[serde(default = "enabled")]
+    system_links: bool,
+    #[serde(default)]
+    system_link_disabled_sites: BTreeSet<String>,
     /// Toggles the user changed, by recipe id and then option id. Anything absent keeps the
     /// recipe's default, so shipping a recipe with a new option needs no migration.
     #[serde(default)]
@@ -850,6 +858,8 @@ impl Library {
             user_filters: !data.user_filters.is_empty(),
             block_popups: data.block_popups,
             preload_favorites: data.preload_favorites,
+            system_links: data.system_links,
+            system_link_disabled_sites: data.system_link_disabled_sites.iter().cloned().collect(),
             ask_before_http: data.ask_before_http,
             bottom_margin: data.bottom_margin,
             background_media_sites: data.background_media_sites.iter().cloned().collect(),
@@ -1371,6 +1381,33 @@ impl Library {
         let mut data = self.lock()?;
         data.preload_favorites = enabled;
         self.save(&data)
+    }
+
+    pub fn set_system_links(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.system_links = enabled;
+        self.save(&data)
+    }
+
+    /// Switches handing a site's `mailto:`, `tel:` and `sms:` links to the system app on or off for
+    /// that site. Returns the sites that stay off afterwards.
+    pub fn set_system_link_disabled_site(&self, site: &str, disabled: bool) -> Result<Vec<String>> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        if disabled {
+            data.system_link_disabled_sites.insert(site);
+        } else {
+            data.system_link_disabled_sites.remove(&site);
+        }
+        self.save(&data)?;
+        Ok(data.system_link_disabled_sites.iter().cloned().collect())
+    }
+
+    /// Whether a `mailto:`, `tel:` or `sms:` link from `site` may be handed to the system app.
+    pub fn system_links_allowed(&self, site: &str) -> Result<bool> {
+        let site = checked_site(site)?;
+        let data = self.lock()?;
+        Ok(data.system_links && !data.system_link_disabled_sites.contains(&site))
     }
 
     pub fn site_options(&self, mode: Mode) -> Result<OptionChoices> {
@@ -2381,6 +2418,8 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "theme",
     "cookieNotices",
     "preloadFavorites",
+    "systemLinks",
+    "systemLinkDisabledSites",
     "bottomMargin",
     "backgroundMediaSites",
     "pictureInPictureSites",
@@ -2584,6 +2623,8 @@ fn default_data() -> LibraryData {
         user_filters: String::new(),
         block_popups: true,
         preload_favorites: true,
+        system_links: true,
+        system_link_disabled_sites: BTreeSet::new(),
         site_options: OptionChoices::new(),
         incognito_site_options: OptionChoices::new(),
         bottom_margin: 0,
@@ -2745,6 +2786,34 @@ mod tests {
         assert!(!data_host_needs_warning(Some("router")));
         assert!(!data_host_needs_warning(Some("192.168.1.1")));
         assert!(data_host_needs_warning(Some("router.example.test")));
+    }
+
+    #[test]
+    fn system_links_follow_the_global_switch_and_per_site_choice() {
+        let (dir, library) = library();
+        assert!(library.system_links_allowed("example.com").unwrap());
+        assert_eq!(
+            library
+                .set_system_link_disabled_site("example.com", true)
+                .unwrap(),
+            vec!["example.com".to_owned()]
+        );
+        assert!(!library.system_links_allowed("example.com").unwrap());
+        assert!(library.system_links_allowed("example.org").unwrap());
+        library.set_system_links(false).unwrap();
+        assert!(!library.system_links_allowed("example.org").unwrap());
+        drop(library);
+
+        let reloaded = reload(&dir);
+        assert!(!reloaded.system_links_allowed("example.org").unwrap());
+        assert_eq!(
+            reloaded
+                .set_system_link_disabled_site("example.com", false)
+                .unwrap(),
+            Vec::<String>::new()
+        );
+        reloaded.set_system_links(true).unwrap();
+        assert!(reloaded.system_links_allowed("example.com").unwrap());
     }
 
     fn library() -> (tempfile::TempDir, Library) {
