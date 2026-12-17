@@ -65,23 +65,46 @@ static SENSITIVE_NAME: LazyLock<Regex> = LazyLock::new(|| {
 static HREF: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:/\S*|//[a-z0-9.\-]{1,80}|[a-z][a-z0-9+.\-]{0,20}:(?://)?)$"));
 
+/// What a scrubbing pass found; the caller decides what replaces it.
+#[derive(Clone, Copy)]
+enum Kind {
+    Query,
+    Email,
+    Token,
+    Number,
+    Phone,
+}
+
 /// Replaces anything in free text that looks like personal data or a credential with a
 /// placeholder: URL query strings, e-mail addresses, known token shapes, long opaque words, phone
 /// numbers and long digit runs.
 pub fn scrub_text(text: &str) -> String {
-    let text = QUERY.replace_all(text, "$1");
-    let text = EMAIL.replace_all(&text, "[email]");
-    let text = KNOWN_TOKEN.replace_all(&text, "[token]");
+    scrub_with(text, |kind, _| match kind {
+        Kind::Query => String::new(),
+        Kind::Email => "[email]".to_owned(),
+        Kind::Token => "[token]".to_owned(),
+        Kind::Number => "[number]".to_owned(),
+        Kind::Phone => "[phone]".to_owned(),
+    })
+}
+
+fn scrub_with(text: &str, mut mark: impl FnMut(Kind, &str) -> String) -> String {
+    let text = QUERY.replace_all(text, |caps: &Captures| {
+        let query = &caps[0][caps[1].len()..];
+        format!("{}{}", &caps[1], mark(Kind::Query, query))
+    });
+    let text = EMAIL.replace_all(&text, |caps: &Captures| mark(Kind::Email, &caps[0]));
+    let text = KNOWN_TOKEN.replace_all(&text, |caps: &Captures| mark(Kind::Token, &caps[0]));
     let text = HEX_LONG.replace_all(&text, |caps: &Captures| {
         if caps[0].chars().all(|c| c.is_ascii_digit()) {
             caps[0].to_owned()
         } else {
-            "[token]".to_owned()
+            mark(Kind::Token, &caps[0])
         }
     });
     let text = LONG_WORD.replace_all(&text, |caps: &Captures| {
         if looks_like_token(&caps[0]) {
-            "[token]".to_owned()
+            mark(Kind::Token, &caps[0])
         } else {
             caps[0].to_owned()
         }
@@ -89,14 +112,37 @@ pub fn scrub_text(text: &str) -> String {
     let text = PHONE.replace_all(&text, |caps: &Captures| {
         let digits = caps[0].chars().filter(char::is_ascii_digit).count();
         if digits == caps[0].len() && digits >= 6 {
-            "[number]".to_owned()
+            mark(Kind::Number, &caps[0])
         } else if digits >= 7 {
-            "[phone]".to_owned()
+            mark(Kind::Phone, &caps[0])
         } else {
             caps[0].to_owned()
         }
     });
-    DIGITS.replace_all(&text, "[number]").into_owned()
+    DIGITS
+        .replace_all(&text, |caps: &Captures| mark(Kind::Number, &caps[0]))
+        .into_owned()
+}
+
+/// Text that has been scrubbed reversibly: each redacted span is replaced by `⟦n⟧`, and the
+/// originals are kept so the reply can be restored exactly.
+pub struct Scrubbed {
+    pub text: String,
+    pub originals: Vec<String>,
+}
+
+/// Like `scrub_text`, but every redaction is numbered and its original kept. Text that already
+/// contains the marker brackets is refused, since the numbering would be ambiguous.
+pub fn scrub_reversible(text: &str) -> Option<Scrubbed> {
+    if text.contains(['⟦', '⟧']) {
+        return None;
+    }
+    let mut originals = Vec::new();
+    let text = scrub_with(text, |_, original| {
+        originals.push(original.to_owned());
+        format!("⟦{}⟧", originals.len())
+    });
+    Some(Scrubbed { text, originals })
 }
 
 fn looks_like_token(word: &str) -> bool {

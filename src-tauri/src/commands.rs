@@ -40,6 +40,7 @@ use crate::ai::{
     inspect,
     prompt::{self, EarlierTurn, Prompt},
     provider::{self, ModelReply, ToolDefinition, Turn},
+    rewrite::{self, Action, PreparedRewrite, RewriteResult, Rewrites, WriteOutcome},
     translation::{self, PreparedTranslation, Translations},
     validate_key,
 };
@@ -1587,6 +1588,65 @@ pub async fn reader_translate_send(
 #[tauri::command]
 pub fn reader_translate_cancel(translations: State<'_, Translations>, id: Uuid) {
     translations.discard(id);
+}
+
+#[tauri::command]
+pub async fn rewrite_prepare(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    rewrites: State<'_, Rewrites>,
+    entitlement: State<'_, Entitlement>,
+    action: Action,
+    target_language: Option<String>,
+) -> Result<PreparedRewrite> {
+    entitlement.require_pro()?;
+    let (provider, _key) = active_provider(&library, &secrets)?;
+    let raw = LivePage(&app).evaluate(rewrite::read_script()?)?;
+    let target = rewrite::parse_target(&raw)?
+        .ok_or_else(|| Error::Connection("Select text or focus an editable field first.".into()))?;
+    rewrites.prepare(provider, target, action, target_language.as_deref())
+}
+
+#[tauri::command]
+pub async fn rewrite_send(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    rewrites: State<'_, Rewrites>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<RewriteResult> {
+    entitlement.require_pro()?;
+    let (reviewed, prompt) = rewrites.pending(id)?;
+    let config = library.provider(reviewed.id)?;
+    if config != reviewed {
+        return Err(Error::Connection(
+            "The provider changed since this rewrite was prepared. Review it again.".into(),
+        ));
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let reply = rewrite::send(&LiveModel { config, key }, &prompt).await?;
+    rewrites.complete(id, &reply)
+}
+
+#[tauri::command]
+pub async fn rewrite_apply(
+    app: AppHandle,
+    rewrites: State<'_, Rewrites>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<WriteOutcome> {
+    entitlement.require_pro()?;
+    let plan = rewrites.write_plan(id)?;
+    let raw = LivePage(&app).evaluate(rewrite::write_script(&plan)?)?;
+    let outcome = rewrite::parse_write(&raw)?;
+    rewrites.finish(id, outcome);
+    Ok(outcome)
+}
+
+#[tauri::command]
+pub fn rewrite_cancel(rewrites: State<'_, Rewrites>, id: Uuid) {
+    rewrites.discard(id);
 }
 
 /// Asks a site for its desktop page, or stops. `site` is a registrable domain. Pages already open

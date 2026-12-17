@@ -13,6 +13,7 @@ pub mod patch;
 pub mod prompt;
 pub mod provider;
 pub mod redact;
+pub mod rewrite;
 pub mod rule_repair;
 pub mod snapshot;
 pub mod tabs;
