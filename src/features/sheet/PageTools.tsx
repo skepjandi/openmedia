@@ -34,6 +34,7 @@ import { usePicker } from "../picker/pickerStore";
 import { SitePermissions } from "./SitePermissions";
 import { sanitizeArticleHtml } from "./readerArticle";
 import { PageSecurityStatus } from "./PageSecurityStatus";
+import { SnippetPicker } from "../snippets/SnippetPicker";
 import { effectiveDark } from "../../shared/darkMode";
 import { effectiveVideo } from "../../shared/videoControls";
 import { Segmented } from "../settings/Segmented";
@@ -352,6 +353,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const [savedPages, setSavedPages] = useState<OfflinePage[]>([]);
   const [readingSaved, setReadingSaved] = useState(false);
   const [showSavedPages, setShowSavedPages] = useState(false);
+  const [showSnippets, setShowSnippets] = useState(false);
   const [articleResult, setArticleResult] = useState<{
     url: string;
     article: ReaderArticle;
@@ -453,6 +455,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     }
   };
 
+  if (showSnippets && url) {
+    return <SnippetPicker url={url} onBack={() => setShowSnippets(false)} onInserted={onDone} />;
+  }
   if (showSavedPages && !incognitoActive) {
     return (
       <section className="fixed inset-0 z-[100] flex flex-col bg-ink px-4 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] text-paper">
@@ -641,6 +646,14 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               ▤
             </span>
             <span className="max-w-full truncate">{t("pageTools.savedPages")}</span>
+          </button>
+        )}
+        {web && url && (
+          <button type="button" className={tool} onClick={() => setShowSnippets(true)}>
+            <span aria-hidden="true" className="font-semibold">
+              ✎
+            </span>
+            <span className="max-w-full truncate">{t("pageTools.snippets")}</span>
           </button>
         )}
         <button type="button" disabled={!web} className={tool} onClick={share}>

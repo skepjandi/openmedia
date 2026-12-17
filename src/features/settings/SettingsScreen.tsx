@@ -49,6 +49,7 @@ import { SettingsIndex, SettingsNav, categoryLabel, type SettingsCategory } from
 import { Group, GroupLabel, Section, field, primaryButton, quietButton } from "./ui";
 import { BackupSection } from "./BackupSection";
 import { AutoClearRow } from "./AutoClearSection";
+import { SnippetsSection } from "../snippets/SnippetsSection";
 import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 export function SettingsScreen() {
@@ -170,6 +171,7 @@ function CategoryPanel({
           <FanButtonSwitches />
           <KeybindingsLink />
           <AccessibilitySection />
+          <SnippetsSection />
         </>
       );
     case "sites":

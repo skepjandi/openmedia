@@ -136,6 +136,26 @@ export const ru: Messages = {
   "pageTools.fillReason": "Ввести сохранённый логин",
   "pageTools.fillChoose": "Выберите логин",
   "pageTools.fillNothing": "На этой странице нет полей для входа",
+  "pageTools.snippets": "Сниппеты",
+  "snippets.title": "Сниппеты",
+  "snippets.note":
+    "Текст для повторного использования на веб-страницах. При вставке заполняются {date}, {time} и {cursor}.",
+  "snippets.empty": "Сниппетов пока нет.",
+  "snippets.new": "Новый сниппет",
+  "snippets.name": "Название",
+  "snippets.text": "Текст",
+  "snippets.trigger": "Вводимый триггер (необязательно)",
+  "snippets.triggerNote":
+    "Введите его в начале слова на странице, чтобы вставить сниппет. Без пробелов; начинается с символа, например ;sig.",
+  "snippets.triggersOn": "Вводимые триггеры на страницах",
+  "snippets.triggersOnNote":
+    "По умолчанию выключено. Ввод триггера сниппета в текстовом поле вставляет сниппет. После изменения перезагрузите открытые страницы.",
+  "snippets.siteTriggers": "Вводимые триггеры на этом сайте",
+  "snippets.siteTriggersNote": "Переопределяет общую настройку только для этого сайта.",
+  "snippets.useGlobal": "Использовать общую настройку",
+  "snippets.insertHint":
+    "Вставляется в текстовое поле, которого вы касались последним на этой странице.",
+  "snippets.noField": "Сначала коснитесь текстового поля на странице и повторите попытку.",
   "pageTools.reader": "Режим чтения",
   "pageTools.printPdf": "Печать / Сохранить в PDF",
   "pageTools.showOriginal": "Показать оригинал",

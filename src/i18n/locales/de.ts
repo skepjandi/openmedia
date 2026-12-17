@@ -127,6 +127,26 @@ export const de: Messages = {
   "pageTools.fillReason": "Gespeicherte Anmeldung ausfüllen",
   "pageTools.fillChoose": "Anmeldung auswählen",
   "pageTools.fillNothing": "Auf dieser Seite wurden keine Anmeldefelder gefunden",
+  "pageTools.snippets": "Textbausteine",
+  "snippets.title": "Textbausteine",
+  "snippets.note":
+    "Wiederverwendbarer Text für Webseiten. {date}, {time} und {cursor} werden beim Einfügen ausgefüllt.",
+  "snippets.empty": "Noch keine Textbausteine.",
+  "snippets.new": "Neuer Textbaustein",
+  "snippets.name": "Name",
+  "snippets.text": "Text",
+  "snippets.trigger": "Eingabe-Auslöser (optional)",
+  "snippets.triggerNote":
+    "Tippe ihn am Wortanfang auf einer Seite, um den Baustein einzufügen. Ohne Leerzeichen, beginnend mit einem Symbol, z. B. ;sig.",
+  "snippets.triggersOn": "Auslöser beim Tippen auf Seiten",
+  "snippets.triggersOnNote":
+    "Standardmäßig aus. Wenn du den Auslöser eines Bausteins in einem Textfeld tippst, wird der Baustein eingefügt. Offene Seiten nach einer Änderung neu laden.",
+  "snippets.siteTriggers": "Auslöser beim Tippen auf dieser Website",
+  "snippets.siteTriggersNote": "Überschreibt die globale Einstellung nur für diese Website.",
+  "snippets.useGlobal": "Globale Einstellung verwenden",
+  "snippets.insertHint":
+    "Fügt in das Textfeld ein, auf das du zuletzt auf dieser Seite getippt hast.",
+  "snippets.noField": "Tippe zuerst auf ein Textfeld der Seite und versuche es dann erneut.",
   "pageTools.reader": "Lesemodus",
   "pageTools.printPdf": "Drucken / Als PDF speichern",
   "pageTools.showOriginal": "Original anzeigen",

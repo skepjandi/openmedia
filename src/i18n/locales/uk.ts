@@ -136,6 +136,26 @@ export const uk: Messages = {
   "pageTools.fillReason": "Заповнити збережений вхід",
   "pageTools.fillChoose": "Виберіть вхід",
   "pageTools.fillNothing": "На цій сторінці немає полів для входу",
+  "pageTools.snippets": "Сніпети",
+  "snippets.title": "Сніпети",
+  "snippets.note":
+    "Текст для повторного використання на вебсторінках. Під час вставки заповнюються {date}, {time} і {cursor}.",
+  "snippets.empty": "Сніпетів ще немає.",
+  "snippets.new": "Новий сніпет",
+  "snippets.name": "Назва",
+  "snippets.text": "Текст",
+  "snippets.trigger": "Тригер для введення (необов'язково)",
+  "snippets.triggerNote":
+    "Введіть його на початку слова на сторінці, щоб вставити сніпет. Без пробілів; починається із символу, наприклад ;sig.",
+  "snippets.triggersOn": "Тригери для введення на сторінках",
+  "snippets.triggersOnNote":
+    "Вимкнено за замовчуванням. Введення тригера сніпета в полі тексту вставляє сніпет. Після зміни перезавантажте відкриті сторінки.",
+  "snippets.siteTriggers": "Тригери для введення на цьому сайті",
+  "snippets.siteTriggersNote": "Замінює загальне налаштування лише для цього сайту.",
+  "snippets.useGlobal": "Використовувати загальне налаштування",
+  "snippets.insertHint":
+    "Вставляється в поле тексту, на яке ви натиснули останнім на цій сторінці.",
+  "snippets.noField": "Спершу торкніться поля тексту на сторінці й спробуйте ще раз.",
   "pageTools.reader": "Режим читання",
   "pageTools.printPdf": "Друк / Зберегти в PDF",
   "pageTools.showOriginal": "Показати оригінал",

@@ -1985,7 +1985,9 @@ impl Library {
                 .iter()
                 .any(|other| other.id != snippet.id && other.trigger == snippet.trigger);
         if clash {
-            return Err(Error::InvalidSnippet("another snippet already uses this trigger"));
+            return Err(Error::InvalidSnippet(
+                "another snippet already uses this trigger",
+            ));
         }
         if snippet.id.is_empty() {
             if data.snippets.len() >= MAX_SNIPPETS {
@@ -2428,7 +2430,9 @@ fn checked_snippet(snippet: Snippet) -> Result<Snippet> {
     let text = snippet.text.replace("\r\n", "\n");
     if text.trim().is_empty()
         || text.chars().count() > MAX_SNIPPET_TEXT_CHARS
-        || text.chars().any(|c| c.is_control() && c != '\n' && c != '\t')
+        || text
+            .chars()
+            .any(|c| c.is_control() && c != '\n' && c != '\t')
     {
         return Err(Error::InvalidSnippet("the text must be 1-4000 characters"));
     }
@@ -3211,10 +3215,7 @@ mod tests {
         let reloaded = reload(&dir);
         assert_eq!(reloaded.snippets().unwrap(), vec![saved.clone()]);
         assert!(reloaded.snippet_triggers().unwrap());
-        assert_eq!(
-            reloaded.snippet_trigger_sites().unwrap()["example.com"],
-            false
-        );
+        assert!(!reloaded.snippet_trigger_sites().unwrap()["example.com"]);
         reloaded
             .set_snippet_trigger_site("example.com", None)
             .unwrap();

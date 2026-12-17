@@ -139,6 +139,26 @@ export const it: Messages = {
   "pageTools.fillReason": "Compila un accesso salvato",
   "pageTools.fillChoose": "Scegli un accesso",
   "pageTools.fillNothing": "Nessun campo di accesso trovato in questa pagina",
+  "pageTools.snippets": "Frammenti",
+  "snippets.title": "Frammenti",
+  "snippets.note":
+    "Testo riutilizzabile per le pagine web. {date}, {time} e {cursor} vengono compilati all'inserimento.",
+  "snippets.empty": "Nessun frammento ancora.",
+  "snippets.new": "Nuovo frammento",
+  "snippets.name": "Nome",
+  "snippets.text": "Testo",
+  "snippets.trigger": "Trigger digitato (facoltativo)",
+  "snippets.triggerNote":
+    "Digitalo all'inizio di una parola in una pagina per inserire il frammento. Senza spazi; inizia con un simbolo, come ;sig.",
+  "snippets.triggersOn": "Trigger digitati nelle pagine",
+  "snippets.triggersOnNote":
+    "Disattivato per impostazione predefinita. Digitare il trigger di un frammento in un campo di testo lo inserisce. Ricarica le pagine aperte dopo aver modificato questa opzione.",
+  "snippets.siteTriggers": "Trigger digitati su questo sito",
+  "snippets.siteTriggersNote": "Sostituisce l'impostazione generale solo per questo sito.",
+  "snippets.useGlobal": "Usa impostazione generale",
+  "snippets.insertHint":
+    "Inserisce nel campo di testo che hai toccato per ultimo in questa pagina.",
+  "snippets.noField": "Tocca prima un campo di testo della pagina, poi riprova.",
   "pageTools.reader": "Lettura",
   "pageTools.printPdf": "Stampa / Salva come PDF",
   "pageTools.showOriginal": "Mostra originale",
