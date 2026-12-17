@@ -1,6 +1,6 @@
 # Import and the password vault
 
-> **Status: Implemented; not run on a device.** Code: `src-tauri/src/import/` (`parse.rs`, `mod.rs`, `browsers/`; `browsers::read_folder` for a chosen folder), `vault.rs`, `totp.rs` (one-time codes), `password_gen.rs` (the generator), `fill.rs` + `fill.js`, `import_commands.rs`; shell: `features/import/ImportScreen.tsx`, `features/passwords/PasswordsScreen.tsx`, the Fill button in `features/sheet/PageTools.tsx`.
+> **Status: Implemented; not run on a device.** Code: `src-tauri/src/import/` (`parse.rs`, `mod.rs`, `browsers/`; `browsers::read_folder` for a chosen folder), `vault.rs`, `totp.rs` (one-time codes), `password_gen.rs` (the generator), `fill.rs` + `fill.js`, `import_commands.rs`, `identity.rs` (saved details), `identity_commands.rs`, `identity_fill.rs` + `identity_fill.js`; shell: `features/import/ImportScreen.tsx`, `features/passwords/PasswordsScreen.tsx`, `features/sheet/IdentityPanel.tsx`, the Fill button and the My details button in `features/sheet/PageTools.tsx`.
 
 A person leaving another browser brings what it holds in one of three ways. Settings > *Import from another browser*:
 
@@ -71,6 +71,16 @@ Tapping *Fill login* in the page tools unlocks, then `vault_fill` puts the login
 Late fields: `vault_fill` tries up to 4 times, 500 ms apart, until the password field is filled or the page has left the checked origin, so a page that builds its login fields late, or shows the password field only after the username step, still gets its login. Frames: `fill.js` also fills frames of the **same origin** as the page (read through `contentDocument`, checked with the frame window's `origin`); frames of other origins are out of reach and left alone.
 
 Limits: the page can read what was filled, as with any autofill; a Mac, Windows or Linux build needs a working device owner check and, on Linux, a running Secret Service.
+
+## My details and sample data
+
+*My details* in the page tools unlocks the same way as Fill login, then lists the saved sets of details (`identity_list`) or offers sample data. A set holds what a sign-up form asks for: first and last name, email, phone, company, and an address with its region, postal code and country. It holds no card numbers. Sets are sealed like the vault: the same key, their own file (`identities.vault`) and their own magic bytes (`OMI1`), so a vault file can never be read as details or the other way round. Saving, editing and deleting go through `identity_save` and `identity_delete` in Rust.
+
+Filling uses `identity_detect`, which lists the fields of the form that holds the field in focus, in page order, and then `identity_fill`, which fills the fields the person left ticked. Both require an `https` page, and the same origin the page was opened on, as Fill login does. Each field gets a kind from its name, its `autocomplete` attribute and its label. A field is filled only when it is visible, enabled, not read-only and empty. Password, card number, CVV, one-time code, IBAN and captcha fields are never filled, nor are hidden, disabled, read-only or collapsed fields. Rust sends the page only the values picked, never the whole set. The script writes through the native value setter and then dispatches `input`, `change` and `blur`, so a React-controlled form sees the change as typed input would; a plain form takes the same path.
+
+Sample data (`identity_sample`) builds a random persona in Rust from fixed name, street and city lists. The panel shows it marked as sample data, and it is not written to the store.
+
+Limits: a confirm field ("confirm email") takes the same kind as its partner, so one value fills both. Assistant classification of fields and persona generation from a description are not part of this change.
 
 ## Not done
 
