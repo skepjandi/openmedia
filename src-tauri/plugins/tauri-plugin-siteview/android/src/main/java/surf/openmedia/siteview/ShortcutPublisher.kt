@@ -35,7 +35,9 @@ internal object ShortcutPublisher {
         if (shortcuts.isEmpty()) {
             ShortcutManagerCompat.removeAllDynamicShortcuts(context)
         } else {
-            ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
+            check(ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)) {
+                "the launcher did not accept the shortcuts"
+            }
         }
     }
 }
