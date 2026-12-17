@@ -12,6 +12,9 @@ use std::{
 use serde::{Deserialize, Serialize};
 use tauri_plugin_siteview::validate::parse_web_url;
 use url::Url;
+
+#[cfg(desktop)]
+use crate::clear_data::Countdown;
 use uuid::Uuid;
 
 use crate::accessibility::Accessibility;
@@ -781,6 +784,13 @@ struct LibraryData {
     /// Minutes without shell input before the active profile's cache is cleared; 0 is off.
     #[serde(default)]
     auto_clear_idle_minutes: u32,
+    /// Unix seconds of the last shell input or site activity: the start of the auto-clear countdown.
+    /// Kept across restarts, so a restart does not restart the countdown.
+    #[serde(default)]
+    auto_clear_last_input: u64,
+    /// Whether the cache was already cleared for the quiet spell that began at `auto_clear_last_input`.
+    #[serde(default)]
+    auto_clear_cleared: bool,
     /// Addresses the user typed, newest first.
     #[serde(default)]
     history: Vec<String>,
@@ -902,7 +912,13 @@ pub struct Library {
     /// Sites a usage warning has turned grey today. Held in memory only: the shell sends it
     /// again whenever it reads the day's usage, so a restart or a new day starts from none.
     usage_grayscale: Mutex<BTreeSet<String>>,
+    /// Unix seconds of the last write of the auto-clear countdown. Held in memory only, so input
+    /// reports reach the disk at most once every `AUTO_CLEAR_SAVE_EVERY_SECS`.
+    auto_clear_saved_at: AtomicU64,
 }
+
+/// Input reports reach the disk at most this often.
+const AUTO_CLEAR_SAVE_EVERY_SECS: u64 = 60;
 
 impl Library {
     pub fn load(path: PathBuf) -> Result<Self> {
@@ -947,6 +963,7 @@ impl Library {
             path: Mutex::new(path),
             data: Mutex::new(data),
             usage_grayscale: Mutex::new(BTreeSet::new()),
+            auto_clear_saved_at: AtomicU64::new(0),
         };
         if save {
             let data = library.lock()?;
@@ -1455,17 +1472,60 @@ impl Library {
         Ok(self.lock()?.forget_on_exit)
     }
 
-    pub fn set_auto_clear_idle_minutes(&self, minutes: u32) -> Result<()> {
+    /// Sets the idle time and starts its countdown at `now` (unix seconds).
+    pub fn set_auto_clear_idle_minutes(&self, minutes: u32, now: u64) -> Result<()> {
         if minutes != 0 && !AUTO_CLEAR_IDLE_MINUTES.contains(&minutes) {
             return Err(Error::InvalidAutoClear);
         }
         let mut data = self.lock()?;
         data.auto_clear_idle_minutes = minutes;
+        data.auto_clear_last_input = now;
+        data.auto_clear_cleared = false;
+        self.auto_clear_saved_at.store(now, Ordering::Relaxed);
         self.save(&data)
     }
 
     pub fn auto_clear_idle_minutes(&self) -> Result<u32> {
         Ok(self.lock()?.auto_clear_idle_minutes)
+    }
+
+    #[cfg(desktop)]
+    pub fn auto_clear_countdown(&self) -> Result<Countdown> {
+        let data = self.lock()?;
+        Ok(Countdown {
+            last_input: data.auto_clear_last_input,
+            cleared: data.auto_clear_cleared,
+        })
+    }
+
+    /// Records input at `now` (unix seconds): shell or site use, media, or a download. Nothing is
+    /// written while auto-clear is off, and writes come at most once per `AUTO_CLEAR_SAVE_EVERY_SECS`,
+    /// so a restart can lose that much input.
+    pub fn note_auto_clear_input(&self, now: u64) -> Result<()> {
+        let mut data = self.lock()?;
+        if data.auto_clear_idle_minutes == 0 {
+            return Ok(());
+        }
+        data.auto_clear_last_input = now;
+        data.auto_clear_cleared = false;
+        let saved_at = self.auto_clear_saved_at.load(Ordering::Relaxed);
+        if now.saturating_sub(saved_at) < AUTO_CLEAR_SAVE_EVERY_SECS {
+            return Ok(());
+        }
+        self.auto_clear_saved_at.store(now, Ordering::Relaxed);
+        self.save(&data)
+    }
+
+    /// Marks the quiet spell that began at `last_input` as cleared. Ignored once input has arrived
+    /// since, so a clear that raced with input does not hide the next quiet spell.
+    #[cfg(desktop)]
+    pub fn mark_auto_clear_cleared(&self, last_input: u64) -> Result<()> {
+        let mut data = self.lock()?;
+        if data.auto_clear_last_input != last_input {
+            return Ok(());
+        }
+        data.auto_clear_cleared = true;
+        self.save(&data)
     }
 
     pub fn set_onboarded(&self, onboarded: bool) -> Result<()> {
@@ -3130,6 +3190,8 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "forgetOnExit",
     "forgetKeepSites",
     "autoClearIdleMinutes",
+    "autoClearLastInput",
+    "autoClearCleared",
     "customSearchEngines",
     "activeCustomSearchEngine",
     "siteOptions",
@@ -3349,6 +3411,8 @@ fn default_data() -> LibraryData {
         forget_keep_sites: Vec::new(),
         forget_on_exit: false,
         auto_clear_idle_minutes: 0,
+        auto_clear_last_input: 0,
+        auto_clear_cleared: false,
     }
 }
 
@@ -3662,9 +3726,34 @@ mod tests {
     #[test]
     fn auto_clear_idle_minutes_is_profile_persisted_and_limited() {
         let (dir, library) = library();
-        library.set_auto_clear_idle_minutes(30).unwrap();
-        assert!(library.set_auto_clear_idle_minutes(7).is_err());
+        library.set_auto_clear_idle_minutes(30, 1_000).unwrap();
+        assert!(library.set_auto_clear_idle_minutes(7, 1_000).is_err());
         assert_eq!(reload(&dir).auto_clear_idle_minutes().unwrap(), 30);
+    }
+
+    #[test]
+    fn auto_clear_countdown_survives_a_restart() {
+        let (dir, library) = library();
+        library.set_auto_clear_idle_minutes(30, 1_000).unwrap();
+        library.note_auto_clear_input(1_600).unwrap();
+        assert_eq!(
+            reload(&dir).auto_clear_countdown().unwrap(),
+            crate::clear_data::Countdown {
+                last_input: 1_600,
+                cleared: false,
+            }
+        );
+    }
+
+    #[test]
+    fn auto_clear_marks_only_the_quiet_spell_it_cleared() {
+        let (dir, library) = library();
+        library.set_auto_clear_idle_minutes(30, 1_000).unwrap();
+        library.note_auto_clear_input(2_000).unwrap();
+        library.mark_auto_clear_cleared(1_000).unwrap();
+        assert!(!library.auto_clear_countdown().unwrap().cleared);
+        library.mark_auto_clear_cleared(2_000).unwrap();
+        assert!(reload(&dir).auto_clear_countdown().unwrap().cleared);
     }
 
     #[test]

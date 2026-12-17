@@ -1966,14 +1966,14 @@ pub fn set_auto_clear_idle_minutes(library: State<'_, Library>, minutes: u32) ->
     if minutes != 0 && !auto_clear_supported() {
         return Err(Error::AutoClearUnsupported);
     }
-    library.set_auto_clear_idle_minutes(minutes)?;
+    library.set_auto_clear_idle_minutes(minutes, crate::clear_data::unix_now())?;
     library.auto_clear_idle_minutes()
 }
 
 /// Records input in the shell window. Only the shell can call this; site webviews have no IPC.
 #[tauri::command]
-pub fn mark_active(auto_clear: State<'_, AutoClear>) {
-    auto_clear.activity();
+pub fn mark_active(library: State<'_, Library>) -> Result<()> {
+    library.note_auto_clear_input(crate::clear_data::unix_now())
 }
 
 /// Records whether any site in the window is playing media, which holds off the idle clear.

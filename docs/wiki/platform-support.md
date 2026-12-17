@@ -450,6 +450,8 @@ The plugin gained Rust-only methods `setDesktopSites`, `share` and `clearBrowsin
 
 Clear data follows what each platform can erase, and the plugin refuses what it cannot. macOS and Linux clear kinds for one site or all sites, with a time range only for all sites. Windows (WebView2) clears all sites by kind and range and never one site. iOS (`clearBrowsingData`) clears kinds for one site or all, with a time range only for all sites. Android clears one site only, with no kinds or range. The Windows and Linux native clear calls are compiled in CI only and have not run on a device; the iOS call has not run on a device either. The sheet is described in [UI Design](./ui-design.md#page-tools).
 
+Auto-clear while idle runs on desktop only (macOS, Windows and Linux); iOS and Android do not offer it. It needs an active session: without one the plugin's `clear_browsing` fails and the watcher retries on its next check.
+
 ## Print and save as PDF
 
 Page Tools' **Print / Save as PDF** action calls the shell-only `print_page` command. The native

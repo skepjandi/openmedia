@@ -573,6 +573,12 @@ impl<R: Runtime> Inner<R> {
         )
     }
 
+    /// Whether a site page is showing in front of the shell, not behind a shell overlay.
+    fn site_in_front(&self) -> bool {
+        let state = self.state();
+        !state.covered && !Self::pages_in_front(&state).is_empty()
+    }
+
     fn active_webview(&self) -> Result<Webview<R>> {
         let state = self.state();
         state
@@ -2064,6 +2070,11 @@ impl<R: Runtime> Siteview<R> {
     }
     pub fn pin_collector_widget(&self, _collector_id: String, _widget_id: String) -> Result<()> {
         Err(Error::Unsupported)
+    }
+
+    /// Whether a site page is in front of the shell, so the shell is not the only thing on screen.
+    pub fn site_in_front(&self) -> bool {
+        self.inner.site_in_front()
     }
 
     /// Erases website data of the chosen kinds and time range, for one site or every site of the
