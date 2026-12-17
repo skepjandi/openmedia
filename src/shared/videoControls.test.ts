@@ -9,7 +9,8 @@ const read = (name: string) =>
 const SOURCE = read("video_controls.js")
   .replace("/*@DETECTORS@*/", () => read("video_detectors.js"))
   .replace("/*@BOOST@*/", () => read("volume_boost.js"))
-  .replace("/*@AUDIO_ONLY@*/", () => read("audio_only.js"));
+  .replace("/*@AUDIO_ONLY@*/", () => read("audio_only.js"))
+  .replace("/*@QUALITY@*/", () => read("video_quality.js"));
 
 type Listener = (event: Record<string, unknown>) => void;
 
@@ -2801,6 +2802,102 @@ describe("video controls", () => {
     });
     page.fire("loadstart", { target: video });
     expect(hls.currentLevel).toBe(1);
+  });
+
+  const qualityHls = (video: object, currentLevel: number) => ({
+    levels: [{ height: 360 }, { height: 720 }, { height: 1080 }],
+    currentLevel,
+    autoLevelEnabled: false,
+    attachMedia() {},
+    media: video,
+  });
+
+  it("sets an hls.js player to the highest level no taller than the maximum quality", () => {
+    const { video } = styledVideo();
+    const hls = qualityHls(video, 2);
+    const page = load({
+      controls: { maxQuality: 720 },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.tick();
+    expect(hls.currentLevel).toBe(1);
+  });
+
+  it("uses the shortest level when none is as short as the maximum quality", () => {
+    const { video } = styledVideo();
+    const hls = qualityHls(video, 2);
+    const page = load({
+      controls: { maxQuality: 144 },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.tick();
+    expect(hls.currentLevel).toBe(0);
+  });
+
+  it("leaves the player on its own level when the maximum quality is automatic", () => {
+    const { video } = styledVideo();
+    const hls = qualityHls(video, 2);
+    const page = load({
+      controls: { maxQuality: 0 },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.tick();
+    expect(hls.currentLevel).toBe(2);
+  });
+
+  it("keeps audio only on the lowest level even when a maximum quality is set", () => {
+    const { video } = styledVideo();
+    const hls = {
+      ...qualityHls(video, 0),
+      levels: [{ height: 720 }, { height: 360 }, { height: 1080 }],
+    };
+    const page = load({
+      controls: { audioOnly: true, maxQuality: 1080 },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.fire("loadstart", { target: video });
+    expect(hls.currentLevel).toBe(1);
+  });
+
+  it("corrects a site that moves the player once, then leaves it where it is", () => {
+    const { video } = styledVideo();
+    const hls = qualityHls(video, 2);
+    const page = load({
+      controls: { maxQuality: 720 },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.tick();
+    hls.currentLevel = 2;
+    page.tick();
+    expect(hls.currentLevel).toBe(1);
+    hls.currentLevel = 2;
+    page.tick();
+    expect(hls.currentLevel).toBe(2);
+  });
+
+  it("gives the player back its own level when the maximum quality is turned off", () => {
+    const { video } = styledVideo();
+    const hls = qualityHls(video, 2);
+    const page = load({
+      controls: { maxQuality: 720 },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.tick();
+    expect(hls.currentLevel).toBe(1);
+    page.teardown();
+    expect(hls.currentLevel).toBe(2);
   });
 
   it("leaves a page with no video untouched", () => {
