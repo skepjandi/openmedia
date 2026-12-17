@@ -8,7 +8,7 @@ export interface QrMatrix {
 export interface QrPixels {
   width: number;
   height: number;
-  data: Uint8ClampedArray;
+  data: Uint8ClampedArray<ArrayBuffer>;
 }
 
 const QUIET_ZONE = 4;
@@ -18,6 +18,15 @@ const PNG_MODULE_PIXELS = 12;
 export function encodeQr(text: string): QrMatrix {
   const { size, data } = encode(text, { ecc: "M", boostEcc: true, border: 0 });
   return { size, dark: data };
+}
+
+/** Encodes text, or returns null when it does not fit a code. */
+export function tryEncodeQr(text: string): QrMatrix | null {
+  try {
+    return encodeQr(text);
+  } catch {
+    return null;
+  }
 }
 
 /** Black modules on white, with the quiet zone, as RGBA pixels. */
@@ -60,10 +69,10 @@ export function qrPngBlob(matrix: QrMatrix): Promise<Blob> {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("A 2D canvas is not available");
   context.putImageData(new ImageData(pixels.data, pixels.width, pixels.height), 0, 0);
-  const { promise, resolve, reject } = Promise.withResolvers<Blob>();
-  canvas.toBlob(
-    (blob) => (blob ? resolve(blob) : reject(new Error("The QR code could not be drawn"))),
-    "image/png",
-  );
-  return promise;
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("The QR code could not be drawn"))),
+      "image/png",
+    );
+  });
 }

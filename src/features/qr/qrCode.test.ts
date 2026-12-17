@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { encodeQr, qrPixels, qrSvg } from "./qrCode";
+import { encodeQr, qrPixels, qrSvg, tryEncodeQr } from "./qrCode";
 import { decodeQrPixels } from "./qrReader";
 
 const MODULE_PIXELS = 4;
@@ -37,5 +37,11 @@ describe("QR SVG", () => {
     const side = matrix.size + 8;
     expect(svg).toContain(`viewBox="0 0 ${side} ${side}"`);
     expect(svg.match(/h1v1h-1z/g)).toHaveLength(dark);
+  });
+});
+
+describe("tryEncodeQr", () => {
+  it("returns null for text too long for any code", () => {
+    expect(tryEncodeQr("x".repeat(5000))).toBeNull();
   });
 });
