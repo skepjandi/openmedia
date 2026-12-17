@@ -467,8 +467,16 @@ class ShareArgs: Decodable {
   let title: String?
 }
 
-class ClearSiteDataArgs: Decodable {
-  let site: String
+enum DataKind: String, Decodable {
+  case cache
+  case cookies
+  case storage
+}
+
+class ClearBrowsingDataArgs: Decodable {
+  let site: String?
+  let kinds: [DataKind]
+  let since: Double?
 }
 
 class RemoveProfileArgs: Decodable {
@@ -1747,10 +1755,11 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     return true
   }
 
-  /// Erases one site's cookies, storage and caches from the active page's profile, then reloads
-  /// the page. Rust-only: no webview can call it. Other sites in the profile are untouched.
-  @objc public func clearSiteData(_ invoke: Invoke) throws {
-    let args = try invoke.parseArgs(ClearSiteDataArgs.self)
+  /// Erases the chosen kinds of website data from the active page's profile, for one site or
+  /// for every site in it, then reloads the page. Rust-only: no webview can call it. Other
+  /// profiles are untouched. Cache-only clears keep cookies and storage, so sign-ins survive.
+  @objc public func clearBrowsingData(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(ClearBrowsingDataArgs.self)
     DispatchQueue.main.async {
       guard let id = self.activeId, let session = self.sessions[id] else {
         invoke.reject("no site view is open")
@@ -1758,20 +1767,47 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
       self.dropStandby()
       let store = session.view.configuration.websiteDataStore
-      let types = WKWebsiteDataStore.allWebsiteDataTypes()
-      store.fetchDataRecords(ofTypes: types) { records in
-        let matching = records.filter {
-          let name = $0.displayName.drop(while: { $0 == "." }).lowercased()
-          return DomainScope.contains(scope: args.site, host: name)
-        }
-        store.removeData(ofTypes: types, for: matching) {
-          DispatchQueue.main.async {
-            if !session.blocked { session.view.reload() }
-            invoke.resolve()
-          }
+      let types = Self.websiteDataTypes(for: args.kinds)
+      let finish = {
+        DispatchQueue.main.async {
+          if !session.blocked { session.view.reload() }
+          invoke.resolve()
         }
       }
+      if let site = args.site {
+        store.fetchDataRecords(ofTypes: types) { records in
+          let matching = records.filter {
+            let name = $0.displayName.drop(while: { $0 == "." }).lowercased()
+            return DomainScope.contains(scope: site, host: name)
+          }
+          store.removeData(ofTypes: types, for: matching, completionHandler: finish)
+        }
+      } else {
+        let since = args.since.map { Date(timeIntervalSince1970: $0) } ?? Date.distantPast
+        store.removeData(ofTypes: types, modifiedSince: since, completionHandler: finish)
+      }
     }
+  }
+
+  private static func websiteDataTypes(for kinds: [DataKind]) -> Set<String> {
+    var types = Set<String>()
+    for kind in kinds {
+      switch kind {
+      case .cache:
+        types.formUnion([WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache])
+      case .cookies:
+        types.insert(WKWebsiteDataTypeCookies)
+      case .storage:
+        types.formUnion([
+          WKWebsiteDataTypeLocalStorage,
+          WKWebsiteDataTypeSessionStorage,
+          WKWebsiteDataTypeIndexedDBDatabases,
+          WKWebsiteDataTypeWebSQLDatabases,
+          WKWebsiteDataTypeServiceWorkerRegistrations,
+        ])
+      }
+    }
+    return types
   }
 
   /// Erases site data in a profile while preserving its keep-list. Rust closes that profile's
