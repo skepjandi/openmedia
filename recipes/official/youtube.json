@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.youtube",
   "name": "YouTube",
   "version": "2.7.0",
@@ -8,7 +8,11 @@
   "match": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://youtube.com/*"],
   "performance": {
     "entry": [
-      { "from": "https://www.youtube.com/", "to": "https://m.youtube.com/", "platform": "mobile" }
+      {
+        "from": "https://www.youtube.com/",
+        "to": "https://m.youtube.com/",
+        "platform": "mobile"
+      }
     ]
   },
   "options": [
@@ -160,6 +164,10 @@
           "label": "Blur"
         },
         {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
           "id": "hide",
           "label": "Hide"
         }
@@ -179,6 +187,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         }
       ],
       "default": "show"
@@ -242,6 +254,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         }
       ],
       "default": "show"
@@ -263,6 +279,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         }
       ],
       "default": "show"
@@ -284,6 +304,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         }
       ],
       "default": "show"
@@ -764,6 +788,20 @@
       }
     },
     {
+      "id": "thumbnails-blur-mobile-reveal",
+      "label": "Thumbnails on a phone",
+      "type": "css",
+      "option": "thumbnails",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytm-thumbnail-cover img, ytm-compact-thumbnail img, yt-thumbnail-view-model img"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "thumbnails-blur-desktop",
       "label": "Thumbnails on desktop",
       "type": "css",
@@ -775,6 +813,20 @@
       "declarations": {
         "filter": "blur(12px)"
       }
+    },
+    {
+      "id": "thumbnails-blur-desktop-reveal",
+      "label": "Thumbnails on desktop",
+      "type": "css",
+      "option": "thumbnails",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytd-thumbnail:not(.player-container-background-image) img, yt-thumbnail-view-model img"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "thumbnails-hide-mobile",
@@ -810,6 +862,20 @@
       }
     },
     {
+      "id": "titles-blur-mobile-reveal",
+      "label": "Titles on a phone",
+      "type": "css",
+      "option": "video-titles",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytm-media-item h3, ytm-compact-video-renderer h4"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "titles-blur-desktop",
       "label": "Titles on desktop",
       "type": "css",
@@ -821,6 +887,20 @@
       "declarations": {
         "filter": "blur(6px)"
       }
+    },
+    {
+      "id": "titles-blur-desktop-reveal",
+      "label": "Titles on desktop",
+      "type": "css",
+      "option": "video-titles",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "yt-lockup-view-model h3, ytd-video-renderer h3, ytd-compact-video-renderer h3"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "avatars-mobile",
@@ -970,6 +1050,20 @@
       }
     },
     {
+      "id": "comments-blur-mobile-reveal",
+      "label": "Comments on a phone",
+      "type": "css",
+      "option": "comments-look",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytm-item-section-renderer:has(> lazy-list > yt-video-metadata-carousel-view-model[aria-label=\"Comments\"])"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "comments-blur-desktop",
       "label": "Comments on desktop",
       "type": "css",
@@ -981,6 +1075,20 @@
       "declarations": {
         "filter": "blur(8px)"
       }
+    },
+    {
+      "id": "comments-blur-desktop-reveal",
+      "label": "Comments on desktop",
+      "type": "css",
+      "option": "comments-look",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytd-comments#comments"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "related-dim-mobile",
@@ -1022,6 +1130,20 @@
       }
     },
     {
+      "id": "related-blur-mobile-reveal",
+      "label": "Suggested videos on a phone",
+      "type": "css",
+      "option": "related-look",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": ".related-items-container"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "related-blur-desktop",
       "label": "Up next column on desktop",
       "type": "css",
@@ -1033,6 +1155,20 @@
       "declarations": {
         "filter": "blur(8px)"
       }
+    },
+    {
+      "id": "related-blur-desktop-reveal",
+      "label": "Up next column on desktop",
+      "type": "css",
+      "option": "related-look",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytd-watch-next-secondary-results-renderer"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "home-feed-dim-mobile",
@@ -1074,6 +1210,20 @@
       }
     },
     {
+      "id": "home-feed-blur-mobile-reveal",
+      "label": "Home recommendations on a phone",
+      "type": "css",
+      "option": "home-feed-look",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytm-browse:not(:has(yt-page-header-renderer)) ytm-rich-grid-renderer .rich-grid-renderer-contents"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "home-feed-blur-desktop",
       "label": "Home recommendations on desktop",
       "type": "css",
@@ -1085,6 +1235,20 @@
       "declarations": {
         "filter": "blur(8px)"
       }
+    },
+    {
+      "id": "home-feed-blur-desktop-reveal",
+      "label": "Home recommendations on desktop",
+      "type": "css",
+      "option": "home-feed-look",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytd-browse[page-subtype=\"home\"] ytd-rich-grid-renderer > #contents"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "search-shelves-desktop",

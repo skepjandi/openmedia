@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.whatsapp",
   "name": "WhatsApp",
   "version": "1.1.0",
@@ -43,9 +43,22 @@
       "description": "The phone screenshots and illustrations in the whatsapp.com home page sections, which leave the headlines and text.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -62,8 +75,18 @@
       "description": "Contact names, previews and pictures in the WhatsApp Web chat list. Switch back to Show to read them.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        }
       ],
       "default": "show"
     },
@@ -73,8 +96,18 @@
       "description": "Message bubbles in the open chat in WhatsApp Web. Useful when sharing your screen.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        }
       ],
       "default": "show"
     },
@@ -84,9 +117,22 @@
       "description": "Contact and group pictures in the chat list, the chat header and group messages of WhatsApp Web.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -183,6 +229,20 @@
       }
     },
     {
+      "id": "images-blur-reveal",
+      "label": "Blur home page pictures",
+      "type": "css",
+      "option": "page-images",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-testid=whatsapp_www_full_page] picture"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "images-hide",
       "label": "Home page pictures",
       "type": "hide",
@@ -242,6 +302,20 @@
       }
     },
     {
+      "id": "chat-rows-blur-reveal",
+      "label": "Blur chat list rows",
+      "type": "css",
+      "option": "chat-list-privacy",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "#pane-side [role=\"row\"]"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "bubbles-blur",
       "label": "Blur message bubbles",
       "type": "css",
@@ -255,6 +329,20 @@
       }
     },
     {
+      "id": "bubbles-blur-reveal",
+      "label": "Blur message bubbles",
+      "type": "css",
+      "option": "message-privacy",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "#main .message-in, #main .message-out"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "pictures-blur",
       "label": "Blur profile pictures",
       "type": "css",
@@ -266,6 +354,20 @@
       "declarations": {
         "filter": "blur(8px)"
       }
+    },
+    {
+      "id": "pictures-blur-reveal",
+      "label": "Blur profile pictures",
+      "type": "css",
+      "option": "profile-pictures",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "#pane-side img, #main header img, [data-testid=\"group-chat-profile-picture\"] img"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "pictures-hide",

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.instagram",
   "name": "Instagram",
   "version": "2.5.0",
@@ -10,7 +10,11 @@
     "https://*.instagram.com/reels/*",
     "https://*.instagram.com/reel/*"
   ],
-  "performance": { "adBlock": { "elementHiding": false } },
+  "performance": {
+    "adBlock": {
+      "elementHiding": false
+    }
+  },
   "options": [
     {
       "id": "app-prompts",
@@ -90,6 +94,10 @@
           "label": "Blur"
         },
         {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
           "id": "hide",
           "label": "Hide"
         }
@@ -111,6 +119,10 @@
           "label": "Blur"
         },
         {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
           "id": "hide",
           "label": "Hide"
         }
@@ -130,6 +142,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         },
         {
           "id": "hide",
@@ -167,8 +183,12 @@
       "type": "css",
       "option": "reels-layout",
       "on": ["https://*.instagram.com/reels/*", "https://*.instagram.com/reel/*"],
-      "target": { "css": "div[data-virtualized] > div, div[data-virtualized] > div > div" },
-      "declarations": { "height": "100%" }
+      "target": {
+        "css": "div[data-virtualized] > div, div[data-virtualized] > div > div"
+      },
+      "declarations": {
+        "height": "100%"
+      }
     },
     {
       "id": "app-overlay",
@@ -346,6 +366,20 @@
       }
     },
     {
+      "id": "thumbs-blur-reveal",
+      "label": "Blur grid pictures",
+      "type": "css",
+      "option": "thumbnails",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "hr ~ div a img, main a[href*=\"/p/\"] img, main a[href*=\"/reel/\"] img"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "thumbs-hide",
       "label": "Grid pictures",
       "type": "hide",
@@ -369,6 +403,20 @@
       }
     },
     {
+      "id": "post-media-blur-reveal",
+      "label": "Blur post photos and videos",
+      "type": "css",
+      "option": "post-media",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "article img[srcset], article video"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "post-media-hide",
       "label": "Post photos and videos",
       "type": "hide",
@@ -390,6 +438,20 @@
       "declarations": {
         "filter": "blur(10px)"
       }
+    },
+    {
+      "id": "avatars-blur-reveal",
+      "label": "Blur profile pictures",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "header section img, header section canvas, article header img"
+      },
+      "declarations": {
+        "filter": "blur(10px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "avatars-hide",

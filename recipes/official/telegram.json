@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.telegram",
   "name": "Telegram",
   "version": "1.0.0",
@@ -41,9 +41,22 @@
       "description": "Channel and sender pictures on posts, in the preview header and on the landing page, and chat pictures in Web A.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -53,9 +66,18 @@
       "description": "The emoji reaction chips under channel posts.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -65,9 +87,22 @@
       "description": "How photo and video attachments are drawn when they are shown. Hide them with the Hide photos and videos switch.",
       "group": "content",
       "choices": [
-        { "id": "normal", "label": "Normal" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "gray", "label": "Grayscale" }
+        {
+          "id": "normal",
+          "label": "Normal"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "gray",
+          "label": "Grayscale"
+        }
       ],
       "default": "normal"
     },
@@ -77,9 +112,22 @@
       "description": "The large picture inside a link preview card, leaving the title and text.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -201,6 +249,20 @@
       }
     },
     {
+      "id": "avatars-blur-reveal",
+      "label": "Blur profile pictures",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": ".tgme_widget_message_user_photo, .tgme_page_photo_image, .Avatar"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "avatars-hide",
       "label": "Profile pictures",
       "type": "hide",
@@ -247,6 +309,20 @@
       }
     },
     {
+      "id": "media-blur-reveal",
+      "label": "Blur photos and videos",
+      "type": "css",
+      "option": "media-look",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": ".tgme_widget_message_photo_wrap, .tgme_widget_message_video_player"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "media-gray",
       "label": "Grayscale photos and videos",
       "type": "css",
@@ -271,6 +347,20 @@
       "declarations": {
         "filter": "blur(12px)"
       }
+    },
+    {
+      "id": "link-image-blur-reveal",
+      "label": "Blur link preview pictures",
+      "type": "css",
+      "option": "link-preview-images",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": ".link_preview_image"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "link-image-hide",

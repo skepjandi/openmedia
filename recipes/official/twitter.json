@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.twitter",
   "name": "X (Twitter)",
   "version": "2.1.0",
@@ -97,9 +97,22 @@
       "description": "The round avatar beside every post. Blur or hide it to read posts without faces.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -109,9 +122,22 @@
       "description": "Pictures and video players inside posts. Blur keeps the layout; Hide removes the media block.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -121,9 +147,18 @@
       "description": "The boxed post a person quotes inside their own post.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -349,6 +384,20 @@
       }
     },
     {
+      "id": "avatars-blur-reveal",
+      "label": "Blur profile pictures (rebuilt app)",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-post-avatar] img"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "avatars-blur-classic",
       "label": "Blur profile pictures (classic app)",
       "type": "css",
@@ -360,6 +409,20 @@
       "declarations": {
         "filter": "blur(6px)"
       }
+    },
+    {
+      "id": "avatars-blur-classic-reveal",
+      "label": "Blur profile pictures (classic app)",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-testid=\"Tweet-User-Avatar\"]"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "avatars-hide",
@@ -395,6 +458,20 @@
       }
     },
     {
+      "id": "media-blur-reveal",
+      "label": "Blur photos and videos (rebuilt app)",
+      "type": "css",
+      "option": "post-media",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "article [data-slot=\"xds-context-menu-trigger\"]"
+      },
+      "declarations": {
+        "filter": "blur(20px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "media-blur-classic",
       "label": "Blur photos and videos (classic app)",
       "type": "css",
@@ -406,6 +483,20 @@
       "declarations": {
         "filter": "blur(20px)"
       }
+    },
+    {
+      "id": "media-blur-classic-reveal",
+      "label": "Blur photos and videos (classic app)",
+      "type": "css",
+      "option": "post-media",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-testid=\"tweetPhoto\"], [data-testid=\"videoPlayer\"], [data-testid=\"card.wrapper\"]"
+      },
+      "declarations": {
+        "filter": "blur(20px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "media-hide",

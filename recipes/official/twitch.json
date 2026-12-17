@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.twitch",
   "name": "Twitch",
   "version": "2.3.0",
@@ -8,7 +8,11 @@
   "match": ["https://*.twitch.tv/*"],
   "performance": {
     "entry": [
-      { "from": "https://www.twitch.tv/", "to": "https://m.twitch.tv/", "platform": "mobile" }
+      {
+        "from": "https://www.twitch.tv/",
+        "to": "https://m.twitch.tv/",
+        "platform": "mobile"
+      }
     ]
   },
   "options": [
@@ -104,6 +108,10 @@
           "label": "Blur"
         },
         {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
           "id": "hide",
           "label": "Hide"
         }
@@ -123,6 +131,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         }
       ],
       "default": "show"
@@ -207,6 +219,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         }
       ],
       "default": "show"
@@ -387,6 +403,20 @@
       }
     },
     {
+      "id": "thumbs-blur-reveal",
+      "label": "Stream and category pictures",
+      "type": "css",
+      "option": "thumbnails",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "article img.tw-image, [data-a-target=\"tw-card-image\"] img"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "thumbs-hide-mobile",
       "label": "Stream pictures on a phone",
       "type": "hide",
@@ -408,6 +438,20 @@
       "declarations": {
         "filter": "blur(12px)"
       }
+    },
+    {
+      "id": "thumbs-blur-carousel-reveal",
+      "label": "Featured carousel pictures",
+      "type": "css",
+      "option": "thumbnails",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-test-selector=\"featured-item-image\"]"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "thumbs-hide-carousel",
@@ -443,6 +487,20 @@
       }
     },
     {
+      "id": "titles-blur-mobile-reveal",
+      "label": "Titles on a phone",
+      "type": "css",
+      "option": "stream-titles",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "article h3"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "titles-blur-desktop",
       "label": "Titles on desktop",
       "type": "css",
@@ -454,6 +512,20 @@
       "declarations": {
         "filter": "blur(6px)"
       }
+    },
+    {
+      "id": "titles-blur-desktop-reveal",
+      "label": "Titles on desktop",
+      "type": "css",
+      "option": "stream-titles",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-a-target=\"preview-card-title-link\"] h4"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "viewers-cards",
@@ -606,6 +678,20 @@
       "declarations": {
         "filter": "blur(4px)"
       }
+    },
+    {
+      "id": "chat-blur-reveal",
+      "label": "Chat messages",
+      "type": "css",
+      "option": "chat-style",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-a-target=\"chat-scroller\"]"
+      },
+      "declarations": {
+        "filter": "blur(4px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "following-home-route",

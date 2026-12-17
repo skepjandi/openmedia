@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.facebook",
   "name": "Facebook",
   "version": "2.2.0",
@@ -8,7 +8,11 @@
   "match": ["https://*.facebook.com/*"],
   "performance": {
     "entry": [
-      { "from": "https://www.facebook.com/", "to": "https://m.facebook.com/", "platform": "mobile" }
+      {
+        "from": "https://www.facebook.com/",
+        "to": "https://m.facebook.com/",
+        "platform": "mobile"
+      }
     ]
   },
   "options": [
@@ -97,6 +101,10 @@
           "label": "Blur"
         },
         {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
           "id": "hide",
           "label": "Hide"
         }
@@ -116,6 +124,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         },
         {
           "id": "hide",
@@ -328,6 +340,20 @@
       }
     },
     {
+      "id": "videos-blur-reveal",
+      "label": "Blur videos",
+      "type": "css",
+      "option": "videos",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-type=\"video\"], [data-pagelet^=\"FeedUnit\"] video"
+      },
+      "declarations": {
+        "filter": "blur(16px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "videos-hide",
       "label": "Videos",
       "type": "hide",
@@ -349,6 +375,20 @@
       "declarations": {
         "filter": "blur(8px)"
       }
+    },
+    {
+      "id": "profile-pictures-blur-reveal",
+      "label": "Blur profile pictures",
+      "type": "css",
+      "option": "profile-pictures",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[aria-label$=\"Profile Picture\"] img, [aria-label$=\"profile picture\"] img, [aria-label^=\"Unseen story from\"] img"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "profile-pictures-hide",

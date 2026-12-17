@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.discord",
   "name": "Discord",
   "version": "1.0.0",
@@ -41,9 +41,18 @@
       "description": "The looping videos and illustrations in the Discord home page sections, which leave the headlines and text.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -81,8 +90,18 @@
       "description": "Profile pictures next to chats and messages in the web app.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        }
       ],
       "default": "show"
     },
@@ -92,9 +111,22 @@
       "description": "Image attachments and link embeds in the message list of the web app.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     }
@@ -218,6 +250,20 @@
       }
     },
     {
+      "id": "avatars-blur-reveal",
+      "label": "Blur avatars",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "img[class*=\"avatar_\"]"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "media-blur",
       "label": "Blur images and embeds",
       "type": "css",
@@ -229,6 +275,20 @@
       "declarations": {
         "filter": "blur(16px)"
       }
+    },
+    {
+      "id": "media-blur-reveal",
+      "label": "Blur images and embeds",
+      "type": "css",
+      "option": "chat-media",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[class*=\"imageWrapper_\"], [class*=\"embedWrapper_\"]"
+      },
+      "declarations": {
+        "filter": "blur(16px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "media-hide",
