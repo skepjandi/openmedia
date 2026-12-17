@@ -207,7 +207,7 @@ The app has a built-in dark mode for pages ([Dark Mode for Pages](./dark-mode.md
 
 ### Video player options
 
-To find and write what a request needs, the assistant has three read-only inspection tools in a short bounded investigation before it answers (`ai/inspect.rs`; only when the page has a video or a big frame; any failure there is ignored): `list_media` (videos and frames, with sizes and playing state, shadow roots included), `inspect(selector)` (a redacted outline of what a selector matches) and `player_api` (the names, never values, of what a page's player objects expose). What it found goes into the request as a fenced block of untrusted data.
+To find and write what a request needs, the assistant has four read-only inspection tools in a short bounded investigation before it answers (`ai/inspect.rs`; only when the page has a video or a big frame, or the request asks about readability; any failure there is ignored): `list_media` (videos and frames, with sizes and playing state, shadow roots included), `inspect(selector)` (a redacted outline of what a selector matches), `player_api` (the names, never values, of what a page's player objects expose) and `audit_page` (the [page audit](./site-runtime.md#page-audit) findings, at most 12, with selectors and fixed detail text, never page text). What it found goes into the request as a fenced block of untrusted data.
 
 The cheapest answer is a **menu rule** (`videoMenu`, see [Recipe Format](./recipe-format.md#rule-types-v1)): data only, counted and repaired like a selector, with no code. Only when that cannot do it does the assistant write the script described next.
 

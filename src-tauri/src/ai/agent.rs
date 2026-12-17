@@ -626,11 +626,11 @@ fn proposal_for(id: Uuid, job: &Job, patch: &Patch, rules: Vec<ProposalRule>) ->
     }
 }
 
-/// What the model found by looking closer at the page's players, when the page has any worth a
-/// look. Best effort: a model without tool support, a failure, or a page that moved on just means
-/// no findings, and the request goes on without them.
+/// What the model found by looking closer at the page, when the request asks how the page reads or
+/// the page has a video worth a look. Best effort: a model without tool support, a failure, or a
+/// page that moved on just means no findings, and the request goes on without them.
 async fn look_closer(page: &(impl Page + Sync), model: &impl Model, job: &Job) -> Option<String> {
-    if !inspect::worth_a_look(page) {
+    if !inspect::asks_about_readability(&job.request) && !inspect::worth_a_look(page) {
         return None;
     }
     let prompt = build_prompt(job, &job.snapshot, None, None);
@@ -1179,7 +1179,7 @@ mod tests {
             run: &(dyn Fn(&str, &Value) -> Result<String> + Sync),
         ) -> Result<String> {
             *self.looked.lock().unwrap() += 1;
-            assert_eq!(tools.len(), 3);
+            assert_eq!(tools.len(), 4);
             assert!(run("list_media", &json!({})).is_ok());
             self.outcome
                 .map(str::to_owned)

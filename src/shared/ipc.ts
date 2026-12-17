@@ -621,6 +621,38 @@ export interface FindResult {
   capped: boolean;
 }
 
+/** The readability rules the page audit checks; the Rust side emits exactly these names. */
+export type PageAuditRule =
+  | "low-contrast"
+  | "tiny-text"
+  | "small-tap-target"
+  | "clipped-text"
+  | "hidden-text"
+  | "skipped-heading"
+  | "broken-image"
+  | "blank-page";
+
+export type PageAuditSeverity = "high" | "medium" | "low";
+
+export interface PageAuditFinding {
+  rule: PageAuditRule;
+  severity: PageAuditSeverity;
+  /** A CSS selector built from tag names, ids and classes; no text from the page. */
+  selector: string;
+  /** A fixed sentence with numbers only. */
+  detail: string;
+}
+
+export interface PageAuditReport {
+  scanned: number;
+  truncated: boolean;
+  counts: Record<PageAuditRule, number>;
+  total: number;
+  findings: PageAuditFinding[];
+}
+
+export type PageAuditHighlight = "cleared" | "missing" | "shown";
+
 export type SitePermissionKind = "camera" | "microphone" | "location";
 
 export interface SitePermissionGrant {
@@ -668,6 +700,11 @@ export const pageTools = {
   find: (query: string) => invoke<FindResult>("find_in_page", { query }),
   findStep: (forward: boolean) => invoke<FindResult>("find_in_page_step", { forward }),
   findClear: () => command("find_in_page_clear"),
+  /** Measures the page in front for contrast, tiny text, small targets and hidden content. Read-only. */
+  audit: () => invoke<PageAuditReport>("page_audit"),
+  /** Outlines one audited element on the page in front; an empty selector takes the outline down. */
+  auditHighlight: (selector: string) =>
+    invoke<PageAuditHighlight>("page_audit_highlight", { selector }),
   /** Opens the system share sheet (phones and tablets; desktop copies the address instead). */
   share: (url: string, title: string | null) => command("share_page", { url, title }),
   /** Opens the platform's local print flow for the active page. */

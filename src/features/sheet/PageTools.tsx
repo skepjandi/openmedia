@@ -5,6 +5,7 @@ import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import {
   DesktopIcon,
+  CheckIcon,
   KeyIcon,
   MobileIcon,
   PickElementIcon,
@@ -27,6 +28,7 @@ import { isMac, isStorelessDesktop } from "../../shared/platform";
 import { cleanOrKeep, copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
+import { useAudit } from "../audit/auditStore";
 import { usePicker } from "../picker/pickerStore";
 import { SitePermissions } from "./SitePermissions";
 import { sanitizeArticleHtml } from "./readerArticle";
@@ -332,6 +334,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const systemLinkDisabledSites = useApp((s) => s.state?.systemLinkDisabledSites ?? NO_SITES);
   const setSiteSystemLinkDisabled = useApp((s) => s.setSiteSystemLinkDisabled);
   const openFind = useFind((s) => s.openBar);
+  const openAudit = useAudit((s) => s.openPanel);
   const startPicker = usePicker((s) => s.start);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -597,6 +600,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
         >
           <PickElementIcon />
           <span className="max-w-full truncate">{t("pageTools.pickElement")}</span>
+        </button>
+        <button
+          type="button"
+          disabled={!web}
+          className={tool}
+          onClick={() => {
+            openAudit();
+            onDone();
+          }}
+        >
+          <CheckIcon />
+          <span className="max-w-full truncate">{t("pageTools.audit")}</span>
         </button>
         {article && (
           <button type="button" className={tool} onClick={() => url && setReadingUrl(url)}>

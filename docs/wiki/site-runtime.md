@@ -147,6 +147,10 @@ The engine sends small, typed messages: `ready`, `urlChanged`, `matchReport { ru
 
 Because the page's own scripts share the realm with the bridge handle, **the engine assumes anything it can call, hostile page code can also call**. Messages must therefore be low-privilege by construction: they can only inform Core, never trigger actions.
 
+## Page audit
+
+"Check this page" (Page tools, `features/audit/`) runs one bounded, read-only measurement of the page. `page_audit` and `page_audit_highlight` evaluate `src-tauri/src/page_audit.js` and `page_audit_highlight.js` through the plugin's Rust-only `evaluate`. No bridge message or IPC is reachable from the site. The script reads counts and geometry, never text: it visits at most 4000 elements and returns at most 400 probes, and `truncated` says when a cap was hit. For each element it records computed colours and background layers, font size and weight, box size, clipping, interactivity and heading level, plus broken images and the visible text count. Contrast is skipped when a colour cannot be parsed or a background image is present. Rust (`page_audit.rs`) turns the measurements into findings from a closed set of eight rules (`low-contrast`, `tiny-text`, `small-tap-target`, `clipped-text`, `hidden-text`, `skipped-heading`, `broken-image`, `blank-page`). Each finding has a severity and a detail string built from numbers only. Selectors are stable: a test id, an id, or a short path anchored on the nearest id. Tapping a finding draws a non-interactive outline over the element (`pointer-events: none`) and scrolls it into view; the previous outline is removed first. The assistant's read-only `audit_page` tool uses the same report, capped and scrubbed (see [AI Assistant](./ai-assistant.md)).
+
 ## Robustness rules
 
 - Wrap all engine code in try/catch with a circuit breaker: if the engine throws repeatedly, it disables itself and reports `engineFault`. A broken recipe must never break the site.

@@ -27,6 +27,7 @@ mod keyboard;
 mod library;
 mod link_clean;
 mod offline_reading;
+mod page_audit;
 mod password_gen;
 mod picker;
 mod picker_commands;
@@ -356,6 +357,8 @@ pub fn run() {
             commands::reader_extract,
             commands::find_in_page_step,
             commands::find_in_page_clear,
+            commands::page_audit,
+            commands::page_audit_highlight,
             commands::share_page,
             commands::clean_link,
             commands::clear_site_data,
