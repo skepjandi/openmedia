@@ -33,8 +33,9 @@ impl Trust {
     }
 }
 
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 const MAX_RULES: usize = 200;
+const MAX_BLOCK_KEY_ATTR_CHARS: usize = 64;
 const MAX_OPTIONS: usize = 40;
 const MAX_LABEL_CHARS: usize = 60;
 const MAX_DESCRIPTION_CHARS: usize = 160;
@@ -326,6 +327,20 @@ pub struct RouteCondition {
     pub path: String,
 }
 
+/// Where a `blockList` rule reads an account key. The key is read from the item, or from the
+/// element `css` finds inside it. `attr` is `href` (the first `segments` path segments of a
+/// same-origin address, one or two, so `/@name` and `/channel/UC...` stay apart) or a `data-*`
+/// attribute (its trimmed value).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BlockKey {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub css: Option<String>,
+    pub attr: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub segments: Option<u8>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Rule {
@@ -344,6 +359,23 @@ pub enum Rule {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         expect: Option<MatchExpectation>,
         target: Target,
+    },
+    /// Hides the items `item` matches whose account the reader has put on their own block list
+    /// (see `library`). The list holds account keys only, never in the recipe, so a shared recipe
+    /// carries none. A key is read from `key` on the item, the same way for every page.
+    /// Declarative: nothing runs.
+    BlockList {
+        id: String,
+        label: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        option: Option<String>,
+        /// For a rule on a choice option: the choices in which it applies.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        choice: Option<Vec<String>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        on: Option<Vec<String>>,
+        item: Target,
+        key: BlockKey,
     },
     /// Pauses one IntersectionObserver-driven feed sentinel at an explicit item cap. It never
     /// intercepts scrolling or request APIs, and is gated by a user-controlled recipe option.
@@ -533,6 +565,7 @@ impl Rule {
         match self {
             Self::Hide { id, .. }
             | Self::Css { id, .. }
+            | Self::BlockList { id, .. }
             | Self::Script { id, .. }
             | Self::VideoMenu { id, .. }
             | Self::Prune { id, .. }
@@ -549,6 +582,7 @@ impl Rule {
         match self {
             Self::Hide { option, .. }
             | Self::Css { option, .. }
+            | Self::BlockList { option, .. }
             | Self::Script { option, .. }
             | Self::VideoMenu { option, .. }
             | Self::Prune { option, .. }
@@ -565,6 +599,7 @@ impl Rule {
         match self {
             Self::Hide { choice, .. }
             | Self::Css { choice, .. }
+            | Self::BlockList { choice, .. }
             | Self::Script { choice, .. }
             | Self::VideoMenu { choice, .. }
             | Self::Prune { choice, .. }
@@ -580,6 +615,7 @@ impl Rule {
         match self {
             Self::Hide { label, .. }
             | Self::Css { label, .. }
+            | Self::BlockList { label, .. }
             | Self::Script { label, .. }
             | Self::VideoMenu { label, .. }
             | Self::Prune { label, .. }
@@ -609,6 +645,7 @@ impl Rule {
         match self {
             Self::Hide { on, .. }
             | Self::Css { on, .. }
+            | Self::BlockList { on, .. }
             | Self::Script { on, .. }
             | Self::VideoMenu { on, .. }
             | Self::Prune { on, .. }
@@ -655,10 +692,10 @@ impl Recipe {
         Ok(recipe)
     }
 
-    /// Schema 2 only adds the optional rule field `expect`, so a schema 1 recipe is a schema 2
-    /// recipe that does not use it.
+    /// Schema 2 only adds the optional rule field `expect`, and schema 3 only adds the `blockList`
+    /// rule, so an older recipe is a current recipe that does not use them.
     pub(super) fn migrate_schema(&mut self) {
-        if self.schema == 1 {
+        if (1..SCHEMA_VERSION).contains(&self.schema) {
             self.schema = SCHEMA_VERSION;
         }
     }
@@ -789,6 +826,20 @@ impl Recipe {
                             rule.id()
                         )));
                     }
+                }
+                Rule::BlockList { id, item, key, .. } => {
+                    if self.origin == Origin::Imported {
+                        return Err(Error::Recipe(format!(
+                            "block-list rule {id} is local-only and cannot be shared or imported"
+                        )));
+                    }
+                    validate_recipe_target(item, 0)?;
+                    if targets_page_root(&item.css) && !item.has_semantics() {
+                        return Err(Error::Recipe(format!(
+                            "rule {id} would block the whole page"
+                        )));
+                    }
+                    validate_block_key(id, key)?;
                 }
                 Rule::Script { id, code, .. } => self.validate_script(id, code, trust)?,
                 Rule::VideoMenu {
@@ -1134,6 +1185,38 @@ impl Recipe {
 pub(crate) fn is_script_text(code: &str) -> bool {
     let plain = code.replace(['\t', '\n', '\r'], "");
     is_plain_text(&plain, usize::MAX) && !plain.contains(['\u{2028}', '\u{2029}'])
+}
+
+fn validate_block_key(id: &str, key: &BlockKey) -> Result<()> {
+    let invalid = |reason: &str| Error::Recipe(format!("rule {id} block key {reason}"));
+    if let Some(css) = &key.css {
+        validate_selector(css)?;
+    }
+    match key.attr.as_str() {
+        "href" => {
+            if key
+                .segments
+                .is_some_and(|segments| !(1..=2).contains(&segments))
+            {
+                return Err(invalid("needs one or two path segments"));
+            }
+        }
+        attr => {
+            let name = attr.strip_prefix("data-").unwrap_or_default();
+            let valid = !name.is_empty()
+                && name.len() <= MAX_BLOCK_KEY_ATTR_CHARS
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+            if !valid {
+                return Err(invalid("must read href or a data-* attribute"));
+            }
+            if key.segments.is_some() {
+                return Err(invalid("takes path segments only for href"));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn validate_recipe_target(target: &Target, depth: usize) -> Result<()> {

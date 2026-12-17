@@ -8,11 +8,12 @@ use super::matcher::Matcher;
 use super::prune::{self, PRUNE_RUNTIME, PagePrune};
 use super::route::RouteGlob;
 use super::schema::{
-    DarkFixMethod, DarkFixMode, OptionValue, Recipe, Rule, Selected, Target, VideoMenuKind,
+    BlockKey, DarkFixMethod, DarkFixMode, OptionValue, Recipe, Rule, Selected, Target,
+    VideoMenuKind,
 };
 use super::script_policy::wrap;
 use crate::error::{Error, Result};
-use crate::library::LocalMuteWordSettings;
+use crate::library::{LocalBlockLists, LocalMuteWordSettings};
 
 /// The user's saved settings: recipe id, then option id. An option with no entry keeps the
 /// recipe's own default.
@@ -65,12 +66,30 @@ struct PageMenu {
     close: Option<String>,
 }
 
+/// A target the runtime marks: its declarations apply to the matching elements, and the words
+/// or the account block list, if any, narrow which of them.
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct PageTarget {
     target: Target,
     declarations: BTreeMap<String, String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     mute_words: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    block: Option<PageBlock>,
+}
+
+/// A `blockList` rule as the runtime reads it: how to read an item's account key, and the keys
+/// the reader blocks and keeps visible. The runtime reports the rule back by recipe and rule id,
+/// so the account actions of the picker can name it.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PageBlock {
+    recipe: String,
+    rule: String,
+    key: BlockKey,
+    blocked: Vec<String>,
+    allowed: Vec<String>,
 }
 
 /// The runtime applies only a recipe-declared container, item selector and load sentinel.
@@ -133,6 +152,7 @@ fn css_of<'a>(
             | Rule::VideoMenu { .. }
             | Rule::Prune { .. }
             | Rule::Redirect { .. }
+            | Rule::BlockList { .. }
             | Rule::SponsorBlock { .. }
             | Rule::DislikeCount { .. }
             | Rule::Dark { .. }
@@ -167,6 +187,7 @@ fn page_recipes(
     recipe: &Recipe,
     choices: &OptionChoices,
     mute_words: &LocalMuteWordSettings,
+    block_lists: &LocalBlockLists,
     scripts: &mut Vec<String>,
 ) -> Result<Vec<PageRecipe>> {
     let saved = choices.get(&recipe.id);
@@ -270,7 +291,7 @@ fn page_recipes(
                     _ => None,
                 })
                 .collect();
-            let targets = scoped()
+            let mut targets: Vec<PageTarget> = scoped()
                 .filter_map(|rule| {
                     let words = mute_words
                         .get(&recipe.id)
@@ -302,8 +323,39 @@ fn page_recipes(
                     target,
                     declarations,
                     mute_words,
+                    block: None,
                 })
                 .collect();
+            targets.extend(scoped().filter_map(|rule| match rule {
+                Rule::BlockList { id, item, key, .. } => {
+                    let list = block_lists
+                        .get(&recipe.id)
+                        .and_then(|rules| rules.get(id.as_str()));
+                    Some(PageTarget {
+                        target: item.clone(),
+                        declarations: BTreeMap::from([("display".into(), "none".into())]),
+                        mute_words: Vec::new(),
+                        block: Some(PageBlock {
+                            recipe: recipe.id.clone(),
+                            rule: id.clone(),
+                            key: key.clone(),
+                            blocked: list.map_or_else(Vec::new, |list| {
+                                list.blocked
+                                    .iter()
+                                    .map(|account| account.key.clone())
+                                    .collect()
+                            }),
+                            allowed: list.map_or_else(Vec::new, |list| {
+                                list.allowed
+                                    .iter()
+                                    .map(|account| account.key.clone())
+                                    .collect()
+                            }),
+                        }),
+                    })
+                }
+                _ => None,
+            }));
             let scroll_stops = scoped()
                 .filter_map(|rule| match rule {
                     Rule::ScrollStop {
@@ -346,18 +398,24 @@ fn page_recipes(
 /// rules are embedded as raw function expressions, each validated to be exactly one, so the page
 /// needs neither `eval` nor `new Function`.
 pub fn page_script(recipes: &[Recipe], choices: &OptionChoices) -> Result<String> {
-    page_script_with_local_mute_words(recipes, choices, &LocalMuteWordSettings::new())
+    page_script_with_local_settings(
+        recipes,
+        choices,
+        &LocalMuteWordSettings::new(),
+        &LocalBlockLists::new(),
+    )
 }
 
-pub fn page_script_with_local_mute_words(
+pub fn page_script_with_local_settings(
     recipes: &[Recipe],
     choices: &OptionChoices,
     mute_words: &LocalMuteWordSettings,
+    block_lists: &LocalBlockLists,
 ) -> Result<String> {
     let mut scripts = Vec::new();
     let page: Vec<PageRecipe> = recipes
         .iter()
-        .map(|recipe| page_recipes(recipe, choices, mute_words, &mut scripts))
+        .map(|recipe| page_recipes(recipe, choices, mute_words, block_lists, &mut scripts))
         .collect::<Result<Vec<_>>>()?
         .into_iter()
         .flatten()

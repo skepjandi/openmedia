@@ -53,8 +53,9 @@ use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
 use crate::incognito::Incognito;
 use crate::library::{
-    Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput, FocusMode, Folder,
-    Library, Mode, SearchEngine, SitePermissionKind, StartPage, Theme,
+    BlockedAccount, Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput,
+    FocusMode, Folder, Library, LocalBlockList, Mode, SearchEngine, SitePermissionKind, StartPage,
+    Theme,
 };
 use crate::link_clean;
 use crate::reader_mode;
@@ -865,12 +866,13 @@ pub fn get_sites(
         Mode::Normal => library.favorites()?,
         Mode::Incognito => library.incognito_favorites()?,
     };
-    Ok(sites::site_settings_with_mute_words(
+    Ok(sites::site_settings_with_local(
         &recipes,
         &library.site_options(mode)?,
         &library.site_bottom_margins()?,
         &favorites,
         &library.local_mute_words()?,
+        &library.local_block_lists()?,
     ))
 }
 #[tauri::command]
@@ -959,6 +961,38 @@ pub fn set_local_mute_words(
     }
     library.set_local_mute_words(&recipe_id, &rule_id, enabled, words)?;
     reload_script(&app, &library, &recipes)
+}
+
+/// Replaces the reader's blocked and allowed accounts for one `blockList` rule. Only the account
+/// keys the rule reads from its pages are kept: the rule's id must name a block list.
+#[tauri::command]
+pub fn set_local_block_list(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    recipe_id: String,
+    rule_id: String,
+    blocked: Vec<BlockedAccount>,
+    allowed: Vec<BlockedAccount>,
+) -> Result<()> {
+    require_block_list(&recipes, &recipe_id, &rule_id)?;
+    library.set_local_block_list(&recipe_id, &rule_id, LocalBlockList { blocked, allowed })?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Fails unless the recipe declares a `blockList` rule with this id.
+pub(crate) fn require_block_list(recipes: &Recipes, recipe_id: &str, rule_id: &str) -> Result<()> {
+    let supported = recipes.get(recipe_id).is_some_and(|recipe| {
+        recipe
+            .rules
+            .iter()
+            .any(|rule| matches!(rule, crate::recipes::Rule::BlockList { id, .. } if id == rule_id))
+    });
+    if supported {
+        Ok(())
+    } else {
+        Err(Error::UnknownOption)
+    }
 }
 
 /// The page the shell names, when it is the one on screen and has a web address. Health
@@ -1176,8 +1210,11 @@ pub(crate) fn script_for(
     recipes: &Recipes,
     mode: crate::library::Mode,
 ) -> Result<String> {
-    let recipe_script = recipes
-        .script_with_local_mute_words(&library.site_options(mode)?, &library.local_mute_words()?)?;
+    let recipe_script = recipes.script_with_local_settings(
+        &library.site_options(mode)?,
+        &library.local_mute_words()?,
+        &library.local_block_lists()?,
+    )?;
     Ok(format!(
         "{recipe_script}\n{}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}",
         library.accessibility()?.page_script(),
