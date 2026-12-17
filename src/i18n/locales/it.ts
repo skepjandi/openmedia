@@ -875,6 +875,11 @@ export const it: Messages = {
   "recipes.muteWordsPlaceholder": "Una frase per riga",
   "recipes.muteWordsEnable": "Applica",
   "recipes.muteWordsSaved": "Salvato su questo dispositivo",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Pagine scure",
   "settings.darkEnabled": "Scurisci le pagine",
   "settings.darkEnabledNote":

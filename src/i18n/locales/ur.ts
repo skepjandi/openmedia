@@ -861,6 +861,11 @@ export const ur: Messages = {
   "recipes.muteWordsPlaceholder": "ہر سطر میں ایک فقرہ",
   "recipes.muteWordsEnable": "لاگو کریں",
   "recipes.muteWordsSaved": "اس ڈیوائس پر محفوظ ہوگیا",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "گہرے صفحات",
   "settings.darkEnabled": "صفحات گہرے کریں",
   "settings.darkEnabledNote": "ہر اس سائٹ پر ڈارک موڈ آن کرتا ہے جس کی اپنی کوئی پسند نہیں۔",

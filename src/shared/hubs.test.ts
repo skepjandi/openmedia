@@ -21,6 +21,7 @@ const site = (recipeId: string, name: string, hub: SiteSettings["hub"]): SiteSet
   repairedRules: [],
   hub,
   muteTargets: [],
+  blockLists: [],
 });
 
 describe("tabHost", () => {

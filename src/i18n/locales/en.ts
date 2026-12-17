@@ -882,6 +882,11 @@ export const en = {
   "recipes.muteWordsPlaceholder": "One phrase per line",
   "recipes.muteWordsEnable": "Apply",
   "recipes.muteWordsSaved": "Saved on this device",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Dark pages",
   "settings.darkEnabled": "Darken pages",
   "settings.darkEnabledNote": "Turns dark pages on for every site that has no choice of its own.",

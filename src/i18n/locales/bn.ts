@@ -836,6 +836,11 @@ export const bn: Messages = {
   "recipes.muteWordsPlaceholder": "প্রতি লাইনে একটি বাক্যাংশ",
   "recipes.muteWordsEnable": "প্রয়োগ করুন",
   "recipes.muteWordsSaved": "এই ডিভাইসে সংরক্ষিত",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "ডার্ক পেজ",
   "settings.darkEnabled": "পেজ গাঢ় করুন",
   "settings.darkEnabledNote": "যে সাইটের নিজস্ব কোনো পছন্দ নেই, সেই সব সাইটে ডার্ক মোড চালু করে।",

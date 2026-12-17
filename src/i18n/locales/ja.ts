@@ -859,6 +859,11 @@ export const ja: Messages = {
   "recipes.muteWordsPlaceholder": "1行に1フレーズ",
   "recipes.muteWordsEnable": "適用",
   "recipes.muteWordsSaved": "このデバイスに保存しました",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "ダークページ",
   "settings.darkEnabled": "ページを暗くする",
   "settings.darkEnabledNote": "サイト個別の設定がないすべてのサイトでダークモードをオンにします。",

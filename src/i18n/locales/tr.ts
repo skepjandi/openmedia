@@ -868,6 +868,11 @@ export const tr: Messages = {
   "recipes.muteWordsPlaceholder": "Her satıra bir öbek",
   "recipes.muteWordsEnable": "Uygula",
   "recipes.muteWordsSaved": "Bu cihaza kaydedildi",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Koyu sayfalar",
   "settings.darkEnabled": "Sayfaları koyulaştır",
   "settings.darkEnabledNote": "Kendi seçimi olmayan her sitede koyu modu açar.",

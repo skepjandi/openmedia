@@ -867,6 +867,11 @@ export const ta: Messages = {
   "recipes.muteWordsPlaceholder": "ஒவ்வொரு வரியிலும் ஒரு சொற்றொடர்",
   "recipes.muteWordsEnable": "பயன்படுத்து",
   "recipes.muteWordsSaved": "இந்தச் சாதனத்தில் சேமிக்கப்பட்டது",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "இருண்ட பக்கங்கள்",
   "settings.darkEnabled": "பக்கங்களை இருளாக்கு",
   "settings.darkEnabledNote": "தனக்கென தேர்வு இல்லாத ஒவ்வொரு தளத்திலும் இருண்ட பயன்முறையை இயக்கும்.",

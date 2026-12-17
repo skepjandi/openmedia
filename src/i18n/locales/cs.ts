@@ -862,6 +862,11 @@ export const cs: Messages = {
   "recipes.muteWordsPlaceholder": "Jedna fráze na řádek",
   "recipes.muteWordsEnable": "Použít",
   "recipes.muteWordsSaved": "Uloženo v tomto zařízení",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Tmavé stránky",
   "settings.darkEnabled": "Ztmavit stránky",
   "settings.darkEnabledNote": "Zapne tmavý režim na všech webech, které nemají vlastní volbu.",

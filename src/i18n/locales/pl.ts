@@ -870,6 +870,11 @@ export const pl: Messages = {
   "recipes.muteWordsPlaceholder": "Jedna fraza w wierszu",
   "recipes.muteWordsEnable": "Zastosuj",
   "recipes.muteWordsSaved": "Zapisano na tym urządzeniu",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Ciemne strony",
   "settings.darkEnabled": "Przyciemniaj strony",
   "settings.darkEnabledNote": "Włącza tryb ciemny na każdej witrynie bez własnego wyboru.",

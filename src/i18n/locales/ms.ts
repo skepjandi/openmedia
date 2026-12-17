@@ -856,6 +856,11 @@ export const ms: Messages = {
   "recipes.muteWordsPlaceholder": "Satu frasa setiap baris",
   "recipes.muteWordsEnable": "Gunakan",
   "recipes.muteWordsSaved": "Disimpan pada peranti ini",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Halaman gelap",
   "settings.darkEnabled": "Gelapkan laman",
   "settings.darkEnabledNote":
