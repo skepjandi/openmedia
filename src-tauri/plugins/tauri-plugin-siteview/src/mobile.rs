@@ -12,6 +12,7 @@ use crate::events::{
     SESSION_ERROR_EVENT, SHORTCUT_NOTE_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
     SYSTEM_LINK_EVENT,
 };
+use crate::gate::{self, NavigationGate, SharedGate};
 use crate::models::*;
 use crate::validate::{
     check_auth_reason, check_evaluate_result, check_share_title, check_site, is_color_hex,
@@ -61,6 +62,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         events,
         refresh_events,
         sessions,
+        navigation_gate: std::sync::Arc::new(std::sync::RwLock::new(None)),
     })
 }
 
@@ -163,6 +165,8 @@ pub struct Siteview<R: Runtime> {
     /// Where the native side reports that the OS granted a background refresh.
     refresh_events: Channel<serde_json::Value>,
     sessions: std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, SessionInfo>>>,
+    /// The app's answer for each address a site view may load; see `gate`.
+    navigation_gate: SharedGate,
 }
 
 #[derive(serde::Deserialize)]
@@ -187,6 +191,10 @@ impl<R: Runtime> Siteview<R> {
     }
 
     pub fn open(&self, request: OpenRequest) -> Result<()> {
+        let url = parse_web_url(&request.url)?;
+        if !gate::permits(&self.navigation_gate, &url) {
+            return Err(Error::NavigationRefused);
+        }
         self.run::<()>(
             "open",
             OpenPayload {
@@ -313,6 +321,10 @@ impl<R: Runtime> Siteview<R> {
     }
 
     pub fn navigate(&self, request: NavigateRequest) -> Result<()> {
+        let url = parse_web_url(&request.url)?;
+        if !gate::permits(&self.navigation_gate, &url) {
+            return Err(Error::NavigationRefused);
+        }
         self.run("navigate", serde_json::json!({ "url": request.url }))
     }
 
@@ -521,6 +533,15 @@ impl<R: Runtime> Siteview<R> {
                 "disabledSites": request.disabled_sites,
             }),
         )
+    }
+
+    /// Sets the gate every site view's navigation passes through. The app sets it once at startup.
+    pub fn set_navigation_gate(&self, gate: NavigationGate) {
+        let mut slot = self
+            .navigation_gate
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        *slot = Some(gate);
     }
 
     /// Covers one session with a native shield and stops it: no touches, no loading, no media,

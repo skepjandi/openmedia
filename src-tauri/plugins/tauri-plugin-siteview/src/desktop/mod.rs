@@ -24,7 +24,7 @@ use std::{
     collections::{HashMap, HashSet},
     path::PathBuf,
     sync::{
-        Arc, Mutex, MutexGuard, PoisonError, Weak,
+        Arc, Mutex, MutexGuard, PoisonError, RwLock, Weak,
         atomic::{AtomicBool, AtomicU64, Ordering},
         mpsc,
     },
@@ -49,9 +49,11 @@ use platform::{Clearance, PageSnapshot, Track};
 
 use crate::clear::{ClearBrowsingRequest, ClearCapabilities};
 use crate::events::{
-    BACKDROP_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
-    SESSION_ERROR_EVENT, STATE_EVENT, SYSTEM_LINK_EVENT,
+    BACKDROP_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT, NAVIGATION_REFUSED_EVENT,
+    NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, STATE_EVENT,
+    SYSTEM_LINK_EVENT,
 };
+use crate::gate::{self, NavigationGate, SharedGate};
 use crate::models::*;
 use crate::site::site_of_host;
 use crate::validate::{
@@ -311,6 +313,8 @@ struct Inner<R: Runtime> {
     /// every view's page-load callback, which cannot reach the state lock; replaced by
     /// `set_picture_in_picture`, which also tells the open pages.
     pip_sites: Arc<Mutex<Vec<String>>>,
+    /// The app's answer for each address a site view is about to load; see `gate`.
+    navigation_gate: SharedGate,
 }
 
 pub struct Siteview<R: Runtime> {
@@ -350,6 +354,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         precapturing: AtomicBool::new(false),
         block_popups: Arc::new(AtomicBool::new(true)),
         pip_sites: Arc::new(Mutex::new(Vec::new())),
+        navigation_gate: Arc::new(RwLock::new(None)),
     });
     spawn_poller(Arc::downgrade(&inner))?;
     let tapped = app.clone();
@@ -478,6 +483,7 @@ static POPUPS: AtomicU64 = AtomicU64::new(0);
 fn open_popup<R: Runtime>(
     app: &AppHandle<R>,
     features: NewWindowFeatures,
+    navigation_gate: SharedGate,
 ) -> Result<WebviewWindow<R>> {
     let label = format!("popup-{}", POPUPS.fetch_add(1, Ordering::Relaxed));
     let closing = app.clone();
@@ -504,7 +510,7 @@ fn open_popup<R: Runtime>(
                 });
                 return false;
             }
-            allows_navigation(url)
+            allows_navigation(url) && gate::permits(&navigation_gate, url)
         })
         .build()?)
 }
@@ -615,6 +621,9 @@ impl<R: Runtime> Inner<R> {
         let page_track = Arc::clone(track);
         let title_track = Arc::clone(track);
         let pip_sites = Arc::clone(&self.pip_sites);
+        let navigation_gate = Arc::clone(&self.navigation_gate);
+        let window_gate = Arc::clone(&self.navigation_gate);
+        let window_session = navigation_session.clone();
         let mut builder = WebviewBuilder::new(label, WebviewUrl::External(builder_url))
             .on_navigation(move |url| {
                 if is_system_link(url) {
@@ -633,6 +642,13 @@ impl<R: Runtime> Inner<R> {
                     return false;
                 }
                 if !allows_navigation(url) {
+                    return false;
+                }
+                if !gate::permits(&navigation_gate, url) {
+                    let _ = navigation_app.emit(
+                        NAVIGATION_REFUSED_EVENT,
+                        serde_json::json!({ "session": navigation_session, "url": url.as_str() }),
+                    );
                     return false;
                 }
                 if url.scheme() == "http" && navigation_ask_before_http.load(Ordering::Relaxed) {
@@ -701,6 +717,13 @@ impl<R: Runtime> Inner<R> {
                 if !matches!(url.scheme(), "http" | "https") {
                     return NewWindowResponse::Deny;
                 }
+                if !gate::permits(&window_gate, &url) {
+                    let _ = app.emit(
+                        NAVIGATION_REFUSED_EVENT,
+                        serde_json::json!({ "session": window_session, "url": url.as_str() }),
+                    );
+                    return NewWindowResponse::Deny;
+                }
                 let inside = url.host_str().is_some_and(|host| {
                     scope_contains(&scope.lock().unwrap_or_else(PoisonError::into_inner), host)
                 });
@@ -719,7 +742,7 @@ impl<R: Runtime> Inner<R> {
                 // Sign-in (Google, Apple) opens in a popup inside the app. It is
                 // built on the opener's configuration, so it shares the session's data store and
                 // keeps `window.opener`, which sign-in flows report back through.
-                match open_popup(&app, features) {
+                match open_popup(&app, features, Arc::clone(&window_gate)) {
                     Ok(window) => NewWindowResponse::Create { window },
                     Err(_) => {
                         platform::open_in_browser(&url);
@@ -1576,6 +1599,9 @@ impl<R: Runtime> Siteview<R> {
         let inner = &self.inner;
         parse_session_id(&request.session)?;
         let url = parse_web_url(&request.url)?;
+        if !gate::permits(&inner.navigation_gate, &url) {
+            return Err(Error::NavigationRefused);
+        }
         let profile = parse_profile_id(&request.profile)?;
         let window = inner.window()?;
         if inner.state().sessions.contains_key(&request.session) {
@@ -1733,6 +1759,9 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn navigate(&self, request: NavigateRequest) -> Result<()> {
         let url = parse_web_url(&request.url)?;
+        if !gate::permits(&self.inner.navigation_gate, &url) {
+            return Err(Error::NavigationRefused);
+        }
         Ok(self.inner.active_webview()?.navigate(url)?)
     }
 
@@ -1872,6 +1901,11 @@ impl<R: Runtime> Siteview<R> {
             webview.reload()?;
         }
         Ok(())
+    }
+
+    /// Sets the gate every site view's navigation passes through. The app sets it once at startup.
+    pub fn set_navigation_gate(&self, gate: NavigationGate) {
+        *self.inner.navigation_gate.write().unwrap_or_else(PoisonError::into_inner) = Some(gate);
     }
 
     /// Closes a session for the day: the view is hidden, its media stops and its load is cut.
