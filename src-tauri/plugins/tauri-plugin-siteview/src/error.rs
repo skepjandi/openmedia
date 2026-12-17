@@ -50,6 +50,8 @@ pub enum Error {
     CaptureIncomplete { captured: u32, expected: u32 },
     #[error("the page image could not be encoded or decoded: {0}")]
     ImageCodec(String),
+    #[error("could not write the page image: {0}")]
+    ImageWrite(String),
     #[cfg(mobile)]
     #[error("windows are only available on desktop")]
     DesktopOnly,

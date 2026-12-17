@@ -162,6 +162,19 @@ pub fn png_from_jpeg(jpeg: &[u8]) -> Result<Vec<u8>> {
     Ok(png.into_inner())
 }
 
+/// Writes `png` to `path` and reads its size back, so the page's size is known before it is shared.
+pub fn store(png: &[u8], path: &std::path::Path) -> Result<CapturedPage> {
+    let (width, height) = image::ImageReader::with_format(Cursor::new(png), ImageFormat::Png)
+        .into_dimensions()
+        .map_err(|error| Error::ImageCodec(error.to_string()))?;
+    std::fs::write(path, png).map_err(|error| Error::ImageWrite(error.to_string()))?;
+    Ok(CapturedPage {
+        width,
+        height,
+        expected_height: height,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
