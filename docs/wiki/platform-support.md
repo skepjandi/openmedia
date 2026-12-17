@@ -468,7 +468,7 @@ A favorite whose site is already open switches to that session instead of openin
 
 **Verified (iOS 27.3 simulator, Android 17 emulator, debug builds).** iOS: the App Intents metadata in the built app lists both intents, both entities and both App Shortcuts; the app publishes `shortcuts.json` with only ids and names; a note for a favorite opens it on a warm return to the front and on a cold start; a focus-mode note applies the mode (`siteOptions` holds the option); a five-minute-old note, a note for a deleted mode or favorite, and malformed notes do nothing. Android: the launcher list holds the favorites' shortcuts and is emptied when the last favorite is removed; the link opens the favorite on a running and on a stopped app; links for unknown ids, `..%2f` ids, `openmedia://focus/...` and `openmedia://shortcut` do nothing.
 
-**Not verified.** Running the intents themselves from Siri, the Shortcuts app or Spotlight (the simulator cannot; the notes were written by hand into the container the intent writes to); a launcher's long-press UI; refusal of a loosening focus mode by the usage lock on a device (the same write is covered by the lock's own tests); Windows and Linux (nothing is published there).
+**Not verified.** Running the intents themselves from Siri, the Shortcuts app or Spotlight (not run: the notes were written by hand into the container the intent writes to; driving those system screens on a simulator was not tried); a launcher's long-press UI; refusal of a loosening focus mode by the usage lock on a device (the same write is covered by the lock's own tests); Windows and Linux (nothing is published there).
 
 ## Home-screen widgets
 
