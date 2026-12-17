@@ -889,6 +889,17 @@ export const sv: Messages = {
   "recipes.empty":
     "Du har inga recept ännu. Hitta färdiga recept för populära webbplatser i receptbiblioteket.",
   "recipes.openLibrary": "Öppna receptbiblioteket",
+  "usercss.title": "Importera en UserCSS-stil",
+  "usercss.note":
+    "Omvandlar en Stylus-stil (.user.css) till ett av dina recept. Filen läses på den här enheten, och inget sparas förrän du väljer Spara.",
+  "usercss.import": "Välj en .user.css-fil",
+  "usercss.tooLarge": "Filen är för stor för att läsas.",
+  "usercss.nothing": "Ingen del av den här stilen kunde omvandlas.",
+  "usercss.save": "Spara som mitt recept",
+  "usercss.saved": "Sparat i dina recept.",
+  "usercss.kept": "Behållen",
+  "usercss.skipped": "Utelämnad",
+  "usercss.notice": "Obs",
   "recipes.annoyances": "Störande inslag · dolda som standard",
   "recipes.content": "Innehåll · visas tills du döljer det",
   "recipes.groupAnnoyance": "Störande inslag",

@@ -141,6 +141,21 @@ export interface UserFiltersReport {
   rules: number;
 }
 
+/** What the converter did with one line of a UserCSS style. */
+export type UserCssStatus = "converted" | "skipped" | "note";
+
+/** One line of the report a UserCSS style converts with. */
+export interface UserCssLine {
+  status: UserCssStatus;
+  text: string;
+}
+
+/** A UserCSS style as a recipe, when anything in it could be converted, with the report of what was left out. */
+export interface UserCssConversion {
+  recipe: Record<string, unknown> | null;
+  report: UserCssLine[];
+}
+
 /** The grayscale look, which works without dark mode: pages in black and white, always or on a schedule. */
 export interface Grayscale {
   enabled: boolean;
@@ -1238,6 +1253,10 @@ export const library = {
   getUserFilters: () => invoke<string>("get_user_filters"),
   /** Saves the reader's own filter rules and applies them to open pages. */
   setUserFilters: (text: string) => invoke<UserFiltersReport>("set_user_filters", { text }),
+  /** What a Stylus UserCSS style would become as a recipe of the reader's own, without saving it. */
+  usercssConvert: (text: string) => invoke<UserCssConversion>("usercss_convert", { text }),
+  /** Saves a converted UserCSS recipe as the reader's own and returns its id. */
+  usercssSave: (recipe: Record<string, unknown>) => invoke<string>("usercss_save", { recipe }),
   setAdBlockDisabledSite: (site: string, disabled: boolean) =>
     command("set_ad_block_disabled_site", { site, disabled }),
   /** Saves one site's video controls choice; an empty choice returns the site to the shared one. */

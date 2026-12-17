@@ -962,6 +962,17 @@ export const hi: Messages = {
   "recipes.empty":
     "आपके पास अभी कोई रेसिपी नहीं है। लोकप्रिय साइटों के लिए बनी-बनाई रेसिपी रेसिपी लाइब्रेरी में खोजें।",
   "recipes.openLibrary": "रेसिपी लाइब्रेरी खोलें",
+  "usercss.title": "UserCSS स्टाइल आयात करें",
+  "usercss.note":
+    "Stylus की .user.css स्टाइल को आपकी एक रेसिपी में बदलता है। फ़ाइल इसी डिवाइस पर पढ़ी जाती है, और जब तक आप सहेजें नहीं चुनते, कुछ भी सहेजा नहीं जाता।",
+  "usercss.import": ".user.css फ़ाइल चुनें",
+  "usercss.tooLarge": "यह फ़ाइल पढ़ने के लिए बहुत बड़ी है।",
+  "usercss.nothing": "इस स्टाइल का कोई भी हिस्सा बदला नहीं जा सका।",
+  "usercss.save": "मेरी रेसिपी के रूप में सहेजें",
+  "usercss.saved": "आपकी रेसिपी में सहेजा गया।",
+  "usercss.kept": "रखा गया",
+  "usercss.skipped": "छोड़ा गया",
+  "usercss.notice": "नोट",
 
   "hub.pages": "{name} के पेज",
 

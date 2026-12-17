@@ -869,6 +869,17 @@ export const vi: Messages = {
   "recipes.empty":
     "Bạn chưa có công thức nào. Hãy tìm các công thức làm sẵn cho những trang web phổ biến trong thư viện công thức.",
   "recipes.openLibrary": "Mở thư viện công thức",
+  "usercss.title": "Nhập kiểu UserCSS",
+  "usercss.note":
+    "Chuyển một kiểu Stylus .user.css thành một trong các công thức của bạn. Tệp được đọc trên thiết bị này và không có gì được lưu cho đến khi bạn chọn Lưu.",
+  "usercss.import": "Chọn tệp .user.css",
+  "usercss.tooLarge": "Tệp quá lớn để đọc.",
+  "usercss.nothing": "Không thể chuyển đổi phần nào của kiểu này.",
+  "usercss.save": "Lưu làm công thức của tôi",
+  "usercss.saved": "Đã lưu vào công thức của bạn.",
+  "usercss.kept": "Giữ lại",
+  "usercss.skipped": "Bỏ qua",
+  "usercss.notice": "Ghi chú",
   "recipes.annoyances": "Phiền nhiễu · ẩn mặc định",
   "recipes.content": "Nội dung · hiện cho tới khi bạn ẩn",
   "recipes.groupAnnoyance": "Phiền nhiễu",

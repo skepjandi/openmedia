@@ -999,6 +999,17 @@ export const id: Messages = {
   "recipes.empty":
     "Anda belum punya resep. Temukan resep siap pakai untuk situs populer di pustaka resep.",
   "recipes.openLibrary": "Buka pustaka resep",
+  "usercss.title": "Impor gaya UserCSS",
+  "usercss.note":
+    "Mengubah gaya Stylus .user.css menjadi salah satu resep Anda. Berkas dibaca di perangkat ini, dan tidak ada yang disimpan sampai Anda memilih Simpan.",
+  "usercss.import": "Pilih berkas .user.css",
+  "usercss.tooLarge": "Berkas terlalu besar untuk dibaca.",
+  "usercss.nothing": "Tidak ada bagian dari gaya ini yang bisa diubah.",
+  "usercss.save": "Simpan sebagai resep saya",
+  "usercss.saved": "Disimpan ke resep Anda.",
+  "usercss.kept": "Dipertahankan",
+  "usercss.skipped": "Dilewati",
+  "usercss.notice": "Catatan",
 
   "hub.pages": "Halaman {name}",
 

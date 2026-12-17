@@ -1017,6 +1017,17 @@ export const nl: Messages = {
   "recipes.empty":
     "Je hebt nog geen recepten. Vind kant-en-klare recepten voor populaire sites in de receptenbibliotheek.",
   "recipes.openLibrary": "Open de receptenbibliotheek",
+  "usercss.title": "UserCSS-stijl importeren",
+  "usercss.note":
+    "Zet een Stylus-stijl (.user.css) om in een van je recepten. Het bestand wordt op dit apparaat gelezen en er wordt niets opgeslagen tot je Opslaan kiest.",
+  "usercss.import": "Kies een .user.css-bestand",
+  "usercss.tooLarge": "Dit bestand is te groot om te lezen.",
+  "usercss.nothing": "Geen enkel deel van deze stijl kon worden omgezet.",
+  "usercss.save": "Opslaan als mijn recept",
+  "usercss.saved": "Opgeslagen in je recepten.",
+  "usercss.kept": "Behouden",
+  "usercss.skipped": "Overgeslagen",
+  "usercss.notice": "Opmerking",
 
   "hub.pages": "Pagina's van {name}",
 

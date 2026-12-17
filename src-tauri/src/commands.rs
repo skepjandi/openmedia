@@ -61,6 +61,7 @@ use crate::library::{
 use crate::link_clean;
 use crate::page_audit;
 use crate::reader_mode;
+use crate::recipes::usercss;
 use crate::recipes::{
     OptionChoices, OptionValue, Recipe, Recipes,
     bundled::{self, SearchHit},
@@ -2492,6 +2493,30 @@ pub async fn ai_hub_accept(
 pub async fn ai_hub_reject(hubs: State<'_, hub::Hubs>, id: Uuid) -> Result<()> {
     hub::reject(&hubs, id);
     Ok(())
+}
+
+/// Converts a Stylus UserCSS style into a recipe of the reader's own, with a report of what was
+/// kept and what was left out. Nothing is saved.
+#[tauri::command(async)]
+pub fn usercss_convert(recipes: State<'_, Recipes>, text: String) -> Result<usercss::Conversion> {
+    let taken: std::collections::HashSet<String> =
+        recipes.all().into_iter().map(|recipe| recipe.id).collect();
+    Ok(usercss::convert(&text, |id| taken.contains(id)))
+}
+
+/// Saves a converted recipe as the reader's own. It is validated again here, whatever the
+/// frontend sent, and returns the saved id.
+#[tauri::command]
+pub async fn usercss_save(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    recipe: serde_json::Value,
+) -> Result<String> {
+    let recipe = Recipe::parse(&recipe.to_string())?;
+    let saved = recipes.save_made(&recipe)?;
+    reload_script(&app, &library, &recipes)?;
+    Ok(saved.id)
 }
 
 /// The saved chats, newest first. Incognito has none: it neither reads nor writes them.

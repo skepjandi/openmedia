@@ -12,6 +12,7 @@ mod schema;
 pub mod script_policy;
 pub(crate) mod selector;
 mod share;
+pub(crate) mod usercss;
 
 pub use compile::{OptionChoices, page_script, page_script_with_local_settings};
 pub(crate) use health::Probe as HealthProbe;

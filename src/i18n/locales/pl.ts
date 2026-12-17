@@ -890,6 +890,17 @@ export const pl: Messages = {
   "recipes.empty":
     "Nie masz jeszcze żadnych przepisów. Gotowe przepisy do popularnych stron znajdziesz w bibliotece przepisów.",
   "recipes.openLibrary": "Otwórz bibliotekę przepisów",
+  "usercss.title": "Importuj styl UserCSS",
+  "usercss.note":
+    "Zamienia styl Stylus .user.css na jeden z Twoich przepisów. Plik jest czytany na tym urządzeniu i nic nie zostanie zapisane, dopóki nie wybierzesz Zapisz.",
+  "usercss.import": "Wybierz plik .user.css",
+  "usercss.tooLarge": "Plik jest zbyt duży, aby go odczytać.",
+  "usercss.nothing": "Nie udało się przekonwertować żadnej części tego stylu.",
+  "usercss.save": "Zapisz jako mój przepis",
+  "usercss.saved": "Zapisano w Twoich przepisach.",
+  "usercss.kept": "Zachowano",
+  "usercss.skipped": "Pominięto",
+  "usercss.notice": "Uwaga",
   "recipes.annoyances": "Uciążliwości · domyślnie ukryte",
   "recipes.content": "Treści · widoczne, dopóki ich nie ukryjesz",
   "recipes.groupAnnoyance": "Uciążliwość",

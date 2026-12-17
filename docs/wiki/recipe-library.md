@@ -2,11 +2,13 @@
 
 > **Status: Implemented (2026-11-13); not run on a device, and the GitHub login and pull request not verified against real GitHub.** Replaces the recipe marketplace (signed Cloudflare catalog, ratings, comments, install review), which is removed. Implementation: `src-tauri/src/recipes/bundled.rs` and `share/` in the app, [`openmedia-worker`](https://github.com/skepjandi/openmedia-worker) for the GitHub login and the pull request. The remove-everything decision is in the [Roadmap](./roadmap.md#decision-log).
 
-Recipes reach people one way:
+Recipes reach people in these ways:
 
 1. **The recipe library and GitHub sharing.** Every recipe the project ships is inside the app. A user who made a recipe and wants it in the app for everyone proposes it as a **pull request** on the OpenMedia repository, through a GitHub login handled by the Worker. Maintainers review and merge it; it ships in the next release.
 
 Both end in the same place for the person receiving a recipe: a recipe with `origin: imported`, reviewed rule by rule before anything applies.
+
+A Stylus UserCSS file is a separate way in. The Recipes screen converts it on the device into a recipe with `origin: user` (not `imported`), and the user saves it. Nothing is shared or downloaded. See [UserCSS import](./recipe-format.md#usercss-import).
 
 ## The library
 

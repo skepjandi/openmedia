@@ -856,6 +856,17 @@ export const bn: Messages = {
   "recipes.empty":
     "আপনার এখনো কোনো রেসিপি নেই। জনপ্রিয় সাইটের তৈরি রেসিপি রেসিপি লাইব্রেরিতে খুঁজে নিন।",
   "recipes.openLibrary": "রেসিপি লাইব্রেরি খুলুন",
+  "usercss.title": "UserCSS স্টাইল আমদানি করুন",
+  "usercss.note":
+    "Stylus-এর .user.css স্টাইলকে আপনার একটি রেসিপিতে রূপান্তর করে। ফাইলটি এই ডিভাইসেই পড়া হয়, এবং আপনি সংরক্ষণ না করা পর্যন্ত কিছুই সংরক্ষিত হয় না।",
+  "usercss.import": "একটি .user.css ফাইল বেছে নিন",
+  "usercss.tooLarge": "ফাইলটি পড়ার জন্য অনেক বড়।",
+  "usercss.nothing": "এই স্টাইলের কোনো অংশই রূপান্তর করা যায়নি।",
+  "usercss.save": "আমার রেসিপি হিসেবে সংরক্ষণ করুন",
+  "usercss.saved": "আপনার রেসিপিতে সংরক্ষিত হয়েছে।",
+  "usercss.kept": "রাখা হয়েছে",
+  "usercss.skipped": "বাদ দেওয়া হয়েছে",
+  "usercss.notice": "দ্রষ্টব্য",
   "recipes.annoyances": "বিরক্তিকর বিষয় · শুরুতেই লুকানো",
   "recipes.content": "বিষয়বস্তু · লুকানোর আগ পর্যন্ত দেখানো",
   "recipes.groupAnnoyance": "বিরক্তিকর বিষয়",

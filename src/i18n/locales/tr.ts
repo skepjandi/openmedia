@@ -888,6 +888,17 @@ export const tr: Messages = {
   "recipes.empty":
     "Henüz hiç tarifin yok. Popüler siteler için hazır tarifleri tarif kitaplığında bulabilirsin.",
   "recipes.openLibrary": "Tarif kitaplığını aç",
+  "usercss.title": "UserCSS stilini içe aktar",
+  "usercss.note":
+    "Bir Stylus .user.css stilini tariflerinden birine dönüştürür. Dosya bu cihazda okunur ve Kaydet'i seçene kadar hiçbir şey kaydedilmez.",
+  "usercss.import": "Bir .user.css dosyası seç",
+  "usercss.tooLarge": "Dosya okunamayacak kadar büyük.",
+  "usercss.nothing": "Bu stilin hiçbir bölümü dönüştürülemedi.",
+  "usercss.save": "Tarifim olarak kaydet",
+  "usercss.saved": "Tariflerine kaydedildi.",
+  "usercss.kept": "Alındı",
+  "usercss.skipped": "Atlandı",
+  "usercss.notice": "Not",
   "recipes.annoyances": "Rahatsız ediciler · varsayılan olarak gizli",
   "recipes.content": "İçerik · siz gizlemedikçe gösterilir",
   "recipes.groupAnnoyance": "Rahatsız edici",

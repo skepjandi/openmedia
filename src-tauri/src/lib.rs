@@ -294,6 +294,8 @@ pub fn run() {
             commands::allow_http_request,
             commands::set_cookie_notices,
             commands::check_user_filters,
+            commands::usercss_convert,
+            commands::usercss_save,
             commands::get_user_filters,
             commands::set_user_filters,
             commands::set_ad_block_disabled_site,

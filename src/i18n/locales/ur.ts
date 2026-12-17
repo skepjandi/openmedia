@@ -881,6 +881,17 @@ export const ur: Messages = {
   "recipes.empty":
     "آپ کے پاس ابھی کوئی نسخہ نہیں ہے۔ مقبول سائٹس کے تیار نسخے نسخوں کی لائبریری میں ملیں گے۔",
   "recipes.openLibrary": "نسخوں کی لائبریری کھولیں",
+  "usercss.title": "UserCSS اسٹائل درآمد کریں",
+  "usercss.note":
+    "Stylus کے .user.css اسٹائل کو آپ کے ایک نسخے میں بدلتا ہے۔ فائل اسی آلے پر پڑھی جاتی ہے، اور جب تک آپ محفوظ کریں نہ چنیں کچھ بھی محفوظ نہیں ہوتا۔",
+  "usercss.import": ".user.css فائل چنیں",
+  "usercss.tooLarge": "یہ فائل پڑھنے کے لیے بہت بڑی ہے۔",
+  "usercss.nothing": "اس اسٹائل کا کوئی حصہ تبدیل نہیں ہو سکا۔",
+  "usercss.save": "میرے نسخے کے طور پر محفوظ کریں",
+  "usercss.saved": "آپ کے نسخوں میں محفوظ ہو گیا۔",
+  "usercss.kept": "رکھا گیا",
+  "usercss.skipped": "چھوڑا گیا",
+  "usercss.notice": "نوٹ",
   "recipes.annoyances": "پریشان کن چیزیں · طے شدہ طور پر چھپی ہوئی",
   "recipes.content": "مواد · چھپانے تک دکھایا جاتا ہے",
   "recipes.groupAnnoyance": "پریشان کن",

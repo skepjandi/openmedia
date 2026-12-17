@@ -899,6 +899,17 @@ export const es: Messages = {
   "recipes.empty":
     "Aún no tienes recetas. Encuentra recetas ya preparadas para sitios populares en la biblioteca de recetas.",
   "recipes.openLibrary": "Abrir la biblioteca de recetas",
+  "usercss.title": "Importar un estilo UserCSS",
+  "usercss.note":
+    "Convierte un estilo de Stylus (.user.css) en una de tus recetas. El archivo se lee en este dispositivo y no se guarda nada hasta que elijas Guardar.",
+  "usercss.import": "Elegir un archivo .user.css",
+  "usercss.tooLarge": "El archivo es demasiado grande para leerlo.",
+  "usercss.nothing": "No se pudo convertir ninguna parte de este estilo.",
+  "usercss.save": "Guardar como mi receta",
+  "usercss.saved": "Guardado en tus recetas.",
+  "usercss.kept": "Incluido",
+  "usercss.skipped": "Omitido",
+  "usercss.notice": "Nota",
   "recipes.annoyances": "Molestias · ocultas de forma predeterminada",
   "recipes.content": "Contenido · se muestra hasta que lo ocultes",
   "recipes.groupAnnoyance": "Molestia",
