@@ -1860,7 +1860,7 @@
     function syncGlow() {
       var finePointer = !!window.matchMedia && window.matchMedia('(pointer: fine)').matches;
       var shortSide = Math.min(window.innerWidth || 0, window.innerHeight || 0);
-      var on = glowActive(wantsGlow, shortSide, finePointer) && !document.hidden && !window.__openmediaHold;
+      var on = glowActive(wantsGlow, shortSide, finePointer) && !document.hidden && !window.__openmediaHold && !mini;
       glow.sync(on ? focus() : null);
     }
 

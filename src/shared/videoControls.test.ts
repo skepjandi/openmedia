@@ -399,7 +399,8 @@ function load(options: {
   /** Globals the page has, such as a player library's. */
   win?: Record<string, unknown>;
 }): Page {
-  const intervals: Array<() => void> = [];
+  const intervals = new Map<number, () => void>();
+  let intervalId = 0;
   const timeouts = new Map<number, () => void>();
   const observers: Array<() => void> = [];
   const posts: unknown[] = [];
@@ -485,8 +486,12 @@ function load(options: {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value),
     },
-    setInterval: (run: () => void) => intervals.push(run),
-    clearInterval: () => intervals.splice(0),
+    setInterval: (run: () => void) => {
+      intervalId += 1;
+      intervals.set(intervalId, run);
+      return intervalId;
+    },
+    clearInterval: (id: number) => intervals.delete(id),
     setTimeout: (run: () => void) => {
       timeoutId += 1;
       timeouts.set(timeoutId, run);
@@ -532,7 +537,7 @@ function load(options: {
     fire: (type, event = {}) => {
       for (const handler of documentListeners.get(type) ?? []) handler({ type, ...event });
     },
-    tick: () => intervals.forEach((run) => run()),
+    tick: () => [...intervals.values()].forEach((run) => run()),
     click: (x = 200, y = 400, target = PLAIN) => {
       const tap = { kept: false };
       for (const handler of windowListeners.get("click") ?? []) {
@@ -2976,5 +2981,31 @@ describe("video controls", () => {
     page.teardown();
     const glows = page.body.children.filter((child) => child.attributes["aria-hidden"] === "true");
     expect(glows).toHaveLength(0);
+  });
+
+  it("takes the glow away while the small player is up and puts it back when it closes", () => {
+    const home = new FakeElement();
+    const video = new PlacedVideo();
+    home.appendChild(video as unknown as FakeElement);
+    const page = load({
+      controls: { glow: true },
+      videos: [video],
+      current: video,
+      win: { matchMedia: () => ({ matches: true }) },
+    });
+    openPanel(page);
+    page.tick();
+    const glows = () =>
+      page.body.children.filter((child) => child.attributes["aria-hidden"] === "true");
+    expect(glows()).toHaveLength(1);
+
+    buttonWith(page, "pip").fire("pointerup");
+    page.tick();
+    expect(glows()).toHaveLength(0);
+
+    const box = page.body.children.find((child) => "data-openmedia-mini" in child.attributes);
+    box?.children.find((child) => child.__icon === "close")?.fire("pointerup");
+    page.tick();
+    expect(glows()).toHaveLength(1);
   });
 });
