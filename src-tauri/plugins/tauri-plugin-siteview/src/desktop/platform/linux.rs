@@ -14,7 +14,8 @@
 
 use std::{
     cell::RefCell,
-    process::Command,
+    io,
+    process::{Command, ExitStatus},
     sync::{Mutex, PoisonError, mpsc},
     time::Duration,
 };
@@ -409,12 +410,28 @@ pub fn place<R: Runtime>(shell: &Webview<R>, page: &Webview<R>, bounds: Rect) ->
     })
 }
 
-/// Asks the person at the keyboard to prove they are present, through PolicyKit's own prompt (their
-/// password, in whatever agent the desktop runs). `Ok(false)` means they cancelled or failed; a
-/// system without PolicyKit is an error, so the check fails closed. Waits for the person, so it
-/// must not run on the main thread.
+/// Asks the person at the keyboard to prove they are present. The `.deb` ships a PolicyKit action
+/// (`src-tauri/linux/org.openmedia.owner-check.policy`) whose message is OpenMedia's own; without
+/// it (the AppImage) PolicyKit shows its generic administrator prompt. Either way it is the
+/// person's password, in whatever agent the desktop runs. `Ok(false)` means they cancelled or
+/// failed; a system without PolicyKit is an error, so the check fails closed. Waits for the
+/// person, so it must not run on the main thread.
 pub fn authenticate<R: Runtime>(_app: &AppHandle<R>, _reason: &str) -> Result<bool> {
-    match Command::new("/usr/bin/pkexec").arg("true").status() {
+    owner_check_outcome(owner_check_command().status())
+}
+
+/// The program the owner check asks PolicyKit to run as the person. The policy file annotates this
+/// path, and pkexec picks the action by it, so it must match the file exactly.
+const OWNER_CHECK_PROGRAM: &str = "/usr/bin/true";
+
+fn owner_check_command() -> Command {
+    let mut command = Command::new("/usr/bin/pkexec");
+    command.arg(OWNER_CHECK_PROGRAM);
+    command
+}
+
+fn owner_check_outcome(status: io::Result<ExitStatus>) -> Result<bool> {
+    match status {
         Ok(status) => Ok(status.success()),
         Err(_) => Err(Error::OwnerCheckUnavailable),
     }
@@ -424,6 +441,80 @@ pub fn authenticate<R: Runtime>(_app: &AppHandle<R>, _reason: &str) -> Result<bo
 mod tests {
     use super::*;
     use gtk::cairo::{Context, Format, ImageSurface};
+
+    const OWNER_CHECK_POLICY: &str =
+        include_str!("../../../../../linux/org.openmedia.owner-check.policy");
+
+    #[derive(serde::Deserialize)]
+    struct PolicyConfig {
+        action: Vec<PolicyAction>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct PolicyAction {
+        #[serde(rename = "@id")]
+        id: String,
+        defaults: PolicyDefaults,
+        annotate: Vec<PolicyAnnotation>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct PolicyDefaults {
+        allow_any: String,
+        allow_inactive: String,
+        allow_active: String,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct PolicyAnnotation {
+        #[serde(rename = "@key")]
+        key: String,
+        #[serde(rename = "$text")]
+        value: String,
+    }
+
+    #[test]
+    fn the_owner_check_runs_true_through_pkexec_by_its_absolute_path() {
+        let command = owner_check_command();
+        assert_eq!(command.get_program(), "/usr/bin/pkexec");
+        assert_eq!(
+            command.get_args().collect::<Vec<_>>(),
+            [OWNER_CHECK_PROGRAM]
+        );
+    }
+
+    #[test]
+    fn a_missing_pkexec_fails_closed_and_a_refused_prompt_is_not_an_error() {
+        use std::os::unix::process::ExitStatusExt;
+        assert!(matches!(
+            owner_check_outcome(Ok(ExitStatus::from_raw(0))),
+            Ok(true)
+        ));
+        assert!(matches!(
+            owner_check_outcome(Ok(ExitStatus::from_raw(1 << 8))),
+            Ok(false)
+        ));
+        assert!(matches!(
+            owner_check_outcome(Err(io::ErrorKind::NotFound.into())),
+            Err(Error::OwnerCheckUnavailable)
+        ));
+    }
+
+    #[test]
+    fn the_policy_file_names_the_program_pkexec_runs_and_lets_only_the_owner_confirm() {
+        let policy: PolicyConfig =
+            quick_xml::de::from_str(OWNER_CHECK_POLICY).expect("a well-formed policy");
+        let [action] = policy.action.as_slice() else {
+            panic!("the policy defines one action");
+        };
+        assert_eq!(action.id, "org.openmedia.owner-check");
+        assert_eq!(action.defaults.allow_any, "no");
+        assert_eq!(action.defaults.allow_inactive, "no");
+        assert_eq!(action.defaults.allow_active, "auth_self");
+        assert!(action.annotate.iter().any(|note| {
+            note.key == "org.freedesktop.policykit.exec.path" && note.value == OWNER_CHECK_PROGRAM
+        }));
+    }
 
     #[test]
     fn dragging_keeps_the_visible_button_centered_under_the_pointer() {

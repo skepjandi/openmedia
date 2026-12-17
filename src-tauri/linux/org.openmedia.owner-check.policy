@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  Installed by the .deb to /usr/share/polkit-1/actions/. The owner check runs
+  `pkexec /usr/bin/true`; this action, matched by the exec.path annotation, replaces
+  PolicyKit's generic administrator prompt with OpenMedia's own message. Only the active
+  session's owner can confirm it (auth_self, with their own password, no admin account), and
+  nothing is granted to inactive sessions or to other users.
+-->
+<policyconfig>
+  <vendor>OpenMedia</vendor>
+  <action id="org.openmedia.owner-check">
+    <description>Confirm it is you in OpenMedia</description>
+    <message>OpenMedia needs you to confirm it is you before unlocking private data</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/true</annotate>
+  </action>
+</policyconfig>

@@ -46,6 +46,9 @@ windows-future = "0.3"
 gtk = { version = "0.18", features = ["v3_24"] }
 webkit2gtk = { version = "2", features = ["v2_40"] }
 
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+quick-xml = { version = "0.42", features = ["serialize"] }
+
 [build-dependencies]
 tauri-plugin = { version = "2.7.2", features = ["build"] }
 
