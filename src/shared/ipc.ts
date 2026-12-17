@@ -829,6 +829,36 @@ export const readerTranslation = {
   cancel: (id: string) => command("reader_translate_cancel", { id }),
 };
 
+export type RewriteAction = "rewrite" | "shorten" | "fixGrammar" | "translate";
+export type RewriteScope = "selection" | "field";
+export type RewriteOutcome = "written" | "moved" | "changed" | "unsupported";
+
+export interface PreparedRewrite {
+  id: string;
+  providerName: string;
+  model: string | null;
+  action: RewriteAction;
+  targetLanguage: string | null;
+  scope: RewriteScope;
+  editable: boolean;
+  payload: string;
+  tokenEstimate: number;
+}
+
+export interface RewriteResult {
+  id: string;
+  text: string;
+}
+
+/** Rewrites the focused field or page selection. Accept is offered only when `editable`. */
+export const assistantRewrite = {
+  prepare: (action: RewriteAction, targetLanguage: string | null) =>
+    invoke<PreparedRewrite>("rewrite_prepare", { action, targetLanguage }),
+  send: (id: string) => invoke<RewriteResult>("rewrite_send", { id }),
+  apply: (id: string) => invoke<RewriteOutcome>("rewrite_apply", { id }),
+  cancel: (id: string) => command("rewrite_cancel", { id }),
+};
+
 export type PageScroll =
   | "down"
   | "up"
