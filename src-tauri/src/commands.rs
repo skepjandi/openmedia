@@ -39,6 +39,7 @@ use crate::ai::{
     gloss::{self, Glosses, PreparedGloss},
     hub::{self, HubProposal, SavedHub},
     inspect,
+    page_translation::{self, PageTranslations, Preview},
     prompt::{self, EarlierTurn, Prompt},
     provider::{self, ModelReply, ToolDefinition, Turn},
     rewrite::{self, Action, PreparedRewrite, RewriteResult, Rewrites, WriteOutcome},
@@ -62,6 +63,7 @@ use crate::library::{
 };
 use crate::link_clean;
 use crate::page_audit;
+use crate::page_translate::{self, Progress};
 use crate::reader_mode;
 use crate::recipes::usercss;
 use crate::recipes::{
@@ -1731,6 +1733,149 @@ pub async fn rewrite_apply(
 #[tauri::command]
 pub fn rewrite_cancel(rewrites: State<'_, Rewrites>, id: Uuid) {
     rewrites.discard(id);
+}
+
+#[tauri::command]
+pub async fn page_translate_prepare(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    translations: State<'_, PageTranslations>,
+    entitlement: State<'_, Entitlement>,
+    target_language: String,
+    mode: page_translation::Mode,
+) -> Result<Preview> {
+    entitlement.require_pro()?;
+    let (provider, _key) = active_provider(&library, &secrets)?;
+    let scan = page_translate::parse_scan(
+        &LivePage(&app).evaluate(page_translate::scan_script(false))?,
+    )?;
+    translations.prepare(&scan.url, provider, &target_language, mode, &scan.units)
+}
+
+#[tauri::command]
+pub async fn page_translate_send(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    translations: State<'_, PageTranslations>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<Progress> {
+    entitlement.require_pro()?;
+    let pending = translations.take_pending(id)?;
+    let config = library.provider(pending.provider.id)?;
+    if config != pending.provider {
+        return Err(provider_changed());
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let pairs = page_translation::translate(
+        &LiveModel { config, key },
+        &pending.target_language,
+        &pending.batches,
+    )
+    .await?;
+    let sent = page_translation::batch_chars(&pending.batches);
+    let reply = apply_page(&app, &pending.url, pending.mode, &pairs)?;
+    if reply.moved {
+        return Err(Error::Connection(
+            "The page changed before the translation could be applied.".into(),
+        ));
+    }
+    let applied = reply.applied;
+    translations.start_session(pending, sent);
+    Ok(Progress {
+        applied,
+        done: false,
+    })
+}
+
+#[tauri::command]
+pub async fn page_translate_update(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    translations: State<'_, PageTranslations>,
+    entitlement: State<'_, Entitlement>,
+) -> Result<Progress> {
+    entitlement.require_pro()?;
+    let Some(session) = translations.session() else {
+        return Ok(Progress {
+            applied: 0,
+            done: true,
+        });
+    };
+    let config = library.provider(session.provider.id)?;
+    if config != session.provider {
+        return Err(provider_changed());
+    }
+    let scan = page_translate::parse_scan(
+        &LivePage(&app).evaluate(page_translate::scan_script(true))?,
+    )?;
+    if scan.url != session.url {
+        return end_session(&app, &translations);
+    }
+    let budget = page_translation::MAX_PAGE_CHARS.saturating_sub(session.sent);
+    let plan = page_translation::plan_units(&scan.units, budget)?;
+    if plan.batches.is_empty() {
+        return Ok(Progress {
+            applied: 0,
+            done: session.sent >= page_translation::MAX_PAGE_CHARS,
+        });
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let pairs = page_translation::translate(
+        &LiveModel { config, key },
+        &session.target_language,
+        &plan.batches,
+    )
+    .await?;
+    let sent = page_translation::batch_chars(&plan.batches);
+    let reply = apply_page(&app, &session.url, session.mode, &pairs)?;
+    if reply.moved {
+        return end_session(&app, &translations);
+    }
+    translations.add_sent(sent);
+    Ok(Progress {
+        applied: reply.applied,
+        done: false,
+    })
+}
+
+#[tauri::command]
+pub async fn page_translate_stop(
+    app: AppHandle,
+    translations: State<'_, PageTranslations>,
+) -> Result<()> {
+    LivePage(&app).evaluate(page_translate::restore_script())?;
+    translations.end();
+    Ok(())
+}
+
+fn apply_page(
+    app: &AppHandle,
+    url: &str,
+    mode: page_translation::Mode,
+    pairs: &[(String, String)],
+) -> Result<page_translate::ApplyReply> {
+    page_translate::parse_apply(
+        &LivePage(app).evaluate(page_translate::apply_script(url, mode, pairs))?,
+    )
+}
+
+fn end_session(app: &AppHandle, translations: &PageTranslations) -> Result<Progress> {
+    LivePage(app).evaluate(page_translate::restore_script())?;
+    translations.end();
+    Ok(Progress {
+        applied: 0,
+        done: true,
+    })
+}
+
+fn provider_changed() -> Error {
+    Error::Connection(
+        "The provider changed since this translation was prepared. Review it again.".into(),
+    )
 }
 
 /// Asks a site for its desktop page, or stops. `site` is a registrable domain. Pages already open

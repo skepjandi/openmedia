@@ -55,20 +55,12 @@ impl Translations {
         text: &str,
         target_language: &str,
     ) -> Result<PreparedTranslation> {
-        if target_language.chars().count() > MAX_LANGUAGE_CHARS
-            || target_language.chars().any(char::is_control)
-        {
-            return Err(Error::Connection("Choose a valid target language.".into()));
-        }
-        let target_language = target_language.trim();
+        let target_language = checked_language(target_language)?;
         let text = text.trim();
         if text.is_empty() || text.chars().count() > MAX_TEXT_CHARS {
             return Err(Error::Connection(
                 "The page text is empty or too large to translate.".into(),
             ));
-        }
-        if target_language.is_empty() {
-            return Err(Error::Connection("Choose a valid target language.".into()));
         }
         let text = redact::scrub_text(text);
         let chunks = split_text(&text);
@@ -144,6 +136,19 @@ pub async fn send(model: &impl Model, prompts: &[Prompt]) -> Result<String> {
         )?);
     }
     Ok(translations.join("\n\n"))
+}
+
+pub fn checked_language(target_language: &str) -> Result<&str> {
+    if target_language.chars().count() > MAX_LANGUAGE_CHARS
+        || target_language.chars().any(char::is_control)
+    {
+        return Err(Error::Connection("Choose a valid target language.".into()));
+    }
+    let target_language = target_language.trim();
+    if target_language.is_empty() {
+        return Err(Error::Connection("Choose a valid target language.".into()));
+    }
+    Ok(target_language)
 }
 
 fn translation_prompt(target_language: &str, text: &str, part: usize, parts: usize) -> Prompt {
