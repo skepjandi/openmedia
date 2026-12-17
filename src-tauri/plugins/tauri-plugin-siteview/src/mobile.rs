@@ -544,6 +544,10 @@ impl<R: Runtime> Siteview<R> {
         *slot = Some(gate);
     }
 
+    /// Sets the header policy every site view request passes through. Mobile adds no header yet;
+    /// see `docs/wiki/platform-support.md`.
+    pub fn set_request_header_policy(&self, _policy: crate::header::HeaderPolicy) {}
+
     /// Covers one session with a native shield and stops it: no touches, no loading, no media,
     /// no navigation. Rust-only: the plugin registers no command for it, so neither the shell
     /// nor a site view can reach it.

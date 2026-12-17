@@ -8,6 +8,7 @@ use std::{
 };
 
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Webview};
+use url::Url;
 use webview2_com::{
     CapturePreviewCompletedHandler, ClearBrowsingDataCompletedHandler,
     Microsoft::Web::WebView2::Win32::{
@@ -15,9 +16,11 @@ use webview2_com::{
         COREWEBVIEW2_BROWSING_DATA_KINDS_CACHE_STORAGE, COREWEBVIEW2_BROWSING_DATA_KINDS_COOKIES,
         COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE, COREWEBVIEW2_BROWSING_DATA_KINDS_INDEXED_DB,
         COREWEBVIEW2_BROWSING_DATA_KINDS_SERVICE_WORKERS, COREWEBVIEW2_BROWSING_DATA_KINDS_WEB_SQL,
-        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, ICoreWebView2, ICoreWebView2_13,
-        ICoreWebView2Profile2,
+        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
+        ICoreWebView2, ICoreWebView2_13, ICoreWebView2Profile2,
+        ICoreWebView2WebResourceRequestedEventArgs,
     },
+    WebResourceRequestedEventHandler, take_pwstr,
 };
 use windows::{
     Security::Credentials::UI::{
@@ -41,11 +44,12 @@ use windows::{
         },
         UI::WindowsAndMessaging::GetClientRect,
     },
-    core::{BOOL, HSTRING, Interface},
+    core::{BOOL, HSTRING, Interface, PWSTR},
 };
 use windows_future::IAsyncOperation;
 
 use super::Clearance;
+use crate::header::{SharedHeaderPolicy, header_for};
 use crate::{
     Error, Rect, Result,
     clear::{ClearPlan, DataKind},
@@ -83,6 +87,71 @@ where
         .recv_timeout(MAIN_THREAD_WAIT)
         .map_err(|_| Error::PageTimeout)?
         .map_err(Error::Native)
+}
+
+/// Adds the header the policy names to each request the page makes. It only dispatches to the main
+/// thread and does not wait there, so a popup built on the main thread can call it too.
+pub fn attach_request_headers<R: Runtime>(
+    webview: &Webview<R>,
+    policy: SharedHeaderPolicy,
+) -> Result<()> {
+    webview.with_webview(move |platform| {
+        // SAFETY: the controller is alive for the duration of this main-thread call.
+        if let Ok(core) = unsafe { platform.controller().CoreWebView2() } {
+            let _ = add_request_headers(&core, policy);
+        }
+    })?;
+    Ok(())
+}
+
+/// Registers the handler that adds the header to every request, whatever its resource type.
+fn add_request_headers(
+    core: &ICoreWebView2,
+    policy: SharedHeaderPolicy,
+) -> windows::core::Result<()> {
+    let handler = WebResourceRequestedEventHandler::create(Box::new(move |sender, args| {
+        if let (Some(sender), Some(args)) = (sender, args) {
+            let _ = add_request_header(&policy, &sender, &args);
+        }
+        Ok(())
+    }));
+    let mut token = 0;
+    unsafe {
+        core.add_WebResourceRequested(&handler, &mut token)?;
+        core.AddWebResourceRequestedFilter(
+            &HSTRING::from("*"),
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
+        )?;
+    }
+    Ok(())
+}
+
+/// Sets the header for one request. The page is the view's document address: WebView2 reports it
+/// as `Source`, which during a main-frame navigation is still the page being left.
+fn add_request_header(
+    policy: &SharedHeaderPolicy,
+    sender: &ICoreWebView2,
+    args: &ICoreWebView2WebResourceRequestedEventArgs,
+) -> windows::core::Result<()> {
+    unsafe {
+        let request = args.Request()?;
+        let mut uri = PWSTR::null();
+        request.Uri(&mut uri)?;
+        let request_text = take_pwstr(uri);
+        let mut source = PWSTR::null();
+        sender.Source(&mut source)?;
+        let page_text = take_pwstr(source);
+        let (Ok(request_url), Ok(page)) = (Url::parse(&request_text), Url::parse(&page_text))
+        else {
+            return Ok(());
+        };
+        if let Some((name, value)) = header_for(policy, &page, &request_url) {
+            request
+                .Headers()?
+                .SetHeader(&HSTRING::from(name), &HSTRING::from(value))?;
+        }
+    }
+    Ok(())
 }
 
 /// Clears `plan` from the profile behind the webview. WebView2 clears per profile, not per site,

@@ -22,12 +22,14 @@ use std::{
 
 use gtk::prelude::*;
 use tauri::{AppHandle, Runtime, Webview};
+use url::Url;
 use webkit2gtk::{
-    WebViewExt, WebsiteData, WebsiteDataManager, WebsiteDataManagerExt,
+    URIRequestExt, WebViewExt, WebsiteData, WebsiteDataManager, WebsiteDataManagerExt,
     WebsiteDataManagerExtManual, WebsiteDataTypes, gio::Cancellable, glib::TimeSpan,
 };
 
 use super::Clearance;
+use crate::header::{SharedHeaderPolicy, header_for};
 use crate::{
     Error, Rect, Result,
     clear::{ClearPlan, DataKind, record_belongs_to},
@@ -67,6 +69,32 @@ pub fn history<R: Runtime>(webview: &Webview<R>) -> Result<(bool, bool)> {
 /// WebKitGTK's native estimate of the current main-frame load.
 pub fn estimated_progress<R: Runtime>(webview: &Webview<R>) -> Result<f64> {
     with_view(webview, |view| view.estimated_load_progress())
+}
+
+/// Adds the header the policy names to each request the page makes. The signal runs on the main
+/// thread and is connected without waiting, so a popup built there can call this too.
+pub fn attach_request_headers<R: Runtime>(
+    webview: &Webview<R>,
+    policy: SharedHeaderPolicy,
+) -> Result<()> {
+    webview.with_webview(move |platform| {
+        platform
+            .inner()
+            .connect_resource_load_started(move |view, _resource, request| {
+                let (Some(page), Some(target)) = (view.uri(), request.uri()) else {
+                    return;
+                };
+                let (Ok(page), Ok(target)) = (Url::parse(&page), Url::parse(&target)) else {
+                    return;
+                };
+                if let (Some((name, value)), Some(headers)) =
+                    (header_for(&policy, &page, &target), request.http_headers())
+                {
+                    headers.replace(name, value);
+                }
+            });
+    })?;
+    Ok(())
 }
 
 /// Clears `plan` from the session's website data: every site, or only the records of one site.

@@ -54,6 +54,7 @@ use crate::events::{
     SYSTEM_LINK_EVENT,
 };
 use crate::gate::{self, NavigationGate, SharedGate};
+use crate::header::{HeaderPolicy, SharedHeaderPolicy};
 use crate::models::*;
 use crate::site::site_of_host;
 use crate::validate::{
@@ -315,6 +316,8 @@ struct Inner<R: Runtime> {
     pip_sites: Arc<Mutex<Vec<String>>>,
     /// The app's answer for each address a site view is about to load; see `gate`.
     navigation_gate: SharedGate,
+    /// The header the app answers for each request a site view makes; see `header`.
+    header_policy: SharedHeaderPolicy,
 }
 
 pub struct Siteview<R: Runtime> {
@@ -355,6 +358,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         block_popups: Arc::new(AtomicBool::new(true)),
         pip_sites: Arc::new(Mutex::new(Vec::new())),
         navigation_gate: Arc::new(RwLock::new(None)),
+        header_policy: Arc::new(RwLock::new(None)),
     });
     spawn_poller(Arc::downgrade(&inner))?;
     let tapped = app.clone();
@@ -623,6 +627,7 @@ impl<R: Runtime> Inner<R> {
         let pip_sites = Arc::clone(&self.pip_sites);
         let navigation_gate = Arc::clone(&self.navigation_gate);
         let window_gate = Arc::clone(&self.navigation_gate);
+        let window_header_policy = Arc::clone(&self.header_policy);
         let window_session = navigation_session.clone();
         let mut builder = WebviewBuilder::new(label, WebviewUrl::External(builder_url))
             .on_navigation(move |url| {
@@ -743,7 +748,14 @@ impl<R: Runtime> Inner<R> {
                 // built on the opener's configuration, so it shares the session's data store and
                 // keeps `window.opener`, which sign-in flows report back through.
                 match open_popup(&app, features, Arc::clone(&window_gate)) {
-                    Ok(window) => NewWindowResponse::Create { window },
+                    Ok(window) => {
+                        // Best-effort: a popup that cannot take the header still loads without it.
+                        let _ = platform::attach_request_headers(
+                            window.as_ref(),
+                            Arc::clone(&window_header_policy),
+                        );
+                        NewWindowResponse::Create { window }
+                    }
                     Err(_) => {
                         platform::open_in_browser(&url);
                         NewWindowResponse::Deny
@@ -1389,6 +1401,7 @@ impl<R: Runtime> Inner<R> {
         let _ = old.close();
         self.raise_shell();
         self.attach_rule_lists(session, &webview);
+        platform::attach_request_headers(&webview, Arc::clone(&self.header_policy))?;
         self.sync_views();
         Ok(())
     }
@@ -1671,6 +1684,7 @@ impl<R: Runtime> Siteview<R> {
         }
         inner.raise_shell();
         inner.attach_rule_lists(&request.session, &webview);
+        platform::attach_request_headers(&webview, Arc::clone(&inner.header_policy))?;
         inner.sync_views();
         Ok(())
     }
@@ -1924,6 +1938,15 @@ impl<R: Runtime> Siteview<R> {
             .navigation_gate
             .write()
             .unwrap_or_else(PoisonError::into_inner) = Some(gate);
+    }
+
+    /// Sets the header policy every site view request passes through. The app sets it once at startup.
+    pub fn set_request_header_policy(&self, policy: HeaderPolicy) {
+        *self
+            .inner
+            .header_policy
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) = Some(policy);
     }
 
     /// Closes a session for the day: the view is hidden, its media stops and its load is cut.
