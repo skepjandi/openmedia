@@ -155,6 +155,21 @@ pub fn fill_holes(
     }
 }
 
+/// Whether a picture of the page (BGRA) is black in every pixel. `PrintWindow` can report success
+/// for a window whose web content it did not compose, and what it hands back is then black: a
+/// backdrop made of that would show black through the holes and under the floating button. The
+/// alpha byte of a `BI_RGB` pixel is not meaningful, so only the colour channels count.
+#[cfg_attr(
+    not(windows),
+    allow(dead_code, reason = "only the Windows print path reads a picture back")
+)]
+pub fn is_blank(pixels: &[u8]) -> bool {
+    let (pixels, _) = pixels.as_chunks::<4>();
+    pixels
+        .iter()
+        .all(|pixel| pixel.iter().take(3).all(|byte| *byte == 0))
+}
+
 /// How far a control's centre may move between two reports and still be the same control.
 const SAME_CENTRE: f64 = 3.0;
 
@@ -454,6 +469,19 @@ mod tests {
         assert!(top_width < 20 && top_x > 10 + 20);
         assert_eq!((middle_x, middle_width), (10, 80));
         assert_eq!(rows[0].2, rows[79].2);
+    }
+
+    #[test]
+    fn a_black_picture_is_blank_whatever_its_alpha_byte_says() {
+        let picture = [0_u8, 0, 0, 255].repeat(16);
+        assert!(is_blank(&picture));
+    }
+
+    #[test]
+    fn one_lit_colour_channel_makes_a_picture_real() {
+        let mut picture = [0_u8, 0, 0, 255].repeat(16);
+        picture[4 * 9 + 1] = 40;
+        assert!(!is_blank(&picture));
     }
 
     #[test]

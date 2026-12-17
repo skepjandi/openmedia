@@ -342,6 +342,9 @@ unsafe fn print_window(
     if !printed {
         return Err("the page could not be printed".into());
     }
+    if layout::is_blank(&pixels) {
+        return Err("the page printed as a blank picture".into());
+    }
     layout::fill_holes(&mut pixels, columns as usize, rows as usize, holes, scale);
     let (pixels, _) = pixels.as_chunks::<4>();
     let rgb: Vec<u8> = pixels
