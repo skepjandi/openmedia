@@ -169,8 +169,14 @@ Settings exposes:
 Users who care most should be steered to a local OpenAI-compatible endpoint.
 
 The selection rewrite sends the selected text or focused field, redacted the same way, only after the user has reviewed the preview and ticked consent (see [Selection rewrite](#selection-rewrite)).
+Page translation is a different payload: it sends the visible prose text of the page, after the shared
+redaction and only after the user has previewed it and ticked consent (see [Page translation](#page-translation)).
 
 ## Prompt contract
+
+Page translation has its own system prompt in `src-tauri/src/ai/page_translation.rs`. It asks only for
+translations of the given text blocks, and the reply is parsed and validated in Rust before any text
+reaches the page.
 
 System prompt (in `src-tauri/src/ai/prompt.rs`, versioned):
 
@@ -256,6 +262,7 @@ Missing/invalid key · rate limit/quota · provider/network failure · model ref
 - Redaction: property-style tests (a seeded generator, no dependency) asserting that e-mails, phone numbers, long digit runs, tokens and query strings never survive, and the 40 KB cap holds.
 - Selector robustness: `recipes/fixtures/selector-eval/` contains a synthetic baseline, a structurally redesigned variant and an unrelated negative control. `recipes::tests::selector_eval_fixtures_check_positive_negative_and_dom_variants` compares exact positive and negative selector counts offline; it is a deterministic regression fixture, not a claim that a selector will survive arbitrary site redesigns.
 - Repair and preview behavior is covered with canned model responses in `ai::agent` tests, including `canned_provider_quality_comparison_is_reproducible_offline`. CI makes no provider calls and applies no quality threshold to model output.
+- Page translation: `cargo test -p openmedia --lib page_translat` covers the planner (sensitive-tag refusal, redaction, skipped blocks, page cap), the prompts, the reply parser and the session state. `src/shared/pageTranslateScript.test.ts` runs the shipped in-page script under jsdom (visible-prose scan, exact replace and restore, bilingual insert and removal, navigation guard, dirty rescan). `src/features/sheet/pageTranslateStore.test.ts` covers the polling state machine with fake timers. No live provider or live site is used.
 
 - Compact snapshot evaluation: `ai::prompt::tests::compact_semantic_snapshots_preserve_labelled_targets_and_reduce_estimated_tokens` compares the standard and compact JSON on synthetic article, store and selector-repair fixtures. It reports bytes and rough whole-prompt token estimates, and asserts each fixture's labelled accessible name, stable link and anchor remain present. `compact_snapshot_keeps_redacted_page_strings_inside_json_data` exercises the compact serializer after the same Rust redaction pass. The estimate is a byte proxy, not a model tokenizer or quality evaluation.
 - Optional manual provider comparison, outside CI: serve the fixtures with `python3 -m http.server 8765 --directory recipes/fixtures/selector-eval`, open `http://127.0.0.1:8765/baseline.html` in OpenMedia, then submit the same request (for example, “hide the recommended card”) once per configured provider. Add or select providers in Settings; enter keys there so they stay in the OS secure store. Keep the existing payload preview/consent enabled. Compare provider/model, match counts and repair rounds; do not record keys, snapshots or provider responses. This is a manual observation, not a quality gate.
@@ -446,6 +453,39 @@ The reader turns on *Look up words* in Page Tools (off by default, Pro-gated on 
 > Status: Implemented. Code: `src-tauri/src/ai/rewrite.rs`, the page script `src-tauri/src/rewrite.js`, reversible redaction `redact::scrub_reversible` in `src-tauri/src/ai/redact.rs`, the shell-only `rewrite_*` commands in `commands.rs`, and the panel in `features/rewrite/RewritePanel.tsx`, opened from Page Tools.
 
 The user selects text, or focuses an editable field, and picks rewrite, shorten, fix grammar or translate (with a target language). The panel shows the exact payload, provider, model and a token estimate; nothing is sent until the user consents. The reply appears as a preview with Accept, offered only for an editable target and written back to the page, and Copy. Limits: 8,000 characters per request, at most 8 prepared jobs, and a language name of at most 60 characters. Sensitive fields are refused in the page script and again in Rust. A non-editable selection can be previewed and copied but is never written back. Prepare is Pro-gated on iOS, Android and macOS; Windows and Linux are unlocked by their build entitlement. Not built yet: a per-site off switch and a custom instruction.
+## Page translation
+
+> Status: Implemented. Code: `src-tauri/src/ai/page_translation.rs` (planner, prompts, parser, session),
+> `src-tauri/src/page_translate.rs` and `page_translate.js` (the in-page scan and apply script),
+> `commands.rs` (`page_translate_prepare`, `page_translate_send`, `page_translate_update`,
+> `page_translate_stop`), `features/sheet/PageTranslate.tsx` and `pageTranslateStore.ts`.
+
+Page translation translates the visible text of the page on screen, in place, through the active BYOK
+provider. It is off by default and applies to one page at a time: opening the page tools and choosing
+"Translate this page" starts the flow, and "Restore original text" undoes it. Display is bilingual
+(a translation under each block) or replace.
+
+The in-page script collects visible prose blocks only. It skips code, preformatted text, scripts,
+form controls, `translate="no"`, `.notranslate` and editable regions, and it never reads a node that is
+hidden. A scan returns at most 400 blocks and 30,000 characters, each block at most 1,000 characters.
+Rust refuses the whole page when the scan reports a sensitive tag, applies the shared text redaction to
+each block, and skips blocks that are redacted, oversized, or past the page cap. Skipped blocks are
+counted, not sent. Batches go through the same provider path as reader translation. The shell shows the
+units, skipped count, provider, model and exact payload before anything leaves the device, and the user
+must tick consent before the send.
+
+The script applies results as escaped text nodes only. It writes only nodes it still recognises: the
+node must be connected, untracked, and unchanged since the scan. A mutation observer records text the
+page adds later, so a repeat scan returns only new blocks. Restore puts the original text back and
+removes every inserted translation. Progress is polled every two seconds from a store, not from the
+panel, so a translation keeps running after the panel closes. Polling stops when the page reports done,
+on an error, or on restore.
+
+Known limit: after a navigation to another URL the page session ends, but the "translated" state stays
+set on the new page until the user restores, so the restore control still shows.
+
+Pro-gated in Rust (`entitlement.require_pro()`); Windows and Linux remain unlocked by their build
+entitlement. API keys never enter the shell or a webview.
 
 ## Attached tabs
 
