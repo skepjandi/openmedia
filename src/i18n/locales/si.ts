@@ -695,6 +695,9 @@ export const si: Messages = {
   "settings.videoAudioOnly": "ශබ්ද පමණයි",
   "settings.videoAudioOnlyNote":
     "වීඩියෝවේ පින්තූරය සඟවා ධාවකයෙන් අඩුම තත්ත්වය ඉල්ලා ශබ්දය දිගටම වාදනය කරයි. අඩවිය වෙනම අඩු තත්ත්වයේ ප්‍රවාහයක් දෙන තැන පමණක් දත්ත ඉතිරි වේ. ක්‍රියාත්මක කරන තුරු අක්‍රියයි.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "වීඩියෝවක් අවසන් වූ විට ඉදිරියට යන්න",
   "settings.videoAutoAdvanceNote": "ඊළඟ වීඩියෝවට ස්වයංක්‍රීයව ස්ක්‍රෝල් වේ. මෙයින් නැවත ධාවනයද නතර වේ.",
   "settings.dyslexia": "ඩිස්ලෙක්සියාව",

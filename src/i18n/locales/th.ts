@@ -673,6 +673,9 @@ export const th: Messages = {
   "settings.videoAudioOnly": "เฉพาะเสียง",
   "settings.videoAudioOnlyNote":
     "ซ่อนภาพวิดีโอและขอคุณภาพต่ำสุดจากตัวเล่น เพื่อให้เสียงเล่นต่อไป ประหยัดข้อมูลได้เฉพาะเมื่อเว็บไซต์มีสตรีมคุณภาพต่ำแยกไว้ ปิดอยู่จนกว่าจะเปิด",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "ไปต่อเมื่อวิดีโอจบ",
   "settings.videoAutoAdvanceNote": "เลื่อนไปวิดีโอถัดไปเอง และหยุดการเล่นซ้ำด้วย",
   "settings.dyslexia": "ดิสเล็กเซีย",

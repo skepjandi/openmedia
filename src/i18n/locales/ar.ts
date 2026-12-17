@@ -705,6 +705,9 @@ export const ar: Messages = {
   "settings.videoAudioOnly": "الصوت فقط",
   "settings.videoAudioOnlyNote":
     "يخفي صورة الفيديو ويطلب من المشغّل أدنى جودة، فيستمر الصوت. يوفّر البيانات فقط حيث يقدّم الموقع بثًا منفصلًا بجودة منخفضة. متوقف حتى تفعّله.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "الانتقال عند انتهاء الفيديو",
   "settings.videoAutoAdvanceNote": "ينتقل تلقائيًا إلى الفيديو التالي. وهذا يوقف التكرار أيضًا.",
   "settings.dyslexia": "عُسر القراءة",

@@ -730,6 +730,9 @@ export const pl: Messages = {
   "settings.videoAudioOnly": "Tylko dźwięk",
   "settings.videoAudioOnlyNote":
     "Ukrywa obraz wideo i prosi odtwarzacz o najniższą jakość, dzięki czemu dźwięk gra dalej. Oszczędza dane tylko tam, gdzie strona udostępnia osobny strumień o niskiej jakości. Wyłączone, dopóki nie włączysz.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Przejdź dalej po zakończeniu wideo",
   "settings.videoAutoAdvanceNote": "Samo przewija do następnego wideo. To też wyłącza zapętlanie.",
   "settings.dyslexia": "Dysleksja",

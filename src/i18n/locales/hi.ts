@@ -688,6 +688,9 @@ export const hi: Messages = {
   "settings.videoAudioOnly": "केवल ऑडियो",
   "settings.videoAudioOnlyNote":
     "वीडियो की तस्वीर छिपाता है और प्लेयर से सबसे कम क्वालिटी माँगता है, ताकि आवाज़ चलती रहे। डेटा केवल वहीं बचता है जहाँ साइट अलग से कम क्वालिटी का स्ट्रीम देती है। चालू करने तक बंद रहता है।",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "वीडियो खत्म होने पर आगे बढ़ें",
   "settings.videoAutoAdvanceNote": "अपने आप अगले वीडियो पर स्क्रोल हो जाता है। इससे लूप भी बंद हो जाता है।",
   "settings.dyslexia": "डिस्लेक्सिया",

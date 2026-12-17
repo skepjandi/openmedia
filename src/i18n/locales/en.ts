@@ -744,6 +744,9 @@ export const en = {
   "settings.videoAudioOnly": "Audio only",
   "settings.videoAudioOnlyNote":
     "Hides the video picture and asks the player for its lowest quality, so the sound plays on. Saves data only where the site serves a separate low-quality stream. Off until switched on.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Move on when a video ends",
   "settings.videoAutoAdvanceNote": "Scrolls to the next video by itself. This also stops looping.",
   "settings.dyslexia": "Dyslexia",

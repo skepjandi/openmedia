@@ -713,6 +713,9 @@ export const id: Messages = {
   "settings.videoAudioOnly": "Hanya audio",
   "settings.videoAudioOnlyNote":
     "Menyembunyikan gambar video dan meminta pemutar memakai kualitas terendah, sehingga suara tetap berjalan. Menghemat data hanya jika situs menyediakan aliran kualitas rendah yang terpisah. Mati sampai dinyalakan.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Lanjut saat video selesai",
   "settings.videoAutoAdvanceNote":
     "Menggulir ke video berikutnya secara otomatis. Ini juga menghentikan pengulangan.",

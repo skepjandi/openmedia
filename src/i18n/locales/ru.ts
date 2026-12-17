@@ -727,6 +727,9 @@ export const ru: Messages = {
   "settings.videoAudioOnly": "Только звук",
   "settings.videoAudioOnlyNote":
     "Скрывает изображение видео и просит плеер включить самое низкое качество, чтобы звук продолжал играть. Экономия трафика есть только там, где сайт отдаёт отдельный поток низкого качества. Выключено, пока не включите.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Переходить дальше после видео",
   "settings.videoAutoAdvanceNote": "Само прокручивает к следующему видео. Повтор тоже отключается.",
   "settings.dyslexia": "Дислексия",

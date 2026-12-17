@@ -738,6 +738,9 @@ export const el: Messages = {
   "settings.videoAudioOnly": "Μόνο ήχος",
   "settings.videoAudioOnlyNote":
     "Κρύβει την εικόνα του βίντεο και ζητά από το πρόγραμμα αναπαραγωγής τη χαμηλότερη ποιότητα, ώστε ο ήχος να συνεχίζει. Εξοικονομεί δεδομένα μόνο όπου ο ιστότοπος προσφέρει ξεχωριστή ροή χαμηλής ποιότητας. Ανενεργό μέχρι να το ενεργοποιήσετε.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Μετάβαση όταν τελειώνει ένα βίντεο",
   "settings.videoAutoAdvanceNote":
     "Κάνει μόνο του κύλιση στο επόμενο βίντεο. Σταματά και την επανάληψη.",

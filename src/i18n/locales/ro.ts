@@ -725,6 +725,9 @@ export const ro: Messages = {
   "settings.videoAudioOnly": "Doar audio",
   "settings.videoAudioOnlyNote":
     "Ascunde imaginea videoclipului și cere playerului cea mai mică calitate, ca sunetul să continue. Economisește date doar acolo unde site-ul oferă un flux separat, de calitate mică. Oprit până la activare.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Treci mai departe când se termină un videoclip",
   "settings.videoAutoAdvanceNote":
     "Derulează singur la următorul videoclip. Aceasta oprește și repetarea.",

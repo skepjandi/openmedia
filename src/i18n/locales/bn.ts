@@ -697,6 +697,9 @@ export const bn: Messages = {
   "settings.videoAudioOnly": "শুধু অডিও",
   "settings.videoAudioOnlyNote":
     "ভিডিওর ছবি লুকিয়ে প্লেয়ারকে সর্বনিম্ন মান চাইতে বলে, যাতে শব্দ চলতে থাকে। যেখানে সাইট আলাদা নিম্নমানের স্ট্রিম দেয়, শুধু সেখানে ডেটা বাঁচে। চালু না করা পর্যন্ত বন্ধ থাকে।",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "ভিডিও শেষ হলে পরেরটিতে যান",
   "settings.videoAutoAdvanceNote": "নিজে থেকে পরের ভিডিওতে স্ক্রোল করে। এতে লুপও বন্ধ হয়।",
   "settings.dyslexia": "ডিসলেক্সিয়া",
