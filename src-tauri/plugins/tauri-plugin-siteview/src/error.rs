@@ -44,6 +44,12 @@ pub enum Error {
     ClearUnsupported(&'static str),
     #[error("the layout holds too many windows, or a window twice, or one that cannot be placed")]
     InvalidLayout,
+    #[error("this system cannot capture the page in {0:?} mode")]
+    CaptureUnsupported(crate::capture::CaptureMode),
+    #[error("the page capture is {captured} pixels tall but the page is {expected} pixels tall")]
+    CaptureIncomplete { captured: u32, expected: u32 },
+    #[error("the page image could not be encoded or decoded: {0}")]
+    ImageCodec(String),
     #[cfg(mobile)]
     #[error("windows are only available on desktop")]
     DesktopOnly,
