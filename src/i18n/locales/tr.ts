@@ -114,6 +114,25 @@ export const tr: Messages = {
   "pageTools.clearDataConfirm":
     "{site} sitesinden çıkış yapıp çerezlerini, depolama alanını ve önbelleğini silmek istiyor musunuz? Diğer siteler kendi verilerini korur.",
   "pageTools.clearDataAction": "Sil",
+  "pageTools.clearKinds": "Neyi temizle",
+  "pageTools.clearCache": "Önbellek",
+  "pageTools.clearCookies": "Çerezler ve oturum açmalar",
+  "pageTools.clearStorage": "Site depolama alanı",
+  "pageTools.clearScope": "Kapsam",
+  "pageTools.clearThisSite": "Bu site",
+  "pageTools.clearAllSites": "Tüm siteler",
+  "pageTools.clearRange": "Zaman aralığı",
+  "pageTools.clearRangeAll": "Tüm zamanlar",
+  "pageTools.clearRangeDay": "Son 24 saat",
+  "pageTools.clearRangeWeek": "Son 7 gün",
+  "pageTools.clearRangeMonth": "Son 30 gün",
+  "pageTools.clearAllConfirm":
+    "Tüm sitelerin verileri temizlensin mi? Açık sayfa bundan sonra yeniden yüklenecek.",
+  "pageTools.clearSignOutNote":
+    "Çerezleri ve oturum açmaları temizlemek, seçilen sitelerden çıkış yapmanıza neden olur.",
+  "pageTools.clearReloadNote": "Temizlemeden sonra açık sayfa yeniden yüklenir.",
+  "pageTools.clearAllOnlyNote": "Bu platformda veriler yalnızca tüm siteler için temizlenebilir.",
+  "pageTools.clearSiteOnlyNote": "Bu platformda veriler yalnızca bu site için temizlenebilir.",
   "pageTools.fill": "Girişi doldur",
   "pageTools.fillReason": "Kayıtlı bir girişi doldur",
   "pageTools.fillChoose": "Bir giriş seçin",
@@ -653,6 +672,11 @@ export const tr: Messages = {
   "settings.forgetNote": "Bu profilin site verilerini, açık oturumlarını ve geçmişini siler.",
   "settings.forgetConfirm": "Bu profilin site verileri ve geçmişi silinsin mi?",
   "settings.forgetOnExit": "Çıkışta sil",
+  "settings.autoClear": "Boşta kalınca önbelleği temizle",
+  "settings.autoClearNote":
+    "Bu süre boyunca giriş yapılmazsa tüm sitelerin önbelleğini temizler. Açık sayfa yeniden yüklenir. İndirme sürerken veya bir site medya oynatırken bekler.",
+  "settings.autoClearOff": "Kapalı",
+  "settings.autoClearMinutes": "{minutes} dakika sonra",
   "settings.forgetKeepSites": "Bu siteleri koru",
   "recovery.reset":
     "{file} okunamadı. Uygulama varsayılan ayarlarla başladı ve eski dosya {kept} olarak saklandı.",

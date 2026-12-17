@@ -115,6 +115,25 @@ export const pt: Messages = {
   "pageTools.clearDataConfirm":
     "Sair de {site} e apagar os cookies, o armazenamento e o cache dele? Os outros sites mantêm os seus.",
   "pageTools.clearDataAction": "Apagar",
+  "pageTools.clearKinds": "O que apagar",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookies e sessões",
+  "pageTools.clearStorage": "Armazenamento dos sites",
+  "pageTools.clearScope": "Apagar para",
+  "pageTools.clearThisSite": "Este site",
+  "pageTools.clearAllSites": "Todos os sites",
+  "pageTools.clearRange": "Período",
+  "pageTools.clearRangeAll": "Todo o período",
+  "pageTools.clearRangeDay": "Últimas 24 horas",
+  "pageTools.clearRangeWeek": "Últimos 7 dias",
+  "pageTools.clearRangeMonth": "Últimos 30 dias",
+  "pageTools.clearAllConfirm":
+    "Apagar os dados de todos os sites? A página aberta será recarregada depois.",
+  "pageTools.clearSignOutNote": "Apagar cookies e sessões desconecta você dos sites escolhidos.",
+  "pageTools.clearReloadNote": "A página aberta é recarregada depois de apagar.",
+  "pageTools.clearAllOnlyNote":
+    "Nesta plataforma, os dados só podem ser apagados para todos os sites.",
+  "pageTools.clearSiteOnlyNote": "Nesta plataforma, os dados só podem ser apagados para este site.",
   "pageTools.fill": "Preencher login",
   "pageTools.fillReason": "Preencher um login salvo",
   "pageTools.fillChoose": "Escolha um login",
@@ -656,6 +675,11 @@ export const pt: Messages = {
   "settings.forgetNote": "Apaga os dados dos sites, as sessões abertas e o histórico deste perfil.",
   "settings.forgetConfirm": "Apagar os dados dos sites e o histórico deste perfil?",
   "settings.forgetOnExit": "Apagar ao sair",
+  "settings.autoClear": "Apagar cache quando ocioso",
+  "settings.autoClearNote":
+    "Apaga o cache de todos os sites após este tempo sem entrada. A página aberta é recarregada. Espera enquanto um download está em andamento ou um site reproduz mídia.",
+  "settings.autoClearOff": "Desligado",
+  "settings.autoClearMinutes": "Após {minutes} minutos",
   "settings.forgetKeepSites": "Manter estes sites",
   "recovery.reset":
     "Não foi possível ler {file}. O app abriu com as configurações padrão e o arquivo anterior foi guardado como {kept}.",

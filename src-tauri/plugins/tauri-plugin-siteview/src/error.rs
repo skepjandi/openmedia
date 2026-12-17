@@ -36,6 +36,10 @@ pub enum Error {
     InvalidShareTitle(usize),
     #[error("not a site to clear: use a domain such as example.com")]
     InvalidSite,
+    #[error("choose at least one kind of data to clear")]
+    NoDataKinds,
+    #[error("{0} is not available on this system")]
+    ClearUnsupported(&'static str),
     #[error("the layout holds too many windows, or a window twice, or one that cannot be placed")]
     InvalidLayout,
     #[cfg(mobile)]

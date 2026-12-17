@@ -47,6 +47,7 @@ use uuid::Uuid;
 
 use platform::{Clearance, PageSnapshot, Track};
 
+use crate::clear::{ClearBrowsingRequest, ClearCapabilities};
 use crate::events::{
     BACKDROP_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
     SESSION_ERROR_EVENT, STATE_EVENT, SYSTEM_LINK_EVENT,
@@ -54,8 +55,8 @@ use crate::events::{
 use crate::models::*;
 use crate::site::site_of_host;
 use crate::validate::{
-    check_auth_reason, check_evaluate_result, check_site, parse_profile_id, parse_session_id,
-    parse_web_url, wrap_evaluate_script,
+    check_auth_reason, check_evaluate_result, parse_profile_id, parse_session_id, parse_web_url,
+    wrap_evaluate_script,
 };
 use crate::{Error, Result};
 
@@ -1990,14 +1991,19 @@ impl<R: Runtime> Siteview<R> {
         Err(Error::Unsupported)
     }
 
-    /// Erases one site's cookies, storage and cache from the active page's data store, then
-    /// reloads the page. Rust-only: no webview can call it. Where the system web view cannot
-    /// erase one site (Windows and Linux), it is an error and nothing is erased.
-    pub fn clear_site_data(&self, request: ClearSiteDataRequest) -> Result<()> {
-        let site = check_site(&request.site)?;
+    /// Erases website data of the chosen kinds and time range, for one site or every site of the
+    /// profile, then reloads the active page. Rust-only: no webview can call it. A request the
+    /// system cannot honour is refused before anything is erased.
+    pub fn clear_browsing(&self, request: ClearBrowsingRequest) -> Result<()> {
+        let plan = crate::clear::validate(&request, ClearCapabilities::current())?;
         let webview = self.inner.active_webview()?;
-        platform::clear_site_data(&webview, site)?;
+        platform::clear_browsing(&webview, &plan)?;
         Ok(webview.reload()?)
+    }
+
+    /// What this system can clear, so the shell offers only that.
+    pub fn clear_capabilities(&self) -> ClearCapabilities {
+        ClearCapabilities::current()
     }
 
     /// Profile-wide site data clearing is available only on mobile's profile-bound stores.
@@ -2005,7 +2011,7 @@ impl<R: Runtime> Siteview<R> {
         Err(Error::Unsupported)
     }
 
-    /// Erases a deleted profile's whole site data store. Rust-only, like `clear_site_data`.
+    /// Erases a deleted profile's whole site data store. Rust-only, like `clear_browsing`.
     /// Refused while a page of the profile is open: the system web view cannot erase a store in
     /// use.
     pub fn remove_profile(&self, request: RemoveProfileRequest) -> Result<()> {

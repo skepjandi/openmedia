@@ -103,6 +103,25 @@ export const ms: Messages = {
   "pageTools.clearDataConfirm":
     "Log keluar daripada {site} dan padam cookie, storan serta cache-nya? Laman lain kekal menyimpan miliknya.",
   "pageTools.clearDataAction": "Padam",
+  "pageTools.clearKinds": "Perkara yang hendak dipadam",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Kuki dan log masuk",
+  "pageTools.clearStorage": "Storan tapak",
+  "pageTools.clearScope": "Padam untuk",
+  "pageTools.clearThisSite": "Tapak ini",
+  "pageTools.clearAllSites": "Semua tapak",
+  "pageTools.clearRange": "Julat masa",
+  "pageTools.clearRangeAll": "Sepanjang masa",
+  "pageTools.clearRangeDay": "24 jam lalu",
+  "pageTools.clearRangeWeek": "7 hari lalu",
+  "pageTools.clearRangeMonth": "30 hari lalu",
+  "pageTools.clearAllConfirm":
+    "Padam data semua tapak? Halaman yang terbuka akan dimuat semula selepas itu.",
+  "pageTools.clearSignOutNote":
+    "Memadam kuki dan log masuk akan log keluar anda daripada tapak yang dipilih.",
+  "pageTools.clearReloadNote": "Halaman yang terbuka dimuat semula selepas pemadaman.",
+  "pageTools.clearAllOnlyNote": "Pada platform ini, data hanya boleh dipadam untuk semua tapak.",
+  "pageTools.clearSiteOnlyNote": "Pada platform ini, data hanya boleh dipadam untuk tapak ini.",
   "pageTools.fill": "Isi log masuk",
   "pageTools.fillReason": "Isi log masuk yang disimpan",
   "pageTools.fillChoose": "Pilih log masuk",
@@ -643,6 +662,11 @@ export const ms: Messages = {
   "settings.forgetNote": "Padam data tapak, sesi terbuka dan sejarah profil ini.",
   "settings.forgetConfirm": "Padam data tapak dan sejarah profil ini?",
   "settings.forgetOnExit": "Padam apabila keluar",
+  "settings.autoClear": "Padam cache apabila terbiar",
+  "settings.autoClearNote":
+    "Memadam cache semua tapak selepas tempoh ini tanpa input. Halaman yang terbuka akan dimuat semula. Menunggu semasa muat turun berjalan atau tapak memainkan media.",
+  "settings.autoClearOff": "Mati",
+  "settings.autoClearMinutes": "Selepas {minutes} minit",
   "settings.forgetKeepSites": "Kekalkan tapak ini",
   "recovery.reset":
     "{file} tidak dapat dibaca. Apl dimulakan dengan tetapan lalai; fail lama disimpan sebagai {kept}.",

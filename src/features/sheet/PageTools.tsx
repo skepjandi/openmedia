@@ -19,12 +19,13 @@ import {
   pageTools,
   readerTranslation,
   vault,
+  type ClearCapabilities,
   type OfflinePage,
   type PreparedTranslation,
   type ReaderArticle,
   type VaultLogin,
 } from "../../shared/ipc";
-import { isMac, isStorelessDesktop } from "../../shared/platform";
+import { isStorelessDesktop } from "../../shared/platform";
 import { cleanOrKeep, copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
@@ -39,6 +40,7 @@ import { Segmented } from "../settings/Segmented";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Switch } from "../settings/Switch";
+import { ClearDataPanel } from "./ClearDataPanel";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -322,7 +324,6 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const page = useApp(selectPage);
   const isDesktopApp = useApp((s) => s.desktop);
   const incognitoActive = useApp((s) => s.incognito.active);
-  const canClearSiteData = !isDesktopApp || isMac();
   const desktopSites = useApp((s) => s.state?.desktopSites ?? NO_SITES);
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
   const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
@@ -338,6 +339,13 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const startPicker = usePicker((s) => s.start);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [clearCaps, setClearCaps] = useState<ClearCapabilities | null>(null);
+  useEffect(() => {
+    pageTools
+      .clearCapabilities()
+      .then(setClearCaps)
+      .catch(() => setClearCaps(null));
+  }, []);
   const [fillCount, setFillCount] = useState(0);
   const [choices, setChoices] = useState<VaultLogin[] | null>(null);
   const [savedPage, setSavedPage] = useState<OfflinePage | null>(null);
@@ -562,18 +570,6 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       .catch(fail);
   };
 
-  const clear = () => {
-    if (!site) return;
-    setConfirming(false);
-    pageTools
-      .clearSiteData(site)
-      .then(() => {
-        setNotice(null);
-        onDone();
-      })
-      .catch(fail);
-  };
-
   return (
     <div className="mt-2 border-t border-hair pt-1">
       <div className="flex">
@@ -676,10 +672,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             </span>
           </button>
         )}
-        {canClearSiteData && (
+        {clearCaps && (clearCaps.allSites || (clearCaps.oneSite && site)) && (
           <button
             type="button"
-            disabled={!site}
             aria-expanded={confirming}
             className={`${tool} ${confirming ? "text-warning" : ""}`}
             onClick={() => setConfirming((now) => !now)}
@@ -888,28 +883,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           ))}
         </div>
       )}
-      {confirming && site && (
-        <div role="alert" className="mt-1 rounded-xl bg-paper/[0.05] px-3 py-2">
-          <p className="text-xs leading-snug text-paper/80">
-            {t("pageTools.clearDataConfirm", { site })}
-          </p>
-          <div className="mt-2 flex justify-end gap-1">
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              className="rounded-full px-3 py-1.5 text-sm text-paper/70 active:bg-paper/[0.08]"
-            >
-              {t("common.cancel")}
-            </button>
-            <button
-              type="button"
-              onClick={clear}
-              className="rounded-full px-3 py-1.5 text-sm font-medium text-warning active:bg-paper/[0.08]"
-            >
-              {t("pageTools.clearDataAction")}
-            </button>
-          </div>
-        </div>
+      {confirming && site && clearCaps && (
+        <ClearDataPanel
+          caps={clearCaps}
+          site={site}
+          onCancel={() => setConfirming(false)}
+          onCleared={() => {
+            setConfirming(false);
+            setNotice(null);
+            onDone();
+          }}
+          onError={fail}
+        />
       )}
       {notice && (
         <p role="status" className="px-2 pt-1 text-xs leading-snug text-paper/60">

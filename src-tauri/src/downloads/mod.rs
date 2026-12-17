@@ -17,6 +17,7 @@ mod transfer;
 
 pub use commands::*;
 pub use manager::Manager;
+pub use model::Status;
 
 #[cfg(test)]
 mod tests;

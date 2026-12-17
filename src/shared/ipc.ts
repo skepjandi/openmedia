@@ -272,6 +272,8 @@ export interface AppState {
   forgetKeepSites: string[];
   /** Whether to clear this profile's site data before its next app session. */
   forgetOnExit: boolean;
+  /** Minutes of shell idle time before this profile's site cache is cleared; 0 is off. */
+  autoClearIdleMinutes: number;
   /** The color picker on the floating button's fan. On unless the user turned it off. */
   colorPicker: boolean;
   /** The technology detector on the fan. Off unless the user turned it on. */
@@ -715,6 +717,25 @@ export const links = {
   clean: (url: string) => invoke<string>("clean_link", { url }),
 };
 
+/** A kind of website data the user can clear. */
+export type DataKind = "cache" | "cookies" | "storage";
+
+/** What this system can clear; the sheet hides every option that is false. */
+export type ClearCapabilities = {
+  allSites: boolean;
+  oneSite: boolean;
+  oneSiteWithSince: boolean;
+  chooseKinds: boolean;
+  timeRange: boolean;
+};
+
+/** Clears the chosen kinds for one site, or for every site when `site` is null. `since` is Unix seconds. */
+export type ClearBrowsingRequest = {
+  site: string | null;
+  kinds: DataKind[];
+  since: number | null;
+};
+
 /** Find in page, and the other actions on the page in front that a browser's menu offers. */
 export const pageTools = {
   find: (query: string) => invoke<FindResult>("find_in_page", { query }),
@@ -729,8 +750,21 @@ export const pageTools = {
   share: (url: string, title: string | null) => command("share_page", { url, title }),
   /** Opens the platform's local print flow for the active page. */
   print: () => command("print_page"),
-  /** Erases one site's cookies, storage and cache from the page's profile, then reloads it. */
-  clearSiteData: (site: string) => command("clear_site_data", { site }),
+  /** Erases the chosen kinds of data for one site, or for every site when `site` is null, then reloads the open page. */
+  clearBrowsingData: (request: ClearBrowsingRequest) =>
+    command("clear_browsing_data", {
+      site: request.site ?? null,
+      kinds: request.kinds,
+      since: request.since ?? null,
+    }),
+  /** What this system can clear, so the sheet offers only options it can honour. */
+  clearCapabilities: () => invoke<ClearCapabilities>("clear_capabilities"),
+  /** Whether automatic idle clearing is available on this system. */
+  autoClearSupported: () => invoke<boolean>("auto_clear_supported"),
+  /** Records shell input, which restarts the idle timer of the automatic clear. */
+  markActive: () => command("mark_active"),
+  /** Tells the shell whether a site is playing media, which holds off the automatic clear. */
+  setClearMediaPlaying: (playing: boolean) => command("set_clear_media_playing", { playing }),
   permissions: () => invoke<SitePermissionGrant[]>("site_permissions"),
   setPermission: (site: string, kind: SitePermissionKind, allowed: boolean) =>
     command("set_site_permission", { site, kind, allowed }),
@@ -1184,6 +1218,9 @@ export const library = {
   forgetProfileData: () => command("forget_profile_data"),
   setForgetKeepSites: (sites: string[]) => invoke<string[]>("set_forget_keep_sites", { sites }),
   setForgetOnExit: (enabled: boolean) => invoke<boolean>("set_forget_on_exit", { enabled }),
+  /** Saves the idle minutes before the profile's cache is cleared; 0 turns it off. Returns the saved value. */
+  setAutoClearIdleMinutes: (minutes: number) =>
+    invoke<number>("set_auto_clear_idle_minutes", { minutes }),
   /** Saves a page among the bookmarks; returns them (unchanged while incognito). */
   setBookmark: (url: string, title: string, folder?: string) =>
     invoke<Bookmarks>("set_bookmark", { url, title, folder }),

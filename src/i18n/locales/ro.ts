@@ -113,6 +113,27 @@ export const ro: Messages = {
   "pageTools.clearDataConfirm":
     "Te deconectezi de la {site} și ștergi cookie-urile, stocarea și memoria cache ale acestuia? Celelalte site-uri le păstrează pe ale lor.",
   "pageTools.clearDataAction": "Șterge",
+  "pageTools.clearKinds": "Ce să se șteargă",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookie-uri și autentificări",
+  "pageTools.clearStorage": "Stocarea site-urilor",
+  "pageTools.clearScope": "Șterge pentru",
+  "pageTools.clearThisSite": "Acest site",
+  "pageTools.clearAllSites": "Toate site-urile",
+  "pageTools.clearRange": "Interval de timp",
+  "pageTools.clearRangeAll": "Tot timpul",
+  "pageTools.clearRangeDay": "Ultimele 24 de ore",
+  "pageTools.clearRangeWeek": "Ultimele 7 zile",
+  "pageTools.clearRangeMonth": "Ultimele 30 de zile",
+  "pageTools.clearAllConfirm":
+    "Ștergi datele tuturor site-urilor? Pagina deschisă va fi reîncărcată după aceea.",
+  "pageTools.clearSignOutNote":
+    "Ștergerea cookie-urilor și a autentificărilor te deconectează de la site-urile alese.",
+  "pageTools.clearReloadNote": "Pagina deschisă se reîncarcă după ștergere.",
+  "pageTools.clearAllOnlyNote":
+    "Pe această platformă, datele pot fi șterse doar pentru toate site-urile.",
+  "pageTools.clearSiteOnlyNote":
+    "Pe această platformă, datele pot fi șterse doar pentru acest site.",
   "pageTools.fill": "Completează",
   "pageTools.fillReason": "Completează o autentificare salvată",
   "pageTools.fillChoose": "Alege o autentificare",
@@ -650,6 +671,11 @@ export const ro: Messages = {
     "Șterge datele site-urilor, sesiunile deschise și istoricul acestui profil.",
   "settings.forgetConfirm": "Ștergi datele site-urilor și istoricul acestui profil?",
   "settings.forgetOnExit": "Șterge la ieșire",
+  "settings.autoClear": "Golește cache-ul când ești inactiv",
+  "settings.autoClearNote":
+    "Golește cache-ul tuturor site-urilor după acest timp fără intrare. Pagina deschisă se reîncarcă. Așteaptă cât timp rulează o descărcare sau un site redă conținut media.",
+  "settings.autoClearOff": "Oprit",
+  "settings.autoClearMinutes": "După {minutes} minute",
   "settings.forgetKeepSites": "Păstrează aceste site-uri",
   "recovery.reset":
     "{file} nu a putut fi citit. Aplicația a pornit cu setările implicite, iar fișierul vechi a fost păstrat ca {kept}.",

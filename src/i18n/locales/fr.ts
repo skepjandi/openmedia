@@ -115,6 +115,27 @@ export const fr: Messages = {
   "pageTools.clearDataConfirm":
     "Se déconnecter de {site} et effacer ses cookies, son stockage et son cache ? Les autres sites conservent les leurs.",
   "pageTools.clearDataAction": "Effacer",
+  "pageTools.clearKinds": "Que supprimer",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookies et connexions",
+  "pageTools.clearStorage": "Stockage des sites",
+  "pageTools.clearScope": "Supprimer pour",
+  "pageTools.clearThisSite": "Ce site",
+  "pageTools.clearAllSites": "Tous les sites",
+  "pageTools.clearRange": "Période",
+  "pageTools.clearRangeAll": "Depuis le début",
+  "pageTools.clearRangeDay": "Dernières 24 heures",
+  "pageTools.clearRangeWeek": "7 derniers jours",
+  "pageTools.clearRangeMonth": "30 derniers jours",
+  "pageTools.clearAllConfirm":
+    "Supprimer les données de tous les sites ? La page ouverte sera rechargée ensuite.",
+  "pageTools.clearSignOutNote":
+    "Supprimer les cookies et les connexions vous déconnectera des sites choisis.",
+  "pageTools.clearReloadNote": "La page ouverte est rechargée après la suppression.",
+  "pageTools.clearAllOnlyNote":
+    "Sur cette plateforme, les données ne peuvent être supprimées que pour tous les sites.",
+  "pageTools.clearSiteOnlyNote":
+    "Sur cette plateforme, les données ne peuvent être supprimées que pour ce site.",
   "pageTools.fill": "Remplir",
   "pageTools.fillReason": "Remplir un identifiant enregistré",
   "pageTools.fillChoose": "Choisissez un identifiant",
@@ -664,6 +685,11 @@ export const fr: Messages = {
     "Efface les données des sites, les sessions ouvertes et l’historique de ce profil.",
   "settings.forgetConfirm": "Effacer les données des sites et l’historique de ce profil ?",
   "settings.forgetOnExit": "Effacer à la fermeture",
+  "settings.autoClear": "Vider le cache à l’inactivité",
+  "settings.autoClearNote":
+    "Vide le cache de tous les sites après ce délai sans saisie. La page ouverte est rechargée. Attend qu’un téléchargement soit terminé ou qu’un site ne lise plus de média.",
+  "settings.autoClearOff": "Désactivé",
+  "settings.autoClearMinutes": "Après {minutes} minutes",
   "settings.forgetKeepSites": "Conserver ces sites",
   "recovery.reset":
     "Impossible de lire {file}. L’application a démarré avec les réglages par défaut ; l’ancien fichier est conservé sous le nom {kept}.",

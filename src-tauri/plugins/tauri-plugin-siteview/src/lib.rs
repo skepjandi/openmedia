@@ -3,6 +3,7 @@ use tauri::{
     plugin::{Builder, TauriPlugin},
 };
 
+pub mod clear;
 mod commands;
 mod error;
 #[cfg(any(mobile, desktop))]
@@ -16,6 +17,7 @@ mod desktop;
 #[cfg(mobile)]
 mod mobile;
 
+pub use clear::{ClearBrowsingRequest, ClearCapabilities, DataKind};
 pub use error::{Error, Result};
 #[cfg(mobile)]
 pub use events::BACKGROUND_REFRESH_EVENT;

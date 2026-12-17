@@ -9,9 +9,14 @@ use std::{
 
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Webview};
 use webview2_com::{
-    CapturePreviewCompletedHandler,
+    CapturePreviewCompletedHandler, ClearBrowsingDataCompletedHandler,
     Microsoft::Web::WebView2::Win32::{
-        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, ICoreWebView2,
+        COREWEBVIEW2_BROWSING_DATA_KINDS, COREWEBVIEW2_BROWSING_DATA_KINDS_ALL_DOM_STORAGE,
+        COREWEBVIEW2_BROWSING_DATA_KINDS_CACHE_STORAGE, COREWEBVIEW2_BROWSING_DATA_KINDS_COOKIES,
+        COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE, COREWEBVIEW2_BROWSING_DATA_KINDS_INDEXED_DB,
+        COREWEBVIEW2_BROWSING_DATA_KINDS_SERVICE_WORKERS, COREWEBVIEW2_BROWSING_DATA_KINDS_WEB_SQL,
+        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, ICoreWebView2, ICoreWebView2_13,
+        ICoreWebView2Profile2,
     },
 };
 use windows::{
@@ -36,18 +41,21 @@ use windows::{
         },
         UI::WindowsAndMessaging::GetClientRect,
     },
-    core::{BOOL, HSTRING},
+    core::{BOOL, HSTRING, Interface},
 };
 use windows_future::IAsyncOperation;
 
 use super::Clearance;
 use crate::{
     Error, Rect, Result,
+    clear::{ClearPlan, DataKind},
     desktop::{MAIN_WINDOW, layout},
 };
 
 /// How long to wait for the main thread. It only has to answer between two events.
 const MAIN_THREAD_WAIT: Duration = Duration::from_secs(3);
+/// How long a clear may take: WebView2 deletes the data before it reports back.
+const CLEAR_DATA_WAIT: Duration = Duration::from_secs(15);
 
 fn native(error: windows::core::Error) -> Error {
     Error::Native(error.to_string())
@@ -75,6 +83,74 @@ where
         .recv_timeout(MAIN_THREAD_WAIT)
         .map_err(|_| Error::PageTimeout)?
         .map_err(Error::Native)
+}
+
+/// Clears `plan` from the profile behind the webview. WebView2 clears per profile, not per site,
+/// so a plan for one site is refused; `ClearCapabilities` already says so.
+pub fn clear_browsing<R: Runtime>(webview: &Webview<R>, plan: &ClearPlan) -> Result<()> {
+    if plan.site.is_some() {
+        return Err(Error::ClearUnsupported("clearing one site"));
+    }
+    let kinds = browsing_data_kinds(&plan.kinds);
+    let since = plan.since;
+    let (sender, receiver) = mpsc::channel();
+    webview.with_webview(move |platform| {
+        let failed = sender.clone();
+        // SAFETY: the controller is alive for the duration of this main-thread call; the handler
+        // runs later on the same thread and owns what it needs.
+        let started = unsafe {
+            platform.controller().CoreWebView2().and_then(|core| {
+                let profile = core
+                    .cast::<ICoreWebView2_13>()?
+                    .Profile()?
+                    .cast::<ICoreWebView2Profile2>()?;
+                let handler = ClearBrowsingDataCompletedHandler::create(Box::new(move |result| {
+                    let _ = sender.send(result.map_err(|error| error.to_string()));
+                    Ok(())
+                }));
+                match since {
+                    Some(since) => profile.ClearBrowsingDataInTimeRange(
+                        kinds,
+                        seconds(since),
+                        f64::from(u32::MAX),
+                        &handler,
+                    ),
+                    None => profile.ClearBrowsingData(kinds, &handler),
+                }
+            })
+        };
+        if let Err(error) = started {
+            let _ = failed.send(Err(error.to_string()));
+        }
+    })?;
+    receiver
+        .recv_timeout(CLEAR_DATA_WAIT)
+        .map_err(|_| Error::PageTimeout)?
+        .map_err(Error::Native)
+}
+
+/// The WebView2 data kinds behind the kinds the user picked.
+fn browsing_data_kinds(kinds: &[DataKind]) -> COREWEBVIEW2_BROWSING_DATA_KINDS {
+    kinds
+        .iter()
+        .fold(COREWEBVIEW2_BROWSING_DATA_KINDS(0), |all, kind| {
+            all | match kind {
+                DataKind::Cache => COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE,
+                DataKind::Cookies => COREWEBVIEW2_BROWSING_DATA_KINDS_COOKIES,
+                DataKind::Storage => {
+                    COREWEBVIEW2_BROWSING_DATA_KINDS_ALL_DOM_STORAGE
+                        | COREWEBVIEW2_BROWSING_DATA_KINDS_INDEXED_DB
+                        | COREWEBVIEW2_BROWSING_DATA_KINDS_WEB_SQL
+                        | COREWEBVIEW2_BROWSING_DATA_KINDS_SERVICE_WORKERS
+                        | COREWEBVIEW2_BROWSING_DATA_KINDS_CACHE_STORAGE
+                }
+            }
+        })
+}
+
+/// WebView2 takes a time range in seconds since the epoch.
+fn seconds(since: u64) -> f64 {
+    since as f64
 }
 
 /// Whether the page's history has an entry before and after the one showing.

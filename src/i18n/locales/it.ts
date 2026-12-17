@@ -115,6 +115,26 @@ export const it: Messages = {
   "pageTools.clearDataConfirm":
     "Uscire da {site} e cancellarne cookie, archiviazione e cache? Gli altri siti mantengono i propri.",
   "pageTools.clearDataAction": "Cancella",
+  "pageTools.clearKinds": "Cosa cancellare",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookie e accessi",
+  "pageTools.clearStorage": "Archiviazione dei siti",
+  "pageTools.clearScope": "Cancella per",
+  "pageTools.clearThisSite": "Questo sito",
+  "pageTools.clearAllSites": "Tutti i siti",
+  "pageTools.clearRange": "Intervallo di tempo",
+  "pageTools.clearRangeAll": "Tutto il tempo",
+  "pageTools.clearRangeDay": "Ultime 24 ore",
+  "pageTools.clearRangeWeek": "Ultimi 7 giorni",
+  "pageTools.clearRangeMonth": "Ultimi 30 giorni",
+  "pageTools.clearAllConfirm":
+    "Cancellare i dati di tutti i siti? La pagina aperta verrà ricaricata dopo.",
+  "pageTools.clearSignOutNote": "Cancellare cookie e accessi ti disconnette dai siti scelti.",
+  "pageTools.clearReloadNote": "La pagina aperta viene ricaricata dopo la cancellazione.",
+  "pageTools.clearAllOnlyNote":
+    "Su questa piattaforma i dati si possono cancellare solo per tutti i siti.",
+  "pageTools.clearSiteOnlyNote":
+    "Su questa piattaforma i dati si possono cancellare solo per questo sito.",
   "pageTools.fill": "Compila",
   "pageTools.fillReason": "Compila un accesso salvato",
   "pageTools.fillChoose": "Scegli un accesso",
@@ -660,6 +680,11 @@ export const it: Messages = {
     "Cancella i dati dei siti, le sessioni aperte e la cronologia di questo profilo.",
   "settings.forgetConfirm": "Cancellare i dati dei siti e la cronologia di questo profilo?",
   "settings.forgetOnExit": "Cancella all’uscita",
+  "settings.autoClear": "Cancella la cache quando inattivo",
+  "settings.autoClearNote":
+    "Cancella la cache di tutti i siti dopo questo tempo senza input. La pagina aperta viene ricaricata. Attende finché è in corso un download o un sito riproduce contenuti multimediali.",
+  "settings.autoClearOff": "Disattivato",
+  "settings.autoClearMinutes": "Dopo {minutes} minuti",
   "settings.forgetKeepSites": "Mantieni questi siti",
   "recovery.reset":
     "Impossibile leggere {file}. L’app è partita con le impostazioni predefinite; il file precedente è conservato come {kept}.",

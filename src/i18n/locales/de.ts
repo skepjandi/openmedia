@@ -102,6 +102,27 @@ export const de: Messages = {
   "pageTools.clearDataConfirm":
     "Von {site} abmelden und die Cookies, den Speicher und den Cache der Website löschen? Andere Websites behalten ihre.",
   "pageTools.clearDataAction": "Löschen",
+  "pageTools.clearKinds": "Was gelöscht wird",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookies und Anmeldungen",
+  "pageTools.clearStorage": "Website-Speicher",
+  "pageTools.clearScope": "Löschen für",
+  "pageTools.clearThisSite": "Diese Website",
+  "pageTools.clearAllSites": "Alle Websites",
+  "pageTools.clearRange": "Zeitraum",
+  "pageTools.clearRangeAll": "Gesamte Zeit",
+  "pageTools.clearRangeDay": "Letzte 24 Stunden",
+  "pageTools.clearRangeWeek": "Letzte 7 Tage",
+  "pageTools.clearRangeMonth": "Letzte 30 Tage",
+  "pageTools.clearAllConfirm":
+    "Daten aller Websites löschen? Die geöffnete Seite wird danach neu geladen.",
+  "pageTools.clearSignOutNote":
+    "Das Löschen von Cookies und Anmeldungen meldet dich bei den gewählten Websites ab.",
+  "pageTools.clearReloadNote": "Die geöffnete Seite wird nach dem Löschen neu geladen.",
+  "pageTools.clearAllOnlyNote":
+    "Auf dieser Plattform können Daten nur für alle Websites gelöscht werden.",
+  "pageTools.clearSiteOnlyNote":
+    "Auf dieser Plattform können Daten nur für diese Website gelöscht werden.",
   "pageTools.fill": "Ausfüllen",
   "pageTools.fillReason": "Gespeicherte Anmeldung ausfüllen",
   "pageTools.fillChoose": "Anmeldung auswählen",
@@ -645,6 +666,11 @@ export const de: Messages = {
   "settings.forgetNote": "Löscht Websitedaten, offene Sitzungen und den Verlauf dieses Profils.",
   "settings.forgetConfirm": "Websitedaten und Verlauf dieses Profils löschen?",
   "settings.forgetOnExit": "Beim Beenden löschen",
+  "settings.autoClear": "Cache bei Inaktivität leeren",
+  "settings.autoClearNote":
+    "Leert den Cache aller Websites nach dieser Zeit ohne Eingabe. Die geöffnete Seite wird neu geladen. Wartet, solange ein Download läuft oder eine Website Medien abspielt.",
+  "settings.autoClearOff": "Aus",
+  "settings.autoClearMinutes": "Nach {minutes} Minuten",
   "settings.forgetKeepSites": "Diese Websites behalten",
   "recovery.reset":
     "{file} konnte nicht gelesen werden. Die App startete mit den Standardeinstellungen; die alte Datei ist als {kept} erhalten.",

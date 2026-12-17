@@ -114,6 +114,27 @@ export const ja: Messages = {
   "pageTools.clearDataConfirm":
     "{site}からサインアウトし、Cookie、ストレージ、キャッシュを消去しますか？他のサイトのデータはそのまま残ります。",
   "pageTools.clearDataAction": "消去",
+  "pageTools.clearKinds": "消去する項目",
+  "pageTools.clearCache": "キャッシュ",
+  "pageTools.clearCookies": "Cookie とサインイン",
+  "pageTools.clearStorage": "サイトのストレージ",
+  "pageTools.clearScope": "消去の対象",
+  "pageTools.clearThisSite": "このサイト",
+  "pageTools.clearAllSites": "すべてのサイト",
+  "pageTools.clearRange": "期間",
+  "pageTools.clearRangeAll": "全期間",
+  "pageTools.clearRangeDay": "過去 24 時間",
+  "pageTools.clearRangeWeek": "過去 7 日間",
+  "pageTools.clearRangeMonth": "過去 30 日間",
+  "pageTools.clearAllConfirm":
+    "すべてのサイトのデータを消去しますか？ 開いているページは後で再読み込みされます。",
+  "pageTools.clearSignOutNote":
+    "Cookie とサインインを消去すると、選択したサイトからサインアウトします。",
+  "pageTools.clearReloadNote": "消去後、開いているページを再読み込みします。",
+  "pageTools.clearAllOnlyNote":
+    "このプラットフォームでは、すべてのサイトに対してのみデータを消去できます。",
+  "pageTools.clearSiteOnlyNote":
+    "このプラットフォームでは、このサイトに対してのみデータを消去できます。",
   "pageTools.fill": "ログイン入力",
   "pageTools.fillReason": "保存したログイン情報を入力",
   "pageTools.fillChoose": "ログイン情報を選択",
@@ -646,6 +667,11 @@ export const ja: Messages = {
   "settings.forgetNote": "このプロフィールのサイトデータ、開いているセッション、履歴を消去します。",
   "settings.forgetConfirm": "このプロフィールのサイトデータと履歴を消去しますか？",
   "settings.forgetOnExit": "終了時に消去",
+  "settings.autoClear": "アイドル時にキャッシュを消去",
+  "settings.autoClearNote":
+    "入力がこの時間ない場合、すべてのサイトのキャッシュを消去します。開いているページは再読み込みされます。ダウンロード中やサイトのメディア再生中は待機します。",
+  "settings.autoClearOff": "オフ",
+  "settings.autoClearMinutes": "{minutes} 分後",
   "settings.forgetKeepSites": "保持するサイト",
   "recovery.reset":
     "{file} を読み込めませんでした。既定の設定で起動し、元のファイルは {kept} として保存されています。",

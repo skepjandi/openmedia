@@ -17,6 +17,7 @@ use uuid::Uuid;
 use crate::accessibility::Accessibility;
 use crate::ai::{AiSettings, MAX_PROVIDERS, ProviderConfig, ProviderInput};
 use crate::autoplay::AutoplayMode;
+use crate::clear_data::AUTO_CLEAR_IDLE_MINUTES;
 use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::error::{Error, Result};
 use crate::gpc::GpcMode;
@@ -397,6 +398,8 @@ pub struct AppState {
     /// Sites whose cookies and storage survive Forget, stored as registrable domains.
     pub forget_keep_sites: Vec<String>,
     pub forget_on_exit: bool,
+    /// Minutes without shell input before the active profile's cache is cleared; 0 is off.
+    pub auto_clear_idle_minutes: u32,
     /// The registrable domains where ad blocking is disabled.
     pub ad_block_disabled_sites: Vec<String>,
     pub back_button: bool,
@@ -646,6 +649,9 @@ struct LibraryData {
     /// Erase the active profile's site data when the app next starts after exit.
     #[serde(default)]
     forget_on_exit: bool,
+    /// Minutes without shell input before the active profile's cache is cleared; 0 is off.
+    #[serde(default)]
+    auto_clear_idle_minutes: u32,
     /// Addresses the user typed, newest first.
     #[serde(default)]
     history: Vec<String>,
@@ -940,6 +946,7 @@ impl Library {
             command_bar_mode: data.command_bar_mode,
             forget_keep_sites: data.forget_keep_sites.clone(),
             forget_on_exit: data.forget_on_exit,
+            auto_clear_idle_minutes: data.auto_clear_idle_minutes,
         })
     }
 
@@ -1277,6 +1284,19 @@ impl Library {
 
     pub fn forget_on_exit(&self) -> Result<bool> {
         Ok(self.lock()?.forget_on_exit)
+    }
+
+    pub fn set_auto_clear_idle_minutes(&self, minutes: u32) -> Result<()> {
+        if minutes != 0 && !AUTO_CLEAR_IDLE_MINUTES.contains(&minutes) {
+            return Err(Error::InvalidAutoClear);
+        }
+        let mut data = self.lock()?;
+        data.auto_clear_idle_minutes = minutes;
+        self.save(&data)
+    }
+
+    pub fn auto_clear_idle_minutes(&self) -> Result<u32> {
+        Ok(self.lock()?.auto_clear_idle_minutes)
     }
 
     pub fn set_onboarded(&self, onboarded: bool) -> Result<()> {
@@ -2659,6 +2679,7 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "askBeforeHttp",
     "forgetOnExit",
     "forgetKeepSites",
+    "autoClearIdleMinutes",
     "customSearchEngines",
     "activeCustomSearchEngine",
     "siteOptions",
@@ -2867,6 +2888,7 @@ fn default_data() -> LibraryData {
         site_permissions: BTreeMap::new(),
         forget_keep_sites: Vec::new(),
         forget_on_exit: false,
+        auto_clear_idle_minutes: 0,
     }
 }
 
@@ -3080,6 +3102,14 @@ mod tests {
         assert_eq!(loaded.forget_keep_sites().unwrap(), vec!["example.com"]);
         assert!(loaded.forget_on_exit().unwrap());
         assert!(loaded.set_forget_keep_sites(vec!["com".into()]).is_err());
+    }
+
+    #[test]
+    fn auto_clear_idle_minutes_is_profile_persisted_and_limited() {
+        let (dir, library) = library();
+        library.set_auto_clear_idle_minutes(30).unwrap();
+        assert!(library.set_auto_clear_idle_minutes(7).is_err());
+        assert_eq!(reload(&dir).auto_clear_idle_minutes().unwrap(), 30);
     }
 
     #[test]

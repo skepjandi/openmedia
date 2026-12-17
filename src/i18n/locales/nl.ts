@@ -114,6 +114,26 @@ export const nl: Messages = {
   "pageTools.clearDataConfirm":
     "Uitloggen bij {site} en de cookies, opslag en cache wissen? Andere sites houden die van hen.",
   "pageTools.clearDataAction": "Wissen",
+  "pageTools.clearKinds": "Wat wissen",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookies en inlogsessies",
+  "pageTools.clearStorage": "Sitegegevens",
+  "pageTools.clearScope": "Wissen voor",
+  "pageTools.clearThisSite": "Deze site",
+  "pageTools.clearAllSites": "Alle sites",
+  "pageTools.clearRange": "Tijdsbereik",
+  "pageTools.clearRangeAll": "Alle tijd",
+  "pageTools.clearRangeDay": "Afgelopen 24 uur",
+  "pageTools.clearRangeWeek": "Afgelopen 7 dagen",
+  "pageTools.clearRangeMonth": "Afgelopen 30 dagen",
+  "pageTools.clearAllConfirm":
+    "Gegevens van alle sites wissen? De geopende pagina wordt daarna opnieuw geladen.",
+  "pageTools.clearSignOutNote": "Cookies en inlogsessies wissen logt je uit bij de gekozen sites.",
+  "pageTools.clearReloadNote": "De geopende pagina wordt na het wissen opnieuw geladen.",
+  "pageTools.clearAllOnlyNote":
+    "Op dit platform kunnen gegevens alleen voor alle sites worden gewist.",
+  "pageTools.clearSiteOnlyNote":
+    "Op dit platform kunnen gegevens alleen voor deze site worden gewist.",
   "pageTools.fill": "Inlog invullen",
   "pageTools.fillReason": "Een opgeslagen login invullen",
   "pageTools.fillChoose": "Kies een login",
@@ -655,6 +675,11 @@ export const nl: Messages = {
   "settings.forgetNote": "Verwijder sitegegevens, open sessies en geschiedenis van dit profiel.",
   "settings.forgetConfirm": "De sitegegevens en geschiedenis van dit profiel verwijderen?",
   "settings.forgetOnExit": "Verwijderen bij afsluiten",
+  "settings.autoClear": "Cache wissen bij inactiviteit",
+  "settings.autoClearNote":
+    "Wist de cache van alle sites na deze tijd zonder invoer. De geopende pagina wordt opnieuw geladen. Wacht terwijl een download loopt of een site media afspeelt.",
+  "settings.autoClearOff": "Uit",
+  "settings.autoClearMinutes": "Na {minutes} minuten",
   "settings.forgetKeepSites": "Deze sites bewaren",
   "recovery.reset":
     "{file} kon niet worden gelezen. De app is gestart met de standaardinstellingen; het oude bestand is bewaard als {kept}.",

@@ -42,6 +42,10 @@ pub enum Error {
     InvalidSearchEngine,
     #[error("a keep-list entry must be a registrable site")]
     InvalidForgetSite,
+    #[error("automatic clearing waits 5, 15, 30, 60 or 240 minutes, or is off")]
+    InvalidAutoClear,
+    #[error("automatic clearing is not available on this system")]
+    AutoClearUnsupported,
     #[error("search text must be at most {0} characters on one line")]
     Find(usize),
     #[error("{0}")]

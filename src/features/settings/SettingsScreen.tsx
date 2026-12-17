@@ -48,6 +48,7 @@ import { FloatingButtonSection } from "./FloatingButtonSection";
 import { SettingsIndex, SettingsNav, categoryLabel, type SettingsCategory } from "./SettingsNav";
 import { Group, GroupLabel, Section, field, primaryButton, quietButton } from "./ui";
 import { BackupSection } from "./BackupSection";
+import { AutoClearRow } from "./AutoClearSection";
 import { moveRovingFocus, rovingStop } from "../../shared/roving";
 
 export function SettingsScreen() {
@@ -802,6 +803,7 @@ function DataSection() {
             </div>
           </>
         )}
+        <AutoClearRow />
         <ChatHistoryRow />
         <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <div className="min-w-0">

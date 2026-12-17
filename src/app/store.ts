@@ -518,6 +518,7 @@ export interface AppStore {
   forgetProfileData: () => Promise<void>;
   setForgetKeepSites: (sites: string[]) => Promise<void>;
   setForgetOnExit: (enabled: boolean) => Promise<void>;
+  setAutoClearIdleMinutes: (minutes: number) => Promise<void>;
   /** Forgets one history entry. */
   removeHistory: (url: string) => Promise<void>;
   /** Saves the visible page among the bookmarks, optionally in a folder. Not while incognito. */
@@ -1587,6 +1588,17 @@ export const useApp = create<AppStore>((set, get) => {
         await library.setForgetOnExit(forgetOnExit);
         set((current) => ({
           state: current.state && { ...current.state, forgetOnExit },
+        }));
+      } catch (error) {
+        set({ error: appError(error) });
+      }
+    },
+
+    setAutoClearIdleMinutes: async (minutes) => {
+      try {
+        const autoClearIdleMinutes = await library.setAutoClearIdleMinutes(minutes);
+        set((current) => ({
+          state: current.state && { ...current.state, autoClearIdleMinutes },
         }));
       } catch (error) {
         set({ error: appError(error) });
