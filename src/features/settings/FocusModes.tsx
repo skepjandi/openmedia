@@ -17,6 +17,7 @@ import {
   type FocusModePreview,
 } from "./focusModeUtils";
 import { refusesRelaxing, useUsageLock, usageLock } from "../stats/lock";
+import { syncShortcuts } from "../shortcuts/handle";
 
 const keyOf = (recipeId: string, optionId: string) => `${recipeId}\u0000${optionId}`;
 
@@ -82,6 +83,7 @@ export function FocusModes({ sites }: { sites: SiteSettings[] }) {
     try {
       const next = await library.saveFocusMode(id, name, optionsForKeys(sites, included));
       setModes(next);
+      void syncShortcuts();
       const saved = id ? next.find((mode) => mode.id === id) : next.at(-1);
       if (saved) {
         setSelectedId(saved.id);
@@ -119,6 +121,7 @@ export function FocusModes({ sites }: { sites: SiteSettings[] }) {
     setError(null);
     try {
       setModes(await library.removeFocusMode(selected.id));
+      void syncShortcuts();
       selectMode("");
     } catch (failure) {
       setError(describeError(failure, t));

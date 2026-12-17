@@ -18,6 +18,8 @@ import { startUsageTracking } from "../features/stats/tracker";
 import { UsageGuard } from "../features/stats/UsageGuard";
 import { PageBackdrop } from "../features/web/PageBackdrop";
 import { WebLayer } from "../features/web/WebLayer";
+import { handleShortcutRoute, startShortcuts } from "../features/shortcuts/handle";
+import { parseShortcutRoute, type ShortcutRoute } from "../features/shortcuts/route";
 import { externalWebUrl } from "../shared/url";
 import { useApplyTheme } from "../shared/theme";
 import { ACCESSIBILITY_OFF, useApplyAccessibility } from "../shared/accessibility";
@@ -232,6 +234,8 @@ export function App() {
     let initialResolved = false;
     let pendingUrls: string[] = [];
     let pendingWidgetRoutes: (WidgetRoute | null)[] = [];
+    let pendingShortcutRoutes: ShortcutRoute[] = [];
+    let stopShortcutSync: (() => void) | undefined;
     let stopListening: (() => void) | undefined;
     const openWidgetRoute = async (route: WidgetRoute | null) => {
       const store = useApp.getState();
@@ -272,6 +276,8 @@ export function App() {
       pendingUrls = [];
       for (const route of pendingWidgetRoutes) void openWidgetRoute(route);
       pendingWidgetRoutes = [];
+      for (const route of pendingShortcutRoutes) void handleShortcutRoute(route);
+      pendingShortcutRoutes = [];
     };
     const receiveUrls = (urls: string[]) => {
       if (disposed) return;
@@ -287,6 +293,12 @@ export function App() {
           const route = parseWidgetRoute(value);
           if (!appReady || !initialResolved) pendingWidgetRoutes.push(route);
           else void openWidgetRoute(route);
+          continue;
+        }
+        const shortcutRoute = parseShortcutRoute(value);
+        if (shortcutRoute) {
+          if (!appReady || !initialResolved) pendingShortcutRoutes.push(shortcutRoute);
+          else void handleShortcutRoute(shortcutRoute);
           continue;
         }
         const externalUrl = externalWebUrl(value);
@@ -332,6 +344,7 @@ export function App() {
       )
       .then(() => {
         loadSecondary();
+        if (!disposed) stopShortcutSync = startShortcuts();
         void Promise.all([
           loadSettings(),
           loadStats(),
@@ -345,6 +358,7 @@ export function App() {
     return () => {
       disposed = true;
       stopListening?.();
+      stopShortcutSync?.();
     };
   }, [load, loadSecondary]);
 

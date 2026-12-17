@@ -21,6 +21,7 @@
 		B1C48093E9F8A726121E53F1 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A31D95E0B1AC6FFC9632E3B2 /* LaunchScreen.storyboard */; };
 		C84B417E554A1ACC5B0F83B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2CAE24D83DF7BBD429F173FE /* Assets.xcassets */; };
 		D40ADB015A4F2A456FCDF341 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 6A1B91548483595234C770B0 /* main.mm */; };
+		B58DE9AAE23EE7354E412C81 /* OpenMediaShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D8512DA7D6D68720597EF9 /* OpenMediaShortcuts.swift */; };
 		D5A2477DEA6A0AAD2666C90F /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B011789A2FA2C4B2665913E0 /* libapp.a */; };
 		FEC824B5ABC7324394ED9BE5 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7B04080C0C1580D4E7943AB0 /* WebKit.framework */; };
 /* End PBXBuildFile section */
@@ -109,6 +110,7 @@
 		609D32FE59D2E4B5C837D31A /* desktop_menu.rs */ = {isa = PBXFileReference; path = desktop_menu.rs; sourceTree = "<group>"; };
 		66109B00B549E9E00B9D3BEA /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		6A1B91548483595234C770B0 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		33D8512DA7D6D68720597EF9 /* OpenMediaShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMediaShortcuts.swift; sourceTree = "<group>"; };
 		6B2946C968B4C58920609A8D /* widget_export.rs */ = {isa = PBXFileReference; path = widget_export.rs; sourceTree = "<group>"; };
 		6BD460E323EFA076E8C59172 /* recipe_library.rs */ = {isa = PBXFileReference; path = recipe_library.rs; sourceTree = "<group>"; };
 		6C3B2FFD8A7F2C80A3AFE1C4 /* schema.rs */ = {isa = PBXFileReference; path = schema.rs; sourceTree = "<group>"; };
@@ -356,6 +358,7 @@
 			isa = PBXGroup;
 			children = (
 				6A1B91548483595234C770B0 /* main.mm */,
+				33D8512DA7D6D68720597EF9 /* OpenMediaShortcuts.swift */,
 				FEFA3648114A8EF0394C44D9 /* bindings */,
 			);
 			path = openmedia;
@@ -664,6 +667,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D40ADB015A4F2A456FCDF341 /* main.mm in Sources */,
+				B58DE9AAE23EE7354E412C81 /* OpenMediaShortcuts.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

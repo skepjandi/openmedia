@@ -242,6 +242,9 @@ pub enum SiteViewEvent {
     },
     /// The OS asked the app to release memory.
     MemoryWarning,
+    /// The shell should look for a note the system's Siri or Shortcuts intents left: one was just
+    /// written, or the app became active.
+    ShortcutNote,
     /// The user tapped a notification raised for this session.
     NotificationTapped {
         session: String,

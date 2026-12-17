@@ -518,6 +518,12 @@ struct MemoryWarningEvent: Encodable {
   let type = "memoryWarning"
 }
 
+/// The shell should look for a note a Siri or Shortcuts intent left in the shared container: one
+/// was just written, or the app became active and may have been started to receive one.
+struct ShortcutNoteEvent: Encodable {
+  let type = "shortcutNote"
+}
+
 struct BackgroundRefreshRequestEvent: Encodable {
   let budgetSeconds: Int
 }
@@ -756,6 +762,17 @@ private struct WriteWidgetSnapshotArgs: Decodable {
 }
 
 private let widgetAppGroup = "group.surf.openmedia.widgets"
+private struct PublishShortcutsArgs: Decodable {
+  let json: String
+}
+
+/// The list the app's own App Shortcuts read, and the note its intents leave for the shell. Both live
+/// in the shared container, which no other app can write.
+private let shortcutListName = "shortcuts.json"
+private let pendingShortcutName = "pending-shortcut.json"
+/// A note older than this is a stale tap that never reached the shell, so it is dropped unread.
+private let pendingShortcutLifetime: TimeInterval = 60
+
 private struct WidgetStateGetArgs: Decodable {
   let widgetIds: [String]
 }
@@ -945,6 +962,16 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       self?.send(MemoryWarningEvent())
     }
     NotificationCenter.default.addObserver(
+      forName: Notification.Name("surf.openmedia.shortcut-note"), object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.send(ShortcutNoteEvent())
+    }
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.send(ShortcutNoteEvent())
+    }
+    NotificationCenter.default.addObserver(
       forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
     ) { [weak self] _ in
       self?.appForeground = false
@@ -1109,6 +1136,60 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   @objc public func backgroundRefreshStatus(_ invoke: Invoke) throws {
     let blocked = UIApplication.shared.backgroundRefreshStatus != .available
     invoke.resolve(["blocked": blocked])
+  }
+
+  @objc public func publishShortcuts(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(PublishShortcutsArgs.self)
+    guard let container = FileManager.default.containerURL(
+      forSecurityApplicationGroupIdentifier: widgetAppGroup
+    ) else {
+      invoke.reject("shortcut app group is unavailable")
+      return
+    }
+    do {
+      try Data(args.json.utf8).write(
+        to: container.appendingPathComponent(shortcutListName), options: .atomic)
+      invoke.resolve()
+    } catch {
+      invoke.reject("could not publish shortcuts")
+    }
+  }
+
+  /// What the last shortcut asked for (`{"kind":..,"id":..}`), once. Empty when nothing is waiting or
+  /// the note is older than a minute.
+  @objc public func takePendingShortcut(_ invoke: Invoke) throws {
+    guard let container = FileManager.default.containerURL(
+      forSecurityApplicationGroupIdentifier: widgetAppGroup
+    ) else {
+      invoke.resolve(["json": ""])
+      return
+    }
+    // Claim the note by renaming it, so two looks that overlap cannot both act on it.
+    let claimed = container.appendingPathComponent("pending-shortcut-\(UUID().uuidString).json")
+    do {
+      try FileManager.default.moveItem(
+        at: container.appendingPathComponent(pendingShortcutName), to: claimed)
+    } catch {
+      invoke.resolve(["json": ""])
+      return
+    }
+    defer { try? FileManager.default.removeItem(at: claimed) }
+    let url = claimed
+    guard
+      let data = try? Data(contentsOf: url),
+      let note = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+      let kind = note["kind"] as? String,
+      let id = note["id"] as? String,
+      let at = note["at"] as? Double,
+      Date().timeIntervalSince1970 - at >= 0,
+      Date().timeIntervalSince1970 - at <= pendingShortcutLifetime,
+      let json = try? JSONSerialization.data(withJSONObject: ["kind": kind, "id": id]),
+      let text = String(data: json, encoding: .utf8)
+    else {
+      invoke.resolve(["json": ""])
+      return
+    }
+    invoke.resolve(["json": text])
   }
 
   @objc public func widgetStateGet(_ invoke: Invoke) throws {

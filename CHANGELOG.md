@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(shortcuts): Siri and Shortcuts, Spotlight and Android launcher shortcuts for favorites and focus modes
+
+**Area:** `feat(shortcuts)`
+
+On iOS, the Shortcuts app, Siri and Spotlight offer two actions, *Open favorite* and *Apply focus mode*; on Android, the launcher's long-press menu lists the first favorites. Automation can only tighten: a focus mode is applied through the same write the settings screen makes, so a change the usage lock would refuse is refused here too and reported. The shell publishes only the ids and short names of the normal (never incognito) favorites and focus modes. Android has no focus-mode shortcut, because a launcher shortcut is an intent any app can send. Names the system shows are English on iOS. Verified on the iOS 27.3 simulator and an Android 17 emulator (see `platform-support.md`); running the intents themselves from Siri or the Shortcuts app is not verified. Closes #697.
+
 ### fix(usage): the settings lock now refuses to switch the grayscale step off
 
 **Area:** `fix(usage)`

@@ -981,6 +981,25 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             .onFailure { invoke.reject(it.message ?: "could not schedule the background refresh") }
     }
 
+    /**
+     * Lists the first saved favorites as launcher shortcuts. Each opens `openmedia://favorite/<id>`,
+     * which only opens that favorite. Focus modes are not offered here: a launcher shortcut is an
+     * intent any app can also send, so it could not be trusted to apply one.
+     */
+    @Command
+    fun publishShortcuts(invoke: Invoke) {
+        runCatching {
+            ShortcutPublisher.publish(activity, invoke.getArgs().getString("json"))
+        }.onSuccess { invoke.resolve() }
+            .onFailure { invoke.reject(it.message ?: "could not publish shortcuts") }
+    }
+
+    /** Android has no note from a system intent to read; its shortcuts open a plain link. */
+    @Command
+    fun takePendingShortcut(invoke: Invoke) {
+        invoke.resolve(JSObject().put("json", ""))
+    }
+
     @Command
     fun widgetStateGet(invoke: Invoke) {
         runCatching {
