@@ -12,6 +12,7 @@ import logoMark from "../../assets/logo-mark.svg";
 import { useT } from "../../i18n/useT";
 import type { MessageKey } from "../../i18n/messages";
 import { QUICK_ACCESS_LIMIT } from "../../shared/favorites";
+import { DEFAULT_SHEET_TOOLS, SHEET_TOOL_LIMIT, type SheetTool } from "../../shared/sheetTools";
 import { isMac } from "../../shared/platform";
 import {
   ChevronLeftIcon,
@@ -28,6 +29,7 @@ import { useBindings } from "../keybindings/useBindings";
 import { onboarding } from "../library/ipc";
 import { ProfileAvatar } from "../profiles/ProfileAvatar";
 import { QuickAccessStep, type OptionsState } from "./QuickAccessStep";
+import { SheetToolChoices } from "../sheet/SheetToolChoices";
 import { ReportIssueLink } from "../settings/IssueSections";
 import { toggleSelection } from "./selection";
 
@@ -335,7 +337,7 @@ function OnboardingBody() {
   const t = useT();
   const steps = desktop ? DESKTOP_STEPS : PHONE_STEPS;
   const quickStep = steps.length;
-  const stepCount = steps.length + 2;
+  const stepCount = steps.length + 3;
   const [index, setIndex] = useState(0);
   const [reachedQuick, setReachedQuick] = useState(false);
   const [options, setOptions] = useState<OptionsState>({ status: "loading" });
@@ -343,6 +345,8 @@ function OnboardingBody() {
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const [notAdded, setNotAdded] = useState<string[] | null>(null);
+  const [sheetChoice, setSheetChoice] = useState<SheetTool[]>([...DEFAULT_SHEET_TOOLS]);
+  const setSheetTools = useApp((s) => s.setSheetTools);
   useBackHandler(index > 0, () => setIndex(index - 1));
 
   const fetchOptions = useCallback(() => {
@@ -368,12 +372,14 @@ function OnboardingBody() {
   };
 
   const quick = index === quickStep;
-  const libraryStep = index === quickStep + 1;
+  const sheet = index === quickStep + 1;
+  const libraryStep = index === quickStep + 2;
   const step = index < steps.length ? steps[index] : null;
   const last = index === stepCount - 1;
   const limit = QUICK_ACCESS_LIMIT;
 
   const finish = async () => {
+    void setSheetTools(sheetChoice);
     if (selected.length === 0 || notAdded !== null) {
       void finishGuide();
       return;
@@ -452,6 +458,30 @@ function OnboardingBody() {
               limit={limit}
               onToggle={(id) => setSelected((current) => toggleSelection(current, id, limit))}
               onRetry={retryOptions}
+            />
+          </div>
+        </div>
+      )}
+      {sheet && (
+        <div className="flex min-h-0 flex-1 flex-col gap-4 pb-4">
+          <div>
+            <p className="text-xs tracking-[0.22em] text-accent uppercase">
+              {index + 1} / {stepCount}
+            </p>
+            <h1 className="mt-2 text-3xl leading-[1.05] font-semibold tracking-tight">
+              {t("onboarding.sheetTitle")}
+            </h1>
+            <p className="mt-2 max-w-sm text-base leading-snug text-paper/65">
+              {t("onboarding.sheetBody")}
+            </p>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <SheetToolChoices
+              selected={sheetChoice}
+              limit={SHEET_TOOL_LIMIT}
+              onToggle={(tool) =>
+                setSheetChoice((current) => toggleSelection(current, tool, SHEET_TOOL_LIMIT))
+              }
             />
           </div>
         </div>

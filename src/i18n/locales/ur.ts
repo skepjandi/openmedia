@@ -908,6 +908,13 @@ export const ur: Messages = {
   "settings.startPageNote":
     "ایپ شروع ہونے پر کیا کھولتی ہے۔ تبدیلی اگلی بار ایپ کھولنے سے لاگو ہوگی۔",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "کمانڈ بار اس میں کھلتا ہے",
   "settings.commandBarModeNote":
     "کمانڈ بار کھلنے پر منتخب ان پٹ کی قسم۔ چیٹ کے لیے Pro درکار ہے؛ Pro کے بغیر بار خودکار میں کھلتا ہے۔",

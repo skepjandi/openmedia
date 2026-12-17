@@ -929,6 +929,13 @@ export const fr: Messages = {
   "settings.startPageNote":
     "Ce que l'app ouvre au démarrage. Le changement s'applique au prochain lancement.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "La barre de commandes s'ouvre sur",
   "settings.commandBarModeNote":
     "Le type de saisie sélectionné à l'ouverture de la barre de commandes. Chat nécessite Pro ; sans Pro, la barre s'ouvre sur Auto.",

@@ -927,6 +927,13 @@ export const el: Messages = {
   "settings.startPageNote":
     "Τι ανοίγει η εφαρμογή όταν ξεκινά. Η αλλαγή ισχύει από την επόμενη εκκίνηση.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Η γραμμή εντολών ανοίγει σε",
   "settings.commandBarModeNote":
     "Ο τύπος εισόδου που είναι επιλεγμένος όταν ανοίγει η γραμμή εντολών. Η Συνομιλία απαιτεί Pro· χωρίς αυτό η γραμμή ανοίγει σε Αυτόματο.",

@@ -878,6 +878,13 @@ export const si: Messages = {
   "settings.startPageSearch": "{engine} මුල් පිටුව",
   "settings.startPageNote": "යෙදුම ආරම්භ වන විට විවෘත කරන දේ. වෙනස ඊළඟ ආරම්භයේ සිට ක්‍රියාත්මක වේ.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "විධාන තීරුව විවෘත වන්නේ",
   "settings.commandBarModeNote":
     "විධාන තීරුව විවෘත වන විට තෝරා ඇති ආදාන වර්ගය. චැට් සඳහා Pro අවශ්‍යයි; Pro නොමැති නම් තීරුව ස්වයං ලෙස විවෘත වේ.",

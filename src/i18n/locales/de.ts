@@ -910,6 +910,13 @@ export const de: Messages = {
   "settings.startPageNote":
     "Was die App beim Start öffnet. Die Änderung gilt ab dem nächsten Start.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Befehlsleiste öffnet mit",
   "settings.commandBarModeNote":
     "Die Eingabeart, die beim Öffnen der Befehlsleiste ausgewählt ist. Chat erfordert Pro; ohne Pro öffnet die Leiste mit Auto.",

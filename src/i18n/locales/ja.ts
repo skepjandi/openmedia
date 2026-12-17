@@ -907,6 +907,13 @@ export const ja: Messages = {
   "settings.startPageSearch": "{engine} のホームページ",
   "settings.startPageNote": "アプリの起動時に開くページです。変更は次回の起動から反映されます。",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "コマンドバーを開いたときの種類",
   "settings.commandBarModeNote":
     "コマンドバーを開いたときに選択されている入力の種類です。チャットには Pro が必要で、Pro がない場合は自動で開きます。",

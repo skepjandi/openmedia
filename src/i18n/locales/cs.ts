@@ -908,6 +908,13 @@ export const cs: Messages = {
   "settings.startPageSearch": "Domovská stránka {engine}",
   "settings.startPageNote": "Co aplikace otevře při spuštění. Změna platí od příštího spuštění.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Příkazový řádek se otevře v",
   "settings.commandBarModeNote":
     "Typ zadání vybraný při otevření příkazového řádku. Chat vyžaduje Pro; bez něj se řádek otevře v režimu Auto.",

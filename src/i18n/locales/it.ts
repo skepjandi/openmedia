@@ -923,6 +923,13 @@ export const it: Messages = {
   "settings.startPageSearch": "Home page di {engine}",
   "settings.startPageNote": "Cosa apre l'app all'avvio. La modifica vale dal prossimo avvio.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "La barra dei comandi si apre su",
   "settings.commandBarModeNote":
     "Il tipo di input selezionato all'apertura della barra dei comandi. Chat richiede Pro; senza Pro la barra si apre su Auto.",

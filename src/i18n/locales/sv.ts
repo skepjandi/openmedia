@@ -915,6 +915,13 @@ export const sv: Messages = {
   "settings.startPageSearch": "Startsidan för {engine}",
   "settings.startPageNote": "Det appen öppnar när den startar. Ändringen gäller från nästa start.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Kommandofältet öppnas i",
   "settings.commandBarModeNote":
     "Den inmatningstyp som är vald när kommandofältet öppnas. Chatt kräver Pro; utan Pro öppnas fältet i Auto.",

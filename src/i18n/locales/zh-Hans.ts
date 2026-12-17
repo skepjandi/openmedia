@@ -856,6 +856,13 @@ export const zhHans: Messages = {
   "settings.startPageSearch": "{engine} 主页",
   "settings.startPageNote": "应用启动时打开的页面。更改将在下次启动时生效。",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "命令栏打开时的类型",
   "settings.commandBarModeNote":
     "打开命令栏时选中的输入类型。聊天需要 Pro；没有 Pro 时命令栏会以自动打开。",

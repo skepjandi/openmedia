@@ -894,6 +894,13 @@ export const vi: Messages = {
   "settings.startPageNote":
     "Trang ứng dụng mở khi khởi động. Thay đổi có hiệu lực từ lần mở tiếp theo.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Thanh lệnh mở ở chế độ",
   "settings.commandBarModeNote":
     "Kiểu nhập được chọn khi thanh lệnh mở. Trò chuyện cần Pro; không có Pro, thanh sẽ mở ở chế độ Tự động.",

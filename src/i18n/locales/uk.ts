@@ -915,6 +915,13 @@ export const uk: Messages = {
   "settings.startPageNote":
     "Що застосунок відкриває під час запуску. Зміна діятиме з наступного запуску.",
 
+  "pageTools.more": "More",
+  "onboarding.sheetTitle": "Pick your sheet tools",
+  "onboarding.sheetBody":
+    "Choose up to three tools to show on the command sheet. The rest stay one tap away under More.",
+  "settings.commandSheet": "Command sheet",
+  "settings.commandSheetNote":
+    "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Командний рядок відкривається в режимі",
   "settings.commandBarModeNote":
     "Тип введення, вибраний під час відкриття командного рядка. Для чату потрібен Pro; без нього рядок відкривається в режимі «Авто».",
