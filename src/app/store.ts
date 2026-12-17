@@ -82,6 +82,7 @@ import {
   type Recovery,
 } from "../shared/ipc";
 import type { ReferenceSettings, ReferenceStatus } from "../shared/ipc";
+import type { SheetTool } from "../shared/sheetTools";
 import { profilesIpc } from "../features/profiles/profiles";
 import { KEYBINDINGS_STORAGE, useKeybindings } from "../features/keybindings/store";
 import { forgetProfile, rememberProfile } from "../shared/profileStorage";
@@ -546,6 +547,8 @@ export interface AppStore {
   setStartPage: (startPage: StartPage) => Promise<void>;
   /** Picks what the command bar has selected when it opens. */
   setCommandBarMode: (mode: InputMode) => Promise<void>;
+  /** Picks which tools the command sheet shows inline; the rest sit behind its More popup. */
+  setSheetTools: (tools: SheetTool[]) => Promise<void>;
   setAdBlock: (enabled: boolean) => Promise<void>;
   setPageZoom: (site: string, percent: number) => Promise<void>;
   setCookieNotices: (enabled: boolean) => Promise<void>;
@@ -1725,6 +1728,19 @@ export const useApp = create<AppStore>((set, get) => {
             current.state && previous !== undefined
               ? { ...current.state, commandBarMode: previous }
               : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
+    setSheetTools: async (sheetTools) => {
+      const previous = get().state?.sheetTools;
+      set((current) => ({ state: current.state && { ...current.state, sheetTools } }));
+      try {
+        await library.setSheetTools(sheetTools);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, sheetTools: previous ?? null },
           error: appError(error),
         }));
       }

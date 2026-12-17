@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { onBackButtonPress } from "@tauri-apps/api/app";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { SheetTool } from "./sheetTools";
 
 export type Theme = "system" | "light" | "dark";
 
@@ -350,6 +351,8 @@ export interface AppState {
   startPage: StartPage;
   /** What the command bar has selected when it opens; chat needs Pro, so Auto opens instead without it. */
   commandBarMode: InputMode;
+  /** Which tools the command sheet shows inline; null keeps every tool inline (see `set_sheet_tools` in Rust). */
+  sheetTools: SheetTool[] | null;
 }
 
 /** The page Rust already started loading at launch; the shell takes it over. */
@@ -1351,6 +1354,8 @@ export const library = {
   /** Applies from the next launch; see `start_url` in Rust. */
   setStartPage: (startPage: StartPage) => command("set_start_page", { startPage }),
   setCommandBarMode: (mode: InputMode) => command("set_command_bar_mode", { mode }),
+  /** Persists the tools the command sheet shows inline; the rest sit behind its More popup. */
+  setSheetTools: (tools: SheetTool[]) => command("set_sheet_tools", { tools }),
   /** Persists the choice and reloads the open page under it; see `set_ad_block` in Rust. */
   setAdBlock: (enabled: boolean) => command("set_ad_block", { enabled }),
   /** Persists the choice; pages opened afterwards use it. */
