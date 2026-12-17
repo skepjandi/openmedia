@@ -222,6 +222,7 @@ fn check_shared(recipe: &Recipe) -> Result<()> {
     let rule_labels = recipe.rules.iter().map(|rule| match rule {
         Rule::Hide { label, .. }
         | Rule::Css { label, .. }
+        | Rule::BlockList { label, .. }
         | Rule::Script { label, .. }
         | Rule::VideoMenu { label, .. }
         | Rule::Prune { label, .. }
@@ -376,6 +377,19 @@ fn rule_preview(rule: &Rule) -> RulePreview {
             kind: "hide",
             selector: target.css.clone(),
             declarations: BTreeMap::new(),
+            code: None,
+        },
+        Rule::BlockList {
+            label, item, key, ..
+        } => RulePreview {
+            id: rule.id().to_owned(),
+            label: label.clone(),
+            kind: "blockList",
+            selector: item.css.clone(),
+            declarations: BTreeMap::from([(
+                "key".to_owned(),
+                format!("{} {}", key.css.as_deref().unwrap_or("self"), key.attr),
+            )]),
             code: None,
         },
         Rule::Prune {

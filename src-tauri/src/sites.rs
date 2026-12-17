@@ -4,7 +4,9 @@ use serde::Serialize;
 use url::Url;
 
 use crate::error::{Error, Result};
-use crate::library::{Favorite, FavoriteInput, LocalMuteWordSettings};
+use crate::library::{
+    Favorite, FavoriteInput, LocalBlockList, LocalBlockLists, LocalMuteWordSettings,
+};
 use crate::recipes::{
     Hub, OptionChoice, OptionChoices, OptionGroup, OptionValue, Origin, Recipes, RuleHealthStatus,
 };
@@ -33,6 +35,16 @@ pub struct MuteTargetView {
     pub words: Vec<String>,
 }
 
+/// One `blockList` rule as Settings shows it: the reader's accounts for it, blocked and allowed.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BlockListView {
+    pub id: String,
+    pub label: String,
+    #[serde(flatten)]
+    pub list: LocalBlockList,
+}
+
 /// A recipe as Settings shows it: its toggles with the user's choices applied, its
 /// own bottom margin if it has one, and whether the user has it among their favorites.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -47,6 +59,7 @@ pub struct SiteSettings {
     pub favorite: bool,
     pub options: Vec<OptionView>,
     pub mute_targets: Vec<MuteTargetView>,
+    pub block_lists: Vec<BlockListView>,
     pub bottom_margin: Option<u32>,
     /// The recipe's version, which changes when a repair or undo edits one of its rules.
     pub recipe_version: String,
@@ -66,21 +79,23 @@ fn site_settings(
     margins: &BTreeMap<String, u32>,
     favorites: &[Favorite],
 ) -> Vec<SiteSettings> {
-    site_settings_with_mute_words(
+    site_settings_with_local(
         recipes,
         choices,
         margins,
         favorites,
         &LocalMuteWordSettings::new(),
+        &LocalBlockLists::new(),
     )
 }
 
-pub fn site_settings_with_mute_words(
+pub fn site_settings_with_local(
     recipes: &Recipes,
     choices: &OptionChoices,
     margins: &BTreeMap<String, u32>,
     favorites: &[Favorite],
     local_mute_words: &LocalMuteWordSettings,
+    local_block_lists: &LocalBlockLists,
 ) -> Vec<SiteSettings> {
     recipes
         .all()
@@ -104,6 +119,22 @@ pub fn site_settings_with_mute_words(
                 .collect();
             options.sort_by_key(|option| option.group);
             let saved_mute_words = local_mute_words.get(&recipe.id);
+            let saved_block_lists = local_block_lists.get(&recipe.id);
+            let block_lists = recipe
+                .rules
+                .iter()
+                .filter_map(|rule| match rule {
+                    crate::recipes::Rule::BlockList { id, label, .. } => Some(BlockListView {
+                        id: id.clone(),
+                        label: label.clone(),
+                        list: saved_block_lists
+                            .and_then(|rules| rules.get(id.as_str()))
+                            .cloned()
+                            .unwrap_or_default(),
+                    }),
+                    _ => None,
+                })
+                .collect();
             let mute_targets = recipe
                 .rules
                 .iter()
@@ -136,6 +167,7 @@ pub fn site_settings_with_mute_words(
                     .any(|favorite| is_favorite_of(recipes, &recipe.id, favorite)),
                 options,
                 mute_targets,
+                block_lists,
                 bottom_margin: margins.get(&recipe.id).copied(),
                 recipe_version: recipe.version.clone(),
                 health: recipes.health_status(&recipe.id),
@@ -263,12 +295,13 @@ mod tests {
             )]
             .into(),
         )]);
-        let sites = site_settings_with_mute_words(
+        let sites = site_settings_with_local(
             &recipes,
             &OptionChoices::new(),
             &BTreeMap::new(),
             &[],
             &settings,
+            &LocalBlockLists::new(),
         );
         let targets = &site(&sites, "custom.example").mute_targets;
         assert_eq!(

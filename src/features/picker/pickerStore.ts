@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { appError, useApp } from "../../app/store";
-import { elementPicker, type PickAdded, type PickReading } from "../../shared/ipc";
+import {
+  elementPicker,
+  type PickAccount,
+  type PickAdded,
+  type PickReading,
+} from "../../shared/ipc";
 
 type OpenReading = Exclude<PickReading, { status: "idle" } | { status: "cancelled" }>;
 
@@ -11,6 +16,8 @@ interface PickerState {
   previewing: boolean;
   /** The rule that was just saved, until it is undone or the bar is dismissed. */
   added: PickAdded | null;
+  /** The account whose items were just hidden, until the bar is dismissed. */
+  blocked: PickAccount | null;
   busy: boolean;
   /** Puts the layer over the page in front. */
   start: () => Promise<void>;
@@ -20,6 +27,8 @@ interface PickerState {
   narrow: () => Promise<void>;
   togglePreview: () => Promise<void>;
   accept: () => Promise<void>;
+  /** Hides the account the page shows; nothing else on the page is changed. */
+  blockAccount: () => Promise<void>;
   undo: () => Promise<void>;
   /** Takes the layer and any preview down; nothing is saved. */
   end: () => void;
@@ -28,10 +37,13 @@ interface PickerState {
 /** Each pick carries its number, so an answer for an earlier one cannot reopen or change a later. */
 let epoch = 0;
 
-const closed = { reading: null, previewing: false, added: null, busy: false };
+const closed = { reading: null, previewing: false, added: null, blocked: null, busy: false };
 
 const selectorOf = (reading: OpenReading | null) =>
   reading?.status === "selected" ? reading.selector : null;
+
+const accountOf = (reading: OpenReading | null) =>
+  reading?.status === "selected" || reading?.status === "unusable" ? reading.account : null;
 
 export const usePicker = create<PickerState>((set, get) => {
   const fail = (error: unknown) => {
@@ -64,7 +76,7 @@ export const usePicker = create<PickerState>((set, get) => {
     },
 
     apply: (reading) => {
-      if (get().added) return;
+      if (get().added || get().blocked) return;
       if (reading.status === "idle" || reading.status === "cancelled") {
         epoch += 1;
         set(closed);
@@ -100,6 +112,23 @@ export const usePicker = create<PickerState>((set, get) => {
       try {
         const added = await elementPicker.accept(reading.selector);
         if (mine === epoch) set({ added, reading: null, previewing: false, busy: false });
+      } catch (error) {
+        if (mine === epoch) fail(error);
+      }
+    },
+
+    blockAccount: async () => {
+      const { reading, busy } = get();
+      const account = accountOf(reading);
+      if (!account || busy) return;
+      const mine = epoch;
+      set({ busy: true });
+      try {
+        await elementPicker.blockAccount(account);
+        if (mine === epoch) {
+          epoch += 1;
+          set({ ...closed, blocked: account });
+        }
       } catch (error) {
         if (mine === epoch) fail(error);
       }

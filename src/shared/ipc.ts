@@ -548,6 +548,15 @@ export const colorPick = {
 /** Why the element chosen cannot become a rule. */
 export type PickUnusable = "noStableSelector" | "invalid" | "tooBroad" | "notOnPage";
 
+/** An account the page offers to hide: the key a block-list rule reads and how many items show it. */
+export interface PickAccount {
+  recipeId: string;
+  ruleId: string;
+  key: string;
+  label: string;
+  matches: number;
+}
+
 /** What the picking layer holds. `selector` is the one Rust vetted; `matches` is counted by Rust on the page. */
 export type PickReading =
   | { status: "idle" }
@@ -562,6 +571,7 @@ export type PickReading =
       broad: boolean;
       canWiden: boolean;
       canNarrow: boolean;
+      account: PickAccount | null;
     }
   | {
       status: "unusable";
@@ -570,6 +580,7 @@ export type PickReading =
       excerpt: string;
       canWiden: boolean;
       canNarrow: boolean;
+      account: PickAccount | null;
     };
 
 /** The rule the picker saved: the user's recipe, its switch and the switch's name. */
@@ -587,6 +598,13 @@ export const elementPicker = {
   narrow: () => invoke<PickReading>("picker_narrow"),
   preview: (enabled: boolean) => command("picker_preview", { enabled }),
   accept: (selector: string) => invoke<PickAdded>("picker_accept", { selector }),
+  /** Hides every item of the account on the page from now on; the layer closes. */
+  blockAccount: (account: PickAccount) =>
+    command("picker_block_account", {
+      recipeId: account.recipeId,
+      ruleId: account.ruleId,
+      key: account.key,
+    }),
   undo: () => command("picker_undo"),
   cancel: () => command("picker_cancel"),
 };

@@ -67,6 +67,9 @@ export const ko: Messages = {
   "picker.added":
     "Added “{name}”. You can switch it off any time under Settings, Sites and recipes.",
   "picker.undo": "Undo",
+  "picker.blockAccount": "Hide everything from {name}",
+  "picker.accountMatches": "Items from this account on this page: {count}",
+  "picker.blocked": "Hidden everything from “{name}” on this site.",
   "pageTools.find": "찾기",
   "pageTools.zoom": "글자 크기",
   "pageTools.zoomOut": "페이지 축소",

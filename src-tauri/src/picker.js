@@ -1,5 +1,6 @@
 (function () {
   var KEY = Symbol.for('openmedia.picker');
+  var RUNTIME = Symbol.for('openmedia.targetRuntime');
   var previous = window[KEY];
   if (previous && previous.stop) previous.stop();
 
@@ -25,6 +26,7 @@
     selector: null,
     tag: '',
     text: '',
+    account: null,
     canWiden: false,
     canNarrow: false,
     href: pageAddress(),
@@ -202,9 +204,21 @@
     pick.selector = selectorFor(el);
     pick.tag = el.localName;
     pick.text = excerpt(el);
+    pick.account = accountFor(el);
     pick.canWiden = index < chain.length - 1;
     pick.canNarrow = index > 0;
     place(el);
+  }
+
+  /** The account the element belongs to, as the page's target runtime reads it; null when none. */
+  function accountFor(el) {
+    var runtime = window[RUNTIME];
+    if (!runtime || typeof runtime.account !== 'function') return null;
+    try {
+      return runtime.account(el) || null;
+    } catch (_) {
+      return null;
+    }
   }
 
   function choose(x, y) {
@@ -256,7 +270,8 @@
       tag: pick.tag,
       text: pick.text,
       canWiden: pick.canWiden,
-      canNarrow: pick.canNarrow
+      canNarrow: pick.canNarrow,
+      account: pick.status === 'selected' ? pick.account : null
     };
   }
 
@@ -294,6 +309,7 @@
     if (layer.parentNode) layer.parentNode.removeChild(layer);
     pick.status = 'cancelled';
     pick.selector = null;
+    pick.account = null;
   }
 
   SWALLOWED.forEach(function (type) {

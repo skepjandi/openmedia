@@ -68,6 +68,9 @@ export const pl: Messages = {
   "picker.added":
     "Added “{name}”. You can switch it off any time under Settings, Sites and recipes.",
   "picker.undo": "Undo",
+  "picker.blockAccount": "Hide everything from {name}",
+  "picker.accountMatches": "Items from this account on this page: {count}",
+  "picker.blocked": "Hidden everything from “{name}” on this site.",
   "pageTools.find": "Znajdź",
   "pageTools.zoom": "Rozmiar tekstu",
   "pageTools.zoomOut": "Pomniejsz stronę",

@@ -294,6 +294,7 @@ fn describe_options(out: &mut String, recipe: &Recipe, states: &BTreeMap<String,
             .map(|rule| match rule {
                 Rule::Hide { label, .. }
                 | Rule::Css { label, .. }
+                | Rule::BlockList { label, .. }
                 | Rule::Script { label, .. }
                 | Rule::VideoMenu { label, .. }
                 | Rule::Prune { label, .. }

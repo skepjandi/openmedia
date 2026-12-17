@@ -98,6 +98,26 @@ pub async fn picker_accept(
     Ok(added)
 }
 
+/// Hides every item of the account the pick is on in the `blockList` rule that reads it, and
+/// ends the pick. The ids and key are the account the reader was shown; Rust refuses one that
+/// changed since.
+#[tauri::command]
+pub async fn picker_block_account(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    picker: State<'_, Picker>,
+    recipe_id: String,
+    rule_id: String,
+    key: String,
+) -> Result<()> {
+    let (recipe, rule, account) = picker.account_to_block(&recipes, &recipe_id, &rule_id, &key)?;
+    library.block_account(&recipe, &rule, account)?;
+    reload_script(&app, &library, &recipes)?;
+    close_layer(&app, &picker);
+    Ok(())
+}
+
 /// Takes back the rule the last accept added.
 #[tauri::command]
 pub async fn picker_undo(

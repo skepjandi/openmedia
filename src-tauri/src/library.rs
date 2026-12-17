@@ -477,6 +477,34 @@ pub type LocalMuteWordSettings = BTreeMap<String, BTreeMap<String, LocalMuteWord
 pub const MAX_LOCAL_MUTE_WORDS: usize = 32;
 pub const MAX_LOCAL_MUTE_WORD_CHARS: usize = 80;
 
+/// One account on a reader's block list: the key a recipe's `blockList` rule reads from a page,
+/// and a label to show. The key is opaque to the library; only the rule that reads it gives it
+/// meaning.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BlockedAccount {
+    pub key: String,
+    pub label: String,
+}
+
+/// The accounts one `blockList` rule hides, and the accounts it keeps visible. Where a key is in
+/// both, the allowed list wins.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalBlockList {
+    #[serde(default)]
+    pub blocked: Vec<BlockedAccount>,
+    #[serde(default)]
+    pub allowed: Vec<BlockedAccount>,
+}
+
+/// Block lists by recipe id, then rule id.
+pub type LocalBlockLists = BTreeMap<String, BTreeMap<String, LocalBlockList>>;
+
+pub const MAX_LOCAL_BLOCK_KEYS: usize = 500;
+pub const MAX_BLOCK_KEY_CHARS: usize = 200;
+pub const MAX_BLOCK_LABEL_CHARS: usize = 80;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FocusMode {
@@ -536,6 +564,9 @@ struct LibraryData {
     /// Per-profile words applied only to explicitly selected text-aware recipe rules.
     #[serde(default)]
     local_mute_words: LocalMuteWordSettings,
+    /// Per-profile account block lists of `blockList` rules, never in a recipe or a backup.
+    #[serde(default)]
+    local_block_lists: LocalBlockLists,
     /// Named snapshots of recipe option values, local to this profile.
     #[serde(default)]
     focus_modes: Vec<FocusMode>,
@@ -1491,6 +1522,69 @@ impl Library {
         }
         self.save(&data)
     }
+
+    pub fn local_block_lists(&self) -> Result<LocalBlockLists> {
+        Ok(self.lock()?.local_block_lists.clone())
+    }
+
+    /// Replaces one rule's block list. Labels are cut to a short printable line, and a label left
+    /// empty shows the key. A list with no accounts is removed.
+    pub fn set_local_block_list(
+        &self,
+        recipe: &str,
+        rule: &str,
+        list: LocalBlockList,
+    ) -> Result<()> {
+        let list = LocalBlockList {
+            blocked: clean_accounts(list.blocked)?,
+            allowed: clean_accounts(list.allowed)?,
+        };
+        let mut data = self.lock()?;
+        if list.blocked.is_empty() && list.allowed.is_empty() {
+            let rules = data.local_block_lists.entry(recipe.to_owned()).or_default();
+            rules.remove(rule);
+            if rules.is_empty() {
+                data.local_block_lists.remove(recipe);
+            }
+        } else {
+            data.local_block_lists
+                .entry(recipe.to_owned())
+                .or_default()
+                .insert(rule.to_owned(), list);
+        }
+        self.save(&data)
+    }
+
+    /// Adds one account to a rule's blocked list and takes it off the allowed list.
+    pub fn block_account(&self, recipe: &str, rule: &str, account: BlockedAccount) -> Result<()> {
+        let account = clean_account(account)?;
+        let mut data = self.lock()?;
+        let mut list = data
+            .local_block_lists
+            .get(recipe)
+            .and_then(|rules| rules.get(rule))
+            .cloned()
+            .unwrap_or_default();
+        list.allowed.retain(|allowed| allowed.key != account.key);
+        if !list
+            .blocked
+            .iter()
+            .any(|blocked| blocked.key == account.key)
+        {
+            if list.blocked.len() >= MAX_LOCAL_BLOCK_KEYS {
+                return Err(Error::Recipe(format!(
+                    "a block list holds at most {MAX_LOCAL_BLOCK_KEYS} accounts"
+                )));
+            }
+            list.blocked.push(account);
+        }
+        data.local_block_lists
+            .entry(recipe.to_owned())
+            .or_default()
+            .insert(rule.to_owned(), list);
+        self.save(&data)
+    }
+
     pub fn focus_modes(&self) -> Result<Vec<FocusMode>> {
         Ok(self.lock()?.focus_modes.clone())
     }
@@ -2383,6 +2477,53 @@ fn parse(bytes: &[u8]) -> Result<Parsed> {
     })
 }
 
+fn clean_accounts(accounts: Vec<BlockedAccount>) -> Result<Vec<BlockedAccount>> {
+    if accounts.len() > MAX_LOCAL_BLOCK_KEYS {
+        return Err(Error::Recipe(format!(
+            "a block list holds at most {MAX_LOCAL_BLOCK_KEYS} accounts"
+        )));
+    }
+    let mut keys = BTreeSet::new();
+    let mut cleaned = Vec::with_capacity(accounts.len());
+    for account in accounts {
+        let account = clean_account(account)?;
+        if !keys.insert(account.key.clone()) {
+            return Err(Error::Recipe(
+                "account keys must be unique in a list".into(),
+            ));
+        }
+        cleaned.push(account);
+    }
+    Ok(cleaned)
+}
+
+fn clean_account(account: BlockedAccount) -> Result<BlockedAccount> {
+    let key = account.key;
+    if key.is_empty()
+        || key.chars().count() > MAX_BLOCK_KEY_CHARS
+        || key.chars().any(char::is_control)
+    {
+        return Err(Error::Recipe(format!(
+            "account keys must be 1-{MAX_BLOCK_KEY_CHARS} printable characters"
+        )));
+    }
+    let label: String = account
+        .label
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(MAX_BLOCK_LABEL_CHARS)
+        .collect();
+    let label = label.trim();
+    Ok(BlockedAccount {
+        label: if label.is_empty() {
+            key.clone()
+        } else {
+            label.to_owned()
+        },
+        key,
+    })
+}
+
 /// Where a library file's previous contents are kept when a repaired copy replaces it.
 fn backup_path(path: &Path) -> PathBuf {
     path.with_extension("json.bak")
@@ -2482,6 +2623,7 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "icons",
     "ai",
     "localMuteWords",
+    "localBlockLists",
 ];
 
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
@@ -2669,6 +2811,7 @@ fn default_data() -> LibraryData {
         ask_before_http: false,
         http_approvals: BTreeMap::new(),
         local_mute_words: LocalMuteWordSettings::new(),
+        local_block_lists: LocalBlockLists::new(),
         focus_modes: Vec::new(),
         incognito_favorites: None,
         incognito_folders: Vec::new(),
@@ -4921,6 +5064,87 @@ mod tests {
         let leftovers = fs::read_dir(dir.path()).unwrap().count();
         assert_eq!(leftovers, 1, "no temp file is left behind");
     }
+    #[test]
+    fn blocked_accounts_persist_per_rule_and_leave_the_allowed_list() {
+        let dir = tempfile::tempdir().unwrap();
+        let library = reload(&dir);
+        let ann = |label: &str| BlockedAccount {
+            key: "@ann".into(),
+            label: label.into(),
+        };
+        library
+            .block_account("recipe", "accounts", ann("  Ann\u{7} "))
+            .unwrap();
+        library
+            .block_account("recipe", "accounts", ann(""))
+            .unwrap();
+        let lists = reload(&dir).local_block_lists().unwrap();
+        assert_eq!(lists["recipe"]["accounts"].blocked, vec![ann("Ann")]);
+        assert!(lists["recipe"]["accounts"].allowed.is_empty());
+
+        library
+            .set_local_block_list(
+                "recipe",
+                "accounts",
+                LocalBlockList {
+                    blocked: Vec::new(),
+                    allowed: vec![ann("Ann")],
+                },
+            )
+            .unwrap();
+        library
+            .block_account("recipe", "accounts", ann("Ann"))
+            .unwrap();
+        let list = &reload(&dir).local_block_lists().unwrap()["recipe"]["accounts"];
+        assert_eq!(list.blocked, vec![ann("Ann")]);
+        assert!(list.allowed.is_empty());
+    }
+
+    #[test]
+    fn a_refused_block_account_stores_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let library = reload(&dir);
+        let bad_keys = [
+            String::new(),
+            "@a\nb".to_owned(),
+            "k".repeat(MAX_BLOCK_KEY_CHARS + 1),
+        ];
+        for key in bad_keys {
+            let account = BlockedAccount {
+                key,
+                label: String::new(),
+            };
+            assert!(library.block_account("other", "accounts", account).is_err());
+        }
+        assert!(!library.local_block_lists().unwrap().contains_key("other"));
+
+        let full: Vec<BlockedAccount> = (0..MAX_LOCAL_BLOCK_KEYS)
+            .map(|index| BlockedAccount {
+                key: format!("@user{index}"),
+                label: format!("@user{index}"),
+            })
+            .collect();
+        library
+            .set_local_block_list(
+                "recipe",
+                "accounts",
+                LocalBlockList {
+                    blocked: full.clone(),
+                    allowed: Vec::new(),
+                },
+            )
+            .unwrap();
+        let extra = BlockedAccount {
+            key: "@one-more".into(),
+            label: String::new(),
+        };
+        assert!(library.block_account("recipe", "accounts", extra).is_err());
+        assert_eq!(
+            reload(&dir).local_block_lists().unwrap()["recipe"]["accounts"].blocked,
+            full
+        );
+    }
+
     #[test]
     fn focus_modes_persist_per_profile_and_can_be_edited_or_removed() {
         let (dir, library) = library();

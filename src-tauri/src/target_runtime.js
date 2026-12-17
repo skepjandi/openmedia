@@ -14,6 +14,18 @@
     wordPattern = /[A-Za-z0-9]+/g;
   }
   var counters = rules.map(function () { return 0; });
+  var maxKeyChars = 200;
+  var maxLabelChars = 80;
+  var blocks = rules.map(function (rule) {
+    if (!rule.block) return null;
+    return {
+      recipe: rule.block.recipe,
+      rule: rule.block.rule,
+      key: rule.block.key,
+      blocked: new Set(rule.block.blocked || []),
+      allowed: new Set(rule.block.allowed || [])
+    };
+  });
   var muteTokens = rules.map(function (rule) {
     return (rule.muteWords || []).map(function (word) {
       return wordTokens(word);
@@ -149,6 +161,101 @@
     }
     return false;
   }
+  // The element that holds an account's key: the item itself, or the one its key selector finds.
+  function keySource(el, spec, budget) {
+    if (!spec.css) return el;
+    budget.left--;
+    try {
+      return el.querySelector(spec.css);
+    } catch (_) {
+      return null;
+    }
+  }
+  // A stable key for the account an item belongs to, read from a same-site link path or a data
+  // attribute. Null when the item has no key; the key is what a block list stores.
+  function keyOf(el, spec, budget) {
+    var source = keySource(el, spec, budget);
+    if (!source) return null;
+    var value;
+    if (spec.attr === "href") {
+      var href = source.getAttribute("href");
+      if (href === null) return null;
+      var url;
+      try {
+        url = new URL(href, location.href);
+      } catch (_) {
+        return null;
+      }
+      if (url.origin !== location.origin) return null;
+      var parts = url.pathname.split("/").filter(Boolean);
+      var count = spec.segments || 1;
+      if (parts.length < count) return null;
+      value = "/" + parts.slice(0, count).join("/");
+    } else {
+      value = source.getAttribute(spec.attr);
+      if (value === null) return null;
+      value = value.replace(/\s+/g, " ").trim();
+    }
+    return value && value.length <= maxKeyChars ? value : null;
+  }
+  // What the picker shows for an account: its visible name, or the key when none is read.
+  function labelOf(el, spec, key) {
+    if (!spec.css) return key;
+    var source;
+    try {
+      source = el.querySelector(spec.css);
+    } catch (_) {
+      return key;
+    }
+    var text = source ? (typeof source.innerText === "string" ? source.innerText : source.textContent || "") : "";
+    text = text.replace(/\s+/g, " ").trim().slice(0, maxLabelChars);
+    return text || key;
+  }
+  function blockMatch(el, index, budget) {
+    var block = blocks[index];
+    if (!block) return true;
+    var key = keyOf(el, block.key, budget);
+    if (key === null || block.allowed.has(key)) return false;
+    return block.blocked.has(key);
+  }
+  // The account the element belongs to, for a picker action: the first block rule whose item
+  // is the element or one of its ancestors and has a key, with how many items on the page share it.
+  function accountOf(el) {
+    if (!active || !el || el.nodeType !== 1) return null;
+    var budget = { left: maxWork };
+    var node = el;
+    for (var depth = 0; node && depth < maxNodesPerScope && budget.left > 0; depth++) {
+      for (var r = 0; r < rules.length; r++) {
+        var block = blocks[r];
+        if (!block || !matches(node, rules[r].target, budget, 0)) continue;
+        var key = keyOf(node, block.key, budget);
+        if (key === null) continue;
+        return {
+          recipe: block.recipe,
+          rule: block.rule,
+          key: key,
+          label: labelOf(node, block.key, key),
+          matches: countKey(r, key)
+        };
+      }
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function countKey(index, key) {
+    var budget = { left: maxWork };
+    var nodes;
+    try {
+      nodes = document.querySelectorAll(rules[index].target.css);
+    } catch (_) {
+      return 0;
+    }
+    var found = 0;
+    for (var i = 0; i < nodes.length && budget.left > 0; i++) {
+      if (matches(nodes[i], rules[index].target, budget, 0) && keyOf(nodes[i], blocks[index].key, budget) === key) found++;
+    }
+    return found;
+  }
   function visit(root, budget) {
     if (!active || !root) return;
     for (var r = 0; r < rules.length && budget.left > 0; r++) {
@@ -157,7 +264,7 @@
       var node = root.nodeType === 1 ? root : null;
       var visited = 0;
       while (node && visited++ < maxNodesPerScope && budget.left > 0 && counters[r] < maxMatches) {
-        if (matches(node, rule.target, budget, 0) && muteWordsMatch(node, r, budget)) {
+        if (matches(node, rule.target, budget, 0) && muteWordsMatch(node, r, budget) && blockMatch(node, r, budget)) {
           var output = targetElement(node, rule.target, budget);
           if (output) mark(output, r);
         }
@@ -223,7 +330,7 @@
     queued.clear();
     if (window[stateKey] === state) delete window[stateKey];
   }
-  var state = { stop: stop };
+  var state = { stop: stop, account: accountOf };
   window[stateKey] = state;
   observer.observe(document.documentElement || document, {
     attributes: true,

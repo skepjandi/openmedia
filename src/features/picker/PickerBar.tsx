@@ -26,6 +26,7 @@ const UNUSABLE_KEYS = {
 export function PickerBar() {
   const reading = usePicker((s) => s.reading);
   const added = usePicker((s) => s.added);
+  const blocked = usePicker((s) => s.blocked);
   const previewing = usePicker((s) => s.previewing);
   const busy = usePicker((s) => s.busy);
   const apply = usePicker((s) => s.apply);
@@ -33,6 +34,7 @@ export function PickerBar() {
   const narrow = usePicker((s) => s.narrow);
   const togglePreview = usePicker((s) => s.togglePreview);
   const accept = usePicker((s) => s.accept);
+  const blockAccount = usePicker((s) => s.blockAccount);
   const undo = usePicker((s) => s.undo);
   const end = usePicker((s) => s.end);
   const pageKey = useApp((s) => {
@@ -41,7 +43,7 @@ export function PickerBar() {
   });
   const t = useT();
   const picking = reading !== null;
-  const open = picking || added !== null;
+  const open = picking || added !== null || blocked !== null;
 
   useEffect(() => {
     if (!picking) return;
@@ -73,6 +75,8 @@ export function PickerBar() {
   if (!open) return null;
 
   const selected = reading?.status === "selected" ? reading : null;
+  const account =
+    reading?.status === "selected" || reading?.status === "unusable" ? reading.account : null;
   const target = reading && reading.status !== "waiting" ? reading : null;
   const what = target?.excerpt
     ? t("picker.ruleExcerpt", { tag: target.tag, text: target.excerpt })
@@ -85,6 +89,9 @@ export function PickerBar() {
       className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex flex-col gap-2 rounded-2xl px-4 py-3 text-sm text-paper"
     >
       {added && <p className="min-w-0 break-words">{t("picker.added", { name: added.label })}</p>}
+      {blocked && (
+        <p className="min-w-0 break-words">{t("picker.blocked", { name: blocked.label })}</p>
+      )}
       {reading?.status === "waiting" && <p className="text-paper/70">{t("picker.hint")}</p>}
       {selected && (
         <div className="flex min-w-0 flex-col gap-1">
@@ -101,8 +108,17 @@ export function PickerBar() {
       {reading?.status === "unusable" && (
         <p className="text-paper/80">{t(UNUSABLE_KEYS[reading.reason])}</p>
       )}
+      {account && (
+        <p className="text-xs text-paper/70">
+          {t("picker.accountMatches", { count: account.matches })}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-end gap-1">
-        {added ? (
+        {blocked ? (
+          <button type="button" onClick={end} className={strong}>
+            {t("common.done")}
+          </button>
+        ) : added ? (
           <>
             <button type="button" disabled={busy} onClick={() => void undo()} className={quiet}>
               {t("picker.undo")}
@@ -132,6 +148,16 @@ export function PickerBar() {
                   {t("picker.wider")}
                 </button>
               </>
+            )}
+            {account && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void blockAccount()}
+                className={quiet}
+              >
+                {t("picker.blockAccount", { name: account.label })}
+              </button>
             )}
             {selected && (
               <button type="button" onClick={() => void togglePreview()} className={quiet}>

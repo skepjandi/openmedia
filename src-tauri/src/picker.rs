@@ -18,6 +18,7 @@ use crate::ai::agent::Page;
 use crate::ai::patch::{self, Patch, PatchRule};
 use crate::ai::snapshot;
 use crate::error::{Error, Result};
+use crate::library::{BlockedAccount, MAX_BLOCK_KEY_CHARS, MAX_BLOCK_LABEL_CHARS};
 use crate::recipes::{
     OptionGroup, Origin, Recipe, Recipes, is_selector_list, targets_page_root, validate_selector,
 };
@@ -48,6 +49,7 @@ const MAX_EXCERPT_CHARS: usize = 80;
 const MAX_TAG_CHARS: usize = 32;
 const MAX_LABEL_EXCERPT_CHARS: usize = 36;
 const MAX_DESCRIPTION_SELECTOR_CHARS: usize = 100;
+const MAX_ID_CHARS: usize = 120;
 
 fn preview_toggle_script(on: bool) -> String {
     format!("(function(){{var s={SLOT};if(s&&s.preview)s.preview({on});return 1}})()")
@@ -70,6 +72,19 @@ pub struct PageChoice {
     pub excerpt: String,
     pub can_widen: bool,
     pub can_narrow: bool,
+    pub account: Option<PickedAccount>,
+}
+
+/// The account an item on the page belongs to, as a `blockList` rule reads it: the recipe and
+/// rule that read it, the key, a label for the reader, and how many items on the page share it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PickedAccount {
+    pub recipe_id: String,
+    pub rule_id: String,
+    pub key: String,
+    pub label: String,
+    pub matches: i64,
 }
 
 fn clean_text(text: &str, limit: usize) -> String {
@@ -79,6 +94,35 @@ fn clean_text(text: &str, limit: usize) -> String {
         .filter(|word| !word.is_empty())
         .collect();
     words.join(" ").chars().take(limit).collect()
+}
+
+/// The account the page reported, bounded. Anything malformed means no account.
+fn clean_account(account: &Value) -> Option<PickedAccount> {
+    let text = |key: &str| account.get(key).and_then(Value::as_str);
+    let id = |value: Option<&str>| {
+        value
+            .filter(|id| !id.is_empty() && id.chars().count() <= MAX_ID_CHARS)
+            .map(str::to_owned)
+    };
+    let key = text("key")
+        .filter(|key| {
+            !key.is_empty()
+                && key.chars().count() <= MAX_BLOCK_KEY_CHARS
+                && !key.chars().any(char::is_control)
+        })
+        .map(str::to_owned)?;
+    let label = clean_text(text("label").unwrap_or_default(), MAX_BLOCK_LABEL_CHARS);
+    Some(PickedAccount {
+        recipe_id: id(text("recipe"))?,
+        rule_id: id(text("rule"))?,
+        label: if label.is_empty() { key.clone() } else { label },
+        key,
+        matches: account
+            .get("matches")
+            .and_then(Value::as_i64)
+            .unwrap_or(0)
+            .max(0),
+    })
 }
 
 fn clean_tag(tag: &str) -> String {
@@ -108,6 +152,7 @@ pub fn parse_page_state(json: &str) -> PageState {
             excerpt: clean_text(text("text").unwrap_or_default(), MAX_EXCERPT_CHARS),
             can_widen: flag("canWiden"),
             can_narrow: flag("canNarrow"),
+            account: map.get("account").and_then(clean_account),
         }),
         _ => PageState::Idle,
     }
@@ -161,6 +206,7 @@ pub enum Reading {
         broad: bool,
         can_widen: bool,
         can_narrow: bool,
+        account: Option<PickedAccount>,
     },
     #[serde(rename_all = "camelCase")]
     Unusable {
@@ -169,6 +215,7 @@ pub enum Reading {
         excerpt: String,
         can_widen: bool,
         can_narrow: bool,
+        account: Option<PickedAccount>,
     },
 }
 
@@ -200,6 +247,8 @@ struct Undo {
 struct State {
     started: Option<Started>,
     chosen: Option<Chosen>,
+    /// The account the page reported for the element, whether or not its selector is usable.
+    account: Option<PickedAccount>,
     previewing: bool,
     undo: Option<Undo>,
 }
@@ -260,7 +309,7 @@ impl Picker {
     /// ending a preview that no longer belongs to the choice.
     pub fn settle(&self, page: &impl Page, state: PageState) -> Result<Reading> {
         let PageState::Selected(choice) = state else {
-            self.drop_choice(page);
+            self.drop_choice(page, None);
             return Ok(match state {
                 PageState::Waiting => Reading::Waiting,
                 PageState::Cancelled => Reading::Cancelled,
@@ -273,25 +322,27 @@ impl Picker {
             excerpt,
             can_widen,
             can_narrow,
+            account,
         } = choice;
-        let unusable = |reason| Reading::Unusable {
+        let unusable = |reason, account: Option<PickedAccount>| Reading::Unusable {
             reason,
             tag: tag.clone(),
             excerpt: excerpt.clone(),
             can_widen,
             can_narrow,
+            account,
         };
         let selector = match vet(selector.as_deref()) {
             Ok(selector) => selector,
             Err(reason) => {
-                self.drop_choice(page);
-                return Ok(unusable(reason));
+                self.drop_choice(page, account.clone());
+                return Ok(unusable(reason, account));
             }
         };
         let matches = count_matches(page, &selector)?;
         if matches == 0 {
-            self.drop_choice(page);
-            return Ok(unusable(Unusable::NotOnPage));
+            self.drop_choice(page, account.clone());
+            return Ok(unusable(Unusable::NotOnPage, account));
         }
         let chosen = Chosen {
             selector: selector.clone(),
@@ -302,6 +353,7 @@ impl Picker {
             let mut state = self.state();
             let changed = state.chosen.as_ref() != Some(&chosen);
             state.chosen = Some(chosen);
+            state.account = account.clone();
             changed && std::mem::take(&mut state.previewing)
         };
         if stale_preview {
@@ -315,13 +367,16 @@ impl Picker {
             broad: matches > BROAD_MATCHES,
             can_widen,
             can_narrow,
+            account,
         })
     }
 
-    fn drop_choice(&self, page: &impl Page) {
+    /// Forgets the choice and keeps `account` as the account the page reported, if any.
+    fn drop_choice(&self, page: &impl Page, account: Option<PickedAccount>) {
         let had_preview = {
             let mut state = self.state();
             state.chosen = None;
+            state.account = account;
             std::mem::take(&mut state.previewing)
         };
         if had_preview {
@@ -389,6 +444,46 @@ impl Picker {
             previous: base,
         });
         Ok(added)
+    }
+
+    /// The rule and account a reader asked to block, as the pick last showed them. The ids and key
+    /// name the account the reader was shown; an account that changed since is refused. The recipe
+    /// must declare that block list and cover the page the pick runs on.
+    pub fn account_to_block(
+        &self,
+        recipes: &Recipes,
+        recipe_id: &str,
+        rule_id: &str,
+        key: &str,
+    ) -> Result<(String, String, BlockedAccount)> {
+        let (account, started) = {
+            let state = self.state();
+            let account = state.account.clone().ok_or_else(no_choice)?;
+            let started = state.started.clone().ok_or_else(no_pick)?;
+            (account, started)
+        };
+        if account.recipe_id != recipe_id || account.rule_id != rule_id || account.key != key {
+            return Err(Error::Recipe(
+                "the selection changed; look at it again before blocking the account".into(),
+            ));
+        }
+        crate::commands::require_block_list(recipes, &account.recipe_id, &account.rule_id)?;
+        let url = Url::parse(&started.url)
+            .map_err(|_| Error::Recipe("the page has no address to block an account on".into()))?;
+        let recipe = recipes
+            .get(&account.recipe_id)
+            .ok_or(Error::UnknownOption)?;
+        if !recipe.covers(&url) {
+            return Err(Error::Recipe("that recipe does not cover this page".into()));
+        }
+        Ok((
+            account.recipe_id,
+            account.rule_id,
+            BlockedAccount {
+                key: account.key,
+                label: account.label,
+            },
+        ))
     }
 
     /// Puts the user's recipe back as it was before the last rule, or removes it when that rule
@@ -538,6 +633,25 @@ mod tests {
             excerpt: "Sign up for our newsletter".into(),
             can_widen: true,
             can_narrow: false,
+            account: None,
+        })
+    }
+
+    /// A pick on a post whose account the page reports, as a `blockList` rule reads it.
+    fn account_pick(recipe: &str, rule: &str, key: &str) -> PageState {
+        PageState::Selected(PageChoice {
+            selector: Some("#post".to_owned()),
+            tag: "article".into(),
+            excerpt: "A post by someone".into(),
+            can_widen: false,
+            can_narrow: false,
+            account: Some(PickedAccount {
+                recipe_id: recipe.into(),
+                rule_id: rule.into(),
+                key: key.into(),
+                label: "@someone".into(),
+                matches: 4,
+            }),
         })
     }
 
@@ -656,6 +770,7 @@ mod tests {
                 broad: false,
                 can_widen: true,
                 can_narrow: false,
+                account: None,
             }
         );
     }
@@ -685,6 +800,69 @@ mod tests {
         ));
         assert!(picker.accept(&recipes, "body").is_err());
         assert!(recipes.all().is_empty());
+    }
+
+    #[test]
+    fn a_page_account_is_read_bounded_and_dropped_when_malformed() {
+        let page = |account: &str| {
+            format!(
+                r##"{{"status":"selected","selector":"#post","tag":"article","text":"A post",
+                "canWiden":false,"canNarrow":false,"account":{account}}}"##
+            )
+        };
+        let good = r#"{"recipe":"custom.example.org","rule":"accounts","key":"@ann",
+            "label":"  Ann\u0007  Lee ","matches":4}"#;
+        let PageState::Selected(choice) = parse_page_state(&page(good)) else {
+            panic!("selected");
+        };
+        assert_eq!(
+            choice.account,
+            Some(PickedAccount {
+                recipe_id: "custom.example.org".into(),
+                rule_id: "accounts".into(),
+                key: "@ann".into(),
+                label: "Ann Lee".into(),
+                matches: 4,
+            })
+        );
+        let unlabelled = r#"{"recipe":"custom.example.org","rule":"accounts","key":"@ann",
+            "label":"","matches":-2}"#;
+        let PageState::Selected(choice) = parse_page_state(&page(unlabelled)) else {
+            panic!("selected");
+        };
+        let account = choice.account.unwrap();
+        assert_eq!((account.label.as_str(), account.matches), ("@ann", 0));
+        let long_key = format!(
+            r#"{{"recipe":"custom.example.org","rule":"accounts","key":"{}","label":"x"}}"#,
+            "k".repeat(MAX_BLOCK_KEY_CHARS + 1)
+        );
+        let control = r#"{"recipe":"custom.example.org","rule":"accounts","key":"@a\nb"}"#;
+        let no_rule = r#"{"recipe":"custom.example.org","key":"@ann"}"#;
+        for (index, account) in [long_key.as_str(), control, no_rule, "null", r#""@ann""#]
+            .into_iter()
+            .enumerate()
+        {
+            let PageState::Selected(choice) = parse_page_state(&page(account)) else {
+                panic!("selected");
+            };
+            assert_eq!(choice.account, None, "refused account {index}");
+        }
+    }
+
+    #[test]
+    fn an_account_is_offered_even_when_its_element_cannot_become_a_rule() {
+        let picker = Picker::default();
+        picker.begin(target("https://www.example.org/"));
+        let page = FakePage::counting(&["[1]"]);
+        let mut choice = account_pick("custom.example.org", "accounts", "@ann");
+        if let PageState::Selected(choice) = &mut choice {
+            choice.selector = Some("body".to_owned());
+        }
+        let reading = picker.settle(&page, choice).unwrap();
+        let Reading::Unusable { account, .. } = reading else {
+            panic!("unusable");
+        };
+        assert_eq!(account.map(|account| account.key), Some("@ann".to_owned()));
     }
 
     #[test]
@@ -761,6 +939,84 @@ mod tests {
         assert!(picker.accept(&recipes, "div").is_err());
         assert!(recipes.all().is_empty());
         assert!(picker.state().undo.is_none());
+    }
+
+    /// A recipe with one block list `accounts` over `article` links, covering `hosts`.
+    fn block_list_recipes(dir: &std::path::Path, hosts: &str) -> Recipes {
+        let recipes = recipes_in(dir);
+        recipes
+            .save_made(
+                &crate::recipes::Recipe::parse(&format!(
+                    r#"{{
+                        "schema":1,"id":"custom.example.org","name":"Example","version":"1.0.0",
+                        "origin":"ai","tags":["desktop"],"match":["{hosts}"],
+                        "rules":[
+                            {{"id":"accounts","label":"Accounts","type":"blockList",
+                              "item":{{"css":"article"}},
+                              "key":{{"css":"a[href]","attr":"href","segments":1}}}},
+                            {{"id":"hide-one","label":"Hide one","type":"hide",
+                              "target":{{"css":"aside"}}}}
+                        ]
+                    }}"#
+                ))
+                .unwrap(),
+            )
+            .unwrap();
+        recipes
+    }
+
+    #[test]
+    fn a_block_account_is_saved_only_for_the_account_the_reader_saw() {
+        let dir = tempfile::tempdir().unwrap();
+        let recipes = block_list_recipes(dir.path(), "https://www.example.org/*");
+        let picker = Picker::default();
+        picker.begin(target("https://www.example.org/feed"));
+        let page = FakePage::counting(&["[1]"]);
+        picker
+            .settle(
+                &page,
+                account_pick("custom.example.org", "accounts", "@ann"),
+            )
+            .unwrap();
+        assert!(
+            picker
+                .account_to_block(&recipes, "custom.example.org", "accounts", "@bob")
+                .is_err()
+        );
+        assert!(
+            picker
+                .account_to_block(&recipes, "custom.example.org", "hide-one", "@ann")
+                .is_err()
+        );
+        let (recipe, rule, account) = picker
+            .account_to_block(&recipes, "custom.example.org", "accounts", "@ann")
+            .unwrap();
+        assert_eq!(
+            (recipe.as_str(), rule.as_str()),
+            ("custom.example.org", "accounts")
+        );
+        assert_eq!(account.key, "@ann");
+        assert_eq!(account.label, "@someone");
+    }
+
+    #[test]
+    fn a_block_account_needs_a_recipe_that_covers_the_page() {
+        let dir = tempfile::tempdir().unwrap();
+        let recipes = block_list_recipes(dir.path(), "https://example.net/*");
+        let picker = Picker::default();
+        picker.begin(target("https://www.example.org/feed"));
+        let page = FakePage::counting(&["[1]"]);
+        picker
+            .settle(
+                &page,
+                account_pick("custom.example.org", "accounts", "@ann"),
+            )
+            .unwrap();
+        assert!(
+            picker
+                .account_to_block(&recipes, "custom.example.org", "accounts", "@ann")
+                .is_err()
+        );
     }
 
     #[test]

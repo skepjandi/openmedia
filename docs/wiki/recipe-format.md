@@ -1,6 +1,6 @@
 # Recipe Format
 
-> **Status: Partially implemented.** The Rust validator and Worker implement recipe schema v1 and v2 (v2 adds the optional `expect` rule field; v1 recipes load as v2), optional multi-site `hub` metadata, per-rule `on` match scopes and the bounded semantic target grammar below. Fields marked as design notes remain unsupported. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
+> **Status: Partially implemented.** The Rust validator implements recipe schema v1 to v3. v2 adds the optional `expect` rule field (v1 recipes load as v2); v3 adds the `blockList` rule type, which is local-only. The Worker's validator (`openmedia-worker/src/validate.ts`) implements v1 and v2 and is not in this repository; it must gain v3 before it accepts a recipe with a `blockList` rule. Also implemented: optional multi-site `hub` metadata, per-rule `on` match scopes and the bounded semantic target grammar below. Fields marked as design notes remain unsupported. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
 
 A **recipe** is a JSON document describing modifications for one or more URL patterns, optionally with a `hub` launcher spanning several sites. AI proposes data, Rust validates it, and the app applies it after user acceptance.
 
@@ -46,7 +46,7 @@ A `script` rule is the escape hatch for what CSS cannot do. What it may do depen
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `schema` | integer | Format version, currently 2. Version 1 files load unchanged (version 2 only adds the optional rule field `expect`); a higher version → recipe refused, not guessed at. |
+| `schema` | integer | Format version, currently 3. Version 1 files load unchanged (version 2 only adds the optional rule field `expect`); version 3 adds the `blockList` rule type, so a version 2 reader refuses a recipe that uses it. A higher version → recipe refused, not guessed at. |
 | `id` | string | Stable, `site.slug`. Unique per user. |
 | `name` | string | Display name. |
 | `version` | semver | Bumped by author/AI on change. |
@@ -195,6 +195,7 @@ The runtime (`src-tauri/src/target_runtime.js`) evaluates these predicates in th
 | `sponsorBlock` | Skip the segments the SponsorBlock service lists for the video on the page | `{ id, label, type: "sponsorBlock", option?, choice?, on?, videoId, categories }`. Official recipes only. See [Crowd rules](#the-sponsorblock-and-dislikecount-rules). |
 | `dislikeCount` | Show the dislike count the Return YouTube Dislike service estimates | `{ id, label, type: "dislikeCount", option?, choice?, on?, videoId, target }`. Official recipes only. See [Crowd rules](#the-sponsorblock-and-dislikecount-rules). |
 | `dark` | Fixes for the built-in dark mode of pages | `{ id, label, type: "dark", option?, choice?, on?, mode?: "on"\|"off", method?: "dynamic"\|"filter"\|"filterplus"\|"static", invert?: [selector] }`. At least one of `mode`, `method`, `invert`; at most 20 `invert` selectors. Declarative, so it may be shared and bundled. See [Dark Mode for Pages](./dark-mode.md#recipes-and-the-assistant). |
+| `blockList` | Hides the accounts the reader put on their own block list | `{ id, label, type: "blockList", option?, choice?, on?, item: Target, key: { css?, attr, segments? } }`. Local-only; see [The blockList rule](#the-blocklist-rule). |
 
 ### The sponsorBlock and dislikeCount rules
 
@@ -227,6 +228,18 @@ Removes items from the JSON that the page's **own** `fetch` and `XMLHttpRequest`
 - The Worker's validator (`openmedia-worker/src/validate.ts`) must mirror this grammar and these limits before a recipe with a `prune` rule can be shared.
 
 Deferred recipe features: `limit` (daily allowance by count/minutes, local counters), and `text-replace`.
+
+### The blockList rule
+
+`{ id, label, type: "blockList", option?, on?, item: { css: ".feed-item" }, key: { css: "a.channel", attr: "href", segments: 1 } }`
+
+The reader's block list holds account keys (a channel, a user, a community) in `library.json`, per recipe and rule, so a recipe carries none. On each run the page hides every item `item` matches whose key is on the list. The key is read from the item, or from the element `css` finds inside it:
+
+- **`attr: "href"`**: the path of a same-origin address, its first 1 or 2 segments (`segments`, default 1), so `/@name` and `/channel/UC…` stay apart. A cross-origin address gives no key.
+- **`attr: "data-*"`**: that attribute's trimmed value.
+- **Limits:** up to 500 keys per rule, 200 characters per key and 80 per label. Rust re-checks every key the picker proposes, so a page cannot write the list.
+- **Trust:** local-only. A shared or imported recipe that carries one is refused, as with `scrollStop`.
+- **Status:** the picker's *Hide everything from this account* writes it. Not built yet: the list editor, JSON import and export, and the bundled recipes that use it.
 
 ## Conditions
 
@@ -313,8 +326,8 @@ stateDiagram-v2
 
 What the Rust code accepts today, validated with `deny_unknown_fields` so anything else is refused rather than ignored:
 
-- Top level: `schema` (1 or 2; version 1 loads as version 2), `id`, `tags` (required; see [Tags](#tags)), `name`, `version`, `origin`, `match`, `rules`, optional `options`, `meta` (`author`, `summary`, `homepage`, `lastVerified`, `notes`), `hub` (for a multi-site launcher) and `performance` (measured loading data).
-- Rules: `hide`, `css`, `script`, `videoMenu`, `prune`, `redirect`, `dark`, official-only `sponsorBlock` and `dislikeCount`, and local-only `scrollStop`. `hide` and `css` rules may declare `expect: "match"` to opt into local rule-health observations. Top-level `remove` and `media` rules are not part of the accepted schema. Targets accept a bounded `css`, `ariaLabel`, `role`, `href`, `text`, `has`, `closest` and `anyOf` grammar; see [Targets](#targets).
+- Top level: `schema` (1 to 3; version 1 loads as version 2, and version 2 as version 3), `id`, `tags` (required; see [Tags](#tags)), `name`, `version`, `origin`, `match`, `rules`, optional `options`, `meta` (`author`, `summary`, `homepage`, `lastVerified`, `notes`), `hub` (for a multi-site launcher) and `performance` (measured loading data).
+- Rules: `hide`, `css`, `script`, `videoMenu`, `prune`, `redirect`, `dark`, official-only `sponsorBlock` and `dislikeCount`, and local-only `scrollStop` and `blockList`. `hide` and `css` rules may declare `expect: "match"` to opt into local rule-health observations. Top-level `remove` and `media` rules are not part of the accepted schema. Targets accept a bounded `css`, `ariaLabel`, `role`, `href`, `text`, `has`, `closest` and `anyOf` grammar; see [Targets](#targets).
 - Selectors: at most 300 characters, no `{ } ; \ < @`, backtick or comments, balanced brackets, at most 20 selectors in a list and 2 `:has(`.
 - `css` declarations: only `display`, `visibility`, `opacity`, `overflow`, `overflow-x`, `overflow-y`, `position`, `pointer-events`, `filter`, `height`, `min-height`, `max-height`, `touch-action`, `backdrop-filter`; values limited to letters, digits and ` .,%#()-`, no `url(`.
 - `match`: `scheme://host/path` with `http`, `https` or `*`; the host may start with `*.` (matches the apex and any subdomain depth); `*` in the path is a glob. An all-sites or otherwise too broad pattern is refused for every recipe.

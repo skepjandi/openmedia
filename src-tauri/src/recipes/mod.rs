@@ -13,7 +13,7 @@ pub mod script_policy;
 pub(crate) mod selector;
 mod share;
 
-pub use compile::{OptionChoices, page_script, page_script_with_local_mute_words};
+pub use compile::{OptionChoices, page_script, page_script_with_local_settings};
 pub(crate) use health::Probe as HealthProbe;
 pub use health::Status as RuleHealthStatus;
 pub(crate) use schema::is_script_text;
@@ -40,7 +40,7 @@ use std::{
 use url::Url;
 
 use crate::error::{Error, Result};
-use crate::library::{LocalMuteWordSettings, write_atomically};
+use crate::library::{LocalBlockLists, LocalMuteWordSettings, write_atomically};
 
 const MAX_MADE_BYTES: usize = 256 * 1024;
 
@@ -386,10 +386,11 @@ impl Recipes {
         page_script(&recipes, choices)
     }
 
-    pub fn script_with_local_mute_words(
+    pub fn script_with_local_settings(
         &self,
         choices: &OptionChoices,
         mute_words: &LocalMuteWordSettings,
+        block_lists: &LocalBlockLists,
     ) -> Result<String> {
         let mut recipes = self.all();
         let health = self.health();
@@ -399,7 +400,7 @@ impl Recipes {
                 .retain(|rule| !health.is_disabled(&recipe.id, rule.id()));
         }
         drop(health);
-        page_script_with_local_mute_words(&recipes, choices, mute_words)
+        page_script_with_local_settings(&recipes, choices, mute_words, block_lists)
     }
 
     /// Saves a recipe the assistant made: a `custom.` recipe. It is validated again here,
@@ -801,17 +802,17 @@ mod tests {
     }
 
     #[test]
-    fn schema_one_recipes_load_as_schema_two_and_are_saved_that_way() {
+    fn schema_one_recipes_load_as_the_current_schema_and_are_saved_that_way() {
         let old = r#"{"schema":1,"id":"custom.old","name":"Old","version":"1.0.0","origin":"user","tags":["desktop"],"match":["https://example.com/*"],"rules":[{"id":"r","label":"Rule","type":"hide","target":{"css":".item"}}]}"#;
         let recipe = Recipe::parse(old).unwrap();
-        assert_eq!(recipe.schema, 2);
+        assert_eq!(recipe.schema, 3);
         assert!(!recipe.rules[0].expects_match());
         assert!(
             serde_json::to_string(&recipe)
                 .unwrap()
-                .contains(r#""schema":2"#)
+                .contains(r#""schema":3"#)
         );
-        assert!(Recipe::parse(&old.replace(r#""schema":1"#, r#""schema":3"#)).is_err());
+        assert!(Recipe::parse(&old.replace(r#""schema":1"#, r#""schema":4"#)).is_err());
     }
 
     const REPAIRABLE: &str = r#"{"schema":2,"id":"custom.test","name":"Test","version":"1.0.9","origin":"ai","tags":["desktop","mobile"],"match":["https://example.com/*"],
@@ -1250,6 +1251,15 @@ mod tests {
                 "{rule}"
             );
         }
+    }
+
+    const BLOCK_LIST_RULE: &str = r#"{"id":"accounts","label":"Accounts","type":"blockList","item":{"css":"article"},"key":{"css":"a[href]","attr":"href","segments":1}}"#;
+
+    #[test]
+    fn block_list_rules_are_local_only_so_an_imported_recipe_cannot_carry_one() {
+        assert!(Recipe::parse(&prune_recipe("user", BLOCK_LIST_RULE)).is_ok());
+        assert!(Recipe::parse(&prune_recipe("ai", BLOCK_LIST_RULE)).is_ok());
+        assert!(Recipe::parse(&prune_recipe("imported", BLOCK_LIST_RULE)).is_err());
     }
 
     #[test]
@@ -1884,7 +1894,7 @@ mod tests {
         );
         let twice = format!("{},{}", hide("a"), hide("b"));
         assert!(Recipe::parse(&base(&twice)).is_err());
-        assert!(Recipe::parse(&base(&hide("a")).replace("\"schema\":1", "\"schema\":3")).is_err());
+        assert!(Recipe::parse(&base(&hide("a")).replace("\"schema\":1", "\"schema\":4")).is_err());
         assert!(
             Recipe::parse(&base(&hide("a")).replace("https://a.com/*", "https://*/*")).is_err()
         );

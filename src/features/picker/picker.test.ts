@@ -13,6 +13,7 @@ interface Reading {
   text: string;
   canWiden: boolean;
   canNarrow: boolean;
+  account: unknown;
 }
 interface Slot {
   read: () => Reading;
@@ -200,6 +201,49 @@ describe("the element picker script", () => {
     hitTest($("#note"));
     tap();
     expect(reading()?.text).toBe("a b");
+  });
+
+  it("offers the account the page's target runtime reads for the tapped item", () => {
+    const account = {
+      recipe: "video.example.org",
+      rule: "accounts",
+      key: "/@ann",
+      label: "Ann",
+      matches: 2,
+    };
+    const runtime = vi.fn(() => account);
+    Object.defineProperty(window, Symbol.for("openmedia.targetRuntime"), {
+      configurable: true,
+      value: { account: runtime },
+    });
+    const $ = page(
+      `<article><a href="/@ann">Ann</a><p id="body">A video about gardens</p></article>`,
+    );
+    start();
+    hitTest($("#body"));
+    tap();
+    expect(reading()?.status).toBe("selected");
+    expect(runtime).toHaveBeenCalledWith($("#body"));
+    expect(reading()).toMatchObject({ account });
+    Reflect.deleteProperty(window, Symbol.for("openmedia.targetRuntime"));
+  });
+
+  it("offers no account when the page's target runtime is absent or fails", () => {
+    Object.defineProperty(window, Symbol.for("openmedia.targetRuntime"), {
+      configurable: true,
+      value: {
+        account: () => {
+          throw new Error("hostile page");
+        },
+      },
+    });
+    const $ = page(`<p id="body">text</p>`);
+    start();
+    hitTest($("#body"));
+    tap();
+    expect(reading()?.status).toBe("selected");
+    expect(reading()).toMatchObject({ account: null });
+    Reflect.deleteProperty(window, Symbol.for("openmedia.targetRuntime"));
   });
 
   it("tears down on cancel, leaving the page as it was and later taps alone", () => {

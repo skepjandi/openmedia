@@ -1023,7 +1023,8 @@ pub fn rule_css(rule: &Rule) -> String {
             declarations,
             ..
         } => append_rule_css(&mut css, &target.css, Some(declarations)),
-        Rule::Script { .. }
+        Rule::BlockList { .. }
+        | Rule::Script { .. }
         | Rule::VideoMenu { .. }
         | Rule::Prune { .. }
         | Rule::Redirect { .. }
