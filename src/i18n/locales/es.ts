@@ -663,6 +663,11 @@ export const es: Messages = {
     "Cuánto saltan los botones de retroceder y avanzar, y un doble toque a cada lado del vídeo.",
   "settings.videoSkipLabel": "Duración del salto del vídeo",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Calidad máxima",
+  "settings.videoQualityNote":
+    "El vídeo no se reproduce con más nitidez que esto, para ahorrar datos. Automático deja la elección al reproductor.",
+  "settings.videoQualityLabel": "Calidad máxima del vídeo",
+  "settings.videoQualityAuto": "Automático",
   "settings.videoRemember": "Recordar velocidad y sonido",
   "settings.videoRememberNote":
     "El siguiente vídeo empieza con la velocidad y el volumen que elegiste por última vez.",

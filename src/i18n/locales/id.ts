@@ -642,6 +642,11 @@ export const id: Messages = {
     "Seberapa jauh tombol mundur dan maju, serta ketukan ganda di kedua sisi video, melompat.",
   "settings.videoSkipLabel": "Lama lompatan video",
   "settings.videoSkipSeconds": "{seconds} dtk",
+  "settings.videoQuality": "Kualitas maksimum",
+  "settings.videoQualityNote":
+    "Video tidak diputar lebih tajam dari ini, untuk menghemat data. Otomatis menyerahkan pilihan ke pemutar.",
+  "settings.videoQualityLabel": "Kualitas video maksimum",
+  "settings.videoQualityAuto": "Otomatis",
   "settings.videoRemember": "Ingat kecepatan dan suara",
   "settings.videoRememberNote":
     "Video berikutnya dimulai dengan kecepatan dan volume yang terakhir Anda pilih.",

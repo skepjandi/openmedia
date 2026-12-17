@@ -668,6 +668,11 @@ export const fr: Messages = {
     "De combien sautent les boutons reculer et avancer, et un double appui de chaque côté de la vidéo.",
   "settings.videoSkipLabel": "Durée du saut de la vidéo",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Qualité maximale",
+  "settings.videoQualityNote":
+    "La vidéo ne se lit pas plus nettement que ceci, pour économiser les données. Auto laisse le choix au lecteur.",
+  "settings.videoQualityLabel": "Qualité vidéo maximale",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Mémoriser vitesse et son",
   "settings.videoRememberNote":
     "La vidéo suivante démarre à la vitesse et au volume choisis en dernier.",

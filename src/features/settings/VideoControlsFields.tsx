@@ -2,7 +2,7 @@ import type { MessageKey } from "../../i18n/messages";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import type { SiteVideo, VideoControls } from "../../shared/ipc";
-import { VIDEO_SKIP_CHOICES } from "../../shared/videoControls";
+import { VIDEO_QUALITY_CHOICES, VIDEO_SKIP_CHOICES } from "../../shared/videoControls";
 import { MarginSlider } from "./MarginSlider";
 import { Segmented } from "./Segmented";
 import { FollowGeneral, type SiteOverrides } from "./SiteParts";
@@ -72,6 +72,22 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
         onChange={(seconds) => change({ skip: Number(seconds) })}
       />
       {follows(["skip"], "settings.videoSkip", "")}
+    </div>,
+    <div key="quality" className="flex flex-col gap-2 px-4 py-3">
+      <div className="text-base desktop:text-[15px]">{t("settings.videoQuality")}</div>
+      <p className="text-sm leading-snug text-paper/55 desktop:text-[13px]">
+        {t("settings.videoQualityNote")}
+      </p>
+      <Segmented
+        label={t("settings.videoQualityLabel")}
+        value={String(value.maxQuality)}
+        options={VIDEO_QUALITY_CHOICES.map((height) => ({
+          value: String(height),
+          label: height === 0 ? t("settings.videoQualityAuto") : `${height}p`,
+        }))}
+        onChange={(height) => change({ maxQuality: Number(height) })}
+      />
+      {follows(["maxQuality"], "settings.videoQuality", "")}
     </div>,
     <div key="drag">
       <Switch

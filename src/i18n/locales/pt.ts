@@ -659,6 +659,11 @@ export const pt: Messages = {
     "Quanto saltam os botões de recuar e avançar, e um toque duplo em qualquer lado do vídeo.",
   "settings.videoSkipLabel": "Duração do salto do vídeo",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Qualidade máxima",
+  "settings.videoQualityNote":
+    "O vídeo não é reproduzido com mais nitidez do que isto, para poupar dados. Automático deixa a escolha ao leitor.",
+  "settings.videoQualityLabel": "Qualidade máxima do vídeo",
+  "settings.videoQualityAuto": "Automático",
   "settings.videoRemember": "Lembrar velocidade e som",
   "settings.videoRememberNote":
     "O vídeo seguinte começa com a velocidade e o volume que escolheste por último.",

@@ -652,6 +652,11 @@ export const cs: Messages = {
     "O kolik skočí tlačítka zpět a vpřed a dvojité klepnutí na kteroukoli stranu videa.",
   "settings.videoSkipLabel": "Délka přeskoku videa",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Nejvyšší kvalita",
+  "settings.videoQualityNote":
+    "Video se nepřehraje ostřeji než toto, šetří data. Auto ponechá volbu přehrávači.",
+  "settings.videoQualityLabel": "Nejvyšší kvalita videa",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Pamatovat si rychlost a zvuk",
   "settings.videoRememberNote":
     "Další video začne s rychlostí a hlasitostí, které jste naposledy zvolili.",

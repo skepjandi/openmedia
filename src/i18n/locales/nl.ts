@@ -658,6 +658,11 @@ export const nl: Messages = {
     "Hoever de knoppen terug en vooruit, en een dubbele tik aan weerszijden van de video, springen.",
   "settings.videoSkipLabel": "Sprongduur van de video",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Hoogste kwaliteit",
+  "settings.videoQualityNote":
+    "Video wordt niet scherper afgespeeld dan dit, om data te besparen. Auto laat de keuze aan de speler.",
+  "settings.videoQualityLabel": "Hoogste videokwaliteit",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Snelheid en geluid onthouden",
   "settings.videoRememberNote":
     "De volgende video start met de snelheid en het volume die je het laatst koos.",

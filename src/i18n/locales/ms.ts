@@ -645,6 +645,11 @@ export const ms: Messages = {
     "Sejauh mana butang undur dan maju, serta ketik dua kali di sebelah video, melompat.",
   "settings.videoSkipLabel": "Panjang langkauan video",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Kualiti maksimum",
+  "settings.videoQualityNote":
+    "Video tidak dimainkan lebih tajam daripada ini, untuk menjimatkan data. Auto menyerahkan pilihan kepada pemain.",
+  "settings.videoQualityLabel": "Kualiti video maksimum",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Ingat kelajuan dan bunyi",
   "settings.videoRememberNote":
     "Video seterusnya bermula pada kelajuan dan kelantangan yang anda pilih kali terakhir.",

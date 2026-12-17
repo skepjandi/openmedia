@@ -656,6 +656,11 @@ export const ta: Messages = {
     "பின் மற்றும் முன் பொத்தான்களும், வீடியோவின் இருபுறமும் இருமுறை தட்டுவதும் எவ்வளவு தாவும்.",
   "settings.videoSkipLabel": "வீடியோ தவிர்க்கும் நீளம்",
   "settings.videoSkipSeconds": "{seconds} வி",
+  "settings.videoQuality": "அதிகபட்ச தரம்",
+  "settings.videoQualityNote":
+    "தரவைச் சேமிக்க இதை விட துல்லியமாக வீடியோ இயங்காது. தானியங்கி என்றால் பிளேயர் தேர்வு செய்யும்.",
+  "settings.videoQualityLabel": "வீடியோவின் அதிகபட்ச தரம்",
+  "settings.videoQualityAuto": "தானியங்கி",
   "settings.videoRemember": "வேகத்தையும் ஒலியையும் நினைவில் கொள்",
   "settings.videoRememberNote": "அடுத்த வீடியோ நீங்கள் கடைசியாகத் தேர்ந்த வேகத்திலும் ஒலியளவிலும் தொடங்கும்.",
   "settings.videoLoopOff": "வீடியோக்கள் திரும்பத் திரும்ப இயங்குவதை நிறுத்து",

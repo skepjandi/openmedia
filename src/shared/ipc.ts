@@ -63,6 +63,8 @@ export interface VideoControls {
   boost: boolean;
   /** Hides the video picture and asks the player for its lowest quality, so only the sound is left. Off until switched on. */
   audioOnly: boolean;
+  /** The highest video quality the player may play, in pixels; 0 leaves the choice to the player. Off until set. */
+  maxQuality: number;
 }
 
 /** One site's own choice (by registrable domain); a field that is missing follows the shared one. */
@@ -83,6 +85,8 @@ export interface SiteVideo {
   boost?: boolean;
   /** Hides the video picture and asks the player for its lowest quality, when on, for this site. */
   audioOnly?: boolean;
+  /** The highest video quality the player may play, in pixels, for this site; 0 leaves it to the player. */
+  maxQuality?: number;
 }
 
 export type DarkMethod = "dynamic" | "filter" | "filterplus" | "static";

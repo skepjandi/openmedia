@@ -653,6 +653,11 @@ export const ja: Messages = {
   "settings.videoSkipNote": "戻る・進むボタンと、動画の左右のダブルタップで移動する長さです。",
   "settings.videoSkipLabel": "動画のスキップ幅",
   "settings.videoSkipSeconds": "{seconds}秒",
+  "settings.videoQuality": "最高画質",
+  "settings.videoQualityNote":
+    "データを節約するため、この画質より高く再生しません。自動はプレーヤーに任せます。",
+  "settings.videoQualityLabel": "動画の最高画質",
+  "settings.videoQualityAuto": "自動",
   "settings.videoRemember": "速度と音量を記憶",
   "settings.videoRememberNote": "次の動画は、最後に選んだ速度と音量で始まります。",
   "settings.videoLoopOff": "動画のループを止める",

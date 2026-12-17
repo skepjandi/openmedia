@@ -658,6 +658,11 @@ export const sv: Messages = {
     "Hur långt knapparna bakåt och framåt, och ett dubbeltryck på någon sida av videon, hoppar.",
   "settings.videoSkipLabel": "Videons hopplängd",
   "settings.videoSkipSeconds": "{seconds} s",
+  "settings.videoQuality": "Högsta kvalitet",
+  "settings.videoQualityNote":
+    "Videon spelas inte upp skarpare än detta, för att spara data. Auto låter spelaren välja.",
+  "settings.videoQualityLabel": "Högsta videokvalitet",
+  "settings.videoQualityAuto": "Auto",
   "settings.videoRemember": "Kom ihåg hastighet och ljud",
   "settings.videoRememberNote": "Nästa video startar med den hastighet och volym du valde senast.",
   "settings.videoLoopOff": "Sluta loopa videor",

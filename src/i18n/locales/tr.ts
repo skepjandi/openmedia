@@ -657,6 +657,11 @@ export const tr: Messages = {
     "Geri ve ileri düğmelerinin ve videonun iki yanındaki çift dokunuşun ne kadar atlayacağı.",
   "settings.videoSkipLabel": "Video atlama süresi",
   "settings.videoSkipSeconds": "{seconds} sn",
+  "settings.videoQuality": "En yüksek kalite",
+  "settings.videoQualityNote":
+    "Veri tasarrufu için video bundan daha net oynatılmaz. Otomatik seçimi oynatıcıya bırakır.",
+  "settings.videoQualityLabel": "En yüksek video kalitesi",
+  "settings.videoQualityAuto": "Otomatik",
   "settings.videoRemember": "Hızı ve sesi hatırla",
   "settings.videoRememberNote": "Sonraki video, en son seçtiğiniz hız ve ses düzeyiyle başlar.",
   "settings.videoLoopOff": "Videoların tekrarlanmasını durdur",

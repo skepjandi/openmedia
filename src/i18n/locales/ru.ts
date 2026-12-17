@@ -656,6 +656,11 @@ export const ru: Messages = {
     "На сколько перематывают кнопки назад и вперёд и двойное касание по краям видео.",
   "settings.videoSkipLabel": "Шаг перемотки видео",
   "settings.videoSkipSeconds": "{seconds} с",
+  "settings.videoQuality": "Максимальное качество",
+  "settings.videoQualityNote":
+    "Видео не воспроизводится в более высоком качестве, экономит трафик. «Авто» оставляет выбор плееру.",
+  "settings.videoQualityLabel": "Максимальное качество видео",
+  "settings.videoQualityAuto": "Авто",
   "settings.videoRemember": "Запоминать скорость и звук",
   "settings.videoRememberNote":
     "Следующее видео начнётся с последней выбранной скорости и громкости.",
