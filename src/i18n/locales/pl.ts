@@ -596,6 +596,9 @@ export const pl: Messages = {
   "settings.videoLoopOff": "Nie zapętlaj filmów",
   "settings.videoLoopOffNote":
     "Po zakończeniu wideo zostaje na ostatniej klatce zamiast zaczynać od nowa.",
+  "settings.videoBoost": "Wzmocnij dźwięk powyżej 100%",
+  "settings.videoBoostNote":
+    "Podnosi głośność do 300% przez ogranicznik. Może być bardzo głośno, więc zacznij od niskiego poziomu. Nie każda strona ani przeglądarka na to pozwala.",
   "settings.videoAutoAdvance": "Przejdź dalej po zakończeniu wideo",
   "settings.videoAutoAdvanceNote": "Samo przewija do następnego wideo. To też wyłącza zapętlanie.",
   "settings.dyslexia": "Dysleksja",

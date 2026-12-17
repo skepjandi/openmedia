@@ -595,6 +595,9 @@ export const pt: Messages = {
     "O vídeo seguinte começa com a velocidade e o volume que escolheste por último.",
   "settings.videoLoopOff": "Impedir que os vídeos se repitam",
   "settings.videoLoopOffNote": "No fim, o vídeo fica no último fotograma em vez de recomeçar.",
+  "settings.videoBoost": "Aumentar o som acima de 100%",
+  "settings.videoBoostNote":
+    "Aumenta o som até 300% através de um limitador. Pode ficar alto, por isso comece baixo. Nem todos os sites ou navegadores permitem.",
   "settings.videoAutoAdvance": "Avançar quando um vídeo termina",
   "settings.videoAutoAdvanceNote":
     "Passa sozinho para o vídeo seguinte. Isto também impede a repetição.",

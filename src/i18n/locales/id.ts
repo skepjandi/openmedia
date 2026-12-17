@@ -579,6 +579,9 @@ export const id: Messages = {
     "Video berikutnya dimulai dengan kecepatan dan volume yang terakhir Anda pilih.",
   "settings.videoLoopOff": "Hentikan video mengulang",
   "settings.videoLoopOffNote": "Video berhenti di bingkai terakhir saat selesai, tidak mulai lagi.",
+  "settings.videoBoost": "Perkeras suara di atas 100%",
+  "settings.videoBoostNote":
+    "Menaikkan suara hingga 300% melalui pembatas. Suara bisa sangat keras, jadi mulailah dari yang rendah. Tidak semua situs atau peramban mengizinkannya.",
   "settings.videoAutoAdvance": "Lanjut saat video selesai",
   "settings.videoAutoAdvanceNote":
     "Menggulir ke video berikutnya secara otomatis. Ini juga menghentikan pengulangan.",

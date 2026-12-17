@@ -80,12 +80,14 @@
     var wantsRemember;
     var wantsAdvance;
     var wantsLoopOff;
+    var wantsBoost;
     function chosen(key) {
       return typeof ownChoice[key] === 'boolean' ? ownChoice[key] : !!config[key];
     }
     function applyChoices() {
       ownChoice = siteChoice();
       wantsRemember = chosen('remember');
+      wantsBoost = chosen('boost');
       wantsAdvance = chosen('autoAdvance');
       wantsLoopOff = chosen('loopOff') || wantsAdvance;
     }
@@ -242,7 +244,9 @@
     /** What the volume control shows: the device's, or the video's (0 while it is muted). */
     function shownVolume(video) {
       if (volumeBridge) return deviceVolume === null ? 1 : deviceVolume;
-      return video.muted ? 0 : video.volume;
+      if (video.muted) return 0;
+      var level = boostLevel(video);
+      return level === null ? video.volume : level;
     }
 
     function setVolume(video, ratio) {
@@ -250,6 +254,10 @@
         deviceVolume = ratio;
         volumeSetAt = Date.now();
         askDevice('set:' + ratio.toFixed(3));
+      } else if (boostLevel(video) !== null) {
+        boostState(video).level = ratio;
+        video.muted = ratio === 0;
+        boostApply(video, boostState(video));
       } else {
         try { video.volume = ratio; } catch (_) {}
         video.muted = ratio === 0;
@@ -645,6 +653,8 @@
     }
 
     /*@DETECTORS@*/
+
+    /*@BOOST@*/
 
     function readOptions(video) {
       var groups = [];
@@ -1635,6 +1645,20 @@
         if (target) openRates(target);
         keepAlive();
       });
+      var boost = make('span',
+        'pointer-events:auto;flex:none;padding:8px 6px;font-size:12px;color:#fff;' +
+        'touch-action:manipulation;cursor:pointer');
+      boost.addEventListener('pointerdown', stop);
+      boost.addEventListener('pointerup', function (event) {
+        stop(event);
+        ghostUntil = Date.now() + GHOST_MS;
+        var target = focus();
+        if (target) {
+          if (boostOffersRestore(target)) boostRestore(target); else boostCycle(target);
+        }
+        keepAlive();
+        paint(focus());
+      });
       var extras = make('span', 'display:flex;align-items:center;gap:2px');
       var cc = button(BUTTON, 'cc', cycleCaptions, BUTTON_PAD);
       var audio = button(BUTTON, 'audio', cycleAudio, BUTTON_PAD);
@@ -1644,6 +1668,7 @@
       audio.style.display = 'none';
       row.appendChild(mute);
       row.appendChild(volume.track);
+      row.appendChild(boost);
       row.appendChild(spacer);
       row.appendChild(cc);
       row.appendChild(audio);
@@ -1715,7 +1740,7 @@
       parent.appendChild(root);
       ui = {
         root: root, back: back, toggle: toggle, forward: forward, mute: mute, volume: volume, cc: cc, audio: audio,
-        note: note, extras: extras, menu: menu, played: played, left: left, pill: pill, seek: seek,
+        note: note, extras: extras, menu: menu, played: played, left: left, pill: pill, seek: seek, boost: boost,
         ripple: ripple, rippleIcon: rippleIcon, rippleText: rippleText
       };
       return ui;
@@ -1760,6 +1785,10 @@
       setIcon(ui.toggle, video.paused ? 'play' : 'pause');
       setIcon(ui.mute, video.muted || shownVolume(video) === 0 ? 'muted' : 'sound');
       ui.volume.track.style.display = volumeControllable() ? 'flex' : 'none';
+      if (!wantsBoost) boostSet(video, 1);
+      ui.boost.style.display = wantsBoost && !volumeBridge && volumeControllable() ? 'flex' : 'none';
+      ui.boost.textContent = boostLabel(video);
+      ui.boost.style.opacity = boostState(video).failed || boostState(video).off ? '.4' : '1';
       if (!dragging) ui.volume.set(shownVolume(video));
       if (volumeBridge) readVolume();
       var texts = textTracksOf(video);
@@ -1771,7 +1800,7 @@
       var audios = audioTracksOf(video);
       var heard = audios.filter(function (track) { return track.enabled; })[0];
       ui.audio.style.display = audios.length && kinds.indexOf('audio') < 0 ? 'flex' : 'none';
-      ui.note.textContent = (showing && showing.label) || (heard && heard.label) || '';
+      ui.note.textContent = boostHearingNote() || (showing && showing.label) || (heard && heard.label) || '';
     }
 
     // The skip a double tap made, over the side it was made on; taps that follow add to it.
@@ -2259,6 +2288,7 @@
     on(document, 'volumechange', function (event) {
       var video = event.target;
       if (!(video instanceof HTMLVideoElement) || !panelPage()) return;
+      var level = boostHeard(video);
       var now = Date.now();
       if ((settleUntil.get(video) || 0) > now) {
         // A video just starting: a swipe's own touch is no choice, and a site that puts its own
@@ -2270,7 +2300,7 @@
       }
       if (now - lastTap > TAP_MS || now < restoringUntil) return;
       // The reader's, from the panel or the site's own button: the next video starts the same.
-      choose({ muted: video.muted, volume: video.volume });
+      choose({ muted: video.muted, volume: level === null ? video.volume : level });
     }, true);
     on(document, 'ended', function (event) {
       var video = event.target;

@@ -587,6 +587,9 @@ export const ur: Messages = {
   "settings.videoLoopOff": "ویڈیوز کو دہرانے سے روکیں",
   "settings.videoLoopOffNote":
     "ویڈیو ختم ہونے پر دوبارہ شروع ہونے کے بجائے آخری فریم پر رکی رہتی ہے۔",
+  "settings.videoBoost": "100 فیصد سے اوپر آواز بڑھائیں",
+  "settings.videoBoostNote":
+    "ایک لمیٹر کے ذریعے آواز کو 300 فیصد تک بڑھاتا ہے۔ یہ بہت اونچی ہو سکتی ہے، اس لیے کم سے شروع کریں۔ ہر سائٹ یا براؤزر اس کی اجازت نہیں دیتا۔",
   "settings.videoAutoAdvance": "ویڈیو ختم ہونے پر آگے بڑھیں",
   "settings.videoAutoAdvanceNote":
     "خود بخود اگلی ویڈیو پر اسکرول ہو جاتا ہے۔ اس سے دہرانا بھی بند ہو جاتا ہے۔",

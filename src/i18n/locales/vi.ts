@@ -576,6 +576,9 @@ export const vi: Messages = {
     "Video tiếp theo bắt đầu với tốc độ và âm lượng bạn chọn lần gần nhất.",
   "settings.videoLoopOff": "Ngừng lặp lại video",
   "settings.videoLoopOffNote": "Khi kết thúc, video dừng ở khung hình cuối thay vì bắt đầu lại.",
+  "settings.videoBoost": "Tăng âm lượng trên 100%",
+  "settings.videoBoostNote":
+    "Tăng âm thanh tới 300% qua bộ giới hạn. Âm thanh có thể rất lớn, nên hãy bắt đầu ở mức thấp. Không phải trang web hay trình duyệt nào cũng cho phép.",
   "settings.videoAutoAdvance": "Chuyển tiếp khi video kết thúc",
   "settings.videoAutoAdvanceNote": "Tự cuộn đến video tiếp theo. Việc này cũng dừng lặp lại.",
   "settings.dyslexia": "Chứng khó đọc",

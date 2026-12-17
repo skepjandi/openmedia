@@ -593,6 +593,9 @@ export const tr: Messages = {
   "settings.videoRememberNote": "Sonraki video, en son seçtiğiniz hız ve ses düzeyiyle başlar.",
   "settings.videoLoopOff": "Videoların tekrarlanmasını durdur",
   "settings.videoLoopOffNote": "Video bittiğinde yeniden başlamak yerine son karede kalır.",
+  "settings.videoBoost": "Sesi %100'ün üzerine yükselt",
+  "settings.videoBoostNote":
+    "Sesi bir sınırlayıcı üzerinden %300'e kadar yükseltir. Çok yüksek olabilir, bu yüzden düşük başlayın. Her site ya da tarayıcı buna izin vermez.",
   "settings.videoAutoAdvance": "Video bitince devam et",
   "settings.videoAutoAdvanceNote":
     "Sonraki videoya kendiliğinden kayar. Bu, tekrarlamayı da durdurur.",

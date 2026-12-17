@@ -59,6 +59,8 @@ export interface VideoControls {
   loopOff: boolean;
   /** Scrolls on to the next video when one ends. */
   autoAdvance: boolean;
+  /** Lets the reader raise the sound above 100%, up to 300%, through a limiter. Off until switched on. */
+  boost: boolean;
 }
 
 /** One site's own choice (by registrable domain); a field that is missing follows the shared one. */
@@ -75,6 +77,8 @@ export interface SiteVideo {
   loopOff?: boolean;
   /** Scrolls on to the next video when one ends. */
   autoAdvance?: boolean;
+  /** Raises the sound above 100% when on, for this site. */
+  boost?: boolean;
 }
 
 export type DarkMethod = "dynamic" | "filter" | "filterplus" | "static";

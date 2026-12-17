@@ -556,6 +556,9 @@ export const hi: Messages = {
   "settings.videoRememberNote": "अगला वीडियो आपकी पिछली चुनी हुई स्पीड और वॉल्यूम पर शुरू होता है।",
   "settings.videoLoopOff": "वीडियो को दोबारा चलने से रोकें",
   "settings.videoLoopOffNote": "वीडियो खत्म होने पर दोबारा शुरू होने के बजाय आखिरी फ़्रेम पर रुका रहता है।",
+  "settings.videoBoost": "100% से ऊपर आवाज़ बढ़ाएँ",
+  "settings.videoBoostNote":
+    "एक लिमिटर के ज़रिए आवाज़ को 300% तक बढ़ाता है। यह बहुत तेज़ हो सकती है, इसलिए कम से शुरू करें। हर साइट या ब्राउज़र इसकी अनुमति नहीं देता।",
   "settings.videoAutoAdvance": "वीडियो खत्म होने पर आगे बढ़ें",
   "settings.videoAutoAdvanceNote": "अपने आप अगले वीडियो पर स्क्रोल हो जाता है। इससे लूप भी बंद हो जाता है।",
   "settings.dyslexia": "डिस्लेक्सिया",

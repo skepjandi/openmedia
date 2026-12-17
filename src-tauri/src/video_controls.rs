@@ -12,6 +12,9 @@ const PAGE_SCRIPT: &str = include_str!("video_controls.js");
 /// The detectors for players built with a common library, spliced into the page script.
 const DETECTORS: &str = include_str!("video_detectors.js");
 const DETECTORS_MARKER: &str = "/*@DETECTORS@*/";
+/// The volume boost above 100%, spliced into the page script.
+const BOOST: &str = include_str!("volume_boost.js");
+const BOOST_MARKER: &str = "/*@BOOST@*/";
 
 /// Pixels between the panel and the bottom of the page, before the device's safe area.
 pub const DEFAULT_HEIGHT: u32 = 16;
@@ -70,6 +73,9 @@ pub struct VideoControls {
     pub loop_off: bool,
     /// Scrolls on to the next video when one ends. The page's own buttons are never clicked.
     pub auto_advance: bool,
+    /// Lets the reader raise a video's sound above 100%, up to 300%, through a limiter. Off until
+    /// switched on; the panel shows no boost control while it is off.
+    pub boost: bool,
 }
 
 impl Default for VideoControls {
@@ -83,6 +89,7 @@ impl Default for VideoControls {
             remember: false,
             loop_off: false,
             auto_advance: false,
+            boost: false,
         }
     }
 }
@@ -115,6 +122,9 @@ pub struct SiteVideo {
     /// Scrolls on to the next video when one ends.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub auto_advance: Option<bool>,
+    /// Raises a video's sound above 100% when on, for this site.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub boost: Option<bool>,
 }
 
 impl SiteVideo {
@@ -127,6 +137,7 @@ impl SiteVideo {
             && self.remember.is_none()
             && self.loop_off.is_none()
             && self.auto_advance.is_none()
+            && self.boost.is_none()
     }
 }
 
@@ -148,7 +159,9 @@ impl VideoControls {
             sites,
         })
         .unwrap_or_else(|_| "{}".into());
-        let script = PAGE_SCRIPT.replace(DETECTORS_MARKER, DETECTORS);
+        let script = PAGE_SCRIPT
+            .replace(DETECTORS_MARKER, DETECTORS)
+            .replace(BOOST_MARKER, BOOST);
         format!("({script})({config});")
     }
 }
@@ -165,6 +178,13 @@ mod tests {
     }
 
     #[test]
+    fn the_volume_boost_is_spliced_in_and_the_marker_is_gone() {
+        let script = VideoControls::default().page_script(&BTreeMap::new());
+        assert!(script.contains("function boostSet("));
+        assert!(!script.contains(BOOST_MARKER));
+    }
+
+    #[test]
     fn everything_is_off_until_switched_on() {
         assert_eq!(
             serde_json::to_value(VideoControls::default()).unwrap(),
@@ -176,7 +196,8 @@ mod tests {
                 "dragToMini": false,
                 "remember": false,
                 "loopOff": false,
-                "autoAdvance": false
+                "autoAdvance": false,
+                "boost": false
             })
         );
     }
@@ -193,7 +214,7 @@ mod tests {
         );
         let script = VideoControls::default().page_script(&sites);
         assert!(script.ends_with(
-            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"sites":{"youtube.com":{"panel":false}}});"#
+            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"sites":{"youtube.com":{"panel":false}}});"#
         ));
     }
 
@@ -232,6 +253,7 @@ mod tests {
             r#"{"remember":false}"#,
             r#"{"loopOff":true}"#,
             r#"{"autoAdvance":false}"#,
+            r#"{"boost":true}"#,
             r#"{"skip":30}"#,
         ] {
             let site: SiteVideo = serde_json::from_str(json).unwrap();
@@ -247,6 +269,7 @@ mod tests {
             remember: Some(true),
             loop_off: Some(true),
             auto_advance: Some(false),
+            boost: Some(true),
         };
         assert_eq!(
             serde_json::to_value(full).unwrap(),
@@ -258,7 +281,8 @@ mod tests {
                 "dragToMini": false,
                 "remember": true,
                 "loopOff": true,
-                "autoAdvance": false
+                "autoAdvance": false,
+                "boost": true
             })
         );
     }

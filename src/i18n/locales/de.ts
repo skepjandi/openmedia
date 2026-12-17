@@ -585,6 +585,9 @@ export const de: Messages = {
   "settings.videoLoopOff": "Videos nicht wiederholen",
   "settings.videoLoopOffNote":
     "Ein Video bleibt am Ende auf dem letzten Bild stehen, statt neu zu starten.",
+  "settings.videoBoost": "Ton über 100 % verstärken",
+  "settings.videoBoostNote":
+    "Erhöht den Ton bis 300 % über einen Begrenzer. Das kann sehr laut werden, daher zuerst leise einstellen. Nicht jede Seite oder jeder Browser erlaubt das.",
   "settings.videoAutoAdvance": "Nach dem Videoende weiter",
   "settings.videoAutoAdvanceNote":
     "Scrollt von selbst zum nächsten Video. Das stoppt auch die Wiederholung.",

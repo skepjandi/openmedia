@@ -545,6 +545,9 @@ export const th: Messages = {
   "settings.videoRememberNote": "วิดีโอถัดไปจะเริ่มด้วยความเร็วและระดับเสียงที่คุณเลือกล่าสุด",
   "settings.videoLoopOff": "หยุดไม่ให้วิดีโอเล่นซ้ำ",
   "settings.videoLoopOffNote": "เมื่อจบ วิดีโอจะค้างที่เฟรมสุดท้ายแทนที่จะเริ่มใหม่",
+  "settings.videoBoost": "เพิ่มเสียงให้เกิน 100%",
+  "settings.videoBoostNote":
+    "เพิ่มเสียงได้สูงสุด 300% ผ่านตัวจำกัดระดับเสียง อาจดังมาก จึงควรเริ่มจากระดับต่ำ ไม่ใช่ทุกเว็บไซต์หรือเบราว์เซอร์ที่รองรับ",
   "settings.videoAutoAdvance": "ไปต่อเมื่อวิดีโอจบ",
   "settings.videoAutoAdvanceNote": "เลื่อนไปวิดีโอถัดไปเอง และหยุดการเล่นซ้ำด้วย",
   "settings.dyslexia": "ดิสเล็กเซีย",

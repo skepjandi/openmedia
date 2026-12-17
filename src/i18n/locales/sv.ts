@@ -594,6 +594,9 @@ export const sv: Messages = {
   "settings.videoLoopOff": "Sluta loopa videor",
   "settings.videoLoopOffNote":
     "En video stannar på sista bildrutan när den slutar i stället för att börja om.",
+  "settings.videoBoost": "Förstärk ljudet över 100 %",
+  "settings.videoBoostNote":
+    "Höjer ljudet upp till 300 % genom en begränsare. Det kan bli högt, så börja lågt. Inte alla webbplatser eller webbläsare tillåter det.",
   "settings.videoAutoAdvance": "Gå vidare när en video slutar",
   "settings.videoAutoAdvanceNote":
     "Rullar till nästa video av sig själv. Det stoppar också loopning.",
