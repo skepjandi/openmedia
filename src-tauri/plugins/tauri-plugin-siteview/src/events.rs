@@ -15,6 +15,9 @@ pub const CLOSED_EVENT: &str = "siteview:closed";
 pub const BACKGROUND_REFRESH_EVENT: &str = "siteview:background-refresh";
 #[cfg(mobile)]
 pub const MEMORY_EVENT: &str = "siteview:memory";
+/// The shell should look for a note a system shortcut left (`shortcuts_take_pending`).
+#[cfg(mobile)]
+pub const SHORTCUT_NOTE_EVENT: &str = "siteview:shortcut-note";
 pub const POPUP_BLOCKED_EVENT: &str = "siteview:popup-blocked";
 #[cfg(mobile)]
 pub const SITE_PERMISSION_EVENT: &str = "siteview:permission-decision";

@@ -1181,6 +1181,9 @@ export const siteView = {
     listen<string>("siteview:closed", (event) => handler(event.payload)),
   /** The OS asked the app to give memory back. */
   onMemoryWarning: (handler: () => void): Promise<UnlistenFn> => listen("siteview:memory", handler),
+  /** The shell should look for a note a shortcut intent left: one was just written, or the app became active (iOS). */
+  onShortcutNote: (handler: () => void): Promise<UnlistenFn> =>
+    listen("siteview:shortcut-note", handler),
   /** The user tapped a notification; the payload is the session it was raised for. */
   onNotificationTap: (handler: (session: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:notification-tap", (event) => handler(event.payload)),
@@ -1221,6 +1224,26 @@ export const siteView = {
     listen<SitePermissionDecision>("siteview:permission-decision", (event) =>
       handler(event.payload),
     ),
+};
+
+/** A favorite or focus mode the system's shortcut list may show: its id and a short name. */
+export interface ShortcutItem {
+  id: string;
+  name: string;
+}
+
+/** What a system shortcut asked the app to do, read from a file only the app and its intents write. */
+export interface PendingShortcut {
+  kind: "favorite" | "focus";
+  id: string;
+}
+
+export const shortcuts = {
+  /** Hands the saved favorites and focus modes to the phone's shortcut list. No-op elsewhere. */
+  publish: (favorites: ShortcutItem[], focusModes: ShortcutItem[]) =>
+    command("shortcuts_publish", { favorites, focusModes }),
+  /** What the last shortcut asked for, once; null when nothing is waiting. */
+  takePending: () => invoke<PendingShortcut | null>("shortcuts_take_pending"),
 };
 
 export const updates = {

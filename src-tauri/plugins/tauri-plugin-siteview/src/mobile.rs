@@ -8,7 +8,7 @@ use tauri::{
 use crate::events::{
     BACKGROUND_REFRESH_EVENT, BRIDGE_EVENT, CLOSED_EVENT, DOWNLOAD_REQUESTED_EVENT, ERROR_EVENT,
     HTTP_REQUEST_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
-    SESSION_ERROR_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
+    SESSION_ERROR_EVENT, SHORTCUT_NOTE_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -102,6 +102,7 @@ fn dispatch_event<R: Runtime>(
         SiteViewEvent::State { .. } => app.emit(STATE_EVENT, event),
         SiteViewEvent::Closed { session } => app.emit(CLOSED_EVENT, session),
         SiteViewEvent::MemoryWarning => app.emit(MEMORY_EVENT, ()),
+        SiteViewEvent::ShortcutNote => app.emit(SHORTCUT_NOTE_EVENT, ()),
         SiteViewEvent::NotificationTapped { session } => match parse_session_id(&session) {
             Ok(_) => app.emit(NOTIFICATION_TAP_EVENT, session),
             Err(_) => Ok(()),
@@ -395,6 +396,22 @@ impl<R: Runtime> Siteview<R> {
         }
         self.run::<Response>("backgroundRefreshStatus", serde_json::json!({}))
             .map(|response| response.blocked)
+    }
+
+    /// Hands the system's shortcut list the saved favorites and focus modes (`json` is the shell's
+    /// validated `{"favorites":[..],"focusModes":[..]}`).
+    pub fn publish_shortcuts(&self, json: String) -> Result<()> {
+        self.run::<()>("publishShortcuts", serde_json::json!({ "json": json }))
+    }
+
+    /// The note the last system shortcut left (`{"kind":..,"id":..}`), once; empty when none is waiting.
+    pub fn take_pending_shortcut(&self) -> Result<String> {
+        #[derive(serde::Deserialize)]
+        struct Response {
+            json: String,
+        }
+        self.run::<Response>("takePendingShortcut", serde_json::json!({}))
+            .map(|response| response.json)
     }
 
     pub fn widget_state_get(&self, widget_ids: Vec<String>) -> Result<String> {

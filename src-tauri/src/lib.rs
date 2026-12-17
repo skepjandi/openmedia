@@ -39,6 +39,7 @@ mod schedule;
 mod secrets;
 mod self_update;
 mod share;
+mod shortcuts;
 mod sites;
 mod tech_detect;
 mod tiles;
@@ -408,6 +409,8 @@ pub fn run() {
             commands::set_autoplay,
             commands::set_site_autoplay,
             commands::set_gpc,
+            shortcuts::shortcuts_publish,
+            shortcuts::shortcuts_take_pending,
             commands::set_site_gpc,
             commands::ai_state,
             commands::ai_save_provider,
