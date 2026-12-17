@@ -1051,7 +1051,7 @@ export const vi: Messages = {
   "settings.gpcOn": "Bật",
   "settings.gpcOff": "Tắt",
   "settings.gpcOnNote":
-    "Khi bật, các trang tìm tín hiệu này có thể đọc được rằng bạn từ chối việc bán hoặc chia sẻ dữ liệu của mình. Một số trang bỏ qua nó và vài trang có thể hoạt động khác đi. Ứng dụng không gửi thêm gì.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Chế độ tối của {site}",
   "favorites.darkOn": "Luôn bật",

@@ -1077,7 +1077,7 @@ export const pt: Messages = {
   "settings.gpcOn": "Ativado",
   "settings.gpcOff": "Desativado",
   "settings.gpcOnNote":
-    "Quando ativado, as páginas que o procuram podem ler que você recusa a venda ou o compartilhamento dos seus dados. Alguns sites o ignoram e poucos podem se comportar de forma diferente. O app não envia nada a mais.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Modo escuro de {site}",
   "favorites.darkOn": "Sempre ligado",

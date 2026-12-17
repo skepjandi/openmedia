@@ -994,7 +994,7 @@ export const th: Messages = {
   "settings.gpcOn": "เปิด",
   "settings.gpcOff": "ปิด",
   "settings.gpcOnNote":
-    "เมื่อเปิด หน้าเว็บที่มองหาสัญญาณนี้จะอ่านได้ว่าคุณไม่ยินยอมให้ขายหรือแชร์ข้อมูลของคุณ บางเว็บไซต์ไม่สนใจและบางแห่งอาจทำงานต่างไป แอปไม่ได้ส่งสิ่งใดเพิ่มเติม",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "โหมดมืดของ {site}",
   "favorites.darkOn": "เปิดตลอด",

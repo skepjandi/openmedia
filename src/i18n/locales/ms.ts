@@ -1049,7 +1049,7 @@ export const ms: Messages = {
   "settings.gpcOn": "Hidup",
   "settings.gpcOff": "Mati",
   "settings.gpcOnNote":
-    "Apabila dihidupkan, halaman yang mencarinya boleh membaca bahawa anda menolak penjualan atau perkongsian data anda. Sesetengah laman mengabaikannya dan beberapa mungkin berfungsi secara berbeza. Apl tidak menghantar apa-apa tambahan.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mod gelap {site}",
   "favorites.darkOn": "Sentiasa hidup",

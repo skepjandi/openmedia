@@ -1028,7 +1028,7 @@ export const si: Messages = {
   "settings.gpcOn": "සක්‍රිය",
   "settings.gpcOff": "අක්‍රිය",
   "settings.gpcOnNote":
-    "සක්‍රිය විට, එය සොයන පිටුවලට ඔබේ දත්ත විකිණීම හෝ බෙදා ගැනීම ඔබ ප්‍රතික්ෂේප කරන බව කියවිය හැක. සමහර අඩවි එය නොසලකයි, සමහරක් වෙනස්ව හැසිරිය හැක. යෙදුම අමතරව කිසිවක් නොයවයි.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} අඳුරු ප්‍රකාරය",
   "favorites.darkOn": "සෑම විටම සක්‍රිය",

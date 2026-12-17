@@ -1071,7 +1071,7 @@ export const sv: Messages = {
   "settings.gpcOn": "På",
   "settings.gpcOff": "Av",
   "settings.gpcOnNote":
-    "När den är på kan sidor som letar efter den läsa att du motsätter dig försäljning eller delning av dina uppgifter. Vissa webbplatser ignorerar den och några kan bete sig annorlunda. Appen skickar inget extra.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mörkt läge för {site}",
   "favorites.darkOn": "Alltid på",
