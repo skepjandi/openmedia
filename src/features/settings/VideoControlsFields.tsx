@@ -109,6 +109,15 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
       />
       {follows(["autoAdvance"], "settings.videoAutoAdvance", "px-4 pb-3")}
     </div>,
+    <div key="boost">
+      <Switch
+        label={t("settings.videoBoost")}
+        description={t("settings.videoBoostNote")}
+        checked={value.boost}
+        onChange={(on) => change({ boost: on })}
+      />
+      {follows(["boost"], "settings.videoBoost", "px-4 pb-3")}
+    </div>,
   ];
 
   if (!desktop) return <Group>{[...panelRows, ...playbackRows]}</Group>;

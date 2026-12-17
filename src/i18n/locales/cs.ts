@@ -580,6 +580,8 @@ export const cs: Messages = {
     "Další video začne s rychlostí a hlasitostí, které jste naposledy zvolili.",
   "settings.videoLoopOff": "Nezačínat videa znovu dokola",
   "settings.videoLoopOffNote": "Po skončení video zůstane na posledním snímku a nezačne znovu.",
+  "settings.videoBoost": "Zesílit zvuk nad 100 %",
+  "settings.videoBoostNote": "Zvýší zvuk až na 300 % přes limiter. Může být hlasité, začněte tedy nízko. Ne každý web nebo prohlížeč to umožňuje.",
   "settings.videoAutoAdvance": "Přejít dál po skončení videa",
   "settings.videoAutoAdvanceNote": "Samo přejde na další video. Tím se také vypne opakování.",
   "settings.dyslexia": "Dyslexie",

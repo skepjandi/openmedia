@@ -592,6 +592,9 @@ export const fr: Messages = {
   "settings.videoLoopOff": "Empêcher la lecture en boucle",
   "settings.videoLoopOffNote":
     "À la fin, la vidéo reste sur sa dernière image au lieu de recommencer.",
+  "settings.videoBoost": "Amplifier le son au-delà de 100 %",
+  "settings.videoBoostNote":
+    "Monte le son jusqu’à 300 % via un limiteur. Le son peut être fort, commencez donc bas. Tous les sites ou navigateurs ne le permettent pas.",
   "settings.videoAutoAdvance": "Passer à la suite à la fin d’une vidéo",
   "settings.videoAutoAdvanceNote":
     "Défile tout seul jusqu’à la vidéo suivante. Cela arrête aussi la boucle.",

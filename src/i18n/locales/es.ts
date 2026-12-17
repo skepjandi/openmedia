@@ -587,6 +587,9 @@ export const es: Messages = {
   "settings.videoLoopOff": "Evitar que los vídeos se repitan",
   "settings.videoLoopOffNote":
     "Al terminar, el vídeo se queda en su último fotograma en vez de empezar de nuevo.",
+  "settings.videoBoost": "Subir el sonido por encima del 100 %",
+  "settings.videoBoostNote":
+    "Sube el sonido hasta el 300 % a través de un limitador. Puede sonar muy fuerte, así que empieza bajo. No todas las webs ni navegadores lo permiten.",
   "settings.videoAutoAdvance": "Pasar al siguiente al terminar un vídeo",
   "settings.videoAutoAdvanceNote":
     "Se desplaza solo al siguiente vídeo. Esto también detiene la repetición.",

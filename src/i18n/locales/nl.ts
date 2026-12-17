@@ -584,6 +584,9 @@ export const nl: Messages = {
   "settings.videoLoopOff": "Video’s niet laten herhalen",
   "settings.videoLoopOffNote":
     "Een video blijft aan het einde op het laatste beeld staan in plaats van opnieuw te beginnen.",
+  "settings.videoBoost": "Geluid boven 100% versterken",
+  "settings.videoBoostNote":
+    "Verhoogt het geluid tot 300% via een limiter. Het kan hard worden, dus begin laag. Niet elke site of browser staat dit toe.",
   "settings.videoAutoAdvance": "Doorgaan als een video eindigt",
   "settings.videoAutoAdvanceNote":
     "Scrolt vanzelf naar de volgende video. Dit stopt ook het herhalen.",

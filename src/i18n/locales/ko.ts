@@ -573,6 +573,8 @@ export const ko: Messages = {
   "settings.videoRememberNote": "다음 동영상은 마지막으로 고른 속도와 음량으로 시작합니다.",
   "settings.videoLoopOff": "동영상 반복 재생 중지",
   "settings.videoLoopOffNote": "동영상이 끝나면 다시 시작하지 않고 마지막 장면에서 멈춥니다.",
+  "settings.videoBoost": "100% 이상으로 소리 키우기",
+  "settings.videoBoostNote": "리미터를 거쳐 소리를 300%까지 키웁니다. 매우 클 수 있으니 낮게 시작하세요. 모든 사이트나 브라우저에서 되는 것은 아닙니다.",
   "settings.videoAutoAdvance": "동영상이 끝나면 넘어가기",
   "settings.videoAutoAdvanceNote": "다음 동영상으로 자동 스크롤합니다. 반복 재생도 함께 멈춥니다.",
   "settings.dyslexia": "난독증",

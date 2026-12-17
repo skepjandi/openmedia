@@ -601,6 +601,8 @@ export const en = {
   "settings.videoLoopOff": "Stop videos from looping",
   "settings.videoLoopOffNote":
     "A video stays on its last frame when it ends instead of starting again.",
+  "settings.videoBoost": "Boost sound above 100%",
+  "settings.videoBoostNote": "Raises the sound up to 300%, through a limiter. It can be loud, so start low. Not every site or browser allows it.",
   "settings.videoAutoAdvance": "Move on when a video ends",
   "settings.videoAutoAdvanceNote": "Scrolls to the next video by itself. This also stops looping.",
   "settings.dyslexia": "Dyslexia",

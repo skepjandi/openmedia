@@ -588,6 +588,9 @@ export const it: Messages = {
   "settings.videoLoopOff": "Evita la riproduzione in loop",
   "settings.videoLoopOffNote":
     "Alla fine il video resta sull’ultimo fotogramma invece di ripartire.",
+  "settings.videoBoost": "Potenzia l’audio oltre il 100%",
+  "settings.videoBoostNote":
+    "Alza l’audio fino al 300% tramite un limitatore. Può essere molto forte, quindi inizia dal basso. Non tutti i siti o browser lo consentono.",
   "settings.videoAutoAdvance": "Passa oltre alla fine di un video",
   "settings.videoAutoAdvanceNote":
     "Scorre da solo al video successivo. Questo interrompe anche il loop.",

@@ -563,6 +563,8 @@ export const ar: Messages = {
   "settings.videoRememberNote": "يبدأ الفيديو التالي بآخر سرعة ومستوى صوت اخترتهما.",
   "settings.videoLoopOff": "إيقاف تكرار الفيديوهات",
   "settings.videoLoopOffNote": "يتوقف الفيديو عند آخر إطار عند انتهائه بدلًا من البدء من جديد.",
+  "settings.videoBoost": "تعزيز الصوت فوق 100%",
+  "settings.videoBoostNote": "يرفع الصوت حتى 300% عبر محدد للذروة. قد يكون عاليًا، لذا ابدأ بمستوى منخفض. ليست كل المواقع أو المتصفحات تسمح بذلك.",
   "settings.videoAutoAdvance": "الانتقال عند انتهاء الفيديو",
   "settings.videoAutoAdvanceNote": "ينتقل تلقائيًا إلى الفيديو التالي. وهذا يوقف التكرار أيضًا.",
   "settings.dyslexia": "عُسر القراءة",

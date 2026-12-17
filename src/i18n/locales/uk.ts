@@ -584,6 +584,8 @@ export const uk: Messages = {
   "settings.videoLoopOff": "Не повторювати відео",
   "settings.videoLoopOffNote":
     "Наприкінці відео залишається на останньому кадрі й не починається знову.",
+  "settings.videoBoost": "Підсилення звуку понад 100%",
+  "settings.videoBoostNote": "Підвищує гучність до 300% через обмежувач. Звук може бути дуже гучним, тож почніть з низького рівня. Не всі сайти та браузери це підтримують.",
   "settings.videoAutoAdvance": "Переходити далі після відео",
   "settings.videoAutoAdvanceNote": "Саме прокручує до наступного відео. Повтор теж вимикається.",
   "settings.dyslexia": "Дислексія",
