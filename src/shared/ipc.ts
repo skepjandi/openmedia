@@ -210,6 +210,8 @@ export interface Favorite {
   landing?: string;
   /** The folder it is filed in; favorites that share a name share a folder. Loose when absent. */
   folder?: string;
+  /** Whether the page waits for the owner's check before it shows; see `favoriteLock`. */
+  lock?: boolean;
 }
 
 /** A page saved to remember: free, and opened exactly where it was saved. Never on the fan's dial. */
@@ -235,6 +237,8 @@ export interface FavoriteInput {
   landing?: string | null;
   /** A folder name; left out, blank or null, the favorite is loose. */
   folder?: string | null;
+  /** Left out or false, the favorite opens with no check; true asks the owner before it shows. */
+  lock?: boolean;
 }
 
 /** How a split divides its room: `row` puts the halves side by side, `column` stacks them. */
@@ -1155,7 +1159,8 @@ export const library = {
     startupRequest = null;
     return request;
   },
-  setFavorites: (favorites: FavoriteInput[]) => invoke<Favorite[]>("set_favorites", { favorites }),
+  setFavorites: (favorites: FavoriteInput[], reason = "") =>
+    invoke<Favorite[] | null>("set_favorites", { favorites, reason }),
   setFolders: (folders: Folder[]) => invoke<Folder[]>("set_folders", { folders }),
   /** Adds a recipe's site to the favorites, or removes the site's favorites. */
   setSiteFavorite: (recipeId: string, favorite: boolean) =>
@@ -1396,6 +1401,16 @@ export const ai = {
   setActive: (id: string | null) => command("ai_set_active", { id }),
   /** Asks the provider for its models; proves the key works. */
   test: (id: string) => invoke<string[]>("ai_test", { id }),
+};
+
+/** The owner check behind locked favorites; see favorite_lock_commands.rs. */
+export const favoriteLock = {
+  /** Whether the page must stay covered until the owner check passes. */
+  status: (session: string) => invoke<boolean>("favorite_lock_status", { session }),
+  unlock: (session: string, reason: string) =>
+    invoke<boolean>("favorite_lock_unlock", { session, reason }),
+  leave: () => command("favorite_lock_leave"),
+  resume: () => command("favorite_lock_resume"),
 };
 
 export const siteView = {

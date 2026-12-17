@@ -57,7 +57,7 @@ export function quickFavoriteOf(
 
 /**
  * The unread count to badge on each quick-access favorite, in menu order. The page on screen is
- * never badged: the user is already looking at it.
+ * never badged: the user is already looking at it, and a locked favorite never is.
  */
 export function unreadByFavorite(
   sessions: Session[],
@@ -67,7 +67,7 @@ export function unreadByFavorite(
 ): number[] {
   return quickAccess(favorites).map((favorite) => {
     const session = sessionForFavorite(sessions, favorite.url, sites);
-    return session && session.id !== activeId ? unreadCount(session.title) : 0;
+    return session && session.id !== activeId && !favorite.lock ? unreadCount(session.title) : 0;
   });
 }
 

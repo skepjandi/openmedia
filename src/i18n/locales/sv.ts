@@ -375,6 +375,13 @@ export const sv: Messages = {
   "usage.adjust": "Justera gräns",
   "usage.seeUsage": "Visa användning",
   "usage.browseOther": "Bläddra bland andra delar",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} idag · pausas om {left}",
   "usage.pausedNotice":
     "{name} är pausad efter {value} idag. Den öppnas igen vid midnatt, om {left}. Andra webbplatser är fortfarande tillgängliga.",

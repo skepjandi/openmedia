@@ -127,11 +127,22 @@ pub async fn get_state(
 }
 
 #[tauri::command]
-pub fn set_favorites(
+pub async fn set_favorites(
+    app: AppHandle,
     library: State<'_, Library>,
     favorites: Vec<FavoriteInput>,
-) -> Result<Vec<Favorite>> {
-    library.set_favorites(favorites)
+    reason: String,
+) -> Result<Option<Vec<Favorite>>> {
+    if !library.dropped_locks(&favorites)?.is_empty()
+        && !app
+            .siteview()
+            .authenticate(tauri_plugin_siteview::AuthenticateRequest { reason })?
+    {
+        return Ok(None);
+    }
+    let saved = library.set_favorites(favorites)?;
+    crate::favorite_lock_commands::release_unlocked(&app)?;
+    Ok(Some(saved))
 }
 
 /// Replaces the folders, with their icons. Favorites keep naming the folder they are in.
@@ -618,8 +629,9 @@ pub(crate) async fn open_session(
             allowed: grant.allowed,
         })
         .collect();
+    crate::favorite_lock_commands::register_session(app, &session, &site)?;
     app.siteview().open(OpenRequest {
-        session,
+        session: session.clone(),
         profile: library.profile_id()?.to_string(),
         url,
         rect,
@@ -637,6 +649,7 @@ pub(crate) async fn open_session(
         page_zoom,
         ask_before_http: library.ask_before_http()?,
     })?;
+    crate::favorite_lock_commands::apply(app, &session)?;
     let blocking_failure = (!blocking_failures.is_empty()).then(|| blocking_failures.join("; "));
     Ok(blocking_failure)
 }

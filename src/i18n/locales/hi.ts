@@ -351,6 +351,13 @@ export const hi: Messages = {
   "usage.adjust": "सीमा बदलें",
   "usage.seeUsage": "उपयोग देखें",
   "usage.browseOther": "अन्य हिस्से देखें",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "आज {value} · {left} में रुकेगी",
   "usage.pausedNotice":
     "{name} आज {value} के बाद रोक दी गई है। यह आधी रात को, {left} में फिर खुलेगी। अन्य साइटें उपलब्ध हैं।",

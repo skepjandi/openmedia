@@ -375,6 +375,13 @@ export const pl: Messages = {
   "usage.adjust": "Dostosuj limit",
   "usage.seeUsage": "Zobacz użycie",
   "usage.browseOther": "Przeglądaj inne części",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} dzisiaj · wstrzymanie za {left}",
   "usage.pausedNotice":
     "Witryna {name} jest wstrzymana po {value} dzisiaj. Otworzy się ponownie o północy, za {left}. Inne witryny są nadal dostępne.",

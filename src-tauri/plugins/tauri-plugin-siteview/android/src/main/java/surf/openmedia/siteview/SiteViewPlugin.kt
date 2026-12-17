@@ -3067,7 +3067,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         private const val NOTIFICATION_CHANNEL = "openmedia-siteview"
         private const val NOTIFICATION_SESSION = "openmedia.session"
         private const val POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
-        private const val SHIELD_MESSAGE = "This site is closed for today. It opens again tomorrow."
+        private const val SHIELD_MESSAGE = "This page is hidden."
         private const val OUTDATED_WEBVIEW =
             "This device's System WebView is too old. Update Android System WebView to open sites."
         private const val MAX_REMEMBERED_BLOCKED = 32

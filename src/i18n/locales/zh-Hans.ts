@@ -357,6 +357,13 @@ export const zhHans: Messages = {
   "usage.adjust": "调整限制",
   "usage.seeUsage": "查看使用情况",
   "usage.browseOther": "浏览其他部分",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "今天 {value} · {left}后暂停",
   "usage.pausedNotice":
     "{name} 在今天使用 {value} 后已暂停，将在午夜（{left}后）重新开放。其他网站仍可使用。",

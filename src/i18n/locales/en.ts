@@ -397,6 +397,13 @@ export const en = {
   "usage.adjust": "Adjust limit",
   "usage.seeUsage": "See usage",
   "usage.browseOther": "Browse other parts",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} today · pauses in {left}",
   "usage.pausedNotice":
     "{name} is paused after {value} today. It opens again at midnight, in {left}. Other sites are still available.",

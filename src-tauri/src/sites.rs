@@ -202,11 +202,14 @@ pub fn with_site_favorite(
         .any(|existing| is_favorite_of(recipes, recipe_id, existing));
     let mut inputs: Vec<FavoriteInput> = favorites
         .iter()
-        .filter(|existing| favorite || !is_favorite_of(recipes, recipe_id, existing))
+        .filter(|existing| {
+            favorite || existing.lock || !is_favorite_of(recipes, recipe_id, existing)
+        })
         .map(|existing| FavoriteInput {
             name: existing.name.clone(),
             url: existing.url.clone(),
             notify: existing.notify,
+            lock: existing.lock,
             landing: existing.landing.clone(),
             folder: existing.folder.clone(),
         })
@@ -216,6 +219,7 @@ pub fn with_site_favorite(
             name: recipe.name.clone(),
             url: recipe.homepage().ok_or(Error::UnknownSite)?.to_owned(),
             notify: true,
+            lock: false,
             landing: None,
             folder: None,
         });
@@ -433,6 +437,7 @@ mod tests {
             url: url.to_owned(),
             icon: None,
             notify: true,
+            lock: false,
             landing: None,
             folder: None,
         }

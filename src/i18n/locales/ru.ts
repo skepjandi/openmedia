@@ -375,6 +375,13 @@ export const ru: Messages = {
   "usage.adjust": "Изменить лимит",
   "usage.seeUsage": "Показать использование",
   "usage.browseOther": "Открыть другие разделы",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "Сегодня {value} · пауза через {left}",
   "usage.pausedNotice":
     "Сайт {name} приостановлен после {value} сегодня. Он снова откроется в полночь, через {left}. Остальные сайты по-прежнему доступны.",

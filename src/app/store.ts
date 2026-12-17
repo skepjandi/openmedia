@@ -1511,7 +1511,12 @@ export const useApp = create<AppStore>((set, get) => {
 
     saveFavorites: async (favorites) => {
       try {
-        adoptFavorites(await library.setFavorites(favorites));
+        const saved = await library.setFavorites(
+          favorites,
+          createTranslator(selectLocale(get()))("favoriteLock.reason"),
+        );
+        if (!saved) return false;
+        adoptFavorites(saved);
         return true;
       } catch (error) {
         set({ error: appError(error) });
@@ -1521,7 +1526,14 @@ export const useApp = create<AppStore>((set, get) => {
 
     saveFolders: async (folders, favorites) => {
       try {
-        if (favorites) adoptFavorites(await library.setFavorites(favorites));
+        if (favorites) {
+          const saved = await library.setFavorites(
+            favorites,
+            createTranslator(selectLocale(get()))("favoriteLock.reason"),
+          );
+          if (!saved) return false;
+          adoptFavorites(saved);
+        }
         const saved = await library.setFolders(folders);
         set((current) => ({
           state: current.state && { ...current.state, folders: saved },

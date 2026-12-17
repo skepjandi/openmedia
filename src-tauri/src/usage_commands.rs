@@ -9,13 +9,12 @@
 //! relax a limit, a schedule, a pause screen or a protected recipe option goes through the lock,
 //! so a modified shell gets the same refusal.
 
-use tauri::{AppHandle, State};
-use tauri_plugin_siteview::{
-    AuthenticateRequest, SetBlockedRequest, SiteviewExt, validate::parse_session_id,
-};
+use tauri::{AppHandle, Manager, State};
+use tauri_plugin_siteview::{AuthenticateRequest, SiteviewExt, validate::parse_session_id};
 
 use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
+use crate::favorite_lock::FavoriteLocks;
 use crate::library::{Library, Mode};
 use crate::recipes::Recipes;
 use crate::schedule::Schedule;
@@ -80,8 +79,9 @@ pub async fn set_usage_blocked(
         entitlement.require_pro()?;
     }
     parse_session_id(&session)?;
-    app.siteview()
-        .set_blocked(SetBlockedRequest { session, blocked })?;
+    app.state::<FavoriteLocks>()
+        .set_usage_closed(&session, blocked);
+    crate::favorite_lock_commands::apply(&app, &session)?;
     Ok(())
 }
 

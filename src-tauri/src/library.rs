@@ -256,6 +256,9 @@ pub struct Favorite {
     /// keeps it loose, which is also what a file saved before folders existed means.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub folder: Option<String>,
+    /// Whether opening this favorite's site asks the device owner first. See `favorite_lock`.
+    #[serde(default)]
+    pub lock: bool,
 }
 
 /// The longest icon name a folder or profile may carry.
@@ -354,6 +357,10 @@ pub struct FavoriteInput {
     /// A folder name; blank means none. At most `MAX_FAVORITE_NAME_CHARS` characters.
     #[serde(default)]
     pub folder: Option<String>,
+    /// Whether opening the site asks the device owner first; a lock is only ever lifted with
+    /// the owner's check, see `set_favorites`.
+    #[serde(default)]
+    pub lock: bool,
 }
 
 /// Everything the shell needs at startup.
@@ -1205,6 +1212,23 @@ impl Library {
         data.favorites = favorites;
         self.save(&data)?;
         Ok(with_icons(&data, &data.favorites))
+    }
+
+    /// The sites a locked favorite covers; every page on them waits for the owner.
+    pub fn locked_sites(&self) -> Result<Vec<String>> {
+        let data = self.lock()?;
+        Ok(data
+            .favorites
+            .iter()
+            .filter(|favorite| favorite.lock)
+            .filter_map(|favorite| crate::favorite_lock::favorite_site(&favorite.url))
+            .collect())
+    }
+
+    /// The sites whose lock saving `inputs` over the current favorites would drop.
+    pub fn dropped_locks(&self, inputs: &[FavoriteInput]) -> Result<Vec<String>> {
+        let data = self.lock()?;
+        Ok(crate::favorite_lock::dropped_locks(&data.favorites, inputs))
     }
 
     /// The folders of the normal set or, for incognito, of the private one.
@@ -2733,6 +2757,7 @@ fn parse(bytes: &[u8]) -> Result<Parsed> {
                     name: YOUTUBE_FAVORITE.0.to_owned(),
                     url: YOUTUBE_FAVORITE.1.to_owned(),
                     notify: true,
+                    lock: false,
                     landing: None,
                     folder: None,
                 })?);
@@ -3070,6 +3095,7 @@ fn default_favorites() -> Vec<Favorite> {
             url: (*url).to_owned(),
             icon: None,
             notify: true,
+            lock: false,
             landing: None,
             folder: None,
         })
@@ -3206,6 +3232,7 @@ fn favorite_from_input(input: FavoriteInput) -> Result<Favorite> {
         notify: input.notify,
         landing,
         folder,
+        lock: input.lock,
     })
 }
 
@@ -3473,6 +3500,7 @@ mod tests {
             name: name.into(),
             url: url.into(),
             notify: true,
+            lock: false,
             landing: None,
             folder: None,
         }
@@ -3497,6 +3525,7 @@ mod tests {
                 url: (*url).to_owned(),
                 icon: None,
                 notify: true,
+                lock: false,
                 landing: None,
                 folder: None,
             })

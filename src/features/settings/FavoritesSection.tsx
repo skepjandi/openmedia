@@ -14,7 +14,7 @@ import type { Favorite, FavoriteInput, Folder, SiteSettings } from "../../shared
 import { overrideCount } from "../../shared/overrides";
 import { SiteTile } from "../../shared/SiteTile";
 import { siteOf } from "../../shared/site";
-import { isIos, isMac } from "../../shared/platform";
+import { isIos, isLinux, isMac } from "../../shared/platform";
 import { normalizeWebUrl } from "../../shared/url";
 import { describeAddress } from "../history/address";
 import { MarginSlider } from "./MarginSlider";
@@ -329,6 +329,7 @@ function FavoriteRow({
             notify: favorite.notify,
             landing: favorite.landing,
             folder: favorite.folder,
+            lock: favorite.lock,
           }}
           folders={folders}
           showNotify={showNotify}
@@ -378,6 +379,7 @@ function FavoriteEditor({
   const [landing, setLanding] = useState(initial.landing ?? "");
   const [notify, setNotify] = useState(initial.notify ?? true);
   const [folder, setFolder] = useState(initial.folder ?? "");
+  const [lock, setLock] = useState(initial.lock ?? false);
   const [problem, setProblem] = useState<string | null>(null);
   const t = useT();
 
@@ -398,6 +400,7 @@ function FavoriteEditor({
       notify,
       landing: resolved,
       folder: folder.trim() || null,
+      lock,
     });
   };
 
@@ -474,6 +477,11 @@ function FavoriteEditor({
       {showNotify && (
         <div className="-mx-4">
           <Switch label={t("favorites.notify")} checked={notify} onChange={setNotify} />
+        </div>
+      )}
+      {!isLinux() && (
+        <div className="-mx-4">
+          <Switch label={t("favorites.lock")} checked={lock} onChange={setLock} />
         </div>
       )}
       {playsInBackground && !isIos() && <BackgroundMedia url={url} />}

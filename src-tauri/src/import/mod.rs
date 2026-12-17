@@ -366,6 +366,7 @@ fn favorite(name: &str, url: &str) -> FavoriteInput {
         name: name.chars().take(MAX_FAVORITE_NAME_CHARS).collect(),
         url: url.to_owned(),
         notify: true,
+        lock: false,
         landing: None,
         folder: None,
     }
@@ -389,6 +390,7 @@ fn add_favorites(targets: &Targets<'_>, additions: Vec<FavoriteInput>) -> Result
             name: existing.name,
             url: existing.url,
             notify: existing.notify,
+            lock: existing.lock,
             landing: existing.landing,
             folder: existing.folder,
         })

@@ -371,6 +371,13 @@ export const ro: Messages = {
   "usage.adjust": "Ajustează limita",
   "usage.seeUsage": "Vezi utilizarea",
   "usage.browseOther": "Răsfoiește alte secțiuni",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "{value} azi · pauză în {left}",
   "usage.pausedNotice":
     "{name} este în pauză după {value} azi. Se deschide din nou la miezul nopții, peste {left}. Celelalte site-uri sunt în continuare disponibile.",

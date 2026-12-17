@@ -355,6 +355,13 @@ export const bn: Messages = {
   "usage.adjust": "সীমা সমন্বয় করুন",
   "usage.seeUsage": "ব্যবহার দেখুন",
   "usage.browseOther": "অন্য অংশ ব্রাউজ করুন",
+  "favorites.lock": "Require unlock",
+  "favoriteLock.label": "Locked favorite",
+  "favoriteLock.title": "This favorite is locked",
+  "favoriteLock.body": "Unlock it with your device owner check to open it.",
+  "favoriteLock.unlock": "Unlock",
+  "favoriteLock.unlockReason": "Unlock this locked favorite",
+  "favoriteLock.reason": "Confirm to change a locked favorite",
   "usage.pausesIn": "আজ {value} · {left} পরে বিরতি",
   "usage.pausedNotice":
     "আজ {value} পর {name} বিরতিতে আছে। {left} পরে মধ্যরাতে এটি আবার খুলবে। অন্য সাইটগুলো এখনও পাওয়া যাবে।",
