@@ -289,12 +289,17 @@ Imported or typed-in logins are sealed with AES-256-GCM in `passwords.vault`; th
 
 If `passwords.vault` survives without its key (for example after a device restore that carried the file but not the key), Rust sets the file aside as `passwords.vault.corrupt-<millis>` before it creates a new key and an empty vault, so an import is not blocked. The old file is kept on disk, never deleted.
 
+## Selection rewrite
+
+The four `rewrite_*` commands (`rewrite_prepare`, `rewrite_send`, `rewrite_apply`, `rewrite_cancel`) are shell-only app commands; no site view can reach them. `rewrite_prepare` reads the selection or focused field through `LivePage::evaluate` with a fixed read-only script, and Rust bounds and redacts the text reversibly (`⟦n⟧` placeholders; refused when the text already contains `⟦` or `⟧`). The reply must be a non-empty JSON result within the length limit, and every placeholder must come back, with no invented ones. `rewrite_apply` writes back only the target Rust prepared as editable, through a second fixed script. Only `rewrite_prepare` calls `require_pro()`; `send` and `apply` act only on jobs that prepare created.
+
 ## Privacy
 
 - The page snapshot sent to the configured AI provider and the bounded Reader text sent through
   `reader_translate_send` are page-derived data that leave the device only on explicit user action
   and only for the configured BYOK endpoint. Reader translation re-extracts and redacts visible
   text in Rust; its preview and send commands are shell-only, never callable by a site webview.
+- The selection rewrite sends the redacted selection or field text to the configured provider only after the user reviews the preview and consents; see [Selection rewrite](./ai-assistant.md#selection-rewrite).
 - Snapshots are read-only and redacted independently for the current tab and each tab the user explicitly attaches. The per-chat grant is held only in Rust memory; it is removed on tab close or chat end and is never persisted. The Tauri list/attach/end commands are shell commands, not site-view capabilities. Snapshot text is untrusted and cannot change attachment grants.
 - The app reads no site credentials from the pages. Logins reach it only from a passwords file the user chooses to import or from a browser profile the user taps in the import list (read in Rust with that browser's own OS key, never shown to the shell); they are kept encrypted in the vault and sent to a page only on the person's tap ([Import and the password vault](./import-and-passwords.md)).
 - App logs are local, scrubbed, and never include page content, URLs with query strings, or keys.

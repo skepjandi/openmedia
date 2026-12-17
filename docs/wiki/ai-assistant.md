@@ -22,6 +22,7 @@ All in `src-tauri/src/ai/`; the orchestration that strings them together (prepar
 |--------|-----------|
 | `snapshot.rs` | `SNAPSHOT_SCRIPT` (JS expression, `snapshot.js`), `parse_snapshot(&str) -> Result<Snapshot>`, `Snapshot::to_text()`, `count_script(&[String])`, `preview_script(css)`, `clear_preview_script()` |
 | `redact.rs` | `redact(&mut Snapshot)`, `scrub_text`, `scrub_path`, `MAX_SNAPSHOT_BYTES` (40 KB) |
+| `rewrite.rs` | `Rewrites::{prepare, pending, complete, write_plan, finish, discard}`, `read_script`, `write_script`, `parse_target`, `parse_write`, `send`, `schema`, `WriteOutcome` (`Written`, `Moved`, `Changed`, `Unsupported`) |
 | `prompt.rs` | `build(&PromptInput) -> Prompt { system, user, version }`, `estimate_tokens`, `payload_preview`, `selector_rules()`, `site_section(host)`, `RepairNote`, `RuleFailure` |
 | `patch.rs` | `Patch`, `patch_schema()`, `parse_patch(json, recipe)`, `apply_patch(base, domain, patch)`, `preview_css(patch)`, `option_css(recipe, option_id)`, `option_id_for` (the registrable domain comes from `tauri-plugin-siteview/src/site.rs`, the Public Suffix List matcher) |
 | `provider.rs`, `anthropic.rs`, `openai.rs` | `provider::complete(...)` for recipe patches and `provider::complete_with_tools(...)` for bounded tool turns |
@@ -166,6 +167,8 @@ Settings exposes:
 - A persistent notice that the snapshot goes to the user's chosen provider, with link to that provider's data policy.
 
 Users who care most should be steered to a local OpenAI-compatible endpoint.
+
+The selection rewrite sends the selected text or focused field, redacted the same way, only after the user has reviewed the preview and ticked consent (see [Selection rewrite](#selection-rewrite)).
 
 ## Prompt contract
 
@@ -431,6 +434,12 @@ Prepared requests live only in Rust memory (at most eight); provider configurati
 before sending. API keys never enter the shell or a webview. The translated result is rendered as
 escaped text in Reader and can be toggled off to restore the original article. Translation is
 Pro-gated in Rust; Windows and Linux remain unlocked by their build entitlement.
+
+## Selection rewrite
+
+> Status: Implemented. Code: `src-tauri/src/ai/rewrite.rs`, the page script `src-tauri/src/rewrite.js`, reversible redaction `redact::scrub_reversible` in `src-tauri/src/ai/redact.rs`, the shell-only `rewrite_*` commands in `commands.rs`, and the panel in `features/rewrite/RewritePanel.tsx`, opened from Page Tools.
+
+The user selects text, or focuses an editable field, and picks rewrite, shorten, fix grammar or translate (with a target language). The panel shows the exact payload, provider, model and a token estimate; nothing is sent until the user consents. The reply appears as a preview with Accept, offered only for an editable target and written back to the page, and Copy. Limits: 8,000 characters per request, at most 8 prepared jobs, and a language name of at most 60 characters. Sensitive fields are refused in the page script and again in Rust. A non-editable selection can be previewed and copied but is never written back. Prepare is Pro-gated on iOS, Android and macOS; Windows and Linux are unlocked by their build entitlement. Not built yet: a per-site off switch and a custom instruction.
 
 ## Attached tabs
 
