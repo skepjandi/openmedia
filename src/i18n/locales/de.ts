@@ -505,6 +505,13 @@ export const de: Messages = {
     "Öffnet die am häufigsten genutzten Favoriten still, sobald die geöffnete Seite geladen ist, damit der Wechsel sofort geht. Verbraucht etwas Daten und Akku.",
   "httpConsent.warning": "{host} verwendet eine unverschlüsselte HTTP-Verbindung. Fortfahren?",
   "httpConsent.remember": "HTTP für {host} zwei Wochen lang zulassen und merken?",
+  "settings.systemLinks": "E-Mail-, Telefon- und SMS-Links in anderen Apps öffnen",
+  "settings.systemLinksNote":
+    "Bietet eine Seite einen E-Mail-, Anruf- oder SMS-Link an, fragen wir, bevor er an Ihre Mail-, Telefon- oder Nachrichten-App übergeben wird. Aus: Solche Links tun nichts, wie bisher.",
+  "systemLink.confirm": "{site} möchte {kind} in einer anderen App öffnen:\n\n{details}\n\nÖffnen?",
+  "systemLink.kindMail": "eine E-Mail",
+  "systemLink.kindPhone": "einen Anruf",
+  "systemLink.kindSms": "eine Textnachricht",
   "web.popupBlocked":
     "Ein Pop-up oder eine Weiterleitung zu {host} wurde blockiert. Falls eine Anmeldung oder Zahlung fehlschlug, schalte „Pop-ups und Weiterleitungen blockieren“ in den Einstellungen aus.",
   "settings.backButton": "Schwebende Zurück-Taste",

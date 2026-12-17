@@ -481,6 +481,13 @@ export const zhHant: Messages = {
     "在你開啟的頁面載入完成後，靜靜地開啟最常用的我的最愛，切換過去即刻完成。會耗用少量流量與電量。",
   "httpConsent.warning": "{host} 使用未加密的 HTTP 連線。要繼續嗎？",
   "httpConsent.remember": "記住對 {host} 允許 HTTP 兩週？",
+  "settings.systemLinks": "在其他 App 中開啟郵件、電話和簡訊連結",
+  "settings.systemLinksNote":
+    "當網頁提供郵件、電話或簡訊連結時，我們會先詢問，再交給您的郵件、電話或訊息 App。關閉時，這些連結和以前一樣不會有任何動作。",
+  "systemLink.confirm": "{site} 想在其他 App 中開啟{kind}：\n\n{details}\n\n要開啟嗎？",
+  "systemLink.kindMail": "一封郵件",
+  "systemLink.kindPhone": "一通電話",
+  "systemLink.kindSms": "一則簡訊",
   "web.popupBlocked":
     "已封鎖前往 {host} 的彈出視窗或重新導向。若登入或付款失敗，請在設定中關閉「封鎖彈出視窗與重新導向」。",
   "settings.backButton": "浮動返回按鈕",

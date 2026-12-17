@@ -518,6 +518,13 @@ export const it: Messages = {
     "Apre in silenzio i preferiti che usi di più quando la pagina aperta è caricata, così passare a loro è istantaneo. Usa un po' di dati e batteria.",
   "httpConsent.warning": "{host} usa una connessione HTTP non cifrata. Continuare?",
   "httpConsent.remember": "Ricordare il consenso HTTP per {host} per due settimane?",
+  "settings.systemLinks": "Apri link email, telefono e SMS in altre app",
+  "settings.systemLinksNote":
+    "Quando una pagina offre un link per email, chiamata o SMS, chiediamo prima di passarlo all'app di posta, telefono o messaggi. Disattivato: questi link non fanno nulla, come prima.",
+  "systemLink.confirm": "{site} vuole aprire {kind} in un'altra app:\n\n{details}\n\nAprire?",
+  "systemLink.kindMail": "un'email",
+  "systemLink.kindPhone": "una chiamata",
+  "systemLink.kindSms": "un SMS",
   "web.popupBlocked":
     "Bloccato un pop-up o un reindirizzamento verso {host}. Se un accesso o un pagamento non è riuscito, disattiva Blocca pop-up e reindirizzamenti in Impostazioni.",
   "settings.backButton": "Pulsante Indietro fluttuante",

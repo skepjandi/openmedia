@@ -516,6 +516,13 @@ export const pl: Messages = {
     "Po załadowaniu otwartej strony po cichu otwiera najczęściej używane ulubione, aby przełączenie na nie było natychmiastowe. Zużywa trochę danych i baterii.",
   "httpConsent.warning": "{host} używa nieszyfrowanego połączenia HTTP. Kontynuować?",
   "httpConsent.remember": "Zapamiętać zgodę na HTTP dla {host} na dwa tygodnie?",
+  "settings.systemLinks": "Otwieraj linki e-mail, telefon i SMS w innych aplikacjach",
+  "settings.systemLinksNote":
+    "Gdy strona zaproponuje link do e-maila, połączenia lub SMS-a, zapytamy przed przekazaniem go do aplikacji poczty, telefonu lub wiadomości. Wyłączone: takie linki nic nie robią, jak dotychczas.",
+  "systemLink.confirm": "{site} chce otworzyć {kind} w innej aplikacji:\n\n{details}\n\nOtworzyć?",
+  "systemLink.kindMail": "e-mail",
+  "systemLink.kindPhone": "połączenie telefoniczne",
+  "systemLink.kindSms": "wiadomość SMS",
   "web.popupBlocked":
     "Zablokowano wyskakujące okno lub przekierowanie do {host}. Jeśli logowanie lub płatność się nie powiodły, wyłącz w Ustawieniach blokowanie wyskakujących okien i przekierowań.",
   "settings.backButton": "Pływający przycisk wstecz",

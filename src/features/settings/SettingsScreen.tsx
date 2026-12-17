@@ -478,6 +478,8 @@ function BrowsingSection() {
   const setAskBeforeHttp = useApp((s) => s.setAskBeforeHttp);
   const preloadFavorites = useApp((s) => s.state?.preloadFavorites ?? true);
   const setPreloadFavorites = useApp((s) => s.setPreloadFavorites);
+  const systemLinks = useApp((s) => s.state?.systemLinks ?? true);
+  const setSystemLinks = useApp((s) => s.setSystemLinks);
   const setSearchEngine = useApp((s) => s.setSearchEngine);
   const setStartPage = useApp((s) => s.setStartPage);
   const commandBarMode = useApp((s) => s.state?.commandBarMode ?? "auto");
@@ -547,6 +549,12 @@ function BrowsingSection() {
           description={t("settings.preloadFavoritesNote")}
           checked={preloadFavorites}
           onChange={(on) => void setPreloadFavorites(on)}
+        />
+        <Switch
+          label={t("settings.systemLinks")}
+          description={t("settings.systemLinksNote")}
+          checked={systemLinks}
+          onChange={(on) => void setSystemLinks(on)}
         />
         <div className="flex flex-col gap-2 px-4 py-3.5">
           <div className="text-xs text-paper/60">{t("settings.searchEngine")}</div>

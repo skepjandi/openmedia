@@ -34,6 +34,8 @@ const startup = {
   pictureInPictureSites: [],
   desktopSites: [],
   adBlockDisabledSites: [],
+  systemLinks: true,
+  systemLinkDisabledSites: [],
   backButton: true,
   colorPicker: true,
   techDetector: true,
@@ -131,6 +133,33 @@ describe("app startup", () => {
     invoke.mockRejectedValueOnce({ kind: "unknownSite" });
     await useApp.getState().setSiteAdBlockDisabled("example.com", false);
     expect(useApp.getState().state?.adBlockDisabledSites).toEqual(["example.com"]);
+    expect(useApp.getState().error).not.toBeNull();
+  });
+  it("turns system link handoff off for one site and puts the choice back when saving fails", async () => {
+    await useApp.getState().load();
+    await useApp.getState().setSiteSystemLinkDisabled("example.com", true);
+
+    expect(useApp.getState().state?.systemLinkDisabledSites).toEqual(["example.com"]);
+    expect(invoke).toHaveBeenCalledWith("set_system_link_disabled_site", {
+      site: "example.com",
+      disabled: true,
+    });
+
+    invoke.mockRejectedValueOnce({ kind: "unknownSite" });
+    await useApp.getState().setSiteSystemLinkDisabled("example.com", false);
+    expect(useApp.getState().state?.systemLinkDisabledSites).toEqual(["example.com"]);
+    expect(useApp.getState().error).not.toBeNull();
+  });
+  it("turns the system link switch off and puts it back when saving fails", async () => {
+    await useApp.getState().load();
+    await useApp.getState().setSystemLinks(false);
+
+    expect(useApp.getState().state?.systemLinks).toBe(false);
+    expect(invoke).toHaveBeenCalledWith("set_system_links", { enabled: false });
+
+    invoke.mockRejectedValueOnce({ kind: "unknownSite" });
+    await useApp.getState().setSystemLinks(true);
+    expect(useApp.getState().state?.systemLinks).toBe(false);
     expect(useApp.getState().error).not.toBeNull();
   });
   it("persists the optional reload button setting", async () => {

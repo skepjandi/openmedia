@@ -509,6 +509,14 @@ export const ja: Messages = {
     "開いたページの読み込みが終わると、よく使うお気に入りを静かに開いておき、すぐに切り替えられます。データとバッテリーを少し使います。",
   "httpConsent.warning": "{host} は暗号化されていない HTTP 接続を使用します。続行しますか？",
   "httpConsent.remember": "{host} での HTTP の許可を2週間記憶しますか？",
+  "settings.systemLinks": "他のアプリでメール・電話・SMSのリンクを開く",
+  "settings.systemLinksNote":
+    "ページがメール、通話、SMSのリンクを提示したら、メール・電話・メッセージアプリに渡す前に確認します。オフの場合、こうしたリンクは従来どおり何もしません。",
+  "systemLink.confirm":
+    "{site} が別のアプリで{kind}を開こうとしています:\n\n{details}\n\n開きますか？",
+  "systemLink.kindMail": "メール",
+  "systemLink.kindPhone": "電話発信",
+  "systemLink.kindSms": "SMSメッセージ",
   "web.popupBlocked":
     "{host} へのポップアップまたはリダイレクトをブロックしました。ログインや支払いに失敗した場合は、設定で「ポップアップとリダイレクトをブロック」をオフにしてください。",
   "settings.backButton": "フローティング戻るボタン",

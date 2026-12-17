@@ -500,6 +500,13 @@ export const id: Messages = {
     "Membuka favorit yang paling sering Anda pakai secara diam-diam setelah halaman yang Anda buka selesai dimuat, sehingga berpindah ke sana instan. Memakai sedikit data dan baterai.",
   "httpConsent.warning": "{host} menggunakan koneksi HTTP yang tidak terenkripsi. Lanjutkan?",
   "httpConsent.remember": "Ingat izin HTTP untuk {host} selama dua minggu?",
+  "settings.systemLinks": "Buka tautan email, telepon, dan SMS di aplikasi lain",
+  "settings.systemLinksNote":
+    "Saat halaman menawarkan tautan email, panggilan, atau SMS, Anda akan ditanya sebelum tautan itu diteruskan ke aplikasi surat, telepon, atau pesan Anda. Nonaktif: tautan seperti itu tidak melakukan apa-apa, seperti sebelumnya.",
+  "systemLink.confirm": "{site} ingin membuka {kind} di aplikasi lain:\n\n{details}\n\nBuka?",
+  "systemLink.kindMail": "email",
+  "systemLink.kindPhone": "panggilan telepon",
+  "systemLink.kindSms": "pesan SMS",
   "web.popupBlocked":
     "Pop-up atau pengalihan ke {host} diblokir. Jika proses masuk atau pembayaran gagal, matikan Blokir pop-up dan pengalihan di Pengaturan.",
   "settings.backButton": "Tombol kembali mengambang",

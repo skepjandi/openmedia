@@ -506,6 +506,14 @@ export const ko: Messages = {
     "열어 둔 페이지가 로드되면 자주 쓰는 즐겨찾기를 조용히 열어 두어 바로 전환할 수 있습니다. 데이터와 배터리를 조금 사용합니다.",
   "httpConsent.warning": "{host}에서 암호화되지 않은 HTTP 연결을 사용합니다. 계속할까요?",
   "httpConsent.remember": "{host}의 HTTP 허용을 2주 동안 기억할까요?",
+  "settings.systemLinks": "메일, 전화, 문자 링크를 다른 앱에서 열기",
+  "settings.systemLinksNote":
+    "페이지가 메일, 전화, 문자 링크를 제공하면 메일, 전화 또는 메시지 앱으로 넘기기 전에 묻습니다. 끄면 이런 링크는 이전과 같이 아무 동작도 하지 않습니다.",
+  "systemLink.confirm":
+    "{site}이(가) 다른 앱에서 {kind}을(를) 열려고 합니다:\n\n{details}\n\n열까요?",
+  "systemLink.kindMail": "이메일",
+  "systemLink.kindPhone": "전화 걸기",
+  "systemLink.kindSms": "문자 메시지",
   "web.popupBlocked":
     "{host}(으)로의 팝업 또는 리디렉션을 차단했습니다. 로그인이나 결제가 실패했다면 설정에서 팝업 및 리디렉션 차단을 끄세요.",
   "settings.backButton": "플로팅 뒤로 가기 버튼",

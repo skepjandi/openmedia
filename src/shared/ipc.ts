@@ -259,6 +259,10 @@ export interface AppState {
   desktopSites: string[];
   /** The registrable domains where ad blocking is disabled. */
   adBlockDisabledSites: string[];
+  /** Whether a page may hand a mail, phone or SMS link to another app, after the user confirms. */
+  systemLinks: boolean;
+  /** The registrable domains where a page's mail, phone and SMS links are never handed off. */
+  systemLinkDisabledSites: string[];
   backButton: boolean;
   /** Sites retained when profile site data is forgotten. */
   forgetKeepSites: string[];
@@ -952,6 +956,17 @@ export function prefetchStartup(): void {
   startupRequest ??= invoke<Startup>("get_state");
 }
 
+/** A mail, phone or SMS link as Rust has checked it; `url` is the canonical form that opens. */
+export interface SystemLink {
+  kind: "mail" | "phone" | "sms";
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  subject: string;
+  body: string;
+  url: string;
+}
+
 export const library = {
   /** The startup state: the one `prefetchStartup` asked for, if it is still unclaimed. */
   getState: (): Promise<Startup> => {
@@ -993,6 +1008,13 @@ export const library = {
   allowHttpRequest: (session: string, url: string, remember: boolean) =>
     command("allow_http_request", { session, url, remember }),
   setPreloadFavorites: (enabled: boolean) => command("set_preload_favorites", { enabled }),
+  setSystemLinks: (enabled: boolean) => command("set_system_links", { enabled }),
+  setSystemLinkDisabledSite: (site: string, disabled: boolean) =>
+    invoke<string[]>("set_system_link_disabled_site", { site, disabled }),
+  /** The link as Rust checked it for the confirmation, or null when it is not one to hand off. */
+  systemLinkPrompt: (site: string, url: string) =>
+    invoke<SystemLink | null>("system_link_prompt", { site, url }),
+  systemLinkOpen: (site: string, url: string) => command("system_link_open", { site, url }),
   /** The recipes with their toggles, from the normal choices or the incognito ones. */
   getSites: (incognito: boolean) => invoke<SiteSettings[]>("get_sites", { incognito }),
   /**
@@ -1199,6 +1221,13 @@ export const siteView = {
   /** A pop-up or redirect the page made on its own was dropped; the payload is the host it wanted. */
   onPopupBlocked: (handler: (host: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:popup-blocked", (event) => handler(event.payload)),
+  /** A page tried to open a mail, phone or SMS link; the payload names the session, site and link. */
+  onSystemLink: (
+    handler: (request: { session: string; site: string; url: string }) => void,
+  ): Promise<UnlistenFn> =>
+    listen<{ session: string; site: string; url: string }>("siteview:system-link", (event) =>
+      handler(event.payload),
+    ),
   /** A failure no session owns (a rule list that would not compile). */
   onError: (handler: (message: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:error", (event) => handler(event.payload)),

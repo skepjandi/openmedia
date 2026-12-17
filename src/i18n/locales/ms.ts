@@ -503,6 +503,13 @@ export const ms: Messages = {
     "Membuka kegemaran yang paling kerap anda guna secara senyap selepas halaman yang anda buka dimuatkan, supaya bertukar ke sana serta-merta. Menggunakan sedikit data dan bateri.",
   "httpConsent.warning": "{host} menggunakan sambungan HTTP yang tidak disulitkan. Teruskan?",
   "httpConsent.remember": "Ingat kebenaran HTTP untuk {host} selama dua minggu?",
+  "settings.systemLinks": "Buka pautan e-mel, telefon dan SMS dalam aplikasi lain",
+  "settings.systemLinksNote":
+    "Apabila halaman menawarkan pautan e-mel, panggilan atau SMS, kami akan bertanya sebelum menghantarnya ke aplikasi e-mel, telefon atau mesej anda. Dimatikan: pautan sedemikian tidak melakukan apa-apa, seperti sebelum ini.",
+  "systemLink.confirm": "{site} mahu membuka {kind} dalam aplikasi lain:\n\n{details}\n\nBuka?",
+  "systemLink.kindMail": "e-mel",
+  "systemLink.kindPhone": "panggilan telefon",
+  "systemLink.kindSms": "mesej SMS",
   "web.popupBlocked":
     "Pop timbul atau lencongan ke {host} disekat. Jika log masuk atau pembayaran gagal, matikan Sekat pop timbul dan lencongan dalam Tetapan.",
   "settings.backButton": "Butang kembali terapung",

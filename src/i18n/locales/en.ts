@@ -529,6 +529,13 @@ export const en = {
     "Quietly opens the favorites you use most once the page you opened has loaded, so switching to them is instant. Uses some data and battery.",
   "httpConsent.remember": "Remember allowing HTTP on {host} for two weeks?",
   "httpConsent.warning": "{host} uses an unencrypted HTTP connection. Continue?",
+  "settings.systemLinks": "Open mail, phone and text links in other apps",
+  "settings.systemLinksNote":
+    "When a page offers an email, call or text link, ask before handing it to your mail, phone or messages app. Off: such links do nothing, as before.",
+  "systemLink.confirm": "{site} wants to open {kind} in another app:\n\n{details}\n\nOpen it?",
+  "systemLink.kindMail": "an email",
+  "systemLink.kindPhone": "a phone call",
+  "systemLink.kindSms": "a text message",
   "web.popupBlocked":
     "Blocked a pop-up or redirect to {host}. If a sign-in or payment failed, turn off Block pop-ups and redirects in Settings.",
   "settings.backButton": "Floating back button",

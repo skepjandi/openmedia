@@ -507,6 +507,14 @@ export const ro: Messages = {
     "Deschide discret favoritele pe care le folosești cel mai des după ce se încarcă pagina deschisă, astfel încât trecerea la ele să fie instantanee. Consumă puțin trafic și baterie.",
   "httpConsent.warning": "{host} folosește o conexiune HTTP necriptată. Continui?",
   "httpConsent.remember": "Rețin permisiunea HTTP pentru {host} timp de două săptămâni?",
+  "settings.systemLinks": "Deschide linkurile de e-mail, telefon și SMS în alte aplicații",
+  "settings.systemLinksNote":
+    "Când o pagină oferă un link de e-mail, apel sau SMS, te întrebăm înainte să-l trimitem către aplicația de e-mail, telefon sau mesaje. Dezactivat: aceste linkuri nu fac nimic, ca înainte.",
+  "systemLink.confirm":
+    "{site} vrea să deschidă {kind} într-o altă aplicație:\n\n{details}\n\nDeschizi?",
+  "systemLink.kindMail": "un e-mail",
+  "systemLink.kindPhone": "un apel telefonic",
+  "systemLink.kindSms": "un mesaj SMS",
   "web.popupBlocked":
     "A fost blocat un pop-up sau o redirecționare către {host}. Dacă o autentificare sau o plată a eșuat, dezactivează Blochează ferestrele pop-up și redirecționările în Setări.",
   "settings.backButton": "Buton Înapoi plutitor",

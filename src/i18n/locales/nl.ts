@@ -514,6 +514,13 @@ export const nl: Messages = {
     "Opent stilletjes je meestgebruikte favorieten zodra de geopende pagina geladen is, zodat overschakelen direct gaat. Gebruikt wat data en batterij.",
   "httpConsent.warning": "{host} gebruikt een niet-versleutelde HTTP-verbinding. Doorgaan?",
   "httpConsent.remember": "HTTP voor {host} twee weken lang toestaan en onthouden?",
+  "settings.systemLinks": "E-mail-, telefoon- en sms-links in andere apps openen",
+  "settings.systemLinksNote":
+    "Als een pagina een e-mail-, bel- of sms-link aanbiedt, vragen we eerst voordat we die doorgeven aan je mail-, telefoon- of berichten-app. Uit: zulke links doen niets, zoals voorheen.",
+  "systemLink.confirm": "{site} wil {kind} openen in een andere app:\n\n{details}\n\nOpenen?",
+  "systemLink.kindMail": "een e-mail",
+  "systemLink.kindPhone": "een telefoontje",
+  "systemLink.kindSms": "een sms",
   "web.popupBlocked":
     "Een pop-up of doorverwijzing naar {host} is geblokkeerd. Is inloggen of betalen mislukt, zet dan Pop-ups en doorverwijzingen blokkeren uit in Instellingen.",
   "settings.backButton": "Zwevende terugknop",

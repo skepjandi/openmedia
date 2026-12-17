@@ -512,6 +512,13 @@ export const cs: Messages = {
     "Po načtení stránky, kterou jste otevřeli, tiše otevře nejpoužívanější oblíbené, takže přepnutí na ně je okamžité. Spotřebuje trochu dat a baterie.",
   "httpConsent.warning": "{host} používá nešifrované připojení HTTP. Pokračovat?",
   "httpConsent.remember": "Zapamatovat si povolení HTTP pro {host} na dva týdny?",
+  "settings.systemLinks": "Otevírat odkazy na e-mail, telefon a SMS v jiných aplikacích",
+  "settings.systemLinksNote":
+    "Když stránka nabídne odkaz na e-mail, hovor nebo SMS, zeptáme se, než ho předáme vaší aplikaci pro poštu, telefon nebo zprávy. Vypnuto: takové odkazy nedělají nic, jako dříve.",
+  "systemLink.confirm": "{site} chce v jiné aplikaci otevřít {kind}:\n\n{details}\n\nOtevřít?",
+  "systemLink.kindMail": "e-mail",
+  "systemLink.kindPhone": "telefonní hovor",
+  "systemLink.kindSms": "textovou zprávu",
   "web.popupBlocked":
     "Zablokováno vyskakovací okno nebo přesměrování na {host}. Pokud selhalo přihlášení nebo platba, vypněte v Nastavení blokování vyskakovacích oken a přesměrování.",
   "settings.backButton": "Plovoucí tlačítko Zpět",
