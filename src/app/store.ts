@@ -158,6 +158,7 @@ export type Sheet =
   | "autoplay"
   | "gpc"
   | "my-filters"
+  | "vocabulary"
   | "site-video"
   | "site-dark-mode"
   | "keybindings"
@@ -193,6 +194,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "autoplay",
   "gpc",
   "my-filters",
+  "vocabulary",
   "site-video",
   "site-dark-mode",
   "keybindings",
