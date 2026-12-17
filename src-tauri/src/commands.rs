@@ -49,6 +49,7 @@ use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
 use crate::find_in_page;
+use crate::page_audit;
 use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
 use crate::incognito::Incognito;
@@ -1423,6 +1424,22 @@ pub async fn find_in_page_step(app: AppHandle, forward: bool) -> Result<find_in_
 #[tauri::command]
 pub async fn find_in_page_clear(app: AppHandle) -> Result<()> {
     run_find(&app, find_in_page::Operation::Clear, "")?;
+    Ok(())
+}
+
+/// Checks the page in front for readability and layout problems. Read-only: the page script
+/// measures and sends counts and selectors, and the report is built in Rust.
+#[tauri::command]
+pub async fn page_audit(app: AppHandle) -> Result<page_audit::Report> {
+    let json = LivePage(&app).evaluate(page_audit::SCRIPT.to_owned())?;
+    page_audit::report_from(&json)
+}
+
+/// Marks one element of the page in front, or clears the mark when the selector is empty. The
+/// selector comes from an audit report and is passed as a JSON string, never as code.
+#[tauri::command]
+pub async fn page_audit_highlight(app: AppHandle, selector: String) -> Result<()> {
+    LivePage(&app).evaluate(page_audit::highlight_script(&selector)?)?;
     Ok(())
 }
 
