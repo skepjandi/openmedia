@@ -400,6 +400,26 @@ The same module as the Mac (`desktop/mod.rs`): one Tauri child webview per sessi
 - Picture-in-picture and trackpad gestures are left to the web view.
 - The page's pixel color is not sampled; the page script's own color is used.
 
+## Global Privacy Control
+
+Every platform sets the page signal (`navigator.globalPrivacyControl`) through `src-tauri/src/gpc/page.js`. The `Sec-GPC: 1` request header is added only where the native site view can change request headers before they are sent:
+
+| Platform | `Sec-GPC` request header | Basis |
+|----------|--------------------------|-------|
+| Windows (WebView2) | Added: `WebResourceRequested` on every context, `SetHeader` | WebView2 lets the host edit request headers in that event. Not compiled or run on the macOS development host |
+| Linux (WebKitGTK) | Added: `resource-load-started`, headers replaced on the request's soup message | WebKitGTK exposes the outgoing request's headers. Not compiled or run on the macOS development host |
+| macOS (WKWebView) | Not added | WebKit has no pre-send hook for subresource headers; `WKURLSchemeHandler` only serves custom schemes |
+| iOS (WKWebView) | Not added | Same WebKit limit as macOS |
+| Android (System WebView) | Not added | The WebView API has no hook that adds headers to arbitrary requests; `shouldInterceptRequest` replaces the response |
+
+Rules and limits:
+
+- The header is added only when both the page's host and the request's host resolve to On (the global choice, or the site's own choice), and the request is `https`. The Rust resolver (`gpc::mode_for_host`) decides this; the page script's `siteChoice` repeats the same rule in JS for the page signal.
+- A page that is Off and loads a resource from an On site gets no header. This fails closed and is a known gap.
+- The handler is registered when the site view is created. A document request that starts before registration may go without the header. This is not verified on a device, and `attach_rule_lists` has the same ordering.
+- Popup windows are attached best-effort: a failed attach leaves the popup without the header and does not fail the open.
+- The header is a request signal, not a security control. Some sites ignore it.
+
 ## Known platform constraints
 
 - **Android emulator drawing.** On the Android Emulator (API 37 image, System WebView 145, SwiftShader GL) with the default OpenGL HWUI pipeline, the transparent shell leaves stale rectangles on screen while the fan opens: missing items, a band of the page that is not dimmed, grey squares around the button, a ghost copy of the button. The shell's own compositor is right (a DevTools screenshot of it is clean), and the same app drawn with HWUI's Vulkan pipeline is clean, so this is the emulator's OpenGL path, not the layout. Run `adb shell setprop debug.hwui.renderer skiavk` and restart the app to look at the real UI (the property is lost at emulator reboot). Software layers (`LAYER_TYPE_SOFTWARE`) hide it too but scale the shell's drawing about 4% vertically, so touches miss what is drawn; a hardware layer, a per-frame `invalidate()`, turning HWUI partial updates off and turning CSS transitions off did not change it. Real devices are not checked.
