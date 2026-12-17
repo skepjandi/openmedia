@@ -52,6 +52,8 @@ document adapter and system `PrintManager`; desktop calls `window.print()` from 
 preview covers the full document, and the reader chooses whether to print or save a PDF. OpenMedia
 does not upload or persist print output; any printer or destination is selected in the OS UI.
 
+**Saving the page as an image.** The shell-only `save_page_image` and `page_capture_capabilities` commands follow the same ACL as the other app commands: a site webview cannot invoke them. Pixels never cross IPC; the native side writes a PNG into the app cache and Rust moves or removes it. Nothing is uploaded, and the file the reader keeps is the one they chose in the OS save dialog or shared through the OS share sheet.
+
 ## The bridge
 
 **Decided for mobile: option B.** On macOS no page script uses a bridge yet, so none exists; a desktop bridge (A or a native channel) stays open. The macOS site view relies on the ACL, not on a missing IPC object: see below. Candidates considered:
