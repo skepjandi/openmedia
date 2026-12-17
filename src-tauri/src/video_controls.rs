@@ -12,6 +12,9 @@ const PAGE_SCRIPT: &str = include_str!("video_controls.js");
 /// The detectors for players built with a common library, spliced into the page script.
 const DETECTORS: &str = include_str!("video_detectors.js");
 const DETECTORS_MARKER: &str = "/*@DETECTORS@*/";
+/// The volume boost above 100%, spliced into the page script.
+const BOOST: &str = include_str!("volume_boost.js");
+const BOOST_MARKER: &str = "/*@BOOST@*/";
 
 /// Pixels between the panel and the bottom of the page, before the device's safe area.
 pub const DEFAULT_HEIGHT: u32 = 16;
@@ -156,7 +159,9 @@ impl VideoControls {
             sites,
         })
         .unwrap_or_else(|_| "{}".into());
-        let script = PAGE_SCRIPT.replace(DETECTORS_MARKER, DETECTORS);
+        let script = PAGE_SCRIPT
+            .replace(DETECTORS_MARKER, DETECTORS)
+            .replace(BOOST_MARKER, BOOST);
         format!("({script})({config});")
     }
 }
@@ -170,6 +175,13 @@ mod tests {
         let script = VideoControls::default().page_script(&BTreeMap::new());
         assert!(script.contains("function libraryGroups("));
         assert!(!script.contains(DETECTORS_MARKER));
+    }
+
+    #[test]
+    fn the_volume_boost_is_spliced_in_and_the_marker_is_gone() {
+        let script = VideoControls::default().page_script(&BTreeMap::new());
+        assert!(script.contains("function boostSet("));
+        assert!(!script.contains(BOOST_MARKER));
     }
 
     #[test]
