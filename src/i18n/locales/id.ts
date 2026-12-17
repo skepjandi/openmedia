@@ -631,6 +631,9 @@ export const id: Messages = {
   "settings.videoBoost": "Perkeras suara di atas 100%",
   "settings.videoBoostNote":
     "Menaikkan suara hingga 300% melalui pembatas. Suara bisa sangat keras, jadi mulailah dari yang rendah. Tidak semua situs atau peramban mengizinkannya.",
+  "settings.videoAudioOnly": "Hanya audio",
+  "settings.videoAudioOnlyNote":
+    "Menyembunyikan gambar video dan meminta pemutar memakai kualitas terendah, sehingga suara tetap berjalan. Menghemat data hanya jika situs menyediakan aliran kualitas rendah yang terpisah. Mati sampai dinyalakan.",
   "settings.videoAutoAdvance": "Lanjut saat video selesai",
   "settings.videoAutoAdvanceNote":
     "Menggulir ke video berikutnya secara otomatis. Ini juga menghentikan pengulangan.",

@@ -657,6 +657,9 @@ export const fr: Messages = {
   "settings.videoBoost": "Amplifier le son au-delà de 100 %",
   "settings.videoBoostNote":
     "Monte le son jusqu’à 300 % via un limiteur. Le son peut être fort, commencez donc bas. Tous les sites ou navigateurs ne le permettent pas.",
+  "settings.videoAudioOnly": "Audio seul",
+  "settings.videoAudioOnlyNote":
+    "Masque l’image de la vidéo et demande au lecteur la qualité la plus basse, pour que le son continue. N’économise des données que là où le site propose un flux séparé de basse qualité. Désactivé tant qu’on ne l’active pas.",
   "settings.videoAutoAdvance": "Passer à la suite à la fin d’une vidéo",
   "settings.videoAutoAdvanceNote":
     "Défile tout seul jusqu’à la vidéo suivante. Cela arrête aussi la boucle.",

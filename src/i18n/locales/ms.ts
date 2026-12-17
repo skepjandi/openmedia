@@ -635,6 +635,9 @@ export const ms: Messages = {
   "settings.videoBoost": "Tingkatkan bunyi melebihi 100%",
   "settings.videoBoostNote":
     "Menaikkan bunyi sehingga 300% melalui pengehad. Ia boleh menjadi kuat, jadi mulakan dengan rendah. Tidak semua tapak atau pelayar membenarkannya.",
+  "settings.videoAudioOnly": "Audio sahaja",
+  "settings.videoAudioOnlyNote":
+    "Menyembunyikan gambar video dan meminta pemain kualiti terendah, supaya bunyi terus dimainkan. Menjimatkan data hanya jika tapak menyediakan strim kualiti rendah yang berasingan. Mati sehingga dihidupkan.",
   "settings.videoAutoAdvance": "Teruskan apabila video tamat",
   "settings.videoAutoAdvanceNote":
     "Tatal ke video seterusnya secara automatik. Ini juga menghentikan pengulangan.",

@@ -61,6 +61,8 @@ export interface VideoControls {
   autoAdvance: boolean;
   /** Lets the reader raise the sound above 100%, up to 300%, through a limiter. Off until switched on. */
   boost: boolean;
+  /** Hides the video picture and asks the player for its lowest quality, so only the sound is left. Off until switched on. */
+  audioOnly: boolean;
 }
 
 /** One site's own choice (by registrable domain); a field that is missing follows the shared one. */
@@ -79,6 +81,8 @@ export interface SiteVideo {
   autoAdvance?: boolean;
   /** Raises the sound above 100% when on, for this site. */
   boost?: boolean;
+  /** Hides the video picture and asks the player for its lowest quality, when on, for this site. */
+  audioOnly?: boolean;
 }
 
 export type DarkMethod = "dynamic" | "filter" | "filterplus" | "static";

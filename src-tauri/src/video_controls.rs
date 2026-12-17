@@ -15,6 +15,9 @@ const DETECTORS_MARKER: &str = "/*@DETECTORS@*/";
 /// The volume boost above 100%, spliced into the page script.
 const BOOST: &str = include_str!("volume_boost.js");
 const BOOST_MARKER: &str = "/*@BOOST@*/";
+/// Audio only: the picture hidden and the player asked for its lowest quality, spliced in.
+const AUDIO_ONLY: &str = include_str!("audio_only.js");
+const AUDIO_ONLY_MARKER: &str = "/*@AUDIO_ONLY@*/";
 
 /// Pixels between the panel and the bottom of the page, before the device's safe area.
 pub const DEFAULT_HEIGHT: u32 = 16;
@@ -76,6 +79,9 @@ pub struct VideoControls {
     /// Lets the reader raise a video's sound above 100%, up to 300%, through a limiter. Off until
     /// switched on; the panel shows no boost control while it is off.
     pub boost: bool,
+    /// The picture hidden and the player asked for its lowest quality, so only the sound plays.
+    /// Off until switched on; sites that serve a separate low-quality stream save data.
+    pub audio_only: bool,
 }
 
 impl Default for VideoControls {
@@ -90,6 +96,7 @@ impl Default for VideoControls {
             loop_off: false,
             auto_advance: false,
             boost: false,
+            audio_only: false,
         }
     }
 }
@@ -125,6 +132,9 @@ pub struct SiteVideo {
     /// Raises a video's sound above 100% when on, for this site.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub boost: Option<bool>,
+    /// Hides the picture and asks the player for its lowest quality, for this site.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audio_only: Option<bool>,
 }
 
 impl SiteVideo {
@@ -138,6 +148,7 @@ impl SiteVideo {
             && self.loop_off.is_none()
             && self.auto_advance.is_none()
             && self.boost.is_none()
+            && self.audio_only.is_none()
     }
 }
 
@@ -161,7 +172,8 @@ impl VideoControls {
         .unwrap_or_else(|_| "{}".into());
         let script = PAGE_SCRIPT
             .replace(DETECTORS_MARKER, DETECTORS)
-            .replace(BOOST_MARKER, BOOST);
+            .replace(BOOST_MARKER, BOOST)
+            .replace(AUDIO_ONLY_MARKER, AUDIO_ONLY);
         format!("({script})({config});")
     }
 }
@@ -185,6 +197,13 @@ mod tests {
     }
 
     #[test]
+    fn the_audio_only_mode_is_spliced_in_and_the_marker_is_gone() {
+        let script = VideoControls::default().page_script(&BTreeMap::new());
+        assert!(script.contains("function syncAudioOnly("));
+        assert!(!script.contains(AUDIO_ONLY_MARKER));
+    }
+
+    #[test]
     fn everything_is_off_until_switched_on() {
         assert_eq!(
             serde_json::to_value(VideoControls::default()).unwrap(),
@@ -197,7 +216,8 @@ mod tests {
                 "remember": false,
                 "loopOff": false,
                 "autoAdvance": false,
-                "boost": false
+                "boost": false,
+                "audioOnly": false
             })
         );
     }
@@ -214,7 +234,7 @@ mod tests {
         );
         let script = VideoControls::default().page_script(&sites);
         assert!(script.ends_with(
-            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"sites":{"youtube.com":{"panel":false}}});"#
+            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"audioOnly":false,"sites":{"youtube.com":{"panel":false}}});"#
         ));
     }
 
@@ -254,6 +274,7 @@ mod tests {
             r#"{"loopOff":true}"#,
             r#"{"autoAdvance":false}"#,
             r#"{"boost":true}"#,
+            r#"{"audioOnly":true}"#,
             r#"{"skip":30}"#,
         ] {
             let site: SiteVideo = serde_json::from_str(json).unwrap();
@@ -270,6 +291,7 @@ mod tests {
             loop_off: Some(true),
             auto_advance: Some(false),
             boost: Some(true),
+            audio_only: Some(true),
         };
         assert_eq!(
             serde_json::to_value(full).unwrap(),
@@ -282,7 +304,8 @@ mod tests {
                 "remember": true,
                 "loopOff": true,
                 "autoAdvance": false,
-                "boost": true
+                "boost": true,
+                "audioOnly": true
             })
         );
     }

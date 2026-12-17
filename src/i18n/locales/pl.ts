@@ -648,6 +648,9 @@ export const pl: Messages = {
   "settings.videoBoost": "Wzmocnij dźwięk powyżej 100%",
   "settings.videoBoostNote":
     "Podnosi głośność do 300% przez ogranicznik. Może być bardzo głośno, więc zacznij od niskiego poziomu. Nie każda strona ani przeglądarka na to pozwala.",
+  "settings.videoAudioOnly": "Tylko dźwięk",
+  "settings.videoAudioOnlyNote":
+    "Ukrywa obraz wideo i prosi odtwarzacz o najniższą jakość, dzięki czemu dźwięk gra dalej. Oszczędza dane tylko tam, gdzie strona udostępnia osobny strumień o niskiej jakości. Wyłączone, dopóki nie włączysz.",
   "settings.videoAutoAdvance": "Przejdź dalej po zakończeniu wideo",
   "settings.videoAutoAdvanceNote": "Samo przewija do następnego wideo. To też wyłącza zapętlanie.",
   "settings.dyslexia": "Dysleksja",

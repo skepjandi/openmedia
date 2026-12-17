@@ -648,6 +648,9 @@ export const nl: Messages = {
   "settings.videoBoost": "Geluid boven 100% versterken",
   "settings.videoBoostNote":
     "Verhoogt het geluid tot 300% via een limiter. Het kan hard worden, dus begin laag. Niet elke site of browser staat dit toe.",
+  "settings.videoAudioOnly": "Alleen audio",
+  "settings.videoAudioOnlyNote":
+    "Verbergt het beeld van de video en vraagt de speler om de laagste kwaliteit, zodat het geluid doorspeelt. Bespaart alleen data waar de site een apart stream van lage kwaliteit aanbiedt. Uit tot je het aanzet.",
   "settings.videoAutoAdvance": "Doorgaan als een video eindigt",
   "settings.videoAutoAdvanceNote":
     "Scrolt vanzelf naar de volgende video. Dit stopt ook het herhalen.",

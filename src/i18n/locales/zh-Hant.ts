@@ -599,6 +599,9 @@ export const zhHant: Messages = {
   "settings.videoBoost": "將聲音提升到 100% 以上",
   "settings.videoBoostNote":
     "透過限幅器將聲音提升至 300%。聲音可能很大，請從低音量開始。並非所有網站或瀏覽器都支援。",
+  "settings.videoAudioOnly": "僅音訊",
+  "settings.videoAudioOnlyNote":
+    "隱藏影片畫面，並要求播放器使用最低畫質，聲音照常播放。只有網站提供單獨的低畫質串流時才會節省流量。開啟前預設關閉。",
   "settings.videoAutoAdvance": "影片結束後自動跳到下一部",
   "settings.videoAutoAdvanceNote": "自動捲動到下一部影片，同時也會停止循環播放。",
   "settings.dyslexia": "閱讀障礙",

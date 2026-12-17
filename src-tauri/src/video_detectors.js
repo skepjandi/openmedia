@@ -42,13 +42,28 @@
       return 'Level ' + (index + 1);
     }
 
-    function qualityGroup(labels, selected, pick) {
+    // The index of the lowest level: by bitrate where the levels report one, else by height. -1 when
+    // none reports either.
+    function lowestIndex(levels) {
+      var key = levels.some(function (level) { return level.bitrate > 0; }) ? 'bitrate' : 'height';
+      var best = -1;
+      levels.forEach(function (level, index) {
+        if (!(level[key] > 0)) return;
+        if (best < 0 || level[key] < levels[best][key]) best = index;
+      });
+      return best;
+    }
+
+    // `levels` lists the levels in the order `labels` gives them after 'Auto'.
+    function qualityGroup(labels, selected, pick, levels) {
       if (labels.length < 3) return null; // 'Auto' and one level is no choice
+      var lowest = lowestIndex(levels);
       return {
         kind: 'quality',
         label: 'Quality',
         items: labels.map(function (label, index) { return { label: label, selected: selected === index }; }),
-        select: pick
+        select: pick,
+        lowest: lowest < 0 ? -1 : lowest + 1
       };
     }
 
@@ -87,7 +102,7 @@
           }));
           return qualityGroup(labels, only < 0 ? 0 : only + 1, function (at) {
             levels.forEach(function (level, index) { level.enabled = at === 0 || index === at - 1; });
-          });
+          }, levels);
         }
       },
       {
@@ -104,7 +119,7 @@
           var labels = ['Auto'].concat(hls.levels.map(function (level, index) {
             return levelLabel(level.height, level.bitrate, index);
           }));
-          return qualityGroup(labels, auto ? 0 : hls.currentLevel + 1, function (at) { hls.currentLevel = at - 1; });
+          return qualityGroup(labels, auto ? 0 : hls.currentLevel + 1, function (at) { hls.currentLevel = at - 1; }, hls.levels);
         }
       },
       {
@@ -131,7 +146,7 @@
           return qualityGroup(labels, auto ? 0 : current + 1, function (at) {
             autoSwitch(at === 0);
             if (at > 0) dash.setQualityFor('video', at - 1);
-          });
+          }, list);
         }
       },
       {
@@ -161,7 +176,7 @@
           return qualityGroup(labels, auto ? 0 : on, function (at) {
             shaka.configure({ abr: { enabled: at === 0 } });
             if (at > 0) shaka.selectVariantTrack(tracks[at - 1], true);
-          });
+          }, tracks.map(function (track) { return { height: track.height, bitrate: track.bandwidth }; }));
         }
       },
       {
@@ -177,7 +192,8 @@
             items: list.map(function (value) {
               return { label: typeof value === 'number' ? value + 'p' : String(value), selected: value === current };
             }),
-            select: function (at) { plyr.quality = list[at]; }
+            select: function (at) { plyr.quality = list[at]; },
+            lowest: lowestIndex(list.map(function (value) { return { height: typeof value === 'number' ? value : 0 }; }))
           };
         }
       },
@@ -198,7 +214,8 @@
             kind: 'quality',
             label: 'Quality',
             items: levels.map(function (level, index) { return { label: String(level.label), selected: index === current }; }),
-            select: function (at) { jw.setCurrentQuality(at); }
+            select: function (at) { jw.setCurrentQuality(at); },
+            lowest: lowestIndex(levels)
           };
         }
       },
@@ -217,7 +234,7 @@
           return qualityGroup(labels, on, function (at) {
             if (at === 0) player.qualities.autoSelect();
             else list[at - 1].selected = true;
-          });
+          }, list);
         }
       },
       {
@@ -248,12 +265,13 @@
             var hd = /^hd(\d+)$/.exec(id);
             return YT_QUALITY[id] || (hd ? hd[1] + 'p' : id);
           });
+          var ytLevels = ids.slice(1).map(function (id, index) { return { height: parseInt(labels[index + 1], 10) }; });
           return qualityGroup(labels, ids.indexOf(chosen), function (at) {
             var id = ids[at];
             ytChoice.set(player, id);
             if (typeof player.setPlaybackQualityRange === 'function') player.setPlaybackQualityRange(id, id);
             if (typeof player.setPlaybackQuality === 'function') player.setPlaybackQuality(id);
-          });
+          }, ytLevels);
         }
       }
     ];

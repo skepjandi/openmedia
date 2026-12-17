@@ -662,6 +662,9 @@ export const en = {
   "settings.videoBoost": "Boost sound above 100%",
   "settings.videoBoostNote":
     "Raises the sound up to 300%, through a limiter. It can be loud, so start low. Not every site or browser allows it.",
+  "settings.videoAudioOnly": "Audio only",
+  "settings.videoAudioOnlyNote":
+    "Hides the video picture and asks the player for its lowest quality, so the sound plays on. Saves data only where the site serves a separate low-quality stream. Off until switched on.",
   "settings.videoAutoAdvance": "Move on when a video ends",
   "settings.videoAutoAdvanceNote": "Scrolls to the next video by itself. This also stops looping.",
   "settings.dyslexia": "Dyslexia",

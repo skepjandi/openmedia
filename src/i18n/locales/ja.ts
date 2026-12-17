@@ -641,6 +641,9 @@ export const ja: Messages = {
   "settings.videoBoost": "100%を超えて音量を上げる",
   "settings.videoBoostNote":
     "リミッターを通して音量を300%まで上げます。大きくなることがあるので、低めから始めてください。すべてのサイトやブラウザーで使えるわけではありません。",
+  "settings.videoAudioOnly": "音声のみ",
+  "settings.videoAudioOnlyNote":
+    "動画の映像を隠し、プレーヤーに最低画質を要求して、音声を流し続けます。サイトが低画質の別ストリームを提供している場合にのみ、データを節約できます。オンにするまでオフです。",
   "settings.videoAutoAdvance": "動画が終わったら次へ進む",
   "settings.videoAutoAdvanceNote": "自動で次の動画にスクロールします。ループも止まります。",
   "settings.dyslexia": "ディスレクシア",

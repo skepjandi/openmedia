@@ -647,6 +647,9 @@ export const sv: Messages = {
   "settings.videoBoost": "Förstärk ljudet över 100 %",
   "settings.videoBoostNote":
     "Höjer ljudet upp till 300 % genom en begränsare. Det kan bli högt, så börja lågt. Inte alla webbplatser eller webbläsare tillåter det.",
+  "settings.videoAudioOnly": "Endast ljud",
+  "settings.videoAudioOnlyNote":
+    "Döljer videons bild och ber spelaren om lägsta kvalitet, så att ljudet spelas vidare. Sparar data bara där webbplatsen erbjuder en separat ström i låg kvalitet. Av tills du slår på det.",
   "settings.videoAutoAdvance": "Gå vidare när en video slutar",
   "settings.videoAutoAdvanceNote":
     "Rullar till nästa video av sig själv. Det stoppar också loopning.",

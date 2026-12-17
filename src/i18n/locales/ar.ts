@@ -624,6 +624,9 @@ export const ar: Messages = {
   "settings.videoBoost": "تعزيز الصوت فوق 100%",
   "settings.videoBoostNote":
     "يرفع الصوت حتى 300% عبر محدد للذروة. قد يكون عاليًا، لذا ابدأ بمستوى منخفض. ليست كل المواقع أو المتصفحات تسمح بذلك.",
+  "settings.videoAudioOnly": "الصوت فقط",
+  "settings.videoAudioOnlyNote":
+    "يخفي صورة الفيديو ويطلب من المشغّل أدنى جودة، فيستمر الصوت. يوفّر البيانات فقط حيث يقدّم الموقع بثًا منفصلًا بجودة منخفضة. متوقف حتى تفعّله.",
   "settings.videoAutoAdvance": "الانتقال عند انتهاء الفيديو",
   "settings.videoAutoAdvanceNote": "ينتقل تلقائيًا إلى الفيديو التالي. وهذا يوقف التكرار أيضًا.",
   "settings.dyslexia": "عُسر القراءة",

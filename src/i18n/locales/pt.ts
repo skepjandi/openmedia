@@ -648,6 +648,9 @@ export const pt: Messages = {
   "settings.videoBoost": "Aumentar o som acima de 100%",
   "settings.videoBoostNote":
     "Aumenta o som até 300% através de um limitador. Pode ficar alto, por isso comece baixo. Nem todos os sites ou navegadores permitem.",
+  "settings.videoAudioOnly": "Só áudio",
+  "settings.videoAudioOnlyNote":
+    "Oculta a imagem do vídeo e pede ao player a qualidade mais baixa, para que o som continue. Só poupa dados onde o site serve um fluxo separado de baixa qualidade. Desligado até ativar.",
   "settings.videoAutoAdvance": "Avançar quando um vídeo termina",
   "settings.videoAutoAdvanceNote":
     "Passa sozinho para o vídeo seguinte. Isto também impede a repetição.",

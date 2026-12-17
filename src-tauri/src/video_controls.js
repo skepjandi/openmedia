@@ -81,6 +81,7 @@
     var wantsAdvance;
     var wantsLoopOff;
     var wantsBoost;
+    var wantsAudioOnly;
     function chosen(key) {
       return typeof ownChoice[key] === 'boolean' ? ownChoice[key] : !!config[key];
     }
@@ -88,6 +89,7 @@
       ownChoice = siteChoice();
       wantsRemember = chosen('remember');
       wantsBoost = chosen('boost');
+      wantsAudioOnly = chosen('audioOnly');
       wantsAdvance = chosen('autoAdvance');
       wantsLoopOff = chosen('loopOff') || wantsAdvance;
     }
@@ -655,6 +657,8 @@
     /*@DETECTORS@*/
 
     /*@BOOST@*/
+
+    /*@AUDIO_ONLY@*/
 
     function readOptions(video) {
       var groups = [];
@@ -1846,6 +1850,7 @@
 
     function tick() {
       syncRefreshHold();
+      syncAudioOnly();
       if (active()) {
         allVideos().forEach(prepare);
       }
@@ -2266,6 +2271,7 @@
       settleUntil.set(video, Date.now() + SETTLE_MS);
       prefer(video);
       prepare(video);
+      syncAudioOnly();
     }, true);
     // A player that made its video before this page script saw it (its loadstart fired on a video
     // not yet in the page) is new at its first start all the same.
@@ -2334,6 +2340,7 @@
         delete document[MINI_CLOSE];
         delete document[REFRESH_HOLD];
         observers.forEach(function (observer) { observer.disconnect(); });
+        releaseAudioOnly();
         teardown.forEach(function (step) { try { step(); } catch (_) {} });
         if (ui && ui.root.parentNode) ui.root.parentNode.removeChild(ui.root);
         delete document[KEY];

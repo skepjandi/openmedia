@@ -640,6 +640,9 @@ export const cs: Messages = {
   "settings.videoBoost": "Zesílit zvuk nad 100 %",
   "settings.videoBoostNote":
     "Zvýší zvuk až na 300 % přes limiter. Může být hlasité, začněte tedy nízko. Ne každý web nebo prohlížeč to umožňuje.",
+  "settings.videoAudioOnly": "Pouze zvuk",
+  "settings.videoAudioOnlyNote":
+    "Skryje obraz videa a požádá přehrávač o nejnižší kvalitu, takže zvuk běží dál. Data šetří jen tam, kde web nabízí samostatný stream v nízké kvalitě. Vypnuto, dokud se nezapne.",
   "settings.videoAutoAdvance": "Přejít dál po skončení videa",
   "settings.videoAutoAdvanceNote": "Samo přejde na další video. Tím se také vypne opakování.",
   "settings.dyslexia": "Dyslexie",
