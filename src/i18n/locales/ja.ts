@@ -577,7 +577,8 @@ export const ja: Messages = {
   "settings.videoLoopOff": "動画のループを止める",
   "settings.videoLoopOffNote": "動画は終わると、最初から再生されず最後のフレームで止まります。",
   "settings.videoBoost": "100%を超えて音量を上げる",
-  "settings.videoBoostNote": "リミッターを通して音量を300%まで上げます。大きくなることがあるので、低めから始めてください。すべてのサイトやブラウザーで使えるわけではありません。",
+  "settings.videoBoostNote":
+    "リミッターを通して音量を300%まで上げます。大きくなることがあるので、低めから始めてください。すべてのサイトやブラウザーで使えるわけではありません。",
   "settings.videoAutoAdvance": "動画が終わったら次へ進む",
   "settings.videoAutoAdvanceNote": "自動で次の動画にスクロールします。ループも止まります。",
   "settings.dyslexia": "ディスレクシア",

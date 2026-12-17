@@ -542,7 +542,8 @@ export const zhHant: Messages = {
   "settings.videoLoopOff": "停止影片循環播放",
   "settings.videoLoopOffNote": "影片結束後停在最後一幀，而不是重新開始。",
   "settings.videoBoost": "將聲音提升到 100% 以上",
-  "settings.videoBoostNote": "透過限幅器將聲音提升至 300%。聲音可能很大，請從低音量開始。並非所有網站或瀏覽器都支援。",
+  "settings.videoBoostNote":
+    "透過限幅器將聲音提升至 300%。聲音可能很大，請從低音量開始。並非所有網站或瀏覽器都支援。",
   "settings.videoAutoAdvance": "影片結束後自動跳到下一部",
   "settings.videoAutoAdvanceNote": "自動捲動到下一部影片，同時也會停止循環播放。",
   "settings.dyslexia": "閱讀障礙",

@@ -540,7 +540,8 @@ export const zhHans: Messages = {
   "settings.videoLoopOff": "停止视频循环播放",
   "settings.videoLoopOffNote": "视频结束后停在最后一帧，而不是重新开始。",
   "settings.videoBoost": "将声音提升到 100% 以上",
-  "settings.videoBoostNote": "通过限幅器将声音提升至 300%。声音可能很大，请从低音量开始。并非所有网站或浏览器都支持。",
+  "settings.videoBoostNote":
+    "通过限幅器将声音提升至 300%。声音可能很大，请从低音量开始。并非所有网站或浏览器都支持。",
   "settings.videoAutoAdvance": "视频结束后自动跳到下一个",
   "settings.videoAutoAdvanceNote": "自动滚动到下一个视频，同时也会停止循环播放。",
   "settings.dyslexia": "阅读障碍",
