@@ -862,6 +862,22 @@ export const es: Messages = {
   "incognito.locked": "Bloqueado. Toca para desbloquear con Face ID, Touch ID o tu código.",
 
   "recipes.title": "Recetas",
+  "focus.title": "Sesión de concentración",
+  "focus.intro":
+    "Bloquea todos los sitios excepto los que permitas, durante un tiempo determinado.",
+  "focus.minutes": "Minutos",
+  "focus.preset": "{minutes} min",
+  "focus.sites": "Sitios permitidos",
+  "focus.sitesHint": "Separa los sitios con comas. Se incluyen los subdominios.",
+  "focus.noEarlyExit": "Sin salida anticipada",
+  "focus.noEarlyExitNote":
+    "Una vez iniciada, la sesión no se puede terminar antes de que acabe su tiempo.",
+  "focus.start": "Iniciar sesión",
+  "focus.remaining": "Quedan {time}",
+  "focus.end": "Terminar sesión",
+  "focus.locked": "Esta sesión no se puede terminar antes de tiempo.",
+  "focus.blocked": "Este sitio no está permitido durante la sesión de concentración.",
+  "focus.alreadyRunning": "Ya hay una sesión de concentración en curso.",
   "focusModes.title": "Modos de concentración",
   "focusModes.note":
     "Guarda, previsualiza y aplica conjuntos con nombre de opciones de recetas. Los modos pertenecen a este perfil; los límites de uso siguen siendo del dispositivo.",

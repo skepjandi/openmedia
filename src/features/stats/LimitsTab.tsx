@@ -20,6 +20,7 @@ import {
 } from "./limits";
 import { LimitEditor } from "./LimitEditor";
 import { LockSection } from "./LockSection";
+import { FocusSection } from "../focusSession/FocusSection";
 import { OpenEditor } from "./OpenEditor";
 import { PathSectionEditor } from "./PathSectionEditor";
 import { openSummary } from "./openChoices";
@@ -407,6 +408,7 @@ export function LimitsTab() {
   return (
     <div className="flex flex-col gap-7">
       <LockSection />
+      <FocusSection />
       <PauseSwitch />
       <p className="px-1 text-sm leading-relaxed text-paper/60">{t("usage.limitsIntro")}</p>
 

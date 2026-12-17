@@ -847,6 +847,22 @@ export const ro: Messages = {
     "Aceste comutatoare se aplică doar cât timp incognito este activ. Pornesc de la valorile implicite ale fiecărei rețete și nu schimbă niciodată rețetele obișnuite.",
   "incognito.locked": "Blocat. Atinge pentru a debloca cu Face ID, Touch ID sau codul.",
   "recipes.title": "Rețete",
+  "focus.title": "Sesiune de concentrare",
+  "focus.intro":
+    "Blochează toate site-urile, cu excepția celor permise, pentru un interval stabilit.",
+  "focus.minutes": "Minute",
+  "focus.preset": "{minutes} min",
+  "focus.sites": "Site-uri permise",
+  "focus.sitesHint": "Separă site-urile prin virgule. Subdomeniile sunt incluse.",
+  "focus.noEarlyExit": "Fără ieșire anticipată",
+  "focus.noEarlyExitNote":
+    "Odată pornită, sesiunea nu poate fi încheiată înainte de expirarea timpului.",
+  "focus.start": "Pornește sesiunea",
+  "focus.remaining": "{time} rămase",
+  "focus.end": "Încheie sesiunea",
+  "focus.locked": "Această sesiune nu poate fi încheiată mai devreme.",
+  "focus.blocked": "Acest site nu este permis în timpul sesiunii de concentrare.",
+  "focus.alreadyRunning": "O sesiune de concentrare rulează deja.",
   "focusModes.title": "Moduri de concentrare",
   "focusModes.note":
     "Salvează, previzualizează și aplică seturi denumite de opțiuni ale rețetelor. Modurile aparțin acestui profil; limitele de utilizare rămân comune dispozitivului.",

@@ -833,6 +833,21 @@ export const vi: Messages = {
   "incognito.locked": "Đã khóa. Chạm để mở khóa bằng Face ID, Touch ID hoặc mật mã.",
 
   "recipes.title": "Công thức",
+  "focus.title": "Phiên tập trung",
+  "focus.intro":
+    "Chặn mọi trang web ngoại trừ những trang bạn cho phép, trong một khoảng thời gian nhất định.",
+  "focus.minutes": "Phút",
+  "focus.preset": "{minutes} phút",
+  "focus.sites": "Trang web được phép",
+  "focus.sitesHint": "Ngăn các trang bằng dấu phẩy. Bao gồm cả tên miền phụ.",
+  "focus.noEarlyExit": "Không được kết thúc sớm",
+  "focus.noEarlyExitNote": "Sau khi bắt đầu, không thể kết thúc phiên trước khi hết thời gian.",
+  "focus.start": "Bắt đầu phiên",
+  "focus.remaining": "còn {time}",
+  "focus.end": "Kết thúc phiên",
+  "focus.locked": "Không thể kết thúc phiên này sớm.",
+  "focus.blocked": "Trang web này không được phép trong phiên tập trung.",
+  "focus.alreadyRunning": "Một phiên tập trung đang chạy.",
   "focusModes.title": "Chế độ tập trung",
   "focusModes.note":
     "Lưu, xem trước và áp dụng các bộ tùy chọn công thức có tên. Chế độ thuộc hồ sơ này; giới hạn sử dụng vẫn áp dụng trên toàn thiết bị.",

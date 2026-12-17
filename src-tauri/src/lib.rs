@@ -17,6 +17,8 @@ mod entitlement;
 pub mod error;
 mod fill;
 mod find_in_page;
+mod focus_session;
+mod focus_session_commands;
 mod gpc;
 mod grayscale;
 mod import;
@@ -60,6 +62,7 @@ mod vault;
 mod video_controls;
 
 use tauri::{Emitter, Manager};
+use tauri_plugin_siteview::SiteviewExt;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 #[allow(clippy::expect_used, reason = "a failed startup is unrecoverable")]
@@ -151,6 +154,15 @@ pub fn run() {
             app.manage(clear_data::AutoClear::default());
             #[cfg(desktop)]
             clear_data::spawn_watcher(app.handle().clone());
+            let gate_app = app.handle().clone();
+            app.siteview()
+                .set_navigation_gate(std::sync::Arc::new(move |url: &url::Url| {
+                    focus_session_commands::navigation_permitted(
+                        &gate_app.state::<usage::Usage>(),
+                        url,
+                    )
+                    .unwrap_or(false)
+                }));
             app.manage(ai::agent::Agent::default());
             app.manage(ai::rule_repair::RuleRepairs::default());
             app.manage(ai::collector_agent::Authoring::default());
@@ -235,6 +247,10 @@ pub fn run() {
             usage_commands::lift_usage_lock,
             usage_commands::protect_usage_option,
             usage_commands::unprotect_usage_option,
+            focus_session_commands::get_focus_session,
+            focus_session_commands::start_focus_session,
+            focus_session_commands::end_focus_session,
+            focus_session_commands::focus_session_permits,
             incognito::unlock_incognito,
             incognito::biometry_kind,
             incognito::enter_incognito,

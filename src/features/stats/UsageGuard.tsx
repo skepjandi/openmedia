@@ -23,6 +23,7 @@ import { usageTargetOf } from "./section";
 import { nameForHost, SiteBadge, useFavorites } from "./SiteBadge";
 import { UsageMeter } from "./UsageMeter";
 import { useEntitlementStore } from "../paywall/store";
+import { focusSession, useFocusBlocks } from "../focusSession/focusSession";
 import { openLimits } from "./view";
 
 function rememberWarning(
@@ -254,6 +255,10 @@ export function UsageGuard() {
   const sheet = useApp((state) => state.sheet);
   const onboarding = useApp((state) => state.onboardingOpen);
   const reportError = useApp((state) => state.reportError);
+  const focusBlocked = useFocusBlocks(sessions);
+  useEffect(() => {
+    focusSession.load().catch((error: unknown) => reportError(appError(error)));
+  }, [reportError]);
   const requested = useRef(new Map<string, boolean>());
   const queues = useRef(new Map<string, Promise<unknown>>());
   const warned = useRef(new Set<string>());
@@ -278,10 +283,11 @@ export function UsageGuard() {
       const sessionTarget = usageTargetOf(session.url ?? session.openedUrl, session.scope);
       const shouldBlock =
         isPro &&
-        !!sessionTarget &&
-        closesSite(
-          pageLock(control.limits, control.seconds, control.sectionSeconds, sessionTarget, now),
-        );
+        ((!!sessionTarget &&
+          closesSite(
+            pageLock(control.limits, control.seconds, control.sectionSeconds, sessionTarget, now),
+          )) ||
+          focusBlocked.has(session.id));
       const previous = requested.current.get(session.id);
       if (previous === shouldBlock || (previous === undefined && !shouldBlock)) continue;
       requested.current.set(session.id, shouldBlock);
@@ -294,7 +300,7 @@ export function UsageGuard() {
         });
       queues.current.set(session.id, queued);
     }
-  }, [control, sessions, reportError, isPro, now]);
+  }, [control, sessions, reportError, isPro, now, focusBlocked]);
 
   const greyHosts = isPro && control.ready ? greySites(control.limits.sites, control.seconds) : [];
   const greyList = greyHosts.join(",");

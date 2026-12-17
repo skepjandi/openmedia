@@ -856,6 +856,21 @@ export const nl: Messages = {
   "incognito.locked": "Vergrendeld. Tik om te ontgrendelen met Face ID, Touch ID of je code.",
 
   "recipes.title": "Recepten",
+  "focus.title": "Focussessie",
+  "focus.intro": "Blokkeer alle sites behalve de sites die je toestaat, voor een vaste tijd.",
+  "focus.minutes": "Minuten",
+  "focus.preset": "{minutes} min",
+  "focus.sites": "Toegestane sites",
+  "focus.sitesHint": "Scheid sites met komma's. Subdomeinen zijn inbegrepen.",
+  "focus.noEarlyExit": "Geen vroegtijdig stoppen",
+  "focus.noEarlyExitNote":
+    "Eenmaal gestart kan de sessie niet worden beëindigd voordat de tijd voorbij is.",
+  "focus.start": "Sessie starten",
+  "focus.remaining": "{time} over",
+  "focus.end": "Sessie beëindigen",
+  "focus.locked": "Deze sessie kan niet vroegtijdig worden beëindigd.",
+  "focus.blocked": "Deze site is niet toegestaan tijdens de focussessie.",
+  "focus.alreadyRunning": "Er loopt al een focussessie.",
   "focusModes.title": "Focusmodi",
   "focusModes.note":
     "Bewaar, bekijk en pas benoemde sets receptopties toe. Modi horen bij dit profiel; gebruikslimieten blijven apparaatbreed.",

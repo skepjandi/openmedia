@@ -9,6 +9,7 @@ use std::{
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
+use crate::focus_session::{self, FocusRequest, FocusSession, FocusStatus};
 use crate::library::write_atomically;
 use crate::recipes::OptionValue;
 use crate::schedule::Schedule;
@@ -85,6 +86,9 @@ struct UsageData {
     /// The settings lock and its cooling-off request.
     #[serde(default)]
     lock: LockData,
+    /// The focus session the person started; it is kept after it ends until the next one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    focus: Option<FocusSession>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -129,8 +133,9 @@ impl UsageData {
             open_policies: OpenPolicies::new(),
             open_log: OpenLog::default(),
             path_sections: PathSections::new(),
-            path_days: BTreeMap::new(),
             lock: LockData::default(),
+            path_days: BTreeMap::new(),
+            focus: None,
         }
     }
 
@@ -678,6 +683,57 @@ impl Usage {
         self.change_lock(|lock, now| lock.lift(now))
     }
 
+    /// The focus session as it stands now, or inactive when none runs.
+    pub fn focus_status(&self) -> Result<FocusStatus> {
+        let data = self.lock()?;
+        Ok(focus_session::status(data.focus.as_ref(), (self.clock)()))
+    }
+
+    /// Starts a session. A session that is still running cannot be replaced.
+    pub fn start_focus_session(&self, request: FocusRequest) -> Result<FocusStatus> {
+        let now = (self.clock)();
+        let mut data = self.lock()?;
+        if data
+            .focus
+            .as_ref()
+            .is_some_and(|session| focus_session::is_active(session, now))
+        {
+            return Err(Error::FocusSessionActive);
+        }
+        let before = data.focus.replace(focus_session::start(now, request)?);
+        if let Err(error) = self.save(&data) {
+            data.focus = before;
+            return Err(error);
+        }
+        Ok(focus_session::status(data.focus.as_ref(), now))
+    }
+
+    /// Ends the session now. Ending a running session early is a relaxing change: the settings
+    /// lock decides it, and a session that forbids early exits never ends before its time.
+    pub fn end_focus_session(&self) -> Result<FocusStatus> {
+        let now = (self.clock)();
+        let mut data = self.lock()?;
+        let lock_before = data.lock.clone();
+        let focus_before = data.focus.clone();
+        let outcome = end_session(&mut data, now).and_then(|()| self.save(&data));
+        if let Err(error) = outcome {
+            data.lock = lock_before;
+            data.focus = focus_before;
+            return Err(error);
+        }
+        Ok(focus_session::status(data.focus.as_ref(), now))
+    }
+
+    /// Whether a page on `host` may open right now. The navigation gate asks this.
+    pub fn focus_permits(&self, host: &str) -> Result<bool> {
+        let data = self.lock()?;
+        Ok(focus_session::permits(
+            data.focus.as_ref(),
+            (self.clock)(),
+            host,
+        ))
+    }
+
     /// Marks a recipe option protected at `value`, the value it has now. Always allowed.
     pub fn protect_option(
         &self,
@@ -989,6 +1045,20 @@ fn unix_now() -> i64 {
         .ok()
         .and_then(|elapsed| i64::try_from(elapsed.as_secs()).ok())
         .unwrap_or(0)
+}
+
+/// Ends the stored session. A running session counts as a relaxing change for the lock.
+fn end_session(data: &mut UsageData, now: i64) -> Result<()> {
+    focus_session::check_end_allowed(data.focus.as_ref(), now)?;
+    if data
+        .focus
+        .as_ref()
+        .is_some_and(|session| focus_session::is_active(session, now))
+    {
+        data.lock.allow(true, now)?;
+    }
+    data.focus = None;
+    Ok(())
 }
 
 fn parse(text: &str) -> UsageData {
@@ -2401,5 +2471,65 @@ mod time_controls_tests {
         h.usage.clear().unwrap();
         assert!(!h.usage.limits().unwrap().schedules.is_empty());
         assert_eq!(h.usage.lock_status().unwrap().phase, LockPhase::Locked);
+    }
+
+    fn focus_request(seconds: u32, sites: &[&str], no_early_exit: bool) -> FocusRequest {
+        FocusRequest {
+            duration_seconds: seconds,
+            allowed_sites: sites.iter().map(|site| site.to_string()).collect(),
+            no_early_exit,
+        }
+    }
+
+    #[test]
+    fn focus_session_permits_only_its_sites_until_it_ends() {
+        let h = harness();
+        h.usage
+            .start_focus_session(focus_request(300, &["example.com"], false))
+            .unwrap();
+        assert!(h.usage.focus_permits("example.com").unwrap());
+        assert!(h.usage.focus_permits("docs.example.com").unwrap());
+        assert!(!h.usage.focus_permits("other.org").unwrap());
+        h.advance(301);
+        assert!(h.usage.focus_permits("other.org").unwrap());
+    }
+
+    #[test]
+    fn running_focus_session_cannot_be_replaced() {
+        let h = harness();
+        h.usage
+            .start_focus_session(focus_request(300, &["example.com"], false))
+            .unwrap();
+        assert!(matches!(
+            h.usage
+                .start_focus_session(focus_request(600, &["other.org"], false))
+                .err(),
+            Some(Error::FocusSessionActive)
+        ));
+    }
+
+    #[test]
+    fn early_end_is_allowed_without_no_early_exit() {
+        let h = harness();
+        h.usage
+            .start_focus_session(focus_request(300, &["example.com"], false))
+            .unwrap();
+        assert!(!h.usage.end_focus_session().unwrap().active);
+        assert!(h.usage.focus_permits("other.org").unwrap());
+    }
+
+    #[test]
+    fn no_early_exit_session_holds_until_its_time_and_survives_reload() {
+        let h = harness();
+        h.usage
+            .start_focus_session(focus_request(300, &["example.com"], true))
+            .unwrap();
+        assert!(matches!(
+            h.usage.end_focus_session().err(),
+            Some(Error::FocusSessionLocked)
+        ));
+        assert!(h.reload().focus_status().unwrap().active);
+        h.advance(301);
+        assert!(!h.usage.end_focus_session().unwrap().active);
     }
 }

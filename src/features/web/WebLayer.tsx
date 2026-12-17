@@ -28,6 +28,7 @@ import { OpenCover } from "../stats/OpenCover";
 import { PathPauseCover } from "../stats/PathPauseCover";
 import { PauseCover } from "../stats/PauseCover";
 import { LimitCover } from "../stats/UsageGuard";
+import { FocusCover } from "../focusSession/FocusCover";
 import { contains } from "../tiling/layout";
 import { TileLayer } from "../tiling/TileLayer";
 
@@ -380,6 +381,7 @@ export function WebLayer() {
           <TileLayer slot={slot} />
           <DashboardLayer />
           <LimitCover />
+          <FocusCover />
           <PauseCover />
           <OpenCover />
           <PathPauseCover />

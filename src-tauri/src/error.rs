@@ -64,6 +64,12 @@ pub enum Error {
     InvalidDarkMode(&'static str),
     #[error("invalid usage record: {0}")]
     InvalidUsage(&'static str),
+    #[error("invalid focus session: {0}")]
+    InvalidFocusSession(&'static str),
+    #[error("focus-session-active")]
+    FocusSessionActive,
+    #[error("focus-session-locked")]
+    FocusSessionLocked,
     #[error("usage-locked")]
     UsageLocked,
     #[error("invalid chat: {0}")]

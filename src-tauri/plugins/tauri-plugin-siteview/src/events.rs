@@ -21,6 +21,9 @@ pub const SHORTCUT_NOTE_EVENT: &str = "siteview:shortcut-note";
 pub const POPUP_BLOCKED_EVENT: &str = "siteview:popup-blocked";
 /// A site page opened a `mailto:`, `tel:` or `sms:` link. Nothing opens until the user confirms.
 pub const SYSTEM_LINK_EVENT: &str = "siteview:system-link";
+/// A site page tried to load an address the app refused, such as during a focus session. Nothing
+/// loads.
+pub const NAVIGATION_REFUSED_EVENT: &str = "siteview:navigation-refused";
 #[cfg(mobile)]
 pub const SITE_PERMISSION_EVENT: &str = "siteview:permission-decision";
 /// A main-frame HTTP navigation was cancelled before a request was sent.

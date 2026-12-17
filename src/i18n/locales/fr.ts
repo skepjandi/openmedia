@@ -869,6 +869,21 @@ export const fr: Messages = {
     "Verrouillé. Touchez pour déverrouiller avec Face ID, Touch ID ou votre code.",
 
   "recipes.title": "Recettes",
+  "focus.title": "Session de concentration",
+  "focus.intro": "Bloquez tous les sites sauf ceux que vous autorisez, pendant une durée définie.",
+  "focus.minutes": "Minutes",
+  "focus.preset": "{minutes} min",
+  "focus.sites": "Sites autorisés",
+  "focus.sitesHint": "Séparez les sites par des virgules. Les sous-domaines sont inclus.",
+  "focus.noEarlyExit": "Pas de sortie anticipée",
+  "focus.noEarlyExitNote":
+    "Une fois lancée, la session ne peut pas être terminée avant la fin de son temps.",
+  "focus.start": "Démarrer la session",
+  "focus.remaining": "{time} restant",
+  "focus.end": "Terminer la session",
+  "focus.locked": "Cette session ne peut pas être terminée plus tôt.",
+  "focus.blocked": "Ce site n'est pas autorisé pendant la session de concentration.",
+  "focus.alreadyRunning": "Une session de concentration est déjà en cours.",
   "focusModes.title": "Modes de concentration",
   "focusModes.note":
     "Enregistrez, prévisualisez et appliquez des ensembles nommés d’options de recettes. Les modes appartiennent à ce profil ; les limites d’usage restent communes à l’appareil.",
