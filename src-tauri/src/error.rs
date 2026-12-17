@@ -139,6 +139,12 @@ pub enum Error {
     InvalidShortcuts(&'static str),
     #[error("library lock poisoned")]
     Poisoned,
+    #[error("the reference image must be a PNG, JPEG, WebP or GIF of at most 8 MB")]
+    InvalidReferenceImage,
+    #[error("the reference image settings are out of range")]
+    InvalidReference,
+    #[error("the reference overlay is only available on desktop")]
+    ReferenceDesktopOnly,
 }
 
 impl Serialize for Error {

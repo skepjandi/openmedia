@@ -30,6 +30,8 @@ mod offline_reading;
 mod password_gen;
 mod picker;
 mod picker_commands;
+mod reference_commands;
+mod reference_overlay;
 mod profiles;
 mod reader_mode;
 mod recipe_library;
@@ -159,6 +161,7 @@ pub fn run() {
             });
             app.manage(ai::hub::Hubs::default());
             app.manage(picker::Picker::default());
+            app.manage(reference_overlay::Layer::default());
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
             app.manage(entitlement::Entitlement::from_build());
             collectors::commands::refresh_widgets(app.handle());
@@ -389,6 +392,11 @@ pub fn run() {
             commands::color_pick_cancel,
             picker_commands::picker_start,
             picker_commands::picker_read,
+            reference_commands::reference_settings,
+            reference_commands::reference_pick,
+            reference_commands::reference_update,
+            reference_commands::reference_read,
+            reference_commands::reference_stop,
             rule_editor::rule_editor_add,
             rule_editor::rule_editor_update,
             picker_commands::picker_widen,
