@@ -845,6 +845,42 @@ export const readerTranslation = {
   cancel: (id: string) => command("reader_translate_cancel", { id }),
 };
 
+/** A word-gloss request ready to show before anything is sent. `payload` is exactly what leaves the device. */
+export interface PreparedGloss {
+  id: string;
+  providerName: string;
+  model: string | null;
+  payload: string;
+  tokenEstimate: number;
+}
+
+export const wordGloss = {
+  prepare: (word: string, sentence: string, locale: string) =>
+    invoke<PreparedGloss>("gloss_prepare", { word, sentence, locale }),
+  send: (id: string) => invoke<string>("gloss_send", { id }),
+  cancel: (id: string) => command("gloss_cancel", { id }),
+};
+
+/** A word saved from the reader: its gloss, the page it came from and its review box (1-5) with the next due time in ms. */
+export interface VocabWord {
+  id: string;
+  word: string;
+  gloss: string;
+  sourceUrl: string;
+  savedAt: number;
+  level: number;
+  dueAt: number;
+}
+
+export const vocabulary = {
+  list: () => invoke<VocabWord[]>("vocabulary_list"),
+  save: (word: string, gloss: string, sourceUrl: string) =>
+    invoke<VocabWord>("vocabulary_save", { word, gloss, sourceUrl }),
+  review: (id: string, level: number, dueAt: number) =>
+    invoke<VocabWord>("vocabulary_review", { id, level, dueAt }),
+  remove: (id: string) => command("vocabulary_remove", { id }),
+};
+
 export type RewriteAction = "rewrite" | "shorten" | "fixGrammar" | "translate";
 export type RewriteScope = "selection" | "field";
 export type RewriteOutcome = "written" | "moved" | "changed" | "unsupported";
