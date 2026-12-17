@@ -30,12 +30,12 @@ mod offline_reading;
 mod password_gen;
 mod picker;
 mod picker_commands;
-mod reference_commands;
-mod reference_overlay;
 mod profiles;
 mod reader_mode;
 mod recipe_library;
 pub mod recipes;
+mod reference_commands;
+mod reference_overlay;
 mod rule_editor;
 mod schedule;
 mod secrets;
@@ -406,6 +406,7 @@ pub fn run() {
             picker_commands::picker_undo,
             picker_commands::picker_cancel,
             commands::set_tech_detector,
+            commands::set_reference_overlay,
             commands::set_collectors_button,
             commands::set_bookmark_button,
             commands::set_reload_button,

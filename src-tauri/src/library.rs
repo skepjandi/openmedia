@@ -404,6 +404,8 @@ pub struct AppState {
     pub color_picker: bool,
     /// Whether the floating button fans out the technology detector. Off by default.
     pub tech_detector: bool,
+    /// Whether the floating button fans out the reference overlay (desktop only). Off by default.
+    pub reference_overlay: bool,
     /// Whether the floating button's fan shows the Collectors button. Off by default.
     pub collectors_button: bool,
     /// Whether the floating button's fan shows the bookmark button. Off by default.
@@ -583,6 +585,9 @@ struct LibraryData {
     /// Off by default; the floating button can fan out the technology detector.
     #[serde(default)]
     tech_detector: bool,
+    /// Off by default; the fan can show the reference overlay button on desktop.
+    #[serde(default)]
+    reference_overlay: bool,
     /// Off by default; the fan can show a button that opens Collectors.
     #[serde(default)]
     collectors_button: bool,
@@ -875,6 +880,7 @@ impl Library {
             back_button: data.back_button,
             color_picker: data.color_picker,
             tech_detector: data.tech_detector,
+            reference_overlay: data.reference_overlay,
             collectors_button: data.collectors_button,
             reload_button: data.reload_button,
             bookmark_button: data.bookmark_button,
@@ -1717,6 +1723,12 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn set_reference_overlay(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.reference_overlay = enabled;
+        self.save(&data)
+    }
+
     pub fn set_collectors_button(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.collectors_button = enabled;
@@ -2460,6 +2472,7 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "backButton",
     "colorPicker",
     "techDetector",
+    "referenceOverlay",
     "collectorsButton",
     "bookmarkButton",
     "reloadButton",
@@ -2670,6 +2683,7 @@ fn default_data() -> LibraryData {
         back_button: false,
         color_picker: false,
         tech_detector: false,
+        reference_overlay: false,
         collectors_button: false,
         bookmark_button: false,
         reload_button: false,
@@ -4321,6 +4335,14 @@ mod tests {
     }
 
     #[test]
+    fn the_reference_overlay_switch_is_off_by_default_and_persists() {
+        let (dir, library) = library();
+        assert!(!library.state().unwrap().reference_overlay);
+        library.set_reference_overlay(true).unwrap();
+        assert!(reload(&dir).state().unwrap().reference_overlay);
+    }
+
+    #[test]
     fn the_color_picker_tech_detector_and_collectors_button_are_off_by_default_and_persist() {
         let (dir, library) = library();
         let state = library.state().unwrap();
@@ -4849,9 +4871,17 @@ mod tests {
             reload(&dir).reference_settings("example.com").unwrap(),
             settings
         );
-        assert!(library
-            .set_reference_settings("example.com", Some(Settings { opacity: 101, ..settings }))
-            .is_err());
+        assert!(
+            library
+                .set_reference_settings(
+                    "example.com",
+                    Some(Settings {
+                        opacity: 101,
+                        ..settings
+                    })
+                )
+                .is_err()
+        );
         library.set_reference_settings("example.com", None).unwrap();
         assert_eq!(
             library.reference_settings("example.com").unwrap(),

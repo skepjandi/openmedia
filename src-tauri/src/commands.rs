@@ -1631,6 +1631,12 @@ pub fn set_tech_detector(library: State<'_, Library>, enabled: bool) -> Result<(
     library.set_tech_detector(enabled)
 }
 
+/// Shows or hides the reference overlay button on the floating button's fan (desktop only).
+#[tauri::command]
+pub fn set_reference_overlay(library: State<'_, Library>, enabled: bool) -> Result<()> {
+    library.set_reference_overlay(enabled)
+}
+
 /// Shows or hides the Collectors button on the floating button's fan. Off until the user turns it on.
 #[tauri::command]
 pub fn set_collectors_button(library: State<'_, Library>, enabled: bool) -> Result<()> {

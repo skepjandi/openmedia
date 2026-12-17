@@ -99,7 +99,10 @@ pub fn start_script(mime: &str, bytes: &[u8], settings: Settings) -> Result<Stri
 /// The script that restyles the picture already on the page.
 pub fn update_script(settings: Settings) -> Result<String> {
     let settings = settings.checked()?;
-    Ok(format!("(\n{SCRIPT}\n)(\"update\",{})", serde_json::to_string(&settings)?))
+    Ok(format!(
+        "(\n{SCRIPT}\n)(\"update\",{})",
+        serde_json::to_string(&settings)?
+    ))
 }
 
 /// Asks the page for the overlay's status; it removes the overlay itself when the page has moved on.
@@ -133,7 +136,11 @@ pub struct Layer {
 
 impl Layer {
     pub fn begin(&self, session: String) -> Result<Option<String>> {
-        Ok(self.session.lock().map_err(|_| Error::Poisoned)?.replace(session))
+        Ok(self
+            .session
+            .lock()
+            .map_err(|_| Error::Poisoned)?
+            .replace(session))
     }
 
     pub fn current(&self) -> Result<Option<String>> {
@@ -163,7 +170,14 @@ mod tests {
     #[test]
     fn settings_outside_the_controls_range_are_refused() {
         assert!(Settings::default().checked().is_ok());
-        assert!(Settings { opacity: 101, ..Settings::default() }.checked().is_err());
+        assert!(
+            Settings {
+                opacity: 101,
+                ..Settings::default()
+            }
+            .checked()
+            .is_err()
+        );
     }
 
     #[test]
@@ -175,7 +189,10 @@ mod tests {
 
     #[test]
     fn a_bad_setting_never_reaches_the_page() {
-        let bad = Settings { opacity: 200, ..Settings::default() };
+        let bad = Settings {
+            opacity: 200,
+            ..Settings::default()
+        };
         assert!(update_script(bad).is_err());
         assert!(start_script("image/png", b"x", bad).is_err());
     }

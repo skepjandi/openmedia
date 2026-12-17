@@ -114,14 +114,14 @@ pub async fn reference_pick(
     };
     let script = start_script(mime, &bytes, settings)?;
     library.set_reference_settings(&active.site, Some(settings))?;
-    if let Some(previous) = layer.begin(active.session.clone())? {
-        if previous != active.session {
-            let _ = (SessionPage {
-                app: &app,
-                session: &previous,
-            })
-            .evaluate(stop_script());
-        }
+    if let Some(previous) = layer.begin(active.session.clone())?
+        && previous != active.session
+    {
+        let _ = (SessionPage {
+            app: &app,
+            session: &previous,
+        })
+        .evaluate(stop_script());
     }
     let answer = SessionPage {
         app: &app,
