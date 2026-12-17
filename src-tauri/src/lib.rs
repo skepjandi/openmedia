@@ -31,6 +31,7 @@ mod library;
 mod link_clean;
 mod offline_reading;
 mod page_audit;
+mod page_capture;
 mod password_gen;
 mod picker;
 mod picker_commands;
@@ -432,6 +433,8 @@ pub fn run() {
             picker_commands::picker_read,
             reference_commands::reference_settings,
             reference_commands::reference_pick,
+            page_capture::page_capture_capabilities,
+            page_capture::save_page_image,
             reference_commands::reference_update,
             reference_commands::reference_read,
             reference_commands::reference_stop,
