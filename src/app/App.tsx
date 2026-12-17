@@ -1,3 +1,4 @@
+import { useAutoClearActivity } from "./autoClear";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { AssistantDock } from "../features/ai/AssistantDock";
@@ -210,6 +211,7 @@ export function App() {
   }, [incognito]);
 
   useEffect(() => startUsageTracking(), []);
+  useAutoClearActivity();
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
