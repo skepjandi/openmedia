@@ -5,6 +5,7 @@ mod autoplay;
 pub mod background;
 pub mod backup;
 mod boot;
+mod clear_data;
 mod collectors;
 mod color_pick;
 mod commands;
@@ -143,6 +144,9 @@ pub fn run() {
             let usage = usage::Usage::load(data_dir.join("usage.json"))?;
             usage.retire_public_suffix_sites(&app.state::<library::Library>().favorite_hosts()?)?;
             app.manage(usage);
+            app.manage(clear_data::AutoClear::default());
+            #[cfg(desktop)]
+            clear_data::spawn_watcher(app.handle().clone());
             app.manage(ai::agent::Agent::default());
             app.manage(ai::rule_repair::RuleRepairs::default());
             app.manage(ai::collector_agent::Authoring::default());
@@ -357,7 +361,12 @@ pub fn run() {
             commands::find_in_page_clear,
             commands::share_page,
             commands::clean_link,
-            commands::clear_site_data,
+            commands::clear_browsing_data,
+            commands::clear_capabilities,
+            commands::auto_clear_supported,
+            commands::set_auto_clear_idle_minutes,
+            commands::mark_active,
+            commands::set_clear_media_playing,
             commands::site_permissions,
             commands::set_site_permission,
             commands::remove_site_permission,

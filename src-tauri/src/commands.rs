@@ -3,18 +3,19 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+use crate::clear_data::AutoClear;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, ipc::Channel};
 #[cfg(mobile)]
 use tauri_plugin_siteview::SetSitePermissionRequest;
 use tauri_plugin_siteview::SitePermissionKind as NativeSitePermissionKind;
 use tauri_plugin_siteview::{
-    AllowHttpRequest, ClearSiteDataRequest, ColorScheme, ContentRuleList, EvaluateRequest,
-    FetchFaviconRequest, ForgetProfileDataRequest, OpenRequest, Rect, SESSION_ERROR_EVENT,
-    SampleColorRequest, SessionError, SessionRequest, SetBackgroundMediaRequest,
-    SetColorSchemeRequest, SetContentRuleListsRequest, SetDesktopSitesRequest,
-    SetDocumentStartScriptRequest, SetPictureInPictureRequest, ShareRequest, SitePermission,
-    SiteviewExt,
+    AllowHttpRequest, ClearBrowsingRequest, ClearCapabilities, ColorScheme, ContentRuleList,
+    DataKind, EvaluateRequest, FetchFaviconRequest, ForgetProfileDataRequest, OpenRequest, Rect,
+    SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
+    SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
+    SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
+    ShareRequest, SitePermission, SiteviewExt,
     site::site_of_host,
     validate::{parse_session_id, parse_web_url},
 };
@@ -1535,14 +1536,54 @@ pub async fn print_page(app: AppHandle) -> Result<()> {
     Ok(())
 }
 
-/// Erases one site's cookies, storage and cache from the profile of the page in front, then
-/// reloads it: the person is signed out of that site and nothing else. `site` is a registrable
-/// domain. Async for the reason given at `set_site_background_media`.
+/// Clears the chosen kinds of site data, for one site or for every site, in the profile of the
+/// page in front, then reloads it. Async for the reason given at `set_site_background_media`.
 #[tauri::command]
-pub async fn clear_site_data(app: AppHandle, site: String) -> Result<()> {
+pub async fn clear_browsing_data(
+    app: AppHandle,
+    site: Option<String>,
+    kinds: Vec<DataKind>,
+    since: Option<u64>,
+) -> Result<()> {
     app.siteview()
-        .clear_site_data(ClearSiteDataRequest { site })?;
+        .clear_browsing(ClearBrowsingRequest { site, kinds, since })?;
     Ok(())
+}
+
+/// What this system can clear, so the sheet offers only that.
+#[tauri::command]
+pub fn clear_capabilities() -> ClearCapabilities {
+    ClearCapabilities::current()
+}
+
+/// Whether the shell can clear every site's cache while idle: desktop only, because the shell's
+/// own timer runs there, and only where every site can be cleared.
+#[tauri::command]
+pub fn auto_clear_supported() -> bool {
+    cfg!(desktop) && ClearCapabilities::current().all_sites
+}
+
+/// Sets the idle minutes before the active profile's cache is cleared; 0 turns it off. Returns
+/// the saved value.
+#[tauri::command]
+pub fn set_auto_clear_idle_minutes(library: State<'_, Library>, minutes: u32) -> Result<u32> {
+    if minutes != 0 && !auto_clear_supported() {
+        return Err(Error::AutoClearUnsupported);
+    }
+    library.set_auto_clear_idle_minutes(minutes)?;
+    library.auto_clear_idle_minutes()
+}
+
+/// Records input in the shell window. Only the shell can call this; site webviews have no IPC.
+#[tauri::command]
+pub fn mark_active(auto_clear: State<'_, AutoClear>) {
+    auto_clear.activity();
+}
+
+/// Records whether any site in the window is playing media, which holds off the idle clear.
+#[tauri::command]
+pub fn set_clear_media_playing(auto_clear: State<'_, AutoClear>, playing: bool) {
+    auto_clear.set_playing(playing);
 }
 
 /// Lists the decisions saved for sites in the active profile.
