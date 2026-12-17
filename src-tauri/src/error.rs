@@ -68,6 +68,12 @@ pub enum Error {
     UsageLocked,
     #[error("invalid chat: {0}")]
     InvalidChat(&'static str),
+    #[error("invalid snippet: {0}")]
+    InvalidSnippet(&'static str),
+    #[error("at most 100 snippets are allowed")]
+    TooManySnippets,
+    #[error("no such snippet")]
+    UnknownSnippet,
     #[error("no such fan button, or it cannot be hidden")]
     UnknownFanButton,
     #[error("a focus mode needs a name of 1-40 characters and at most 1000 recipe options")]

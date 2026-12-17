@@ -45,6 +45,7 @@ mod self_update;
 mod share;
 mod shortcuts;
 mod sites;
+mod snippets;
 mod system_link;
 mod tech_detect;
 mod tiles;
@@ -349,6 +350,12 @@ pub fn run() {
             share::commands::collectors_share_start,
             share::commands::share_account,
             share::commands::share_sign_out,
+            snippets::snippet_settings,
+            snippets::snippet_save,
+            snippets::snippet_delete,
+            snippets::snippet_set_triggers,
+            snippets::snippet_set_trigger_site,
+            snippets::snippet_insert,
             commands::set_bottom_margin,
             commands::set_site_bottom_margin,
             commands::bottom_margin_for,

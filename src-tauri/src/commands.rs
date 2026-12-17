@@ -1266,7 +1266,7 @@ pub(crate) fn script_for(
         &library.local_block_lists()?,
     )?;
     Ok(format!(
-        "{recipe_script}\n{}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}",
+        "{recipe_script}\n{}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}\n{}",
         library.accessibility()?.page_script(),
         crate::autoplay::page_script(library.autoplay()?, &library.autoplay_sites()?),
         crate::gpc::page_script(library.gpc()?, &library.gpc_sites()?),
@@ -1276,7 +1276,12 @@ pub(crate) fn script_for(
         library
             .grayscale()?
             .page_script(&library.grayscale_script_sites()?),
-        library.dark_mode()?.page_script(&library.dark_sites()?)
+        library.dark_mode()?.page_script(&library.dark_sites()?),
+        crate::snippets::page_script(
+            &library.snippets()?,
+            library.snippet_triggers()?,
+            &library.snippet_trigger_sites()?,
+        )
     ))
 }
 
