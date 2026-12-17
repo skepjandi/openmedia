@@ -48,7 +48,7 @@ impl Unlock {
         }
     }
 
-    fn require(&self) -> Result<()> {
+    pub(crate) fn require(&self) -> Result<()> {
         let open = self
             .0
             .lock()

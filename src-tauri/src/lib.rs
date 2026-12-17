@@ -23,6 +23,9 @@ mod focus_session;
 mod focus_session_commands;
 mod gpc;
 mod grayscale;
+mod identity;
+mod identity_commands;
+mod identity_fill;
 mod import;
 mod import_commands;
 mod incognito;
@@ -121,6 +124,7 @@ pub fn run() {
             app.manage(import::ImportState::default());
             app.manage(import_commands::Unlock::default());
             app.manage(stores.vault);
+            app.manage(stores.identities);
             let emitter = app.handle().clone();
             let reporter = app.handle().clone();
             let downloads = downloads::Manager::load(
@@ -385,6 +389,8 @@ pub fn run() {
             snippets::snippet_set_triggers,
             snippets::snippet_set_trigger_site,
             snippets::snippet_insert,
+            identity_fill::identity_detect,
+            identity_fill::identity_fill,
             commands::set_bottom_margin,
             commands::set_site_bottom_margin,
             commands::bottom_margin_for,
@@ -433,6 +439,10 @@ pub fn run() {
             import_commands::vault_update_login,
             import_commands::vault_generate_password,
             import_commands::vault_totp_code,
+            identity_commands::identity_list,
+            identity_commands::identity_save,
+            identity_commands::identity_delete,
+            identity_commands::identity_sample,
             commands::set_back_button,
             commands::set_color_picker,
             commands::color_pick_start,

@@ -22,7 +22,7 @@ use ring::{
     aead::{AES_256_GCM, Aad, LessSafeKey, NONCE_LEN, Nonce, UnboundKey},
     rand::{SecureRandom, SystemRandom},
 };
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use uuid::Uuid;
 use zeroize::{Zeroize, Zeroizing};
 
@@ -124,9 +124,9 @@ pub struct Vault {
 }
 
 /// Where one profile's vault lives: its file, and the secure-store id of its key.
-struct Place {
-    path: PathBuf,
-    key_id: Uuid,
+pub(crate) struct Place {
+    pub(crate) path: PathBuf,
+    pub(crate) key_id: Uuid,
 }
 
 impl Vault {
@@ -151,7 +151,7 @@ impl Place {
     /// The vault key, made on first use. A vault file left without its key is set aside first, so
     /// the new key starts an empty vault. A store that cannot hold the key is an error: the vault
     /// never falls back to a key on disk.
-    fn key(&self, store: &dyn SecretStore, create: bool) -> Result<Option<LessSafeKey>> {
+    pub(crate) fn key(&self, store: &dyn SecretStore, create: bool) -> Result<Option<LessSafeKey>> {
         let hex = match store.get(self.key_id)? {
             Some(hex) => hex,
             None if create => {
