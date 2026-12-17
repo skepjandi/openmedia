@@ -423,7 +423,8 @@ mod tests {
             let general: VideoControls =
                 serde_json::from_str(&format!(r#"{{"maxQuality":{saved}}}"#)).unwrap();
             assert_eq!(general.max_quality, snapped, "general {saved}");
-            let site: SiteVideo = serde_json::from_str(&format!(r#"{{"maxQuality":{saved}}}"#)).unwrap();
+            let site: SiteVideo =
+                serde_json::from_str(&format!(r#"{{"maxQuality":{saved}}}"#)).unwrap();
             assert_eq!(site.max_quality, Some(snapped), "site {saved}");
         }
     }
