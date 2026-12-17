@@ -838,11 +838,14 @@ mod tests {
         );
         let control = r#"{"recipe":"custom.example.org","rule":"accounts","key":"@a\nb"}"#;
         let no_rule = r#"{"recipe":"custom.example.org","key":"@ann"}"#;
-        for account in [long_key.as_str(), control, no_rule, "null", r#""@ann""#] {
+        for (index, account) in [long_key.as_str(), control, no_rule, "null", r#""@ann""#]
+            .into_iter()
+            .enumerate()
+        {
             let PageState::Selected(choice) = parse_page_state(&page(account)) else {
                 panic!("selected");
             };
-            assert_eq!(choice.account, None, "{account}");
+            assert_eq!(choice.account, None, "refused account {index}");
         }
     }
 
