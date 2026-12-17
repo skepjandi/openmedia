@@ -979,6 +979,17 @@ export const ms: Messages = {
   "recipes.empty":
     "Anda belum mempunyai resipi. Cari resipi siap pakai untuk laman popular dalam pustaka resipi.",
   "recipes.openLibrary": "Buka pustaka resipi",
+  "usercss.title": "Import gaya UserCSS",
+  "usercss.note":
+    "Menukar gaya Stylus .user.css kepada salah satu resipi anda. Fail dibaca pada peranti ini, dan tiada apa-apa disimpan sehingga anda memilih Simpan.",
+  "usercss.import": "Pilih fail .user.css",
+  "usercss.tooLarge": "Fail itu terlalu besar untuk dibaca.",
+  "usercss.nothing": "Tiada bahagian gaya ini yang dapat ditukar.",
+  "usercss.save": "Simpan sebagai resipi saya",
+  "usercss.saved": "Disimpan ke resipi anda.",
+  "usercss.kept": "Dikekalkan",
+  "usercss.skipped": "Dilangkau",
+  "usercss.notice": "Nota",
 
   "hub.pages": "Halaman {name}",
 

@@ -999,6 +999,17 @@ export const it: Messages = {
   "recipes.empty":
     "Non hai ancora ricette. Trova ricette già pronte per i siti più popolari nella libreria delle ricette.",
   "recipes.openLibrary": "Apri la libreria delle ricette",
+  "usercss.title": "Importa uno stile UserCSS",
+  "usercss.note":
+    "Converte uno stile Stylus .user.css in una delle tue ricette. Il file viene letto su questo dispositivo e non si salva nulla finché non scegli Salva.",
+  "usercss.import": "Scegli un file .user.css",
+  "usercss.tooLarge": "Il file è troppo grande per essere letto.",
+  "usercss.nothing": "Nessuna parte di questo stile è stata convertita.",
+  "usercss.save": "Salva come mia ricetta",
+  "usercss.saved": "Salvato nelle tue ricette.",
+  "usercss.kept": "Incluso",
+  "usercss.skipped": "Escluso",
+  "usercss.notice": "Nota",
 
   "hub.pages": "Pagine di {name}",
 

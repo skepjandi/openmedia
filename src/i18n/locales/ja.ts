@@ -978,6 +978,17 @@ export const ja: Messages = {
   "recipes.empty":
     "まだレシピがありません。人気サイト向けの用意済みレシピは、レシピライブラリで見つかります。",
   "recipes.openLibrary": "レシピライブラリを開く",
+  "usercss.title": "UserCSSスタイルを読み込む",
+  "usercss.note":
+    "Stylusの.user.cssスタイルを自分のレシピに変換します。ファイルはこのデバイス上で読み込まれ、「保存」を選ぶまで何も保存されません。",
+  "usercss.import": ".user.cssファイルを選ぶ",
+  "usercss.tooLarge": "ファイルが大きすぎて読み込めません。",
+  "usercss.nothing": "このスタイルはどの部分も変換できませんでした。",
+  "usercss.save": "自分のレシピとして保存",
+  "usercss.saved": "レシピに保存しました。",
+  "usercss.kept": "採用",
+  "usercss.skipped": "除外",
+  "usercss.notice": "メモ",
 
   "hub.pages": "{name}のページ",
 

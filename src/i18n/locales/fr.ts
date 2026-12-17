@@ -891,6 +891,17 @@ export const fr: Messages = {
   "recipes.empty":
     "Vous n’avez pas encore de recettes. Trouvez-en des toutes prêtes pour les sites populaires dans la bibliothèque de recettes.",
   "recipes.openLibrary": "Ouvrir la bibliothèque de recettes",
+  "usercss.title": "Importer un style UserCSS",
+  "usercss.note":
+    "Convertit un style Stylus .user.css en une de vos recettes. Le fichier est lu sur cet appareil, et rien n’est enregistré tant que vous ne choisissez pas Enregistrer.",
+  "usercss.import": "Choisir un fichier .user.css",
+  "usercss.tooLarge": "Ce fichier est trop volumineux pour être lu.",
+  "usercss.nothing": "Aucune partie de ce style n’a pu être convertie.",
+  "usercss.save": "Enregistrer comme ma recette",
+  "usercss.saved": "Enregistré dans vos recettes.",
+  "usercss.kept": "Conservé",
+  "usercss.skipped": "Ignoré",
+  "usercss.notice": "Remarque",
   "recipes.annoyances": "Éléments gênants · masqués par défaut",
   "recipes.content": "Contenu · visible jusqu’à ce que vous le masquiez",
   "recipes.groupAnnoyance": "Élément gênant",

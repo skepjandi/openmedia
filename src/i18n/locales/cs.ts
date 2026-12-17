@@ -869,6 +869,17 @@ export const cs: Messages = {
   "recipes.empty":
     "Zatím nemáte žádné recepty. Hotové recepty pro oblíbené weby najdete v knihovně receptů.",
   "recipes.openLibrary": "Otevřít knihovnu receptů",
+  "usercss.title": "Importovat styl UserCSS",
+  "usercss.note":
+    "Převede styl Stylus .user.css na jeden z vašich receptů. Soubor se čte na tomto zařízení a nic se neuloží, dokud nezvolíte Uložit.",
+  "usercss.import": "Vybrat soubor .user.css",
+  "usercss.tooLarge": "Soubor je příliš velký na načtení.",
+  "usercss.nothing": "Žádnou část tohoto stylu nebylo možné převést.",
+  "usercss.save": "Uložit jako můj recept",
+  "usercss.saved": "Uloženo mezi vaše recepty.",
+  "usercss.kept": "Zachováno",
+  "usercss.skipped": "Vynecháno",
+  "usercss.notice": "Poznámka",
   "recipes.annoyances": "Rušivé prvky · ve výchozím stavu skryté",
   "recipes.content": "Obsah · zobrazený, dokud ho neskryjete",
   "recipes.groupAnnoyance": "Rušivý prvek",

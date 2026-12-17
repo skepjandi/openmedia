@@ -888,6 +888,17 @@ export const en = {
   "recipes.empty":
     "You have no recipes yet. Find ready-made ones for popular sites in the recipe library.",
   "recipes.openLibrary": "Open the recipe library",
+  "usercss.title": "Import a UserCSS style",
+  "usercss.note":
+    "Turns a Stylus .user.css style into one of your recipes. The file is read on this device, and nothing is saved until you choose Save.",
+  "usercss.import": "Choose a .user.css file",
+  "usercss.tooLarge": "That file is too large to read.",
+  "usercss.nothing": "No part of this style could be converted.",
+  "usercss.save": "Save as my recipe",
+  "usercss.saved": "Saved to your recipes.",
+  "usercss.kept": "Kept",
+  "usercss.skipped": "Left out",
+  "usercss.notice": "Note",
   "recipes.annoyances": "Annoyances · hidden by default",
   "recipes.content": "Content · shown until you hide it",
   "recipes.groupAnnoyance": "Annoyance",

@@ -868,6 +868,17 @@ export const ro: Messages = {
   "recipes.empty":
     "Nu ai încă rețete. Găsește rețete gata făcute pentru site-uri populare în biblioteca de rețete.",
   "recipes.openLibrary": "Deschide biblioteca de rețete",
+  "usercss.title": "Importă un stil UserCSS",
+  "usercss.note":
+    "Transformă un stil Stylus .user.css într-una dintre rețetele tale. Fișierul este citit pe acest dispozitiv, iar nimic nu se salvează până nu alegi Salvează.",
+  "usercss.import": "Alege un fișier .user.css",
+  "usercss.tooLarge": "Fișierul este prea mare pentru a fi citit.",
+  "usercss.nothing": "Nicio parte din acest stil nu a putut fi convertită.",
+  "usercss.save": "Salvează ca rețeta mea",
+  "usercss.saved": "Salvat în rețetele tale.",
+  "usercss.kept": "Păstrat",
+  "usercss.skipped": "Omis",
+  "usercss.notice": "Notă",
   "recipes.annoyances": "Elemente deranjante · ascunse implicit",
   "recipes.content": "Conținut · afișat până îl ascunzi",
   "recipes.groupAnnoyance": "Deranjant",

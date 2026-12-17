@@ -871,6 +871,17 @@ export const de: Messages = {
   "recipes.empty":
     "Du hast noch keine Rezepte. Fertige Rezepte für beliebte Websites findest du in der Rezeptbibliothek.",
   "recipes.openLibrary": "Rezeptbibliothek öffnen",
+  "usercss.title": "UserCSS-Stil importieren",
+  "usercss.note":
+    "Wandelt einen Stylus-Stil (.user.css) in eines deiner Rezepte um. Die Datei wird auf diesem Gerät gelesen, und nichts wird gespeichert, bis du Speichern wählst.",
+  "usercss.import": "Eine .user.css-Datei wählen",
+  "usercss.tooLarge": "Die Datei ist zu groß zum Lesen.",
+  "usercss.nothing": "Kein Teil dieses Stils konnte umgewandelt werden.",
+  "usercss.save": "Als mein Rezept speichern",
+  "usercss.saved": "In deinen Rezepten gespeichert.",
+  "usercss.kept": "Übernommen",
+  "usercss.skipped": "Ausgelassen",
+  "usercss.notice": "Hinweis",
   "recipes.annoyances": "Störungen · standardmäßig ausgeblendet",
   "recipes.content": "Inhalte · angezeigt, bis du sie ausblendest",
   "recipes.groupAnnoyance": "Störung",

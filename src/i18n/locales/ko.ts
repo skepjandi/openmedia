@@ -975,6 +975,17 @@ export const ko: Messages = {
   "recipes.empty":
     "아직 레시피가 없습니다. 인기 사이트용 완성된 레시피는 레시피 라이브러리에서 찾을 수 있습니다.",
   "recipes.openLibrary": "레시피 라이브러리 열기",
+  "usercss.title": "UserCSS 스타일 가져오기",
+  "usercss.note":
+    "Stylus의 .user.css 스타일을 내 레시피 중 하나로 바꿉니다. 파일은 이 기기에서 읽으며, 저장을 선택하기 전까지는 아무것도 저장되지 않습니다.",
+  "usercss.import": ".user.css 파일 선택",
+  "usercss.tooLarge": "파일이 너무 커서 읽을 수 없습니다.",
+  "usercss.nothing": "이 스타일의 어떤 부분도 변환하지 못했습니다.",
+  "usercss.save": "내 레시피로 저장",
+  "usercss.saved": "내 레시피에 저장했습니다.",
+  "usercss.kept": "포함됨",
+  "usercss.skipped": "제외됨",
+  "usercss.notice": "참고",
 
   "hub.pages": "{name} 페이지",
 
