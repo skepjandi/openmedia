@@ -169,6 +169,7 @@ pub fn run() {
             app.manage(ai::data_agent::DataChats::default());
             app.manage(ai::tabs::Grants::default());
             app.manage(ai::translation::Translations::default());
+            app.manage(ai::rewrite::Rewrites::default());
             let app_handle = app.handle().clone();
             tauri::Listener::listen(app, "siteview:closed", move |event| {
                 if let Ok(session) = serde_json::from_str::<String>(event.payload()) {
@@ -479,6 +480,10 @@ pub fn run() {
             commands::reader_translate_prepare,
             commands::reader_translate_send,
             commands::reader_translate_cancel,
+            commands::rewrite_prepare,
+            commands::rewrite_send,
+            commands::rewrite_apply,
+            commands::rewrite_cancel,
             commands::ai_prepare,
             ai::collector_commands::collector_author_send,
             ai::collector_commands::widget_author_send,
