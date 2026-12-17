@@ -1334,6 +1334,27 @@ export const usage = {
   clear: () => command("clear_usage"),
 };
 
+export interface FocusStatus {
+  active: boolean;
+  remainingSeconds: number;
+  noEarlyExit: boolean;
+  allowedSites: string[];
+}
+
+export interface FocusRequest {
+  durationSeconds: number;
+  allowedSites: string[];
+  noEarlyExit: boolean;
+}
+
+/** A focus session: device-wide, held in `usage.json`; see `focus_session.rs`. */
+export const focusSession = {
+  get: () => invoke<FocusStatus>("get_focus_session"),
+  start: (request: FocusRequest) => invoke<FocusStatus>("start_focus_session", { request }),
+  end: () => invoke<FocusStatus>("end_focus_session"),
+  permits: (url: string) => invoke<boolean>("focus_session_permits", { url }),
+};
+
 export const ai = {
   state: () => invoke<AiState>("ai_state"),
   saveProvider: (provider: ProviderInput) => invoke<Provider>("ai_save_provider", { provider }),

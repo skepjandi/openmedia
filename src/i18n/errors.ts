@@ -32,6 +32,12 @@ const RULE_EDITOR_ERRORS: Partial<Record<string, MessageKey>> = {
   "rule-not-found": "rules.editor.error.ruleNotFound",
 };
 
+/** The codes Rust sends when a focus session refuses to start or to end early. */
+const FOCUS_SESSION_ERRORS: Partial<Record<string, MessageKey>> = {
+  "focus-session-active": "focus.alreadyRunning",
+  "focus-session-locked": "focus.locked",
+};
+
 /**
  * The message for something that went wrong. Rust sends short fixed texts, so what reaches the
  * user is already safe to show; anything the app cannot describe gets a translated line.
@@ -39,7 +45,8 @@ const RULE_EDITOR_ERRORS: Partial<Record<string, MessageKey>> = {
 export function describeError(error: unknown, t: Translate): string {
   if (error === USAGE_LOCKED) return t("usage.lock.refused");
   if (typeof error === "string") {
-    const message = LOGIN_FORM_MESSAGES.get(error) ?? RULE_EDITOR_ERRORS[error];
+    const message =
+      LOGIN_FORM_MESSAGES.get(error) ?? RULE_EDITOR_ERRORS[error] ?? FOCUS_SESSION_ERRORS[error];
     return message ? t(message) : error;
   }
   return error instanceof Error ? error.message : t("app.unknownError");

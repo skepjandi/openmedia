@@ -850,6 +850,21 @@ export const de: Messages = {
   "incognito.locked": "Gesperrt. Tippe zum Entsperren mit Face ID, Touch ID oder deinem Code.",
 
   "recipes.title": "Rezepte",
+  "focus.title": "Fokussitzung",
+  "focus.intro": "Blockiere alle Websites außer den erlaubten, für eine festgelegte Zeit.",
+  "focus.minutes": "Minuten",
+  "focus.preset": "{minutes} Min.",
+  "focus.sites": "Erlaubte Websites",
+  "focus.sitesHint": "Trenne Websites durch Kommas. Subdomains sind eingeschlossen.",
+  "focus.noEarlyExit": "Kein vorzeitiges Beenden",
+  "focus.noEarlyExitNote":
+    "Nach dem Start kann die Sitzung erst nach Ablauf der Zeit beendet werden.",
+  "focus.start": "Sitzung starten",
+  "focus.remaining": "{time} übrig",
+  "focus.end": "Sitzung beenden",
+  "focus.locked": "Diese Sitzung kann nicht vorzeitig beendet werden.",
+  "focus.blocked": "Diese Website ist während der Fokussitzung nicht erlaubt.",
+  "focus.alreadyRunning": "Eine Fokussitzung läuft bereits.",
   "focusModes.title": "Fokusmodi",
   "focusModes.note":
     "Rezeptoptionen als benannte Modi speichern, vorab ansehen und anwenden. Modi gelten für dieses Profil; Nutzungsgrenzen bleiben geräteweit.",
