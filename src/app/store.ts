@@ -633,6 +633,8 @@ export interface AppStore {
     blocked: BlockedAccount[],
     allowed: BlockedAccount[],
   ) => Promise<boolean>;
+  /** Merges a block-list file the reader chose into one recipe's lists; `false` when Rust refused it. */
+  importLocalBlockLists: (recipeId: string, text: string) => Promise<boolean>;
   setBottomMargin: (pixels: number) => Promise<void>;
   /** `null` returns the site to the shared margin. */
   setSiteBottomMargin: (recipeId: string, pixels: number | null) => Promise<void>;
@@ -1947,6 +1949,26 @@ export const useApp = create<AppStore>((set, get) => {
         return true;
       } catch (error) {
         set({ sites: before, error: appError(error) });
+        return false;
+      }
+    },
+
+    importLocalBlockLists: async (recipeId, text) => {
+      try {
+        const lists = await library.importLocalBlockLists(recipeId, text);
+        set({
+          sites: updateSite(get().sites, recipeId, (site) => ({
+            ...site,
+            blockLists: site.blockLists.map((list) => ({
+              ...list,
+              blocked: lists[list.id]?.blocked ?? [],
+              allowed: lists[list.id]?.allowed ?? [],
+            })),
+          })),
+        });
+        return true;
+      } catch (error) {
+        set({ error: appError(error) });
         return false;
       }
     },

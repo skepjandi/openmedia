@@ -9,6 +9,7 @@ import type { BlockListSettings, SiteSettings } from "../shared/ipc";
 
 const ann = { key: "/@ann", label: "Ann" };
 const bob = { key: "/@bob", label: "Bob" };
+const cat = { key: "/@cat", label: "Cat" };
 const channels: BlockListSettings = {
   id: "channels",
   label: "Channels",
@@ -46,6 +47,31 @@ describe("editing a block list", () => {
       .setLocalBlockList("youtube", "channels", [ann], channels.allowed);
 
     expect(saved).toBe(false);
+    expect(useApp.getState().sites[0].blockLists[0].blocked).toEqual([ann, bob]);
+    expect(useApp.getState().error).not.toBeNull();
+  });
+});
+
+describe("importing a block list file", () => {
+  it("merges the lists Rust returns into the site without a reload", async () => {
+    invoke.mockResolvedValueOnce({ channels: { blocked: [ann, bob, cat], allowed: [] } });
+
+    const imported = await useApp.getState().importLocalBlockLists("youtube", "{}");
+
+    expect(imported).toBe(true);
+    expect(useApp.getState().sites[0].blockLists[0].blocked).toEqual([ann, bob, cat]);
+    expect(invoke).toHaveBeenCalledWith("import_block_lists", {
+      recipeId: "youtube",
+      text: "{}",
+    });
+  });
+
+  it("keeps the lists and reports the error when Rust refuses the file", async () => {
+    invoke.mockRejectedValueOnce(new Error("bad file"));
+
+    const imported = await useApp.getState().importLocalBlockLists("youtube", "nope");
+
+    expect(imported).toBe(false);
     expect(useApp.getState().sites[0].blockLists[0].blocked).toEqual([ann, bob]);
     expect(useApp.getState().error).not.toBeNull();
   });

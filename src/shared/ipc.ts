@@ -1163,6 +1163,14 @@ export const library = {
     blocked: BlockedAccount[],
     allowed: BlockedAccount[],
   ) => command("set_local_block_list", { recipeId, ruleId, blocked, allowed }),
+  /** The reader's lists for one recipe as block-list file text. Local only. */
+  exportLocalBlockLists: (recipeId: string) => invoke<string>("export_block_lists", { recipeId }),
+  /** Merges a block-list file into one recipe's lists; returns each rule's lists after the merge. */
+  importLocalBlockLists: (recipeId: string, text: string) =>
+    invoke<Partial<Record<string, Pick<BlockListSettings, "blocked" | "allowed">>>>(
+      "import_block_lists",
+      { recipeId, text },
+    ),
   getFocusModes: () => invoke<FocusMode[]>("get_focus_modes"),
   saveFocusMode: (id: string | null, name: string, options: FocusModeOptions) =>
     invoke<FocusMode[]>("save_focus_mode", { id, name, options }),
