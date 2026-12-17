@@ -467,6 +467,15 @@ class ShareArgs: Decodable {
   let title: String?
 }
 
+class CapturePageArgs: Decodable {
+  let mode: String
+  let path: String
+}
+
+class ShareFileArgs: Decodable {
+  let path: String
+}
+
 enum DataKind: String, Decodable {
   case cache
   case cookies
@@ -1753,6 +1762,55 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
     top.present(controller, animated: true)
     return true
+  }
+
+  /// Writes the active page's picture to `path` as a PNG and reports its size in points. Full-page
+  /// mode covers the scroll view's whole content height. Rust-only: no webview can call it.
+  @objc public func capturePage(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(CapturePageArgs.self)
+    DispatchQueue.main.async {
+      guard let id = self.activeId, let session = self.sessions[id], !session.blocked else {
+        invoke.reject("no capturable page")
+        return
+      }
+      let view = session.view
+      let fullPage = args.mode == "fullPage"
+      let expected = fullPage ? view.scrollView.contentSize.height : view.bounds.height
+      let config = WKSnapshotConfiguration()
+      if fullPage {
+        config.rect = CGRect(x: 0, y: 0, width: view.bounds.width, height: expected)
+      }
+      view.takeSnapshot(with: config) { image, _ in
+        guard let image, let png = image.pngData() else {
+          invoke.reject("the page could not be captured")
+          return
+        }
+        do {
+          try png.write(to: URL(fileURLWithPath: args.path))
+        } catch {
+          invoke.reject("the page image could not be written")
+          return
+        }
+        invoke.resolve([
+          "width": Int(image.size.width.rounded()),
+          "height": Int(image.size.height.rounded()),
+          "expectedHeight": Int(expected.rounded()),
+        ])
+      }
+    }
+  }
+
+  /// Opens the system share sheet on a PNG the app wrote into its cache. Rust-only: no webview
+  /// can call it.
+  @objc public func shareFile(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(ShareFileArgs.self)
+    DispatchQueue.main.async {
+      guard self.presentShareSheet(for: URL(fileURLWithPath: args.path)) else {
+        invoke.reject("the share sheet could not be opened")
+        return
+      }
+      invoke.resolve()
+    }
   }
 
   /// Erases the chosen kinds of website data from the active page's profile, for one site or

@@ -10,6 +10,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -47,6 +48,7 @@ import androidx.biometric.BiometricPrompt
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -72,6 +74,9 @@ import app.tauri.plugin.Plugin
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.util.concurrent.Executors
 
 private data class WidgetSnapshotArgs(val json: String)
@@ -1085,6 +1090,71 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         }
         activity.runOnUiThread {
             try {
+                activity.startActivity(Intent.createChooser(send, null))
+                invoke.resolve()
+            } catch (error: Exception) {
+                invoke.reject("the share sheet could not be opened")
+            }
+        }
+    }
+
+    /**
+     * Writes the visible page to `path` as a PNG. Rust-only: no webview can call it. Android has
+     * no full-page capture, so the reported expected height is the visible height.
+     */
+    @Command
+    fun capturePage(invoke: Invoke) {
+        val args = invoke.parseArgs(CapturePageArgs::class.java)
+        activity.runOnUiThread {
+            val session = activeSession()
+            if (session == null || session.blocked) {
+                invoke.reject("no capturable page")
+                return@runOnUiThread
+            }
+            val view = session.view
+            if (view.width <= 0 || view.height <= 0) {
+                invoke.reject("the page has no size yet")
+                return@runOnUiThread
+            }
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            try {
+                view.draw(Canvas(bitmap))
+                FileOutputStream(args.path).use { out ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                        throw IOException("the page image could not be encoded")
+                    }
+                }
+                invoke.resolve(
+                    JSObject()
+                        .put("width", view.width)
+                        .put("height", view.height)
+                        .put("expectedHeight", view.height),
+                )
+            } catch (error: Exception) {
+                invoke.reject("the page image could not be written")
+            } finally {
+                bitmap.recycle()
+            }
+        }
+    }
+
+    /** Opens the system share sheet on a PNG the app wrote into its cache. Rust-only: no webview can raise it. */
+    @Command
+    fun shareFile(invoke: Invoke) {
+        val args = invoke.parseArgs(ShareFileArgs::class.java)
+        activity.runOnUiThread {
+            try {
+                val uri = FileProvider.getUriForFile(
+                    activity,
+                    "${activity.packageName}.fileprovider",
+                    File(args.path),
+                )
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = ClipData.newRawUri(null, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
                 activity.startActivity(Intent.createChooser(send, null))
                 invoke.resolve()
             } catch (error: Exception) {

@@ -194,6 +194,17 @@ class ShareArgs {
 }
 
 @InvokeArg
+class CapturePageArgs {
+    var mode: String = "visible"
+    var path: String = ""
+}
+
+@InvokeArg
+class ShareFileArgs {
+    var path: String = ""
+}
+
+@InvokeArg
 class ClearSiteDataArgs {
     var site: String = ""
 }

@@ -592,6 +592,30 @@ impl<R: Runtime> Siteview<R> {
         )
     }
 
+    /// Writes the active page as a PNG to `path` through the native plugin, then checks that a
+    /// full-page picture covers the page's own height. Rust-only: no webview can call it.
+    pub fn capture_page(
+        &self,
+        mode: crate::CaptureMode,
+        path: &std::path::Path,
+    ) -> Result<crate::CapturedPage> {
+        let mode = crate::capture::plan(mode, crate::CaptureCapabilities::current())?;
+        let captured: crate::CapturedPage = self.run(
+            "capturePage",
+            serde_json::json!({ "mode": mode, "path": path.to_string_lossy() }),
+        )?;
+        crate::capture::check_full_page(captured, mode)?;
+        Ok(captured)
+    }
+
+    /// Opens the system share sheet on the file at `path`. Rust-only: no webview can call it.
+    pub fn share_file(&self, path: &std::path::Path) -> Result<()> {
+        self.run(
+            "shareFile",
+            serde_json::json!({ "path": path.to_string_lossy() }),
+        )
+    }
+
     /// Erases the site data a request names, after checking it against what this platform can
     /// clear: one site on Android, which has no kinds or ranges; kinds and a range on iOS too.
     /// Rust-only: no webview can call it.
