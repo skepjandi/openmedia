@@ -239,7 +239,7 @@ The reader's block list holds account keys (a channel, a user, a community) in `
 - **`attr: "data-*"`**: that attribute's trimmed value.
 - **Limits:** up to 500 keys per rule, 200 characters per key and 80 per label. Rust re-checks every key the picker proposes, so a page cannot write the list.
 - **Trust:** local-only. A shared or imported recipe that carries one is refused, as with `scrollStop`.
-- **Status:** the picker's *Hide everything from this account* writes it, and Settings → Recipes lists each blocked account with an *Unblock* button. Not built yet: JSON import and export, the allow-list, and the bundled recipes that use it.
+- **Status:** the picker's *Hide everything from this account* writes the block list. Settings → Recipes lists each blocked account with an *Unblock* button and each account on the allow-list with a *Remove* button; a key on the allow-list stays visible when a block matches. A recipe's lists export to a JSON file (`openmedia-block-lists`, version 1) and import back by merging into the lists already kept; the file must name the same recipe, every rule in it must be a `blockList` rule the recipe declares, and it is refused above 256 KB. Not built yet: the bundled recipes that use it.
 
 ## Conditions
 
