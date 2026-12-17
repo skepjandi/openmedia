@@ -21,6 +21,61 @@ interface Box {
   right: number;
 }
 
+/** A stand-in for the page's Web Audio context, recording the graph the boost builds. */
+function fakeAudioContext() {
+  const created: Array<{ sources: unknown[]; gains: Array<{ gain: { value: number } }> }> = [];
+  const sound = { level: 0 };
+  class FakeContext {
+    state = "running";
+    destination = {};
+    sources: unknown[] = [];
+    gains: Array<{ gain: { value: number }; connect: () => void }> = [];
+    constructor() {
+      created.push(this);
+    }
+    createMediaElementSource(video: unknown) {
+      const node = { video, connect: () => undefined };
+      this.sources.push(node);
+      return node;
+    }
+    createGain() {
+      const node = { gain: { value: 1 }, connect: () => undefined };
+      this.gains.push(node);
+      return node;
+    }
+    createDynamicsCompressor() {
+      const parameter = () => ({ value: 0 });
+      return {
+        threshold: parameter(),
+        knee: parameter(),
+        ratio: parameter(),
+        attack: parameter(),
+        release: parameter(),
+        connect: () => undefined,
+      };
+    }
+    createAnalyser() {
+      return {
+        fftSize: 2048,
+        connect: () => undefined,
+        getFloatTimeDomainData: (samples: Float32Array) => samples.fill(sound.level),
+      };
+    }
+    resume() {
+      return Promise.resolve();
+    }
+  }
+  return { AudioContext: FakeContext, created, sound };
+}
+
+/** Taps the panel element that shows exactly this label. */
+function tapLabel(page: Page, label: string) {
+  page.body
+    .descendants()
+    .find((element) => element.textContent === label)
+    ?.fire("pointerup");
+}
+
 class FakeVideo {
   localName = "video";
   nodeType = 1;
@@ -688,6 +743,107 @@ describe("video controls", () => {
     page.fire("loadstart", { target: next });
     expect(next.playbackRate).toBe(2);
     expect(page.storage.has("openmedia.video")).toBe(false);
+  });
+
+  it("boosts a blob video through a gain and keeps the element at full volume", () => {
+    const video = new FakeVideo();
+    Object.assign(video, { currentSrc: "blob:https://example.com/stream" });
+    const audio = fakeAudioContext();
+    const page = load({
+      controls: { boost: true },
+      videos: [video],
+      current: video,
+      win: { AudioContext: audio.AudioContext },
+    });
+    openPanel(page);
+    tapLabel(page, "100%");
+    expect(audio.created[0]?.gains[0]?.gain.value).toBe(1.5);
+    expect(video.volume).toBe(1);
+    expect(page.body.descendants().some((element) => element.textContent === "150%")).toBe(true);
+  });
+
+  it("routes a same-origin progressive file", () => {
+    const video = new FakeVideo();
+    Object.assign(video, { currentSrc: "/media/clip.mp4" });
+    const audio = fakeAudioContext();
+    const page = load({
+      controls: { boost: true },
+      videos: [video],
+      current: video,
+      win: { AudioContext: audio.AudioContext },
+    });
+    openPanel(page);
+    tapLabel(page, "100%");
+    expect(audio.created.flatMap((context) => context.sources)).toHaveLength(1);
+  });
+
+  it("does not route a cross-origin file without CORS, which would play silent", () => {
+    const video = new FakeVideo();
+    video.volume = 0.5;
+    Object.assign(video, { currentSrc: "https://cdn.example.net/clip.mp4" });
+    const audio = fakeAudioContext();
+    const page = load({
+      controls: { boost: true },
+      videos: [video],
+      current: video,
+      win: { AudioContext: audio.AudioContext },
+    });
+    openPanel(page);
+    tapLabel(page, "100%");
+    expect(audio.created.flatMap((context) => context.sources)).toHaveLength(0);
+    expect(video.volume).toBe(0.5);
+  });
+
+  it("shows a hearing note the first time the reader boosts", () => {
+    const video = new FakeVideo();
+    Object.assign(video, { currentSrc: "blob:https://example.com/stream" });
+    const audio = fakeAudioContext();
+    const page = load({
+      controls: { boost: true },
+      videos: [video],
+      current: video,
+      win: { AudioContext: audio.AudioContext },
+    });
+    openPanel(page);
+    tapLabel(page, "100%");
+    expect(
+      page.body.descendants().some((element) => element.textContent.startsWith("Loud sound")),
+    ).toBe(true);
+  });
+
+  it("drops the boost back to the reader's level when the routed video stays silent", () => {
+    let clock = 0;
+    const video = new FakeVideo();
+    Object.assign(video, { currentSrc: "blob:https://example.com/stream" });
+    const audio = fakeAudioContext();
+    const page = load({
+      controls: { boost: true },
+      videos: [video],
+      current: video,
+      win: { AudioContext: audio.AudioContext, Date: { now: () => clock } },
+    });
+    openPanel(page);
+    tapLabel(page, "100%");
+    for (clock = 1000; clock <= 5000; clock += 1000) page.tick();
+    expect(audio.created[0]?.gains[0]?.gain.value).toBe(1);
+  });
+
+  it("keeps the boost while the routed video makes sound", () => {
+    let clock = 0;
+    const video = new FakeVideo();
+    Object.assign(video, { currentSrc: "blob:https://example.com/stream" });
+    const audio = fakeAudioContext();
+    const page = load({
+      controls: { boost: true },
+      videos: [video],
+      current: video,
+      win: { AudioContext: audio.AudioContext, Date: { now: () => clock } },
+    });
+    audio.sound.level = 0.3;
+    openPanel(page);
+    tapLabel(page, "100%");
+    for (clock = 1000; clock <= 5000; clock += 1000) page.tick();
+    expect(audio.created[0]?.gains[0]?.gain.value).toBe(1.5);
   });
 
   it("carries the sound the reader set with the site's own button to the next video", () => {
