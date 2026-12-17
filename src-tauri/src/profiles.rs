@@ -35,6 +35,7 @@ use crate::commands::{
     Secrets, push_background_media, push_desktop_sites, push_picture_in_picture, reload_script,
 };
 use crate::error::{Error, Result};
+use crate::identity::Identities;
 use crate::import_commands::Unlock;
 use crate::incognito::Incognito;
 use crate::library::{
@@ -56,6 +57,7 @@ const LIBRARY_FILE: &str = "library.json";
 const RECIPES_DIR: &str = "recipes";
 const CHATS_FILE: &str = "chats.json";
 const VAULT_FILE: &str = "passwords.vault";
+const IDENTITIES_FILE: &str = "identities.vault";
 const COLLECTORS_FILE: &str = "collectors.db";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -103,6 +105,7 @@ pub struct ProfileStores {
     pub recipes: Recipes,
     pub chats: Chats,
     pub vault: Vault,
+    pub identities: Identities,
     pub collectors: Collectors,
 }
 
@@ -196,6 +199,7 @@ impl Profiles {
             recipes: Recipes::load(dir.join(RECIPES_DIR))?,
             chats: Chats::load(dir.join(CHATS_FILE))?,
             vault: Vault::new(dir.join(VAULT_FILE), vault_key(&data, id)),
+            identities: Identities::new(dir.join(IDENTITIES_FILE), vault_key(&data, id)),
             collectors: Collectors::load(dir.join(COLLECTORS_FILE))?,
         })
     }
@@ -411,7 +415,13 @@ fn remove_files(dir: &Path, first: bool) -> Result<()> {
         _ => Ok(()),
     };
     if first {
-        for file in [LIBRARY_FILE, CHATS_FILE, VAULT_FILE, COLLECTORS_FILE] {
+        for file in [
+            LIBRARY_FILE,
+            CHATS_FILE,
+            VAULT_FILE,
+            IDENTITIES_FILE,
+            COLLECTORS_FILE,
+        ] {
             gone(fs::remove_file(dir.join(file)))?;
         }
         gone(fs::remove_dir_all(dir.join(RECIPES_DIR)))?;
@@ -499,6 +509,7 @@ pub async fn profile_switch(app: AppHandle, id: Uuid) -> Result<()> {
     recipes.adopt(stores.recipes);
     app.state::<Chats>().adopt(stores.chats)?;
     app.state::<Vault>().adopt(stores.vault)?;
+    app.state::<Identities>().adopt(stores.identities)?;
     app.state::<Collectors>().adopt(stores.collectors);
     reload_script(&app, &library, &recipes)?;
     app.state::<Boot>().restart(&app, &library)

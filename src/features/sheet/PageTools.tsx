@@ -51,6 +51,7 @@ import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Switch } from "../settings/Switch";
 import { ClearDataPanel } from "./ClearDataPanel";
+import { IdentityPanel } from "./IdentityPanel";
 import { QrPanel } from "../qr/QrPanel";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
@@ -382,6 +383,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const openAudit = useAudit((s) => s.openPanel);
   const startPicker = usePicker((s) => s.start);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showIdentity, setShowIdentity] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [clearCaps, setClearCaps] = useState<ClearCapabilities | null>(null);
   useEffect(() => {
@@ -771,6 +773,22 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <span className="max-w-full truncate">{t("pageTools.saveFullPage")}</span>
           </button>
         )}
+        {web && (
+          <button
+            type="button"
+            className={tool}
+            onClick={() => {
+              setConfirming(false);
+              setNotice(null);
+              setShowIdentity(true);
+            }}
+          >
+            <span aria-hidden="true" className="font-semibold">
+              @
+            </span>
+            <span className="max-w-full truncate">{t("pageTools.myDetails")}</span>
+          </button>
+        )}
         {fillCount > 0 && (
           <button type="button" className={tool} onClick={() => void fill()}>
             <KeyIcon />
@@ -1004,6 +1022,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             </button>
           ))}
         </div>
+      )}
+      {showIdentity && web && url !== null && (
+        <IdentityPanel
+          url={url}
+          onFilled={(count) => {
+            setShowIdentity(false);
+            if (count) onDone();
+            else setNotice(t("identity.nothingFilled"));
+          }}
+          onCancel={() => setShowIdentity(false)}
+          onError={fail}
+        />
       )}
       {confirming && site && clearCaps && (
         <ClearDataPanel
