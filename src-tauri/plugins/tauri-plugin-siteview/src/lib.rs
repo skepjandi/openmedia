@@ -8,8 +8,8 @@ mod commands;
 mod error;
 #[cfg(any(mobile, desktop))]
 mod events;
-mod models;
 mod gate;
+mod models;
 pub mod site;
 pub mod validate;
 
@@ -22,10 +22,10 @@ pub use clear::{ClearBrowsingRequest, ClearCapabilities, DataKind};
 pub use error::{Error, Result};
 #[cfg(mobile)]
 pub use events::BACKGROUND_REFRESH_EVENT;
-pub use events::SESSION_ERROR_EVENT;
 pub use events::NAVIGATION_REFUSED_EVENT;
-pub use models::*;
+pub use events::SESSION_ERROR_EVENT;
 pub use gate::NavigationGate;
+pub use models::*;
 
 #[cfg(desktop)]
 pub use desktop::Siteview;

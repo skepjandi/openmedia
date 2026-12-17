@@ -155,10 +155,14 @@ pub fn run() {
             #[cfg(desktop)]
             clear_data::spawn_watcher(app.handle().clone());
             let gate_app = app.handle().clone();
-            app.siteview().set_navigation_gate(std::sync::Arc::new(move |url: &url::Url| {
-                focus_session_commands::navigation_permitted(&gate_app.state::<usage::Usage>(), url)
+            app.siteview()
+                .set_navigation_gate(std::sync::Arc::new(move |url: &url::Url| {
+                    focus_session_commands::navigation_permitted(
+                        &gate_app.state::<usage::Usage>(),
+                        url,
+                    )
                     .unwrap_or(false)
-            }));
+                }));
             app.manage(ai::agent::Agent::default());
             app.manage(ai::rule_repair::RuleRepairs::default());
             app.manage(ai::collector_agent::Authoring::default());

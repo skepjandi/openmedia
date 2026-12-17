@@ -37,7 +37,8 @@ mod tests {
     #[test]
     fn the_gate_decides_each_address() {
         let shared: SharedGate = Arc::new(RwLock::new(None));
-        let only_example: NavigationGate = Arc::new(|url: &Url| url.host_str() == Some("example.com"));
+        let only_example: NavigationGate =
+            Arc::new(|url: &Url| url.host_str() == Some("example.com"));
         *shared.write().unwrap() = Some(only_example);
         assert!(permits(&shared, &url("https://example.com/a")));
         assert!(!permits(&shared, &url("https://other.org/")));

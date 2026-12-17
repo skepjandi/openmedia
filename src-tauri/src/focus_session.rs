@@ -159,12 +159,20 @@ mod tests {
 
     #[test]
     fn normalizes_hosts_urls_and_subdomains_to_registrable_domains() {
-        assert_eq!(normalize_site("  News.BBC.co.uk ").ok().as_deref(), Some("bbc.co.uk"));
         assert_eq!(
-            normalize_site("https://m.youtube.com/watch?v=1").ok().as_deref(),
+            normalize_site("  News.BBC.co.uk ").ok().as_deref(),
+            Some("bbc.co.uk")
+        );
+        assert_eq!(
+            normalize_site("https://m.youtube.com/watch?v=1")
+                .ok()
+                .as_deref(),
             Some("youtube.com")
         );
-        assert_eq!(normalize_site("example.com:8443/path").ok().as_deref(), Some("example.com"));
+        assert_eq!(
+            normalize_site("example.com:8443/path").ok().as_deref(),
+            Some("example.com")
+        );
     }
 
     #[test]
@@ -176,7 +184,10 @@ mod tests {
 
     #[test]
     fn accepts_an_ip_address_as_its_own_site() {
-        assert_eq!(normalize_site("http://192.168.1.10/").ok().as_deref(), Some("192.168.1.10"));
+        assert_eq!(
+            normalize_site("http://192.168.1.10/").ok().as_deref(),
+            Some("192.168.1.10")
+        );
     }
 
     #[test]
@@ -197,7 +208,9 @@ mod tests {
     #[test]
     fn start_refuses_empty_and_oversized_site_lists() {
         assert!(start(NOW, request(300, &[], false)).is_err());
-        let many: Vec<String> = (0..=MAX_SITES).map(|index| format!("site{index}.com")).collect();
+        let many: Vec<String> = (0..=MAX_SITES)
+            .map(|index| format!("site{index}.com"))
+            .collect();
         let refs: Vec<&str> = many.iter().map(String::as_str).collect();
         assert!(start(NOW, request(300, &refs, false)).is_err());
     }
@@ -235,7 +248,10 @@ mod tests {
     fn early_end_is_refused_only_for_no_early_exit_sessions_that_are_running() {
         let strict = session(&["bbc.co.uk"], true);
         let relaxed = session(&["bbc.co.uk"], false);
-        assert!(matches!(check_end_allowed(Some(&strict), NOW), Err(Error::FocusSessionLocked)));
+        assert!(matches!(
+            check_end_allowed(Some(&strict), NOW),
+            Err(Error::FocusSessionLocked)
+        ));
         assert!(check_end_allowed(Some(&relaxed), NOW).is_ok());
         assert!(check_end_allowed(Some(&strict), strict.ends_at).is_ok());
         assert!(check_end_allowed(None, NOW).is_ok());

@@ -1905,7 +1905,11 @@ impl<R: Runtime> Siteview<R> {
 
     /// Sets the gate every site view's navigation passes through. The app sets it once at startup.
     pub fn set_navigation_gate(&self, gate: NavigationGate) {
-        *self.inner.navigation_gate.write().unwrap_or_else(PoisonError::into_inner) = Some(gate);
+        *self
+            .inner
+            .navigation_gate
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) = Some(gate);
     }
 
     /// Closes a session for the day: the view is hidden, its media stops and its load is cut.
