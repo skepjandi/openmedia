@@ -9,6 +9,7 @@ use crate::events::{
     BACKGROUND_REFRESH_EVENT, BRIDGE_EVENT, CLOSED_EVENT, DOWNLOAD_REQUESTED_EVENT, ERROR_EVENT,
     HTTP_REQUEST_EVENT, MEMORY_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
     SESSION_ERROR_EVENT, SHORTCUT_NOTE_EVENT, SITE_PERMISSION_EVENT, STATE_EVENT,
+    SYSTEM_LINK_EVENT,
 };
 use crate::models::*;
 use crate::validate::{
@@ -125,6 +126,10 @@ fn dispatch_event<R: Runtime>(
             app.emit(HTTP_REQUEST_EVENT, serde_json::json!({ "session": session, "url": url }))
         }
         SiteViewEvent::PopupBlocked { host } => app.emit(POPUP_BLOCKED_EVENT, host),
+        SiteViewEvent::SystemLink { session, site, url } => app.emit(
+            SYSTEM_LINK_EVENT,
+            serde_json::json!({ "session": session, "site": site, "url": url }),
+        ),
         SiteViewEvent::Bridge { origin, body } => match parse_bridge_body(&body) {
             Ok(body) => app.emit(BRIDGE_EVENT, BridgeMessage { origin, body }),
             Err(_) => Ok(()),

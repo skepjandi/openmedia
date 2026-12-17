@@ -265,6 +265,12 @@ pub enum SiteViewEvent {
     PopupBlocked {
         host: String,
     },
+    /// A page tried to open a `mailto:`, `tel:` or `sms:` link; the shell asks before it opens.
+    SystemLink {
+        session: String,
+        site: String,
+        url: String,
+    },
     SitePermissionDecision {
         session: String,
         site: String,

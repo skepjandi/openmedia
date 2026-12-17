@@ -554,6 +554,13 @@ struct HttpRequestEvent: Encodable {
   let url: String
 }
 
+struct SystemLinkEvent: Encodable {
+  let type = "systemLink"
+  let session: String
+  let site: String
+  let url: String
+}
+
 struct ErrorEvent: Encodable {
   let type = "error"
   let message: String
@@ -2992,7 +2999,12 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       decisionHandler(.allow)
     case .cancel:
       decisionHandler(.cancel)
-      if session !== standby { notePopupBlocked(url) }
+      if session !== standby {
+        notePopupBlocked(url)
+        noteSystemLink(
+          url, session: session, isMainFrame: isMainFrame,
+          userActivated: navigationAction.navigationType == .linkActivated)
+      }
     case .popup:
       // A redirect the page made on its own (a sign-in that runs after the tap) has to stay in
       // the app: the system browser shares no cookies with the page. A page out of sight (the
@@ -3219,6 +3231,17 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       ["http", "https"].contains(url.scheme?.lowercased() ?? "")
     else { return }
     send(PopupBlockedEvent(host: host))
+  }
+
+  /// Hands a mail, phone or text link to the shell, which asks before another app opens it.
+  private func noteSystemLink(
+    _ url: URL?, session: Session, isMainFrame: Bool, userActivated: Bool
+  ) {
+    guard let url,
+      DomainScope.allowsSystemLink(
+        scheme: url.scheme, isMainFrame: isMainFrame, userActivated: userActivated)
+    else { return }
+    send(SystemLinkEvent(session: session.id, site: session.scope, url: url.absoluteString))
   }
 
   private func looksLikeSignIn(_ url: URL?) -> Bool {

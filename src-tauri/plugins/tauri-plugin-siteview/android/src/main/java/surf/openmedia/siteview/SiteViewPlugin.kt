@@ -1983,6 +1983,11 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                         false
                     }
                     DomainScope.Verdict.CANCEL -> {
+                        if (
+                            DomainScope.allowsSystemLink(url.scheme, request.isForMainFrame, request.hasGesture())
+                        ) {
+                            sendSystemLink(session, url)
+                        }
                         sendPopupBlocked(url)
                         true
                     }
@@ -2912,6 +2917,16 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         val payload = JSObject()
         payload.put("type", "popupBlocked")
         payload.put("host", host)
+        events?.send(payload)
+    }
+
+    /** Hands a mail, phone or text link to the shell, which asks before another app opens it. */
+    private fun sendSystemLink(session: Session, url: Uri) {
+        val payload = JSObject()
+        payload.put("type", "systemLink")
+        payload.put("session", session.id)
+        payload.put("site", session.scope)
+        payload.put("url", url.toString())
         events?.send(payload)
     }
 
