@@ -1,8 +1,9 @@
 // The Global Privacy Control choice: in "on" mode a page can read
 // `navigator.globalPrivacyControl === true`, as the W3C spec describes. The config comes from
 // gpc/mod.rs as `mode` (the global choice) and `sites` (one "on" or "off" per registrable domain);
-// a site's own choice wins. A frame takes its site from the top page. Nothing is sent: the
-// `Sec-GPC` request header is not added, because a page script cannot add headers to requests.
+// a site's own choice wins. A frame takes its site from the top page. This script sets only the
+// page signal; the `Sec-GPC` request header is added natively where the platform allows
+// (`docs/wiki/platform-support.md`).
 (function (cfg) {
   'use strict';
 

@@ -2207,6 +2207,15 @@ impl Library {
         Ok(self.lock()?.gpc_sites.clone())
     }
 
+    /// Reads the global and per-site Global Privacy Control choices under one lock.
+    pub fn with_gpc<T>(
+        &self,
+        read: impl FnOnce(GpcMode, &BTreeMap<String, GpcMode>) -> T,
+    ) -> Result<T> {
+        let data = self.lock()?;
+        Ok(read(data.gpc, &data.gpc_sites))
+    }
+
     /// Saves one site's Global Privacy Control choice; `None` returns the site to the global choice.
     pub fn set_site_gpc(&self, site: &str, mode: Option<GpcMode>) -> Result<()> {
         let site = checked_site(site)?;
