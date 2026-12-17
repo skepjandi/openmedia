@@ -1800,7 +1800,7 @@
       var audios = audioTracksOf(video);
       var heard = audios.filter(function (track) { return track.enabled; })[0];
       ui.audio.style.display = audios.length && kinds.indexOf('audio') < 0 ? 'flex' : 'none';
-      ui.note.textContent = (showing && showing.label) || (heard && heard.label) || '';
+      ui.note.textContent = boostHearingNote() || (showing && showing.label) || (heard && heard.label) || '';
     }
 
     // The skip a double tap made, over the side it was made on; taps that follow add to it.

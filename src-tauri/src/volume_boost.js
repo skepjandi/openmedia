@@ -8,6 +8,9 @@
     var BOOST_STEPS = [1, 1.5, 2, 3];
     var BOOST_QUIET_MS = 4000;
     var BOOST_CHECK_MS = 1000;
+    var BOOST_NOTE_MS = 8000;
+    var boostWarned = false;
+    var boostNoteUntil = 0;
     var boostStates = new WeakMap();
     var boostWrapped = [];
     var boostContext = null;
@@ -36,7 +39,10 @@
 
     function boostRoutable(video) {
       var src = video.currentSrc || video.src || '';
-      return src.indexOf('blob:') === 0 || video.crossOrigin != null;
+      if (src.indexOf('blob:') === 0 || video.crossOrigin != null) return true;
+      if (!src || (/^[a-z][a-z0-9+.-]*:/i.test(src) && !/^https?:/i.test(src))) return false;
+      var host = /^(?:https?:)?\/\/([^\/?#:]+)/i.exec(src);
+      return host ? host[1].toLowerCase() === String(location.hostname).toLowerCase() : src.indexOf('//') !== 0;
     }
 
     // Wraps the video in the graph once; false when the page cannot route it.
@@ -109,11 +115,19 @@
       return state.level;
     }
 
+    function boostHearingNote() {
+      return Date.now() < boostNoteUntil ? 'Loud sound can hurt your hearing. Turn it down if it is too loud.' : '';
+    }
+
     function boostCycle(video) {
       var state = boostState(video);
       var next = BOOST_STEPS[(BOOST_STEPS.indexOf(state.ratio) + 1) % BOOST_STEPS.length];
       boostStart();
       if (!boostSet(video, next)) return;
+      if (next > 1 && !boostWarned) {
+        boostWarned = true;
+        boostNoteUntil = Date.now() + BOOST_NOTE_MS;
+      }
       if (wantsRemember) write({ boost: state.ratio });
     }
 
