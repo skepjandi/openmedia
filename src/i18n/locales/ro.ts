@@ -159,6 +159,8 @@ export const ro: Messages = {
   "snippets.noField": "Atingeți mai întâi un câmp de text de pe pagină, apoi încercați din nou.",
   "pageTools.reader": "Citire",
   "pageTools.printPdf": "Tipărește / Salvează ca PDF",
+  "pageTools.saveImage": "Salvează ca imagine",
+  "pageTools.saveFullPage": "Salvează pagina întreagă ca imagine",
   "pageTools.showOriginal": "Arată originalul",
   "pageTools.showTranslation": "Arată traducerea",
   "pageTools.returnLive": "Înapoi la pagina live",

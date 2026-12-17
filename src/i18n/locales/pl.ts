@@ -159,6 +159,8 @@ export const pl: Messages = {
   "snippets.noField": "Najpierw stuknij pole tekstowe na stronie, a potem spróbuj ponownie.",
   "pageTools.reader": "Czytnik",
   "pageTools.printPdf": "Drukuj / Zapisz jako PDF",
+  "pageTools.saveImage": "Zapisz jako obraz",
+  "pageTools.saveFullPage": "Zapisz całą stronę jako obraz",
   "pageTools.showOriginal": "Pokaż oryginał",
   "pageTools.showTranslation": "Pokaż tłumaczenie",
   "pageTools.returnLive": "Wróć do strony na żywo",

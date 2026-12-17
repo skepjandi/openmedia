@@ -147,6 +147,8 @@ export const ms: Messages = {
   "snippets.noField": "Ketik medan teks pada halaman dahulu, kemudian cuba lagi.",
   "pageTools.reader": "Pembaca",
   "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
+  "pageTools.saveImage": "Simpan sebagai imej",
+  "pageTools.saveFullPage": "Simpan seluruh halaman sebagai imej",
   "pageTools.showOriginal": "Tunjuk asal",
   "pageTools.showTranslation": "Tunjuk terjemahan",
   "pageTools.returnLive": "Kembali ke halaman langsung",

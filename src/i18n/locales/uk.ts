@@ -158,6 +158,8 @@ export const uk: Messages = {
   "snippets.noField": "Спершу торкніться поля тексту на сторінці й спробуйте ще раз.",
   "pageTools.reader": "Режим читання",
   "pageTools.printPdf": "Друк / Зберегти в PDF",
+  "pageTools.saveImage": "Зберегти як зображення",
+  "pageTools.saveFullPage": "Зберегти всю сторінку як зображення",
   "pageTools.showOriginal": "Показати оригінал",
   "pageTools.showTranslation": "Показати переклад",
   "pageTools.returnLive": "Повернутися на живу сторінку",

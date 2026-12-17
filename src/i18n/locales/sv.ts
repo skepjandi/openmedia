@@ -160,6 +160,8 @@ export const sv: Messages = {
   "snippets.noField": "Tryck först på ett textfält på sidan och försök igen.",
   "pageTools.reader": "Läsläge",
   "pageTools.printPdf": "Skriv ut / Spara som PDF",
+  "pageTools.saveImage": "Spara som bild",
+  "pageTools.saveFullPage": "Spara hela sidan som bild",
   "pageTools.showOriginal": "Visa original",
   "pageTools.showTranslation": "Visa översättning",
   "pageTools.returnLive": "Tillbaka till den aktiva sidan",

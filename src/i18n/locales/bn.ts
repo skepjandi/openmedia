@@ -145,6 +145,8 @@ export const bn: Messages = {
   "snippets.noField": "প্রথমে পেজের একটি টেক্সট ফিল্ডে ট্যাপ করুন, তারপর আবার চেষ্টা করুন।",
   "pageTools.reader": "রিডার",
   "pageTools.printPdf": "প্রিন্ট / PDF হিসেবে সংরক্ষণ",
+  "pageTools.saveImage": "ছবি হিসেবে সংরক্ষণ",
+  "pageTools.saveFullPage": "পুরো পৃষ্ঠা ছবি হিসেবে সংরক্ষণ",
   "pageTools.showOriginal": "মূল দেখুন",
   "pageTools.showTranslation": "অনুবাদ দেখুন",
   "pageTools.returnLive": "লাইভ পেজে ফিরুন",

@@ -162,6 +162,8 @@ export const es: Messages = {
   "snippets.noField": "Toca primero un campo de texto de la página y vuelve a intentarlo.",
   "pageTools.reader": "Lectura",
   "pageTools.printPdf": "Imprimir / Guardar como PDF",
+  "pageTools.saveImage": "Guardar como imagen",
+  "pageTools.saveFullPage": "Guardar p�gina completa como imagen",
   "pageTools.showOriginal": "Mostrar original",
   "pageTools.showTranslation": "Mostrar traducción",
   "pageTools.returnLive": "Volver a la página en vivo",

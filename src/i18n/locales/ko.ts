@@ -159,6 +159,8 @@ export const ko: Messages = {
   "snippets.noField": "먼저 페이지의 텍스트 입력란을 탭한 뒤 다시 시도하세요.",
   "pageTools.reader": "리더",
   "pageTools.printPdf": "인쇄 / PDF로 저장",
+  "pageTools.saveImage": "이미지로 저장",
+  "pageTools.saveFullPage": "전체 페이지를 이미지로 저장",
   "pageTools.showOriginal": "원문 보기",
   "pageTools.showTranslation": "번역 보기",
   "pageTools.returnLive": "라이브 페이지로 돌아가기",

@@ -153,6 +153,8 @@ export const th: Messages = {
   "snippets.noField": "แตะช่องข้อความในหน้าก่อน แล้วลองอีกครั้ง",
   "pageTools.reader": "โหมดอ่าน",
   "pageTools.printPdf": "พิมพ์ / บันทึกเป็น PDF",
+  "pageTools.saveImage": "บันทึกเป็นรูปภาพ",
+  "pageTools.saveFullPage": "บันทึกทั้งหน้าเป็นรูปภาพ",
   "pageTools.showOriginal": "แสดงต้นฉบับ",
   "pageTools.showTranslation": "แสดงคำแปล",
   "pageTools.returnLive": "กลับไปหน้าเว็บสด",

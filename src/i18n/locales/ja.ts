@@ -160,6 +160,8 @@ export const ja: Messages = {
   "snippets.noField": "まずページのテキスト欄をタップしてから、もう一度お試しください。",
   "pageTools.reader": "リーダー",
   "pageTools.printPdf": "印刷 / PDFとして保存",
+  "pageTools.saveImage": "画像として保存",
+  "pageTools.saveFullPage": "ページ全体を画像として保存",
   "pageTools.showOriginal": "原文を表示",
   "pageTools.showTranslation": "翻訳を表示",
   "pageTools.returnLive": "ライブページに戻る",

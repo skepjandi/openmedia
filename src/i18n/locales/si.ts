@@ -155,6 +155,8 @@ export const si: Messages = {
   "snippets.noField": "පළමුව පිටුවේ පෙළ ක්ෂේත්‍රයක් ස්පර්ශ කර නැවත උත්සාහ කරන්න.",
   "pageTools.reader": "කියවීම",
   "pageTools.printPdf": "මුද්‍රණය / PDF ලෙස සුරකින්න",
+  "pageTools.saveImage": "රූපයක් ලෙස සුරකින්න",
+  "pageTools.saveFullPage": "මුළු පිටුවම රූපයක් ලෙස සුරකින්න",
   "pageTools.showOriginal": "මුල් පිටපත පෙන්වන්න",
   "pageTools.showTranslation": "පරිවර්තනය පෙන්වන්න",
   "pageTools.returnLive": "සජීවී පිටුවට ආපසු",

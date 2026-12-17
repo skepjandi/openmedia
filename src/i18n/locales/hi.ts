@@ -145,6 +145,8 @@ export const hi: Messages = {
   "snippets.noField": "पहले पेज पर कोई टेक्स्ट फ़ील्ड छुएँ, फिर दोबारा कोशिश करें।",
   "pageTools.reader": "रीडर",
   "pageTools.printPdf": "प्रिंट / PDF के रूप में सहेजें",
+  "pageTools.saveImage": "छवि के रूप में सहेजें",
+  "pageTools.saveFullPage": "पूरा पेज छवि के रूप में सहेजें",
   "pageTools.showOriginal": "मूल दिखाएँ",
   "pageTools.showTranslation": "अनुवाद दिखाएँ",
   "pageTools.returnLive": "लाइव पेज पर लौटें",

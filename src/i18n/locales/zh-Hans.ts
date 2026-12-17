@@ -154,6 +154,8 @@ export const zhHans: Messages = {
   "snippets.noField": "请先点按网页上的文本框，然后再试一次。",
   "pageTools.reader": "阅读模式",
   "pageTools.printPdf": "打印 / 保存为 PDF",
+  "pageTools.saveImage": "保存为图片",
+  "pageTools.saveFullPage": "将整页保存为图片",
   "pageTools.showOriginal": "显示原文",
   "pageTools.showTranslation": "显示译文",
   "pageTools.returnLive": "返回实时页面",

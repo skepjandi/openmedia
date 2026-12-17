@@ -155,6 +155,8 @@ export const zhHant: Messages = {
   "snippets.noField": "請先點按網頁上的文字欄位，然後再試一次。",
   "pageTools.reader": "閱讀模式",
   "pageTools.printPdf": "列印 / 儲存為 PDF",
+  "pageTools.saveImage": "儲存為圖片",
+  "pageTools.saveFullPage": "將整頁儲存為圖片",
   "pageTools.showOriginal": "顯示原文",
   "pageTools.showTranslation": "顯示翻譯",
   "pageTools.returnLive": "返回即時頁面",

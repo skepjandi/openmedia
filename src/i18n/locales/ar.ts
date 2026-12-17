@@ -156,6 +156,8 @@ export const ar: Messages = {
   "snippets.noField": "انقر أولًا على حقل نص في الصفحة، ثم حاول مرة أخرى.",
   "pageTools.reader": "وضع القراءة",
   "pageTools.printPdf": "طباعة / حفظ كملف PDF",
+  "pageTools.saveImage": "حفظ كصورة",
+  "pageTools.saveFullPage": "حفظ الصفحة كاملة كصورة",
   "pageTools.showOriginal": "عرض الأصل",
   "pageTools.showTranslation": "عرض الترجمة",
   "pageTools.returnLive": "العودة إلى الصفحة الحية",

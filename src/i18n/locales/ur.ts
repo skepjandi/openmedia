@@ -157,6 +157,8 @@ export const ur: Messages = {
   "snippets.noField": "پہلے صفحے کا کوئی ٹیکسٹ فیلڈ چھوئیں، پھر دوبارہ کوشش کریں۔",
   "pageTools.reader": "مطالعہ",
   "pageTools.printPdf": "پرنٹ / PDF کے طور پر محفوظ کریں",
+  "pageTools.saveImage": "بطور تصویر محفوظ کریں",
+  "pageTools.saveFullPage": "پورا صفحہ بطور تصویر محفوظ کریں",
   "pageTools.showOriginal": "اصل دکھائیں",
   "pageTools.showTranslation": "ترجمہ دکھائیں",
   "pageTools.returnLive": "لائیو صفحے پر واپس جائیں",

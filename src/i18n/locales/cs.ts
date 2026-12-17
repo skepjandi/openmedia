@@ -158,6 +158,8 @@ export const cs: Messages = {
   "snippets.noField": "Nejprve klepněte na textové pole na stránce a zkuste to znovu.",
   "pageTools.reader": "Čtečka",
   "pageTools.printPdf": "Tisk / Uložit jako PDF",
+  "pageTools.saveImage": "Uložit jako obrázek",
+  "pageTools.saveFullPage": "Uložit celou stránku jako obrázek",
   "pageTools.showOriginal": "Zobrazit originál",
   "pageTools.showTranslation": "Zobrazit překlad",
   "pageTools.returnLive": "Zpět na živou stránku",
