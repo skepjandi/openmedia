@@ -67,7 +67,7 @@ The app keeps one `Library`, `Recipes`, `Chats` and `Vault`. `profile_switch`:
 
 ## Deleting
 
-The profile in use cannot be deleted. `profile_delete` removes the profile from `profiles.json` (adding it to `unerased`), deletes its files (including its offline-reading archive; for the first profile, only its own files in the app data folder), deletes its vault key and its assistant keys from the OS secure store, then asks the site view to erase its data store (`remove_profile`, Rust-only like `clear_site_data`). A store the system will not erase yet (a web view of it is still alive) stays in `unerased` and is erased at the next launch, before any of its pages could open.
+The profile in use cannot be deleted. `profile_delete` removes the profile from `profiles.json` (adding it to `unerased`), deletes its files (including its offline-reading archive; for the first profile, only its own files in the app data folder), deletes its vault key and its assistant keys from the OS secure store, then asks the site view to erase its data store (`remove_profile`, Rust-only like `clear_browsing`). A store the system will not erase yet (a web view of it is still alive) stays in `unerased` and is erased at the next launch, before any of its pages could open.
 
 | Platform | `remove_profile` |
 |---|---|
@@ -92,7 +92,7 @@ A profile, like a folder, may carry one of the drawn icons in `src/shared/glyphs
 
 ## Security
 
-No new command or capability is reachable from a site view. Profile commands are app commands for the shell only; `remove_profile` is a Rust-only plugin method with no command or permission, like `clear_site_data`. Profile isolation (invariant 8) holds because each profile's pages open in the data store named by its own id, and the shell never sees cookies or storage of any profile.
+No new command or capability is reachable from a site view. Profile commands are app commands for the shell only; `remove_profile` is a Rust-only plugin method with no command or permission, like `clear_browsing`. Profile isolation (invariant 8) holds because each profile's pages open in the data store named by its own id, and the shell never sees cookies or storage of any profile.
 
 ## Not verified
 
