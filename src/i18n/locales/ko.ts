@@ -719,6 +719,9 @@ export const ko: Messages = {
   "settings.videoAudioOnly": "오디오만",
   "settings.videoAudioOnlyNote":
     "동영상 화면을 가리고 플레이어에 가장 낮은 화질을 요청해 소리는 계속 재생합니다. 사이트가 별도의 저화질 스트림을 제공하는 곳에서만 데이터를 아낍니다. 켜기 전까지는 꺼져 있습니다.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "동영상이 끝나면 넘어가기",
   "settings.videoAutoAdvanceNote": "다음 동영상으로 자동 스크롤합니다. 반복 재생도 함께 멈춥니다.",
   "settings.dyslexia": "난독증",

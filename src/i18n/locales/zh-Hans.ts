@@ -677,6 +677,9 @@ export const zhHans: Messages = {
   "settings.videoAudioOnly": "仅音频",
   "settings.videoAudioOnlyNote":
     "隐藏视频画面，并请求播放器使用最低画质，声音照常播放。只有网站提供单独的低画质流时才会节省流量。开启前默认关闭。",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "视频结束后自动跳到下一个",
   "settings.videoAutoAdvanceNote": "自动滚动到下一个视频，同时也会停止循环播放。",
   "settings.dyslexia": "阅读障碍",

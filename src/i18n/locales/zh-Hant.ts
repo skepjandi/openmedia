@@ -679,6 +679,9 @@ export const zhHant: Messages = {
   "settings.videoAudioOnly": "僅音訊",
   "settings.videoAudioOnlyNote":
     "隱藏影片畫面，並要求播放器使用最低畫質，聲音照常播放。只有網站提供單獨的低畫質串流時才會節省流量。開啟前預設關閉。",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "影片結束後自動跳到下一部",
   "settings.videoAutoAdvanceNote": "自動捲動到下一部影片，同時也會停止循環播放。",
   "settings.dyslexia": "閱讀障礙",

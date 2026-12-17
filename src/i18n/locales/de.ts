@@ -722,6 +722,9 @@ export const de: Messages = {
   "settings.videoAudioOnly": "Nur Audio",
   "settings.videoAudioOnlyNote":
     "Blendet das Videobild aus und bittet den Player um die niedrigste Qualität, sodass der Ton weiterläuft. Spart nur Daten, wo die Seite einen eigenen Stream in niedriger Qualität anbietet. Aus, bis du es einschaltest.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Nach dem Videoende weiter",
   "settings.videoAutoAdvanceNote":
     "Scrollt von selbst zum nächsten Video. Das stoppt auch die Wiederholung.",

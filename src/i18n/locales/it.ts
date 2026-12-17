@@ -735,6 +735,9 @@ export const it: Messages = {
   "settings.videoAudioOnly": "Solo audio",
   "settings.videoAudioOnlyNote":
     "Nasconde l’immagine del video e chiede al player la qualità più bassa, così l’audio continua. Fa risparmiare dati solo dove il sito offre un flusso separato a bassa qualità. Disattivato finché non lo attivi.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Passa oltre alla fine di un video",
   "settings.videoAutoAdvanceNote":
     "Scorre da solo al video successivo. Questo interrompe anche il loop.",

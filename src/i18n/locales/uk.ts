@@ -729,6 +729,9 @@ export const uk: Messages = {
   "settings.videoAudioOnly": "Лише звук",
   "settings.videoAudioOnlyNote":
     "Приховує зображення відео і просить плеєр найнижчу якість, щоб звук продовжував грати. Заощаджує трафік лише там, де сайт віддає окремий потік низької якості. Вимкнено, доки не увімкнете.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Переходити далі після відео",
   "settings.videoAutoAdvanceNote": "Саме прокручує до наступного відео. Повтор теж вимикається.",
   "settings.dyslexia": "Дислексія",

@@ -723,6 +723,9 @@ export const cs: Messages = {
   "settings.videoAudioOnly": "Pouze zvuk",
   "settings.videoAudioOnlyNote":
     "Skryje obraz videa a požádá přehrávač o nejnižší kvalitu, takže zvuk běží dál. Data šetří jen tam, kde web nabízí samostatný stream v nízké kvalitě. Vypnuto, dokud se nezapne.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Přejít dál po skončení videa",
   "settings.videoAutoAdvanceNote": "Samo přejde na další video. Tím se také vypne opakování.",
   "settings.dyslexia": "Dyslexie",

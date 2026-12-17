@@ -729,6 +729,9 @@ export const sv: Messages = {
   "settings.videoAudioOnly": "Endast ljud",
   "settings.videoAudioOnlyNote":
     "Döljer videons bild och ber spelaren om lägsta kvalitet, så att ljudet spelas vidare. Sparar data bara där webbplatsen erbjuder en separat ström i låg kvalitet. Av tills du slår på det.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Gå vidare när en video slutar",
   "settings.videoAutoAdvanceNote":
     "Rullar till nästa video av sig själv. Det stoppar också loopning.",

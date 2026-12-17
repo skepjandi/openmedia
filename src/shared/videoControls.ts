@@ -13,6 +13,7 @@ export const VIDEO_CONTROLS_DEFAULT: VideoControls = {
   autoAdvance: false,
   boost: false,
   audioOnly: false,
+  glow: false,
   maxQuality: 0,
 };
 

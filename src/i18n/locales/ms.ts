@@ -717,6 +717,9 @@ export const ms: Messages = {
   "settings.videoAudioOnly": "Audio sahaja",
   "settings.videoAudioOnlyNote":
     "Menyembunyikan gambar video dan meminta pemain kualiti terendah, supaya bunyi terus dimainkan. Menjimatkan data hanya jika tapak menyediakan strim kualiti rendah yang berasingan. Mati sehingga dihidupkan.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Teruskan apabila video tamat",
   "settings.videoAutoAdvanceNote":
     "Tatal ke video seterusnya secara automatik. Ini juga menghentikan pengulangan.",

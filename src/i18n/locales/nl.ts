@@ -730,6 +730,9 @@ export const nl: Messages = {
   "settings.videoAudioOnly": "Alleen audio",
   "settings.videoAudioOnlyNote":
     "Verbergt het beeld van de video en vraagt de speler om de laagste kwaliteit, zodat het geluid doorspeelt. Bespaart alleen data waar de site een apart stream van lage kwaliteit aanbiedt. Uit tot je het aanzet.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Doorgaan als een video eindigt",
   "settings.videoAutoAdvanceNote":
     "Scrolt vanzelf naar de volgende video. Dit stopt ook het herhalen.",

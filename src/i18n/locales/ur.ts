@@ -720,6 +720,9 @@ export const ur: Messages = {
   "settings.videoAudioOnly": "صرف آڈیو",
   "settings.videoAudioOnlyNote":
     "ویڈیو کی تصویر چھپاتا ہے اور پلیئر سے کم سے کم کوالٹی مانگتا ہے تاکہ آواز چلتی رہے۔ ڈیٹا صرف وہاں بچتا ہے جہاں سائٹ الگ کم کوالٹی کا اسٹریم دیتی ہے۔ آن کرنے تک بند رہتا ہے۔",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "ویڈیو ختم ہونے پر آگے بڑھیں",
   "settings.videoAutoAdvanceNote":
     "خود بخود اگلی ویڈیو پر اسکرول ہو جاتا ہے۔ اس سے دہرانا بھی بند ہو جاتا ہے۔",

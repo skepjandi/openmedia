@@ -727,6 +727,9 @@ export const tr: Messages = {
   "settings.videoAudioOnly": "Yalnızca ses",
   "settings.videoAudioOnlyNote":
     "Video görüntüsünü gizler ve oynatıcıdan en düşük kaliteyi ister, böylece ses çalmaya devam eder. Yalnızca site ayrı bir düşük kaliteli akış sunuyorsa veri tasarrufu sağlar. Açana kadar kapalı.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Video bitince devam et",
   "settings.videoAutoAdvanceNote":
     "Sonraki videoya kendiliğinden kayar. Bu, tekrarlamayı da durdurur.",

@@ -63,6 +63,8 @@ export interface VideoControls {
   boost: boolean;
   /** Hides the video picture and asks the player for its lowest quality, so only the sound is left. Off until switched on. */
   audioOnly: boolean;
+  /** The playing video's picture, blurred, behind it on a desktop or a tablet. Off until switched on. */
+  glow: boolean;
   /** The highest video quality the player may play, in pixels; 0 leaves the choice to the player. Off until set. */
   maxQuality: number;
 }
@@ -85,6 +87,8 @@ export interface SiteVideo {
   boost?: boolean;
   /** Hides the video picture and asks the player for its lowest quality, when on, for this site. */
   audioOnly?: boolean;
+  /** The playing video's picture, blurred, behind it, for this site. */
+  glow?: boolean;
   /** The highest video quality the player may play, in pixels, for this site; 0 leaves it to the player. */
   maxQuality?: number;
 }

@@ -726,6 +726,9 @@ export const ta: Messages = {
   "settings.videoAudioOnly": "ஒலி மட்டும்",
   "settings.videoAudioOnlyNote":
     "வீடியோவின் படத்தை மறைத்து, இயக்கியிடம் மிகக் குறைந்த தரத்தைக் கேட்கும்; ஒலி தொடர்ந்து ஒலிக்கும். தளம் தனியான குறைந்த தர ஸ்ட்ரீமை வழங்கும் இடங்களில் மட்டுமே தரவு சேமிக்கப்படும். இயக்கும் வரை அணைந்திருக்கும்.",
+  "settings.videoGlow": "Glow around videos",
+  "settings.videoGlowNote":
+    "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "வீடியோ முடிந்ததும் அடுத்ததற்குச் செல்",
   "settings.videoAutoAdvanceNote":
     "அடுத்த வீடியோவுக்குத் தானாகவே நகரும். இது மீண்டும் இயங்குவதையும் நிறுத்தும்.",
