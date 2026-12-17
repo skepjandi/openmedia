@@ -207,6 +207,8 @@ export const ro: Messages = {
   "fab.videoControls":
     "Comenzi video. Atinge pentru a activa sau dezactiva, ține apăsat pentru opțiuni.",
   "fab.colorPicker": "Selector de culoare. Trage cercul peste o culoare.",
+  "fab.referenceOverlay":
+    "Suprapunere de referință. Pune o imagine peste pagină pentru comparație.",
   "fab.techDetector": "Tehnologiile site-ului. Atinge pentru a vedea cu ce este construită pagina.",
   "fab.collectors": "Colectoare. Atinge pentru a deschide colectoarele și tablourile lor de bord.",
   "history.title": "Istoric",
@@ -529,6 +531,9 @@ export const ro: Messages = {
   "settings.fanPage": "Instrumente pentru pagină",
   "settings.fanPageNote": "Instrumente care acționează asupra paginii pe care o vezi.",
   "settings.colorPicker": "Selector de culoare",
+  "settings.referenceOverlay": "Suprapunere de referință",
+  "settings.referenceOverlayNote":
+    "Pune peste pagină o imagine aleasă de tine, pentru comparație. Doar pe desktop. Dezactivată până o pornești.",
   "settings.colorPickerNote":
     "Adaugă un selector de culoare pe butonul plutitor. Atinge-l, trage cercul peste o culoare și acceptă pentru a o citi.",
   "settings.techDetector": "Detector de tehnologii",
@@ -542,6 +547,12 @@ export const ro: Messages = {
   "colorPicker.copyRgb": "Copiază RGB",
   "colorPicker.copy": "Copiază",
   "colorPicker.copied": "Copiat",
+  "referenceOverlay.opacity": "Opacitate",
+  "referenceOverlay.difference": "Diferență",
+  "referenceOverlay.choose": "Alege imaginea",
+  "referenceOverlay.remove": "Elimină",
+  "referenceOverlay.failed":
+    "Imaginea nu a putut fi afișată. Folosește un fișier PNG, JPEG, WebP sau GIF sub 8 MB.",
   "tech.title": "Construit cu",
   "tech.loading": "Se analizează pagina…",
   "tech.none": "Nu s-au găsit tehnologii cunoscute pe această pagină.",

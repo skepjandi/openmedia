@@ -207,6 +207,7 @@ export const ar: Messages = {
   "fab.assistant": "المساعد. اضغط مطولًا للمفضلة.",
   "fab.videoControls": "عناصر تحكم الفيديو. اضغط للتشغيل أو الإيقاف، واضغط مطولًا للخيارات.",
   "fab.colorPicker": "منتقي الألوان. اسحب الدائرة فوق لون.",
+  "fab.referenceOverlay": "طبقة مرجعية. ضع صورة فوق الصفحة للمقارنة.",
   "fab.techDetector": "تقنيات الموقع. اضغط لمعرفة ما بُنيت به الصفحة.",
   "fab.collectors": "جامعو البيانات. اضغط لفتح جامعي البيانات ولوحات المعلومات.",
 
@@ -518,6 +519,9 @@ export const ar: Messages = {
   "settings.fanPage": "أدوات الصفحة",
   "settings.fanPageNote": "أدوات تعمل على الصفحة التي تعرضها.",
   "settings.colorPicker": "منتقي الألوان",
+  "settings.referenceOverlay": "الطبقة المرجعية",
+  "settings.referenceOverlayNote":
+    "تضع صورة تختارها فوق الصفحة للمقارنة. على سطح المكتب فقط. مغلقة حتى تفعّلها.",
   "settings.colorPickerNote":
     "يضيف منتقي ألوان إلى الزر العائم. اضغط عليه، ثم اسحب الدائرة فوق لون وقبِل لقراءته.",
   "settings.techDetector": "كاشف التقنيات",
@@ -531,6 +535,12 @@ export const ar: Messages = {
   "colorPicker.copyRgb": "نسخ RGB",
   "colorPicker.copy": "نسخ",
   "colorPicker.copied": "تم النسخ",
+  "referenceOverlay.opacity": "الشفافية",
+  "referenceOverlay.difference": "الفرق",
+  "referenceOverlay.choose": "اختيار صورة",
+  "referenceOverlay.remove": "إزالة",
+  "referenceOverlay.failed":
+    "تعذّر عرض تلك الصورة. استخدم ملف PNG أو JPEG أو WebP أو GIF أصغر من 8 ميغابايت.",
   "tech.title": "مبني باستخدام",
   "tech.loading": "جارٍ فحص الصفحة…",
   "tech.none": "لم يتم العثور على تقنيات معروفة في هذه الصفحة.",

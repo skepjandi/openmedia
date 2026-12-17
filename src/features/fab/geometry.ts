@@ -41,6 +41,7 @@ export const CONTROLS_SIZE = 44;
 export const DARK_MODE_SIZE = 44;
 export const COLOR_PICKER_SIZE = 44;
 export const TECH_DETECTOR_SIZE = 44;
+export const REFERENCE_SIZE = 44;
 export const COLLECTORS_SIZE = 44;
 export const DOWNLOADS_SIZE = 44;
 export const BOOKMARK_SIZE = 44;
@@ -125,6 +126,7 @@ export type FanTarget =
   | { kind: "reload" }
   | { kind: "darkMode" }
   | { kind: "colorPicker" }
+  | { kind: "referenceOverlay" }
   | { kind: "techDetector" }
   | { kind: "collectors" }
   | { kind: "downloads" }

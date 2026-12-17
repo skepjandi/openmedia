@@ -46,6 +46,7 @@ import {
   ai,
   library,
   colorPick,
+  referenceOverlay,
   techDetect,
   type DetectedTech,
   siteView,
@@ -79,6 +80,7 @@ import {
   type ProfileList,
   type Recovery,
 } from "../shared/ipc";
+import type { ReferenceSettings, ReferenceStatus } from "../shared/ipc";
 import { profilesIpc } from "../features/profiles/profiles";
 import { KEYBINDINGS_STORAGE, useKeybindings } from "../features/keybindings/store";
 import { forgetProfile, rememberProfile } from "../shared/profileStorage";
@@ -307,6 +309,12 @@ export type DroppedPage =
 /** The picker's progress: the layer waits for a tap, then the color it read is shown. */
 export type ColorPickState =
   { status: "waiting"; hex: string | null } | { status: "done"; hex: string };
+
+/** The reference overlay as the reader left it: whether it is on the page, and how it is drawn. */
+export interface ReferenceState {
+  status: ReferenceStatus;
+  settings: ReferenceSettings;
+}
 
 /** The detector's progress: the page is being read, then its technologies are listed. */
 export type TechState = { status: "loading" } | { status: "done"; items: DetectedTech[] };
@@ -552,6 +560,8 @@ export interface AppStore {
   setColorPicker: (enabled: boolean) => Promise<void>;
   /** Shows or hides the technology detector on the floating button's fan. */
   setTechDetector: (enabled: boolean) => Promise<void>;
+  /** Shows or hides the reference overlay button on the fan. Turning it off removes a shown overlay. */
+  setReferenceOverlay: (enabled: boolean) => Promise<void>;
   /** Shows or hides the Collectors button on the floating button's fan. */
   setCollectorsButton: (enabled: boolean) => Promise<void>;
   setBookmarkButton: (enabled: boolean) => Promise<void>;
@@ -565,6 +575,8 @@ export interface AppStore {
   endTechDetect: () => void;
   /** The picking layer is on the page, or its color is on show; null otherwise. */
   colorPick: ColorPickState | null;
+  /** The reference overlay, or null when none is on the page or being chosen. */
+  reference: ReferenceState | null;
   /** Puts the picking layer over the page in front. */
   startColorPick: () => Promise<void>;
   /** Takes the picking layer down and clears the result. */
@@ -573,6 +585,14 @@ export interface AppStore {
   acceptColorPick: () => Promise<void>;
   /** Records what the layer found. */
   setColorPick: (next: ColorPickState | null) => void;
+  /** Lets the reader choose a picture and pins it over the page in front. */
+  pickReference: () => Promise<void>;
+  /** Keeps new settings for this site and restyles the overlay on the page. */
+  setReferenceSettings: (changes: Partial<ReferenceSettings>) => Promise<void>;
+  /** Takes the overlay off the page. */
+  stopReference: () => void;
+  /** Clears the state once the page no longer shows the overlay. */
+  refreshReference: () => Promise<void>;
   /** Changes some of the accessibility choices; the rest keep their value. */
   setAccessibility: (changes: Partial<Accessibility>) => Promise<void>;
   /** Changes some of the video controls; the rest keep their value. */
@@ -949,6 +969,7 @@ export const useApp = create<AppStore>((set, get) => {
     state: null,
     desktop: false,
     colorPick: null,
+    reference: null,
     tech: null,
     error: null,
     sheet: "none",
@@ -1927,6 +1948,25 @@ export const useApp = create<AppStore>((set, get) => {
       }
     },
 
+    setReferenceOverlay: async (enabled) => {
+      const previous = get().state?.referenceOverlay;
+      set((current) => ({
+        state: current.state && { ...current.state, referenceOverlay: enabled },
+      }));
+      if (!enabled) get().stopReference();
+      try {
+        await library.setReferenceOverlay(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, referenceOverlay: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
     setTechDetector: async (enabled) => {
       const previous = get().state?.techDetector;
       set((current) => ({ state: current.state && { ...current.state, techDetector: enabled } }));
@@ -2050,6 +2090,53 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     setColorPick: (next) => set({ colorPick: next }),
+
+    pickReference: async () => {
+      try {
+        const settings = get().reference?.settings ?? (await referenceOverlay.settings());
+        set({ reference: { status: "loading", settings } });
+        const status = await referenceOverlay.pick(settings);
+        if (status === "idle") {
+          if (get().reference?.status !== "shown") set({ reference: null });
+          return;
+        }
+        set({ reference: { status, settings } });
+      } catch (error) {
+        set({ reference: null });
+        get().reportError(appError(error));
+      }
+    },
+
+    setReferenceSettings: async (changes) => {
+      const current = get().reference;
+      if (!current) return;
+      const settings = { ...current.settings, ...changes };
+      set({ reference: { ...current, settings } });
+      try {
+        const status = await referenceOverlay.update(settings);
+        if (get().reference) set({ reference: { status, settings } });
+      } catch (error) {
+        get().reportError(appError(error));
+      }
+    },
+
+    stopReference: () => {
+      if (!get().reference) return;
+      set({ reference: null });
+      void referenceOverlay.stop().catch(() => {});
+    },
+
+    refreshReference: async () => {
+      if (get().reference?.status !== "shown") return;
+      try {
+        const status = await referenceOverlay.read();
+        if (status === "idle") set({ reference: null });
+        else if (get().reference?.status !== status)
+          set((current) => ({ reference: current.reference && { ...current.reference, status } }));
+      } catch {
+        set({ reference: null });
+      }
+    },
 
     setBackButton: async (enabled) => {
       const previous = get().state?.backButton;

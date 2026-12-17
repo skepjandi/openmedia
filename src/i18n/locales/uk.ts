@@ -209,6 +209,7 @@ export const uk: Messages = {
   "fab.videoControls":
     "Керування відео. Торкніться, щоб увімкнути чи вимкнути, утримуйте для налаштувань.",
   "fab.colorPicker": "Піпетка. Перетягніть коло на потрібний колір.",
+  "fab.referenceOverlay": "Опорний шар. Накладіть зображення на сторінку для порівняння.",
   "fab.techDetector": "Технології сайту. Торкніться, щоб побачити, на чому створено сторінку.",
   "fab.collectors": "Збирачі даних. Торкніться, щоб відкрити збирачі та їхні панелі.",
 
@@ -536,6 +537,9 @@ export const uk: Messages = {
   "settings.fanPage": "Інструменти сторінки",
   "settings.fanPageNote": "Інструменти, що діють на відкриту сторінку.",
   "settings.colorPicker": "Піпетка",
+  "settings.referenceOverlay": "Опорний шар",
+  "settings.referenceOverlayNote":
+    "Накладає обране вами зображення на сторінку для порівняння. Лише на комп'ютері. Вимкнено, доки ви не увімкнете.",
   "settings.colorPickerNote":
     "Додає піпетку на плаваючу кнопку. Натисніть її, перетягніть коло на потрібний колір і прийміть, щоб зчитати його.",
   "settings.techDetector": "Визначення технологій",
@@ -549,6 +553,12 @@ export const uk: Messages = {
   "colorPicker.copyRgb": "Копіювати RGB",
   "colorPicker.copy": "Копіювати",
   "colorPicker.copied": "Скопійовано",
+  "referenceOverlay.opacity": "Непрозорість",
+  "referenceOverlay.difference": "Різниця",
+  "referenceOverlay.choose": "Вибрати зображення",
+  "referenceOverlay.remove": "Прибрати",
+  "referenceOverlay.failed":
+    "Не вдалося показати це зображення. Використайте файл PNG, JPEG, WebP або GIF менший за 8 МБ.",
   "tech.title": "Створено за допомогою",
   "tech.loading": "Аналіз сторінки…",
   "tech.none": "На цій сторінці не знайдено відомих технологій.",

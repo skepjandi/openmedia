@@ -210,6 +210,8 @@ export const nl: Messages = {
   "fab.assistant": "Assistent. Houd ingedrukt voor favorieten.",
   "fab.videoControls": "Videobediening. Tik om aan of uit te zetten, houd ingedrukt voor opties.",
   "fab.colorPicker": "Kleurkiezer. Sleep de cirkel over een kleur.",
+  "fab.referenceOverlay":
+    "Referentie-overlay. Leg een afbeelding over de pagina om te vergelijken.",
   "fab.techDetector": "Sitetechnologieën. Tik om te zien waarmee de pagina is gebouwd.",
   "fab.collectors": "Collectors. Tik om je collectors en hun dashboards te openen.",
 
@@ -535,6 +537,9 @@ export const nl: Messages = {
   "settings.fanPage": "Paginahulpmiddelen",
   "settings.fanPageNote": "Hulpmiddelen die werken op de pagina die je bekijkt.",
   "settings.colorPicker": "Kleurkiezer",
+  "settings.referenceOverlay": "Referentie-overlay",
+  "settings.referenceOverlayNote":
+    "Legt een afbeelding naar keuze over de pagina om te vergelijken. Alleen op desktop. Uit tot u hem aanzet.",
   "settings.colorPickerNote":
     "Voegt een kleurkiezer toe aan de zwevende knop. Tik erop, sleep de cirkel over een kleur en accepteer om de kleur te lezen.",
   "settings.techDetector": "Technologiedetector",
@@ -548,6 +553,12 @@ export const nl: Messages = {
   "colorPicker.copyRgb": "RGB kopiëren",
   "colorPicker.copy": "Kopiëren",
   "colorPicker.copied": "Gekopieerd",
+  "referenceOverlay.opacity": "Dekking",
+  "referenceOverlay.difference": "Verschil",
+  "referenceOverlay.choose": "Afbeelding kiezen",
+  "referenceOverlay.remove": "Verwijderen",
+  "referenceOverlay.failed":
+    "Die afbeelding kon niet worden getoond. Gebruik een PNG-, JPEG-, WebP- of GIF-bestand kleiner dan 8 MB.",
   "tech.title": "Gebouwd met",
   "tech.loading": "Pagina bekijken…",
   "tech.none": "Geen bekende technologieën gevonden op deze pagina.",

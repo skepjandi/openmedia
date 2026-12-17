@@ -210,6 +210,7 @@ export const ru: Messages = {
   "fab.videoControls":
     "Управление видео. Нажмите, чтобы включить или выключить, удерживайте для настроек.",
   "fab.colorPicker": "Пипетка. Перетащите круг на нужный цвет.",
+  "fab.referenceOverlay": "Опорный слой. Наложите картинку на страницу для сравнения.",
   "fab.techDetector": "Технологии сайта. Нажмите, чтобы узнать, на чём создана страница.",
   "fab.collectors": "Сборщики данных. Нажмите, чтобы открыть сборщики и их панели управления.",
 
@@ -535,6 +536,9 @@ export const ru: Messages = {
   "settings.fanPage": "Инструменты страницы",
   "settings.fanPageNote": "Инструменты, которые действуют на открытую страницу.",
   "settings.colorPicker": "Пипетка",
+  "settings.referenceOverlay": "Опорный слой",
+  "settings.referenceOverlayNote":
+    "Накладывает выбранную картинку на страницу для сравнения. Только на компьютере. Выключено, пока вы не включите.",
   "settings.colorPickerNote":
     "Добавляет пипетку на плавающую кнопку. Нажмите её, перетащите круг на нужный цвет и примите, чтобы считать его.",
   "settings.techDetector": "Определение технологий",
@@ -548,6 +552,12 @@ export const ru: Messages = {
   "colorPicker.copyRgb": "Копировать RGB",
   "colorPicker.copy": "Копировать",
   "colorPicker.copied": "Скопировано",
+  "referenceOverlay.opacity": "Непрозрачность",
+  "referenceOverlay.difference": "Разница",
+  "referenceOverlay.choose": "Выбрать картинку",
+  "referenceOverlay.remove": "Убрать",
+  "referenceOverlay.failed":
+    "Не удалось показать эту картинку. Используйте файл PNG, JPEG, WebP или GIF меньше 8 МБ.",
   "tech.title": "Создано с помощью",
   "tech.loading": "Анализ страницы…",
   "tech.none": "На этой странице не найдено известных технологий.",

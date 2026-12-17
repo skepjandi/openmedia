@@ -213,6 +213,7 @@ export const el: Messages = {
   "fab.videoControls":
     "Χειριστήρια βίντεο. Πάτημα για ενεργοποίηση ή απενεργοποίηση, παρατεταμένο πάτημα για επιλογές.",
   "fab.colorPicker": "Επιλογέας χρώματος. Σύρετε τον κύκλο πάνω σε ένα χρώμα.",
+  "fab.referenceOverlay": "Επικάλυψη αναφοράς. Βάλτε μια εικόνα πάνω από τη σελίδα για σύγκριση.",
   "fab.techDetector": "Τεχνολογίες ιστοτόπου. Πατήστε για να δείτε με τι είναι φτιαγμένη η σελίδα.",
   "fab.collectors":
     "Συλλέκτες. Πατήστε για να ανοίξετε τους συλλέκτες και τους πίνακες ελέγχου τους.",
@@ -543,6 +544,9 @@ export const el: Messages = {
   "settings.fanPage": "Εργαλεία σελίδας",
   "settings.fanPageNote": "Εργαλεία που δρουν στη σελίδα που βλέπετε.",
   "settings.colorPicker": "Επιλογέας χρώματος",
+  "settings.referenceOverlay": "Επικάλυψη αναφοράς",
+  "settings.referenceOverlayNote":
+    "Τοποθετεί πάνω από τη σελίδα μια εικόνα που επιλέγετε, για σύγκριση. Μόνο σε υπολογιστή. Κλειστή μέχρι να την ενεργοποιήσετε.",
   "settings.colorPickerNote":
     "Προσθέτει έναν επιλογέα χρώματος στο πλωτό κουμπί. Πατήστε τον, σύρετε τον κύκλο πάνω σε ένα χρώμα και αποδεχτείτε για να το διαβάσετε.",
   "settings.techDetector": "Ανιχνευτής τεχνολογιών",
@@ -556,6 +560,12 @@ export const el: Messages = {
   "colorPicker.copyRgb": "Αντιγραφή RGB",
   "colorPicker.copy": "Αντιγραφή",
   "colorPicker.copied": "Αντιγράφηκε",
+  "referenceOverlay.opacity": "Αδιαφάνεια",
+  "referenceOverlay.difference": "Διαφορά",
+  "referenceOverlay.choose": "Επιλογή εικόνας",
+  "referenceOverlay.remove": "Αφαίρεση",
+  "referenceOverlay.failed":
+    "Η εικόνα δεν μπόρεσε να εμφανιστεί. Χρησιμοποιήστε αρχείο PNG, JPEG, WebP ή GIF μικρότερο από 8 MB.",
   "tech.title": "Δημιουργήθηκε με",
   "tech.loading": "Ανάλυση σελίδας…",
   "tech.none": "Δεν βρέθηκαν γνωστές τεχνολογίες σε αυτή τη σελίδα.",

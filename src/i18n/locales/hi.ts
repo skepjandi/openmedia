@@ -192,6 +192,7 @@ export const hi: Messages = {
   "fab.assistant": "सहायक। पसंदीदा के लिए देर तक दबाएँ।",
   "fab.videoControls": "वीडियो नियंत्रण। चालू या बंद करने के लिए टैप करें, विकल्पों के लिए देर तक दबाएँ।",
   "fab.colorPicker": "रंग चयनकर्ता। घेरे को किसी रंग पर खींचें।",
+  "fab.referenceOverlay": "संदर्भ ओवरले। तुलना के लिए पेज पर एक चित्र रखें।",
   "fab.techDetector": "साइट की टेक्नोलॉजी। पेज किससे बना है, देखने के लिए टैप करें।",
   "fab.collectors": "डेटा संग्रहक। अपने डेटा संग्रहकों और उनके डैशबोर्ड खोलने के लिए टैप करें।",
 
@@ -501,6 +502,9 @@ export const hi: Messages = {
   "settings.fanPage": "पेज टूल",
   "settings.fanPageNote": "वे टूल जो आपके देखे जा रहे पेज पर काम करते हैं।",
   "settings.colorPicker": "रंग चुनने वाला",
+  "settings.referenceOverlay": "संदर्भ ओवरले",
+  "settings.referenceOverlayNote":
+    "तुलना के लिए आपके चुने हुए चित्र को पेज पर रखता है। केवल डेस्कटॉप पर। चालू करने तक बंद रहता है।",
   "settings.colorPickerNote":
     "फ़्लोटिंग बटन में रंग चयनकर्ता जोड़ता है। इसे टैप करें, घेरे को किसी रंग पर खींचें, फिर रंग पढ़ने के लिए स्वीकार करें।",
   "settings.techDetector": "टेक्नोलॉजी डिटेक्टर",
@@ -514,6 +518,12 @@ export const hi: Messages = {
   "colorPicker.copyRgb": "RGB कॉपी करें",
   "colorPicker.copy": "कॉपी करें",
   "colorPicker.copied": "कॉपी हो गया",
+  "referenceOverlay.opacity": "अपारदर्शिता",
+  "referenceOverlay.difference": "अंतर",
+  "referenceOverlay.choose": "चित्र चुनें",
+  "referenceOverlay.remove": "हटाएँ",
+  "referenceOverlay.failed":
+    "वह चित्र दिखाया नहीं जा सका। 8 MB से छोटी PNG, JPEG, WebP या GIF फ़ाइल उपयोग करें।",
   "tech.title": "इससे बना",
   "tech.loading": "पेज देखा जा रहा है…",
   "tech.none": "इस पेज पर कोई ज्ञात टेक्नोलॉजी नहीं मिली।",

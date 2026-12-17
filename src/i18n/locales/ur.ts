@@ -207,6 +207,7 @@ export const ur: Messages = {
   "fab.videoControls":
     "ویڈیو کنٹرولز۔ آن یا آف کرنے کے لیے ٹیپ کریں، اختیارات کے لیے دبائیں رکھیں۔",
   "fab.colorPicker": "رنگ منتخب کار۔ دائرے کو کسی رنگ پر گھسیٹیں۔",
+  "fab.referenceOverlay": "حوالہ اوورلے۔ موازنے کے لیے صفحے پر ایک تصویر رکھیں۔",
   "fab.techDetector": "سائٹ کی ٹیکنالوجیز۔ یہ دیکھنے کے لیے ٹیپ کریں کہ صفحہ کس سے بنا ہے۔",
   "fab.collectors":
     "ڈیٹا جمع کرنے والے۔ اپنے ڈیٹا جمع کرنے والوں اور ان کے ڈیش بورڈز کھولنے کے لیے ٹیپ کریں۔",
@@ -529,6 +530,9 @@ export const ur: Messages = {
   "settings.fanPage": "صفحے کے ٹولز",
   "settings.fanPageNote": "وہ ٹولز جو آپ کے دیکھے جانے والے صفحے پر کام کرتے ہیں۔",
   "settings.colorPicker": "رنگ منتخب کنندہ",
+  "settings.referenceOverlay": "حوالہ اوورلے",
+  "settings.referenceOverlayNote":
+    "آپ کی چُنی ہوئی تصویر موازنے کے لیے صفحے پر رکھتا ہے۔ صرف ڈیسک ٹاپ پر۔ آپ اسے آن کرنے تک بند رہتا ہے۔",
   "settings.colorPickerNote":
     "تیرتے بٹن میں رنگ منتخب کار شامل کرتا ہے۔ اسے ٹیپ کریں، دائرے کو کسی رنگ پر گھسیٹیں، پھر رنگ پڑھنے کے لیے قبول کریں۔",
   "settings.techDetector": "ٹیکنالوجی ڈیٹیکٹر",
@@ -542,6 +546,12 @@ export const ur: Messages = {
   "colorPicker.copyRgb": "RGB کاپی کریں",
   "colorPicker.copy": "کاپی کریں",
   "colorPicker.copied": "کاپی ہو گیا",
+  "referenceOverlay.opacity": "شفافیت",
+  "referenceOverlay.difference": "فرق",
+  "referenceOverlay.choose": "تصویر چنیں",
+  "referenceOverlay.remove": "ہٹائیں",
+  "referenceOverlay.failed":
+    "وہ تصویر دکھائی نہیں جا سکی۔ 8 MB سے چھوٹی PNG، JPEG، WebP یا GIF فائل استعمال کریں۔",
   "tech.title": "اس سے بنا",
   "tech.loading": "صفحہ دیکھا جا رہا ہے…",
   "tech.none": "اس صفحے پر کوئی معروف ٹیکنالوجی نہیں ملی۔",

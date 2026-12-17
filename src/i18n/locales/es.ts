@@ -211,6 +211,8 @@ export const es: Messages = {
   "fab.videoControls":
     "Controles de vídeo. Toca para activar o desactivar; mantén pulsado para ver las opciones.",
   "fab.colorPicker": "Selector de color. Arrastra el círculo sobre un color.",
+  "fab.referenceOverlay":
+    "Superposición de referencia. Pon una imagen sobre la página para comparar.",
   "fab.techDetector": "Tecnologías del sitio. Toca para ver con qué está hecha la página.",
   "fab.collectors": "Recopiladores. Toca para abrir tus recopiladores y sus paneles.",
 
@@ -538,6 +540,9 @@ export const es: Messages = {
   "settings.fanPage": "Herramientas de página",
   "settings.fanPageNote": "Herramientas que actúan sobre la página que estás viendo.",
   "settings.colorPicker": "Selector de color",
+  "settings.referenceOverlay": "Superposición de referencia",
+  "settings.referenceOverlayNote":
+    "Pone sobre la página una imagen que elijas, para compararla. Solo en escritorio. Desactivada hasta que la actives.",
   "settings.colorPickerNote":
     "Añade un selector de color al botón flotante. Tócalo, arrastra el círculo sobre un color y acepta para leerlo.",
   "settings.techDetector": "Detector de tecnologías",
@@ -551,6 +556,12 @@ export const es: Messages = {
   "colorPicker.copyRgb": "Copiar RGB",
   "colorPicker.copy": "Copiar",
   "colorPicker.copied": "Copiado",
+  "referenceOverlay.opacity": "Opacidad",
+  "referenceOverlay.difference": "Diferencia",
+  "referenceOverlay.choose": "Elegir imagen",
+  "referenceOverlay.remove": "Quitar",
+  "referenceOverlay.failed":
+    "No se pudo mostrar esa imagen. Usa un archivo PNG, JPEG, WebP o GIF de menos de 8 MB.",
   "tech.title": "Creado con",
   "tech.loading": "Analizando la página…",
   "tech.none": "No se encontraron tecnologías conocidas en esta página.",

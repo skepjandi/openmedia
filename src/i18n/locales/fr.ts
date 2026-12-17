@@ -214,6 +214,7 @@ export const fr: Messages = {
   "fab.videoControls":
     "Commandes vidéo. Touchez pour activer ou désactiver, maintenez pour les options.",
   "fab.colorPicker": "Sélecteur de couleur. Faites glisser le cercle sur une couleur.",
+  "fab.referenceOverlay": "Calque de référence. Posez une image sur la page pour comparer.",
   "fab.techDetector": "Technologies du site. Touchez pour voir avec quoi la page est construite.",
   "fab.collectors": "Collecteurs. Touchez pour ouvrir vos collecteurs et leurs tableaux de bord.",
 
@@ -544,6 +545,9 @@ export const fr: Messages = {
   "settings.fanPage": "Outils de page",
   "settings.fanPageNote": "Outils qui agissent sur la page affichée.",
   "settings.colorPicker": "Sélecteur de couleur",
+  "settings.referenceOverlay": "Calque de référence",
+  "settings.referenceOverlayNote":
+    "Pose sur la page une image que vous choisissez, pour la comparer. Ordinateur uniquement. Désactivé tant que vous ne l'activez pas.",
   "settings.colorPickerNote":
     "Ajoute un sélecteur de couleur au bouton flottant. Touchez-le, faites glisser le cercle sur une couleur, puis acceptez pour la lire.",
   "settings.techDetector": "Détecteur de technologies",
@@ -557,6 +561,12 @@ export const fr: Messages = {
   "colorPicker.copyRgb": "Copier le RVB",
   "colorPicker.copy": "Copier",
   "colorPicker.copied": "Copié",
+  "referenceOverlay.opacity": "Opacité",
+  "referenceOverlay.difference": "Différence",
+  "referenceOverlay.choose": "Choisir une image",
+  "referenceOverlay.remove": "Retirer",
+  "referenceOverlay.failed":
+    "Cette image n'a pas pu être affichée. Utilisez un fichier PNG, JPEG, WebP ou GIF de moins de 8 Mo.",
   "tech.title": "Construit avec",
   "tech.loading": "Analyse de la page…",
   "tech.none": "Aucune technologie connue trouvée sur cette page.",

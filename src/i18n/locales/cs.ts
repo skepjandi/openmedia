@@ -211,6 +211,7 @@ export const cs: Messages = {
   "fab.videoControls":
     "Ovládání videa. Klepnutím zapnete nebo vypnete, podržením otevřete možnosti.",
   "fab.colorPicker": "Výběr barvy. Přetáhněte kruh na barvu.",
+  "fab.referenceOverlay": "Referenční překryv. Položte obrázek přes stránku pro porovnání.",
   "fab.techDetector": "Technologie webu. Klepnutím zjistíte, na čem je stránka postavená.",
   "fab.collectors": "Sběrače. Klepnutím otevřete sběrače a jejich přehledy.",
 
@@ -533,6 +534,9 @@ export const cs: Messages = {
   "settings.fanPage": "Nástroje stránky",
   "settings.fanPageNote": "Nástroje, které působí na stránku, kterou si prohlížíte.",
   "settings.colorPicker": "Výběr barvy",
+  "settings.referenceOverlay": "Referenční překryv",
+  "settings.referenceOverlayNote":
+    "Přes stránku položí obrázek, který vyberete, pro porovnání. Pouze na počítači. Vypnuto, dokud ho nezapnete.",
   "settings.colorPickerNote":
     "Přidá na plovoucí tlačítko výběr barvy. Klepněte na něj, přetáhněte kruh na barvu a potvrďte její přečtení.",
   "settings.techDetector": "Detektor technologií",
@@ -546,6 +550,12 @@ export const cs: Messages = {
   "colorPicker.copyRgb": "Kopírovat RGB",
   "colorPicker.copy": "Kopírovat",
   "colorPicker.copied": "Zkopírováno",
+  "referenceOverlay.opacity": "Průhlednost",
+  "referenceOverlay.difference": "Rozdíl",
+  "referenceOverlay.choose": "Vybrat obrázek",
+  "referenceOverlay.remove": "Odebrat",
+  "referenceOverlay.failed":
+    "Tento obrázek nelze zobrazit. Použijte soubor PNG, JPEG, WebP nebo GIF menší než 8 MB.",
   "tech.title": "Postaveno na",
   "tech.loading": "Prohlížím stránku…",
   "tech.none": "Na této stránce nebyly nalezeny žádné známé technologie.",

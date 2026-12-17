@@ -4,6 +4,7 @@ import { AssistantDock } from "../features/ai/AssistantDock";
 import { ChatsSheet } from "../features/ai/ChatsSheet";
 import { TechPanel } from "../features/techdetect/TechPanel";
 import { ColorPickBar } from "../features/colorpick/ColorPickBar";
+import { ReferenceBar } from "../features/reference/ReferenceBar";
 import { PickerBar } from "../features/picker/PickerBar";
 import { CommandPalette } from "../features/keybindings/CommandPalette";
 import { FindBar } from "../features/find/FindBar";
@@ -370,6 +371,7 @@ export function App() {
       <Fab />
       <BackButton />
       <ColorPickBar />
+      <ReferenceBar />
       <PickerBar />
       <FindBar />
       <TechPanel />

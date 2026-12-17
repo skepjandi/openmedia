@@ -209,6 +209,7 @@ export const ja: Messages = {
   "fab.assistant": "アシスタント。長押しでお気に入り。",
   "fab.videoControls": "動画コントロール。タップでオン/オフ、長押しでオプション。",
   "fab.colorPicker": "カラーピッカー。円を色の上までドラッグします。",
+  "fab.referenceOverlay": "参照オーバーレイ。ページの上に画像を重ねて比べられます。",
   "fab.techDetector": "サイトの技術。タップしてページの構築に使われている技術を確認します。",
   "fab.collectors": "コレクター。タップしてコレクターとダッシュボードを開きます。",
 
@@ -531,6 +532,9 @@ export const ja: Messages = {
   "settings.fanPage": "ページツール",
   "settings.fanPageNote": "表示中のページに作用するツールです。",
   "settings.colorPicker": "カラーピッカー",
+  "settings.referenceOverlay": "参照オーバーレイ",
+  "settings.referenceOverlayNote":
+    "選んだ画像をページの上に重ねて比較します。デスクトップのみ。オンにするまでオフです。",
   "settings.colorPickerNote":
     "フローティングボタンにカラーピッカーを追加します。タップして円を色の上までドラッグし、決定すると色を読み取れます。",
   "settings.techDetector": "技術検出",
@@ -544,6 +548,12 @@ export const ja: Messages = {
   "colorPicker.copyRgb": "RGBをコピー",
   "colorPicker.copy": "コピー",
   "colorPicker.copied": "コピーしました",
+  "referenceOverlay.opacity": "不透明度",
+  "referenceOverlay.difference": "差分",
+  "referenceOverlay.choose": "画像を選ぶ",
+  "referenceOverlay.remove": "削除",
+  "referenceOverlay.failed":
+    "この画像は表示できませんでした。8 MB未満の PNG、JPEG、WebP、GIF を使ってください。",
   "tech.title": "使用技術",
   "tech.loading": "ページを確認中…",
   "tech.none": "このページでは既知の技術が見つかりませんでした。",

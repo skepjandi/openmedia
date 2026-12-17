@@ -202,6 +202,7 @@ export const si: Messages = {
   "fab.assistant": "සහායක. ආදරණීය සඳහා දිගු ඔබන්න.",
   "fab.videoControls": "වීඩියෝ පාලන. ක්‍රියාත්මක හෝ අක්‍රිය කිරීමට තට්ටු කරන්න, විකල්ප සඳහා දිගු ඔබන්න.",
   "fab.colorPicker": "වර්ණ තෝරකය. වෘත්තය වර්ණයක් මතට ඇදගෙන යන්න.",
+  "fab.referenceOverlay": "Referenčni prekrivni sloj. Položite sliko čez stran za primerjavo.",
   "fab.techDetector": "වෙබ් අඩවියේ තාක්ෂණ. පිටුව සාදා ඇත්තේ කුමකින්දැයි බැලීමට තට්ටු කරන්න.",
   "fab.collectors": "දත්ත රැස්කරන්නන්. ඔබේ රැස්කරන්නන් සහ පාලක පුවරු විවෘත කිරීමට තට්ටු කරන්න.",
 
@@ -510,6 +511,9 @@ export const si: Messages = {
   "settings.fanPage": "පිටු මෙවලම්",
   "settings.fanPageNote": "ඔබ බලන පිටුවට බලපාන මෙවලම්.",
   "settings.colorPicker": "වර්ණ තෝරකය",
+  "settings.referenceOverlay": "Referenčni prekrivni sloj",
+  "settings.referenceOverlayNote":
+    "Čez stran položi sliko po vaši izbiri za primerjavo. Samo na namizju. Izklopljeno, dokler ga ne vklopite.",
   "settings.colorPickerNote":
     "පාවෙන බොත්තමට වර්ණ තෝරකයක් එක් කරයි. එය ඔබා, වෘත්තය වර්ණයක් මතට ඇදගෙන ගොස්, එය කියවීමට පිළිගන්න.",
   "settings.techDetector": "තාක්ෂණ අනාවරකය",
@@ -523,6 +527,12 @@ export const si: Messages = {
   "colorPicker.copyRgb": "RGB පිටපත් කරන්න",
   "colorPicker.copy": "පිටපත් කරන්න",
   "colorPicker.copied": "පිටපත් කළා",
+  "referenceOverlay.opacity": "Neprosojnost",
+  "referenceOverlay.difference": "Razlika",
+  "referenceOverlay.choose": "Izberi sliko",
+  "referenceOverlay.remove": "Odstrani",
+  "referenceOverlay.failed":
+    "Te slike ni bilo mogoče prikazati. Uporabite datoteko PNG, JPEG, WebP ali GIF, manjšo od 8 MB.",
   "tech.title": "සාදා ඇත්තේ",
   "tech.loading": "පිටුව බලමින්…",
   "tech.none": "මෙම පිටුවේ දන්නා තාක්ෂණ කිසිවක් හමු නොවීය.",
