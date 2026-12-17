@@ -479,16 +479,16 @@ fn is_host(host: &str) -> bool {
 fn collect(body: &str, vars: &[Var], report: &mut Vec<Line>) -> Vec<Candidate> {
     let used = placeholder_names(body);
     for var in vars {
-        if let Kind::Fixed(value) = &var.kind {
-            if used.contains(&var.name) {
-                report.push(line(
-                    Status::Note,
-                    format!(
-                        "{} is fixed to \"{value}\": the style's default is written in and cannot be changed",
-                        var.label
-                    ),
-                ));
-            }
+        if let Kind::Fixed(value) = &var.kind
+            && used.contains(&var.name)
+        {
+            report.push(line(
+                Status::Note,
+                format!(
+                    "{} is fixed to \"{value}\": the style's default is written in and cannot be changed",
+                    var.label
+                ),
+            ));
         }
     }
 
