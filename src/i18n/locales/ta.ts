@@ -234,6 +234,7 @@ export const ta: Messages = {
   "fab.videoControls":
     "வீடியோ கட்டுப்பாடுகள். இயக்க அல்லது நிறுத்த தட்டவும், விருப்பங்களுக்கு அழுத்திப் பிடிக்கவும்.",
   "fab.colorPicker": "நிறத் தேர்வி. வட்டத்தை ஒரு நிறத்தின் மீது இழுக்கவும்.",
+  "fab.referenceOverlay": "குறிப்பு மேலடுக்கு. ஒப்பிட பக்கத்தின் மேல் ஒரு படத்தை வைக்கவும்.",
   "fab.techDetector": "தளத்தின் தொழில்நுட்பங்கள். பக்கம் எதனால் உருவாக்கப்பட்டது என்பதைக் காண தட்டவும்.",
   "fab.collectors": "சேகரிப்பான்கள். உங்கள் சேகரிப்பான்களையும் அவற்றின் டாஷ்போர்டுகளையும் திறக்கத் தட்டவும்.",
 
@@ -558,6 +559,9 @@ export const ta: Messages = {
   "settings.fanPage": "பக்கக் கருவிகள்",
   "settings.fanPageNote": "நீங்கள் பார்க்கும் பக்கத்தில் செயல்படும் கருவிகள்.",
   "settings.colorPicker": "நிறம் தேர்வி",
+  "settings.referenceOverlay": "குறிப்பு மேலடுக்கு",
+  "settings.referenceOverlayNote":
+    "நீங்கள் தேர்ந்த படத்தை ஒப்பிட பக்கத்தின் மேல் வைக்கும். கணினியில் மட்டும். நீங்கள் இயக்கும் வரை அணைந்திருக்கும்.",
   "settings.colorPickerNote":
     "மிதக்கும் பொத்தானில் நிறத் தேர்வியைச் சேர்க்கிறது. அதைத் தட்டி, வட்டத்தை ஒரு நிறத்தின் மீது இழுத்து, நிறத்தைப் படிக்க ஏற்கவும்.",
   "settings.techDetector": "தொழில்நுட்பக் கண்டறிவி",
@@ -571,6 +575,12 @@ export const ta: Messages = {
   "colorPicker.copyRgb": "RGB நகலெடு",
   "colorPicker.copy": "நகலெடு",
   "colorPicker.copied": "நகலெடுக்கப்பட்டது",
+  "referenceOverlay.opacity": "ஒளிபுகாநிலை",
+  "referenceOverlay.difference": "வேறுபாடு",
+  "referenceOverlay.choose": "படத்தைத் தேர்ந்தெடுக்கவும்",
+  "referenceOverlay.remove": "அகற்று",
+  "referenceOverlay.failed":
+    "அந்தப் படத்தைக் காட்ட முடியவில்லை. 8 MB-க்குக் குறைவான PNG, JPEG, WebP அல்லது GIF கோப்பைப் பயன்படுத்துங்கள்.",
   "tech.title": "உருவாக்கப்பட்டது",
   "tech.loading": "பக்கத்தைப் பார்க்கிறது…",
   "tech.none": "இப்பக்கத்தில் அறியப்பட்ட தொழில்நுட்பங்கள் எதுவும் இல்லை.",

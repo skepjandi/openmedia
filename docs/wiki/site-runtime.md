@@ -141,6 +141,10 @@ strict tag allowlist and drops all source attributes, scripts, styles, embedded 
 before displaying it; the page cannot reach this shell-only command. The Reader overlay is
 dismissed with one tap to return to the unchanged original page.
 
+## Reference overlay
+
+Page Tools can pin a picture over the page to compare it with a design. The image is picked with the native picker, read and checked in Rust (`src-tauri/src/reference_overlay.rs`): the file type is taken from its magic bytes, only PNG, JPEG, WebP and GIF are accepted (SVG is refused because it can run script), and the file is capped at 8 MiB. Rust sends the picture to the page only as base64 inside a script it evaluates through the Rust-only `evaluate`; the fixed script `src-tauri/src/reference_overlay.js` (ops `start`, `update`, `read`, `stop`) builds a `pointer-events: none` canvas in a top-layer element, with `mix-blend-mode: difference` when Difference is on. Clicks, scrolls and keys reach the page underneath. The overlay is removed when the page's address changes, when it is stopped, and when the global switch is turned off. The page answers with a fixed status (`idle`, `loading`, `shown` or `failed`); any other value is read as `idle`. Settings are per registrable domain (opacity, blend). The overlay is off by default (Settings) and is desktop only. It sends nothing off the device.
+
 ## Reporting (page → Core)
 
 The engine sends small, typed messages: `ready`, `urlChanged`, `matchReport { ruleId → count }`, `snapshot`, `pickerResult`, `redirectSuspended`. Transport is the **bridge**: on mobile a native message handler feeding a Rust `Channel` (decided; see [Security](./security.md#the-bridge) and [Platform Support](./platform-support.md#verified-results)). The engine treats the bridge as lossy and fire-and-forget; Core never trusts message contents beyond schema validation.

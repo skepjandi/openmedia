@@ -231,6 +231,7 @@ export const ko: Messages = {
   "fab.assistant": "어시스턴트. 길게 누르면 즐겨찾기가 나타납니다.",
   "fab.videoControls": "동영상 컨트롤. 탭하여 켜거나 끄고, 길게 눌러 옵션을 엽니다.",
   "fab.colorPicker": "색상 선택기. 원을 색상 위로 드래그하세요.",
+  "fab.referenceOverlay": "참조 오버레이. 페이지 위에 이미지를 겹쳐 비교합니다.",
   "fab.techDetector": "사이트 기술. 탭하여 페이지가 무엇으로 만들어졌는지 확인하세요.",
   "fab.collectors": "수집기. 탭하여 수집기와 대시보드를 여세요.",
 
@@ -550,6 +551,9 @@ export const ko: Messages = {
   "settings.fanPage": "페이지 도구",
   "settings.fanPageNote": "보고 있는 페이지에 작용하는 도구입니다.",
   "settings.colorPicker": "색상 선택기",
+  "settings.referenceOverlay": "참조 오버레이",
+  "settings.referenceOverlayNote":
+    "선택한 이미지를 페이지 위에 겹쳐 비교합니다. 데스크톱 전용. 켜기 전까지 꺼져 있습니다.",
   "settings.colorPickerNote":
     "플로팅 버튼에 색상 선택기를 추가합니다. 탭한 다음 원을 색상 위로 드래그하고 수락하면 색상을 읽습니다.",
   "settings.techDetector": "기술 감지기",
@@ -563,6 +567,12 @@ export const ko: Messages = {
   "colorPicker.copyRgb": "RGB 복사",
   "colorPicker.copy": "복사",
   "colorPicker.copied": "복사됨",
+  "referenceOverlay.opacity": "불투명도",
+  "referenceOverlay.difference": "차이",
+  "referenceOverlay.choose": "이미지 선택",
+  "referenceOverlay.remove": "제거",
+  "referenceOverlay.failed":
+    "이 이미지를 표시할 수 없습니다. 8MB 미만의 PNG, JPEG, WebP 또는 GIF 파일을 사용하세요.",
   "tech.title": "사용된 기술",
   "tech.loading": "페이지 확인 중…",
   "tech.none": "이 페이지에서 알려진 기술을 찾지 못했습니다.",

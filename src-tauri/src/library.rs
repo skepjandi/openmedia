@@ -22,6 +22,7 @@ use crate::error::{Error, Result};
 use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
 use crate::recipes::{OptionChoices, OptionValue};
+use crate::reference_overlay::Settings;
 use crate::tiles::Tiles;
 use crate::video_controls::{MAX_HEIGHT as MAX_VIDEO_HEIGHT, SiteVideo, VideoControls};
 use tauri_plugin_siteview::site::site_of_host;
@@ -403,6 +404,8 @@ pub struct AppState {
     pub color_picker: bool,
     /// Whether the floating button fans out the technology detector. Off by default.
     pub tech_detector: bool,
+    /// Whether the floating button fans out the reference overlay (desktop only). Off by default.
+    pub reference_overlay: bool,
     /// Whether the floating button's fan shows the Collectors button. Off by default.
     pub collectors_button: bool,
     /// Whether the floating button's fan shows the bookmark button. Off by default.
@@ -432,6 +435,8 @@ pub struct AppState {
     pub dark_sites: BTreeMap<String, SiteDark>,
     pub grayscale: Grayscale,
     pub grayscale_sites: BTreeMap<String, SiteDarkMode>,
+    /// The reader's reference image settings by registrable domain; the picture itself is never kept.
+    pub reference_sites: BTreeMap<String, Settings>,
     /// What the user chose for autoplay: `allow` or `ask`.
     pub autoplay: AutoplayMode,
     /// Per-site autoplay choices by registrable domain; a site without one follows `autoplay`.
@@ -611,6 +616,9 @@ struct LibraryData {
     /// Off by default; the floating button can fan out the technology detector.
     #[serde(default)]
     tech_detector: bool,
+    /// Off by default; the fan can show the reference overlay button on desktop.
+    #[serde(default)]
+    reference_overlay: bool,
     /// Off by default; the fan can show a button that opens Collectors.
     #[serde(default)]
     collectors_button: bool,
@@ -683,6 +691,9 @@ struct LibraryData {
     /// `grayscale`.
     #[serde(default)]
     grayscale_sites: BTreeMap<String, SiteDarkMode>,
+    /// Reference image settings per site, by registrable domain.
+    #[serde(default)]
+    reference_sites: BTreeMap<String, Settings>,
     /// Whether media may start on its own; allow until changed.
     #[serde(default)]
     autoplay: AutoplayMode,
@@ -900,6 +911,7 @@ impl Library {
             back_button: data.back_button,
             color_picker: data.color_picker,
             tech_detector: data.tech_detector,
+            reference_overlay: data.reference_overlay,
             collectors_button: data.collectors_button,
             reload_button: data.reload_button,
             bookmark_button: data.bookmark_button,
@@ -918,6 +930,7 @@ impl Library {
             dark_sites: data.dark_sites.clone(),
             grayscale: data.grayscale.clone(),
             grayscale_sites: data.grayscale_sites.clone(),
+            reference_sites: data.reference_sites.clone(),
             autoplay: data.autoplay,
             autoplay_sites: data.autoplay_sites.clone(),
             gpc: data.gpc,
@@ -1804,6 +1817,12 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn set_reference_overlay(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.reference_overlay = enabled;
+        self.save(&data)
+    }
+
     pub fn set_collectors_button(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.collectors_button = enabled;
@@ -1969,6 +1988,32 @@ impl Library {
             }
             None => {
                 data.gpc_sites.remove(&site);
+            }
+        }
+        self.save(&data)
+    }
+
+    /// The reference image settings for a site; the defaults when the reader has not chosen any.
+    pub fn reference_settings(&self, site: &str) -> Result<Settings> {
+        let site = site_of_host(&checked_site(site)?);
+        Ok(self
+            .lock()?
+            .reference_sites
+            .get(&site)
+            .copied()
+            .unwrap_or_default())
+    }
+
+    /// Keeps the reader's reference image settings for a site, or forgets them with `None`.
+    pub fn set_reference_settings(&self, site: &str, settings: Option<Settings>) -> Result<()> {
+        let site = site_of_host(&checked_site(site)?);
+        let mut data = self.lock()?;
+        match settings {
+            Some(settings) => {
+                data.reference_sites.insert(site, settings.checked()?);
+            }
+            None => {
+                data.reference_sites.remove(&site);
             }
         }
         self.save(&data)
@@ -2568,6 +2613,7 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "backButton",
     "colorPicker",
     "techDetector",
+    "referenceOverlay",
     "collectorsButton",
     "bookmarkButton",
     "reloadButton",
@@ -2584,6 +2630,7 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "darkSites",
     "grayscale",
     "grayscaleSites",
+    "referenceSites",
     "autoplay",
     "autoplaySites",
     "gpc",
@@ -2778,6 +2825,7 @@ fn default_data() -> LibraryData {
         back_button: false,
         color_picker: false,
         tech_detector: false,
+        reference_overlay: false,
         collectors_button: false,
         bookmark_button: false,
         reload_button: false,
@@ -2799,6 +2847,7 @@ fn default_data() -> LibraryData {
         dark_sites: BTreeMap::new(),
         grayscale: Grayscale::default(),
         grayscale_sites: BTreeMap::new(),
+        reference_sites: BTreeMap::new(),
         autoplay: AutoplayMode::default(),
         autoplay_sites: BTreeMap::new(),
         gpc: GpcMode::default(),
@@ -4430,6 +4479,14 @@ mod tests {
     }
 
     #[test]
+    fn the_reference_overlay_switch_is_off_by_default_and_persists() {
+        let (dir, library) = library();
+        assert!(!library.state().unwrap().reference_overlay);
+        library.set_reference_overlay(true).unwrap();
+        assert!(reload(&dir).state().unwrap().reference_overlay);
+    }
+
+    #[test]
     fn the_color_picker_tech_detector_and_collectors_button_are_off_by_default_and_persist() {
         let (dir, library) = library();
         let state = library.state().unwrap();
@@ -4937,6 +4994,43 @@ mod tests {
         );
         library.set_site_bottom_margin("a.default", None).unwrap();
         assert!(reload(&dir).site_bottom_margins().unwrap().is_empty());
+    }
+
+    #[test]
+    fn reference_settings_are_kept_per_site_and_survive_a_reload() {
+        let (dir, library) = library();
+        let settings = Settings {
+            opacity: 80,
+            blend: crate::reference_overlay::Blend::Difference,
+        };
+        library
+            .set_reference_settings("example.com", Some(settings))
+            .unwrap();
+        assert_eq!(library.reference_settings("example.com").unwrap(), settings);
+        assert_eq!(
+            library.reference_settings("other.org").unwrap(),
+            Settings::default()
+        );
+        assert_eq!(
+            reload(&dir).reference_settings("example.com").unwrap(),
+            settings
+        );
+        assert!(
+            library
+                .set_reference_settings(
+                    "example.com",
+                    Some(Settings {
+                        opacity: 101,
+                        ..settings
+                    })
+                )
+                .is_err()
+        );
+        library.set_reference_settings("example.com", None).unwrap();
+        assert_eq!(
+            library.reference_settings("example.com").unwrap(),
+            Settings::default()
+        );
     }
 
     #[test]

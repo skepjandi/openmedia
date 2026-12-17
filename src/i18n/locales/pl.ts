@@ -234,6 +234,7 @@ export const pl: Messages = {
   "fab.videoControls":
     "Sterowanie wideo. Dotknij, aby włączyć lub wyłączyć, przytrzymaj, aby zobaczyć opcje.",
   "fab.colorPicker": "Próbnik kolorów. Przeciągnij okrąg na kolor.",
+  "fab.referenceOverlay": "Nakładka referencyjna. Połóż obraz na stronie, aby porównać.",
   "fab.techDetector": "Technologie witryny. Dotknij, aby zobaczyć, na czym zbudowano stronę.",
   "fab.collectors": "Kolektory. Dotknij, aby otworzyć kolektory i ich panele.",
 
@@ -560,6 +561,9 @@ export const pl: Messages = {
   "settings.fanPage": "Narzędzia strony",
   "settings.fanPageNote": "Narzędzia działające na oglądanej stronie.",
   "settings.colorPicker": "Próbnik kolorów",
+  "settings.referenceOverlay": "Nakładka referencyjna",
+  "settings.referenceOverlayNote":
+    "Kładzie wybrany obraz na stronie, żeby go porównać. Tylko na komputerze. Wyłączona, dopóki jej nie włączysz.",
   "settings.colorPickerNote":
     "Dodaje próbnik kolorów do pływającego przycisku. Dotknij go, przeciągnij okrąg na kolor i zaakceptuj, aby go odczytać.",
   "settings.techDetector": "Wykrywacz technologii",
@@ -573,6 +577,12 @@ export const pl: Messages = {
   "colorPicker.copyRgb": "Kopiuj RGB",
   "colorPicker.copy": "Kopiuj",
   "colorPicker.copied": "Skopiowano",
+  "referenceOverlay.opacity": "Krycie",
+  "referenceOverlay.difference": "Różnica",
+  "referenceOverlay.choose": "Wybierz obraz",
+  "referenceOverlay.remove": "Usuń",
+  "referenceOverlay.failed":
+    "Nie udało się pokazać tego obrazu. Użyj pliku PNG, JPEG, WebP lub GIF mniejszego niż 8 MB.",
   "tech.title": "Zbudowano przy użyciu",
   "tech.loading": "Analizowanie strony…",
   "tech.none": "Nie znaleziono znanych technologii na tej stronie.",

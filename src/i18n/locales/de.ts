@@ -222,6 +222,7 @@ export const de: Messages = {
   "fab.videoControls":
     "Videosteuerung. Tippen zum Ein- oder Ausschalten, gedrückt halten für Optionen.",
   "fab.colorPicker": "Farbwähler. Ziehe den Kreis über eine Farbe.",
+  "fab.referenceOverlay": "Referenz-Overlay. Legt ein Bild zum Vergleich über die Seite.",
   "fab.techDetector": "Website-Technologien. Tippen, um zu sehen, womit die Seite erstellt wurde.",
   "fab.collectors": "Sammler. Tippe, um deine Sammler und Dashboards zu öffnen.",
 
@@ -549,6 +550,9 @@ export const de: Messages = {
   "settings.fanPage": "Seitenwerkzeuge",
   "settings.fanPageNote": "Werkzeuge, die auf die gerade angezeigte Seite wirken.",
   "settings.colorPicker": "Farbwähler",
+  "settings.referenceOverlay": "Referenz-Overlay",
+  "settings.referenceOverlayNote":
+    "Legt ein Bild Ihrer Wahl zum Vergleich über die Seite. Nur am Desktop. Aus, bis Sie es einschalten.",
   "settings.colorPickerNote":
     "Fügt dem schwebenden Button einen Farbwähler hinzu. Tippe ihn an, ziehe den Kreis über eine Farbe und übernimm sie, um sie zu lesen.",
   "settings.techDetector": "Technologie-Erkennung",
@@ -562,6 +566,12 @@ export const de: Messages = {
   "colorPicker.copyRgb": "RGB kopieren",
   "colorPicker.copy": "Kopieren",
   "colorPicker.copied": "Kopiert",
+  "referenceOverlay.opacity": "Deckkraft",
+  "referenceOverlay.difference": "Differenz",
+  "referenceOverlay.choose": "Bild wählen",
+  "referenceOverlay.remove": "Entfernen",
+  "referenceOverlay.failed":
+    "Dieses Bild konnte nicht angezeigt werden. Verwenden Sie eine PNG-, JPEG-, WebP- oder GIF-Datei unter 8 MB.",
   "tech.title": "Erstellt mit",
   "tech.loading": "Seite wird analysiert…",
   "tech.none": "Auf dieser Seite wurden keine bekannten Technologien gefunden.",

@@ -207,6 +207,10 @@ The download manager ([Downloads](./downloads.md)) adds app commands for the she
 - **Incognito.** Private downloads are never written to disk and are purged when incognito ends.
 - **Not covered.** A hostile server can serve any content under any file type; opening a file hands it to the system's app for that type, as a browser would. The app does not scan files.
 
+## Reference overlay
+
+The reference-image overlay ([Site runtime](./site-runtime.md#reference-overlay)) adds app commands for the shell (`reference_*`) and no command, event or capability a site view can reach. It widens no invariant: the picture is read from disk in Rust, checked by its magic bytes (SVG and anything else outside PNG/JPEG/WebP/GIF is refused) and capped at 8 MiB; it leaves Rust only as base64 inside a fixed script run by the Rust-only `evaluate`; the page's answer is a fixed status enum (unknown values read as `idle`). Nothing is sent to any host. Per-site settings are stored locally, keyed by registrable domain. The page cannot start, read or change the overlay: a `pointer-events: none` layer takes no input, so it adds no path into the page. A global switch (off by default) and per-site Remove turn it off (invariant 10).
+
 ## Sessions and the popup browser
 
 Each opened site is a session (a separate native web view) scoped to its current registrable domain, determined by the Public Suffix List (`bob.github.io` and `alice.github.io` are different sites). A user-activated top-level HTTP(S) link stays in that embedded view; the session follows redirects and adopts the destination domain once the load settles. Back/forward history also remains in the embedded view. Automatic cross-domain navigation is cancelled in the session's view and opened in an in-app window that shares the session's profile (a sign-in redirect needs the cookies it sets); a system popup browser is only the fallback. This adds no path from a site to native code:

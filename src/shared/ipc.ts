@@ -276,6 +276,7 @@ export interface AppState {
   colorPicker: boolean;
   /** The technology detector on the fan. Off unless the user turned it on. */
   techDetector: boolean;
+  referenceOverlay: boolean;
   /** A button on the fan that opens Collectors. Off unless the user turned it on. */
   collectorsButton: boolean;
   /** The bookmark button on the fan. Off unless the user turned it on. */
@@ -547,6 +548,25 @@ export const colorPick = {
   read: () => invoke<ColorReading>("color_pick_read"),
   accept: () => invoke<ColorReading>("color_pick_accept"),
   cancel: () => command("color_pick_cancel"),
+};
+
+/** How the reference overlay is drawn over the page; `opacity` is 0 to 100. */
+export interface ReferenceSettings {
+  opacity: number;
+  blend: "normal" | "difference";
+}
+
+/** Whether the overlay is on the page in front: `failed` means the page refused to show it. */
+export type ReferenceStatus = "idle" | "loading" | "shown" | "failed";
+
+/** The reference-image overlay: a picture pinned over the page, for comparing it with a design. */
+export const referenceOverlay = {
+  settings: () => invoke<ReferenceSettings>("reference_settings"),
+  pick: (settings: ReferenceSettings) => invoke<ReferenceStatus>("reference_pick", { settings }),
+  update: (settings: ReferenceSettings) =>
+    invoke<ReferenceStatus>("reference_update", { settings }),
+  read: () => invoke<ReferenceStatus>("reference_read"),
+  stop: () => command("reference_stop"),
 };
 
 /** Why the element chosen cannot become a rule. */
@@ -1178,6 +1198,7 @@ export const library = {
   setBackButton: (enabled: boolean) => command("set_back_button", { enabled }),
   setColorPicker: (enabled: boolean) => command("set_color_picker", { enabled }),
   setTechDetector: (enabled: boolean) => command("set_tech_detector", { enabled }),
+  setReferenceOverlay: (enabled: boolean) => command("set_reference_overlay", { enabled }),
   setCollectorsButton: (enabled: boolean) => command("set_collectors_button", { enabled }),
   setBookmarkButton: (enabled: boolean) => command("set_bookmark_button", { enabled }),
   setReloadButton: (enabled: boolean) => command("set_reload_button", { enabled }),

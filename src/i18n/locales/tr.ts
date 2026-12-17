@@ -233,6 +233,7 @@ export const tr: Messages = {
   "fab.videoControls":
     "Video denetimleri. Açmak veya kapatmak için dokunun, seçenekler için basılı tutun.",
   "fab.colorPicker": "Renk seçici. Daireyi bir rengin üzerine sürükleyin.",
+  "fab.referenceOverlay": "Referans katmanı. Karşılaştırmak için sayfanın üzerine bir resim koyun.",
   "fab.techDetector": "Site teknolojileri. Sayfanın neyle yapıldığını görmek için dokunun.",
   "fab.collectors": "Veri toplayıcılar. Toplayıcılarınızı ve panolarını açmak için dokunun.",
 
@@ -559,6 +560,9 @@ export const tr: Messages = {
   "settings.fanPage": "Sayfa araçları",
   "settings.fanPageNote": "Görüntülediğiniz sayfada çalışan araçlar.",
   "settings.colorPicker": "Renk seçici",
+  "settings.referenceOverlay": "Referans katmanı",
+  "settings.referenceOverlayNote":
+    "Karşılaştırmak için seçtiğiniz resmi sayfanın üzerine koyar. Yalnızca masaüstünde. Siz açana kadar kapalıdır.",
   "settings.colorPickerNote":
     "Yüzen düğmeye bir renk seçici ekler. Dokunun, daireyi bir rengin üzerine sürükleyin ve rengi okumak için kabul edin.",
   "settings.techDetector": "Teknoloji algılayıcı",
@@ -572,6 +576,12 @@ export const tr: Messages = {
   "colorPicker.copyRgb": "RGB'yi kopyala",
   "colorPicker.copy": "Kopyala",
   "colorPicker.copied": "Kopyalandı",
+  "referenceOverlay.opacity": "Saydamlık",
+  "referenceOverlay.difference": "Fark",
+  "referenceOverlay.choose": "Resim seç",
+  "referenceOverlay.remove": "Kaldır",
+  "referenceOverlay.failed":
+    "Bu resim gösterilemedi. 8 MB'tan küçük bir PNG, JPEG, WebP veya GIF dosyası kullanın.",
   "tech.title": "Şununla oluşturuldu",
   "tech.loading": "Sayfa inceleniyor…",
   "tech.none": "Bu sayfada bilinen bir teknoloji bulunamadı.",

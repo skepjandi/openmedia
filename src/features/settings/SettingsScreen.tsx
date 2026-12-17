@@ -224,6 +224,9 @@ function FanButtonSwitches() {
   const bookmarkButton = useApp((s) => s.state?.bookmarkButton ?? false);
   const setBookmarkButton = useApp((s) => s.setBookmarkButton);
   const setColorPicker = useApp((s) => s.setColorPicker);
+  const desktop = useApp((s) => s.desktop);
+  const referenceOverlay = useApp((s) => s.state?.referenceOverlay ?? false);
+  const setReferenceOverlay = useApp((s) => s.setReferenceOverlay);
   const setTechDetector = useApp((s) => s.setTechDetector);
   const fanHidden = useApp((s) => s.state?.fanHidden);
   const setFanButtonHidden = useApp((s) => s.setFanButtonHidden);
@@ -281,6 +284,14 @@ function FanButtonSwitches() {
           checked={colorPicker}
           onChange={(on) => void setColorPicker(on)}
         />
+        {desktop && (
+          <Switch
+            label={t("settings.referenceOverlay")}
+            description={t("settings.referenceOverlayNote")}
+            checked={referenceOverlay}
+            onChange={(on) => void setReferenceOverlay(on)}
+          />
+        )}
         <Switch
           label={t("settings.techDetector")}
           description={t("settings.techDetectorNote")}

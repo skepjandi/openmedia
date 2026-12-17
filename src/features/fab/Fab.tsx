@@ -45,6 +45,7 @@ import {
   HISTORY_SIZE,
   HOLD_SCALE,
   COLOR_PICKER_SIZE,
+  REFERENCE_SIZE,
   DOWNLOADS_SIZE,
   CONTROLS_SIZE,
   DARK_MODE_SIZE,
@@ -100,6 +101,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ColorPickerIcon,
+  ReferenceIcon,
   DownloadIcon,
   CloseIcon,
   ReloadIcon,
@@ -436,6 +438,7 @@ function FloatingButton() {
   const setSiteDarkMode = useApp((s) => s.setSiteDarkMode);
   const openSiteSheet = useApp((s) => s.openSiteSheet);
   const colorPickerOn = useApp((s) => s.state?.colorPicker ?? false);
+  const referenceOverlayOn = useApp((s) => s.state?.referenceOverlay ?? false);
   const techDetectorOn = useApp((s) => s.state?.techDetector ?? false);
   const collectorsOn = useApp((s) => s.state?.collectorsButton ?? false);
   const reloadButtonOn = useApp((s) => s.state?.reloadButton ?? false);
@@ -443,6 +446,7 @@ function FloatingButton() {
   const downloadsBadge = useDownloadsStore((s) => s.active + s.unseen);
   const startTechDetect = useApp((s) => s.startTechDetect);
   const startColorPick = useApp((s) => s.startColorPick);
+  const pickReference = useApp((s) => s.pickReference);
   const openSheet = useApp((s) => s.openSheet);
   const openFavorite = useApp((s) => s.openFavorite);
   const openSession = useApp((s) => s.openSession);
@@ -628,6 +632,7 @@ function FloatingButton() {
     else if (target.kind === "incognito")
       void (incognito.active ? exitIncognito() : enterIncognito());
     else if (target.kind === "colorPicker") void startColorPick();
+    else if (target.kind === "referenceOverlay") void pickReference();
     else if (target.kind === "techDetector") void startTechDetect();
     else if (target.kind === "collectors") openSheet("collectors");
     else if (target.kind === "downloads") openSheet("downloads");
@@ -773,6 +778,7 @@ function FloatingButton() {
       | "profiles"
       | "settings"
       | "colorPicker"
+      | "referenceOverlay"
       | "techDetector"
       | "collectors"
       | "downloads"
@@ -883,6 +889,9 @@ function FloatingButton() {
         : []),
       ...(techDetectorOn
         ? [tool("techDetector", TECH_DETECTOR_SIZE, t("fab.techDetector"), <TechIcon />)]
+        : []),
+      ...(desktop && referenceOverlayOn
+        ? [tool("referenceOverlay", REFERENCE_SIZE, t("fab.referenceOverlay"), <ReferenceIcon />)]
         : []),
       ...(reloadButtonOn && pageUrl
         ? [

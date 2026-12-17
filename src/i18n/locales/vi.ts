@@ -220,6 +220,7 @@ export const vi: Messages = {
   "fab.assistant": "Trợ lý. Giữ để xem yêu thích.",
   "fab.videoControls": "Điều khiển video. Chạm để bật hoặc tắt, giữ để xem tùy chọn.",
   "fab.colorPicker": "Công cụ chọn màu. Kéo vòng tròn lên một màu.",
+  "fab.referenceOverlay": "Lớp tham chiếu. Đặt một ảnh lên trang để so sánh.",
   "fab.techDetector": "Công nghệ của trang. Nhấn để xem trang được xây dựng bằng gì.",
   "fab.collectors": "Bộ thu thập dữ liệu. Chạm để mở các bộ thu thập và bảng điều khiển.",
 
@@ -541,6 +542,9 @@ export const vi: Messages = {
   "settings.fanPage": "Công cụ trang",
   "settings.fanPageNote": "Công cụ tác động lên trang bạn đang xem.",
   "settings.colorPicker": "Công cụ chọn màu",
+  "settings.referenceOverlay": "Lớp tham chiếu",
+  "settings.referenceOverlayNote":
+    "Đặt ảnh bạn chọn lên trang để so sánh. Chỉ trên máy tính. Tắt cho đến khi bạn bật.",
   "settings.colorPickerNote":
     "Thêm công cụ chọn màu vào nút nổi. Chạm vào, kéo vòng tròn lên một màu rồi chấp nhận để đọc màu đó.",
   "settings.techDetector": "Trình phát hiện công nghệ",
@@ -554,6 +558,12 @@ export const vi: Messages = {
   "colorPicker.copyRgb": "Sao chép RGB",
   "colorPicker.copy": "Sao chép",
   "colorPicker.copied": "Đã sao chép",
+  "referenceOverlay.opacity": "Độ mờ",
+  "referenceOverlay.difference": "Hiệu",
+  "referenceOverlay.choose": "Chọn ảnh",
+  "referenceOverlay.remove": "Xóa",
+  "referenceOverlay.failed":
+    "Không thể hiển thị ảnh đó. Dùng tệp PNG, JPEG, WebP hoặc GIF dưới 8 MB.",
   "tech.title": "Được xây dựng với",
   "tech.loading": "Đang xem trang…",
   "tech.none": "Không tìm thấy công nghệ nào đã biết trên trang này.",

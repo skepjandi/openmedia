@@ -217,6 +217,7 @@ export const bn: Messages = {
   "fab.assistant": "সহকারী। পছন্দের জন্য চেপে ধরুন।",
   "fab.videoControls": "ভিডিও নিয়ন্ত্রণ। চালু বা বন্ধ করতে ট্যাপ করুন, বিকল্পের জন্য চেপে ধরুন।",
   "fab.colorPicker": "রঙ বাছাইকারী। বৃত্তটি কোনো রঙের উপর টেনে আনুন।",
+  "fab.referenceOverlay": "রেফারেন্স ওভারলে। তুলনার জন্য পৃষ্ঠার উপর একটি ছবি রাখুন।",
   "fab.techDetector": "সাইটের প্রযুক্তি। পেজটি কী দিয়ে তৈরি দেখতে ট্যাপ করুন।",
   "fab.collectors": "তথ্যসংগ্রাহক। আপনার তথ্যসংগ্রাহক ও ড্যাশবোর্ড খুলতে ট্যাপ করুন।",
 
@@ -532,6 +533,9 @@ export const bn: Messages = {
   "settings.fanPage": "পেজ টুল",
   "settings.fanPageNote": "যে পেজ দেখছেন তার উপর কাজ করে এমন টুল।",
   "settings.colorPicker": "রঙ বাছাইকারী",
+  "settings.referenceOverlay": "রেফারেন্স ওভারলে",
+  "settings.referenceOverlayNote":
+    "তুলনার জন্য আপনার বাছাই করা একটি ছবি পৃষ্ঠার উপর রাখে। শুধু ডেস্কটপে। চালু না করা পর্যন্ত বন্ধ থাকে।",
   "settings.colorPickerNote":
     "ভাসমান বোতামে একটি রঙ বাছাইকারী যোগ করে। এটি চাপুন, বৃত্তটি কোনো রঙের উপর টেনে আনুন, তারপর রঙটি পড়তে গ্রহণ করুন।",
   "settings.techDetector": "প্রযুক্তি শনাক্তকারী",
@@ -545,6 +549,12 @@ export const bn: Messages = {
   "colorPicker.copyRgb": "RGB কপি করুন",
   "colorPicker.copy": "কপি",
   "colorPicker.copied": "কপি হয়েছে",
+  "referenceOverlay.opacity": "স্বচ্ছতা",
+  "referenceOverlay.difference": "পার্থক্য",
+  "referenceOverlay.choose": "ছবি বাছুন",
+  "referenceOverlay.remove": "সরান",
+  "referenceOverlay.failed":
+    "ওই ছবিটি দেখানো যায়নি। ৮ MB-এর কম PNG, JPEG, WebP বা GIF ফাইল ব্যবহার করুন।",
   "tech.title": "যা দিয়ে তৈরি",
   "tech.loading": "পেজ দেখা হচ্ছে…",
   "tech.none": "এই পেজে কোনো পরিচিত প্রযুক্তি পাওয়া যায়নি।",

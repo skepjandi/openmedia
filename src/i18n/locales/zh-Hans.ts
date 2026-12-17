@@ -222,6 +222,7 @@ export const zhHans: Messages = {
   "fab.assistant": "助手。长按可打开收藏。",
   "fab.videoControls": "视频控制。轻点开启或关闭，长按查看选项。",
   "fab.colorPicker": "取色器。将圆圈拖到某种颜色上。",
+  "fab.referenceOverlay": "参考图层。把图片叠在页面上进行对比。",
   "fab.techDetector": "网站技术。点按即可查看此页面使用的技术。",
   "fab.collectors": "数据采集器。轻点即可打开采集器及其仪表板。",
 
@@ -520,6 +521,8 @@ export const zhHans: Messages = {
   "settings.fanPage": "页面工具",
   "settings.fanPageNote": "作用于当前所看页面的工具。",
   "settings.colorPicker": "取色器",
+  "settings.referenceOverlay": "参考图层",
+  "settings.referenceOverlayNote": "把你选择的图片叠在页面上进行对比。仅限电脑。开启前为关闭状态。",
   "settings.colorPickerNote":
     "在悬浮按钮上添加取色器。点按后将圆圈拖到某种颜色上，接受即可读取该颜色。",
   "settings.techDetector": "技术检测器",
@@ -532,6 +535,11 @@ export const zhHans: Messages = {
   "colorPicker.copyRgb": "复制 RGB",
   "colorPicker.copy": "复制",
   "colorPicker.copied": "已复制",
+  "referenceOverlay.opacity": "不透明度",
+  "referenceOverlay.difference": "差值",
+  "referenceOverlay.choose": "选择图片",
+  "referenceOverlay.remove": "移除",
+  "referenceOverlay.failed": "无法显示该图片。请使用小于 8 MB 的 PNG、JPEG、WebP 或 GIF 文件。",
   "tech.title": "构建技术",
   "tech.loading": "正在查看页面…",
   "tech.none": "此页面未发现已知技术。",

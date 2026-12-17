@@ -260,6 +260,7 @@ export const en = {
   "fab.assistant": "Assistant. Hold for favorites.",
   "fab.videoControls": "Video controls. Tap to turn on or off, hold for options.",
   "fab.colorPicker": "Color picker. Drag the circle over a color.",
+  "fab.referenceOverlay": "Reference overlay. Lay a picture over the page to compare.",
   "fab.techDetector": "Site technologies. Tap to see what the page is built with.",
   "fab.collectors": "Collectors. Tap to open your collectors and their dashboards.",
 
@@ -573,6 +574,9 @@ export const en = {
   "settings.fanPage": "Page tools",
   "settings.fanPageNote": "Tools that act on the page you are viewing.",
   "settings.colorPicker": "Color picker",
+  "settings.referenceOverlay": "Reference overlay",
+  "settings.referenceOverlayNote":
+    "Lays a picture you choose over the page, to compare it with the design. Desktop only. Off until you turn it on.",
   "settings.colorPickerNote":
     "Adds a color picker to the floating button. Tap it, drag the circle over a color, then accept to read it.",
   "settings.techDetector": "Technology detector",
@@ -589,6 +593,12 @@ export const en = {
   "colorPicker.copyRgb": "Copy RGB",
   "colorPicker.copy": "Copy",
   "colorPicker.copied": "Copied",
+  "referenceOverlay.opacity": "Opacity",
+  "referenceOverlay.difference": "Difference",
+  "referenceOverlay.choose": "Choose image",
+  "referenceOverlay.remove": "Remove",
+  "referenceOverlay.failed":
+    "That image could not be shown. Use a PNG, JPEG, WebP or GIF file under 8 MB.",
   "tech.title": "Built with",
   "tech.loading": "Looking at the page…",
   "tech.none": "No known technologies found on this page.",

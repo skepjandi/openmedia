@@ -222,6 +222,7 @@ export const ms: Messages = {
   "fab.videoControls":
     "Kawalan video. Ketik untuk hidup atau matikan, tekan panjang untuk pilihan.",
   "fab.colorPicker": "Pemilih warna. Seret bulatan ke atas warna.",
+  "fab.referenceOverlay": "Overlay rujukan. Letakkan gambar di atas halaman untuk dibandingkan.",
   "fab.techDetector": "Teknologi tapak. Ketik untuk melihat apa yang membina halaman ini.",
   "fab.collectors": "Pengumpul. Ketik untuk membuka pengumpul dan papan pemuka masing-masing.",
 
@@ -547,6 +548,9 @@ export const ms: Messages = {
   "settings.fanPage": "Alat halaman",
   "settings.fanPageNote": "Alat yang bertindak pada halaman yang anda lihat.",
   "settings.colorPicker": "Pemilih warna",
+  "settings.referenceOverlay": "Overlay rujukan",
+  "settings.referenceOverlayNote":
+    "Meletakkan gambar pilihan anda di atas halaman untuk dibandingkan. Hanya pada desktop. Mati sehingga anda menghidupkannya.",
   "settings.colorPickerNote":
     "Menambah pemilih warna pada butang terapung. Ketik, seret bulatan ke atas warna, kemudian terima untuk membacanya.",
   "settings.techDetector": "Pengesan teknologi",
@@ -560,6 +564,12 @@ export const ms: Messages = {
   "colorPicker.copyRgb": "Salin RGB",
   "colorPicker.copy": "Salin",
   "colorPicker.copied": "Disalin",
+  "referenceOverlay.opacity": "Kelegapan",
+  "referenceOverlay.difference": "Perbezaan",
+  "referenceOverlay.choose": "Pilih imej",
+  "referenceOverlay.remove": "Alih keluar",
+  "referenceOverlay.failed":
+    "Imej itu tidak dapat dipaparkan. Gunakan fail PNG, JPEG, WebP atau GIF di bawah 8 MB.",
   "tech.title": "Dibina dengan",
   "tech.loading": "Meneliti halaman…",
   "tech.none": "Tiada teknologi yang dikenali ditemui pada halaman ini.",

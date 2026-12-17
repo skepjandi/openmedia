@@ -39,6 +39,7 @@ const startup = {
   backButton: true,
   colorPicker: true,
   techDetector: true,
+  referenceOverlay: false,
   collectorsButton: false,
   bookmarkButton: false,
   reloadButton: false,

@@ -200,6 +200,15 @@ export const ColorPickerIcon = () => (
   </Icon>
 );
 
+/** Reference overlay: a picture in a frame, with a mountain and a sun. */
+export const ReferenceIcon = () => (
+  <Icon>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+    <path d="M3.5 15l5-5 4 4 2-2 6 6" />
+    <circle cx="15" cy="9" r="1.5" />
+  </Icon>
+);
+
 /** Downloads: an arrow into a tray. */
 export const DownloadIcon = () => (
   <Icon>

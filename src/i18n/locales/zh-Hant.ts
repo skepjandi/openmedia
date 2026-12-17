@@ -223,6 +223,7 @@ export const zhHant: Messages = {
   "fab.assistant": "助理。長按可開啟我的最愛。",
   "fab.videoControls": "影片控制。輕點開啟或關閉，長按檢視選項。",
   "fab.colorPicker": "取色器。將圓圈拖到某種顏色上。",
+  "fab.referenceOverlay": "參考圖層。把圖片疊在頁面上進行比對。",
   "fab.techDetector": "網站技術。點一下即可查看此頁面使用的技術。",
   "fab.collectors": "資料收集器。點一下即可開啟收集器及其儀表板。",
 
@@ -522,6 +523,8 @@ export const zhHant: Messages = {
   "settings.fanPage": "頁面工具",
   "settings.fanPageNote": "作用於目前所看頁面的工具。",
   "settings.colorPicker": "取色器",
+  "settings.referenceOverlay": "參考圖層",
+  "settings.referenceOverlayNote": "把你選擇的圖片疊在頁面上進行比對。僅限電腦。開啟前為關閉狀態。",
   "settings.colorPickerNote":
     "在浮動按鈕上加入取色器。點一下後將圓圈拖到某種顏色上，接受即可讀取該顏色。",
   "settings.techDetector": "技術偵測器",
@@ -534,6 +537,11 @@ export const zhHant: Messages = {
   "colorPicker.copyRgb": "拷貝 RGB",
   "colorPicker.copy": "拷貝",
   "colorPicker.copied": "已拷貝",
+  "referenceOverlay.opacity": "不透明度",
+  "referenceOverlay.difference": "差值",
+  "referenceOverlay.choose": "選擇圖片",
+  "referenceOverlay.remove": "移除",
+  "referenceOverlay.failed": "無法顯示該圖片。請使用小於 8 MB 的 PNG、JPEG、WebP 或 GIF 檔案。",
   "tech.title": "建置技術",
   "tech.loading": "正在檢視頁面…",
   "tech.none": "此頁面未發現已知技術。",

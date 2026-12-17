@@ -235,6 +235,7 @@ export const sv: Messages = {
   "fab.assistant": "Assistent. Håll in för favoriter.",
   "fab.videoControls": "Videokontroller. Tryck för att slå på eller av, håll in för alternativ.",
   "fab.colorPicker": "Färgväljare. Dra cirkeln över en färg.",
+  "fab.referenceOverlay": "Referensöverlägg. Lägg en bild över sidan för att jämföra.",
   "fab.techDetector": "Webbplatsens teknik. Tryck för att se vad sidan är byggd med.",
   "fab.collectors": "Insamlare. Tryck för att öppna dina insamlare och deras kontrollpaneler.",
 
@@ -559,6 +560,9 @@ export const sv: Messages = {
   "settings.fanPage": "Sidverktyg",
   "settings.fanPageNote": "Verktyg som verkar på sidan du tittar på.",
   "settings.colorPicker": "Färgväljare",
+  "settings.referenceOverlay": "Referensöverlägg",
+  "settings.referenceOverlayNote":
+    "Lägger en bild du väljer över sidan för jämförelse. Endast på dator. Av tills du slår på det.",
   "settings.colorPickerNote":
     "Lägger till en färgväljare på den flytande knappen. Tryck på den, dra cirkeln över en färg och godkänn för att läsa av den.",
   "settings.techDetector": "Teknikdetektor",
@@ -572,6 +576,12 @@ export const sv: Messages = {
   "colorPicker.copyRgb": "Kopiera RGB",
   "colorPicker.copy": "Kopiera",
   "colorPicker.copied": "Kopierat",
+  "referenceOverlay.opacity": "Opacitet",
+  "referenceOverlay.difference": "Skillnad",
+  "referenceOverlay.choose": "Välj bild",
+  "referenceOverlay.remove": "Ta bort",
+  "referenceOverlay.failed":
+    "Bilden kunde inte visas. Använd en PNG-, JPEG-, WebP- eller GIF-fil under 8 MB.",
   "tech.title": "Byggd med",
   "tech.loading": "Tittar på sidan…",
   "tech.none": "Inga kända tekniker hittades på den här sidan.",
