@@ -53,6 +53,8 @@ import { Switch } from "../settings/Switch";
 import { ClearDataPanel } from "./ClearDataPanel";
 import { IdentityPanel } from "./IdentityPanel";
 import { QrPanel } from "../qr/QrPanel";
+import { PageTranslate } from "./PageTranslate";
+import { usePageTranslate } from "./pageTranslateStore";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -406,6 +408,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const [showSnippets, setShowSnippets] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [showRewrite, setShowRewrite] = useState(false);
+  const [showPageTranslate, setShowPageTranslate] = useState(false);
+  const pageTranslated = usePageTranslate((state) => state.translated);
+  const restorePage = usePageTranslate((state) => state.restore);
   const [articleResult, setArticleResult] = useState<{
     url: string;
     article: ReaderArticle;
@@ -507,6 +512,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     }
   };
 
+  if (showPageTranslate) {
+    return <PageTranslate onBack={() => setShowPageTranslate(false)} />;
+  }
   if (showSnippets && url) {
     return <SnippetPicker url={url} onBack={() => setShowSnippets(false)} onInserted={onDone} />;
   }
@@ -739,6 +747,20 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               ✍
             </span>
             <span className="max-w-full truncate">{t("pageTools.rewrite")}</span>
+          </button>
+        )}
+        {web && url && (
+          <button
+            type="button"
+            className={tool}
+            onClick={() => (pageTranslated ? void restorePage() : setShowPageTranslate(true))}
+          >
+            <span aria-hidden="true" className="font-semibold">
+              ⇄
+            </span>
+            <span className="max-w-full truncate">
+              {t(pageTranslated ? "pageTools.pageTranslateRestore" : "pageTools.pageTranslate")}
+            </span>
           </button>
         )}
         <button type="button" disabled={!web} className={tool} onClick={share}>
