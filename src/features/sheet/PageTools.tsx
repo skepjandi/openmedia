@@ -35,6 +35,7 @@ import { SitePermissions } from "./SitePermissions";
 import { sanitizeArticleHtml } from "./readerArticle";
 import { PageSecurityStatus } from "./PageSecurityStatus";
 import { SnippetPicker } from "../snippets/SnippetPicker";
+import { RewritePanel } from "../rewrite/RewritePanel";
 import { effectiveDark } from "../../shared/darkMode";
 import { effectiveVideo } from "../../shared/videoControls";
 import { Segmented } from "../settings/Segmented";
@@ -356,6 +357,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const [showSavedPages, setShowSavedPages] = useState(false);
   const [showSnippets, setShowSnippets] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [showRewrite, setShowRewrite] = useState(false);
   const [articleResult, setArticleResult] = useState<{
     url: string;
     article: ReaderArticle;
@@ -462,6 +464,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   }
   if (showQr) {
     return <QrPanel url={url} onBack={() => setShowQr(false)} onDone={onDone} />;
+  }
+  if (showRewrite) {
+    return <RewritePanel onBack={() => setShowRewrite(false)} />;
   }
   if (showSavedPages && !incognitoActive) {
     return (
@@ -667,6 +672,14 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           </span>
           <span className="max-w-full truncate">{t("pageTools.qrCode")}</span>
         </button>
+        {web && (
+          <button type="button" className={tool} onClick={() => setShowRewrite(true)}>
+            <span aria-hidden="true" className="font-semibold">
+              ✍
+            </span>
+            <span className="max-w-full truncate">{t("pageTools.rewrite")}</span>
+          </button>
+        )}
         <button type="button" disabled={!web} className={tool} onClick={share}>
           <ShareIcon />
           <span className="max-w-full truncate">
