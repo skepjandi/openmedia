@@ -170,6 +170,25 @@ pub fn is_blank(pixels: &[u8]) -> bool {
         .all(|pixel| pixel.iter().take(3).all(|byte| *byte == 0))
 }
 
+/// The device pixels (left, top, right, bottom) of `hole`, a rectangle in the page's logical
+/// pixels, once the page's view sits at `origin` in its window (device pixels) at `scale`.
+#[cfg(any(windows, test))]
+pub fn window_pixels(hole: Rect, origin: (i32, i32), scale: f64) -> [i32; 4] {
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a window is far smaller than i32"
+    )]
+    let device = |logical: f64| (logical * scale).round() as i32;
+    let left = origin.0 + device(hole.x);
+    let top = origin.1 + device(hole.y);
+    [
+        left,
+        top,
+        origin.0 + device(hole.x + hole.width),
+        origin.1 + device(hole.y + hole.height),
+    ]
+}
+
 /// How far a control's centre may move between two reports and still be the same control.
 const SAME_CENTRE: f64 = 3.0;
 
@@ -492,5 +511,16 @@ mod tests {
             shell_shape(&[button, panel]),
             vec![(button, 40.0), (panel, PANEL_CORNER)]
         );
+    }
+
+    #[test]
+    fn window_pixels_offset_the_hole_by_the_view_at_the_scale() {
+        let hole = Rect {
+            x: 2.0,
+            y: 4.0,
+            width: 10.0,
+            height: 6.0,
+        };
+        assert_eq!(window_pixels(hole, (10, 20), 1.5), [13, 26, 28, 35]);
     }
 }
