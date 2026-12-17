@@ -42,6 +42,7 @@ import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Switch } from "../settings/Switch";
 import { ClearDataPanel } from "./ClearDataPanel";
+import { QrPanel } from "../qr/QrPanel";
 
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
@@ -354,6 +355,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const [readingSaved, setReadingSaved] = useState(false);
   const [showSavedPages, setShowSavedPages] = useState(false);
   const [showSnippets, setShowSnippets] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [articleResult, setArticleResult] = useState<{
     url: string;
     article: ReaderArticle;
@@ -457,6 +459,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
 
   if (showSnippets && url) {
     return <SnippetPicker url={url} onBack={() => setShowSnippets(false)} onInserted={onDone} />;
+  }
+  if (showQr) {
+    return <QrPanel url={url} onBack={() => setShowQr(false)} onDone={onDone} />;
   }
   if (showSavedPages && !incognitoActive) {
     return (
@@ -656,6 +661,12 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <span className="max-w-full truncate">{t("pageTools.snippets")}</span>
           </button>
         )}
+        <button type="button" className={tool} onClick={() => setShowQr(true)}>
+          <span aria-hidden="true" className="font-semibold">
+            ▦
+          </span>
+          <span className="max-w-full truncate">{t("pageTools.qrCode")}</span>
+        </button>
         <button type="button" disabled={!web} className={tool} onClick={share}>
           <ShareIcon />
           <span className="max-w-full truncate">
