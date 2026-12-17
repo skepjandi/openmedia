@@ -1302,6 +1302,24 @@ mod tests {
     }
 
     #[test]
+    fn the_official_keep_playing_option_is_off_by_default_and_runs_a_script() {
+        for id in ["market.official.youtube", "market.official.youtube-music"] {
+            let recipe = official_recipes()
+                .into_iter()
+                .find(|recipe| recipe.id == id)
+                .unwrap();
+            let found = recipe.option("keep-playing").unwrap();
+            assert_eq!(found.default_value, OptionValue::Toggle(false), "{id}");
+            assert!(
+                recipe.rules.iter().any(|rule| {
+                    rule.option() == Some("keep-playing") && matches!(rule, Rule::Script { .. })
+                }),
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
     fn scoped_rules_are_serialized_only_for_their_matching_sites() {
         let json = TOGGLED
             .replace(

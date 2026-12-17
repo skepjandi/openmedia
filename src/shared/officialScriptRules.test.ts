@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 describe("official script rules: shape", () => {
-  it.each(["facebook", "instagram", "linkedin", "twitter"])(
+  it.each(["facebook", "instagram", "linkedin", "twitter", "youtube", "youtube-music"])(
     "%s: every script rule sits behind an option that is off until the reader turns it on",
     (site) => {
       const found = recipe(site);
@@ -338,5 +338,94 @@ describe("official script rule: linkedin hides posts it labels Suggested", () =>
     page.run();
     expect(page.post("suggested-post").style.display).toBe("");
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe.each([
+  { site: "youtube", fixture: "recipes/fixtures/youtube/desktop-paused-dialog.html" },
+  { site: "youtube-music", fixture: "recipes/fixtures/youtube-music/desktop-paused-dialog.html" },
+])("official script rule: $site keeps playing past the pause prompt", ({ site, fixture }) => {
+  function open(options: { frame?: boolean; withPrompt?: boolean } = {}) {
+    loadFixture(fixture);
+    const win = fakeWindow(options);
+    const player = document.getElementById("movie_player") as HTMLElement & {
+      updateLastActiveTime?: () => void;
+    };
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    const confirm = document.getElementById("confirm-button");
+    if (!dialog || !confirm) throw new Error(`${fixture} has no pause prompt`);
+    player.updateLastActiveTime = vi.fn();
+    if (options.withPrompt === false) dialog.remove();
+    const clicks = vi.fn();
+    confirm.addEventListener("click", clicks);
+    const run = () =>
+      evaluate<() => void>(scriptOf(site, "keep-playing"), {
+        window: win,
+        fetch: network,
+      })();
+    return { win, player, dialog, clicks, run };
+  }
+
+  it("answers the pause prompt once with the site's own confirm control", () => {
+    const page = open();
+    page.run();
+    vi.advanceTimersByTime(1000);
+    expect(page.clicks).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(20000);
+    expect(page.clicks).toHaveBeenCalledTimes(1);
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it("answers a later prompt that the site shows again in the same dialog", () => {
+    const page = open();
+    page.run();
+    vi.advanceTimersByTime(1000);
+    page.dialog.hidden = true;
+    vi.advanceTimersByTime(1000);
+    page.dialog.hidden = false;
+    vi.advanceTimersByTime(1000);
+    expect(page.clicks).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves a dialog that is not the pause prompt alone", () => {
+    const page = open();
+    const text = page.dialog.querySelector("yt-formatted-string");
+    if (!text) throw new Error("the fixture's prompt text is missing");
+    text.textContent = "Remove from history?";
+    page.run();
+    vi.advanceTimersByTime(5000);
+    expect(page.clicks).not.toHaveBeenCalled();
+  });
+
+  it("keeps the player's activity timestamp fresh every five minutes and no more often", () => {
+    const page = open({ withPrompt: false });
+    page.run();
+    expect(page.player.updateLastActiveTime).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(5 * 60 * 1000 - 1000);
+    expect(page.player.updateLastActiveTime).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1000);
+    expect(page.player.updateLastActiveTime).toHaveBeenCalledTimes(2);
+    expect(page.clicks).not.toHaveBeenCalled();
+  });
+
+  it("does nothing in a frame", () => {
+    const page = open({ frame: true });
+    page.run();
+    vi.advanceTimersByTime(6 * 60 * 1000);
+    expect(page.clicks).not.toHaveBeenCalled();
+    expect(page.player.updateLastActiveTime).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("stops completely when the option is switched off", () => {
+    const page = open();
+    page.dialog.hidden = true;
+    page.run();
+    switchOff(page.win);
+    expect(vi.getTimerCount()).toBe(0);
+    page.dialog.hidden = false;
+    vi.advanceTimersByTime(6 * 60 * 1000);
+    expect(page.clicks).not.toHaveBeenCalled();
+    expect(page.player.updateLastActiveTime).toHaveBeenCalledTimes(1);
   });
 });

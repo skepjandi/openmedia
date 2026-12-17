@@ -160,6 +160,13 @@
       "description": "The Explore tab in the narrow-layout tab bar (new releases, charts, moods and genres).",
       "group": "content",
       "default": false
+    },
+    {
+      "id": "keep-playing",
+      "label": "Keep playing",
+      "description": "Keeps the video playing after YouTube's idle check, and answers \"Video paused. Continue watching?\" for you.",
+      "group": "content",
+      "default": false
     }
   ],
   "rules": [
@@ -361,6 +368,13 @@
       "target": {
         "css": "ytmusic-pivot-bar-item-renderer[tab-id=\"FEmusic_explore\"]"
       }
+    },
+    {
+      "id": "keep-playing",
+      "label": "Keep playing past the idle pause",
+      "type": "script",
+      "option": "keep-playing",
+      "code": "if (window.top !== window) return;\nconst PROMPT = 'Video paused. Continue watching?';\nconst PING_MS = 5 * 60 * 1000;\nconst DIALOGS = 'yt-confirm-dialog-renderer, tp-yt-paper-dialog, [role=\"dialog\"]';\nconst answered = new WeakSet();\nlet lastPing = -Infinity;\nconst promptShown = (confirm) => {\n  let outer = null;\n  for (let d = confirm.closest(DIALOGS); d; d = d.parentElement?.closest(DIALOGS)) {\n    if (d.hidden || d.getAttribute('aria-hidden') === 'true' || d.style.display === 'none') return false;\n    outer = d;\n  }\n  return outer !== null && outer.textContent.includes(PROMPT);\n};\nconst sweep = () => {\n  for (const confirm of document.querySelectorAll('#confirm-button')) {\n    if (!promptShown(confirm)) { answered.delete(confirm); continue; }\n    if (answered.has(confirm)) continue;\n    answered.add(confirm);\n    confirm.click();\n  }\n  const player = document.querySelector('#movie_player');\n  const now = Date.now();\n  if (player && now - lastPing >= PING_MS) {\n    lastPing = now;\n    if (typeof player.updateLastActiveTime === 'function') player.updateLastActiveTime();\n  }\n};\nconst timer = setInterval(sweep, 1000);\n(window[Symbol.for('openmedia.cleanup')] ||= []).push(() => clearInterval(timer));\nsweep();\n"
     }
   ],
   "meta": {
