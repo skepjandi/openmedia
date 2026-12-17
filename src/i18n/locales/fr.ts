@@ -522,6 +522,14 @@ export const fr: Messages = {
     "Ouvre discrètement vos favoris les plus utilisés une fois la page ouverte chargée, pour y passer instantanément. Consomme un peu de données et de batterie.",
   "httpConsent.warning": "{host} utilise une connexion HTTP non chiffrée. Continuer ?",
   "httpConsent.remember": "Mémoriser l’autorisation HTTP pour {host} pendant deux semaines ?",
+  "settings.systemLinks": "Ouvrir les liens e-mail, téléphone et SMS dans d'autres applis",
+  "settings.systemLinksNote":
+    "Quand une page propose un lien e-mail, d'appel ou SMS, on vous demande avant de le transmettre à votre application de messagerie, de téléphone ou de SMS. Désactivé : ces liens ne font rien, comme avant.",
+  "systemLink.confirm":
+    "{site} veut ouvrir {kind} dans une autre appli :\n\n{details}\n\nL'ouvrir ?",
+  "systemLink.kindMail": "un e-mail",
+  "systemLink.kindPhone": "un appel téléphonique",
+  "systemLink.kindSms": "un SMS",
   "web.popupBlocked":
     "Un pop-up ou une redirection vers {host} a été bloqué. Si une connexion ou un paiement a échoué, désactivez Bloquer les pop-ups et les redirections dans Réglages.",
   "settings.backButton": "Bouton de retour flottant",

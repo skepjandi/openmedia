@@ -479,6 +479,13 @@ export const zhHans: Messages = {
     "在你打开的页面加载完成后，悄悄打开最常用的收藏，切换过去即刻完成。会消耗少量流量和电量。",
   "httpConsent.warning": "{host} 使用未加密的 HTTP 连接。要继续吗？",
   "httpConsent.remember": "记住对 {host} 允许 HTTP 两周？",
+  "settings.systemLinks": "在其他应用中打开邮件、电话和短信链接",
+  "settings.systemLinksNote":
+    "当网页提供邮件、电话或短信链接时，我们会先询问，再交给您的邮件、电话或信息应用。关闭时，这些链接和以前一样不会有任何动作。",
+  "systemLink.confirm": "{site} 想在其他应用中打开{kind}：\n\n{details}\n\n是否打开？",
+  "systemLink.kindMail": "一封邮件",
+  "systemLink.kindPhone": "一通电话",
+  "systemLink.kindSms": "一条短信",
   "web.popupBlocked":
     "已拦截指向 {host} 的弹窗或重定向。如果登录或付款失败，请在设置中关闭“拦截弹窗和重定向”。",
   "settings.backButton": "悬浮返回按钮",

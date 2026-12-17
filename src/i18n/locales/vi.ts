@@ -498,6 +498,13 @@ export const vi: Messages = {
     "Lặng lẽ mở các mục yêu thích bạn dùng nhiều nhất sau khi trang bạn mở tải xong, để chuyển sang chúng ngay lập tức. Tốn một ít dữ liệu và pin.",
   "httpConsent.warning": "{host} dùng kết nối HTTP không được mã hóa. Tiếp tục?",
   "httpConsent.remember": "Ghi nhớ cho phép HTTP trên {host} trong hai tuần?",
+  "settings.systemLinks": "Mở liên kết email, điện thoại và SMS trong ứng dụng khác",
+  "settings.systemLinksNote":
+    "Khi một trang đưa ra liên kết email, cuộc gọi hoặc SMS, chúng tôi sẽ hỏi trước khi chuyển đến ứng dụng thư, điện thoại hoặc tin nhắn của bạn. Tắt: các liên kết này không làm gì cả, như trước đây.",
+  "systemLink.confirm": "{site} muốn mở {kind} trong ứng dụng khác:\n\n{details}\n\nMở không?",
+  "systemLink.kindMail": "một email",
+  "systemLink.kindPhone": "một cuộc gọi",
+  "systemLink.kindSms": "một tin nhắn SMS",
   "web.popupBlocked":
     "Đã chặn một cửa sổ bật lên hoặc chuyển hướng tới {host}. Nếu đăng nhập hoặc thanh toán thất bại, hãy tắt Chặn cửa sổ bật lên và chuyển hướng trong Cài đặt.",
   "settings.backButton": "Nút quay lại nổi",

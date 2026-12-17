@@ -328,6 +328,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const adBlockOn = useApp((s) => s.state?.adBlock ?? true);
   const adBlockDisabledSites = useApp((s) => s.state?.adBlockDisabledSites ?? NO_SITES);
   const setSiteAdBlockDisabled = useApp((s) => s.setSiteAdBlockDisabled);
+  const systemLinksOn = useApp((s) => s.state?.systemLinks ?? true);
+  const systemLinkDisabledSites = useApp((s) => s.state?.systemLinkDisabledSites ?? NO_SITES);
+  const setSiteSystemLinkDisabled = useApp((s) => s.setSiteSystemLinkDisabled);
   const openFind = useFind((s) => s.openBar);
   const startPicker = usePicker((s) => s.start);
   const [notice, setNotice] = useState<string | null>(null);
@@ -385,6 +388,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     void setSiteAdBlockDisabled(site, !adBlockDisabled).catch(fail);
     onDone();
   };
+  const systemLinkDisabled = site !== null && systemLinkDisabledSites.includes(site);
 
   useEffect(() => {
     let current = true;
@@ -804,6 +808,17 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             checked={adBlockDisabled}
             disabled={!adBlockOn}
             onChange={toggleAdBlock}
+          />
+        </section>
+      )}
+      {site && (
+        <section className="mt-2 border-t border-hair pt-1">
+          <Switch
+            label={t("settings.systemLinks")}
+            description={t("settings.systemLinksNote")}
+            checked={!systemLinkDisabled}
+            disabled={!systemLinksOn}
+            onChange={(on) => void setSiteSystemLinkDisabled(site, !on).catch(fail)}
           />
         </section>
       )}

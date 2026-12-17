@@ -517,6 +517,13 @@ export const pt: Messages = {
     "Abre discretamente os favoritos que mais usa quando a página aberta termina de carregar, para trocar para eles ser instantâneo. Usa um pouco de dados e bateria.",
   "httpConsent.warning": "{host} usa uma conexão HTTP sem criptografia. Continuar?",
   "httpConsent.remember": "Memorizar a permissão de HTTP para {host} por duas semanas?",
+  "settings.systemLinks": "Abrir links de e-mail, telefone e SMS em outros apps",
+  "settings.systemLinksNote":
+    "Quando uma página oferecer um link de e-mail, chamada ou SMS, perguntamos antes de enviá-lo ao app de e-mail, telefone ou mensagens. Desativado: esses links não fazem nada, como antes.",
+  "systemLink.confirm": "{site} quer abrir {kind} em outro app:\n\n{details}\n\nAbrir?",
+  "systemLink.kindMail": "um e-mail",
+  "systemLink.kindPhone": "uma chamada",
+  "systemLink.kindSms": "uma mensagem SMS",
   "web.popupBlocked":
     "Um pop-up ou redirecionamento para {host} foi bloqueado. Se um início de sessão ou pagamento falhou, desative Bloquear pop-ups e redirecionamentos em Definições.",
   "settings.backButton": "Botão de voltar flutuante",

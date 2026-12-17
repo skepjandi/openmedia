@@ -515,6 +515,13 @@ export const sv: Messages = {
     "Öppnar tyst de favoriter du använder mest när sidan du öppnade har laddats, så att det går direkt att byta till dem. Använder lite data och batteri.",
   "httpConsent.warning": "{host} använder en okrypterad HTTP-anslutning. Fortsätta?",
   "httpConsent.remember": "Kom ihåg att tillåta HTTP för {host} i två veckor?",
+  "settings.systemLinks": "Öppna e-post-, telefon- och sms-länkar i andra appar",
+  "settings.systemLinksNote":
+    "När en sida erbjuder en e-post-, samtals- eller sms-länk frågar vi innan den skickas till din e-post-, telefon- eller meddelandeapp. Av: sådana länkar gör ingenting, som tidigare.",
+  "systemLink.confirm": "{site} vill öppna {kind} i en annan app:\n\n{details}\n\nÖppna?",
+  "systemLink.kindMail": "ett e-postmeddelande",
+  "systemLink.kindPhone": "ett samtal",
+  "systemLink.kindSms": "ett sms",
   "web.popupBlocked":
     "Ett popup-fönster eller en omdirigering till {host} blockerades. Om en inloggning eller betalning misslyckades, stäng av Blockera popup-fönster och omdirigeringar i Inställningar.",
   "settings.backButton": "Flytande bakåtknapp",

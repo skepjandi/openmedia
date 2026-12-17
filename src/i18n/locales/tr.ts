@@ -514,6 +514,14 @@ export const tr: Messages = {
     "Açtığınız sayfa yüklendikten sonra en çok kullandığınız favorileri sessizce açar; böylece onlara geçmek anında olur. Biraz veri ve pil kullanır.",
   "httpConsent.warning": "{host}, şifrelenmemiş bir HTTP bağlantısı kullanıyor. Devam edilsin mi?",
   "httpConsent.remember": "{host} için HTTP izni iki hafta hatırlansın mı?",
+  "settings.systemLinks": "E-posta, telefon ve SMS bağlantılarını başka uygulamalarda aç",
+  "settings.systemLinksNote":
+    "Bir sayfa e-posta, arama veya SMS bağlantısı sunduğunda, bunu e-posta, telefon veya mesaj uygulamanıza iletmeden önce sorarız. Kapalıyken bu bağlantılar daha önceki gibi hiçbir şey yapmaz.",
+  "systemLink.confirm":
+    "{site}, başka bir uygulamada {kind} açmak istiyor:\n\n{details}\n\nAçılsın mı?",
+  "systemLink.kindMail": "bir e-posta",
+  "systemLink.kindPhone": "bir telefon araması",
+  "systemLink.kindSms": "bir SMS",
   "web.popupBlocked":
     "{host} için bir açılır pencere veya yönlendirme engellendi. Oturum açma ya da ödeme başarısız olduysa Ayarlar'dan Açılır pencereleri ve yönlendirmeleri engelle seçeneğini kapatın.",
   "settings.backButton": "Yüzen geri düğmesi",

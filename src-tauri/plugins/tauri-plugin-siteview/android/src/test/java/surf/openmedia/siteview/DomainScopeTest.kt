@@ -87,6 +87,17 @@ class DomainScopeTest {
     }
 
     @Test
+    fun allowsSystemLinksOnlyFromAGestureInTheTopFrame() {
+        assertTrue(DomainScope.allowsSystemLink("mailto", isMainFrame = true, hasGesture = true))
+        assertTrue(DomainScope.allowsSystemLink("TEL", isMainFrame = true, hasGesture = true))
+        assertTrue(DomainScope.allowsSystemLink("sms", isMainFrame = true, hasGesture = true))
+        assertFalse(DomainScope.allowsSystemLink("mailto", isMainFrame = true, hasGesture = false))
+        assertFalse(DomainScope.allowsSystemLink("mailto", isMainFrame = false, hasGesture = true))
+        assertFalse(DomainScope.allowsSystemLink("intent", isMainFrame = true, hasGesture = true))
+        assertFalse(DomainScope.allowsSystemLink(null, isMainFrame = true, hasGesture = true))
+    }
+
+    @Test
     fun looksLikeSignInKnowsIdentityProvidersAndOAuthShapes() {
         assertTrue(signIn("accounts.google.com", "/o/oauth2/v2/auth", "x=1"))
         assertTrue(signIn("appleid.apple.com", "/auth/authorize", "a=b"))

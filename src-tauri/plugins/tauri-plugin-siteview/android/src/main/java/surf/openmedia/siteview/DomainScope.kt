@@ -90,4 +90,14 @@ object DomainScope {
             else -> Verdict.CANCEL
         }
     }
+
+    /**
+     * Whether a `mailto:`, `tel:` or `sms:` link may be handed to the system app: only from a user
+     * gesture in the top frame. The caller refuses every other navigation.
+     */
+    @JvmStatic
+    fun allowsSystemLink(scheme: String?, isMainFrame: Boolean, hasGesture: Boolean): Boolean {
+        val lowered = scheme?.lowercase()
+        return (lowered == "mailto" || lowered == "tel" || lowered == "sms") && isMainFrame && hasGesture
+    }
 }

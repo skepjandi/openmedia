@@ -49,7 +49,7 @@ use platform::{Clearance, PageSnapshot, Track};
 
 use crate::events::{
     BACKDROP_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT,
-    SESSION_ERROR_EVENT, STATE_EVENT,
+    SESSION_ERROR_EVENT, STATE_EVENT, SYSTEM_LINK_EVENT,
 };
 use crate::models::*;
 use crate::site::site_of_host;
@@ -380,6 +380,11 @@ fn allows_navigation(url: &Url) -> bool {
     url.as_str() != POPUP_CLOSE_URL && matches!(url.scheme(), "http" | "https" | "about")
 }
 
+/// `mailto:`, `tel:` and `sms:` links leave the app only after the user confirms in the shell.
+fn is_system_link(url: &Url) -> bool {
+    matches!(url.scheme(), "mailto" | "tel" | "sms")
+}
+
 /// The hidden collector view loads only https, unlike a site view, which also loads `http` and
 /// `about:` frames. A redirect to another https host is allowed; every other scheme is refused.
 fn allows_background_navigation(url: &Url) -> bool {
@@ -602,6 +607,7 @@ impl<R: Runtime> Inner<R> {
         let scope = Arc::clone(scope);
         let own_label = label.to_owned();
         let navigation_session = session.to_owned();
+        let navigation_scope = Arc::clone(&scope);
         let navigation_ask_before_http = Arc::clone(ask_before_http);
         let navigation_allowed_http_url = Arc::clone(allowed_http_url);
         let downloading = Mutex::new(None::<PathBuf>);
@@ -610,6 +616,21 @@ impl<R: Runtime> Inner<R> {
         let pip_sites = Arc::clone(&self.pip_sites);
         let mut builder = WebviewBuilder::new(label, WebviewUrl::External(builder_url))
             .on_navigation(move |url| {
+                if is_system_link(url) {
+                    let site = navigation_scope
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .clone();
+                    let _ = navigation_app.emit(
+                        SYSTEM_LINK_EVENT,
+                        serde_json::json!({
+                            "session": navigation_session,
+                            "site": site,
+                            "url": url.as_str(),
+                        }),
+                    );
+                    return false;
+                }
                 if !allows_navigation(url) {
                     return false;
                 }

@@ -87,4 +87,13 @@ enum DomainScope {
       return .cancel
     }
   }
+
+  /// Whether a `mailto:`, `tel:` or `sms:` link may be handed to the system app: only from a link
+  /// the user activated in the top frame. The caller refuses every other navigation.
+  static func allowsSystemLink(scheme: String?, isMainFrame: Bool, userActivated: Bool) -> Bool {
+    switch scheme?.lowercased() {
+    case "mailto", "tel", "sms": return isMainFrame && userActivated
+    default: return false
+    }
+  }
 }

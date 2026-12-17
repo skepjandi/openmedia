@@ -616,6 +616,8 @@ export interface AppStore {
   setSiteDesktop: (site: string, enabled: boolean) => Promise<void>;
   /** One site's blocking override; the page reloads after the choice changes. */
   setSiteAdBlockDisabled: (site: string, disabled: boolean) => Promise<void>;
+  setSystemLinks: (enabled: boolean) => Promise<void>;
+  setSiteSystemLinkDisabled: (site: string, disabled: boolean) => Promise<void>;
   setBackButton: (enabled: boolean) => Promise<void>;
   setFabEdge: (edge: Edge) => void;
   /** Shows the exact payload before it is sent; on by default. */
@@ -2315,6 +2317,41 @@ export const useApp = create<AppStore>((set, get) => {
       } catch (error) {
         set((current) => ({
           state: current.state && { ...current.state, adBlockDisabledSites: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setSystemLinks: async (enabled) => {
+      const previous = get().state?.systemLinks;
+      set((current) => ({ state: current.state && { ...current.state, systemLinks: enabled } }));
+      try {
+        await library.setSystemLinks(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, systemLinks: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+    setSiteSystemLinkDisabled: async (site, disabled) => {
+      const previous = get().state?.systemLinkDisabledSites;
+      if (!previous) return;
+      const without = previous.filter((entry) => entry !== site);
+      set((current) => ({
+        state: current.state && {
+          ...current.state,
+          systemLinkDisabledSites: disabled ? [...without, site] : without,
+        },
+      }));
+      try {
+        await library.setSystemLinkDisabledSite(site, disabled);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, systemLinkDisabledSites: previous },
           error: appError(error),
         }));
       }

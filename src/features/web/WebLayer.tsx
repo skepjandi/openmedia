@@ -6,6 +6,7 @@ import {
   siteView,
   type Rect,
   type SiteViewState,
+  type SystemLink,
 } from "../../shared/ipc";
 import { startPageDownloadAfterConfirmation } from "./pageDownloadConfirmation";
 import { collectors } from "../collectors/ipc";
@@ -36,6 +37,28 @@ const SWEEP_MS = 60_000;
 
 /** The least time between two warnings that a pop-up was dropped. */
 const POPUP_WARNING_GAP_MS = 30_000;
+
+const SYSTEM_LINK_KIND = {
+  mail: "systemLink.kindMail",
+  phone: "systemLink.kindPhone",
+  sms: "systemLink.kindSms",
+} as const;
+
+/** How much of a message body the confirmation shows, in characters. */
+const SYSTEM_LINK_PREVIEW_CHARS = 300;
+
+function systemLinkDetails(link: SystemLink): string {
+  const body = [...link.body];
+  const lines = [link.to.join(", ")];
+  if (link.cc.length) lines.push(`Cc: ${link.cc.join(", ")}`);
+  if (link.bcc.length) lines.push(`Bcc: ${link.bcc.join(", ")}`);
+  if (link.subject) lines.push(link.subject);
+  if (body.length) {
+    const preview = body.slice(0, SYSTEM_LINK_PREVIEW_CHARS).join("");
+    lines.push(body.length > SYSTEM_LINK_PREVIEW_CHARS ? `${preview}…` : preview);
+  }
+  return lines.filter(Boolean).join("\n");
+}
 
 /**
  * Does what a session action asks of the native side. A saved layout opens its pages one by one
@@ -296,6 +319,21 @@ export function WebLayer() {
             } else {
               await library.allowHttpRequest(session, url, false);
             }
+          } catch (error) {
+            reportError(appError(error));
+          }
+        })();
+      }),
+      siteView.onSystemLink(({ site, url }) => {
+        void (async () => {
+          try {
+            const link = await library.systemLinkPrompt(site, url);
+            if (!link) return;
+            const kind = translate.current(SYSTEM_LINK_KIND[link.kind]);
+            const details = systemLinkDetails(link);
+            if (!window.confirm(translate.current("systemLink.confirm", { site, kind, details })))
+              return;
+            await library.systemLinkOpen(site, url);
           } catch (error) {
             reportError(appError(error));
           }
