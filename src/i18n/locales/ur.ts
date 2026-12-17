@@ -1088,7 +1088,7 @@ export const ur: Messages = {
   "settings.gpcOn": "آن",
   "settings.gpcOff": "آف",
   "settings.gpcOnNote":
-    "آن ہونے پر، اسے تلاش کرنے والے صفحات پڑھ سکتے ہیں کہ آپ اپنے ڈیٹا کی فروخت یا شیئرنگ سے انکار کرتے ہیں۔ کچھ سائٹس اسے نظر انداز کرتی ہیں اور چند مختلف برتاؤ کر سکتی ہیں۔ ایپ کوئی اضافی چیز نہیں بھیجتی۔",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} کا ڈارک موڈ",
   "favorites.darkOn": "ہمیشہ آن",

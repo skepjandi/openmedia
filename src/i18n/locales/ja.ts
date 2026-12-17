@@ -1073,7 +1073,7 @@ export const ja: Messages = {
   "settings.gpcOn": "オン",
   "settings.gpcOff": "オフ",
   "settings.gpcOnNote":
-    "オンにすると、この信号を探すページは、データの販売や共有を拒否していることを読み取れます。無視するサイトもあり、動作が変わるサイトもあります。アプリが追加で送信するものはありません。",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} のダークモード",
   "favorites.darkOn": "常にオン",

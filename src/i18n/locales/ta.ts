@@ -1094,7 +1094,7 @@ export const ta: Messages = {
   "settings.gpcOn": "இயக்கம்",
   "settings.gpcOff": "அணைப்பு",
   "settings.gpcOnNote":
-    "இயக்கத்தில் இருக்கும்போது, இதைத் தேடும் பக்கங்கள் உங்கள் தரவு விற்பனை அல்லது பகிர்வை நீங்கள் மறுப்பதைப் படிக்க முடியும். சில தளங்கள் இதைப் புறக்கணிக்கும், சில வேறுவிதமாக நடக்கலாம். பயன்பாடு கூடுதலாக எதையும் அனுப்பாது.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} இருண்ட பயன்முறை",
   "favorites.darkOn": "எப்போதும் இயக்கம்",

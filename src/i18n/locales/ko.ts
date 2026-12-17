@@ -1070,7 +1070,7 @@ export const ko: Messages = {
   "settings.gpcOn": "켜짐",
   "settings.gpcOff": "꺼짐",
   "settings.gpcOnNote":
-    "켜면 이 신호를 확인하는 페이지가 데이터 판매 또는 공유를 거부한다는 사실을 읽을 수 있습니다. 무시하는 사이트도 있고 동작이 달라지는 사이트도 있습니다. 앱은 추가로 전송하는 것이 없습니다.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} 다크 모드",
   "favorites.darkOn": "항상 켜기",

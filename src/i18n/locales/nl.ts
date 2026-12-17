@@ -1087,7 +1087,7 @@ export const nl: Messages = {
   "settings.gpcOn": "Aan",
   "settings.gpcOff": "Uit",
   "settings.gpcOnNote":
-    "Als het aan staat, kunnen pagina’s die ernaar zoeken lezen dat u bezwaar maakt tegen verkoop of deling van uw gegevens. Sommige sites negeren het en een paar gedragen zich mogelijk anders. De app verstuurt niets extra’s.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Donkere modus voor {site}",
   "favorites.darkOn": "Altijd aan",

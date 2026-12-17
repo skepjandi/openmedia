@@ -1088,7 +1088,7 @@ export const cs: Messages = {
   "settings.gpcOn": "Zapnuto",
   "settings.gpcOff": "Vypnuto",
   "settings.gpcOnNote":
-    "Když je zapnuto, stránky, které ho hledají, mohou zjistit, že odmítáte prodej nebo sdílení svých dat. Některé weby ho ignorují a několik se může chovat jinak. Aplikace nic navíc neodesílá.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Tmavý režim: {site}",
   "favorites.darkOn": "Vždy zapnuto",

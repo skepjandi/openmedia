@@ -1108,7 +1108,7 @@ export const en = {
   "settings.gpcOn": "On",
   "settings.gpcOff": "Off",
   "settings.gpcOnNote":
-    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. Some sites ignore it and a few may behave differently. The app sends nothing extra.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} dark mode",
   "favorites.darkOn": "Always on",

@@ -167,6 +167,17 @@ pub fn run() {
                     )
                     .unwrap_or(false)
                 }));
+            let header_app = app.handle().clone();
+            app.siteview()
+                .set_request_header_policy(std::sync::Arc::new(
+                    move |page: &url::Url, request: &url::Url| {
+                        header_app
+                            .state::<library::Library>()
+                            .with_gpc(|mode, sites| gpc::request_header(mode, sites, page, request))
+                            .ok()
+                            .flatten()
+                    },
+                ));
             app.manage(ai::agent::Agent::default());
             app.manage(ai::rule_repair::RuleRepairs::default());
             app.manage(ai::collector_agent::Authoring::default());

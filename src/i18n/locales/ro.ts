@@ -1096,7 +1096,7 @@ export const ro: Messages = {
   "settings.gpcOn": "Activat",
   "settings.gpcOff": "Dezactivat",
   "settings.gpcOnNote":
-    "Când este activat, paginile care îl caută pot citi că refuzi vânzarea sau partajarea datelor tale. Unele site-uri îl ignoră, iar câteva se pot comporta diferit. Aplicația nu trimite nimic în plus.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Mod întunecat {site}",
   "favorites.darkOn": "Mereu activat",

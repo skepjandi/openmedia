@@ -1063,7 +1063,7 @@ export const ar: Messages = {
   "settings.gpcOn": "تشغيل",
   "settings.gpcOff": "إيقاف",
   "settings.gpcOnNote":
-    "عند التشغيل، يمكن للصفحات التي تبحث عنها أن تقرأ أنك ترفض بيع بياناتك أو مشاركتها. بعض المواقع تتجاهلها وقد يتصرف بعضها بشكل مختلف. لا يرسل التطبيق أي شيء إضافي.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "الوضع الداكن لـ {site}",
   "favorites.darkOn": "مفعّل دائمًا",

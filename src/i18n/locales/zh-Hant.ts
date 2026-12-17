@@ -1029,7 +1029,7 @@ export const zhHant: Messages = {
   "settings.gpcOn": "開",
   "settings.gpcOff": "關",
   "settings.gpcOnNote":
-    "開啟後，尋找該訊號的頁面可以讀到你拒絕出售或分享資料。部分網站會忽略它，少數網站的表現可能不同。App 本身不會額外傳送任何內容。",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} 的深色模式",
   "favorites.darkOn": "一律開啟",

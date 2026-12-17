@@ -26,6 +26,7 @@ use uuid::Uuid;
 
 use super::{Clearance, PageSnapshot, Track};
 use crate::clear::{ClearPlan, DataKind, record_belongs_to};
+use crate::header::SharedHeaderPolicy;
 use crate::{ContentRuleList, Error, Rect, Result};
 
 pub mod notify;
@@ -571,6 +572,15 @@ fn data_types(kinds: &[DataKind]) -> Retained<NSSet<NSString>> {
         }
     }
     NSSet::from_slice(&names)
+}
+
+/// WebKit offers no hook that changes a request's headers before it is sent, so the header is not
+/// added on macOS. See `docs/wiki/platform-support.md`.
+pub fn attach_request_headers<R: Runtime>(
+    _webview: &Webview<R>,
+    _policy: SharedHeaderPolicy,
+) -> Result<()> {
+    Ok(())
 }
 
 /// Erases the planned kinds of website data from the data store the session's web view uses,

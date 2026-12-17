@@ -1033,7 +1033,7 @@ export const hi: Messages = {
   "settings.gpcOn": "चालू",
   "settings.gpcOff": "बंद",
   "settings.gpcOnNote":
-    "चालू होने पर, इसे खोजने वाले पेज पढ़ सकते हैं कि आप अपने डेटा की बिक्री या साझा किए जाने से इनकार करते हैं। कुछ साइटें इसे अनदेखा करती हैं और कुछ अलग व्यवहार कर सकती हैं। ऐप कुछ अतिरिक्त नहीं भेजता।",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "{site} का डार्क मोड",
   "favorites.darkOn": "हमेशा चालू",

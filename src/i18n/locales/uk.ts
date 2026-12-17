@@ -1099,7 +1099,7 @@ export const uk: Messages = {
   "settings.gpcOn": "Увімк.",
   "settings.gpcOff": "Вимк.",
   "settings.gpcOnNote":
-    "Коли ввімкнено, сторінки, які його шукають, можуть прочитати, що ви відмовляєтеся від продажу чи передачі ваших даних. Деякі сайти його ігнорують, а кілька можуть працювати інакше. Застосунок нічого додатково не надсилає.",
+    "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
   "favorites.darkModeLabel": "Темний режим для {site}",
   "favorites.darkOn": "Завжди ввімкнено",
