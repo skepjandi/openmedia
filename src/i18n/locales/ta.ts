@@ -184,6 +184,8 @@ export const ta: Messages = {
   "snippets.noField": "முதலில் பக்கத்தில் ஒரு உரைப் புலத்தைத் தட்டி மீண்டும் முயலுங்கள்.",
   "pageTools.reader": "வாசிப்பு",
   "pageTools.printPdf": "அச்சிடு / PDF ஆகச் சேமி",
+  "pageTools.saveImage": "படமாக சேமி",
+  "pageTools.saveFullPage": "முழு பக்கத்தையும் படமாக சேமி",
   "pageTools.showOriginal": "அசலைக் காட்டு",
   "pageTools.showTranslation": "மொழிபெயர்ப்பைக் காட்டு",
   "pageTools.returnLive": "நேரடிப் பக்கத்திற்குத் திரும்பு",

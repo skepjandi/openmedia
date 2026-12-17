@@ -174,6 +174,8 @@ export const de: Messages = {
   "snippets.noField": "Tippe zuerst auf ein Textfeld der Seite und versuche es dann erneut.",
   "pageTools.reader": "Lesemodus",
   "pageTools.printPdf": "Drucken / Als PDF speichern",
+  "pageTools.saveImage": "Als Bild speichern",
+  "pageTools.saveFullPage": "Gesamte Seite als Bild speichern",
   "pageTools.showOriginal": "Original anzeigen",
   "pageTools.showTranslation": "Übersetzung anzeigen",
   "pageTools.returnLive": "Zurück zur Live-Seite",

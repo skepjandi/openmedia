@@ -187,6 +187,8 @@ export const fr: Messages = {
   "snippets.noField": "Touchez d'abord un champ de texte de la page, puis réessayez.",
   "pageTools.reader": "Lecture",
   "pageTools.printPdf": "Imprimer / Enregistrer en PDF",
+  "pageTools.saveImage": "Enregistrer en image",
+  "pageTools.saveFullPage": "Enregistrer la page enti�re en image",
   "pageTools.showOriginal": "Afficher l'original",
   "pageTools.showTranslation": "Afficher la traduction",
   "pageTools.returnLive": "Retour à la page en direct",

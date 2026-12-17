@@ -186,6 +186,8 @@ export const el: Messages = {
   "snippets.noField": "Πατήστε πρώτα ένα πεδίο κειμένου της σελίδας και δοκιμάστε ξανά.",
   "pageTools.reader": "Ανάγνωση",
   "pageTools.printPdf": "Εκτύπωση / Αποθήκευση ως PDF",
+  "pageTools.saveImage": "Αποθήκευση ως εικόνα",
+  "pageTools.saveFullPage": "Αποθήκευση ολόκληρης σελίδας ως εικόνα",
   "pageTools.showOriginal": "Εμφάνιση πρωτοτύπου",
   "pageTools.showTranslation": "Εμφάνιση μετάφρασης",
   "pageTools.returnLive": "Επιστροφή στη ζωντανή σελίδα",

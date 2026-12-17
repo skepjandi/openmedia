@@ -94,6 +94,10 @@ pub enum Error {
     InvalidOfflinePage,
     #[error("offline reading is unavailable in Incognito")]
     OfflineUnavailableInIncognito,
+    #[error("page images are unavailable in Incognito")]
+    PageCaptureInIncognito,
+    #[error("could not save the page image: {0}")]
+    PageCapture(String),
     #[error(transparent)]
     Billing(#[from] tauri_plugin_billing::Error),
     #[error("pro-required")]

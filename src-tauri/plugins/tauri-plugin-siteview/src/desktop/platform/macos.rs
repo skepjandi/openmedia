@@ -219,6 +219,70 @@ pub fn sample_color<R: Runtime>(webview: &Webview<R>, x: f64, y: f64) -> Result<
         .map_err(|_| Error::PageTimeout)
 }
 
+/// The page as WebKit draws its visible viewport now, as PNG bytes. The page is not covered by
+/// the shell's sheets here, which draw in their own web view. Never on the main thread: the
+/// snapshot finishes there.
+pub fn capture_visible<R: Runtime>(webview: &Webview<R>) -> Result<Vec<u8>> {
+    let (sender, receiver) = mpsc::channel();
+    with_view(webview, move |view| {
+        // SAFETY: main thread; every object is a live WebKit object, and the block only sends
+        // owned bytes.
+        unsafe {
+            let configuration: Retained<AnyObject> =
+                msg_send![class!(WKSnapshotConfiguration), new];
+            let done = RcBlock::new(move |image: *mut AnyObject, _error: *mut AnyObject| {
+                let _ = sender.send(png_bytes(image));
+            });
+            let _: () = msg_send![
+                view,
+                takeSnapshotWithConfiguration: &*configuration,
+                completionHandler: &*done
+            ];
+        }
+    })?;
+    receiver
+        .recv_timeout(MAIN_THREAD_WAIT)
+        .map_err(|_| Error::PageTimeout)?
+        .ok_or_else(|| Error::Native("the page snapshot has no pixels".into()))
+}
+
+/// The PNG bytes of an `NSImage`, or `None` when it has none.
+///
+/// # Safety
+/// Main thread; `image` is null or a live `NSImage`.
+unsafe fn png_bytes(image: *mut AnyObject) -> Option<Vec<u8>> {
+    if image.is_null() {
+        return None;
+    }
+    // SAFETY: each receiver is checked for null before it is messaged; the bytes are copied out
+    // while the autoreleased data object is still alive on this thread.
+    unsafe {
+        let tiff: *mut AnyObject = msg_send![image, TIFFRepresentation];
+        if tiff.is_null() {
+            return None;
+        }
+        let rep: *mut AnyObject = msg_send![class!(NSBitmapImageRep), imageRepWithData: tiff];
+        if rep.is_null() {
+            return None;
+        }
+        // NSBitmapImageFileTypePNG is 4.
+        let png: *mut AnyObject = msg_send![
+            rep,
+            representationUsingType: 4usize,
+            properties: std::ptr::null_mut::<AnyObject>()
+        ];
+        if png.is_null() {
+            return None;
+        }
+        let length: usize = msg_send![png, length];
+        let bytes: *const u8 = msg_send![png, bytes];
+        if bytes.is_null() {
+            return None;
+        }
+        Some(std::slice::from_raw_parts(bytes, length).to_vec())
+    }
+}
+
 /// The first pixel of an `NSImage` as `#rrggbb`, drawn over white so a see-through pixel reads as
 /// it looks on a page.
 ///

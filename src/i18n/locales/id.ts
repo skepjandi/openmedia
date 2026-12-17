@@ -172,6 +172,8 @@ export const id: Messages = {
   "snippets.noField": "Ketuk kolom teks di halaman dulu, lalu coba lagi.",
   "pageTools.reader": "Mode baca",
   "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
+  "pageTools.saveImage": "Simpan sebagai gambar",
+  "pageTools.saveFullPage": "Simpan seluruh halaman sebagai gambar",
   "pageTools.showOriginal": "Tampilkan asli",
   "pageTools.showTranslation": "Tampilkan terjemahan",
   "pageTools.returnLive": "Kembali ke halaman langsung",

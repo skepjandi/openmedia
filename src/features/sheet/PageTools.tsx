@@ -20,6 +20,8 @@ import {
   readerTranslation,
   vault,
   type ClearCapabilities,
+  type CaptureCapabilities,
+  type CaptureMode,
   type OfflinePage,
   type PreparedTranslation,
   type ReaderArticle,
@@ -348,6 +350,11 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       .then(setClearCaps)
       .catch(() => setClearCaps(null));
   }, []);
+  const [capture, setCapture] = useState<CaptureCapabilities | null>(null);
+  useEffect(() => {
+    pageTools.captureCapabilities().then(setCapture, () => setCapture(null));
+  }, []);
+
   const [fillCount, setFillCount] = useState(0);
   const [choices, setChoices] = useState<VaultLogin[] | null>(null);
   const [savedPage, setSavedPage] = useState<OfflinePage | null>(null);
@@ -566,6 +573,17 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     }
   };
 
+  const saveImage = (mode: CaptureMode) => {
+    if (!web) return;
+    setConfirming(false);
+    pageTools
+      .savePageImage(url, mode)
+      .then((outcome) => {
+        if (outcome !== "cancelled") onDone();
+      })
+      .catch(fail);
+  };
+
   const share = () => {
     if (!web) return;
     setConfirming(false);
@@ -673,6 +691,32 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             {t(isDesktopApp ? "pageTools.copyLink" : "pageTools.share")}
           </span>
         </button>
+        {!incognitoActive && capture?.visible && (
+          <button
+            type="button"
+            disabled={!web}
+            className={tool}
+            onClick={() => saveImage("visible")}
+          >
+            <span aria-hidden="true" className="font-semibold">
+              ▣
+            </span>
+            <span className="max-w-full truncate">{t("pageTools.saveImage")}</span>
+          </button>
+        )}
+        {!incognitoActive && capture?.fullPage && (
+          <button
+            type="button"
+            disabled={!web}
+            className={tool}
+            onClick={() => saveImage("fullPage")}
+          >
+            <span aria-hidden="true" className="font-semibold">
+              ▣
+            </span>
+            <span className="max-w-full truncate">{t("pageTools.saveFullPage")}</span>
+          </button>
+        )}
         {fillCount > 0 && (
           <button type="button" className={tool} onClick={() => void fill()}>
             <KeyIcon />

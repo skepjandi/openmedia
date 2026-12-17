@@ -212,6 +212,8 @@ export const en = {
   "snippets.noField": "Tap a text field on the page first, then try again.",
   "pageTools.reader": "Reader",
   "pageTools.printPdf": "Print / Save as PDF",
+  "pageTools.saveImage": "Save as image",
+  "pageTools.saveFullPage": "Save full page as image",
   "pageTools.showOriginal": "Show original",
   "pageTools.showTranslation": "Show translation",
   "pageTools.returnLive": "Return to live page",

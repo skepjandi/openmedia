@@ -170,6 +170,8 @@ export const vi: Messages = {
   "snippets.noField": "Hãy chạm vào một ô văn bản trên trang trước, rồi thử lại.",
   "pageTools.reader": "Chế độ đọc",
   "pageTools.printPdf": "In / Lưu dưới dạng PDF",
+  "pageTools.saveImage": "Lưu dưới dạng ảnh",
+  "pageTools.saveFullPage": "Lưu toàn bộ trang dưới dạng ảnh",
   "pageTools.showOriginal": "Hiện bản gốc",
   "pageTools.showTranslation": "Hiện bản dịch",
   "pageTools.returnLive": "Quay lại trang trực tiếp",

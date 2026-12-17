@@ -491,6 +491,11 @@ fn read_stream(stream: &IStream) -> windows::core::Result<Vec<u8>> {
     }
 }
 
+/// The page's visible viewport now, as PNG bytes.
+pub fn capture_visible<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
+    capture(page, &[]).and_then(|jpeg| crate::capture::png_from_jpeg(&jpeg))
+}
+
 /// Puts the page view at `bounds` (window coordinates, logical pixels).
 pub fn place<R: Runtime>(_shell: &Webview<R>, page: &Webview<R>, bounds: Rect) -> Result<()> {
     let now = (bounds, page.window().scale_factor()?);

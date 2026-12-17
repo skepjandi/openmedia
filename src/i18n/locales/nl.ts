@@ -184,6 +184,8 @@ export const nl: Messages = {
   "snippets.noField": "Tik eerst op een tekstveld op de pagina en probeer het opnieuw.",
   "pageTools.reader": "Leesmodus",
   "pageTools.printPdf": "Afdrukken / Opslaan als PDF",
+  "pageTools.saveImage": "Opslaan als afbeelding",
+  "pageTools.saveFullPage": "Volledige pagina opslaan als afbeelding",
   "pageTools.showOriginal": "Origineel tonen",
   "pageTools.showTranslation": "Vertaling tonen",
   "pageTools.returnLive": "Terug naar de live pagina",

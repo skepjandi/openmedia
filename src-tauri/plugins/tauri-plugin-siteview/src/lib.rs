@@ -3,6 +3,7 @@ use tauri::{
     plugin::{Builder, TauriPlugin},
 };
 
+pub mod capture;
 pub mod clear;
 mod commands;
 mod error;
@@ -18,6 +19,7 @@ mod desktop;
 #[cfg(mobile)]
 mod mobile;
 
+pub use capture::{CaptureCapabilities, CaptureMode, CapturedPage};
 pub use clear::{ClearBrowsingRequest, ClearCapabilities, DataKind};
 pub use error::{Error, Result};
 #[cfg(mobile)]

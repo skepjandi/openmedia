@@ -183,6 +183,8 @@ export const tr: Messages = {
   "snippets.noField": "Önce sayfadaki bir metin alanına dokunun, sonra yeniden deneyin.",
   "pageTools.reader": "Okuyucu",
   "pageTools.printPdf": "Yazdır / PDF olarak kaydet",
+  "pageTools.saveImage": "Resim olarak kaydet",
+  "pageTools.saveFullPage": "Tüm sayfayı resim olarak kaydet",
   "pageTools.showOriginal": "Orijinali göster",
   "pageTools.showTranslation": "Çeviriyi göster",
   "pageTools.returnLive": "Canlı sayfaya dön",

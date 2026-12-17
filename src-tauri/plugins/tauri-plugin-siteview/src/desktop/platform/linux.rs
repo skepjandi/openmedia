@@ -482,6 +482,11 @@ fn jpeg(surface: &gtk::cairo::Surface) -> std::result::Result<Vec<u8>, String> {
     Ok(out)
 }
 
+/// The page's visible viewport now, as PNG bytes.
+pub fn capture_visible<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
+    capture(page, &[]).and_then(|jpeg| crate::capture::png_from_jpeg(&jpeg))
+}
+
 /// Puts the page view at `bounds` (the shell's coordinates, logical pixels).
 pub fn place<R: Runtime>(shell: &Webview<R>, page: &Webview<R>, bounds: Rect) -> Result<()> {
     prepare_shell(shell)?;

@@ -183,6 +183,8 @@ export const ru: Messages = {
   "snippets.noField": "Сначала коснитесь текстового поля на странице и повторите попытку.",
   "pageTools.reader": "Режим чтения",
   "pageTools.printPdf": "Печать / Сохранить в PDF",
+  "pageTools.saveImage": "Сохранить как изображение",
+  "pageTools.saveFullPage": "Сохранить всю страницу как изображение",
   "pageTools.showOriginal": "Показать оригинал",
   "pageTools.showTranslation": "Показать перевод",
   "pageTools.returnLive": "Вернуться на актуальную страницу",

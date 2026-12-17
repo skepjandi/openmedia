@@ -1778,6 +1778,20 @@ impl<R: Runtime> Siteview<R> {
         Ok(())
     }
 
+    /// Writes the active page as a PNG to `path`. Desktop offers the visible area only.
+    pub fn capture_page(
+        &self,
+        mode: crate::CaptureMode,
+        path: &std::path::Path,
+    ) -> Result<crate::CapturedPage> {
+        let page = match crate::capture::plan(mode, crate::CaptureCapabilities::current())? {
+            crate::CaptureMode::Visible => self.inner.active_webview()?,
+            crate::CaptureMode::FullPage => return Err(Error::CaptureUnsupported(mode)),
+        };
+        let png = platform::capture_visible(&page)?;
+        crate::capture::store(&png, path)
+    }
+
     /// Applies the stored page zoom to the active web view.
     pub fn set_page_zoom(&self, request: SetPageZoomRequest) -> Result<()> {
         platform::set_zoom(

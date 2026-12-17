@@ -186,6 +186,8 @@ export const it: Messages = {
   "snippets.noField": "Tocca prima un campo di testo della pagina, poi riprova.",
   "pageTools.reader": "Lettura",
   "pageTools.printPdf": "Stampa / Salva come PDF",
+  "pageTools.saveImage": "Salva come immagine",
+  "pageTools.saveFullPage": "Salva pagina intera come immagine",
   "pageTools.showOriginal": "Mostra originale",
   "pageTools.showTranslation": "Mostra traduzione",
   "pageTools.returnLive": "Torna alla pagina attiva",
