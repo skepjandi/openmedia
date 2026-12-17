@@ -33,6 +33,7 @@ import { GrayscaleLink } from "./GrayscaleScreen";
 import { AutoplayLink } from "./AutoplayScreen";
 import { GpcLink } from "./GpcScreen";
 import { MyFiltersLink } from "./MyFiltersScreen";
+import { VocabularyLink } from "../vocabulary/VocabularyScreen";
 import { VideoControlsLink } from "./VideoControlsScreen";
 import { AiSection } from "./AiSection";
 import { BookmarkSection } from "./BookmarkSection";
@@ -155,6 +156,7 @@ function CategoryPanel({
         <>
           <BrowsingSection />
           <MyFiltersLink />
+          <VocabularyLink />
           <DarkModeLink />
           <GrayscaleLink />
           <AutoplayLink />

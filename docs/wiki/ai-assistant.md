@@ -435,6 +435,12 @@ before sending. API keys never enter the shell or a webview. The translated resu
 escaped text in Reader and can be toggled off to restore the original article. Translation is
 Pro-gated in Rust; Windows and Linux remain unlocked by their build entitlement.
 
+## Word gloss (Reader)
+
+> Status: Implemented. Code: `src-tauri/src/ai/gloss.rs`, the shell-only `gloss_prepare`, `gloss_send` and `gloss_cancel` commands in `commands.rs`, the vocabulary commands and `VocabWord` in `library.rs`, `features/reader/WordGloss.tsx`, and `features/vocabulary/VocabularyScreen.tsx`.
+
+The reader turns on *Look up words* in Page Tools (off by default, Pro-gated on iOS, Android and macOS). With it on, a tap on a word, or a selected phrase, opens a gloss card for the sentence around it. The first send shows the exact payload and asks the user to confirm it (the preview checkbox persists); later sends go directly, with a *What was sent* disclosure on the card. The reply is one gloss string in context; lemma and part of speech are not returned yet. Limits: 120 characters for the word, 400 for the sentence, 300 for the gloss, and at most 8 prepared jobs held in Rust memory. A saved word is stored under the local library key `vocabulary` with its source URL (http and https only, query and fragment removed). Duplicates are rejected when they match exactly, and the list is capped at 500 words. Review uses a Leitner schedule with intervals of 0, 1, 3, 7 and 16 days. Saving, listing, reviewing and removing words is local and ungated; only `gloss_prepare` and `gloss_send` are Pro-gated in Rust. Windows and Linux remain unlocked by their build entitlement.
+
 ## Selection rewrite
 
 > Status: Implemented. Code: `src-tauri/src/ai/rewrite.rs`, the page script `src-tauri/src/rewrite.js`, reversible redaction `redact::scrub_reversible` in `src-tauri/src/ai/redact.rs`, the shell-only `rewrite_*` commands in `commands.rs`, and the panel in `features/rewrite/RewritePanel.tsx`, opened from Page Tools.

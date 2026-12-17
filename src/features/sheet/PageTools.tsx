@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useModalFocus } from "../../shared/useModalFocus";
-import { selectPage, useApp } from "../../app/store";
+import { selectLocale, selectPage, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import {
@@ -31,6 +31,12 @@ import { isStorelessDesktop } from "../../shared/platform";
 import { cleanOrKeep, copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
 import { useFind } from "../find/findStore";
+import {
+  GLOSS_TOGGLE_KEY,
+  GlossCard,
+  lookupFromClick,
+  type GlossLookup,
+} from "../reader/WordGloss";
 import { useAudit } from "../audit/auditStore";
 import { usePicker } from "../picker/pickerStore";
 import { SitePermissions } from "./SitePermissions";
@@ -71,12 +77,14 @@ const READER_TINTS = {
 
 function ReaderView({
   article,
+  sourceUrl,
   font: initialFont,
   tint,
   offline = false,
   onReturn,
 }: {
   article: ReaderArticle;
+  sourceUrl: string;
   font: ReaderFont;
   tint: "off" | "cream" | "mint" | "blue";
   offline?: boolean;
@@ -94,6 +102,9 @@ function ReaderView({
   const [translatedText, setTranslatedText] = useState<string | null>(null);
   const [showTranslation, setShowTranslation] = useState(false);
   const [translationError, setTranslationError] = useState<string | null>(null);
+  const locale = useApp(selectLocale);
+  const [lookupOn, setLookupOn] = useState(() => localStorage.getItem(GLOSS_TOGGLE_KEY) === "true");
+  const [lookup, setLookup] = useState<GlossLookup | null>(null);
   const style = THEME_STYLES[theme];
   const family =
     font === "opendyslexic"
@@ -125,6 +136,11 @@ function ReaderView({
     } catch (error) {
       setTranslationError(describeError(error, t));
     }
+  };
+  const toggleLookup = () => {
+    localStorage.setItem(GLOSS_TOGGLE_KEY, String(!lookupOn));
+    setLookupOn(!lookupOn);
+    setLookup(null);
   };
   const returnToPage = () => {
     if (translationPreview) void readerTranslation.cancel(translationPreview.id).catch(() => {});
@@ -161,6 +177,19 @@ function ReaderView({
         <div className="relative z-10 mx-auto max-w-2xl px-5 py-6 sm:px-8">
           {offline && <p className="mb-4 text-sm opacity-70">{t("pageTools.savedCopyNote")}</p>}
           {!offline && article.text && !isPro && <ProRow className="mb-5" />}
+          {article.text && isPro && (
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                aria-pressed={lookupOn}
+                onClick={toggleLookup}
+                className="rounded-lg border border-current/20 px-3 py-2 text-sm"
+              >
+                {t("gloss.toggle")}
+              </button>
+              <p className="text-sm opacity-70">{t("gloss.toggleNote")}</p>
+            </div>
+          )}
           {!offline && article.text && isPro && (
             <section
               aria-label={t("pageTools.translatePage")}
@@ -235,6 +264,7 @@ function ReaderView({
           <article
             className="reader-content"
             style={{ fontFamily: family, fontSize: `${size}px`, lineHeight: 1.7 }}
+            onClick={lookupOn ? (event) => setLookup(lookupFromClick(event, locale)) : undefined}
           >
             {showTranslation && translatedText !== null ? (
               translatedText
@@ -244,6 +274,15 @@ function ReaderView({
               <div dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html) }} />
             )}
           </article>
+          {lookup && (
+            <GlossCard
+              key={`${lookup.word}\n${lookup.sentence}`}
+              lookup={lookup}
+              sourceUrl={sourceUrl}
+              look={style}
+              onClose={() => setLookup(null)}
+            />
+          )}
         </div>
         {tint !== "off" && (
           <div
@@ -525,6 +564,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     return (
       <ReaderView
         article={savedPage.article}
+        sourceUrl={savedPage.url}
         offline
         font={accessibility?.font ?? "off"}
         tint={accessibility?.tint ?? "off"}
@@ -540,6 +580,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     return (
       <ReaderView
         article={article}
+        sourceUrl={articleResult?.url ?? ""}
         font={accessibility?.font ?? "off"}
         tint={accessibility?.tint ?? "off"}
         onReturn={() => {

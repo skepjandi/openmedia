@@ -173,6 +173,7 @@ pub fn run() {
             app.manage(ai::data_agent::DataChats::default());
             app.manage(ai::tabs::Grants::default());
             app.manage(ai::translation::Translations::default());
+            app.manage(ai::gloss::Glosses::default());
             app.manage(ai::rewrite::Rewrites::default());
             let app_handle = app.handle().clone();
             tauri::Listener::listen(app, "siteview:closed", move |event| {
@@ -490,6 +491,13 @@ pub fn run() {
             commands::reader_translate_prepare,
             commands::reader_translate_send,
             commands::reader_translate_cancel,
+            commands::gloss_prepare,
+            commands::gloss_send,
+            commands::gloss_cancel,
+            commands::vocabulary_list,
+            commands::vocabulary_save,
+            commands::vocabulary_review,
+            commands::vocabulary_remove,
             commands::rewrite_prepare,
             commands::rewrite_send,
             commands::rewrite_apply,

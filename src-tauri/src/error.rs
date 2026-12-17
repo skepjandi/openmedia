@@ -82,6 +82,12 @@ pub enum Error {
     TooManySnippets,
     #[error("no such snippet")]
     UnknownSnippet,
+    #[error("invalid saved word: {0}")]
+    InvalidVocabulary(&'static str),
+    #[error("at most 500 saved words are allowed")]
+    TooManyVocabulary,
+    #[error("no such saved word")]
+    UnknownVocabulary,
     #[error("no such fan button, or it cannot be hidden")]
     UnknownFanButton,
     #[error("a focus mode needs a name of 1-40 characters and at most 1000 recipe options")]
