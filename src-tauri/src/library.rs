@@ -4495,6 +4495,7 @@ mod tests {
             auto_advance: Some(false),
             boost: None,
             audio_only: None,
+            max_quality: None,
         };
         library.set_site_video("YouTube.com", own).unwrap();
         assert_eq!(reload(&dir).video_sites().unwrap()["youtube.com"], own);

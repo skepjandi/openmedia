@@ -18,6 +18,9 @@ const BOOST_MARKER: &str = "/*@BOOST@*/";
 /// Audio only: the picture hidden and the player asked for its lowest quality, spliced in.
 const AUDIO_ONLY: &str = include_str!("audio_only.js");
 const AUDIO_ONLY_MARKER: &str = "/*@AUDIO_ONLY@*/";
+/// The highest quality the player may use, spliced in when a site caps its video quality.
+const QUALITY: &str = include_str!("video_quality.js");
+const QUALITY_MARKER: &str = "/*@QUALITY@*/";
 
 /// Pixels between the panel and the bottom of the page, before the device's safe area.
 pub const DEFAULT_HEIGHT: u32 = 16;
@@ -27,6 +30,10 @@ pub const MAX_HEIGHT: u32 = 200;
 /// The seconds the skip buttons and a double tap can jump by.
 pub const SKIP_CHOICES: [u32; 4] = [5, 10, 15, 30];
 pub const DEFAULT_SKIP: u32 = 10;
+
+/// The heights a video's quality can be capped at, in pixels; 0 is Auto, the player's own choice.
+pub const QUALITY_CHOICES: [u32; 5] = [144, 360, 480, 720, 1080];
+pub const AUTO_QUALITY: u32 = 0;
 
 fn default_height() -> u32 {
     DEFAULT_HEIGHT
@@ -51,6 +58,26 @@ fn read_skip<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u32, D::Error
 
 fn read_site_skip<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<u32>, D::Error> {
     Option::<u32>::deserialize(deserializer).map(|skip| skip.map(nearest_skip))
+}
+
+/// The allowed quality nearest to `height`; Auto stays Auto, and halfway between two the lower one.
+fn nearest_quality(height: u32) -> u32 {
+    if height == AUTO_QUALITY {
+        return AUTO_QUALITY;
+    }
+    QUALITY_CHOICES
+        .into_iter()
+        .min_by_key(|choice| choice.abs_diff(height))
+        .unwrap_or(AUTO_QUALITY)
+}
+
+/// Reads a maximum quality and snaps it to an allowed value, so a stray number never reaches the page.
+fn read_quality<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u32, D::Error> {
+    u32::deserialize(deserializer).map(nearest_quality)
+}
+
+fn read_site_quality<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<u32>, D::Error> {
+    Option::<u32>::deserialize(deserializer).map(|quality| quality.map(nearest_quality))
 }
 
 /// What the user chose for every site that has no choice of its own.
@@ -82,6 +109,10 @@ pub struct VideoControls {
     /// The picture hidden and the player asked for its lowest quality, so only the sound plays.
     /// Off until switched on; sites that serve a separate low-quality stream save data.
     pub audio_only: bool,
+    /// The highest height, in pixels, the player may use for a video; 0 is Auto, the player's own
+    /// choice. A player that offers no heights for its levels is left alone.
+    #[serde(deserialize_with = "read_quality")]
+    pub max_quality: u32,
 }
 
 impl Default for VideoControls {
@@ -97,6 +128,7 @@ impl Default for VideoControls {
             auto_advance: false,
             boost: false,
             audio_only: false,
+            max_quality: AUTO_QUALITY,
         }
     }
 }
@@ -135,6 +167,12 @@ pub struct SiteVideo {
     /// Hides the picture and asks the player for its lowest quality, for this site.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub audio_only: Option<bool>,
+    /// The highest height the player may use for this site; 0 is Auto.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "read_site_quality"
+    )]
+    pub max_quality: Option<u32>,
 }
 
 impl SiteVideo {
@@ -149,6 +187,7 @@ impl SiteVideo {
             && self.auto_advance.is_none()
             && self.boost.is_none()
             && self.audio_only.is_none()
+            && self.max_quality.is_none()
     }
 }
 
@@ -173,7 +212,8 @@ impl VideoControls {
         let script = PAGE_SCRIPT
             .replace(DETECTORS_MARKER, DETECTORS)
             .replace(BOOST_MARKER, BOOST)
-            .replace(AUDIO_ONLY_MARKER, AUDIO_ONLY);
+            .replace(AUDIO_ONLY_MARKER, AUDIO_ONLY)
+            .replace(QUALITY_MARKER, QUALITY);
         format!("({script})({config});")
     }
 }
@@ -217,7 +257,8 @@ mod tests {
                 "loopOff": false,
                 "autoAdvance": false,
                 "boost": false,
-                "audioOnly": false
+                "audioOnly": false,
+                "maxQuality": 0
             })
         );
     }
@@ -234,7 +275,7 @@ mod tests {
         );
         let script = VideoControls::default().page_script(&sites);
         assert!(script.ends_with(
-            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"audioOnly":false,"sites":{"youtube.com":{"panel":false}}});"#
+            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"audioOnly":false,"maxQuality":0,"sites":{"youtube.com":{"panel":false}}});"#
         ));
     }
 
@@ -276,6 +317,7 @@ mod tests {
             r#"{"boost":true}"#,
             r#"{"audioOnly":true}"#,
             r#"{"skip":30}"#,
+            r#"{"maxQuality":720}"#,
         ] {
             let site: SiteVideo = serde_json::from_str(json).unwrap();
             assert!(!site.is_empty());
@@ -292,6 +334,7 @@ mod tests {
             auto_advance: Some(false),
             boost: Some(true),
             audio_only: Some(true),
+            max_quality: Some(720),
         };
         assert_eq!(
             serde_json::to_value(full).unwrap(),
@@ -305,7 +348,8 @@ mod tests {
                 "loopOff": true,
                 "autoAdvance": false,
                 "boost": true,
-                "audioOnly": true
+                "audioOnly": true,
+                "maxQuality": 720
             })
         );
     }
@@ -361,5 +405,60 @@ mod tests {
         let script = VideoControls::default().page_script(&sites);
         assert!(script.contains(r#""skip":10"#));
         assert!(script.contains(r#""youtube.com":{"skip":30}"#));
+    }
+
+    #[test]
+    fn a_quality_outside_the_allowed_set_snaps_to_the_nearest_one() {
+        for (saved, snapped) in [
+            (0, 0),
+            (1, 144),
+            (250, 144),
+            (300, 360),
+            (420, 360),
+            (480, 480),
+            (600, 480),
+            (650, 720),
+            (1440, 1080),
+        ] {
+            let general: VideoControls =
+                serde_json::from_str(&format!(r#"{{"maxQuality":{saved}}}"#)).unwrap();
+            assert_eq!(general.max_quality, snapped, "general {saved}");
+            let site: SiteVideo = serde_json::from_str(&format!(r#"{{"maxQuality":{saved}}}"#)).unwrap();
+            assert_eq!(site.max_quality, Some(snapped), "site {saved}");
+        }
+    }
+
+    #[test]
+    fn the_quality_is_auto_until_chosen_and_a_site_can_choose_auto() {
+        assert_eq!(VideoControls::default().max_quality, AUTO_QUALITY);
+        let site: SiteVideo = serde_json::from_str(r#"{"maxQuality":0}"#).unwrap();
+        assert!(!site.is_empty());
+        assert_eq!(serde_json::to_string(&site).unwrap(), r#"{"maxQuality":0}"#);
+    }
+
+    #[test]
+    fn the_page_gets_the_quality_in_general_and_per_site() {
+        let mut sites = BTreeMap::new();
+        sites.insert(
+            "youtube.com".to_owned(),
+            SiteVideo {
+                max_quality: Some(720),
+                ..SiteVideo::default()
+            },
+        );
+        let controls = VideoControls {
+            max_quality: 480,
+            ..VideoControls::default()
+        };
+        let script = controls.page_script(&sites);
+        assert!(script.contains(r#""maxQuality":480"#));
+        assert!(script.contains(r#""youtube.com":{"maxQuality":720}"#));
+    }
+
+    #[test]
+    fn the_quality_cap_is_spliced_in_and_the_marker_is_gone() {
+        let script = VideoControls::default().page_script(&BTreeMap::new());
+        assert!(script.contains("function syncQuality("));
+        assert!(!script.contains(QUALITY_MARKER));
     }
 }

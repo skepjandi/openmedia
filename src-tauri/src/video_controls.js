@@ -90,6 +90,7 @@
       wantsRemember = chosen('remember');
       wantsBoost = chosen('boost');
       wantsAudioOnly = chosen('audioOnly');
+      qualityCap = typeof ownChoice.maxQuality === 'number' ? ownChoice.maxQuality : config.maxQuality;
       wantsAdvance = chosen('autoAdvance');
       wantsLoopOff = chosen('loopOff') || wantsAdvance;
     }
@@ -659,6 +660,8 @@
     /*@BOOST@*/
 
     /*@AUDIO_ONLY@*/
+
+    /*@QUALITY@*/
 
     function readOptions(video) {
       var groups = [];
@@ -2341,6 +2344,7 @@
         delete document[REFRESH_HOLD];
         observers.forEach(function (observer) { observer.disconnect(); });
         releaseAudioOnly();
+        releaseQuality();
         teardown.forEach(function (step) { try { step(); } catch (_) {} });
         if (ui && ui.root.parentNode) ui.root.parentNode.removeChild(ui.root);
         delete document[KEY];
