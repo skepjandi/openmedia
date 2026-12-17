@@ -95,9 +95,11 @@ impl AutoClear {
 /// Starts the thread that checks the schedule. Desktop only: the shell's own clock runs there.
 #[cfg(desktop)]
 pub fn spawn_watcher(app: AppHandle) {
-    thread::spawn(move || loop {
-        thread::sleep(CHECK_EVERY);
-        clear_if_due(&app);
+    thread::spawn(move || {
+        loop {
+            thread::sleep(CHECK_EVERY);
+            clear_if_due(&app);
+        }
     });
 }
 
@@ -116,9 +118,8 @@ fn clear_if_due(app: &AppHandle) {
         return;
     };
     let now = unix_now();
-    let busy = app.state::<AutoClear>().playing()
-        || downloading(app)
-        || app.siteview().site_in_front();
+    let busy =
+        app.state::<AutoClear>().playing() || downloading(app) || app.siteview().site_in_front();
     match step(countdown, now, u64::from(minutes) * 60, busy) {
         Step::Wait => {}
         Step::Input => {
@@ -132,10 +133,11 @@ fn clear_if_due(app: &AppHandle) {
                 kinds: vec![DataKind::Cache],
                 since: None,
             };
-            if app.siteview().clear_browsing(request).is_ok() {
-                if let Err(error) = library.mark_auto_clear_cleared(countdown.last_input) {
-                    eprintln!("auto-clear: could not record the clear: {error}");
-                }
+            if app.siteview().clear_browsing(request).is_err() {
+                return;
+            }
+            if let Err(error) = library.mark_auto_clear_cleared(countdown.last_input) {
+                eprintln!("auto-clear: could not record the clear: {error}");
             }
         }
     }
@@ -169,13 +171,19 @@ mod tests {
 
     #[test]
     fn clear_is_due_only_after_the_chosen_quiet_time() {
-        assert_eq!(step(fresh(1_000), 1_000 + IDLE - 1, IDLE, false), Step::Wait);
+        assert_eq!(
+            step(fresh(1_000), 1_000 + IDLE - 1, IDLE, false),
+            Step::Wait
+        );
         assert_eq!(step(fresh(1_000), 1_000 + IDLE, IDLE, false), Step::Clear);
     }
 
     #[test]
     fn busy_tick_restarts_the_countdown() {
-        assert_eq!(step(fresh(1_000), 1_000 + 3 * IDLE, IDLE, true), Step::Input);
+        assert_eq!(
+            step(fresh(1_000), 1_000 + 3 * IDLE, IDLE, true),
+            Step::Input
+        );
     }
 
     #[test]
@@ -190,7 +198,10 @@ mod tests {
 
     #[test]
     fn closed_time_counts_as_idle() {
-        assert_eq!(step(fresh(1_000), 1_000 + 10 * IDLE, IDLE, false), Step::Clear);
+        assert_eq!(
+            step(fresh(1_000), 1_000 + 10 * IDLE, IDLE, false),
+            Step::Clear
+        );
     }
 
     #[test]
