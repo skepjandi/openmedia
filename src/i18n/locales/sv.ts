@@ -92,6 +92,26 @@ export const sv: Messages = {
   "pageTools.clearDataConfirm":
     "Logga ut från {site} och radera dess cookies, lagring och cache? Andra webbplatser behåller sina.",
   "pageTools.clearDataAction": "Radera",
+  "pageTools.clearKinds": "Vad som ska rensas",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookies och inloggningar",
+  "pageTools.clearStorage": "Webbplatsdata",
+  "pageTools.clearScope": "Rensa för",
+  "pageTools.clearThisSite": "Den här webbplatsen",
+  "pageTools.clearAllSites": "Alla webbplatser",
+  "pageTools.clearRange": "Tidsperiod",
+  "pageTools.clearRangeAll": "All tid",
+  "pageTools.clearRangeDay": "Senaste 24 timmarna",
+  "pageTools.clearRangeWeek": "Senaste 7 dagarna",
+  "pageTools.clearRangeMonth": "Senaste 30 dagarna",
+  "pageTools.clearAllConfirm":
+    "Rensa data för alla webbplatser? Den öppna sidan laddas om efteråt.",
+  "pageTools.clearSignOutNote":
+    "Att rensa cookies och inloggningar loggar ut dig från de valda webbplatserna.",
+  "pageTools.clearReloadNote": "Den öppna sidan laddas om efter rensningen.",
+  "pageTools.clearAllOnlyNote": "På den här plattformen kan data bara rensas för alla webbplatser.",
+  "pageTools.clearSiteOnlyNote":
+    "På den här plattformen kan data bara rensas för den här webbplatsen.",
   "pageTools.fill": "Fyll i inloggning",
   "pageTools.fillReason": "Fyll i en sparad inloggning",
   "pageTools.fillChoose": "Välj en inloggning",
@@ -618,6 +638,11 @@ export const sv: Messages = {
   "settings.forgetNote": "Radera webbplatsdata, öppna sessioner och historik för den här profilen.",
   "settings.forgetConfirm": "Radera webbplatsdata och historik för den här profilen?",
   "settings.forgetOnExit": "Radera vid avslut",
+  "settings.autoClear": "Rensa cache vid inaktivitet",
+  "settings.autoClearNote":
+    "Rensar cachen för alla webbplatser efter så här lång tid utan inmatning. Den öppna sidan laddas om. Väntar medan en nedladdning pågår eller en webbplats spelar media.",
+  "settings.autoClearOff": "Av",
+  "settings.autoClearMinutes": "Efter {minutes} minuter",
   "settings.forgetKeepSites": "Behåll dessa webbplatser",
   "recovery.reset":
     "{file} kunde inte läsas. Appen startade med standardinställningarna och den gamla filen sparades som {kept}.",

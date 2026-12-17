@@ -117,6 +117,24 @@ export const en = {
   "pageTools.clearDataConfirm":
     "Sign out of {site} and erase its cookies, storage and cache? Other sites keep theirs.",
   "pageTools.clearDataAction": "Erase",
+  "pageTools.clearKinds": "What to clear",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookies and sign-ins",
+  "pageTools.clearStorage": "Site storage",
+  "pageTools.clearScope": "Clear for",
+  "pageTools.clearThisSite": "This site",
+  "pageTools.clearAllSites": "All sites",
+  "pageTools.clearRange": "Time range",
+  "pageTools.clearRangeAll": "All time",
+  "pageTools.clearRangeDay": "Last 24 hours",
+  "pageTools.clearRangeWeek": "Last 7 days",
+  "pageTools.clearRangeMonth": "Last 30 days",
+  "pageTools.clearAllConfirm": "Clear data for all sites? The open page reloads afterwards.",
+  "pageTools.clearSignOutNote":
+    "Clearing cookies and sign-ins signs you out of the sites you choose.",
+  "pageTools.clearReloadNote": "The open page reloads after clearing.",
+  "pageTools.clearAllOnlyNote": "On this platform, data can only be cleared for all sites.",
+  "pageTools.clearSiteOnlyNote": "On this platform, data can only be cleared for this site.",
   "pageTools.fill": "Fill login",
   "pageTools.adBlockOff": "Blocking off on this site",
   "pageTools.adBlockOffNote":
@@ -634,6 +652,11 @@ export const en = {
   "settings.forgetNote": "Erase this profile’s site data, open sessions and history.",
   "settings.forgetConfirm": "Forget this profile’s site data and history?",
   "settings.forgetOnExit": "Forget on exit",
+  "settings.autoClear": "Clear cache when idle",
+  "settings.autoClearNote":
+    "Clears the cache of all sites after this long without input. The open page reloads. Waits while a download runs or a site plays media.",
+  "settings.autoClearOff": "Off",
+  "settings.autoClearMinutes": "After {minutes} minutes",
   "settings.forgetKeepSites": "Keep these sites",
   "recovery.reset":
     "{file} could not be read. The app started with defaults; the old file is kept as {kept}.",

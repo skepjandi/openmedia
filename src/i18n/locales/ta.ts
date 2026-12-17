@@ -92,6 +92,25 @@ export const ta: Messages = {
   "pageTools.clearDataConfirm":
     "{site} தளத்திலிருந்து வெளியேறி அதன் குக்கீகள், சேமிப்பு, கேச் ஆகியவற்றை அழிக்கவா? பிற தளங்கள் தங்களுடையதை வைத்திருக்கும்.",
   "pageTools.clearDataAction": "அழி",
+  "pageTools.clearKinds": "எதை அழிக்க",
+  "pageTools.clearCache": "கேச்",
+  "pageTools.clearCookies": "குக்கீகள் மற்றும் உள்நுழைவுகள்",
+  "pageTools.clearStorage": "தள சேமிப்பகம்",
+  "pageTools.clearScope": "அழிக்க வேண்டியவை",
+  "pageTools.clearThisSite": "இந்த தளம்",
+  "pageTools.clearAllSites": "அனைத்து தளங்கள்",
+  "pageTools.clearRange": "நேர வரம்பு",
+  "pageTools.clearRangeAll": "எல்லா நேரமும்",
+  "pageTools.clearRangeDay": "கடந்த 24 மணி நேரம்",
+  "pageTools.clearRangeWeek": "கடந்த 7 நாட்கள்",
+  "pageTools.clearRangeMonth": "கடந்த 30 நாட்கள்",
+  "pageTools.clearAllConfirm":
+    "எல்லா தளங்களின் தரவையும் அழிக்கவா? திறந்திருக்கும் பக்கம் அதன் பின் மீண்டும் ஏற்றப்படும்.",
+  "pageTools.clearSignOutNote":
+    "குக்கீகளையும் உள்நுழைவுகளையும் அழித்தால் தேர்ந்தெடுத்த தளங்களிலிருந்து வெளியேறுவீர்கள்.",
+  "pageTools.clearReloadNote": "அழித்த பிறகு திறந்திருக்கும் பக்கம் மீண்டும் ஏற்றப்படும்.",
+  "pageTools.clearAllOnlyNote": "இந்த தளத்தில் எல்லா தளங்களுக்கும் மட்டுமே தரவை அழிக்க முடியும்.",
+  "pageTools.clearSiteOnlyNote": "இந்த தளத்தில் இந்த தளத்திற்கு மட்டுமே தரவை அழிக்க முடியும்.",
   "pageTools.fill": "உள்நுழைவை நிரப்பு",
   "pageTools.fillReason": "சேமித்த உள்நுழைவை நிரப்பு",
   "pageTools.fillChoose": "ஒரு உள்நுழைவைத் தேர்ந்தெடு",
@@ -616,6 +635,11 @@ export const ta: Messages = {
   "settings.forgetNote": "இந்தச் சுயவிவரத்தின் தளத் தரவு, திறந்த அமர்வுகள் மற்றும் வரலாற்றை அழிக்கவும்.",
   "settings.forgetConfirm": "இந்தச் சுயவிவரத்தின் தளத் தரவையும் வரலாற்றையும் அழிக்கவா?",
   "settings.forgetOnExit": "வெளியேறும்போது அழி",
+  "settings.autoClear": "செயலற்ற நேரத்தில் கேச்சை அழி",
+  "settings.autoClearNote":
+    "இந்த நேரம் உள்ளீடு இல்லாமல் கடந்ததும் எல்லா தளங்களின் கேச்சையும் அழிக்கும். திறந்திருக்கும் பக்கம் மீண்டும் ஏற்றப்படும். பதிவிறக்கம் நடக்கும்போதோ தளம் மீடியா இயக்கும்போதோ காத்திருக்கும்.",
+  "settings.autoClearOff": "முடக்கு",
+  "settings.autoClearMinutes": "{minutes} நிமிடங்களுக்குப் பிறகு",
   "settings.forgetKeepSites": "இந்தத் தளங்களை வைத்திரு",
   "recovery.reset":
     "{file} படிக்க முடியவில்லை. இயல்புநிலை அமைப்புகளுடன் பயன்பாடு தொடங்கியது; பழைய கோப்பு {kept} எனச் சேமிக்கப்பட்டது.",

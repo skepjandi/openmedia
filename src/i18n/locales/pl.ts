@@ -92,6 +92,25 @@ export const pl: Messages = {
   "pageTools.clearDataConfirm":
     "Wylogować się z witryny {site} i usunąć jej pliki cookie, dane oraz pamięć podręczną? Inne witryny zachowają swoje.",
   "pageTools.clearDataAction": "Usuń",
+  "pageTools.clearKinds": "Co wyczyścić",
+  "pageTools.clearCache": "Pamięć podręczna",
+  "pageTools.clearCookies": "Pliki cookie i logowania",
+  "pageTools.clearStorage": "Pamięć witryn",
+  "pageTools.clearScope": "Wyczyść dla",
+  "pageTools.clearThisSite": "Ta witryna",
+  "pageTools.clearAllSites": "Wszystkie witryny",
+  "pageTools.clearRange": "Zakres czasu",
+  "pageTools.clearRangeAll": "Cały czas",
+  "pageTools.clearRangeDay": "Ostatnie 24 godziny",
+  "pageTools.clearRangeWeek": "Ostatnie 7 dni",
+  "pageTools.clearRangeMonth": "Ostatnie 30 dni",
+  "pageTools.clearAllConfirm":
+    "Wyczyścić dane wszystkich witryn? Otwarta strona zostanie potem przeładowana.",
+  "pageTools.clearSignOutNote": "Czyszczenie cookies i logowań wyloguje cię z wybranych witryn.",
+  "pageTools.clearReloadNote": "Otwarta strona zostanie przeładowana po wyczyszczeniu.",
+  "pageTools.clearAllOnlyNote":
+    "Na tej platformie dane można wyczyścić tylko dla wszystkich witryn.",
+  "pageTools.clearSiteOnlyNote": "Na tej platformie dane można wyczyścić tylko dla tej witryny.",
   "pageTools.fill": "Wpisz login",
   "pageTools.fillReason": "Wpisz zapisany login",
   "pageTools.fillChoose": "Wybierz login",
@@ -619,6 +638,11 @@ export const pl: Messages = {
   "settings.forgetNote": "Usuwa dane witryn, otwarte sesje i historię tego profilu.",
   "settings.forgetConfirm": "Usunąć dane witryn i historię tego profilu?",
   "settings.forgetOnExit": "Czyść przy wyjściu",
+  "settings.autoClear": "Czyść pamięć podręczną w bezczynności",
+  "settings.autoClearNote":
+    "Po tym czasie bez wpisywania czyści pamięć podręczną wszystkich witryn. Otwarta strona zostanie przeładowana. Czeka, gdy trwa pobieranie lub witryna odtwarza multimedia.",
+  "settings.autoClearOff": "Wyłączone",
+  "settings.autoClearMinutes": "Po {minutes} minutach",
   "settings.forgetKeepSites": "Zachowaj te witryny",
   "recovery.reset":
     "Nie można odczytać pliku {file}. Aplikacja uruchomiła się z domyślnymi ustawieniami, a stary plik zachowano jako {kept}.",

@@ -80,6 +80,25 @@ export const id: Messages = {
   "pageTools.clearDataConfirm":
     "Keluar dari {site} dan hapus cookie, penyimpanan, serta cache-nya? Situs lain tetap menyimpan miliknya.",
   "pageTools.clearDataAction": "Hapus",
+  "pageTools.clearKinds": "Yang dihapus",
+  "pageTools.clearCache": "Cache",
+  "pageTools.clearCookies": "Cookie dan login",
+  "pageTools.clearStorage": "Penyimpanan situs",
+  "pageTools.clearScope": "Hapus untuk",
+  "pageTools.clearThisSite": "Situs ini",
+  "pageTools.clearAllSites": "Semua situs",
+  "pageTools.clearRange": "Rentang waktu",
+  "pageTools.clearRangeAll": "Sepanjang waktu",
+  "pageTools.clearRangeDay": "24 jam terakhir",
+  "pageTools.clearRangeWeek": "7 hari terakhir",
+  "pageTools.clearRangeMonth": "30 hari terakhir",
+  "pageTools.clearAllConfirm":
+    "Hapus data semua situs? Halaman yang terbuka akan dimuat ulang setelahnya.",
+  "pageTools.clearSignOutNote":
+    "Menghapus cookie dan login akan mengeluarkan Anda dari situs yang dipilih.",
+  "pageTools.clearReloadNote": "Halaman yang terbuka dimuat ulang setelah penghapusan.",
+  "pageTools.clearAllOnlyNote": "Di platform ini, data hanya bisa dihapus untuk semua situs.",
+  "pageTools.clearSiteOnlyNote": "Di platform ini, data hanya bisa dihapus untuk situs ini.",
   "pageTools.fill": "Isi login",
   "pageTools.fillReason": "Isi login yang tersimpan",
   "pageTools.fillChoose": "Pilih login",
@@ -603,6 +622,11 @@ export const id: Messages = {
   "settings.forgetNote": "Hapus data situs, sesi terbuka, dan riwayat profil ini.",
   "settings.forgetConfirm": "Hapus data situs dan riwayat profil ini?",
   "settings.forgetOnExit": "Hapus saat keluar",
+  "settings.autoClear": "Hapus cache saat diam",
+  "settings.autoClearNote":
+    "Menghapus cache semua situs setelah waktu ini tanpa input. Halaman yang terbuka akan dimuat ulang. Menunggu selama unduhan berjalan atau situs memutar media.",
+  "settings.autoClearOff": "Mati",
+  "settings.autoClearMinutes": "Setelah {minutes} menit",
   "settings.forgetKeepSites": "Simpan situs ini",
   "recovery.reset":
     "{file} tidak dapat dibaca. Aplikasi dimulai dengan pengaturan standar; berkas lama disimpan sebagai {kept}.",

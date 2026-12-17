@@ -92,6 +92,27 @@ export const es: Messages = {
   "pageTools.clearDataConfirm":
     "¿Cerrar sesión en {site} y borrar sus cookies, almacenamiento y caché? Los demás sitios conservan los suyos.",
   "pageTools.clearDataAction": "Borrar",
+  "pageTools.clearKinds": "Qué borrar",
+  "pageTools.clearCache": "Caché",
+  "pageTools.clearCookies": "Cookies e inicios de sesión",
+  "pageTools.clearStorage": "Almacenamiento del sitio",
+  "pageTools.clearScope": "Borrar para",
+  "pageTools.clearThisSite": "Este sitio",
+  "pageTools.clearAllSites": "Todos los sitios",
+  "pageTools.clearRange": "Intervalo de tiempo",
+  "pageTools.clearRangeAll": "Todo el tiempo",
+  "pageTools.clearRangeDay": "Últimas 24 horas",
+  "pageTools.clearRangeWeek": "Últimos 7 días",
+  "pageTools.clearRangeMonth": "Últimos 30 días",
+  "pageTools.clearAllConfirm":
+    "¿Borrar los datos de todos los sitios? La página abierta se recargará después.",
+  "pageTools.clearSignOutNote":
+    "Borrar cookies e inicios de sesión cerrará tu sesión en los sitios elegidos.",
+  "pageTools.clearReloadNote": "La página abierta se recarga después de borrar.",
+  "pageTools.clearAllOnlyNote":
+    "En esta plataforma, los datos solo se pueden borrar para todos los sitios.",
+  "pageTools.clearSiteOnlyNote":
+    "En esta plataforma, los datos solo se pueden borrar para este sitio.",
   "pageTools.fill": "Rellenar",
   "pageTools.fillReason": "Rellenar un inicio de sesión guardado",
   "pageTools.fillChoose": "Elige un inicio de sesión",
@@ -622,6 +643,11 @@ export const es: Messages = {
     "Borra los datos de sitios, las sesiones abiertas y el historial de este perfil.",
   "settings.forgetConfirm": "¿Borrar los datos de sitios y el historial de este perfil?",
   "settings.forgetOnExit": "Borrar al salir",
+  "settings.autoClear": "Borrar caché al estar inactivo",
+  "settings.autoClearNote":
+    "Borra la caché de todos los sitios tras este tiempo sin entrada. La página abierta se recarga. Espera mientras hay una descarga o un sitio reproduce medios.",
+  "settings.autoClearOff": "Desactivado",
+  "settings.autoClearMinutes": "Tras {minutes} minutos",
   "settings.forgetKeepSites": "Conservar estos sitios",
   "recovery.reset":
     "No se pudo leer {file}. La app se abrió con los valores predeterminados y el archivo anterior se guarda como {kept}.",

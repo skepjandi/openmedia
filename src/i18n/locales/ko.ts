@@ -91,6 +91,26 @@ export const ko: Messages = {
   "pageTools.clearDataConfirm":
     "{site}에서 로그아웃하고 쿠키, 저장소, 캐시를 지울까요? 다른 사이트의 데이터는 그대로 유지됩니다.",
   "pageTools.clearDataAction": "지우기",
+  "pageTools.clearKinds": "삭제할 항목",
+  "pageTools.clearCache": "캐시",
+  "pageTools.clearCookies": "쿠키 및 로그인",
+  "pageTools.clearStorage": "사이트 저장소",
+  "pageTools.clearScope": "삭제 대상",
+  "pageTools.clearThisSite": "이 사이트",
+  "pageTools.clearAllSites": "모든 사이트",
+  "pageTools.clearRange": "기간",
+  "pageTools.clearRangeAll": "전체 기간",
+  "pageTools.clearRangeDay": "최근 24시간",
+  "pageTools.clearRangeWeek": "최근 7일",
+  "pageTools.clearRangeMonth": "최근 30일",
+  "pageTools.clearAllConfirm":
+    "모든 사이트의 데이터를 삭제할까요? 그 뒤 열린 페이지가 다시 로드됩니다.",
+  "pageTools.clearSignOutNote": "쿠키와 로그인을 삭제하면 선택한 사이트에서 로그아웃됩니다.",
+  "pageTools.clearReloadNote": "삭제 후 열린 페이지가 다시 로드됩니다.",
+  "pageTools.clearAllOnlyNote":
+    "이 플랫폼에서는 모든 사이트에 대해서만 데이터를 삭제할 수 있습니다.",
+  "pageTools.clearSiteOnlyNote":
+    "이 플랫폼에서는 이 사이트에 대해서만 데이터를 삭제할 수 있습니다.",
   "pageTools.fill": "로그인 입력",
   "pageTools.fillReason": "저장된 로그인 정보 입력",
   "pageTools.fillChoose": "로그인 정보 선택",
@@ -607,6 +627,11 @@ export const ko: Messages = {
   "settings.forgetNote": "이 프로필의 사이트 데이터, 열린 세션, 기록을 삭제합니다.",
   "settings.forgetConfirm": "이 프로필의 사이트 데이터와 기록을 삭제할까요?",
   "settings.forgetOnExit": "종료 시 삭제",
+  "settings.autoClear": "유휴 상태일 때 캐시 삭제",
+  "settings.autoClearNote":
+    "입력 없이 이 시간이 지나면 모든 사이트의 캐시를 삭제합니다. 열린 페이지는 다시 로드됩니다. 다운로드 중이거나 사이트에서 미디어가 재생 중이면 기다립니다.",
+  "settings.autoClearOff": "끔",
+  "settings.autoClearMinutes": "{minutes}분 후",
   "settings.forgetKeepSites": "유지할 사이트",
   "recovery.reset":
     "{file} 파일을 읽을 수 없어 기본 설정으로 시작했습니다. 이전 파일은 {kept}(으)로 보관했습니다.",

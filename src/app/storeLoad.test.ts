@@ -69,6 +69,7 @@ const startup = {
   forgetWarning: null,
   recovery: [],
   desktop: false,
+  autoClearIdleMinutes: 0,
 } satisfies Startup;
 
 beforeEach(() => {

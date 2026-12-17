@@ -92,6 +92,27 @@ export const el: Messages = {
   "pageTools.clearDataConfirm":
     "Αποσύνδεση από το {site} και διαγραφή των cookies, της αποθήκευσης και της προσωρινής μνήμης του; Οι άλλοι ιστότοποι κρατούν τα δικά τους.",
   "pageTools.clearDataAction": "Διαγραφή",
+  "pageTools.clearKinds": "Τι να διαγραφεί",
+  "pageTools.clearCache": "Προσωρινή μνήμη",
+  "pageTools.clearCookies": "Cookies και συνδέσεις",
+  "pageTools.clearStorage": "Αποθηκευτικός χώρος ιστότοπων",
+  "pageTools.clearScope": "Διαγραφή για",
+  "pageTools.clearThisSite": "Αυτόν τον ιστότοπο",
+  "pageTools.clearAllSites": "Όλους τους ιστότοπους",
+  "pageTools.clearRange": "Χρονικό διάστημα",
+  "pageTools.clearRangeAll": "Όλος ο χρόνος",
+  "pageTools.clearRangeDay": "Τελευταίες 24 ώρες",
+  "pageTools.clearRangeWeek": "Τελευταίες 7 ημέρες",
+  "pageTools.clearRangeMonth": "Τελευταίες 30 ημέρες",
+  "pageTools.clearAllConfirm":
+    "Διαγραφή δεδομένων όλων των ιστότοπων; Η ανοιχτή σελίδα θα φορτωθεί ξανά μετά.",
+  "pageTools.clearSignOutNote":
+    "Η διαγραφή cookies και συνδέσεων θα σας αποσυνδέσει από τους επιλεγμένους ιστότοπους.",
+  "pageTools.clearReloadNote": "Η ανοιχτή σελίδα φορτώνεται ξανά μετά τη διαγραφή.",
+  "pageTools.clearAllOnlyNote":
+    "Σε αυτή την πλατφόρμα τα δεδομένα μπορούν να διαγραφούν μόνο για όλους τους ιστότοπους.",
+  "pageTools.clearSiteOnlyNote":
+    "Σε αυτή την πλατφόρμα τα δεδομένα μπορούν να διαγραφούν μόνο για αυτόν τον ιστότοπο.",
   "pageTools.fill": "Συμπλήρωση",
   "pageTools.fillReason": "Συμπλήρωση αποθηκευμένης σύνδεσης",
   "pageTools.fillChoose": "Επιλέξτε σύνδεση",
@@ -627,6 +648,11 @@ export const el: Messages = {
     "Διαγράφει τα δεδομένα ιστοτόπων, τις ανοιχτές συνεδρίες και το ιστορικό αυτού του προφίλ.",
   "settings.forgetConfirm": "Να διαγραφούν τα δεδομένα ιστοτόπων και το ιστορικό αυτού του προφίλ;",
   "settings.forgetOnExit": "Διαγραφή κατά την έξοδο",
+  "settings.autoClear": "Εκκαθάριση cache όταν είναι αδρανές",
+  "settings.autoClearNote":
+    "Διαγράφει την cache όλων των ιστότοπων μετά από αυτόν τον χρόνο χωρίς είσοδο. Η ανοιχτή σελίδα φορτώνεται ξανά. Περιμένει όσο γίνεται λήψη ή όσο ιστότοπος αναπαράγει πολυμέσα.",
+  "settings.autoClearOff": "Ανενεργό",
+  "settings.autoClearMinutes": "Μετά από {minutes} λεπτά",
   "settings.forgetKeepSites": "Διατήρηση αυτών των ιστοτόπων",
   "recovery.reset":
     "Δεν ήταν δυνατή η ανάγνωση του {file}. Η εφαρμογή ξεκίνησε με τις προεπιλογές και το παλιό αρχείο διατηρείται ως {kept}.",
