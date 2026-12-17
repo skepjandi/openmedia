@@ -513,6 +513,32 @@ pub const MAX_LOCAL_BLOCK_KEYS: usize = 500;
 pub const MAX_BLOCK_KEY_CHARS: usize = 200;
 pub const MAX_BLOCK_LABEL_CHARS: usize = 80;
 
+pub const MAX_BLOCK_LIST_FILE_BYTES: usize = 256 * 1024;
+pub const BLOCK_LIST_FILE_FORMAT: &str = "openmedia-block-lists";
+pub const BLOCK_LIST_FILE_VERSION: u32 = 1;
+
+/// A block-list file: one recipe's lists, exported to or imported from a JSON file the user chose.
+/// Nothing in it reaches a page until the recipe's rules read it.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BlockListFile {
+    pub format: String,
+    pub version: u32,
+    pub recipe: String,
+    pub lists: Vec<BlockListFileRule>,
+}
+
+/// The lists for one `blockList` rule inside a block-list file.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BlockListFileRule {
+    pub rule: String,
+    #[serde(default)]
+    pub blocked: Vec<BlockedAccount>,
+    #[serde(default)]
+    pub allowed: Vec<BlockedAccount>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FocusMode {
@@ -1588,6 +1614,67 @@ impl Library {
         self.save(&data)
     }
 
+    /// The reader's lists for one recipe as a block-list file.
+    pub fn export_local_block_lists(&self, recipe: &str) -> Result<String> {
+        let data = self.lock()?;
+        let lists = data
+            .local_block_lists
+            .get(recipe)
+            .cloned()
+            .unwrap_or_default();
+        let file = BlockListFile {
+            format: BLOCK_LIST_FILE_FORMAT.to_owned(),
+            version: BLOCK_LIST_FILE_VERSION,
+            recipe: recipe.to_owned(),
+            lists: lists
+                .into_iter()
+                .map(|(rule, list)| BlockListFileRule {
+                    rule,
+                    blocked: list.blocked,
+                    allowed: list.allowed,
+                })
+                .collect(),
+        };
+        serde_json::to_string_pretty(&file).map_err(|error| Error::Recipe(error.to_string()))
+    }
+
+    /// Adds a file's accounts to one recipe's lists, keeping the labels already there. Every rule
+    /// is validated before anything is stored; returns the recipe's lists after the merge.
+    pub fn merge_local_block_lists(
+        &self,
+        recipe: &str,
+        rules: Vec<(String, LocalBlockList)>,
+    ) -> Result<BTreeMap<String, LocalBlockList>> {
+        let mut data = self.lock()?;
+        let mut merged = data
+            .local_block_lists
+            .get(recipe)
+            .cloned()
+            .unwrap_or_default();
+        for (rule, incoming) in rules {
+            let incoming = LocalBlockList {
+                blocked: clean_accounts(incoming.blocked)?,
+                allowed: clean_accounts(incoming.allowed)?,
+            };
+            let current = merged.remove(&rule).unwrap_or_default();
+            let list = LocalBlockList {
+                blocked: union_accounts(current.blocked, incoming.blocked)?,
+                allowed: union_accounts(current.allowed, incoming.allowed)?,
+            };
+            if !(list.blocked.is_empty() && list.allowed.is_empty()) {
+                merged.insert(rule, list);
+            }
+        }
+        if merged.is_empty() {
+            data.local_block_lists.remove(recipe);
+        } else {
+            data.local_block_lists
+                .insert(recipe.to_owned(), merged.clone());
+        }
+        self.save(&data)?;
+        Ok(merged)
+    }
+
     /// Adds one account to a rule's blocked list and takes it off the allowed list.
     pub fn block_account(&self, recipe: &str, rule: &str, account: BlockedAccount) -> Result<()> {
         let account = clean_account(account)?;
@@ -2540,6 +2627,36 @@ fn parse(bytes: &[u8]) -> Result<Parsed> {
         migrated,
         unreadable,
     })
+}
+
+/// Reads a block-list file. The size, the format name and the version are checked here; the
+/// recipe and its rules are checked where the file is applied.
+pub fn parse_block_list_file(text: &str) -> Result<BlockListFile> {
+    if text.len() > MAX_BLOCK_LIST_FILE_BYTES {
+        return Err(Error::Recipe(format!(
+            "a block list file is at most {MAX_BLOCK_LIST_FILE_BYTES} bytes"
+        )));
+    }
+    let file: BlockListFile = serde_json::from_str(text)
+        .map_err(|error| Error::Recipe(format!("not a block list file: {error}")))?;
+    if file.format != BLOCK_LIST_FILE_FORMAT || file.version != BLOCK_LIST_FILE_VERSION {
+        return Err(Error::Recipe(
+            "this block list file is from a version of OpenMedia that cannot read it".into(),
+        ));
+    }
+    Ok(file)
+}
+
+fn union_accounts(
+    mut current: Vec<BlockedAccount>,
+    incoming: Vec<BlockedAccount>,
+) -> Result<Vec<BlockedAccount>> {
+    for account in incoming {
+        if !current.iter().any(|known| known.key == account.key) {
+            current.push(account);
+        }
+    }
+    clean_accounts(current)
 }
 
 fn clean_accounts(accounts: Vec<BlockedAccount>) -> Result<Vec<BlockedAccount>> {
@@ -5223,6 +5340,139 @@ mod tests {
         let list = &reload(&dir).local_block_lists().unwrap()["recipe"]["accounts"];
         assert_eq!(list.blocked, vec![ann("Ann")]);
         assert!(list.allowed.is_empty());
+    }
+
+    #[test]
+    fn an_imported_block_list_keeps_existing_labels_and_adds_new_accounts() {
+        let dir = tempfile::tempdir().unwrap();
+        let library = reload(&dir);
+        let account = |key: &str, label: &str| BlockedAccount {
+            key: key.into(),
+            label: label.into(),
+        };
+        library
+            .set_local_block_list(
+                "recipe",
+                "channels",
+                LocalBlockList {
+                    blocked: vec![account("@ann", "Ann")],
+                    allowed: vec![account("@bob", "Bob")],
+                },
+            )
+            .unwrap();
+        let merged = library
+            .merge_local_block_lists(
+                "recipe",
+                vec![(
+                    "channels".into(),
+                    LocalBlockList {
+                        blocked: vec![account("@ann", "Renamed"), account("@cat", "Cat")],
+                        allowed: vec![account("@dan", "Dan")],
+                    },
+                )],
+            )
+            .unwrap();
+        let list = &merged["channels"];
+        assert_eq!(
+            list.blocked,
+            vec![account("@ann", "Ann"), account("@cat", "Cat")]
+        );
+        assert_eq!(
+            list.allowed,
+            vec![account("@bob", "Bob"), account("@dan", "Dan")]
+        );
+        assert_eq!(reload(&dir).local_block_lists().unwrap()["recipe"], merged);
+    }
+
+    #[test]
+    fn a_block_list_file_round_trips_and_a_bad_one_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let library = reload(&dir);
+        let ann = BlockedAccount {
+            key: "@ann".into(),
+            label: "Ann".into(),
+        };
+        library
+            .set_local_block_list(
+                "recipe",
+                "channels",
+                LocalBlockList {
+                    blocked: vec![ann.clone()],
+                    allowed: Vec::new(),
+                },
+            )
+            .unwrap();
+        let text = library.export_local_block_lists("recipe").unwrap();
+        let file = parse_block_list_file(&text).unwrap();
+        assert_eq!(file.recipe, "recipe");
+
+        let other_dir = tempfile::tempdir().unwrap();
+        let other = reload(&other_dir);
+        let rules = file
+            .lists
+            .into_iter()
+            .map(|rule| {
+                (
+                    rule.rule,
+                    LocalBlockList {
+                        blocked: rule.blocked,
+                        allowed: rule.allowed,
+                    },
+                )
+            })
+            .collect();
+        other.merge_local_block_lists("recipe", rules).unwrap();
+        assert_eq!(
+            other.local_block_lists().unwrap()["recipe"]["channels"].blocked,
+            vec![ann]
+        );
+
+        let wrong_version = text.replace("\"version\": 1", "\"version\": 2");
+        assert!(parse_block_list_file(&wrong_version).is_err());
+        let unknown_field = text.replace("\"recipe\"", "\"extra\": true, \"recipe\"");
+        assert!(parse_block_list_file(&unknown_field).is_err());
+        let too_large = " ".repeat(MAX_BLOCK_LIST_FILE_BYTES + 1);
+        assert!(parse_block_list_file(&too_large).is_err());
+    }
+
+    #[test]
+    fn a_merge_past_the_key_limit_stores_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let library = reload(&dir);
+        let full: Vec<BlockedAccount> = (0..MAX_LOCAL_BLOCK_KEYS)
+            .map(|index| BlockedAccount {
+                key: format!("@{index}"),
+                label: index.to_string(),
+            })
+            .collect();
+        library
+            .set_local_block_list(
+                "recipe",
+                "channels",
+                LocalBlockList {
+                    blocked: full,
+                    allowed: Vec::new(),
+                },
+            )
+            .unwrap();
+        let extra = BlockedAccount {
+            key: "@extra".into(),
+            label: "Extra".into(),
+        };
+        let rules = vec![(
+            "channels".into(),
+            LocalBlockList {
+                blocked: vec![extra],
+                allowed: Vec::new(),
+            },
+        )];
+        assert!(library.merge_local_block_lists("recipe", rules).is_err());
+        assert_eq!(
+            reload(&dir).local_block_lists().unwrap()["recipe"]["channels"]
+                .blocked
+                .len(),
+            MAX_LOCAL_BLOCK_KEYS
+        );
     }
 
     #[test]

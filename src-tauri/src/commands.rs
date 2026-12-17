@@ -1030,6 +1030,49 @@ pub fn set_local_block_list(
     reload_script(&app, &library, &recipes)
 }
 
+/// The reader's block-list file for one recipe, as JSON text the shell saves.
+#[tauri::command]
+pub fn export_block_lists(library: State<'_, Library>, recipe_id: String) -> Result<String> {
+    library.export_local_block_lists(&recipe_id)
+}
+
+/// Merges a block-list file the user chose into one recipe's lists. The file must name this
+/// recipe, and each of its rules must be a `blockList` rule the recipe declares.
+#[tauri::command]
+pub fn import_block_lists(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    recipe_id: String,
+    text: String,
+) -> Result<BTreeMap<String, LocalBlockList>> {
+    let file = crate::library::parse_block_list_file(&text)?;
+    if file.recipe != recipe_id {
+        return Err(Error::Recipe(
+            "this block list file is for another recipe".into(),
+        ));
+    }
+    for rule in &file.lists {
+        require_block_list(&recipes, &recipe_id, &rule.rule)?;
+    }
+    let rules = file
+        .lists
+        .into_iter()
+        .map(|rule| {
+            (
+                rule.rule,
+                LocalBlockList {
+                    blocked: rule.blocked,
+                    allowed: rule.allowed,
+                },
+            )
+        })
+        .collect();
+    let lists = library.merge_local_block_lists(&recipe_id, rules)?;
+    reload_script(&app, &library, &recipes)?;
+    Ok(lists)
+}
+
 /// Fails unless the recipe declares a `blockList` rule with this id.
 pub(crate) fn require_block_list(recipes: &Recipes, recipe_id: &str, rule_id: &str) -> Result<()> {
     let supported = recipes.get(recipe_id).is_some_and(|recipe| {

@@ -301,6 +301,8 @@ pub fn run() {
             commands::recipes_repair_reject,
             commands::set_local_mute_words,
             commands::set_local_block_list,
+            commands::export_block_lists,
+            commands::import_block_lists,
             collectors::commands::collectors_list,
             collectors::commands::collector_get,
             collectors::commands::collector_alert_rule,
