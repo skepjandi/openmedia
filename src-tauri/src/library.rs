@@ -571,6 +571,57 @@ pub const MAX_SNIPPET_NAME_CHARS: usize = 80;
 pub const MAX_SNIPPET_TRIGGER_CHARS: usize = 32;
 pub const MAX_SNIPPET_TEXT_CHARS: usize = 4000;
 
+/// A word the reader looked up and saved for review, with the gloss shown then and the page it
+/// came from. `level` is the review box (1-5) and `due_at` the Unix time in milliseconds it is
+/// next due; the shell owns the schedule.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct VocabWord {
+    pub id: String,
+    pub word: String,
+    pub gloss: String,
+    pub source_url: String,
+    pub saved_at: i64,
+    pub level: u8,
+    pub due_at: i64,
+}
+
+pub const MAX_VOCABULARY: usize = 500;
+pub const MAX_VOCAB_WORD_CHARS: usize = 120;
+pub const MAX_VOCAB_GLOSS_CHARS: usize = 300;
+pub const MAX_VOCAB_SOURCE_CHARS: usize = 2048;
+pub const VOCAB_LEVELS: u8 = 5;
+
+fn now_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| {
+            i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX)
+        })
+}
+
+fn checked_vocab_text(text: &str, max_chars: usize, reason: &'static str) -> Result<String> {
+    let text = text.trim();
+    if text.is_empty() || text.chars().count() > max_chars || text.chars().any(char::is_control) {
+        return Err(Error::InvalidVocabulary(reason));
+    }
+    Ok(text.to_owned())
+}
+
+/// Keeps only a web address the reader could have opened, without its query or fragment, which
+/// can carry tokens.
+fn checked_vocab_source(source: &str) -> Result<String> {
+    let mut url = url::Url::parse(source.trim())
+        .map_err(|_| Error::InvalidVocabulary("the page address is not valid"))?;
+    if !matches!(url.scheme(), "http" | "https") || source.chars().count() > MAX_VOCAB_SOURCE_CHARS
+    {
+        return Err(Error::InvalidVocabulary("the page address is not valid"));
+    }
+    url.set_query(None);
+    url.set_fragment(None);
+    Ok(url.into())
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct LibraryData {
@@ -788,6 +839,9 @@ struct LibraryData {
     /// `snippet_triggers`.
     #[serde(default)]
     snippet_trigger_sites: BTreeMap<String, bool>,
+    /// Words the reader saved for review, in the order they were saved.
+    #[serde(default)]
+    vocabulary: Vec<VocabWord>,
 }
 
 /// Something the app set aside or dropped while it read a library file. Shown to the user once.
@@ -2128,6 +2182,74 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn vocabulary(&self) -> Result<Vec<VocabWord>> {
+        Ok(self.lock()?.vocabulary.clone())
+    }
+
+    /// Saves a word the reader looked up. It starts at the first review level, due now.
+    pub fn save_vocabulary(&self, word: &str, gloss: &str, source_url: &str) -> Result<VocabWord> {
+        let mut data = self.lock()?;
+        let word = checked_vocab_text(
+            word,
+            MAX_VOCAB_WORD_CHARS,
+            "a word of 1-120 characters is needed",
+        )?;
+        let gloss = checked_vocab_text(
+            gloss,
+            MAX_VOCAB_GLOSS_CHARS,
+            "a gloss of 1-300 characters is needed",
+        )?;
+        let source_url = checked_vocab_source(source_url)?;
+        if data.vocabulary.len() >= MAX_VOCABULARY {
+            return Err(Error::TooManyVocabulary);
+        }
+        if data.vocabulary.iter().any(|saved| saved.word == word) {
+            return Err(Error::InvalidVocabulary("that word is already saved"));
+        }
+        let now = now_millis();
+        let entry = VocabWord {
+            id: Uuid::new_v4().to_string(),
+            word,
+            gloss,
+            source_url,
+            saved_at: now,
+            level: 1,
+            due_at: now,
+        };
+        data.vocabulary.push(entry.clone());
+        self.save(&data)?;
+        Ok(entry)
+    }
+
+    /// Sets a saved word's review level and when it is next due. The schedule is the shell's;
+    /// this stores it after checking the level is one of the five boxes.
+    pub fn review_vocabulary(&self, id: &str, level: u8, due_at: i64) -> Result<VocabWord> {
+        if !(1..=VOCAB_LEVELS).contains(&level) {
+            return Err(Error::InvalidVocabulary("the review level must be 1-5"));
+        }
+        let mut data = self.lock()?;
+        let entry = data
+            .vocabulary
+            .iter_mut()
+            .find(|saved| saved.id == id)
+            .ok_or(Error::UnknownVocabulary)?;
+        entry.level = level;
+        entry.due_at = due_at;
+        let reviewed = entry.clone();
+        self.save(&data)?;
+        Ok(reviewed)
+    }
+
+    pub fn delete_vocabulary(&self, id: &str) -> Result<()> {
+        let mut data = self.lock()?;
+        let before = data.vocabulary.len();
+        data.vocabulary.retain(|saved| saved.id != id);
+        if data.vocabulary.len() == before {
+            return Err(Error::UnknownVocabulary);
+        }
+        self.save(&data)
+    }
+
     pub fn snippet_triggers(&self) -> Result<bool> {
         Ok(self.lock()?.snippet_triggers)
     }
@@ -2975,6 +3097,7 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "snippets",
     "snippetTriggers",
     "snippetTriggerSites",
+    "vocabulary",
 ];
 
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
@@ -3164,6 +3287,7 @@ fn default_data() -> LibraryData {
         command_bar_mode: CommandBarMode::Auto,
         snippets: Vec::new(),
         snippet_triggers: false,
+        vocabulary: Vec::new(),
         snippet_trigger_sites: BTreeMap::new(),
         ask_before_http: false,
         http_approvals: BTreeMap::new(),
@@ -3326,6 +3450,60 @@ mod tests {
 
     fn reload(dir: &tempfile::TempDir) -> Library {
         Library::load(dir.path().join("library.json")).unwrap()
+    }
+
+    #[test]
+    fn vocabulary_keeps_one_entry_per_word_and_only_the_page_address() {
+        let (dir, library) = library();
+        let saved = library
+            .save_vocabulary(
+                " serendipity ",
+                "a lucky find",
+                "https://example.com/post?token=abc#top",
+            )
+            .unwrap();
+        assert_eq!(saved.word, "serendipity");
+        assert_eq!(saved.source_url, "https://example.com/post");
+        assert_eq!(saved.level, 1);
+        assert!(saved.due_at <= now_millis());
+        assert!(matches!(
+            library.save_vocabulary("serendipity", "again", "https://example.com/"),
+            Err(Error::InvalidVocabulary(_))
+        ));
+        let reloaded = reload(&dir);
+        assert_eq!(reloaded.vocabulary().unwrap(), vec![saved]);
+    }
+
+    #[test]
+    fn vocabulary_rejects_non_web_sources_bad_levels_and_unknown_ids() {
+        let (_dir, library) = library();
+        assert!(matches!(
+            library.save_vocabulary("ephemeral", "gone soon", "file:///etc/hosts"),
+            Err(Error::InvalidVocabulary(_))
+        ));
+        let saved = library
+            .save_vocabulary("lucid", "clear", "https://example.com/")
+            .unwrap();
+        assert!(matches!(
+            library.review_vocabulary(&saved.id, 0, 0),
+            Err(Error::InvalidVocabulary(_))
+        ));
+        assert!(matches!(
+            library.review_vocabulary(&saved.id, 6, 0),
+            Err(Error::InvalidVocabulary(_))
+        ));
+        let reviewed = library.review_vocabulary(&saved.id, 3, 42).unwrap();
+        assert_eq!((reviewed.level, reviewed.due_at), (3, 42));
+        assert!(matches!(
+            library.review_vocabulary("missing", 2, 0),
+            Err(Error::UnknownVocabulary)
+        ));
+        assert!(matches!(
+            library.delete_vocabulary("missing"),
+            Err(Error::UnknownVocabulary)
+        ));
+        library.delete_vocabulary(&saved.id).unwrap();
+        assert!(library.vocabulary().unwrap().is_empty());
     }
 
     #[test]

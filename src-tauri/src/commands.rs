@@ -36,6 +36,7 @@ use crate::ai::{
     },
     chats::{ChatSession, Chats},
     connection::{list_models, models_request},
+    gloss::{self, Glosses, PreparedGloss},
     hub::{self, HubProposal, SavedHub},
     inspect,
     prompt::{self, EarlierTurn, Prompt},
@@ -57,7 +58,7 @@ use crate::incognito::Incognito;
 use crate::library::{
     BlockedAccount, Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput,
     FocusMode, Folder, Library, LocalBlockList, Mode, SearchEngine, SitePermissionKind, StartPage,
-    Theme,
+    Theme, VocabWord,
 };
 use crate::link_clean;
 use crate::page_audit;
@@ -1601,6 +1602,76 @@ pub async fn reader_translate_send(
 #[tauri::command]
 pub fn reader_translate_cancel(translations: State<'_, Translations>, id: Uuid) {
     translations.discard(id);
+}
+
+#[tauri::command]
+pub async fn gloss_prepare(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    glosses: State<'_, Glosses>,
+    entitlement: State<'_, Entitlement>,
+    word: String,
+    sentence: String,
+    locale: String,
+) -> Result<PreparedGloss> {
+    entitlement.require_pro()?;
+    let (provider, _key) = active_provider(&library, &secrets)?;
+    glosses.prepare(provider, &word, &sentence, &locale)
+}
+
+#[tauri::command]
+pub async fn gloss_send(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    glosses: State<'_, Glosses>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<String> {
+    entitlement.require_pro()?;
+    let (reviewed, prompt) = glosses.take(id)?;
+    let config = library.provider(reviewed.id)?;
+    if config != reviewed {
+        return Err(Error::Connection(
+            "The provider changed since this lookup was prepared. Look the word up again.".into(),
+        ));
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    gloss::send(&LiveModel { config, key }, &prompt).await
+}
+
+#[tauri::command]
+pub fn gloss_cancel(glosses: State<'_, Glosses>, id: Uuid) {
+    glosses.discard(id);
+}
+
+#[tauri::command]
+pub fn vocabulary_list(library: State<'_, Library>) -> Result<Vec<VocabWord>> {
+    library.vocabulary()
+}
+
+#[tauri::command]
+pub fn vocabulary_save(
+    library: State<'_, Library>,
+    word: String,
+    gloss: String,
+    source_url: String,
+) -> Result<VocabWord> {
+    library.save_vocabulary(&word, &gloss, &source_url)
+}
+
+#[tauri::command]
+pub fn vocabulary_review(
+    library: State<'_, Library>,
+    id: String,
+    level: u8,
+    due_at: i64,
+) -> Result<VocabWord> {
+    library.review_vocabulary(&id, level, due_at)
+}
+
+#[tauri::command]
+pub fn vocabulary_remove(library: State<'_, Library>, id: String) -> Result<()> {
+    library.delete_vocabulary(&id)
 }
 
 #[tauri::command]
