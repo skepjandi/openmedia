@@ -31,8 +31,8 @@ use windows::{
         Graphics::Gdi::{
             BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CombineRgn, CreateCompatibleBitmap,
             CreateCompatibleDC, CreateRectRgn, CreateRoundRectRgn, DIB_RGB_COLORS, DeleteDC,
-            DeleteObject, GetDC, GetDIBits, HRGN, RDW_ALLCHILDREN, RDW_INVALIDATE, RGN_DIFF,
-            RedrawWindow, ReleaseDC, SelectObject, SetWindowRgn,
+            DeleteObject, GetDC, GetDIBits, HRGN, RDW_ALLCHILDREN, RDW_INVALIDATE, RDW_UPDATENOW,
+            RGN_DIFF, RedrawWindow, ReleaseDC, SelectObject, SetWindowRgn,
         },
         Storage::Xps::{PRINT_WINDOW_FLAGS, PrintWindow},
         System::{
@@ -42,7 +42,7 @@ use windows::{
             },
             WinRT::IUserConsentVerifierInterop,
         },
-        UI::WindowsAndMessaging::GetClientRect,
+        UI::WindowsAndMessaging::{GetClientRect, GetParent},
     },
     core::{BOOL, HSTRING, Interface, PWSTR},
 };
@@ -305,6 +305,11 @@ pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
         .iter()
         .map(|hole| (*hole, layout::corner_radius(hole)))
         .collect();
+    let origin = page.position()?;
+    let exposed: Vec<[i32; 4]> = holes
+        .iter()
+        .map(|hole| layout::window_pixels(*hole, (origin.x, origin.y), scale))
+        .collect();
     Ok(page.with_webview(move |platform| {
         let mut container = HWND::default();
         // SAFETY: the controller is alive for the duration of this main-thread call, and the
@@ -328,6 +333,24 @@ pub fn cut_holes<R: Runtime>(page: &Webview<R>, holes: &[Rect]) -> Result<()> {
                 None,
                 RDW_INVALIDATE | RDW_ALLCHILDREN,
             );
+            // The shell under each hole is what the page covered until now; it is drawn again,
+            // or WebView2 composes the stale part of it.
+            if let Ok(window) = GetParent(container) {
+                for [left, top, right, bottom] in exposed {
+                    let rect = RECT {
+                        left,
+                        top,
+                        right,
+                        bottom,
+                    };
+                    let _ = RedrawWindow(
+                        Some(window),
+                        Some(std::ptr::from_ref(&rect)),
+                        None,
+                        RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW,
+                    );
+                }
+            }
         }
         remember(&SHAPES, &label, now);
     })?)
