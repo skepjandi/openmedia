@@ -1025,6 +1025,64 @@ export const vault = {
   totpCode: (id: string) => invoke<VaultCode>("vault_totp_code", { id }),
 };
 
+/** What a form field asks for; the value is filled in Rust from the saved identity. */
+export type IdentityKind =
+  | "firstName"
+  | "lastName"
+  | "name"
+  | "email"
+  | "phone"
+  | "company"
+  | "address1"
+  | "address2"
+  | "city"
+  | "region"
+  | "postal"
+  | "country";
+
+/** A saved set of personal details for filling forms. Card numbers and passwords are never part of it. */
+export interface Identity {
+  id: string;
+  label: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  company: string;
+  address1: string;
+  address2: string;
+  city: string;
+  region: string;
+  postal: string;
+  country: string;
+}
+
+/** One field of the page's form, in page order. */
+export interface IdentityFormField {
+  index: number;
+  kind: IdentityKind;
+  label: string;
+}
+
+/** A field the person chose to fill, by its index in `identity.detect`. */
+export interface IdentityPick {
+  index: number;
+  kind: IdentityKind;
+}
+
+/** Saved identities. Listing and saving need the device-owner unlock; `sample` is random and stores nothing. */
+export const identity = {
+  list: () => invoke<Identity[]>("identity_list"),
+  save: (saved: Identity) => command("identity_save", { identity: saved }),
+  remove: (id: string) => command("identity_delete", { id }),
+  sample: () => invoke<Identity>("identity_sample"),
+  /** The fields of the form in front of the person on `url`; empty when the page has no form. */
+  detect: (url: string) => invoke<IdentityFormField[]>("identity_detect", { url }),
+  /** Fills the picked fields on `url`; returns how many were written. Fields that hold text are left alone. */
+  fill: (url: string, saved: Identity, picks: IdentityPick[]) =>
+    invoke<number>("identity_fill", { url, identity: saved, picks }),
+};
+
 /** A text snippet. Its text may hold `{date}`, `{time}` and `{cursor}`. */
 export interface Snippet {
   id: string;
