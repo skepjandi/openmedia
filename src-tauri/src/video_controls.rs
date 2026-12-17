@@ -21,6 +21,9 @@ const AUDIO_ONLY_MARKER: &str = "/*@AUDIO_ONLY@*/";
 /// The highest quality the player may use, spliced in when a site caps its video quality.
 const QUALITY: &str = include_str!("video_quality.js");
 const QUALITY_MARKER: &str = "/*@QUALITY@*/";
+/// Ambient glow: the playing video's picture, blurred, behind it, spliced in when chosen.
+const AMBIENT_GLOW: &str = include_str!("ambient_glow.js");
+const AMBIENT_GLOW_MARKER: &str = "/*@AMBIENT_GLOW@*/";
 
 /// Pixels between the panel and the bottom of the page, before the device's safe area.
 pub const DEFAULT_HEIGHT: u32 = 16;
@@ -109,6 +112,9 @@ pub struct VideoControls {
     /// The picture hidden and the player asked for its lowest quality, so only the sound plays.
     /// Off until switched on; sites that serve a separate low-quality stream save data.
     pub audio_only: bool,
+    /// The playing video's picture, blurred, behind it on a desktop or a tablet. Off until
+    /// switched on; a phone gets none.
+    pub glow: bool,
     /// The highest height, in pixels, the player may use for a video; 0 is Auto, the player's own
     /// choice. A player that offers no heights for its levels is left alone.
     #[serde(deserialize_with = "read_quality")]
@@ -128,6 +134,7 @@ impl Default for VideoControls {
             auto_advance: false,
             boost: false,
             audio_only: false,
+            glow: false,
             max_quality: AUTO_QUALITY,
         }
     }
@@ -167,6 +174,9 @@ pub struct SiteVideo {
     /// Hides the picture and asks the player for its lowest quality, for this site.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub audio_only: Option<bool>,
+    /// The playing video's picture, blurred, behind it, for this site.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub glow: Option<bool>,
     /// The highest height the player may use for this site; 0 is Auto.
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -187,6 +197,7 @@ impl SiteVideo {
             && self.auto_advance.is_none()
             && self.boost.is_none()
             && self.audio_only.is_none()
+            && self.glow.is_none()
             && self.max_quality.is_none()
     }
 }
@@ -213,6 +224,7 @@ impl VideoControls {
             .replace(DETECTORS_MARKER, DETECTORS)
             .replace(BOOST_MARKER, BOOST)
             .replace(AUDIO_ONLY_MARKER, AUDIO_ONLY)
+            .replace(AMBIENT_GLOW_MARKER, AMBIENT_GLOW)
             .replace(QUALITY_MARKER, QUALITY);
         format!("({script})({config});")
     }
@@ -258,6 +270,7 @@ mod tests {
                 "autoAdvance": false,
                 "boost": false,
                 "audioOnly": false,
+                "glow": false,
                 "maxQuality": 0
             })
         );
@@ -275,7 +288,7 @@ mod tests {
         );
         let script = VideoControls::default().page_script(&sites);
         assert!(script.ends_with(
-            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"audioOnly":false,"maxQuality":0,"sites":{"youtube.com":{"panel":false}}});"#
+            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"audioOnly":false,"glow":false,"maxQuality":0,"sites":{"youtube.com":{"panel":false}}});"#
         ));
     }
 
@@ -316,6 +329,7 @@ mod tests {
             r#"{"autoAdvance":false}"#,
             r#"{"boost":true}"#,
             r#"{"audioOnly":true}"#,
+            r#"{"glow":true}"#,
             r#"{"skip":30}"#,
             r#"{"maxQuality":720}"#,
         ] {
@@ -334,6 +348,7 @@ mod tests {
             auto_advance: Some(false),
             boost: Some(true),
             audio_only: Some(true),
+            glow: Some(true),
             max_quality: Some(720),
         };
         assert_eq!(
@@ -349,6 +364,7 @@ mod tests {
                 "autoAdvance": false,
                 "boost": true,
                 "audioOnly": true,
+                "glow": true,
                 "maxQuality": 720
             })
         );

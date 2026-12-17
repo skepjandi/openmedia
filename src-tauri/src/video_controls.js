@@ -82,6 +82,7 @@
     var wantsLoopOff;
     var wantsBoost;
     var wantsAudioOnly;
+    var wantsGlow;
     function chosen(key) {
       return typeof ownChoice[key] === 'boolean' ? ownChoice[key] : !!config[key];
     }
@@ -90,6 +91,7 @@
       wantsRemember = chosen('remember');
       wantsBoost = chosen('boost');
       wantsAudioOnly = chosen('audioOnly');
+      wantsGlow = chosen('glow');
       qualityCap = typeof ownChoice.maxQuality === 'number' ? ownChoice.maxQuality : config.maxQuality;
       wantsAdvance = chosen('autoAdvance');
       wantsLoopOff = chosen('loopOff') || wantsAdvance;
@@ -660,6 +662,8 @@
     /*@BOOST@*/
 
     /*@AUDIO_ONLY@*/
+
+    /*@AMBIENT_GLOW@*/
 
     /*@QUALITY@*/
 
@@ -1851,9 +1855,19 @@
       }, HIDE_MS);
     }
 
+    // The glow is for the video the panel works on, where the page is in charge and the device is
+    // a desktop or a tablet. Off, the glow is taken away whatever the page.
+    function syncGlow() {
+      var finePointer = !!window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+      var shortSide = Math.min(window.innerWidth || 0, window.innerHeight || 0);
+      var on = glowActive(wantsGlow, shortSide, finePointer) && !document.hidden && !window.__openmediaHold;
+      glow.sync(on ? focus() : null);
+    }
+
     function tick() {
       syncRefreshHold();
       syncAudioOnly();
+      syncGlow();
       if (active()) {
         allVideos().forEach(prepare);
       }
@@ -2318,6 +2332,7 @@
       advance(video);
     }, true);
 
+    var glow = createAmbientGlow();
     var timer = setInterval(tick, TICK_MS);
     tick();
     if (rerun && !framed) passConfig();
@@ -2344,6 +2359,7 @@
         delete document[REFRESH_HOLD];
         observers.forEach(function (observer) { observer.disconnect(); });
         releaseAudioOnly();
+        glow.release();
         releaseQuality();
         teardown.forEach(function (step) { try { step(); } catch (_) {} });
         if (ui && ui.root.parentNode) ui.root.parentNode.removeChild(ui.root);
