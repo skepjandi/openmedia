@@ -18,22 +18,23 @@ const YOUTUBE: &str = "market.official.youtube";
 /// How many hide and css rules of each official recipe only a fixture that says it is synthetic,
 /// hand-written or a reconstruction reaches. Such a fixture shows a selector is well-formed and
 /// leaves protected content alone; it does not show the site serves the element. Lower a number
-/// when a captured fixture takes rules over; a recipe not listed here must have none.
+/// when a captured fixture takes rules over; a recipe not listed here must have none. A `-reveal`
+/// rule copies its blur rule's target, so the blur rules a reconstruction reaches set its count.
 const ONLY_RECONSTRUCTED: &[(&str, usize)] = &[
-    ("apple-music", 19),
-    ("discord", 7),
+    ("apple-music", 20),
+    ("discord", 9),
     ("facebook", 11),
     ("instagram", 1),
     ("linkedin", 7),
-    ("miruro", 32),
-    ("movy", 30),
+    ("miruro", 35),
+    ("movy", 32),
     ("netflix", 13),
     ("spotify", 13),
     ("telegram", 2),
     ("twitch", 8),
-    ("twitter", 15),
-    ("whatsapp", 6),
-    ("youtube-music", 21),
+    ("twitter", 17),
+    ("whatsapp", 9),
+    ("youtube-music", 22),
     ("youtube", 16),
 ];
 

@@ -1,6 +1,6 @@
 # Recipe Format
 
-> **Status: Partially implemented.** The Rust validator implements recipe schema v1 to v3. v2 adds the optional `expect` rule field (v1 recipes load as v2); v3 adds the `blockList` rule type, which is local-only. The Worker's validator (`openmedia-worker/src/validate.ts`) implements v1 and v2 and is not in this repository; it must gain v3 before it accepts a recipe with a `blockList` rule. Also implemented: optional multi-site `hub` metadata, per-rule `on` match scopes and the bounded semantic target grammar below. Fields marked as design notes remain unsupported. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
+> **Status: Partially implemented.** The Rust validator implements recipe schema v1 to v4. v2 adds the optional `expect` rule field (v1 recipes load as v2); v3 adds the `blockList` rule type, which is local-only; v4 adds the optional `reveal` field on `css` rules. The Worker's validator (`openmedia-worker/src/validate.ts`) implements v1 and v2 and is not in this repository; it must gain v3 before it accepts a recipe with a `blockList` rule, and v4 before it accepts a `reveal` rule. Also implemented: optional multi-site `hub` metadata, per-rule `on` match scopes and the bounded semantic target grammar below. Fields marked as design notes remain unsupported. AI-generated hubs are saved only after explicit acceptance; see [AI Assistant](./ai-assistant.md#build-a-hub).
 
 A **recipe** is a JSON document describing modifications for one or more URL patterns, optionally with a `hub` launcher spanning several sites. AI proposes data, Rust validates it, and the app applies it after user acceptance.
 
@@ -46,7 +46,7 @@ A `script` rule is the escape hatch for what CSS cannot do. What it may do depen
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `schema` | integer | Format version, currently 3. Version 1 files load unchanged (version 2 only adds the optional rule field `expect`); version 3 adds the `blockList` rule type, so a version 2 reader refuses a recipe that uses it. A higher version → recipe refused, not guessed at. |
+| `schema` | integer | Format version, currently 4. Version 1 files load unchanged (version 2 only adds the optional rule field `expect`); version 3 adds the `blockList` rule type, so a version 2 reader refuses a recipe that uses it; version 4 adds the optional `reveal` field on `css` rules, so a version 3 reader refuses a recipe that uses it. A higher version → recipe refused, not guessed at. |
 | `id` | string | Stable, `site.slug`. Unique per user. |
 | `name` | string | Display name. |
 | `version` | semver | Bumped by author/AI on change. |
@@ -159,6 +159,22 @@ A switch has two states. When a thing can be tamed rather than only removed (a m
 
 An unset option follows the recipe's `default`. A saved value the option no longer accepts (a recipe update renamed a choice, or a switch became a choice option) is ignored and the default applies, so a recipe change never breaks a saved library. Choose a new option `id` when changing the kind of an option. A switch is still the right control when the only sensible states are on and off. The assistant (see [AI Assistant](./ai-assistant.md)) can set a choice option through `existingOption` with `choice`, but only creates switches.
 
+## Reveal on hover or press
+
+A `css` rule may set `reveal` to `"hover"` or `"press"`. Its declarations then apply only while the target is not revealed: a hover reveal shows the target while the pointer is over it, and a press reveal while it is being pressed. The field is optional, and a rule without it works as before. A `hide` rule has no reveal.
+
+The rule compiles (`reveal_css` in `src-tauri/src/recipes/compile.rs`) to:
+
+- `press`: `:is(SEL):not(:active){declarations}`.
+- `hover`: on a device that can hover, `@media (hover: hover)` applies the declarations to `:is(SEL):not(:hover):not(:focus-within)`. Elsewhere the rule falls back to press, so a sticky touch hover never reveals and a tap is never taken from the site.
+
+Limits:
+
+- Hovering an ancestor does not reveal a descendant target; only the target itself, or focus within it, reveals.
+- A selector with a pseudo-element (`::…`, `:before`, `:after`, `:first-line`, `:first-letter`) is refused at validation. Inside `:is()` it would match nothing, so the content would show unblurred.
+
+The official blur options have a `blur-reveal` choice, labelled "Blur, reveal on hover", beside `blur`. Each blur `css` rule has a `-reveal` twin on that choice with `reveal: "hover"`. The original blur rule is unchanged, so a saved `blur` value behaves as before.
+
 ## Targets
 
 Targets first narrow candidates with `css` (default `*`), then apply every specified predicate as AND. `anyOf` is the OR form: it contains up to 8 alternative targets and cannot be combined with another predicate on the same target. `has` matches a bounded descendant target; `closest` uses CSS `Element.closest` semantics, choosing the nearest matching element at or above the candidate.
@@ -265,9 +281,11 @@ A `hide` or `css` rule may declare `"expect": "match"`: on the pages it is writt
 
 **What the user can do.** The recipe's Settings page shows a warning for each stale rule with *Inspect rule* (the recipe review), *Turn rule off* / *Turn rule back on* (a local switch; the recipe file is not edited), *Dismiss*, and, without any AI, nothing else is needed. For a recipe the user made (`custom.`), *Propose repair* runs the [rule repair](./ai-assistant.md#repair-of-stale-rules) flow. Installed and library recipes are never edited.
 
-**Official recipes.** All files in `recipes/official/` are schema 2. A rule gets `expect: "match"` there only when its saved pages show it on every page of the layouts the recipe covers (every non-address fixture of each platform family), it has no `on` scope, and the page it matches does not depend on a login, a dismissed banner or an experiment. Health counts are not platform-aware, so a rule for the desktop DOM would count zero on every phone. Rules that match any page (`footer`, `html, body`) or only an English `aria-label` are left out too. Today that is the two Miruro poster rules (`posters-blur`, `posters-hide`); a platform-aware expectation would let the paired desktop/mobile rules of the other recipes opt in.
+**Official recipes.** Files in `recipes/official/` are schema 2 or 4; a file is schema 4 when it uses `reveal`. A rule gets `expect: "match"` there only when its saved pages show it on every page of the layouts the recipe covers (every non-address fixture of each platform family), it has no `on` scope, and the page it matches does not depend on a login, a dismissed banner or an experiment. Health counts are not platform-aware, so a rule for the desktop DOM would count zero on every phone. Rules that match any page (`footer`, `html, body`) or only an English `aria-label` are left out too. Today that is the two Miruro poster rules (`posters-blur`, `posters-hide`); a platform-aware expectation would let the paired desktop/mobile rules of the other recipes opt in.
 
 **Schema v2 migration.** Version 2 adds only `expect`. A v1 recipe loads as v2 in memory and is saved as v2; a recipe not using `expect` is otherwise identical. The Worker accepts both versions and applies the same rule: `expect` must be `"match"` on a `hide` or `css` rule.
+
+**Schema v4 migration.** Version 4 adds only the optional `reveal` field on `css` rules. A version 1 to 3 recipe loads unchanged, since the field is absent from it. A version 3 reader refuses a recipe that sets `reveal`, because the field is not known to it.
 
 ## Trust levels
 

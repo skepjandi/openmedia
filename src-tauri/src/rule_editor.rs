@@ -206,6 +206,7 @@ pub fn update(recipes: &Recipes, recipe_id: &str, rule_id: &str, draft: &Draft) 
         choice,
         on,
         expect,
+        reveal,
         target,
         ..
     } = existing
@@ -222,6 +223,7 @@ pub fn update(recipes: &Recipes, recipe_id: &str, rule_id: &str, draft: &Draft) 
         choice: choice.clone(),
         on: on.clone(),
         expect: *expect,
+        reveal: *reveal,
         target: Target {
             css: rule.selector,
             aria_label: None,

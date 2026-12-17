@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.threads",
   "name": "Threads",
   "version": "2.1.0",
@@ -34,9 +34,22 @@
       "description": "Round avatars next to names in feeds and replies. Blur or hide them to read posts without faces.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -46,9 +59,22 @@
       "description": "Media attached to posts. Blur hides detail but keeps the layout; Hide leaves an empty box of the same size.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -162,6 +188,20 @@
       }
     },
     {
+      "id": "avatars-blur-reveal",
+      "label": "Blur profile pictures",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-pressable-container] a > div > img:not([draggable])"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "avatars-hide",
       "label": "Profile pictures",
       "type": "hide",
@@ -183,6 +223,20 @@
       "declarations": {
         "filter": "blur(18px)"
       }
+    },
+    {
+      "id": "post-media-blur-reveal",
+      "label": "Blur post media",
+      "type": "css",
+      "option": "post-media",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-pressable-container] img[draggable=\"false\"], [data-pressable-container] img[aria-hidden=\"true\"], [data-pressable-container] video"
+      },
+      "declarations": {
+        "filter": "blur(18px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "post-media-hide",

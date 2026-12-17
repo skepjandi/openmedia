@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.snapchat",
   "name": "Snapchat",
   "version": "2.0.0",
@@ -104,9 +104,22 @@
       "description": "How profile tiles and the Spotlight player picture appear: normal, dimmed or blurred.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "blur", "label": "Blur" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        }
       ],
       "default": "show"
     },
@@ -116,9 +129,22 @@
       "description": "Profile pictures on public profiles and in search results.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -128,9 +154,18 @@
       "description": "The creator name, caption and sound line over a Spotlight video.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -140,9 +175,18 @@
       "description": "The Like, Recommend, Comment and Share column beside a Spotlight video.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     }
@@ -391,6 +435,20 @@
       }
     },
     {
+      "id": "media-blur-reveal",
+      "label": "Blur tiles and Spotlight video",
+      "type": "css",
+      "option": "media-style",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-testid=\"content-tile\"] img, [data-testid=\"content-tile\"] div:has(> video), [data-testid=\"spotlight-player\"] div[role=\"region\"]"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "avatars-blur",
       "label": "Blur profile pictures",
       "type": "css",
@@ -402,6 +460,20 @@
       "declarations": {
         "filter": "blur(8px)"
       }
+    },
+    {
+      "id": "avatars-blur-reveal",
+      "label": "Blur profile pictures",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-testid=\"profilePicture\"]"
+      },
+      "declarations": {
+        "filter": "blur(8px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "avatars-hide",

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.miruro",
   "name": "Miruro",
   "version": "1.1.1",
@@ -99,6 +99,10 @@
           "label": "Blur"
         },
         {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
           "id": "hide",
           "label": "Hide"
         }
@@ -118,6 +122,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         },
         {
           "id": "hide",
@@ -174,6 +182,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         },
         {
           "id": "hide",
@@ -347,6 +359,21 @@
       }
     },
     {
+      "id": "posters-blur-reveal",
+      "label": "Posters and banners",
+      "type": "css",
+      "expect": "match",
+      "option": "posters",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[class*=\"_styledCardItem_\"] img, aside[class*=\"_side_\"] img, [class*=\"_sideListWrapper_\"] img, [class*=\"_carouselWrapper_\"] img, [class*=\"_cardVerticalWrapper_\"] img"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "posters-hide",
       "label": "Posters and banners",
       "type": "hide",
@@ -369,6 +396,20 @@
       "declarations": {
         "filter": "blur(12px)"
       }
+    },
+    {
+      "id": "info-covers-blur-reveal",
+      "label": "Info and watch page pictures",
+      "type": "css",
+      "option": "info-covers",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[class*=\"_bannerImage_\"], [class*=\"_coverColumn_\"] img, [class*=\"_coverImageContainer_\"] img, [class*=\"_dragListContainer_\"] img, aside[class*=\"_sideSourceAndData_\"] img"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "info-covers-hide",
@@ -446,6 +487,20 @@
       "declarations": {
         "filter": "blur(14px)"
       }
+    },
+    {
+      "id": "episode-thumbs-blur-reveal",
+      "label": "Episode thumbnails",
+      "type": "css",
+      "option": "episode-thumbs",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "button[data-episode-number] img"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "episode-thumbs-hide",

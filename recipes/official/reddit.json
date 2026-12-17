@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.reddit",
   "name": "Reddit",
   "version": "3.1.0",
@@ -132,9 +132,22 @@
       "description": "Media under each post title in feeds. Blur keeps the layout; Hide leaves only the title. Post pages are not changed.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -144,9 +157,22 @@
       "description": "The round community icon in post headers and the avatar beside each comment.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -156,9 +182,18 @@
       "description": "Replies nested under a top-level comment. Dim fades them; Hide removes every reply and keeps the top-level comments.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -475,6 +510,20 @@
       }
     },
     {
+      "id": "feed-media-blur-reveal",
+      "label": "Blur feed media",
+      "type": "css",
+      "option": "feed-media",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "article shreddit-post [slot=\"post-media-container\"], article shreddit-post [slot=\"thumbnail\"]"
+      },
+      "declarations": {
+        "filter": "blur(18px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "feed-media-hide",
       "label": "Feed media",
       "type": "hide",
@@ -496,6 +545,20 @@
       "declarations": {
         "filter": "blur(6px)"
       }
+    },
+    {
+      "id": "avatars-blur-reveal",
+      "label": "Blur avatars and icons",
+      "type": "css",
+      "option": "avatars",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "shreddit-post [slot=\"credit-bar\"] img, shreddit-comment [slot=\"commentAvatar\"]"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "avatars-hide",

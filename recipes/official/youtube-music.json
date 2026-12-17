@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.youtube-music",
   "name": "YouTube Music",
   "version": "2.0.0",
@@ -97,6 +97,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         },
         {
           "id": "hide",
@@ -286,6 +290,20 @@
       "declarations": {
         "filter": "blur(12px)"
       }
+    },
+    {
+      "id": "cover-art-blur-reveal",
+      "label": "Thumbnails and player picture",
+      "type": "css",
+      "option": "cover-art",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "ytmusic-thumbnail-renderer, ytmusic-player #song-image"
+      },
+      "declarations": {
+        "filter": "blur(12px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "cover-art-hide",

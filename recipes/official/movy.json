@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.movy",
   "name": "Movy",
   "version": "2.0.0",
@@ -127,6 +127,10 @@
           "label": "Blur"
         },
         {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
           "id": "hide",
           "label": "Hide"
         }
@@ -146,6 +150,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         },
         {
           "id": "hide",
@@ -368,6 +376,20 @@
       }
     },
     {
+      "id": "thumbs-blur-reveal",
+      "label": "Posters, artwork and cast photos",
+      "type": "css",
+      "option": "thumbnails",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[class*=\"movieCard-module\"][class*=\"__movieCardPoster\"], [class*=\"movieCard-module\"][class*=\"__backdropPosterMobile\"], [class*=\"top10-module\"] img, [class*=\"heroFade-module\"][class*=\"__backdropWrap\"] img, [class*=\"about-module\"][class*=\"__photoImg\"]"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
+    },
+    {
       "id": "thumbs-hide-cards",
       "label": "Card posters and top 10 artwork",
       "type": "hide",
@@ -409,6 +431,20 @@
       "declarations": {
         "filter": "blur(6px)"
       }
+    },
+    {
+      "id": "synopsis-blur-reveal",
+      "label": "Plot and cast text",
+      "type": "css",
+      "option": "synopsis",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[class*=\"HeroCopy-module\"][class*=\"__description\"], [class*=\"top10-module-module\"][class*=\"__plot\"], [class*=\"top10-module-module\"][class*=\"__cast\"]"
+      },
+      "declarations": {
+        "filter": "blur(6px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "synopsis-hide",

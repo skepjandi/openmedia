@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.linkedin",
   "name": "LinkedIn",
   "version": "2.1.0",
@@ -97,9 +97,22 @@
       "description": "Profile photos, company logos, mutual-connection faces and article thumbnails on profiles, companies and job pages.",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "blur", "label": "Blur" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "blur",
+          "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -130,9 +143,18 @@
       "description": "The posts in your home feed: show them, dim them or hide them (signed in).",
       "group": "content",
       "choices": [
-        { "id": "show", "label": "Show" },
-        { "id": "dim", "label": "Dim" },
-        { "id": "hide", "label": "Hide" }
+        {
+          "id": "show",
+          "label": "Show"
+        },
+        {
+          "id": "dim",
+          "label": "Dim"
+        },
+        {
+          "id": "hide",
+          "label": "Hide"
+        }
       ],
       "default": "show"
     },
@@ -353,6 +375,20 @@
       "declarations": {
         "filter": "blur(10px)"
       }
+    },
+    {
+      "id": "photos-blur-reveal",
+      "label": "Blur photos and logos",
+      "type": "css",
+      "option": "photos",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": ".top-card__profile-image-container, .top-card-layout__entity-image-container, .face-pile__images-container, .base-main-card__media, .search-entity-media, .profile-section-card__image-link, img.artdeco-entity-image"
+      },
+      "declarations": {
+        "filter": "blur(10px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "photos-hide",

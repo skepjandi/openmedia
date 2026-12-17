@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "id": "market.official.netflix",
   "name": "Netflix",
   "version": "1.2.0",
@@ -48,6 +48,10 @@
         {
           "id": "blur",
           "label": "Blur"
+        },
+        {
+          "id": "blur-reveal",
+          "label": "Blur, reveal on hover"
         },
         {
           "id": "hide",
@@ -197,6 +201,20 @@
       "declarations": {
         "filter": "blur(14px)"
       }
+    },
+    {
+      "id": "art-blur-reveal",
+      "label": "Hero and Top 10 art",
+      "type": "css",
+      "option": "poster-art",
+      "choice": ["blur-reveal"],
+      "target": {
+        "css": "[data-uia=\"hero-vlv\"] img, button[data-uia^=\"top-10-element-\"] span[style*=\"background-image\"], .boxart-image, .billboard .static-image"
+      },
+      "declarations": {
+        "filter": "blur(14px)"
+      },
+      "reveal": "hover"
     },
     {
       "id": "art-hide",
