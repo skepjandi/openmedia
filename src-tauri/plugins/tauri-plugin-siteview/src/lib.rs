@@ -19,8 +19,8 @@ mod desktop;
 #[cfg(mobile)]
 mod mobile;
 
-pub use clear::{ClearBrowsingRequest, ClearCapabilities, DataKind};
 pub use capture::{CaptureCapabilities, CaptureMode, CapturedPage};
+pub use clear::{ClearBrowsingRequest, ClearCapabilities, DataKind};
 pub use error::{Error, Result};
 #[cfg(mobile)]
 pub use events::BACKGROUND_REFRESH_EVENT;
