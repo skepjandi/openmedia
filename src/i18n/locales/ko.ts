@@ -831,6 +831,11 @@ export const ko: Messages = {
   "recipes.muteWordsPlaceholder": "한 줄에 하나의 구문",
   "recipes.muteWordsEnable": "적용",
   "recipes.muteWordsSaved": "이 기기에 저장됨",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "어두운 페이지",
   "settings.darkEnabled": "페이지 어둡게 하기",
   "settings.darkEnabledNote": "개별 설정이 없는 모든 사이트에서 다크 모드를 켭니다.",

@@ -786,6 +786,11 @@ export const zhHans: Messages = {
   "recipes.muteWordsPlaceholder": "每行一个短语",
   "recipes.muteWordsEnable": "应用",
   "recipes.muteWordsSaved": "已保存在此设备上",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "深色页面",
   "settings.darkEnabled": "将网页变暗",
   "settings.darkEnabledNote": "为所有没有单独设置的网站开启深色模式。",

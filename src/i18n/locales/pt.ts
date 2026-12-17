@@ -848,6 +848,11 @@ export const pt: Messages = {
   "recipes.muteWordsPlaceholder": "Uma frase por linha",
   "recipes.muteWordsEnable": "Aplicar",
   "recipes.muteWordsSaved": "Salvo neste dispositivo",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Páginas escuras",
   "settings.darkEnabled": "Escurecer páginas",
   "settings.darkEnabledNote":

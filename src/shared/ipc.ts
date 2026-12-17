@@ -411,6 +411,20 @@ export interface RuleHealthStatus {
   disabled: boolean;
 }
 
+/** One account a `blockList` rule hides or keeps visible: its page key and the label to show. */
+export interface BlockedAccount {
+  key: string;
+  label: string;
+}
+
+/** One `blockList` rule's accounts, as Settings shows them. */
+export interface BlockListSettings {
+  id: string;
+  label: string;
+  blocked: BlockedAccount[];
+  allowed: BlockedAccount[];
+}
+
 export interface SiteSettings {
   recipeId: string;
   name: string;
@@ -421,6 +435,8 @@ export interface SiteSettings {
   options: SiteOption[];
   /** Local mute-word settings for text-aware hide/CSS rules. */
   muteTargets: { id: string; label: string; enabled: boolean; words: string[] }[];
+  /** The reader's block lists, one per `blockList` rule, with the accounts each one hides. */
+  blockLists: BlockListSettings[];
   /** The site's own bottom margin, or null to use the shared one. */
   bottomMargin: number | null;
   /** Who the recipe is from; `imported` (a pasted bundle or the recipe library) can be removed. */
@@ -1106,6 +1122,13 @@ export const library = {
   /** Stores private words locally for one explicitly chosen text-aware rule. */
   setLocalMuteWords: (recipeId: string, ruleId: string, enabled: boolean, words: string[]) =>
     command("set_local_mute_words", { recipeId, ruleId, enabled, words }),
+  /** Replaces one `blockList` rule's blocked and allowed accounts; a rule left with neither is removed. */
+  setLocalBlockList: (
+    recipeId: string,
+    ruleId: string,
+    blocked: BlockedAccount[],
+    allowed: BlockedAccount[],
+  ) => command("set_local_block_list", { recipeId, ruleId, blocked, allowed }),
   getFocusModes: () => invoke<FocusMode[]>("get_focus_modes"),
   saveFocusMode: (id: string | null, name: string, options: FocusModeOptions) =>
     invoke<FocusMode[]>("save_focus_mode", { id, name, options }),

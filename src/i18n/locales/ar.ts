@@ -817,6 +817,11 @@ export const ar: Messages = {
   "recipes.muteWordsPlaceholder": "عبارة واحدة في كل سطر",
   "recipes.muteWordsEnable": "تطبيق",
   "recipes.muteWordsSaved": "حُفظ على هذا الجهاز",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "الصفحات الداكنة",
   "settings.darkEnabled": "تغميق الصفحات",
   "settings.darkEnabledNote": "يفعّل الوضع الداكن لكل موقع ليس له اختيار خاص.",

@@ -36,6 +36,7 @@ const site: SiteSettings = {
     },
   ],
   muteTargets: [],
+  blockLists: [],
   bottomMargin: null,
   origin: "user",
   author: null,

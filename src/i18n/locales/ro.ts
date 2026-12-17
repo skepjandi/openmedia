@@ -836,6 +836,11 @@ export const ro: Messages = {
   "recipes.muteWordsPlaceholder": "O expresie pe rând",
   "recipes.muteWordsEnable": "Aplică",
   "recipes.muteWordsSaved": "Salvat pe acest dispozitiv",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Pagini întunecate",
   "settings.darkEnabled": "Întunecă paginile",
   "settings.darkEnabledNote":

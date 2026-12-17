@@ -845,6 +845,11 @@ export const uk: Messages = {
   "recipes.muteWordsPlaceholder": "Одна фраза в рядку",
   "recipes.muteWordsEnable": "Застосувати",
   "recipes.muteWordsSaved": "Збережено на цьому пристрої",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Темні сторінки",
   "settings.darkEnabled": "Затемнювати сторінки",
   "settings.darkEnabledNote": "Вмикає темний режим на кожному сайті, що не має власного вибору.",

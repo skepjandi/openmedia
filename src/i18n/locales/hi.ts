@@ -799,6 +799,11 @@ export const hi: Messages = {
   "recipes.muteWordsPlaceholder": "हर पंक्ति में एक वाक्यांश",
   "recipes.muteWordsEnable": "लागू करें",
   "recipes.muteWordsSaved": "इस डिवाइस पर सहेजा गया",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "डार्क पेज",
   "settings.darkEnabled": "पेज गहरे करें",
   "settings.darkEnabledNote": "हर उस साइट पर डार्क मोड चालू करता है जिसकी अपनी कोई पसंद नहीं है।",

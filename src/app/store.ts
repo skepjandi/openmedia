@@ -54,6 +54,7 @@ import {
   type SiteUsage,
   type Accessibility,
   type Bookmarks,
+  type BlockedAccount,
   type DarkMode,
   type Grayscale,
   type AutoplayMode,
@@ -624,6 +625,12 @@ export interface AppStore {
     ruleId: string,
     enabled: boolean,
     words: string[],
+  ) => Promise<boolean>;
+  setLocalBlockList: (
+    recipeId: string,
+    ruleId: string,
+    blocked: BlockedAccount[],
+    allowed: BlockedAccount[],
   ) => Promise<boolean>;
   setBottomMargin: (pixels: number) => Promise<void>;
   /** `null` returns the site to the shared margin. */
@@ -1906,6 +1913,25 @@ export const useApp = create<AppStore>((set, get) => {
       });
       try {
         await library.setLocalMuteWords(recipeId, ruleId, enabled, words);
+        return true;
+      } catch (error) {
+        set({ sites: before, error: appError(error) });
+        return false;
+      }
+    },
+
+    setLocalBlockList: async (recipeId, ruleId, blocked, allowed) => {
+      const before = get().sites;
+      set({
+        sites: updateSite(before, recipeId, (site) => ({
+          ...site,
+          blockLists: site.blockLists.map((list) =>
+            list.id === ruleId ? { ...list, blocked, allowed } : list,
+          ),
+        })),
+      });
+      try {
+        await library.setLocalBlockList(recipeId, ruleId, blocked, allowed);
         return true;
       } catch (error) {
         set({ sites: before, error: appError(error) });

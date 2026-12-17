@@ -844,6 +844,11 @@ export const nl: Messages = {
   "recipes.muteWordsPlaceholder": "Eén woordgroep per regel",
   "recipes.muteWordsEnable": "Toepassen",
   "recipes.muteWordsSaved": "Op dit apparaat opgeslagen",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Donkere pagina’s",
   "settings.darkEnabled": "Pagina's donker maken",
   "settings.darkEnabledNote": "Zet de donkere modus aan voor elke site zonder eigen keuze.",

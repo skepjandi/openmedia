@@ -790,6 +790,11 @@ export const zhHant: Messages = {
   "recipes.muteWordsPlaceholder": "每行一個片語",
   "recipes.muteWordsEnable": "套用",
   "recipes.muteWordsSaved": "已儲存在此裝置",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "深色頁面",
   "settings.darkEnabled": "將網頁變暗",
   "settings.darkEnabledNote": "為所有沒有個別設定的網站開啟深色模式。",

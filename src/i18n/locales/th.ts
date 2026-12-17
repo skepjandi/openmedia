@@ -781,6 +781,11 @@ export const th: Messages = {
   "recipes.muteWordsPlaceholder": "หนึ่งวลีต่อบรรทัด",
   "recipes.muteWordsEnable": "ใช้",
   "recipes.muteWordsSaved": "บันทึกไว้ในอุปกรณ์นี้แล้ว",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "หน้าเว็บมืด",
   "settings.darkEnabled": "ทำให้หน้าเว็บมืด",
   "settings.darkEnabledNote": "เปิดโหมดมืดให้ทุกเว็บไซต์ที่ไม่ได้เลือกไว้เอง",

@@ -809,6 +809,11 @@ export const si: Messages = {
   "recipes.muteWordsPlaceholder": "එක් පේළියකට එක් වාක්‍ය ඛණ්ඩයක්",
   "recipes.muteWordsEnable": "යොදන්න",
   "recipes.muteWordsSaved": "මෙම උපාංගයේ සුරැකිණි",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "අඳුරු පිටු",
   "settings.darkEnabled": "පිටු අඳුරු කරන්න",
   "settings.darkEnabledNote": "තමන්ගේම තේරීමක් නැති සියලු අඩවිවල අඳුරු ප්‍රකාරය සක්‍රිය කරයි.",

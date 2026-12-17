@@ -826,6 +826,11 @@ export const vi: Messages = {
   "recipes.muteWordsPlaceholder": "Mỗi dòng một cụm từ",
   "recipes.muteWordsEnable": "Áp dụng",
   "recipes.muteWordsSaved": "Đã lưu trên thiết bị này",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Trang tối",
   "settings.darkEnabled": "Làm tối trang",
   "settings.darkEnabledNote": "Bật chế độ tối cho mọi trang web không có lựa chọn riêng.",

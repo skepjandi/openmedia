@@ -827,6 +827,11 @@ export const id: Messages = {
   "recipes.muteWordsPlaceholder": "Satu frasa per baris",
   "recipes.muteWordsEnable": "Terapkan",
   "recipes.muteWordsSaved": "Disimpan di perangkat ini",
+  "recipes.blockListsTitle": "Blocked accounts",
+  "recipes.blockListsNote":
+    "Accounts you hid from a site's picker. Stored only on this device and never shared. Unblock one to show its content again.",
+  "recipes.blockListUnblock": "Unblock",
+  "recipes.blockListUnblockName": "Unblock {name}",
   "settings.darkMode": "Halaman gelap",
   "settings.darkEnabled": "Gelapkan halaman",
   "settings.darkEnabledNote":
