@@ -118,6 +118,15 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
       />
       {follows(["boost"], "settings.videoBoost", "px-4 pb-3")}
     </div>,
+    <div key="audioOnly">
+      <Switch
+        label={t("settings.videoAudioOnly")}
+        description={t("settings.videoAudioOnlyNote")}
+        checked={value.audioOnly}
+        onChange={(on) => change({ audioOnly: on })}
+      />
+      {follows(["audioOnly"], "settings.videoAudioOnly", "px-4 pb-3")}
+    </div>,
   ];
 
   if (!desktop) return <Group>{[...panelRows, ...playbackRows]}</Group>;

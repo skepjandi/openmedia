@@ -643,6 +643,9 @@ export const ro: Messages = {
   "settings.videoBoost": "Amplifică sunetul peste 100%",
   "settings.videoBoostNote":
     "Mărește sunetul până la 300% printr-un limitator. Poate fi tare, așa că începe de jos. Nu toate site-urile sau browserele permit acest lucru.",
+  "settings.videoAudioOnly": "Doar audio",
+  "settings.videoAudioOnlyNote":
+    "Ascunde imaginea videoclipului și cere playerului cea mai mică calitate, ca sunetul să continue. Economisește date doar acolo unde site-ul oferă un flux separat, de calitate mică. Oprit până la activare.",
   "settings.videoAutoAdvance": "Treci mai departe când se termină un videoclip",
   "settings.videoAutoAdvanceNote":
     "Derulează singur la următorul videoclip. Aceasta oprește și repetarea.",

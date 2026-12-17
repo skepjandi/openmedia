@@ -639,6 +639,9 @@ export const de: Messages = {
   "settings.videoBoost": "Ton über 100 % verstärken",
   "settings.videoBoostNote":
     "Erhöht den Ton bis 300 % über einen Begrenzer. Das kann sehr laut werden, daher zuerst leise einstellen. Nicht jede Seite oder jeder Browser erlaubt das.",
+  "settings.videoAudioOnly": "Nur Audio",
+  "settings.videoAudioOnlyNote":
+    "Blendet das Videobild aus und bittet den Player um die niedrigste Qualität, sodass der Ton weiterläuft. Spart nur Daten, wo die Seite einen eigenen Stream in niedriger Qualität anbietet. Aus, bis du es einschaltest.",
   "settings.videoAutoAdvance": "Nach dem Videoende weiter",
   "settings.videoAutoAdvanceNote":
     "Scrollt von selbst zum nächsten Video. Das stoppt auch die Wiederholung.",

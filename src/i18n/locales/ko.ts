@@ -637,6 +637,9 @@ export const ko: Messages = {
   "settings.videoBoost": "100% 이상으로 소리 키우기",
   "settings.videoBoostNote":
     "리미터를 거쳐 소리를 300%까지 키웁니다. 매우 클 수 있으니 낮게 시작하세요. 모든 사이트나 브라우저에서 되는 것은 아닙니다.",
+  "settings.videoAudioOnly": "오디오만",
+  "settings.videoAudioOnlyNote":
+    "동영상 화면을 가리고 플레이어에 가장 낮은 화질을 요청해 소리는 계속 재생합니다. 사이트가 별도의 저화질 스트림을 제공하는 곳에서만 데이터를 아낍니다. 켜기 전까지는 꺼져 있습니다.",
   "settings.videoAutoAdvance": "동영상이 끝나면 넘어가기",
   "settings.videoAutoAdvanceNote": "다음 동영상으로 자동 스크롤합니다. 반복 재생도 함께 멈춥니다.",
   "settings.dyslexia": "난독증",

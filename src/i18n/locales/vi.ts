@@ -627,6 +627,9 @@ export const vi: Messages = {
   "settings.videoBoost": "Tăng âm lượng trên 100%",
   "settings.videoBoostNote":
     "Tăng âm thanh tới 300% qua bộ giới hạn. Âm thanh có thể rất lớn, nên hãy bắt đầu ở mức thấp. Không phải trang web hay trình duyệt nào cũng cho phép.",
+  "settings.videoAudioOnly": "Chỉ âm thanh",
+  "settings.videoAudioOnlyNote":
+    "Ẩn hình ảnh video và yêu cầu trình phát chất lượng thấp nhất, để âm thanh vẫn phát. Chỉ tiết kiệm dữ liệu ở nơi trang cung cấp luồng chất lượng thấp riêng. Tắt cho đến khi bật lên.",
   "settings.videoAutoAdvance": "Chuyển tiếp khi video kết thúc",
   "settings.videoAutoAdvanceNote": "Tự cuộn đến video tiếp theo. Việc này cũng dừng lặp lại.",
   "settings.dyslexia": "Chứng khó đọc",

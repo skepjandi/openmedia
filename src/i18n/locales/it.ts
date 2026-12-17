@@ -652,6 +652,9 @@ export const it: Messages = {
   "settings.videoBoost": "Potenzia l’audio oltre il 100%",
   "settings.videoBoostNote":
     "Alza l’audio fino al 300% tramite un limitatore. Può essere molto forte, quindi inizia dal basso. Non tutti i siti o browser lo consentono.",
+  "settings.videoAudioOnly": "Solo audio",
+  "settings.videoAudioOnlyNote":
+    "Nasconde l’immagine del video e chiede al player la qualità più bassa, così l’audio continua. Fa risparmiare dati solo dove il sito offre un flusso separato a bassa qualità. Disattivato finché non lo attivi.",
   "settings.videoAutoAdvance": "Passa oltre alla fine di un video",
   "settings.videoAutoAdvanceNote":
     "Scorre da solo al video successivo. Questo interrompe anche il loop.",

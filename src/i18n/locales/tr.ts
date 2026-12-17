@@ -645,6 +645,9 @@ export const tr: Messages = {
   "settings.videoBoost": "Sesi %100'ün üzerine yükselt",
   "settings.videoBoostNote":
     "Sesi bir sınırlayıcı üzerinden %300'e kadar yükseltir. Çok yüksek olabilir, bu yüzden düşük başlayın. Her site ya da tarayıcı buna izin vermez.",
+  "settings.videoAudioOnly": "Yalnızca ses",
+  "settings.videoAudioOnlyNote":
+    "Video görüntüsünü gizler ve oynatıcıdan en düşük kaliteyi ister, böylece ses çalmaya devam eder. Yalnızca site ayrı bir düşük kaliteli akış sunuyorsa veri tasarrufu sağlar. Açana kadar kapalı.",
   "settings.videoAutoAdvance": "Video bitince devam et",
   "settings.videoAutoAdvanceNote":
     "Sonraki videoya kendiliğinden kayar. Bu, tekrarlamayı da durdurur.",

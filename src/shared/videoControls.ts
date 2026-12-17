@@ -12,6 +12,7 @@ export const VIDEO_CONTROLS_DEFAULT: VideoControls = {
   loopOff: false,
   autoAdvance: false,
   boost: false,
+  audioOnly: false,
 };
 
 /** The seconds the skip buttons and a double tap can jump by. */
