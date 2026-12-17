@@ -7,6 +7,7 @@ import { ColorPickBar } from "../features/colorpick/ColorPickBar";
 import { PickerBar } from "../features/picker/PickerBar";
 import { CommandPalette } from "../features/keybindings/CommandPalette";
 import { FindBar } from "../features/find/FindBar";
+import { AuditPanel } from "../features/audit/AuditPanel";
 import { BackButton } from "../features/back/BackButton";
 import { Fab } from "../features/fab/Fab";
 import { CommandBar } from "../features/sheet/CommandBar";
@@ -372,6 +373,7 @@ export function App() {
       <ColorPickBar />
       <PickerBar />
       <FindBar />
+      <AuditPanel />
       <TechPanel />
       <DownloadToast />
       <CommandBar />
