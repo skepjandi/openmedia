@@ -176,13 +176,27 @@ impl Place {
     }
 
     fn read(&self, key: &LessSafeKey) -> Result<Vec<Entry>> {
+        self.open(key, &[MAGIC, MAGIC_V1])
+    }
+
+    fn write(&self, key: &LessSafeKey, entries: &[Entry]) -> Result<()> {
+        self.seal(key, MAGIC, entries)
+    }
+
+    /// Opens a file sealed under one of `magics`, the format's magic bytes.
+    pub(crate) fn open<T: DeserializeOwned>(
+        &self,
+        key: &LessSafeKey,
+        magics: &[&[u8; 4]],
+    ) -> Result<Vec<T>> {
         let sealed = match fs::read(&self.path) {
             Ok(bytes) => bytes,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(e) => return Err(e.into()),
         };
-        let Some(magic) = [MAGIC, MAGIC_V1]
-            .into_iter()
+        let Some(magic) = magics
+            .iter()
+            .copied()
             .find(|magic| sealed.starts_with(*magic))
         else {
             return Err(Error::Vault("the vault file is not one of ours"));
@@ -200,20 +214,25 @@ impl Place {
         Ok(serde_json::from_slice(plain)?)
     }
 
-    fn write(&self, key: &LessSafeKey, entries: &[Entry]) -> Result<()> {
+    pub(crate) fn seal<T: Serialize>(
+        &self,
+        key: &LessSafeKey,
+        magic: &[u8; 4],
+        items: &[T],
+    ) -> Result<()> {
         let mut nonce_bytes = [0u8; NONCE_LEN];
         SystemRandom::new()
             .fill(&mut nonce_bytes)
             .map_err(|_| Error::Vault("no source of randomness"))?;
-        let mut body = Zeroizing::new(serde_json::to_vec(entries)?);
+        let mut body = Zeroizing::new(serde_json::to_vec(items)?);
         key.seal_in_place_append_tag(
             Nonce::assume_unique_for_key(nonce_bytes),
-            Aad::from(MAGIC),
+            Aad::from(magic),
             &mut *body,
         )
         .map_err(|_| Error::Vault("the vault could not be sealed"))?;
-        let mut file = Vec::with_capacity(MAGIC.len() + NONCE_LEN + body.len());
-        file.extend_from_slice(MAGIC);
+        let mut file = Vec::with_capacity(magic.len() + NONCE_LEN + body.len());
+        file.extend_from_slice(magic);
         file.extend_from_slice(&nonce_bytes);
         file.extend_from_slice(&body);
         if let Some(parent) = self.path.parent() {
