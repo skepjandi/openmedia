@@ -8,7 +8,8 @@ const read = (name: string) =>
   readFileSync(new URL(`../../src-tauri/src/${name}`, import.meta.url), "utf8");
 const SOURCE = read("video_controls.js")
   .replace("/*@DETECTORS@*/", () => read("video_detectors.js"))
-  .replace("/*@BOOST@*/", () => read("volume_boost.js"));
+  .replace("/*@BOOST@*/", () => read("volume_boost.js"))
+  .replace("/*@AUDIO_ONLY@*/", () => read("audio_only.js"));
 
 type Listener = (event: Record<string, unknown>) => void;
 
@@ -112,6 +113,23 @@ class FakeVideo {
   pause() {
     this.paused = true;
   }
+}
+
+/** A video whose inline style keeps what the page sets on it, as a real style does. */
+function styledVideo(src = "https://cdn.example.com/a.mp4") {
+  const styles = new Map<string, { value: string; priority: string }>();
+  const video = new FakeVideo();
+  Object.assign(video, {
+    currentSrc: src,
+    style: {
+      getPropertyValue: (name: string) => styles.get(name)?.value ?? "",
+      getPropertyPriority: (name: string) => styles.get(name)?.priority ?? "",
+      setProperty: (name: string, value: string, priority = "") =>
+        styles.set(name, { value, priority }),
+      removeProperty: (name: string) => styles.delete(name),
+    },
+  });
+  return { video, styles };
 }
 
 /** A video that sits in a page: it has a parent to leave and return to, a style and events. */
@@ -2727,5 +2745,74 @@ describe("video controls", () => {
     expect(page.body.children).toHaveLength(1);
     page.teardown();
     expect(page.body.children).toHaveLength(0);
+  });
+
+  it("hides the picture of the video and keeps it playing when audio only is on", () => {
+    const { video, styles } = styledVideo();
+    const page = load({ controls: { audioOnly: true }, videos: [video], current: video });
+    page.fire("loadstart", { target: video });
+    expect(styles.get("visibility")).toEqual({ value: "hidden", priority: "important" });
+    expect(video.paused).toBe(false);
+  });
+
+  it("gives the picture back when the page is replaced", () => {
+    const { video, styles } = styledVideo();
+    const page = load({ controls: { audioOnly: true }, videos: [video], current: video });
+    page.fire("loadstart", { target: video });
+    page.teardown();
+    expect(styles.has("visibility")).toBe(false);
+  });
+
+  it("asks an hls.js player for its lowest level and sets the chosen one back on teardown", () => {
+    const { video } = styledVideo();
+    const hls = {
+      levels: [{ bitrate: 800_000 }, { bitrate: 2_500_000 }],
+      currentLevel: 1,
+      autoLevelEnabled: false,
+      attachMedia() {},
+      media: video,
+    };
+    const page = load({
+      controls: { audioOnly: true },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.fire("loadstart", { target: video });
+    expect(hls.currentLevel).toBe(0);
+    page.teardown();
+    expect(hls.currentLevel).toBe(1);
+  });
+
+  it("picks the shortest level when the levels only name their height", () => {
+    const { video } = styledVideo();
+    const hls = {
+      levels: [{ height: 720 }, { height: 360 }, { height: 1080 }],
+      currentLevel: 0,
+      autoLevelEnabled: false,
+      attachMedia() {},
+      media: video,
+    };
+    const page = load({
+      controls: { audioOnly: true },
+      videos: [video],
+      current: video,
+      win: { hls },
+    });
+    page.fire("loadstart", { target: video });
+    expect(hls.currentLevel).toBe(1);
+  });
+
+  it("leaves a page with no video untouched", () => {
+    const page = load({ controls: { audioOnly: true }, videos: [], current: null });
+    page.fire("loadstart", { target: null });
+    expect(page.body.children).toHaveLength(0);
+  });
+
+  it("keeps the picture visible when audio only is off", () => {
+    const { video, styles } = styledVideo();
+    const page = load({ controls: { audioOnly: false }, videos: [video], current: video });
+    page.fire("loadstart", { target: video });
+    expect(styles.has("visibility")).toBe(false);
   });
 });
