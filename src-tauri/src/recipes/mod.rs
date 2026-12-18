@@ -20,8 +20,15 @@ mod userscript_tests {
 
     #[test]
     fn rejects_remote_and_unsafe_grants() {
-        for grant in ["GM_xmlhttpRequest", "GM.xmlHttpRequest", "GM_openInTab", "unsafeWindow"] {
-            let source = format!("// ==UserScript==\n// @name Test\n// @match https://example.com/*\n// @grant none\n// ==/UserScript==\n{grant}");
+        for grant in [
+            "GM_xmlhttpRequest",
+            "GM.xmlHttpRequest",
+            "GM_openInTab",
+            "unsafeWindow",
+        ] {
+            let source = format!(
+                "// ==UserScript==\n// @name Test\n// @match https://example.com/*\n// @grant none\n// ==/UserScript==\n{grant}"
+            );
             assert!(userscript::convert(&source, |_| false).recipe.is_none());
         }
     }

@@ -1,8 +1,8 @@
 //! Converts bounded, local `.user.js` source into a personal recipe for explicit review.
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::schema::{current_platform_tag, Recipe, SCHEMA_VERSION};
+use super::schema::{Recipe, SCHEMA_VERSION, current_platform_tag};
 
 const MAX_BYTES: usize = 256 * 1024;
 
@@ -94,12 +94,16 @@ fn build(
             "match" | "include" => matches.push(map_pattern(value)?),
             "exclude" => has_exclude = true,
             "require" | "updateURL" | "downloadURL" | "connect" | "resource" => {
-                return Err(format!("@{key} is unsupported because it could fetch remote code or communicate outside the page."));
+                return Err(format!(
+                    "@{key} is unsupported because it could fetch remote code or communicate outside the page."
+                ));
             }
             "grant" => grants.push(value.to_owned()),
             "run-at" => {
                 if value != "document-end" && value != "document-idle" {
-                    return Err(format!("Unsupported @run-at {value}; this reader runs scripts after DOMContentLoaded."));
+                    return Err(format!(
+                        "Unsupported @run-at {value}; this reader runs scripts after DOMContentLoaded."
+                    ));
                 }
             }
             _ => entry(
@@ -185,7 +189,11 @@ fn build(
             name
         ),
     );
-    entry(report, Status::Warning, "The script is not run or sent to an assistant during import; saving accepts this personal code.");
+    entry(
+        report,
+        Status::Warning,
+        "The script is not run or sent to an assistant during import; saving accepts this personal code.",
+    );
     Ok((recipe, script.to_owned()))
 }
 
@@ -230,7 +238,9 @@ mod tests {
             ("@include /example/", "x"),
             ("@grant none", "unsafeWindow.document"),
         ] {
-            let src = format!("// ==UserScript==\n// @name Test\n// @match https://example.com/*\n// {metadata}\n// ==/UserScript==\n{code}");
+            let src = format!(
+                "// ==UserScript==\n// @name Test\n// @match https://example.com/*\n// {metadata}\n// ==/UserScript==\n{code}"
+            );
             assert!(
                 convert(&src, |_| false).recipe.is_none(),
                 "{metadata} {code}"
