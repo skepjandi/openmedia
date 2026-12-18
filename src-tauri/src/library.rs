@@ -1101,7 +1101,7 @@ impl Library {
             custom_search_engines: data.custom_search_engines.clone(),
             active_custom_search_engine: data.active_custom_search_engine.clone(),
             accessibility: data.accessibility,
-            video_controls: data.video_controls,
+            video_controls: data.video_controls.clone(),
             video_sites: data.video_sites.clone(),
             dark_mode: data.dark_mode.clone(),
             page_zooms: data.page_zooms.clone(),
@@ -2198,11 +2198,14 @@ impl Library {
     }
 
     pub fn video_controls(&self) -> Result<VideoControls> {
-        Ok(self.lock()?.video_controls)
+        Ok(self.lock()?.video_controls.clone())
     }
 
     pub fn set_video_controls(&self, video_controls: VideoControls) -> Result<()> {
         checked_video_height(video_controls.height)?;
+        if !video_controls.subtitle_language.trim().is_empty() {
+            crate::ai::translation::checked_language(&video_controls.subtitle_language)?;
+        }
         let mut data = self.lock()?;
         data.video_controls = video_controls;
         self.save(&data)
@@ -2218,6 +2221,11 @@ impl Library {
         let site = checked_site(site)?;
         if let Some(height) = video.height {
             checked_video_height(height)?;
+        }
+        if let Some(language) = &video.subtitle_language
+            && !language.trim().is_empty()
+        {
+            crate::ai::translation::checked_language(language)?;
         }
         let mut data = self.lock()?;
         if video.is_empty() {
@@ -4832,7 +4840,7 @@ mod tests {
             auto_advance: true,
             ..VideoControls::default()
         };
-        library.set_video_controls(chosen).unwrap();
+        library.set_video_controls(chosen.clone()).unwrap();
         assert_eq!(library.video_controls().unwrap(), chosen);
         assert_eq!(reload(&dir).state().unwrap().video_controls, chosen);
         assert!(
@@ -4889,8 +4897,10 @@ mod tests {
             audio_only: None,
             glow: None,
             max_quality: None,
+            subtitles: None,
+            subtitle_language: None,
         };
-        library.set_site_video("YouTube.com", own).unwrap();
+        library.set_site_video("YouTube.com", own.clone()).unwrap();
         assert_eq!(reload(&dir).video_sites().unwrap()["youtube.com"], own);
         assert!(
             library
@@ -4907,7 +4917,9 @@ mod tests {
             auto_advance: Some(true),
             ..SiteVideo::default()
         };
-        library.set_site_video("vimeo.com", only_new).unwrap();
+        library
+            .set_site_video("vimeo.com", only_new.clone())
+            .unwrap();
         assert_eq!(reload(&dir).video_sites().unwrap()["vimeo.com"], only_new);
         assert!(library.set_site_video("https://a.example/", own).is_err());
         library

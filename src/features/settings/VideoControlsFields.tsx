@@ -8,6 +8,7 @@ import { Segmented } from "./Segmented";
 import { FollowGeneral, type SiteOverrides } from "./SiteParts";
 import { Switch } from "./Switch";
 import { Group, GroupLabel } from "./ui";
+import { useVideoSubtitleSession } from "./videoSubtitleStore";
 
 interface VideoControlsFieldsProps {
   /** What is in effect: general's value, or a site's own where it sets one. */
@@ -151,6 +152,28 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
         onChange={(on) => change({ glow: on })}
       />
       {follows(["glow"], "settings.videoGlow", "px-4 pb-3")}
+    </div>,
+    <div key="subtitles">
+      <Switch
+        label={t("settings.videoSubtitles")}
+        description={t("settings.videoSubtitlesNote")}
+        checked={value.subtitles}
+        onChange={(on) => {
+          change({ subtitles: on });
+          if (!on) void useVideoSubtitleSession.getState().stop();
+        }}
+      />
+      {follows(["subtitles"], "settings.videoSubtitles", "px-4 pb-3")}
+      <label className="flex flex-col gap-1 px-4 pb-3 text-sm">
+        {t("pageTools.translateTo")}
+        <input
+          value={value.subtitleLanguage}
+          onChange={(event) => change({ subtitleLanguage: event.target.value })}
+          maxLength={60}
+          className="rounded-lg border border-current/20 bg-transparent px-2 py-1.5 outline-none focus:border-current/50"
+        />
+      </label>
+      {follows(["subtitleLanguage"], "settings.videoSubtitles", "px-4 pb-3")}
     </div>,
   ];
 

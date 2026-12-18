@@ -740,6 +740,10 @@ export const zhHans: Messages = {
   "settings.videoAudioOnlyNote":
     "隐藏视频画面，并请求播放器使用最低画质，声音照常播放。只有网站提供单独的低画质流时才会节省流量。开启前默认关闭。",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
+  "settings.videoSubtitlesSummary": "{cues} cues · {chars} characters · {redacted} filtered",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "视频结束后自动跳到下一个",

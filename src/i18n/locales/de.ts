@@ -785,6 +785,10 @@ export const de: Messages = {
   "settings.videoAudioOnlyNote":
     "Blendet das Videobild aus und bittet den Player um die niedrigste Qualität, sodass der Ton weiterläuft. Spart nur Daten, wo die Seite einen eigenen Stream in niedriger Qualität anbietet. Aus, bis du es einschaltest.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
+  "settings.videoSubtitlesSummary": "{cues} cues · {chars} characters · {redacted} filtered",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Nach dem Videoende weiter",

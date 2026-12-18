@@ -789,6 +789,10 @@ export const ta: Messages = {
   "settings.videoAudioOnlyNote":
     "வீடியோவின் படத்தை மறைத்து, இயக்கியிடம் மிகக் குறைந்த தரத்தைக் கேட்கும்; ஒலி தொடர்ந்து ஒலிக்கும். தளம் தனியான குறைந்த தர ஸ்ட்ரீமை வழங்கும் இடங்களில் மட்டுமே தரவு சேமிக்கப்படும். இயக்கும் வரை அணைந்திருக்கும்.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
+  "settings.videoSubtitlesSummary": "{cues} cues · {chars} characters · {redacted} filtered",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "வீடியோ முடிந்ததும் அடுத்ததற்குச் செல்",

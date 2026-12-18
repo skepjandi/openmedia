@@ -45,6 +45,7 @@ use crate::ai::{
     rewrite::{self, Action, PreparedRewrite, RewriteResult, Rewrites, WriteOutcome},
     translation::{self, PreparedTranslation, Translations},
     validate_key,
+    video_subtitles::{self, PreparedSubtitles, Preview as SubtitlePreview},
 };
 use crate::autoplay::AutoplayMode;
 use crate::block_categories::{BlockCategory, requires_owner_check};
@@ -1853,6 +1854,156 @@ pub async fn rewrite_apply(
 #[tauri::command]
 pub fn rewrite_cancel(rewrites: State<'_, Rewrites>, id: Uuid) {
     rewrites.discard(id);
+}
+
+#[tauri::command]
+pub async fn video_subtitles_prepare(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    subtitles: State<'_, PreparedSubtitles>,
+    entitlement: State<'_, Entitlement>,
+    target_language: String,
+) -> Result<SubtitlePreview> {
+    entitlement.require_pro()?;
+    let (provider, _key) = active_provider(&library, &secrets)?;
+    let raw = LivePage(&app).evaluate(video_subtitles::collect_script())?;
+    let scan = video_subtitles::parse_scan(&raw)?;
+    subtitles.prepare(
+        &scan.url,
+        &scan.session_id,
+        provider,
+        &target_language,
+        &scan.cues,
+    )
+}
+
+#[tauri::command]
+pub async fn video_subtitles_send(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    subtitles: State<'_, PreparedSubtitles>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<usize> {
+    entitlement.require_pro()?;
+    let pending = subtitles.take(id)?;
+    let scan =
+        video_subtitles::parse_scan(&LivePage(&app).evaluate(video_subtitles::collect_script())?)?;
+    if scan.url != pending.url || scan.session_id != pending.session_id {
+        return Err(Error::Connection(
+            "The page changed before subtitles were translated.".into(),
+        ));
+    }
+    let config = library.provider(pending.provider.id)?;
+    if config != pending.provider {
+        return Err(provider_changed());
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let pairs = video_subtitles::translate(
+        &LiveModel { config, key },
+        &pending.target_language,
+        &pending.batches,
+    )
+    .await?;
+    let applied = LivePage(&app).evaluate(video_subtitles::apply_script(
+        &pending.url,
+        &pending.session_id,
+        &pairs,
+    ))?;
+    if serde_json::from_str::<bool>(&applied).unwrap_or(false) {
+        subtitles.start_session(pending);
+        Ok(pairs.len())
+    } else {
+        Err(Error::Connection(
+            "The page changed before subtitles could be applied.".into(),
+        ))
+    }
+}
+
+#[tauri::command]
+pub async fn video_subtitles_update(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    subtitles: State<'_, PreparedSubtitles>,
+    entitlement: State<'_, Entitlement>,
+) -> Result<Progress> {
+    entitlement.require_pro()?;
+    let Some(session) = subtitles.session() else {
+        return Ok(Progress {
+            applied: 0,
+            done: true,
+        });
+    };
+    let scan =
+        video_subtitles::parse_scan(&LivePage(&app).evaluate(video_subtitles::collect_script())?)?;
+    if scan.url != session.url || scan.session_id != session.session_id {
+        subtitles.end();
+        return Ok(Progress {
+            applied: 0,
+            done: true,
+        });
+    }
+    let budget = page_translation::MAX_PAGE_CHARS.saturating_sub(session.sent);
+    if budget == 0 || session.cue_count >= video_subtitles::MAX_CUES {
+        subtitles.end();
+        return Ok(Progress {
+            applied: 0,
+            done: true,
+        });
+    }
+    let unseen = subtitles.unseen(&scan.url, &scan.session_id, &scan.cues);
+    let batches = video_subtitles::plan_with_budget(&unseen, budget)?;
+    if batches.is_empty() {
+        return Ok(Progress {
+            applied: 0,
+            done: false,
+        });
+    }
+    let config = library.provider(session.provider.id)?;
+    if config != session.provider {
+        subtitles.end();
+        return Err(provider_changed());
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let pairs = video_subtitles::translate(
+        &LiveModel { config, key },
+        &session.target_language,
+        &batches,
+    )
+    .await?;
+    let applied = LivePage(&app).evaluate(video_subtitles::apply_script(
+        &session.url,
+        &session.session_id,
+        &pairs,
+    ))?;
+    if !serde_json::from_str::<bool>(&applied).unwrap_or(false) {
+        subtitles.end();
+        return Ok(Progress {
+            applied: 0,
+            done: true,
+        });
+    }
+    let translated: Vec<_> = pairs.iter().map(|(cue, _)| cue.clone()).collect();
+    subtitles.mark_seen(&translated);
+    Ok(Progress {
+        applied: pairs.len(),
+        done: false,
+    })
+}
+
+#[tauri::command]
+pub fn video_subtitles_stop(app: AppHandle, subtitles: State<'_, PreparedSubtitles>) -> Result<()> {
+    subtitles.end();
+    LivePage(&app).evaluate("(function(){var s=window[Symbol.for('openmedia.videoSubtitles')];if(s&&s.stop)s.stop();return true;})()".to_owned())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn video_subtitles_cancel(subtitles: State<'_, PreparedSubtitles>, id: Uuid) {
+    subtitles.cancel(id);
 }
 
 #[tauri::command]

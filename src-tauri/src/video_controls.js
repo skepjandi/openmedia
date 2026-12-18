@@ -666,6 +666,7 @@
     /*@AMBIENT_GLOW@*/
 
     /*@QUALITY@*/
+    /*@SUBTITLES@*/
 
     function readOptions(video) {
       var groups = [];

@@ -1,3 +1,4 @@
+import { VideoSubtitleConsent } from "./VideoSubtitleConsent";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
@@ -61,6 +62,7 @@ export function VideoControlsScreen() {
           value={controls}
           change={(changes) => void setVideoControls(changes)}
         />
+        {controls.subtitles && <VideoSubtitleConsent targetLanguage={controls.subtitleLanguage} />}
       </div>
     </Screen>
   );

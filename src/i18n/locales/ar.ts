@@ -768,6 +768,10 @@ export const ar: Messages = {
   "settings.videoAudioOnlyNote":
     "يخفي صورة الفيديو ويطلب من المشغّل أدنى جودة، فيستمر الصوت. يوفّر البيانات فقط حيث يقدّم الموقع بثًا منفصلًا بجودة منخفضة. متوقف حتى تفعّله.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
+  "settings.videoSubtitlesSummary": "{cues} cues · {chars} characters · {redacted} filtered",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "الانتقال عند انتهاء الفيديو",

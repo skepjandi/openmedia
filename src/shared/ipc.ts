@@ -69,6 +69,10 @@ export interface VideoControls {
   glow: boolean;
   /** The highest video quality the player may play, in pixels; 0 leaves the choice to the player. Off until set. */
   maxQuality: number;
+  /** Translate caption cues into a second subtitle line. Off until switched on. */
+  subtitles: boolean;
+  /** Default language for translated subtitle cues. */
+  subtitleLanguage: string;
 }
 
 /** One site's own choice (by registrable domain); a field that is missing follows the shared one. */
@@ -93,6 +97,9 @@ export interface SiteVideo {
   glow?: boolean;
   /** The highest video quality the player may play, in pixels, for this site; 0 leaves it to the player. */
   maxQuality?: number;
+  /** Enables bilingual subtitles for this site. */
+  subtitles?: boolean;
+  subtitleLanguage?: string;
 }
 
 export type DarkMethod = "dynamic" | "filter" | "filterplus" | "static";
@@ -949,6 +956,25 @@ export const pageTranslate = {
   send: (id: string) => invoke<PageTranslateProgress>("page_translate_send", { id }),
   update: () => invoke<PageTranslateProgress>("page_translate_update"),
   stop: () => command("page_translate_stop"),
+};
+
+export interface VideoSubtitlePreview {
+  id: string;
+  providerName: string;
+  model: string | null;
+  cues: number;
+  chars: number;
+  redacted: number;
+  payload: string;
+}
+
+export const videoSubtitles = {
+  prepare: (targetLanguage: string) =>
+    invoke<VideoSubtitlePreview>("video_subtitles_prepare", { targetLanguage }),
+  send: (id: string) => invoke<number>("video_subtitles_send", { id }),
+  update: () => invoke<PageTranslateProgress>("video_subtitles_update"),
+  cancel: (id: string) => command("video_subtitles_cancel", { id }),
+  stop: () => command("video_subtitles_stop"),
 };
 
 export type PageScroll =
