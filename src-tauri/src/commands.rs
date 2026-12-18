@@ -2085,9 +2085,11 @@ pub async fn pdf_ai_prepare(
     entitlement.require_pro()?;
     let (provider, _) = active_provider(&library, &secrets)?;
     let manager = manager.inner().clone();
-    let (text, pages) = tokio::task::spawn_blocking(move || crate::downloads::pdf_tools::extract_text(&manager, id))
-        .await
-        .map_err(|_| Error::Download("PDF text extraction failed".into()))??;
+    let (text, pages) = tokio::task::spawn_blocking(move || {
+        crate::downloads::pdf_tools::extract_text(&manager, id)
+    })
+    .await
+    .map_err(|_| Error::Download("PDF text extraction failed".into()))??;
     assistant.prepare(provider, action, &request, &text, pages)
 }
 
@@ -2101,10 +2103,23 @@ pub async fn pdf_ai_send(
 ) -> Result<String> {
     entitlement.require_pro()?;
     let pending = assistant.take(id)?;
+    let active_id = library.ai_settings()?.active_id;
+    if active_id != Some(pending.provider.id) {
+        return Err(provider_changed());
+    }
     let provider = library.provider(pending.provider.id)?;
-    if provider != pending.provider { return Err(provider_changed()); }
+    if provider != pending.provider {
+        return Err(provider_changed());
+    }
     let key = secrets.0.get(provider.id)?.ok_or(Error::NoKey)?;
-    pdf_assistant::send(&LiveModel { config: provider, key }, pending).await
+    pdf_assistant::send(
+        &LiveModel {
+            config: provider,
+            key,
+        },
+        pending,
+    )
+    .await
 }
 
 #[tauri::command]

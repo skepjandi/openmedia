@@ -1270,6 +1270,7 @@ export interface PdfAiPreview {
   model: string | null;
   pages: number;
   chars: number;
+  tokenEstimate: number;
   payload: string;
 }
 
@@ -1390,6 +1391,8 @@ export const downloads = {
   pdfExtract: (id: string, pages: number[]) =>
     invoke<string>("downloads_pdf_extract", { id, pages }),
   pdfSplit: (id: string) => invoke<string[]>("downloads_pdf_split", { id }),
+  pdfSign: (id: string, page: number, x: number, y: number, width: number, signature: string) =>
+    invoke<string>("downloads_pdf_sign", { id, page, x, y, width, signature }),
   pdfAiPrepare: (id: string, action: PdfAiAction, request: string) =>
     invoke<PdfAiPreview>("pdf_ai_prepare", { id, action, request }),
   pdfAiSend: (id: string) => invoke<string>("pdf_ai_send", { id }),

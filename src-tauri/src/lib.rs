@@ -244,6 +244,7 @@ pub fn run() {
             downloads::pdf_tools::downloads_pdf_merge,
             downloads::pdf_tools::downloads_pdf_extract,
             downloads::pdf_tools::downloads_pdf_split,
+            downloads::pdf_tools::downloads_pdf_sign,
             commands::pdf_ai_prepare,
             commands::pdf_ai_send,
             commands::pdf_ai_cancel,
