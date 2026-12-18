@@ -3,6 +3,7 @@ import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { ChatsIcon, HistoryIcon, PlusIcon } from "../../shared/icons";
 import { PageActionsPanel } from "./PageActionsPanel";
+import { AssistantPanel } from "./AssistantPanel";
 import { AttachedTabs } from "./AttachedTabs";
 import { savedFor } from "./chat";
 import { ChatHistory } from "./ChatHistory";
@@ -34,6 +35,7 @@ export function ChatPane({
   const active = useChat(selectActiveChat);
   const resume = useChat((s) => s.resume);
   const remove = useChat((s) => s.remove);
+  const assistant = useApp((s) => s.assistant);
   const openSheet = useApp((s) => s.openSheet);
   const openCollectorChat = useApp((s) => s.openCollectorChat);
   const t = useT();

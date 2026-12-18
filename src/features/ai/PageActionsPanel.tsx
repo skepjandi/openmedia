@@ -131,7 +131,7 @@ export function PageActionsPanel({
           <p className="text-xs text-paper/70">
             {t("pageActions.preview", {
               provider: prepared.providerName,
-              model: prepared.model ?? t("assistant.defaultModel"),
+              model: prepared.model ?? t("pageActions.defaultModel"),
             })}
           </p>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/15 p-2 text-[11px] leading-4 text-paper/75">
@@ -167,7 +167,7 @@ export function PageActionsPanel({
             </>
           )}
           {card.action.kind === "scroll" && (
-            <p className="text-sm text-paper">{t("pageActions.scroll", { direction: card.action.direction })}</p>
+            <p className="text-sm text-paper">{t(card.action.direction === "up" ? "pageActions.scrollUp" : "pageActions.scrollDown")}</p>
           )}
           <p className="text-xs text-paper/60">
             {t("pageActions.remaining", { count: card.remaining })}
