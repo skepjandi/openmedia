@@ -19,7 +19,6 @@ import {
   offlineReading,
   pageTools,
   readerTranslation,
-  library,
   vault,
   type ClearCapabilities,
   type CaptureCapabilities,
