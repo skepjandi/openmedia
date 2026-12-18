@@ -2071,6 +2071,7 @@ pub fn video_subtitles_cancel(subtitles: State<'_, PreparedSubtitles>, id: Uuid)
     subtitles.cancel(id);
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn pdf_ai_prepare(
     manager: State<'_, crate::downloads::Manager>,
