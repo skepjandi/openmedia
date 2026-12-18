@@ -173,6 +173,24 @@ export interface UserCssConversion {
   report: UserCssLine[];
 }
 
+export interface UserScriptFinding {
+  code: string;
+  message: string;
+  line: number;
+  column: number;
+}
+
+export type UserScriptStatus = "kept" | "dropped" | "warning";
+export interface UserScriptLine {
+  status: UserScriptStatus;
+  text: string;
+}
+
+export interface UserScriptConversion {
+  recipe: Record<string, unknown> | null;
+  report: UserScriptLine[];
+  findings: UserScriptFinding[];
+}
 export interface PreparedUserCss {
   id: string;
   providerName: string;
@@ -1522,6 +1540,8 @@ export const library = {
   setUserFilters: (text: string) => invoke<UserFiltersReport>("set_user_filters", { text }),
   /** What a Stylus UserCSS style would become as a recipe of the reader's own, without saving it. */
   usercssConvert: (text: string) => invoke<UserCssConversion>("usercss_convert", { text }),
+  /** Converts a local .user.js to a personal script recipe preview. */
+  userscriptConvert: (text: string) => invoke<UserScriptConversion>("userscript_convert", { text }),
   usercssAiPrepare: (text: string) => invoke<PreparedUserCss>("usercss_ai_prepare", { text }),
   usercssAiSend: (id: string) => invoke<UserCssProposal>("usercss_ai_send", { id }),
   usercssAiCancel: (id: string) => invoke<null>("usercss_ai_cancel", { id }),

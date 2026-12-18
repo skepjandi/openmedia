@@ -3144,6 +3144,19 @@ pub fn usercss_convert(recipes: State<'_, Recipes>, text: String) -> Result<user
     Ok(usercss::convert(&text, |id| taken.contains(id)))
 }
 
+/// Parses a local userscript into a personal recipe preview; it does not save or run the code.
+#[tauri::command(async)]
+pub fn userscript_convert(
+    recipes: State<'_, Recipes>,
+    text: String,
+) -> Result<crate::recipes::userscript::Conversion> {
+    let taken: std::collections::HashSet<String> =
+        recipes.all().into_iter().map(|recipe| recipe.id).collect();
+    Ok(crate::recipes::userscript::convert(&text, |id| {
+        taken.contains(id)
+    }))
+}
+
 /// Creates an exact, redacted preview for a UserCSS conversion request.
 #[tauri::command]
 pub async fn usercss_ai_prepare(
