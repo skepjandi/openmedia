@@ -7,10 +7,25 @@
   "tags": ["desktop"],
   "match": ["https://app.slack.com/*"],
   "options": [
-    { "id": "ai-summary", "label": "Hide AI summaries", "description": "Hide controls and panels offering an AI-generated summary.", "group": "content", "default": false }
+    {
+      "id": "ai-summary",
+      "label": "Hide AI summaries",
+      "description": "Hide controls and panels offering an AI-generated summary.",
+      "group": "content",
+      "default": false
+    }
   ],
   "rules": [
-    { "id": "ai-summary", "label": "AI summary controls", "type": "hide", "option": "ai-summary", "target": { "css": "[role=button]", "text": { "contains": "Summarize" } } }
+    {
+      "id": "ai-summary",
+      "label": "AI summary controls",
+      "type": "hide",
+      "option": "ai-summary",
+      "target": {
+        "css": "[aria-label=\"Summarize\"]",
+        "text": { "contains": "Summarize" }
+      }
+    }
   ],
   "meta": {
     "author": "OpenMedia",

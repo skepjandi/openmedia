@@ -7,15 +7,30 @@
   "tags": ["desktop"],
   "match": ["https://teams.microsoft.com/*"],
   "options": [
-    { "id": "ai-writing", "label": "Hide AI writing prompts", "description": "Hide controls that offer AI-written messages or rewrites.", "group": "content", "default": false }
+    {
+      "id": "ai-writing",
+      "label": "Hide AI writing prompts",
+      "description": "Hide controls that offer AI-written messages or rewrites.",
+      "group": "content",
+      "default": false
+    }
   ],
   "rules": [
-    { "id": "ai-writing-prompts", "label": "AI writing prompt buttons", "type": "hide", "option": "ai-writing", "target": { "css": "[role=button]", "text": { "contains": "Rewrite with Copilot" } } }
+    {
+      "id": "ai-writing-prompts",
+      "label": "AI writing prompt buttons",
+      "type": "hide",
+      "option": "ai-writing",
+      "target": {
+        "css": "[aria-label=\"Rewrite with Copilot\"]",
+        "text": { "contains": "Rewrite with Copilot" }
+      }
+    }
   ],
   "meta": {
     "author": "OpenMedia",
     "homepage": "https://teams.microsoft.com/",
     "summary": "Optionally hide AI writing controls.",
-    "notes": "The fixture is a hand-written synthetic DOM, not a site capture. The selector and its wording are unverified against live Teams; no signed-in account was available. No live verification date is claimed."
+    "notes": "The fixture is a hand-written synthetic DOM, not a site capture. The selector and its wording are unverified against live Teams; no signed-in workspace was available. No live verification date is claimed."
   }
 }

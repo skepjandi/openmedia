@@ -7,10 +7,25 @@
   "tags": ["desktop"],
   "match": ["https://outlook.live.com/*", "https://outlook.office.com/*"],
   "options": [
-    { "id": "ai-writing", "label": "Hide AI writing prompts", "description": "Hide buttons that offer AI-written email drafts or rewrites.", "group": "content", "default": false }
+    {
+      "id": "ai-writing",
+      "label": "Hide AI writing prompts",
+      "description": "Hide buttons that offer AI-written email drafts or rewrites.",
+      "group": "content",
+      "default": false
+    }
   ],
   "rules": [
-    { "id": "ai-writing-prompts", "label": "AI writing prompt buttons", "type": "hide", "option": "ai-writing", "target": { "css": "button", "text": { "contains": "Draft with Copilot" } } }
+    {
+      "id": "ai-writing-prompts",
+      "label": "AI writing prompt buttons",
+      "type": "hide",
+      "option": "ai-writing",
+      "target": {
+        "css": "[aria-label=\"Draft with Copilot\"]",
+        "text": { "contains": "Draft with Copilot" }
+      }
+    }
   ],
   "meta": {
     "author": "OpenMedia",

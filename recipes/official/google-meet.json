@@ -7,10 +7,25 @@
   "tags": ["desktop"],
   "match": ["https://meet.google.com/*"],
   "options": [
-    { "id": "ai-tools", "label": "Hide AI meeting tools", "description": "Hide controls that offer AI-generated meeting notes or summaries.", "group": "content", "default": false }
+    {
+      "id": "ai-tools",
+      "label": "Hide AI meeting tools",
+      "description": "Hide controls that offer AI-generated meeting notes or summaries.",
+      "group": "content",
+      "default": false
+    }
   ],
   "rules": [
-    { "id": "ai-meeting-tools", "label": "AI meeting tools", "type": "hide", "option": "ai-tools", "target": { "css": "[role=button]", "text": { "contains": "Take notes for me" } } }
+    {
+      "id": "ai-meeting-tools",
+      "label": "AI meeting tools",
+      "type": "hide",
+      "option": "ai-tools",
+      "target": {
+        "css": "[aria-label=\"Take notes for me\"]",
+        "text": { "contains": "Take notes for me" }
+      }
+    }
   ],
   "meta": {
     "author": "OpenMedia",
