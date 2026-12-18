@@ -1101,6 +1101,9 @@ impl Library {
             assistant_rewrite: data.assistant_rewrite,
             assistant_rewrite_disabled_sites: data
                 .assistant_rewrite_disabled_sites
+                .iter()
+                .cloned()
+                .collect(),
             page_translate_excluded_sites: data
                 .page_translate_excluded_sites
                 .iter()
@@ -5593,6 +5596,10 @@ mod tests {
         library.set_assistant_rewrite(false).unwrap();
         assert!(!library.assistant_rewrite_allowed("other.example").unwrap());
         assert!(!reload(&dir).assistant_rewrite_enabled().unwrap());
+    }
+
+    #[test]
+
     fn page_translation_exclusions_persist_by_site_and_can_be_removed() {
         let (dir, library) = library();
         library
