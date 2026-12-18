@@ -36,6 +36,19 @@ fn entry(report: &mut Vec<Line>, status: Status, text: impl Into<String>) {
 }
 
 pub fn convert(source: &str, is_taken: impl Fn(&str) -> bool) -> Conversion {
+    if source.len() > MAX_BYTES {
+        let mut report = Vec::new();
+        entry(
+            &mut report,
+            Status::Dropped,
+            "Script exceeds the 256 KB import limit.",
+        );
+        return Conversion {
+            recipe: None,
+            report,
+            findings: Vec::new(),
+        };
+    }
     let mut report = Vec::new();
     match build(source, &is_taken, &mut report) {
         Ok((recipe, code)) => Conversion {
@@ -246,5 +259,12 @@ mod tests {
                 "{metadata} {code}"
             );
         }
+    }
+
+    #[test]
+    fn refuses_oversized_source_with_a_report() {
+        let result = convert(&"x".repeat(MAX_BYTES + 1), |_| false);
+        assert!(result.recipe.is_none());
+        assert!(result.report[0].text.contains("256 KB"));
     }
 }
