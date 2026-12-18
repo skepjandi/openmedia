@@ -165,8 +165,10 @@ export function PdfViewer({ data, title }: { data: string; title: string }) {
           {error}
         </p>
       ) : (
-        <div ref={container} className="pdfViewerContainer h-[65vh] overflow-auto">
-          <div className="pdfViewer" />
+        <div className="relative h-[65vh] overflow-hidden">
+          <div ref={container} className="pdfViewerContainer absolute inset-0 overflow-auto">
+            <div className="pdfViewer select-text" />
+          </div>
         </div>
       )}
       <span className="sr-only">{pages ? `${pages} pages loaded` : "Loading PDF"}</span>
