@@ -1,0 +1,36 @@
+{
+  "schema": 4,
+  "id": "market.official.google-chat",
+  "name": "Google Chat",
+  "version": "1.0.0",
+  "origin": "user",
+  "tags": ["desktop"],
+  "match": ["https://chat.google.com/*"],
+  "options": [
+    {
+      "id": "ai-writing",
+      "label": "Hide AI writing prompts",
+      "description": "Hide buttons that offer AI-written messages.",
+      "group": "content",
+      "default": false
+    }
+  ],
+  "rules": [
+    {
+      "id": "ai-writing-prompts",
+      "label": "AI writing prompt buttons",
+      "type": "hide",
+      "option": "ai-writing",
+      "target": {
+        "css": "[aria-label=\"Help me write\"]",
+        "text": { "contains": "Help me write" }
+      }
+    }
+  ],
+  "meta": {
+    "author": "OpenMedia",
+    "homepage": "https://chat.google.com/",
+    "summary": "Optionally hide AI message-writing prompts.",
+    "notes": "The fixture is a hand-written synthetic DOM, not a site capture. The selector and its wording are unverified against live Google Chat; no signed-in account was available. No live verification date is claimed."
+  }
+}
