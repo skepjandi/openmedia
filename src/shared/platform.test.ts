@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLinux } from "./platform";
+import { isLinux, supportsPdfViewer } from "./platform";
 
 const LINUX_DESKTOP = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)";
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36";
@@ -12,5 +12,14 @@ describe("isLinux", () => {
     expect(isLinux(ANDROID)).toBe(false);
     expect(isLinux(WINDOWS)).toBe(false);
     expect(isLinux(MAC)).toBe(false);
+  });
+});
+
+describe("supportsPdfViewer", () => {
+  it("targets Android and Linux desktop only", () => {
+    expect(supportsPdfViewer(LINUX_DESKTOP)).toBe(true);
+    expect(supportsPdfViewer(ANDROID)).toBe(true);
+    expect(supportsPdfViewer(WINDOWS)).toBe(false);
+    expect(supportsPdfViewer(MAC)).toBe(false);
   });
 });
