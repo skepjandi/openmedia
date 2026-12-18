@@ -67,20 +67,20 @@ describe("page translate store", () => {
   });
 });
 
-  it("resets translated state when navigation changes the page URL", () => {
-    usePageTranslate.setState({
-      active: true,
-      translated: true,
-      applied: 4,
-      error: "stale",
-    });
-
-    usePageTranslate.getState().reset();
-
-    expect(usePageTranslate.getState()).toMatchObject({
-      active: false,
-      translated: false,
-      applied: 0,
-      error: null,
-    });
+it("resets translated state when navigation changes the page URL", () => {
+  usePageTranslate.setState({
+    active: true,
+    translated: true,
+    applied: 4,
+    error: "stale",
   });
+
+  usePageTranslate.getState().reset();
+
+  expect(usePageTranslate.getState()).toMatchObject({
+    active: false,
+    translated: false,
+    applied: 0,
+    error: null,
+  });
+});
