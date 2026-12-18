@@ -1806,13 +1806,49 @@ pub async fn rewrite_prepare(
     entitlement: State<'_, Entitlement>,
     action: Action,
     target_language: Option<String>,
+    custom_instruction: Option<String>,
 ) -> Result<PreparedRewrite> {
     entitlement.require_pro()?;
+    if !library.assistant_rewrite_enabled()? {
+        return Err(Error::Connection(
+            "Assistant text rewrite is turned off.".into(),
+        ));
+    }
     let (provider, _key) = active_provider(&library, &secrets)?;
     let raw = LivePage(&app).evaluate(rewrite::read_script()?)?;
     let target = rewrite::parse_target(&raw)?
         .ok_or_else(|| Error::Connection("Select text or focus an editable field first.".into()))?;
-    rewrites.prepare(provider, target, action, target_language.as_deref())
+    let site = Url::parse(&target.origin)
+        .ok()
+        .and_then(|url| url.host_str().map(site_of_host));
+    if let Some(site) = site
+        && !library.assistant_rewrite_allowed(&site)?
+    {
+        return Err(Error::Connection(
+            "Assistant text rewrite is turned off for this site.".into(),
+        ));
+    }
+    rewrites.prepare_with_instruction(
+        provider,
+        target,
+        action,
+        target_language.as_deref(),
+        custom_instruction.as_deref(),
+    )
+}
+
+#[tauri::command]
+pub fn set_assistant_rewrite(library: State<'_, Library>, enabled: bool) -> Result<()> {
+    library.set_assistant_rewrite(enabled)
+}
+
+#[tauri::command]
+pub fn set_assistant_rewrite_disabled_site(
+    library: State<'_, Library>,
+    site: String,
+    disabled: bool,
+) -> Result<()> {
+    library.set_assistant_rewrite_disabled_site(&site, disabled)
 }
 
 #[tauri::command]

@@ -4,7 +4,7 @@ import { appError, useApp } from "../../app/store";
 import type { Translate } from "../../i18n/translate";
 import { useT } from "../../i18n/useT";
 import { PlusIcon } from "../../shared/icons";
-import { ai, type AiState, type Provider, type ProviderKind } from "../../shared/ipc";
+import { ai, library, type AiState, type Provider, type ProviderKind } from "../../shared/ipc";
 import { secretStoreName } from "../../shared/platform";
 import { Picker } from "./Picker";
 import { PRESETS } from "./presets";
@@ -87,6 +87,7 @@ export function AiSection() {
   const setAiPreview = useApp((s) => s.setAiPreview);
   const compactSnapshot = useApp((s) => s.state?.aiCompactSnapshot ?? false);
   const setAiCompactSnapshot = useApp((s) => s.setAiCompactSnapshot);
+  const assistantRewriteEnabled = useApp((s) => s.state?.assistantRewrite ?? true);
   const isPro = useEntitlementStore((state) => state.status === "pro");
 
   return (
@@ -96,6 +97,17 @@ export function AiSection() {
         <GuideLink slug="connect-ai" />
       </div>
       <ProRow className="mb-3" />
+      <Switch
+        label="Assistant text rewrite"
+        description="Allow text rewrite on pages."
+        checked={assistantRewriteEnabled}
+        onChange={(enabled) =>
+          void library
+            .setAssistantRewrite(enabled)
+            .then(() => useApp.getState().load())
+            .catch((e: unknown) => setError(appError(e)))
+        }
+      />
       {state && state.providers.length > 0 && (
         <Group>
           {state.providers.map((p) => (
