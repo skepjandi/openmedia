@@ -4,6 +4,9 @@
 //! Everything here runs in Rust and starts from the shell, on the user's tap: a page can only be
 //! read (`sniff`), never made to start a download, and it never sees the list.
 
+mod media_candidate {
+    pub const SCRIPT: &str = include_str!("media_candidate.js");
+}
 mod commands;
 mod kind;
 mod manager;

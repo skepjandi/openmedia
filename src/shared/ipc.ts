@@ -860,6 +860,13 @@ export const pageTools = {
   /** What this system can capture of the page in front as a picture; full page is iOS only. */
   captureCapabilities: () => invoke<CaptureCapabilities>("page_capture_capabilities"),
   /** Captures the page in front as a PNG, then saves it through a dialog or hands it to the share sheet. */
+  saveMediaCandidate: () => invoke<MediaCandidate | null>("save_media_candidate"),
+  saveMedia: (candidate: MediaCandidate, page: { url: string; title: string }) =>
+    invoke<Download[]>("save_media_confirm", {
+      candidate,
+      pageUrl: page.url,
+      pageTitle: page.title,
+    }),
   savePageImage: (url: string, mode: CaptureMode) =>
     invoke<SaveOutcome>("save_page_image", { url, mode }),
 };
@@ -1300,6 +1307,13 @@ export interface DownloadRequest {
   pageTitle?: string;
 }
 
+export interface MediaCandidate {
+  url: string;
+  host: string;
+  kind: string;
+  size: number | null;
+  label: string;
+}
 /** A link, image, video or audio found on the page in front. */
 export interface FoundMedia {
   url: string;
@@ -1346,6 +1360,13 @@ export const downloads = {
     invoke<string | null>("downloads_thumbnail", { url, pageUrl: pageUrl ?? null }),
   /** Lists what the page in front offers to download. */
   sniff: () => invoke<SniffedPage>("downloads_sniff"),
+  saveMediaCandidate: () => invoke<MediaCandidate | null>("save_media_candidate"),
+  saveMedia: (candidate: MediaCandidate, page: { url: string; title: string }) =>
+    invoke<Download[]>("save_media_confirm", {
+      candidate,
+      pageUrl: page.url,
+      pageTitle: page.title,
+    }),
   onChanged: (handler: (download: Download) => void): Promise<UnlistenFn> =>
     listen<Download>("downloads:changed", (event) => handler(event.payload)),
   /** Rust could not write the saved list; the payload says so in words. */

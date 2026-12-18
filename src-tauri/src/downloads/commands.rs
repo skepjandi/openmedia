@@ -2,7 +2,7 @@ use std::path::Path;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_siteview::{EvaluateRequest, SiteviewExt};
@@ -241,6 +241,87 @@ pub async fn downloads_sniff(app: AppHandle) -> Result<Sniffed> {
     Ok(sniff::parse(&json))
 }
 
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MediaCandidate {
+    pub url: String,
+    pub host: String,
+    pub kind: String,
+    pub size: Option<u64>,
+    pub label: String,
+}
+pub fn validate_media_candidate(raw: &str, kind: &str, label: &str) -> Result<MediaCandidate> {
+    let url = url::Url::parse(raw)
+        .map_err(|_| Error::Download("the media address is invalid".to_owned()))?;
+    if !matches!(url.scheme(), "http" | "https")
+        || url.host_str().is_none_or(str::is_empty)
+        || raw.chars().count() > 2048
+    {
+        return Err(Error::Download(
+            "only direct HTTP or HTTPS media addresses can be saved; blob and data media cannot be fetched".to_owned(),
+        ));
+    }
+    let host = url.host_str().unwrap_or_default().to_owned();
+    Ok(MediaCandidate {
+        url: url.into(),
+        host,
+        kind: match kind {
+            "video" | "audio" | "image" => kind.to_owned(),
+            _ => "media".to_owned(),
+        },
+        size: None,
+        label: label
+            .chars()
+            .filter(|c| !c.is_control())
+            .take(200)
+            .collect(),
+    })
+}
+
+#[tauri::command]
+pub async fn save_media_candidate(app: AppHandle) -> Result<Option<MediaCandidate>> {
+    #[derive(Deserialize)]
+    struct Raw {
+        url: String,
+        kind: String,
+        #[serde(default)]
+        label: String,
+    }
+    let json = app.siteview().evaluate(EvaluateRequest {
+        script: super::media_candidate::SCRIPT.to_owned(),
+        page_world: false,
+    })?;
+    let Ok(raw) = serde_json::from_str::<Raw>(&json) else {
+        return Ok(None);
+    };
+    validate_media_candidate(&raw.url, &raw.kind, &raw.label).map(Some)
+}
+
+#[tauri::command]
+pub fn save_media_confirm(
+    manager: State<'_, Manager>,
+    incognito: State<'_, Incognito>,
+    candidate: MediaCandidate,
+    page_url: String,
+    page_title: String,
+) -> Result<Vec<Download>> {
+    let valid = validate_media_candidate(&candidate.url, &candidate.kind, &candidate.label)?;
+    manager.add(
+        vec![AddRequest {
+            url: valid.url,
+            label: Some(valid.label),
+            kind: Some(match valid.kind.as_str() {
+                "image" => super::kind::Kind::Image,
+                "audio" => super::kind::Kind::Audio,
+                "video" => super::kind::Kind::Video,
+                _ => super::kind::Kind::Other,
+            }),
+            page_url: Some(page_url),
+            page_title: Some(page_title),
+        }],
+        incognito.is_active(),
+    )
+}
 /// A small picture of an image the sniffer listed, as a data address, or `None` when the address
 /// is not an image the shell may show. The shell's CSP allows no remote images, so Rust fetches it.
 #[tauri::command]
@@ -288,5 +369,25 @@ mod tests {
         let movie = dir.path().join("a.mp4");
         std::fs::write(&movie, [0]).unwrap();
         assert_eq!(preview_of(&movie).unwrap(), Preview::None);
+    }
+    #[test]
+    fn media_candidate_accepts_direct_web_addresses_and_rejects_local_or_blob_sources() {
+        let candidate =
+            validate_media_candidate("https://cdn.example/video.mp4", "video", "clip").unwrap();
+        assert_eq!(candidate.host, "cdn.example");
+        assert_eq!(candidate.kind, "video");
+        assert!(candidate.size.is_none());
+        for address in [
+            "blob:https://site.example/id",
+            "data:image/png;base64,AA",
+            "file:///tmp/video.mp4",
+            "javascript:alert(1)",
+        ] {
+            assert!(validate_media_candidate(address, "video", "").is_err());
+        }
+        assert!(
+            validate_media_candidate(&format!("https://a/{}", "x".repeat(2048)), "video", "")
+                .is_err()
+        );
     }
 }

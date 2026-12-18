@@ -507,6 +507,22 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       current = false;
     };
   }, [web, url]);
+  const findMedia = async () => {
+    try {
+      const candidate = await pageTools.saveMediaCandidate();
+      if (!candidate) {
+        setNotice(t("pageTools.noMedia"));
+        return;
+      }
+      const details = `${candidate.host} · ${candidate.kind}${candidate.size ? ` · ${candidate.size} bytes` : ""}`;
+      if (window.confirm(`${t("pageTools.saveMedia")}\n${details}`)) {
+        await pageTools.saveMedia(candidate, { url: url ?? "", title: page?.title ?? "" });
+        setNotice(t("pageTools.mediaQueued"));
+      }
+    } catch (error) {
+      fail(error);
+    }
+  };
   const saveOffline = async () => {
     if (!url || !article) return;
     try {
@@ -688,6 +704,17 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <span className="max-w-full truncate">{t("pageTools.find")}</span>
           </button>
         );
+      case "saveMedia":
+        return web ? (
+          <button
+            type="button"
+            className={tool}
+            onClick={() => void findMedia().then(() => undefined)}
+          >
+            <span aria-hidden="true">↓</span>
+            <span className="max-w-full truncate">{t("pageTools.saveMedia")}</span>
+          </button>
+        ) : null;
       case "pickElement":
         return (
           <button

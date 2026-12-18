@@ -14,6 +14,7 @@ const SHEET_TOOL_LABELS: Record<SheetTool, MessageKey> = {
   rewrite: "pageTools.rewrite",
   pageTranslate: "pageTools.pageTranslate",
   share: "pageTools.share",
+  saveMedia: "pageTools.saveMedia",
   saveImage: "pageTools.saveImage",
   saveFullPage: "pageTools.saveFullPage",
   myDetails: "pageTools.myDetails",
