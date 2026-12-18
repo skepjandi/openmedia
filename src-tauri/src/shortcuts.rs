@@ -191,7 +191,7 @@ pub fn shortcuts_open_shortcuts_app(app: AppHandle) -> Result<()> {
     #[cfg(target_os = "ios")]
     {
         use tauri_plugin_siteview::SiteviewExt;
-        app.siteview().open_shortcuts_app()
+        Ok(app.siteview().open_shortcuts_app()?)
     }
     #[cfg(not(target_os = "ios"))]
     {
