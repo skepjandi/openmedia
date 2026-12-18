@@ -484,17 +484,17 @@ WebView's system print UI handles output. OpenMedia does not upload or keep a co
 
 ## Save the page as an image
 
-Page Tools' **Save as image** action calls the shell-only `save_page_image` command, and the sheet reads `page_capture_capabilities` to decide which buttons to show. The native site-view plugin writes a PNG of the page in front into `page-captures` under the app cache, then Rust either saves it through the desktop save dialog (`tauri-plugin-dialog`) and removes the temp file, or hands it to the system share sheet on mobile. Incognito refuses before any file is written. Each platform captures the visible area; full page is iOS only in this version, and a scroll-and-stitch capture on the other platforms is not built.
+Page Tools' **Save as image** action calls the shell-only `save_page_image` command, and the sheet reads `page_capture_capabilities` to decide which buttons to show. The native site-view plugin writes a PNG of the page in front into `page-captures` under the app cache, then Rust either saves it through the desktop save dialog (`tauri-plugin-dialog`) and removes the temp file, or hands it to the system share sheet on mobile. Incognito refuses before any file is written. On desktop, full-page capture uses the existing Rust-only evaluation callback to read bounded page metrics, scrolls the active site view through visible-area snapshots, then stitches them in Rust. The original scroll position is restored even if a strip fails. A page with fixed or sticky content may repeat that content in each strip.
 
 | Platform | Visible area | Full page | Capture path |
 | --- | --- | --- | --- |
-| macOS | yes | no | `WKWebView` snapshot (`WKSnapshotConfiguration`) |
-| Windows | yes | no | WebView2 printed capture as JPEG, converted to PNG (see the blank-picture risk above, #757) |
-| Linux | yes | no | WebKitGTK capture as JPEG, converted to PNG |
+| macOS | yes | yes | `WKWebView` snapshot (`WKSnapshotConfiguration`), scrolled and stitched in Rust |
+| Windows | yes | yes | WebView2 printed capture as JPEG, converted to PNG (see the blank-picture risk above, #757), scrolled and stitched in Rust |
+| Linux | yes | yes | WebKitGTK capture as JPEG, converted to PNG, scrolled and stitched in Rust |
 | iOS | yes | yes | `WKWebView` snapshot; full page sized from `scrollView.contentSize`, rejected if it is only the viewport |
 | Android | yes | no | `WebView.draw` into a bitmap |
 
-Only the iOS full-page path and the mobile share sheet have not run on a device. The Android Kotlin code has not been compiled in CI.
+Desktop capture is bounded to 16,000 CSS pixels of page height and 64 megapixels in the stitched image. Desktop and iOS full-page behavior has not been run on devices; Android remains viewport-only.
 
 ## See Also
 

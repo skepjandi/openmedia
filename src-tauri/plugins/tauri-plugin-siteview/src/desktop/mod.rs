@@ -85,6 +85,14 @@ const PRECAPTURE_HOLD: Duration = Duration::from_millis(1500);
 /// A page that has not finished loading is still shown after this long.
 const PAINT_FALLBACK: Duration = Duration::from_millis(1500);
 const EVALUATE_TIMEOUT: Duration = Duration::from_secs(5);
+
+#[derive(serde::Deserialize)]
+struct CaptureMetrics {
+    height: f64,
+    viewport: f64,
+    #[serde(rename = "scrollY")]
+    scroll_y: f64,
+}
 /// Every this many polls each page is asked whether it is playing sound or video.
 const PLAYING_PROBE_EVERY: u64 = 5;
 /// True while a media element of the page's own document plays with sound the reader can hear.
@@ -1798,17 +1806,60 @@ impl<R: Runtime> Siteview<R> {
         Ok(())
     }
 
-    /// Writes the active page as a PNG to `path`. Desktop offers the visible area only.
+    /// Writes the active page as a PNG to `path`, scrolling and stitching viewport snapshots for
+    /// full-page mode. The page metrics come through the Rust-only evaluation callback, not a
+    /// bridge reachable from the site.
     pub fn capture_page(
         &self,
         mode: crate::CaptureMode,
         path: &std::path::Path,
     ) -> Result<crate::CapturedPage> {
-        let page = match crate::capture::plan(mode, crate::CaptureCapabilities::current())? {
-            crate::CaptureMode::Visible => self.inner.active_webview()?,
-            crate::CaptureMode::FullPage => return Err(Error::CaptureUnsupported(mode)),
+        let mode = crate::capture::plan(mode, crate::CaptureCapabilities::current())?;
+        let png = match mode {
+            crate::CaptureMode::Visible => {
+                let page = self.inner.active_webview()?;
+                platform::capture_visible(&page)?
+            }
+            crate::CaptureMode::FullPage => {
+                let metrics: CaptureMetrics = serde_json::from_str(&self.evaluate(EvaluateRequest {
+                    script: "({height:Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0),viewport:window.innerHeight,scrollY:window.scrollY})".into(),
+                    page_world: false,
+                })?)
+                .map_err(|_| Error::BridgeMessageInvalid)?;
+                let offsets = crate::capture::strip_offsets(metrics.height, metrics.viewport)?;
+                let result = (|| {
+                    let mut strips = Vec::with_capacity(offsets.len());
+                    for offset in &offsets {
+                        let script = format!(
+                            "(window.scrollTo({{top:{offset},behavior:'instant'}}),window.scrollY)"
+                        );
+                        self.evaluate(EvaluateRequest {
+                            script,
+                            page_world: false,
+                        })?;
+                        std::thread::sleep(Duration::from_millis(120));
+                        let page = self.inner.active_webview()?;
+                        strips.push(platform::capture_visible(&page)?);
+                    }
+                    crate::capture::stitch_strips(
+                        &strips,
+                        &offsets,
+                        metrics.height,
+                        metrics.viewport,
+                    )
+                })();
+                let _ = self.evaluate(EvaluateRequest {
+                    script: format!("window.scrollTo(0,{})", metrics.scroll_y),
+                    page_world: false,
+                });
+                result?
+            }
         };
-        let png = platform::capture_visible(&page)?;
+        let png = if png.starts_with(&[0xff, 0xd8]) {
+            crate::capture::png_from_jpeg(&png)?
+        } else {
+            png
+        };
         crate::capture::store(&png, path)
     }
 
