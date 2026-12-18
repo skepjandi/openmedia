@@ -1,0 +1,21 @@
+{
+  "schema": 4,
+  "id": "market.official.outlook-web",
+  "name": "Outlook on the web",
+  "version": "1.0.0",
+  "origin": "user",
+  "tags": ["desktop"],
+  "match": ["https://outlook.live.com/*", "https://outlook.office.com/*"],
+  "options": [
+    { "id": "ai-writing", "label": "Hide AI writing prompts", "description": "Hide buttons that offer AI-written email drafts or rewrites.", "group": "content", "default": false }
+  ],
+  "rules": [
+    { "id": "ai-writing-prompts", "label": "AI writing prompt buttons", "type": "hide", "option": "ai-writing", "target": { "css": "button", "text": { "contains": "Draft with Copilot" } } }
+  ],
+  "meta": {
+    "author": "OpenMedia",
+    "homepage": "https://outlook.live.com/",
+    "summary": "Optionally hide AI email-writing prompts.",
+    "notes": "The fixture is a hand-written synthetic DOM, not a site capture. The selector and its wording are unverified against live Outlook on the web; no signed-in account was available. No live verification date is claimed."
+  }
+}

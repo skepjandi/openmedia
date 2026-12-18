@@ -1,0 +1,21 @@
+{
+  "schema": 4,
+  "id": "market.official.google-meet",
+  "name": "Google Meet",
+  "version": "1.0.0",
+  "origin": "user",
+  "tags": ["desktop"],
+  "match": ["https://meet.google.com/*"],
+  "options": [
+    { "id": "ai-tools", "label": "Hide AI meeting tools", "description": "Hide controls that offer AI-generated meeting notes or summaries.", "group": "content", "default": false }
+  ],
+  "rules": [
+    { "id": "ai-meeting-tools", "label": "AI meeting tools", "type": "hide", "option": "ai-tools", "target": { "css": "[role=button]", "text": { "contains": "Take notes for me" } } }
+  ],
+  "meta": {
+    "author": "OpenMedia",
+    "homepage": "https://meet.google.com/",
+    "summary": "Optionally hide AI meeting-note controls.",
+    "notes": "The fixture is a hand-written synthetic DOM, not a site capture. The selector and its wording are unverified against live Google Meet; no signed-in account was available. No live verification date is claimed."
+  }
+}
