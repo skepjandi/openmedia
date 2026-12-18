@@ -200,6 +200,7 @@ pub fn run() {
             app.manage(ai::rewrite::Rewrites::default());
             app.manage(ai::page_translation::PageTranslations::default());
             app.manage(ai::video_subtitles::PreparedSubtitles::default());
+            app.manage(ai::usercss_assistant::UserCssAssistant::default());
             let app_handle = app.handle().clone();
             tauri::Listener::listen(app, "siteview:closed", move |event| {
                 if let Ok(session) = serde_json::from_str::<String>(event.payload()) {
@@ -545,6 +546,9 @@ pub fn run() {
             commands::page_translate_update,
             commands::page_translate_stop,
             commands::ai_prepare,
+            commands::usercss_ai_prepare,
+            commands::usercss_ai_send,
+            commands::usercss_ai_cancel,
             ai::collector_commands::collector_author_send,
             ai::collector_commands::widget_author_send,
             ai::collector_commands::widget_author_preview,

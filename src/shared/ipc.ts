@@ -173,6 +173,19 @@ export interface UserCssConversion {
   report: UserCssLine[];
 }
 
+export interface PreparedUserCss {
+  id: string;
+  providerName: string;
+  model: string | null;
+  chars: number;
+  payload: string;
+  tokenEstimate: number;
+}
+
+export interface UserCssProposal {
+  recipe: Record<string, unknown>;
+}
+
 /** The grayscale look, which works without dark mode: pages in black and white, always or on a schedule. */
 export interface Grayscale {
   enabled: boolean;
@@ -1474,6 +1487,9 @@ export const library = {
   setUserFilters: (text: string) => invoke<UserFiltersReport>("set_user_filters", { text }),
   /** What a Stylus UserCSS style would become as a recipe of the reader's own, without saving it. */
   usercssConvert: (text: string) => invoke<UserCssConversion>("usercss_convert", { text }),
+  usercssAiPrepare: (text: string) => invoke<PreparedUserCss>("usercss_ai_prepare", { text }),
+  usercssAiSend: (id: string) => invoke<UserCssProposal>("usercss_ai_send", { id }),
+  usercssAiCancel: (id: string) => invoke<null>("usercss_ai_cancel", { id }),
   /** Saves a converted UserCSS recipe as the reader's own and returns its id. */
   usercssSave: (recipe: Record<string, unknown>) => invoke<string>("usercss_save", { recipe }),
   setAdBlockDisabledSite: (site: string, disabled: boolean) =>

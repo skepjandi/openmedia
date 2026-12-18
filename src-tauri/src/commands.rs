@@ -44,6 +44,7 @@ use crate::ai::{
     provider::{self, ModelReply, ToolDefinition, Turn},
     rewrite::{self, Action, PreparedRewrite, RewriteResult, Rewrites, WriteOutcome},
     translation::{self, PreparedTranslation, Translations},
+    usercss_assistant::{self, PreparedUserCss, Proposal, UserCssAssistant},
     validate_key,
     video_subtitles::{self, PreparedSubtitles, Preview as SubtitlePreview},
 };
@@ -69,7 +70,7 @@ use crate::page_translate::{self, Progress};
 use crate::reader_mode;
 use crate::recipes::usercss;
 use crate::recipes::{
-    OptionChoices, OptionValue, Recipe, Recipes,
+    OptionChoices, OptionValue, Origin, Recipe, Recipes,
     bundled::{self, SearchHit},
 };
 use crate::secrets::SecretStore;
@@ -3062,6 +3063,57 @@ pub fn usercss_convert(recipes: State<'_, Recipes>, text: String) -> Result<user
     Ok(usercss::convert(&text, |id| taken.contains(id)))
 }
 
+/// Creates an exact, redacted preview for a UserCSS conversion request.
+#[tauri::command]
+pub async fn usercss_ai_prepare(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    assistant: State<'_, UserCssAssistant>,
+    entitlement: State<'_, Entitlement>,
+    text: String,
+) -> Result<PreparedUserCss> {
+    entitlement.require_pro()?;
+    let (provider, _) = active_provider(&library, &secrets)?;
+    assistant.prepare(&text, provider)
+}
+
+/// Sends only the reviewed UserCSS payload and validates the untrusted recipe reply in Rust.
+#[tauri::command]
+pub async fn usercss_ai_send(
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    secrets: State<'_, Secrets>,
+    assistant: State<'_, UserCssAssistant>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<Proposal> {
+    entitlement.require_pro()?;
+    let reviewed_provider = assistant.provider(id)?;
+    let config = library.provider(reviewed_provider.id)?;
+    if config != reviewed_provider {
+        return Err(provider_changed());
+    }
+    let reviewed = assistant.take(id, &config)?;
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let proposal = usercss_assistant::send(&LiveModel { config, key }, reviewed).await?;
+    if recipes
+        .all()
+        .iter()
+        .any(|recipe| recipe.id == proposal.recipe["id"].as_str().unwrap_or_default())
+    {
+        return Err(Error::Recipe(
+            "the assistant reused an existing recipe id; prepare the conversion again".into(),
+        ));
+    }
+    Ok(proposal)
+}
+
+#[tauri::command]
+pub async fn usercss_ai_cancel(assistant: State<'_, UserCssAssistant>, id: Uuid) -> Result<()> {
+    assistant.cancel(id);
+    Ok(())
+}
+
 /// Saves a converted recipe as the reader's own. It is validated again here, whatever the
 /// frontend sent, and returns the saved id.
 #[tauri::command]
@@ -3072,6 +3124,16 @@ pub async fn usercss_save(
     recipe: serde_json::Value,
 ) -> Result<String> {
     let recipe = Recipe::parse(&recipe.to_string())?;
+    if recipe.origin == Origin::Ai
+        && recipes
+            .all()
+            .iter()
+            .any(|existing| existing.id == recipe.id)
+    {
+        return Err(Error::Recipe(
+            "a recipe with this id already exists; ask the assistant for a new id".into(),
+        ));
+    }
     let saved = recipes.save_made(&recipe)?;
     reload_script(&app, &library, &recipes)?;
     Ok(saved.id)

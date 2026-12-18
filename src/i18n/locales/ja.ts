@@ -1149,6 +1149,13 @@ export const ja: Messages = {
   "usercss.kept": "採用",
   "usercss.skipped": "除外",
   "usercss.notice": "メモ",
+  "usercss.assistant": "Ask the assistant to convert",
+  "usercss.assistantPreview": "Review the exact redacted text sent to {provider} ({model}).",
+  "usercss.assistantChars": "{count} characters will be sent.",
+  "usercss.assistantConsent": "I agree to send this text to my selected AI provider.",
+  "usercss.assistantSend": "Send for conversion",
+  "usercss.accept": "Accept and save recipe",
+  "usercss.cancel": "Cancel",
 
   "hub.pages": "{name}のページ",
 
