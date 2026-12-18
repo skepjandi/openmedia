@@ -414,6 +414,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const [showPageTranslate, setShowPageTranslate] = useState(false);
   const pageTranslated = usePageTranslate((state) => state.translated);
   const restorePage = usePageTranslate((state) => state.restore);
+  const resetTranslation = usePageTranslate((state) => state.reset);
+  const previousUrl = useRef<string | null>(null);
   const [articleResult, setArticleResult] = useState<{
     url: string;
     article: ReaderArticle;
@@ -422,6 +424,12 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const accessibility = useApp((s) => s.state?.accessibility);
 
   const url = page?.url ?? null;
+  useEffect(() => {
+    if (previousUrl.current !== null && url !== null && previousUrl.current !== url) {
+      resetTranslation();
+    }
+    previousUrl.current = url;
+  }, [url, resetTranslation]);
   const article = articleResult?.url === url ? articleResult.article : null;
   const web = url !== null && /^https?:\/\//i.test(url);
   const savedPageForUrl = !incognitoActive && savedPage?.url === url ? savedPage : null;
