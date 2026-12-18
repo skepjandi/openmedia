@@ -6,6 +6,7 @@
 //! compiled into a link-cleaning script that rides with the scriptlets (`link_clean`).
 
 use std::{
+    collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
@@ -21,6 +22,7 @@ use base64::{Engine as _, prelude::BASE64_STANDARD};
 use sha2::{Digest, Sha256};
 use tauri_plugin_siteview::{ContentRuleList, VARIANT_SUFFIX};
 
+use crate::block_categories::{BlockCategory, resolve_categories};
 use crate::error::{Error, Result};
 use crate::library::write_atomically;
 use crate::link_clean;
@@ -72,6 +74,23 @@ fn cookie_group() -> Source {
         .chain(SHARED_EXCEPTIONS)
         .collect();
     Source::new("cookie", lists)
+}
+
+fn category_sources() -> Vec<(BlockCategory, Source)> {
+    BlockCategory::ALL
+        .into_iter()
+        .map(|category| {
+            let name = match category {
+                BlockCategory::Adult => "category-adult",
+                BlockCategory::Gambling => "category-gambling",
+                BlockCategory::SocialWidgets => "category-social-widgets",
+            };
+            (
+                category,
+                Source::new(name, vec![crate::block_categories::rules(category)]),
+            )
+        })
+        .collect()
 }
 
 /// One content-rule list. Its source lists convert together, so exceptions in one list apply to
@@ -156,6 +175,7 @@ struct Inner {
     dir: PathBuf,
     sources: Vec<Source>,
     cookie_source: Source,
+    category_sources: Vec<(BlockCategory, Source)>,
     /// One conversion at a time: the launch-time warm-up and the first `open_site` can overlap.
     conversion: Mutex<()>,
     /// Built once on the first scriptlet query and reused for every starting URL.
@@ -176,6 +196,7 @@ impl AdBlock {
             dir,
             sources,
             cookie_source: cookie_group(),
+            category_sources: category_sources(),
             conversion: Mutex::new(()),
             scriptlet_engine: Mutex::new(None),
         }))
@@ -287,12 +308,13 @@ impl AdBlock {
             .collect()
     }
 
-    /// The lists for a page: the bundled groups, the optional cookie group and the reader's own
-    /// rules. With `element_hiding` off every list comes without its hiding rules.
+    /// The lists for a page: default groups, the optional cookie and category groups, and the
+    /// reader's own rules. With `element_hiding` off every list comes without hiding rules.
     pub fn rule_lists_for(
         &self,
         element_hiding: bool,
         cookie_notices: bool,
+        categories: &[BlockCategory],
         user_filters: &str,
     ) -> Result<Vec<ContentRuleList>> {
         let mut lists = match (element_hiding, cookie_notices) {
@@ -301,6 +323,38 @@ impl AdBlock {
             (true, false) => self.rule_lists()?,
             (false, false) => self.rule_lists_without_hiding()?,
         };
+        for category in resolve_categories(&categories.iter().copied().collect()) {
+            let source = self
+                .0
+                .category_sources
+                .iter()
+                .find(|(candidate, _)| *candidate == category)
+                .map(|(_, source)| source)
+                .ok_or_else(|| Error::AdBlock("unknown bundled category".into()))?;
+            let path = self.0.dir.join(format!("{}.json", source.id));
+            if !path.exists() {
+                let _one_at_a_time = self
+                    .0
+                    .conversion
+                    .lock()
+                    .map_err(|_| Error::AdBlock("a conversion panicked".into()))?;
+                if !path.exists() {
+                    write_atomically(&path, content_rules_json(&source.lists)?.as_bytes())?;
+                }
+            }
+            let list = ContentRuleList {
+                id: source.id.clone(),
+                path: path
+                    .to_str()
+                    .ok_or_else(|| Error::AdBlock("the cache path is not valid UTF-8".into()))?
+                    .to_owned(),
+            };
+            if element_hiding {
+                lists.push(list);
+            } else if let Some(variant) = self.without_hiding_variant(&list)? {
+                lists.push(variant);
+            }
+        }
         if let Some(mine) = self.user_filter_list(user_filters)? {
             if element_hiding {
                 lists.push(mine);
@@ -459,6 +513,7 @@ impl AdBlock {
                         .sources
                         .iter()
                         .chain(std::iter::once(&self.0.cookie_source))
+                        .chain(self.0.category_sources.iter().map(|(_, source)| source))
                         .any(|s| {
                             name == format!("{}.json", s.id)
                                 || name == format!("{}{VARIANT_SUFFIX}.json", s.id)
@@ -560,6 +615,17 @@ fn convert(lists: &[&str]) -> Result<Vec<CbRule>> {
     drop_hides_made_from_lone_exceptions(&mut rules, lists);
     include_subdomains(&mut rules);
     Ok(rules)
+}
+
+/// The number of WebKit rules each bundled optional category produces.
+pub fn category_rule_counts() -> Result<BTreeMap<String, usize>> {
+    BlockCategory::ALL
+        .into_iter()
+        .map(|category| {
+            let count = convert(&[crate::block_categories::rules(category)])?.len();
+            Ok((crate::block_categories::key(category).to_owned(), count))
+        })
+        .collect()
 }
 
 fn serialize(rules: &[CbRule]) -> Result<String> {
@@ -776,6 +842,23 @@ mod tests {
     }
 
     #[test]
+    fn optional_categories_convert_within_webkits_rule_limit() {
+        let counts = category_rule_counts().expect("optional category counts");
+        for (category, source) in category_sources() {
+            let count = group_rules(&source.lists).len();
+            assert_eq!(
+                count,
+                counts[crate::block_categories::key(category)],
+                "Settings count differs from converted rules for {category:?}"
+            );
+            assert!(
+                (1..=MAX_RULES_PER_LIST).contains(&count),
+                "{category:?} produced {count} rules"
+            );
+        }
+    }
+
+    #[test]
     fn an_exception_in_one_list_overrides_a_block_in_another_of_the_same_group() {
         let converted = group_rules(&[
             "||ads.example.com^\n",
@@ -890,6 +973,7 @@ mod tests {
             dir: dir.to_owned(),
             sources: vec![Source::new("test", vec![text])],
             cookie_source: cookie_group(),
+            category_sources: Vec::new(),
             conversion: Mutex::new(()),
             scriptlet_engine: Mutex::new(None),
         }))

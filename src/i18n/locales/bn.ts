@@ -648,6 +648,11 @@ export const bn: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "কুকি বিজ্ঞপ্তি লুকান",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "অ্যাপে থাকা ঐচ্ছিক EasyList Cookie তালিকা ব্যবহার করে। ব্লকিং চালু থাকলেই কাজ করে এবং ব্যতিক্রম করা সাইটে প্রযোজ্য নয়।",
   "settings.blockPopups": "পপ-আপ ও রিডাইরেক্ট ব্লক করুন",

@@ -47,6 +47,7 @@ use crate::ai::{
     validate_key,
 };
 use crate::autoplay::AutoplayMode;
+use crate::block_categories::{BlockCategory, requires_owner_check};
 use crate::boot::{Boot, Startup};
 use crate::color_pick;
 use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
@@ -491,11 +492,12 @@ async fn build_rule_lists(
     ad_block: &AdBlock,
     element_hiding: bool,
     cookie_notices: bool,
+    categories: Vec<BlockCategory>,
     user_filters: String,
 ) -> Result<Vec<ContentRuleList>> {
     let ad_block = ad_block.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        ad_block.rule_lists_for(element_hiding, cookie_notices, &user_filters)
+        ad_block.rule_lists_for(element_hiding, cookie_notices, &categories, &user_filters)
     })
     .await
     .map_err(|e| Error::AdBlock(e.to_string()))?
@@ -575,6 +577,7 @@ pub(crate) async fn open_session(
             &ad_block,
             element_hiding,
             library.cookie_notices_enabled()?,
+            library.block_categories()?,
             library.user_filters()?,
         )
         .await
@@ -720,21 +723,39 @@ pub async fn adopt_boot_session(
     Ok(())
 }
 
-/// Turns ad blocking on or off. An open page reloads under the new setting. Async for the same
-/// reason as `open_site`.
+/// Turns ad blocking on or off. Disabling it asks the owner if adult filters are enabled.
+/// An open page reloads under the new setting; async for the same reason as `open_site`.
 #[tauri::command]
 pub async fn set_ad_block(
     app: AppHandle,
     library: State<'_, Library>,
     ad_block: State<'_, AdBlock>,
     enabled: bool,
-) -> Result<()> {
+) -> Result<bool> {
     let cookie_notices = library.cookie_notices_enabled()?;
     let user_filters = library.user_filters()?;
+    let categories = library.block_categories()?;
+    if !enabled
+        && categories.contains(&BlockCategory::Adult)
+        && !app
+            .siteview()
+            .authenticate(tauri_plugin_siteview::AuthenticateRequest {
+                reason: "Disable ad blocking while adult-content filters are enabled".into(),
+            })?
+    {
+        return Ok(false);
+    }
     let (lists, variants) = if enabled {
         (
-            build_rule_lists(&ad_block, true, cookie_notices, user_filters.clone()).await?,
-            build_rule_lists(&ad_block, false, cookie_notices, user_filters).await?,
+            build_rule_lists(
+                &ad_block,
+                true,
+                cookie_notices,
+                categories.clone(),
+                user_filters.clone(),
+            )
+            .await?,
+            build_rule_lists(&ad_block, false, cookie_notices, categories, user_filters).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -746,7 +767,8 @@ pub async fn set_ad_block(
             variants,
             disabled_sites: library.ad_block_disabled_sites()?,
         })?;
-    library.set_ad_block(enabled)
+    library.set_ad_block(enabled)?;
+    Ok(true)
 }
 
 /// Turns the quiet opening of the most used favorites at launch on or off.
@@ -834,15 +856,35 @@ pub async fn set_ad_block_disabled_site(
     ad_block: State<'_, AdBlock>,
     site: String,
     disabled: bool,
-) -> Result<()> {
+) -> Result<bool> {
     let disabled_sites = library.ad_block_disabled_sites_with(&site, disabled)?;
     let enabled = library.ad_block_enabled()?;
     let cookie_notices = library.cookie_notices_enabled()?;
     let user_filters = library.user_filters()?;
+    let categories = library.block_categories()?;
+    if disabled
+        && enabled
+        && categories.contains(&BlockCategory::Adult)
+        && !app
+            .siteview()
+            .authenticate(tauri_plugin_siteview::AuthenticateRequest {
+                reason: "Disable ad blocking on this site while adult-content filters are enabled"
+                    .into(),
+            })?
+    {
+        return Ok(false);
+    }
     let (lists, variants) = if enabled {
         (
-            build_rule_lists(&ad_block, true, cookie_notices, user_filters.clone()).await?,
-            build_rule_lists(&ad_block, false, cookie_notices, user_filters).await?,
+            build_rule_lists(
+                &ad_block,
+                true,
+                cookie_notices,
+                categories.clone(),
+                user_filters.clone(),
+            )
+            .await?,
+            build_rule_lists(&ad_block, false, cookie_notices, categories, user_filters).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -854,7 +896,8 @@ pub async fn set_ad_block_disabled_site(
             variants,
             disabled_sites,
         })?;
-    library.set_ad_block_disabled_site(&site, disabled)
+    library.set_ad_block_disabled_site(&site, disabled)?;
+    Ok(true)
 }
 
 /// Enables or disables the optional bundled cookie-notice filters.
@@ -867,10 +910,18 @@ pub async fn set_cookie_notices(
 ) -> Result<()> {
     let blocking = library.ad_block_enabled()?;
     let user_filters = library.user_filters()?;
+    let categories = library.block_categories()?;
     let (lists, variants) = if blocking {
         (
-            build_rule_lists(&ad_block, true, enabled, user_filters.clone()).await?,
-            build_rule_lists(&ad_block, false, enabled, user_filters).await?,
+            build_rule_lists(
+                &ad_block,
+                true,
+                enabled,
+                categories.clone(),
+                user_filters.clone(),
+            )
+            .await?,
+            build_rule_lists(&ad_block, false, enabled, categories, user_filters).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -883,6 +934,61 @@ pub async fn set_cookie_notices(
             disabled_sites: library.ad_block_disabled_sites()?,
         })?;
     library.set_cookie_notices(enabled)
+}
+
+/// Switches one bundled category for the active profile. Disabling the adult list asks the owner.
+#[tauri::command]
+pub async fn set_block_category(
+    app: AppHandle,
+    library: State<'_, Library>,
+    ad_block: State<'_, AdBlock>,
+    category: BlockCategory,
+    enabled: bool,
+    reason: String,
+) -> Result<bool> {
+    let current = library.block_categories()?;
+    let was_enabled = current.contains(&category);
+    if requires_owner_check(category, was_enabled, enabled)
+        && !app
+            .siteview()
+            .authenticate(tauri_plugin_siteview::AuthenticateRequest { reason })?
+    {
+        return Ok(false);
+    }
+
+    let mut next = current;
+    if enabled && !was_enabled {
+        next.push(category);
+    } else if !enabled {
+        next.retain(|item| *item != category);
+    }
+    let blocking = library.ad_block_enabled()?;
+    let (lists, variants) = if blocking {
+        let cookie_notices = library.cookie_notices_enabled()?;
+        let user_filters = library.user_filters()?;
+        (
+            build_rule_lists(
+                &ad_block,
+                true,
+                cookie_notices,
+                next.clone(),
+                user_filters.clone(),
+            )
+            .await?,
+            build_rule_lists(&ad_block, false, cookie_notices, next, user_filters).await?,
+        )
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    app.siteview()
+        .set_content_rule_lists(SetContentRuleListsRequest {
+            enabled: blocking,
+            lists,
+            variants,
+            disabled_sites: library.ad_block_disabled_sites()?,
+        })?;
+    library.set_block_category(category, enabled)?;
+    Ok(true)
 }
 
 /// What a text of the reader's own filter rules would become, without saving it.
@@ -910,10 +1016,18 @@ pub async fn set_user_filters(
     let report = ad_block::check_user_filters(&text)?;
     let blocking = library.ad_block_enabled()?;
     let cookie_notices = library.cookie_notices_enabled()?;
+    let categories = library.block_categories()?;
     let (lists, variants) = if blocking {
         (
-            build_rule_lists(&ad_block, true, cookie_notices, text.clone()).await?,
-            build_rule_lists(&ad_block, false, cookie_notices, text.clone()).await?,
+            build_rule_lists(
+                &ad_block,
+                true,
+                cookie_notices,
+                categories.clone(),
+                text.clone(),
+            )
+            .await?,
+            build_rule_lists(&ad_block, false, cookie_notices, categories, text.clone()).await?,
         )
     } else {
         (Vec::new(), Vec::new())

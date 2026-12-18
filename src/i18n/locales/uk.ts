@@ -675,6 +675,11 @@ export const uk: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "Приховувати сповіщення про файли cookie",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "Використовує додатковий список EasyList Cookie, вбудований у застосунок. Діє лише коли блокування ввімкнено, і не застосовується до виключених сайтів.",
   "settings.blockPopups": "Блокувати спливні вікна та перенаправлення",

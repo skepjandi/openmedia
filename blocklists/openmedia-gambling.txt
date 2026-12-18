@@ -1,0 +1,6 @@
+! OpenMedia seed rules, written for OpenMedia and licensed MPL-2.0.
+! Minimal starter data; a separately sourced, license-reviewed list is follow-up work.
+||bet365.com^
+||draftkings.com^
+||fanduel.com^
+||pokerstars.com^

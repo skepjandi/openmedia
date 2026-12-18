@@ -657,6 +657,11 @@ export const ar: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "إخفاء إشعارات ملفات تعريف الارتباط",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "يستخدم قائمة EasyList Cookie الاختيارية المضمّنة في التطبيق. تعمل فقط عند تشغيل الحظر، ولا تُطبّق على المواقع المستثناة.",
   "settings.blockPopups": "حظر النوافذ المنبثقة وإعادة التوجيه",

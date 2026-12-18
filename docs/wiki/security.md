@@ -170,6 +170,7 @@ It adds no path from a site to native code:
   rules (`set_content_rule_lists`) and recipe scripts (`set_document_start_script`) are registered
   but absent from `siteview:default`; only Rust calls them. The shell never supplies adblock script
   text. Filter-list data and scriptlet resources are bundled and never downloaded at runtime.
+- Optional adult, gambling and social-widget rules are bundled, never downloaded, and selected per profile. Rust requires the native owner authentication path before disabling the adult category, global blocking with that category active, or exempting a site from blocking; a shell toggle alone cannot loosen it.
 - A blocking failure is reported through the existing site-view error path; browsing remains
   available.
 

@@ -668,6 +668,11 @@ export const ko: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "쿠키 알림 숨기기",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "앱에 포함된 선택적 EasyList Cookie 목록을 사용합니다. 차단이 켜져 있을 때만 적용되며 제외된 사이트에는 적용되지 않습니다.",
   "settings.blockPopups": "팝업 및 리디렉션 차단",

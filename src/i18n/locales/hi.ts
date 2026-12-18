@@ -642,6 +642,11 @@ export const hi: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "कुकी सूचनाएँ छिपाएँ",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "ऐप में शामिल वैकल्पिक EasyList Cookie सूची का उपयोग करता है। यह केवल ब्लॉकिंग चालू होने पर लागू होता है, छूट दी गई साइटों पर नहीं।",
   "settings.blockPopups": "पॉप-अप और रीडायरेक्ट ब्लॉक करें",

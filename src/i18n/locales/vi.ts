@@ -657,6 +657,11 @@ export const vi: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "Ẩn thông báo cookie",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "Dùng danh sách EasyList Cookie tùy chọn được tích hợp trong ứng dụng. Chỉ áp dụng khi tính năng chặn bật và không áp dụng cho trang đã loại trừ.",
   "settings.blockPopups": "Chặn cửa sổ bật lên và chuyển hướng",

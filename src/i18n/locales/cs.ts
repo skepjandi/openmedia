@@ -672,6 +672,11 @@ export const cs: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "Skrývat upozornění na cookies",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "Používá volitelný seznam EasyList Cookie zabudovaný v aplikaci. Funguje jen při zapnutém blokování a nevztahuje se na weby s výjimkou.",
   "settings.blockPopups": "Blokovat vyskakovací okna a přesměrování",

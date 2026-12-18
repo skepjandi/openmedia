@@ -682,6 +682,11 @@ export const it: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "Nascondi gli avvisi sui cookie",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "Usa la lista EasyList Cookie opzionale inclusa nell'app. Si applica solo quando il blocco è attivo e non ai siti esclusi.",
   "settings.blockPopups": "Blocca pop-up e reindirizzamenti",

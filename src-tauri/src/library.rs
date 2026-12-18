@@ -20,6 +20,7 @@ use uuid::Uuid;
 use crate::accessibility::Accessibility;
 use crate::ai::{AiSettings, MAX_PROVIDERS, ProviderConfig, ProviderInput};
 use crate::autoplay::AutoplayMode;
+use crate::block_categories::{BlockCategory, resolve_categories};
 use crate::clear_data::AUTO_CLEAR_IDLE_MINUTES;
 use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::error::{Error, Result};
@@ -409,6 +410,10 @@ pub struct AppState {
     pub ad_block: bool,
     /// App-wide cookie-notice filters, off unless enabled by the reader.
     pub cookie_notices: bool,
+    /// Optional filter groups selected for this profile.
+    pub block_categories: Vec<BlockCategory>,
+    /// Number of bundled seed rules in each optional category.
+    pub block_category_rule_counts: BTreeMap<String, usize>,
     /// Whether the reader has written filter rules of their own ("My filters").
     pub user_filters: bool,
     /// Drops the pop-ups and redirects a page opens on its own that are no sign-in. Part of ad
@@ -674,6 +679,9 @@ struct LibraryData {
     /// Off by default; this adds the bundled EasyList Cookie rules when blocking applies.
     #[serde(default)]
     cookie_notices: bool,
+    /// Optional filter groups selected for this profile; empty for profiles created before the setting existed.
+    #[serde(default)]
+    block_categories: BTreeSet<BlockCategory>,
     /// The reader's own block and hide rules, one per line. Empty until written; always cut down
     /// to plain rules before it is converted, whatever put it here.
     #[serde(default)]
@@ -1065,7 +1073,9 @@ impl Library {
             theme: data.theme,
             ad_block: data.ad_block,
             cookie_notices: data.cookie_notices,
+            block_categories: resolve_categories(&data.block_categories),
             user_filters: !data.user_filters.is_empty(),
+            block_category_rule_counts: crate::ad_block::category_rule_counts()?,
             block_popups: data.block_popups,
             preload_favorites: data.preload_favorites,
             system_links: data.system_links,
@@ -1560,6 +1570,19 @@ impl Library {
     pub fn set_cookie_notices(&self, enabled: bool) -> Result<()> {
         let mut data = self.lock()?;
         data.cookie_notices = enabled;
+        self.save(&data)
+    }
+    pub fn block_categories(&self) -> Result<Vec<BlockCategory>> {
+        Ok(resolve_categories(&self.lock()?.block_categories))
+    }
+
+    pub fn set_block_category(&self, category: BlockCategory, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        if enabled {
+            data.block_categories.insert(category);
+        } else {
+            data.block_categories.remove(&category);
+        }
         self.save(&data)
     }
 
@@ -3184,6 +3207,7 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "onboarded",
     "adBlock",
     "adBlockDisabledSites",
+    "blockCategories",
     "userFilters",
     "blockPopups",
     "askBeforeHttp",
@@ -3347,6 +3371,7 @@ fn default_data() -> LibraryData {
         theme: Theme::System,
         ad_block: true,
         cookie_notices: false,
+        block_categories: BTreeSet::new(),
         user_filters: String::new(),
         block_popups: true,
         preload_favorites: true,
@@ -5461,6 +5486,17 @@ mod tests {
         assert!(!library.cookie_notices_enabled().unwrap());
         library.set_cookie_notices(true).unwrap();
         assert!(reload(&dir).cookie_notices_enabled().unwrap());
+    }
+
+    #[test]
+    fn block_categories_are_per_profile_and_persist() {
+        let (dir, library) = library();
+        assert!(library.block_categories().unwrap().is_empty());
+        library
+            .set_block_category(BlockCategory::Adult, true)
+            .unwrap();
+        let reloaded = reload(&dir);
+        assert_eq!(reloaded.block_categories().unwrap(), [BlockCategory::Adult]);
     }
 
     #[test]

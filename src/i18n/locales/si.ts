@@ -650,6 +650,11 @@ export const si: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "කුකී දැනුම්දීම් සඟවන්න",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "යෙදුමට ඇතුළත් කර ඇති විකල්ප EasyList Cookie ලැයිස්තුව භාවිත කරයි. අවහිර කිරීම ක්‍රියාත්මක විට පමණක් බලපාන අතර නිදහස් කළ අඩවිවලට බලපාන්නේ නැත.",
   "settings.blockPopups": "උත්පතන සහ යළි-යොමු අවහිර කරන්න",

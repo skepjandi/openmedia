@@ -217,7 +217,7 @@ const RUNNERS: Readonly<Record<string, Runner>> = {
   "tool.techDetect": () => (app().state?.techDetector ? app().startTechDetect() : undefined),
   "tool.videoControls": () =>
     setVideoPanel(!(app().state?.videoControls ?? VIDEO_CONTROLS_DEFAULT).panel),
-  "tool.adBlock": () => app().setAdBlock(!app().state?.adBlock),
+  "tool.adBlock": () => void app().setAdBlock(!app().state?.adBlock),
   "tool.blockPopups": () => app().setBlockPopups(!app().state?.blockPopups),
   "tool.theme": () => {
     const current = THEME_CYCLE.indexOf(app().state?.theme ?? "system");

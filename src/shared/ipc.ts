@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { onBackButtonPress } from "@tauri-apps/api/app";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { SheetTool } from "./sheetTools";
+export type BlockCategory = "adult" | "gambling" | "socialWidgets";
 
 export type Theme = "system" | "light" | "dark";
 
@@ -277,6 +278,10 @@ export interface AppState {
   adBlock: boolean;
   /** The optional bundled cookie-notice filter group. */
   cookieNotices: boolean;
+  /** Optional filter groups selected for this profile. */
+  blockCategories: BlockCategory[];
+  /** Number of bundled seed rules in each optional category. */
+  blockCategoryRuleCounts: Record<BlockCategory, number>;
   /** Whether the reader has written filter rules of their own ("My filters"). */
   userFilters: boolean;
   /** Drops pop-ups and redirects that are no sign-in; in force only while `adBlock` is on. */
@@ -1357,7 +1362,7 @@ export const library = {
   /** Persists the tools the command sheet shows inline; the rest sit behind its More popup. */
   setSheetTools: (tools: SheetTool[]) => command("set_sheet_tools", { tools }),
   /** Persists the choice and reloads the open page under it; see `set_ad_block` in Rust. */
-  setAdBlock: (enabled: boolean) => command("set_ad_block", { enabled }),
+  setAdBlock: (enabled: boolean) => invoke<boolean>("set_ad_block", { enabled }),
   /** Persists the choice; pages opened afterwards use it. */
   setBlockPopups: (enabled: boolean) => command("set_block_popups", { enabled }),
   /** Saves the per-profile HTTP consent preference. */
@@ -1429,6 +1434,9 @@ export const library = {
     command("set_site_desktop", { site, enabled }),
   /** Turns ad and tracker blocking off for one registrable domain. */
   setCookieNotices: (enabled: boolean) => command("set_cookie_notices", { enabled }),
+  /** Applies one optional filter category to the active profile; disabling adult filters asks the owner. */
+  setBlockCategory: (category: BlockCategory, enabled: boolean, reason: string) =>
+    invoke<boolean>("set_block_category", { category, enabled, reason }),
   /** What a text of the reader's own filter rules would become, without saving it. */
   checkUserFilters: (text: string) => invoke<UserFiltersReport>("check_user_filters", { text }),
   /** The reader's own filter rules as written. */
@@ -1440,7 +1448,7 @@ export const library = {
   /** Saves a converted UserCSS recipe as the reader's own and returns its id. */
   usercssSave: (recipe: Record<string, unknown>) => invoke<string>("usercss_save", { recipe }),
   setAdBlockDisabledSite: (site: string, disabled: boolean) =>
-    command("set_ad_block_disabled_site", { site, disabled }),
+    invoke<boolean>("set_ad_block_disabled_site", { site, disabled }),
   /** Saves one site's video controls choice; an empty choice returns the site to the shared one. */
   setSiteVideoControls: (site: string, video: SiteVideo) =>
     command("set_site_video_controls", { site, video }),

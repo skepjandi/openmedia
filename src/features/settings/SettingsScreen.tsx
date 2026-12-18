@@ -488,7 +488,10 @@ function LanguageSection() {
 function BrowsingSection() {
   const adBlock = useApp((s) => s.state?.adBlock ?? true);
   const cookieNotices = useApp((s) => s.state?.cookieNotices ?? false);
+  const blockCategories = useApp((s) => s.state?.blockCategories ?? []);
+  const setBlockCategory = useApp((s) => s.setBlockCategory);
   const setCookieNotices = useApp((s) => s.setCookieNotices);
+  const categoryRuleCounts = useApp((s) => s.state?.blockCategoryRuleCounts);
   const searchEngine = useApp((s) => s.state?.searchEngine ?? DEFAULT_SEARCH_ENGINE);
   const blockPopups = useApp((s) => s.state?.blockPopups ?? true);
   const startPage = useApp((s) => s.state?.startPage ?? "lastPage");
@@ -558,6 +561,30 @@ function BrowsingSection() {
             onChange={(on) => void setCookieNotices(on)}
           />
         </div>
+        {(
+          [
+            ["adult", "settings.blockCategoryAdult"],
+            ["gambling", "settings.blockCategoryGambling"],
+            ["socialWidgets", "settings.blockCategorySocialWidgets"],
+          ] as const
+        ).map(([category, label]) => (
+          <div className="ps-6" key={category}>
+            <Switch
+              label={t(label)}
+              description={[
+                t("settings.blockCategoryRuleCount", {
+                  count: categoryRuleCounts?.[category] ?? 0,
+                }),
+                ...(category === "adult" ? [t("settings.blockCategoryAdultLockNote")] : []),
+              ].join(". ")}
+              checked={blockCategories.includes(category)}
+              disabled={!adBlock}
+              onChange={(enabled) =>
+                void setBlockCategory(category, enabled, t("settings.blockCategoryAdultLockNote"))
+              }
+            />
+          </div>
+        ))}
         <Switch
           label={t("settings.askBeforeHttp")}
           description={t("settings.askBeforeHttpNote")}
