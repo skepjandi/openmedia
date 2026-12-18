@@ -15,6 +15,7 @@ export const VIDEO_CONTROLS_DEFAULT: VideoControls = {
   audioOnly: false,
   glow: false,
   subtitles: false,
+  subtitleLanguage: "",
   maxQuality: 0,
 };
 

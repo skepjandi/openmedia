@@ -86,7 +86,7 @@ fn read_site_quality<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Optio
 }
 
 /// What the user chose for every site that has no choice of its own.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct VideoControls {
     /// OpenMedia's panel on a tap, in place of the site's own tap. Off until switched on.
@@ -122,6 +122,8 @@ pub struct VideoControls {
     pub max_quality: u32,
     /// Translate browser caption tracks into a second subtitle line. Off until switched on.
     pub subtitles: bool,
+    /// Default language used for subtitle translation.
+    pub subtitle_language: String,
 }
 
 impl Default for VideoControls {
@@ -139,6 +141,7 @@ impl Default for VideoControls {
             audio_only: false,
             glow: false,
             subtitles: false,
+            subtitle_language: String::new(),
             max_quality: AUTO_QUALITY,
         }
     }
@@ -146,7 +149,7 @@ impl Default for VideoControls {
 
 /// What the user chose for one site (a registrable domain); a missing field follows
 /// [`VideoControls`]. A site with nothing chosen has no entry at all.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct SiteVideo {
     /// `Some(false)` gives the site its own controls back.
@@ -190,6 +193,9 @@ pub struct SiteVideo {
     /// Bilingual subtitles for this site.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subtitles: Option<bool>,
+    /// Per-site language for translated subtitles.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtitle_language: Option<String>,
 }
 
 impl SiteVideo {
@@ -206,6 +212,7 @@ impl SiteVideo {
             && self.audio_only.is_none()
             && self.glow.is_none()
             && self.max_quality.is_none()
+            && self.subtitle_language.is_none()
             && self.subtitles.is_none()
     }
 }
@@ -284,7 +291,8 @@ mod tests {
                 "audioOnly": false,
                 "glow": false,
                 "maxQuality": 0,
-                "subtitles": false
+                "subtitles": false,
+                "subtitleLanguage": ""
             })
         );
     }
@@ -365,6 +373,7 @@ mod tests {
             glow: Some(true),
             subtitles: None,
             max_quality: Some(720),
+            subtitle_language: None,
         };
         assert_eq!(
             serde_json::to_value(full).unwrap(),

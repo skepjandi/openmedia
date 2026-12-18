@@ -1,3 +1,4 @@
+import { VideoSubtitleConsent } from "./VideoSubtitleConsent";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import type { SiteVideo } from "../../shared/ipc";
@@ -66,6 +67,9 @@ export function SiteVideoControlsScreen() {
           change={(changes) => save({ ...own, ...changes })}
           overrides={overrides}
         />
+        {effective.subtitles && (
+          <VideoSubtitleConsent targetLanguage={effective.subtitleLanguage} />
+        )}
 
         <Group>
           <div className="flex items-center justify-between gap-3 px-4 py-3.5">

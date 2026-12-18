@@ -754,6 +754,7 @@ export const hi: Messages = {
   "settings.videoSubtitles": "Bilingual subtitles",
   "settings.videoSubtitlesNote":
     "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
+  "settings.videoSubtitlesSummary": "{cues} cues · {chars} characters · {redacted} filtered",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "वीडियो खत्म होने पर आगे बढ़ें",
