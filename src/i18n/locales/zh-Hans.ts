@@ -638,6 +638,11 @@ export const zhHans: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "隐藏 Cookie 提示",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "使用应用内置的可选 EasyList Cookie 列表。仅在拦截开启时生效，且不应用于已排除的网站。",
   "settings.blockPopups": "拦截弹窗和重定向",

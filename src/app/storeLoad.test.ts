@@ -25,6 +25,8 @@ const startup = {
   theme: "system",
   adBlock: false,
   cookieNotices: false,
+  blockCategories: [],
+  blockCategoryRuleCounts: { adult: 5, gambling: 4, socialWidgets: 4 },
   userFilters: false,
   blockPopups: true,
   askBeforeHttp: false,

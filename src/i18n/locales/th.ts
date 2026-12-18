@@ -631,6 +631,11 @@ export const th: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "ซ่อนการแจ้งเตือนคุกกี้",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "ใช้รายการ EasyList Cookie ที่เป็นตัวเลือกและรวมอยู่ในแอป มีผลเฉพาะเมื่อเปิดการบล็อก และไม่มีผลกับเว็บไซต์ที่ยกเว้นไว้",
   "settings.blockPopups": "บล็อกป๊อปอัปและการเปลี่ยนเส้นทาง",

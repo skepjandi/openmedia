@@ -675,6 +675,11 @@ export const tr: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "Çerez bildirimlerini gizle",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "Uygulamaya eklenmiş isteğe bağlı EasyList Cookie listesini kullanır. Yalnızca engelleme açıkken geçerlidir ve hariç tutulan sitelerde uygulanmaz.",
   "settings.blockPopups": "Açılır pencereleri ve yönlendirmeleri engelle",

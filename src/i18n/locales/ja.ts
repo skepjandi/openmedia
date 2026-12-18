@@ -672,6 +672,11 @@ export const ja: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "Cookie通知を非表示",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "アプリに同梱された任意のEasyList Cookieリストを使用します。ブロックが有効な場合のみ適用され、除外したサイトには適用されません。",
   "settings.blockPopups": "ポップアップとリダイレクトをブロック",

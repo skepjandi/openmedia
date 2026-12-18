@@ -669,6 +669,11 @@ export const ur: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "کوکی اطلاعات چھپائیں",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "ایپ میں شامل اختیاری EasyList Cookie فہرست استعمال کرتا ہے۔ صرف بلاکنگ آن ہونے پر لاگو ہوتا ہے، مستثنیٰ سائٹس پر نہیں۔",
   "settings.blockPopups": "پاپ اپس اور ری ڈائریکٹ بلاک کریں",

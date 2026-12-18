@@ -4,6 +4,7 @@ mod ai;
 mod autoplay;
 pub mod background;
 pub mod backup;
+mod block_categories;
 mod boot;
 mod clear_data;
 mod collectors;
@@ -104,6 +105,7 @@ pub fn run() {
             let ad_block_enabled = library.ad_block_enabled()?;
             let cookie_notices_enabled = library.cookie_notices_enabled()?;
             let user_filters = library.user_filters()?;
+            let block_categories = library.block_categories()?;
             let background_media = library.background_media_sites()?;
             let picture_in_picture = library.picture_in_picture_sites()?;
             let desktop_sites = library.desktop_sites()?;
@@ -151,9 +153,14 @@ pub fn run() {
             let boot = boot::Boot::start(app.handle(), &app.state::<library::Library>())?;
             app.manage(boot);
             if ad_block_enabled {
-                // Convert the optional cookie group only when the reader opted in.
+                // Convert the optional bundled groups selected by this profile.
                 tauri::async_runtime::spawn_blocking(move || {
-                    ad_block.rule_lists_for(true, cookie_notices_enabled, &user_filters)
+                    ad_block.rule_lists_for(
+                        true,
+                        cookie_notices_enabled,
+                        &block_categories,
+                        &user_filters,
+                    )
                 });
             }
             let usage = usage::Usage::load(data_dir.join("usage.json"))?;
@@ -321,6 +328,7 @@ pub fn run() {
             commands::http_request_needs_approval,
             commands::allow_http_request,
             commands::set_cookie_notices,
+            commands::set_block_category,
             commands::check_user_filters,
             commands::usercss_convert,
             commands::usercss_save,

@@ -674,6 +674,11 @@ export const ta: Messages = {
     "Reloads the page exactly as the site made it. Other sites keep blocking.",
   "pageTools.adBlockGlobalOffNote": "Blocking is off for every site in Settings.",
   "settings.cookieNotices": "குக்கீ அறிவிப்புகளை மறை",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "செயலியில் உள்ள விருப்பமான EasyList Cookie பட்டியலைப் பயன்படுத்துகிறது. தடுப்பு இயக்கத்தில் இருக்கும்போது மட்டுமே பொருந்தும்; விலக்கப்பட்ட தளங்களில் பொருந்தாது.",
   "settings.blockPopups": "பாப்-அப்கள் மற்றும் திசைதிருப்பல்களைத் தடு",

@@ -55,6 +55,7 @@ import {
   type Accessibility,
   type Bookmarks,
   type BlockedAccount,
+  type BlockCategory,
   type DarkMode,
   type Grayscale,
   type AutoplayMode,
@@ -549,9 +550,10 @@ export interface AppStore {
   setCommandBarMode: (mode: InputMode) => Promise<void>;
   /** Picks which tools the command sheet shows inline; the rest sit behind its More popup. */
   setSheetTools: (tools: SheetTool[]) => Promise<void>;
-  setAdBlock: (enabled: boolean) => Promise<void>;
+  setAdBlock: (enabled: boolean) => Promise<boolean>;
   setPageZoom: (site: string, percent: number) => Promise<void>;
   setCookieNotices: (enabled: boolean) => Promise<void>;
+  setBlockCategory: (category: BlockCategory, enabled: boolean, reason: string) => Promise<boolean>;
   setUserFilters: (text: string) => Promise<UserFiltersReport | null>;
   setBlockPopups: (enabled: boolean) => Promise<void>;
   setAskBeforeHttp: (enabled: boolean) => Promise<void>;
@@ -650,7 +652,7 @@ export interface AppStore {
   /** Whether a site is asked for its desktop page; the page reloads when the choice changes. */
   setSiteDesktop: (site: string, enabled: boolean) => Promise<void>;
   /** One site's blocking override; the page reloads after the choice changes. */
-  setSiteAdBlockDisabled: (site: string, disabled: boolean) => Promise<void>;
+  setSiteAdBlockDisabled: (site: string, disabled: boolean) => Promise<boolean>;
   setSystemLinks: (enabled: boolean) => Promise<void>;
   setSiteSystemLinkDisabled: (site: string, disabled: boolean) => Promise<void>;
   setBackButton: (enabled: boolean) => Promise<void>;
@@ -1784,7 +1786,13 @@ export const useApp = create<AppStore>((set, get) => {
       const previous = get().state?.adBlock;
       set((current) => ({ state: current.state && { ...current.state, adBlock: enabled } }));
       try {
-        await library.setAdBlock(enabled);
+        const accepted = await library.setAdBlock(enabled);
+        if (!accepted && previous !== undefined) {
+          set((current) => ({
+            state: current.state && { ...current.state, adBlock: previous },
+          }));
+        }
+        return accepted;
       } catch (error) {
         set((current) => ({
           state:
@@ -1793,6 +1801,7 @@ export const useApp = create<AppStore>((set, get) => {
               : current.state,
           error: appError(error),
         }));
+        return false;
       }
     },
     setCookieNotices: async (enabled) => {
@@ -1810,6 +1819,25 @@ export const useApp = create<AppStore>((set, get) => {
               : current.state,
           error: appError(error),
         }));
+      }
+    },
+    setBlockCategory: async (category, enabled, reason) => {
+      try {
+        const accepted = await library.setBlockCategory(category, enabled, reason);
+        if (accepted) {
+          set((current) => ({
+            state: current.state && {
+              ...current.state,
+              blockCategories: enabled
+                ? [...new Set([...current.state.blockCategories, category])]
+                : current.state.blockCategories.filter((item) => item !== category),
+            },
+          }));
+        }
+        return accepted;
+      } catch (error) {
+        set({ error: appError(error) });
+        return false;
       }
     },
     setUserFilters: async (text) => {
@@ -2481,7 +2509,7 @@ export const useApp = create<AppStore>((set, get) => {
     },
     setSiteAdBlockDisabled: async (site, disabled) => {
       const previous = get().state?.adBlockDisabledSites;
-      if (!previous) return;
+      if (!previous) return false;
       const without = previous.filter((entry) => entry !== site);
       set((current) => ({
         state: current.state && {
@@ -2490,12 +2518,19 @@ export const useApp = create<AppStore>((set, get) => {
         },
       }));
       try {
-        await library.setAdBlockDisabledSite(site, disabled);
+        const accepted = await library.setAdBlockDisabledSite(site, disabled);
+        if (!accepted) {
+          set((current) => ({
+            state: current.state && { ...current.state, adBlockDisabledSites: previous },
+          }));
+        }
+        return accepted;
       } catch (error) {
         set((current) => ({
           state: current.state && { ...current.state, adBlockDisabledSites: previous },
           error: appError(error),
         }));
+        return false;
       }
     },
 

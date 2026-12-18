@@ -21,6 +21,9 @@ pull request when upstream changed.
 | `brave-firstparty-cname.txt`                                              | [Brave Firstparty CNAME](https://github.com/brave/adblock-lists)                         | CNAME-cloaked tracker hosts                                          | `brave-cname` |
 | `adguard-mobile.txt`                                                      | [AdGuard Mobile Ads](https://github.com/AdguardTeam/AdguardFilters)                      | Mobile ad networks                                                   | `mobile`      |
 | `peter-lowe.txt`                                                          | [Peter Lowe's list](https://pgl.yoyo.org/adservers/)                                     | Ad and tracking servers                                              | `mobile`      |
+| `openmedia-adult.txt` | OpenMedia adult-content seeds | Adult sites (opt-in; owner check to disable) | `category-adult` |
+| `openmedia-gambling.txt` | OpenMedia gambling seeds | Gambling sites (opt-in) | `category-gambling` |
+| `openmedia-social-widgets.txt` | OpenMedia social-widget seeds | Third-party social embed scripts (opt-in) | `category-social-widgets` |
 | `openmedia-specific.txt`                                                  | OpenMedia                                                                               | Scriptlet rules for our own resources (not converted for WebKit)     | none          |
 | `openmedia-youtube-ads.js`                                                | OpenMedia                                                                               | Removes YouTube ads from player, feed and Shorts data                | none          |
 | `openmedia-link-cleaner.js`                                               | OpenMedia                                                                               | Cleans a link when the user follows it                               | none          |
@@ -34,6 +37,11 @@ published versions and keep their upstream headers (`Version`, `Last modified`);
 the Brave lists and the resource bundle are pinned to the revisions at the top of
 `scripts/update-blocklists.sh`. Downloads are normalized to LF line endings so that list ids stay
 stable. Only default, zero permissions are used for scriptlets; privileged scriptlets are not enabled.
+
+The three `openmedia-*` category files are short, hand-written seed rules authored by OpenMedia
+under the repository's MPL-2.0 license. They are not copied from an upstream list; larger
+license-reviewed list contents remain follow-up work. Their source data is bundled in the app and
+never fetched at runtime.
 
 Measured and left out: AdGuard Base, AdGuard Tracking Protection, Hagezi Pro, URLhaus and Brave
 Social. See `docs/wiki/ad-blocking.md#not-built`.

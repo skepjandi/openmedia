@@ -689,6 +689,11 @@ export const en = {
     "Ad blocking uses lists built into the app; turn it off for a site if it stops working and the page reloads. Cookie-notice filters are optional. The back button sits opposite the main button, for sites with none of their own. A favorite can set its own bottom margin.",
   "settings.adBlock": "Block ads and trackers",
   "settings.cookieNotices": "Hide cookie notices",
+  "settings.blockCategoryAdult": "Adult content",
+  "settings.blockCategoryGambling": "Gambling",
+  "settings.blockCategorySocialWidgets": "Social widgets",
+  "settings.blockCategoryRuleCount": "{count} bundled rules",
+  "settings.blockCategoryAdultLockNote": "Turning this off requires owner authentication",
   "settings.cookieNoticesNote":
     "Uses the optional EasyList Cookie list built into the app. It applies only while blocking is on, and not on sites you've exempted.",
   "settings.blockPopups": "Block pop-ups and redirects",
