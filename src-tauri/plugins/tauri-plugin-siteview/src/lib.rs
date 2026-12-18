@@ -12,6 +12,7 @@ mod events;
 mod gate;
 mod header;
 mod models;
+pub mod recording;
 pub mod site;
 pub mod validate;
 
