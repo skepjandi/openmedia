@@ -40,6 +40,7 @@ use crate::ai::{
     hub::{self, HubProposal, SavedHub},
     inspect,
     page_translation::{self, PageTranslations, Preview},
+    pdf_assistant::{self, Action as PdfAction, PdfAssistant, Preview as PdfPreview},
     prompt::{self, EarlierTurn, Prompt},
     provider::{self, ModelReply, ToolDefinition, Turn},
     rewrite::{self, Action, PreparedRewrite, RewriteResult, Rewrites, WriteOutcome},
@@ -2068,6 +2069,63 @@ pub fn video_subtitles_stop(app: AppHandle, subtitles: State<'_, PreparedSubtitl
 #[tauri::command]
 pub fn video_subtitles_cancel(subtitles: State<'_, PreparedSubtitles>, id: Uuid) {
     subtitles.cancel(id);
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn pdf_ai_prepare(
+    manager: State<'_, crate::downloads::Manager>,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    assistant: State<'_, PdfAssistant>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+    action: PdfAction,
+    request: String,
+) -> Result<PdfPreview> {
+    entitlement.require_pro()?;
+    let (provider, _) = active_provider(&library, &secrets)?;
+    let manager = manager.inner().clone();
+    let (text, pages) = tokio::task::spawn_blocking(move || {
+        crate::downloads::pdf_tools::extract_text(&manager, id)
+    })
+    .await
+    .map_err(|_| Error::Download("PDF text extraction failed".into()))??;
+    assistant.prepare(provider, action, &request, &text, pages)
+}
+
+#[tauri::command]
+pub async fn pdf_ai_send(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    assistant: State<'_, PdfAssistant>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<String> {
+    entitlement.require_pro()?;
+    let pending = assistant.take(id)?;
+    let active_id = library.ai_settings()?.active_id;
+    if active_id != Some(pending.provider.id) {
+        return Err(provider_changed());
+    }
+    let provider = library.provider(pending.provider.id)?;
+    if provider != pending.provider {
+        return Err(provider_changed());
+    }
+    let key = secrets.0.get(provider.id)?.ok_or(Error::NoKey)?;
+    pdf_assistant::send(
+        &LiveModel {
+            config: provider,
+            key,
+        },
+        pending,
+    )
+    .await
+}
+
+#[tauri::command]
+pub fn pdf_ai_cancel(assistant: State<'_, PdfAssistant>, id: Uuid) {
+    assistant.cancel(id);
 }
 
 #[tauri::command]

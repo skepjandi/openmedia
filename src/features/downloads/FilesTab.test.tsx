@@ -11,9 +11,26 @@ const open = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
 const reveal = vi.hoisted(() => vi.fn());
 const clearFinished = vi.hoisted(() => vi.fn());
+const pdfAiPrepare = vi.hoisted(() => vi.fn());
+const pdfAiSend = vi.hoisted(() => vi.fn());
+const pdfAiCancel = vi.hoisted(() => vi.fn());
+const pdfSign = vi.hoisted(() => vi.fn());
 
 vi.mock("../../shared/ipc", () => ({
-  downloads: { preview, open, remove, reveal, clearFinished, pdfMerge, pdfExtract, pdfSplit },
+  downloads: {
+    preview,
+    open,
+    remove,
+    reveal,
+    clearFinished,
+    pdfMerge,
+    pdfExtract,
+    pdfSplit,
+    pdfAiPrepare,
+    pdfAiSend,
+    pdfAiCancel,
+    pdfSign,
+  },
 }));
 vi.mock("../../shared/platform", () => ({
   isAndroid: () => false,
@@ -46,6 +63,10 @@ beforeEach(() => {
   pdfMerge.mockReset();
   pdfExtract.mockReset();
   pdfSplit.mockReset().mockResolvedValue(["guide - page-001.pdf"]);
+  pdfAiPrepare.mockReset();
+  pdfAiSend.mockReset();
+  pdfAiCancel.mockReset();
+  pdfSign.mockReset();
   useDownloadsStore.setState({
     items: [
       {
@@ -101,5 +122,44 @@ describe("FilesTab PDF opening", () => {
     await act(async () => splitButton?.click());
 
     expect(pdfSplit).toHaveBeenCalledWith("pdf-id");
+    expect(host.textContent).toContain("downloads.pdfSignNote");
+    expect(host.querySelector('input[aria-label="downloads.pdfSignPage"]')).not.toBeNull();
+  });
+
+  it("previews PDF text and sends only after the reader taps send", async () => {
+    pdfAiPrepare.mockResolvedValue({
+      id: "preview-id",
+      providerName: "Reader provider",
+      model: "local-model",
+      pages: 2,
+      chars: 12,
+      tokenEstimate: 20,
+      payload: "Redacted preview text",
+    });
+    pdfAiSend.mockResolvedValue("PDF answer");
+    await act(async () => root.render(createElement(FilesTab, { onError: vi.fn() })));
+    await act(async () => host.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click());
+    const action = host.querySelector<HTMLSelectElement>(
+      'select[aria-label="downloads.pdfAiAction"]',
+    );
+    await act(async () => {
+      if (action) {
+        action.value = "summarise";
+        action.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    const prepare = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent === "downloads.pdfAiPrepare",
+    );
+    await act(async () => prepare?.click());
+    expect(pdfAiPrepare).toHaveBeenCalledWith("pdf-id", "summarise", "");
+    expect(pdfAiSend).not.toHaveBeenCalled();
+    expect(host.textContent).toContain("Redacted preview text");
+    const send = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent === "downloads.pdfAiSend",
+    );
+    await act(async () => send?.click());
+    expect(pdfAiSend).toHaveBeenCalledWith("preview-id");
+    expect(host.textContent).toContain("PDF answer");
   });
 });

@@ -2,7 +2,13 @@ import { useState } from "react";
 import { selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import type { Translate } from "../../i18n/translate";
-import { downloads, type Download, type DownloadPreview } from "../../shared/ipc";
+import {
+  downloads,
+  type Download,
+  type DownloadPreview,
+  type PdfAiAction,
+  type PdfAiPreview,
+} from "../../shared/ipc";
 import { isAndroid, isIos, supportsPdfViewer } from "../../shared/platform";
 import { quietButton } from "../settings/ui";
 import { PdfViewer } from "./PdfViewer";
@@ -68,6 +74,15 @@ function PdfToolsPanel({
   const [pageText, setPageText] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
+  const [aiAction, setAiAction] = useState<PdfAiAction>("ask");
+  const [aiRequest, setAiRequest] = useState("");
+  const [aiPreview, setAiPreview] = useState<PdfAiPreview | null>(null);
+  const [aiAnswer, setAiAnswer] = useState<string | null>(null);
+  const [signature, setSignature] = useState("");
+  const [signaturePage, setSignaturePage] = useState("1");
+  const [signatureX, setSignatureX] = useState("0.1");
+  const [signatureY, setSignatureY] = useState("0.1");
+  const [signatureWidth, setSignatureWidth] = useState("0.5");
   const run = (action: () => Promise<string[] | string>) => {
     setBusy(true);
     setResult(null);
@@ -78,7 +93,63 @@ function PdfToolsPanel({
       )
       .finally(() => setBusy(false));
   };
+  const prepareAi = async () => {
+    if (selected.length !== 1) return;
+    setBusy(true);
+    setAiAnswer(null);
+    try {
+      if (aiPreview) await downloads.pdfAiCancel(aiPreview.id);
+      setAiPreview(await downloads.pdfAiPrepare(selected[0], aiAction, aiRequest));
+    } catch (error) {
+      onError(String(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const sendAi = async () => {
+    if (!aiPreview) return;
+    setBusy(true);
+    try {
+      setAiAnswer(await downloads.pdfAiSend(aiPreview.id));
+      setAiPreview(null);
+    } catch (error) {
+      onError(String(error));
+    } finally {
+      setAiPreview(null);
+      setBusy(false);
+    }
+  };
+  const cancelAi = async () => {
+    if (!aiPreview) return;
+    try {
+      await downloads.pdfAiCancel(aiPreview.id);
+      setAiPreview(null);
+    } catch (error) {
+      onError(String(error));
+    }
+  };
+  const changeSelected = (id: string) => {
+    if (aiPreview) {
+      void downloads
+        .pdfAiCancel(aiPreview.id)
+        .then(undefined, (error: unknown) => onError(String(error)));
+      setAiPreview(null);
+    }
+    setAiAnswer(null);
+    setSelected((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  };
   const extractPages = parsePages(pageText);
+  const signaturePosition = [signatureX, signatureY, signatureWidth].map(Number);
+  const signaturePositionValid =
+    signaturePosition.every(Number.isFinite) &&
+    signaturePosition[0] >= 0 &&
+    signaturePosition[0] + signaturePosition[2] <= 1 &&
+    signaturePosition[1] >= 0 &&
+    signaturePosition[1] <= 0.95 &&
+    signaturePosition[2] >= 0.1 &&
+    signaturePosition[2] <= 1;
 
   return (
     <section
@@ -96,13 +167,8 @@ function PdfToolsPanel({
             <input
               type="checkbox"
               checked={selected.includes(pdf.id)}
-              onChange={() =>
-                setSelected((current) =>
-                  current.includes(pdf.id)
-                    ? current.filter((item) => item !== pdf.id)
-                    : [...current, pdf.id],
-                )
-              }
+              disabled={busy}
+              onChange={() => changeSelected(pdf.id)}
               className="accent-accent"
             />
             <span className="truncate">{pdf.fileName}</span>
@@ -145,6 +211,152 @@ function PdfToolsPanel({
             >
               {t("downloads.pdfSplit")}
             </button>
+          </>
+        )}
+        {selected.length === 1 && (
+          <>
+            <div className="flex flex-col gap-2 border-t border-hair pt-3">
+              <h3 className="text-sm font-semibold">{t("downloads.pdfAiTitle")}</h3>
+              <p className="text-xs text-paper/55">{t("downloads.pdfAiNote")}</p>
+              <div className="flex flex-wrap gap-2">
+                <select
+                  aria-label={t("downloads.pdfAiAction")}
+                  value={aiAction}
+                  disabled={busy || aiPreview !== null}
+                  onChange={(event) => setAiAction(event.currentTarget.value as PdfAiAction)}
+                  className="rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
+                >
+                  <option value="ask">{t("downloads.pdfAiAsk")}</option>
+                  <option value="summarise">{t("downloads.pdfAiSummarise")}</option>
+                  <option value="translate">{t("downloads.pdfAiTranslate")}</option>
+                </select>
+                <input
+                  aria-label={t("downloads.pdfAiRequest")}
+                  value={aiRequest}
+                  disabled={busy || aiPreview !== null}
+                  onChange={(event) => setAiRequest(event.currentTarget.value)}
+                  placeholder={t(
+                    aiAction === "translate"
+                      ? "downloads.pdfAiLanguage"
+                      : "downloads.pdfAiQuestion",
+                  )}
+                  className="min-w-0 flex-1 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  className={accentButton}
+                  disabled={busy || (aiAction !== "summarise" && !aiRequest.trim())}
+                  onClick={() => void prepareAi()}
+                >
+                  {t("downloads.pdfAiPrepare")}
+                </button>
+              </div>
+              {aiPreview && (
+                <div className="flex flex-col gap-2 rounded-xl border border-hair p-3">
+                  <p className="text-xs text-paper/65">
+                    {t("downloads.pdfAiPreviewInfo", {
+                      provider: aiPreview.providerName,
+                      model: aiPreview.model ?? "",
+                      pages: aiPreview.pages,
+                      chars: aiPreview.chars,
+                      tokens: aiPreview.tokenEstimate,
+                    })}
+                  </p>
+                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-ink/40 p-2 text-xs">
+                    {aiPreview.payload}
+                  </pre>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className={accentButton}
+                      disabled={busy}
+                      onClick={() => void sendAi()}
+                    >
+                      {t("downloads.pdfAiSend")}
+                    </button>
+                    <button
+                      type="button"
+                      className={rowButton}
+                      disabled={busy}
+                      onClick={() => void cancelAi()}
+                    >
+                      {t("downloads.pdfAiCancel")}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {aiAnswer && (
+                <pre
+                  role="status"
+                  className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm"
+                >
+                  {aiAnswer}
+                </pre>
+              )}
+            </div>
+            <div className="flex flex-col gap-2 border-t border-hair pt-3">
+              <h3 className="text-sm font-semibold">{t("downloads.pdfSign")}</h3>
+              <p className="text-xs text-paper/55">{t("downloads.pdfSignNote")}</p>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  aria-label={t("downloads.pdfSignPage")}
+                  inputMode="numeric"
+                  value={signaturePage}
+                  onChange={(event) => setSignaturePage(event.currentTarget.value)}
+                  className="w-20 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
+                />
+                <input
+                  aria-label={t("downloads.pdfSignText")}
+                  value={signature}
+                  onChange={(event) => setSignature(event.currentTarget.value)}
+                  placeholder={t("downloads.pdfSignText")}
+                  className="min-w-0 flex-1 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
+                />
+                <input
+                  aria-label={t("downloads.pdfSignX")}
+                  value={signatureX}
+                  onChange={(event) => setSignatureX(event.currentTarget.value)}
+                  className="w-20 rounded-xl border border-hair bg-ink/40 px-2 py-2 text-sm"
+                />
+                <input
+                  aria-label={t("downloads.pdfSignY")}
+                  value={signatureY}
+                  onChange={(event) => setSignatureY(event.currentTarget.value)}
+                  className="w-20 rounded-xl border border-hair bg-ink/40 px-2 py-2 text-sm"
+                />
+                <input
+                  aria-label={t("downloads.pdfSignWidth")}
+                  value={signatureWidth}
+                  onChange={(event) => setSignatureWidth(event.currentTarget.value)}
+                  className="w-20 rounded-xl border border-hair bg-ink/40 px-2 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  className={accentButton}
+                  disabled={
+                    busy ||
+                    !signature.trim() ||
+                    !Number.isInteger(Number(signaturePage)) ||
+                    Number(signaturePage) < 1 ||
+                    !signaturePositionValid
+                  }
+                  onClick={() =>
+                    run(() =>
+                      downloads.pdfSign(
+                        selected[0],
+                        Number(signaturePage),
+                        Number(signatureX),
+                        Number(signatureY),
+                        Number(signatureWidth),
+                        signature,
+                      ),
+                    )
+                  }
+                >
+                  {t("downloads.pdfSignApply")}
+                </button>
+              </div>
+            </div>
           </>
         )}
       </div>

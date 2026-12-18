@@ -202,6 +202,7 @@ pub fn run() {
             app.manage(ai::gloss::Glosses::default());
             app.manage(ai::rewrite::Rewrites::default());
             app.manage(ai::page_translation::PageTranslations::default());
+            app.manage(ai::pdf_assistant::PdfAssistant::default());
             app.manage(ai::video_subtitles::PreparedSubtitles::default());
             app.manage(ai::usercss_assistant::UserCssAssistant::default());
             let app_handle = app.handle().clone();
@@ -243,6 +244,10 @@ pub fn run() {
             downloads::pdf_tools::downloads_pdf_merge,
             downloads::pdf_tools::downloads_pdf_extract,
             downloads::pdf_tools::downloads_pdf_split,
+            downloads::pdf_tools::downloads_pdf_sign,
+            commands::pdf_ai_prepare,
+            commands::pdf_ai_send,
+            commands::pdf_ai_cancel,
             downloads::downloads_sniff,
             downloads::save_media_candidate,
             downloads::save_media_confirm,

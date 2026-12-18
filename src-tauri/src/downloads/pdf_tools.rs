@@ -4,7 +4,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use lopdf::{Dictionary, Document, Object, ObjectId};
+use lopdf::{
+    Dictionary, Document, Object, ObjectId, StringFormat,
+    content::{Content, Operation},
+    dictionary,
+};
 use tauri::State;
 use uuid::Uuid;
 
@@ -51,6 +55,203 @@ pub async fn downloads_pdf_split(manager: State<'_, Manager>, id: Uuid) -> Resul
         .map_err(|_| Error::Download("PDF split failed".to_owned()))?
 }
 
+#[tauri::command]
+pub async fn downloads_pdf_sign(
+    manager: State<'_, Manager>,
+    id: Uuid,
+    page: u32,
+    x: f32,
+    y: f32,
+    width: f32,
+    signature: String,
+) -> Result<String> {
+    let manager = manager.inner().clone();
+    tokio::task::spawn_blocking(move || sign(&manager, id, page, x, y, width, signature))
+        .await
+        .map_err(|_| Error::Download("PDF signature stamp failed".to_owned()))?
+}
+
+fn sign(
+    manager: &Manager,
+    id: Uuid,
+    page: u32,
+    x: f32,
+    y: f32,
+    width: f32,
+    signature: String,
+) -> Result<String> {
+    let (path, mut document) = read_pdf(manager, id)?;
+    stamp_document(&mut document, page, x, y, width, &signature)?;
+    let bytes = serialize(document)?;
+    write_output(manager, &output_name(&path, "signed.pdf"), &bytes)
+}
+
+fn stamp_document(
+    document: &mut Document,
+    page: u32,
+    x: f32,
+    y: f32,
+    width: f32,
+    signature: &str,
+) -> Result<()> {
+    let page_id = document
+        .get_pages()
+        .get(&page)
+        .copied()
+        .ok_or_else(|| Error::Download("choose a page in this PDF".to_owned()))?;
+    let signature = signature.trim();
+    if signature.is_empty()
+        || signature.len() > 100
+        || !signature.is_ascii()
+        || signature.chars().any(|character| character.is_control())
+    {
+        return Err(Error::Download(
+            "signature must be 1 to 100 printable ASCII characters".to_owned(),
+        ));
+    }
+    if !x.is_finite()
+        || !y.is_finite()
+        || !width.is_finite()
+        || !(0.0..=1.0).contains(&x)
+        || !(0.0..=1.0).contains(&y)
+        || !(0.1..=1.0).contains(&width)
+        || x + width > 1.0
+        || y > 0.95
+    {
+        return Err(Error::Download("signature position is invalid".to_owned()));
+    }
+    let mut page_dictionary = materialize_page(document, page_id)
+        .map_err(|_| Error::Download("this PDF page has no supported page bounds".to_owned()))?;
+    let media_box = page_dictionary
+        .get(b"MediaBox")
+        .and_then(Object::as_array)
+        .map_err(|_| Error::Download("this PDF page has no supported page bounds".to_owned()))?;
+    if media_box.len() != 4 {
+        return Err(Error::Download(
+            "this PDF page has invalid page bounds".to_owned(),
+        ));
+    }
+    let coordinates = media_box
+        .iter()
+        .map(|value| {
+            value
+                .as_float()
+                .or_else(|_| value.as_i64().map(|n| n as f32))
+        })
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(|_| Error::Download("this PDF page has invalid page bounds".to_owned()))?;
+    let [left, bottom, right, top] = coordinates.as_slice() else {
+        return Err(Error::Download(
+            "this PDF page has invalid page bounds".to_owned(),
+        ));
+    };
+    if coordinates.iter().any(|coordinate| !coordinate.is_finite()) {
+        return Err(Error::Download(
+            "this PDF page has invalid page bounds".to_owned(),
+        ));
+    }
+    let page_width = right - left;
+    let page_height = top - bottom;
+    if !page_width.is_finite()
+        || !page_height.is_finite()
+        || page_width <= 0.0
+        || page_height <= 0.0
+    {
+        return Err(Error::Download(
+            "this PDF page has invalid page bounds".to_owned(),
+        ));
+    }
+    let font_size = (page_width * width / (signature.len() as f32 * 0.62)).clamp(8.0, 36.0);
+    if font_size * signature.len() as f32 * 0.62 > page_width * width {
+        return Err(Error::Download(
+            "signature is too long for the chosen width".to_owned(),
+        ));
+    }
+    let baseline_x = left + page_width * x;
+    let baseline_y = bottom + page_height * y;
+    if baseline_y + font_size > *top {
+        return Err(Error::Download(
+            "signature position is outside the page".to_owned(),
+        ));
+    }
+    let font_id = document.add_object(dictionary! {
+        "Type" => "Font",
+        "Subtype" => "Type1",
+        "BaseFont" => "Helvetica",
+        "Encoding" => "WinAnsiEncoding",
+    });
+    let mut resources = match page_dictionary.get(b"Resources") {
+        Ok(Object::Dictionary(dictionary)) => dictionary.clone(),
+        Ok(Object::Reference(reference)) => document
+            .get_dictionary(*reference)
+            .map_err(|_| Error::Download("this PDF has invalid page resources".to_owned()))?
+            .clone(),
+        _ => Dictionary::new(),
+    };
+    let mut fonts = match resources.get(b"Font") {
+        Ok(Object::Dictionary(dictionary)) => dictionary.clone(),
+        Ok(Object::Reference(reference)) => document
+            .get_dictionary(*reference)
+            .map_err(|_| Error::Download("this PDF has invalid font resources".to_owned()))?
+            .clone(),
+        _ => Dictionary::new(),
+    };
+    fonts.set("OpenMediaSignature", Object::Reference(font_id));
+    resources.set("Font", Object::Dictionary(fonts));
+    page_dictionary.set("Resources", Object::Dictionary(resources));
+    document
+        .objects
+        .insert(page_id, Object::Dictionary(page_dictionary));
+    let mut content = Content::decode(&document.get_page_content(page_id))
+        .map_err(|_| Error::Download("this PDF page content is not supported".to_owned()))?;
+    content.operations.extend([
+        Operation::new("q", vec![]),
+        Operation::new(
+            "rg",
+            vec![Object::Real(0.08), Object::Real(0.18), Object::Real(0.42)],
+        ),
+        Operation::new("BT", vec![]),
+        Operation::new(
+            "Tf",
+            vec![
+                Object::Name(b"OpenMediaSignature".to_vec()),
+                Object::Real(f64::from(font_size)),
+            ],
+        ),
+        Operation::new(
+            "Tm",
+            vec![
+                Object::Integer(1),
+                Object::Integer(0),
+                Object::Integer(0),
+                Object::Integer(1),
+                Object::Real(f64::from(baseline_x)),
+                Object::Real(f64::from(baseline_y)),
+            ],
+        ),
+        Operation::new(
+            "Tj",
+            vec![Object::String(
+                signature.as_bytes().to_vec(),
+                StringFormat::Hexadecimal,
+            )],
+        ),
+        Operation::new("ET", vec![]),
+        Operation::new("Q", vec![]),
+    ]);
+    document
+        .add_page_contents(
+            page_id,
+            content
+                .encode()
+                .map_err(|_| Error::Download("signature stamp could not be encoded".to_owned()))?,
+        )
+        .map_err(|_| {
+            Error::Download("signature stamp could not be added to this PDF".to_owned())
+        })?;
+    Ok(())
+}
+
 fn read_pdf(manager: &Manager, id: Uuid) -> Result<(PathBuf, Document)> {
     let path = manager
         .finished_path(id)
@@ -84,6 +285,39 @@ fn read_pdf(manager: &Manager, id: Uuid) -> Result<(PathBuf, Document)> {
         ));
     }
     Ok((path, document))
+}
+pub fn extract_text(manager: &Manager, id: Uuid) -> Result<(String, usize)> {
+    let (_, document) = read_pdf(manager, id)?;
+    let pages = document.get_pages();
+    let mut text = String::with_capacity(crate::ai::pdf_assistant::MAX_PDF_CHARS);
+    let mut chars = 0;
+    for page in pages.keys() {
+        let page_text = document
+            .extract_text_with_limit(&[*page], 1 << 20)
+            .map_err(|_| Error::Download("PDF text could not be extracted".to_owned()))?;
+        append_text_capped(&mut text, &mut chars, &page_text);
+        if chars == crate::ai::pdf_assistant::MAX_PDF_CHARS {
+            break;
+        }
+    }
+    Ok((text, pages.len()))
+}
+
+fn append_text_capped(output: &mut String, chars: &mut usize, addition: &str) {
+    if addition.is_empty() || *chars >= crate::ai::pdf_assistant::MAX_PDF_CHARS {
+        return;
+    }
+    if !output.is_empty() {
+        output.push('\n');
+        *chars += 1;
+    }
+    for character in addition
+        .chars()
+        .take(crate::ai::pdf_assistant::MAX_PDF_CHARS - *chars)
+    {
+        output.push(character);
+        *chars += 1;
+    }
 }
 
 fn append_document(merged: &mut Document, mut source: Document) -> Result<()> {
@@ -362,6 +596,51 @@ mod tests {
             document.add_object(lopdf::dictionary! { "Type" => "Catalog", "Pages" => pages_id });
         document.trailer.set("Root", catalog);
         serialize(document).expect("generated PDF serializes")
+    }
+    #[test]
+    fn extracted_text_is_capped_across_pages_by_unicode_characters() {
+        let first_page = "a".repeat(20_000);
+        let second_page = "☃".repeat(20_000);
+        let mut text = String::new();
+        let mut chars = 0;
+
+        append_text_capped(&mut text, &mut chars, &first_page);
+        append_text_capped(&mut text, &mut chars, &second_page);
+
+        assert_eq!(chars, crate::ai::pdf_assistant::MAX_PDF_CHARS);
+        assert_eq!(
+            text.chars().count(),
+            crate::ai::pdf_assistant::MAX_PDF_CHARS
+        );
+        assert!(text.starts_with(&first_page));
+        assert!(text.ends_with(&"☃".repeat(9_999)));
+    }
+    #[test]
+    fn typed_signature_is_stamped_on_the_chosen_page_at_fractional_position() {
+        let mut document = Document::load_mem(&fixture(2)).expect("fixture parses");
+        let first = document.get_pages()[&1];
+        let second = document.get_pages()[&2];
+
+        stamp_document(&mut document, 2, 0.25, 0.5, 0.5, "Jane Doe").expect("signature stamp");
+
+        let first_content =
+            Content::decode(&document.get_page_content(first)).expect("first page content");
+        assert!(first_content.operations.is_empty());
+        let stamped_content =
+            Content::decode(&document.get_page_content(second)).expect("stamped page content");
+        assert!(stamped_content.operations.iter().any(|operation| {
+            operation.operator == "Tj"
+                && matches!(operation.operands.first(), Some(Object::String(value, _)) if value == b"Jane Doe")
+        }));
+        let text_matrix = stamped_content
+            .operations
+            .iter()
+            .find(|operation| operation.operator == "Tm")
+            .expect("position matrix");
+        assert_eq!(text_matrix.operands[4], Object::Real(148.75));
+        assert_eq!(text_matrix.operands[5], Object::Real(421.0));
+        assert!(stamp_document(&mut document, 3, 0.0, 0.0, 0.5, "Name").is_err());
+        assert!(stamp_document(&mut document, 2, f32::NAN, 0.0, 0.5, "Name").is_err());
     }
 
     #[test]

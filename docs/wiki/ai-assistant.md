@@ -168,6 +168,28 @@ Settings exposes:
 
 Users who care most should be steered to a local OpenAI-compatible endpoint.
 
+### PDF requests
+
+From Downloads, a selected finished PDF can be asked about, summarised or translated using the
+active provider in Settings. This is separate from page snapshots: Rust reads the downloaded PDF
+locally through `downloads::pdf_tools::extract_text`, then prepares one bounded request. The file
+must be an unencrypted PDF with 1–200 pages and at most 64 MiB; extracted, redacted text is capped
+at 30,000 characters. Rust replaces email-like strings, long digit runs, token/password/secret/key
+assignments and URL/query-like words before building the payload. The extracted text and request
+are encoded as JSON string data in the prompt and treated as untrusted source material.
+
+`pdf_ai_prepare` returns the exact payload, the provider and model names, page/character counts and
+a rough token estimate. It makes no provider request. The shell shows the full preview; only the
+reader's **Send to provider** tap calls `pdf_ai_send`. Rust takes a one-use prepared ID, verifies
+that the active provider has not changed, reads the saved key from the secure store and invokes the
+existing provider adapter. **Cancel** removes the prepared request without sending it. The answer
+is bounded plain text and is displayed as text, not interpreted as markup. These commands are
+Pro-gated. See [Downloads: PDF tools](./downloads.md#what-it-does).
+
+Redaction is a privacy filter, not proof that every sensitive detail in a PDF has been identified.
+Review the actual preview and provider's data policy before sending; a local OpenAI-compatible
+provider can keep the request on the reader's own machine.
+
 The selection rewrite sends the selected text or focused field, redacted the same way, only after the user has reviewed the preview and ticked consent (see [Selection rewrite](#selection-rewrite)).
 Page translation is a different payload: it sends the visible prose text of the page, after the shared
 redaction and only after the user has previewed it and ticked consent (see [Page translation](#page-translation)).
