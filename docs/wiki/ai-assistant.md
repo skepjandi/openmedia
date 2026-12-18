@@ -287,7 +287,7 @@ remain the authority for changes. Tests use canned responses; no live provider c
 
 ## See Also
 
-[Recipe Format](./recipe-format.md) · [Site Runtime](./site-runtime.md) · [Security](./security.md)
+[Recipe Format](./recipe-format.md) · [Site Runtime](./site-runtime.md) · [Approved Page Actions](./approved-page-actions.md) · [Security](./security.md)
 
 ## Implemented: shell flow
 
