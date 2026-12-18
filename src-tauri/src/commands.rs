@@ -1798,6 +1798,7 @@ pub fn vocabulary_remove(library: State<'_, Library>, id: String) -> Result<()> 
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn rewrite_prepare(
     app: AppHandle,
     library: State<'_, Library>,

@@ -3264,6 +3264,8 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "onboarded",
     "adBlock",
     "adBlockDisabledSites",
+    "assistantRewrite",
+    "assistantRewriteDisabledSites",
     "blockCategories",
     "userFilters",
     "blockPopups",
