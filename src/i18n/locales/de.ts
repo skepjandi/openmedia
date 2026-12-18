@@ -1660,6 +1660,12 @@ export const de: Messages = {
   "collectors.library.no": "Nein",
   "collectors.library.sensitive": "Vertraulich",
   "settings.floatingButton": "Floating button",
+  "desktop.tabsLayout": "Tab layout",
+  "desktop.tabsOff": "Floating button",
+  "desktop.tabsTop": "Top bar",
+  "desktop.tabsSide": "Sidebar",
+  "desktop.compactFab": "Compact floating button",
+  "desktop.compactFabNote": "Use a smaller floating button on desktop.",
   "settings.fabOnNote": "Switch off to work with the keyboard alone. Every key keeps working.",
   "settings.fabHiddenNote": "Hidden. Switch it back on here, or press {keys}.",
   "settings.fabLocked":

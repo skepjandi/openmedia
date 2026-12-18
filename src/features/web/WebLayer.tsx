@@ -34,6 +34,8 @@ import { contains } from "../tiling/layout";
 import { TileLayer } from "../tiling/TileLayer";
 
 import { DashboardLayer } from "../collectors/DashboardLayer";
+import { pageRectAfterTabStrip, useDesktopTabStripActive } from "../desktop/tabLayout";
+import { useKeybindings } from "../keybindings/store";
 /** How often idle and surplus hidden sessions are swept. */
 const SWEEP_MS = 60_000;
 
@@ -121,6 +123,13 @@ export function WebLayer() {
   const profileId = useApp((s) => s.state?.profileId);
   const action = useApp((s) => s.action);
   const showEmpty = useApp((s) => s.activeId === null || s.blankTab);
+  const desktop = useApp((s) => s.desktop);
+  const tabLayout = useKeybindings((s) => s.tabLayout);
+  const stripActive = useDesktopTabStripActive(desktop, tabLayout);
+  const [viewport, setViewport] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
   const opening = useApp((s) => {
     const page = selectPage(s);
     return s.error === null && (!pageShowing(page) || page?.failureReason != null);
@@ -164,6 +173,16 @@ export function WebLayer() {
     ).catch((error: unknown) => reportError(String(error)));
   };
   const bottomMargin = usePageMargin();
+  const pageRect = stripActive
+    ? pageRectAfterTabStrip(viewport.width, viewport.height, tabLayout, bottomMargin)
+    : null;
+
+  useEffect(() => {
+    if (!stripActive) return;
+    const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [stripActive]);
 
   useSiteViewRect(slot);
 
@@ -373,8 +392,17 @@ export function WebLayer() {
         </div>
       )}
       <div
-        className="pointer-events-none fixed inset-x-0 top-[var(--safe-top)] flex flex-col"
-        style={{ bottom: bottomMargin }}
+        className={`pointer-events-none fixed flex flex-col ${pageRect ? "" : "inset-x-0 top-[var(--safe-top)]"}`}
+        style={
+          pageRect
+            ? {
+                left: pageRect.x,
+                top: pageRect.y,
+                width: pageRect.width,
+                height: pageRect.height,
+              }
+            : { bottom: bottomMargin }
+        }
       >
         <HubBar />
         <div ref={slot} className="relative min-h-0 flex-1">

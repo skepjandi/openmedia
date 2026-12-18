@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { profileKey } from "../../shared/profileStorage";
 import { PROFILES, type Profile } from "./presets";
 import type { Overrides } from "./keymap";
+import type { DesktopTabLayout } from "../desktop/tabLayout";
 
 /** Keys are a profile's own: they are saved under this, with the profile's id (`profileStorage`). */
 export const KEYBINDINGS_STORAGE = "om.keybindings";
@@ -12,9 +13,18 @@ interface Saved {
   overrides: Overrides;
   /** The floating button, on desktop. A person who works by keys alone may hide it. */
   showFab: boolean;
+  tabLayout: DesktopTabLayout;
+  compactFab: boolean;
 }
 
-const DEFAULTS: Saved = { enabled: true, profile: "standard", overrides: {}, showFab: true };
+const DEFAULTS: Saved = {
+  enabled: true,
+  profile: "standard",
+  overrides: {},
+  showFab: true,
+  tabLayout: "off",
+  compactFab: false,
+};
 
 function isProfile(value: unknown): value is Profile {
   return PROFILES.some((profile) => profile === value);
@@ -42,6 +52,11 @@ export function loadSaved(): Saved {
         profile: isProfile(saved.profile) ? saved.profile : DEFAULTS.profile,
         overrides: readOverrides(saved.overrides),
         showFab: saved.showFab !== false,
+        tabLayout:
+          saved.tabLayout === "top" || saved.tabLayout === "side"
+            ? saved.tabLayout
+            : DEFAULTS.tabLayout,
+        compactFab: saved.compactFab === true,
       };
     }
   } catch {
@@ -54,7 +69,8 @@ interface KeybindingsStore extends Saved {
   setEnabled: (enabled: boolean) => void;
   setProfile: (profile: Profile) => void;
   setShowFab: (show: boolean) => void;
-  /** Replaces every key the action had; an empty list leaves it unbound. */
+  setTabLayout: (layout: DesktopTabLayout) => void;
+  setCompactFab: (compact: boolean) => void;
   setBinding: (id: string, sequences: readonly string[]) => void;
   /** Gives the action back the keys its profile gives it. */
   resetBinding: (id: string) => void;
@@ -69,11 +85,11 @@ interface KeybindingsStore extends Saved {
 export const useKeybindings = create<KeybindingsStore>((set, get) => {
   const save = (changes: Partial<Saved>) => {
     set(changes);
-    const { enabled, profile, overrides, showFab } = get();
+    const { enabled, profile, overrides, showFab, tabLayout, compactFab } = get();
     try {
       localStorage.setItem(
         profileKey(KEYBINDINGS_STORAGE),
-        JSON.stringify({ enabled, profile, overrides, showFab }),
+        JSON.stringify({ enabled, profile, overrides, showFab, tabLayout, compactFab }),
       );
     } catch {
       // the choice still holds for this session
@@ -88,6 +104,8 @@ export const useKeybindings = create<KeybindingsStore>((set, get) => {
     setProfile: (profile) => save({ profile }),
     setShowFab: (showFab) => save({ showFab }),
     setBinding: (id, sequences) => save({ overrides: { ...get().overrides, [id]: sequences } }),
+    setTabLayout: (tabLayout) => save({ tabLayout }),
+    setCompactFab: (compactFab) => save({ compactFab }),
     resetBinding: (id) => {
       const rest = Object.entries(get().overrides).filter(([key]) => key !== id);
       save({ overrides: Object.fromEntries(rest) });
