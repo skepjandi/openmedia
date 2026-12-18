@@ -98,14 +98,56 @@ pub fn status(session: Option<&FocusSession>, now: i64) -> FocusStatus {
     }
 }
 
-/// Whether a page on `host` may open. Outside a session every host may.
-pub fn permits(session: Option<&FocusSession>, now: i64, host: &str) -> bool {
-    match session.filter(|session| is_active(session, now)) {
-        None => true,
-        Some(session) => {
-            let site = site_of_host(host);
-            session.allowed_sites.contains(&site)
-        }
+/// The compact policy snapshot sent to native mobile navigation delegates.
+pub fn gate_snapshot(
+    session: Option<&FocusSession>,
+    now_unix_ms: i64,
+) -> tauri_plugin_siteview::FocusGateSnapshot {
+    let active = session.is_some_and(|session| session.ends_at.saturating_mul(1000) > now_unix_ms);
+    tauri_plugin_siteview::FocusGateSnapshot {
+        allowed_sites: if active {
+            session
+                .map(|session| session.allowed_sites.clone())
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        },
+        expires_at_unix_ms: session.map_or(0, |session| session.ends_at.saturating_mul(1000)),
+        active,
+    }
+}
+
+/// Shared pure decision used by the desktop navigation closure and native snapshot tests.
+pub fn snapshot_permits(
+    snapshot: &tauri_plugin_siteview::FocusGateSnapshot,
+    now_unix_ms: i64,
+    host: &str,
+) -> bool {
+    !snapshot.active
+        || now_unix_ms >= snapshot.expires_at_unix_ms
+        || snapshot.allowed_sites.contains(&site_of_host(host))
+}
+
+#[cfg(test)]
+mod gate_snapshot_tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_gate_matches_registrable_domains_and_expires_fail_open() {
+        let session = start(
+            1_000,
+            FocusRequest {
+                duration_seconds: MIN_SECONDS,
+                allowed_sites: vec!["example.co.uk".into()],
+                no_early_exit: false,
+            },
+        )
+        .expect("valid focus session");
+        let snapshot = gate_snapshot(Some(&session), 1_000_000);
+        assert!(snapshot_permits(&snapshot, 1_000_001, "news.example.co.uk"));
+        assert!(!snapshot_permits(&snapshot, 1_000_001, "other.test"));
+        assert!(snapshot_permits(&snapshot, 1_060_000, "other.test"));
+        assert!(snapshot_permits(&gate_snapshot(None, 1), 1, "other.test"));
     }
 }
 
@@ -213,22 +255,6 @@ mod tests {
             .collect();
         let refs: Vec<&str> = many.iter().map(String::as_str).collect();
         assert!(start(NOW, request(300, &refs, false)).is_err());
-    }
-
-    #[test]
-    fn permits_only_listed_sites_while_active() {
-        let active = session(&["bbc.co.uk"], false);
-        assert!(permits(Some(&active), NOW, "www.bbc.co.uk"));
-        assert!(permits(Some(&active), NOW, "bbc.co.uk"));
-        assert!(!permits(Some(&active), NOW, "example.com"));
-        assert!(!permits(Some(&active), NOW, "bbc.co.uk.evil.com"));
-    }
-
-    #[test]
-    fn permits_everything_without_a_session_or_after_it_ends() {
-        let active = session(&["bbc.co.uk"], false);
-        assert!(permits(None, NOW, "example.com"));
-        assert!(permits(Some(&active), active.ends_at, "example.com"));
     }
 
     #[test]

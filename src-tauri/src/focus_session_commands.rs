@@ -12,6 +12,14 @@ use crate::error::Result;
 use crate::focus_session::{FocusRequest, FocusStatus};
 use crate::usage::Usage;
 
+use tauri_plugin_siteview::SiteviewExt;
+
+fn push_focus_gate<R: tauri::Runtime>(app: &tauri::AppHandle<R>, usage: &Usage) -> Result<()> {
+    app.siteview()
+        .set_focus_gate(usage.focus_gate_snapshot()?)?;
+    Ok(())
+}
+
 /// The focus session as it stands now, with the time left and the rules it enforces.
 #[tauri::command]
 pub fn get_focus_session(usage: State<'_, Usage>) -> Result<FocusStatus> {
@@ -20,19 +28,27 @@ pub fn get_focus_session(usage: State<'_, Usage>) -> Result<FocusStatus> {
 
 /// Starts a focus session. Refused while another one runs.
 #[tauri::command]
-pub fn start_focus_session(
+pub async fn start_focus_session(
+    app: tauri::AppHandle,
     usage: State<'_, Usage>,
     entitlement: State<'_, Entitlement>,
     request: FocusRequest,
 ) -> Result<FocusStatus> {
     entitlement.require_pro()?;
-    usage.start_focus_session(request)
+    let status = usage.start_focus_session(request)?;
+    push_focus_gate(&app, &usage)?;
+    Ok(status)
 }
 
 /// Ends the focus session early, unless it was started with no early exit and still runs.
 #[tauri::command]
-pub fn end_focus_session(usage: State<'_, Usage>) -> Result<FocusStatus> {
-    usage.end_focus_session()
+pub async fn end_focus_session(
+    app: tauri::AppHandle,
+    usage: State<'_, Usage>,
+) -> Result<FocusStatus> {
+    let status = usage.end_focus_session()?;
+    push_focus_gate(&app, &usage)?;
+    Ok(status)
 }
 
 /// Whether the shell may show this page. The shell asks about the page it is showing, so a
@@ -52,7 +68,21 @@ pub fn navigation_permitted(usage: &Usage, url: &Url) -> Result<bool> {
         return Ok(true);
     }
     match url.host_str() {
-        Some(host) => usage.focus_permits(host),
+        Some(host) => {
+            let snapshot = usage.focus_gate_snapshot()?;
+            Ok(crate::focus_session::snapshot_permits(
+                &snapshot,
+                unix_now_ms(),
+                host,
+            ))
+        }
         None => Ok(false),
     }
+}
+
+fn unix_now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64
 }

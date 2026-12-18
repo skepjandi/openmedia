@@ -450,6 +450,12 @@ class SetBlockedArgs: Decodable {
   let blocked: Bool
 }
 
+class SetFocusGateArgs: Decodable {
+  let allowedSites: [String]
+  let expiresAtUnixMs: Int64
+  let active: Bool
+}
+
 class SetBackgroundMediaArgs: Decodable {
   let sites: [String]
 }
@@ -930,6 +936,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private var pictureInPictureSites: Set<String> = []
   /// The sites (registrable domains) whose pages are asked for as a desktop page.
   private var desktopSites: Set<String> = []
+  private var focusGate: SetFocusGateArgs?
   /// False from the app entering the background to it coming back.
   private var appForeground = true
   /// True from the screen being locked until the app is active again.
@@ -2540,6 +2547,14 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
+  @objc public func setFocusGate(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(SetFocusGateArgs.self)
+    DispatchQueue.main.async {
+      self.focusGate = args
+      invoke.resolve()
+    }
+  }
+
   /// Asks the device owner for Face ID or Touch ID, and the device passcode when the system
   /// offers it as the fallback. Resolves `authenticated: false` when the person cancels or fails
   /// the check, and rejects only when the check cannot run at all (no passcode set, no
@@ -3039,6 +3054,16 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     decidePolicyFor navigationAction: WKNavigationAction,
     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
   ) {
+    if navigationAction.targetFrame?.isMainFrame ?? true,
+      let host = navigationAction.request.url?.host,
+      let gate = focusGate,
+      gate.active,
+      Int64(Date().timeIntervalSince1970 * 1000) < gate.expiresAtUnixMs,
+      !gate.allowedSites.contains(where: { DomainScope.contains(scope: $0, host: host) })
+    {
+      decisionHandler(.cancel)
+      return
+    }
     if webView === signInWindow {
       // The sign-in window follows its own redirects: the identity provider and the site it
       // returns to are different domains. Only web addresses load in it.
@@ -3094,6 +3119,16 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         (historyNavigation && historyTargetLeavesScope)) &&
       (scheme == "http" || scheme == "https")
     if userInitiated { session.settled = false }
+    if isMainFrame,
+      let host = url?.host,
+      let gate = focusGate,
+      gate.active,
+      Int64(Date().timeIntervalSince1970 * 1000) < gate.expiresAtUnixMs,
+      !gate.allowedSites.contains(where: { DomainScope.contains(scope: $0, host: host) })
+    {
+      decisionHandler(.cancel)
+      return
+    }
     switch DomainScope.verdict(
       scheme: url?.scheme, host: url?.host, scope: session.scope, settled: session.settled,
       isMainFrame: isMainFrame, userInitiated: userInitiated, signIn: !blockPopups || looksLikeSignIn(url))

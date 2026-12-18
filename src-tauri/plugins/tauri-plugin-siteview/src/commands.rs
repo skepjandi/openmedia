@@ -130,3 +130,11 @@ pub(crate) async fn fetch_favicon<R: Runtime>(
     parse_web_url(&request.url)?;
     app.siteview().fetch_favicon(request)
 }
+
+#[command]
+pub(crate) async fn set_focus_gate<R: Runtime>(
+    app: AppHandle<R>,
+    snapshot: FocusGateSnapshot,
+) -> Result<()> {
+    app.siteview().set_focus_gate(snapshot)
+}

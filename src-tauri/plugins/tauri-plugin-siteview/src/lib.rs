@@ -72,6 +72,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             commands::set_content_rule_lists,
             commands::set_document_start_script,
             commands::notify,
+            commands::set_focus_gate,
         ])
         .setup(|app, api| {
             #[cfg(mobile)]

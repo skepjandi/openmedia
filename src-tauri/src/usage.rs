@@ -724,13 +724,11 @@ impl Usage {
         Ok(focus_session::status(data.focus.as_ref(), now))
     }
 
-    /// Whether a page on `host` may open right now. The navigation gate asks this.
-    pub fn focus_permits(&self, host: &str) -> Result<bool> {
+    pub fn focus_gate_snapshot(&self) -> Result<tauri_plugin_siteview::FocusGateSnapshot> {
         let data = self.lock()?;
-        Ok(focus_session::permits(
+        Ok(focus_session::gate_snapshot(
             data.focus.as_ref(),
-            (self.clock)(),
-            host,
+            (self.clock)().saturating_mul(1000),
         ))
     }
 
@@ -2487,11 +2485,27 @@ mod time_controls_tests {
         h.usage
             .start_focus_session(focus_request(300, &["example.com"], false))
             .unwrap();
-        assert!(h.usage.focus_permits("example.com").unwrap());
-        assert!(h.usage.focus_permits("docs.example.com").unwrap());
-        assert!(!h.usage.focus_permits("other.org").unwrap());
+        let snapshot = h.usage.focus_gate_snapshot().unwrap();
+        let now = h.clock.load(Ordering::SeqCst) * 1000;
+        assert!(focus_session::snapshot_permits(
+            &snapshot,
+            now,
+            "example.com"
+        ));
+        assert!(focus_session::snapshot_permits(
+            &snapshot,
+            now,
+            "docs.example.com"
+        ));
+        assert!(!focus_session::snapshot_permits(
+            &snapshot,
+            now,
+            "other.org"
+        ));
         h.advance(301);
-        assert!(h.usage.focus_permits("other.org").unwrap());
+        let snapshot = h.usage.focus_gate_snapshot().unwrap();
+        let now = h.clock.load(Ordering::SeqCst) * 1000;
+        assert!(focus_session::snapshot_permits(&snapshot, now, "other.org"));
     }
 
     #[test]
@@ -2515,7 +2529,12 @@ mod time_controls_tests {
             .start_focus_session(focus_request(300, &["example.com"], false))
             .unwrap();
         assert!(!h.usage.end_focus_session().unwrap().active);
-        assert!(h.usage.focus_permits("other.org").unwrap());
+        let snapshot = h.usage.focus_gate_snapshot().unwrap();
+        assert!(focus_session::snapshot_permits(
+            &snapshot,
+            h.clock.load(Ordering::SeqCst) * 1000,
+            "other.org"
+        ));
     }
 
     #[test]
