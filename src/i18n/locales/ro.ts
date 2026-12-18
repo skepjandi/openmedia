@@ -1698,6 +1698,19 @@ export const ro: Messages = {
   "profiles.nameLabel": "Numele profilului",
   "profiles.iconLabel": "Pictogramă",
   "profiles.iconNone": "Prima literă a numelui",
+  "profiles.proxyTitle": "Site proxy",
+  "profiles.proxyNote":
+    "Routes this profile's site views through the proxy. The proxy can see your site traffic and network address. OpenMedia does not provide or recommend proxy services.",
+  "profiles.proxyAddress": "Proxy URL (http://host:port, https://host:port, socks5://host:port)",
+  "profiles.proxyUsername": "Proxy username",
+  "profiles.proxyPassword": "Proxy password",
+  "profiles.proxyCredentialsNote":
+    "Credentials are stored in the OS secure store. Leave both blank to keep saved credentials.",
+  "profiles.proxySave": "Save proxy",
+  "profiles.proxyCredentialsSave": "Save credentials",
+  "profiles.proxyCredentialsDelete": "Forget saved credentials",
+  "profiles.proxySaved": "Saved",
+  "profiles.proxySaveFailed": "Could not save proxy settings",
   "profiles.edit": "Editează profilul {name}",
   "profiles.deleteNote":
     "Șterge favoritele, setările, rețetele, istoricul, conversațiile, parolele salvate și autentificările pe site-uri ale acestui profil. Acțiunea nu poate fi anulată.",

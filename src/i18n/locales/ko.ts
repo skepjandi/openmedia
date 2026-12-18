@@ -1679,6 +1679,19 @@ export const ko: Messages = {
   "profiles.nameLabel": "프로필 이름",
   "profiles.iconLabel": "아이콘",
   "profiles.iconNone": "이름의 첫 글자",
+  "profiles.proxyTitle": "Site proxy",
+  "profiles.proxyNote":
+    "Routes this profile's site views through the proxy. The proxy can see your site traffic and network address. OpenMedia does not provide or recommend proxy services.",
+  "profiles.proxyAddress": "Proxy URL (http://host:port, https://host:port, socks5://host:port)",
+  "profiles.proxyUsername": "Proxy username",
+  "profiles.proxyPassword": "Proxy password",
+  "profiles.proxyCredentialsNote":
+    "Credentials are stored in the OS secure store. Leave both blank to keep saved credentials.",
+  "profiles.proxySave": "Save proxy",
+  "profiles.proxyCredentialsSave": "Save credentials",
+  "profiles.proxyCredentialsDelete": "Forget saved credentials",
+  "profiles.proxySaved": "Saved",
+  "profiles.proxySaveFailed": "Could not save proxy settings",
   "profiles.edit": "프로필 {name} 편집",
   "profiles.deleteNote":
     "이 프로필의 즐겨찾기, 설정, 레시피, 기록, 채팅, 저장된 비밀번호, 사이트 로그인을 삭제합니다. 되돌릴 수 없습니다.",

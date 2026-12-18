@@ -9,13 +9,22 @@ use crate::error::{Error, Result};
 #[cfg(not(target_os = "android"))]
 const SERVICE: &str = "surf.openmedia";
 
-/// Where API keys live. Keys go in and come out only through this trait, and only Rust code
-/// calls it: no command returns a key to the shell.
+/// Where API keys and named credentials live. Keys go in and come out only through this trait,
+/// and only Rust code calls it: no command returns a key to the shell.
 pub trait SecretStore: Send + Sync {
-    fn set(&self, id: Uuid, secret: &str) -> Result<()>;
-    fn get(&self, id: Uuid) -> Result<Option<Zeroizing<String>>>;
-    fn delete(&self, id: Uuid) -> Result<()>;
+    fn set_named(&self, name: &str, secret: &str) -> Result<()>;
+    fn get_named(&self, name: &str) -> Result<Option<Zeroizing<String>>>;
+    fn delete_named(&self, name: &str) -> Result<()>;
 
+    fn set(&self, id: Uuid, secret: &str) -> Result<()> {
+        self.set_named(&secret_id(id), secret)
+    }
+    fn get(&self, id: Uuid) -> Result<Option<Zeroizing<String>>> {
+        self.get_named(&secret_id(id))
+    }
+    fn delete(&self, id: Uuid) -> Result<()> {
+        self.delete_named(&secret_id(id))
+    }
     fn exists(&self, id: Uuid) -> Result<bool> {
         Ok(self.get(id)?.is_some())
     }
@@ -53,27 +62,27 @@ impl KeychainStore {
         Error::Secret(e.to_string())
     }
 
-    fn entry(id: Uuid) -> Result<keyring::Entry> {
-        keyring::Entry::new(SERVICE, &secret_id(id)).map_err(Self::fail)
+    fn entry(name: &str) -> Result<keyring::Entry> {
+        keyring::Entry::new(SERVICE, name).map_err(Self::fail)
     }
 }
 
 #[cfg(not(target_os = "android"))]
 impl SecretStore for KeychainStore {
-    fn set(&self, id: Uuid, secret: &str) -> Result<()> {
-        Self::entry(id)?.set_password(secret).map_err(Self::fail)
+    fn set_named(&self, name: &str, secret: &str) -> Result<()> {
+        Self::entry(name)?.set_password(secret).map_err(Self::fail)
     }
 
-    fn get(&self, id: Uuid) -> Result<Option<Zeroizing<String>>> {
-        match Self::entry(id)?.get_password() {
+    fn get_named(&self, name: &str) -> Result<Option<Zeroizing<String>>> {
+        match Self::entry(name)?.get_password() {
             Ok(secret) => Ok(Some(Zeroizing::new(secret))),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(e) => Err(Self::fail(e)),
         }
     }
 
-    fn delete(&self, id: Uuid) -> Result<()> {
-        match Self::entry(id)?.delete_credential() {
+    fn delete_named(&self, name: &str) -> Result<()> {
+        match Self::entry(name)?.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(e) => Err(Self::fail(e)),
         }
@@ -82,22 +91,19 @@ impl SecretStore for KeychainStore {
 
 #[cfg(target_os = "android")]
 impl SecretStore for KeychainStore {
-    fn set(&self, id: Uuid, secret: &str) -> Result<()> {
-        tauri_plugin_siteview::AndroidSecretStore::set(&secret_id(id), secret)
-            .map_err(Error::Secret)
+    fn set_named(&self, name: &str, secret: &str) -> Result<()> {
+        tauri_plugin_siteview::AndroidSecretStore::set(name, secret).map_err(Error::Secret)
     }
 
-    fn get(&self, id: Uuid) -> Result<Option<Zeroizing<String>>> {
-        match tauri_plugin_siteview::AndroidSecretStore::get(&secret_id(id))
-            .map_err(Error::Secret)?
-        {
+    fn get_named(&self, name: &str) -> Result<Option<Zeroizing<String>>> {
+        match tauri_plugin_siteview::AndroidSecretStore::get(name).map_err(Error::Secret)? {
             Some(secret) => Ok(Some(Zeroizing::new(secret))),
             None => Ok(None),
         }
     }
 
-    fn delete(&self, id: Uuid) -> Result<()> {
-        tauri_plugin_siteview::AndroidSecretStore::delete(&secret_id(id)).map_err(Error::Secret)
+    fn delete_named(&self, name: &str) -> Result<()> {
+        tauri_plugin_siteview::AndroidSecretStore::delete(name).map_err(Error::Secret)
     }
 }
 
@@ -111,20 +117,29 @@ mod memory {
     use super::*;
 
     #[derive(Default)]
-    pub struct MemoryStore(Mutex<HashMap<Uuid, String>>);
+    pub struct MemoryStore(Mutex<HashMap<String, String>>);
 
     impl SecretStore for MemoryStore {
-        fn set(&self, id: Uuid, secret: &str) -> Result<()> {
-            self.0.lock().unwrap().insert(id, secret.to_owned());
+        fn set_named(&self, name: &str, secret: &str) -> Result<()> {
+            self.0
+                .lock()
+                .unwrap()
+                .insert(name.to_owned(), secret.to_owned());
             Ok(())
         }
 
-        fn get(&self, id: Uuid) -> Result<Option<Zeroizing<String>>> {
-            Ok(self.0.lock().unwrap().get(&id).cloned().map(Zeroizing::new))
+        fn get_named(&self, name: &str) -> Result<Option<Zeroizing<String>>> {
+            Ok(self
+                .0
+                .lock()
+                .unwrap()
+                .get(name)
+                .cloned()
+                .map(Zeroizing::new))
         }
 
-        fn delete(&self, id: Uuid) -> Result<()> {
-            self.0.lock().unwrap().remove(&id);
+        fn delete_named(&self, name: &str) -> Result<()> {
+            self.0.lock().unwrap().remove(name);
             Ok(())
         }
     }

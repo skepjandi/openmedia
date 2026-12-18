@@ -396,11 +396,14 @@ export interface Profile {
   name?: string;
   /** A drawn icon, by name (`glyphs.tsx`). */
   icon?: string;
+  /** Reader-entered proxy URL. Proxy credentials never appear in this object. */
+  proxyUrl?: string;
 }
 
 export interface ProfileList {
   active: string;
   profiles: Profile[];
+  proxySupported: boolean;
 }
 
 export interface ProfileInput {

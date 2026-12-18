@@ -1657,6 +1657,19 @@ export const bn: Messages = {
   "profiles.nameLabel": "প্রোফাইলের নাম",
   "profiles.iconLabel": "আইকন",
   "profiles.iconNone": "নামের প্রথম অক্ষর",
+  "profiles.proxyTitle": "Site proxy",
+  "profiles.proxyNote":
+    "Routes this profile's site views through the proxy. The proxy can see your site traffic and network address. OpenMedia does not provide or recommend proxy services.",
+  "profiles.proxyAddress": "Proxy URL (http://host:port, https://host:port, socks5://host:port)",
+  "profiles.proxyUsername": "Proxy username",
+  "profiles.proxyPassword": "Proxy password",
+  "profiles.proxyCredentialsNote":
+    "Credentials are stored in the OS secure store. Leave both blank to keep saved credentials.",
+  "profiles.proxySave": "Save proxy",
+  "profiles.proxyCredentialsSave": "Save credentials",
+  "profiles.proxyCredentialsDelete": "Forget saved credentials",
+  "profiles.proxySaved": "Saved",
+  "profiles.proxySaveFailed": "Could not save proxy settings",
   "profiles.edit": "প্রোফাইল {name} সম্পাদনা করুন",
   "profiles.deleteNote":
     "এই প্রোফাইলের পছন্দের তালিকা, সেটিংস, রেসিপি, ইতিহাস, চ্যাট, সংরক্ষিত পাসওয়ার্ড ও সাইট সাইন-ইন মুছে ফেলে। এটি পূর্বাবস্থায় ফেরানো যাবে না।",

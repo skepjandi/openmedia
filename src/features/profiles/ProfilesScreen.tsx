@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { GlyphPicker } from "../../shared/GlyphPicker";
@@ -8,7 +8,7 @@ import { Screen } from "../../shared/Screen";
 import { Spinner } from "../../shared/Spinner";
 import { Group, dangerButton, field, primaryButton, quietButton } from "../settings/ui";
 import { ProfileAvatar } from "./ProfileAvatar";
-import { MAX_PROFILE_NAME, MAX_PROFILES, shownProfile } from "./profiles";
+import { MAX_PROFILE_NAME, MAX_PROFILES, profilesIpc, shownProfile } from "./profiles";
 
 /**
  * The profiles: tap one to switch to it, edit its name and icon, add one, delete one that is not
@@ -77,6 +77,11 @@ export function ProfilesScreen() {
                     onCancel={() => setEditing(null)}
                     onDelete={active ? undefined : () => void deleteProfile(profile.id)}
                   />
+                )}
+                {editing === profile.id && list.proxySupported && (
+                  <Group>
+                    <ProfileProxyEditor profile={profile} />
+                  </Group>
                 )}
               </div>
             );
@@ -194,6 +199,101 @@ function ProfileEditor({
             </button>
           ))}
       </div>
+    </div>
+  );
+}
+function ProfileProxyEditor({ profile }: { profile: Profile }) {
+  const [url, setUrl] = useState(profile.proxyUrl ?? "");
+  const [notice, setNotice] = useState<string | null>(null);
+  const t = useT();
+
+  const saveUrl = async () => {
+    try {
+      const profiles = await profilesIpc.setProxy(profile.id, url.trim() || null);
+      useApp.setState({ profiles });
+      setNotice(t("profiles.proxySaved"));
+    } catch {
+      setNotice(t("profiles.proxySaveFailed"));
+    }
+  };
+
+  const saveCredentials = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const username = values.get("username");
+    const password = values.get("password");
+    if (typeof username !== "string" || typeof password !== "string") return;
+    try {
+      await profilesIpc.setProxyCredentials(profile.id, username, password);
+      form.reset();
+      setNotice(t("profiles.proxySaved"));
+    } catch {
+      setNotice(t("profiles.proxySaveFailed"));
+    }
+  };
+
+  const deleteCredentials = async () => {
+    try {
+      await profilesIpc.deleteProxyCredentials(profile.id);
+      setNotice(t("profiles.proxySaved"));
+    } catch {
+      setNotice(t("profiles.proxySaveFailed"));
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-hair bg-paper/[0.03] px-4 py-3.5">
+      <div>
+        <p className="text-sm font-medium">{t("profiles.proxyTitle")}</p>
+        <p className="mt-1 text-[13px] leading-snug text-paper/55">{t("profiles.proxyNote")}</p>
+      </div>
+      <input
+        aria-label={t("profiles.proxyAddress")}
+        autoComplete="off"
+        className={field}
+        placeholder={t("profiles.proxyAddress")}
+        value={url}
+        onChange={(event) => setUrl(event.target.value)}
+      />
+      <button type="button" className={primaryButton} onClick={() => void saveUrl()}>
+        {t("profiles.proxySave")}
+      </button>
+      <div className="text-[13px] leading-snug text-paper/55">
+        {t("profiles.proxyCredentialsNote")}
+      </div>
+      <form className="flex flex-col gap-3" onSubmit={(event) => void saveCredentials(event)}>
+        <input
+          aria-label={t("profiles.proxyUsername")}
+          autoComplete="off"
+          className={field}
+          name="username"
+          placeholder={t("profiles.proxyUsername")}
+          required
+        />
+        <input
+          aria-label={t("profiles.proxyPassword")}
+          autoComplete="new-password"
+          className={field}
+          name="password"
+          placeholder={t("profiles.proxyPassword")}
+          required
+          type="password"
+        />
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className={quietButton} disabled={!url.trim()}>
+            {t("profiles.proxyCredentialsSave")}
+          </button>
+          <button type="button" className={quietButton} onClick={() => void deleteCredentials()}>
+            {t("profiles.proxyCredentialsDelete")}
+          </button>
+        </div>
+      </form>
+      {notice && (
+        <p role="status" className="text-[13px] text-paper/65">
+          {notice}
+        </p>
+      )}
     </div>
   );
 }

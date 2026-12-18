@@ -61,6 +61,7 @@ const IDENTITIES_FILE: &str = "identities.vault";
 const COLLECTORS_FILE: &str = "collectors.db";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Profile {
     pub id: Uuid,
     /// `None` only for the first profile until it is named: the shell gives it a name in the
@@ -70,6 +71,9 @@ pub struct Profile {
     /// One of the icons the shell draws, by name (`library::is_icon_name`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
+    /// Reader-entered proxy endpoint. Credentials use the OS secure store, never this file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proxy_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -81,9 +85,11 @@ pub struct ProfileInput {
 
 /// What the shell shows: every profile, in the order they were made, and the one in use.
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ProfileList {
     pub active: Uuid,
     pub profiles: Vec<Profile>,
+    pub proxy_supported: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -216,6 +222,7 @@ impl Profiles {
             id: Uuid::new_v4(),
             name: Some(checked_name(&input.name)?),
             icon: checked_icon(input.icon.as_deref())?,
+            proxy_url: None,
         };
         let mut data = self.lock()?;
         if data.profiles.len() >= MAX_PROFILES {
@@ -252,6 +259,37 @@ impl Profiles {
             return Err(error);
         }
         Ok(list_of(&data))
+    }
+    /// Stores a validated reader-entered proxy endpoint on one profile.
+    pub fn set_proxy(&self, id: Uuid, url: Option<String>) -> Result<ProfileList> {
+        let url = url
+            .map(|value| crate::proxy::validate_proxy_url(&value))
+            .transpose()?;
+        let mut data = self.lock()?;
+        let profile = data
+            .profiles
+            .iter_mut()
+            .find(|profile| profile.id == id)
+            .ok_or(Error::UnknownProfile)?;
+        let before = profile.clone();
+        profile.proxy_url = url;
+        if let Err(error) = self.save(&data) {
+            if let Some(profile) = data.profiles.iter_mut().find(|profile| profile.id == id) {
+                *profile = before;
+            }
+            return Err(error);
+        }
+        Ok(list_of(&data))
+    }
+
+    /// Returns a profile's proxy endpoint only after confirming the profile still exists.
+    pub fn proxy_url(&self, id: Uuid) -> Result<Option<String>> {
+        let data = self.lock()?;
+        data.profiles
+            .iter()
+            .find(|profile| profile.id == id)
+            .map(|profile| profile.proxy_url.clone())
+            .ok_or(Error::UnknownProfile)
     }
 
     /// Deletes profile `id` and its files; the profile in use cannot be deleted. Returns the list
@@ -347,6 +385,7 @@ fn parse(bytes: &[u8]) -> Result<ProfilesData> {
             id: data.first,
             name: None,
             icon: None,
+            proxy_url: None,
         });
     }
     if !data
@@ -373,6 +412,7 @@ fn fallback(root: &Path, recovery: &mut Vec<Recovery>) -> Result<ProfilesData> {
             id: first,
             name: None,
             icon: None,
+            proxy_url: None,
         }],
         unerased: Vec::new(),
     })
@@ -382,6 +422,7 @@ fn list_of(data: &ProfilesData) -> ProfileList {
     ProfileList {
         active: data.active,
         profiles: data.profiles.clone(),
+        proxy_supported: cfg!(target_os = "ios"),
     }
 }
 
@@ -389,6 +430,9 @@ fn list_of(data: &ProfilesData) -> ProfileList {
 /// key is stored under its own id.
 fn vault_key(data: &ProfilesData, id: Uuid) -> Uuid {
     if id == data.first { vault::KEY_ID } else { id }
+}
+pub fn proxy_secret_name(id: Uuid) -> String {
+    format!("profile-proxy:{id}")
 }
 
 fn checked_name(name: &str) -> Result<String> {
@@ -472,6 +516,52 @@ pub fn profile_update(
 ) -> Result<ProfileList> {
     profiles.update(id, input)
 }
+#[tauri::command(async)]
+pub fn profile_proxy_set(
+    profiles: State<'_, Profiles>,
+    secrets: State<'_, crate::commands::Secrets>,
+    id: Uuid,
+    url: Option<String>,
+) -> Result<ProfileList> {
+    let result = profiles.set_proxy(id, url.clone())?;
+    if url.is_none() {
+        secrets.0.delete_named(&proxy_secret_name(id))?;
+    }
+    Ok(result)
+}
+
+#[tauri::command(async)]
+pub fn profile_proxy_credentials_set(
+    profiles: State<'_, Profiles>,
+    secrets: State<'_, crate::commands::Secrets>,
+    id: Uuid,
+    username: String,
+    password: String,
+) -> Result<()> {
+    if profiles.proxy_url(id)?.is_none()
+        || username.is_empty()
+        || username.len() > 256
+        || password.is_empty()
+        || password.len() > 1_024
+        || username.chars().any(char::is_control)
+        || password.chars().any(char::is_control)
+    {
+        return Err(Error::InvalidProxy);
+    }
+    let value = crate::proxy::ProxyCredentials { username, password };
+    let serialized = serde_json::to_string(&value)?;
+    secrets.0.set_named(&proxy_secret_name(id), &serialized)
+}
+
+#[tauri::command(async)]
+pub fn profile_proxy_credentials_delete(
+    profiles: State<'_, Profiles>,
+    secrets: State<'_, crate::commands::Secrets>,
+    id: Uuid,
+) -> Result<()> {
+    profiles.proxy_url(id)?;
+    secrets.0.delete_named(&proxy_secret_name(id))
+}
 
 /// Deletes a profile that is not in use: its files, its secrets and its site data. Async because
 /// erasing the site data waits for native code that needs the main thread.
@@ -482,6 +572,7 @@ pub async fn profile_delete(app: AppHandle, id: Uuid) -> Result<ProfileList> {
     for secret in removed.secrets {
         let _ = secrets.0.delete(secret);
     }
+    let _ = secrets.0.delete_named(&proxy_secret_name(id));
     erase_site_data(&app);
     Ok(removed.list)
 }
@@ -548,7 +639,8 @@ mod tests {
             vec![Profile {
                 id,
                 name: None,
-                icon: None
+                icon: None,
+                proxy_url: None,
             }]
         );
         let stores = profiles.open(id).unwrap();
@@ -561,6 +653,33 @@ mod tests {
                 .unwrap(),
             list
         );
+    }
+
+    #[test]
+    fn a_profile_proxy_is_validated_persisted_and_clearable() {
+        let (dir, profiles) = profiles();
+        let id = profiles.active().unwrap();
+        let saved = profiles
+            .set_proxy(id, Some("http://proxy.example:80".into()))
+            .unwrap();
+        assert_eq!(
+            saved.profiles[0].proxy_url.as_deref(),
+            Some("http://proxy.example:80")
+        );
+
+        let reloaded = Profiles::load(dir.path().to_owned()).unwrap();
+        assert_eq!(
+            reloaded.proxy_url(id).unwrap().as_deref(),
+            Some("http://proxy.example:80")
+        );
+        assert!(
+            profiles
+                .set_proxy(id, Some("http://proxy.example".into()))
+                .is_err()
+        );
+
+        let cleared = profiles.set_proxy(id, None).unwrap();
+        assert_eq!(cleared.profiles[0].proxy_url, None);
     }
 
     #[test]

@@ -1,6 +1,7 @@
 import AVFoundation
 import BackgroundTasks
 import LocalAuthentication
+import Network
 import SafariServices
 import SwiftRs
 import Tauri
@@ -357,6 +358,7 @@ class OpenArgs: Decodable {
   let session: String
   let profile: String
   let url: String
+  let proxy: ProxyArgs?
   let rect: RectArgs?
   let documentStartScript: String?
   let adBlockScriptlet: String?
@@ -371,6 +373,11 @@ class OpenArgs: Decodable {
   let sitePermissions: [SitePermissionArgs]?
   let pageZoom: Int
   let onEvent: Channel
+}
+class ProxyArgs: Decodable {
+  let endpoint: String
+  let username: String?
+  let password: String?
 }
 
 class AllowHttpArgs: Decodable {
@@ -1280,8 +1287,13 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         }
       }
       if let rect = args.rect { self.pageRect = rect.cgRect }
+      let dataStore = WKWebsiteDataStore(forIdentifier: profileId)
+      guard self.configureProxy(args.proxy, on: dataStore) else {
+        invoke.reject("invalid proxy configuration")
+        return
+      }
       let view = self.makeSessionView(
-        profileId: profileId,
+        dataStore: dataStore,
         recipe: args.documentStartScript,
         adBlockScriptlet: args.adBlockScriptlet,
         adBlockEnabled: args.adBlockEnabled,
@@ -2043,7 +2055,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private func makeReplacement(for old: Session, url: URL) -> Session? {
     guard let profileId = old.profileId else { return nil }
     let view = makeSessionView(
-      profileId: profileId,
+      dataStore: old.view.configuration.websiteDataStore,
       recipe: old.recipeScript,
       adBlockScriptlet: old.adBlockScriptlet,
       adBlockEnabled: old.adBlockEnabled,
@@ -2660,7 +2672,12 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
       let desktop = url.host.map { self.desktopSites.contains(DomainScope.registrableDomain(of: $0)) } ?? false
       let configuration = WKWebViewConfiguration()
-      configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: profile)
+      let dataStore = WKWebsiteDataStore(forIdentifier: profile)
+      if #available(iOS 17.0, *) {
+        // Collector refreshes are app-generated reads, never routed through the reader's proxy.
+        dataStore.proxyConfigurations = []
+      }
+      configuration.websiteDataStore = dataStore
       configuration.defaultWebpagePreferences.preferredContentMode = desktop ? .desktop : .recommended
       let view = WKWebView(frame: host.bounds, configuration: configuration)
       // A page's challenge scripts run only in a view that is in a window, and a clearance cookie
@@ -3865,14 +3882,14 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
   private func makeConfiguration(
-    profileId: UUID,
+    dataStore: WKWebsiteDataStore,
     script: String?,
     adBlockScriptlet: String?,
     adBlockEnabled: Bool,
     ruleLists: [WKContentRuleList]
   ) -> WKWebViewConfiguration {
     let configuration = WKWebViewConfiguration()
-    configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: profileId)
+    configuration.websiteDataStore = dataStore
     // iPhone defaults to fullscreen-only video, which covers the shell's controls. No playback
     // needs a tap: with `.audio` here, a Reel or Short that starts with sound is refused and sits
     // on a still frame until the reader taps.
@@ -3895,6 +3912,48 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     controller.add(WeakMiniHandler(self), name: miniHandlerName)
     configuration.userContentController = controller
     return configuration
+  }
+  private func configureProxy(_ args: ProxyArgs?, on dataStore: WKWebsiteDataStore) -> Bool {
+    guard #available(iOS 17.0, *) else { return args == nil }
+    guard let args else {
+      dataStore.proxyConfigurations = []
+      return true
+    }
+    guard let components = URLComponents(string: args.endpoint),
+      let scheme = components.scheme?.lowercased(),
+      let host = components.host,
+      let rawPort = components.port,
+      let portValue = UInt16(exactly: rawPort),
+      portValue > 0,
+      let port = NWEndpoint.Port(rawValue: portValue),
+      components.user == nil,
+      components.password == nil,
+      components.percentEncodedPath.isEmpty || components.percentEncodedPath == "/",
+      components.query == nil,
+      components.fragment == nil
+    else { return false }
+
+    let endpoint = NWEndpoint.hostPort(host: .name(host, nil), port: port)
+    var proxy: ProxyConfiguration
+    switch scheme {
+    case "http":
+      proxy = ProxyConfiguration(httpCONNECTProxy: endpoint, tlsOptions: nil)
+    case "https":
+      proxy = ProxyConfiguration(httpCONNECTProxy: endpoint, tlsOptions: NWProtocolTLS.Options())
+    case "socks5":
+      proxy = ProxyConfiguration(socksv5Proxy: endpoint)
+    default:
+      return false
+    }
+    proxy.allowFailover = false
+    if let username = args.username, let password = args.password {
+      guard !username.isEmpty, !password.isEmpty else { return false }
+      proxy.applyCredential(username: username, password: password)
+    } else if args.username != nil || args.password != nil {
+      return false
+    }
+    dataStore.proxyConfigurations = [proxy]
+    return true
   }
 
   private func observe(_ session: Session) {
@@ -3984,13 +4043,16 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// A web view for a session: its data store, scripts and rule lists, hidden until it paints.
   @MainActor
   private func makeSessionView(
-    profileId: UUID, recipe: String?, adBlockScriptlet: String?, adBlockEnabled: Bool,
+    dataStore: WKWebsiteDataStore,
+    recipe: String?,
+    adBlockScriptlet: String?,
+    adBlockEnabled: Bool,
     ruleLists: [WKContentRuleList]
   ) -> WKWebView {
     let view = WKWebView(
       frame: .zero,
       configuration: makeConfiguration(
-        profileId: profileId,
+        dataStore: dataStore,
         script: recipe,
         adBlockScriptlet: adBlockScriptlet,
         adBlockEnabled: adBlockEnabled,

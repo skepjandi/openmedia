@@ -69,7 +69,7 @@ const startup = {
   commandBarMode: "auto",
   sheetTools: null,
   bootSession: { id: "boot-session", url: "https://m.youtube.com/watch?v=example" },
-  profiles: { active: "default", profiles: [{ id: "default" }] },
+  profiles: { active: "default", profiles: [{ id: "default" }], proxySupported: false },
   forgetWarning: null,
   recovery: [],
   desktop: false,

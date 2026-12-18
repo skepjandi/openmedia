@@ -44,6 +44,28 @@ pub struct SitePermission {
     pub kind: SitePermissionKind,
     pub allowed: bool,
 }
+/// Proxy configuration passed from Rust to a native adapter. Debug output intentionally omits
+/// credentials because this value contains secrets.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProxySettings {
+    pub endpoint: String,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub password: Option<String>,
+}
+
+impl std::fmt::Debug for ProxySettings {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ProxySettings")
+            .field("endpoint", &self.endpoint)
+            .field("has_credentials", &self.username.is_some())
+            .finish()
+    }
+}
+
 /// Opens a new site view as session `session`. A background view loads without replacing the page
 /// in front. Other sessions stay alive underneath, hidden, until closed. Without a `rect` the view
 /// fills the screen below the top safe area until the shell reports the real page rectangle.
@@ -53,6 +75,9 @@ pub struct OpenRequest {
     pub session: String,
     pub profile: String,
     pub url: String,
+    /// Supplied by Rust from the active profile's endpoint and secure-store credentials.
+    #[serde(default)]
+    pub proxy: Option<ProxySettings>,
     #[serde(default)]
     pub rect: Option<Rect>,
     #[serde(default)]

@@ -1720,6 +1720,19 @@ export const it: Messages = {
   "profiles.nameLabel": "Nome del profilo",
   "profiles.iconLabel": "Icona",
   "profiles.iconNone": "Prima lettera del nome",
+  "profiles.proxyTitle": "Site proxy",
+  "profiles.proxyNote":
+    "Routes this profile's site views through the proxy. The proxy can see your site traffic and network address. OpenMedia does not provide or recommend proxy services.",
+  "profiles.proxyAddress": "Proxy URL (http://host:port, https://host:port, socks5://host:port)",
+  "profiles.proxyUsername": "Proxy username",
+  "profiles.proxyPassword": "Proxy password",
+  "profiles.proxyCredentialsNote":
+    "Credentials are stored in the OS secure store. Leave both blank to keep saved credentials.",
+  "profiles.proxySave": "Save proxy",
+  "profiles.proxyCredentialsSave": "Save credentials",
+  "profiles.proxyCredentialsDelete": "Forget saved credentials",
+  "profiles.proxySaved": "Saved",
+  "profiles.proxySaveFailed": "Could not save proxy settings",
   "profiles.edit": "Modifica il profilo {name}",
   "profiles.deleteNote":
     "Elimina preferiti, impostazioni, ricette, cronologia, chat, password salvate e accessi ai siti di questo profilo. Non è possibile annullare.",
