@@ -1,4 +1,5 @@
 package surf.openmedia.siteview
+import app.tauri.plugin.JSObject
 
 import android.webkit.PermissionRequest
 
@@ -83,5 +84,18 @@ class SiteViewPluginTest {
             emptyList<String>(),
             supportedPermissionResources(arrayOf("android.webkit.resource.UNKNOWN")).toList(),
         )
+    }
+
+    @Test
+    fun focusGateArgsAreReadFromTheRustSnapshot() {
+        val gate = parseSetFocusGateArgs(
+            JSObject(
+                """{"allowedSites":["example.com","news.example"],"expiresAtUnixMs":123456,"active":true}""",
+            ),
+        )
+
+        assertEquals(listOf("example.com", "news.example"), gate.allowedSites)
+        assertEquals(123456L, gate.expiresAtUnixMs)
+        assertEquals(true, gate.active)
     }
 }

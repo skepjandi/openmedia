@@ -47,6 +47,8 @@ import android.webkit.JsResult
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.browser.customtabs.CustomTabsIntent
@@ -89,11 +91,21 @@ private data class PinShortcutArgs(val json: String)
 private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
 private data class WidgetStateGetArgs(val widgetIds: List<String>)
 private data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
-private data class SetFocusGateArgs(
+internal data class SetFocusGateArgs(
     val allowedSites: List<String>,
     val expiresAtUnixMs: Long,
     val active: Boolean,
 )
+
+internal fun parseSetFocusGateArgs(args: JSObject): SetFocusGateArgs {
+    val allowedSitesJson = args.getJSONArray("allowedSites")
+    val allowedSites = List(allowedSitesJson.length()) { allowedSitesJson.getString(it) }
+    return SetFocusGateArgs(
+        allowedSites = allowedSites,
+        expiresAtUnixMs = args.getLong("expiresAtUnixMs"),
+        active = args.getBoolean("active"),
+    )
+}
 internal data class WidgetStateApplyArgs(
     val widgetId: String,
     val widgetIds: List<String>,
@@ -930,7 +942,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     @Command
     fun setFocusGate(invoke: Invoke) {
-        focusGate = invoke.parseArgs(SetFocusGateArgs::class.java)
+        focusGate = parseSetFocusGateArgs(invoke.getArgs())
         invoke.resolve()
     }
 
