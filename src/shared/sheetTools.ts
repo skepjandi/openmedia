@@ -12,6 +12,7 @@ export const SHEET_TOOLS = [
   "pageTranslate",
   "share",
   "saveImage",
+  "saveMedia",
   "saveFullPage",
   "myDetails",
   "fill",

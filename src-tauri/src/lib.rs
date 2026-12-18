@@ -241,6 +241,8 @@ pub fn run() {
             downloads::downloads_reveal,
             downloads::downloads_preview,
             downloads::downloads_sniff,
+            downloads::save_media_candidate,
+            downloads::save_media_confirm,
             downloads::downloads_thumbnail,
             keyboard::page_scroll,
             keyboard::set_page_zoom,
