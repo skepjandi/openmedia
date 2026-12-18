@@ -20,6 +20,7 @@ pub mod rule_repair;
 pub mod snapshot;
 pub mod tabs;
 pub mod translation;
+pub mod usercss_assistant;
 pub mod video_subtitles;
 pub mod widget_agent;
 

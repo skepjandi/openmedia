@@ -1171,6 +1171,13 @@ export const it: Messages = {
   "usercss.kept": "Incluso",
   "usercss.skipped": "Escluso",
   "usercss.notice": "Nota",
+  "usercss.assistant": "Ask the assistant to convert",
+  "usercss.assistantPreview": "Review the exact redacted text sent to {provider} ({model}).",
+  "usercss.assistantChars": "{count} characters will be sent.",
+  "usercss.assistantConsent": "I agree to send this text to my selected AI provider.",
+  "usercss.assistantSend": "Send for conversion",
+  "usercss.accept": "Accept and save recipe",
+  "usercss.cancel": "Cancel",
 
   "hub.pages": "Pagine di {name}",
 

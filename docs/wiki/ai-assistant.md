@@ -172,6 +172,13 @@ The selection rewrite sends the selected text or focused field, redacted the sam
 Page translation is a different payload: it sends the visible prose text of the page, after the shared
 redaction and only after the user has previewed it and ticked consent (see [Page translation](#page-translation)).
 
+Stylus `.user.css` conversion has a separate path in `src-tauri/src/ai/usercss_assistant.rs`.
+Only the selected file's CSS text is redacted in Rust and sent; the exact fixed prompt and
+redacted payload are previewed before send, with consent required once per shell session. The
+reply is untrusted recipe JSON: Rust restricts it to `hide` and `css` rules and runs the normal
+recipe validator (including the existing CSS property/value safety checks). It is returned as a
+proposal and is saved only through `usercss_save` after the reader accepts.
+
 ## Prompt contract
 
 Page translation has its own system prompt in `src-tauri/src/ai/page_translation.rs`. It asks only for
