@@ -76,6 +76,26 @@ Why the earlier setup left a black screen: the ad **media** come from the same `
 
 Sources for the target keys: uBlock Origin `filters/filters.txt` and `quick-fixes.txt` (`json-prune`, `json-prune-fetch-response ... reel_watch_sequence`, `json-edit-fetch-response ... get_watch`), Brave iOS Specific (the same keys). **Not verified:** on a device against live YouTube ads; the scriptlet's logic is covered by `src/shared/youtubeAds.test.ts` against recorded-shape JSON only, and the `XMLHttpRequest` path and the watchdog have no test.
 
+## Twitch video ads (assessed 2026-12-18)
+
+> **Status: Decision — not implemented.** No Twitch-specific engine code or recipe rule is shipped.
+
+Twitch's live-video ads are not ordinary ad requests that the bundled URL lists can block. Twitch stitches ad segments into the same HLS media playlist and CDN stream used for live video (SSAI); the ad and live media can therefore share a host. Blocking the request can leave the player with missing segments and a stalled or black stream. Twitch's own player worker fetches the playlist, outside the page `fetch`/XHR wrappers used by recipe `prune` rules; see [Prune rules](./site-runtime.md#prune-rules).
+
+**Generic primitive considered.** A recipe-data-driven `workerProxy` could, in principle, wrap a page-created Worker, intercept its playlist `fetch`, and apply a generic HLS transformation. That would be a new cross-platform runtime and recipe capability, not a small extension of `prune`: the current engine has no Worker patching or worker response-rewrite facility, the page's `fetch` hook does not reach a worker, classic and module workers differ, and worker construction, CSP, early injection and Android's late-start fallback affect whether interception works. A narrow “remove ad-marked segments” transform is not a safe SSAI solution: it removes media from a continuous stream and can break timestamps, discontinuities, codecs, segment numbering and playback. The community implementations that aim to keep video playing do substantially more: Purple Adblock and TwitchAdSolutions describe detecting break markers, fetching alternate player-type playlists, aligning/replacing segments and handling client-side ads. Those tactics rely on undocumented, changing Twitch endpoints and player behavior; they do not establish a stable generic recipe primitive.
+
+| Platform | Spike verdict |
+|---|---|
+| Desktop | The injected page script could theoretically patch `Worker` before player startup, but a robust, reversible proxy plus worker script loading and HLS response handling is a new subsystem. No safe, small generic primitive identified. |
+| Android | Document-start injection could theoretically patch workers, but only where WebView document-start support is available; the `onPageStarted` fallback may be too late. Native request blocking does not supply the missing safe playlist rewrite. A shared feature would need to preserve this platform gap or add a separate native path. |
+| iOS / macOS | Not in this spike. WebKit's content rules block URLs but do not rewrite worker response bodies; a page-worker path would still require separate compatibility work and platform verification. |
+
+**Decision: do not implement Twitch video-ad blocking or add a `workerProxy`/playlist-filter recipe field.** It is not justified as a generic, safe primitive by this spike. A recipe can describe site knowledge, but cannot make a fragile, site-specific SSAI evasion algorithm generic merely by storing its markers as data. Reconsider only after identifying a bounded, player-agnostic HLS transform that preserves playback, can be disabled/reversed, works across the targeted platform worker implementations, and has synthetic playlist tests plus multi-site/platform verification.
+
+**Maintenance and breakage risk.** High and continuous: Twitch changes playlist markers, worker packaging, tokens and player behavior; even community tools report buffering, black screens, quality changes and conflicts when another blocker also wraps the worker. A built-in approach would need ongoing upstream monitoring, fixtures and device testing. No official Twitch statement specifically addressing these playlist-rewriting methods was located in this review. Twitch's supported no-ad options are [Turbo](https://www.twitch.tv/turbo) and channel subscriptions where the creator enables ad-free viewing ([Twitch help](https://help.twitch.tv/s/article/disabling-prerolls)); this decision is not legal advice or a claim that ad blocking violates Twitch's terms.
+
+**Sources:** [Purple Adblock architecture](https://github.com/arthurbolsoni/Purple-adblock/blob/main/docs/architecture.md) and [observed ad playlist behavior](https://github.com/arthurbolsoni/Purple-adblock/blob/main/docs/server/ads.md); [TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions) (community approaches and stated buffering/player-reload tradeoffs); [AdBlock's Twitch explanation](https://helpcenter.getadblock.com/adblock-help-center/does-adblock-block-ads-on-twitch) (ads inserted into the stream; blocking may mean blank/muted video).
+
 ## What it cannot do
 
 Filter conversion and scriptlet resources cover only supported parts of the upstream lists. This is not Brave Browser parity:
