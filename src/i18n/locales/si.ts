@@ -1488,6 +1488,16 @@ export const si: Messages = {
   "downloads.emptyBody":
     "ඔබ ඉදිරියේ ඇති පිටුවෙන් මාධ්‍ය තෝරාගැනීමට මෙම පිටුව විවෘත කරන්න, නැතහොත් සබැඳි අලවන්න එක් කරන්න විවෘත කරන්න.",
   "downloads.clearFinished": "අවසන් වූ ඒවා මකන්න",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "විරාම කරන්න",
   "downloads.resume": "නැවත ආරම්භ කරන්න",
   "downloads.retry": "නැවත උත්සාහ කරන්න",

@@ -20,6 +20,7 @@ export function FilesTab({ onError }: { onError: (message: string) => void }) {
   const t = useT();
   const list = newestFirst(items);
   const anyFinished = items.some(isFinished);
+  const pdfs = items.filter((item) => item.status === "done" && /\.pdf$/i.test(item.fileName));
 
   if (list.length === 0) {
     return (
@@ -32,6 +33,7 @@ export function FilesTab({ onError }: { onError: (message: string) => void }) {
 
   return (
     <div className="flex flex-col gap-3">
+      {pdfs.length > 0 && <PdfToolsPanel pdfs={pdfs} onError={onError} />}
       {anyFinished && (
         <div className="flex justify-end">
           <button
@@ -52,6 +54,126 @@ export function FilesTab({ onError }: { onError: (message: string) => void }) {
       </ul>
     </div>
   );
+}
+
+function PdfToolsPanel({
+  pdfs,
+  onError,
+}: {
+  pdfs: Download[];
+  onError: (message: string) => void;
+}) {
+  const t = useT();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [pageText, setPageText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+  const run = (action: () => Promise<string[] | string>) => {
+    setBusy(true);
+    setResult(null);
+    void action()
+      .then(
+        (names) => setResult(Array.isArray(names) ? names.join(", ") : names),
+        (error: unknown) => onError(String(error)),
+      )
+      .finally(() => setBusy(false));
+  };
+  const extractPages = parsePages(pageText);
+
+  return (
+    <section
+      aria-label={t("downloads.pdfTools")}
+      className="flex flex-col gap-3 rounded-2xl border border-hair bg-paper/[0.04] p-4"
+    >
+      <div>
+        <h2 className="text-base font-semibold">{t("downloads.pdfTools")}</h2>
+        <p className="mt-1 text-xs leading-relaxed text-paper/55">{t("downloads.pdfToolsNote")}</p>
+      </div>
+      <fieldset className="flex max-h-32 flex-col gap-2 overflow-y-auto">
+        <legend className="mb-2 text-xs text-paper/65">{t("downloads.pdfChoose")}</legend>
+        {pdfs.map((pdf) => (
+          <label key={pdf.id} className="flex min-w-0 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={selected.includes(pdf.id)}
+              onChange={() =>
+                setSelected((current) =>
+                  current.includes(pdf.id)
+                    ? current.filter((item) => item !== pdf.id)
+                    : [...current, pdf.id],
+                )
+              }
+              className="accent-accent"
+            />
+            <span className="truncate">{pdf.fileName}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className={accentButton}
+          disabled={busy || selected.length < 2 || selected.length > 10}
+          onClick={() => run(() => downloads.pdfMerge(selected))}
+        >
+          {t("downloads.pdfMerge")}
+        </button>
+        {selected.length === 1 && (
+          <>
+            <input
+              aria-label={t("downloads.pdfPages")}
+              value={pageText}
+              onChange={(event) => setPageText(event.currentTarget.value)}
+              placeholder={t("downloads.pdfPagesHint")}
+              className="min-w-0 flex-1 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
+            />
+            <button
+              type="button"
+              className={accentButton}
+              disabled={busy || extractPages === null}
+              onClick={() =>
+                extractPages && run(() => downloads.pdfExtract(selected[0], extractPages))
+              }
+            >
+              {t("downloads.pdfExtract")}
+            </button>
+            <button
+              type="button"
+              className={rowButton}
+              disabled={busy}
+              onClick={() => run(() => downloads.pdfSplit(selected[0]))}
+            >
+              {t("downloads.pdfSplit")}
+            </button>
+          </>
+        )}
+      </div>
+      {result && (
+        <p role="status" className="text-xs text-paper/65">
+          {t("downloads.pdfSaved", { names: result })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function parsePages(input: string): number[] | null {
+  if (!input.trim()) return null;
+  const pages: number[] = [];
+  for (const part of input.split(",")) {
+    const range = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!range) return null;
+    const first = Number(range[1]);
+    const last = Number(range[2] ?? range[1]);
+    if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || last < first) {
+      return null;
+    }
+    for (let page = first; page <= last; page += 1) {
+      pages.push(page);
+      if (pages.length > 200) return null;
+    }
+  }
+  return pages;
 }
 
 function statusLine(download: Download, t: Translate, locale: string): string {

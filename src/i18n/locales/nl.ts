@@ -1561,6 +1561,16 @@ export const nl: Messages = {
   "downloads.emptyBody":
     "Open Deze pagina om media van de pagina voor je te kiezen, of Toevoegen om links te plakken.",
   "downloads.clearFinished": "Voltooide wissen",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "Pauzeren",
   "downloads.resume": "Hervatten",
   "downloads.retry": "Opnieuw proberen",

@@ -1,8 +1,8 @@
 //! Downloads: a list of files being fetched, with pause and resume, naming masks and rules, batch
-//! addresses, and a sniffer that lists the media on the page in front.
+//! addresses, page sniffing and local PDF tools.
 //!
 //! Everything here runs in Rust and starts from the shell, on the user's tap: a page can only be
-//! read (`sniff`), never made to start a download, and it never sees the list.
+//! read (`sniff`), never made to start a download, and it never sees the list or local file tools.
 
 mod media_candidate {
     pub const SCRIPT: &str = include_str!("media_candidate.js");
@@ -13,6 +13,7 @@ mod manager;
 mod model;
 mod naming;
 mod pattern;
+pub mod pdf_tools;
 mod settings;
 mod sniff;
 mod thumbnail;

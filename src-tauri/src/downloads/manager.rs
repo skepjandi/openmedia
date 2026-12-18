@@ -264,6 +264,16 @@ impl Manager {
             .flatten()
     }
 
+    /// The folder used for user-created PDF outputs.
+    pub fn output_root(&self) -> PathBuf {
+        self.inner
+            .lock()
+            .settings
+            .folder
+            .as_ref()
+            .map_or_else(|| self.inner.default_root.clone(), PathBuf::from)
+    }
+
     /// Queues the addresses and starts them. A request that is not an `http` or `https` address
     /// fails the whole call before anything starts.
     pub fn add(&self, requests: Vec<AddRequest>, private: bool) -> Result<Vec<Download>> {

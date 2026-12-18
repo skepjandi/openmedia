@@ -1539,6 +1539,16 @@ export const ja: Messages = {
   "downloads.emptyBody":
     "「このページ」で今のページからメディアを選ぶか、「追加」でリンクを貼り付けます。",
   "downloads.clearFinished": "完了分を消去",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "一時停止",
   "downloads.resume": "再開",
   "downloads.retry": "再試行",

@@ -1528,6 +1528,16 @@ export const ko: Messages = {
   "downloads.emptyBody":
     "'이 페이지'를 열어 현재 페이지에서 미디어를 고르거나, '추가'를 열어 링크를 붙여넣으세요.",
   "downloads.clearFinished": "완료 항목 지우기",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "일시중지",
   "downloads.resume": "다시 시작",
   "downloads.retry": "다시 시도",

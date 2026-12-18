@@ -31,6 +31,7 @@ The required three unrelated-site matrix and device checks remain outstanding. T
 | **Queue** | Three downloads run at once; the rest wait. |
 | **Notifications** | A banner in the shell when a download finishes or fails, and a count on the downloads button for what ended since the list was last opened. These are in-app only; the app asks for no system notification permission. |
 | **Preview** | Images up to 8 MiB, the first 16 KiB of plain text, and PDFs up to 32 MiB show in the list. Android and Linux render a downloaded PDF inside the shell with PDF.js (Apache-2.0), including page navigation, zoom, text search and text selection; PDF bytes come from Rust by finished-download ID, never from a site-view command. Larger files, invalid PDFs and encrypted PDFs show an error or no preview. Other platforms keep their existing native **Open** path. Audio, video and archives open in the device's own app. There is no in-app audio, video or archive viewer: the shell's CSP has no `media-src`, and widening it was not worth a preview. |
+| **PDF tools** | From the Files list, choose finished PDF downloads to merge (2–10 files), extract selected pages (`1,3-5`), or split into one file per page. Rust processes them locally; each input is at most 64 MiB and 200 pages, merge inputs and all split outputs are capped at 128 MiB, and any single output is at most 128 MiB. Outputs go to the configured download folder under sanitized, unique names created without overwriting. Encrypted PDFs and files outside the finished-download list are unsupported. Signing and AI actions are not implemented. |
 | **Page sniffer** | *This page* lists the links, images, video and audio of the page in front (`<img>` and `srcset`, lazy-load attributes, `<picture>`, `<video>`, `<audio>`, inline `url(...)` backgrounds, links to files, and the page's own resource requests), with filters by kind and by regular expression, select all, and one tap to download the selection. Image rows show a thumbnail and can be enlarged; video, audio and other rows show their kind (the shell cannot play remote media). Streams (`.m3u8`, `.mpd`) are not listed. Only the top document is read; cross-origin frames are not. |
 | **Batch descriptors** | One address per line; `[001-020]`, `[1-100:5]` (step) and `[a-e]` stand for ranges, several groups multiply, other brackets stay literal. At most 500 addresses at once. |
 | **Naming masks** | `{filename} {name} {ext} {title} {page} {site} {host} {date} {time} {kind} {n}` and `{n:3}` (zero-padded), with `/` starting a folder. Dates are UTC. A mask without `{filename}` or `{ext}` keeps the file's extension. |
@@ -72,8 +73,8 @@ All are app commands for the shell; none is reachable from a site view.
 |---------|---------|
 | `downloads_state`, `downloads_set_settings` | Read the list and settings; save settings |
 | `downloads_add`, `downloads_add_text` | Start downloads from chosen items; from typed text with descriptors |
-| `downloads_pause`, `downloads_resume`, `downloads_cancel`, `downloads_remove`, `downloads_clear_finished` | Control |
-| `downloads_open`, `downloads_reveal`, `downloads_preview` | The finished file |
+| `downloads_open`, `downloads_reveal`, `downloads_preview` | Open, reveal or preview the finished file |
+| `downloads_pdf_merge`, `downloads_pdf_extract`, `downloads_pdf_split` | Merge selected finished PDFs, extract selected pages or split a PDF into per-page files |
 | `downloads_sniff` | Read the page in front (async: the iOS plugin answers from the main thread) |
 | `offline_pages_list`, `offline_page_save`, `offline_page_remove`, `offline_page_for_url` | List, save, remove and find the active profile's local article snapshots |
 
@@ -85,6 +86,7 @@ Event `downloads:changed` carries one download's new state.
 - **macOS.** Site downloads still go through WebKit; the manager handles items the reader selects through its own UI.
 - **Windows and Linux.** There is no site view, so *This page* is unavailable.
 - **Android and Linux PDFs.** In Downloads, **Open** displays an already downloaded PDF in the shell viewer. Rust checks the finished file before returning bytes to the shell.
+- **PDF tools (all platforms).** The Files list's PDF tools accept only UUIDs for finished downloads, never paths from the shell or site view. They use pure-Rust `lopdf` (MIT); each input is capped at 64 MiB and 200 pages, merged input and split output at 128 MiB, and any single output at 128 MiB. Outputs are written locally under the configured download folder with safe unique names and no overwrite. Signing, provider-backed ask/summarise/translate, and importing an arbitrary picked file remain unimplemented.
 - **iOS and Android.** The default folder is whatever `download_dir` resolves to in the app's sandbox; both are unverified.
 
 ## Decisions

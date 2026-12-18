@@ -1574,6 +1574,16 @@ export const de: Messages = {
   "downloads.emptyBody":
     "Öffne „Diese Seite“, um Medien von der aktuellen Seite auszuwählen, oder „Hinzufügen“, um Links einzufügen.",
   "downloads.clearFinished": "Fertige entfernen",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "Pausieren",
   "downloads.resume": "Fortsetzen",
   "downloads.retry": "Erneut versuchen",
