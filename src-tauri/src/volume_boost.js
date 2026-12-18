@@ -1,11 +1,10 @@
-    // Boost above 100%: the video's sound goes through a Web Audio gain and a limiter, so a quiet
-    // video can be made louder than its own top. Only a video the page can route is wrapped: a
-    // blob: source (a player's MSE stream) or one with crossOrigin set, since other media comes out
-    // silent through Web Audio. Once wrapped the element stays at full volume, and the reader's
-    // level and mute are carried by the gain, because a routed element does not play its own.
-    // Nothing is boosted until the reader asks, and a boosted video that stays silent gives the
-    // boost up for the rest of the page's life.
+    // Boost above 100%: the video's sound goes through a Web Audio gain and a limiter. Only blob
+    // sources, same-origin URLs and elements with crossOrigin set are attempted; crossOrigin does
+    // not prove the server allowed CORS. A silence check can return the gain to the reader's level,
+    // but createMediaElementSource cannot restore the browser's original media output path.
+    // Nothing is routed until the reader asks.
     var BOOST_STEPS = [1, 1.5, 2, 3];
+    var BOOST_MAX = 3;
     var BOOST_QUIET_MS = 4000;
     var BOOST_CHECK_MS = 1000;
     var BOOST_NOTE_MS = 8000;
@@ -15,6 +14,16 @@
     var boostWrapped = [];
     var boostContext = null;
     var boostTimer = null;
+
+    function boostGain(level, ratio, muted, off) {
+      var safeLevel = Math.max(0, Math.min(1, level));
+      var safeRatio = Math.max(1, Math.min(BOOST_MAX, ratio));
+      return (muted ? 0 : safeLevel) * (safeRatio > 1 && !off ? safeRatio : 1);
+    }
+
+    function boostLimiterParameters() {
+      return { threshold: -3, knee: 0, ratio: 20, attack: 0.003, release: 0.25 };
+    }
 
     function boostState(video) {
       var state = boostStates.get(video);
@@ -40,9 +49,12 @@
     function boostRoutable(video) {
       var src = video.currentSrc || video.src || '';
       if (src.indexOf('blob:') === 0 || video.crossOrigin != null) return true;
-      if (!src || (/^[a-z][a-z0-9+.-]*:/i.test(src) && !/^https?:/i.test(src))) return false;
-      var host = /^(?:https?:)?\/\/([^\/?#:]+)/i.exec(src);
-      return host ? host[1].toLowerCase() === String(location.hostname).toLowerCase() : src.indexOf('//') !== 0;
+      if (!src) return false;
+      try {
+        return new URL(src, location.href).origin === location.origin;
+      } catch (_) {
+        return false;
+      }
     }
 
     // Wraps the video in the graph once; false when the page cannot route it.
@@ -51,22 +63,34 @@
       if (state.failed) return false;
       var context = boostContext;
       if (!context || !boostRoutable(video)) { state.failed = true; return false; }
-      var gain, analyser;
+      var source;
+      var gain;
+      var analyser;
       try {
-        var source = context.createMediaElementSource(video);
+        source = context.createMediaElementSource(video);
         gain = context.createGain();
         var limiter = context.createDynamicsCompressor();
-        limiter.threshold.value = -3;
-        limiter.knee.value = 0;
-        limiter.ratio.value = 20;
-        limiter.attack.value = 0.003;
-        limiter.release.value = 0.25;
+        var parameters = boostLimiterParameters();
+        limiter.threshold.value = parameters.threshold;
+        limiter.knee.value = parameters.knee;
+        limiter.ratio.value = parameters.ratio;
+        limiter.attack.value = parameters.attack;
+        limiter.release.value = parameters.release;
         analyser = context.createAnalyser();
         source.connect(gain);
         gain.connect(limiter);
         limiter.connect(context.destination);
         source.connect(analyser);
-      } catch (_) { state.failed = true; return false; }
+      } catch (_) {
+        if (source) {
+          try {
+            source.disconnect();
+            source.connect(context.destination);
+          } catch (_) {}
+        }
+        state.failed = true;
+        return false;
+      }
       state.level = video.volume;
       try { video.volume = 1; } catch (_) {}
       state.gain = gain;
@@ -77,18 +101,16 @@
       return true;
     }
 
-    // The sound the element should make: the reader's level (nothing when muted) times the boost,
-    // which applies only above 100% and while it has not been given up for this video.
+    // The sound the element should make: the reader's level (nothing when muted) times the boost.
     function boostApply(video, state) {
       if (!state.gain) return;
-      var level = video.muted ? 0 : state.level;
-      var factor = state.ratio > 1 && !state.off ? state.ratio : 1;
-      state.gain.gain.value = level * factor;
+      state.gain.gain.value = boostGain(state.level, state.ratio, video.muted, state.off);
     }
 
     // Sets a video's boost; 1 is off. False when the page cannot be boosted.
     function boostSet(video, ratio) {
       var state = boostState(video);
+      ratio = Math.max(1, Math.min(BOOST_MAX, ratio));
       if (ratio > 1 && (state.off || !boostWrap(video, state))) return false;
       state.ratio = ratio;
       boostApply(video, state);
