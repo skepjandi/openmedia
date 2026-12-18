@@ -389,6 +389,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const assistantRewriteDisabledSites = useApp(
     (s) => s.state?.assistantRewriteDisabledSites ?? NO_SITES,
   );
+  const translationExcludedSites = useApp((s) => s.state?.pageTranslateExcludedSites ?? NO_SITES);
   const openFind = useFind((s) => s.openBar);
   const openAudit = useAudit((s) => s.openPanel);
   const startPicker = usePicker((s) => s.start);
@@ -786,7 +787,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           </button>
         ) : null;
       case "pageTranslate":
-        return web && url ? (
+        return web && url && !translationExcludedSites.includes(site ?? "") ? (
           <button
             type="button"
             className={tool}
@@ -1080,6 +1081,24 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                   void library
                     .setAssistantRewriteDisabledSite(site, !on)
                     .then(() => useApp.getState().load())
+                    .catch(fail)
+                }
+              />
+            </section>
+          )}
+          {site && (
+            <section className="mt-2 border-t border-hair pt-1">
+              <Switch
+                label="Never translate this site"
+                description="Hide page translation for this site."
+                checked={translationExcludedSites.includes(site)}
+                onChange={(excluded) =>
+                  void library
+                    .setPageTranslateExcludedSite(site, excluded)
+                    .then(() => {
+                      if (excluded && pageTranslated) void restorePage();
+                      return useApp.getState().load();
+                    })
                     .catch(fail)
                 }
               />

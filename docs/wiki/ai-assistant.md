@@ -488,9 +488,12 @@ removes every inserted translation. Progress is polled every two seconds from a 
 panel, so a translation keeps running after the panel closes. Polling stops when the page reports done,
 on an error, or on restore.
 
-When Page Tools reports navigation to a different URL, its translation store clears the translated
-state, progress and error and stops polling. The page session belongs to the previous URL and is not
-restorable on the new page. Page translation does not yet have a per-site exclusion list.
+Known limit: navigation to another URL still ends the page session while leaving the translated flag set;
+PR #796 separately addresses this by clearing translation state and polling on a URL change.
+
+The "Never translate this site" switch in Page Tools persists per profile, hides the translation entry
+for that site and is enforced in Rust before provider access. Glossary, viewport-lazy translation and
+caching remain out of scope.
 
 Pro-gated in Rust (`entitlement.require_pro()`); Windows and Linux remain unlocked by their build
 entitlement. API keys never enter the shell or a webview.

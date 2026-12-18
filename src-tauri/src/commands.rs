@@ -2055,10 +2055,28 @@ pub async fn page_translate_prepare(
     mode: page_translation::Mode,
 ) -> Result<Preview> {
     entitlement.require_pro()?;
-    let (provider, _key) = active_provider(&library, &secrets)?;
     let scan =
         page_translate::parse_scan(&LivePage(&app).evaluate(page_translate::scan_script(false))?)?;
+    let site = Url::parse(&scan.url)
+        .ok()
+        .and_then(|url| url.host_str().map(site_of_host))
+        .ok_or_else(|| Error::Connection("This page cannot be translated.".into()))?;
+    if library.page_translate_excluded_sites()?.contains(&site) {
+        return Err(Error::Connection(
+            "Page translation is disabled for this site.".into(),
+        ));
+    }
+    let (provider, _key) = active_provider(&library, &secrets)?;
     translations.prepare(&scan.url, provider, &target_language, mode, &scan.units)
+}
+
+#[tauri::command]
+pub fn set_page_translate_excluded_site(
+    library: State<'_, Library>,
+    site: String,
+    excluded: bool,
+) -> Result<()> {
+    library.set_page_translate_excluded_site(&site, excluded)
 }
 
 #[tauri::command]
