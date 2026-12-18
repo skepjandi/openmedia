@@ -454,7 +454,12 @@ function load(options: {
   const win: Record<string, unknown> = {
     innerHeight: 800,
     innerWidth: 400,
-    location: { hostname: options.hostname ?? "m.youtube.com", pathname: options.pathname ?? "/" },
+    location: {
+      hostname: options.hostname ?? "m.youtube.com",
+      pathname: options.pathname ?? "/",
+      origin: `https://${options.hostname ?? "m.youtube.com"}`,
+      href: `https://${options.hostname ?? "m.youtube.com"}${options.pathname ?? "/"}`,
+    },
     document,
     HTMLVideoElement: FakeVideo,
     MutationObserver: class {
@@ -476,6 +481,7 @@ function load(options: {
         this.type = type;
       }
     },
+    URL,
     Date,
     JSON,
     Math,
