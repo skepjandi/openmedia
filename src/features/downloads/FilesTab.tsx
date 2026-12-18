@@ -3,8 +3,9 @@ import { selectLocale, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import type { Translate } from "../../i18n/translate";
 import { downloads, type Download, type DownloadPreview } from "../../shared/ipc";
-import { isAndroid, isIos } from "../../shared/platform";
+import { isAndroid, isIos, supportsPdfViewer } from "../../shared/platform";
 import { quietButton } from "../settings/ui";
+import { PdfViewer } from "./PdfViewer";
 import { formatBytes, formatEta, formatSpeed } from "./format";
 import { fraction, isActive, isFinished, newestFirst } from "./list";
 import { forget, refresh, useDownloadsStore } from "./store";
@@ -81,6 +82,7 @@ function FileRow({
   const done = download.status === "done";
   const progress = fraction(download);
   const canReveal = !isAndroid() && !isIos();
+  const inlinePdf = supportsPdfViewer() && /\.pdf$/i.test(download.fileName);
 
   const run = (action: Promise<void>, after?: () => Promise<void>) => {
     action.then(after ?? (() => undefined), (error: unknown) => onError(String(error)));
@@ -170,9 +172,9 @@ function FileRow({
             <button
               type="button"
               className={accentButton}
-              onClick={() => run(downloads.open(download.id))}
+              onClick={() => (inlinePdf ? togglePreview() : run(downloads.open(download.id)))}
             >
-              {t("downloads.open")}
+              {inlinePdf && previewing ? t("downloads.hidePreview") : t("downloads.open")}
             </button>
             {canReveal && (
               <button
@@ -183,9 +185,11 @@ function FileRow({
                 {t("downloads.reveal")}
               </button>
             )}
-            <button type="button" className={rowButton} onClick={togglePreview}>
-              {t(previewing ? "downloads.hidePreview" : "downloads.preview")}
-            </button>
+            {!inlinePdf && (
+              <button type="button" className={rowButton} onClick={togglePreview}>
+                {t(previewing ? "downloads.hidePreview" : "downloads.preview")}
+              </button>
+            )}
           </>
         )}
         {isFinished(download) && (
@@ -203,12 +207,22 @@ function FileRow({
           </button>
         )}
       </div>
-      {previewing && preview && <PreviewBody preview={preview} />}
+      {previewing && preview && (
+        <PreviewBody preview={preview} title={download.fileName} pdfViewer={supportsPdfViewer()} />
+      )}
     </li>
   );
 }
 
-function PreviewBody({ preview }: { preview: DownloadPreview }) {
+function PreviewBody({
+  preview,
+  title,
+  pdfViewer,
+}: {
+  preview: DownloadPreview;
+  title: string;
+  pdfViewer: boolean;
+}) {
   const t = useT();
   if (preview.kind === "image") {
     return (
@@ -221,6 +235,9 @@ function PreviewBody({ preview }: { preview: DownloadPreview }) {
         {preview.text}
       </pre>
     );
+  }
+  if (preview.kind === "pdf" && pdfViewer) {
+    return <PdfViewer data={preview.data} title={title} />;
   }
   return <p className="text-sm text-paper/55">{t("downloads.previewNone")}</p>;
 }

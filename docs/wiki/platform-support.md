@@ -16,6 +16,7 @@ The shell talks to the shared site-view API (`open`, `set_rect`, `navigate`, …
 | Capability | macOS | Windows | Linux | iOS | Android |
 |------------|-------|---------|-------|-----|---------|
 | Webview engine | WKWebView | WebView2 | WebKitGTK | WKWebView | Android System WebView |
+| Local downloaded PDFs | System opener | System opener | Bundled PDF.js in the shell | System opener | Bundled PDF.js in the shell |
 | Site view mechanism | Tauri child webview under a transparent shell | Tauri child webview above the shell | Tauri child webview moved into a `GtkOverlay` above the shell | Native plugin | Native plugin |
 | Document-start injection | `initialization_script` | `initialization_script` | `initialization_script` | `WKUserScript` (recipe and main-frame blocker scripts) | `addDocumentStartJavaScript` if supported; blocker scriptlets are omitted without it, recipe scripts fall back to `onPageStarted` (late) |
 | Isolated profiles | `WKWebsiteDataStore(forIdentifier:)` (macOS 14+; not exercised) | One WebView2 data folder per profile (`app data/profiles/<id>`; not exercised) | One WebKitGTK data folder per profile (not exercised) | `WKWebsiteDataStore(forIdentifier:)` (iOS 17+; simulator-verified) | Requires `MULTI_PROFILE`; implemented, device support unverified |

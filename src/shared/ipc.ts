@@ -1266,7 +1266,10 @@ export interface SniffedPage {
 }
 
 export type DownloadPreview =
-  { kind: "image"; dataUri: string } | { kind: "text"; text: string } | { kind: "none" };
+  | { kind: "image"; dataUri: string }
+  | { kind: "text"; text: string }
+  | { kind: "pdf"; data: string }
+  | { kind: "none" };
 
 /** The download manager. Everything runs in Rust; the shell asks and listens. */
 export const downloads = {

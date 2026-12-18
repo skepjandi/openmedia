@@ -18,6 +18,7 @@ use crate::incognito::Incognito;
 
 const MAX_PREVIEW_IMAGE_BYTES: u64 = 8 << 20;
 const MAX_PREVIEW_TEXT_BYTES: usize = 16 << 10;
+const MAX_PREVIEW_PDF_BYTES: u64 = 32 << 20;
 const MAX_PASTE_CHARS: usize = 100_000;
 
 #[derive(Debug, Serialize)]
@@ -41,6 +42,9 @@ pub enum Preview {
     },
     Text {
         text: String,
+    },
+    Pdf {
+        data: String,
     },
     /// Audio, video, archives and the rest open in the system's own app.
     None,
@@ -179,6 +183,19 @@ pub(super) fn preview_of(path: &Path) -> Result<Preview> {
         .and_then(|e| e.to_str())
         .unwrap_or_default();
     let size = std::fs::metadata(path)?.len();
+    if extension.eq_ignore_ascii_case("pdf") && size <= MAX_PREVIEW_PDF_BYTES {
+        use std::io::Read;
+        let mut bytes = Vec::with_capacity(size as usize);
+        std::fs::File::open(path)?
+            .take(MAX_PREVIEW_PDF_BYTES + 1)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_PREVIEW_PDF_BYTES || !bytes.starts_with(b"%PDF-") {
+            return Ok(Preview::None);
+        }
+        return Ok(Preview::Pdf {
+            data: STANDARD.encode(bytes),
+        });
+    }
     if let Some(mime) = image_mime(extension)
         && size <= MAX_PREVIEW_IMAGE_BYTES
     {
@@ -256,6 +273,18 @@ mod tests {
             panic!("expected text");
         };
         assert_eq!(text.len(), MAX_PREVIEW_TEXT_BYTES);
+        let pdf = dir.path().join("chosen.pdf");
+        std::fs::write(&pdf, b"%PDF-1.7\n% fixture").unwrap();
+        let Preview::Pdf { data } = preview_of(&pdf).unwrap() else {
+            panic!("expected PDF");
+        };
+        assert_eq!(STANDARD.decode(data).unwrap(), b"%PDF-1.7\n% fixture");
+        let bad_pdf = dir.path().join("bad.pdf");
+        std::fs::write(&bad_pdf, b"not a pdf").unwrap();
+        assert_eq!(preview_of(&bad_pdf).unwrap(), Preview::None);
+        let large_pdf = dir.path().join("large.pdf");
+        std::fs::write(&large_pdf, vec![0; MAX_PREVIEW_PDF_BYTES as usize + 1]).unwrap();
+        assert_eq!(preview_of(&large_pdf).unwrap(), Preview::None);
         let movie = dir.path().join("a.mp4");
         std::fs::write(&movie, [0]).unwrap();
         assert_eq!(preview_of(&movie).unwrap(), Preview::None);
