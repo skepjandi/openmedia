@@ -15,7 +15,7 @@ Profiles can route site views through a reader-supplied HTTP(S) or SOCKS5 proxy 
 
 **Area:** `feat(pdf)`
 
-The Files list can merge finished PDFs, extract selected pages, or split a PDF into one file per page. Processing stays local; outputs use sanitized, unique names in the configured downloads folder and do not overwrite existing files. The Rust implementation uses `lopdf` (MIT), with 64 MiB per-file, 128 MiB batch/output and 200-page limits. Signing, arbitrary picked files and provider-backed ask/summarise/translate are deferred. Refs #739.
+The Files list can merge finished PDFs, extract selected pages, or split a PDF into one file per page. Processing stays local; outputs use sanitized, unique names in the configured downloads folder and do not overwrite existing files. The Rust implementation uses `lopdf` (MIT), with 64 MiB per-file, 128 MiB batch/output and 200-page limits. Signing, arbitrary picked files and provider-backed ask/summarise/translate are deferred. Refs #739; PR #807.
 
 ### feat(usercss): ask the assistant to recover dropped UserCSS declarations
 
