@@ -61,6 +61,7 @@ fn switch_mode(app: &AppHandle, active: bool) -> Result<()> {
         app.siteview()
             .set_document_start_script(SetDocumentStartScriptRequest { script: after })?;
     }
+    app.state::<crate::ai::page_actions::Runs>().stop_all();
     incognito.set_active(active);
     Ok(())
 }

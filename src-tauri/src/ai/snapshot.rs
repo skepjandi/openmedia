@@ -51,11 +51,19 @@ impl Viewport {
 pub struct Node {
     /// The tag, or a chain of tags (`div>div>ul`) when plain single-child wrappers were collapsed.
     pub tag: String,
+    #[serde(rename = "selectorRef", skip_serializing_if = "Option::is_none")]
+    pub selector_ref: Option<String>,
     pub role: Option<String>,
     pub label: Option<String>,
     pub id: Option<String>,
     /// Path only (`/reels/`), `//host` for another origin, or a bare scheme (`vnd.youtube://`).
     pub href: Option<String>,
+    pub input_type: Option<String>,
+    pub autocomplete: Option<String>,
+    pub disabled: bool,
+    #[serde(skip_serializing)]
+    pub field_name: Option<String>,
+    pub editable: bool,
     /// `data-*` attribute name and its value (empty when the value was withheld).
     pub data: Vec<(String, String)>,
     /// Human-authored class names; a trailing `*` marks a generated suffix that was removed.
@@ -194,10 +202,16 @@ fn parse_node(value: &Value, depth: usize, budget: &mut usize, cut: &mut bool) -
     *budget -= 1;
     let mut node = Node {
         tag: tag.to_owned(),
+        selector_ref: text_field(object, "q", 24),
         role: text_field(object, "r", 30),
         label: text_field(object, "l", 60),
         id: text_field(object, "i", 40),
         href: text_field(object, "h", 100),
+        input_type: text_field(object, "it", 20),
+        autocomplete: text_field(object, "ac", 40),
+        disabled: object.get("di").and_then(Value::as_bool).unwrap_or(false),
+        editable: object.get("ce").and_then(Value::as_bool).unwrap_or(false),
+        field_name: text_field(object, "nm", 40),
         text: text_field(object, "x", 60),
         elided: object
             .get("n")

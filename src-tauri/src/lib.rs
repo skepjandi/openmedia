@@ -203,6 +203,7 @@ pub fn run() {
             app.manage(ai::rewrite::Rewrites::default());
             app.manage(ai::page_translation::PageTranslations::default());
             app.manage(ai::pdf_assistant::PdfAssistant::default());
+            app.manage(ai::page_actions::Runs::default());
             app.manage(ai::video_subtitles::PreparedSubtitles::default());
             app.manage(ai::usercss_assistant::UserCssAssistant::default());
             let app_handle = app.handle().clone();
@@ -211,6 +212,9 @@ pub fn run() {
                     app_handle
                         .state::<ai::tabs::Grants>()
                         .close_session(&session);
+                    app_handle
+                        .state::<ai::page_actions::Runs>()
+                        .stop_session(&session);
                 }
             });
             app.manage(ai::hub::Hubs::default());
@@ -568,6 +572,11 @@ pub fn run() {
             commands::page_translate_send,
             commands::page_translate_update,
             commands::page_translate_stop,
+            commands::ai_page_action_prepare,
+            commands::ai_page_action_send,
+            commands::ai_page_action_approve,
+            commands::ai_page_action_skip,
+            commands::ai_page_action_stop,
             commands::ai_prepare,
             commands::usercss_ai_prepare,
             commands::usercss_ai_send,
