@@ -1592,6 +1592,19 @@ export const zhHans: Messages = {
   "profiles.nameLabel": "资料名称",
   "profiles.iconLabel": "图标",
   "profiles.iconNone": "名称的第一个字",
+  "profiles.proxyTitle": "Site proxy",
+  "profiles.proxyNote":
+    "Routes this profile's site views through the proxy. The proxy can see your site traffic and network address. OpenMedia does not provide or recommend proxy services.",
+  "profiles.proxyAddress": "Proxy URL (http://host:port, https://host:port, socks5://host:port)",
+  "profiles.proxyUsername": "Proxy username",
+  "profiles.proxyPassword": "Proxy password",
+  "profiles.proxyCredentialsNote":
+    "Credentials are stored in the OS secure store. Leave both blank to keep saved credentials.",
+  "profiles.proxySave": "Save proxy",
+  "profiles.proxyCredentialsSave": "Save credentials",
+  "profiles.proxyCredentialsDelete": "Forget saved credentials",
+  "profiles.proxySaved": "Saved",
+  "profiles.proxySaveFailed": "Could not save proxy settings",
   "profiles.edit": "编辑个人资料{name}",
   "profiles.deleteNote":
     "将删除此个人资料的收藏、设置、配方、历史记录、聊天、已保存的密码和网站登录信息。此操作无法撤销。",

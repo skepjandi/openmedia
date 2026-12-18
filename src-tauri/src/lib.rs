@@ -43,6 +43,7 @@ mod password_gen;
 mod picker;
 mod picker_commands;
 mod profiles;
+mod proxy;
 mod reader_mode;
 mod recipe_library;
 pub mod recipes;
@@ -303,6 +304,9 @@ pub fn run() {
             profiles::profiles_list,
             profiles::profile_create,
             profiles::profile_update,
+            profiles::profile_proxy_set,
+            profiles::profile_proxy_credentials_set,
+            profiles::profile_proxy_credentials_delete,
             profiles::profile_delete,
             profiles::profile_switch,
             commands::complete_onboarding,

@@ -26,6 +26,22 @@ The shell talks to the shared site-view API (`open`, `set_rect`, `navigate`, …
 | Distribution / updates | Mac App Store package (validated, not uploaded); never a GitHub download | NSIS installer on GitHub Releases, self-updating, free with every feature | AppImage and `.deb` on GitHub Releases, self-updating, free with every feature | App Store | Google Play |
 | Priority | 3 | 4 | 4 | **1** | **1** |
 
+## Reader-supplied proxy (#726)
+
+**Verdict:** support only when the OS API can bind the proxy configuration to the same profile-scoped store/environment used for cookies. A proxy is never fetched, discovered or recommended; it must be entered by the reader, and the security disclosure is in [Security](./security.md#reader-supplied-proxy).
+
+| Platform | API evidence and scope | Verdict |
+|---|---|---|
+| iOS | iOS 17+ `WKWebsiteDataStore.proxyConfigurations` accepts Network `ProxyConfiguration` values (`httpCONNECTProxy`, `socksv5Proxy`, and credentials via `applyCredential`). The app binds site sessions to `WKWebsiteDataStore(forIdentifier:)` (iOS 17+). | **Implemented**: `open_session` reads the active profile's endpoint and secure-store credentials in Rust, configures its profile store before creating views, and disables direct failover. |
+| macOS | macOS 14+ exposes the same `WKWebsiteDataStore.proxyConfigurations` API, and the site-view data store is profile-identified. | **Feasible, not implemented**: the desktop adapter still needs a per-profile configuration path and key handoff from Rust. |
+| Android | AndroidX `ProxyController` sets a process-specific override for requests made by Android WebView, not a per-`ProfileStore` setting. | **Not supported**: a process-level override could route other profiles' views through the same proxy and violate isolation. UI must not offer it. |
+| Windows | WebView2 accepts Chromium `--proxy-server` through `CoreWebView2EnvironmentOptions.AdditionalBrowserArguments` during environment creation. The current Tauri/Wry child webview API does not provide an app-owned, profile-specific environment configuration point. | **Deferred**: do not apply a process-wide/global flag; implement only after each profile has an explicit environment whose proxy is fixed at creation. |
+| Linux | WebKitGTK exposes `WebKitNetworkProxySettings` via `WebKitWebContext.set_network_proxy_settings`; that method is deprecated since 2.32 and applies to the context, not an individual `WebView`. Current profile data managers are not yet wired to a verified independent network-session proxy config. | **Deferred**: per-profile context/session wiring and behavior must be established before UI support. |
+
+The iOS adapter configures ordinary profile sessions and their sign-in views; it rejects invalid configuration instead of opening a direct connection. Collector-refresh views explicitly clear proxy configurations, since their requests are app-generated and must not use the proxy. Only site-view traffic is intended to be routed. The configured address accepts only `http`, `https` or `socks5` plus host and explicit port; credentials are profile-keyed in the OS secure store and read only in Rust. No health check, proxy recommendation, proxy server, direct fallback, or site-view IPC is added. DNS, WebRTC and other network paths require a leak test before claiming complete proxy enforcement.
+
+**References:** [Apple `WKWebsiteDataStore.proxyConfigurations`](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/proxyconfigurations-cdc1), [Apple `Network.ProxyConfiguration`](https://developer.apple.com/documentation/network/proxyconfiguration), [AndroidX `ProxyController`](https://developer.android.com/reference/androidx/webkit/ProxyController), [WebView2 `AdditionalBrowserArguments`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.web.webview2.core.corewebview2environmentoptions.additionalbrowserarguments), [WebKitGTK `set_network_proxy_settings`](https://webkitgtk.org/reference/webkit2gtk/stable/method.WebContext.set_network_proxy_settings.html).
+
 ## Opening links from other apps
 
 `src-tauri/tauri.conf.json` registers `http` and `https` with Tauri's deep-link plugin on

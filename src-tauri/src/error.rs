@@ -26,6 +26,12 @@ pub enum Error {
     InvalidProfile,
     #[error("no such profile")]
     UnknownProfile,
+    #[error(
+        "proxy addresses must be http, https or socks5 URLs with a host and explicit port, without credentials, path, query or fragment"
+    )]
+    InvalidProxy,
+    #[error("proxy routing is not supported on this platform")]
+    ProxyUnsupported,
     #[error("the profile in use cannot be deleted; switch to another one first")]
     ActiveProfile,
     #[error("at most {0} profiles are allowed")]

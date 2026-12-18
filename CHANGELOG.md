@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(proxy): a reader-supplied proxy per iOS profile
+
+**Area:** `feat(proxy)`
+
+Profiles can route site views through a reader-supplied HTTP(S) or SOCKS5 proxy on iOS 17+; credentials are saved in the OS secure store and read only in Rust. Other platform support is withheld where per-profile routing cannot be guaranteed, and collector requests remain unproxied. The separate-account-per-favorite request is documented as design only, not implemented. See `docs/wiki/platform-support.md` and `docs/wiki/profiles.md`. Refs #726 and #696.
+
 ### feat(usercss): ask the assistant to recover dropped UserCSS declarations
 
 **Area:** `feat(usercss)`

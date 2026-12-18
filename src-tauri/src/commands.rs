@@ -11,8 +11,8 @@ use tauri_plugin_siteview::SetSitePermissionRequest;
 use tauri_plugin_siteview::SitePermissionKind as NativeSitePermissionKind;
 use tauri_plugin_siteview::{
     AllowHttpRequest, ClearBrowsingRequest, ClearCapabilities, ColorScheme, ContentRuleList,
-    DataKind, EvaluateRequest, FetchFaviconRequest, ForgetProfileDataRequest, OpenRequest, Rect,
-    SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
+    DataKind, EvaluateRequest, FetchFaviconRequest, ForgetProfileDataRequest, OpenRequest,
+    ProxySettings, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
     SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
     ShareRequest, SitePermission, SiteviewExt,
@@ -645,9 +645,35 @@ pub(crate) async fn open_session(
         })
         .collect();
     crate::favorite_lock_commands::register_session(app, &session, &site)?;
+    let profile_id = library.profile_id()?;
+    let proxy_url = app
+        .state::<crate::profiles::Profiles>()
+        .proxy_url(profile_id)?;
+    let proxy = match proxy_url {
+        Some(endpoint) if cfg!(target_os = "ios") => {
+            let credentials = app
+                .state::<Secrets>()
+                .0
+                .get_named(&crate::profiles::proxy_secret_name(profile_id))?;
+            let credentials = credentials
+                .map(|value| {
+                    serde_json::from_str::<crate::proxy::ProxyCredentials>(&value)
+                        .map_err(|_| crate::error::Error::InvalidProxy)
+                })
+                .transpose()?;
+            Some(ProxySettings {
+                endpoint,
+                username: credentials.as_ref().map(|value| value.username.clone()),
+                password: credentials.map(|value| value.password),
+            })
+        }
+        Some(_) => return Err(crate::error::Error::ProxyUnsupported),
+        None => None,
+    };
     app.siteview().open(OpenRequest {
         session: session.clone(),
         profile: library.profile_id()?.to_string(),
+        proxy,
         url,
         rect,
         document_start_script: Some(document_start_script),

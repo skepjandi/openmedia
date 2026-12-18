@@ -18,6 +18,7 @@ A profile is a separate set of everything the user keeps, with its own site sign
 | The incognito set (favorites, folders, recipe choices) | |
 | Keyboard shortcuts (the shell's `localStorage`, keyed by profile id; `src/shared/profileStorage.ts`) | |
 | **Site cookies and storage**: the profile id is the id of its site data store | |
+| Reader-entered site proxy endpoint (`proxyUrl` in `profiles.json`); proxy credentials stay in the OS secure store | |
 | Offline article snapshots (`offline-reading/<id>/pages.json`) | |
 
 Usage limits are a commitment device: a second profile must not be a way around them, so they stay with the device.
@@ -28,7 +29,7 @@ whether a protected change is allowed.
 
 ## Files
 
-`profiles.json` in the app data folder lists the profiles (`id`, optional `name`, optional `icon`), names the active one and the *first* one, and lists deleted profiles whose site data store is still to be erased (`unerased`).
+`profiles.json` in the app data folder lists the profiles (`id`, optional `name`, optional `icon`, and optional reader-entered `proxyUrl`), names the active one and the *first* one, and lists deleted profiles whose site data store is still to be erased (`unerased`). Proxy credentials are stored separately under `profile-proxy:<profile id>` in the OS secure store; see [Reader-supplied proxy](./security.md#reader-supplied-proxy).
 
 - The **first** profile is the one from before profiles existed. Its files stay where they were: `library.json`, `recipes/`, `chats.json` and `passwords.vault` in the app data folder, and its vault key keeps the fixed id `vault::KEY_ID`. A first launch of this version writes `profiles.json` with the existing library's `profileId` as the first profile; nothing moves. Its name is unset until the user names it; the shell shows *Personal*.
 - Every **later** profile keeps the same files in `profile-data/<id>/` (not `profiles/`, which the desktop site view uses for its WebView2 and WebKitGTK data folders). Its vault key is stored under its own id.
@@ -96,6 +97,23 @@ A profile, like a folder, may carry one of the drawn icons in `src/shared/glyphs
 ## Security
 
 No new command or capability is reachable from a site view. Profile commands are app commands for the shell only; `remove_profile` is a Rust-only plugin method with no command or permission, like `clear_browsing`. Profile isolation (invariant 8) holds because each profile's pages open in the data store named by its own id, and the shell never sees cookies or storage of any profile.
+## Several accounts on one site (#696)
+
+> **Status: Design.** Favorites stay in their profile's shared site data store; per-favorite stores are not implemented.
+
+**Decision:** a favorite does not receive its own cookie jar through a hidden sub-profile. The `Favorite` is library data (`src-tauri/src/library.rs`), while the native store is selected by the profile UUID on each session open. Profile switching is whole-profile: Rust closes all sessions, adopts the profile's library and companion stores, and opens its start page (`profile_switch` in `src-tauri/src/profiles.rs`). Adding a favorite-to-store reference alone would not route an already-open session or popup into another store.
+
+**Why hidden sub-profiles are not a small implementation:** one favorite can be opened from history, a typed address, a link or the start page, and session retention is keyed by session rather than favorite. A hidden profile would also need defined semantics for initial state (empty vs. copied cookies), later updates, rename/delete, profile deletion, backup/restore, open sign-in windows, in-flight sessions and limits. Copying a profile's store would violate the expectation that a second account is independent; synchronizing it would make ownership and isolation ambiguous. No plugin currently provides a favorite-scoped identity on all three native implementations.
+
+| Platform | Current store binding | Work required for a per-favorite store |
+|---|---|---|
+| iOS | `WKWebsiteDataStore(forIdentifier:)` receives the profile UUID in `SiteViewPlugin.swift`; sessions and sign-in windows reuse that profile store | Add a stable store UUID to favorite data; route every favorite-open path and sign-in window through it; native view creation must use that store; deletion/Forget must erase it safely |
+| macOS | `WKWebsiteDataStore(forIdentifier:)` receives the profile UUID in the desktop siteview adapter | Same favorite/store mapping and lifecycle as iOS, including session reuse and deletion |
+| Android | `ProfileStore.getOrCreateProfile(args.profile)` binds WebViews to the profile UUID | Store name must be favorite-scoped and compatible with `MULTI_PROFILE`; add delete/forget behavior when no WebView owns it |
+| Windows | A WebView2 `UserDataFolder` under `profiles/<profile id>` is created by the siteview plugin | Select a distinct environment/folder per favorite and handle live environment reuse plus safe directory deletion |
+| Linux | The WebKitGTK `WebsiteDataManager` is configured under `profiles/<profile id>` by the siteview plugin | Select a distinct manager per favorite and close all views before removing its disk store |
+
+**Exact follow-up design work before implementation:** add a persisted `storeId` to `Favorite` with a migration and backup policy; decide whether existing favorites keep the profile store and whether newly created favorites start empty or clone once; route every open path, session matching/retention, popup/sign-in, background collector view, Forget and Delete through the resolved store id; extend each platform adapter to create, close and erase store instances; add rollback/recovery for deleted stores still in use; test separate cookies and localStorage per favorite and regression-test shared state for non-favorite pages. Usage totals and limits remain device-wide. Until those semantics are accepted, keep one store per profile.
 
 ## Not verified
 

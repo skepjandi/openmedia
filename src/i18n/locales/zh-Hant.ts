@@ -1597,6 +1597,19 @@ export const zhHant: Messages = {
   "profiles.nameLabel": "檔案名稱",
   "profiles.iconLabel": "圖示",
   "profiles.iconNone": "名稱的第一個字",
+  "profiles.proxyTitle": "Site proxy",
+  "profiles.proxyNote":
+    "Routes this profile's site views through the proxy. The proxy can see your site traffic and network address. OpenMedia does not provide or recommend proxy services.",
+  "profiles.proxyAddress": "Proxy URL (http://host:port, https://host:port, socks5://host:port)",
+  "profiles.proxyUsername": "Proxy username",
+  "profiles.proxyPassword": "Proxy password",
+  "profiles.proxyCredentialsNote":
+    "Credentials are stored in the OS secure store. Leave both blank to keep saved credentials.",
+  "profiles.proxySave": "Save proxy",
+  "profiles.proxyCredentialsSave": "Save credentials",
+  "profiles.proxyCredentialsDelete": "Forget saved credentials",
+  "profiles.proxySaved": "Saved",
+  "profiles.proxySaveFailed": "Could not save proxy settings",
   "profiles.edit": "編輯個人檔案{name}",
   "profiles.deleteNote":
     "將刪除此個人檔案的我的最愛、設定、食譜、歷史記錄、聊天、已儲存的密碼和網站登入資訊。此操作無法復原。",

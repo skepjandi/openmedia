@@ -13,6 +13,11 @@ export const profilesIpc = {
   create: (input: ProfileInput) => invoke<ProfileList>("profile_create", { input }),
   update: (id: string, input: ProfileInput) => invoke<ProfileList>("profile_update", { id, input }),
   remove: (id: string) => invoke<ProfileList>("profile_delete", { id }),
+  setProxy: (id: string, url: string | null) =>
+    invoke<ProfileList>("profile_proxy_set", { id, url }),
+  setProxyCredentials: (id: string, username: string, password: string) =>
+    invoke("profile_proxy_credentials_set", { id, username, password }),
+  deleteProxyCredentials: (id: string) => invoke("profile_proxy_credentials_delete", { id }),
   /** Makes `id` the profile in use; the shell must have closed its pages and reloads after. */
   switchTo: async (id: string): Promise<void> => {
     await invoke("profile_switch", { id });
