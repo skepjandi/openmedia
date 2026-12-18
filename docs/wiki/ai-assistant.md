@@ -487,6 +487,21 @@ set on the new page until the user restores, so the restore control still shows.
 Pro-gated in Rust (`entitlement.require_pro()`); Windows and Linux remain unlocked by their build
 entitlement. API keys never enter the shell or a webview.
 
+## Video subtitle translation
+
+Status: Implemented (page runtime, consent flow and settings); not run on a device or a live player.
+
+Off by default, global and per site (Settings → Video controls). When on, the page script `video_subtitles.js` reads the caption cues the page has **already loaded** (`<track>` elements and the `textTracks` list of a custom player; it never fetches timed text itself, invariant 1). A page without captions is left untouched.
+
+Sending goes through the same Rust flow as page translation:
+
+1. `video_subtitles_prepare` returns exactly what will be sent (provider, model, cue and character counts, redacted payload). Nothing leaves before the reader confirms once for the page.
+2. `video_subtitles_send` translates bounded batches with the reader's own provider (key stays in Rust). Output is untrusted plain text and must have one line per cue.
+3. The page script renders the translation as a second line from a cue-time-indexed cache, follows the video, and polls for cues that appear later; only unseen cues are sent, within the page budgets (`MAX_CUES`, `MAX_PAGE_CHARS`).
+4. `video_subtitles_stop` (or switching the option off, or navigating away) removes the overlay and ends the session.
+
+The target language is a global default with an optional per-site override.
+
 ## Attached tabs
 
 `collector_tabs_list` returns native site sessions in the active profile;
