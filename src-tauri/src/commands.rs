@@ -45,6 +45,7 @@ use crate::ai::{
     rewrite::{self, Action, PreparedRewrite, RewriteResult, Rewrites, WriteOutcome},
     translation::{self, PreparedTranslation, Translations},
     validate_key,
+    video_subtitles::{self, Cue},
 };
 use crate::autoplay::AutoplayMode;
 use crate::block_categories::{BlockCategory, requires_owner_check};
@@ -1853,6 +1854,27 @@ pub async fn rewrite_apply(
 #[tauri::command]
 pub fn rewrite_cancel(rewrites: State<'_, Rewrites>, id: Uuid) {
     rewrites.discard(id);
+}
+
+#[tauri::command]
+pub async fn video_subtitles_translate(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    entitlement: State<'_, Entitlement>,
+    cues: Vec<Cue>,
+    target_language: String,
+    consent_confirmed: bool,
+) -> Result<Vec<(Cue, String)>> {
+    entitlement.require_pro()?;
+    if !consent_confirmed {
+        return Err(Error::Connection(
+            "Confirm the subtitle text before sending it to the provider.".into(),
+        ));
+    }
+    let target_language = crate::ai::translation::checked_language(&target_language)?;
+    let (config, key) = active_provider(&library, &secrets)?;
+    let batches = video_subtitles::plan(&cues)?;
+    video_subtitles::translate(&LiveModel { config, key }, target_language, &batches).await
 }
 
 #[tauri::command]

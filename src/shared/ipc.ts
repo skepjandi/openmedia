@@ -69,6 +69,8 @@ export interface VideoControls {
   glow: boolean;
   /** The highest video quality the player may play, in pixels; 0 leaves the choice to the player. Off until set. */
   maxQuality: number;
+  /** Translate caption cues into a second subtitle line. Off until switched on. */
+  subtitles: boolean;
 }
 
 /** One site's own choice (by registrable domain); a field that is missing follows the shared one. */
@@ -93,6 +95,8 @@ export interface SiteVideo {
   glow?: boolean;
   /** The highest video quality the player may play, in pixels, for this site; 0 leaves it to the player. */
   maxQuality?: number;
+  /** Enables bilingual subtitles for this site. */
+  subtitles?: boolean;
 }
 
 export type DarkMethod = "dynamic" | "filter" | "filterplus" | "static";

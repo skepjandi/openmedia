@@ -793,6 +793,9 @@ export const nl: Messages = {
   "settings.videoAudioOnlyNote":
     "Verbergt het beeld van de video en vraagt de speler om de laagste kwaliteit, zodat het geluid doorspeelt. Bespaart alleen data waar de site een apart stream van lage kwaliteit aanbiedt. Uit tot je het aanzet.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Doorgaan als een video eindigt",

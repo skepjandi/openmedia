@@ -758,6 +758,9 @@ export const si: Messages = {
   "settings.videoAudioOnlyNote":
     "වීඩියෝවේ පින්තූරය සඟවා ධාවකයෙන් අඩුම තත්ත්වය ඉල්ලා ශබ්දය දිගටම වාදනය කරයි. අඩවිය වෙනම අඩු තත්ත්වයේ ප්‍රවාහයක් දෙන තැන පමණක් දත්ත ඉතිරි වේ. ක්‍රියාත්මක කරන තුරු අක්‍රියයි.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "වීඩියෝවක් අවසන් වූ විට ඉදිරියට යන්න",

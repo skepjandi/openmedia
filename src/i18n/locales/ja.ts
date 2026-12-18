@@ -786,6 +786,9 @@ export const ja: Messages = {
   "settings.videoAudioOnlyNote":
     "動画の映像を隠し、プレーヤーに最低画質を要求して、音声を流し続けます。サイトが低画質の別ストリームを提供している場合にのみ、データを節約できます。オンにするまでオフです。",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "動画が終わったら次へ進む",

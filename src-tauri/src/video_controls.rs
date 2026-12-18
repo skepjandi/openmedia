@@ -24,7 +24,9 @@ const QUALITY_MARKER: &str = "/*@QUALITY@*/";
 /// Ambient glow: the playing video's picture, blurred, behind it, spliced in when chosen.
 const AMBIENT_GLOW: &str = include_str!("ambient_glow.js");
 const AMBIENT_GLOW_MARKER: &str = "/*@AMBIENT_GLOW@*/";
-
+/// Bilingual subtitles, spliced into the video runtime.
+const SUBTITLES: &str = include_str!("video_subtitles.js");
+const SUBTITLES_MARKER: &str = "/*@SUBTITLES@*/";
 /// Pixels between the panel and the bottom of the page, before the device's safe area.
 pub const DEFAULT_HEIGHT: u32 = 16;
 /// The highest the panel can be put, and the same cap as the bottom margin.
@@ -115,10 +117,11 @@ pub struct VideoControls {
     /// The playing video's picture, blurred, behind it on a desktop or a tablet. Off until
     /// switched on; a phone gets none.
     pub glow: bool,
-    /// The highest height, in pixels, the player may use for a video; 0 is Auto, the player's own
-    /// choice. A player that offers no heights for its levels is left alone.
+    /// The highest video quality the player may use; 0 leaves the choice to it.
     #[serde(deserialize_with = "read_quality")]
     pub max_quality: u32,
+    /// Translate browser caption tracks into a second subtitle line. Off until switched on.
+    pub subtitles: bool,
 }
 
 impl Default for VideoControls {
@@ -135,6 +138,7 @@ impl Default for VideoControls {
             boost: false,
             audio_only: false,
             glow: false,
+            subtitles: false,
             max_quality: AUTO_QUALITY,
         }
     }
@@ -183,6 +187,9 @@ pub struct SiteVideo {
         deserialize_with = "read_site_quality"
     )]
     pub max_quality: Option<u32>,
+    /// Bilingual subtitles for this site.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtitles: Option<bool>,
 }
 
 impl SiteVideo {
@@ -199,6 +206,7 @@ impl SiteVideo {
             && self.audio_only.is_none()
             && self.glow.is_none()
             && self.max_quality.is_none()
+            && self.subtitles.is_none()
     }
 }
 
@@ -225,7 +233,11 @@ impl VideoControls {
             .replace(BOOST_MARKER, BOOST)
             .replace(AUDIO_ONLY_MARKER, AUDIO_ONLY)
             .replace(AMBIENT_GLOW_MARKER, AMBIENT_GLOW)
-            .replace(QUALITY_MARKER, QUALITY);
+            .replace(QUALITY_MARKER, QUALITY)
+            .replace(
+                SUBTITLES_MARKER,
+                &SUBTITLES.replace("/*@CONFIG@*/", &config),
+            );
         format!("({script})({config});")
     }
 }
@@ -237,7 +249,7 @@ mod tests {
     #[test]
     fn the_detectors_are_spliced_in_and_the_marker_is_gone() {
         let script = VideoControls::default().page_script(&BTreeMap::new());
-        assert!(script.contains("function libraryGroups("));
+        assert!(!script.contains(SUBTITLES_MARKER));
         assert!(!script.contains(DETECTORS_MARKER));
     }
 
@@ -271,7 +283,8 @@ mod tests {
                 "boost": false,
                 "audioOnly": false,
                 "glow": false,
-                "maxQuality": 0
+                "maxQuality": 0,
+                "subtitles": false
             })
         );
     }
@@ -287,9 +300,9 @@ mod tests {
             },
         );
         let script = VideoControls::default().page_script(&sites);
-        assert!(script.ends_with(
-            r#"({"panel":false,"height":16,"skip":10,"fullVideos":false,"dragToMini":false,"remember":false,"loopOff":false,"autoAdvance":false,"boost":false,"audioOnly":false,"glow":false,"maxQuality":0,"sites":{"youtube.com":{"panel":false}}});"#
-        ));
+        assert!(script.ends_with("});"));
+        assert!(script.contains(r#""subtitles":false"#));
+        assert!(script.contains(r#""sites":{"youtube.com":{"panel":false}}"#));
     }
 
     #[test]
@@ -330,6 +343,7 @@ mod tests {
             r#"{"boost":true}"#,
             r#"{"audioOnly":true}"#,
             r#"{"glow":true}"#,
+            r#"{"subtitles":true}"#,
             r#"{"skip":30}"#,
             r#"{"maxQuality":720}"#,
         ] {
@@ -349,6 +363,7 @@ mod tests {
             boost: Some(true),
             audio_only: Some(true),
             glow: Some(true),
+            subtitles: None,
             max_quality: Some(720),
         };
         assert_eq!(

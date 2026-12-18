@@ -771,6 +771,9 @@ export const vi: Messages = {
   "settings.videoAudioOnlyNote":
     "Ẩn hình ảnh video và yêu cầu trình phát chất lượng thấp nhất, để âm thanh vẫn phát. Chỉ tiết kiệm dữ liệu ở nơi trang cung cấp luồng chất lượng thấp riêng. Tắt cho đến khi bật lên.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Chuyển tiếp khi video kết thúc",

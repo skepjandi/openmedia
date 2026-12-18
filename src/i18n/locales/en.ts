@@ -807,6 +807,9 @@ export const en = {
   "settings.videoAudioOnlyNote":
     "Hides the video picture and asks the player for its lowest quality, so the sound plays on. Saves data only where the site serves a separate low-quality stream. Off until switched on.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Move on when a video ends",

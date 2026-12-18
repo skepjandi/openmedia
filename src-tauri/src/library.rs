@@ -4889,6 +4889,7 @@ mod tests {
             audio_only: None,
             glow: None,
             max_quality: None,
+            subtitles: None,
         };
         library.set_site_video("YouTube.com", own).unwrap();
         assert_eq!(reload(&dir).video_sites().unwrap()["youtube.com"], own);

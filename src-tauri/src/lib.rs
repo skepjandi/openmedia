@@ -534,6 +534,7 @@ pub fn run() {
             commands::rewrite_send,
             commands::rewrite_apply,
             commands::rewrite_cancel,
+            commands::video_subtitles_translate,
             commands::page_translate_prepare,
             commands::page_translate_send,
             commands::page_translate_update,

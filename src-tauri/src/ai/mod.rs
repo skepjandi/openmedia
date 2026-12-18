@@ -20,6 +20,7 @@ pub mod rule_repair;
 pub mod snapshot;
 pub mod tabs;
 pub mod translation;
+pub mod video_subtitles;
 pub mod widget_agent;
 
 use serde::{Deserialize, Serialize};

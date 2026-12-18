@@ -801,6 +801,9 @@ export const el: Messages = {
   "settings.videoAudioOnlyNote":
     "Κρύβει την εικόνα του βίντεο και ζητά από το πρόγραμμα αναπαραγωγής τη χαμηλότερη ποιότητα, ώστε ο ήχος να συνεχίζει. Εξοικονομεί δεδομένα μόνο όπου ο ιστότοπος προσφέρει ξεχωριστή ροή χαμηλής ποιότητας. Ανενεργό μέχρι να το ενεργοποιήσετε.",
   "settings.videoGlow": "Glow around videos",
+  "settings.videoSubtitles": "Bilingual subtitles",
+  "settings.videoSubtitlesNote":
+    "Translates caption cues with the configured provider. Sent cue text is redacted in Rust and shown for consent before the first send in each session. Off until switched on.",
   "settings.videoGlowNote":
     "Blurs the playing video behind it on a desktop or tablet. Samples the picture a few times a second, so it uses some processor time. Off until switched on.",
   "settings.videoAutoAdvance": "Μετάβαση όταν τελειώνει ένα βίντεο",

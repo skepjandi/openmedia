@@ -152,6 +152,15 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
       />
       {follows(["glow"], "settings.videoGlow", "px-4 pb-3")}
     </div>,
+    <div key="subtitles">
+      <Switch
+        label={t("settings.videoSubtitles")}
+        description={t("settings.videoSubtitlesNote")}
+        checked={value.subtitles}
+        onChange={(on) => change({ subtitles: on })}
+      />
+      {follows(["subtitles"], "settings.videoSubtitles", "px-4 pb-3")}
+    </div>,
   ];
 
   if (!desktop) return <Group>{[...panelRows, ...playbackRows]}</Group>;
