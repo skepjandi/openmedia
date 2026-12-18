@@ -15,6 +15,7 @@ import {
   ArrowIcon,
 } from "../../shared/icons";
 import {
+  library,
   offlineReading,
   pageTools,
   readerTranslation,
@@ -384,6 +385,10 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const systemLinksOn = useApp((s) => s.state?.systemLinks ?? true);
   const systemLinkDisabledSites = useApp((s) => s.state?.systemLinkDisabledSites ?? NO_SITES);
   const setSiteSystemLinkDisabled = useApp((s) => s.setSiteSystemLinkDisabled);
+  const assistantRewriteEnabled = useApp((s) => s.state?.assistantRewrite ?? true);
+  const assistantRewriteDisabledSites = useApp(
+    (s) => s.state?.assistantRewriteDisabledSites ?? NO_SITES,
+  );
   const openFind = useFind((s) => s.openBar);
   const openAudit = useAudit((s) => s.openPanel);
   const startPicker = usePicker((s) => s.start);
@@ -770,7 +775,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           </button>
         );
       case "rewrite":
-        return web ? (
+        return web &&
+          assistantRewriteEnabled &&
+          (!site || !assistantRewriteDisabledSites.includes(site)) ? (
           <button type="button" className={tool} onClick={() => setShowRewrite(true)}>
             <span aria-hidden="true" className="font-semibold">
               ✍
@@ -1060,6 +1067,22 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                 <span>{t("pageTools.videoPageSettings")}</span>
                 <ArrowIcon />
               </button>
+            </section>
+          )}
+          {site && (
+            <section className="mt-2 border-t border-hair pt-1">
+              <Switch
+                label="Assistant text rewrite"
+                description="Turn off rewrite for this site."
+                checked={!assistantRewriteDisabledSites.includes(site)}
+                disabled={!assistantRewriteEnabled}
+                onChange={(on) =>
+                  void library
+                    .setAssistantRewriteDisabledSite(site, !on)
+                    .then(() => useApp.getState().load())
+                    .catch(fail)
+                }
+              />
             </section>
           )}
           {site && (

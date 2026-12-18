@@ -532,6 +532,8 @@ pub fn run() {
             commands::vocabulary_review,
             commands::vocabulary_remove,
             commands::rewrite_prepare,
+            commands::set_assistant_rewrite,
+            commands::set_assistant_rewrite_disabled_site,
             commands::rewrite_send,
             commands::rewrite_apply,
             commands::rewrite_cancel,

@@ -307,6 +307,8 @@ export interface AppState {
   desktopSites: string[];
   /** The registrable domains where ad blocking is disabled. */
   adBlockDisabledSites: string[];
+  assistantRewrite?: boolean;
+  assistantRewriteDisabledSites?: string[];
   /** Whether a page may hand a mail, phone or SMS link to another app, after the user confirms. */
   systemLinks: boolean;
   /** The registrable domains where a page's mail, phone and SMS links are never handed off. */
@@ -938,8 +940,8 @@ export interface RewriteResult {
 
 /** Rewrites the focused field or page selection. Accept is offered only when `editable`. */
 export const assistantRewrite = {
-  prepare: (action: RewriteAction, targetLanguage: string | null) =>
-    invoke<PreparedRewrite>("rewrite_prepare", { action, targetLanguage }),
+  prepare: (action: RewriteAction, targetLanguage: string | null, customInstruction: string) =>
+    invoke<PreparedRewrite>("rewrite_prepare", { action, targetLanguage, customInstruction }),
   send: (id: string) => invoke<RewriteResult>("rewrite_send", { id }),
   apply: (id: string) => invoke<RewriteOutcome>("rewrite_apply", { id }),
   cancel: (id: string) => command("rewrite_cancel", { id }),
@@ -1478,6 +1480,9 @@ export const library = {
   usercssSave: (recipe: Record<string, unknown>) => invoke<string>("usercss_save", { recipe }),
   setAdBlockDisabledSite: (site: string, disabled: boolean) =>
     invoke<boolean>("set_ad_block_disabled_site", { site, disabled }),
+  setAssistantRewrite: (enabled: boolean) => command("set_assistant_rewrite", { enabled }),
+  setAssistantRewriteDisabledSite: (site: string, disabled: boolean) =>
+    command("set_assistant_rewrite_disabled_site", { site, disabled }),
   /** Saves one site's video controls choice; an empty choice returns the site to the shared one. */
   setSiteVideoControls: (site: string, video: SiteVideo) =>
     command("set_site_video_controls", { site, video }),

@@ -44,6 +44,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
   const isPro = isStorelessDesktop() || hasPro;
   const [action, setAction] = useState<RewriteAction>("rewrite");
   const [targetLanguage, setTargetLanguage] = useState("");
+  const [customInstruction, setCustomInstruction] = useState("");
   const [preview, setPreview] = useState<PreparedRewrite | null>(null);
   const [consent, setConsent] = useState(false);
   const [rewritten, setRewritten] = useState<Rewritten | null>(null);
@@ -57,7 +58,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
     setRewritten(null);
     try {
       const language = action === "translate" ? targetLanguage.trim() : null;
-      setPreview(await assistantRewrite.prepare(action, language));
+      setPreview(await assistantRewrite.prepare(action, language, customInstruction));
     } catch (failure) {
       setError(describeError(failure, t));
     }
@@ -147,6 +148,16 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
             />
           </label>
         )}
+        <label className="flex flex-col gap-1 text-sm">
+          Custom instruction
+          <textarea
+            value={customInstruction}
+            onChange={(event) => setCustomInstruction(event.target.value)}
+            maxLength={500}
+            rows={3}
+            className="rounded-lg border border-hair bg-transparent px-2 py-1.5 outline-none focus:border-paper/50"
+          />
+        </label>
         <button
           type="button"
           disabled={!isPro || (action === "translate" && !targetLanguage.trim())}

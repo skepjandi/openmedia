@@ -443,6 +443,10 @@ pub struct AppState {
     pub auto_clear_idle_minutes: u32,
     /// The registrable domains where ad blocking is disabled.
     pub ad_block_disabled_sites: Vec<String>,
+    /// Whether assistant text rewrite is available globally.
+    pub assistant_rewrite: bool,
+    /// Registrable domains where assistant text rewrite is disabled.
+    pub assistant_rewrite_disabled_sites: Vec<String>,
     pub back_button: bool,
     /// Whether the floating button fans out the color picker. Off by default.
     pub color_picker: bool,
@@ -735,6 +739,10 @@ struct LibraryData {
     /// The sites where ad blocking is disabled, by registrable domain.
     #[serde(default)]
     ad_block_disabled_sites: BTreeSet<String>,
+    #[serde(default = "enabled")]
+    assistant_rewrite: bool,
+    #[serde(default)]
+    assistant_rewrite_disabled_sites: BTreeSet<String>,
     /// The sites (registrable domains) whose media keeps playing while their page is hidden or the
     /// app is in the background. Every other site's media is paused then.
     #[serde(default)]
@@ -1086,6 +1094,12 @@ impl Library {
             picture_in_picture_sites: data.picture_in_picture_sites.iter().cloned().collect(),
             desktop_sites: data.desktop_sites.iter().cloned().collect(),
             ad_block_disabled_sites: data.ad_block_disabled_sites.iter().cloned().collect(),
+            assistant_rewrite: data.assistant_rewrite,
+            assistant_rewrite_disabled_sites: data
+                .assistant_rewrite_disabled_sites
+                .iter()
+                .cloned()
+                .collect(),
             back_button: data.back_button,
             color_picker: data.color_picker,
             tech_detector: data.tech_detector,
@@ -1552,6 +1566,41 @@ impl Library {
 
     pub fn theme(&self) -> Result<Theme> {
         Ok(self.lock()?.theme)
+    }
+
+    pub fn assistant_rewrite_enabled(&self) -> Result<bool> {
+        Ok(self.lock()?.assistant_rewrite)
+    }
+
+    pub fn set_assistant_rewrite(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.assistant_rewrite = enabled;
+        self.save(&data)
+    }
+
+    pub fn assistant_rewrite_disabled_sites(&self) -> Result<Vec<String>> {
+        Ok(self
+            .lock()?
+            .assistant_rewrite_disabled_sites
+            .iter()
+            .cloned()
+            .collect())
+    }
+
+    pub fn set_assistant_rewrite_disabled_site(&self, site: &str, disabled: bool) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        if disabled {
+            data.assistant_rewrite_disabled_sites.insert(site);
+        } else {
+            data.assistant_rewrite_disabled_sites.remove(&site);
+        }
+        self.save(&data)
+    }
+    pub fn assistant_rewrite_allowed(&self, site: &str) -> Result<bool> {
+        let site = site_of_host(&checked_site(site)?);
+        let data = self.lock()?;
+        Ok(data.assistant_rewrite && !data.assistant_rewrite_disabled_sites.contains(&site))
     }
 
     pub fn ad_block_enabled(&self) -> Result<bool> {
@@ -3215,6 +3264,8 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "onboarded",
     "adBlock",
     "adBlockDisabledSites",
+    "assistantRewrite",
+    "assistantRewriteDisabledSites",
     "blockCategories",
     "userFilters",
     "blockPopups",
@@ -3393,6 +3444,8 @@ fn default_data() -> LibraryData {
         picture_in_picture_sites: BTreeSet::new(),
         desktop_sites: BTreeSet::new(),
         ad_block_disabled_sites: BTreeSet::new(),
+        assistant_rewrite: true,
+        assistant_rewrite_disabled_sites: BTreeSet::new(),
         back_button: false,
         color_picker: false,
         tech_detector: false,
@@ -5490,6 +5543,28 @@ mod tests {
             .set_ad_block_disabled_site("example.com", false)
             .unwrap();
         assert!(reload(&dir).ad_block_disabled_sites().unwrap().is_empty());
+    }
+
+    #[test]
+    fn assistant_rewrite_follows_global_and_per_site_switches() {
+        let (dir, library) = library();
+        assert!(
+            library
+                .assistant_rewrite_allowed("www.example.com")
+                .unwrap()
+        );
+        library
+            .set_assistant_rewrite_disabled_site("example.com", true)
+            .unwrap();
+        assert!(
+            !library
+                .assistant_rewrite_allowed("www.example.com")
+                .unwrap()
+        );
+        assert!(library.assistant_rewrite_allowed("other.example").unwrap());
+        library.set_assistant_rewrite(false).unwrap();
+        assert!(!library.assistant_rewrite_allowed("other.example").unwrap());
+        assert!(!reload(&dir).assistant_rewrite_enabled().unwrap());
     }
     #[test]
     fn switching_a_site_is_computed_before_it_is_saved_and_rejects_bad_names() {
