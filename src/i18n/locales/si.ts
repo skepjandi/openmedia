@@ -2146,7 +2146,8 @@ export const si: Messages = {
   "settings.myFiltersImport": "ගොනුවක් ආයාත කරන්න",
   "settings.myFiltersImportFailed": "ගොනුව කියවිය නොහැක, නැතහොත් එය 256 KB ඉක්මවයි.",
   "pageActions.title": "Page actions",
-  "pageActions.notice": "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
+  "pageActions.notice":
+    "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
   "pageActions.goal": "What would you like the assistant to do on this page?",
   "pageActions.start": "Prepare a page-action request",
   "pageActions.preview": "Review the exact redacted request sent to {provider} ({model}).",

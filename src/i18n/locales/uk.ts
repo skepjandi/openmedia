@@ -2233,7 +2233,8 @@ export const uk: Messages = {
   "settings.myFiltersImport": "Імпортувати файл",
   "settings.myFiltersImportFailed": "Не вдалося прочитати файл, або він більший за 256 КБ.",
   "pageActions.title": "Page actions",
-  "pageActions.notice": "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
+  "pageActions.notice":
+    "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
   "pageActions.goal": "What would you like the assistant to do on this page?",
   "pageActions.start": "Prepare a page-action request",
   "pageActions.preview": "Review the exact redacted request sent to {provider} ({model}).",

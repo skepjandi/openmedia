@@ -2205,7 +2205,8 @@ export const vi: Messages = {
   "settings.myFiltersImport": "Nhập tệp",
   "settings.myFiltersImportFailed": "Không đọc được tệp, hoặc tệp lớn hơn 256 KB.",
   "pageActions.title": "Page actions",
-  "pageActions.notice": "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
+  "pageActions.notice":
+    "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
   "pageActions.goal": "What would you like the assistant to do on this page?",
   "pageActions.start": "Prepare a page-action request",
   "pageActions.preview": "Review the exact redacted request sent to {provider} ({model}).",

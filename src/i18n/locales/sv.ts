@@ -2227,7 +2227,8 @@ export const sv: Messages = {
   "settings.myFiltersImport": "Importera en fil",
   "settings.myFiltersImportFailed": "Filen kunde inte läsas eller är över 256 KB.",
   "pageActions.title": "Page actions",
-  "pageActions.notice": "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
+  "pageActions.notice":
+    "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
   "pageActions.goal": "What would you like the assistant to do on this page?",
   "pageActions.start": "Prepare a page-action request",
   "pageActions.preview": "Review the exact redacted request sent to {provider} ({model}).",

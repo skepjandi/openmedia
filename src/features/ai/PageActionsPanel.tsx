@@ -23,11 +23,9 @@ export function PageActionsPanel({
   const [finished, setFinished] = useState(false);
   const runRef = useRef<string | null>(null);
 
-  useEffect(
-    () => () => {
-      if (runRef.current) void assistant.stopPageAction(runRef.current).catch(() => {});
-    },
-  );
+  useEffect(() => () => {
+    if (runRef.current) void assistant.stopPageAction(runRef.current).catch(() => {});
+  });
 
   const start = async () => {
     if (!session || !goal.trim()) return;
@@ -141,10 +139,20 @@ export function PageActionsPanel({
             {t("pageActions.step", { step: prepared.step, limit: 15 })}
           </p>
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className={`${button} border border-hair text-paper`} disabled={busy} onClick={() => void stop()}>
+            <button
+              type="button"
+              className={`${button} border border-hair text-paper`}
+              disabled={busy}
+              onClick={() => void stop()}
+            >
               {t("pageActions.stop")}
             </button>
-            <button type="button" className={`${button} bg-accent text-on-accent`} disabled={busy} onClick={() => void send()}>
+            <button
+              type="button"
+              className={`${button} bg-accent text-on-accent`}
+              disabled={busy}
+              onClick={() => void send()}
+            >
               {t("pageActions.send")}
             </button>
           </div>
@@ -156,40 +164,75 @@ export function PageActionsPanel({
             {t("pageActions.step", { step: card.step, limit: 15 })}
           </p>
           {card.action.kind === "click" && (
-            <p className="text-sm text-paper">{t("pageActions.click", { target: targetName(card) })}</p>
+            <p className="text-sm text-paper">
+              {t("pageActions.click", { target: targetName(card) })}
+            </p>
           )}
           {card.action.kind === "type" && (
             <>
-              <p className="text-sm text-paper">{t("pageActions.type", { target: targetName(card) })}</p>
-              <pre dir="auto" className="max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/15 p-2 text-sm text-paper">
+              <p className="text-sm text-paper">
+                {t("pageActions.type", { target: targetName(card) })}
+              </p>
+              <pre
+                dir="auto"
+                className="max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/15 p-2 text-sm text-paper"
+              >
                 {card.action.text}
               </pre>
             </>
           )}
           {card.action.kind === "scroll" && (
-            <p className="text-sm text-paper">{t(card.action.direction === "up" ? "pageActions.scrollUp" : "pageActions.scrollDown")}</p>
+            <p className="text-sm text-paper">
+              {t(
+                card.action.direction === "up" ? "pageActions.scrollUp" : "pageActions.scrollDown",
+              )}
+            </p>
           )}
           <p className="text-xs text-paper/60">
             {t("pageActions.remaining", { count: card.remaining })}
           </p>
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className={`${button} border border-hair text-paper`} disabled={busy} onClick={() => void stop()}>
+            <button
+              type="button"
+              className={`${button} border border-hair text-paper`}
+              disabled={busy}
+              onClick={() => void stop()}
+            >
               {t("pageActions.stop")}
             </button>
-            <button type="button" className={`${button} border border-hair text-paper`} disabled={busy} onClick={() => void advance(false)}>
+            <button
+              type="button"
+              className={`${button} border border-hair text-paper`}
+              disabled={busy}
+              onClick={() => void advance(false)}
+            >
               {t("pageActions.skip")}
             </button>
-            <button type="button" className={`${button} bg-accent text-on-accent`} disabled={busy} onClick={() => void advance(true)}>
+            <button
+              type="button"
+              className={`${button} bg-accent text-on-accent`}
+              disabled={busy}
+              onClick={() => void advance(true)}
+            >
               {t("pageActions.approve")}
             </button>
           </div>
         </div>
       )}
       {finished && <p className="text-xs text-paper/70">{t("pageActions.finished")}</p>}
-      {error && <p role="alert" className="text-xs text-danger">{t("pageActions.error")}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-danger">
+          {t("pageActions.error")}
+        </p>
+      )}
       {runId && !card && !prepared && (
         <div className="flex justify-end">
-          <button type="button" className={`${button} border border-hair text-paper`} disabled={busy} onClick={() => void stop()}>
+          <button
+            type="button"
+            className={`${button} border border-hair text-paper`}
+            disabled={busy}
+            onClick={() => void stop()}
+          >
             {t("pageActions.stop")}
           </button>
         </div>

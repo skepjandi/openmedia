@@ -45,6 +45,8 @@ The eight numbered below are this page's own list. [AGENTS.md](../../AGENTS.md#a
 
 **Widget route safety.** Native widgets may launch the registered `openmedia://widget/` scheme with bounded collector, page, item, or local-widget IDs. The shell parses only that route grammar and resolves collector and item identifiers through the active profile before opening app-owned screens; malformed or unavailable routes fall back to the widget picker. Site views cannot invoke widget commands or choose a destination.
 
+**Approved page actions.** `ai_page_action_prepare`, `send`, `approve`, `skip` and `stop` are registered app commands but are shell-only: `src-tauri/capabilities/default.json` grants the `main` webview, not remote child site webviews. Incognito activation clears all in-memory action runs. Rust validates the model's closed action schema and snapshot-issued references, previews the redacted provider payload before send, and evaluates a single step only after the reader taps Approve. No CSS selector or page-provided command enters the executor.
+
 ### Reader-supplied proxy {#reader-supplied-proxy}
 
 Proxy support is opt-in and is configured by the reader for a profile. OpenMedia never discovers, downloads, tests, recommends or silently falls back to a proxy; it operates no proxy service. The proxy necessarily relays site requests and can observe their traffic and the device's network address. Routing does not make site requests private from the proxy or their destination.

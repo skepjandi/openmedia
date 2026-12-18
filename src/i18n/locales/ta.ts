@@ -2221,7 +2221,8 @@ export const ta: Messages = {
   "settings.myFiltersImport": "கோப்பை இறக்குமதி செய்",
   "settings.myFiltersImportFailed": "கோப்பைப் படிக்க முடியவில்லை, அல்லது அது 256 KB-ஐ விட பெரியது.",
   "pageActions.title": "Page actions",
-  "pageActions.notice": "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
+  "pageActions.notice":
+    "Each action is a separate proposal. Nothing runs unless you approve it. Runs stop after 15 steps.",
   "pageActions.goal": "What would you like the assistant to do on this page?",
   "pageActions.start": "Prepare a page-action request",
   "pageActions.preview": "Review the exact redacted request sent to {provider} ({model}).",

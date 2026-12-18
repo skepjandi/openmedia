@@ -557,3 +557,7 @@ session. Snapshot content is untrusted and cannot add attachments. Grants are in
   read for context only, and the prompt tells the model so. A proposal is bound in Rust to the
   page on screen (its recipe or `custom.<domain>`, selectors counted against its snapshot), so a
   rule written from an attached tab matches nothing there and goes through the repair round.
+
+## Approved page actions
+
+Page actions are a separate, bounded flow; existing recipe tools remain read-only. `ai_page_action_prepare` captures a redacted snapshot and previews the exact provider payload. The reader explicitly sends that preview; Rust validates the response against a closed click/type/scroll schema and returns one step card. Only `ai_page_action_approve` evaluates the one-shot action in Rust after a fresh snapshot and page-origin/URL check. Skip consumes a proposal without running it; Stop, navigation, session closure, Incognito switching, errors, and the 15-step cap end the run. Targets are snapshot-issued `om-N` references, never CSS selectors. Typing refuses password, OTP, payment and card fields in Rust and again in the page runner. The page runner is inert until the shell calls it after approval.
