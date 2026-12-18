@@ -67,6 +67,10 @@ describe("PdfViewer", () => {
     );
 
     expect(host.querySelector('[aria-label="report.pdf"] .pdfViewer')).not.toBeNull();
+    const viewerContainer = host.querySelector(".pdfViewerContainer");
+    expect(viewerContainer?.classList.contains("absolute")).toBe(true);
+    expect(viewerContainer?.parentElement?.classList.contains("relative")).toBe(true);
+    expect(host.querySelector(".pdfViewer")?.classList.contains("select-text")).toBe(true);
     expect(host.querySelector('input[aria-label="find.placeholder"]')).not.toBeNull();
     expect(host.querySelector('button[aria-label="collectors.pagePrevious"]')).not.toBeNull();
     const search = host.querySelector<HTMLInputElement>('input[aria-label="find.placeholder"]');

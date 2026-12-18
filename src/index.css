@@ -81,6 +81,13 @@ body,
   }
 }
 
+.pdfViewerContainer .textLayer,
+.pdfViewerContainer .textLayer span {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default;
+}
+
 input {
   -webkit-user-select: text;
   user-select: text;
