@@ -108,6 +108,58 @@ pub fn permits(session: Option<&FocusSession>, now: i64, host: &str) -> bool {
         }
     }
 }
+/// The compact policy snapshot sent to native mobile navigation delegates.
+pub fn gate_snapshot(
+    session: Option<&FocusSession>,
+    now_unix_ms: i64,
+) -> tauri_plugin_siteview::FocusGateSnapshot {
+    let active = session.is_some_and(|session| session.ends_at.saturating_mul(1000) > now_unix_ms);
+    tauri_plugin_siteview::FocusGateSnapshot {
+        allowed_sites: if active {
+            session
+                .map(|session| session.allowed_sites.clone())
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        },
+        expires_at_unix_ms: session.map_or(0, |session| session.ends_at.saturating_mul(1000)),
+        active,
+    }
+}
+
+/// Shared pure decision used by the desktop navigation closure and native snapshot tests.
+pub fn snapshot_permits(
+    snapshot: &tauri_plugin_siteview::FocusGateSnapshot,
+    now_unix_ms: i64,
+    host: &str,
+) -> bool {
+    !snapshot.active
+        || now_unix_ms >= snapshot.expires_at_unix_ms
+        || snapshot.allowed_sites.contains(&site_of_host(host))
+}
+
+#[cfg(test)]
+mod gate_snapshot_tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_gate_matches_registrable_domains_and_expires_fail_open() {
+        let session = start(
+            1_000,
+            FocusRequest {
+                duration_seconds: MIN_SECONDS,
+                allowed_sites: vec!["example.co.uk".into()],
+                no_early_exit: false,
+            },
+        )
+        .expect("valid focus session");
+        let snapshot = gate_snapshot(Some(&session), 1_000_000);
+        assert!(snapshot_permits(&snapshot, 1_000_001, "news.example.co.uk"));
+        assert!(!snapshot_permits(&snapshot, 1_000_001, "other.test"));
+        assert!(snapshot_permits(&snapshot, 1_060_000, "other.test"));
+        assert!(snapshot_permits(&gate_snapshot(None, 1), 1, "other.test"));
+    }
+}
 
 /// Refuses an early end when the session forbids it. A session that has run out needs no end.
 pub fn check_end_allowed(session: Option<&FocusSession>, now: i64) -> Result<()> {

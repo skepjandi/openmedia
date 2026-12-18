@@ -548,6 +548,10 @@ impl<R: Runtime> Siteview<R> {
     /// see `docs/wiki/platform-support.md`.
     pub fn set_request_header_policy(&self, _policy: crate::header::HeaderPolicy) {}
 
+    pub fn set_focus_gate(&self, snapshot: FocusGateSnapshot) -> Result<()> {
+        self.run("setFocusGate", snapshot)
+    }
+
     /// Covers one session with a native shield and stops it: no touches, no loading, no media,
     /// no navigation. Rust-only: the plugin registers no command for it, so neither the shell
     /// nor a site view can reach it.

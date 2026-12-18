@@ -179,6 +179,8 @@ pub fn run() {
                     )
                     .unwrap_or(false)
                 }));
+            let focus_snapshot = app.state::<usage::Usage>().focus_gate_snapshot()?;
+            app.siteview().set_focus_gate(focus_snapshot)?;
             let header_app = app.handle().clone();
             app.siteview()
                 .set_request_header_policy(std::sync::Arc::new(

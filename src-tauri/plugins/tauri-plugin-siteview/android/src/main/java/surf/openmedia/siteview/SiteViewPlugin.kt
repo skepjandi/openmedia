@@ -83,6 +83,11 @@ private data class WidgetSnapshotArgs(val json: String)
 private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
 private data class WidgetStateGetArgs(val widgetIds: List<String>)
 private data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
+private data class SetFocusGateArgs(
+    val allowedSites: List<String>,
+    val expiresAtUnixMs: Long,
+    val active: Boolean,
+)
 internal data class WidgetStateApplyArgs(
     val widgetId: String,
     val widgetIds: List<String>,
@@ -328,6 +333,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private var pausedByControl: String? = null
     /** The sites (registrable domains) whose pages are asked for as a desktop page. */
     private var desktopSites: Set<String> = emptySet()
+    @Volatile private var focusGate: SetFocusGateArgs? = null
 
     /** The file picker a page asked for with `<input type=file>`, until the person answers it. */
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -913,6 +919,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             return
         }
         applyBlocked(args.blocked, session)
+        invoke.resolve()
+    }
+
+    @Command
+    fun setFocusGate(invoke: Invoke) {
+        focusGate = invoke.parseArgs(SetFocusGateArgs::class.java)
         invoke.resolve()
     }
 
@@ -2012,6 +2024,16 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 val session = sessionOf(view) ?: return true
                 if (session.blocked) return true
                 val url = request.url
+                if (
+                    request.isForMainFrame &&
+                    focusGate?.let { gate ->
+                        gate.active &&
+                            System.currentTimeMillis() < gate.expiresAtUnixMs &&
+                            url.host?.let { host ->
+                                gate.allowedSites.none { DomainScope.contains(it, host) }
+                            } == true
+                    } == true
+                ) return true
                 val userInitiated = request.isForMainFrame && request.hasGesture() &&
                     !url.host.isNullOrEmpty() &&
                     (url.scheme.equals("http", ignoreCase = true) ||
@@ -2648,6 +2670,13 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 if (scheme != "http" && scheme != "https") return scheme != "about"
                 if (!request.isForMainFrame) return false
                 val host = url.host ?: return true
+                focusGate?.let { gate ->
+                    if (
+                        gate.active &&
+                        System.currentTimeMillis() < gate.expiresAtUnixMs &&
+                        gate.allowedSites.none { DomainScope.contains(it, host) }
+                    ) return true
+                }
                 if (returnsToSession) {
                     if (!DomainScope.contains(session.scope, host)) return false
                     // The identity provider sent the user back to the site: that page belongs in

@@ -459,6 +459,15 @@ pub struct AuthenticateResponse {
     pub authenticated: bool,
 }
 
+/// Rust-owned navigation policy consumed by the native mobile delegates.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FocusGateSnapshot {
+    pub allowed_sites: Vec<String>,
+    pub expires_at_unix_ms: i64,
+    pub active: bool,
+}
+
 /// The kind of biometric check this device offers, only so the shell can draw the right icon.
 /// iOS reports Face ID when the device has it. Touch ID, Android (which does not say whether a
 /// biometric is a face or a finger) and the Mac report a fingerprint.

@@ -1946,6 +1946,10 @@ impl<R: Runtime> Siteview<R> {
             .unwrap_or_else(PoisonError::into_inner) = Some(gate);
     }
 
+    pub fn set_focus_gate(&self, _snapshot: FocusGateSnapshot) -> Result<()> {
+        Ok(())
+    }
+
     /// Sets the header policy every site view request passes through. The app sets it once at startup.
     pub fn set_request_header_policy(&self, policy: HeaderPolicy) {
         *self

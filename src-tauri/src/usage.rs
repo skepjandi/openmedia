@@ -734,6 +734,14 @@ impl Usage {
         ))
     }
 
+    pub fn focus_gate_snapshot(&self) -> Result<tauri_plugin_siteview::FocusGateSnapshot> {
+        let data = self.lock()?;
+        Ok(focus_session::gate_snapshot(
+            data.focus.as_ref(),
+            (self.clock)().saturating_mul(1000),
+        ))
+    }
+
     /// Marks a recipe option protected at `value`, the value it has now. Always allowed.
     pub fn protect_option(
         &self,

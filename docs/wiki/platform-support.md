@@ -154,6 +154,8 @@ A single black or white frame at the moment a new page is revealed remained afte
 
 **Incognito (iOS):** the biometric check is a Rust-only plugin method (`authenticate` in `SiteViewPlugin.swift`) on `LocalAuthentication`. `.deviceOwnerAuthentication` tries Face ID or Touch ID first and lets the system offer the passcode after failures or when nothing is enrolled; a device with neither fails closed. The Swift code compiles for `aarch64-apple-ios-sim` and the shell flow was exercised in a browser with a mocked `invoke`; the real Face ID prompt has not been run on a simulator or device. Android returns an unsupported error; macOS has its own check, see [The macOS site view](#the-macos-site-view).
 
+
+**Focus navigation gate.** Rust sends the native plugins a snapshot of allowed registrable domains, active state and absolute Unix-millisecond expiry on app startup (restoring persisted sessions), focus-session start and end. iOS checks it in `decidePolicyFor navigationAction`; Android checks it in `shouldOverrideUrlLoading`, only for main-frame navigations. A matching allowed domain passes, an unallowed domain is cancelled while the snapshot is active and unexpired; missing and expired snapshots fail open. The snapshot is Rust-owned and the setter is not exposed as a plugin permission. Device behavior is unverified.
 **Decisions that follow:**
 
 - **iOS 17 is the minimum.** `forIdentifier:` is iOS 17+, and the Tauri iOS template defaults to 15, so `tauri.conf.json` sets `bundle.iOS.minimumSystemVersion` to 17.0. This resolves the roadmap's open question on older iOS versions.
