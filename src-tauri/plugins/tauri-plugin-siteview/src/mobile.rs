@@ -432,6 +432,29 @@ impl<R: Runtime> Siteview<R> {
             .map(|response| response.json)
     }
 
+    /// Reports whether the current Android launcher supports a user-confirmed pinned shortcut.
+    #[cfg(target_os = "android")]
+    pub fn can_pin_shortcut(&self) -> Result<bool> {
+        #[derive(serde::Deserialize)]
+        struct Response {
+            supported: bool,
+        }
+        self.run::<Response>("canPinShortcut", serde_json::json!({}))
+            .map(|response| response.supported)
+    }
+
+    /// Requests a user-confirmed Android home-screen pin for a prevalidated descriptor.
+    #[cfg(target_os = "android")]
+    pub fn pin_shortcut(&self, json: String) -> Result<()> {
+        self.run::<()>("pinShortcut", serde_json::json!({ "json": json }))
+    }
+
+    /// Opens Apple's Shortcuts app for the shell's guided home-screen instructions.
+    #[cfg(target_os = "ios")]
+    pub fn open_shortcuts_app(&self) -> Result<()> {
+        self.run::<()>("openShortcutsApp", serde_json::json!({}))
+    }
+
     pub fn widget_state_get(&self, widget_ids: Vec<String>) -> Result<String> {
         #[derive(serde::Deserialize)]
         struct Response {

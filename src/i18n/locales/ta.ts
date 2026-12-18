@@ -2102,6 +2102,15 @@ export const ta: Messages = {
   "rules.editor.error.notEditable": "இங்கே உங்கள் சொந்த செய்முறையில் உள்ள விதியை மட்டுமே திருத்த முடியும்.",
   "rules.editor.error.ruleNotFound": "அந்த விதி இனி செய்முறையில் இல்லை.",
   "shortcuts.group.navigate": "வழிசெலுத்தல்",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "சாளரங்கள்",
   "shortcuts.group.page": "பக்கம்",
   "shortcuts.group.view": "உருட்டல் மற்றும் நகர்த்தல்",

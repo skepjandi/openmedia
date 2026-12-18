@@ -20,6 +20,7 @@ describe("parseShortcutRoute", () => {
       "openmedia://favorite/a/b",
       "openmedia://favorite/a b",
       "openmedia://favorite/%2e%2e",
+      "openmedia://favorite/..%2fsecret",
       "openmedia://favorite/a?next=https://example.com",
       `openmedia://favorite/${"x".repeat(129)}`,
       "openmedia://user@favorite/a",

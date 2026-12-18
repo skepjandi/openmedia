@@ -11,9 +11,7 @@ use crate::error::Result;
 
 #[cfg(any(mobile, test))]
 const MAX_ITEMS: usize = 200;
-#[cfg(any(mobile, test))]
 const MAX_NAME_CHARS: usize = 80;
-#[cfg(any(mobile, test))]
 const MAX_ID_CHARS: usize = 128;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,7 +43,6 @@ struct Published<'a> {
     focus_modes: &'a [ShortcutItem],
 }
 
-#[cfg(any(mobile, test))]
 fn safe_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= MAX_ID_CHARS
@@ -117,9 +114,139 @@ pub fn shortcuts_take_pending(app: AppHandle) -> Result<Option<PendingShortcut>>
     }
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PinFavoriteDescriptor {
+    id: String,
+    label: String,
+    url: String,
+    deep_link: String,
+    icon: Option<String>,
+    fallback: String,
+}
+
+fn validate_pin_descriptor(descriptor: &PinFavoriteDescriptor) -> Result<()> {
+    let valid_url = url::Url::parse(&descriptor.url).is_ok_and(|url| {
+        matches!(url.scheme(), "http" | "https")
+            && url.host_str().is_some()
+            && url.username().is_empty()
+            && url.password().is_none()
+            && descriptor.url.len() <= 8192
+    });
+    let icon_valid = descriptor.icon.as_ref().is_none_or(|icon| {
+        icon.starts_with("data:image/png;base64,") && icon.len() <= (256 * 1024 * 4 / 3) + 32
+    });
+    if !safe_id(&descriptor.id)
+        || descriptor.label.trim().is_empty()
+        || descriptor.label.chars().count() > MAX_NAME_CHARS
+        || !valid_url
+        || descriptor.deep_link != format!("openmedia://favorite/{}", descriptor.id)
+        || !icon_valid
+        || descriptor.fallback.chars().count() > 1
+    {
+        return Err(crate::error::Error::Connection(
+            "invalid pinned favorite".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Whether the current Android launcher can offer the system pin confirmation.
+#[tauri::command]
+pub fn shortcuts_can_pin_favorite(app: AppHandle) -> Result<bool> {
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_siteview::SiteviewExt;
+        app.siteview().can_pin_shortcut()
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        Ok(false)
+    }
+}
+
+/// Requests a launcher-confirmed pin; the Android side receives only a bounded descriptor.
+#[tauri::command]
+pub fn shortcuts_pin_favorite(app: AppHandle, descriptor: PinFavoriteDescriptor) -> Result<()> {
+    validate_pin_descriptor(&descriptor)?;
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_siteview::SiteviewExt;
+        app.siteview()
+            .pin_shortcut(serde_json::to_string(&descriptor)?)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        Err(crate::error::Error::Connection(
+            "pinning favorites is supported on Android only".into(),
+        ))
+    }
+}
+
+#[tauri::command]
+pub fn shortcuts_open_shortcuts_app(app: AppHandle) -> Result<()> {
+    #[cfg(target_os = "ios")]
+    {
+        use tauri_plugin_siteview::SiteviewExt;
+        app.siteview().open_shortcuts_app()
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = app;
+        Err(crate::error::Error::Connection(
+            "Shortcuts is available on iOS only".into(),
+        ))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn pin_favorite_descriptor_accepts_only_bounded_safe_web_shortcuts() {
+        let valid = PinFavoriteDescriptor {
+            id: "fav-1".into(),
+            label: "News".into(),
+            url: "https://news.example/".into(),
+            deep_link: "openmedia://favorite/fav-1".into(),
+            icon: Some("data:image/png;base64,aGVsbG8=".into()),
+            fallback: "N".into(),
+        };
+        assert!(validate_pin_descriptor(&valid).is_ok());
+        for invalid in [
+            PinFavoriteDescriptor {
+                id: "../x".into(),
+                ..valid_clone(&valid)
+            },
+            PinFavoriteDescriptor {
+                url: "javascript:alert(1)".into(),
+                ..valid_clone(&valid)
+            },
+            PinFavoriteDescriptor {
+                deep_link: "openmedia://favorite/other".into(),
+                ..valid_clone(&valid)
+            },
+            PinFavoriteDescriptor {
+                label: " ".into(),
+                ..valid_clone(&valid)
+            },
+        ] {
+            assert!(validate_pin_descriptor(&invalid).is_err());
+        }
+    }
+
+    fn valid_clone(value: &PinFavoriteDescriptor) -> PinFavoriteDescriptor {
+        PinFavoriteDescriptor {
+            id: value.id.clone(),
+            label: value.label.clone(),
+            url: value.url.clone(),
+            deep_link: value.deep_link.clone(),
+            icon: value.icon.clone(),
+            fallback: value.fallback.clone(),
+        }
+    }
 
     fn item(id: &str, name: &str) -> ShortcutItem {
         ShortcutItem {

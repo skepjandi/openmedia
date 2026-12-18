@@ -2108,6 +2108,15 @@ export const sv: Messages = {
   "rules.editor.error.notEditable": "Bara en regel i ditt eget recept kan redigeras här.",
   "rules.editor.error.ruleNotFound": "Regeln finns inte längre i receptet.",
   "shortcuts.group.navigate": "Navigering",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "Fönster",
   "shortcuts.group.page": "Sida",
   "shortcuts.group.view": "Rulla och flytta",

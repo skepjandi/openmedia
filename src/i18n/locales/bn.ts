@@ -2055,6 +2055,15 @@ export const bn: Messages = {
   "rules.editor.error.notEditable": "এখানে শুধু আপনার নিজের রেসিপির নিয়ম সম্পাদনা করা যায়।",
   "rules.editor.error.ruleNotFound": "এই নিয়মটি আর রেসিপিতে নেই।",
   "shortcuts.group.navigate": "নেভিগেট",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "উইন্ডো",
   "shortcuts.group.page": "পৃষ্ঠা",
   "shortcuts.group.view": "স্ক্রল ও সরানো",

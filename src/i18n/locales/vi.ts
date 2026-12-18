@@ -2088,6 +2088,15 @@ export const vi: Messages = {
   "rules.editor.error.notEditable": "Chỉ có thể sửa quy tắc trong công thức của chính bạn tại đây.",
   "rules.editor.error.ruleNotFound": "Quy tắc này không còn trong công thức.",
   "shortcuts.group.navigate": "Điều hướng",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "Cửa sổ",
   "shortcuts.group.page": "Trang",
   "shortcuts.group.view": "Cuộn và di chuyển",

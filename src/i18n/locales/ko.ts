@@ -2076,6 +2076,15 @@ export const ko: Messages = {
   "rules.editor.error.notEditable": "여기서는 내 레시피의 규칙만 편집할 수 있습니다.",
   "rules.editor.error.ruleNotFound": "이 규칙은 레시피에 더 이상 없습니다.",
   "shortcuts.group.navigate": "탐색",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "창",
   "shortcuts.group.page": "페이지",
   "shortcuts.group.view": "스크롤 및 이동",
