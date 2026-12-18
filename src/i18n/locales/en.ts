@@ -1552,6 +1552,16 @@ export const en = {
   "downloads.emptyBody":
     "Open This page to pick media from the page in front of you, or Add to paste links.",
   "downloads.clearFinished": "Clear finished",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "Pause",
   "downloads.resume": "Resume",
   "downloads.retry": "Retry",

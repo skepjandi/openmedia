@@ -3,6 +3,9 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const pdfMerge = vi.hoisted(() => vi.fn());
+const pdfExtract = vi.hoisted(() => vi.fn());
+const pdfSplit = vi.hoisted(() => vi.fn());
 const preview = vi.hoisted(() => vi.fn());
 const open = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
@@ -10,7 +13,7 @@ const reveal = vi.hoisted(() => vi.fn());
 const clearFinished = vi.hoisted(() => vi.fn());
 
 vi.mock("../../shared/ipc", () => ({
-  downloads: { preview, open, remove, reveal, clearFinished },
+  downloads: { preview, open, remove, reveal, clearFinished, pdfMerge, pdfExtract, pdfSplit },
 }));
 vi.mock("../../shared/platform", () => ({
   isAndroid: () => false,
@@ -40,6 +43,9 @@ beforeEach(() => {
   remove.mockReset();
   reveal.mockReset();
   clearFinished.mockReset();
+  pdfMerge.mockReset();
+  pdfExtract.mockReset();
+  pdfSplit.mockReset().mockResolvedValue(["guide - page-001.pdf"]);
   useDownloadsStore.setState({
     items: [
       {
@@ -81,5 +87,19 @@ describe("FilesTab PDF opening", () => {
     expect(preview).toHaveBeenCalledWith("pdf-id");
     expect(open).not.toHaveBeenCalled();
     expect(host.querySelector('[data-pdf-title="guide.pdf"]')).not.toBeNull();
+  });
+
+  it("offers local tools for a finished PDF and splits it by download ID", async () => {
+    await act(async () => root.render(createElement(FilesTab, { onError: vi.fn() })));
+
+    expect(host.querySelector('section[aria-label="downloads.pdfTools"]')).not.toBeNull();
+    const checkbox = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    await act(async () => checkbox?.click());
+    const splitButton = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent === "downloads.pdfSplit",
+    );
+    await act(async () => splitButton?.click());
+
+    expect(pdfSplit).toHaveBeenCalledWith("pdf-id");
   });
 });

@@ -1358,6 +1358,10 @@ export const downloads = {
   open: (id: string) => command("downloads_open", { id }),
   reveal: (id: string) => command("downloads_reveal", { id }),
   preview: (id: string) => invoke<DownloadPreview>("downloads_preview", { id }),
+  pdfMerge: (ids: string[]) => invoke<string[]>("downloads_pdf_merge", { ids }),
+  pdfExtract: (id: string, pages: number[]) =>
+    invoke<string>("downloads_pdf_extract", { id, pages }),
+  pdfSplit: (id: string) => invoke<string[]>("downloads_pdf_split", { id }),
   /** A small picture of an image address, or null when it is not a small image. */
   thumbnail: (url: string, pageUrl?: string) =>
     invoke<string | null>("downloads_thumbnail", { url, pageUrl: pageUrl ?? null }),

@@ -1566,6 +1566,16 @@ export const it: Messages = {
   "downloads.emptyBody":
     "Apri Questa pagina per scegliere i contenuti dalla pagina che hai davanti, oppure Aggiungi per incollare dei link.",
   "downloads.clearFinished": "Cancella completati",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "Pausa",
   "downloads.resume": "Riprendi",
   "downloads.retry": "Riprova",

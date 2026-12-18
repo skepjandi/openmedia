@@ -1576,6 +1576,16 @@ export const el: Messages = {
   "downloads.emptyBody":
     "Ανοίξτε το «Αυτή η σελίδα» για να επιλέξετε πολυμέσα από τη σελίδα μπροστά σας, ή το «Προσθήκη» για να επικολλήσετε συνδέσμους.",
   "downloads.clearFinished": "Εκκαθάριση ολοκληρωμένων",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "Παύση",
   "downloads.resume": "Συνέχιση",
   "downloads.retry": "Επανάληψη",

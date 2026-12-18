@@ -1555,6 +1555,16 @@ export const uk: Messages = {
   "downloads.emptyBody":
     "Відкрийте «Ця сторінка», щоб вибрати медіа з поточної сторінки, або «Додати», щоб вставити посилання.",
   "downloads.clearFinished": "Очистити завершені",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "Пауза",
   "downloads.resume": "Продовжити",
   "downloads.retry": "Повторити",

@@ -1535,6 +1535,16 @@ export const vi: Messages = {
   "downloads.emptyBody":
     "Mở Trang này để chọn phương tiện từ trang trước mặt, hoặc Thêm để dán liên kết.",
   "downloads.clearFinished": "Xóa mục đã xong",
+  "downloads.pdfTools": "PDF tools",
+  "downloads.pdfToolsNote":
+    "Runs locally. Outputs are saved in the download folder without replacing existing files.",
+  "downloads.pdfChoose": "Choose finished PDFs",
+  "downloads.pdfMerge": "Merge PDFs",
+  "downloads.pdfPages": "Pages to extract",
+  "downloads.pdfPagesHint": "Pages, e.g. 1,3-5",
+  "downloads.pdfExtract": "Extract pages",
+  "downloads.pdfSplit": "Split into pages",
+  "downloads.pdfSaved": "Saved: {names}",
   "downloads.pause": "Tạm dừng",
   "downloads.resume": "Tiếp tục",
   "downloads.retry": "Thử lại",

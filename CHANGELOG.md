@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `feat(proxy)`
 
 Profiles can route site views through a reader-supplied HTTP(S) or SOCKS5 proxy on iOS 17+; credentials are saved in the OS secure store and read only in Rust. Other platform support is withheld where per-profile routing cannot be guaranteed, and collector requests remain unproxied. The separate-account-per-favorite request is documented as design only, not implemented. See `docs/wiki/platform-support.md` and `docs/wiki/profiles.md`. Refs #726 and #696.
+### feat(pdf): merge, extract and split finished downloads
+
+**Area:** `feat(pdf)`
+
+The Files list can merge finished PDFs, extract selected pages, or split a PDF into one file per page. Processing stays local; outputs use sanitized, unique names in the configured downloads folder and do not overwrite existing files. The Rust implementation uses `lopdf` (MIT), with 64 MiB per-file, 128 MiB batch/output and 200-page limits. Signing, arbitrary picked files and provider-backed ask/summarise/translate are deferred. Refs #739.
 
 ### feat(usercss): ask the assistant to recover dropped UserCSS declarations
 
