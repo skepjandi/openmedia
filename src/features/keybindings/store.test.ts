@@ -4,7 +4,14 @@ import { hasWayBack, selectFabHidden, useKeybindings } from "./store";
 
 describe("the floating button's visibility", () => {
   beforeEach(() => {
-    useKeybindings.setState({ enabled: true, showFab: true, overrides: {}, profile: "standard" });
+    useKeybindings.setState({
+      enabled: true,
+      showFab: true,
+      overrides: {},
+      profile: "standard",
+      tabLayout: "off",
+      compactFab: false,
+    });
   });
 
   it("is hidden only while shortcuts are on", () => {
@@ -29,5 +36,12 @@ describe("the floating button's visibility", () => {
       true,
     );
     expect(hasWayBack(stripped)).toBe(false);
+  });
+  it("defaults to the floating-button layout and stores desktop appearance choices", () => {
+    expect(useKeybindings.getState().tabLayout).toBe("off");
+    useKeybindings.getState().setTabLayout("side");
+    useKeybindings.getState().setCompactFab(true);
+    expect(useKeybindings.getState().tabLayout).toBe("side");
+    expect(useKeybindings.getState().compactFab).toBe(true);
   });
 });

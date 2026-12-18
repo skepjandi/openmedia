@@ -11,6 +11,7 @@ import { useApp, type Sheet } from "../../app/store";
 import { siteView } from "../../shared/ipc";
 import { HOLD_MS } from "./gesture";
 import { Fab } from "./Fab";
+import { useKeybindings } from "../keybindings/store";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -25,6 +26,14 @@ const show = async (sheet: Sheet) => {
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }),
+  });
   useApp.setState({
     onboardingOpen: false,
     desktop: false,
@@ -136,5 +145,16 @@ describe("the floating button", () => {
       expect(button.dataset.hit, sheet).toBeUndefined();
       expect(button.className, sheet).toContain("opacity-0");
     }
+  });
+  it("uses the compact desktop size without changing the default", async () => {
+    useApp.setState({ desktop: true });
+    useKeybindings.setState({ tabLayout: "off", compactFab: false });
+    const regular = await show("none");
+    expect(regular.button.style.width).toBe("64px");
+
+    useKeybindings.setState({ compactFab: true });
+    await act(async () => root.render(createElement(Fab)));
+    const compact = host.querySelector<HTMLButtonElement>('button[aria-label="fab.assistant"]');
+    expect(compact?.style.width).toBe("44px");
   });
 });

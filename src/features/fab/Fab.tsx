@@ -127,6 +127,7 @@ import { useDownloadsStore } from "../downloads/store";
 import { setVideoPanel } from "../settings/videoPanel";
 import { selectFabHidden, useKeybindings } from "../keybindings/store";
 import { beginTileDrag } from "../tiling/dragStore";
+import { useDesktopTabStripActive } from "../desktop/tabLayout";
 
 const idle: GestureState = { phase: "idle" };
 
@@ -415,6 +416,7 @@ function DialButton({
  * and tap. Turn the dial by dragging round the button, like a rotary phone, or with the wheel.
  */
 function FloatingButton() {
+  const compactFab = useKeybindings((s) => s.compactFab);
   const favorites = useApp(selectQuickFavorites);
   const folders = useApp(selectQuickFolders);
   const incognito = useApp((s) => s.incognito);
@@ -584,6 +586,7 @@ function FloatingButton() {
   const hover = gesture.phase === "fan" ? gesture.hover : null;
 
   const desktop = useApp((s) => s.desktop);
+  const fabSize = desktop && compactFab ? 44 : FAB_SIZE;
   const openFolder = useApp((s) => s.openFolder);
   /** The favorite, folder or open page a dial button stands for, which can be dragged onto the page. */
   const carryOf = (target: FanTarget): Carry | null => {
@@ -1403,9 +1406,9 @@ function FloatingButton() {
         onPointerCancel={onPointerCancel}
         onContextMenu={(event) => event.preventDefault()}
         style={{
-          width: FAB_SIZE,
-          height: FAB_SIZE,
-          transform: `translate(${center.x - FAB_SIZE / 2 + (tucked ? tuckShift : 0)}px, ${center.y - FAB_SIZE / 2}px)${
+          width: fabSize,
+          height: fabSize,
+          transform: `translate(${center.x - fabSize / 2 + (tucked ? tuckShift : 0)}px, ${center.y - fabSize / 2}px)${
             enlarged ? ` scale(${HOLD_SCALE})` : ""
           }`,
           opacity: pushing ? 0.45 : tucked ? 0 : undefined,
@@ -1417,7 +1420,13 @@ function FloatingButton() {
         }}
         className={`fab fixed top-0 left-0 z-30 grid place-items-center rounded-full ${hidden || tucked ? "pointer-events-none" : ""} ${hidden ? "opacity-0" : ""}`}
       >
-        <img src={logoMark} alt="" draggable={false} className="fab-logo relative size-10" />
+        <img
+          src={logoMark}
+          alt=""
+          draggable={false}
+          style={compactFab && desktop ? { width: 28, height: 28 } : undefined}
+          className="fab-logo relative size-10"
+        />
         {anyUnread && !fanOpen && (
           <span
             aria-hidden="true"
@@ -1490,12 +1499,14 @@ function RemoveConfirm({ onCancel, onConfirm }: { onCancel: () => void; onConfir
 }
 
 /**
- * The floating button, unless a desktop person who works by keys alone has hidden it. Hiding it
- * unmounts it, so nothing of it stays on the page or takes a click.
+ * The floating button stays available on desktop unless the reader has hidden it or an eligible
+ * desktop tab strip replaces it.
  */
 export function Fab() {
   const desktop = useApp((s) => s.desktop);
+  const tabLayout = useKeybindings((s) => s.tabLayout);
+  const stripActive = useDesktopTabStripActive(desktop, tabLayout);
   const hidden = useKeybindings(selectFabHidden);
-  if (desktop && hidden) return null;
+  if (desktop && (hidden || stripActive)) return null;
   return <FloatingButton />;
 }

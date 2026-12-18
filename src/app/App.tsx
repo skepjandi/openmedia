@@ -21,6 +21,7 @@ import { startUsageTracking } from "../features/stats/tracker";
 import { UsageGuard } from "../features/stats/UsageGuard";
 import { PageBackdrop } from "../features/web/PageBackdrop";
 import { WebLayer } from "../features/web/WebLayer";
+import { DesktopTabStrip } from "../features/desktop/DesktopTabStrip";
 import { handleShortcutRoute, startShortcuts } from "../features/shortcuts/handle";
 import { parseShortcutRoute, type ShortcutRoute } from "../features/shortcuts/route";
 import { externalWebUrl } from "../shared/url";
@@ -374,6 +375,7 @@ export function App() {
     <>
       <PageBackdrop />
       <WebLayer />
+      <DesktopTabStrip />
       <UsageGuard />
       <Fab />
       <BackButton />

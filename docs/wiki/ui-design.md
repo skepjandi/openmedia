@@ -195,6 +195,10 @@ The Tabs button sits directly above History in the fan and opens a full-screen p
 
 Each open site shows measurements kept in memory only, never saved or sent: time to first paint (opening to the first drawn content), the duration of its last load (sampled from state events, so approximate, coarser on macOS where state is polled every 400 ms), foreground time today on its site (from `usage.json`, the same figures as Usage) and how long ago it was used. Memory use per site is not shown: the platform web views do not expose it.
 
+On desktop, **Settings → Controls → Floating button → Tab layout** can show a compact navigation strip instead of the floating button (default: Floating button). The horizontal form is a top bar; the vertical form is a left sidebar. It appears only on desktop windows at least 800 px wide with a fine pointer. It shows every favorite as an icon/monogram button and live sessions not already represented by a favorite as open-site tabs; each live session has a close button and a playing-media badge. The plus button opens a new tab, and a Settings button keeps the layout reversible. The desktop compact floating-button switch changes the button to 44 px without changing mobile sizing.
+
+`DesktopTabStrip` (`features/desktop/DesktopTabStrip.tsx`) and `pageRectAfterTabStrip` (`features/desktop/tabLayout.ts`) reserve the top 48 px or left 72 px before `WebLayer` reports its page slot with `set_rect`. Turning the layout off restores the full page slot. The setting is saved in the desktop keybinding preferences and takes effect without a restart.
+
 ## History
 
 The History button sits above Settings and below Tabs. It lists up to 100 addresses, newest first, with cached/bundled site icons and an independent favorite star: addresses the user typed, and sites reached from a search (the first page a session loads after leaving a search engine's results; `leftSearchForSite`). The search itself is never listed, and neither is moving around inside the site afterwards. Repeated addresses move to the top. Tapping an entry follows the session rules below.
