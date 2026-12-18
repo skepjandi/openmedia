@@ -1263,6 +1263,16 @@ export const snippets = {
 export type DownloadKind = "image" | "video" | "audio" | "document" | "archive" | "other";
 export type DownloadStatus = "queued" | "downloading" | "paused" | "done" | "failed" | "cancelled";
 
+export type PdfAiAction = "ask" | "summarise" | "translate";
+export interface PdfAiPreview {
+  id: string;
+  providerName: string;
+  model: string | null;
+  pages: number;
+  chars: number;
+  payload: string;
+}
+
 /** One file being fetched, or fetched. */
 export interface Download {
   id: string;
@@ -1380,6 +1390,10 @@ export const downloads = {
   pdfExtract: (id: string, pages: number[]) =>
     invoke<string>("downloads_pdf_extract", { id, pages }),
   pdfSplit: (id: string) => invoke<string[]>("downloads_pdf_split", { id }),
+  pdfAiPrepare: (id: string, action: PdfAiAction, request: string) =>
+    invoke<PdfAiPreview>("pdf_ai_prepare", { id, action, request }),
+  pdfAiSend: (id: string) => invoke<string>("pdf_ai_send", { id }),
+  pdfAiCancel: (id: string) => command("pdf_ai_cancel", { id }),
   /** A small picture of an image address, or null when it is not a small image. */
   thumbnail: (url: string, pageUrl?: string) =>
     invoke<string | null>("downloads_thumbnail", { url, pageUrl: pageUrl ?? null }),

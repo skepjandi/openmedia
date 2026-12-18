@@ -84,6 +84,14 @@ fn read_pdf(manager: &Manager, id: Uuid) -> Result<(PathBuf, Document)> {
         ));
     }
     Ok((path, document))
+pub fn extract_text(manager: &Manager, id: Uuid) -> Result<(String, usize)> {
+    let (_, document) = read_pdf(manager, id)?;
+    let pages = document.get_pages();
+    let page_numbers: Vec<u32> = pages.keys().copied().collect();
+    let text = document
+        .extract_text_with_limit(&page_numbers, 1 << 20)
+        .map_err(|_| Error::Download("PDF text could not be extracted".to_owned()))?;
+    Ok((text, pages.len()))
 }
 
 fn append_document(merged: &mut Document, mut source: Document) -> Result<()> {

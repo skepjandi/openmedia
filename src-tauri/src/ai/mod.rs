@@ -11,6 +11,7 @@ pub mod hub;
 pub mod inspect;
 pub mod openai;
 pub mod page_translation;
+pub mod pdf_assistant;
 pub mod patch;
 pub mod prompt;
 pub mod provider;
