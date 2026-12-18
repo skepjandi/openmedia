@@ -2092,6 +2092,15 @@ export const cs: Messages = {
   "rules.editor.error.notEditable": "Zde lze upravit jen pravidlo z vašeho vlastního receptu.",
   "rules.editor.error.ruleNotFound": "Toto pravidlo už v receptu není.",
   "shortcuts.group.navigate": "Procházení",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "Okna",
   "shortcuts.group.page": "Stránka",
   "shortcuts.group.view": "Posouvání a pohyb",

@@ -2124,6 +2124,15 @@ export const nl: Messages = {
   "rules.editor.error.notEditable": "Hier kan alleen een regel uit je eigen recept worden bewerkt.",
   "rules.editor.error.ruleNotFound": "Deze regel staat niet meer in het recept.",
   "shortcuts.group.navigate": "Navigeren",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "Vensters",
   "shortcuts.group.page": "Pagina",
   "shortcuts.group.view": "Scrollen en verplaatsen",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { Favorite, FavoriteInput, Folder, SiteSettings } from "../../shared/ipc";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import {
@@ -10,12 +11,13 @@ import {
   resolveLanding,
 } from "../../shared/favorites";
 import { DownIcon, ForwardIcon, FolderIcon, PlusIcon, StarIcon, UpIcon } from "../../shared/icons";
-import type { Favorite, FavoriteInput, Folder, SiteSettings } from "../../shared/ipc";
+import { shortcuts } from "../../shared/ipc";
 import { overrideCount } from "../../shared/overrides";
 import { SiteTile } from "../../shared/SiteTile";
 import { siteOf } from "../../shared/site";
-import { isIos, isLinux, isMac } from "../../shared/platform";
+import { isAndroid, isIos, isLinux, isMac } from "../../shared/platform";
 import { normalizeWebUrl } from "../../shared/url";
+import { pinFavoriteDescriptor } from "../shortcuts/shortcuts";
 import { describeAddress } from "../history/address";
 import { MarginSlider } from "./MarginSlider";
 import { NavRow } from "./SiteParts";
@@ -151,6 +153,7 @@ export function FavoritesEditor({
         onOpenRecipe={recipe ? () => openRecipe(recipe.recipeId) : undefined}
         marginRecipe={recipeSheet === "recipes" ? recipe : undefined}
         playsInBackground={recipeSheet === "recipes"}
+        allowShortcut={recipeSheet === "recipes"}
       />
     );
   };
@@ -254,6 +257,7 @@ interface RowProps {
   marginRecipe?: SiteSettings;
   /** Offers the background playback and picture-in-picture switches; off for incognito, which must not write its sites to the library. */
   playsInBackground?: boolean;
+  allowShortcut: boolean;
 }
 
 function FavoriteRow({
@@ -270,6 +274,7 @@ function FavoriteRow({
   onOpenRecipe,
   marginRecipe,
   playsInBackground,
+  allowShortcut,
 }: RowProps) {
   const { host } = describeAddress(favorite.url);
   const arrow = "grid size-10 place-items-center text-paper/65 disabled:opacity-20";
@@ -337,9 +342,10 @@ function FavoriteRow({
           onCancel={onEdit}
           onRemove={onRemove}
           onOpenRecipe={onOpenRecipe}
-          marginRecipe={marginRecipe}
           playsInBackground={playsInBackground}
-          focusId={showNotify && playsInBackground ? favorite.id : undefined}
+          marginRecipe={marginRecipe}
+          favorite={favorite}
+          allowShortcut={allowShortcut}
         />
       )}
     </div>
@@ -357,8 +363,10 @@ interface EditorProps {
   onOpenRecipe?: () => void;
   marginRecipe?: SiteSettings;
   playsInBackground?: boolean;
+  allowShortcut?: boolean;
   /** The favorite to expand again when one of its site pages closes; only the main list can. */
   focusId?: string;
+  favorite?: Favorite;
 }
 
 function FavoriteEditor({
@@ -372,7 +380,9 @@ function FavoriteEditor({
   onOpenRecipe,
   marginRecipe,
   playsInBackground,
+  allowShortcut,
   focusId,
+  favorite,
 }: EditorProps) {
   const [name, setName] = useState(initial.name);
   const [url, setUrl] = useState(initial.url);
@@ -381,7 +391,34 @@ function FavoriteEditor({
   const [folder, setFolder] = useState(initial.folder ?? "");
   const [lock, setLock] = useState(initial.lock ?? false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [pinSupported, setPinSupported] = useState(false);
+  const [showShortcutGuide, setShowShortcutGuide] = useState(false);
   const t = useT();
+  useEffect(() => {
+    if (!favorite || !allowShortcut || !isAndroid()) return;
+    let active = true;
+    void shortcuts.canPinFavorite().then(
+      (supported) => active && setPinSupported(supported),
+      () => active && setPinSupported(false),
+    );
+    return () => {
+      active = false;
+    };
+  }, [allowShortcut, favorite]);
+
+  const pinFavorite = async () => {
+    if (!favorite) return;
+    const descriptor = pinFavoriteDescriptor(favorite);
+    if (!descriptor) {
+      setProblem(t("shortcuts.pinFailed"));
+      return;
+    }
+    try {
+      await shortcuts.pinFavorite(descriptor);
+    } catch {
+      setProblem(t("shortcuts.pinFailed"));
+    }
+  };
 
   const done = async () => {
     const address = normalizeWebUrl(url);
@@ -495,6 +532,68 @@ function FavoriteEditor({
         <button type="button" onClick={onOpenRecipe} className={`self-start ${quietButton}`}>
           {t("favorites.openRecipe")}
         </button>
+      )}
+      {allowShortcut && favorite && isAndroid() && pinSupported && (
+        <button
+          type="button"
+          onClick={() => void pinFavorite()}
+          className={`self-start ${quietButton}`}
+        >
+          {t("shortcuts.addHome")}
+        </button>
+      )}
+      {allowShortcut && favorite && isIos() && (
+        <button
+          type="button"
+          onClick={() => setShowShortcutGuide(true)}
+          className={`self-start ${quietButton}`}
+        >
+          {t("shortcuts.addHome")}
+        </button>
+      )}
+      {showShortcutGuide && (
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-3"
+          role="presentation"
+          onClick={() => setShowShortcutGuide(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="favorite-shortcut-title"
+            className="w-full max-w-lg rounded-3xl border border-hair bg-ink p-5 text-paper shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="favorite-shortcut-title" className="text-lg font-semibold">
+              {t("shortcuts.iosTitle")}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-paper/70">{t("shortcuts.iosSteps")}</p>
+            <p className="mt-2 text-sm leading-relaxed text-paper/70">
+              {t("shortcuts.iosDisclaimer")}
+            </p>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                className={primaryButton}
+                onClick={() => {
+                  void shortcuts
+                    .openShortcutsApp()
+                    .catch(() => setProblem(t("shortcuts.openFailed")));
+                  setShowShortcutGuide(false);
+                }}
+              >
+                {t("shortcuts.openShortcuts")}
+              </button>
+              <button
+                type="button"
+                className={quietButton}
+                onClick={() => setShowShortcutGuide(false)}
+              >
+                {t("common.cancel")}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => void done()} className={primaryButton}>

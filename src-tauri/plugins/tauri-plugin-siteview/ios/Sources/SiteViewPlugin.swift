@@ -1176,6 +1176,17 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     invoke.resolve(["blocked": blocked])
   }
 
+  @objc public func openShortcutsApp(_ invoke: Invoke) throws {
+    guard let url = URL(string: "shortcuts://") else {
+      invoke.reject("Shortcuts could not be opened")
+      return
+    }
+    UIApplication.shared.open(url) { opened in
+      if opened { invoke.resolve() }
+      else { invoke.reject("Shortcuts is not available") }
+    }
+  }
+
   @objc public func publishShortcuts(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(PublishShortcutsArgs.self)
     guard let container = FileManager.default.containerURL(

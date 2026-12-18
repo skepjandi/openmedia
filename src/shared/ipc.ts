@@ -1791,10 +1791,24 @@ export interface PendingShortcut {
   id: string;
 }
 
+/** Data for a bounded, user-confirmed favorite shortcut on Android. */
+export interface PinFavoriteDescriptor {
+  id: string;
+  label: string;
+  url: string;
+  deepLink: string;
+  icon: string | null;
+  fallback: string;
+}
+
 export const shortcuts = {
   /** Hands the saved favorites and focus modes to the phone's shortcut list. No-op elsewhere. */
   publish: (favorites: ShortcutItem[], focusModes: ShortcutItem[]) =>
     command("shortcuts_publish", { favorites, focusModes }),
+  canPinFavorite: () => invoke<boolean>("shortcuts_can_pin_favorite"),
+  pinFavorite: (descriptor: PinFavoriteDescriptor) =>
+    command("shortcuts_pin_favorite", { descriptor }),
+  openShortcutsApp: () => command("shortcuts_open_shortcuts_app"),
   /** What the last shortcut asked for, once; null when nothing is waiting. */
   takePending: () => invoke<PendingShortcut | null>("shortcuts_take_pending"),
 };

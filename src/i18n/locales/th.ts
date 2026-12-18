@@ -1969,6 +1969,15 @@ export const th: Messages = {
   "rules.editor.error.notEditable": "แก้ไขได้เฉพาะกฎในสูตรของคุณเองเท่านั้น",
   "rules.editor.error.ruleNotFound": "กฎนี้ไม่มีอยู่ในสูตรแล้ว",
   "shortcuts.group.navigate": "นำทาง",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "หน้าต่าง",
   "shortcuts.group.page": "หน้า",
   "shortcuts.group.view": "เลื่อนและย้าย",

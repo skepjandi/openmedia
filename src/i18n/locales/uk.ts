@@ -2114,6 +2114,15 @@ export const uk: Messages = {
   "rules.editor.error.notEditable": "Тут можна редагувати лише правило з вашого власного рецепта.",
   "rules.editor.error.ruleNotFound": "Цього правила більше немає в рецепті.",
   "shortcuts.group.navigate": "Навігація",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "Вікна",
   "shortcuts.group.page": "Сторінка",
   "shortcuts.group.view": "Прокрутка та переміщення",

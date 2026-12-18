@@ -1989,6 +1989,15 @@ export const zhHant: Messages = {
   "rules.editor.error.notEditable": "這裡只能編輯你自己配方中的規則。",
   "rules.editor.error.ruleNotFound": "該規則已不在配方中。",
   "shortcuts.group.navigate": "導覽",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "視窗",
   "shortcuts.group.page": "頁面",
   "shortcuts.group.view": "捲動與移動",

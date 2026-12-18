@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(shortcuts): pin Android favorite shortcuts and guide iOS Home Screen setup
+
+**Area:** `feat(shortcuts)`
+
+Android can request a user-confirmed home-screen pin for a saved favorite when the launcher supports it, using its cached favicon or a monogram fallback. iOS favorite settings explain how to add the existing *Open favorite* action to the Home Screen through Shortcuts; desktop launcher entries and device verification remain outstanding. Refs #798.
+
 ### feat(proxy): a reader-supplied proxy per iOS profile
 
 **Area:** `feat(proxy)`

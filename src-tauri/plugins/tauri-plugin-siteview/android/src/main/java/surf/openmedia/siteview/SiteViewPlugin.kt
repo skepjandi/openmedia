@@ -17,12 +17,16 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.BitmapFactory
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.Rect
 import android.graphics.RectF
 import android.media.AudioManager
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.net.Uri
+import android.util.Base64
 import android.os.Build
 import android.os.Message
 import android.view.Gravity
@@ -47,6 +51,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
@@ -80,6 +85,7 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 private data class WidgetSnapshotArgs(val json: String)
+private data class PinShortcutArgs(val json: String)
 private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
 private data class WidgetStateGetArgs(val widgetIds: List<String>)
 private data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
@@ -996,6 +1002,67 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             BackgroundRefresh.apply(activity.applicationContext, args.minutes, args.dataDir)
         }.onSuccess { invoke.resolve() }
             .onFailure { invoke.reject(it.message ?: "could not schedule the background refresh") }
+    }
+
+    @Command
+    fun canPinShortcut(invoke: Invoke) {
+        invoke.resolve(
+            JSObject().put(
+                "supported",
+                androidx.core.content.pm.ShortcutManagerCompat.isRequestPinShortcutSupported(activity),
+            ),
+        )
+    }
+
+    @Command
+    fun pinShortcut(invoke: Invoke) {
+        runCatching {
+            val args = invoke.parseArgs(PinShortcutArgs::class.java)
+            val data = JSONObject(args.json)
+            val id = data.getString("id")
+            val label = data.getString("label")
+            val url = data.getString("url")
+            val deepLink = data.getString("deepLink")
+            require(Regex("^[A-Za-z0-9._~-]{1,128}$").matches(id))
+            require(label.isNotBlank() && label.codePointCount(0, label.length) <= 80)
+            require(deepLink == "openmedia://favorite/$id")
+            val parsedUrl = Uri.parse(url)
+            require(parsedUrl.scheme in listOf("http", "https") && !parsedUrl.host.isNullOrBlank())
+            val icon = data.optString("icon").takeIf { it.isNotEmpty() }?.let { encoded ->
+                require(encoded.startsWith("data:image/png;base64,"))
+                val bytes = Base64.decode(encoded.substringAfter(','), Base64.DEFAULT)
+                require(bytes.size <= 256 * 1024)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                require(bounds.outWidth in 1..512 && bounds.outHeight in 1..512)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    ?: error("could not decode favorite icon")
+            } ?: run {
+                val bitmap = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bitmap)
+                canvas.drawColor(Color.rgb(48, 96, 144))
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                    textAlign = Paint.Align.CENTER
+                    textSize = 112f
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                }
+                canvas.drawText(data.optString("fallback", label.take(1)).take(1), 96f, 134f, paint)
+                bitmap
+            }
+            val shortcut = ShortcutInfoCompat.Builder(activity, "pin-favorite-$id")
+                .setShortLabel(label)
+                .setLongLabel(label)
+                .setIcon(IconCompat.createWithAdaptiveBitmap(icon))
+                .setIntent(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(deepLink)).setPackage(activity.packageName),
+                )
+                .build()
+            check(ShortcutManagerCompat.requestPinShortcut(activity, shortcut, null)) {
+                "the launcher did not accept the pin request"
+            }
+        }.onSuccess { invoke.resolve() }
+            .onFailure { invoke.reject(it.message ?: "could not pin favorite") }
     }
 
     /**

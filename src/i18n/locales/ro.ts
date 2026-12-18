@@ -2110,6 +2110,15 @@ export const ro: Messages = {
   "rules.editor.error.notEditable": "Aici poate fi modificată doar o regulă din propria ta rețetă.",
   "rules.editor.error.ruleNotFound": "Regula nu mai există în rețetă.",
   "shortcuts.group.navigate": "Navigare",
+  "shortcuts.addHome": "Add to Home Screen",
+  "shortcuts.iosTitle": "Add this favorite with Shortcuts",
+  "shortcuts.iosSteps":
+    "In Shortcuts, create a shortcut using Open favorite, choose this favorite, then use Share > Add to Home Screen. Choose a name and icon.",
+  "shortcuts.iosDisclaimer":
+    "This icon opens this favorite in OpenMedia; it is not a separate app.",
+  "shortcuts.openShortcuts": "Open Shortcuts",
+  "shortcuts.openFailed": "Could not open Shortcuts.",
+  "shortcuts.pinFailed": "Could not request a home-screen shortcut.",
   "shortcuts.group.windows": "Ferestre",
   "shortcuts.group.page": "Pagină",
   "shortcuts.group.view": "Derulare și deplasare",
