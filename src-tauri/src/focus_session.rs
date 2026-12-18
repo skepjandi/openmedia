@@ -98,16 +98,6 @@ pub fn status(session: Option<&FocusSession>, now: i64) -> FocusStatus {
     }
 }
 
-/// Whether a page on `host` may open. Outside a session every host may.
-pub fn permits(session: Option<&FocusSession>, now: i64, host: &str) -> bool {
-    match session.filter(|session| is_active(session, now)) {
-        None => true,
-        Some(session) => {
-            let site = site_of_host(host);
-            session.allowed_sites.contains(&site)
-        }
-    }
-}
 /// The compact policy snapshot sent to native mobile navigation delegates.
 pub fn gate_snapshot(
     session: Option<&FocusSession>,
@@ -265,22 +255,6 @@ mod tests {
             .collect();
         let refs: Vec<&str> = many.iter().map(String::as_str).collect();
         assert!(start(NOW, request(300, &refs, false)).is_err());
-    }
-
-    #[test]
-    fn permits_only_listed_sites_while_active() {
-        let active = session(&["bbc.co.uk"], false);
-        assert!(permits(Some(&active), NOW, "www.bbc.co.uk"));
-        assert!(permits(Some(&active), NOW, "bbc.co.uk"));
-        assert!(!permits(Some(&active), NOW, "example.com"));
-        assert!(!permits(Some(&active), NOW, "bbc.co.uk.evil.com"));
-    }
-
-    #[test]
-    fn permits_everything_without_a_session_or_after_it_ends() {
-        let active = session(&["bbc.co.uk"], false);
-        assert!(permits(None, NOW, "example.com"));
-        assert!(permits(Some(&active), active.ends_at, "example.com"));
     }
 
     #[test]
