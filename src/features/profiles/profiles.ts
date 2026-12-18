@@ -17,8 +17,7 @@ export const profilesIpc = {
     invoke<ProfileList>("profile_proxy_set", { id, url }),
   setProxyCredentials: (id: string, username: string, password: string) =>
     invoke("profile_proxy_credentials_set", { id, username, password }),
-  deleteProxyCredentials: (id: string) =>
-    invoke("profile_proxy_credentials_delete", { id }),
+  deleteProxyCredentials: (id: string) => invoke("profile_proxy_credentials_delete", { id }),
   /** Makes `id` the profile in use; the shell must have closed its pages and reloads after. */
   switchTo: async (id: string): Promise<void> => {
     await invoke("profile_switch", { id });
