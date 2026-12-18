@@ -149,6 +149,41 @@ export interface ChatSession {
   turns: ChatTurn[];
 }
 
+export type PageAction =
+  | { kind: "click"; selectorRef: string }
+  | { kind: "type"; selectorRef: string; text: string }
+  | { kind: "scroll"; direction: "up" | "down" };
+
+export interface PageActionTarget {
+  selectorRef: string;
+  tag: string;
+  role: string | null;
+  label: string | null;
+  id: string | null;
+  text: string | null;
+  href: string | null;
+  inputType: string | null;
+  autocomplete: string | null;
+  disabled: boolean;
+  editable: boolean;
+}
+
+export interface PreparedPageAction {
+  id: string;
+  providerId: string;
+  providerName: string;
+  model: string | null;
+  payload: string;
+  step: number;
+}
+
+export interface PageActionCard {
+  action: PageAction;
+  target: PageActionTarget | null;
+  step: number;
+  remaining: number;
+}
+
 /**
  * The assistant's own commands. They live beside the feature that uses them, so the shared IPC
  * module keeps only what the rest of the app needs. The keys never pass through here: Rust reads
@@ -193,6 +228,20 @@ export const assistant = {
   /** Selects the compact semantic snapshot for subsequent AI requests. */
   setCompactSnapshot: async (enabled: boolean): Promise<void> => {
     await invoke("set_ai_compact_snapshot", { enabled });
+  },
+  /** Captures the active tab and builds a preview; it sends nothing. */
+  preparePageAction: (session: string, goal: string) =>
+    invoke<PreparedPageAction>("ai_page_action_prepare", { session, goal }),
+  /** Sends the reviewed page snapshot for one validated action proposal. */
+  sendPageAction: (id: string) => invoke<PageActionCard>("ai_page_action_send", { id }),
+  /** Executes only the proposal currently shown, after the reader taps Approve. */
+  approvePageAction: (id: string) =>
+    invoke<PreparedPageAction | null>("ai_page_action_approve", { id }),
+  /** Discards the current proposal and refreshes the preview for the next step. */
+  skipPageAction: (id: string) => invoke<PreparedPageAction | null>("ai_page_action_skip", { id }),
+  /** Stops and forgets the in-memory run. */
+  stopPageAction: async (id: string): Promise<void> => {
+    await invoke("ai_page_action_stop", { id });
   },
 };
 

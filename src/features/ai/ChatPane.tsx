@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { ChatsIcon, HistoryIcon, PlusIcon } from "../../shared/icons";
+import { PageActionsPanel } from "./PageActionsPanel";
 import { AssistantPanel } from "./AssistantPanel";
 import { AttachedTabs } from "./AttachedTabs";
 import { savedFor } from "./chat";
@@ -28,12 +29,13 @@ export function ChatPane({
   onToggleHistory: () => void;
   onNewChat: () => void;
 }) {
-  const assistant = useApp((s) => s.assistant);
+  const activeSession = useApp((s) => s.activeId);
   const chats = useChat((s) => s.chats);
   const activeId = useChat((s) => s.activeId);
   const active = useChat(selectActiveChat);
   const resume = useChat((s) => s.resume);
   const remove = useChat((s) => s.remove);
+  const assistant = useApp((s) => s.assistant);
   const openSheet = useApp((s) => s.openSheet);
   const openCollectorChat = useApp((s) => s.openCollectorChat);
   const t = useT();
@@ -122,6 +124,7 @@ export function ChatPane({
           <>
             <ChatLog turns={active?.turns ?? []} liveTurnId={liveTurnId} />
             <AssistantPanel state={assistant} />
+            <PageActionsPanel session={activeSession} disabled={!idle} />
             {empty && (
               <p className="px-2 py-3 text-center text-sm text-paper/55">
                 {t("assistant.chatEmpty")}

@@ -39,6 +39,7 @@ use crate::ai::{
     gloss::{self, Glosses, PreparedGloss},
     hub::{self, HubProposal, SavedHub},
     inspect,
+    page_actions::{self, Runs as PageActionRuns},
     page_translation::{self, PageTranslations, Preview},
     pdf_assistant::{self, Action as PdfAction, PdfAssistant, Preview as PdfPreview},
     prompt::{self, EarlierTurn, Prompt},
@@ -3071,6 +3072,186 @@ pub async fn ai_send(
 
 pub(crate) fn redacted_page_snapshot(page: &impl Page) -> Result<Snapshot> {
     tabs::read_snapshot(page)
+}
+
+fn action_page_context(page: &impl Page, snapshot: &Snapshot) -> Result<(String, String)> {
+    let raw = page.evaluate("location.href".to_owned())?;
+    let page_url = serde_json::from_str::<String>(&raw).unwrap_or(raw);
+    let url = Url::parse(&page_url).map_err(|_| {
+        Error::Connection("The page action stopped because the page changed.".into())
+    })?;
+    if !matches!(url.scheme(), "http" | "https")
+        || !url
+            .host_str()
+            .is_some_and(|host| host.eq_ignore_ascii_case(&snapshot.host))
+        || url.path() != snapshot.path
+    {
+        return Err(Error::Connection(
+            "The page action stopped because the page changed.".into(),
+        ));
+    }
+    Ok((url.origin().ascii_serialization(), page_url))
+}
+
+fn ensure_action_session(app: &AppHandle, session: &str) -> Result<()> {
+    if app.state::<Incognito>().is_active()
+        || !app
+            .siteview()
+            .list_sessions()
+            .iter()
+            .any(|item| item.active && item.session == session)
+    {
+        return Err(Error::Connection(
+            "Page actions are unavailable for this tab.".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn action_page<'a>(app: &'a AppHandle, session: &'a str) -> SessionPage<'a> {
+    SessionPage { app, session }
+}
+
+#[tauri::command]
+pub async fn ai_page_action_prepare(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    entitlement: State<'_, Entitlement>,
+    runs: State<'_, PageActionRuns>,
+    session: String,
+    goal: String,
+) -> Result<page_actions::PreparedAction> {
+    entitlement.require_pro()?;
+    ensure_action_session(&app, &session)?;
+    let page = action_page(&app, &session);
+    let snapshot = redacted_page_snapshot(&page)?;
+    let (origin, page_url) = action_page_context(&page, &snapshot)?;
+    let (provider, _key) = active_provider(&library, &secrets)?;
+    runs.stop_session(&session);
+    runs.create(page_actions::NewRun {
+        session,
+        origin,
+        page_url,
+        goal,
+        snapshot,
+        provider_id: provider.id,
+        provider_name: provider.name,
+        model: provider.model,
+    })
+}
+
+#[tauri::command]
+pub async fn ai_page_action_send(
+    app: AppHandle,
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    entitlement: State<'_, Entitlement>,
+    runs: State<'_, PageActionRuns>,
+    id: Uuid,
+) -> Result<page_actions::ActionCard> {
+    entitlement.require_pro()?;
+    let (goal, snapshot, provider_id, session, origin, page_url, provider_name, model_name) =
+        runs.request(id)?;
+    ensure_action_session(&app, &session)?;
+    let (config, key) = active_provider(&library, &secrets)?;
+    if config.id != provider_id || config.name != provider_name || config.model != model_name {
+        runs.stop(id);
+        return Err(Error::Connection(
+            "The selected AI provider changed. Start the page action again.".into(),
+        ));
+    }
+    let proposal = match page_actions::propose(&LiveModel { config, key }, &goal, &snapshot).await {
+        Ok(proposal) => proposal,
+        Err(error) => {
+            runs.stop(id);
+            return Err(error);
+        }
+    };
+    let result = (|| {
+        let page = action_page(&app, &session);
+        let current_snapshot = redacted_page_snapshot(&page)?;
+        let (current_origin, current_url) = action_page_context(&page, &current_snapshot)?;
+        if origin != current_origin || page_url != current_url {
+            return Err(Error::Connection(
+                "The page changed while the assistant was responding.".into(),
+            ));
+        }
+        runs.accept_proposal(id, proposal)
+    })();
+    if result.is_err() {
+        runs.stop(id);
+    }
+    result
+}
+
+#[tauri::command]
+pub async fn ai_page_action_approve(
+    app: AppHandle,
+    entitlement: State<'_, Entitlement>,
+    runs: State<'_, PageActionRuns>,
+    id: Uuid,
+) -> Result<Option<page_actions::PreparedAction>> {
+    entitlement.require_pro()?;
+    let (session, origin, expected_url, action, _step) = runs.take_approval(id)?;
+    let result = (|| {
+        ensure_action_session(&app, &session)?;
+        let page = action_page(&app, &session);
+        let current_snapshot = redacted_page_snapshot(&page)?;
+        let (current_origin, current_url) = action_page_context(&page, &current_snapshot)?;
+        if origin != current_origin || expected_url != current_url {
+            return Err(Error::Connection(
+                "The page changed before approval could run.".into(),
+            ));
+        }
+        let result = page_actions::parse_action_result(
+            &page.evaluate(page_actions::action_script(&action, &origin)?)?,
+        )?;
+        if !result.ok {
+            return Err(Error::Connection(
+                "The approved page action could not run safely.".into(),
+            ));
+        }
+        let snapshot = redacted_page_snapshot(&page)?;
+        let (next_origin, next_url) = action_page_context(&page, &snapshot)?;
+        runs.next_snapshot(id, snapshot, &next_origin, &next_url)
+    })();
+    if result.is_err() {
+        runs.stop(id);
+    }
+    result
+}
+
+#[tauri::command]
+pub async fn ai_page_action_skip(
+    app: AppHandle,
+    entitlement: State<'_, Entitlement>,
+    runs: State<'_, PageActionRuns>,
+    id: Uuid,
+) -> Result<Option<page_actions::PreparedAction>> {
+    entitlement.require_pro()?;
+    let (session, origin, expected_url, _action, _step) = runs.take_approval(id)?;
+    let result = (|| {
+        ensure_action_session(&app, &session)?;
+        let page = action_page(&app, &session);
+        let snapshot = redacted_page_snapshot(&page)?;
+        let (next_origin, next_url) = action_page_context(&page, &snapshot)?;
+        if expected_url != next_url || origin != next_origin {
+            return Err(Error::Connection(
+                "The page changed before the step was skipped.".into(),
+            ));
+        }
+        runs.next_snapshot(id, snapshot, &next_origin, &next_url)
+    })();
+    if result.is_err() {
+        runs.stop(id);
+    }
+    result
+}
+
+#[tauri::command]
+pub fn ai_page_action_stop(runs: State<'_, PageActionRuns>, id: Uuid) {
+    runs.stop(id);
 }
 
 /// Saves the previewed change as a `custom.` recipe of the user's own; installed recipes are never

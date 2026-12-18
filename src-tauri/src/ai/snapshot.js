@@ -14,6 +14,7 @@
   var TAILWIND = /^(text|bg|px|py|pt|pb|pl|pr|p|m|mx|my|mt|mb|ml|mr|w|h|min|max|flex|grid|gap|items|justify|self|border|rounded|font|leading|tracking|shadow|z|top|left|right|bottom|inset|space|overflow|opacity|cursor|hover|focus|sm|md|lg|xl|css|r|jsx|sc|emotion|chakra|svelte|wbloks|tw)[-_]/i;
 
   var size = 0;
+  var refCount = 0;
 
   function generated(s) {
     var digits = (s.match(/\d/g) || []).length;
@@ -88,7 +89,7 @@
   }
   function describe(el, cs, vp) {
     var tag = el.localName;
-    var node = { t: tag };
+    var node = { t: tag, q: 'om-' + refCount++ };
     size += tag.length + 8;
     var role = el.getAttribute('role');
     if (role && /^[a-z-]{1,30}$/.test(role)) add(node, 'r', role, role.length + 8);
@@ -96,6 +97,15 @@
     if (label && label.length <= 60) add(node, 'l', label.replace(/\s+/g, ' ').trim(), label.length + 8);
     var id = el.id ? stableId(el.id) : null;
     if (id) add(node, 'i', id, id.length + 8);
+    if (tag === 'button' || tag === 'input' || tag === 'textarea' || tag === 'select') {
+      var inputType = tag === 'button' ? String(el.type || 'submit').toLowerCase() : tag === 'input' ? String(el.type || 'text').toLowerCase() : tag;
+      add(node, 'it', inputType, inputType.length + 8);
+      var autocomplete = el.getAttribute('autocomplete');
+      if (autocomplete) add(node, 'ac', autocomplete.slice(0, 40), 48);
+      if (el.disabled || el.readOnly) node.di = true;
+      if (tag === 'input' && el.name) add(node, 'nm', el.name.slice(0, 40), Math.min(el.name.length, 40) + 8);
+    }
+    if (el.isContentEditable) node.ce = true;
     if (tag === 'a' || tag === 'area') {
       var href = pathOf(el.getAttribute('href'));
       if (href) add(node, 'h', href, href.length + 8);
@@ -135,7 +145,7 @@
   }
   function bare(n) {
     for (var k in n) {
-      if (k !== 't' && k !== 'k') return false;
+      if (k !== 't' && k !== 'k' && k !== 'q') return false;
     }
     return true;
   }
