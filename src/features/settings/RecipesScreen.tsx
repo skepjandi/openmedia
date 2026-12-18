@@ -22,6 +22,7 @@ import { RequestCard } from "./IssueSections";
 import { Group, GroupLabel, LinkRow, quietButton } from "./ui";
 import { FocusModes } from "./FocusModes";
 import { UserCssImport } from "./UserCssImport";
+import { UserScriptImport } from "./UserScriptImport";
 
 const GROUPS: { group: OptionGroup; title: MessageKey }[] = [
   { group: "annoyance", title: "recipes.annoyances" },
@@ -66,6 +67,7 @@ export function RecipesScreen() {
         </div>
       </div>
       <UserCssImport />
+      <UserScriptImport />
       {!incognitoActive && <FocusModes sites={sites} />}
       {sites.length === 0 && (
         <div className="flex flex-col items-start gap-3 px-1">

@@ -13,6 +13,19 @@ pub mod script_policy;
 pub(crate) mod selector;
 mod share;
 pub(crate) mod usercss;
+pub(crate) mod userscript;
+#[cfg(test)]
+mod userscript_tests {
+    use super::userscript;
+
+    #[test]
+    fn rejects_remote_and_unsafe_grants() {
+        for grant in ["GM_xmlhttpRequest", "GM.xmlHttpRequest", "GM_openInTab", "unsafeWindow"] {
+            let source = format!("// ==UserScript==\n// @name Test\n// @match https://example.com/*\n// @grant none\n// ==/UserScript==\n{grant}");
+            assert!(userscript::convert(&source, |_| false).recipe.is_none());
+        }
+    }
+}
 
 pub use compile::{OptionChoices, page_script, page_script_with_local_settings};
 pub(crate) use health::Probe as HealthProbe;

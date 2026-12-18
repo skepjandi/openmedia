@@ -333,6 +333,7 @@ pub fn run() {
             commands::set_block_category,
             commands::check_user_filters,
             commands::usercss_convert,
+            commands::userscript_convert,
             commands::usercss_save,
             commands::get_user_filters,
             commands::set_user_filters,
