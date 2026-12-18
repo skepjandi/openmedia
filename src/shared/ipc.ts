@@ -322,6 +322,7 @@ export interface AppState {
   adBlockDisabledSites: string[];
   assistantRewrite?: boolean;
   assistantRewriteDisabledSites?: string[];
+  pageTranslateExcludedSites?: string[];
   /** Whether a page may hand a mail, phone or SMS link to another app, after the user confirms. */
   systemLinks: boolean;
   /** The registrable domains where a page's mail, phone and SMS links are never handed off. */
@@ -971,6 +972,8 @@ export const pageTranslate = {
   send: (id: string) => invoke<PageTranslateProgress>("page_translate_send", { id }),
   update: () => invoke<PageTranslateProgress>("page_translate_update"),
   stop: () => command("page_translate_stop"),
+  setExcludedSite: (site: string, excluded: boolean) =>
+    command("set_page_translate_excluded_site", { site, excluded }),
 };
 
 export interface VideoSubtitlePreview {
@@ -1477,6 +1480,8 @@ export const library = {
   setSiteDesktop: (site: string, enabled: boolean) =>
     command("set_site_desktop", { site, enabled }),
   /** Turns ad and tracker blocking off for one registrable domain. */
+  setPageTranslateExcludedSite: (site: string, excluded: boolean) =>
+    command("set_page_translate_excluded_site", { site, excluded }),
   setCookieNotices: (enabled: boolean) => command("set_cookie_notices", { enabled }),
   /** Applies one optional filter category to the active profile; disabling adult filters asks the owner. */
   setBlockCategory: (category: BlockCategory, enabled: boolean, reason: string) =>

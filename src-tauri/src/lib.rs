@@ -544,6 +544,7 @@ pub fn run() {
             commands::video_subtitles_update,
             commands::video_subtitles_stop,
             commands::page_translate_prepare,
+            commands::set_page_translate_excluded_site,
             commands::page_translate_send,
             commands::page_translate_update,
             commands::page_translate_stop,

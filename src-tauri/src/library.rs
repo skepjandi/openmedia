@@ -447,6 +447,8 @@ pub struct AppState {
     pub assistant_rewrite: bool,
     /// Registrable domains where assistant text rewrite is disabled.
     pub assistant_rewrite_disabled_sites: Vec<String>,
+    /// Registrable domains where page translation is excluded.
+    pub page_translate_excluded_sites: Vec<String>,
     pub back_button: bool,
     /// Whether the floating button fans out the color picker. Off by default.
     pub color_picker: bool,
@@ -743,6 +745,8 @@ struct LibraryData {
     assistant_rewrite: bool,
     #[serde(default)]
     assistant_rewrite_disabled_sites: BTreeSet<String>,
+    #[serde(default)]
+    page_translate_excluded_sites: BTreeSet<String>,
     /// The sites (registrable domains) whose media keeps playing while their page is hidden or the
     /// app is in the background. Every other site's media is paused then.
     #[serde(default)]
@@ -1097,6 +1101,8 @@ impl Library {
             assistant_rewrite: data.assistant_rewrite,
             assistant_rewrite_disabled_sites: data
                 .assistant_rewrite_disabled_sites
+            page_translate_excluded_sites: data
+                .page_translate_excluded_sites
                 .iter()
                 .cloned()
                 .collect(),
@@ -1679,6 +1685,26 @@ impl Library {
             data.ad_block_disabled_sites.insert(site);
         } else {
             data.ad_block_disabled_sites.remove(&site);
+        }
+        self.save(&data)
+    }
+
+    pub fn page_translate_excluded_sites(&self) -> Result<Vec<String>> {
+        Ok(self
+            .lock()?
+            .page_translate_excluded_sites
+            .iter()
+            .cloned()
+            .collect())
+    }
+
+    pub fn set_page_translate_excluded_site(&self, site: &str, excluded: bool) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        if excluded {
+            data.page_translate_excluded_sites.insert(site);
+        } else {
+            data.page_translate_excluded_sites.remove(&site);
         }
         self.save(&data)
     }
@@ -3266,6 +3292,7 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
     "adBlockDisabledSites",
     "assistantRewrite",
     "assistantRewriteDisabledSites",
+    "pageTranslateExcludedSites",
     "blockCategories",
     "userFilters",
     "blockPopups",
@@ -3446,6 +3473,7 @@ fn default_data() -> LibraryData {
         ad_block_disabled_sites: BTreeSet::new(),
         assistant_rewrite: true,
         assistant_rewrite_disabled_sites: BTreeSet::new(),
+        page_translate_excluded_sites: BTreeSet::new(),
         back_button: false,
         color_picker: false,
         tech_detector: false,
@@ -5565,6 +5593,24 @@ mod tests {
         library.set_assistant_rewrite(false).unwrap();
         assert!(!library.assistant_rewrite_allowed("other.example").unwrap());
         assert!(!reload(&dir).assistant_rewrite_enabled().unwrap());
+    fn page_translation_exclusions_persist_by_site_and_can_be_removed() {
+        let (dir, library) = library();
+        library
+            .set_page_translate_excluded_site("example.com", true)
+            .unwrap();
+        assert_eq!(
+            reload(&dir).page_translate_excluded_sites().unwrap(),
+            ["example.com"]
+        );
+        library
+            .set_page_translate_excluded_site("example.com", false)
+            .unwrap();
+        assert!(
+            reload(&dir)
+                .page_translate_excluded_sites()
+                .unwrap()
+                .is_empty()
+        );
     }
     #[test]
     fn switching_a_site_is_computed_before_it_is_saved_and_rejects_bad_names() {
