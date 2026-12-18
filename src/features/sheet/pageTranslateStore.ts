@@ -12,6 +12,7 @@ interface PageTranslateState {
   error: string | null;
   start: (id: string) => Promise<void>;
   restore: () => Promise<void>;
+  reset: () => void;
 }
 
 let timer: ReturnType<typeof setInterval> | null = null;
@@ -39,6 +40,10 @@ export const usePageTranslate = create<PageTranslateState>((set, get) => {
   };
 
   return {
+    reset: () => {
+      clearTimer();
+      set({ active: false, translated: false, applied: 0, error: null });
+    },
     active: false,
     translated: false,
     applied: 0,

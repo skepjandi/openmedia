@@ -481,8 +481,9 @@ removes every inserted translation. Progress is polled every two seconds from a 
 panel, so a translation keeps running after the panel closes. Polling stops when the page reports done,
 on an error, or on restore.
 
-Known limit: after a navigation to another URL the page session ends, but the "translated" state stays
-set on the new page until the user restores, so the restore control still shows.
+When Page Tools reports navigation to a different URL, its translation store clears the translated
+state, progress and error and stops polling. The page session belongs to the previous URL and is not
+restorable on the new page. Page translation does not yet have a per-site exclusion list.
 
 Pro-gated in Rust (`entitlement.require_pro()`); Windows and Linux remain unlocked by their build
 entitlement. API keys never enter the shell or a webview.
