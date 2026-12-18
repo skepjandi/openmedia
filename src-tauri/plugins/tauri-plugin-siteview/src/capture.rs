@@ -8,6 +8,87 @@ use image::ImageFormat;
 use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result};
+/// Bounds a full-page capture before allocating the stitched image.
+const MAX_CAPTURE_HEIGHT: u32 = 16_000;
+const MAX_CAPTURE_PIXELS: u64 = 64_000_000;
+
+/// Visible-area scroll positions in CSS pixels. A final position aligned to the document bottom
+/// prevents a partial or missing last strip when the document is not a viewport multiple.
+pub fn strip_offsets(document_height: f64, viewport_height: f64) -> Result<Vec<f64>> {
+    if !document_height.is_finite()
+        || !viewport_height.is_finite()
+        || document_height <= 0.0
+        || viewport_height <= 0.0
+    {
+        return Err(Error::ImageCodec("the page has invalid dimensions".into()));
+    }
+    if document_height.ceil() > f64::from(MAX_CAPTURE_HEIGHT) {
+        return Err(Error::ImageCodec("the page is too tall to capture".into()));
+    }
+    let max_scroll = (document_height - viewport_height).max(0.0);
+    let mut offsets = Vec::new();
+    let mut offset = 0.0;
+    while offset < max_scroll {
+        offsets.push(offset);
+        offset += viewport_height;
+    }
+    if offsets.last().copied() != Some(max_scroll) {
+        offsets.push(max_scroll);
+    }
+    Ok(offsets)
+}
+/// Stitches viewport pictures captured at `offsets` into a PNG. Later strips overwrite overlap,
+/// avoiding duplicated rows at the document bottom.
+pub fn stitch_strips(
+    strips: &[Vec<u8>],
+    offsets: &[f64],
+    document_height: f64,
+    viewport_height: f64,
+) -> Result<Vec<u8>> {
+    if strips.is_empty()
+        || strips.len() != offsets.len()
+        || !document_height.is_finite()
+        || !viewport_height.is_finite()
+        || viewport_height <= 0.0
+    {
+        return Err(Error::ImageCodec("the page strips are incomplete".into()));
+    }
+    let images = strips
+        .iter()
+        .map(|bytes| image::load_from_memory(bytes).map(|image| image.into_rgba8()))
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(|error| Error::ImageCodec(error.to_string()))?;
+    let width = images[0].width();
+    let first_height = images[0].height();
+    if width == 0 || first_height == 0 || images.iter().any(|image| image.width() != width) {
+        return Err(Error::ImageCodec(
+            "the page strips have inconsistent sizes".into(),
+        ));
+    }
+    let scale = f64::from(first_height) / viewport_height;
+    let height = (document_height * scale).ceil() as u32;
+    if height == 0
+        || height > MAX_CAPTURE_HEIGHT.saturating_mul(4)
+        || u64::from(width) * u64::from(height) > MAX_CAPTURE_PIXELS
+    {
+        return Err(Error::ImageCodec(
+            "the stitched page exceeds capture limits".into(),
+        ));
+    }
+    let mut stitched = image::RgbaImage::new(width, height);
+    for (image, offset) in images.iter().zip(offsets) {
+        let y = (*offset * scale).round() as u32;
+        if y >= height {
+            continue;
+        }
+        image::imageops::replace(&mut stitched, image, 0, i64::from(y));
+    }
+    let mut png = Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgba8(stitched)
+        .write_to(&mut png, ImageFormat::Png)
+        .map_err(|error| Error::ImageCodec(error.to_string()))?;
+    Ok(png.into_inner())
+}
 
 /// What part of the page a capture covers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -26,15 +107,15 @@ pub struct CaptureCapabilities {
 }
 
 impl CaptureCapabilities {
-    /// Full-page capture is iOS only: the native snapshot can be sized to the page's content.
-    /// macOS, Windows, Linux and Android give the visible area only.
+    /// Desktop adapters expose viewport snapshots, which Rust scrolls and stitches. Android
+    /// still exposes viewport-only capture.
     pub fn for_os(os: &str) -> Self {
         match os {
-            "ios" => Self {
+            "ios" | "macos" | "windows" | "linux" => Self {
                 visible: true,
                 full_page: true,
             },
-            "macos" | "windows" | "linux" | "android" => Self {
+            "android" => Self {
                 visible: true,
                 full_page: false,
             },
@@ -189,13 +270,13 @@ mod tests {
     };
 
     #[test]
-    fn only_ios_offers_full_page() {
-        assert!(CaptureCapabilities::for_os("ios").full_page);
-        for os in ["macos", "windows", "linux", "android"] {
+    fn supported_platforms_advertise_only_end_to_end_modes() {
+        for os in ["ios", "macos", "windows", "linux"] {
             let caps = CaptureCapabilities::for_os(os);
             assert!(caps.visible, "{os}");
-            assert!(!caps.full_page, "{os}");
+            assert!(caps.full_page, "{os}");
         }
+        assert_eq!(CaptureCapabilities::for_os("android"), VISIBLE_ONLY);
         assert_eq!(
             CaptureCapabilities::for_os("plan9"),
             CaptureCapabilities {
@@ -203,6 +284,42 @@ mod tests {
                 full_page: false
             }
         );
+    }
+
+    #[test]
+    fn strip_offsets_cover_the_bottom_without_gaps_or_repeated_rows() {
+        assert_eq!(
+            strip_offsets(250.0, 100.0).expect("plan"),
+            [0.0, 100.0, 150.0]
+        );
+        assert_eq!(strip_offsets(80.0, 100.0).expect("short page"), [0.0]);
+        assert!(strip_offsets(16_001.0, 100.0).is_err());
+    }
+
+    #[test]
+    fn stitching_overwrites_overlaps_and_keeps_the_last_row() {
+        let strip = |color| {
+            let image = image::RgbaImage::from_pixel(2, 2, image::Rgba(color));
+            let mut bytes = Cursor::new(Vec::new());
+            image::DynamicImage::ImageRgba8(image)
+                .write_to(&mut bytes, ImageFormat::Png)
+                .expect("encode strip");
+            bytes.into_inner()
+        };
+        let png = stitch_strips(
+            &[strip([255, 0, 0, 255]), strip([0, 0, 255, 255])],
+            &[0.0, 1.0],
+            3.0,
+            2.0,
+        )
+        .expect("stitch");
+        let image = image::load_from_memory(&png)
+            .expect("decode stitched page")
+            .to_rgba8();
+        assert_eq!((image.width(), image.height()), (2, 3));
+        assert_eq!(image.get_pixel(0, 0).0, [255, 0, 0, 255]);
+        assert_eq!(image.get_pixel(0, 1).0, [0, 0, 255, 255]);
+        assert_eq!(image.get_pixel(0, 2).0, [0, 0, 255, 255]);
     }
 
     #[test]
