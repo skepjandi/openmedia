@@ -413,12 +413,6 @@ function FileRow({
   const locale = useApp(selectLocale);
   const [preview, setPreview] = useState<DownloadPreview | null>(null);
   const [previewing, setPreviewing] = useState(false);
-  const [pdfAiOpen, setPdfAiOpen] = useState(false);
-  const [pdfAiAction, setPdfAiAction] = useState<PdfAiAction>("summarise");
-  const [pdfAiRequest, setPdfAiRequest] = useState("");
-  const [pdfAiPreview, setPdfAiPreview] = useState<PdfAiPreview | null>(null);
-  const [pdfAiConsent, setPdfAiConsent] = useState(false);
-  const [pdfAiResult, setPdfAiResult] = useState<string | null>(null);
   const done = download.status === "done";
   const progress = fraction(download);
   const canReveal = !isAndroid() && !isIos();
@@ -528,15 +522,6 @@ function FileRow({
             {!inlinePdf && (
               <button type="button" className={rowButton} onClick={togglePreview}>
                 {t(previewing ? "downloads.hidePreview" : "downloads.preview")}
-              </button>
-            )}
-            {/\.pdf$/i.test(download.fileName) && (
-              <button
-                type="button"
-                className={rowButton}
-                onClick={() => setPdfAiOpen((open) => !open)}
-              >
-                {t("downloads.pdfAiAsk")}
               </button>
             )}
           </>
