@@ -16,12 +16,12 @@ serde_json = "1"
 thiserror = "2"
 url = "2"
 uuid = { version = "1", features = ["v4"] }
+image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "gif", "webp"] }
 
 # Desktop site views are Tauri child webviews, which sit behind the `unstable` feature.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri = { version = "2.12.5", features = ["unstable"] }
 base64 = "0.23"
-image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "gif", "webp"] }
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 # macOS reads navigation state and manages content rule lists straight from the WKWebView.

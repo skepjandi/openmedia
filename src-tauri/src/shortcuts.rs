@@ -114,7 +114,7 @@ pub fn shortcuts_take_pending(app: AppHandle) -> Result<Option<PendingShortcut>>
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PinFavoriteDescriptor {
     id: String,
@@ -157,7 +157,7 @@ pub fn shortcuts_can_pin_favorite(app: AppHandle) -> Result<bool> {
     #[cfg(target_os = "android")]
     {
         use tauri_plugin_siteview::SiteviewExt;
-        app.siteview().can_pin_shortcut()
+        Ok(app.siteview().can_pin_shortcut()?)
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -174,7 +174,8 @@ pub fn shortcuts_pin_favorite(app: AppHandle, descriptor: PinFavoriteDescriptor)
     {
         use tauri_plugin_siteview::SiteviewExt;
         app.siteview()
-            .pin_shortcut(serde_json::to_string(&descriptor)?)
+            .pin_shortcut(serde_json::to_string(&descriptor)?)?;
+        Ok(())
     }
     #[cfg(not(target_os = "android"))]
     {
