@@ -846,7 +846,7 @@ impl Recipe {
                     }
                 }
                 Rule::BlockList { id, item, key, .. } => {
-                    if self.origin == Origin::Imported {
+                    if self.origin == Origin::Imported && trust != Trust::Official {
                         return Err(Error::Recipe(format!(
                             "block-list rule {id} is local-only and cannot be shared or imported"
                         )));

@@ -151,6 +151,44 @@ fn a_fixture_with_an_empty_body_declares_an_address_the_recipe_covers() {
     }
 }
 
+#[test]
+fn youtube_block_list_selectors_reach_only_synthetic_feed_items() {
+    let recipe_text = include_str!("../../../recipes/official/youtube.json");
+    Recipe::parse(recipe_text).unwrap();
+    let rule = serde_json::from_str::<Value>(recipe_text).unwrap()["rules"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap()
+        .clone();
+    assert_eq!(rule["id"], "blocked-channels");
+    let item_selector = Selector::parse(rule["item"]["css"].as_str().unwrap()).unwrap();
+    let key_selector = Selector::parse(rule["key"]["css"].as_str().unwrap()).unwrap();
+    let key_attr = rule["key"]["attr"].as_str().unwrap();
+    let fixture = fixtures_root()
+        .join("youtube")
+        .join("block-list-synthetic.html");
+    let text = fs::read_to_string(fixture).unwrap();
+    assert!(says_it_is_reconstructed(&text));
+    let page = Html::parse_document(&text);
+    let items: Vec<_> = page.select(&item_selector).collect();
+    assert_eq!(items.len(), 3);
+    assert!(
+        items
+            .iter()
+            .all(|item| item.select(&key_selector).next().is_some())
+    );
+    assert_eq!(
+        items[0]
+            .select(&key_selector)
+            .next()
+            .unwrap()
+            .value()
+            .attr(key_attr),
+        Some("/@synthetic_creator")
+    );
+}
+
 fn choices(options: &[&str]) -> OptionChoices {
     let saved = options
         .iter()

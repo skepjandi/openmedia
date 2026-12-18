@@ -3809,6 +3809,22 @@ mod tests {
             .unwrap();
         source.add_history("https://private.example/path").unwrap();
         source
+            .set_local_block_list(
+                "recipe",
+                "accounts",
+                LocalBlockList {
+                    blocked: vec![BlockedAccount {
+                        key: "/@synthetic_blocked".into(),
+                        label: "Synthetic blocked creator".into(),
+                    }],
+                    allowed: vec![BlockedAccount {
+                        key: "/@synthetic_allowed".into(),
+                        label: "Synthetic favorite creator".into(),
+                    }],
+                },
+            )
+            .unwrap();
+        source
             .set_local_mute_words("recipe", "rule", true, vec!["sensitive phrase".to_owned()])
             .unwrap();
         let backup = source.backup_data().unwrap();
@@ -3821,6 +3837,9 @@ mod tests {
             "siteOptions",
             "sensitive phrase",
             "localMuteWords",
+            "localBlockLists",
+            "synthetic_blocked",
+            "synthetic_allowed",
             "password",
             "cookies",
             "usageLock",
