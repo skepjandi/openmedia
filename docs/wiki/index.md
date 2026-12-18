@@ -33,6 +33,8 @@ OpenMedia is a Tauri v2 app for browsing websites in native web views and custom
 | [Downloads](./downloads.md) | The download manager: list, segments, pause and resume, page media sniffer, batch descriptors, naming masks and rules, what a site can and cannot reach |
 | [Import and the Password Vault](./import-and-passwords.md) | Bringing bookmarks, history, passwords and search from another browser's exported files; the encrypted vault, unlock window and one-tap fill |
 | [Ad Blocking](./ad-blocking.md) | Bundled filter lists as WebKit content rule lists, link cleaning: engine choice, caching, limits |
+| [Email tracker spike](./email-tracker-spike.md) | Why email-tracker blocking and webmail link unwrapping are not implemented without safe, measured signals |
+| [Userscript Import](./userscript-import.md) | Trust boundary and design decision for bringing `.user.js` source into a personal script recipe |
 | [System Links](./system-links.md) | Mail, phone and text links from a site hand off to the system app after confirmation: the three schemes, the tap rule, the switches |
 | [Prior Art](./prior-art.md) | SocialLite and others: what they do, what we copy, where we differ |
 | [Roadmap](./roadmap.md) | Phased build plan with exit criteria, spikes, decision log, risks |
