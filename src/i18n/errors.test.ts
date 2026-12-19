@@ -17,6 +17,9 @@ describe("describeError", () => {
     expect(describeError("rule-selector-empty", t)).toBe(t("rules.editor.error.selectorEmpty"));
   });
 
+  it("localizes a capture refused by the pixel limit", () => {
+    expect(describeError("page-capture-too-large", t)).toBe(t("pageTools.captureTooLarge"));
+  });
   it("passes other Rust messages through", () => {
     expect(describeError("invalid usage record: invalid host", t)).toBe(
       "invalid usage record: invalid host",

@@ -252,6 +252,8 @@ export const ja: Messages = {
   "pageTools.reader": "リーダー",
   "pageTools.printPdf": "印刷 / PDFとして保存",
   "pageTools.saveImage": "画像として保存",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",

@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 The Recipes importer can show an exact Rust-redacted script payload and estimate before a reader explicitly sends it to their configured provider. The bounded, single-use review result is displayed as untrusted plain text and never changes or accepts the import; device testing remains unverified. Closes #728.
 
+### feat(capture): full-page images on Android and desktop
+
+**Area:** `feat(capture)`
+
+Full-page capture now scrolls and stitches viewport snapshots on macOS, Windows, Linux and Android, with page-height and pixel limits. Temporary captures are removed after save/share completion, and Incognito refuses before creating the capture cache. Fixed and sticky page elements may repeat in stitched images. Closes #745.
+
 ### feat(shortcuts): pin Android favorite shortcuts and guide iOS Home Screen setup
 
 **Area:** `feat(shortcuts)`

@@ -226,6 +226,8 @@ export const th: Messages = {
   "pageTools.reader": "โหมดอ่าน",
   "pageTools.printPdf": "พิมพ์ / บันทึกเป็น PDF",
   "pageTools.saveImage": "บันทึกเป็นรูปภาพ",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",

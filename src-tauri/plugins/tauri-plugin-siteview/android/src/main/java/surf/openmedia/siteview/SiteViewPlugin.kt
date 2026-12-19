@@ -371,6 +371,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     /** The file picker a page asked for with `<input type=file>`, until the person answers it. */
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var fileChooserLauncher: ActivityResultLauncher<Intent>? = null
+    private var shareFileLauncher: ActivityResultLauncher<Intent>? = null
+    private var pendingShareFileInvoke: Invoke? = null
 
     /** False from the activity's pause to its resume. */
     private var appForeground = true
@@ -1215,8 +1217,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     /**
-     * Writes the visible page to `path` as a PNG. Rust-only: no webview can call it. Android has
-     * no full-page capture, so the reported expected height is the visible height.
+     * Writes the active page to `path` as a PNG. Full-page mode scrolls and stitches bounded
+     * viewport draws; the page metrics and scrolling stay on the Rust-owned plugin path.
      */
     @Command
     fun capturePage(invoke: Invoke) {
@@ -1232,33 +1234,159 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 invoke.reject("the page has no size yet")
                 return@runOnUiThread
             }
-            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-            try {
-                view.draw(Canvas(bitmap))
-                FileOutputStream(args.path).use { out ->
-                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-                        throw IOException("the page image could not be encoded")
-                    }
-                }
-                invoke.resolve(
-                    JSObject()
-                        .put("width", view.width)
-                        .put("height", view.height)
-                        .put("expectedHeight", view.height),
-                )
-            } catch (error: Exception) {
-                invoke.reject("the page image could not be written")
-            } finally {
-                bitmap.recycle()
+            if (args.mode == "fullPage") {
+                captureFullPage(view, args.path, invoke)
+            } else {
+                captureVisible(view, args.path, invoke)
             }
         }
     }
 
-    /** Opens the system share sheet on a PNG the app wrote into its cache. Rust-only: no webview can raise it. */
+    private fun captureVisible(view: WebView, path: String, invoke: Invoke) {
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        try {
+            view.draw(Canvas(bitmap))
+            writeCapture(bitmap, path)
+            invoke.resolve(
+                JSObject()
+                    .put("width", bitmap.width)
+                    .put("height", bitmap.height)
+                    .put("expectedHeight", bitmap.height),
+            )
+        } catch (error: Exception) {
+            invoke.reject("the page image could not be written")
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun captureFullPage(view: WebView, path: String, invoke: Invoke) {
+        view.evaluateJavascript(
+            "({height:Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0)," +
+                "viewport:window.innerHeight,width:document.documentElement.clientWidth," +
+                "dpr:window.devicePixelRatio,scrollY:window.scrollY})",
+        ) { raw ->
+            var output: Bitmap? = null
+            try {
+                val metrics = JSONObject(raw ?: error("page metrics are unavailable"))
+                val height = metrics.getDouble("height")
+                val viewport = metrics.getDouble("viewport")
+                val cssWidth = metrics.getDouble("width")
+                val dpr = metrics.getDouble("dpr")
+                val originalScrollY = metrics.getDouble("scrollY")
+                val pixelHeight = kotlin.math.ceil(height * dpr).toInt()
+                require(
+                    height.isFinite() && viewport.isFinite() && cssWidth.isFinite() &&
+                        dpr.isFinite() && height > 0.0 && viewport > 0.0 &&
+                        cssWidth > 0.0 && dpr > 0.0 && height <= 16_000.0 &&
+                        pixelHeight <= 64_000 && view.width.toLong() * pixelHeight <= 64_000_000L,
+                ) { "page-capture-too-large" }
+                val target = Bitmap.createBitmap(view.width, pixelHeight, Bitmap.Config.ARGB_8888)
+                output = target
+                val canvas = Canvas(target)
+                val maxScroll = (height - viewport).coerceAtLeast(0.0)
+                val offsets = mutableListOf(0.0)
+                var next = viewport
+                while (next < maxScroll) {
+                    offsets.add(next)
+                    next += viewport
+                }
+                if (offsets.last() != maxScroll) offsets.add(maxScroll)
+                var index = 0
+
+                fun finish(message: String? = null) {
+                    view.evaluateJavascript("window.scrollTo(0,$originalScrollY)") {
+                        if (message == null) {
+                            try {
+                                writeCapture(target, path)
+                                invoke.resolve(
+                                    JSObject()
+                                        .put("width", target.width)
+                                        .put("height", target.height)
+                                        .put("expectedHeight", target.height),
+                                )
+                            } catch (error: Exception) {
+                                invoke.reject("the page image could not be written")
+                            }
+                        } else {
+                            invoke.reject(message)
+                        }
+                        target.recycle()
+                    }
+                }
+
+                fun captureNext() {
+                    if (index == offsets.size) {
+                        finish()
+                        return
+                    }
+                    val offset = offsets[index++]
+                    view.evaluateJavascript(
+                        "window.scrollTo({top:$offset,behavior:'instant'});window.scrollY",
+                    ) { actual ->
+                        val actualScroll = actual?.trim('"')?.toDoubleOrNull()
+                        if (actualScroll == null) {
+                            finish("the page could not be scrolled for capture")
+                            return@evaluateJavascript
+                        }
+                        view.postDelayed({
+                            val strip = Bitmap.createBitmap(
+                                view.width,
+                                view.height,
+                                Bitmap.Config.ARGB_8888,
+                            )
+                            try {
+                                view.draw(Canvas(strip))
+                                canvas.drawBitmap(
+                                    strip,
+                                    0f,
+                                    (actualScroll * dpr).toFloat(),
+                                    null,
+                                )
+                            } catch (error: Exception) {
+                                finish("the page could not be captured")
+                                return@postDelayed
+                            } finally {
+                                strip.recycle()
+                            }
+                            captureNext()
+                        }, 100)
+                    }
+                }
+
+                captureNext()
+            } catch (error: Exception) {
+                val scrollY = runCatching { JSONObject(raw ?: "{}").getDouble("scrollY") }.getOrNull()
+                if (scrollY == null) {
+                    invoke.reject(error.message ?: "the page could not be captured")
+                } else {
+                    view.evaluateJavascript("window.scrollTo(0,$scrollY)") {
+                        invoke.reject(error.message ?: "the page could not be captured")
+                    }
+                }
+                output?.recycle()
+            }
+        }
+    }
+
+    private fun writeCapture(bitmap: Bitmap, path: String) {
+        FileOutputStream(path).use { out ->
+            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                throw IOException("the page image could not be encoded")
+            }
+        }
+    }
+
+    /** Opens the system share sheet and resolves after it closes so Rust can remove the temp file. */
     @Command
     fun shareFile(invoke: Invoke) {
         val args = invoke.parseArgs(ShareFileArgs::class.java)
         activity.runOnUiThread {
+            val owner = activity as? ComponentActivity
+            if (owner == null || pendingShareFileInvoke != null) {
+                invoke.reject("the share sheet could not be opened")
+                return@runOnUiThread
+            }
             try {
                 val uri = FileProvider.getUriForFile(
                     activity,
@@ -1271,9 +1399,17 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                     clipData = ClipData.newRawUri(null, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                activity.startActivity(Intent.createChooser(send, null))
-                invoke.resolve()
+                val launcher = shareFileLauncher ?: owner.activityResultRegistry.register(
+                    SHARE_FILE_KEY,
+                    ActivityResultContracts.StartActivityForResult(),
+                ) {
+                    pendingShareFileInvoke?.resolve()
+                    pendingShareFileInvoke = null
+                }.also { shareFileLauncher = it }
+                pendingShareFileInvoke = invoke
+                launcher.launch(Intent.createChooser(send, null))
             } catch (error: Exception) {
+                pendingShareFileInvoke = null
                 invoke.reject("the share sheet could not be opened")
             }
         }
@@ -3214,6 +3350,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     companion object {
         private const val FILE_CHOOSER_KEY = "surf.openmedia.siteview.fileChooser"
+        private const val SHARE_FILE_KEY = "surf.openmedia.siteview.shareFile"
         private const val WEB_PERMISSION_KEY = "surf.openmedia.siteview.webPermission"
 
         /**

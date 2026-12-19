@@ -37,32 +37,50 @@ pub async fn save_page_image(
     url: String,
     mode: CaptureMode,
 ) -> Result<SaveOutcome> {
-    if incognito.is_active() {
-        return Err(Error::PageCaptureInIncognito);
-    }
     let url = parse_web_url(&url)?;
     let dir = app
         .path()
         .app_cache_dir()
         .map_err(|e| Error::PageCapture(e.to_string()))?
         .join(CAPTURE_DIR);
-    clear_dir(&dir)?;
-    std::fs::create_dir_all(&dir)?;
+    prepare_capture_dir(&dir, incognito.is_active())?;
     let file_name = capture_file_name(url.host_str(), now_unix_seconds());
-    let path = dir.join(&file_name);
-    let capture_app = app.clone();
-    let capture_path = path.clone();
-    tokio::task::spawn_blocking(move || capture_app.siteview().capture_page(mode, &capture_path))
+    let path = dir.join(format!("openmedia-{}.png", uuid::Uuid::new_v4()));
+    let capture_result = {
+        let capture_app = app.clone();
+        let capture_path = path.clone();
+        tokio::task::spawn_blocking(move || {
+            capture_app.siteview().capture_page(mode, &capture_path)
+        })
         .await
-        .map_err(|e| Error::PageCapture(e.to_string()))??;
-    share_or_save(&app, path, file_name).await
+        .map_err(|e| Error::PageCapture(e.to_string()))
+        .and_then(|result| {
+            result
+                .map(|_| ())
+                .map_err(|error| Error::PageCapture(error.to_string()))
+        })
+    };
+    let result = match capture_result {
+        Ok(()) => share_or_save(&app, path.clone(), file_name).await,
+        Err(error) => Err(error),
+    };
+    remove_capture(&path)?;
+    result
 }
 
-fn clear_dir(dir: &Path) -> Result<()> {
-    match std::fs::remove_dir_all(dir) {
+fn prepare_capture_dir(dir: &Path, incognito: bool) -> Result<()> {
+    if incognito {
+        return Err(Error::PageCaptureInIncognito);
+    }
+    std::fs::create_dir_all(dir)?;
+    Ok(())
+}
+
+fn remove_capture(path: &Path) -> Result<()> {
+    match std::fs::remove_file(path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error.into()),
+        Err(error) => Err(Error::PageCapture(error.to_string())),
     }
 }
 
@@ -93,7 +111,6 @@ async fn share_or_save(app: &AppHandle, path: PathBuf, file_name: String) -> Res
             }
             None => SaveOutcome::Cancelled,
         };
-        std::fs::remove_file(&path)?;
         Ok(outcome)
     })
     .await
@@ -107,4 +124,30 @@ async fn share_or_save(app: &AppHandle, path: PathBuf, _file_name: String) -> Re
         .await
         .map_err(|e| Error::PageCapture(e.to_string()))??;
     Ok(SaveOutcome::Shared)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn incognito_refuses_before_creating_capture_cache() {
+        let dir =
+            std::env::temp_dir().join(format!("openmedia-incognito-{}", uuid::Uuid::new_v4()));
+        assert!(!dir.exists());
+        assert!(matches!(
+            prepare_capture_dir(&dir, true),
+            Err(Error::PageCaptureInIncognito)
+        ));
+        assert!(!dir.exists());
+    }
+
+    #[test]
+    fn temporary_capture_is_removed_after_the_os_flow() {
+        let path =
+            std::env::temp_dir().join(format!("openmedia-capture-{}.png", uuid::Uuid::new_v4()));
+        std::fs::write(&path, b"capture").expect("write temp capture");
+        remove_capture(&path).expect("remove temp capture");
+        assert!(!path.exists());
+    }
 }
