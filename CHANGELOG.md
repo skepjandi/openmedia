@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 The model picker in AI provider settings has a search field that filters as you type (every word must match, any order). On OpenRouter, models with the `:free` suffix carry a "Free" badge, and typing "free" finds them. Models are still listed by the provider; the badge reads the id, not a price. Device testing remains unverified.
 
+### fix(android): the app no longer stops responding at launch when the store answers
+
+**Area:** `fix(android)`
+
+On Android the billing plugin reports the store's answer on the main thread, and the entitlement handler then looked up the app data folder through a plugin call that needs that same thread, so the app hung on its splash screen and Android showed "OpenMedia isn't responding". The state is still updated in event order, and only the publishing (which reads the data folder) runs on a background thread, one at a time. Found on an Android 17 emulator (where the store is unavailable), from the main-thread stack in the ANR trace; after the fix the app opens to the first-run guide.
+
 ### fix(widgets): a countdown preview shows how far away the date is, and the date field fits
 
 **Area:** `fix(widgets)`

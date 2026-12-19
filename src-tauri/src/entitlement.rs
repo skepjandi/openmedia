@@ -193,6 +193,7 @@ pub struct Entitlement {
     api_key: Option<String>,
     /// Held while configuring so two callers never configure the store twice.
     native_ready: Mutex<bool>,
+    publishing: Mutex<()>,
 }
 
 impl Entitlement {
@@ -212,6 +213,7 @@ impl Entitlement {
             machine: Mutex::new(Machine::new(api_key.is_some(), forced)),
             api_key,
             native_ready: Mutex::new(false),
+            publishing: Mutex::new(()),
         }
     }
 
@@ -253,7 +255,14 @@ fn with_retry<T, E>(
 
 fn publish(app: &AppHandle, transition: Transition) {
     if transition.changed {
-        let view = app.state::<Entitlement>().view();
+        let entitlement = app.state::<Entitlement>();
+        // Reading the state and writing it out happen together, so whichever publish runs last
+        // writes the latest state even when several are waiting.
+        let _publishing = entitlement
+            .publishing
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let view = entitlement.view();
         if let Ok(dir) = app.path().app_data_dir() {
             remember(&dir, view.status);
         }
@@ -314,12 +323,17 @@ pub fn start(app: &AppHandle) {
     handle.listen(SNAPSHOT_EVENT, {
         let handle = handle.clone();
         move |event| {
-            if let Ok(snapshot) = serde_json::from_str::<Snapshot>(event.payload()) {
-                let entitlement = handle.state::<Entitlement>();
-                let transition =
-                    entitlement.update(|machine| machine.apply_authoritative(snapshot));
-                publish(&handle, transition);
-            }
+            let Ok(snapshot) = serde_json::from_str::<Snapshot>(event.payload()) else {
+                return;
+            };
+            let transition = handle
+                .state::<Entitlement>()
+                .update(|machine| machine.apply_authoritative(snapshot));
+            // The billing plugin emits this on the Android main thread, and `publish` resolves the
+            // data directory through a plugin call that needs that same thread: the state is
+            // updated here, in event order, and only the publishing runs elsewhere.
+            let handle = handle.clone();
+            tauri::async_runtime::spawn_blocking(move || publish(&handle, transition));
         }
     });
     if handle.state::<Entitlement>().api_key.is_none() {
@@ -477,6 +491,15 @@ mod tests {
         let transition = machine.give_up();
         assert_eq!(machine.status(), Status::Pro);
         assert_eq!(transition, Transition::default());
+    }
+
+    #[test]
+    fn authoritative_snapshots_applied_in_order_leave_the_latest_state() {
+        let entitlement = Entitlement::new(Some("goog_realkey"), None);
+        let first = entitlement.update(|machine| machine.apply_authoritative(snapshot(true)));
+        let second = entitlement.update(|machine| machine.apply_authoritative(snapshot(false)));
+        assert!(first.changed && second.changed);
+        assert_eq!(entitlement.view().status, Status::Free);
     }
 
     #[test]
