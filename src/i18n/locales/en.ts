@@ -264,6 +264,8 @@ export const en = {
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
   "pageTools.saveImage": "Save as image",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.showOriginal": "Show original",
   "pageTools.showTranslation": "Show translation",
   "pageTools.returnLive": "Return to live page",

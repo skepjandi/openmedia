@@ -232,6 +232,8 @@ export const pt: Messages = {
   "pageTools.reader": "Leitura",
   "pageTools.printPdf": "Imprimir / Guardar como PDF",
   "pageTools.saveImage": "Guardar como imagem",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",

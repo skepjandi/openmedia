@@ -62,7 +62,7 @@ document adapter and system `PrintManager`; desktop calls `window.print()` from 
 preview covers the full document, and the reader chooses whether to print or save a PDF. OpenMedia
 does not upload or persist print output; any printer or destination is selected in the OS UI.
 
-**Saving the page as an image.** The shell-only `save_page_image` and `page_capture_capabilities` commands follow the same ACL as the other app commands: a site webview cannot invoke them. Pixels never cross IPC; the native side writes a PNG into the app cache and Rust moves or removes it. Nothing is uploaded, and the file the reader keeps is the one they chose in the OS save dialog or shared through the OS share sheet.
+**Saving the page as an image.** The shell-only `save_page_image` and `page_capture_capabilities` commands follow the same ACL as other app commands: a site webview cannot invoke them. Full-page scrolling and evaluation are Rust-owned plugin calls with no new page-reachable command, event or capability. Pixels never cross IPC. Incognito is refused before the capture directory is created, and uniquely named temporary PNGs are removed after save/share completes or fails. Nothing is uploaded; the reader chooses any kept file or share destination in the OS UI.
 
 ## The bridge
 

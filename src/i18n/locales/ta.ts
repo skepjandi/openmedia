@@ -232,6 +232,8 @@ export const ta: Messages = {
   "pageTools.reader": "வாசிப்பு",
   "pageTools.printPdf": "அச்சிடு / PDF ஆகச் சேமி",
   "pageTools.saveImage": "படமாக சேமி",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",

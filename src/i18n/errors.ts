@@ -38,6 +38,10 @@ const FOCUS_SESSION_ERRORS: Partial<Record<string, MessageKey>> = {
   "focus-session-locked": "focus.locked",
 };
 
+const PAGE_CAPTURE_ERRORS: Partial<Record<string, MessageKey>> = {
+  "page-capture-too-large": "pageTools.captureTooLarge",
+};
+
 /**
  * The message for something that went wrong. Rust sends short fixed texts, so what reaches the
  * user is already safe to show; anything the app cannot describe gets a translated line.
@@ -46,7 +50,10 @@ export function describeError(error: unknown, t: Translate): string {
   if (error === USAGE_LOCKED) return t("usage.lock.refused");
   if (typeof error === "string") {
     const message =
-      LOGIN_FORM_MESSAGES.get(error) ?? RULE_EDITOR_ERRORS[error] ?? FOCUS_SESSION_ERRORS[error];
+      LOGIN_FORM_MESSAGES.get(error) ??
+      RULE_EDITOR_ERRORS[error] ??
+      FOCUS_SESSION_ERRORS[error] ??
+      PAGE_CAPTURE_ERRORS[error];
     return message ? t(message) : error;
   }
   return error instanceof Error ? error.message : t("app.unknownError");

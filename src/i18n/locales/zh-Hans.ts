@@ -227,6 +227,8 @@ export const zhHans: Messages = {
   "pageTools.reader": "阅读模式",
   "pageTools.printPdf": "打印 / 保存为 PDF",
   "pageTools.saveImage": "保存为图片",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",

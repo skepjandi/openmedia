@@ -90,6 +90,8 @@ const EVALUATE_TIMEOUT: Duration = Duration::from_secs(5);
 struct CaptureMetrics {
     height: f64,
     viewport: f64,
+    width: f64,
+    dpr: f64,
     #[serde(rename = "scrollY")]
     scroll_y: f64,
 }
@@ -1822,10 +1824,16 @@ impl<R: Runtime> Siteview<R> {
             }
             crate::CaptureMode::FullPage => {
                 let metrics: CaptureMetrics = serde_json::from_str(&self.evaluate(EvaluateRequest {
-                    script: "({height:Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0),viewport:window.innerHeight,scrollY:window.scrollY})".into(),
+                    script: "({height:Math.max(document.documentElement.scrollHeight,document.body?.scrollHeight||0),viewport:window.innerHeight,width:document.documentElement.clientWidth,dpr:window.devicePixelRatio,scrollY:window.scrollY})".into(),
                     page_world: false,
                 })?)
                 .map_err(|_| Error::BridgeMessageInvalid)?;
+                crate::capture::validate_metrics(
+                    metrics.height,
+                    metrics.viewport,
+                    metrics.width,
+                    metrics.dpr,
+                )?;
                 let offsets = crate::capture::strip_offsets(metrics.height, metrics.viewport)?;
                 let result = (|| {
                     let mut strips = Vec::with_capacity(offsets.len());

@@ -46,6 +46,8 @@ pub enum Error {
     InvalidLayout,
     #[error("this system cannot capture the page in {0:?} mode")]
     CaptureUnsupported(crate::capture::CaptureMode),
+    #[error("page-capture-too-large")]
+    CaptureTooLarge,
     #[error("the page capture is {captured} pixels tall but the page is {expected} pixels tall")]
     CaptureIncomplete { captured: u32, expected: u32 },
     #[error("the page image could not be encoded or decoded: {0}")]

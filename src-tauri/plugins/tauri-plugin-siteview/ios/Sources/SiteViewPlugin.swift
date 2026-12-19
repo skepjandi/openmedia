@@ -1783,12 +1783,15 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// iPhone gets the standard full-width bottom sheet; an iPad gets a popover anchored at the bottom
   /// centre of the window. Every share call goes through here.
   @MainActor
-  private func presentShareSheet(for item: Any) -> Bool {
+  private func presentShareSheet(for item: Any, onCompletion: (() -> Void)? = nil) -> Bool {
     guard let window = shell?.window, let root = window.rootViewController else { return false }
     var top: UIViewController? = root
     while let presented = top?.presentedViewController { top = presented }
     guard let top, top.viewIfLoaded?.window === window else { return false }
     let controller = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+    if let onCompletion {
+      controller.completionWithItemsHandler = { _, _, _, _ in onCompletion() }
+    }
     if window.windowScene?.traitCollection.userInterfaceIdiom == .pad {
       controller.modalPresentationStyle = .popover
       if let popover = controller.popoverPresentationController {
@@ -1845,11 +1848,13 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   @objc public func shareFile(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(ShareFileArgs.self)
     DispatchQueue.main.async {
-      guard self.presentShareSheet(for: URL(fileURLWithPath: args.path)) else {
+      guard self.presentShareSheet(
+        for: URL(fileURLWithPath: args.path),
+        onCompletion: { invoke.resolve() }
+      ) else {
         invoke.reject("the share sheet could not be opened")
         return
       }
-      invoke.resolve()
     }
   }
 
