@@ -16,7 +16,7 @@ The Recipes importer can show an exact Rust-redacted script payload and estimate
 
 **Area:** `feat(capture)`
 
-Full-page capture now scrolls and stitches viewport snapshots on macOS, Windows, Linux and Android, with page-height and pixel limits. Temporary captures are removed after save/share completion, and Incognito refuses before creating the capture cache. Fixed and sticky page elements may repeat in stitched images. Closes #745.
+Full-page capture now scrolls and stitches viewport snapshots on macOS, Windows, Linux and Android, with page-height and pixel limits. Temporary captures are removed after save/share completion, and Incognito refuses before creating the capture cache. Fixed and sticky page elements may repeat in stitched images. PR #840. Closes #745.
 
 ### feat(shortcuts): pin Android favorite shortcuts and guide iOS Home Screen setup
 
