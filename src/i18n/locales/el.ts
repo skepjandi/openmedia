@@ -2118,6 +2118,13 @@ export const el: Messages = {
   "collectors.alert.save": "Αποθήκευση ειδοποίησης",
   "collectors.copyName": "{name} (αντίγραφο)",
   "collectors.widgets.title": "Τοπικά γραφικά στοιχεία",
+  "collectors.widgets.search": "Αναζήτηση γραφικών στοιχείων",
+  "collectors.widgets.filter.on": "Ενεργά",
+  "collectors.widgets.filter.attention": "Χρειάζεται προσοχή",
+  "collectors.widgets.filter.off": "Ανενεργά",
+  "collectors.widgets.noMatches":
+    "Κανένα γραφικό στοιχείο δεν ταιριάζει με την αναζήτηση ή τα φίλτρα.",
+  "collectors.widgets.onCount": "{on} από {total} ενεργά",
   "collectors.widgets.edit": "Επεξεργασία γραφικού στοιχείου",
   "collectors.widgets.create": "Δημιουργία γραφικού στοιχείου",
   "collectors.widgets.type": "Τύπος",

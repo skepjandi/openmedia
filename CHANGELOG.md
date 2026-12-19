@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 Usage Activity (time on each site) is now free, and the shell counts time for everyone; the Limits tab, with limits, schedules, pause screens, focus sessions and the settings lock, shows a Pro row without Pro, and the Pro badge is gone from the Usage fan button. A third profile and beyond, download ranges (`photo[001-020].jpg`) and download sorting rules need Pro, all enforced in Rust with the `pro-required` code that opens the paywall; existing sorting rules and profiles are kept. Windows and Linux stay fully free. Checked in Rust unit tests and the tracker test; not yet on a device with a real free entitlement.
 
+### feat(widgets): search, filters and folding sections on the Widgets screen
+
+**Area:** `feat(widgets)`
+
+The Widgets screen lists your own widgets first, then collectors that are on, then the ones that are off. Every section folds, and collectors with nothing on start folded. The search field, Filters button (Status: On, Needs attention, Off; Type) and removable chips match the two libraries. Turning on a search or filter opens the sections, and you can still fold them. "On" means the collector is switched on, not that its last run worked. Reordering your own widgets is off while a filter is set. Device testing remains unverified.
+
 ### feat(ui): the tools say what they do
 
 **Area:** `feat(ui)`
