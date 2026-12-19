@@ -1443,7 +1443,8 @@ export const pl: Messages = {
   "notify.newActivity": "Nowa aktywność",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Odblokuj asystenta AI, kolektory i limity użycia.",
+  "paywall.subtitle":
+    "Odblokuj asystenta AI, kolektory, limity użycia, więcej profili i automatyzację pobierania.",
   "paywall.close": "Zamknij ścianę płatności",
   "paywall.collectorsNote":
     "Twórz własne kolektory z asystentem, uruchamiaj do 25 naraz i eksportuj dane lub wysyłaj je do własnego punktu końcowego albo bazy danych.",

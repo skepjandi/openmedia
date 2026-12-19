@@ -1440,7 +1440,8 @@ export const ro: Messages = {
   "assistant.notApplied": "Neaplicată. Previzualizarea a fost eliminată.",
   "notify.newActivity": "Activitate nouă",
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Deblochează asistentul AI, colectoarele și limitele de utilizare.",
+  "paywall.subtitle":
+    "Deblochează asistentul AI, colectoarele, limitele de utilizare, mai multe profiluri și automatizarea descărcărilor.",
   "paywall.close": "Închide paywall-ul",
   "paywall.collectorsNote":
     "Creează-ți propriile colectoare cu asistentul, rulează până la 25 simultan și exportă datele sau trimite-le către propriul endpoint ori propria bază de date.",

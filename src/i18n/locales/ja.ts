@@ -1448,7 +1448,8 @@ export const ja: Messages = {
   "notify.newActivity": "新しいアクティビティ",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI アシスタント、コレクター、使用量の制限を解除します。",
+  "paywall.subtitle":
+    "AI アシスタント、コレクター、使用量の制限に加え、プロフィールの追加とダウンロードの自動化を利用できます。",
   "paywall.close": "ペイウォールを閉じる",
   "paywall.collectorsNote":
     "アシスタントと一緒に独自のコレクターを作成し、最大 25 件を同時に実行し、データをエクスポートするか、自分のエンドポイントやデータベースに送信できます。",

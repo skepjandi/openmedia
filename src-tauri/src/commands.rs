@@ -344,11 +344,9 @@ pub fn record_usage(
 pub fn get_usage(
     usage: State<'_, Usage>,
     recipes: State<'_, Recipes>,
-    entitlement: State<'_, Entitlement>,
     today: String,
     days: u32,
 ) -> Result<UsageReport> {
-    entitlement.require_pro()?;
     let mut report = usage.report(&today, days)?;
     for site in &mut report.sites {
         site.name = Url::parse(&format!("https://{}/", site.host))

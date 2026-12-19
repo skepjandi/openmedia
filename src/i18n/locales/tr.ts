@@ -1441,7 +1441,8 @@ export const tr: Messages = {
   "notify.newActivity": "Yeni etkinlik",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Yapay zekâ asistanını, veri toplayıcılarını ve kullanım sınırlarını aç.",
+  "paywall.subtitle":
+    "Yapay zekâ asistanını, veri toplayıcılarını, kullanım sınırlarını, daha fazla profili ve indirme otomasyonunu aç.",
   "paywall.close": "Ödeme duvarını kapat",
   "paywall.collectorsNote":
     "Asistanla kendi veri toplayıcılarınızı oluşturun, aynı anda 25'e kadarını çalıştırın, verileri dışa aktarın ya da kendi uç noktanıza veya veritabanınıza gönderin.",

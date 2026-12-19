@@ -1349,7 +1349,7 @@ export const zhHans: Messages = {
   "notify.newActivity": "有新动态",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "解锁 AI 助手、数据采集器和用量限制。",
+  "paywall.subtitle": "解锁 AI 助手、数据采集器、用量限制、更多个人资料和下载自动化。",
   "paywall.close": "关闭付费墙",
   "paywall.collectorsNote":
     "用助手创建你自己的数据采集器，最多同时运行 25 个，并导出数据或发送到你自己的端点或数据库。",

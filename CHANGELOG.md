@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(paywall): what is free and what is Pro
+
+**Area:** `feat(paywall)`
+
+Usage Activity (time on each site) is now free, and the shell counts time for everyone; the Limits tab, with limits, schedules, pause screens, focus sessions and the settings lock, shows a Pro row without Pro, and the Pro badge is gone from the Usage fan button. A third profile and beyond, download ranges (`photo[001-020].jpg`) and download sorting rules need Pro, all enforced in Rust with the `pro-required` code that opens the paywall; existing sorting rules and profiles are kept. Windows and Linux stay fully free. Checked in Rust unit tests and the tracker test; not yet on a device with a real free entitlement.
+
 ### feat(widgets): search, filters and folding sections on the Widgets screen
 
 **Area:** `feat(widgets)`

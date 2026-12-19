@@ -1482,7 +1482,8 @@ export const de: Messages = {
   "notify.newActivity": "Neue Aktivität",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Freischalten: KI-Assistent, Sammler und Nutzungslimits.",
+  "paywall.subtitle":
+    "Freischalten: KI-Assistent, Sammler, Nutzungslimits, mehr Profile und automatisierte Downloads.",
   "paywall.close": "Bezahlwand schließen",
   "paywall.collectorsNote":
     "Erstelle mit dem Assistenten eigene Sammler, lass bis zu 25 gleichzeitig laufen und exportiere die Daten oder sende sie an deinen eigenen Endpunkt oder deine Datenbank.",

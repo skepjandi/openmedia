@@ -1407,7 +1407,7 @@ export const hi: Messages = {
   "notify.newActivity": "नई गतिविधि",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI सहायक, डेटा संग्रहक और उपयोग सीमाएँ अनलॉक करें।",
+  "paywall.subtitle": "AI सहायक, डेटा संग्रहक, उपयोग सीमाएँ, अधिक प्रोफ़ाइल और डाउनलोड स्वचालन अनलॉक करें।",
   "paywall.close": "पेमेंट वॉल बंद करें",
   "paywall.collectorsNote":
     "सहायक के साथ अपने डेटा संग्रहक बनाएँ, एक साथ 25 तक चलाएँ, और डेटा निर्यात करें या अपने एंडपॉइंट या डेटाबेस पर भेजें।",

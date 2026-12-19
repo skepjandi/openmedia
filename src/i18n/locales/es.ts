@@ -1476,7 +1476,8 @@ export const es: Messages = {
   "notify.newActivity": "Nueva actividad",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Desbloquea el asistente de IA, los recopiladores y los límites de uso.",
+  "paywall.subtitle":
+    "Desbloquea el asistente de IA, los recopiladores, los límites de uso, más perfiles y la automatización de descargas.",
   "paywall.close": "Cerrar muro de pago",
   "paywall.collectorsNote":
     "Crea tus propios recopiladores con el asistente, ejecuta hasta 25 a la vez y exporta los datos o envíalos a tu propio endpoint o base de datos.",

@@ -1354,7 +1354,7 @@ export const zhHant: Messages = {
   "notify.newActivity": "有新動態",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "解鎖 AI 助理、資料收集器和用量限制。",
+  "paywall.subtitle": "解鎖 AI 助理、資料收集器、用量限制、更多個人檔案和下載自動化。",
   "paywall.close": "關閉付費牆",
   "paywall.collectorsNote":
     "用助理建立你自己的資料收集器，最多同時執行 25 個，並匯出資料或傳送到你自己的端點或資料庫。",

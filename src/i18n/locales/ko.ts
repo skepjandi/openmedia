@@ -1443,7 +1443,8 @@ export const ko: Messages = {
   "notify.newActivity": "새로운 활동",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI 어시스턴트, 수집기, 사용량 제한을 잠금 해제하세요.",
+  "paywall.subtitle":
+    "AI 어시스턴트, 수집기, 사용량 제한은 물론 추가 프로필과 다운로드 자동화도 이용하세요.",
   "paywall.close": "페이월 닫기",
   "paywall.collectorsNote":
     "도우미로 나만의 수집기를 만들고, 최대 25개를 동시에 실행하고, 데이터를 내보내거나 내 엔드포인트 또는 데이터베이스로 보낼 수 있습니다.",

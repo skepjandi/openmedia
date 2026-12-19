@@ -1457,7 +1457,8 @@ export const id: Messages = {
   "notify.newActivity": "Aktivitas baru",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Buka asisten AI, kolektor, dan batas penggunaan.",
+  "paywall.subtitle":
+    "Buka asisten AI, kolektor, batas penggunaan, lebih banyak profil, dan otomatisasi unduhan.",
   "paywall.close": "Tutup paywall",
   "paywall.collectorsNote":
     "Buat kolektor Anda sendiri dengan asisten, jalankan hingga 25 sekaligus, lalu ekspor data atau kirim ke endpoint atau basis data Anda sendiri.",

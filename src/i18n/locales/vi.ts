@@ -1426,7 +1426,8 @@ export const vi: Messages = {
   "notify.newActivity": "Có hoạt động mới",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Mở khóa trợ lý AI, bộ thu thập dữ liệu và giới hạn sử dụng.",
+  "paywall.subtitle":
+    "Mở khóa trợ lý AI, bộ thu thập dữ liệu, giới hạn sử dụng, thêm hồ sơ và tự động hóa tải xuống.",
   "paywall.close": "Đóng màn hình thanh toán",
   "paywall.collectorsNote":
     "Tạo bộ thu thập dữ liệu của riêng bạn cùng trợ lý, chạy tối đa 25 bộ cùng lúc, rồi xuất dữ liệu hoặc gửi đến endpoint hay cơ sở dữ liệu của bạn.",

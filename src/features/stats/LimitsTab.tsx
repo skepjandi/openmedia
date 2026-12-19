@@ -35,6 +35,8 @@ import {
 } from "./policy";
 import { refusesRelaxing, useUsageLock } from "./lock";
 import { SiteBadge } from "./SiteBadge";
+import { ProRow } from "../paywall/ProRow";
+import { useEntitlementStore } from "../paywall/store";
 import { settleUsageWrites } from "./tracker";
 import { statusText, UsageMeter } from "./UsageMeter";
 import { useUsageView } from "./view";
@@ -327,7 +329,7 @@ function PauseSwitch() {
 }
 
 /** Every favorite with its daily limit one tap away, then the other sites that have one. */
-export function LimitsTab() {
+function LimitsPanel() {
   const t = useT();
   const favorites = useApp((s) => s.state?.favorites);
   const history = useApp((s) => s.state?.history) ?? NO_HISTORY;
@@ -434,4 +436,10 @@ export function LimitsTab() {
       </section>
     </div>
   );
+}
+
+/** Limits, schedules, pause screens, focus sessions and the settings lock are Pro. */
+export function LimitsTab() {
+  const isPro = useEntitlementStore((state) => state.status === "pro");
+  return isPro ? <LimitsPanel /> : <ProRow />;
 }

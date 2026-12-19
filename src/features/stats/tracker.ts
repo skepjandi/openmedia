@@ -124,19 +124,24 @@ export function startUsageTracking(): () => void {
   const fail = (error: unknown) => useApp.getState().reportError(appError(error));
   const isPro = () => useEntitlementStore.getState().status === "pro";
 
+  /**
+   * Today's totals are counted for everyone; the limits, opens and path sections that act on them
+   * are Pro, so without Pro they stay empty and nothing is ever held back.
+   */
   const load = async () => {
-    if (!isPro() || loading) return;
+    if (loading) return;
     loading = true;
     const requestedDay = day;
+    const pro = isPro();
     try {
       await writes;
       const [limits, report, opens, pathSeconds] = await Promise.all([
-        usageLimits.get(),
+        pro ? usageLimits.get() : Promise.resolve(NO_LIMITS),
         usage.report(requestedDay, 1),
-        usageLimits.opensOn(requestedDay),
-        usageLimits.pathSecondsOn(requestedDay),
+        pro ? usageLimits.opensOn(requestedDay) : Promise.resolve({}),
+        pro ? usageLimits.pathSecondsOn(requestedDay) : Promise.resolve({}),
       ]);
-      if (stopped || requestedDay !== day || !isPro()) return;
+      if (stopped || requestedDay !== day || pro !== isPro()) return;
       useUsageControl.setState({
         day,
         limits,
@@ -152,7 +157,7 @@ export function startUsageTracking(): () => void {
         ready: true,
       });
     } catch (error) {
-      if (isPro()) fail(error);
+      fail(error);
     } finally {
       loading = false;
     }
@@ -253,7 +258,7 @@ export function startUsageTracking(): () => void {
     const queued = [...pending, ...pathPending].reduce((sum, entry) => sum + entry.seconds, 0);
     if (flushAlways || queued >= FLUSH_SECONDS) flush();
     stepping = false;
-    if (isPro() && !useUsageControl.getState().ready) void load();
+    if (!useUsageControl.getState().ready) void load();
   };
 
   const onLeave = () => step(true);
@@ -264,26 +269,23 @@ export function startUsageTracking(): () => void {
   });
   const unsubscribeEntitlement = useEntitlementStore.subscribe((next, previous) => {
     if (next.status === previous.status) return;
-    if (next.status === "pro") {
-      void load();
-    } else {
-      useUsageControl.setState({
-        limits: NO_LIMITS,
-        seconds: {},
-        sectionSeconds: {},
-        opens: {},
-        pathSeconds: {},
-        warning: null,
-        ready: false,
-      });
-    }
+    useUsageControl.setState({
+      limits: NO_LIMITS,
+      seconds: {},
+      sectionSeconds: {},
+      opens: {},
+      pathSeconds: {},
+      warning: null,
+      ready: false,
+    });
+    void load();
   });
   flushPending = onLeave;
   document.addEventListener("visibilitychange", onLeave);
   window.addEventListener("pagehide", onLeave);
   window.addEventListener("blur", onLeave);
   window.addEventListener("focus", onLeave);
-  if (isPro()) void load();
+  void load();
 
   return () => {
     step(true);

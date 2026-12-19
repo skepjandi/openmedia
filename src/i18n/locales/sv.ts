@@ -1440,7 +1440,8 @@ export const sv: Messages = {
   "notify.newActivity": "Ny aktivitet",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Lås upp AI-assistenten, insamlare och användningsgränser.",
+  "paywall.subtitle":
+    "Lås upp AI-assistenten, insamlare, användningsgränser, fler profiler och automatiserade nedladdningar.",
   "paywall.close": "Stäng betalväggen",
   "paywall.collectorsNote":
     "Skapa egna insamlare med assistenten, kör upp till 25 samtidigt och exportera datan eller skicka den till din egen endpoint eller databas.",

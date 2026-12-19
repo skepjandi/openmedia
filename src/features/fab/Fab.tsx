@@ -110,7 +110,6 @@ import {
   HistoryIcon,
   IncognitoIcon,
   MoonIcon,
-  ProIcon,
   SlidersIcon,
   StatsIcon,
   TabsIcon,
@@ -122,7 +121,6 @@ import { selectActiveProfile, shownProfile } from "../profiles/profiles";
 import { useBackHandler } from "../back/useBackHandler";
 import { useModalFocus } from "../../shared/useModalFocus";
 import logoMark from "../../assets/logo-mark.svg";
-import { useEntitlementStore } from "../paywall/store";
 import { useDownloadsStore } from "../downloads/store";
 import { setVideoPanel } from "../settings/videoPanel";
 import { selectFabHidden, useKeybindings } from "../keybindings/store";
@@ -466,7 +464,6 @@ function FloatingButton() {
   const openSettingsAt = useApp((s) => s.openSettingsAt);
   const onboardingOpen = useApp((s) => s.onboardingOpen);
   const setFabEdge = useApp((s) => s.setFabEdge);
-  const isPro = useEntitlementStore((state) => state.status === "pro");
   const activeProfile = useApp(selectActiveProfile);
   // Icons of sites that are open arrive after the fact; redraw when one does.
   useIconCache((cache) => cache.icons);
@@ -829,19 +826,7 @@ function FloatingButton() {
   // other way round.
   const pageTop: Entry[] = withoutHiddenTools(
     [
-      tool(
-        "stats",
-        STATS_SIZE,
-        t("fab.usage"),
-        <>
-          <StatsIcon />
-          {!isPro && (
-            <span className="pro-badge absolute -end-1.5 -top-1.5 z-10 grid size-5 place-items-center rounded-full">
-              <ProIcon size={12} />
-            </span>
-          )}
-        </>,
-      ),
+      tool("stats", STATS_SIZE, t("fab.usage"), <StatsIcon />),
       tool("tabs", TABS_SIZE, t("fab.tabs"), <TabsIcon />),
       ...(bookmarkButtonOn ? [bookmarkTool] : []),
       tool("history", HISTORY_SIZE, t("fab.history"), <HistoryIcon />),

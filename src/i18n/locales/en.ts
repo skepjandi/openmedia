@@ -1493,7 +1493,8 @@ export const en = {
   "assistant.notApplied": "Not applied. The preview was removed.",
   "notify.newActivity": "New activity",
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Unlock the AI assistant, collectors and usage limits.",
+  "paywall.subtitle":
+    "Unlock the AI assistant, collectors, usage limits, more profiles and download automation.",
   "paywall.close": "Close paywall",
   "paywall.collectorsNote":
     "Build your own collectors with the assistant, run up to 25 at once, and export the data or send it to your own endpoint or database.",
