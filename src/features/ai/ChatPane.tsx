@@ -108,7 +108,7 @@ export function ChatPane({
       </div>
       <div
         ref={scroller}
-        className={`flex flex-col gap-4 overflow-y-auto ${idle ? "max-h-[45vh]" : "max-h-[60vh]"}`}
+        className={`flex flex-col gap-4 overflow-y-auto ${idle ? "max-h-[32dvh]" : "max-h-[44dvh]"}`}
       >
         {showHistory ? (
           <ChatHistory

@@ -444,3 +444,11 @@ export const MoreIcon = () => (
     <circle cx="18" cy="12" r="1.3" />
   </Icon>
 );
+
+export const PrintIcon = () => (
+  <Icon>
+    <path d="M7 9V4h10v5" />
+    <rect x="4" y="9" width="16" height="8" rx="2" />
+    <path d="M7 14h10v6H7z" />
+  </Icon>
+);
