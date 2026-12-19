@@ -1798,9 +1798,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
   /// Presents the system share sheet for an address or a file from the topmost view controller.
-  /// UIKit owns how it looks: on iPhone the standard bottom sheet (no presentation style is forced,
-  /// because overriding it left a small clipped card at the bottom right); on iPad a popover
-  /// anchored at the bottom centre of the window. Every share call goes through here.
+  /// An iPhone gets the controller with UIKit's default presentation and no popover setup; an iPad
+  /// gets a popover anchored at the bottom centre of the window. Every share call goes through here.
   @MainActor
   private func presentShareSheet(for item: Any, onCompletion: (() -> Void)? = nil) -> Bool {
     guard let window = shell?.window, let root = window.rootViewController else { return false }
@@ -1811,10 +1810,13 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     if let onCompletion {
       controller.completionWithItemsHandler = { _, _, _, _ in onCompletion() }
     }
-    if let popover = controller.popoverPresentationController {
+    if window.windowScene?.traitCollection.userInterfaceIdiom == .pad,
+      let popover = controller.popoverPresentationController
+    {
       popover.sourceView = window
-      popover.sourceRect = CGRect(x: window.bounds.midX, y: window.bounds.maxY, width: 0, height: 0)
-      popover.permittedArrowDirections = window.traitCollection.horizontalSizeClass == .compact ? [] : .any
+      popover.sourceRect = CGRect(
+        x: window.bounds.midX, y: window.bounds.maxY, width: 0, height: 0)
+      popover.permittedArrowDirections = .any
     }
     top.present(controller, animated: true)
     return true

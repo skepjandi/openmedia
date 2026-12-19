@@ -10,7 +10,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `fix(sheet)`
 
-The command sheet is capped at the screen height: its content scrolls and the navigation row stays pinned, so a long chat or the open More list no longer runs off screen. More has dividers above the tools and above Print, tool labels wrap to two lines, and Print has an icon. The Page check card was missing `data-hit`, so taps on its buttons fell through to the page and it was hard to close; it now takes touches, has a larger close button and closes on a downward drag. On iPhone the system share sheet is no longer forced into a page sheet, which showed it as a small clipped card. Device testing remains unverified.
+The command sheet is capped at the screen height: its content scrolls and the navigation row stays pinned, so a long chat or the open More list no longer runs off screen. More has dividers above the tools and above Print, tool labels wrap to two lines, and Print has an icon. The Page check card was missing `data-hit`, so taps on its buttons fell through to the page and it was hard to close; it now takes touches, has a larger close button and closes on a downward drag. On iPhone the system share sheet is no longer given a forced presentation style or any popover setup (iPad keeps its popover); whether that fixes the small clipped share card has not been verified. Device testing remains unverified.
 
 ### fix(sheet): command sheet sub-views cover the screen, and every sheet tool can be chosen
 
