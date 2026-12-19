@@ -1457,12 +1457,17 @@ impl Library {
         failure.map_or(Ok(()), Err)
     }
 
+    /// Every store this profile's favorites own, plus removed ones whose erase is still pending,
+    /// so deleting the profile or clearing its data reaches them too.
     pub fn favorite_store_ids(&self) -> Result<Vec<Uuid>> {
         let data = self.lock()?;
         Ok(data
             .favorites
             .iter()
             .filter_map(|favorite| favorite.store_id)
+            .chain(data.pending_store_erase.iter().copied())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
             .collect())
     }
 
@@ -4312,6 +4317,40 @@ mod tests {
                 .unwrap()
                 .pending_store_erase
                 .is_empty()
+        );
+    }
+
+    #[test]
+    fn a_profile_deleted_after_a_failed_erase_still_names_the_pending_store() {
+        let (dir, library) = library();
+        let saved = library
+            .set_favorites(vec![
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("Kept", "https://kept.test/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("Gone", "https://gone.test/")
+                },
+            ])
+            .unwrap();
+        let kept = saved[0].store_id.unwrap();
+        let gone = saved[1].store_id.unwrap();
+        library
+            .set_favorites(vec![FavoriteInput {
+                id: Some(saved[0].id),
+                separate_sign_in: true,
+                ..input("Kept", "https://kept.test/")
+            }])
+            .unwrap();
+        let failed = library.erase_pending_stores(|_, _| Err(Error::Connection("in use".into())));
+        assert!(failed.is_err());
+
+        let ids = reload(&dir).favorite_store_ids().unwrap();
+        assert_eq!(
+            ids.into_iter().collect::<BTreeSet<_>>(),
+            BTreeSet::from([kept, gone])
         );
     }
 
