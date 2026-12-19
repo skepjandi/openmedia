@@ -1779,21 +1779,22 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
-  /// Presents the system share sheet for an address or a file from the topmost view controller. An
+  /// Presents the system share sheet for an address or a file from the active app window. An
   /// iPhone gets the standard full-width bottom sheet; an iPad gets a popover anchored at the bottom
-  /// centre of the screen. Every share call goes through here.
+  /// centre of the window. Every share call goes through here.
   @MainActor
   private func presentShareSheet(for item: Any) -> Bool {
-    var top = shell?.window?.rootViewController
+    guard let window = shell?.window, let root = window.rootViewController else { return false }
+    var top: UIViewController? = root
     while let presented = top?.presentedViewController { top = presented }
-    guard let top, top.viewIfLoaded?.window != nil else { return false }
+    guard let top, top.viewIfLoaded?.window === window else { return false }
     let controller = UIActivityViewController(activityItems: [item], applicationActivities: nil)
-    if UIDevice.current.userInterfaceIdiom == .pad {
+    if window.windowScene?.traitCollection.userInterfaceIdiom == .pad {
       controller.modalPresentationStyle = .popover
       if let popover = controller.popoverPresentationController {
-        let bounds = top.view.bounds
-        popover.sourceView = top.view
-        popover.sourceRect = CGRect(x: bounds.midX, y: bounds.maxY, width: 0, height: 0)
+        popover.sourceView = window
+        popover.sourceRect = CGRect(
+          x: window.bounds.midX, y: window.bounds.maxY, width: 0, height: 0)
         popover.permittedArrowDirections = .any
       }
     } else {
