@@ -6,6 +6,7 @@ import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import {
   ArrowIcon,
+  BackIcon,
   CheckIcon,
   DesktopIcon,
   DownloadIcon,
@@ -124,6 +125,7 @@ function ReaderView({
   const [translationConsent, setTranslationConsent] = useState(false);
   const [translatedText, setTranslatedText] = useState<string | null>(null);
   const [showTranslation, setShowTranslation] = useState(false);
+  const [translateOpen, setTranslateOpen] = useState(false);
   const [translationError, setTranslationError] = useState<string | null>(null);
   const locale = useApp(selectLocale);
   const [lookupOn, setLookupOn] = useState(() => localStorage.getItem(GLOSS_TOGGLE_KEY) === "true");
@@ -190,10 +192,13 @@ function ReaderView({
       <header className="flex shrink-0 items-center gap-3 border-b border-current/15 px-4 pb-3">
         <button
           type="button"
-          className="min-h-11 rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
+          aria-label={offline ? t("pageTools.returnLive") : t("reader.return")}
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-black/[0.08] active:bg-black/[0.16]"
           onClick={returnToPage}
         >
-          {offline ? t("pageTools.returnLive") : t("reader.return")}
+          <span className="rtl:-scale-x-100">
+            <BackIcon />
+          </span>
         </button>
         <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{article.title}</h1>
       </header>
@@ -202,19 +207,31 @@ function ReaderView({
           {offline && <p className="mb-4 text-sm opacity-70">{t("pageTools.savedCopyNote")}</p>}
           {!offline && article.text && !isPro && <ProRow className="mb-5" />}
           {article.text && isPro && (
-            <div className="mb-5 flex flex-wrap items-center gap-3">
+            <div className="mb-5 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 aria-pressed={lookupOn}
                 onClick={toggleLookup}
-                className="rounded-lg border border-current/20 px-3 py-2 text-sm"
+                className="rounded-full border border-current/20 px-4 py-2 text-sm aria-pressed:bg-black/10 aria-pressed:font-semibold"
               >
                 {t("gloss.toggle")}
               </button>
-              <p className="text-sm opacity-70">{t("gloss.toggleNote")}</p>
+              {!offline && (
+                <button
+                  type="button"
+                  aria-expanded={translateOpen}
+                  onClick={() => setTranslateOpen((open) => !open)}
+                  className="rounded-full border border-current/20 px-4 py-2 text-sm aria-expanded:bg-black/10 aria-expanded:font-semibold"
+                >
+                  {t("pageTools.translatePage")}
+                </button>
+              )}
             </div>
           )}
-          {!offline && article.text && isPro && (
+          {lookupOn && article.text && isPro && (
+            <p className="mb-5 text-sm opacity-70">{t("gloss.toggleNote")}</p>
+          )}
+          {!offline && article.text && isPro && translateOpen && (
             <section
               aria-label={t("pageTools.translatePage")}
               className="mb-5 rounded-xl border border-current/15 p-3"

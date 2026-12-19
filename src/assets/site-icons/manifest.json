@@ -21,6 +21,27 @@
       "bytes": 3477,
       "sha256": "2371b6592fc6ceffa48c414498b63fa86378dc5284c1f1923c0cc9b6e9aae33c"
     },
+    "market.official.gmail": {
+      "file": "gmail.png",
+      "source": "https://www.google.com/images/branding/product_ios/3x/googleg_60dp.png",
+      "domains": ["google.com"],
+      "bytes": 5592,
+      "sha256": "699c41e578a371f500a7164dd37ab02154b45818f5ab4cae537166aa2a53d0bd"
+    },
+    "market.official.google-chat": {
+      "file": "google-chat.png",
+      "source": "https://www.google.com/images/branding/product_ios/3x/googleg_60dp.png",
+      "domains": ["google.com"],
+      "bytes": 5592,
+      "sha256": "699c41e578a371f500a7164dd37ab02154b45818f5ab4cae537166aa2a53d0bd"
+    },
+    "market.official.google-meet": {
+      "file": "google-meet.png",
+      "source": "https://www.google.com/images/branding/product_ios/3x/googleg_60dp.png",
+      "domains": ["google.com"],
+      "bytes": 5592,
+      "sha256": "699c41e578a371f500a7164dd37ab02154b45818f5ab4cae537166aa2a53d0bd"
+    },
     "market.official.instagram": {
       "file": "instagram.png",
       "source": "https://www.instagram.com/favicon.ico",
@@ -70,6 +91,13 @@
       "bytes": 10165,
       "sha256": "cf50172ba3d7c5efaf3ee48a2a861abb8e480fe112e1c9b6d4bc30356470421e"
     },
+    "market.official.slack": {
+      "file": "slack.png",
+      "source": "https://a.slack-edge.com/9cc0056/img/icons/favicon-32.png",
+      "domains": ["slack.com"],
+      "bytes": 6025,
+      "sha256": "b95d1a0aedfe447565f88dc4db890e139152fd9af8b67009292dff4272cee469"
+    },
     "market.official.snapchat": {
       "file": "snapchat.png",
       "source": "https://www.snapchat.com/apple-touch-icon.png",
@@ -83,6 +111,13 @@
       "domains": ["spotify.com"],
       "bytes": 13259,
       "sha256": "6968c9076404b411d7607e9db4380ccd450b22d5355fe7a844bd9e57920da9e2"
+    },
+    "market.official.teams": {
+      "file": "teams.png",
+      "source": "https://teams.public.onecdn.static.microsoft/evergreen-assets/icons/microsoft_teams_logo_refresh_v2025.ico",
+      "domains": ["microsoft.com"],
+      "bytes": 11388,
+      "sha256": "e56f2d3e84f515053e359670675d05bcf11a1be28a40114b7da5675e1335f1f1"
     },
     "market.official.telegram": {
       "file": "telegram.png",
@@ -153,6 +188,7 @@
     "market.official.epic-games": "2026-11-13T21:32:01.260Z",
     "market.official.hulu": "2026-11-13T21:32:01.260Z",
     "market.official.pocket-casts": "2026-11-13T21:32:01.260Z",
-    "market.official.temu": "2026-11-13T21:32:01.260Z"
+    "market.official.temu": "2026-11-13T21:32:01.260Z",
+    "market.official.outlook-web": "2026-12-19T07:16:13.898Z"
   }
 }

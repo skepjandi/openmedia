@@ -11,6 +11,7 @@ import miruro from "../assets/site-icons/miruro.png";
 import movy from "../assets/site-icons/movy.png";
 import netflix from "../assets/site-icons/netflix.png";
 import reddit from "../assets/site-icons/reddit.png";
+import slack from "../assets/site-icons/slack.png";
 import snapchat from "../assets/site-icons/snapchat.png";
 import spotify from "../assets/site-icons/spotify.png";
 import telegram from "../assets/site-icons/telegram.png";
@@ -21,6 +22,8 @@ import twitter from "../assets/site-icons/twitter.png";
 import whatsapp from "../assets/site-icons/whatsapp.png";
 import youtube from "../assets/site-icons/youtube.png";
 import appleMusic from "../assets/site-icons/apple-music.png";
+import gmail from "../assets/site-icons/gmail.png";
+import teams from "../assets/site-icons/teams.png";
 
 /** The icons that ship with the app, by the domain of the site they belong to. */
 export const BUNDLED_ICON_BY_DOMAIN: Record<string, string> = {
@@ -33,6 +36,7 @@ export const BUNDLED_ICON_BY_DOMAIN: Record<string, string> = {
   "movy.sx": movy,
   "netflix.com": netflix,
   "reddit.com": reddit,
+  "slack.com": slack,
   "snapchat.com": snapchat,
   "spotify.com": spotify,
   "t.me": telegram,
@@ -46,4 +50,6 @@ export const BUNDLED_ICON_BY_DOMAIN: Record<string, string> = {
   "whatsapp.com": whatsapp,
   "youtube.com": youtube,
   "apple.com": appleMusic,
+  "google.com": gmail,
+  "microsoft.com": teams,
 };

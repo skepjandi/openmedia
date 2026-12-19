@@ -6,6 +6,7 @@ import { isStorelessDesktop } from "../../shared/platform";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Segmented } from "../settings/Segmented";
+import { field, quietButton } from "../settings/ui";
 import { PanelScreen } from "./PanelScreen";
 import { usePageTranslate } from "./pageTranslateStore";
 
@@ -71,14 +72,14 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
                     value={targetLanguage}
                     onChange={(event) => setTargetLanguage(event.target.value)}
                     maxLength={60}
-                    className="rounded-lg border border-current/20 bg-transparent px-2 py-1.5 outline-none focus:border-current/50"
+                    className={field}
                   />
                 </label>
                 <button
                   type="button"
                   disabled={!targetLanguage.trim() || active}
                   onClick={() => void prepare()}
-                  className="rounded-lg border border-current/20 px-3 py-2 text-sm disabled:opacity-40"
+                  className={quietButton}
                 >
                   {t("pageTools.previewRequest")}
                 </button>
@@ -102,7 +103,7 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
                     {t("pageTools.pageTranslateUnits", { count: preview.units })} ·{" "}
                     {t("pageTools.pageTranslateSkipped", { count: preview.skipped })}
                   </p>
-                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-black/10 p-2 text-xs">
+                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl border border-hair bg-paper/[0.05] p-3 text-xs">
                     {preview.payload}
                   </pre>
                   <label className="flex items-start gap-2 text-sm">
@@ -113,12 +114,7 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
                     />
                     {t("pageTools.sendPreview")}
                   </label>
-                  <button
-                    type="button"
-                    disabled={!consent}
-                    onClick={send}
-                    className="rounded-lg border border-current/20 px-3 py-2 text-sm disabled:opacity-40"
-                  >
+                  <button type="button" disabled={!consent} onClick={send} className={quietButton}>
                     {t("pageTools.sendTranslation")}
                   </button>
                 </div>
@@ -127,11 +123,7 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
                 <p className="text-sm">{t("pageTools.pageTranslateApplied", { count: applied })}</p>
               )}
               {translated && (
-                <button
-                  type="button"
-                  onClick={() => void restore()}
-                  className="rounded-lg border border-current/20 px-3 py-2 text-sm"
-                >
+                <button type="button" onClick={() => void restore()} className={quietButton}>
                   {t("pageTools.pageTranslateRestore")}
                 </button>
               )}
