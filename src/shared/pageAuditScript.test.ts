@@ -37,7 +37,7 @@ interface Measurement {
 function page(markup: string, setup: () => void = () => undefined): Measurement {
   resetDocument(markup);
   setup();
-  return JSON.parse(evaluate<string>(MEASURE)) as Measurement;
+  return evaluate<Measurement>(MEASURE);
 }
 
 function place(selector: string, width: number, height: number): void {

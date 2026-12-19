@@ -146,12 +146,25 @@ fn finished_file(manager: &Manager, id: Uuid) -> Result<String> {
         .ok_or_else(|| Error::Download("this file is no longer in the download folder".to_owned()))
 }
 
+#[cfg(not(target_os = "ios"))]
 #[tauri::command]
 pub fn downloads_open(app: AppHandle, manager: State<'_, Manager>, id: Uuid) -> Result<()> {
     let path = finished_file(&manager, id)?;
     app.opener()
         .open_path(path, None::<&str>)
         .map_err(|_| Error::Download("this device has no app to open that file".to_owned()))
+}
+
+/// iOS has no way to open a path in another app; the system share sheet offers "Open in", Save to
+/// Files and Quick Look. The call returns when the sheet is dismissed.
+#[cfg(target_os = "ios")]
+#[tauri::command]
+pub async fn downloads_open(app: AppHandle, manager: State<'_, Manager>, id: Uuid) -> Result<()> {
+    let path = std::path::PathBuf::from(finished_file(&manager, id)?);
+    tokio::task::spawn_blocking(move || app.siteview().share_file(&path))
+        .await
+        .map_err(|error| Error::Download(error.to_string()))??;
+    Ok(())
 }
 
 #[tauri::command]

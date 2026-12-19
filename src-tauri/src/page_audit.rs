@@ -14,7 +14,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 
-/// The measurement script. Read-only; returns one JSON string.
+/// The measurement script. Read-only; returns one plain object, which the plugin's `evaluate`
+/// serialises. Returning a string here would be serialised twice and fail to parse.
 pub const SCRIPT: &str = include_str!("page_audit.js");
 
 /// Highlights one element on the page, or takes the highlight away when the selector is empty.
@@ -439,6 +440,13 @@ const MSG_BAD_SELECTOR: &str = "That element cannot be highlighted.";
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_page_script_returns_an_object_for_evaluate_to_serialise() {
+        assert!(!SCRIPT.contains("JSON.stringify"));
+        assert!(parse_measurements("\"{\\\"scanned\\\":1}\"").is_err());
+        assert_eq!(parse_measurements(r#"{"scanned":1}"#).unwrap().scanned, 1);
+    }
 
     fn probe(selector: &str) -> Probe {
         Probe {

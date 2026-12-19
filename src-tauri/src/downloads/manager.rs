@@ -202,6 +202,7 @@ impl Manager {
             |saved| (saved.settings, saved.records),
         );
         for record in &mut records {
+            relocate_moved_file(record, &default_root);
             interrupt(record);
         }
         let client = reqwest::Client::builder()
@@ -450,6 +451,32 @@ impl Manager {
     }
 }
 
+/// Reinstalling or restoring an iOS app gives it a new container path, so a saved path inside the
+/// old one points nowhere while the file sits at the same place under the current download folder.
+fn relocate_moved_file(record: &mut Record, default_root: &Path) {
+    let Some(stored) = record.download.path.as_deref().map(Path::new) else {
+        return;
+    };
+    if stored.exists() || part_path(stored).exists() {
+        return;
+    }
+    let Some(root_name) = default_root.file_name() else {
+        return;
+    };
+    let components: Vec<_> = stored.components().collect();
+    let Some(root_index) = components
+        .iter()
+        .rposition(|component| component.as_os_str() == root_name)
+    else {
+        return;
+    };
+    let moved: PathBuf =
+        default_root.join(components[root_index + 1..].iter().collect::<PathBuf>());
+    if moved.exists() || part_path(&moved).exists() {
+        record.download.path = Some(moved.to_string_lossy().into_owned());
+    }
+}
+
 fn interrupt(record: &mut Record) {
     let download = &mut record.download;
     if matches!(download.status, Status::Queued | Status::Downloading) {
@@ -496,6 +523,47 @@ mod tests {
         assert_eq!(url_file_name(&bare), "download");
         let hostile = Url::parse("https://example.com/..%2f..%2fetc%2fpasswd").unwrap();
         assert!(!url_file_name(&hostile).contains('/'));
+    }
+
+    #[test]
+    fn a_saved_path_in_a_moved_app_container_finds_the_file_under_the_current_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("Downloads");
+        fs::create_dir_all(root.join("sorted")).unwrap();
+        fs::write(root.join("sorted").join("a.png"), b"x").unwrap();
+        let mut record = Record {
+            download: Download {
+                id: Uuid::nil(),
+                url: "https://a/b".into(),
+                file_name: "a.png".into(),
+                path: Some("/old/container/Downloads/sorted/a.png".into()),
+                kind: Kind::Image,
+                status: Status::Done,
+                received: 1,
+                total: Some(1),
+                speed: 0,
+                resumable: false,
+                error: None,
+                site: "a".into(),
+                added_at: 0,
+                finished_at: None,
+                private: false,
+            },
+            origin: Origin::default(),
+            resume: None,
+        };
+        relocate_moved_file(&mut record, &root);
+        assert_eq!(
+            record.download.path.as_deref(),
+            Some(root.join("sorted").join("a.png").to_str().unwrap())
+        );
+
+        record.download.path = Some("/old/container/Downloads/missing.png".into());
+        relocate_moved_file(&mut record, &root);
+        assert_eq!(
+            record.download.path.as_deref(),
+            Some("/old/container/Downloads/missing.png")
+        );
     }
 
     #[test]

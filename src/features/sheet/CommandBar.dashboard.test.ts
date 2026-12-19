@@ -68,6 +68,7 @@ const onDashboardTab = (extra: Partial<AppStore> = {}) =>
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  Element.prototype.scrollIntoView = () => undefined;
   mocks.invoke.mockImplementation((command: string) =>
     Promise.resolve(
       command === "ai_state"

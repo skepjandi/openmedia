@@ -395,6 +395,11 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const incognitoActive = useApp((s) => s.incognito.active);
   const sheetTools = useApp((s) => s.state?.sheetTools ?? null);
   const [panel, setPanel] = useState<"site" | "more" | null>(null);
+  const tools = useRef<HTMLDivElement>(null);
+  // An opened panel grows below the row; bring it into view inside the scrolling sheet.
+  useEffect(() => {
+    if (panel) tools.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [panel]);
   const desktopSites = useApp((s) => s.state?.desktopSites ?? NO_SITES);
   const setSiteDesktop = useApp((s) => s.setSiteDesktop);
   const pageZooms = useApp((s) => s.state?.pageZooms ?? NO_PAGE_ZOOMS);
@@ -947,7 +952,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="mt-2 border-t border-hair pt-1">
+    <div ref={tools} className="mt-2 border-t border-hair pt-1">
       <div className="flex items-start">
         {SHEET_TOOLS.filter((id) => sheetToolShown(id, sheetTools)).map((id) => (
           <Fragment key={id}>{renderTool(id)}</Fragment>

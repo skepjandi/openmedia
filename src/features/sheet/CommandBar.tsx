@@ -1,6 +1,7 @@
 import { PageTools } from "./PageTools";
 import { canStepBack } from "../web/sessions";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useKeyboardArea } from "./useKeyboardArea";
 import {
   appError,
   selectOpenDashboard,
@@ -129,8 +130,10 @@ export function CommandBar() {
 
   // Each opening starts from the mode chosen in Settings.
   const [wasOpen, setWasOpen] = useState(open);
+  const [toolsGeneration, setToolsGeneration] = useState(0);
   if (wasOpen !== open) {
     setWasOpen(open);
+    if (!open) setToolsGeneration((generation) => generation + 1);
     if (open) {
       setModeChoice(null);
       setRouteOverride(null);
@@ -162,6 +165,17 @@ export function CommandBar() {
   // On desktop a click in the page can leave the native keyboard with the site's webview, which a
   // DOM focus here cannot take back, so the shell is given it first.
   const inputRef = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const keyboardArea = useKeyboardArea(open);
+  const keyboardHeight = keyboardArea?.height;
+  // The field was focused without scrolling, so once the keyboard has shrunk the sheet, bring it back into view.
+  useEffect(() => {
+    if (keyboardHeight !== undefined) inputRef.current?.scrollIntoView({ block: "nearest" });
+  }, [keyboardHeight]);
+  // The sheet stays mounted while closed; each open starts from the top with the tools collapsed.
+  useEffect(() => {
+    if (!open) body.current?.scrollTo(0, 0);
+  }, [open]);
   useEffect(() => {
     if (!open || !assistantIdle) return;
     const input = inputRef.current;
@@ -329,10 +343,18 @@ export function CommandBar() {
       <section
         ref={barRef}
         data-open={open}
+        style={
+          keyboardArea
+            ? {
+                top: `calc(${keyboardArea.top}px + var(--safe-top) + 8px)`,
+                maxHeight: `calc(${keyboardArea.height}px - var(--safe-top) - 16px)`,
+              }
+            : undefined
+        }
         onPointerDown={(event) => event.stopPropagation()}
         className="command-bar glass absolute inset-x-3 top-[calc(var(--safe-top)+8px)] flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-24px)] flex-col rounded-3xl p-3 desktop:top-[12vh] desktop:max-h-[76vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {collectorShown ? (
             <div className="mb-3">
               <CollectorChatPane onExample={editRequest} />
@@ -595,7 +617,7 @@ export function CommandBar() {
             </>
           )}
 
-          <PageTools onDone={closeSheet} />
+          <PageTools key={toolsGeneration} onDone={closeSheet} />
         </div>
 
         <div className="mt-2 flex shrink-0 items-center justify-between border-t border-hair pt-2">
