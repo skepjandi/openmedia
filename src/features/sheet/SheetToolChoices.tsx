@@ -1,27 +1,6 @@
 import { useT } from "../../i18n/useT";
-import type { MessageKey } from "../../i18n/messages";
 import { SHEET_TOOLS, type SheetTool } from "../../shared/sheetTools";
-
-const SHEET_TOOL_LABELS: Record<SheetTool, MessageKey> = {
-  find: "pageTools.find",
-  pickElement: "pageTools.pickElement",
-  audit: "pageTools.audit",
-  reader: "pageTools.reader",
-  saveOffline: "pageTools.saveOffline",
-  savedPages: "pageTools.savedPages",
-  snippets: "pageTools.snippets",
-  qrCode: "pageTools.qrCode",
-  rewrite: "pageTools.rewrite",
-  pageTranslate: "pageTools.pageTranslate",
-  share: "pageTools.share",
-  saveMedia: "pageTools.saveMedia",
-  saveImage: "pageTools.saveImage",
-  saveFullPage: "pageTools.saveFullPage",
-  myDetails: "pageTools.myDetails",
-  fill: "pageTools.fill",
-  desktop: "pageTools.desktopSite",
-  clearData: "pageTools.clearData",
-};
+import { SHEET_TOOL_HELP, SHEET_TOOL_LABELS } from "./toolText";
 
 /** Checkbox list of every sheet tool. Unticked rows are disabled once `limit` tools are ticked. */
 export function SheetToolChoices({
@@ -42,23 +21,26 @@ export function SheetToolChoices({
         const checked = selected.includes(tool);
         const disabled = !checked && full;
         return (
-          <li key={tool}>
-            <label
-              className={`flex items-center gap-3 px-4 py-3 active:bg-paper/[0.05] ${
-                disabled ? "opacity-50" : ""
-              }`}
-            >
+          <li key={tool} className={disabled ? "opacity-50" : ""}>
+            <label className="flex items-center gap-3 px-4 pt-3 active:bg-paper/[0.05]">
               <input
                 type="checkbox"
                 checked={checked}
                 disabled={disabled}
                 onChange={() => onToggle(tool)}
+                aria-describedby={`sheet-tool-help-${tool}`}
                 className="size-5 shrink-0 accent-[var(--color-accent)]"
               />
               <span className="min-w-0 flex-1 truncate text-base">
                 {t(SHEET_TOOL_LABELS[tool])}
               </span>
             </label>
+            <p
+              id={`sheet-tool-help-${tool}`}
+              className="pt-0.5 pe-4 pb-3 ps-12 text-sm leading-snug text-paper/55"
+            >
+              {t(SHEET_TOOL_HELP[tool])}
+            </p>
           </li>
         );
       })}

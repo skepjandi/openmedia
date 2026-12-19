@@ -2244,4 +2244,49 @@ export const vi: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Giới thiệu về {name}",
+  "help.gotIt": "Đã hiểu",
+  "help.toolsTitle": "Các công cụ làm gì",
+  "help.tool.find": "Tìm từ hoặc cụm từ trên trang và chuyển giữa các kết quả.",
+  "help.tool.pickElement":
+    "Chạm vào nội dung bất kỳ trên trang để ẩn. Thay đổi được lưu thành công thức cho trang web này. Bạn có thể hoàn tác ngay hoặc tắt sau trong Cài đặt.",
+  "help.tool.audit":
+    "Tìm các vấn đề dễ đọc trên trang như độ tương phản thấp, chữ nhỏ và vùng chạm nhỏ, rồi liệt kê chúng. Chạm vào mục để viền nó trên trang. Không có gì bị thay đổi.",
+  "help.tool.reader":
+    "Hiển thị riêng nội dung bài viết, không có menu và quảng cáo, với cỡ chữ và giao diện bạn chọn.",
+  "help.tool.saveOffline":
+    "Lưu bản sao trang này trên thiết bị để đọc khi không có kết nối. Tìm trong Trang đã lưu.",
+  "help.tool.savedPages":
+    "Các trang bạn đã lưu để đọc ngoại tuyến. Mở để đọc hoặc xóa để giải phóng dung lượng.",
+  "help.tool.snippets":
+    "Các đoạn văn bản ngắn bạn thường dùng lại, chẳng hạn lời kết email. Chạm để chèn vào ô văn bản cuối cùng bạn đã chạm trên trang. {date}, {time} và {cursor} được điền khi chèn. Tạo snippets của bạn trong Cài đặt, Điều khiển.",
+  "help.tool.qrCode":
+    "Tạo mã QR từ liên kết trang hoặc văn bản, hoặc đọc mã từ ảnh. Mã chứa địa chỉ sẽ hỏi trước khi mở.",
+  "help.tool.rewrite":
+    "Dùng trợ lý AI để viết lại, rút gọn, sửa hoặc dịch văn bản bạn chọn trên trang, hoặc toàn bộ ô văn bản đang nhập. Bạn xem chính xác nội dung sẽ gửi trước; chỉ gửi khi bạn đồng ý. Cần có nhà cung cấp AI trong Cài đặt.",
+  "help.tool.pageTranslate":
+    "Dùng trợ lý AI để dịch nội dung trang. Bạn xem nội dung sẽ gửi trước, có thể hiển thị bản dịch cạnh hoặc thay bản gốc, và khôi phục bản gốc. Cần có nhà cung cấp AI trong Cài đặt.",
+  "help.tool.share": "Mở bảng chia sẻ của thiết bị cho liên kết trang này.",
+  "help.tool.saveImage":
+    "Chụp ảnh những gì đang hiển thị trên màn hình, rồi cho phép bạn chia sẻ hoặc lưu.",
+  "help.tool.saveMedia":
+    "Tải video, âm thanh hoặc ảnh đang phát hay hiển thị trên trang. Bạn xác nhận trước và tệp xuất hiện trong Tải xuống.",
+  "help.tool.saveFullPage": "Lưu toàn bộ trang từ trên xuống dưới thành một ảnh dài.",
+  "help.tool.myDetails":
+    "Tên, email, địa chỉ và thông tin khác của bạn, được giữ trên thiết bị này sau khóa thiết bị. Chọn một bộ để điền vào biểu mẫu trên trang. Không gửi đi đâu cả.",
+  "help.tool.fill":
+    "Điền thông tin đăng nhập bạn đã nhập cho trang web này sau khi khóa thiết bị mở danh sách mật khẩu. Chỉ hiện khi trang web có thông tin đăng nhập đã lưu.",
+  "help.tool.desktop":
+    "Yêu cầu trang web hiển thị phiên bản máy tính thay vì phiên bản điện thoại. Chuyển lại trang di động theo cách tương tự.",
+  "help.tool.clearData":
+    "Xóa dữ liệu các trang web lưu trên thiết bị của bạn, như cookie, bộ nhớ của trang và bộ nhớ đệm, cho trang này hoặc, nếu có tùy chọn, cho tất cả trang. Xóa cookie sẽ khiến bạn đăng xuất. Bạn xác nhận trước.",
+  "settings.fanUsageNote":
+    "Thời gian trên mỗi trang web, cùng giới hạn hằng ngày và phiên tập trung.",
+  "settings.fanTabsNote": "Các trang web đang mở: chuyển đổi, sắp xếp lại hoặc đóng.",
+  "settings.fanHistoryNote": "Các trang web bạn đã mở để có thể quay lại.",
+  "settings.fanProfilesNote": "Chuyển giữa các bộ yêu thích, cài đặt và đăng nhập riêng biệt.",
+  "settings.fanBookmarksNote": "Các trang bạn lưu để ghi nhớ, tách biệt với mục yêu thích.",
+  "settings.fanControlsNote":
+    "Bảng điều khiển tua, tốc độ và chất lượng cho video toàn màn hình như Shorts và Reels.",
+  "settings.fanDarkModeNote": "Làm tối trang bạn đang xem. Tùy chọn nằm trong Cài đặt, Duyệt web.",
 };

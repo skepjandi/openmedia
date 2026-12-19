@@ -2272,4 +2272,51 @@ export const pt: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Sobre {name}",
+  "help.gotIt": "Entendi",
+  "help.toolsTitle": "O que as ferramentas fazem",
+  "help.tool.find": "Pesquise uma palavra ou frase na página e percorra os resultados.",
+  "help.tool.pickElement":
+    "Toque em qualquer coisa na página para ocultá-la. A alteração é salva como uma receita para este site. Você pode desfazê-la na hora ou desativá-la mais tarde em Configurações.",
+  "help.tool.audit":
+    "Procura problemas de leitura nesta página, como baixo contraste, texto minúsculo e áreas pequenas para tocar, e os lista. Toque em um item para destacá-lo na página. Nada é alterado.",
+  "help.tool.reader":
+    "Mostra o texto de um artigo separado, sem menus nem anúncios, no tamanho de texto e tema que você escolher.",
+  "help.tool.saveOffline":
+    "Mantém uma cópia desta página neste dispositivo para você ler sem conexão. Encontre-a em Páginas guardadas.",
+  "help.tool.savedPages":
+    "As páginas que você salvou para ler offline. Abra uma para ler ou remova-a para liberar espaço.",
+  "help.tool.snippets":
+    "Pequenos trechos de texto que você usa sempre, como uma despedida de e-mail. Toque em um para inseri-lo no último campo de texto tocado na página. {date}, {time} e {cursor} são preenchidos ao inserir. Crie seus trechos em Configurações, Controles.",
+  "help.tool.qrCode":
+    "Cria um QR code com o link desta página ou qualquer texto, ou lê um de uma imagem. Antes de abrir um código com endereço, você precisa confirmar.",
+  "help.tool.rewrite":
+    "Usa seu assistente de IA para reescrever, encurtar, corrigir ou traduzir o texto selecionado na página ou todo o campo em que você está digitando. Você vê exatamente o que será enviado primeiro, e nada é enviado sem sua autorização. Precisa de um provedor de IA em Configurações.",
+  "help.tool.pageTranslate":
+    "Usa seu assistente de IA para traduzir o texto desta página. Você vê o que será enviado primeiro, pode mostrar a tradução ao lado do original ou no lugar dele e restaurar o original. Precisa de um provedor de IA em Configurações.",
+  "help.tool.share": "Abre o menu de compartilhamento do dispositivo para o link desta página.",
+  "help.tool.saveImage":
+    "Captura o que está na tela agora e permite compartilhar ou salvar a imagem.",
+  "help.tool.saveMedia":
+    "Baixa o vídeo, áudio ou imagem que está tocando ou visível nesta página. Você confirma antes, e o arquivo aparece em Downloads.",
+  "help.tool.saveFullPage":
+    "Salva a página inteira, do início ao fim, como uma única imagem comprida.",
+  "help.tool.myDetails":
+    "Seu nome, e-mail, endereço e outros dados ficam neste dispositivo, protegidos pelo bloqueio do aparelho. Escolha um conjunto para preencher o formulário desta página. Nada é enviado.",
+  "help.tool.fill":
+    "Preenche um login importado para este site depois que o bloqueio do dispositivo desbloquear a lista de senhas. Só aparece quando há um login salvo para este site.",
+  "help.tool.desktop":
+    "Pede ao site a versão para desktop em vez da versão para celular. Volte ao site para celular da mesma forma.",
+  "help.tool.clearData":
+    "Apaga os dados que os sites armazenaram no seu dispositivo, como cookies, armazenamento dos sites e cache, para este site ou, se disponível, para todos os sites. Apagar cookies desconecta você. Você confirma antes.",
+  "settings.fanUsageNote": "Tempo em cada site, com limites diários e sessões de foco.",
+  "settings.fanTabsNote": "Seus sites abertos: alterne entre eles, reordene ou feche.",
+  "settings.fanHistoryNote": "Os sites que você abriu, para voltar a eles.",
+  "settings.fanProfilesNote":
+    "Alterne entre conjuntos separados de favoritos, configurações e logins.",
+  "settings.fanBookmarksNote": "Páginas que você salvou como lembrete, separadas dos favoritos.",
+  "settings.fanControlsNote":
+    "Um painel com opções de pular, velocidade e qualidade para vídeos em tela cheia, como Shorts e Reels.",
+  "settings.fanDarkModeNote":
+    "Deixa escura a página que você está vendo. As opções ficam em Configurações, Navegação.",
 };

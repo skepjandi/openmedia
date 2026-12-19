@@ -2252,4 +2252,48 @@ export const ja: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "{name}について",
+  "help.gotIt": "わかりました",
+  "help.toolsTitle": "ツールの機能",
+  "help.tool.find": "ページ内の単語やフレーズを検索し、一致した箇所を順に表示します。",
+  "help.tool.pickElement":
+    "ページ上の項目をタップすると非表示にできます。この変更はこのサイト用のルールとして保存されます。すぐに元に戻すか、後で設定からオフにできます。",
+  "help.tool.audit":
+    "文字のコントラストや大きさ、タップ領域など、このページの読みやすさの問題を探して一覧表示します。項目をタップするとページ上で枠線表示されます。ページは変更されません。",
+  "help.tool.reader":
+    "メニューや広告を除いた記事のテキストを、好みの文字サイズとテーマで表示します。",
+  "help.tool.saveOffline":
+    "このページを端末に保存し、通信がなくても読めるようにします。保存したページから開けます。",
+  "help.tool.savedPages":
+    "オフラインで読むために保存したページです。開いて読むか、削除して空き容量を増やせます。",
+  "help.tool.snippets":
+    "メールの結びの言葉など、何度も使う短いテキストです。タップすると、ページで最後にタップした入力欄に挿入されます。挿入時に{date}、{time}、{cursor}が入力されます。設定の操作でスニペットを作成できます。",
+  "help.tool.qrCode":
+    "このページのリンクやテキストからQRコードを作成したり、画像から読み取ったりできます。住所を含むコードを開く前に確認します。",
+  "help.tool.rewrite":
+    "AIアシスタントで、ページ上で選択したテキストや入力中の欄全体を書き換えたり、短くしたり、修正・翻訳したりできます。送信内容を事前に確認でき、同意するまで送信されません。設定でAIプロバイダが必要です。",
+  "help.tool.pageTranslate":
+    "AIアシスタントでページのテキストを翻訳します。送信内容を事前に確認でき、原文の横または置き換えて翻訳を表示し、原文に戻せます。設定でAIプロバイダが必要です。",
+  "help.tool.share": "このページのリンクを端末の共有シートで開きます。",
+  "help.tool.saveImage": "今画面に表示されているものを画像にして、共有または保存できます。",
+  "help.tool.saveMedia":
+    "このページで再生中または表示中の動画、音声、画像をダウンロードします。事前に確認があり、ファイルはダウンロードに表示されます。",
+  "help.tool.saveFullPage": "ページ全体を上から下まで1枚の縦長画像として保存します。",
+  "help.tool.myDetails":
+    "名前、メールアドレス、住所などを端末のロックで保護して端末に保存します。セットを選ぶと、このページのフォームに入力できます。情報は送信されません。",
+  "help.tool.fill":
+    "端末のロックを解除してパスワード一覧を開くと、このサイト用にインポートしたログイン情報を入力します。サイトのログイン情報を保存している場合のみ表示されます。",
+  "help.tool.desktop":
+    "サイトにスマートフォン版ではなくPC版を表示するようリクエストします。同じ方法でモバイル版に戻せます。",
+  "help.tool.clearData":
+    "このサイトまたは提供されている場合はすべてのサイトについて、サイトが端末に保存した Cookie、ストレージ、キャッシュなどのデータを消去します。Cookieを消去するとログアウトします。事前に確認があります。",
+  "settings.fanUsageNote": "各サイトの利用時間を、1日の上限や集中セッションとともに確認できます。",
+  "settings.fanTabsNote": "開いているサイトを切り替えたり、並べ替えたり、閉じたりできます。",
+  "settings.fanHistoryNote": "開いたサイトの履歴から、もう一度アクセスできます。",
+  "settings.fanProfilesNote": "お気に入り、設定、ログイン情報を分けたセットを切り替えられます。",
+  "settings.fanBookmarksNote": "お気に入りとは別に、覚えておくために保存したページです。",
+  "settings.fanControlsNote":
+    "ShortsやReelsなどの全画面動画フィードで、スキップ、速度、画質を操作するパネルです。",
+  "settings.fanDarkModeNote":
+    "表示中のページを暗くします。設定は「設定」の「ブラウジング」にあります。",
 };

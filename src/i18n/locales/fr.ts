@@ -2306,4 +2306,56 @@ export const fr: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "À propos de {name}",
+  "help.gotIt": "J’ai compris",
+  "help.toolsTitle": "À quoi servent les outils",
+  "help.tool.find":
+    "Recherchez un mot ou une expression dans la page et passez d’un résultat à l’autre.",
+  "help.tool.pickElement":
+    "Touchez un élément de la page pour le masquer. Ce changement est enregistré comme une règle pour ce site. Vous pouvez l’annuler tout de suite ou le désactiver plus tard dans Réglages.",
+  "help.tool.audit":
+    "Repère les problèmes de lisibilité sur cette page, comme un faible contraste, un texte minuscule ou des zones tactiles trop petites, puis les répertorie. Touchez un problème pour le signaler sur la page. Rien n’est modifié.",
+  "help.tool.reader":
+    "Affiche uniquement le texte d’un article, sans menus ni publicités, avec la taille de texte et le thème de votre choix.",
+  "help.tool.saveOffline":
+    "Enregistre une copie de cette page sur cet appareil pour la lire sans connexion. Retrouvez-la dans Pages enregistrées.",
+  "help.tool.savedPages":
+    "Les pages enregistrées pour les lire hors connexion. Ouvrez-en une pour la lire ou supprimez-la pour libérer de l’espace.",
+  "help.tool.snippets":
+    "De courts textes que vous réutilisez souvent, comme une formule de fin d’e-mail. Touchez-en un pour l’insérer dans le dernier champ de texte touché sur la page. {date}, {time} et {cursor} sont renseignés à l’insertion. Créez vos extraits dans Réglages, Commandes.",
+  "help.tool.qrCode":
+    "Crée un code QR à partir du lien de cette page ou d’un texte, ou lit un code sur une image. Vous devez confirmer avant d’ouvrir un code contenant une adresse.",
+  "help.tool.rewrite":
+    "Utilise votre assistant IA pour reformuler, raccourcir, corriger ou traduire le texte sélectionné sur la page, ou tout le texte du champ où vous écrivez. Vous voyez exactement ce qui sera envoyé avant de l’accepter. Nécessite un fournisseur d’IA dans Réglages.",
+  "help.tool.pageTranslate":
+    "Utilise votre assistant IA pour traduire le texte de cette page. Vous voyez ce qui sera envoyé avant, pouvez afficher la traduction à côté de l’original ou à sa place, et restaurer l’original. Nécessite un fournisseur d’IA dans Réglages.",
+  "help.tool.share":
+    "Ouvre le menu de partage de votre appareil pour envoyer le lien de cette page.",
+  "help.tool.saveImage":
+    "Capture ce qui est affiché à l’écran, puis vous permet de le partager ou de l’enregistrer.",
+  "help.tool.saveMedia":
+    "Télécharge la vidéo, l’audio ou l’image en cours de lecture ou affichée sur cette page. Vous devez confirmer avant ; le fichier apparaît dans Téléchargements.",
+  "help.tool.saveFullPage":
+    "Enregistre toute la page, du haut jusqu’en bas, dans une seule image longue.",
+  "help.tool.myDetails":
+    "Votre nom, e-mail, adresse et autres informations, conservés sur cet appareil et protégés par son verrouillage. Choisissez un ensemble pour remplir le formulaire de cette page. Rien n’est envoyé.",
+  "help.tool.fill":
+    "Remplit un identifiant importé pour ce site après le déverrouillage de la liste des mots de passe. Apparaît uniquement si un identifiant est enregistré pour ce site.",
+  "help.tool.desktop":
+    "Demande au site sa version pour ordinateur plutôt que celle pour téléphone. Revenez au site mobile de la même façon.",
+  "help.tool.clearData":
+    "Efface les données de ce site enregistrées sur votre appareil, comme les cookies et le stockage, ce qui vous déconnecte. Vous devez confirmer. Les autres sites ne sont pas concernés.",
+  "settings.fanUsageNote":
+    "Temps passé sur chaque site, avec des limites quotidiennes et des sessions de concentration.",
+  "settings.fanTabsNote":
+    "Vos sites ouverts : passez de l’un à l’autre, réorganisez-les ou fermez-les.",
+  "settings.fanHistoryNote": "Les sites que vous avez ouverts, pour pouvoir y retourner.",
+  "settings.fanProfilesNote":
+    "Passez d’un ensemble distinct de favoris, réglages et connexions à un autre.",
+  "settings.fanBookmarksNote":
+    "Les pages enregistrées pour vous en souvenir, séparées de vos favoris.",
+  "settings.fanControlsNote":
+    "Un panneau avec les commandes de saut, de vitesse et de qualité pour les vidéos plein écran comme Shorts et Reels.",
+  "settings.fanDarkModeNote":
+    "Assombrit la page affichée. Ses options se trouvent dans Réglages, Navigation.",
 };

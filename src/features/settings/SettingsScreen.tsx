@@ -220,6 +220,15 @@ const FAN_BUTTON_LABELS: Record<FanButtonKey, MessageKey> = {
   darkMode: "settings.darkMode",
 };
 
+const FAN_BUTTON_NOTES: Record<FanButtonKey, MessageKey> = {
+  stats: "settings.fanUsageNote",
+  tabs: "settings.fanTabsNote",
+  history: "settings.fanHistoryNote",
+  profiles: "settings.fanProfilesNote",
+  controls: "settings.fanControlsNote",
+  darkMode: "settings.fanDarkModeNote",
+};
+
 const BROWSING_KEYS: FanButtonKey[] = ["stats", "tabs", "history", "profiles"];
 const PAGE_KEYS: FanButtonKey[] = ["controls", "darkMode"];
 
@@ -250,6 +259,7 @@ function FanButtonSwitches() {
     <Switch
       key={key}
       label={t(FAN_BUTTON_LABELS[key])}
+      description={t(FAN_BUTTON_NOTES[key])}
       checked={!fanHidden?.includes(key)}
       onChange={(on) => void setFanButtonHidden(key, !on)}
     />
@@ -261,6 +271,7 @@ function FanButtonSwitches() {
         {BROWSING_KEYS.map(fanSwitch)}
         <Switch
           label={t("bookmark.title")}
+          description={t("settings.fanBookmarksNote")}
           checked={bookmarkButton}
           onChange={(on) => void setBookmarkButton(on)}
         />

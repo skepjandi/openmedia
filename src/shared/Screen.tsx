@@ -17,6 +17,8 @@ interface ScreenProps {
   inert?: boolean;
   /** A page that swaps its content in place: when this changes, the body scrolls back to the top. */
   pageKey?: string;
+  /** A small control at the end of the title bar, such as a help button. */
+  headerAction?: ReactNode;
   children: ReactNode;
 }
 
@@ -35,6 +37,7 @@ export function Screen({
   sidebar,
   inert,
   pageKey,
+  headerAction,
   children,
 }: ScreenProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -77,6 +80,7 @@ export function Screen({
               <p className="min-w-0 flex-1 truncate ps-2 text-sm text-paper/50">{subtitle}</p>
             )}
             {!subtitle && <span className="flex-1" />}
+            {headerAction}
             <kbd className="keycap shrink-0" aria-hidden="true">
               Esc
             </kbd>
@@ -114,6 +118,7 @@ export function Screen({
           </h1>
           {subtitle && <p className="mt-2 line-clamp-2 text-sm text-paper/55">{subtitle}</p>}
         </div>
+        {headerAction}
         {!back && button}
       </header>
       <div className="px-4 pt-6 pb-[calc(var(--safe-bottom)+96px)]">

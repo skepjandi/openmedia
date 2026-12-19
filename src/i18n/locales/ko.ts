@@ -2232,4 +2232,50 @@ export const ko: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "{name} 정보",
+  "help.gotIt": "알겠습니다",
+  "help.toolsTitle": "도구 기능",
+  "help.tool.find": "페이지에서 단어나 문구를 검색하고 일치하는 항목 사이를 이동합니다.",
+  "help.tool.pickElement":
+    "페이지의 항목을 탭해 숨길 수 있습니다. 변경 사항은 이 사이트의 규칙으로 저장됩니다. 바로 되돌리거나 나중에 설정에서 끌 수 있습니다.",
+  "help.tool.audit":
+    "낮은 대비, 작은 글자, 작은 탭 영역 등 페이지의 가독성 문제를 찾아 목록으로 표시합니다. 항목을 탭하면 페이지에서 윤곽선을 표시합니다. 페이지 내용은 바뀌지 않습니다.",
+  "help.tool.reader":
+    "메뉴와 광고 없이 기사 텍스트만 표시하며, 원하는 글자 크기와 테마를 선택할 수 있습니다.",
+  "help.tool.saveOffline":
+    "인터넷 연결 없이 읽을 수 있도록 이 페이지를 기기에 저장합니다. 저장된 페이지에서 찾을 수 있습니다.",
+  "help.tool.savedPages":
+    "오프라인으로 읽으려고 저장한 페이지입니다. 열어서 읽거나 삭제해 공간을 확보할 수 있습니다.",
+  "help.tool.snippets":
+    "이메일 맺음말처럼 반복해서 사용하는 짧은 텍스트입니다. 탭하면 페이지에서 마지막으로 탭한 입력란에 넣습니다. 삽입할 때 {date}, {time}, {cursor}가 채워집니다. 설정의 조작에서 스니펫을 만들 수 있습니다.",
+  "help.tool.qrCode":
+    "이 페이지의 링크나 텍스트로 QR 코드를 만들거나 이미지에서 코드를 읽습니다. 주소가 담긴 코드를 열기 전에 확인을 요청합니다.",
+  "help.tool.rewrite":
+    "AI 도우미를 사용해 페이지에서 선택한 텍스트나 작성 중인 입력란 전체를 다시 쓰거나, 줄이거나, 수정하거나, 번역합니다. 전송될 내용을 먼저 확인하며 동의하기 전에는 아무것도 보내지 않습니다. 설정에서 AI 제공업체가 필요합니다.",
+  "help.tool.pageTranslate":
+    "AI 도우미를 사용해 페이지 텍스트를 번역합니다. 전송될 내용을 먼저 확인하고, 원문 옆이나 원문 대신 번역을 표시한 뒤 원문을 복원할 수 있습니다. 설정에서 AI 제공업체가 필요합니다.",
+  "help.tool.share": "이 페이지 링크의 기기 공유 창을 엽니다.",
+  "help.tool.saveImage":
+    "지금 화면에 보이는 내용을 이미지로 캡처한 다음 공유하거나 저장할 수 있습니다.",
+  "help.tool.saveMedia":
+    "이 페이지에서 재생 중이거나 보이는 동영상, 오디오 또는 이미지를 다운로드합니다. 먼저 확인을 요청하며 파일은 다운로드에 표시됩니다.",
+  "help.tool.saveFullPage": "페이지 전체를 위에서 아래까지 긴 이미지 한 장으로 저장합니다.",
+  "help.tool.myDetails":
+    "이름, 이메일, 주소 등의 정보를 기기 잠금으로 보호해 이 기기에 저장합니다. 세트를 선택해 이 페이지의 양식에 입력할 수 있습니다. 어디에도 전송되지 않습니다.",
+  "help.tool.fill":
+    "기기 잠금을 해제해 비밀번호 목록을 열면 이 사이트에 가져온 로그인 정보를 입력합니다. 이 사이트에 저장된 로그인이 있을 때만 표시됩니다.",
+  "help.tool.desktop":
+    "사이트에 모바일 버전 대신 데스크톱 버전을 요청합니다. 같은 방법으로 모바일 사이트로 돌아갈 수 있습니다.",
+  "help.tool.clearData":
+    "사이트가 기기에 저장한 쿠키, 저장소, 캐시 등의 데이터를 이 사이트 또는 제공되는 경우 모든 사이트에 대해 지웁니다. 쿠키를 지우면 로그아웃됩니다. 먼저 확인을 요청합니다.",
+  "settings.fanUsageNote": "사이트별 이용 시간과 일일 제한 및 집중 세션을 확인합니다.",
+  "settings.fanTabsNote": "열려 있는 사이트를 전환하고 순서를 바꾸거나 닫을 수 있습니다.",
+  "settings.fanHistoryNote": "방문한 사이트를 확인하고 다시 열 수 있습니다.",
+  "settings.fanProfilesNote":
+    "즐겨찾기, 설정, 로그인 정보를 각각 따로 관리하는 프로필을 전환합니다.",
+  "settings.fanBookmarksNote": "즐겨찾기와 별도로 기억해 두려고 저장한 페이지입니다.",
+  "settings.fanControlsNote":
+    "Shorts와 Reels 같은 전체 화면 동영상 피드에서 건너뛰기, 속도, 화질을 조정하는 패널입니다.",
+  "settings.fanDarkModeNote":
+    "현재 보고 있는 페이지를 어둡게 표시합니다. 옵션은 설정의 브라우징에 있습니다.",
 };

@@ -78,6 +78,7 @@ import { usePageTranslate } from "./pageTranslateStore";
 
 import { pageCaptureChoices } from "./pageCaptureChoices";
 import { PanelScreen } from "./PanelScreen";
+import { ToolHelp } from "./ToolHelp";
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
 const NO_PAGE_ZOOMS: Record<string, number> = {};
@@ -607,7 +608,11 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   }
   if (showSavedPages && !incognitoActive) {
     return (
-      <PanelScreen title={t("pageTools.savedPages")} onBack={() => setShowSavedPages(false)}>
+      <PanelScreen
+        title={t("pageTools.savedPages")}
+        help={t("help.tool.savedPages")}
+        onBack={() => setShowSavedPages(false)}
+      >
         {savedPages.length ? (
           <Group>
             {savedPages.map((saved) => (
@@ -1005,6 +1010,12 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       </div>
       {panel === "more" && (
         <div className="mt-1 border-t border-hair pt-1">
+          <div className="flex items-center justify-between ps-3 pe-1">
+            <span className="text-xs font-medium uppercase tracking-wide text-paper/55">
+              {t("pageTools.more")}
+            </span>
+            <ToolHelp />
+          </div>
           <div className="grid grid-cols-3 gap-y-0.5 px-1">
             {SHEET_TOOLS.filter((id) => !sheetToolShown(id, sheetTools)).map((id) => (
               <Fragment key={id}>{renderTool(id)}</Fragment>

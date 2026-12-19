@@ -2268,4 +2268,52 @@ export const ro: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Despre {name}",
+  "help.gotIt": "Am înțeles",
+  "help.toolsTitle": "Ce fac instrumentele",
+  "help.tool.find": "Caută un cuvânt sau o expresie în pagină și treci prin rezultate.",
+  "help.tool.pickElement":
+    "Atinge orice element de pe pagină pentru a-l ascunde. Schimbarea este salvată ca rețetă pentru acest site. O poți anula imediat sau dezactiva mai târziu din Setări.",
+  "help.tool.audit":
+    "Caută probleme de lizibilitate pe această pagină, precum contrast redus, text foarte mic și zone mici de atingere, apoi le enumeră. Atinge o problemă pentru a o evidenția. Pagina nu este modificată.",
+  "help.tool.reader":
+    "Afișează separat textul unui articol, fără meniuri și reclame, în dimensiunea textului și tema alese de tine.",
+  "help.tool.saveOffline":
+    "Păstrează o copie a acestei pagini pe dispozitiv, ca să o poți citi fără conexiune. O găsești la Pagini salvate.",
+  "help.tool.savedPages":
+    "Paginile salvate pentru citire offline. Deschide una pentru a o citi sau șterge-o pentru a elibera spațiu.",
+  "help.tool.snippets":
+    "Fragmente scurte de text pe care le folosești des, precum încheierea unui e-mail. Atinge unul pentru a-l insera în ultimul câmp de text atins pe pagină. {date}, {time} și {cursor} se completează la inserare. Creează fragmentele în Setări, Comenzi.",
+  "help.tool.qrCode":
+    "Creează un cod QR din linkul acestei pagini sau din orice text, ori citește unul dintr-o imagine. Confirmi înainte să deschizi un cod care conține o adresă.",
+  "help.tool.rewrite":
+    "Folosește asistentul AI pentru a rescrie, scurta, corecta sau traduce textul selectat pe pagină ori întregul câmp în care scrii. Vezi mai întâi exact ce va fi trimis, iar nimic nu se trimite până nu ești de acord. Necesită un furnizor AI în Setări.",
+  "help.tool.pageTranslate":
+    "Folosește asistentul AI pentru a traduce textul acestei pagini. Vezi mai întâi ce va fi trimis, poți afișa traducerea lângă original sau în locul lui și poți restaura originalul. Necesită un furnizor AI în Setări.",
+  "help.tool.share": "Deschide meniul de partajare al dispozitivului pentru linkul paginii.",
+  "help.tool.saveImage":
+    "Face o captură a ecranului așa cum se vede acum, apoi îți permite să o partajezi sau să o salvezi.",
+  "help.tool.saveMedia":
+    "Descarcă videoclipul, sunetul sau imaginea redată ori afișată pe această pagină. Confirmi mai întâi, iar fișierul apare în Descărcări.",
+  "help.tool.saveFullPage":
+    "Salvează întreaga pagină, de sus până jos, ca o singură imagine înaltă.",
+  "help.tool.myDetails":
+    "Numele, e-mailul, adresa și alte date sunt păstrate pe acest dispozitiv, protejate de blocarea lui. Alege un set pentru a completa formularul de pe această pagină. Nu se trimite nimic nicăieri.",
+  "help.tool.fill":
+    "Completează o autentificare importată pentru acest site, după ce blocarea dispozitivului deblochează lista de parole. Apare doar când există o autentificare salvată pentru acest site.",
+  "help.tool.desktop":
+    "Solicită versiunea desktop a site-ului în locul celei pentru telefon. Revino la versiunea mobilă în același mod.",
+  "help.tool.clearData":
+    "Șterge datele salvate de site-uri pe dispozitivul tău, precum cookie-uri, stocarea site-urilor și cache, pentru acest site sau, dacă este disponibil, pentru toate site-urile. Ștergerea cookie-urilor te deconectează. Confirmi mai întâi.",
+  "settings.fanUsageNote":
+    "Timpul petrecut pe fiecare site, cu limite zilnice și sesiuni de concentrare.",
+  "settings.fanTabsNote": "Site-urile deschise: comută între ele, reordonează-le sau închide-le.",
+  "settings.fanHistoryNote": "Site-urile deschise, ca să poți reveni la ele.",
+  "settings.fanProfilesNote": "Comută între seturi separate de favorite, setări și autentificări.",
+  "settings.fanBookmarksNote":
+    "Pagini salvate ca să ți le amintești, păstrate separat de favorite.",
+  "settings.fanControlsNote":
+    "Un panou cu opțiuni de salt, viteză și calitate pentru fluxuri video pe tot ecranul, precum Shorts și Reels.",
+  "settings.fanDarkModeNote":
+    "Întunecă pagina pe care o vizualizezi. Opțiunile sunt în Setări, Navigare.",
 };

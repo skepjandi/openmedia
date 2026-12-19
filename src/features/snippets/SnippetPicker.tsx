@@ -33,7 +33,7 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
   const message = notice ?? (error ? describeError(error, t) : null);
 
   return (
-    <PanelScreen title={t("snippets.title")} onBack={onBack}>
+    <PanelScreen title={t("snippets.title")} help={t("help.tool.snippets")} onBack={onBack}>
       <div className="space-y-4">
         {settings && host && (
           <div className="space-y-2">

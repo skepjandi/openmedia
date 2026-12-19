@@ -50,7 +50,11 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
   };
 
   return (
-    <PanelScreen title={t("pageTools.pageTranslateTitle")} onBack={onBack}>
+    <PanelScreen
+      title={t("pageTools.pageTranslateTitle")}
+      help={t("help.tool.pageTranslate")}
+      onBack={onBack}
+    >
       <div>
         <div className="mx-auto max-w-2xl space-y-4">
           {!isPro && <ProRow />}
