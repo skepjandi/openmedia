@@ -176,7 +176,7 @@ pub fn set_folders(library: State<'_, Library>, folders: Vec<Folder>) -> Result<
 }
 
 /// Adds a recipe's site to the favorites, or removes it; returns the new list.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_site_favorite(
     app: AppHandle,
     library: State<'_, Library>,
@@ -845,7 +845,7 @@ pub fn set_block_popups(library: State<'_, Library>, enabled: bool) -> Result<()
 }
 
 /// Enables or disables the per-profile HTTP consent prompt on all open site views.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_ask_before_http(
     app: AppHandle,
     library: State<'_, Library>,
@@ -871,7 +871,7 @@ pub fn http_request_needs_approval(
 
 /// Continues a cancelled top-level HTTP navigation after consent. The native webview remains
 /// responsible for loading the URL; the shell never fetches it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn allow_http_request(
     app: AppHandle,
     library: State<'_, Library>,
@@ -1186,7 +1186,7 @@ pub async fn set_site_option(
     }
     Ok(())
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_local_mute_words(
     app: AppHandle,
     library: State<'_, Library>,
@@ -1214,7 +1214,7 @@ pub fn set_local_mute_words(
 
 /// Replaces the reader's blocked and allowed accounts for one `blockList` rule. Only the account
 /// keys the rule reads from its pages are kept: the rule's id must name a block list.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_local_block_list(
     app: AppHandle,
     library: State<'_, Library>,
@@ -1237,7 +1237,7 @@ pub fn export_block_lists(library: State<'_, Library>, recipe_id: String) -> Res
 
 /// Merges a block-list file the user chose into one recipe's lists. The file must name this
 /// recipe, and each of its rules must be a `blockList` rule the recipe declares.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_block_lists(
     app: AppHandle,
     library: State<'_, Library>,
@@ -1306,7 +1306,7 @@ fn visible_session(
 /// loading. The shell passes a native session id and waits a few seconds first, so a page that
 /// fills in late is not blamed; the page receives no command or reporting authority, and nothing
 /// is recorded in incognito. Only counts are kept (`recipes/health.rs`).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn recipes_observe_rule_health(
     app: AppHandle,
     library: State<'_, Library>,
@@ -1338,7 +1338,7 @@ pub fn recipes_observe_rule_health(
     recipes.record_health(&probes, &counts)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn recipes_disable_rule(
     app: AppHandle,
     library: State<'_, Library>,
@@ -1350,7 +1350,7 @@ pub fn recipes_disable_rule(
     reload_script(&app, &library, &recipes)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn recipes_enable_rule(
     app: AppHandle,
     library: State<'_, Library>,
@@ -1373,7 +1373,7 @@ pub fn recipes_dismiss_rule_health(
 }
 
 /// Puts back the rule the last accepted repair replaced.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn recipes_undo_rule_repair(
     app: AppHandle,
     library: State<'_, Library>,
@@ -2091,7 +2091,7 @@ pub async fn video_subtitles_update(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn video_subtitles_stop(app: AppHandle, subtitles: State<'_, PreparedSubtitles>) -> Result<()> {
     subtitles.end();
     LivePage(&app).evaluate("(function(){var s=window[Symbol.for('openmedia.videoSubtitles')];if(s&&s.stop)s.stop();return true;})()".to_owned())?;

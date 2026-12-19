@@ -99,7 +99,7 @@ pub fn snippet_settings(library: State<'_, Library>) -> Result<SnippetSettings> 
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn snippet_save(
     app: AppHandle,
     library: State<'_, Library>,
@@ -111,7 +111,7 @@ pub fn snippet_save(
     Ok(saved)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn snippet_delete(
     app: AppHandle,
     library: State<'_, Library>,
@@ -122,7 +122,7 @@ pub fn snippet_delete(
     crate::commands::reload_script(&app, &library, &recipes)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn snippet_set_triggers(
     app: AppHandle,
     library: State<'_, Library>,
@@ -133,7 +133,7 @@ pub fn snippet_set_triggers(
     crate::commands::reload_script(&app, &library, &recipes)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn snippet_set_trigger_site(
     app: AppHandle,
     library: State<'_, Library>,

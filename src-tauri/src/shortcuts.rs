@@ -186,7 +186,7 @@ pub fn shortcuts_pin_favorite(app: AppHandle, descriptor: PinFavoriteDescriptor)
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn shortcuts_open_shortcuts_app(app: AppHandle) -> Result<()> {
     #[cfg(target_os = "ios")]
     {

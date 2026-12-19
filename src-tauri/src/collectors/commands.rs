@@ -252,7 +252,7 @@ pub struct BackgroundSettings {
     off: Vec<String>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn collectors_background_get(
     app: AppHandle,
     collectors: State<'_, Collectors>,
