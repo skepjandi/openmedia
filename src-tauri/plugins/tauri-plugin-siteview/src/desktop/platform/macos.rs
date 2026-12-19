@@ -76,14 +76,13 @@ pub fn place<R: Runtime>(_shell: &Webview<R>, page: &Webview<R>, bounds: Rect) -
     })?)
 }
 
-/// A data store per profile keeps cookies and storage apart (macOS 14 and later, which the bundle
-/// requires).
+/// Selects the persistent store identifier for a session on macOS 14 and later.
 pub fn configure_profile<R: Runtime>(
     builder: WebviewBuilder<R>,
     _profiles: &Path,
-    profile: Uuid,
+    store: Uuid,
 ) -> WebviewBuilder<R> {
-    builder.data_store_identifier(profile.into_bytes())
+    builder.data_store_identifier(store.into_bytes())
 }
 
 /// Selects a file in Finder.

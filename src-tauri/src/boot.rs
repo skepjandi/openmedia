@@ -120,7 +120,7 @@ impl Launch {
             let app = app.clone();
             let session = session.clone();
             tauri::async_runtime::spawn(async move {
-                open_session(&app, session.id, session.url, None, false).await
+                open_session(&app, session.id, session.url, None, false, None).await
             })
         };
         Ok(Self {
