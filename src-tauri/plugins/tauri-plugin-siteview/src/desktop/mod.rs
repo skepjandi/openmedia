@@ -142,6 +142,7 @@ struct Reported {
 struct Session<R: Runtime> {
     webview: Webview<R>,
     profile: Uuid,
+    store: Uuid,
     opened_url: String,
     opened_at: Instant,
     painted: bool,
@@ -269,7 +270,7 @@ fn pip_answer<R: Runtime>(webview: &Webview<R>) -> PipAnswer {
 struct NewView<'a> {
     label: &'a str,
     url: Url,
-    profile: Uuid,
+    store: Uuid,
     script: &'a str,
     scope: &'a Arc<Mutex<String>>,
     track: &'a Arc<Track>,
@@ -296,6 +297,10 @@ fn within(frame: Rect, rect: Rect) -> Rect {
         y: frame.y + rect.y,
         ..rect
     }
+}
+
+fn store_matches(session_profile: Uuid, session_store: Uuid, profile: Uuid, store: Uuid) -> bool {
+    session_profile == profile && session_store == store
 }
 
 struct Inner<R: Runtime> {
@@ -612,7 +617,7 @@ impl<R: Runtime> Inner<R> {
         let NewView {
             label,
             url,
-            profile,
+            store,
             script,
             scope,
             track,
@@ -778,7 +783,7 @@ impl<R: Runtime> Inner<R> {
                     }
                 }
             });
-        builder = platform::configure_profile(builder, &self.profiles_dir()?, profile);
+        builder = platform::configure_profile(builder, &self.profiles_dir()?, store);
         if let Some(agent) = platform::USER_AGENT {
             builder = builder.user_agent(agent);
         }
@@ -1356,7 +1361,7 @@ impl<R: Runtime> Inner<R> {
         let (
             old,
             old_track,
-            profile,
+            store,
             scope,
             opened_url,
             script,
@@ -1370,7 +1375,7 @@ impl<R: Runtime> Inner<R> {
             (
                 entry.webview.clone(),
                 Arc::clone(&entry.track),
-                entry.profile,
+                entry.store,
                 Arc::clone(&entry.scope),
                 entry.opened_url.clone(),
                 state.document_start_script.clone(),
@@ -1391,7 +1396,7 @@ impl<R: Runtime> Inner<R> {
         let view = NewView {
             label: &label,
             url,
-            profile,
+            store,
             script: &script,
             scope: &scope,
             track: &track,
@@ -1632,6 +1637,12 @@ impl<R: Runtime> Siteview<R> {
             return Err(Error::NavigationRefused);
         }
         let profile = parse_profile_id(&request.profile)?;
+        let store = request
+            .store
+            .as_deref()
+            .map(parse_profile_id)
+            .transpose()?
+            .unwrap_or(profile);
         let window = inner.window()?;
         if inner.state().sessions.contains_key(&request.session) {
             self.close(SessionRequest {
@@ -1663,7 +1674,7 @@ impl<R: Runtime> Siteview<R> {
         let view = NewView {
             label: &label,
             url,
-            profile,
+            store,
             script: &script,
             scope: &scope,
             track: &track,
@@ -1681,6 +1692,7 @@ impl<R: Runtime> Siteview<R> {
                 Session {
                     webview: webview.clone(),
                     profile,
+                    store,
                     opened_url: request.url,
                     opened_at: Instant::now(),
                     painted: false,
@@ -2145,9 +2157,62 @@ impl<R: Runtime> Siteview<R> {
     /// system cannot honour is refused before anything is erased.
     pub fn clear_browsing(&self, request: ClearBrowsingRequest) -> Result<()> {
         let plan = crate::clear::validate(&request, ClearCapabilities::current())?;
-        let webview = self.inner.active_webview()?;
-        platform::clear_browsing(&webview, &plan)?;
-        Ok(webview.reload()?)
+        let state = self.inner.state();
+        let active_id = state.active.as_ref().ok_or(Error::UnknownSession)?;
+        let active = state.sessions.get(active_id).ok_or(Error::UnknownSession)?;
+        let profile = active.profile;
+        let active_store = active.store;
+        let sessions = state
+            .sessions
+            .values()
+            .filter(|session| session.profile == profile)
+            .map(|session| (session.store, session.webview.clone()))
+            .collect::<Vec<_>>();
+        drop(state);
+
+        let mut stores = request
+            .stores
+            .iter()
+            .map(|store| parse_profile_id(store))
+            .collect::<Result<HashSet<_>>>()?;
+        if stores.is_empty() {
+            stores.insert(active_store);
+        }
+        let window = self.inner.window()?;
+        for store in stores {
+            let views = sessions
+                .iter()
+                .filter(|(session_store, _)| *session_store == store)
+                .map(|(_, webview)| webview.clone())
+                .collect::<Vec<_>>();
+            if let Some(webview) = views.first() {
+                platform::clear_browsing(webview, &plan)?;
+                for view in views {
+                    view.reload()?;
+                }
+                continue;
+            }
+
+            let label = self.inner.next_label("clear");
+            let url =
+                Url::parse("about:blank").map_err(|error| Error::InvalidUrl(error.to_string()))?;
+            let builder = WebviewBuilder::new(&label, WebviewUrl::External(url))
+                .on_new_window(|_, _| NewWindowResponse::Deny)
+                .on_permission_request(|_, _| PermissionResponse::Deny)
+                .on_download(|_, _| false);
+            let builder = platform::configure_profile(builder, &self.inner.profiles_dir()?, store);
+            let temporary = window.add_child(
+                builder,
+                LogicalPosition::new(-10_000.0, -10_000.0),
+                LogicalSize::new(1.0, 1.0),
+            )?;
+            temporary.hide()?;
+            let cleared = platform::clear_browsing(&temporary, &plan);
+            let closed = temporary.close();
+            cleared?;
+            closed?;
+        }
+        Ok(())
     }
 
     /// What this system can clear, so the shell offers only that.
@@ -2165,16 +2230,36 @@ impl<R: Runtime> Siteview<R> {
     /// use.
     pub fn remove_profile(&self, request: RemoveProfileRequest) -> Result<()> {
         let profile = parse_profile_id(&request.profile)?;
-        let in_use = self
+        let sessions = self
             .inner
             .state()
             .sessions
-            .values()
-            .any(|session| session.profile == profile);
-        if in_use {
-            return Err(Error::ProfileInUse);
+            .iter()
+            .filter(|(_, session)| session.profile == profile)
+            .map(|(id, _)| id.clone())
+            .collect::<Vec<_>>();
+        for session in sessions {
+            self.close(SessionRequest { session })?;
         }
         platform::remove_profile(&self.inner.app, &self.inner.profiles_dir()?, profile)
+    }
+
+    /// Erases one favorite store after closing every view that uses it.
+    pub fn remove_store(&self, request: RemoveStoreRequest) -> Result<()> {
+        let profile = parse_profile_id(&request.profile)?;
+        let store = parse_profile_id(&request.store)?;
+        let sessions = self
+            .inner
+            .state()
+            .sessions
+            .iter()
+            .filter(|(_, session)| store_matches(session.profile, session.store, profile, store))
+            .map(|(id, _)| id.clone())
+            .collect::<Vec<_>>();
+        for session in sessions {
+            self.close(SessionRequest { session })?;
+        }
+        platform::remove_profile(&self.inner.app, &self.inner.profiles_dir()?, store)
     }
 
     /// The system's owner check (Touch ID or the account password on a Mac, Windows Hello on
@@ -2230,6 +2315,7 @@ impl<R: Runtime> Siteview<R> {
                         .as_ref()
                         .and_then(|reported| reported.page.title.clone()),
                     profile: session.profile.to_string(),
+                    store: session.store.to_string(),
                     active: state.active.as_deref() == Some(id),
                     background: false,
                 })
@@ -2352,6 +2438,27 @@ impl<R: Runtime> Siteview<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn session_store_matching_requires_the_same_profile_and_store() {
+        let profile = Uuid::new_v4();
+        let other_profile = Uuid::new_v4();
+        let shared_store = profile;
+        let favorite_store = Uuid::new_v4();
+        assert!(store_matches(profile, shared_store, profile, shared_store));
+        assert!(!store_matches(
+            profile,
+            favorite_store,
+            profile,
+            shared_store
+        ));
+        assert!(!store_matches(
+            other_profile,
+            shared_store,
+            profile,
+            shared_store
+        ));
+    }
 
     #[test]
     fn a_hidden_collector_page_loads_only_https() {

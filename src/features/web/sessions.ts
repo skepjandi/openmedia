@@ -10,6 +10,8 @@ export interface Session {
   source: SessionSource;
   /** The hub recipe a hub session was opened from; null for every other session. */
   hubId: string | null;
+  /** Favorite whose isolated store owns this session, if any. */
+  favoriteId?: string;
   /** The address the session was opened with. */
   openedUrl: string;
   /** The registrable domain the native side pinned the session to; unknown until it loads. */
@@ -52,11 +54,13 @@ export function newSession(
   now: number,
   hubId: string | null = null,
   restoredBack: string[] = [],
+  favoriteId?: string,
 ): Session {
   return {
     id,
     source,
     hubId,
+    favoriteId,
     openedUrl: url,
     scope: null,
     url: null,
@@ -171,9 +175,11 @@ export function findFavoriteSession(
   sessions: Session[],
   favoriteUrl: string,
   hubId: string | null = null,
+  favoriteId?: string,
 ): Session | undefined {
   return sessions
     .filter((s) => s.hubId === hubId)
+    .filter((s) => s.favoriteId === favoriteId)
     .filter((s) =>
       s.scope
         ? scopeCovers(s.scope, favoriteUrl) && onSamePlace(s, favoriteUrl)
@@ -194,11 +200,13 @@ export function sessionForFavorite(
   sessions: Session[],
   favoriteUrl: string,
   sites: readonly SiteSettings[],
+  favoriteId?: string,
 ): Session | undefined {
   return findFavoriteSession(
     sessions,
     favoriteUrl,
     hubForFavorite(sites, favoriteUrl)?.recipeId ?? null,
+    favoriteId,
   );
 }
 
@@ -236,7 +244,7 @@ export function sessionsToClose(
   activeId: string | null,
   now: number,
   pressure: Pressure,
-  favorites: readonly { url: string }[],
+  favorites: readonly { url: string; id?: string; separateSignIn?: boolean }[],
   sites: readonly SiteSettings[] = [],
   windows: readonly string[] = [],
 ): string[] {
@@ -244,8 +252,13 @@ export function sessionsToClose(
   if (pressure === "memory") return hidden.filter((s) => !windows.includes(s.id)).map((s) => s.id);
 
   const retained = new Set<string>(windows);
-  for (const { url } of quickAccess(favorites)) {
-    const session = sessionForFavorite(sessions, url, sites);
+  for (const favorite of quickAccess(favorites)) {
+    const session = sessionForFavorite(
+      sessions,
+      favorite.url,
+      sites,
+      favorite.separateSignIn ? favorite.id : undefined,
+    );
     if (session) retained.add(session.id);
   }
   const unprotected = hidden.filter((s) => !retained.has(s.id));

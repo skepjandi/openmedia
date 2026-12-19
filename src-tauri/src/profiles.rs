@@ -25,7 +25,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
-use tauri_plugin_siteview::{RemoveProfileRequest, SiteviewExt};
+use tauri_plugin_siteview::{RemoveProfileRequest, RemoveStoreRequest, SiteviewExt};
 use uuid::Uuid;
 
 use crate::ai::chats::Chats;
@@ -208,6 +208,22 @@ impl Profiles {
             identities: Identities::new(dir.join(IDENTITIES_FILE), vault_key(&data, id)),
             collectors: Collectors::load(dir.join(COLLECTORS_FILE))?,
         })
+    }
+
+    /// Favorite stores belonging to a profile being deleted.
+    pub fn favorite_store_ids(&self, id: Uuid) -> Result<Vec<Uuid>> {
+        let data = self.lock()?;
+        if id == data.active {
+            return Err(Error::ActiveProfile);
+        }
+        if !data.profiles.iter().any(|profile| profile.id == id) {
+            return Err(Error::UnknownProfile);
+        }
+        let library_path = self.dir(&data, id).join(LIBRARY_FILE);
+        if !library_path.exists() {
+            return Ok(Vec::new());
+        }
+        Library::load(library_path)?.favorite_store_ids()
     }
 
     /// Adds a profile, in the language and theme given, and returns the list with it last. The
@@ -567,7 +583,14 @@ pub fn profile_proxy_credentials_delete(
 /// erasing the site data waits for native code that needs the main thread.
 #[tauri::command]
 pub async fn profile_delete(app: AppHandle, id: Uuid) -> Result<ProfileList> {
-    let removed = app.state::<Profiles>().remove(id)?;
+    let profiles = app.state::<Profiles>();
+    for store in profiles.favorite_store_ids(id)? {
+        app.siteview().remove_store(RemoveStoreRequest {
+            profile: id.to_string(),
+            store: store.to_string(),
+        })?;
+    }
+    let removed = profiles.remove(id)?;
     let secrets = app.state::<Secrets>();
     for secret in removed.secrets {
         let _ = secrets.0.delete(secret);
@@ -603,6 +626,9 @@ pub async fn profile_switch(app: AppHandle, id: Uuid) -> Result<()> {
     app.state::<Identities>().adopt(stores.identities)?;
     app.state::<Collectors>().adopt(stores.collectors);
     reload_script(&app, &library, &recipes)?;
+    // A favorite store this profile could not erase last time is retried now; a failure leaves
+    // it pending for the next try, and never undoes the switch.
+    let _ = crate::commands::erase_pending_favorite_stores(&app, &library);
     app.state::<Boot>().restart(&app, &library)
 }
 

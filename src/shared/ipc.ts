@@ -266,6 +266,8 @@ export interface Favorite {
   folder?: string;
   /** Whether the page waits for the owner's check before it shows; see `favoriteLock`. */
   lock?: boolean;
+  /** True when Rust selected a device-local data store for this favorite. */
+  separateSignIn?: boolean;
 }
 
 /** A page saved to remember: free, and opened exactly where it was saved. Never on the fan's dial. */
@@ -284,6 +286,8 @@ export interface Bookmarks {
 
 export interface FavoriteInput {
   name: string;
+  /** Existing favorite identity; omitted for a new/imported favorite. Rust owns store identity. */
+  id?: string;
   url: string;
   /** Left out, it is on: Rust's default, and what every new favorite gets. */
   notify?: boolean;
@@ -293,6 +297,8 @@ export interface FavoriteInput {
   folder?: string | null;
   /** Left out or false, the favorite opens with no check; true asks the owner before it shows. */
   lock?: boolean;
+  /** Requests an empty, Rust-owned store for this favorite. */
+  separateSignIn?: boolean;
 }
 
 /** How a split divides its room: `row` puts the halves side by side, `column` stacks them. */
@@ -1607,8 +1613,8 @@ export const library = {
    * Opens the page natively as a new session, with the recipe script attached, and shows it unless
    * `background` is true. Earlier sessions stay open; see `open_site` in Rust.
    */
-  openSite: (session: string, url: string, rect: Rect, background = false) =>
-    command("open_site", { session, url, rect, background }),
+  openSite: (session: string, url: string, rect: Rect, background = false, favoriteId?: string) =>
+    command("open_site", { session, url, rect, background, favoriteId }),
   /**
    * Takes over the page Rust opened at launch and re-announces its state; its rectangle is the one
    * `setRect` keeps. If that page is gone, opens `url` in `rect` instead; see `adopt_boot_session`

@@ -34,7 +34,14 @@ export function pickWarmFavorites(
     .filter(({ favorite, site }) => {
       if (!site || seen.has(site)) return false;
       seen.add(site);
-      return findFavoriteSession(sessions as Session[], favorite.url) === undefined;
+      return (
+        findFavoriteSession(
+          sessions as Session[],
+          favorite.url,
+          null,
+          favorite.separateSignIn ? favorite.id : undefined,
+        ) === undefined
+      );
     })
     .sort(
       (a, b) =>

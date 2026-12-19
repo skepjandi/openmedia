@@ -292,6 +292,7 @@ export type SessionAction = { nonce: number } & (
       type: "open";
       id: string;
       url: string;
+      favoriteId?: string;
       previousId: string | null;
       /** The windows before the page opened, which a failed open puts back. */
       previousLayout: Layout | null;
@@ -299,14 +300,14 @@ export type SessionAction = { nonce: number } & (
   | { type: "adopt"; id: string; url: string; previousId: null }
   | { type: "activate"; id: string }
   /** Several pages at once (a saved layout), then the one to put in front. */
-  | { type: "openAll"; opens: { id: string; url: string }[]; focus: string }
+  | { type: "openAll"; opens: { id: string; url: string; favoriteId?: string }[]; focus: string }
   /** Loads favorites behind the page in front without changing native focus. */
-  | { type: "preload"; opens: { id: string; url: string }[] }
+  | { type: "preload"; opens: { id: string; url: string; favoriteId?: string }[] }
 );
 
 /** What a drop on the page carries: a favorite or an address to open, a page that is already open, or a whole folder. */
 export type DroppedPage =
-  | { kind: "favorite"; favorite: Pick<Favorite, "url" | "landing"> }
+  | { kind: "favorite"; favorite: Pick<Favorite, "id" | "url" | "landing" | "separateSignIn"> }
   | { kind: "address"; url: string }
   | { kind: "session"; id: string }
   | { kind: "folder"; name: string };
@@ -433,7 +434,7 @@ export interface AppStore {
    * A favorite: switches to its live session if there is one, otherwise opens a new one at its
    * landing page, or at its address when it has none.
    */
-  openFavorite: (favorite: Pick<Favorite, "url" | "landing">) => void;
+  openFavorite: (favorite: Pick<Favorite, "id" | "url" | "landing" | "separateSignIn">) => void;
   /** A page of a hub: switches to its live session if there is one, otherwise opens a new one. */
   openHubTab: (url: string, hubId: string) => void;
   /** A history entry: switches to the live session typed with it, otherwise opens a new one. */
@@ -851,6 +852,7 @@ export const useApp = create<AppStore>((set, get) => {
     adoptedId?: string,
     hubId: string | null = null,
     restoredBack: string[] = [],
+    favoriteId?: string,
   ) => {
     const now = Date.now();
     const id = adoptedId ?? crypto.randomUUID();
@@ -858,7 +860,7 @@ export const useApp = create<AppStore>((set, get) => {
     set((current) => ({
       sessions: [
         ...markUsed(current.sessions, previousId, now),
-        newSession(id, source, url, now, hubId, restoredBack),
+        newSession(id, source, url, now, hubId, restoredBack, favoriteId),
       ],
       activeId: id,
       activeDashboardId: null,
@@ -879,6 +881,7 @@ export const useApp = create<AppStore>((set, get) => {
             url,
             previousId,
             previousLayout: current.layout,
+            favoriteId,
           },
     }));
     get().trimSessions("routine");
@@ -906,10 +909,15 @@ export const useApp = create<AppStore>((set, get) => {
    * session and its own cookies. A hub page and a favorite on the same site stay separate
    * sessions, so the Instagram favorite is Instagram and the hub's tab is its inbox.
    */
-  const openPickedPage = (url: string, hubId: string | null = null, startUrl: string = url) => {
-    const live = findFavoriteSession(get().sessions, url, hubId);
+  const openPickedPage = (
+    url: string,
+    hubId: string | null = null,
+    startUrl: string = url,
+    favoriteId?: string,
+  ) => {
+    const live = findFavoriteSession(get().sessions, url, hubId, favoriteId);
     if (live) switchTo(live.id);
-    else startSession(startUrl, hubId ? "hub" : "favorite", undefined, hubId);
+    else startSession(startUrl, hubId ? "hub" : "favorite", undefined, hubId, [], favoriteId);
   };
 
   /** Incognito chats live only in memory: switching modes drops them and loads the saved ones again. */
@@ -1175,6 +1183,7 @@ export const useApp = create<AppStore>((set, get) => {
         favorite.url,
         hubForFavorite(get().sites, favorite.url)?.recipeId ?? null,
         favoriteStartUrl(favorite),
+        favorite.separateSignIn ? favorite.id : undefined,
       ),
 
     openHubTab: (url, hubId) => openPickedPage(url, hubId),
@@ -1387,17 +1396,26 @@ export const useApp = create<AppStore>((set, get) => {
       const now = Date.now();
       const taken = new Set<string>();
       const created: Session[] = [];
-      const opens: { id: string; url: string }[] = [];
+      const opens: { id: string; url: string; favoriteId?: string }[] = [];
+      const claimed = new Set<string>();
       const ids = tileUrls(tiles).map((url) => {
+        const favorite = members.find(
+          (member) =>
+            !claimed.has(member.id) && (favoriteStartUrl(member) === url || member.url === url),
+        );
+        if (favorite) claimed.add(favorite.id);
+        const favoriteId = favorite?.separateSignIn ? favorite.id : undefined;
         const live = findFavoriteSession(
           get().sessions.filter((session) => !taken.has(session.id)),
           url,
+          null,
+          favoriteId,
         );
         const id = live?.id ?? crypto.randomUUID();
         taken.add(id);
         if (!live) {
-          created.push(newSession(id, "favorite", url, now));
-          opens.push({ id, url });
+          created.push(newSession(id, "favorite", url, now, null, [], favoriteId));
+          opens.push({ id, url, favoriteId });
         }
         return id;
       });
@@ -1905,11 +1923,14 @@ export const useApp = create<AppStore>((set, get) => {
       const opens = picks.map((favorite) => ({
         id: crypto.randomUUID(),
         url: favoriteStartUrl(favorite),
+        favoriteId: favorite.separateSignIn ? favorite.id : undefined,
       }));
       set((current) => ({
         sessions: [
           ...current.sessions,
-          ...opens.map(({ id, url }) => newSession(id, "favorite", url, now)),
+          ...opens.map(({ id, url, favoriteId }) =>
+            newSession(id, "favorite", url, now, null, [], favoriteId),
+          ),
         ],
         action: { nonce: ++nonce, type: "preload", opens },
       }));

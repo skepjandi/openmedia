@@ -163,7 +163,12 @@ export function DesktopTabStrip() {
         className={`flex min-h-0 gap-1 rounded-2xl bg-paper/[0.07] p-1 ${side ? "max-h-1/3 flex-col overflow-y-auto" : "min-w-0 overflow-x-auto"}`}
       >
         {favorites.map((favorite) => {
-          const live = findFavoriteSession(sessions, favorite.url);
+          const live = findFavoriteSession(
+            sessions,
+            favorite.url,
+            null,
+            favorite.separateSignIn ? favorite.id : undefined,
+          );
           return (
             <FavoritePill
               key={favorite.id}

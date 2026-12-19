@@ -23,6 +23,7 @@ import { MarginSlider } from "./MarginSlider";
 import { NavRow } from "./SiteParts";
 import { MAX_FAVORITE_NAME } from "./presets";
 import { Switch } from "./Switch";
+import { SeparateSignInControl } from "./SeparateSignInControl";
 import { Group, GroupLabel, Section, field, primaryButton, quietButton } from "./ui";
 import { Picker } from "./Picker";
 
@@ -391,6 +392,7 @@ function FavoriteEditor({
   const [folder, setFolder] = useState(initial.folder ?? "");
   const [lock, setLock] = useState(initial.lock ?? false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [separateSignIn, setSeparateSignIn] = useState(favorite?.separateSignIn ?? false);
   const [pinSupported, setPinSupported] = useState(false);
   const [showShortcutGuide, setShowShortcutGuide] = useState(false);
   const t = useT();
@@ -432,12 +434,14 @@ function FavoriteEditor({
       return;
     }
     await onCommit({
+      id: initial.id,
       name: name.trim(),
       url: address,
       notify,
       landing: resolved,
       folder: folder.trim() || null,
       lock,
+      separateSignIn,
     });
   };
 
@@ -521,6 +525,7 @@ function FavoriteEditor({
           <Switch label={t("favorites.lock")} checked={lock} onChange={setLock} />
         </div>
       )}
+      <SeparateSignInControl checked={separateSignIn} onChange={setSeparateSignIn} />
       {playsInBackground && !isIos() && <BackgroundMedia url={url} />}
       {playsInBackground && isMac() && !isIos() && <PictureInPicture url={url} />}
       <SitePages initial={initial} video={playsInBackground} favoriteId={focusId} />

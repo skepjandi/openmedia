@@ -198,17 +198,21 @@ mod tests {
             notify: true,
             landing: None,
             folder: None,
+            store_id: None,
+            separate_sign_in: false,
             lock,
         }
     }
 
     fn input(url: &str, lock: bool) -> FavoriteInput {
         FavoriteInput {
+            id: None,
             name: "Name".to_owned(),
             url: url.to_owned(),
             notify: true,
             landing: None,
             folder: None,
+            separate_sign_in: false,
             lock,
         }
     }

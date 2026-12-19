@@ -76,6 +76,24 @@ describe("findFavoriteSession", () => {
     expect(findFavoriteSession([main, music], "https://m.youtube.com/")).toBe(main);
   });
 
+  it("keeps separate-sign-in sessions keyed to their favorite", () => {
+    const first = session("a", "favorite", {
+      scope: "youtube.com",
+      favoriteId: "favorite-a",
+    });
+    const second = session("b", "favorite", {
+      scope: "youtube.com",
+      favoriteId: "favorite-b",
+    });
+    const shared = session("shared", "typed", { scope: "youtube.com" });
+    expect(
+      findFavoriteSession([first, second, shared], "https://youtube.com/", null, "favorite-a"),
+    ).toBe(first);
+    expect(
+      findFavoriteSession([first, second, shared], "https://youtube.com/", null, "favorite-b"),
+    ).toBe(second);
+    expect(findFavoriteSession([first, second, shared], "https://youtube.com/")).toBe(shared);
+  });
   it("keeps a hub page and a favorite on the same site apart", () => {
     const inbox = session("inbox", "hub", { scope: "instagram.com", hubId: "messages" });
     const feed = session("feed", "favorite", { scope: "instagram.com" });
