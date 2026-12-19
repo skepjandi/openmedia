@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ui): Reader, Page translation and Rewrite use the app's own controls
+
+**Area:** `fix(ui)`
+
+The Reader's "Return to page" was plain text; it is the round back button every other page has, and Look up words and Translate page are two pills that open their panel instead of two stacked boxes above the article. Page translation and Rewrite text use the shared field and button styles. English counts read "Recipes: 1" and "Items: 1" instead of "1 recipes" and "1 items", and a single dashboard panel reads "1 panel". Seen on the iPhone 18 Pro Max simulator.
+
 ### fix(shell): sheet above the keyboard, collapsed Page actions, iOS download Open
 
 **Area:** `fix(shell)`

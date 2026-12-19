@@ -12,6 +12,7 @@ import {
 import { isStorelessDesktop } from "../../shared/platform";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
+import { field, primaryButton, quietButton } from "../settings/ui";
 import { PanelScreen } from "../sheet/PanelScreen";
 
 const ACTIONS: RewriteAction[] = ["rewrite", "shorten", "fixGrammar", "translate"];
@@ -120,8 +121,10 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
               aria-pressed={action === option}
               disabled={!isPro}
               onClick={() => setAction(option)}
-              className={`rounded-lg border px-3 py-2 text-sm disabled:opacity-40 ${
-                action === option ? "border-paper bg-paper/10" : "border-hair"
+              className={`rounded-full border px-4 py-2 text-sm font-medium disabled:opacity-40 ${
+                action === option
+                  ? "border-accent bg-accent/15 text-paper"
+                  : "border-hair text-paper/80"
               }`}
             >
               {t(ACTION_KEYS[option])}
@@ -135,7 +138,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
               value={targetLanguage}
               onChange={(event) => setTargetLanguage(event.target.value)}
               maxLength={60}
-              className="rounded-lg border border-hair bg-transparent px-2 py-1.5 outline-none focus:border-paper/50"
+              className={field}
             />
           </label>
         )}
@@ -146,14 +149,14 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
             onChange={(event) => setCustomInstruction(event.target.value)}
             maxLength={500}
             rows={3}
-            className="rounded-lg border border-hair bg-transparent px-2 py-1.5 outline-none focus:border-paper/50"
+            className={field}
           />
         </label>
         <button
           type="button"
           disabled={!isPro || (action === "translate" && !targetLanguage.trim())}
           onClick={() => void prepare()}
-          className="rounded-lg border border-hair px-3 py-2 text-sm disabled:opacity-40"
+          className={quietButton}
         >
           {t("pageTools.previewRequest")}
         </button>
@@ -188,7 +191,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
               type="button"
               disabled={!consent}
               onClick={() => void send()}
-              className="rounded-lg border border-hair px-3 py-2 text-sm disabled:opacity-40"
+              className={primaryButton}
             >
               {t("rewrite.getResult")}
             </button>
@@ -205,19 +208,11 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
             )}
             <div className="flex flex-wrap gap-2">
               {rewritten.editable && (
-                <button
-                  type="button"
-                  onClick={() => void accept()}
-                  className="rounded-lg border border-hair px-3 py-2 text-sm"
-                >
+                <button type="button" onClick={() => void accept()} className={quietButton}>
                   {t("rewrite.accept")}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => void copy()}
-                className="rounded-lg border border-hair px-3 py-2 text-sm"
-              >
+              <button type="button" onClick={() => void copy()} className={quietButton}>
                 {t("rewrite.copy")}
               </button>
             </div>
