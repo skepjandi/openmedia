@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(i18n): import counts read correctly for one
+
+**Area:** `fix(i18n)`
+
+"Imported 0 recipes, 1 favorites" is now "Imported: recipes 0, favorites 1, history entries 3, passwords 0.", and the found-in-files line is worded the same way. Seen on the iPhone 18 Pro Max simulator while importing a bookmarks file (3 bookmarks found, one favorite and three history entries added).
+
 ### fix(export): Backup, QR picture and block-list exports reach the user on mobile
 
 **Area:** `fix(export)`

@@ -353,7 +353,7 @@ export const en = {
   "import.nothing":
     "Nothing in those files looked like bookmarks, history, passwords or a search engine.",
   "import.found":
-    "Found {bookmarks} bookmarks, {history} history entries and {passwords} saved passwords.",
+    "Found: bookmarks {bookmarks}, history entries {history}, saved passwords {passwords}.",
   "import.recipes": "Turn on recipes for sites you use",
   "import.sites": "Add as favorites",
   "import.limitNote":
@@ -365,7 +365,7 @@ export const en = {
     "They are encrypted with a key kept in this device's secure storage. Delete the exported file afterwards: it holds them in plain text.",
   "import.apply": "Import",
   "import.done":
-    "Imported {recipes} recipes, {favorites} favorites, {history} history entries and {passwords} passwords.",
+    "Imported: recipes {recipes}, favorites {favorites}, history entries {history}, passwords {passwords}.",
   "passwords.title": "Passwords",
   "passwords.close": "Close passwords",
   "passwords.unlock": "Unlock",
