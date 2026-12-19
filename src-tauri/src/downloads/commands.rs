@@ -13,6 +13,7 @@ use super::model::{AddRequest, Download};
 use super::pattern::{MAX_EXPANSION, expand};
 use super::settings::Settings;
 use super::sniff::{self, Sniffed};
+use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
 use crate::incognito::Incognito;
 
@@ -59,8 +60,21 @@ pub fn downloads_state(manager: State<'_, Manager>) -> DownloadsState {
     }
 }
 
+/// Whether saving `new` adds or changes sorting rules. Rules are a Pro feature; clearing them,
+/// or saving other settings while keeping the ones already there, stays free.
+fn changes_rules(current: &Settings, new: &Settings) -> bool {
+    !new.rules.is_empty() && new.rules != current.rules
+}
+
 #[tauri::command]
-pub fn downloads_set_settings(manager: State<'_, Manager>, settings: Settings) -> Result<Settings> {
+pub fn downloads_set_settings(
+    manager: State<'_, Manager>,
+    entitlement: State<'_, Entitlement>,
+    settings: Settings,
+) -> Result<Settings> {
+    if changes_rules(&manager.settings(), &settings) {
+        entitlement.require_pro()?;
+    }
     manager.set_settings(settings)
 }
 
@@ -74,11 +88,13 @@ pub fn downloads_add(
 }
 
 /// Adds what the user typed or pasted: one address per line, each of which may be a batch
-/// descriptor such as `https://example.com/img[001-020].jpg`.
+/// descriptor such as `https://example.com/img[001-020].jpg`. A descriptor that stands for more
+/// than one address is a Pro feature.
 #[tauri::command]
 pub fn downloads_add_text(
     manager: State<'_, Manager>,
     incognito: State<'_, Incognito>,
+    entitlement: State<'_, Entitlement>,
     text: String,
     page_url: Option<String>,
     page_title: Option<String>,
@@ -90,7 +106,11 @@ pub fn downloads_add_text(
     }
     let mut requests = Vec::new();
     for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
-        for url in expand(line)? {
+        let urls = expand(line)?;
+        if urls.len() > 1 {
+            entitlement.require_pro()?;
+        }
+        for url in urls {
             requests.push(AddRequest {
                 url,
                 label: None,
@@ -361,6 +381,47 @@ pub async fn downloads_thumbnail(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::downloads::settings::Rule;
+
+    fn sorting_rule() -> Rule {
+        Rule {
+            id: Uuid::new_v4(),
+            name: "Music".to_owned(),
+            enabled: true,
+            host: None,
+            kinds: Vec::new(),
+            regex: None,
+            mask: None,
+            folder: Some("Music".to_owned()),
+        }
+    }
+
+    #[test]
+    fn only_adding_or_changing_sorting_rules_needs_pro() {
+        let mut current = Settings::default();
+        let mut next = current.clone();
+        assert!(!changes_rules(&current, &next));
+        next.rules.push(sorting_rule());
+        assert!(changes_rules(&current, &next));
+        current.rules = next.rules.clone();
+        assert!(
+            !changes_rules(&current, &next),
+            "saving other settings while keeping the rules is free"
+        );
+        next.rules.clear();
+        assert!(!changes_rules(&current, &next), "removing rules is free");
+        next.rules.push(Rule {
+            name: "Other".to_owned(),
+            ..sorting_rule()
+        });
+        assert!(changes_rules(&current, &next));
+    }
+
+    #[test]
+    fn a_batch_descriptor_stands_for_many_and_a_plain_address_for_one() {
+        assert_eq!(expand("https://a/b.jpg").unwrap().len(), 1);
+        assert!(expand("https://a/b[01-03].jpg").unwrap().len() > 1);
+    }
 
     #[test]
     fn images_become_data_addresses_text_is_cut_and_the_rest_has_no_preview() {

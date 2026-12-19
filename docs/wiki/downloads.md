@@ -101,3 +101,5 @@ Event `downloads:changed` carries one download's new state.
 | No cookies | Putting the profile's cookies into Rust widens invariant 8's blast radius | Users request signed-in downloads; decide before any handoff |
 | Dates in UTC | No time-zone database in the build; adding one for a file name was not worth it | A local-time token is asked for |
 | In-app notifications only | A system notification permission is a new prompt on every platform | Background downloads on mobile |
+
+**Pro.** A line in Add that stands for more than one address (a range such as `photo[001-020].jpg`) and adding or changing sorting rules need Pro, enforced in Rust (`downloads_add_text`, `downloads_set_settings`, code `pro-required`). Single addresses, picking media from This page, the folder, naming mask and speed stay free, and clearing rules is always allowed.

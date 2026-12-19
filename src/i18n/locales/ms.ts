@@ -1443,7 +1443,8 @@ export const ms: Messages = {
   "notify.newActivity": "Aktiviti baharu",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Buka pembantu AI, pengumpul dan had penggunaan.",
+  "paywall.subtitle":
+    "Buka pembantu AI, pengumpul, had penggunaan, lebih banyak profil dan automasi muat turun.",
   "paywall.close": "Tutup paywall",
   "paywall.collectorsNote":
     "Bina pengumpul anda sendiri dengan pembantu, jalankan sehingga 25 sekali gus, dan eksport data atau hantar ke titik akhir atau pangkalan data anda sendiri.",

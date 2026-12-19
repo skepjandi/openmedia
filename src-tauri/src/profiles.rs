@@ -51,6 +51,8 @@ const DATA_DIR: &str = "profile-data";
 const FORMAT_VERSION: u32 = 1;
 /// Each profile is a site data store of its own, so their number is bounded.
 pub const MAX_PROFILES: usize = 10;
+/// Profiles beyond this many need Pro.
+pub const FREE_PROFILES: usize = 2;
 pub const MAX_PROFILE_NAME_CHARS: usize = 20;
 
 const LIBRARY_FILE: &str = "library.json";
@@ -508,6 +510,11 @@ pub(crate) fn erase_site_data(app: &AppHandle) {
     }
 }
 
+/// Whether adding one more to `existing` profiles goes past what the free version allows.
+fn needs_pro_to_add(existing: usize) -> bool {
+    existing >= FREE_PROFILES
+}
+
 #[tauri::command(async)]
 pub fn profiles_list(profiles: State<'_, Profiles>) -> Result<ProfileList> {
     profiles.list()
@@ -519,8 +526,12 @@ pub fn profiles_list(profiles: State<'_, Profiles>) -> Result<ProfileList> {
 pub fn profile_create(
     profiles: State<'_, Profiles>,
     library: State<'_, Library>,
+    entitlement: State<'_, crate::entitlement::Entitlement>,
     input: ProfileInput,
 ) -> Result<ProfileList> {
+    if needs_pro_to_add(profiles.list()?.profiles.len()) {
+        entitlement.require_pro()?;
+    }
     profiles.create(input, library.locale()?, library.theme()?)
 }
 
@@ -635,6 +646,15 @@ pub async fn profile_switch(app: AppHandle, id: Uuid) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_free_version_allows_two_profiles() {
+        assert!(!needs_pro_to_add(0));
+        assert!(!needs_pro_to_add(1));
+        assert!(needs_pro_to_add(2));
+        assert!(needs_pro_to_add(5));
+        const { assert!(FREE_PROFILES < MAX_PROFILES) };
+    }
 
     fn input(name: &str, icon: Option<&str>) -> ProfileInput {
         ProfileInput {

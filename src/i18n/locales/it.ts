@@ -1475,7 +1475,8 @@ export const it: Messages = {
   "notify.newActivity": "Nuova attività",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Sblocca l'assistente IA, i raccoglitori e i limiti di uso.",
+  "paywall.subtitle":
+    "Sblocca l'assistente IA, i raccoglitori, i limiti di uso, più profili e l'automazione dei download.",
   "paywall.close": "Chiudi paywall",
   "paywall.collectorsNote":
     "Crea i tuoi raccoglitori con l'assistente, eseguine fino a 25 insieme ed esporta i dati o inviali al tuo endpoint o database.",

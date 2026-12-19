@@ -1450,7 +1450,8 @@ export const cs: Messages = {
   "notify.newActivity": "Nová aktivita",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Odemkněte AI asistenta, sběrače a limity používání.",
+  "paywall.subtitle":
+    "Odemkněte AI asistenta, sběrače, limity používání, více profilů a automatizaci stahování.",
   "paywall.close": "Zavřít platební stěnu",
   "paywall.collectorsNote":
     "Vytvářejte vlastní sběrače s asistentem, spusťte jich najednou až 25 a data exportujte nebo posílejte na vlastní koncový bod či do vlastní databáze.",

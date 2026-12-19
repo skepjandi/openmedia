@@ -1451,7 +1451,8 @@ export const nl: Messages = {
   "notify.newActivity": "Nieuwe activiteit",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "Ontgrendel de AI-assistent, verzamelaars en gebruikslimieten.",
+  "paywall.subtitle":
+    "Ontgrendel de AI-assistent, verzamelaars, gebruikslimieten, meer profielen en downloadautomatisering.",
   "paywall.close": "Betaalmuur sluiten",
   "paywall.collectorsNote":
     "Maak met de assistent je eigen verzamelaars, laat er tot 25 tegelijk draaien en exporteer de gegevens of stuur ze naar je eigen endpoint of database.",

@@ -142,14 +142,18 @@ async function tick(seconds: number) {
 }
 
 describe("usage tracking", () => {
-  it("does not request or expose Usage for a free user", async () => {
+  it("counts a free user's time but never loads or applies limits", async () => {
     report.mockClear();
     useEntitlementStore.setState({ status: "free", configured: true, snapshot: null });
     await start();
     await tick(3);
+    await settleUsageWrites();
     expect(usageLimits.get).not.toHaveBeenCalled();
-    expect(report).not.toHaveBeenCalled();
-    expect(useUsageControl.getState().ready).toBe(false);
+    expect(usageLimits.opensOn).not.toHaveBeenCalled();
+    expect(report).toHaveBeenCalled();
+    expect(useUsageControl.getState().limits).toBe(NO_LIMITS);
+    expect(useUsageControl.getState().ready).toBe(true);
+    expect(useUsageControl.getState().seconds["example.com"]).toBeGreaterThan(0);
     expect(useApp.getState().sheet).toBe("none");
   });
 
