@@ -4,6 +4,7 @@ import { describeError } from "../../i18n/errors";
 import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
 import { cleanOrKeep } from "../../shared/clipboard";
+import { saveExportFile } from "../../shared/ipc";
 import { Segmented } from "../settings/Segmented";
 import { quietButton } from "../settings/ui";
 import { PanelScreen } from "../sheet/PanelScreen";
@@ -71,12 +72,7 @@ function MakeCode({ url }: { url: string | null }) {
 
   const savePng = async (code: QrMatrix) => {
     try {
-      const href = URL.createObjectURL(await qrPngBlob(code));
-      const link = document.createElement("a");
-      link.href = href;
-      link.download = "qr-code.png";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      await saveExportFile("qr-code.png", await qrPngBlob(code));
     } catch (failure) {
       setNotice(describeError(failure, t));
     }

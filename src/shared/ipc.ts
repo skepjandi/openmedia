@@ -858,6 +858,16 @@ export type CaptureCapabilities = { visible: boolean; fullPage: boolean };
 /** What became of a saved page image: written to a chosen file, shared, or cancelled. */
 export type SaveOutcome = "saved" | "shared" | "cancelled";
 
+/** Hands a file the shell made to the user: a save dialog on desktop, the share sheet on mobile. */
+export async function saveExportFile(fileName: string, content: Blob): Promise<SaveOutcome> {
+  const bytes = new Uint8Array(await content.arrayBuffer());
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return invoke<SaveOutcome>("save_export_file", { fileName, data: btoa(binary) });
+}
+
 /** Find in page, and the other actions on the page in front that a browser's menu offers. */
 export const pageTools = {
   find: (query: string) => invoke<FindResult>("find_in_page", { query }),

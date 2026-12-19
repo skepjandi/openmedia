@@ -486,6 +486,8 @@ WebView's system print UI handles output. OpenMedia does not upload or keep a co
 
 Page Tools' **Save as image** action calls the shell-only `save_page_image` command, and the sheet reads `page_capture_capabilities` to decide which buttons to show. The native site-view plugin writes a PNG into a uniquely named app-cache file. Rust removes that temporary file after the save dialog closes or the mobile share sheet completes, including cancellation and capture errors. Incognito refuses before creating the capture directory. The capture and scroll operations are Rust-only; no page-reachable IPC or capability is added.
 
+Files the shell makes itself (the Backup export, the QR code PNG, the block-list export) go through the shell-only `save_export_file` command (`src-tauri/src/file_export.rs`): the shell passes a file name and the bytes in base64, Rust refuses a name that is a path, hidden or longer than 120 bytes, writes the file under a unique folder in the app cache, then shows a save dialog (desktop) or the share sheet (mobile), and removes the folder afterwards. A blob download link does nothing in the mobile web views, so the shell does not use one. `save_page_image` uses the same `share_or_save`.
+
 Desktop full-page capture reads bounded page metrics through the Rust-only evaluation callback, scrolls the active site view in viewport steps, then stitches native snapshots in Rust. It restores the original scroll position if a strip fails. Android uses `evaluateJavascript` from its Rust-owned plugin method to measure and scroll, draws each viewport into a capped bitmap, and restores the starting position. Fixed and sticky page elements can repeat in stitched images.
 
 | Platform | Visible area | Full page | Capture path |

@@ -9,6 +9,7 @@ import {
   restoreBackup,
 } from "./backup";
 import { useT } from "../../i18n/useT";
+import { saveExportFile } from "../../shared/ipc";
 import type { MessageKey } from "../../i18n/messages";
 import { field, primaryButton, quietButton } from "./ui";
 
@@ -63,12 +64,11 @@ export function BackupSection() {
     setMessage("");
     try {
       const text = await exportBackup(selected);
-      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `openmedia-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
+      const outcome = await saveExportFile(
+        `openmedia-backup-${new Date().toISOString().slice(0, 10)}.json`,
+        new Blob([text], { type: "application/json" }),
+      );
+      if (outcome === "cancelled") return;
       setMessage(t("settings.backup.exported"));
     } catch (error) {
       setMessage(String(error));
