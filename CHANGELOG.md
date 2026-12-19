@@ -11,6 +11,7 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(i18n)`
 
 "Imported 0 recipes, 1 favorites" is now "Imported: recipes 0, favorites 1, history entries 3, passwords 0.", and the found-in-files line is worded the same way. Seen on the iPhone 18 Pro Max simulator while importing a bookmarks file (3 bookmarks found, one favorite and three history entries added).
+
 ### fix(ios): turning on "Ask before using HTTP" no longer freezes the app
 
 **Area:** `fix(ios)`
