@@ -32,7 +32,7 @@ use crate::tiles::Tiles;
 use crate::video_controls::{MAX_HEIGHT as MAX_VIDEO_HEIGHT, SiteVideo, VideoControls};
 use tauri_plugin_siteview::site::site_of_host;
 
-const FORMAT_VERSION: u32 = 5;
+const FORMAT_VERSION: u32 = 6;
 const MAX_HISTORY: usize = 100;
 const MAX_BACK: usize = 20;
 pub const MAX_FAVORITE_NAME_CHARS: usize = 20;
@@ -286,10 +286,41 @@ pub struct Favorite {
     /// keeps it loose, which is also what a file saved before folders existed means.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub folder: Option<String>,
+    /// Device-local isolated site data store. It is persisted but never serialized to the shell.
+    #[serde(rename = "storeId", default, skip_serializing)]
+    pub store_id: Option<Uuid>,
+    /// Whether this favorite uses a separate sign-in store; its UUID remains Rust-only.
+    #[serde(rename = "separateSignIn", default)]
+    pub separate_sign_in: bool,
     /// Whether opening this favorite's site asks the device owner first. See `favorite_lock`.
     #[serde(default)]
     pub lock: bool,
 }
+#[derive(Serialize)]
+struct StoredFavorite<'a> {
+    #[serde(flatten)]
+    favorite: &'a Favorite,
+    #[serde(rename = "storeId", skip_serializing_if = "Option::is_none")]
+    store_id: Option<Uuid>,
+}
+
+fn serialize_favorites<S>(
+    favorites: &[Favorite],
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    favorites
+        .iter()
+        .map(|favorite| StoredFavorite {
+            favorite,
+            store_id: favorite.store_id,
+        })
+        .collect::<Vec<_>>()
+        .serialize(serializer)
+}
+
 
 /// The longest icon name a folder or profile may carry.
 pub const MAX_ICON_NAME_CHARS: usize = 24;
@@ -387,6 +418,9 @@ pub struct FavoriteInput {
     /// A folder name; blank means none. At most `MAX_FAVORITE_NAME_CHARS` characters.
     #[serde(default)]
     pub folder: Option<String>,
+    /// Whether this favorite uses its own persistent store. Rust owns the store UUID.
+    #[serde(rename = "separateSignIn", default)]
+    pub separate_sign_in: bool,
     /// Whether opening the site asks the device owner first; a lock is only ever lifted with
     /// the owner's check, see `set_favorites`.
     #[serde(default)]
@@ -669,6 +703,7 @@ fn checked_vocab_source(source: &str) -> Result<String> {
 struct LibraryData {
     version: u32,
     profile_id: Uuid,
+    #[serde(serialize_with = "serialize_favorites")]
     favorites: Vec<Favorite>,
     #[serde(default)]
     folders: Vec<Folder>,
@@ -1346,15 +1381,44 @@ impl Library {
     }
 
     pub fn set_favorites(&self, inputs: Vec<FavoriteInput>) -> Result<Vec<Favorite>> {
+        let mut data = self.lock()?;
         let favorites = inputs
             .into_iter()
-            .map(favorite_from_input)
+            .map(|input| {
+                let separate_sign_in = input.separate_sign_in;
+                let store_id = if separate_sign_in {
+                    data.favorites
+                        .iter()
+                        .find(|favorite| favorite.url == input.url)
+                        .and_then(|favorite| favorite.store_id)
+                        .or_else(|| Some(Uuid::new_v4()))
+                } else {
+                    None
+                };
+                let mut favorite = favorite_from_input(input)?;
+                favorite.store_id = store_id;
+                favorite.separate_sign_in = separate_sign_in;
+                Ok(favorite)
+            })
             .collect::<Result<Vec<_>>>()?;
-        let mut data = self.lock()?;
         data.favorites = favorites;
         self.save(&data)?;
         Ok(with_icons(&data, &data.favorites))
     }
+    /// The isolated store for a normal favorite. Incognito and non-favorite opens use no
+    /// persistent per-favorite store.
+    pub fn resolve_store(&self, favorite_id: Uuid, mode: Mode) -> Result<Option<Uuid>> {
+        if mode == Mode::Incognito {
+            return Ok(None);
+        }
+        let data = self.lock()?;
+        Ok(data
+            .favorites
+            .iter()
+            .find(|favorite| favorite.id == favorite_id)
+            .and_then(|favorite| favorite.store_id))
+    }
+
 
     /// The sites a locked favorite covers; every page on them waits for the owner.
     pub fn locked_sites(&self) -> Result<Vec<String>> {
@@ -3098,10 +3162,11 @@ fn parse(bytes: &[u8]) -> Result<Parsed> {
                     lock: false,
                     landing: None,
                     folder: None,
+                    separate_sign_in: false,
                 })?);
             }
         }
-        3 | 4 | FORMAT_VERSION => {}
+        3 | 4 | 5 | FORMAT_VERSION => {}
         version => return Err(Error::UnsupportedVersion(version)),
     }
     let dropped = drop_foreign_landings(&mut data.favorites)
@@ -3326,6 +3391,13 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
     if let Some(fields) = value.as_object_mut() {
         fields.retain(|key, _| BACKUP_LIBRARY_KEYS.contains(&key.as_str()));
+        if let Some(favorites) = fields.get_mut("favorites").and_then(serde_json::Value::as_array_mut) {
+            for favorite in favorites {
+                if let Some(fields) = favorite.as_object_mut() {
+                    fields.remove("storeId");
+                }
+            }
+        }
     }
     value
 }
@@ -3444,6 +3516,8 @@ fn default_favorites() -> Vec<Favorite> {
             lock: false,
             landing: None,
             folder: None,
+            store_id: None,
+            separate_sign_in: false,
         })
         .collect()
 }
@@ -3586,9 +3660,12 @@ fn favorite_from_input(input: FavoriteInput) -> Result<Favorite> {
         notify: input.notify,
         landing,
         folder,
+        store_id: None,
+        separate_sign_in: false,
         lock: input.lock,
     })
 }
+
 
 pub(crate) fn write_atomically(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
@@ -3955,8 +4032,63 @@ mod tests {
             lock: false,
             landing: None,
             folder: None,
+            separate_sign_in: false,
         }
     }
+    #[test]
+    fn favorite_store_is_device_local_and_hidden_from_shell_and_backup() {
+        let (dir, library) = library();
+        let favorite = library
+            .set_favorites(vec![FavoriteInput {
+                separate_sign_in: true,
+                ..input("Account", "https://example.com/")
+            }])
+            .unwrap()
+            .remove(0);
+        let store_id = favorite.store_id.unwrap();
+
+        let stored = reload(&dir).favorites().unwrap().remove(0);
+        assert_eq!(stored.store_id, Some(store_id));
+        assert_eq!(
+            library.resolve_store(favorite.id, Mode::Normal).unwrap(),
+            Some(store_id)
+        );
+        assert_eq!(
+            library
+                .resolve_store(Uuid::new_v4(), Mode::Normal)
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            library
+                .resolve_store(favorite.id, Mode::Incognito)
+                .unwrap(),
+            None
+        );
+
+        let state = serde_json::to_value(library.state().unwrap()).unwrap();
+        assert_eq!(state["favorites"][0]["separateSignIn"], true);
+        assert!(state["favorites"][0].get("storeId").is_none());
+        let backup = library.backup_data().unwrap();
+        assert!(backup["favorites"][0].get("storeId").is_none());
+    }
+
+    #[test]
+    fn version_five_libraries_load_favorites_without_separate_stores() {
+        let (dir, _) = library();
+        let path = dir.path().join("library.json");
+        let mut legacy = default_data();
+        legacy.version = 5;
+        let expected = legacy.favorites.clone();
+        fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+
+        let loaded = reload(&dir);
+        assert_eq!(loaded.favorites().unwrap(), expected);
+        assert!(loaded.favorites().unwrap().iter().all(|favorite| {
+            favorite.store_id.is_none() && !favorite.separate_sign_in
+        }));
+    }
+
 
     fn provider(name: &str) -> ProviderInput {
         ProviderInput {
@@ -3980,6 +4112,8 @@ mod tests {
                 lock: false,
                 landing: None,
                 folder: None,
+                store_id: None,
+                separate_sign_in: false,
             })
             .collect()
     }

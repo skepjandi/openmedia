@@ -369,6 +369,7 @@ fn favorite(name: &str, url: &str) -> FavoriteInput {
         lock: false,
         landing: None,
         folder: None,
+        separate_sign_in: false,
     }
 }
 
@@ -393,6 +394,7 @@ fn add_favorites(targets: &Targets<'_>, additions: Vec<FavoriteInput>) -> Result
             lock: existing.lock,
             landing: existing.landing,
             folder: existing.folder,
+            separate_sign_in: existing.store_id.is_some(),
         })
         .collect();
     let mut added = 0;

@@ -157,6 +157,7 @@ fn favorite_for(option: &OnboardingOption) -> FavoriteInput {
         lock: false,
         landing: None,
         folder: None,
+        separate_sign_in: false,
     }
 }
 

@@ -198,6 +198,8 @@ mod tests {
             notify: true,
             landing: None,
             folder: None,
+            store_id: None,
+            separate_sign_in: false,
             lock,
         }
     }
@@ -209,6 +211,7 @@ mod tests {
             notify: true,
             landing: None,
             folder: None,
+            separate_sign_in: false,
             lock,
         }
     }

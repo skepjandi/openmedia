@@ -212,6 +212,7 @@ pub fn with_site_favorite(
             lock: existing.lock,
             landing: existing.landing.clone(),
             folder: existing.folder.clone(),
+            separate_sign_in: existing.store_id.is_some(),
         })
         .collect();
     if favorite && !already {
@@ -222,6 +223,7 @@ pub fn with_site_favorite(
             lock: false,
             landing: None,
             folder: None,
+            separate_sign_in: false,
         });
     }
     Ok(inputs)
@@ -440,6 +442,8 @@ mod tests {
             lock: false,
             landing: None,
             folder: None,
+            store_id: None,
+            separate_sign_in: false,
         }
     }
 
