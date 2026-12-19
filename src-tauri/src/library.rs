@@ -1425,19 +1425,25 @@ impl Library {
         Ok(with_icons(&data, &data.favorites))
     }
 
-    /// Erases every pending favorite store through `erase` and forgets each one that went. Every
-    /// store is tried even if one fails; the first failure is returned afterwards, and the failed
-    /// ones stay pending for the next attempt (including after a restart).
-    pub fn erase_pending_stores(&self, mut erase: impl FnMut(Uuid) -> Result<()>) -> Result<()> {
-        let pending = self
-            .lock()?
-            .pending_store_erase
-            .iter()
-            .copied()
-            .collect::<Vec<_>>();
+    /// Erases every pending favorite store through `erase(profile, store)` and forgets each one
+    /// that went. The profile and the pending stores are read under one lock, so a store is never
+    /// paired with another profile's id when a profile switch lands mid-way. Every store is tried
+    /// even if one fails; the first failure is returned afterwards, and the failed ones stay
+    /// pending for the next attempt (including after a restart).
+    pub fn erase_pending_stores(
+        &self,
+        mut erase: impl FnMut(Uuid, Uuid) -> Result<()>,
+    ) -> Result<()> {
+        let (profile, pending) = {
+            let data = self.lock()?;
+            (
+                data.profile_id,
+                data.pending_store_erase.iter().copied().collect::<Vec<_>>(),
+            )
+        };
         let mut failure = None;
         for store in pending {
-            match erase(store) {
+            match erase(profile, store) {
                 Ok(()) => {
                     let mut data = self.lock()?;
                     data.pending_store_erase.remove(&store);
@@ -4227,7 +4233,7 @@ mod tests {
         let restarted = reload(&dir);
         let mut erased = Vec::new();
         restarted
-            .erase_pending_stores(|store| {
+            .erase_pending_stores(|_, store| {
                 erased.push(store);
                 Ok(())
             })
@@ -4260,7 +4266,7 @@ mod tests {
 
         let mut tried = Vec::new();
         let failing = stores[0];
-        let result = library.erase_pending_stores(|store| {
+        let result = library.erase_pending_stores(|_, store| {
             tried.push(store);
             if store == failing {
                 Err(Error::Connection("in use".into()))
@@ -4273,6 +4279,39 @@ mod tests {
         assert_eq!(
             library.lock().unwrap().pending_store_erase,
             BTreeSet::from([failing])
+        );
+    }
+
+    #[test]
+    fn a_store_left_pending_in_another_profile_is_erased_once_that_profile_is_adopted() {
+        let (dir_a, profile_a) = library();
+        let saved = profile_a
+            .set_favorites(vec![FavoriteInput {
+                separate_sign_in: true,
+                ..input("A", "https://a.test/")
+            }])
+            .unwrap();
+        let store = saved[0].store_id.unwrap();
+        let owner = profile_a.profile_id().unwrap();
+        profile_a.set_favorites(Vec::new()).unwrap();
+        let (_dir_b, active) = library();
+
+        active.adopt(reload(&dir_a)).unwrap();
+        let mut erased = Vec::new();
+        active
+            .erase_pending_stores(|profile, store| {
+                erased.push((profile, store));
+                Ok(())
+            })
+            .unwrap();
+
+        assert_eq!(erased, vec![(owner, store)]);
+        assert!(
+            reload(&dir_a)
+                .lock()
+                .unwrap()
+                .pending_store_erase
+                .is_empty()
         );
     }
 

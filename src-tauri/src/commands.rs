@@ -159,11 +159,10 @@ pub async fn set_favorites(
 /// Erases the stores of favorites that were removed. They are listed in the library's own
 /// pending set, written in the same save as the removal, so a failure or a restart retries them.
 pub fn erase_pending_favorite_stores(app: &AppHandle, library: &Library) -> Result<()> {
-    let profile = library.profile_id()?.to_string();
-    library.erase_pending_stores(|store| {
+    library.erase_pending_stores(|profile, store| {
         app.siteview()
             .remove_store(RemoveStoreRequest {
-                profile: profile.clone(),
+                profile: profile.to_string(),
                 store: store.to_string(),
             })
             .map_err(Error::from)

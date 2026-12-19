@@ -626,6 +626,9 @@ pub async fn profile_switch(app: AppHandle, id: Uuid) -> Result<()> {
     app.state::<Identities>().adopt(stores.identities)?;
     app.state::<Collectors>().adopt(stores.collectors);
     reload_script(&app, &library, &recipes)?;
+    // A favorite store this profile could not erase last time is retried now; a failure leaves
+    // it pending for the next try, and never undoes the switch.
+    let _ = crate::commands::erase_pending_favorite_stores(&app, &library);
     app.state::<Boot>().restart(&app, &library)
 }
 
