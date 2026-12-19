@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import { useModalFocus } from "../../shared/useModalFocus";
+import { useState } from "react";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { pageTranslate, type PageTranslateMode, type PageTranslatePreview } from "../../shared/ipc";
@@ -7,6 +6,7 @@ import { isStorelessDesktop } from "../../shared/platform";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Segmented } from "../settings/Segmented";
+import { PanelScreen } from "./PanelScreen";
 import { usePageTranslate } from "./pageTranslateStore";
 
 interface PageTranslateProps {
@@ -29,9 +29,6 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const overlay = useRef<HTMLElement>(null);
-  useModalFocus(overlay);
-
   const prepare = async () => {
     setError(null);
     setConsent(false);
@@ -52,27 +49,9 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
   };
 
   return (
-    <section
-      ref={overlay}
-      role="dialog"
-      aria-label={t("pageTools.pageTranslateTitle")}
-      aria-modal="true"
-      className="fixed inset-0 z-[100] flex flex-col bg-ink px-4 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] text-paper"
-    >
-      <header className="flex shrink-0 items-center gap-3 border-b border-current/15 pb-3">
-        <button
-          type="button"
-          className="min-h-11 rounded-full px-3 py-2 text-sm font-medium active:bg-black/10"
-          onClick={onBack}
-        >
-          {t("common.back")}
-        </button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">
-          {t("pageTools.pageTranslateTitle")}
-        </h1>
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-2xl space-y-4 py-6">
+    <PanelScreen title={t("pageTools.pageTranslateTitle")} onBack={onBack}>
+      <div>
+        <div className="mx-auto max-w-2xl space-y-4">
           {!isPro && <ProRow />}
           {isPro && (
             <>
@@ -160,6 +139,6 @@ export function PageTranslate({ onBack }: PageTranslateProps) {
           )}
         </div>
       </div>
-    </section>
+    </PanelScreen>
   );
 }

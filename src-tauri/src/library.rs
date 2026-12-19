@@ -226,6 +226,7 @@ pub enum SheetTool {
     PageTranslate,
     Share,
     SaveImage,
+    SaveMedia,
     SaveFullPage,
     MyDetails,
     Fill,
@@ -4886,6 +4887,34 @@ mod tests {
             reload(&dir).state().unwrap().sheet_tools,
             Some(vec![SheetTool::Audit])
         );
+    }
+
+    #[test]
+    fn every_tool_the_sheet_offers_can_be_chosen() {
+        let (dir, library) = library();
+        let every_tool = [
+            "find",
+            "pickElement",
+            "audit",
+            "reader",
+            "saveOffline",
+            "savedPages",
+            "snippets",
+            "qrCode",
+            "rewrite",
+            "pageTranslate",
+            "share",
+            "saveImage",
+            "saveMedia",
+            "saveFullPage",
+            "myDetails",
+            "fill",
+            "desktop",
+            "clearData",
+        ];
+        let tools: Vec<SheetTool> = serde_json::from_value(serde_json::json!(every_tool)).unwrap();
+        library.set_sheet_tools(tools.clone()).unwrap();
+        assert_eq!(reload(&dir).state().unwrap().sheet_tools, Some(tools));
     }
 
     #[test]

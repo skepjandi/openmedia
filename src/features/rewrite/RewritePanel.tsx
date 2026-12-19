@@ -12,6 +12,7 @@ import {
 import { isStorelessDesktop } from "../../shared/platform";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
+import { PanelScreen } from "../sheet/PanelScreen";
 
 const ACTIONS: RewriteAction[] = ["rewrite", "shorten", "fixGrammar", "translate"];
 
@@ -107,18 +108,8 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <section
-      role="dialog"
-      aria-label={t("rewrite.title")}
-      className="fixed inset-0 z-[100] flex flex-col bg-ink px-4 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] text-paper"
-    >
-      <header className="flex items-center gap-3 border-b border-hair pb-3">
-        <button type="button" className="rounded-full px-3 py-2 text-sm" onClick={back}>
-          {t("common.back")}
-        </button>
-        <h1 className="text-lg font-semibold">{t("rewrite.title")}</h1>
-      </header>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto py-4">
+    <PanelScreen title={t("rewrite.title")} onBack={back}>
+      <div className="space-y-4">
         {!isPro && <ProRow />}
         <p className="text-sm text-paper/60">{t("rewrite.hint")}</p>
         <div role="group" className="flex flex-wrap gap-2">
@@ -239,6 +230,6 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
           </p>
         )}
       </div>
-    </section>
+    </PanelScreen>
   );
 }

@@ -42,7 +42,7 @@ const render = async () => {
 };
 
 const snippetButton = () => {
-  const button = [...host.querySelectorAll("button")].find((b) =>
+  const button = [...document.body.querySelectorAll("button")].find((b) =>
     b.textContent?.includes("Signature"),
   );
   if (!button) throw new Error("the snippet is not listed");
@@ -51,6 +51,7 @@ const snippetButton = () => {
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  (Element.prototype as { scrollTo?: () => void }).scrollTo = () => undefined;
   api.settings.mockResolvedValue(SETTINGS);
   host = document.createElement("div");
   document.body.append(host);
@@ -74,7 +75,7 @@ describe("snippet picker insertion result", () => {
 
     expect(api.insert).toHaveBeenCalledWith(URL, "sig");
     expect(onInserted).toHaveBeenCalledOnce();
-    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(document.body.querySelector('[role="alert"]')).toBeNull();
   });
 
   it("explains how to target a field when no eligible field has focus", async () => {
@@ -84,7 +85,7 @@ describe("snippet picker insertion result", () => {
     await act(async () => snippetButton().click());
 
     expect(onInserted).not.toHaveBeenCalled();
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe("snippets.noField");
+    expect(document.body.querySelector('[role="alert"]')?.textContent).toBe("snippets.noField");
   });
 
   it("reports a failed insert instead of closing", async () => {
@@ -94,6 +95,6 @@ describe("snippet picker insertion result", () => {
     await act(async () => snippetButton().click());
 
     expect(onInserted).not.toHaveBeenCalled();
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe("page unavailable");
+    expect(document.body.querySelector('[role="alert"]')?.textContent).toBe("page unavailable");
   });
 });

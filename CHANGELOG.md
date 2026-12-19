@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(sheet): command sheet sub-views cover the screen, and every sheet tool can be chosen
+
+**Area:** `fix(sheet)`
+
+QR code, Snippets, Rewrite text, Translate this page, Saved pages and the reader opened inside the frosted command sheet, where `position: fixed` measured against the sheet instead of the screen and left a clipped strip. They now render in a portal as full-screen pages with the standard back button. Choosing "Save the media I'm looking at" as an inline tool failed because Rust had no `saveMedia` variant; it does now. The tool row uses drawn icons instead of text glyphs. Device testing remains unverified.
+
 ### fix(android): erase stores and profiles that are not loaded, and build with Java 11
 
 **Area:** `fix(android)`

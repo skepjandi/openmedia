@@ -362,3 +362,85 @@ export const SpeakerIcon = ({ size }: { size?: number }) => (
     <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
   </Icon>
 );
+
+export const ReaderIcon = () => (
+  <Icon>
+    <rect x="5" y="3.5" width="14" height="17" rx="2" />
+    <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" />
+  </Icon>
+);
+
+export const SaveOfflineIcon = () => (
+  <Icon>
+    <path d="M7 3.5h6.5L18 8v12.5H7z" />
+    <path d="M12.5 11v5.5M10 14l2.5 2.5L15 14" />
+  </Icon>
+);
+
+export const SavedPagesIcon = () => (
+  <Icon>
+    <rect x="4" y="8" width="12" height="12" rx="2" />
+    <path d="M8 4.5h9.5A2.5 2.5 0 0 1 20 7v9" />
+  </Icon>
+);
+
+export const SnippetsIcon = () => (
+  <Icon>
+    <path d="M4 7h16M4 12h10M4 17h6" />
+    <path d="M17 14v6" />
+  </Icon>
+);
+
+export const QrIcon = () => (
+  <Icon>
+    <rect x="4" y="4" width="6" height="6" rx="1" />
+    <rect x="14" y="4" width="6" height="6" rx="1" />
+    <rect x="4" y="14" width="6" height="6" rx="1" />
+    <path d="M14 14h2.5v2.5H14zM19 14h1M14 19.5h1M17.5 18.5H20V20" />
+  </Icon>
+);
+
+export const RewriteIcon = () => (
+  <Icon>
+    <path d="M4.5 19.5l1-4L16 5l3 3L8.5 18.5z" />
+    <path d="M14 7l3 3" />
+  </Icon>
+);
+
+export const TranslateIcon = () => (
+  <Icon>
+    <path d="M4 6h9M8.5 4v2M6 6c.6 3 2.4 5.2 5 6.5M11 6c-.6 3-2.6 5.4-6 7" />
+    <path d="M12 20l4-9 4 9M13.4 17h5.2" />
+  </Icon>
+);
+
+export const ImageIcon = () => (
+  <Icon>
+    <rect x="4" y="5" width="16" height="14" rx="2" />
+    <circle cx="9" cy="10" r="1.5" />
+    <path d="M4 17l5-4 4 3 3-2 4 3" />
+  </Icon>
+);
+
+export const FullPageImageIcon = () => (
+  <Icon>
+    <rect x="7" y="3" width="10" height="18" rx="2" />
+    <path d="M10 9l2-2 2 2M10 15l2 2 2-2" />
+  </Icon>
+);
+
+export const IdentityIcon = () => (
+  <Icon>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <circle cx="9" cy="11" r="2" />
+    <path d="M6 16c.5-1.6 1.7-2.4 3-2.4s2.5.8 3 2.4M14.5 10h4M14.5 14h3" />
+  </Icon>
+);
+
+export const MoreIcon = () => (
+  <Icon>
+    <circle cx="6" cy="12" r="1.3" />
+    <circle cx="12" cy="12" r="1.3" />
+    <circle cx="18" cy="12" r="1.3" />
+  </Icon>
+);
