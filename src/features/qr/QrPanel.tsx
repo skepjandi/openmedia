@@ -6,6 +6,7 @@ import { useT } from "../../i18n/useT";
 import { cleanOrKeep } from "../../shared/clipboard";
 import { Segmented } from "../settings/Segmented";
 import { quietButton } from "../settings/ui";
+import { PanelScreen } from "../sheet/PanelScreen";
 import { qrPngBlob, qrSvg, tryEncodeQr, type QrMatrix } from "./qrCode";
 import { decodeQrImage } from "./qrReader";
 import { describeScan, openScannedAddress, type ScanResult, type ScanWarning } from "./scanResult";
@@ -30,14 +31,8 @@ export function QrPanel({ url, onBack, onDone }: QrPanelProps) {
   const [mode, setMode] = useState<Mode>("make");
 
   return (
-    <section className="fixed inset-0 z-[100] flex flex-col bg-ink px-4 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] text-paper">
-      <header className="flex items-center gap-3 border-b border-hair pb-3">
-        <button type="button" className="rounded-full px-3 py-2 text-sm" onClick={onBack}>
-          {t("common.back")}
-        </button>
-        <h1 className="text-lg font-semibold">{t("qr.title")}</h1>
-      </header>
-      <div className="py-3">
+    <PanelScreen title={t("qr.title")} onBack={onBack}>
+      <div className="pb-4">
         <Segmented
           label={t("qr.title")}
           value={mode}
@@ -49,7 +44,7 @@ export function QrPanel({ url, onBack, onDone }: QrPanelProps) {
         />
       </div>
       {mode === "make" ? <MakeCode url={url} /> : <ReadCode onDone={onDone} />}
-    </section>
+    </PanelScreen>
   );
 }
 

@@ -1,18 +1,32 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useModalFocus } from "../../shared/useModalFocus";
 import { selectLocale, selectPage, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import {
-  DesktopIcon,
+  ArrowIcon,
   CheckIcon,
+  DesktopIcon,
+  DownloadIcon,
+  FullPageImageIcon,
+  GlobeIcon,
+  IdentityIcon,
+  ImageIcon,
   KeyIcon,
   MobileIcon,
+  MoreIcon,
   PickElementIcon,
+  QrIcon,
+  ReaderIcon,
+  RewriteIcon,
+  SaveOfflineIcon,
+  SavedPagesIcon,
   SearchIcon,
   ShareIcon,
+  SnippetsIcon,
   TrashIcon,
-  ArrowIcon,
+  TranslateIcon,
 } from "../../shared/icons";
 import {
   library,
@@ -49,6 +63,7 @@ import { RewritePanel } from "../rewrite/RewritePanel";
 import { effectiveDark } from "../../shared/darkMode";
 import { effectiveVideo } from "../../shared/videoControls";
 import { Segmented } from "../settings/Segmented";
+import { Group, quietButton } from "../settings/ui";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 import { Switch } from "../settings/Switch";
@@ -59,6 +74,7 @@ import { PageTranslate } from "./PageTranslate";
 import { usePageTranslate } from "./pageTranslateStore";
 
 import { pageCaptureChoices } from "./pageCaptureChoices";
+import { PanelScreen } from "./PanelScreen";
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
 const NO_PAGE_ZOOMS: Record<string, number> = {};
@@ -156,7 +172,7 @@ function ReaderView({
   const overlay = useRef<HTMLElement>(null);
   useModalFocus(overlay);
 
-  return (
+  return createPortal(
     <section
       ref={overlay}
       role="dialog"
@@ -364,7 +380,8 @@ function ReaderView({
           ))}
         </div>
       </footer>
-    </section>
+    </section>,
+    document.body,
   );
 }
 
@@ -561,47 +578,39 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   }
   if (showSavedPages && !incognitoActive) {
     return (
-      <section className="fixed inset-0 z-[100] flex flex-col bg-ink px-4 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)] text-paper">
-        <header className="flex items-center gap-3 border-b border-hair pb-3">
-          <button
-            type="button"
-            className="rounded-full px-3 py-2 text-sm"
-            onClick={() => setShowSavedPages(false)}
-          >
-            {t("common.back")}
-          </button>
-          <h1 className="text-lg font-semibold">{t("pageTools.savedPages")}</h1>
-        </header>
+      <PanelScreen title={t("pageTools.savedPages")} onBack={() => setShowSavedPages(false)}>
         {savedPages.length ? (
-          <ul className="min-h-0 flex-1 divide-y divide-hair overflow-y-auto">
+          <Group>
             {savedPages.map((saved) => (
-              <li key={saved.id} className="flex items-center gap-2 py-3">
+              <div key={saved.id} className="flex items-center gap-2 pe-2">
                 <button
                   type="button"
-                  className="min-w-0 flex-1 text-start"
+                  className="min-h-11 min-w-0 flex-1 px-4 py-3 text-start active:bg-paper/[0.05]"
                   onClick={() => {
                     setSavedPage(saved);
                     setReadingSaved(true);
                     setShowSavedPages(false);
                   }}
                 >
-                  <span className="block truncate font-medium">{saved.article.title}</span>
-                  <span className="block truncate text-xs text-paper/60">{saved.url}</span>
+                  <span className="block truncate text-base font-medium">
+                    {saved.article.title}
+                  </span>
+                  <span className="block truncate text-sm text-paper/55">{saved.url}</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg px-3 py-2 text-sm"
+                  className={quietButton}
                   onClick={() => void removeSaved(saved.id)}
                 >
                   {t("common.remove")}
                 </button>
-              </li>
+              </div>
             ))}
-          </ul>
+          </Group>
         ) : (
-          <p className="py-4 text-sm text-paper/60">{t("pageTools.savedEmpty")}</p>
+          <p className="px-1 text-sm text-paper/60">{t("pageTools.savedEmpty")}</p>
         )}
-      </section>
+      </PanelScreen>
     );
   }
 
@@ -716,7 +725,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             className={tool}
             onClick={() => void findMedia().then(() => undefined)}
           >
-            <span aria-hidden="true">↓</span>
+            <DownloadIcon />
             <span className="max-w-full truncate">{t("pageTools.saveMedia")}</span>
           </button>
         ) : null;
@@ -753,18 +762,14 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       case "reader":
         return article ? (
           <button type="button" className={tool} onClick={() => url && setReadingUrl(url)}>
-            <span aria-hidden="true" className="font-semibold">
-              Aa
-            </span>
+            <ReaderIcon />
             <span className="max-w-full truncate">{t("pageTools.reader")}</span>
           </button>
         ) : null;
       case "saveOffline":
         return !incognitoActive && article ? (
           <button type="button" className={tool} onClick={() => void saveOffline()}>
-            <span aria-hidden="true" className="font-semibold">
-              ↓
-            </span>
+            <SaveOfflineIcon />
             <span className="max-w-full truncate">
               {savedPage ? t("pageTools.savedOffline") : t("pageTools.saveOffline")}
             </span>
@@ -775,16 +780,12 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           <>
             {savedPageForUrl && (
               <button type="button" className={tool} onClick={() => setReadingSaved(true)}>
-                <span aria-hidden="true" className="font-semibold">
-                  Aa
-                </span>
+                <ReaderIcon />
                 <span className="max-w-full truncate">{t("pageTools.openSavedCopy")}</span>
               </button>
             )}
             <button type="button" className={tool} onClick={() => setShowSavedPages(true)}>
-              <span aria-hidden="true" className="font-semibold">
-                ▤
-              </span>
+              <SavedPagesIcon />
               <span className="max-w-full truncate">{t("pageTools.savedPages")}</span>
             </button>
           </>
@@ -792,18 +793,14 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       case "snippets":
         return web && url ? (
           <button type="button" className={tool} onClick={() => setShowSnippets(true)}>
-            <span aria-hidden="true" className="font-semibold">
-              ✎
-            </span>
+            <SnippetsIcon />
             <span className="max-w-full truncate">{t("pageTools.snippets")}</span>
           </button>
         ) : null;
       case "qrCode":
         return (
           <button type="button" className={tool} onClick={() => setShowQr(true)}>
-            <span aria-hidden="true" className="font-semibold">
-              ▦
-            </span>
+            <QrIcon />
             <span className="max-w-full truncate">{t("pageTools.qrCode")}</span>
           </button>
         );
@@ -812,9 +809,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           assistantRewriteEnabled &&
           (!site || !assistantRewriteDisabledSites.includes(site)) ? (
           <button type="button" className={tool} onClick={() => setShowRewrite(true)}>
-            <span aria-hidden="true" className="font-semibold">
-              ✍
-            </span>
+            <RewriteIcon />
             <span className="max-w-full truncate">{t("pageTools.rewrite")}</span>
           </button>
         ) : null;
@@ -825,9 +820,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             className={tool}
             onClick={() => (pageTranslated ? void restorePage() : setShowPageTranslate(true))}
           >
-            <span aria-hidden="true" className="font-semibold">
-              ⇄
-            </span>
+            <TranslateIcon />
             <span className="max-w-full truncate">
               {t(pageTranslated ? "pageTools.pageTranslateRestore" : "pageTools.pageTranslate")}
             </span>
@@ -850,9 +843,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             className={tool}
             onClick={() => saveImage("visible")}
           >
-            <span aria-hidden="true" className="font-semibold">
-              ▣
-            </span>
+            <ImageIcon />
             <span className="max-w-full truncate">{t("pageTools.saveImage")}</span>
           </button>
         ) : null;
@@ -864,9 +855,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             className={tool}
             onClick={() => saveImage("fullPage")}
           >
-            <span aria-hidden="true" className="font-semibold">
-              ▣
-            </span>
+            <FullPageImageIcon />
             <span className="max-w-full truncate">{t("pageTools.saveFullPage")}</span>
           </button>
         ) : null;
@@ -881,9 +870,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               setShowIdentity(true);
             }}
           >
-            <span aria-hidden="true" className="font-semibold">
-              @
-            </span>
+            <IdentityIcon />
             <span className="max-w-full truncate">{t("pageTools.myDetails")}</span>
           </button>
         ) : null;
@@ -940,9 +927,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           className={tool}
           onClick={() => setPanel((open) => (open === "site" ? null : "site"))}
         >
-          <span aria-hidden="true" className="font-semibold">
-            ◉
-          </span>
+          <GlobeIcon />
           <span className="max-w-full truncate">{t("pageTools.thisSite")}</span>
         </button>
         <button
@@ -951,9 +936,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           className={tool}
           onClick={() => setPanel((open) => (open === "more" ? null : "more"))}
         >
-          <span aria-hidden="true" className="font-semibold">
-            ⋯
-          </span>
+          <MoreIcon />
           <span className="max-w-full truncate">{t("pageTools.more")}</span>
         </button>
       </div>
