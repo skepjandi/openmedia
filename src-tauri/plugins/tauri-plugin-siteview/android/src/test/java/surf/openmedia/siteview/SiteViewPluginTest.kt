@@ -98,4 +98,15 @@ class SiteViewPluginTest {
         assertEquals(123456L, gate.expiresAtUnixMs)
         assertEquals(true, gate.active)
     }
+
+    @Test
+    fun focusGateUsesAllowedDomainsAndFailsOpenOnExpiry() {
+        val gate = SetFocusGateArgs(listOf("example.co.uk"), 2_000L, true)
+
+        assertEquals(true, focusGateAllows(gate, "news.example.co.uk", 1_999L))
+        assertEquals(false, focusGateAllows(gate, "blocked.test", 1_999L))
+        assertEquals(true, focusGateAllows(gate, "blocked.test", 2_000L))
+        assertEquals(true, focusGateAllows(gate.copy(active = false), "blocked.test", 1_999L))
+        assertEquals(true, focusGateAllows(null, "blocked.test", 1_999L))
+    }
 }
