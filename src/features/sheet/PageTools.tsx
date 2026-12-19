@@ -17,6 +17,7 @@ import {
   MobileIcon,
   MoreIcon,
   PickElementIcon,
+  PrintIcon,
   QrIcon,
   ReaderIcon,
   RewriteIcon,
@@ -178,6 +179,7 @@ function ReaderView({
       role="dialog"
       aria-label={t("pageTools.reader")}
       aria-modal="true"
+      data-hit=""
       className="fixed inset-0 z-[100] flex flex-col"
       style={{
         ...style,
@@ -715,7 +717,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             }}
           >
             <SearchIcon />
-            <span className="max-w-full truncate">{t("pageTools.find")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.find")}
+            </span>
           </button>
         );
       case "saveMedia":
@@ -726,7 +730,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             onClick={() => void findMedia().then(() => undefined)}
           >
             <DownloadIcon />
-            <span className="max-w-full truncate">{t("pageTools.saveMedia")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.saveMedia")}
+            </span>
           </button>
         ) : null;
       case "pickElement":
@@ -741,7 +747,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             }}
           >
             <PickElementIcon />
-            <span className="max-w-full truncate">{t("pageTools.pickElement")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.pickElement")}
+            </span>
           </button>
         );
       case "audit":
@@ -756,21 +764,25 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             }}
           >
             <CheckIcon />
-            <span className="max-w-full truncate">{t("pageTools.audit")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.audit")}
+            </span>
           </button>
         );
       case "reader":
         return article ? (
           <button type="button" className={tool} onClick={() => url && setReadingUrl(url)}>
             <ReaderIcon />
-            <span className="max-w-full truncate">{t("pageTools.reader")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.reader")}
+            </span>
           </button>
         ) : null;
       case "saveOffline":
         return !incognitoActive && article ? (
           <button type="button" className={tool} onClick={() => void saveOffline()}>
             <SaveOfflineIcon />
-            <span className="max-w-full truncate">
+            <span className="line-clamp-2 break-words text-center leading-tight">
               {savedPage ? t("pageTools.savedOffline") : t("pageTools.saveOffline")}
             </span>
           </button>
@@ -781,12 +793,16 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             {savedPageForUrl && (
               <button type="button" className={tool} onClick={() => setReadingSaved(true)}>
                 <ReaderIcon />
-                <span className="max-w-full truncate">{t("pageTools.openSavedCopy")}</span>
+                <span className="line-clamp-2 break-words text-center leading-tight">
+                  {t("pageTools.openSavedCopy")}
+                </span>
               </button>
             )}
             <button type="button" className={tool} onClick={() => setShowSavedPages(true)}>
               <SavedPagesIcon />
-              <span className="max-w-full truncate">{t("pageTools.savedPages")}</span>
+              <span className="line-clamp-2 break-words text-center leading-tight">
+                {t("pageTools.savedPages")}
+              </span>
             </button>
           </>
         );
@@ -794,14 +810,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
         return web && url ? (
           <button type="button" className={tool} onClick={() => setShowSnippets(true)}>
             <SnippetsIcon />
-            <span className="max-w-full truncate">{t("pageTools.snippets")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.snippets")}
+            </span>
           </button>
         ) : null;
       case "qrCode":
         return (
           <button type="button" className={tool} onClick={() => setShowQr(true)}>
             <QrIcon />
-            <span className="max-w-full truncate">{t("pageTools.qrCode")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.qrCode")}
+            </span>
           </button>
         );
       case "rewrite":
@@ -810,7 +830,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           (!site || !assistantRewriteDisabledSites.includes(site)) ? (
           <button type="button" className={tool} onClick={() => setShowRewrite(true)}>
             <RewriteIcon />
-            <span className="max-w-full truncate">{t("pageTools.rewrite")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.rewrite")}
+            </span>
           </button>
         ) : null;
       case "pageTranslate":
@@ -821,7 +843,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             onClick={() => (pageTranslated ? void restorePage() : setShowPageTranslate(true))}
           >
             <TranslateIcon />
-            <span className="max-w-full truncate">
+            <span className="line-clamp-2 break-words text-center leading-tight">
               {t(pageTranslated ? "pageTools.pageTranslateRestore" : "pageTools.pageTranslate")}
             </span>
           </button>
@@ -830,7 +852,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
         return (
           <button type="button" disabled={!web} className={tool} onClick={share}>
             <ShareIcon />
-            <span className="max-w-full truncate">
+            <span className="line-clamp-2 break-words text-center leading-tight">
               {t(isDesktopApp ? "pageTools.copyLink" : "pageTools.share")}
             </span>
           </button>
@@ -844,7 +866,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             onClick={() => saveImage("visible")}
           >
             <ImageIcon />
-            <span className="max-w-full truncate">{t("pageTools.saveImage")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.saveImage")}
+            </span>
           </button>
         ) : null;
       case "saveFullPage":
@@ -856,7 +880,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             onClick={() => saveImage("fullPage")}
           >
             <FullPageImageIcon />
-            <span className="max-w-full truncate">{t("pageTools.saveFullPage")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.saveFullPage")}
+            </span>
           </button>
         ) : null;
       case "myDetails":
@@ -871,14 +897,18 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             }}
           >
             <IdentityIcon />
-            <span className="max-w-full truncate">{t("pageTools.myDetails")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.myDetails")}
+            </span>
           </button>
         ) : null;
       case "fill":
         return fillCount > 0 ? (
           <button type="button" className={tool} onClick={() => void fill()}>
             <KeyIcon />
-            <span className="max-w-full truncate">{t("pageTools.fill")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.fill")}
+            </span>
           </button>
         ) : null;
       case "desktop":
@@ -894,7 +924,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             }}
           >
             {desktopOn ? <MobileIcon /> : <DesktopIcon />}
-            <span className="max-w-full truncate">
+            <span className="line-clamp-2 break-words text-center leading-tight">
               {t(desktopOn ? "pageTools.mobileSite" : "pageTools.desktopSite")}
             </span>
           </button>
@@ -908,7 +938,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             onClick={() => setConfirming((now) => !now)}
           >
             <TrashIcon />
-            <span className="max-w-full truncate">{t("pageTools.clearData")}</span>
+            <span className="line-clamp-2 break-words text-center leading-tight">
+              {t("pageTools.clearData")}
+            </span>
           </button>
         ) : null;
     }
@@ -916,7 +948,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="mt-2 border-t border-hair pt-1">
-      <div className="flex">
+      <div className="flex items-start">
         {SHEET_TOOLS.filter((id) => sheetToolShown(id, sheetTools)).map((id) => (
           <Fragment key={id}>{renderTool(id)}</Fragment>
         ))}
@@ -928,7 +960,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           onClick={() => setPanel((open) => (open === "site" ? null : "site"))}
         >
           <GlobeIcon />
-          <span className="max-w-full truncate">{t("pageTools.thisSite")}</span>
+          <span className="line-clamp-2 break-words text-center leading-tight">
+            {t("pageTools.thisSite")}
+          </span>
         </button>
         <button
           type="button"
@@ -937,29 +971,34 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           onClick={() => setPanel((open) => (open === "more" ? null : "more"))}
         >
           <MoreIcon />
-          <span className="max-w-full truncate">{t("pageTools.more")}</span>
+          <span className="line-clamp-2 break-words text-center leading-tight">
+            {t("pageTools.more")}
+          </span>
         </button>
       </div>
       {panel === "more" && (
-        <div className="mt-1">
-          <div className="grid grid-cols-3 px-1">
+        <div className="mt-1 border-t border-hair pt-1">
+          <div className="grid grid-cols-3 gap-y-0.5 px-1">
             {SHEET_TOOLS.filter((id) => !sheetToolShown(id, sheetTools)).map((id) => (
               <Fragment key={id}>{renderTool(id)}</Fragment>
             ))}
           </div>
-          <button
-            type="button"
-            disabled={!web}
-            className="mx-2 mt-1 flex w-[calc(100%-1rem)] items-center justify-center rounded-xl px-3 py-2 text-sm text-paper/80 hover:bg-paper/[0.06] active:bg-paper/[0.08] disabled:opacity-30"
-            onClick={() => pageTools.print().then(onDone).catch(fail)}
-          >
-            {t("pageTools.printPdf")}
-          </button>
-          {captureChoices.includes("fullPage") && (
-            <p className="px-3 py-1 text-xs leading-snug text-paper/55">
-              {t("pageTools.fullPageSticky")}
-            </p>
-          )}
+          <div className="mt-1 border-t border-hair pt-1">
+            <button
+              type="button"
+              disabled={!web}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-paper/80 hover:bg-paper/[0.06] active:bg-paper/[0.08] disabled:opacity-30"
+              onClick={() => pageTools.print().then(onDone).catch(fail)}
+            >
+              <PrintIcon />
+              {t("pageTools.printPdf")}
+            </button>
+            {captureChoices.includes("fullPage") && (
+              <p className="px-3 pb-1 text-xs leading-snug text-paper/55">
+                {t("pageTools.fullPageSticky")}
+              </p>
+            )}
+          </div>
         </div>
       )}
       {panel === "site" && (

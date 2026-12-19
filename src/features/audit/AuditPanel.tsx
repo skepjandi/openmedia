@@ -1,13 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { selectPage, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useBackHandler } from "../back/useBackHandler";
 import { useT } from "../../i18n/useT";
-import { CheckIcon, CloseIcon } from "../../shared/icons";
+import { CloseIcon, ReloadIcon } from "../../shared/icons";
 import { useAudit } from "./auditStore";
 
 const iconButton =
-  "grid size-10 shrink-0 place-items-center rounded-full text-paper/80 active:bg-paper/[0.08] disabled:opacity-30";
+  "grid size-11 shrink-0 place-items-center rounded-full bg-paper/[0.08] text-paper/85 active:bg-paper/[0.16] disabled:opacity-30";
+
+/** A downward drag this far on the grip closes the card. */
+const DISMISS_DRAG_PX = 64;
 const findingRow =
   "flex min-h-11 w-full flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left active:bg-paper/[0.08] aria-pressed:bg-paper/[0.12]";
 
@@ -26,6 +29,26 @@ export function AuditPanel() {
     return page ? `${page.id}\n${page.url ?? ""}` : "";
   });
   const t = useT();
+  const [drag, setDrag] = useState(0);
+  const dragStart = useRef<number | null>(null);
+  const dragged = useRef(0);
+
+  const startDrag = (event: PointerEvent<HTMLElement>) => {
+    dragStart.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event: PointerEvent<HTMLElement>) => {
+    if (dragStart.current === null) return;
+    dragged.current = Math.max(0, event.clientY - dragStart.current);
+    setDrag(dragged.current);
+  };
+  const endDrag = () => {
+    if (dragStart.current === null) return;
+    dragStart.current = null;
+    if (dragged.current >= DISMISS_DRAG_PX) closePanel();
+    dragged.current = 0;
+    setDrag(0);
+  };
 
   // Another page or another site: the findings and the outline belong to the page they measured.
   useEffect(() => {
@@ -41,10 +64,21 @@ export function AuditPanel() {
     <section
       role="region"
       aria-label={t("audit.title")}
-      className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom,0px)+12px)] z-[85] flex max-h-[60vh] flex-col gap-2 rounded-2xl px-3 py-3 text-paper"
+      data-hit=""
+      style={drag ? { transform: `translateY(${drag}px)` } : undefined}
+      className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom,0px)+12px)] z-[85] flex max-h-[60dvh] flex-col gap-2 rounded-2xl px-3 pb-3 text-paper"
     >
-      <header className="flex items-center gap-1">
-        <h2 className="flex-1 px-1 text-sm font-medium">{t("audit.title")}</h2>
+      <div
+        className="touch-none pt-2"
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-paper/25" />
+      </div>
+      <header className="flex items-center gap-2 border-b border-hair pb-2">
+        <h2 className="flex-1 px-1 text-base font-medium">{t("audit.title")}</h2>
         <button
           type="button"
           aria-label={t("audit.again")}
@@ -52,7 +86,7 @@ export function AuditPanel() {
           disabled={busy}
           onClick={() => void run()}
         >
-          <CheckIcon />
+          <ReloadIcon />
         </button>
         <button
           type="button"
