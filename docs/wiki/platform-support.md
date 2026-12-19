@@ -488,6 +488,8 @@ Page Tools' **Save as image** action calls the shell-only `save_page_image` comm
 
 Files the shell makes itself (the Backup export, the QR code PNG, the block-list export) go through the shell-only `save_export_file` command (`src-tauri/src/file_export.rs`): the shell passes a file name and the bytes in base64, Rust refuses a name that is a path, hidden or longer than 120 bytes, writes the file under a unique folder in the app cache, then shows a save dialog (desktop) or the share sheet (mobile), and removes the folder afterwards. A blob download link does nothing in the mobile web views, so the shell does not use one. `save_page_image` uses the same `share_or_save`.
 
+**Commands that call the site-view plugin.** The iOS plugin answers many calls (`setDocumentStartScript`, `setHttpWarnings`, `allowHttp`, `setBlocked`, `evaluate` ...) on the main thread. A plain `#[tauri::command]` function runs on the main thread too, so one that waits for such an answer never returns and the app freezes. Mark any command that reaches the plugin `#[tauri::command(async)]` (or make it `async` and use `spawn_blocking`).
+
 Desktop full-page capture reads bounded page metrics through the Rust-only evaluation callback, scrolls the active site view in viewport steps, then stitches native snapshots in Rust. It restores the original scroll position if a strip fails. Android uses `evaluateJavascript` from its Rust-owned plugin method to measure and scroll, draws each viewport into a capped bitmap, and restores the starting position. Fixed and sticky page elements can repeat in stitched images.
 
 | Platform | Visible area | Full page | Capture path |

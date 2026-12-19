@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 "Imported 0 recipes, 1 favorites" is now "Imported: recipes 0, favorites 1, history entries 3, passwords 0.", and the found-in-files line is worded the same way. Seen on the iPhone 18 Pro Max simulator while importing a bookmarks file (3 bookmarks found, one favorite and three history entries added).
 
+### fix(ios): turning on "Ask before using HTTP" no longer freezes the app
+
+**Area:** `fix(ios)`
+
+Switching "Ask before using HTTP" on or off froze the whole app on iOS: the command ran on the main thread and waited for the site-view plugin, which answers on the main thread. Found on the iPhone 18 Pro Max simulator (main thread sampled inside `set_ask_before_http`, taps no longer reaching the app). The same wait existed in the commands for allowing an HTTP page once, turning a rule on or off, undoing a rule repair, saving snippets and their triggers, mute words, block lists (save and import), a favorite's separate sign-in store, the rule-health check, stopping subtitles, and opening Shortcuts. They are now `#[tauri::command(async)]`, so they run off the main thread. Verified on the simulator: the switch changes the setting and the app keeps answering; the other commands were changed the same way and not each exercised.
+
 ### fix(export): Backup, QR picture and block-list exports reach the user on mobile
 
 **Area:** `fix(export)`
