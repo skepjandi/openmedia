@@ -2143,4 +2143,43 @@ export const zhHant: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "關於 {name}",
+  "help.gotIt": "知道了",
+  "help.toolsTitle": "工具功能",
+  "help.tool.find": "在頁面中搜尋詞語或片語，並在符合項目之間跳轉。",
+  "help.tool.pickElement":
+    "點按頁面上的任何內容即可將它隱藏。此變更會儲存為此網站的規則。你可以立即復原，或稍後在設定中關閉。",
+  "help.tool.audit":
+    "尋找頁面上的可讀性問題，例如對比不足、文字太小和點按目標太小，並列出問題。點按項目可在頁面上標示它。頁面不會被更改。",
+  "help.tool.reader": "單獨顯示文章文字，不含選單和廣告，並使用你選擇的文字大小和主題。",
+  "help.tool.saveOffline": "在此裝置上保留此頁面的副本，方便離線閱讀。可在已儲存的頁面中找到。",
+  "help.tool.savedPages": "你儲存以供離線閱讀的頁面。開啟即可閱讀，或移除以釋放空間。",
+  "help.tool.snippets":
+    "你經常重複使用的短文字，例如電子郵件結尾。點按後會放入你上次在頁面點按的文字欄位。插入時會填入 {date}、{time} 和 {cursor}。在設定、控制中建立你的 snippets。",
+  "help.tool.qrCode":
+    "從此頁面的連結或任何文字產生 QR code，也可以從圖片讀取。包含網址的碼會在開啟前詢問。",
+  "help.tool.rewrite":
+    "使用 AI 助理重寫、縮短、修正或翻譯你在頁面選取的文字，或正在輸入的整個文字欄位。傳送前會準確顯示要傳送的內容，未經你同意不會傳送。需要在設定中設定 AI 服務提供者。",
+  "help.tool.pageTranslate":
+    "使用 AI 助理翻譯此頁面的文字。傳送前會顯示要傳送的內容；你可以將譯文顯示在原文旁邊或取代原文，也可以還原原文。需要在設定中設定 AI 服務提供者。",
+  "help.tool.share": "開啟裝置的分享面板，分享此頁面的連結。",
+  "help.tool.saveImage": "擷取目前螢幕上顯示的內容，然後讓你分享或儲存圖片。",
+  "help.tool.saveMedia":
+    "下載此頁面上正在播放或顯示的影片、音訊或圖片。你需要先確認，檔案隨後會出現在下載中。",
+  "help.tool.saveFullPage": "將整個頁面從上到下儲存為一張長圖。",
+  "help.tool.myDetails":
+    "你的姓名、電子郵件、地址和其他資料，儲存在此裝置並由裝置鎖保護。選擇一組資料填入此頁面的表單。內容不會傳送到任何地方。",
+  "help.tool.fill":
+    "裝置鎖開啟密碼清單後，填入你為此網站匯入的登入資料。僅當此網站有已儲存的登入資料時才會顯示。",
+  "help.tool.desktop": "要求網站顯示桌面版，而不是手機版。以相同方式切回行動版網站。",
+  "help.tool.clearData":
+    "清除網站儲存在裝置上的資料，例如 Cookie、網站儲存空間和快取，可針對此網站，或在提供此選項時針對所有網站。清除 Cookie 會讓你登出。你需要先確認。",
+  "settings.fanUsageNote": "各網站的使用時間，以及每日上限和專注時段。",
+  "settings.fanTabsNote": "已開啟的網站：切換、重新排序或關閉。",
+  "settings.fanHistoryNote": "你開啟過的網站，方便再次前往。",
+  "settings.fanProfilesNote": "在彼此獨立的我的最愛、設定和登入資料組合之間切換。",
+  "settings.fanBookmarksNote": "為方便記憶而儲存的頁面，與我的最愛分開。",
+  "settings.fanControlsNote":
+    "適用於 Shorts 和 Reels 等全螢幕影片串流的控制面板，可調整跳轉、速度和畫質。",
+  "settings.fanDarkModeNote": "將目前瀏覽的頁面變暗。選項位於設定 > 瀏覽。",
 };

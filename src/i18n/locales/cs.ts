@@ -2250,4 +2250,52 @@ export const cs: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "O aplikaci {name}",
+  "help.gotIt": "Rozumím",
+  "help.toolsTitle": "Co nástroje umí",
+  "help.tool.find": "Vyhledejte na stránce slovo nebo frázi a přecházejte mezi výsledky.",
+  "help.tool.pickElement":
+    "Klepnutím na cokoli na stránce to skryjete. Změna se uloží jako pravidlo pro tento web. Můžete ji hned vrátit zpět nebo ji později vypnout v Nastavení.",
+  "help.tool.audit":
+    "Vyhledá problémy se čitelností stránky, například nízký kontrast, drobný text a malé cíle pro klepnutí, a zobrazí jejich seznam. Klepnutím na nález ho na stránce zvýrazníte. Stránka se nijak nezmění.",
+  "help.tool.reader":
+    "Zobrazí samotný text článku bez nabídek a reklam, ve zvolené velikosti písma a motivu.",
+  "help.tool.saveOffline":
+    "Uloží kopii této stránky do zařízení, abyste ji mohli číst i bez připojení. Najdete ji v sekci Uložené stránky.",
+  "help.tool.savedPages":
+    "Stránky uložené pro čtení offline. Otevřete stránku a přečtěte si ji, nebo ji odstraňte a uvolněte místo.",
+  "help.tool.snippets":
+    "Krátké úryvky textu, které používáte opakovaně, třeba závěr e-mailu. Klepnutím vložíte úryvek do textového pole na stránce, na které jste klepli naposledy. Při vložení se doplní {date}, {time} a {cursor}. Vytvářejte své úryvky v Nastavení, Ovládání.",
+  "help.tool.qrCode":
+    "Vytvoří QR kód z odkazu na tuto stránku nebo libovolného textu, případně ho načte z obrázku. Kód s adresou se před otevřením zeptá na potvrzení.",
+  "help.tool.rewrite":
+    "Pomocí AI asistenta přepíše, zkrátí, opraví nebo přeloží vybraný text na stránce, případně celý text ve právě vyplňovaném poli. Nejdřív přesně uvidíte, co se odešle, a bez vašeho souhlasu se nic neodešle. Vyžaduje poskytovatele AI v Nastavení.",
+  "help.tool.pageTranslate":
+    "Pomocí AI asistenta přeloží text této stránky. Nejdřív uvidíte, co se odešle, překlad můžete zobrazit vedle původního textu nebo místo něj a původní text obnovit. Vyžaduje poskytovatele AI v Nastavení.",
+  "help.tool.share": "Otevře nabídku sdílení zařízení s odkazem na tuto stránku.",
+  "help.tool.saveImage":
+    "Pořídí snímek toho, co právě vidíte na obrazovce, a pak ho můžete sdílet nebo uložit.",
+  "help.tool.saveMedia":
+    "Stáhne video, zvuk nebo obrázek, který se na stránce přehrává nebo zobrazuje. Nejdřív akci potvrdíte, soubor pak najdete ve stažených souborech.",
+  "help.tool.saveFullPage": "Uloží celou stránku odshora dolů jako jeden dlouhý obrázek.",
+  "help.tool.myDetails":
+    "Vaše jméno, e-mail, adresa a další údaje uložené v tomto zařízení a chráněné jeho zámkem. Vyberte sadu a vyplňte jí formulář na této stránce. Nic se nikam neodesílá.",
+  "help.tool.fill":
+    "Vyplní přihlašovací údaje, které jste pro tento web importovali, až zámek zařízení otevře seznam hesel. Zobrazí se pouze tehdy, když máte pro tento web uložené přihlášení.",
+  "help.tool.desktop":
+    "Požádá web o zobrazení verze pro počítač místo verze pro telefon. Stejným způsobem se můžete vrátit k mobilní verzi.",
+  "help.tool.clearData":
+    "Smaže data, která tento web uložil v zařízení, například cookies a úložiště, a odhlásí vás. Nejdřív akci potvrdíte. Ostatních webů se to netýká.",
+  "settings.fanUsageNote":
+    "Čas strávený na jednotlivých webech, včetně denních limitů a soustředěných relací.",
+  "settings.fanTabsNote":
+    "Otevřené weby: přepínejte mezi nimi, měňte jejich pořadí nebo je zavírejte.",
+  "settings.fanHistoryNote": "Weby, které jste otevřeli, abyste se k nim mohli vrátit.",
+  "settings.fanProfilesNote":
+    "Přepínejte mezi oddělenými sadami oblíbených položek, nastavení a přihlášení.",
+  "settings.fanBookmarksNote": "Stránky uložené pro pozdější připomenutí, oddělené od oblíbených.",
+  "settings.fanControlsNote":
+    "Panel s ovládáním přeskočení, rychlosti a kvality celoobrazovkových video kanálů, jako jsou Shorts a Reels.",
+  "settings.fanDarkModeNote":
+    "Ztmaví právě zobrazenou stránku. Možnosti najdete v Nastavení, Prohlížení.",
 };

@@ -2266,4 +2266,52 @@ export const id: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Tentang {name}",
+  "help.gotIt": "Mengerti",
+  "help.toolsTitle": "Fungsi alat-alat",
+  "help.tool.find": "Cari kata atau frasa di halaman, lalu berpindah di antara hasilnya.",
+  "help.tool.pickElement":
+    "Ketuk apa saja di halaman untuk menyembunyikannya. Perubahan ini disimpan sebagai aturan untuk situs ini. Anda dapat langsung membatalkannya atau menonaktifkannya nanti di Pengaturan.",
+  "help.tool.audit":
+    "Mencari masalah keterbacaan di halaman ini, seperti kontras rendah, teks sangat kecil, dan target ketukan kecil, lalu mencantumkannya. Ketuk temuan untuk menandainya di halaman. Tidak ada yang diubah.",
+  "help.tool.reader":
+    "Menampilkan teks artikel saja, tanpa menu dan iklan, dengan ukuran teks dan tema pilihan Anda.",
+  "help.tool.saveOffline":
+    "Menyimpan salinan halaman ini di perangkat agar dapat dibaca tanpa koneksi. Temukan di Halaman tersimpan.",
+  "help.tool.savedPages":
+    "Halaman yang Anda simpan untuk dibaca secara offline. Buka untuk membacanya atau hapus untuk mengosongkan ruang.",
+  "help.tool.snippets":
+    "Potongan teks singkat yang sering Anda gunakan, seperti penutup email. Ketuk untuk memasukkannya ke bidang teks terakhir yang Anda ketuk di halaman. {date}, {time}, dan {cursor} diisi saat disisipkan. Buat snippet Anda di Pengaturan, Kontrol.",
+  "help.tool.qrCode":
+    "Membuat kode QR dari tautan halaman ini atau teks apa pun, atau membaca kode dari gambar. Kode yang berisi alamat akan meminta konfirmasi sebelum dibuka.",
+  "help.tool.rewrite":
+    "Gunakan asisten AI untuk menulis ulang, meringkas, memperbaiki, atau menerjemahkan teks yang dipilih di halaman maupun seluruh bidang teks yang sedang Anda isi. Anda dapat melihat persis apa yang akan dikirim lebih dulu, dan tidak ada yang dikirim sebelum Anda menyetujuinya. Memerlukan penyedia AI di Pengaturan.",
+  "help.tool.pageTranslate":
+    "Gunakan asisten AI untuk menerjemahkan teks halaman ini. Anda dapat melihat yang akan dikirim lebih dulu, menampilkan terjemahan di samping atau menggantikan teks asli, dan memulihkan teks asli. Memerlukan penyedia AI di Pengaturan.",
+  "help.tool.share": "Membuka menu berbagi perangkat untuk tautan halaman ini.",
+  "help.tool.saveImage":
+    "Mengambil gambar tampilan layar saat ini, lalu Anda dapat membagikan atau menyimpannya.",
+  "help.tool.saveMedia":
+    "Mengunduh video, audio, atau gambar yang sedang diputar atau terlihat di halaman ini. Anda perlu mengonfirmasi lebih dulu, lalu berkas muncul di Unduhan.",
+  "help.tool.saveFullPage":
+    "Menyimpan seluruh halaman, dari atas ke bawah, sebagai satu gambar panjang.",
+  "help.tool.myDetails":
+    "Nama, email, alamat, dan detail lainnya disimpan di perangkat ini dan dilindungi kunci perangkat. Pilih satu set untuk mengisi formulir di halaman ini. Tidak ada yang dikirim ke mana pun.",
+  "help.tool.fill":
+    "Mengisi login yang Anda impor untuk situs ini setelah kunci perangkat membuka daftar kata sandi. Hanya muncul jika situs ini memiliki login tersimpan.",
+  "help.tool.desktop":
+    "Meminta versi desktop situs, bukan versi ponsel. Kembali ke situs seluler dengan cara yang sama.",
+  "help.tool.clearData":
+    "Menghapus data yang disimpan situs di perangkat Anda, seperti cookie, penyimpanan situs, dan cache, untuk situs ini atau, jika tersedia, semua situs. Menghapus cookie akan membuat Anda keluar. Anda mengonfirmasi terlebih dahulu.",
+  "settings.fanUsageNote":
+    "Waktu yang dihabiskan di setiap situs, dengan batas harian dan sesi fokus.",
+  "settings.fanTabsNote": "Situs yang terbuka: berpindah, mengurutkan ulang, atau menutupnya.",
+  "settings.fanHistoryNote": "Situs yang pernah Anda buka agar dapat dikunjungi lagi.",
+  "settings.fanProfilesNote":
+    "Beralih di antara kumpulan favorit, pengaturan, dan login yang terpisah.",
+  "settings.fanBookmarksNote": "Halaman yang disimpan untuk diingat, terpisah dari favorit Anda.",
+  "settings.fanControlsNote":
+    "Panel kontrol lewati, kecepatan, dan kualitas untuk video layar penuh seperti Shorts dan Reels.",
+  "settings.fanDarkModeNote":
+    "Membuat halaman yang sedang Anda lihat menjadi gelap. Opsinya ada di Pengaturan, Penjelajahan.",
 };

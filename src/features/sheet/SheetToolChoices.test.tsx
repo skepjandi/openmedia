@@ -40,6 +40,16 @@ afterEach(() => {
 });
 
 describe("the command sheet tool picker", () => {
+  it("says what each tool does under its name", async () => {
+    await renderChoices([], 2);
+
+    const note = host.querySelector("#sheet-tool-help-rewrite");
+    expect(note?.textContent).toBe("help.tool.rewrite");
+    expect(boxFor("pageTools.rewrite").getAttribute("aria-describedby")).toBe(
+      "sheet-tool-help-rewrite",
+    );
+  });
+
   it("lets the user tick another tool while under the limit", async () => {
     const onToggle = await renderChoices(["find"], 2);
 

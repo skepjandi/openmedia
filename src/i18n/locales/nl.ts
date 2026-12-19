@@ -2281,4 +2281,50 @@ export const nl: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Over {name}",
+  "help.gotIt": "Begrepen",
+  "help.toolsTitle": "Wat de tools doen",
+  "help.tool.find": "Zoek op de pagina naar een woord of zin en spring tussen de resultaten.",
+  "help.tool.pickElement":
+    "Tik ergens op de pagina om het te verbergen. De wijziging wordt opgeslagen als recept voor deze site. Je kunt die meteen ongedaan maken of later uitschakelen in Instellingen.",
+  "help.tool.audit":
+    "Zoekt naar leesbaarheidsproblemen op deze pagina, zoals weinig contrast, kleine tekst en kleine tikdoelen, en geeft ze weer. Tik op een bevinding om die op de pagina te omlijnen. Er wordt niets aan de pagina veranderd.",
+  "help.tool.reader":
+    "Toont alleen de tekst van een artikel, zonder menu's en advertenties, in een tekstgrootte en thema naar keuze.",
+  "help.tool.saveOffline":
+    "Bewaart een kopie van deze pagina op dit apparaat, zodat je die zonder verbinding kunt lezen. Je vindt de pagina onder Opgeslagen pagina's.",
+  "help.tool.savedPages":
+    "De pagina's die je hebt opgeslagen om offline te lezen. Open er een om die te lezen of verwijder die om ruimte vrij te maken.",
+  "help.tool.snippets":
+    "Korte stukjes tekst die je steeds opnieuw gebruikt, zoals een e-mailafsluiting. Tik erop om de tekst in te voegen in het tekstveld waarop je het laatst tikte. {date}, {time} en {cursor} worden ingevuld wanneer je de tekst invoegt. Maak je snippets in Instellingen, Bediening.",
+  "help.tool.qrCode":
+    "Maakt een QR-code van de link van deze pagina of van tekst, of leest een code uit een afbeelding. Voor het openen van een code met een adres wordt eerst toestemming gevraagd.",
+  "help.tool.rewrite":
+    "Gebruikt je AI-assistent om de geselecteerde tekst op de pagina of het hele tekstveld waarin je typt te herschrijven, in te korten, te verbeteren of te vertalen. Je ziet eerst precies wat er wordt verstuurd; er wordt pas iets verstuurd als je akkoord gaat. Hiervoor is een AI-provider nodig in Instellingen.",
+  "help.tool.pageTranslate":
+    "Gebruikt je AI-assistent om de tekst van deze pagina te vertalen. Je ziet eerst wat er wordt verstuurd, kunt de vertaling naast het origineel of in plaats daarvan tonen, en het origineel herstellen. Hiervoor is een AI-provider nodig in Instellingen.",
+  "help.tool.share": "Opent het deelmenu van je apparaat voor de link van deze pagina.",
+  "help.tool.saveImage":
+    "Maakt een afbeelding van wat je nu op het scherm ziet en laat je die daarna delen of opslaan.",
+  "help.tool.saveMedia":
+    "Downloadt de video, audio of afbeelding die op deze pagina wordt afgespeeld of getoond. Je bevestigt dit eerst; het bestand verschijnt in Downloads.",
+  "help.tool.saveFullPage": "Slaat de hele pagina van boven tot onder op als één lange afbeelding.",
+  "help.tool.myDetails":
+    "Je naam, e-mailadres, adres en andere gegevens, opgeslagen op dit apparaat en beveiligd met de apparaatvergrendeling. Kies een set om die in het formulier op deze pagina in te vullen. Er wordt niets verstuurd.",
+  "help.tool.fill":
+    "Vult een login in die je voor deze site hebt geïmporteerd, nadat de apparaatvergrendeling de wachtwoordenlijst heeft geopend. Dit verschijnt alleen als er voor deze site een login is opgeslagen.",
+  "help.tool.desktop":
+    "Vraagt de desktopversie van de site op in plaats van de telefoonversie. Schakel op dezelfde manier terug naar de mobiele site.",
+  "help.tool.clearData":
+    "Wist de gegevens die sites op je apparaat hebben opgeslagen, zoals cookies, sitegegevens en cache, voor deze site of, indien beschikbaar, voor alle sites. Door cookies te wissen, word je uitgelogd. Je bevestigt dit eerst.",
+  "settings.fanUsageNote": "Tijd besteed op elke site, met daglimieten en focussessies.",
+  "settings.fanTabsNote": "Je open sites: wissel ertussen, wijzig de volgorde of sluit ze.",
+  "settings.fanHistoryNote": "De sites die je hebt geopend, zodat je ernaar terug kunt gaan.",
+  "settings.fanProfilesNote": "Wissel tussen aparte sets met favorieten, instellingen en logins.",
+  "settings.fanBookmarksNote":
+    "Pagina's die je hebt opgeslagen om te onthouden, apart van je favorieten.",
+  "settings.fanControlsNote":
+    "Een paneel met bediening voor overslaan, snelheid en kwaliteit van schermvullende videofeeds zoals Shorts en Reels.",
+  "settings.fanDarkModeNote":
+    "Maakt de pagina die je bekijkt donker. De opties staan in Instellingen, Browsen.",
 };

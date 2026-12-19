@@ -2266,4 +2266,50 @@ export const sv: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Om {name}",
+  "help.gotIt": "Jag förstår",
+  "help.toolsTitle": "Vad verktygen gör",
+  "help.tool.find": "Sök efter ett ord eller en fras på sidan och hoppa mellan träffarna.",
+  "help.tool.pickElement":
+    "Tryck på vad som helst på sidan för att dölja det. Ändringen sparas som ett recept för webbplatsen. Du kan ångra den direkt eller stänga av den senare i Inställningar.",
+  "help.tool.audit":
+    "Hittar läsbarhetsproblem på sidan, som låg kontrast, liten text och små tryckytor, och listar dem. Tryck på ett fynd för att markera det på sidan. Inget på sidan ändras.",
+  "help.tool.reader":
+    "Visar artikelns text för sig, utan menyer och annonser, med den textstorlek och det tema du väljer.",
+  "help.tool.saveOffline":
+    "Sparar en kopia av sidan på den här enheten så att du kan läsa den utan internetanslutning. Hitta den under Sparade sidor.",
+  "help.tool.savedPages":
+    "Sidorna du sparat för att läsa offline. Öppna en för att läsa den eller ta bort den för att frigöra utrymme.",
+  "help.tool.snippets":
+    "Korta textbitar du använder om och om igen, som en e-postsignatur. Tryck på en för att lägga in den i det textfält du senast tryckte på på sidan. {date}, {time} och {cursor} fylls i när du infogar den. Skapa dina snippets i Inställningar, Kontroller.",
+  "help.tool.qrCode":
+    "Skapar en QR-kod från sidans länk eller valfri text, eller läser en från en bild. Innan en kod med en adress öppnas får du frågan.",
+  "help.tool.rewrite":
+    "Använder din AI-assistent för att skriva om, korta ner, rätta eller översätta texten du markerat på sidan, eller hela textfältet du skriver i. Du ser exakt vad som skickas först, och inget skickas förrän du godkänner. Kräver en AI-leverantör i Inställningar.",
+  "help.tool.pageTranslate":
+    "Använder din AI-assistent för att översätta sidans text. Du ser vad som skickas först, kan visa översättningen bredvid originalet eller i dess ställe och kan återställa originalet. Kräver en AI-leverantör i Inställningar.",
+  "help.tool.share": "Öppnar enhetens delningsmeny för sidans länk.",
+  "help.tool.saveImage":
+    "Tar en bild av det du ser på skärmen just nu och låter dig sedan dela eller spara den.",
+  "help.tool.saveMedia":
+    "Laddar ner videon, ljudet eller bilden som spelas upp eller visas på sidan. Du bekräftar först, och filen visas i Nedladdningar.",
+  "help.tool.saveFullPage": "Sparar hela sidan, uppifrån och ner, som en enda lång bild.",
+  "help.tool.myDetails":
+    "Ditt namn, din e-postadress, adress och andra uppgifter sparas på enheten bakom enhetslåset. Välj en uppsättning för att fylla i formuläret på sidan. Inget skickas någonstans.",
+  "help.tool.fill":
+    "Fyller i en inloggning du importerat för webbplatsen när enhetslåset öppnar lösenordslistan. Visas bara när det finns en sparad inloggning för webbplatsen.",
+  "help.tool.desktop":
+    "Ber webbplatsen visa datorversionen i stället för mobilversionen. Byt tillbaka till mobilversionen på samma sätt.",
+  "help.tool.clearData":
+    "Raderar data som webbplatser lagrat på enheten, som cookies, webbplatsdata och cache, för den här webbplatsen eller, där det erbjuds, alla webbplatser. Att radera cookies loggar ut dig. Du bekräftar först.",
+  "settings.fanUsageNote": "Tid på varje webbplats, med dagliga gränser och fokussessioner.",
+  "settings.fanTabsNote": "Dina öppna webbplatser: byt mellan dem, ändra ordning eller stäng.",
+  "settings.fanHistoryNote": "Webbplatserna du öppnat, så att du kan gå tillbaka till dem.",
+  "settings.fanProfilesNote":
+    "Byt mellan separata uppsättningar av favoriter, inställningar och inloggningar.",
+  "settings.fanBookmarksNote": "Sidor du sparat för att komma ihåg, separat från dina favoriter.",
+  "settings.fanControlsNote":
+    "En panel med hopp, hastighet och kvalitet för videoflöden i helskärm, som Shorts och Reels.",
+  "settings.fanDarkModeNote":
+    "Gör sidan du tittar på mörk. Alternativen finns i Inställningar, Surfning.",
 };

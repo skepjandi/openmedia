@@ -109,7 +109,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <PanelScreen title={t("rewrite.title")} onBack={back}>
+    <PanelScreen title={t("rewrite.title")} help={t("help.tool.rewrite")} onBack={back}>
       <div className="space-y-4">
         {!isPro && <ProRow />}
         <p className="text-sm text-paper/60">{t("rewrite.hint")}</p>

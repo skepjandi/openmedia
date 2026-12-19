@@ -2138,4 +2138,43 @@ export const zhHans: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "关于 {name}",
+  "help.gotIt": "知道了",
+  "help.toolsTitle": "工具功能",
+  "help.tool.find": "在页面中搜索词语或短语，并在匹配项之间跳转。",
+  "help.tool.pickElement":
+    "点按页面上的任意内容即可将其隐藏。此更改会保存为此网站的规则。你可以立即撤销，也可以稍后在设置中关闭。",
+  "help.tool.audit":
+    "查找页面上的可读性问题，例如对比度低、文字太小和点按目标太小，并列出问题。点按一项可在页面上标出它。页面不会被更改。",
+  "help.tool.reader": "单独显示文章文字，不含菜单和广告，并使用你选择的文字大小和主题。",
+  "help.tool.saveOffline": "在此设备上保存此页面的副本，以便离线阅读。可在已保存的页面中找到。",
+  "help.tool.savedPages": "你保存以供离线阅读的页面。打开即可阅读，或移除以释放空间。",
+  "help.tool.snippets":
+    "你经常重复使用的短文本，例如邮件落款。点按后会将其放入你上次在页面上点按的文本框。插入时会填入 {date}、{time} 和 {cursor}。在设置、控制中创建你的 snippets。",
+  "help.tool.qrCode":
+    "从此页面的链接或任意文本生成二维码，也可以从图片读取二维码。二维码包含网址时，打开前会先询问。",
+  "help.tool.rewrite":
+    "使用 AI 助手重写、缩短、修正或翻译你在页面上选中的文字，或正在输入的整个文本框内容。发送前会准确显示将发送的内容，未经你同意不会发送。需要在设置中配置 AI 服务提供商。",
+  "help.tool.pageTranslate":
+    "使用 AI 助手翻译此页面文字。发送前会显示将发送的内容；你可以将译文显示在原文旁边或替换原文，也可以恢复原文。需要在设置中配置 AI 服务提供商。",
+  "help.tool.share": "打开设备的分享面板，分享此页面的链接。",
+  "help.tool.saveImage": "截取当前屏幕所显示的内容，然后你可以分享或保存图片。",
+  "help.tool.saveMedia":
+    "下载此页面上正在播放或显示的视频、音频或图片。你需要先确认，文件随后会出现在下载中。",
+  "help.tool.saveFullPage": "将整个页面从上到下保存为一张长图。",
+  "help.tool.myDetails":
+    "你的姓名、电子邮件、地址和其他信息，保存在此设备上并由设备锁保护。选择一组信息填入此页面的表单。不会发送任何内容。",
+  "help.tool.fill":
+    "设备锁打开密码列表后，填入你为此网站导入的登录信息。仅当此网站有已保存的登录信息时才会显示。",
+  "help.tool.desktop": "要求网站显示桌面版，而不是手机版。用同样的方式切回移动版网站。",
+  "help.tool.clearData":
+    "清除网站存储在设备上的数据，例如 Cookie、网站存储和缓存，可针对此网站，或在提供此选项时针对所有网站。清除 Cookie 会使你退出登录。你需要先确认。",
+  "settings.fanUsageNote": "各网站的使用时长，以及每日限额和专注时段。",
+  "settings.fanTabsNote": "已打开的网站：切换、重新排序或关闭。",
+  "settings.fanHistoryNote": "你打开过的网站，方便再次访问。",
+  "settings.fanProfilesNote": "在彼此独立的收藏、设置和登录信息组之间切换。",
+  "settings.fanBookmarksNote": "为方便记忆而保存的页面，与收藏分开保存。",
+  "settings.fanControlsNote":
+    "用于 Shorts 和 Reels 等全屏视频流的控制面板，可调整跳过、速度和画质。",
+  "settings.fanDarkModeNote": "将当前页面调暗。选项位于设置 > 浏览。",
 };

@@ -2299,4 +2299,54 @@ export const de: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Über {name}",
+  "help.gotIt": "Verstanden",
+  "help.toolsTitle": "Was die Werkzeuge tun",
+  "help.tool.find":
+    "Durchsuche die Seite nach einem Wort oder Ausdruck und springe zwischen den Treffern.",
+  "help.tool.pickElement":
+    "Tippe auf ein beliebiges Element der Seite, um es auszublenden. Die Änderung wird als Rezept für diese Website gespeichert. Du kannst sie sofort rückgängig machen oder später in Einstellungen ausschalten.",
+  "help.tool.audit":
+    "Sucht auf dieser Seite nach Problemen mit der Lesbarkeit, etwa geringem Kontrast, winzigem Text und kleinen Tippflächen, und listet sie auf. Tippe auf einen Fund, um ihn auf der Seite zu markieren. Auf der Seite wird nichts geändert.",
+  "help.tool.reader":
+    "Zeigt den Artikeltext ohne Menüs und Werbung in einer von dir gewählten Textgröße und Gestaltung.",
+  "help.tool.saveOffline":
+    "Speichert eine Kopie dieser Seite auf diesem Gerät, damit du sie ohne Internetverbindung lesen kannst. Du findest sie unter Gespeicherte Seiten.",
+  "help.tool.savedPages":
+    "Die Seiten, die du zum Offline-Lesen gespeichert hast. Öffne eine zum Lesen oder entferne sie, um Speicherplatz freizugeben.",
+  "help.tool.snippets":
+    "Kurze Textbausteine, die du immer wieder verwendest, etwa eine E-Mail-Grußformel. Tippe auf einen, um ihn in das zuletzt auf der Seite angetippte Textfeld einzufügen. {date}, {time} und {cursor} werden beim Einfügen ersetzt. Erstelle deine Textbausteine in Einstellungen, Bedienung.",
+  "help.tool.qrCode":
+    "Erstellt einen QR-Code aus dem Link dieser Seite oder einem beliebigen Text oder liest einen aus einem Bild. Bevor ein Code mit einer Adresse geöffnet wird, wirst du gefragt.",
+  "help.tool.rewrite":
+    "Nutzt deinen KI-Assistenten, um den ausgewählten Text auf der Seite oder das ganze Textfeld, in das du schreibst, umzuschreiben, zu kürzen, zu korrigieren oder zu übersetzen. Du siehst vorher genau, was gesendet wird, und erst nach deiner Zustimmung wird etwas gesendet. Dafür brauchst du einen KI-Anbieter in Einstellungen.",
+  "help.tool.pageTranslate":
+    "Nutzt deinen KI-Assistenten, um den Text dieser Seite zu übersetzen. Du siehst vorher, was gesendet wird, kannst die Übersetzung neben dem Original oder an seiner Stelle anzeigen und das Original wiederherstellen. Dafür brauchst du einen KI-Anbieter in Einstellungen.",
+  "help.tool.share": "Öffnet das Teilen-Menü deines Geräts für den Link dieser Seite.",
+  "help.tool.saveImage":
+    "Nimmt ein Bild vom aktuellen Bildschirminhalt auf und lässt dich es anschließend teilen oder speichern.",
+  "help.tool.saveMedia":
+    "Lädt das Video, Audio oder Bild herunter, das gerade auf dieser Seite abgespielt wird oder zu sehen ist. Du bestätigst vorher; die Datei erscheint unter Downloads.",
+  "help.tool.saveFullPage": "Speichert die gesamte Seite von oben bis unten als ein langes Bild.",
+  "help.tool.myDetails":
+    "Dein Name, deine E-Mail-Adresse, Anschrift und weitere Angaben, geschützt durch die Gerätesperre auf diesem Gerät gespeichert. Wähle einen Satz aus, um ihn in das Formular auf dieser Seite einzutragen. Es wird nichts gesendet.",
+  "help.tool.fill":
+    "Füllt eine importierte Anmeldung für diese Website aus, sobald deine Gerätesperre die Passwortliste freigibt. Wird nur angezeigt, wenn für diese Website eine Anmeldung gespeichert ist.",
+  "help.tool.desktop":
+    "Fordert die Desktop-Version der Website statt der Handyversion an. Auf dieselbe Weise kannst du zur mobilen Website zurückwechseln.",
+  "help.tool.clearData":
+    "Löscht die Daten, die diese Website auf deinem Gerät gespeichert hat, etwa Cookies und Speicherinhalte, und meldet dich dadurch ab. Du bestätigst vorher. Andere Websites bleiben unberührt.",
+  "settings.fanUsageNote": "Zeit auf jeder Website, mit täglichen Limits und Fokus-Sitzungen.",
+  "settings.fanTabsNote":
+    "Deine geöffneten Websites: zwischen ihnen wechseln, sie neu anordnen oder schließen.",
+  "settings.fanHistoryNote":
+    "Die Websites, die du geöffnet hast, damit du zu ihnen zurückkehren kannst.",
+  "settings.fanProfilesNote":
+    "Wechsle zwischen getrennten Sammlungen von Favoriten, Einstellungen und Anmeldungen.",
+  "settings.fanBookmarksNote":
+    "Seiten, die du zum Merken gespeichert hast, getrennt von deinen Favoriten.",
+  "settings.fanControlsNote":
+    "Ein Bedienfeld mit Überspringen, Tempo und Qualität für Vollbild-Videofeeds wie Shorts und Reels.",
+  "settings.fanDarkModeNote":
+    "Verdunkelt die angezeigte Seite. Die Optionen findest du unter Einstellungen, Surfen.",
 };

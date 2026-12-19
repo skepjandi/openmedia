@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(ui): the tools say what they do
+
+**Area:** `feat(ui)`
+
+Rewrite text, Snippets, QR code, Page translation, Saved pages and the rest of the command sheet's tools had a name and nothing else. The More list now has an info button that explains every tool in a sentence or two, the tool pages carry the same button beside their title, and Settings, Browsing, Command sheet shows the line under each tool. The floating-button switches in Settings, Controls (Usage, Tabs, History, Profiles, Bookmarks, Video controls, Dark pages) got a one-line description too. All 28 languages are translated. Checked on an Android 17 emulator (More popup and its scrolling, Android Back closing only the popup, the Snippets and Rewrite title buttons, the Controls and Command sheet rows); not run on iOS or desktop.
+
 ### fix(downloads): Open on a downloaded file works on Android
 
 **Area:** `fix(downloads)`

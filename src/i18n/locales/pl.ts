@@ -2265,4 +2265,51 @@ export const pl: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Informacje o {name}",
+  "help.gotIt": "Rozumiem",
+  "help.toolsTitle": "Do czego służą narzędzia",
+  "help.tool.find": "Wyszukuje słowo lub frazę na stronie i przechodzi między wynikami.",
+  "help.tool.pickElement":
+    "Dotknij dowolnego elementu na stronie, aby go ukryć. Zmiana zostanie zapisana jako przepis dla tej strony. Możesz ją od razu cofnąć lub później wyłączyć w Ustawieniach.",
+  "help.tool.audit":
+    "Wyszukuje problemy z czytelnością na tej stronie, takie jak niski kontrast, mały tekst i małe obszary dotyku, i wyświetla ich listę. Dotknij wyniku, aby obrysować go na stronie. Nic na stronie nie zostanie zmienione.",
+  "help.tool.reader":
+    "Pokazuje sam tekst artykułu, bez menu i reklam, w wybranym rozmiarze tekstu i motywie.",
+  "help.tool.saveOffline":
+    "Zapisuje kopię tej strony na urządzeniu, aby można ją było czytać bez połączenia. Znajdziesz ją w sekcji Zapisane strony.",
+  "help.tool.savedPages":
+    "Strony zapisane do czytania offline. Otwórz jedną, aby ją przeczytać, albo usuń ją, by zwolnić miejsce.",
+  "help.tool.snippets":
+    "Krótkie fragmenty tekstu używane wielokrotnie, na przykład zakończenie e-maila. Dotknij jednego, aby wstawić go do ostatnio dotkniętego pola tekstowego na stronie. {date}, {time} i {cursor} zostaną uzupełnione podczas wstawiania. Twórz własne fragmenty w Ustawieniach, Sterowanie.",
+  "help.tool.qrCode":
+    "Tworzy kod QR z linku do tej strony lub dowolnego tekstu albo odczytuje go z obrazka. Przed otwarciem kodu zawierającego adres pojawi się pytanie.",
+  "help.tool.rewrite":
+    "Używa asystenta AI do przeredagowania, skrócenia, poprawienia lub przetłumaczenia zaznaczonego tekstu na stronie albo całego pola tekstowego, w którym piszesz. Najpierw dokładnie widzisz, co zostanie wysłane; nic nie zostanie wysłane bez Twojej zgody. Wymaga dostawcy AI w Ustawieniach.",
+  "help.tool.pageTranslate":
+    "Używa asystenta AI do przetłumaczenia tekstu tej strony. Najpierw widzisz, co zostanie wysłane; możesz wyświetlić tłumaczenie obok oryginału lub zamiast niego, a także przywrócić oryginał. Wymaga dostawcy AI w Ustawieniach.",
+  "help.tool.share": "Otwiera menu udostępniania urządzenia dla linku do tej strony.",
+  "help.tool.saveImage":
+    "Robi zrzut tego, co teraz widzisz na ekranie, a potem pozwala go udostępnić lub zapisać.",
+  "help.tool.saveMedia":
+    "Pobiera wideo, dźwięk lub obraz odtwarzany albo widoczny na tej stronie. Najpierw potwierdzasz pobieranie, a plik pojawi się w Pobranych.",
+  "help.tool.saveFullPage": "Zapisuje całą stronę, od góry do dołu, jako jeden długi obraz.",
+  "help.tool.myDetails":
+    "Twoje imię i nazwisko, e-mail, adres i inne dane zapisane na tym urządzeniu i chronione jego blokadą. Wybierz zestaw, aby wypełnić nim formularz na tej stronie. Nic nie jest nigdzie wysyłane.",
+  "help.tool.fill":
+    "Wypełnia login zaimportowany dla tej strony po otwarciu listy haseł przez blokadę urządzenia. Pojawia się tylko wtedy, gdy zapisano login do tej strony.",
+  "help.tool.desktop":
+    "Prosi witrynę o wersję komputerową zamiast mobilnej. W ten sam sposób możesz wrócić do wersji mobilnej.",
+  "help.tool.clearData":
+    "Usuwa dane zapisane przez witryny na urządzeniu, takie jak pliki cookie, pamięć witryn i pamięć podręczna, dla tej witryny lub, jeśli jest taka możliwość, wszystkich witryn. Usunięcie plików cookie wyloguje Cię. Najpierw potwierdzasz.",
+  "settings.fanUsageNote": "Czas spędzony w każdej witrynie, dzienne limity i sesje skupienia.",
+  "settings.fanTabsNote":
+    "Otwarte witryny: przełączaj się między nimi, zmieniaj ich kolejność lub zamykaj je.",
+  "settings.fanHistoryNote": "Otwarte przez Ciebie witryny, do których możesz wrócić.",
+  "settings.fanProfilesNote":
+    "Przełączaj się między oddzielnymi zestawami ulubionych, ustawień i loginów.",
+  "settings.fanBookmarksNote": "Strony zapisane na później, oddzielone od ulubionych.",
+  "settings.fanControlsNote":
+    "Panel z opcjami pomijania, prędkości i jakości dla pełnoekranowych kanałów wideo, takich jak Shorts i Reels.",
+  "settings.fanDarkModeNote":
+    "Przyciemnia oglądaną stronę. Opcje znajdziesz w Ustawieniach, w sekcji Przeglądanie.",
 };

@@ -32,7 +32,7 @@ export function QrPanel({ url, onBack, onDone }: QrPanelProps) {
   const [mode, setMode] = useState<Mode>("make");
 
   return (
-    <PanelScreen title={t("qr.title")} onBack={onBack}>
+    <PanelScreen title={t("qr.title")} help={t("help.tool.qrCode")} onBack={onBack}>
       <div className="pb-4">
         <Segmented
           label={t("qr.title")}

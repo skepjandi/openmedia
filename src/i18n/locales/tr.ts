@@ -2267,4 +2267,51 @@ export const tr: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "{name} hakkında",
+  "help.gotIt": "Anladım",
+  "help.toolsTitle": "Araçlar ne işe yarar?",
+  "help.tool.find": "Sayfada bir kelime veya ifade arayın ve eşleşmeler arasında gezinin.",
+  "help.tool.pickElement":
+    "Gizlemek için sayfadaki herhangi bir şeye dokunun. Değişiklik bu site için bir tarif olarak kaydedilir. Hemen geri alabilir veya daha sonra Ayarlar’dan kapatabilirsiniz.",
+  "help.tool.audit":
+    "Düşük kontrast, küçük metin ve küçük dokunma alanları gibi okunabilirlik sorunlarını arar ve listeler. Bir bulguya dokunarak sayfada vurgulayın. Sayfada hiçbir şey değiştirilmez.",
+  "help.tool.reader":
+    "Bir makalenin metnini menüler ve reklamlar olmadan, seçtiğiniz yazı boyutu ve temayla gösterir.",
+  "help.tool.saveOffline":
+    "Bu sayfanın bir kopyasını cihazda tutar, böylece bağlantı olmadan okuyabilirsiniz. Kaydedilen sayfalarda bulabilirsiniz.",
+  "help.tool.savedPages":
+    "Çevrimdışı okumak için kaydettiğiniz sayfalar. Okumak için açın veya yer açmak için kaldırın.",
+  "help.tool.snippets":
+    "E-posta kapanış cümlesi gibi tekrar kullandığınız kısa metinler. Sayfada en son dokunduğunuz metin alanına eklemek için dokunun. Eklerken {date}, {time} ve {cursor} doldurulur. snippets’inizi Ayarlar, Kontroller bölümünde oluşturun.",
+  "help.tool.qrCode":
+    "Bu sayfanın bağlantısından veya herhangi bir metinden QR code oluşturur ya da bir resimdekini okur. Adres içeren kod açılmadan önce sorar.",
+  "help.tool.rewrite":
+    "Sayfada seçtiğiniz metni veya yazdığınız alanın tamamını yeniden yazmak, kısaltmak, düzeltmek ya da çevirmek için AI asistanınızı kullanır. Önce gönderilecekleri tam olarak görürsünüz; siz onaylamadan hiçbir şey gönderilmez. Ayarlar’da bir AI sağlayıcısı gerekir.",
+  "help.tool.pageTranslate":
+    "Bu sayfanın metnini çevirmek için AI asistanınızı kullanır. Önce gönderilecekleri görür, çeviriyi orijinaliyle birlikte veya onun yerine gösterebilir ve orijinali geri yükleyebilirsiniz. Ayarlar’da bir AI sağlayıcısı gerekir.",
+  "help.tool.share": "Bu sayfanın bağlantısı için cihazınızın paylaşım menüsünü açar.",
+  "help.tool.saveImage":
+    "Şu anda ekranda gördüklerinizin görüntüsünü alır, ardından paylaşmanıza veya kaydetmenize olanak tanır.",
+  "help.tool.saveMedia":
+    "Bu sayfada oynatılan veya görüntülenen video, ses ya da görseli indirir. Önce onaylarsınız ve dosya İndirilenler’de görünür.",
+  "help.tool.saveFullPage": "Sayfanın tamamını en üstten en alta tek uzun görsel olarak kaydeder.",
+  "help.tool.myDetails":
+    "Cihaz kilidinizle korunan ve bu cihazda tutulan adınız, e-postanız, adresiniz ve diğer bilgileriniz. Bu sayfadaki formu doldurmak için bir set seçin. Hiçbir yere gönderilmez.",
+  "help.tool.fill":
+    "Cihaz kilidiniz parola listesini açtıktan sonra bu site için içe aktardığınız girişi doldurur. Yalnızca bu site için kayıtlı bir giriş varsa görünür.",
+  "help.tool.desktop":
+    "Siteden telefon sürümü yerine masaüstü sürümünü ister. Aynı şekilde mobil siteye geri dönebilirsiniz.",
+  "help.tool.clearData":
+    "Web sitelerinin cihazınızda sakladığı çerezler, site depolama alanı ve önbellek gibi verileri bu site veya sunuluyorsa tüm siteler için siler. Çerezleri silmek oturumunuzu kapatır. Önce onaylarsınız.",
+  "settings.fanUsageNote": "Günlük sınırlar ve odak oturumlarıyla her sitede geçirilen süre.",
+  "settings.fanTabsNote":
+    "Açık siteleriniz: aralarında geçiş yapın, sıralarını değiştirin veya kapatın.",
+  "settings.fanHistoryNote": "Geri dönebilmeniz için açtığınız siteler.",
+  "settings.fanProfilesNote": "Ayrı favori, ayar ve oturum açma kümeleri arasında geçiş yapın.",
+  "settings.fanBookmarksNote":
+    "Hatırlamak için kaydettiğiniz, favorilerinizden ayrı tutulan sayfalar.",
+  "settings.fanControlsNote":
+    "Shorts ve Reels gibi tam ekran video akışları için atlama, hız ve kalite paneli.",
+  "settings.fanDarkModeNote":
+    "Görüntülediğiniz sayfayı karanlık yapar. Seçenekleri Ayarlar, Gezinme bölümündedir.",
 };

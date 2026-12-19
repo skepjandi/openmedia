@@ -265,6 +265,42 @@ export const en = {
   "pageTools.mediaQueued": "Media added to downloads.",
   "pageTools.saveImage": "Save as image",
   "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "help.about": "About {name}",
+  "help.gotIt": "Got it",
+  "help.toolsTitle": "What the tools do",
+  "help.tool.find": "Search the page for a word or phrase and jump between the matches.",
+  "help.tool.pickElement":
+    "Tap anything on the page to hide it. The change is saved as a recipe for this site. You can undo it right away, or switch it off later in Settings.",
+  "help.tool.audit":
+    "Looks for readability problems on this page, such as low contrast, tiny text and small tap targets, and lists them. Tap a finding to outline it on the page. Nothing on the page is changed.",
+  "help.tool.reader":
+    "Shows the text of an article on its own, without menus and ads, in a text size and theme you choose.",
+  "help.tool.saveOffline":
+    "Keeps a copy of this page on this device, so you can read it without a connection. Find it under Saved pages.",
+  "help.tool.savedPages":
+    "The pages you saved for reading offline. Open one to read it, or remove it to free space.",
+  "help.tool.snippets":
+    "Short pieces of text you use again and again, such as an email sign-off. Tap one to put it into the text field you last tapped on the page. {date}, {time} and {cursor} are filled in when you insert it. Create your snippets in Settings, Controls.",
+  "help.tool.qrCode":
+    "Makes a QR code from this page's link or any text, or reads one from a picture. A code that holds an address asks before it opens.",
+  "help.tool.rewrite":
+    "Uses your AI assistant to rewrite, shorten, fix or translate the text you selected on the page, or the whole text field you are typing in. You see exactly what will be sent first, and nothing is sent until you agree. Needs an AI provider in Settings.",
+  "help.tool.pageTranslate":
+    "Uses your AI assistant to translate the text of this page. You see what will be sent first, can show the translation next to the original or in its place, and can restore the original. Needs an AI provider in Settings.",
+  "help.tool.share": "Opens your device's share sheet for this page's link.",
+  "help.tool.saveImage":
+    "Takes a picture of what you see on the screen right now, then lets you share or save it.",
+  "help.tool.saveMedia":
+    "Downloads the video, audio or image that is playing or in view on this page. You confirm first, and the file appears in Downloads.",
+  "help.tool.saveFullPage": "Saves the whole page, from top to bottom, as one tall image.",
+  "help.tool.myDetails":
+    "Your name, email, address and other details, kept on this device behind your device lock. Choose a set to fill them into the form on this page. Nothing is sent anywhere.",
+  "help.tool.fill":
+    "Fills in a login you imported for this site, once your device lock opens the password list. It shows only when this site has a saved login.",
+  "help.tool.desktop":
+    "Asks the site for its desktop version instead of the phone version. Switch back to the mobile site the same way.",
+  "help.tool.clearData":
+    "Erases data that sites stored on your device, such as cookies, storage and the cache, for this site or, where offered, for all sites. Erasing cookies signs you out. You confirm first.",
   "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.showOriginal": "Show original",
   "pageTools.showTranslation": "Show translation",
@@ -747,6 +783,15 @@ export const en = {
   "settings.fanReload": "Reload / stop",
   "settings.fanReloadNote":
     "Show a button on the floating menu to stop a page while it loads or reload it otherwise.",
+  "settings.fanUsageNote": "Time spent on each site, with daily limits and focus sessions.",
+  "settings.fanTabsNote": "Your open sites: switch between them, reorder or close them.",
+  "settings.fanHistoryNote": "The sites you opened, so you can go back to them.",
+  "settings.fanProfilesNote": "Switch between separate sets of favorites, settings and sign-ins.",
+  "settings.fanBookmarksNote": "Pages you saved to remember, kept apart from your favorites.",
+  "settings.fanControlsNote":
+    "A panel with skip, speed and quality for full-screen video feeds such as Shorts and Reels.",
+  "settings.fanDarkModeNote":
+    "Makes the page you are viewing dark. Its options are in Settings, Browsing.",
   "colorPicker.hint": "Drag the circle over a color, then tap Accept.",
   "colorPicker.accept": "Accept",
   "colorPicker.copyRgb": "Copy RGB",

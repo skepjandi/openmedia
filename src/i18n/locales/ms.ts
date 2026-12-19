@@ -2271,4 +2271,52 @@ export const ms: Messages = {
   "favorites.separateSignInEraseConfirm":
     "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
   "favorites.separateSignInBadge": "Separate sign-in",
+  "help.about": "Perihal {name}",
+  "help.gotIt": "Faham",
+  "help.toolsTitle": "Fungsi alat-alat ini",
+  "help.tool.find": "Cari perkataan atau frasa pada halaman dan lompat antara hasil carian.",
+  "help.tool.pickElement":
+    "Ketik apa-apa pada halaman untuk menyembunyikannya. Perubahan ini disimpan sebagai resipi untuk tapak ini. Anda boleh membatalkannya serta-merta atau mematikannya kemudian dalam Tetapan.",
+  "help.tool.audit":
+    "Mencari masalah kebolehbacaan pada halaman ini, seperti kontras rendah, teks terlalu kecil dan sasaran ketikan kecil, lalu menyenaraikannya. Ketik dapatan untuk menandainya pada halaman. Tiada apa-apa pada halaman diubah.",
+  "help.tool.reader":
+    "Memaparkan teks artikel sahaja, tanpa menu dan iklan, dengan saiz teks dan tema pilihan anda.",
+  "help.tool.saveOffline":
+    "Menyimpan salinan halaman ini pada peranti ini supaya anda boleh membacanya tanpa sambungan. Cari di Halaman disimpan.",
+  "help.tool.savedPages":
+    "Halaman yang anda simpan untuk dibaca tanpa sambungan. Buka untuk membacanya atau alih keluar untuk mengosongkan ruang.",
+  "help.tool.snippets":
+    "Petikan teks pendek yang anda gunakan berulang kali, seperti penutup e-mel. Ketik satu untuk memasukkannya ke medan teks terakhir yang anda ketik pada halaman. {date}, {time} dan {cursor} diisi apabila anda memasukkannya. Cipta petikan anda dalam Tetapan, Kawalan.",
+  "help.tool.qrCode":
+    "Membuat kod QR daripada pautan halaman ini atau apa-apa teks, atau membacanya daripada gambar. Kod yang mengandungi alamat akan meminta kebenaran sebelum dibuka.",
+  "help.tool.rewrite":
+    "Menggunakan pembantu AI anda untuk menulis semula, memendekkan, membetulkan atau menterjemahkan teks yang dipilih pada halaman, atau seluruh medan teks yang sedang anda isi. Anda melihat dengan tepat perkara yang akan dihantar dahulu, dan tiada apa-apa dihantar sehingga anda bersetuju. Memerlukan penyedia AI dalam Tetapan.",
+  "help.tool.pageTranslate":
+    "Menggunakan pembantu AI anda untuk menterjemahkan teks halaman ini. Anda melihat perkara yang akan dihantar dahulu, boleh memaparkan terjemahan di sebelah teks asal atau menggantikannya, dan boleh memulihkan teks asal. Memerlukan penyedia AI dalam Tetapan.",
+  "help.tool.share": "Membuka helaian perkongsian peranti anda untuk pautan halaman ini.",
+  "help.tool.saveImage":
+    "Mengambil gambar paparan pada skrin sekarang, kemudian membolehkan anda berkongsi atau menyimpannya.",
+  "help.tool.saveMedia":
+    "Memuat turun video, audio atau imej yang sedang dimainkan atau dipaparkan pada halaman ini. Anda perlu mengesahkannya dahulu, dan fail akan muncul dalam Muat Turun.",
+  "help.tool.saveFullPage":
+    "Menyimpan seluruh halaman, dari atas ke bawah, sebagai satu imej tinggi.",
+  "help.tool.myDetails":
+    "Nama, e-mel, alamat dan butiran lain anda, disimpan pada peranti ini di sebalik kunci peranti. Pilih satu set untuk mengisinya ke dalam borang pada halaman ini. Tiada apa-apa dihantar ke mana-mana.",
+  "help.tool.fill":
+    "Mengisi log masuk yang anda import untuk tapak ini selepas kunci peranti anda membuka senarai kata laluan. Ia hanya muncul apabila tapak ini mempunyai log masuk yang disimpan.",
+  "help.tool.desktop":
+    "Meminta versi desktop tapak dan bukannya versi telefon. Tukar kembali ke Laman desktop dengan cara yang sama.",
+  "help.tool.clearData":
+    "Memadam data yang disimpan oleh tapak pada peranti anda, seperti kuki, storan dan cache, untuk tapak ini atau, jika tersedia, semua tapak. Memadam kuki akan mengeluarkan anda daripada akaun. Anda mengesahkan dahulu.",
+  "settings.fanUsageNote":
+    "Masa yang dihabiskan pada setiap tapak, dengan had harian dan sesi fokus.",
+  "settings.fanTabsNote": "Tapak yang terbuka: tukar antara tapak, susun semula atau tutup.",
+  "settings.fanHistoryNote": "Tapak yang anda buka supaya anda boleh kembali kepadanya.",
+  "settings.fanProfilesNote": "Tukar antara set kegemaran, tetapan dan log masuk yang berasingan.",
+  "settings.fanBookmarksNote":
+    "Halaman yang anda simpan untuk diingati, berasingan daripada kegemaran.",
+  "settings.fanControlsNote":
+    "Panel dengan kawalan langkau, kelajuan dan kualiti untuk suapan video skrin penuh seperti Shorts dan Reels.",
+  "settings.fanDarkModeNote":
+    "Menjadikan halaman yang anda lihat gelap. Pilihannya terdapat dalam Tetapan, Pelayaran.",
 };
