@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(audit): Check this page reads the page, and the sheet opens collapsed
+
+**Area:** `fix(audit)`
+
+Check this page always answered "The page could not be read." The plugin's `evaluate` already wraps the script in `JSON.stringify`, and the audit script stringified its own result, so Rust got a string holding JSON. The script now returns the object. Found by driving the iOS simulator (Reddit and Google pages); the findings list, outline and drag-to-close were checked there. The command sheet also kept its open tool panel and scroll position between uses, so it reopened on This site scrolled down; each open now starts collapsed at the top.
+
 ### fix(ios): the share sheet is a full-width sheet again
 
 **Area:** `fix(ios)`

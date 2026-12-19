@@ -162,6 +162,14 @@ export function CommandBar() {
   // On desktop a click in the page can leave the native keyboard with the site's webview, which a
   // DOM focus here cannot take back, so the shell is given it first.
   const inputRef = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  // The sheet stays mounted while closed; each open starts from the top with the tools collapsed.
+  const [toolsGeneration, setToolsGeneration] = useState(0);
+  useEffect(() => {
+    if (open) return;
+    setToolsGeneration((generation) => generation + 1);
+    body.current?.scrollTo(0, 0);
+  }, [open]);
   useEffect(() => {
     if (!open || !assistantIdle) return;
     const input = inputRef.current;
@@ -332,7 +340,7 @@ export function CommandBar() {
         onPointerDown={(event) => event.stopPropagation()}
         className="command-bar glass absolute inset-x-3 top-[calc(var(--safe-top)+8px)] flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-24px)] flex-col rounded-3xl p-3 desktop:top-[12vh] desktop:max-h-[76vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {collectorShown ? (
             <div className="mb-3">
               <CollectorChatPane onExample={editRequest} />
@@ -595,7 +603,7 @@ export function CommandBar() {
             </>
           )}
 
-          <PageTools onDone={closeSheet} />
+          <PageTools key={toolsGeneration} onDone={closeSheet} />
         </div>
 
         <div className="mt-2 flex shrink-0 items-center justify-between border-t border-hair pt-2">

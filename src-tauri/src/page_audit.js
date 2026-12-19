@@ -184,11 +184,11 @@
     });
   }
 
-  return JSON.stringify({
+  return {
     scanned: visited,
     truncated: truncated,
     visibleTextChars: visibleChars,
     media: media,
     probes: probes
-  });
+  };
 })()
