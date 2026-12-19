@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): erase stores and profiles that are not loaded, and build with Java 11
+
+**Area:** `fix(android)`
+
+Android now deletes a favorite store or a profile without first loading it, since WebView's `deleteProfile` refuses one that is loaded; a `false` return means it was already gone. The siteview plugin and the app module now build for Java 11, because the WorkManager 2.12 bump (#823) ships Java 11 bytecode and stopped `BackgroundRefresh.kt` from compiling at Java 8.
+
 ### feat(profiles): separate sign-in per favorite
 
 **Area:** `feat(profiles)`

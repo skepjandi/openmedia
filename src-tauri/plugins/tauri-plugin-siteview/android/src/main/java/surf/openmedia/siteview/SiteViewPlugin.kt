@@ -1529,8 +1529,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 return@runOnUiThread
             }
             try {
-                val store = ProfileStore.getInstance()
-                if (store.getProfile(args.profile) != null) store.deleteProfile(args.profile)
+                // Not getProfile first: it loads the profile, and deleteProfile throws for one that is
+                // loaded. False only means the profile is already gone.
+                ProfileStore.getInstance().deleteProfile(args.profile)
                 invoke.resolve()
             } catch (error: Exception) {
                 invoke.reject("the profile could not be erased: ${error.message}")
@@ -1550,8 +1551,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 return@runOnUiThread
             }
             try {
-                val store = ProfileStore.getInstance()
-                if (store.getProfile(args.store) != null) store.deleteProfile(args.store)
+                // Not getProfile first: it loads the profile, and deleteProfile throws for one that is
+                // loaded. False only means the profile is already gone.
+                ProfileStore.getInstance().deleteProfile(args.store)
                 invoke.resolve()
             } catch (error: Exception) {
                 invoke.reject("the favorite store could not be erased: ${error.message}")
