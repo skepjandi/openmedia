@@ -86,6 +86,15 @@ class SiteViewPluginTest {
         )
     }
 
+
+    @Test
+    fun pinShortcutArgsAreReadFromTheRustPayload() {
+        val payload = """{"id":"fixture","label":"Fixture","icon":null}"""
+        val args = JSObject("""{"json":${JSONObject.quote(payload)}}""")
+
+        assertEquals(payload, parsePinShortcutJson(args))
+        assertNull(pinShortcutIcon(JSONObject(parsePinShortcutJson(args))))
+    }
     @Test
     fun focusGateArgsAreReadFromTheRustSnapshot() {
         val gate = parseSetFocusGateArgs(

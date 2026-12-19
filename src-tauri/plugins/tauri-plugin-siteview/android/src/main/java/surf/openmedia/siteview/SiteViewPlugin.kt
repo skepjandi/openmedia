@@ -87,7 +87,6 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 private data class WidgetSnapshotArgs(val json: String)
-private data class PinShortcutArgs(val json: String)
 private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
 private data class WidgetStateGetArgs(val widgetIds: List<String>)
 private data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
@@ -106,6 +105,12 @@ internal fun parseSetFocusGateArgs(args: JSObject): SetFocusGateArgs {
         active = args.getBoolean("active"),
     )
 }
+
+internal fun parsePinShortcutJson(args: JSObject): String = args.getString("json")
+
+internal fun pinShortcutIcon(data: JSONObject): String? =
+    if (data.isNull("icon")) null else data.getString("icon")
+
 internal fun focusGateAllows(gate: SetFocusGateArgs?, host: String?, nowUnixMs: Long): Boolean =
     gate == null || !gate.active || nowUnixMs >= gate.expiresAtUnixMs ||
         host?.let { candidate -> gate.allowedSites.any { DomainScope.contains(it, candidate) } } == true
@@ -1048,8 +1053,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     @Command
     fun pinShortcut(invoke: Invoke) {
         runCatching {
-            val args = invoke.parseArgs(PinShortcutArgs::class.java)
-            val data = JSONObject(args.json)
+            val data = JSONObject(parsePinShortcutJson(invoke.getArgs()))
             val id = data.getString("id")
             val label = data.getString("label")
             val url = data.getString("url")
@@ -1059,7 +1063,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             require(deepLink == "openmedia://favorite/$id")
             val parsedUrl = Uri.parse(url)
             require(parsedUrl.scheme in listOf("http", "https") && !parsedUrl.host.isNullOrBlank())
-            val icon = data.optString("icon").takeIf { it.isNotEmpty() }?.let { encoded ->
+            val icon = pinShortcutIcon(data)?.let { encoded ->
                 require(encoded.startsWith("data:image/png;base64,"))
                 val bytes = Base64.decode(encoded.substringAfter(','), Base64.DEFAULT)
                 require(bytes.size <= 256 * 1024)
@@ -1081,13 +1085,15 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 canvas.drawText(data.optString("fallback", label.take(1)).take(1), 96f, 134f, paint)
                 bitmap
             }
+            val shortcutIntent = Intent(activity, activity.javaClass).apply {
+                action = Intent.ACTION_VIEW
+                setData(Uri.parse(deepLink))
+            }
             val shortcut = ShortcutInfoCompat.Builder(activity, "pin-favorite-$id")
                 .setShortLabel(label)
                 .setLongLabel(label)
                 .setIcon(IconCompat.createWithAdaptiveBitmap(icon))
-                .setIntent(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(deepLink)).setPackage(activity.packageName),
-                )
+                .setIntent(shortcutIntent)
                 .build()
             check(ShortcutManagerCompat.requestPinShortcut(activity, shortcut, null)) {
                 "the launcher did not accept the pin request"
