@@ -7,6 +7,11 @@ updates:
     # One workspace: the app and both plugins share src-tauri/Cargo.lock.
     directory: /src-tauri
     schedule: { interval: weekly }
+    ignore:
+      # The siteview plugin passes webview2-com (via wry) COM types through these crates; webview2-com
+      # still builds on windows 0.62, so two versions in one graph do not compile. Lift when it moves.
+      - dependency-name: windows
+      - dependency-name: windows-future
   - package-ecosystem: gradle
     directory: /src-tauri/gen/android
     schedule: { interval: weekly }
