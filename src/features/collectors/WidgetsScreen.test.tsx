@@ -68,9 +68,6 @@ const headers = () => [...host.querySelectorAll<HTMLButtonElement>("h2 > button"
 const titles = () => headers().map((button) => button.querySelector("span")?.textContent);
 const header = (title: string) => headers().find((b) => b.textContent?.startsWith(title));
 const labelled = (label: string) => host.querySelector<HTMLElement>(`[aria-label="${label}"]`);
-const chip = (key: string) =>
-  [...host.querySelectorAll("button")].find((b) => b.textContent === key) as HTMLButtonElement;
-
 async function type(input: HTMLElement | null, text: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
   await act(async () => {
@@ -97,15 +94,26 @@ afterEach(async () => {
   useApp.setState({ sheet: "none" });
 });
 
+const press = (name: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
+    b.textContent?.startsWith(name),
+  ) as HTMLButtonElement;
+
+async function chooseFilters(...chips: string[]) {
+  await act(async () => press("library.filterButton").click());
+  for (const name of chips) await act(async () => press(name).click());
+  await act(async () => press("library.filterShow").click());
+}
+
 describe("widgets screen", () => {
-  it("lists added widgets first, then running collectors, then the ones that are off", () => {
+  it("lists added widgets first, then collectors that are on, then the ones that are off", () => {
     expect(titles()).toEqual(["collectors.widgets.title", "quakes", "weather", "prices"]);
   });
 
-  it("opens running collectors and folds the ones that are off", () => {
+  it("opens collectors that are on and folds the ones that are off", () => {
     expect(header("quakes")?.getAttribute("aria-expanded")).toBe("true");
     expect(header("weather")?.getAttribute("aria-expanded")).toBe("false");
-    expect(host.textContent).toContain("collectors.widgets.runningCount");
+    expect(host.textContent).toContain("collectors.widgets.onCount");
   });
 
   it("folds and unfolds a section without losing it", async () => {
@@ -127,19 +135,32 @@ describe("widgets screen", () => {
     expect(titles()).toEqual([]);
     expect(host.textContent).toContain("collectors.widgets.noMatches");
 
-    await act(async () => chip("collectors.widgets.clearFilters").click());
+    await act(async () => press("library.filterClear").click());
     expect(titles()).toHaveLength(4);
   });
 
-  it("filters by what is running, and keeps added widgets among the running", async () => {
-    await act(async () => chip("collectors.widgets.filter.running").click());
-    expect(chip("collectors.widgets.filter.running").getAttribute("aria-pressed")).toBe("true");
+  it("lets the reader fold a section that a search opened", async () => {
+    await type(labelled("collectors.widgets.search"), "board");
+    const prices = header("prices") as HTMLButtonElement;
+    await act(async () => prices.click());
+    expect(prices.getAttribute("aria-expanded")).toBe("false");
+    expect(titles()).toEqual(["prices"]);
+  });
+
+  it("filters by status chips from the Filters sheet, keeping added widgets among those on", async () => {
+    await chooseFilters("collectors.widgets.filter.on");
     expect(titles()).toEqual(["collectors.widgets.title", "quakes"]);
 
-    await act(async () => chip("collectors.widgets.filter.off").click());
+    await chooseFilters("collectors.widgets.filter.on", "collectors.widgets.filter.off");
     expect(titles()).toEqual(["weather", "prices"]);
+  });
 
-    await act(async () => chip("collectors.widgets.filter.attention").click());
+  it("removes a filter from its chip under the search field", async () => {
+    await chooseFilters("collectors.widgets.filter.attention");
     expect(titles()).toEqual(["quakes"]);
+    const remove = host.querySelector<HTMLElement>('[role="group"] button');
+    expect(remove?.getAttribute("aria-label")).toContain("collectors.widgets.filter.attention");
+    await act(async () => remove?.click());
+    expect(titles()).toHaveLength(4);
   });
 });

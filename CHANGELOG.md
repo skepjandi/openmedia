@@ -10,7 +10,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `feat(widgets)`
 
-The Widgets screen lists your own widgets first, then collectors that are running, then the ones that are off. Every section folds; collectors with nothing running start folded. A search field, status chips (All, Running, Needs attention, Off) and a type picker narrow the list, and opening results while filtering never hides a match. Reordering your own widgets is off while a filter is on. Device testing remains unverified.
+The Widgets screen lists your own widgets first, then collectors that are on, then the ones that are off. Every section folds, and collectors with nothing on start folded. The search field, Filters button (Status: On, Needs attention, Off; Type) and removable chips match the two libraries. Turning on a search or filter opens the sections, and you can still fold them. "On" means the collector is switched on, not that its last run worked. Reordering your own widgets is off while a filter is set. Device testing remains unverified.
 
 ### feat(ui): the tools say what they do
 

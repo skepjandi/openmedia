@@ -1,24 +1,32 @@
 import type { MessageKey } from "../../i18n/messages";
 import type { LocalWidget, WidgetEntry } from "./types";
 
-export type StatusFilter = "all" | "running" | "attention" | "off";
+export type StatusId = "on" | "attention" | "off";
 
-export const STATUS_FILTERS: readonly StatusFilter[] = ["all", "running", "attention", "off"];
+export const STATUS_IDS: readonly StatusId[] = ["on", "attention", "off"];
 
+/** A chip in the filter sheet: a status or a widget type. */
+export type FilterId = `status:${StatusId}` | `type:${string}`;
+
+/** Chips of one kind widen the list (any of them); chips of different kinds narrow it. */
 export interface WidgetFilters {
   query: string;
-  status: StatusFilter;
-  /** A widget template or local kind, or `all`. */
-  template: string;
+  selected: ReadonlySet<FilterId>;
 }
 
-export const NO_FILTERS: WidgetFilters = { query: "", status: "all", template: "all" };
+export const NO_FILTERS: WidgetFilters = { query: "", selected: new Set() };
 
 export const filtersActive = (filters: WidgetFilters) =>
-  filters.query.trim() !== "" || filters.status !== "all" || filters.template !== "all";
+  filters.query.trim() !== "" || filters.selected.size > 0;
 
-/** A widget runs while its collector is switched on; a local widget always does. */
-export const isRunning = (status: WidgetEntry["status"]) => status !== "off";
+export function toggleFilter(selected: ReadonlySet<FilterId>, id: FilterId): Set<FilterId> {
+  const next = new Set(selected);
+  if (!next.delete(id)) next.add(id);
+  return next;
+}
+
+/** A widget is on while its collector is switched on, even if the last run failed; local widgets always are. */
+export const isOn = (status: WidgetEntry["status"]) => status !== "off";
 
 const NEEDS_ATTENTION: readonly WidgetEntry["status"][] = ["error", "stale", "empty"];
 
@@ -36,18 +44,17 @@ export function widgetTypeKey(template: string): MessageKey {
   );
 }
 
-interface Candidate {
+export interface Candidate {
   status: WidgetEntry["status"];
   template: string;
   /** Everything a search may match: the name, the collector and the type, as the reader sees them. */
   text: string;
 }
 
-function matchesStatus(status: WidgetEntry["status"], filter: StatusFilter): boolean {
-  if (filter === "running") return isRunning(status);
-  if (filter === "attention") return NEEDS_ATTENTION.includes(status);
-  if (filter === "off") return status === "off";
-  return true;
+function matchesStatus(status: WidgetEntry["status"], id: StatusId): boolean {
+  if (id === "on") return isOn(status);
+  if (id === "attention") return NEEDS_ATTENTION.includes(status);
+  return status === "off";
 }
 
 function matchesQuery(text: string, query: string): boolean {
@@ -60,11 +67,26 @@ function matchesQuery(text: string, query: string): boolean {
 }
 
 export function matchesFilters(candidate: Candidate, filters: WidgetFilters): boolean {
+  const statuses = [...filters.selected].filter((id) => id.startsWith("status:"));
+  const types = [...filters.selected].filter((id) => id.startsWith("type:"));
   return (
-    matchesStatus(candidate.status, filters.status) &&
-    (filters.template === "all" || candidate.template === filters.template) &&
+    (statuses.length === 0 ||
+      statuses.some((id) => matchesStatus(candidate.status, id.slice(7) as StatusId))) &&
+    (types.length === 0 || types.includes(`type:${candidate.template}`)) &&
     matchesQuery(candidate.text, filters.query)
   );
+}
+
+/** How many widgets the chip would show on its own, within the search and the other kind of chip. */
+export function facetCount(
+  candidates: readonly Candidate[],
+  filters: WidgetFilters,
+  chip: FilterId,
+): number {
+  const kind = chip.slice(0, chip.indexOf(":"));
+  const others = [...filters.selected].filter((id) => !id.startsWith(`${kind}:`));
+  const alone = { query: filters.query, selected: new Set<FilterId>([...others, chip]) };
+  return candidates.filter((candidate) => matchesFilters(candidate, alone)).length;
 }
 
 /** The ids of the local widgets that pass the filters. Local widgets always run. */
@@ -93,7 +115,7 @@ export interface WidgetGroup {
   collectorId: string;
   collectorName: string;
   widgets: WidgetEntry[];
-  running: number;
+  on: number;
 }
 
 const isChosen = (widget: WidgetEntry, chosen: { collectorId: string; widgetId: string } | null) =>
@@ -101,7 +123,7 @@ const isChosen = (widget: WidgetEntry, chosen: { collectorId: string; widgetId: 
 
 /**
  * Collector widgets that pass the filters, grouped by collector. The widget chosen as the
- * default comes first, then running ones, then the rest; groups follow their first widget.
+ * default comes first, then widgets that are on, then the rest; groups follow their first widget.
  */
 export function groupWidgets(
   entries: readonly WidgetEntry[],
@@ -110,7 +132,7 @@ export function groupWidgets(
   chosen: { collectorId: string; widgetId: string } | null,
 ): WidgetGroup[] {
   const rank = (widget: WidgetEntry) =>
-    isChosen(widget, chosen) ? 0 : isRunning(widget.status) ? 1 : 2;
+    isChosen(widget, chosen) ? 0 : isOn(widget.status) ? 1 : 2;
   const byCollector = new Map<string, WidgetEntry[]>();
   for (const widget of entries) {
     if (widget.collectorId === "local") continue;
@@ -129,6 +151,6 @@ export function groupWidgets(
       collectorId: widgets[0].collectorId,
       collectorName: widgets[0].collectorName,
       widgets,
-      running: widgets.filter((widget) => isRunning(widget.status)).length,
+      on: widgets.filter((widget) => isOn(widget.status)).length,
     }));
 }

@@ -6,7 +6,7 @@ interface CollapsibleProps {
   /** Small text after the title, such as a count. */
   summary?: ReactNode;
   defaultOpen?: boolean;
-  /** Keeps the section open, for matches a search or filter is showing. */
+  /** Opens the section when it turns true, and while it is true at the start; the reader can still fold it. */
   forceOpen?: boolean;
   level?: "h2" | "h3";
   children: ReactNode;
@@ -24,17 +24,21 @@ export function Collapsible({
   level: Heading = "h2",
   children,
 }: CollapsibleProps) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen || forceOpen);
+  const [wasForced, setWasForced] = useState(forceOpen);
+  if (forceOpen !== wasForced) {
+    setWasForced(forceOpen);
+    if (forceOpen) setOpen(true);
+  }
   const bodyId = useId();
-  const shown = open || forceOpen;
   return (
     <section className="space-y-3">
       <Heading className={Heading === "h2" ? "text-lg font-semibold" : "font-medium"}>
         <button
           type="button"
-          aria-expanded={shown}
+          aria-expanded={open}
           aria-controls={bodyId}
-          onClick={() => !forceOpen && setOpen(!open)}
+          onClick={() => setOpen(!open)}
           className="flex min-h-11 w-full items-center justify-between gap-3 text-start"
         >
           <span className="min-w-0 truncate">{title}</span>
@@ -42,11 +46,11 @@ export function Collapsible({
             {summary != null && (
               <span className="text-sm font-normal text-paper/60">{summary}</span>
             )}
-            <Chevron open={shown} />
+            <Chevron open={open} />
           </span>
         </button>
       </Heading>
-      <div id={bodyId} hidden={!shown} className="space-y-3">
+      <div id={bodyId} hidden={!open} className="space-y-3">
         {children}
       </div>
     </section>
