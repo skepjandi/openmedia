@@ -128,10 +128,19 @@ fn clear_if_due(app: &AppHandle) {
             }
         }
         Step::Clear => {
+            let Ok(profile) = library.profile_id() else {
+                return;
+            };
+            let Ok(favorites) = library.favorite_store_ids() else {
+                return;
+            };
+            let mut stores = vec![profile.to_string()];
+            stores.extend(favorites.into_iter().map(|store| store.to_string()));
             let request = ClearBrowsingRequest {
                 site: None,
                 kinds: vec![DataKind::Cache],
                 since: None,
+                stores,
             };
             if app.siteview().clear_browsing(request).is_err() {
                 return;

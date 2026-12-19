@@ -53,7 +53,11 @@ describe("windows in the store", () => {
   it("opens a dropped favorite as a new session in a new window", () => {
     useApp
       .getState()
-      .dropPage({ kind: "favorite", favorite: { url: "https://new.example/" } }, "a", "bottom");
+      .dropPage(
+        { kind: "favorite", favorite: { id: "new", url: "https://new.example/" } },
+        "a",
+        "bottom",
+      );
     const { sessions, activeId, action } = useApp.getState();
     expect(sessions).toHaveLength(4);
     expect(layoutIds()).toEqual(["a", activeId]);

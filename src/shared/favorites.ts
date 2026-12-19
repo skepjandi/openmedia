@@ -81,19 +81,23 @@ export function addPageAsFavorite(
 
 /** What the library takes for a favorite: the id and icon are Rust's to keep. */
 export const asInput = ({
+  id,
   name,
   url,
   notify,
   landing,
   folder,
   lock,
+  separateSignIn,
 }: FavoriteInput): FavoriteInput => ({
+  id,
   name,
   url,
   notify,
   landing,
   folder,
   lock,
+  separateSignIn,
 });
 
 /** Two names are the same folder when they differ only in case or surrounding space. */

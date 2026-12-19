@@ -363,6 +363,7 @@ pub fn apply(
 
 fn favorite(name: &str, url: &str) -> FavoriteInput {
     FavoriteInput {
+        id: None,
         name: name.chars().take(MAX_FAVORITE_NAME_CHARS).collect(),
         url: url.to_owned(),
         notify: true,
@@ -388,6 +389,7 @@ fn add_favorites(targets: &Targets<'_>, additions: Vec<FavoriteInput>) -> Result
         .favorites()?
         .into_iter()
         .map(|existing| FavoriteInput {
+            id: Some(existing.id),
             name: existing.name,
             url: existing.url,
             notify: existing.notify,

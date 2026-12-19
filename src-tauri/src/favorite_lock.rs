@@ -206,6 +206,7 @@ mod tests {
 
     fn input(url: &str, lock: bool) -> FavoriteInput {
         FavoriteInput {
+            id: None,
             name: "Name".to_owned(),
             url: url.to_owned(),
             notify: true,

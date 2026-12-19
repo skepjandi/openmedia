@@ -286,6 +286,8 @@ export interface Bookmarks {
 
 export interface FavoriteInput {
   name: string;
+  /** Existing favorite identity; omitted for a new/imported favorite. Rust owns store identity. */
+  id?: string;
   url: string;
   /** Left out, it is on: Rust's default, and what every new favorite gets. */
   notify?: boolean;

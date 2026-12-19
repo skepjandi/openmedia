@@ -143,6 +143,9 @@ pub struct SessionInfo {
     pub profile: String,
     pub active: bool,
     pub background: bool,
+    /// Rust-only storage identity; never serialized into shell state.
+    #[serde(default, skip_serializing)]
+    pub store: String,
 }
 
 /// A temporary, Rust-only webview used for a read-only collector run.
@@ -428,6 +431,13 @@ pub struct RemoveProfileRequest {
     /// The profile's id, a UUID.
     pub profile: String,
 }
+/// Deletes one favorite's isolated data store. Rust closes all matching views before erasing it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoveStoreRequest {
+    pub profile: String,
+    pub store: String,
+}
 
 /// Erases the active profile's site data while preserving the listed registrable sites. Rust-only:
 /// it is deliberately not a Tauri command, so no webview can request a profile-wide erase.
@@ -437,6 +447,8 @@ pub struct ForgetProfileDataRequest {
     pub profile: String,
     pub keep_sites: Vec<String>,
     pub known_sites: Vec<String>,
+    #[serde(default)]
+    pub stores: Vec<String>,
 }
 
 /// A script for the active page. Rust-only: not a Tauri command, never reachable from a webview.

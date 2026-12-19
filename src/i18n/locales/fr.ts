@@ -2297,4 +2297,10 @@ export const fr: Messages = {
   "settings.myFiltersTooLong": "Ces règles dépassent 256 Ko. Raccourcissez-les pour enregistrer.",
   "settings.myFiltersImport": "Importer un fichier",
   "settings.myFiltersImportFailed": "Le fichier n'a pas pu être lu ou dépasse 256 Ko.",
+  "favorites.separateSignIn": "Separate sign-in",
+  "favorites.separateSignInHint":
+    "Uses a new, empty store for this favorite. It does not copy or share sign-in data with your other pages.",
+  "favorites.separateSignInEraseConfirm":
+    "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
+  "favorites.separateSignInBadge": "Separate sign-in",
 };

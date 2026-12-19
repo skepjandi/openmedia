@@ -12,8 +12,8 @@ use tauri_plugin_siteview::SitePermissionKind as NativeSitePermissionKind;
 use tauri_plugin_siteview::{
     AllowHttpRequest, ClearBrowsingRequest, ClearCapabilities, ColorScheme, ContentRuleList,
     DataKind, EvaluateRequest, FetchFaviconRequest, ForgetProfileDataRequest, OpenRequest,
-    ProxySettings, Rect, SESSION_ERROR_EVENT, SampleColorRequest, SessionError, SessionRequest,
-    SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
+    ProxySettings, Rect, RemoveStoreRequest, SESSION_ERROR_EVENT, SampleColorRequest, SessionError,
+    SessionRequest, SetBackgroundMediaRequest, SetColorSchemeRequest, SetContentRuleListsRequest,
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
     ShareRequest, SitePermission, SiteviewExt,
     site::site_of_host,
@@ -150,9 +150,25 @@ pub async fn set_favorites(
     {
         return Ok(None);
     }
+    erase_removed_favorite_stores(&app, &library, &favorites)?;
     let saved = library.set_favorites(favorites)?;
     crate::favorite_lock_commands::release_unlocked(&app)?;
     Ok(Some(saved))
+}
+
+fn erase_removed_favorite_stores(
+    app: &AppHandle,
+    library: &Library,
+    inputs: &[FavoriteInput],
+) -> Result<()> {
+    let profile = library.profile_id()?.to_string();
+    for store in library.stores_to_erase(inputs)? {
+        app.siteview().remove_store(RemoveStoreRequest {
+            profile: profile.clone(),
+            store: store.to_string(),
+        })?;
+    }
+    Ok(())
 }
 
 /// Replaces the folders, with their icons. Favorites keep naming the folder they are in.
@@ -164,12 +180,14 @@ pub fn set_folders(library: State<'_, Library>, folders: Vec<Folder>) -> Result<
 /// Adds a recipe's site to the favorites, or removes it; returns the new list.
 #[tauri::command]
 pub fn set_site_favorite(
+    app: AppHandle,
     library: State<'_, Library>,
     recipes: State<'_, Recipes>,
     recipe_id: String,
     favorite: bool,
 ) -> Result<Vec<Favorite>> {
     let inputs = sites::with_site_favorite(&recipes, &library.favorites()?, &recipe_id, favorite)?;
+    erase_removed_favorite_stores(&app, &library, &inputs)?;
     library.set_favorites(inputs)
 }
 
@@ -284,6 +302,11 @@ fn forget_profile_data_inner(app: &AppHandle, library: &Library) -> Result<()> {
             profile: state.profile_id.to_string(),
             keep_sites: state.forget_keep_sites,
             known_sites,
+            stores: library
+                .favorite_store_ids()?
+                .into_iter()
+                .map(|store| store.to_string())
+                .collect(),
         })?;
     crate::offline_reading::clear_profile(app, state.profile_id)?;
     library.clear_history()
@@ -677,9 +700,7 @@ pub(crate) async fn open_session(
     app.siteview().open(OpenRequest {
         session: session.clone(),
         store: favorite_id
-            .map(|favorite_id| {
-                library.resolve_store(favorite_id, app.state::<Incognito>().mode())
-            })
+            .map(|favorite_id| library.resolve_store(favorite_id, app.state::<Incognito>().mode()))
             .transpose()?
             .flatten()
             .map(|store| store.to_string()),
@@ -729,18 +750,8 @@ pub async fn open_site(
     background: bool,
     favorite_id: Option<String>,
 ) -> Result<()> {
-    let favorite_id = favorite_id
-        .map(|id| parse_profile_id(&id))
-        .transpose()?;
-    let warning = open_session(
-        &app,
-        session,
-        url,
-        Some(rect),
-        background,
-        favorite_id,
-    )
-    .await?;
+    let favorite_id = favorite_id.map(|id| parse_profile_id(&id)).transpose()?;
+    let warning = open_session(&app, session, url, Some(rect), background, favorite_id).await?;
     report_site_error(&app, warning);
     Ok(())
 }
@@ -2364,12 +2375,24 @@ pub async fn print_page(app: AppHandle) -> Result<()> {
 #[tauri::command]
 pub async fn clear_browsing_data(
     app: AppHandle,
+    library: State<'_, Library>,
     site: Option<String>,
     kinds: Vec<DataKind>,
     since: Option<u64>,
 ) -> Result<()> {
-    app.siteview()
-        .clear_browsing(ClearBrowsingRequest { site, kinds, since })?;
+    let mut stores = vec![library.profile_id()?.to_string()];
+    stores.extend(
+        library
+            .favorite_store_ids_for_site(site.as_deref())?
+            .into_iter()
+            .map(|store| store.to_string()),
+    );
+    app.siteview().clear_browsing(ClearBrowsingRequest {
+        site,
+        kinds,
+        since,
+        stores,
+    })?;
     Ok(())
 }
 

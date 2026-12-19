@@ -151,6 +151,7 @@ fn options_for(entries: &[Bundled], platform: &str) -> Vec<OnboardingOption> {
 
 fn favorite_for(option: &OnboardingOption) -> FavoriteInput {
     FavoriteInput {
+        id: None,
         name: option.name.chars().take(MAX_FAVORITE_NAME_CHARS).collect(),
         url: option.homepage.clone(),
         notify: true,

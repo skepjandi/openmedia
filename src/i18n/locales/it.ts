@@ -2275,4 +2275,10 @@ export const it: Messages = {
   "settings.myFiltersTooLong": "Queste regole superano i 256 KB. Accorciale per salvare.",
   "settings.myFiltersImport": "Importa un file",
   "settings.myFiltersImportFailed": "Impossibile leggere il file oppure supera i 256 KB.",
+  "favorites.separateSignIn": "Separate sign-in",
+  "favorites.separateSignInHint":
+    "Uses a new, empty store for this favorite. It does not copy or share sign-in data with your other pages.",
+  "favorites.separateSignInEraseConfirm":
+    "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
+  "favorites.separateSignInBadge": "Separate sign-in",
 };

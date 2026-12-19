@@ -33,6 +33,7 @@ class SitePermissionArgs {
 class OpenArgs {
     var session: String = ""
     var profile: String = ""
+    var store: String? = null
     var url: String = ""
     var rect: RectArgs? = null
     var documentStartScript: String? = null
@@ -207,11 +208,17 @@ class ShareFileArgs {
 @InvokeArg
 class ClearSiteDataArgs {
     var site: String = ""
+    var stores: List<String> = emptyList()
 }
 
 @InvokeArg
 class RemoveProfileArgs {
     var profile: String = ""
+}
+@InvokeArg
+class RemoveStoreArgs {
+    var profile: String = ""
+    var store: String = ""
 }
 
 @InvokeArg
@@ -219,4 +226,5 @@ class ForgetProfileDataArgs {
     var profile: String = ""
     var keepSites: List<String> = emptyList()
     var knownSites: List<String> = emptyList()
+    var stores: List<String> = emptyList()
 }

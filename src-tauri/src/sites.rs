@@ -206,6 +206,7 @@ pub fn with_site_favorite(
             favorite || existing.lock || !is_favorite_of(recipes, recipe_id, existing)
         })
         .map(|existing| FavoriteInput {
+            id: Some(existing.id),
             name: existing.name.clone(),
             url: existing.url.clone(),
             notify: existing.notify,
@@ -217,6 +218,7 @@ pub fn with_site_favorite(
         .collect();
     if favorite && !already {
         inputs.push(FavoriteInput {
+            id: None,
             name: recipe.name.clone(),
             url: recipe.homepage().ok_or(Error::UnknownSite)?.to_owned(),
             notify: true,

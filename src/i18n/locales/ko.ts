@@ -2223,4 +2223,10 @@ export const ko: Messages = {
   "settings.myFiltersTooLong": "규칙이 256KB를 넘습니다. 저장하려면 줄여 주세요.",
   "settings.myFiltersImport": "파일 가져오기",
   "settings.myFiltersImportFailed": "파일을 읽을 수 없거나 256KB를 넘습니다.",
+  "favorites.separateSignIn": "Separate sign-in",
+  "favorites.separateSignInHint":
+    "Uses a new, empty store for this favorite. It does not copy or share sign-in data with your other pages.",
+  "favorites.separateSignInEraseConfirm":
+    "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
+  "favorites.separateSignInBadge": "Separate sign-in",
 };

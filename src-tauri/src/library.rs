@@ -321,7 +321,6 @@ where
         .serialize(serializer)
 }
 
-
 /// The longest icon name a folder or profile may carry.
 pub const MAX_ICON_NAME_CHARS: usize = 24;
 
@@ -408,6 +407,8 @@ pub struct Bookmarks {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct FavoriteInput {
+    #[serde(default)]
+    pub id: Option<Uuid>,
     pub name: String,
     pub url: String,
     #[serde(default = "enabled")]
@@ -1385,25 +1386,73 @@ impl Library {
         let favorites = inputs
             .into_iter()
             .map(|input| {
-                let separate_sign_in = input.separate_sign_in;
-                let store_id = if separate_sign_in {
-                    data.favorites
-                        .iter()
-                        .find(|favorite| favorite.url == input.url)
+                let previous = input
+                    .id
+                    .and_then(|id| data.favorites.iter().find(|favorite| favorite.id == id));
+                let store_id = if input.separate_sign_in {
+                    previous
                         .and_then(|favorite| favorite.store_id)
                         .or_else(|| Some(Uuid::new_v4()))
                 } else {
                     None
                 };
                 let mut favorite = favorite_from_input(input)?;
+                if let Some(previous) = previous {
+                    favorite.id = previous.id;
+                }
                 favorite.store_id = store_id;
-                favorite.separate_sign_in = separate_sign_in;
+                favorite.separate_sign_in = store_id.is_some();
                 Ok(favorite)
             })
             .collect::<Result<Vec<_>>>()?;
         data.favorites = favorites;
         self.save(&data)?;
         Ok(with_icons(&data, &data.favorites))
+    }
+
+    pub fn stores_to_erase(&self, inputs: &[FavoriteInput]) -> Result<Vec<Uuid>> {
+        let data = self.lock()?;
+        let retained = inputs
+            .iter()
+            .filter(|input| input.separate_sign_in)
+            .filter_map(|input| input.id)
+            .collect::<BTreeSet<_>>();
+        Ok(data
+            .favorites
+            .iter()
+            .filter(|favorite| !retained.contains(&favorite.id))
+            .filter_map(|favorite| favorite.store_id)
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect())
+    }
+
+    pub fn favorite_store_ids(&self) -> Result<Vec<Uuid>> {
+        let data = self.lock()?;
+        Ok(data
+            .favorites
+            .iter()
+            .filter_map(|favorite| favorite.store_id)
+            .collect())
+    }
+
+    pub fn favorite_store_ids_for_site(&self, site: Option<&str>) -> Result<Vec<Uuid>> {
+        let data = self.lock()?;
+        let site = site.map(site_of_host);
+        Ok(data
+            .favorites
+            .iter()
+            .filter(|favorite| {
+                site.as_ref().is_none_or(|site| {
+                    parse_web_url(&favorite.url)
+                        .ok()
+                        .and_then(|url| url.host_str().map(site_of_host))
+                        .as_deref()
+                        == Some(site.as_str())
+                })
+            })
+            .filter_map(|favorite| favorite.store_id)
+            .collect())
     }
     /// The isolated store for a normal favorite. Incognito and non-favorite opens use no
     /// persistent per-favorite store.
@@ -1418,7 +1467,6 @@ impl Library {
             .find(|favorite| favorite.id == favorite_id)
             .and_then(|favorite| favorite.store_id))
     }
-
 
     /// The sites a locked favorite covers; every page on them waits for the owner.
     pub fn locked_sites(&self) -> Result<Vec<String>> {
@@ -3156,6 +3204,7 @@ fn parse(bytes: &[u8]) -> Result<Parsed> {
                     .all(|(favorite, (name, url))| favorite.name == *name && favorite.url == *url)
             {
                 data.favorites.push(favorite_from_input(FavoriteInput {
+                    id: None,
                     name: YOUTUBE_FAVORITE.0.to_owned(),
                     url: YOUTUBE_FAVORITE.1.to_owned(),
                     notify: true,
@@ -3391,7 +3440,10 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
     if let Some(fields) = value.as_object_mut() {
         fields.retain(|key, _| BACKUP_LIBRARY_KEYS.contains(&key.as_str()));
-        if let Some(favorites) = fields.get_mut("favorites").and_then(serde_json::Value::as_array_mut) {
+        if let Some(favorites) = fields
+            .get_mut("favorites")
+            .and_then(serde_json::Value::as_array_mut)
+        {
             for favorite in favorites {
                 if let Some(fields) = favorite.as_object_mut() {
                     fields.remove("storeId");
@@ -3665,7 +3717,6 @@ fn favorite_from_input(input: FavoriteInput) -> Result<Favorite> {
         lock: input.lock,
     })
 }
-
 
 pub(crate) fn write_atomically(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
@@ -4026,6 +4077,7 @@ mod tests {
 
     fn input(name: &str, url: &str) -> FavoriteInput {
         FavoriteInput {
+            id: None,
             name: name.into(),
             url: url.into(),
             notify: true,
@@ -4054,15 +4106,11 @@ mod tests {
             Some(store_id)
         );
         assert_eq!(
-            library
-                .resolve_store(Uuid::new_v4(), Mode::Normal)
-                .unwrap(),
+            library.resolve_store(Uuid::new_v4(), Mode::Normal).unwrap(),
             None
         );
         assert_eq!(
-            library
-                .resolve_store(favorite.id, Mode::Incognito)
-                .unwrap(),
+            library.resolve_store(favorite.id, Mode::Incognito).unwrap(),
             None
         );
 
@@ -4071,6 +4119,61 @@ mod tests {
         assert!(state["favorites"][0].get("storeId").is_none());
         let backup = library.backup_data().unwrap();
         assert!(backup["favorites"][0].get("storeId").is_none());
+    }
+
+    #[test]
+    fn favorite_store_ids_cover_site_and_deletion_cases() {
+        let (dir, library) = library();
+        let favorites = library
+            .set_favorites(vec![
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("A", "https://example.com/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("B", "https://sub.example.com/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("C", "https://other.test/")
+                },
+            ])
+            .unwrap();
+        let site_stores = library
+            .favorite_store_ids_for_site(Some("example.com"))
+            .unwrap();
+        assert_eq!(
+            site_stores.into_iter().collect::<BTreeSet<_>>(),
+            favorites[..2]
+                .iter()
+                .filter_map(|favorite| favorite.store_id)
+                .collect()
+        );
+        assert_eq!(library.favorite_store_ids().unwrap().len(), 3);
+
+        let retained = [FavoriteInput {
+            id: Some(favorites[1].id),
+            name: favorites[1].name.clone(),
+            url: favorites[1].url.clone(),
+            notify: favorites[1].notify,
+            lock: favorites[1].lock,
+            landing: favorites[1].landing.clone(),
+            folder: favorites[1].folder.clone(),
+            separate_sign_in: false,
+        }];
+        assert_eq!(
+            library
+                .stores_to_erase(&retained)
+                .unwrap()
+                .into_iter()
+                .collect::<BTreeSet<_>>(),
+            favorites
+                .iter()
+                .filter_map(|favorite| favorite.store_id)
+                .collect()
+        );
+        drop(dir);
     }
 
     #[test]
@@ -4084,11 +4187,14 @@ mod tests {
 
         let loaded = reload(&dir);
         assert_eq!(loaded.favorites().unwrap(), expected);
-        assert!(loaded.favorites().unwrap().iter().all(|favorite| {
-            favorite.store_id.is_none() && !favorite.separate_sign_in
-        }));
+        assert!(
+            loaded
+                .favorites()
+                .unwrap()
+                .iter()
+                .all(|favorite| { favorite.store_id.is_none() && !favorite.separate_sign_in })
+        );
     }
-
 
     fn provider(name: &str) -> ProviderInput {
         ProviderInput {

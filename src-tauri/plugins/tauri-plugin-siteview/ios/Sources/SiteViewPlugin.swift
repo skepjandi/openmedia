@@ -357,6 +357,7 @@ private struct SitePermissionDecisionEvent: Encodable {
 class OpenArgs: Decodable {
   let session: String
   let profile: String
+  let store: String?
   let url: String
   let proxy: ProxyArgs?
   let rect: RectArgs?
@@ -499,16 +500,22 @@ class ClearBrowsingDataArgs: Decodable {
   let site: String?
   let kinds: [DataKind]
   let since: Double?
+  let stores: [String]?
 }
 
 class RemoveProfileArgs: Decodable {
   let profile: String
+}
+class RemoveStoreArgs: Decodable {
+  let profile: String
+  let store: String
 }
 
 class ForgetProfileDataArgs: Decodable {
   let profile: String
   let keepSites: [String]
   let knownSites: [String]
+  let stores: [String]?
 }
 
 class AuthenticateArgs: Decodable {
@@ -726,6 +733,7 @@ private final class Session {
   /// The lists themselves and the profile, kept so the page can be replaced by a fresh view.
   var ruleLists: [WKContentRuleList] = []
   var profileId: UUID?
+  var storeId: UUID?
   /// True while the app has closed this site. The block lives in the native layer: the page
   /// cannot lift it, and switching to another session does not clear it.
   var blocked = false
@@ -1304,8 +1312,17 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
           self.dispose(existing)
         }
       }
-      if let rect = args.rect { self.pageRect = rect.cgRect }
-      let dataStore = WKWebsiteDataStore(forIdentifier: profileId)
+      let storeId: UUID
+      if let store = args.store {
+        guard let id = UUID(uuidString: store) else {
+          invoke.reject("invalid store id")
+          return
+        }
+        storeId = id
+      } else {
+        storeId = profileId
+      }
+      let dataStore = WKWebsiteDataStore(forIdentifier: storeId)
       guard self.configureProxy(args.proxy, on: dataStore) else {
         invoke.reject("invalid proxy configuration")
         return
@@ -1336,6 +1353,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       session.ruleListIds = Set(cached.map(\.identifier))
       session.ruleLists = cached
       session.profileId = profileId
+      session.storeId = storeId
       self.sessions[session.id] = session
       if !args.background { self.activeId = session.id }
       self.events = args.onEvent
@@ -1863,31 +1881,41 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// profiles are untouched. Cache-only clears keep cookies and storage, so sign-ins survive.
   @objc public func clearBrowsingData(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(ClearBrowsingDataArgs.self)
+    let identifiers = args.stores ?? []
+    let storeIds = identifiers.compactMap(UUID.init(uuidString:))
+    guard storeIds.count == identifiers.count else {
+      invoke.reject("invalid store id")
+      return
+    }
     DispatchQueue.main.async {
       guard let id = self.activeId, let session = self.sessions[id] else {
         invoke.reject("no site view is open")
         return
       }
       self.dropStandby()
-      let store = session.view.configuration.websiteDataStore
+      let stores = Set(storeIds).map { WKWebsiteDataStore(forIdentifier: $0) }
+      let targets = stores.isEmpty ? [session.view.configuration.websiteDataStore] : stores
       let types = Self.websiteDataTypes(for: args.kinds)
-      let finish = {
-        DispatchQueue.main.async {
-          if !session.blocked { session.view.reload() }
-          invoke.resolve()
+      let group = DispatchGroup()
+      for store in targets {
+        group.enter()
+        let finish = { group.leave() }
+        if let site = args.site {
+          store.fetchDataRecords(ofTypes: types) { records in
+            let matching = records.filter {
+              let name = $0.displayName.drop(while: { $0 == "." }).lowercased()
+              return DomainScope.contains(scope: site, host: name)
+            }
+            store.removeData(ofTypes: types, for: matching, completionHandler: finish)
+          }
+        } else {
+          let since = args.since.map { Date(timeIntervalSince1970: $0) } ?? Date.distantPast
+          store.removeData(ofTypes: types, modifiedSince: since, completionHandler: finish)
         }
       }
-      if let site = args.site {
-        store.fetchDataRecords(ofTypes: types) { records in
-          let matching = records.filter {
-            let name = $0.displayName.drop(while: { $0 == "." }).lowercased()
-            return DomainScope.contains(scope: site, host: name)
-          }
-          store.removeData(ofTypes: types, for: matching, completionHandler: finish)
-        }
-      } else {
-        let since = args.since.map { Date(timeIntervalSince1970: $0) } ?? Date.distantPast
-        store.removeData(ofTypes: types, modifiedSince: since, completionHandler: finish)
+      group.notify(queue: .main) {
+        if !session.blocked { session.view.reload() }
+        invoke.resolve()
       }
     }
   }
@@ -1917,21 +1945,30 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// sessions first; no webview can call this method.
   @objc public func forgetProfileData(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(ForgetProfileDataArgs.self)
-    guard let profileId = UUID(uuidString: args.profile) else {
-      invoke.reject("invalid profile id")
+    let identifiers = [args.profile] + (args.stores ?? [])
+    let storeIds = identifiers.compactMap(UUID.init(uuidString:))
+    guard storeIds.count == identifiers.count else {
+      invoke.reject("invalid store id")
       return
     }
     DispatchQueue.main.async {
-      let store = WKWebsiteDataStore(forIdentifier: profileId)
       let types = WKWebsiteDataStore.allWebsiteDataTypes()
-      store.fetchDataRecords(ofTypes: types) { records in
-        let matching = records.filter { record in
-          let host = record.displayName.drop(while: { $0 == "." }).lowercased()
-          return !args.keepSites.contains { DomainScope.contains(scope: $0, host: host) }
+      let group = DispatchGroup()
+      for identifier in Set(storeIds) {
+        let store = WKWebsiteDataStore(forIdentifier: identifier)
+        group.enter()
+        store.fetchDataRecords(ofTypes: types) { records in
+          let matching = records.filter { record in
+            let host = record.displayName.drop(while: { $0 == "." }).lowercased()
+            return !args.keepSites.contains { DomainScope.contains(scope: $0, host: host) }
+          }
+          store.removeData(ofTypes: types, for: matching) {
+            group.leave()
+          }
         }
-        store.removeData(ofTypes: types, for: matching) {
-          invoke.resolve()
-        }
+      }
+      group.notify(queue: .main) {
+        invoke.resolve()
       }
     }
   }
@@ -1953,6 +1990,31 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         return
       }
       WKWebsiteDataStore.remove(forIdentifier: profileId) { error in
+        if let error {
+          invoke.reject(error.localizedDescription)
+        } else {
+          invoke.resolve()
+        }
+      }
+    }
+  }
+  @objc public func removeStore(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(RemoveStoreArgs.self)
+    guard let profileId = UUID(uuidString: args.profile),
+      let storeId = UUID(uuidString: args.store)
+    else {
+      invoke.reject("invalid store id")
+      return
+    }
+    DispatchQueue.main.async {
+      let inUse =
+        self.sessions.values.contains { $0.profileId == profileId && $0.storeId == storeId }
+        || (self.standby?.profileId == profileId && self.standby?.storeId == storeId)
+      if inUse {
+        invoke.reject("a page of the favorite store is still open")
+        return
+      }
+      WKWebsiteDataStore.remove(forIdentifier: storeId) { error in
         if let error {
           invoke.reject(error.localizedDescription)
         } else {
@@ -2077,7 +2139,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
 
   /// A view for `old`'s session, with its profile, scripts and rule lists, not loaded yet.
   private func makeReplacement(for old: Session, url: URL) -> Session? {
-    guard let profileId = old.profileId else { return nil }
+    guard let profileId = old.profileId, let storeId = old.storeId else { return nil }
     let view = makeSessionView(
       dataStore: old.view.configuration.websiteDataStore,
       recipe: old.recipeScript,
@@ -2096,6 +2158,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     session.ruleListIds = old.ruleListIds
     session.ruleLists = old.ruleLists
     session.profileId = profileId
+    session.storeId = storeId
     // The shell already showed this session: it must not put its splash back up.
     session.painted = true
     session.revealOnCommit = true
