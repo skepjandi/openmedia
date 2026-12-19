@@ -12,6 +12,35 @@ use crate::{Error, Result};
 const MAX_CAPTURE_HEIGHT: u32 = 16_000;
 const MAX_CAPTURE_PIXELS: u64 = 64_000_000;
 
+/// Validates page metrics and predicted physical size before scrolling or allocating.
+pub fn validate_metrics(
+    document_height: f64,
+    viewport_height: f64,
+    viewport_width: f64,
+    device_pixel_ratio: f64,
+) -> Result<()> {
+    if !document_height.is_finite()
+        || !viewport_height.is_finite()
+        || !viewport_width.is_finite()
+        || !device_pixel_ratio.is_finite()
+        || document_height <= 0.0
+        || viewport_height <= 0.0
+        || viewport_width <= 0.0
+        || device_pixel_ratio <= 0.0
+    {
+        return Err(Error::ImageCodec("the page has invalid dimensions".into()));
+    }
+    let height = (document_height * device_pixel_ratio).ceil();
+    let width = (viewport_width * device_pixel_ratio).ceil();
+    if document_height.ceil() > f64::from(MAX_CAPTURE_HEIGHT)
+        || height > f64::from(MAX_CAPTURE_HEIGHT * 4)
+        || width * height > MAX_CAPTURE_PIXELS as f64
+    {
+        return Err(Error::CaptureTooLarge);
+    }
+    Ok(())
+}
+
 /// Visible-area scroll positions in CSS pixels. A final position aligned to the document bottom
 /// prevents a partial or missing last strip when the document is not a viewport multiple.
 pub fn strip_offsets(document_height: f64, viewport_height: f64) -> Result<Vec<f64>> {
@@ -23,7 +52,7 @@ pub fn strip_offsets(document_height: f64, viewport_height: f64) -> Result<Vec<f
         return Err(Error::ImageCodec("the page has invalid dimensions".into()));
     }
     if document_height.ceil() > f64::from(MAX_CAPTURE_HEIGHT) {
-        return Err(Error::ImageCodec("the page is too tall to capture".into()));
+        return Err(Error::CaptureTooLarge);
     }
     let max_scroll = (document_height - viewport_height).max(0.0);
     let mut offsets = Vec::new();
@@ -71,9 +100,7 @@ pub fn stitch_strips(
         || height > MAX_CAPTURE_HEIGHT.saturating_mul(4)
         || u64::from(width) * u64::from(height) > MAX_CAPTURE_PIXELS
     {
-        return Err(Error::ImageCodec(
-            "the stitched page exceeds capture limits".into(),
-        ));
+        return Err(Error::CaptureTooLarge);
     }
     let mut stitched = image::RgbaImage::new(width, height);
     for (image, offset) in images.iter().zip(offsets) {
@@ -107,17 +134,12 @@ pub struct CaptureCapabilities {
 }
 
 impl CaptureCapabilities {
-    /// Desktop adapters expose viewport snapshots, which Rust scrolls and stitches. Android
-    /// still exposes viewport-only capture.
+    /// Every platform offers a native viewport draw; Rust assembles full-page captures.
     pub fn for_os(os: &str) -> Self {
         match os {
-            "ios" | "macos" | "windows" | "linux" => Self {
+            "ios" | "macos" | "windows" | "linux" | "android" => Self {
                 visible: true,
                 full_page: true,
-            },
-            "android" => Self {
-                visible: true,
-                full_page: false,
             },
             _ => Self {
                 visible: false,
@@ -270,13 +292,12 @@ mod tests {
     };
 
     #[test]
-    fn supported_platforms_advertise_only_end_to_end_modes() {
-        for os in ["ios", "macos", "windows", "linux"] {
+    fn every_platform_advertises_end_to_end_capture_modes() {
+        for os in ["ios", "macos", "windows", "linux", "android"] {
             let caps = CaptureCapabilities::for_os(os);
             assert!(caps.visible, "{os}");
             assert!(caps.full_page, "{os}");
         }
-        assert_eq!(CaptureCapabilities::for_os("android"), VISIBLE_ONLY);
         assert_eq!(
             CaptureCapabilities::for_os("plan9"),
             CaptureCapabilities {
@@ -284,6 +305,19 @@ mod tests {
                 full_page: false
             }
         );
+    }
+
+    #[test]
+    fn validates_device_scale_and_total_pixel_caps_before_capture() {
+        assert!(validate_metrics(8_000.0, 900.0, 2_000.0, 2.0).is_ok());
+        assert!(matches!(
+            validate_metrics(8_001.0, 900.0, 2_000.0, 2.0),
+            Err(Error::CaptureTooLarge)
+        ));
+        assert!(matches!(
+            validate_metrics(16_001.0, 900.0, 500.0, 1.0),
+            Err(Error::CaptureTooLarge)
+        ));
     }
 
     #[test]

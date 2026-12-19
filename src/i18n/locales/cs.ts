@@ -250,6 +250,8 @@ export const cs: Messages = {
   "pageTools.reader": "Čtečka",
   "pageTools.printPdf": "Tisk / Uložit jako PDF",
   "pageTools.saveImage": "Uložit jako obrázek",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1041,6 +1043,16 @@ export const cs: Messages = {
   "recipes.empty":
     "Zatím nemáte žádné recepty. Hotové recepty pro oblíbené weby najdete v knihovně receptů.",
   "recipes.openLibrary": "Otevřít knihovnu receptů",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Importovat styl UserCSS",
   "usercss.note":
     "Převede styl Stylus .user.css na jeden z vašich receptů. Soubor se čte na tomto zařízení a nic se neuloží, dokud nezvolíte Uložit.",

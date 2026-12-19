@@ -228,6 +228,8 @@ export const si: Messages = {
   "pageTools.reader": "කියවීම",
   "pageTools.printPdf": "මුද්‍රණය / PDF ලෙස සුරකින්න",
   "pageTools.saveImage": "රූපයක් ලෙස සුරකින්න",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -989,6 +991,16 @@ export const si: Messages = {
     "ජනප්‍රිය අඩවි සඳහා සූදානම් කළ ක්‍රම. පිටුව අවුරුදු කරන ස්ථාපන උපදෙස් සහ පොපොල් අරට පෙරනිමි ලෙස සඟවයි; Reels, Shorts සහ යෝජනා ඔබ ඒවා සඟවන තුරු පෙන්වනු ලැබේ. එයක අඩවිය ඔබගේ ආදරණීය ට එකතු කිරීමට ක්‍රමයකට තරු ලකුණ දෙන්න.",
   "recipes.empty": "ඔබට තවම ක්‍රම නැත. ජනප්‍රිය අඩවි සඳහා සූදානම් ක්‍රම ක්‍රම පුස්තකාලයෙන් සොයාගන්න.",
   "recipes.openLibrary": "ක්‍රම පුස්තකාලය විවෘත කරන්න",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS විලාසය ආයාත කරන්න",
   "usercss.note":
     "Stylus .user.css විලාසයක් ඔබේ ක්‍රමයන්ගෙන් එකක් බවට පරිවර්තනය කරයි. ගොනුව මෙම උපාංගයේ කියවෙන අතර, ඔබ සුරකින්න තෝරන තුරු කිසිවක් සුරකින්නේ නැත.",

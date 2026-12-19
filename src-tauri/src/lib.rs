@@ -207,6 +207,7 @@ pub fn run() {
             app.manage(ai::page_actions::Runs::default());
             app.manage(ai::video_subtitles::PreparedSubtitles::default());
             app.manage(ai::usercss_assistant::UserCssAssistant::default());
+            app.manage(ai::userscript_review::Reviews::default());
             let app_handle = app.handle().clone();
             tauri::Listener::listen(app, "siteview:closed", move |event| {
                 if let Ok(session) = serde_json::from_str::<String>(event.payload()) {
@@ -358,6 +359,9 @@ pub fn run() {
             commands::check_user_filters,
             commands::usercss_convert,
             commands::userscript_convert,
+            commands::userscript_review_prepare,
+            commands::userscript_review_send,
+            commands::userscript_review_cancel,
             commands::usercss_save,
             commands::get_user_filters,
             commands::set_user_filters,

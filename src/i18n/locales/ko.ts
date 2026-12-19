@@ -251,6 +251,8 @@ export const ko: Messages = {
   "pageTools.reader": "리더",
   "pageTools.printPdf": "인쇄 / PDF로 저장",
   "pageTools.saveImage": "이미지로 저장",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1157,6 +1159,16 @@ export const ko: Messages = {
   "recipes.empty":
     "아직 레시피가 없습니다. 인기 사이트용 완성된 레시피는 레시피 라이브러리에서 찾을 수 있습니다.",
   "recipes.openLibrary": "레시피 라이브러리 열기",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS 스타일 가져오기",
   "usercss.note":
     "Stylus의 .user.css 스타일을 내 레시피 중 하나로 바꿉니다. 파일은 이 기기에서 읽으며, 저장을 선택하기 전까지는 아무것도 저장되지 않습니다.",

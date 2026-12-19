@@ -253,6 +253,8 @@ export const el: Messages = {
   "pageTools.reader": "Ανάγνωση",
   "pageTools.printPdf": "Εκτύπωση / Αποθήκευση ως PDF",
   "pageTools.saveImage": "Αποθήκευση ως εικόνα",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1062,6 +1064,16 @@ export const el: Messages = {
   "recipes.empty":
     "Δεν έχετε ακόμη συνταγές. Βρείτε έτοιμες συνταγές για δημοφιλείς ιστότοπους στη βιβλιοθήκη συνταγών.",
   "recipes.openLibrary": "Άνοιγμα της βιβλιοθήκης συνταγών",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Εισαγωγή στυλ UserCSS",
   "usercss.note":
     "Μετατρέπει ένα στυλ Stylus .user.css σε μία από τις συνταγές σας. Το αρχείο διαβάζεται σε αυτή τη συσκευή και τίποτα δεν αποθηκεύεται μέχρι να επιλέξετε Αποθήκευση.",

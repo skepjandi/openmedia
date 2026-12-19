@@ -220,6 +220,8 @@ export const id: Messages = {
   "pageTools.reader": "Mode baca",
   "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
   "pageTools.saveImage": "Simpan sebagai gambar",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1138,6 +1140,16 @@ export const id: Messages = {
   "recipes.empty":
     "Anda belum punya resep. Temukan resep siap pakai untuk situs populer di pustaka resep.",
   "recipes.openLibrary": "Buka pustaka resep",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Impor gaya UserCSS",
   "usercss.note":
     "Mengubah gaya Stylus .user.css menjadi salah satu resep Anda. Berkas dibaca di perangkat ini, dan tidak ada yang disimpan sampai Anda memilih Simpan.",

@@ -231,6 +231,8 @@ export const uk: Messages = {
   "pageTools.reader": "Режим читання",
   "pageTools.printPdf": "Друк / Зберегти в PDF",
   "pageTools.saveImage": "Зберегти як зображення",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1028,6 +1030,16 @@ export const uk: Messages = {
   "recipes.empty":
     "У вас ще немає рецептів. Готові рецепти для популярних сайтів є в бібліотеці рецептів.",
   "recipes.openLibrary": "Відкрити бібліотеку рецептів",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Імпорт стилю UserCSS",
   "usercss.note":
     "Перетворює стиль Stylus .user.css на один із ваших рецептів. Файл читається на цьому пристрої, і нічого не зберігається, доки ви не натиснете «Зберегти».",

@@ -233,6 +233,8 @@ export const sv: Messages = {
   "pageTools.reader": "Läsläge",
   "pageTools.printPdf": "Skriv ut / Spara som PDF",
   "pageTools.saveImage": "Spara som bild",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1028,6 +1030,16 @@ export const sv: Messages = {
   "recipes.empty":
     "Du har inga recept ännu. Hitta färdiga recept för populära webbplatser i receptbiblioteket.",
   "recipes.openLibrary": "Öppna receptbiblioteket",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Importera en UserCSS-stil",
   "usercss.note":
     "Omvandlar en Stylus-stil (.user.css) till ett av dina recept. Filen läses på den här enheten, och inget sparas förrän du väljer Spara.",

@@ -253,6 +253,8 @@ export const it: Messages = {
   "pageTools.reader": "Lettura",
   "pageTools.printPdf": "Stampa / Salva come PDF",
   "pageTools.saveImage": "Salva come immagine",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1182,6 +1184,16 @@ export const it: Messages = {
   "recipes.empty":
     "Non hai ancora ricette. Trova ricette già pronte per i siti più popolari nella libreria delle ricette.",
   "recipes.openLibrary": "Apri la libreria delle ricette",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Importa uno stile UserCSS",
   "usercss.note":
     "Converte uno stile Stylus .user.css in una delle tue ricette. Il file viene letto su questo dispositivo e non si salva nulla finché non scegli Salva.",

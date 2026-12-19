@@ -58,6 +58,7 @@ import { QrPanel } from "../qr/QrPanel";
 import { PageTranslate } from "./PageTranslate";
 import { usePageTranslate } from "./pageTranslateStore";
 
+import { pageCaptureChoices } from "./pageCaptureChoices";
 /** One array for every render: a selector that returned a fresh `[]` would loop React forever. */
 const NO_SITES: readonly string[] = [];
 const NO_PAGE_ZOOMS: Record<string, number> = {};
@@ -407,6 +408,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     pageTools.captureCapabilities().then(setCapture, () => setCapture(null));
   }, []);
+  const captureChoices = pageCaptureChoices(capture, incognitoActive);
 
   const [fillCount, setFillCount] = useState(0);
   const [choices, setChoices] = useState<VaultLogin[] | null>(null);
@@ -841,7 +843,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           </button>
         );
       case "saveImage":
-        return !incognitoActive && capture?.visible ? (
+        return captureChoices.includes("visible") ? (
           <button
             type="button"
             disabled={!web}
@@ -855,7 +857,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           </button>
         ) : null;
       case "saveFullPage":
-        return !incognitoActive && capture?.fullPage ? (
+        return captureChoices.includes("fullPage") ? (
           <button
             type="button"
             disabled={!web}
@@ -970,6 +972,11 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           >
             {t("pageTools.printPdf")}
           </button>
+          {captureChoices.includes("fullPage") && (
+            <p className="px-3 py-1 text-xs leading-snug text-paper/55">
+              {t("pageTools.fullPageSticky")}
+            </p>
+          )}
         </div>
       )}
       {panel === "site" && (

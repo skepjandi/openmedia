@@ -201,6 +201,8 @@ reply is untrusted recipe JSON: Rust restricts it to `hide` and `css` rules and 
 recipe validator (including the existing CSS property/value safety checks). It is returned as a
 proposal and is saved only through `usercss_save` after the reader accepts.
 
+Imported `.user.js` review is analysis-only, separate from assistant code generation. The Recipes panel prepares a request from the original script source; Rust applies `redact::scrub_text`, refuses redacted source over 128 KiB, and returns the exact fixed prompt plus source as a preview and rough token estimate. `userscript_review_prepare` does not call the provider. After the reader checks the preview and consents, `userscript_review_send` consumes the five-minute, single-use prepared id, checks the configured provider is unchanged, reads its key in Rust, and sends the reviewed payload. The assistant is asked for a bounded plain-language summary of behavior and risks; Rust returns only a bounded string, which the shell renders as text. It never executes the response, modifies the recipe or accepts the import. The import remains unchanged until the reader explicitly accepts it. This path is Pro-gated like UserCSS assistant conversion.
+
 ## Prompt contract
 
 Page translation has its own system prompt in `src-tauri/src/ai/page_translation.rs`. It asks only for

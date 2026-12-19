@@ -232,6 +232,8 @@ export const nl: Messages = {
   "pageTools.reader": "Leesmodus",
   "pageTools.printPdf": "Afdrukken / Opslaan als PDF",
   "pageTools.saveImage": "Opslaan als afbeelding",
+  "pageTools.fullPageSticky": "Fixed and sticky page elements may appear more than once.",
+  "pageTools.captureTooLarge": "This page is too large to capture as one image.",
   "pageTools.saveMedia": "Save the media I'm looking at",
   "pageTools.noMedia": "No visible or playing media was found.",
   "pageTools.mediaQueued": "Media added to downloads.",
@@ -1156,6 +1158,16 @@ export const nl: Messages = {
   "recipes.empty":
     "Je hebt nog geen recepten. Vind kant-en-klare recepten voor populaire sites in de receptenbibliotheek.",
   "recipes.openLibrary": "Open de receptenbibliotheek",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS-stijl importeren",
   "usercss.note":
     "Zet een Stylus-stijl (.user.css) om in een van je recepten. Het bestand wordt op dit apparaat gelezen en er wordt niets opgeslagen tot je Opslaan kiest.",

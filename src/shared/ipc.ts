@@ -187,6 +187,7 @@ export interface UserScriptLine {
 }
 
 export interface UserScriptConversion {
+  importId: string;
   recipe: Record<string, unknown> | null;
   report: UserScriptLine[];
   findings: UserScriptFinding[];
@@ -202,6 +203,15 @@ export interface PreparedUserCss {
 
 export interface UserCssProposal {
   recipe: Record<string, unknown>;
+}
+
+export interface PreparedUserscriptReview {
+  id: string;
+  providerName: string;
+  model: string | null;
+  chars: number;
+  payload: string;
+  tokenEstimate: number;
 }
 
 /** The grayscale look, which works without dark mode: pages in black and white, always or on a schedule. */
@@ -1559,6 +1569,10 @@ export const library = {
   usercssConvert: (text: string) => invoke<UserCssConversion>("usercss_convert", { text }),
   /** Converts a local .user.js to a personal script recipe preview. */
   userscriptConvert: (text: string) => invoke<UserScriptConversion>("userscript_convert", { text }),
+  userscriptReviewPrepare: (importId: string) =>
+    invoke<PreparedUserscriptReview>("userscript_review_prepare", { importId }),
+  userscriptReviewSend: (id: string) => invoke<string>("userscript_review_send", { id }),
+  userscriptReviewCancel: (id: string) => invoke<null>("userscript_review_cancel", { id }),
   usercssAiPrepare: (text: string) => invoke<PreparedUserCss>("usercss_ai_prepare", { text }),
   usercssAiSend: (id: string) => invoke<UserCssProposal>("usercss_ai_send", { id }),
   usercssAiCancel: (id: string) => invoke<null>("usercss_ai_cancel", { id }),

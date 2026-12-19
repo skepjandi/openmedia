@@ -57,7 +57,7 @@ tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt", "sy
 scraper = "0.29.0"
 serde_path_to_error = "0.1"
 # SQLite for the collector history store, which runs on every platform. `import/browsers` (desktop only) reads another browser's own SQLite files.
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 lopdf = { version = "0.48", default-features = false }
 tauri-plugin-deep-link = "2.6.3"
 

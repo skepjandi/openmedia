@@ -484,7 +484,9 @@ WebView's system print UI handles output. OpenMedia does not upload or keep a co
 
 ## Save the page as an image
 
-Page Tools' **Save as image** action calls the shell-only `save_page_image` command, and the sheet reads `page_capture_capabilities` to decide which buttons to show. The native site-view plugin writes a PNG of the page in front into `page-captures` under the app cache, then Rust either saves it through the desktop save dialog (`tauri-plugin-dialog`) and removes the temp file, or hands it to the system share sheet on mobile. Incognito refuses before any file is written. On desktop, full-page capture uses the existing Rust-only evaluation callback to read bounded page metrics, scrolls the active site view through visible-area snapshots, then stitches them in Rust. The original scroll position is restored even if a strip fails. A page with fixed or sticky content may repeat that content in each strip.
+Page Tools' **Save as image** action calls the shell-only `save_page_image` command, and the sheet reads `page_capture_capabilities` to decide which buttons to show. The native site-view plugin writes a PNG into a uniquely named app-cache file. Rust removes that temporary file after the save dialog closes or the mobile share sheet completes, including cancellation and capture errors. Incognito refuses before creating the capture directory. The capture and scroll operations are Rust-only; no page-reachable IPC or capability is added.
+
+Desktop full-page capture reads bounded page metrics through the Rust-only evaluation callback, scrolls the active site view in viewport steps, then stitches native snapshots in Rust. It restores the original scroll position if a strip fails. Android uses `evaluateJavascript` from its Rust-owned plugin method to measure and scroll, draws each viewport into a capped bitmap, and restores the starting position. Fixed and sticky page elements can repeat in stitched images.
 
 | Platform | Visible area | Full page | Capture path |
 | --- | --- | --- | --- |
@@ -492,9 +494,9 @@ Page Tools' **Save as image** action calls the shell-only `save_page_image` comm
 | Windows | yes | yes | WebView2 printed capture as JPEG, converted to PNG (see the blank-picture risk above, #757), scrolled and stitched in Rust |
 | Linux | yes | yes | WebKitGTK capture as JPEG, converted to PNG, scrolled and stitched in Rust |
 | iOS | yes | yes | `WKWebView` snapshot; full page sized from `scrollView.contentSize`, rejected if it is only the viewport |
-| Android | yes | no | `WebView.draw` into a bitmap |
+| Android | yes | yes | `WebView.draw` viewport strips, stitched into a bounded bitmap |
 
-Desktop capture is bounded to 16,000 CSS pixels of page height and 64 megapixels in the stitched image. Desktop and iOS full-page behavior has not been run on devices; Android remains viewport-only.
+Desktop and Android scroll-and-stitch capture is limited to 16,000 CSS pixels in height and 64 megapixels. This is a memory bound, not a guarantee that every dynamic page stops changing while captured. Sticky headers or other fixed elements may be repeated. No desktop or Android device run was made for this change; Android Kotlin is uncompiled.
 
 ## See Also
 
