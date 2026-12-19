@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(ai): search the model list and mark OpenRouter's free models
+
+**Area:** `feat(ai)`
+
+The model picker in AI provider settings has a search field that filters as you type (every word must match, any order). On OpenRouter, models with the `:free` suffix carry a "Free" badge, and typing "free" finds them. Models are still listed by the provider; the badge reads the id, not a price. Device testing remains unverified.
+
 ### fix(widgets): a countdown preview shows how far away the date is, and the date field fits
 
 **Area:** `fix(widgets)`

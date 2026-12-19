@@ -1346,6 +1346,9 @@ export const nl: Messages = {
   "ai.model": "Model",
   "ai.chooseModel": "Kies een model",
   "ai.modelPlaceholder": "Model (test de verbinding om ze weer te geven)",
+  "ai.searchModels": "Modellen zoeken",
+  "ai.noModelMatch": "Geen model gevonden",
+  "ai.modelFree": "Gratis",
   "ai.connected":
     "Verbonden. {count} model beschikbaar. | Verbonden. {count} modellen beschikbaar.",
   "ai.testConnection": "Verbinding testen",

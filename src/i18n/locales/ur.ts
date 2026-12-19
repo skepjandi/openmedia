@@ -1327,6 +1327,9 @@ export const ur: Messages = {
   "ai.model": "ماڈل",
   "ai.chooseModel": "ماڈل منتخب کریں",
   "ai.modelPlaceholder": "ماڈل (فہرست کے لیے رابطہ آزمائیں)",
+  "ai.searchModels": "ماڈل تلاش کریں",
+  "ai.noModelMatch": "کوئی ماڈل مطابقت نہیں رکھتا",
+  "ai.modelFree": "مفت",
   "ai.connected":
     "جڑ گیا۔ {count} ماڈل دستیاب ہے۔ | جڑ گیا۔ {count} ماڈل دستیاب ہے۔ | جڑ گیا۔ {count} ماڈلز دستیاب ہیں۔ | جڑ گیا۔ {count} ماڈلز دستیاب ہیں۔ | جڑ گیا۔ {count} ماڈلز دستیاب ہیں۔ | جڑ گیا۔ {count} ماڈل دستیاب ہے۔",
   "ai.testConnection": "رابطہ آزمائیں",

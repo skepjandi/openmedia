@@ -1336,6 +1336,9 @@ export const ro: Messages = {
   "ai.model": "Model",
   "ai.chooseModel": "Alege un model",
   "ai.modelPlaceholder": "Model (testează conexiunea pentru a le lista)",
+  "ai.searchModels": "Caută modele",
+  "ai.noModelMatch": "Niciun model nu se potrivește",
+  "ai.modelFree": "Gratuit",
   "ai.connected":
     "Conectat. {count} model disponibil. | Conectat. {count} modele disponibile. | Conectat. {count} de modele disponibile.",
   "ai.testConnection": "Testează conexiunea",

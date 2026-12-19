@@ -1337,6 +1337,9 @@ export const tr: Messages = {
   "ai.model": "Model",
   "ai.chooseModel": "Bir model seçin",
   "ai.modelPlaceholder": "Model (listelemek için bağlantıyı test edin)",
+  "ai.searchModels": "Model ara",
+  "ai.noModelMatch": "Eşleşen model yok",
+  "ai.modelFree": "Ücretsiz",
   "ai.connected":
     "Bağlandı. {count} model kullanılabilir. | Bağlandı. {count} model kullanılabilir.",
   "ai.testConnection": "Bağlantıyı test et",

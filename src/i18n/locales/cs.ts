@@ -1348,6 +1348,9 @@ export const cs: Messages = {
   "ai.model": "Model",
   "ai.chooseModel": "Vyberte model",
   "ai.modelPlaceholder": "Model (seznam získáte otestováním připojení)",
+  "ai.searchModels": "Hledat modely",
+  "ai.noModelMatch": "Žádný model neodpovídá",
+  "ai.modelFree": "Zdarma",
   "ai.connected":
     "Připojeno. Dostupný {count} model. | Připojeno. Dostupné {count} modely. | Připojeno. Dostupného {count} modelu. | Připojeno. Dostupných {count} modelů.",
   "ai.testConnection": "Otestovat připojení",

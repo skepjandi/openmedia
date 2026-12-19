@@ -7,13 +7,13 @@ import { PlusIcon } from "../../shared/icons";
 import { ai, library, type AiState, type Provider, type ProviderKind } from "../../shared/ipc";
 import { secretStoreName } from "../../shared/platform";
 import { Picker } from "./Picker";
-import { PRESETS } from "./presets";
+import { PRESETS, isFreeModel } from "./presets";
 import { Switch } from "./Switch";
 import { Group, Section, field, quietButton } from "./ui";
 import { ProRow } from "../paywall/ProRow";
 import { useEntitlementStore } from "../paywall/store";
 
-interface Draft {
+export interface Draft {
   id?: string;
   presetId: string;
   name: string;
@@ -236,7 +236,7 @@ interface FormProps {
   onChanged: () => Promise<void>;
 }
 
-function ProviderForm({ initial, onClose, onChanged }: FormProps) {
+export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
   const [draft, setDraft] = useState(initial);
   const [key, setKey] = useState("");
   const [showKey, setShowKey] = useState(false);
@@ -401,8 +401,13 @@ function ProviderForm({ initial, onClose, onChanged }: FormProps) {
           value={draft.model}
           options={[
             { value: "", label: t("ai.chooseModel") },
-            ...models.map((m) => ({ value: m, label: m })),
+            ...models.map((m) => ({
+              value: m,
+              label: m,
+              tag: isFreeModel(draft.baseUrl, m) ? t("ai.modelFree") : undefined,
+            })),
           ]}
+          search={{ placeholder: t("ai.searchModels"), empty: t("ai.noModelMatch") }}
           onChange={(model) => patch({ model })}
         />
       ) : (

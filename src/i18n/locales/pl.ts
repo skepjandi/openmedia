@@ -1340,6 +1340,9 @@ export const pl: Messages = {
   "ai.model": "Model",
   "ai.chooseModel": "Wybierz model",
   "ai.modelPlaceholder": "Model (przetestuj połączenie, aby zobaczyć listę)",
+  "ai.searchModels": "Szukaj modeli",
+  "ai.noModelMatch": "Brak pasujących modeli",
+  "ai.modelFree": "Darmowy",
   "ai.connected":
     "Połączono. Dostępny model: {count}. | Połączono. Dostępne modele: {count}. | Połączono. Dostępnych modeli: {count}. | Połączono. Dostępnych modeli: {count}.",
   "ai.testConnection": "Przetestuj połączenie",
