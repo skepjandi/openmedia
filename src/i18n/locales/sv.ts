@@ -1339,6 +1339,9 @@ export const sv: Messages = {
   "ai.model": "Modell",
   "ai.chooseModel": "Välj en modell",
   "ai.modelPlaceholder": "Modell (testa anslutningen för att lista dem)",
+  "ai.searchModels": "Sök modeller",
+  "ai.noModelMatch": "Ingen modell matchar",
+  "ai.modelFree": "Gratis",
   "ai.connected":
     "Ansluten. {count} modell tillgänglig. | Ansluten. {count} modeller tillgängliga.",
   "ai.testConnection": "Testa anslutningen",

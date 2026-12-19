@@ -1342,6 +1342,9 @@ export const ru: Messages = {
   "ai.model": "Модель",
   "ai.chooseModel": "Выберите модель",
   "ai.modelPlaceholder": "Модель (проверьте подключение, чтобы получить список)",
+  "ai.searchModels": "Поиск моделей",
+  "ai.noModelMatch": "Подходящих моделей нет",
+  "ai.modelFree": "Бесплатно",
   "ai.connected":
     "Подключено. Доступна {count} модель. | Подключено. Доступно {count} модели. | Подключено. Доступно {count} моделей. | Подключено. Доступно {count} модели.",
   "ai.testConnection": "Проверить подключение",

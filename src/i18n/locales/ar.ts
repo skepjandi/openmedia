@@ -1315,6 +1315,9 @@ export const ar: Messages = {
   "ai.model": "النموذج",
   "ai.chooseModel": "اختر نموذجًا",
   "ai.modelPlaceholder": "النموذج (اختبر الاتصال لعرضها)",
+  "ai.searchModels": "ابحث في النماذج",
+  "ai.noModelMatch": "لا توجد نماذج مطابقة",
+  "ai.modelFree": "مجاني",
   "ai.connected":
     "تم الاتصال. يتوفر {count} نموذج. | تم الاتصال. يتوفر {count} نموذج. | تم الاتصال. يتوفر {count} نموذجان. | تم الاتصال. يتوفر {count} نماذج. | تم الاتصال. يتوفر {count} نموذجًا. | تم الاتصال. يتوفر {count} نموذج.",
   "ai.testConnection": "اختبار الاتصال",

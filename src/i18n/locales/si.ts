@@ -1289,6 +1289,9 @@ export const si: Messages = {
   "ai.model": "මොඩලය",
   "ai.chooseModel": "මොඩලයක් තෝරන්න",
   "ai.modelPlaceholder": "මොඩලය (ඔවුන් ලැයිස්තු කිරීමට සම්බන්ධතාවය පරීක්ෂා කරන්න)",
+  "ai.searchModels": "ආකෘති සොයන්න",
+  "ai.noModelMatch": "ගැළපෙන ආකෘති නැත",
+  "ai.modelFree": "නොමිලේ",
   "ai.connected":
     "සම්බන්ධතාවය ස්ථාපිතයි. {count} මොඩලයක් ලබා දීය හැකිය. | සම්බන්ධතාවය ස්ථාපිතයි. {count} මොඩල ලබා දීය හැකිය.",
   "ai.testConnection": "සම්බන්ධතාවය පරීක්ෂා කරන්න",

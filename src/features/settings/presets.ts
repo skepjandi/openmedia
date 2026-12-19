@@ -46,3 +46,12 @@ export const PRESETS: Preset[] = [
 export const MAX_FAVORITE_NAME = 20;
 /** Mirrors `MAX_BOTTOM_MARGIN` in `library.rs`, which is what enforces it. */
 export const MAX_BOTTOM_MARGIN = 200;
+
+/** OpenRouter lists a model's free variant under the same id with a `:free` suffix. */
+export function isFreeModel(baseUrl: string, model: string): boolean {
+  try {
+    return new URL(baseUrl).hostname === "openrouter.ai" && model.endsWith(":free");
+  } catch {
+    return false;
+  }
+}

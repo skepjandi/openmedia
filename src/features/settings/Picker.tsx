@@ -11,6 +11,15 @@ export interface PickerOption {
   label: string;
   /** A Pro choice while Pro is off: shown with a crown; the caller decides what choosing it does. */
   locked?: boolean;
+  /** A short badge shown after the label, such as "Free". It is searchable too. */
+  tag?: string;
+}
+
+/** Turns a long list into a searchable one: a field above the list filters it as the reader types. */
+export interface PickerSearch {
+  placeholder: string;
+  /** Shown when nothing matches. */
+  empty: string;
 }
 
 interface PickerProps {
@@ -19,6 +28,28 @@ interface PickerProps {
   value: string;
   options: readonly PickerOption[];
   onChange: (value: string) => void;
+  search?: PickerSearch;
+}
+
+/** The options whose label, value or tag contains every word of `query`, ignoring case. */
+export function filterOptions(
+  options: readonly PickerOption[],
+  query: string,
+): readonly PickerOption[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return options;
+  return options.filter((option) => {
+    const haystack = `${option.label} ${option.value} ${option.tag ?? ""}`.toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+function OptionTag({ tag }: { tag: string }) {
+  return (
+    <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-semibold text-accent">
+      {tag}
+    </span>
+  );
 }
 
 /** How far down, in pixels, a drag must go to dismiss the sheet. */
@@ -158,11 +189,16 @@ export function BottomSheet({
  * ignores the app's theme, so the list is drawn here instead. It closes with its button, a tap
  * outside, Back, or a drag down.
  */
-export function Picker({ label, value, options, onChange }: PickerProps) {
+export function Picker({ label, value, options, onChange, search }: PickerProps) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const list = useRef<HTMLDivElement>(null);
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+  };
   const selected = options.find((option) => option.value === value);
+  const shown = search ? filterOptions(options, query) : options;
 
   return (
     <>
@@ -176,6 +212,7 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">{selected?.label ?? ""}</span>
+          {selected?.tag && <OptionTag tag={selected.tag} />}
           {selected?.locked && <ProIcon size={12} />}
         </span>
         <span aria-hidden="true" className="text-paper/45">
@@ -184,13 +221,31 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
       </button>
       {open && (
         <BottomSheet label={label} onClose={close} list={list}>
+          {search && (
+            <div className="px-5 pb-3">
+              <input
+                type="search"
+                aria-label={search.placeholder}
+                className={field}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={search.placeholder}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+          )}
           <div
             ref={list}
             role="listbox"
             aria-label={label}
             className="divide-y divide-hair overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+12px)]"
           >
-            {options.map((option) => {
+            {search && shown.length === 0 && (
+              <p className="px-5 py-4 text-sm text-paper/60">{search.empty}</p>
+            )}
+            {shown.map((option) => {
               const active = option.value === value;
               return (
                 <button
@@ -208,6 +263,7 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="truncate">{option.label}</span>
+                    {option.tag && <OptionTag tag={option.tag} />}
                     {option.locked && <ProIcon size={12} />}
                   </span>
                   {active && <CheckIcon />}

@@ -1342,6 +1342,9 @@ export const uk: Messages = {
   "ai.model": "Модель",
   "ai.chooseModel": "Виберіть модель",
   "ai.modelPlaceholder": "Модель (перевірте підключення, щоб отримати список)",
+  "ai.searchModels": "Пошук моделей",
+  "ai.noModelMatch": "Жодна модель не підходить",
+  "ai.modelFree": "Безкоштовно",
   "ai.connected":
     "Підключено. Доступна {count} модель. | Підключено. Доступно {count} моделі. | Підключено. Доступно {count} моделей. | Підключено. Доступно {count} моделі.",
   "ai.testConnection": "Перевірити підключення",

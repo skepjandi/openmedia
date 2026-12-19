@@ -1336,6 +1336,9 @@ export const ta: Messages = {
   "ai.model": "மாதிரி",
   "ai.chooseModel": "ஒரு மாதிரியைத் தேர்ந்தெடுக்கவும்",
   "ai.modelPlaceholder": "மாதிரி (பட்டியலைப் பெற இணைப்பைச் சோதியுங்கள்)",
+  "ai.searchModels": "மாடல்களைத் தேடுங்கள்",
+  "ai.noModelMatch": "பொருந்தும் மாடல்கள் இல்லை",
+  "ai.modelFree": "இலவசம்",
   "ai.connected":
     "இணைக்கப்பட்டது. {count} மாதிரி கிடைக்கிறது. | இணைக்கப்பட்டது. {count} மாதிரிகள் கிடைக்கின்றன.",
   "ai.testConnection": "இணைப்பைச் சோதி",
