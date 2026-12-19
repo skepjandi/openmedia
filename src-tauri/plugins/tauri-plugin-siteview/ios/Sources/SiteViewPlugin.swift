@@ -1797,28 +1797,38 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
-  /// Presents the system share sheet for an address or a file from the topmost view controller.
-  /// An iPhone gets the controller with UIKit's default presentation and no popover setup; an iPad
-  /// gets a popover anchored at the bottom centre of the window. Every share call goes through here.
+  /// Presents the system share sheet for an address or a file. The sheet is presented from a
+  /// transparent host view controller we own, not from the webview's own controller: presented from
+  /// that one, UIKit sized the iPhone sheet at 164 x 363 pt and pinned it to the bottom right,
+  /// clipped (observed on the iOS 27.2 simulator), while the same controller presented from a
+  /// plain view controller gets the standard full-width sheet. An iPad gets a popover anchored at
+  /// the bottom centre of the window. The host goes away when the sheet is dismissed, picked from or
+  /// cancelled. Every share call goes through here.
   @MainActor
   private func presentShareSheet(for item: Any, onCompletion: (() -> Void)? = nil) -> Bool {
     guard let window = shell?.window, let root = window.rootViewController else { return false }
     var top: UIViewController? = root
     while let presented = top?.presentedViewController { top = presented }
     guard let top, top.viewIfLoaded?.window === window else { return false }
+    let host = UIViewController()
+    host.view.backgroundColor = .clear
+    host.modalPresentationStyle = .overFullScreen
     let controller = UIActivityViewController(activityItems: [item], applicationActivities: nil)
-    if let onCompletion {
-      controller.completionWithItemsHandler = { _, _, _, _ in onCompletion() }
+    controller.completionWithItemsHandler = { _, _, _, _ in
+      host.dismiss(animated: false)
+      onCompletion?()
     }
     if window.windowScene?.traitCollection.userInterfaceIdiom == .pad,
       let popover = controller.popoverPresentationController
     {
-      popover.sourceView = window
+      popover.sourceView = host.view
       popover.sourceRect = CGRect(
         x: window.bounds.midX, y: window.bounds.maxY, width: 0, height: 0)
       popover.permittedArrowDirections = .any
     }
-    top.present(controller, animated: true)
+    top.present(host, animated: false) {
+      host.present(controller, animated: true)
+    }
     return true
   }
 
