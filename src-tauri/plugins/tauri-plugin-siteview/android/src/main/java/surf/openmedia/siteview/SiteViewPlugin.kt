@@ -106,6 +106,16 @@ internal fun parseSetFocusGateArgs(args: JSObject): SetFocusGateArgs {
         active = args.getBoolean("active"),
     )
 }
+internal fun focusGateAllows(gate: SetFocusGateArgs?, host: String?, nowUnixMs: Long): Boolean =
+    gate == null || !gate.active || nowUnixMs >= gate.expiresAtUnixMs ||
+        host?.let { candidate -> gate.allowedSites.any { DomainScope.contains(it, candidate) } } == true
+
+private fun SetFocusGateArgs?.allows(url: Uri): Boolean =
+    focusGateAllows(this, url.host, System.currentTimeMillis())
+
+private fun SetFocusGateArgs?.allows(url: String): Boolean =
+    allows(Uri.parse(url))
+
 internal data class WidgetStateApplyArgs(
     val widgetId: String,
     val widgetIds: List<String>,
@@ -595,6 +605,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             applyBlocked(true, session)
         } else {
             applyDesktop(session, session.scope)
+            if (!focusGate.allows(url)) {
+                sendPopupBlocked(url)
+                invoke.resolve()
+                return
+            }
+
             if (args.askBeforeHttp && url.scheme.equals("http", ignoreCase = true)) {
                 session.pendingInitialHttp = true
                 if (!args.background) {
@@ -686,7 +702,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             invoke.reject("only http and https urls can be opened")
             return
         }
-        onActiveSession(invoke) { it.view.loadUrl(url.toString()) }
+        onActiveSession(invoke) {
+            if (focusGate.allows(url)) it.view.loadUrl(url.toString())
+            else sendPopupBlocked(url)
+        }
     }
 
     @Command
@@ -2288,6 +2307,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             ): WebResourceResponse? {
                 val session = sessionOf(view) ?: return null
                 if (session.blocked) return blockedResponse()
+                if (request.isForMainFrame && !focusGate.allows(request.url)) return blockedResponse()
                 if (
                     request.isForMainFrame &&
                     session.askBeforeHttp &&
