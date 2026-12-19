@@ -271,7 +271,7 @@ export function LocalWidgetsSection({
               <input
                 required
                 type="date"
-                className={`${field} mt-1 block min-h-11`}
+                className={`${field} mt-1 block min-h-11 max-w-full appearance-none`}
                 value={value.slice(0, 10)}
                 onChange={(event) => setValue(event.target.value)}
               />

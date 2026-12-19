@@ -43,6 +43,19 @@ export function relativeTimeLabel(
   );
 }
 
+/** "in 12 days", "tomorrow", "today": how far a countdown's `yyyy-mm-dd` target is from `now`. */
+export function countdownLabel(target: string, locale: string, now = new Date()): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(target);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const targetDay = Date.UTC(year, month - 1, day);
+  const checked = new Date(targetDay);
+  if (checked.getUTCMonth() !== month - 1 || checked.getUTCDate() !== day) return null;
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((targetDay - today) / 86_400_000);
+  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day");
+}
+
 export function groupEventsByDay<T extends { at: number }>(
   events: T[],
 ): { key: string; at: number; events: T[] }[] {
