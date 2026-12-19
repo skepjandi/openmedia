@@ -51,7 +51,13 @@ export function quickFavoriteOf(
   sites: readonly SiteSettings[] = [],
 ): Favorite | undefined {
   return quickAccess(favorites).find(
-    (favorite) => sessionForFavorite(sessions, favorite.url, sites)?.id === sessionId,
+    (favorite) =>
+      sessionForFavorite(
+        sessions,
+        favorite.url,
+        sites,
+        favorite.separateSignIn ? favorite.id : undefined,
+      )?.id === sessionId,
   );
 }
 
@@ -66,7 +72,12 @@ export function unreadByFavorite(
   sites: readonly SiteSettings[] = [],
 ): number[] {
   return quickAccess(favorites).map((favorite) => {
-    const session = sessionForFavorite(sessions, favorite.url, sites);
+    const session = sessionForFavorite(
+      sessions,
+      favorite.url,
+      sites,
+      favorite.separateSignIn ? favorite.id : undefined,
+    );
     return session && session.id !== activeId && !favorite.lock ? unreadCount(session.title) : 0;
   });
 }
@@ -78,6 +89,12 @@ export function playingByFavorite(
   sites: readonly SiteSettings[] = [],
 ): boolean[] {
   return quickAccess(favorites).map(
-    (favorite) => sessionForFavorite(sessions, favorite.url, sites)?.playing === true,
+    (favorite) =>
+      sessionForFavorite(
+        sessions,
+        favorite.url,
+        sites,
+        favorite.separateSignIn ? favorite.id : undefined,
+      )?.playing === true,
   );
 }

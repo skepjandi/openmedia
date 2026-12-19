@@ -74,6 +74,9 @@ impl std::fmt::Debug for ProxySettings {
 pub struct OpenRequest {
     pub session: String,
     pub profile: String,
+    /// Optional favorite-owned persistent store; profile remains the session's security scope.
+    #[serde(default)]
+    pub store: Option<String>,
     pub url: String,
     /// Supplied by Rust from the active profile's endpoint and secure-store credentials.
     #[serde(default)]

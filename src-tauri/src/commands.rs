@@ -17,7 +17,7 @@ use tauri_plugin_siteview::{
     SetDesktopSitesRequest, SetDocumentStartScriptRequest, SetPictureInPictureRequest,
     ShareRequest, SitePermission, SiteviewExt,
     site::site_of_host,
-    validate::{parse_session_id, parse_web_url},
+    validate::{parse_profile_id, parse_session_id, parse_web_url},
 };
 use url::Url;
 use uuid::Uuid;
@@ -560,6 +560,7 @@ pub(crate) async fn open_session(
     url: String,
     rect: Option<Rect>,
     background: bool,
+    favorite_id: Option<Uuid>,
 ) -> Result<Option<String>> {
     let library = app.state::<Library>();
     let recipes = app.state::<Recipes>();
@@ -675,6 +676,13 @@ pub(crate) async fn open_session(
     };
     app.siteview().open(OpenRequest {
         session: session.clone(),
+        store: favorite_id
+            .map(|favorite_id| {
+                library.resolve_store(favorite_id, app.state::<Incognito>().mode())
+            })
+            .transpose()?
+            .flatten()
+            .map(|store| store.to_string()),
         profile: library.profile_id()?.to_string(),
         proxy,
         url,
@@ -719,8 +727,20 @@ pub async fn open_site(
     url: String,
     rect: Rect,
     background: bool,
+    favorite_id: Option<String>,
 ) -> Result<()> {
-    let warning = open_session(&app, session, url, Some(rect), background).await?;
+    let favorite_id = favorite_id
+        .map(|id| parse_profile_id(&id))
+        .transpose()?;
+    let warning = open_session(
+        &app,
+        session,
+        url,
+        Some(rect),
+        background,
+        favorite_id,
+    )
+    .await?;
     report_site_error(&app, warning);
     Ok(())
 }
@@ -748,7 +768,7 @@ pub async fn adopt_boot_session(
             app.siteview().activate(SessionRequest { session })?;
             warning
         }
-        None => open_session(&app, session, url, Some(rect), false).await?,
+        None => open_session(&app, session, url, Some(rect), false, None).await?,
     };
     report_site_error(&app, warning);
     Ok(())

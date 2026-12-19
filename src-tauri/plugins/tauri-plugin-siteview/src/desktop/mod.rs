@@ -142,6 +142,7 @@ struct Reported {
 struct Session<R: Runtime> {
     webview: Webview<R>,
     profile: Uuid,
+    store: Uuid,
     opened_url: String,
     opened_at: Instant,
     painted: bool,
@@ -269,7 +270,7 @@ fn pip_answer<R: Runtime>(webview: &Webview<R>) -> PipAnswer {
 struct NewView<'a> {
     label: &'a str,
     url: Url,
-    profile: Uuid,
+    store: Uuid,
     script: &'a str,
     scope: &'a Arc<Mutex<String>>,
     track: &'a Arc<Track>,
@@ -612,7 +613,7 @@ impl<R: Runtime> Inner<R> {
         let NewView {
             label,
             url,
-            profile,
+            store,
             script,
             scope,
             track,
@@ -778,7 +779,7 @@ impl<R: Runtime> Inner<R> {
                     }
                 }
             });
-        builder = platform::configure_profile(builder, &self.profiles_dir()?, profile);
+        builder = platform::configure_profile(builder, &self.profiles_dir()?, store);
         if let Some(agent) = platform::USER_AGENT {
             builder = builder.user_agent(agent);
         }
@@ -1356,7 +1357,7 @@ impl<R: Runtime> Inner<R> {
         let (
             old,
             old_track,
-            profile,
+            store,
             scope,
             opened_url,
             script,
@@ -1370,7 +1371,7 @@ impl<R: Runtime> Inner<R> {
             (
                 entry.webview.clone(),
                 Arc::clone(&entry.track),
-                entry.profile,
+                entry.store,
                 Arc::clone(&entry.scope),
                 entry.opened_url.clone(),
                 state.document_start_script.clone(),
@@ -1391,7 +1392,7 @@ impl<R: Runtime> Inner<R> {
         let view = NewView {
             label: &label,
             url,
-            profile,
+            store,
             script: &script,
             scope: &scope,
             track: &track,
@@ -1632,6 +1633,12 @@ impl<R: Runtime> Siteview<R> {
             return Err(Error::NavigationRefused);
         }
         let profile = parse_profile_id(&request.profile)?;
+        let store = request
+            .store
+            .as_deref()
+            .map(parse_profile_id)
+            .transpose()?
+            .unwrap_or(profile);
         let window = inner.window()?;
         if inner.state().sessions.contains_key(&request.session) {
             self.close(SessionRequest {
@@ -1663,7 +1670,7 @@ impl<R: Runtime> Siteview<R> {
         let view = NewView {
             label: &label,
             url,
-            profile,
+            store,
             script: &script,
             scope: &scope,
             track: &track,
@@ -1681,6 +1688,7 @@ impl<R: Runtime> Siteview<R> {
                 Session {
                     webview: webview.clone(),
                     profile,
+                    store,
                     opened_url: request.url,
                     opened_at: Instant::now(),
                     painted: false,

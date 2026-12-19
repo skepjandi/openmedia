@@ -31,13 +31,25 @@ export function FavoriteRows({
   const t = useT();
 
   const isLive = (favorite: Favorite) =>
-    sessionForFavorite([...sessions], favorite.url, sites) !== undefined;
+    sessionForFavorite(
+      [...sessions],
+      favorite.url,
+      sites,
+      favorite.separateSignIn ? favorite.id : undefined,
+    ) !== undefined;
   const row = (favorite: Favorite) => (
     <QuickRow
       key={favorite.id}
       favorite={favorite}
       live={isLive(favorite)}
-      playing={sessionForFavorite([...sessions], favorite.url, sites)?.playing === true}
+      playing={
+        sessionForFavorite(
+          [...sessions],
+          favorite.url,
+          sites,
+          favorite.separateSignIn ? favorite.id : undefined,
+        )?.playing === true
+      }
       onOpen={() => openFavorite(favorite)}
       onAddToFolder={() => setFiling(favorite)}
     />

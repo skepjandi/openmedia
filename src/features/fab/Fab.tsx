@@ -535,7 +535,12 @@ function FloatingButton() {
   const { quickItems, openTabs, restItems } = useMemo(() => {
     const taken = new Set<string>();
     const sessionOf = (favorite: Favorite) => {
-      const session = sessionForFavorite(sessions, favorite.url, sites);
+      const session = sessionForFavorite(
+        sessions,
+        favorite.url,
+        sites,
+        favorite.separateSignIn ? favorite.id : undefined,
+      );
       if (session) taken.add(session.id);
       return session !== undefined;
     };
@@ -556,7 +561,12 @@ function FloatingButton() {
     );
     const favoriteIds = new Set(
       favorites.flatMap((favorite) => {
-        const session = sessionForFavorite(sessions, favorite.url, sites);
+        const session = sessionForFavorite(
+          sessions,
+          favorite.url,
+          sites,
+          favorite.separateSignIn ? favorite.id : undefined,
+        );
         return session ? [session.id] : [];
       }),
     );
@@ -568,7 +578,12 @@ function FloatingButton() {
         entry.kind === "folder"
           ? !listed.has(folderKey(entry.name))
           : !(() => {
-              const session = sessionForFavorite(sessions, entry.favorite.url, sites);
+              const session = sessionForFavorite(
+                sessions,
+                entry.favorite.url,
+                sites,
+                entry.favorite.separateSignIn ? entry.favorite.id : undefined,
+              );
               return session !== undefined && openIds.has(session.id);
             })(),
       )
@@ -985,7 +1000,13 @@ function FloatingButton() {
         ).map(({ favorite, index }) => ({
           favorite,
           index,
-          live: sessionForFavorite(sessions, favorite.url, sites) !== undefined,
+          live:
+            sessionForFavorite(
+              sessions,
+              favorite.url,
+              sites,
+              favorite.separateSignIn ? favorite.id : undefined,
+            ) !== undefined,
           playing: playing[index] ?? false,
           unread: unread[index] ?? 0,
         }));
