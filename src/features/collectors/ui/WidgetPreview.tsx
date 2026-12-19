@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { selectLocale, useApp } from "../../../app/store";
 import { useT } from "../../../i18n/useT";
-import { deltaArrow, relativeTimeLabel, sparklinePath } from "../logic";
+import { countdownLabel, deltaArrow, relativeTimeLabel, sparklinePath } from "../logic";
 import type { WidgetEntry } from "../types";
 import { accentColor } from "../widgetTheme";
 
@@ -292,7 +292,12 @@ function Headline({
   palette: Palette;
 }) {
   const t = useT();
+  const locale = useApp(selectLocale);
   const headline = widget.headline;
+  const countdown =
+    widget.target && widget.showDays !== false && !widget.showTime
+      ? countdownLabel(widget.target, locale)
+      : null;
   const values = widget.template === "spark" ? (widget.spark ?? []) : [];
   const compact = widget.theme?.density === "compact";
   if (!headline) return null;
@@ -302,7 +307,7 @@ function Headline({
         {headline.label}
       </p>
       <strong
-        className={`block truncate font-bold leading-tight tracking-tight tabular-nums ${
+        className={`block ${countdown ? "line-clamp-2" : "truncate"} font-bold leading-tight tracking-tight tabular-nums ${
           compact
             ? size === "small"
               ? "text-[22px]"
@@ -317,7 +322,7 @@ function Headline({
         }`}
         style={widget.tone ? { color: palette[widget.tone] } : undefined}
       >
-        {withUnit(headline.value, headline.unit)}
+        {countdown ?? withUnit(headline.value, headline.unit)}
       </strong>
       {widget.gauge && <Gauge gauge={widget.gauge} size={size} palette={palette} />}
       {headline.delta && (

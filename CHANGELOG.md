@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(widgets): a countdown preview shows how far away the date is, and the date field fits
+
+**Area:** `fix(widgets)`
+
+A countdown widget's preview in Collectors, Widgets showed its target date ("2026-1...", cut off) instead of the distance the home-screen widget shows. It now reads "in 12 days", "tomorrow" or "today" in the app's language (two lines when it does not fit), and the Target date field no longer sticks out past its card on iOS. Seen on the iPhone 18 Pro Max simulator with a countdown to 2026-12-31 on 2026-12-19. The home-screen widgets themselves were not looked at.
+
 ### fix(i18n): import counts read correctly for one
 
 **Area:** `fix(i18n)`

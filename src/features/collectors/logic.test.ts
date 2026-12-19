@@ -6,6 +6,7 @@ import {
   scaleChartPoints,
   groupEventsByDay,
   relativeTimeLabel,
+  countdownLabel,
   collectorStatus,
   formatInterval,
   pageOffset,
@@ -133,5 +134,26 @@ describe("widget preview helpers", () => {
     expect(deltaArrow("-6.1%")).toBe("▼");
     expect(deltaArrow("\u22126.1%")).toBe("▼");
     expect(deltaArrow("0")).toBe("");
+  });
+});
+
+describe("countdownLabel", () => {
+  const now = new Date(2026, 11, 19, 15, 30);
+
+  it("counts whole days from today, whatever the time of day", () => {
+    expect(countdownLabel("2026-12-31", "en-US", now)).toBe("in 12 days");
+    expect(countdownLabel("2026-12-20", "en-US", now)).toBe("tomorrow");
+    expect(countdownLabel("2026-12-19", "en-US", now)).toBe("today");
+    expect(countdownLabel("2026-12-18", "en-US", now)).toBe("yesterday");
+    expect(countdownLabel("2026-12-10", "en-US", now)).toBe("9 days ago");
+  });
+
+  it("follows the app language", () => {
+    expect(countdownLabel("2026-12-31", "de", now)).toBe("in 12 Tagen");
+  });
+
+  it("leaves anything that is not a real date alone", () => {
+    expect(countdownLabel("soon", "en-US", now)).toBeNull();
+    expect(countdownLabel("2027-02-29", "en-US", now)).toBeNull();
   });
 });
