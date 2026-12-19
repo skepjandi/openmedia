@@ -55,10 +55,7 @@ export function PdfViewer({ data, title }: { data: string; title: string }) {
     });
     loading.promise.then(
       (pdf) => {
-        if (!active) {
-          void pdf.destroy();
-          return;
-        }
+        if (!active) return;
         linkService.setDocument(pdf);
         pdfViewer.setDocument(pdf);
         setPages(pdf.numPages);
