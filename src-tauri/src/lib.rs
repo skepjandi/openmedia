@@ -123,6 +123,9 @@ pub fn run() {
                 let _ = commands::push_desktop_sites(&handle, desktop_sites);
                 // Deleted profiles' site data no page holds any more; see `profiles.rs`.
                 profiles::erase_site_data(&handle);
+                // Favorite stores a removal could not erase last time; they stay pending until gone.
+                let library = handle.state::<library::Library>();
+                let _ = commands::erase_pending_favorite_stores(&handle, &library);
             });
             app.manage(incognito::Incognito::default());
             app.manage(import::ImportState::default());

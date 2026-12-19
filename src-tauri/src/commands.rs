@@ -150,25 +150,24 @@ pub async fn set_favorites(
     {
         return Ok(None);
     }
-    erase_removed_favorite_stores(&app, &library, &favorites)?;
     let saved = library.set_favorites(favorites)?;
     crate::favorite_lock_commands::release_unlocked(&app)?;
+    erase_pending_favorite_stores(&app, &library)?;
     Ok(Some(saved))
 }
 
-fn erase_removed_favorite_stores(
-    app: &AppHandle,
-    library: &Library,
-    inputs: &[FavoriteInput],
-) -> Result<()> {
+/// Erases the stores of favorites that were removed. They are listed in the library's own
+/// pending set, written in the same save as the removal, so a failure or a restart retries them.
+pub fn erase_pending_favorite_stores(app: &AppHandle, library: &Library) -> Result<()> {
     let profile = library.profile_id()?.to_string();
-    for store in library.stores_to_erase(inputs)? {
-        app.siteview().remove_store(RemoveStoreRequest {
-            profile: profile.clone(),
-            store: store.to_string(),
-        })?;
-    }
-    Ok(())
+    library.erase_pending_stores(|store| {
+        app.siteview()
+            .remove_store(RemoveStoreRequest {
+                profile: profile.clone(),
+                store: store.to_string(),
+            })
+            .map_err(Error::from)
+    })
 }
 
 /// Replaces the folders, with their icons. Favorites keep naming the folder they are in.
@@ -187,8 +186,9 @@ pub fn set_site_favorite(
     favorite: bool,
 ) -> Result<Vec<Favorite>> {
     let inputs = sites::with_site_favorite(&recipes, &library.favorites()?, &recipe_id, favorite)?;
-    erase_removed_favorite_stores(&app, &library, &inputs)?;
-    library.set_favorites(inputs)
+    let saved = library.set_favorites(inputs)?;
+    erase_pending_favorite_stores(&app, &library)?;
+    Ok(saved)
 }
 
 /// Remembers the page for the next launch, except while incognito: a restart is always back in
