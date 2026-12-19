@@ -229,12 +229,15 @@ impl Profiles {
     }
 
     /// Adds a profile, in the language and theme given, and returns the list with it last. The
-    /// new profile is not switched to.
+    /// new profile is not switched to. `allowed` is how many profiles this user may have (Pro
+    /// gets `MAX_PROFILES`); it is checked under the same lock as the add, so concurrent calls
+    /// cannot go past it.
     pub fn create(
         &self,
         input: ProfileInput,
         locale: Option<String>,
         theme: Theme,
+        allowed: usize,
     ) -> Result<ProfileList> {
         let profile = Profile {
             id: Uuid::new_v4(),
@@ -245,6 +248,9 @@ impl Profiles {
         let mut data = self.lock()?;
         if data.profiles.len() >= MAX_PROFILES {
             return Err(Error::TooManyProfiles(MAX_PROFILES));
+        }
+        if data.profiles.len() >= allowed {
+            return Err(Error::ProRequired);
         }
         let dir = self.dir(&data, profile.id);
         Library::create(&dir.join(LIBRARY_FILE), profile.id, locale, theme)?;
@@ -510,9 +516,9 @@ pub(crate) fn erase_site_data(app: &AppHandle) {
     }
 }
 
-/// Whether adding one more to `existing` profiles goes past what the free version allows.
-fn needs_pro_to_add(existing: usize) -> bool {
-    existing >= FREE_PROFILES
+/// How many profiles this user may have.
+fn profiles_allowed(pro: bool) -> usize {
+    if pro { MAX_PROFILES } else { FREE_PROFILES }
 }
 
 #[tauri::command(async)]
@@ -529,10 +535,8 @@ pub fn profile_create(
     entitlement: State<'_, crate::entitlement::Entitlement>,
     input: ProfileInput,
 ) -> Result<ProfileList> {
-    if needs_pro_to_add(profiles.list()?.profiles.len()) {
-        entitlement.require_pro()?;
-    }
-    profiles.create(input, library.locale()?, library.theme()?)
+    let allowed = profiles_allowed(entitlement.require_pro().is_ok());
+    profiles.create(input, library.locale()?, library.theme()?, allowed)
 }
 
 #[tauri::command(async)]
@@ -648,12 +652,42 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_free_version_allows_two_profiles() {
-        assert!(!needs_pro_to_add(0));
-        assert!(!needs_pro_to_add(1));
-        assert!(needs_pro_to_add(2));
-        assert!(needs_pro_to_add(5));
+    fn the_free_version_allows_two_profiles_and_pro_allows_more() {
+        assert_eq!(profiles_allowed(false), FREE_PROFILES);
+        assert_eq!(profiles_allowed(true), MAX_PROFILES);
         const { assert!(FREE_PROFILES < MAX_PROFILES) };
+    }
+
+    #[test]
+    fn the_free_cap_holds_when_profiles_are_created_at_the_same_time() {
+        let (_dir, profiles) = profiles();
+        let results: Vec<_> = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..8)
+                .map(|n| {
+                    let profiles = &profiles;
+                    scope.spawn(move || {
+                        profiles.create(
+                            input(&format!("P{n}"), None),
+                            None,
+                            Theme::System,
+                            FREE_PROFILES,
+                        )
+                    })
+                })
+                .collect();
+            handles.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        assert_eq!(
+            results.iter().filter(|r| r.is_ok()).count(),
+            FREE_PROFILES - 1
+        );
+        assert!(
+            results
+                .iter()
+                .filter_map(|r| r.as_ref().err())
+                .all(|e| matches!(e, Error::ProRequired))
+        );
+        assert_eq!(profiles.list().unwrap().profiles.len(), FREE_PROFILES);
     }
 
     fn input(name: &str, icon: Option<&str>) -> ProfileInput {
@@ -737,6 +771,7 @@ mod tests {
                 input(" Work ", Some("briefcase")),
                 Some("de".into()),
                 Theme::Dark,
+                MAX_PROFILES,
             )
             .unwrap();
         assert_eq!(list.active, first);
@@ -775,7 +810,11 @@ mod tests {
             input("Kids", Some("🧒")),
             input("Kids", Some("Two Words")),
         ] {
-            assert!(profiles.create(bad, None, Theme::System).is_err());
+            assert!(
+                profiles
+                    .create(bad, None, Theme::System, MAX_PROFILES)
+                    .is_err()
+            );
         }
         let id = profiles.active().unwrap();
         let list = profiles.update(id, input("Home", Some(" home "))).unwrap();
@@ -794,11 +833,16 @@ mod tests {
         let (_dir, profiles) = profiles();
         for n in 1..MAX_PROFILES {
             profiles
-                .create(input(&format!("P{n}"), None), None, Theme::System)
+                .create(
+                    input(&format!("P{n}"), None),
+                    None,
+                    Theme::System,
+                    MAX_PROFILES,
+                )
                 .unwrap();
         }
         assert!(matches!(
-            profiles.create(input("One more", None), None, Theme::System),
+            profiles.create(input("One more", None), None, Theme::System, MAX_PROFILES),
             Err(Error::TooManyProfiles(_))
         ));
     }
@@ -807,7 +851,7 @@ mod tests {
     fn switching_is_remembered_and_only_to_a_known_profile() {
         let (dir, profiles) = profiles();
         let list = profiles
-            .create(input("Work", None), None, Theme::System)
+            .create(input("Work", None), None, Theme::System, MAX_PROFILES)
             .unwrap();
         let work = list.profiles[1].id;
         profiles.set_active(work).unwrap();
@@ -827,7 +871,7 @@ mod tests {
         let (dir, profiles) = profiles();
         let first = profiles.active().unwrap();
         let work = profiles
-            .create(input("Work", None), None, Theme::System)
+            .create(input("Work", None), None, Theme::System, MAX_PROFILES)
             .unwrap()
             .profiles[1]
             .id;
@@ -862,7 +906,7 @@ mod tests {
         fs::write(dir.path().join("usage.json"), "{}").unwrap();
         fs::create_dir_all(dir.path().join(RECIPES_DIR)).unwrap();
         let work = profiles
-            .create(input("Work", None), None, Theme::System)
+            .create(input("Work", None), None, Theme::System, MAX_PROFILES)
             .unwrap()
             .profiles[1]
             .id;
