@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ios): the share sheet is a full-width sheet again
+
+**Area:** `fix(ios)`
+
+Share and Save as image opened the system share sheet as a 164 x 363 pt card clipped in the bottom right corner on the iOS 27.2 simulator. The webview's own view controller gave the sheet that size, and setting a presentation style does nothing for the activity controller. It is now presented from a transparent host view controller the plugin owns, which gets the standard sheet. Checked on the iPhone 18 Pro Max simulator: opens full width and a tap outside dismisses it. iPad's popover is unchanged and not run.
+
 ### fix(sheet): scrolling command sheet, closable Page check card, native share sheet
 
 **Area:** `fix(sheet)`
