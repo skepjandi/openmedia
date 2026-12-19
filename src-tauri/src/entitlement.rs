@@ -314,12 +314,19 @@ pub fn start(app: &AppHandle) {
     handle.listen(SNAPSHOT_EVENT, {
         let handle = handle.clone();
         move |event| {
-            if let Ok(snapshot) = serde_json::from_str::<Snapshot>(event.payload()) {
+            let Ok(snapshot) = serde_json::from_str::<Snapshot>(event.payload()) else {
+                return;
+            };
+            // The billing plugin emits this on the Android main thread, and `publish` resolves the
+            // data directory through a plugin call that needs that same thread: run it elsewhere
+            // or the app stops responding.
+            let handle = handle.clone();
+            tauri::async_runtime::spawn_blocking(move || {
                 let entitlement = handle.state::<Entitlement>();
                 let transition =
                     entitlement.update(|machine| machine.apply_authoritative(snapshot));
                 publish(&handle, transition);
-            }
+            });
         }
     });
     if handle.state::<Entitlement>().api_key.is_none() {
