@@ -678,7 +678,10 @@ export function PageTools({ onDone }: { onDone: () => void }) {
     setConfirming(false);
     if (!isDesktopApp) {
       cleanOrKeep(url)
-        .then((address) => pageTools.share(address, page?.title ?? null))
+        .then((address) => {
+          onDone();
+          return pageTools.share(address, page?.title ?? null);
+        })
         .catch(fail);
       return;
     }

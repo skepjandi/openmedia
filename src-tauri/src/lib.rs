@@ -150,9 +150,6 @@ pub fn run() {
             app.manage(share::Shares::from_build());
             let ad_block = ad_block::AdBlock::bundled(app.path().app_cache_dir()?.join("ad-block"));
             app.manage(ad_block.clone());
-            // The start page opens now, on another thread, while the shell boots; see `boot.rs`.
-            let boot = boot::Boot::start(app.handle(), &app.state::<library::Library>())?;
-            app.manage(boot);
             if ad_block_enabled {
                 // Convert the optional bundled groups selected by this profile.
                 tauri::async_runtime::spawn_blocking(move || {
@@ -225,6 +222,9 @@ pub fn run() {
             app.manage(picker::Picker::default());
             app.manage(reference_overlay::Layer::default());
             app.manage(commands::Secrets(Box::new(secrets::KeychainStore)));
+            // The start page opens now, on another thread, while the shell boots; see `boot.rs`.
+            let boot = boot::Boot::start(app.handle(), &app.state::<library::Library>())?;
+            app.manage(boot);
             app.manage(entitlement::Entitlement::from_build());
             collectors::commands::refresh_widgets(app.handle());
             entitlement::start(app.handle());
