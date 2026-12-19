@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(export): Backup, QR picture and block-list exports reach the user on mobile
+
+**Area:** `fix(export)`
+
+"Export selected" in Backup and restore said "Backup exported" on iOS and nothing came out: the three exports (backup, QR "Save PNG", block lists) clicked a download link on a blob, which the mobile web views ignore. They now go through the shell-only `save_export_file` command: a save dialog on desktop, the share sheet (with "Save to Files") on mobile; the temporary file is removed afterwards. Seen on the iPhone 18 Pro Max simulator: the backup and the QR picture both appeared in the share sheet under their file names. On Android the share sheet now advertises the file's own type (from its extension) instead of always `image/png`. Not verified: Android (the Kotlin change was not compiled here), the desktop dialog, block-list export (same call).
+
 ### fix(ui): Reader, Page translation and Rewrite use the app's own controls
 
 **Area:** `fix(ui)`

@@ -3,6 +3,7 @@ import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import {
   library,
+  saveExportFile,
   type BlockedAccount,
   type BlockListSettings,
   type SiteSettings,
@@ -40,12 +41,10 @@ export function LocalBlockLists({ site }: { site: SiteSettings }) {
     setNotice("");
     try {
       const text = await library.exportLocalBlockLists(site.recipeId);
-      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `openmedia-blocks-${site.recipeId}-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
+      await saveExportFile(
+        `openmedia-blocks-${site.recipeId}-${new Date().toISOString().slice(0, 10)}.json`,
+        new Blob([text], { type: "application/json" }),
+      );
     } catch (error) {
       setNotice(String(error));
     } finally {

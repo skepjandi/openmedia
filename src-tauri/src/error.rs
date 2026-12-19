@@ -112,6 +112,8 @@ pub enum Error {
     PageCaptureInIncognito,
     #[error("could not save the page image: {0}")]
     PageCapture(String),
+    #[error("could not save the file: {0}")]
+    Export(String),
     #[error(transparent)]
     Billing(#[from] tauri_plugin_billing::Error),
     #[error("pro-required")]

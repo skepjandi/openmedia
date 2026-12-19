@@ -18,6 +18,7 @@ mod entitlement;
 pub mod error;
 mod favorite_lock;
 mod favorite_lock_commands;
+mod file_export;
 mod fill;
 mod find_in_page;
 mod focus_session;
@@ -512,6 +513,7 @@ pub fn run() {
             reference_commands::reference_pick,
             page_capture::page_capture_capabilities,
             page_capture::save_page_image,
+            file_export::save_export_file,
             reference_commands::reference_update,
             reference_commands::reference_read,
             reference_commands::reference_stop,

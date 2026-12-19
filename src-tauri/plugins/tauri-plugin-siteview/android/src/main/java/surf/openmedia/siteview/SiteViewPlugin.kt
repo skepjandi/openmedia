@@ -44,6 +44,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebSettings
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
+import android.webkit.MimeTypeMap
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -1397,7 +1398,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                     File(args.path),
                 )
                 val send = Intent(Intent.ACTION_SEND).apply {
-                    type = "image/png"
+                    type = MimeTypeMap.getSingleton()
+                        .getMimeTypeFromExtension(File(args.path).extension.lowercase())
+                        ?: "application/octet-stream"
                     putExtra(Intent.EXTRA_STREAM, uri)
                     clipData = ClipData.newRawUri(null, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
