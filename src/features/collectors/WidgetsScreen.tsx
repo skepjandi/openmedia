@@ -11,7 +11,17 @@ import { BackgroundRefreshSection } from "./BackgroundRefreshSection";
 import { WidgetAssistant } from "./WidgetAssistant";
 import { LocalWidgetsSection } from "./LocalWidgetsSection";
 import { WidgetPreview } from "./ui/WidgetPreview";
-import type { LocalWidget, WidgetDefinition, WidgetEntry, WidgetSnapshot } from "./types";
+import { Collapsible } from "./ui/Collapsible";
+import { WidgetFilterBar } from "./WidgetFilterBar";
+import {
+  NO_FILTERS,
+  filtersActive,
+  groupWidgets,
+  visibleLocalIds,
+  widgetTypeKey,
+  type WidgetFilters,
+} from "./widgetFilters";
+import type { LocalWidget, WidgetDefinition, WidgetSnapshot } from "./types";
 
 export function WidgetsScreen() {
   const open = useApp((state) => state.sheet === "collector-widgets");
@@ -23,6 +33,7 @@ export function WidgetsScreen() {
   const [snapshot, setSnapshot] = useState<WidgetSnapshot | null>(null);
   const [localWidgets, setLocalWidgets] = useState<LocalWidget[]>([]);
   const [error, setError] = useState("");
+  const [filters, setFilters] = useState<WidgetFilters>(NO_FILTERS);
   const refresh = useCallback(async () => {
     try {
       const [next, local] = await Promise.all([
@@ -51,11 +62,28 @@ export function WidgetsScreen() {
       setError(text.includes("unsupported") ? t("collectors.widgetUnsupported") : text);
     }
   }
-  const groups = new Map<string, WidgetEntry[]>();
-  for (const widget of snapshot?.widgets ?? []) {
-    if (widget.collectorId === "local") continue;
-    groups.set(widget.collectorId, [...(groups.get(widget.collectorId) ?? []), widget]);
-  }
+  const active = filtersActive(filters);
+  const entries = snapshot?.widgets ?? [];
+  const typeName = (template: string) => t(widgetTypeKey(template));
+  const groups = groupWidgets(
+    entries,
+    filters,
+    (widget) => `${widget.name} ${widget.collectorName} ${typeName(widget.template)}`,
+    snapshot?.default ?? null,
+  );
+  const visibleLocal = visibleLocalIds(localWidgets, filters, typeName);
+  const typeOptions = [
+    ...new Set([
+      ...localWidgets.map((widget) => widget.kind as string),
+      ...entries
+        .filter((widget) => widget.collectorId !== "local")
+        .map((widget) => widget.template),
+    ]),
+  ]
+    .map((template) => ({ value: template, label: typeName(template) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const showLocal = !active || visibleLocal.size > 0;
+  const nothingMatches = active && snapshot !== null && !showLocal && groups.length === 0;
   return (
     <Screen title={t("collectors.widgets")} closeLabel={t("common.back")} onClose={close} back>
       <div className="space-y-6">
@@ -101,11 +129,38 @@ export function WidgetsScreen() {
           </div>
         )}
         <WidgetAssistant refresh={refresh} />
-        <BackgroundRefreshSection />
-        <LocalWidgetsSection widgets={localWidgets} refresh={refresh} />
-        {[...groups].map(([collectorId, widgets]) => (
-          <section key={collectorId} className="space-y-3">
-            <h2 className="text-lg font-semibold">{widgets[0]?.collectorName}</h2>
+        <WidgetFilterBar filters={filters} onChange={setFilters} typeOptions={typeOptions} />
+        {nothingMatches && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hair p-4">
+            <p className="min-w-0 flex-1 text-sm text-paper/75">
+              {t("collectors.widgets.noMatches")}
+            </p>
+            <button className={`${quietButton} min-h-11`} onClick={() => setFilters(NO_FILTERS)}>
+              {t("collectors.widgets.clearFilters")}
+            </button>
+          </div>
+        )}
+        {showLocal && (
+          <Collapsible
+            title={t("collectors.widgets.title")}
+            summary={localWidgets.length}
+            forceOpen={active}
+          >
+            <LocalWidgetsSection
+              widgets={localWidgets}
+              visibleIds={active ? visibleLocal : null}
+              refresh={refresh}
+            />
+          </Collapsible>
+        )}
+        {groups.map(({ collectorId, collectorName, widgets, running }) => (
+          <Collapsible
+            key={collectorId}
+            title={collectorName}
+            summary={t("collectors.widgets.runningCount", { running, total: widgets.length })}
+            defaultOpen={running > 0}
+            forceOpen={active}
+          >
             <Group>
               {widgets.map((widget) => {
                 const isDefault =
@@ -188,8 +243,9 @@ export function WidgetsScreen() {
                 );
               })}
             </Group>
-          </section>
+          </Collapsible>
         ))}
+        <BackgroundRefreshSection />
       </div>
     </Screen>
   );

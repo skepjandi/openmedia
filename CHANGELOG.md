@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(widgets): search, filters and folding sections on the Widgets screen
+
+**Area:** `feat(widgets)`
+
+The Widgets screen lists your own widgets first, then collectors that are running, then the ones that are off. Every section folds; collectors with nothing running start folded. A search field, status chips (All, Running, Needs attention, Off) and a type picker narrow the list, and opening results while filtering never hides a match. Reordering your own widgets is off while a filter is on. Device testing remains unverified.
+
 ### feat(ui): the tools say what they do
 
 **Area:** `feat(ui)`
