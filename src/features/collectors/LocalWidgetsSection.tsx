@@ -4,6 +4,7 @@ import type { LocalWidget, WidgetEntry } from "./types";
 import { WidgetPreview } from "./ui/WidgetPreview";
 import { field } from "../settings/ui";
 import { useT } from "../../i18n/useT";
+import { Collapsible } from "./ui/Collapsible";
 
 const id = () => crypto.randomUUID();
 const itemId = (label: string) =>
@@ -74,9 +75,12 @@ function createWidget(
 
 export function LocalWidgetsSection({
   widgets,
+  visibleIds,
   refresh,
 }: {
   widgets: LocalWidget[];
+  /** The widgets that pass the page's search and filters; null shows all and allows reordering. */
+  visibleIds: ReadonlySet<string> | null;
   refresh: () => Promise<void>;
 }) {
   const t = useT();
@@ -215,208 +219,213 @@ export function LocalWidgetsSection({
   );
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{t("collectors.widgets.title")}</h2>
+    <div className="space-y-3">
       {error && (
         <p role="alert" className="rounded-xl border border-danger/40 p-3 text-sm">
           {error}
         </p>
       )}
-      <form
-        className="space-y-3 rounded-2xl border border-hair p-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void save();
-        }}
-      >
-        <h3 className="font-medium">
-          {editing ? t("collectors.widgets.edit") : t("collectors.widgets.create")}
-        </h3>
-        <label className="block text-sm">
-          {t("collectors.widgets.type")}
-          <select
-            className={`${field} mt-1 block min-h-11`}
-            value={kind}
-            onChange={(event) => setKind(event.target.value as LocalWidget["kind"])}
+      {previews.map((widget, index) =>
+        visibleIds && !visibleIds.has(widget.widgetId) ? null : (
+          <article
+            key={widget.widgetId}
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-hair p-4"
           >
-            <option value="countdown">{t("collectors.widgets.countdown")}</option>
-            <option value="counter">{t("collectors.widgets.counter")}</option>
-            <option value="checklist">{t("collectors.widgets.checklist")}</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          {t("collectors.widgets.name")}
-          <input
-            required
-            maxLength={40}
-            className={`${field} mt-1 block min-h-11`}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        {kind === "countdown" ? (
-          <>
-            <label className="block text-sm">
-              {t("collectors.widgets.label")}
-              <input
-                required
-                maxLength={60}
-                className={`${field} mt-1 block min-h-11`}
-                value={label}
-                onChange={(event) => setLabel(event.target.value)}
-              />
-            </label>
-            <label className="block text-sm">
-              {t("collectors.widgets.targetDate")}
-              <input
-                required
-                type="date"
-                className={`${field} mt-1 block min-h-11 max-w-full appearance-none`}
-                value={value.slice(0, 10)}
-                onChange={(event) => setValue(event.target.value)}
-              />
-            </label>
-          </>
-        ) : (
-          <>
-            <label className="block text-sm">
-              {kind === "counter"
-                ? t("collectors.widgets.countersLabel")
-                : t("collectors.widgets.checklistItemsLabel")}
-              <textarea
-                required
-                rows={3}
-                className={`${field} mt-1 block`}
-                value={label}
-                onChange={(event) => setLabel(event.target.value)}
-              />
-            </label>
-            <label className="block text-sm">
-              {t("collectors.widgets.reset")}
-              <select
-                className={`${field} mt-1 block min-h-11`}
-                value={reset}
-                onChange={(event) => setReset(event.target.value as typeof reset)}
+            <WidgetPreview widget={widget} size="small" />
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="min-h-11 rounded-full border border-hair px-3 text-sm"
+                onClick={() => {
+                  const source = widgets[index];
+                  if (source) edit(source);
+                }}
               >
-                <option value="never">{t("collectors.widgets.never")}</option>
-                <option value="day">{t("collectors.widgets.everyDay")}</option>
-                <option value="week">{t("collectors.widgets.everyWeek")}</option>
-              </select>
-            </label>
-            <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input
-                type="checkbox"
-                checked={interactive}
-                onChange={(event) => setInteractive(event.target.checked)}
-              />
-              {t("collectors.widgets.homeButtons")}
-            </label>
-            {kind === "counter" &&
-              label
-                .split("\n")
-                .map((text) => text.trim())
-                .filter(Boolean)
-                .slice(0, 3)
-                .map((text) => {
-                  const counterId = itemId(text);
-                  const settings = counterSettings[counterId] ?? { step: "1", goal: "" };
-                  return (
-                    <div key={counterId} className="grid grid-cols-2 gap-3">
-                      <label className="block text-sm">
-                        {t("collectors.widgets.step", { text })}
-                        <input
-                          required
-                          type="number"
-                          min={1}
-                          max={1_000_000}
-                          className={`${field} mt-1 block min-h-11`}
-                          value={settings.step}
-                          onChange={(event) =>
-                            setCounterSettings((current) => ({
-                              ...current,
-                              [counterId]: { ...settings, step: event.target.value },
-                            }))
-                          }
-                        />
-                      </label>
-                      <label className="block text-sm">
-                        {t("collectors.widgets.goal", { text })}
-                        <input
-                          type="number"
-                          min={1}
-                          max={1_000_000}
-                          className={`${field} mt-1 block min-h-11`}
-                          value={settings.goal}
-                          onChange={(event) =>
-                            setCounterSettings((current) => ({
-                              ...current,
-                              [counterId]: { ...settings, goal: event.target.value },
-                            }))
-                          }
-                        />
-                      </label>
-                    </div>
-                  );
-                })}
-          </>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-ink"
-          >
-            {editing ? t("collectors.widgets.save") : t("collectors.widgets.add")}
-          </button>
-          {editing && (
-            <button
-              type="button"
-              className="min-h-11 rounded-full border border-hair px-4 text-sm"
-              onClick={() => setEditing(null)}
-            >
-              {t("common.cancel")}
-            </button>
-          )}
-        </div>
-      </form>
-      {previews.map((widget, index) => (
-        <article
-          key={widget.widgetId}
-          className="flex flex-wrap items-center gap-3 rounded-2xl border border-hair p-4"
+                {t("common.edit")}
+              </button>
+              <button
+                className="min-h-11 rounded-full border border-hair px-3 text-sm"
+                onClick={() => void move(index, -1)}
+                disabled={visibleIds !== null || index === 0}
+              >
+                {t("collectors.widgets.moveUp")}
+              </button>
+              <button
+                className="min-h-11 rounded-full border border-hair px-3 text-sm"
+                onClick={() => void move(index, 1)}
+                disabled={visibleIds !== null || index === widgets.length - 1}
+              >
+                {t("collectors.widgets.moveDown")}
+              </button>
+              <button
+                className="min-h-11 rounded-full border border-danger/40 px-3 text-sm text-danger"
+                onClick={() => void remove(widget.widgetId)}
+              >
+                {t("common.delete")}
+              </button>
+            </div>
+          </article>
+        ),
+      )}
+      <Collapsible
+        level="h3"
+        defaultOpen={false}
+        forceOpen={editing !== null}
+        title={editing ? t("collectors.widgets.edit") : t("collectors.widgets.create")}
+      >
+        <form
+          className="space-y-3 rounded-2xl border border-hair p-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
+          }}
         >
-          <WidgetPreview widget={widget} size="small" />
-          <div className="flex flex-wrap gap-2">
-            <button
-              className="min-h-11 rounded-full border border-hair px-3 text-sm"
-              onClick={() => {
-                const source = widgets[index];
-                if (source) edit(source);
-              }}
+          <label className="block text-sm">
+            {t("collectors.widgets.type")}
+            <select
+              className={`${field} mt-1 block min-h-11`}
+              value={kind}
+              onChange={(event) => setKind(event.target.value as LocalWidget["kind"])}
             >
-              {t("common.edit")}
-            </button>
+              <option value="countdown">{t("collectors.widgets.countdown")}</option>
+              <option value="counter">{t("collectors.widgets.counter")}</option>
+              <option value="checklist">{t("collectors.widgets.checklist")}</option>
+            </select>
+          </label>
+          <label className="block text-sm">
+            {t("collectors.widgets.name")}
+            <input
+              required
+              maxLength={40}
+              className={`${field} mt-1 block min-h-11`}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          {kind === "countdown" ? (
+            <>
+              <label className="block text-sm">
+                {t("collectors.widgets.label")}
+                <input
+                  required
+                  maxLength={60}
+                  className={`${field} mt-1 block min-h-11`}
+                  value={label}
+                  onChange={(event) => setLabel(event.target.value)}
+                />
+              </label>
+              <label className="block text-sm">
+                {t("collectors.widgets.targetDate")}
+                <input
+                  required
+                  type="date"
+                  className={`${field} mt-1 block min-h-11 max-w-full appearance-none`}
+                  value={value.slice(0, 10)}
+                  onChange={(event) => setValue(event.target.value)}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="block text-sm">
+                {kind === "counter"
+                  ? t("collectors.widgets.countersLabel")
+                  : t("collectors.widgets.checklistItemsLabel")}
+                <textarea
+                  required
+                  rows={3}
+                  className={`${field} mt-1 block`}
+                  value={label}
+                  onChange={(event) => setLabel(event.target.value)}
+                />
+              </label>
+              <label className="block text-sm">
+                {t("collectors.widgets.reset")}
+                <select
+                  className={`${field} mt-1 block min-h-11`}
+                  value={reset}
+                  onChange={(event) => setReset(event.target.value as typeof reset)}
+                >
+                  <option value="never">{t("collectors.widgets.never")}</option>
+                  <option value="day">{t("collectors.widgets.everyDay")}</option>
+                  <option value="week">{t("collectors.widgets.everyWeek")}</option>
+                </select>
+              </label>
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={interactive}
+                  onChange={(event) => setInteractive(event.target.checked)}
+                />
+                {t("collectors.widgets.homeButtons")}
+              </label>
+              {kind === "counter" &&
+                label
+                  .split("\n")
+                  .map((text) => text.trim())
+                  .filter(Boolean)
+                  .slice(0, 3)
+                  .map((text) => {
+                    const counterId = itemId(text);
+                    const settings = counterSettings[counterId] ?? { step: "1", goal: "" };
+                    return (
+                      <div key={counterId} className="grid grid-cols-2 gap-3">
+                        <label className="block text-sm">
+                          {t("collectors.widgets.step", { text })}
+                          <input
+                            required
+                            type="number"
+                            min={1}
+                            max={1_000_000}
+                            className={`${field} mt-1 block min-h-11`}
+                            value={settings.step}
+                            onChange={(event) =>
+                              setCounterSettings((current) => ({
+                                ...current,
+                                [counterId]: { ...settings, step: event.target.value },
+                              }))
+                            }
+                          />
+                        </label>
+                        <label className="block text-sm">
+                          {t("collectors.widgets.goal", { text })}
+                          <input
+                            type="number"
+                            min={1}
+                            max={1_000_000}
+                            className={`${field} mt-1 block min-h-11`}
+                            value={settings.goal}
+                            onChange={(event) =>
+                              setCounterSettings((current) => ({
+                                ...current,
+                                [counterId]: { ...settings, goal: event.target.value },
+                              }))
+                            }
+                          />
+                        </label>
+                      </div>
+                    );
+                  })}
+            </>
+          )}
+          <div className="flex gap-2">
             <button
-              className="min-h-11 rounded-full border border-hair px-3 text-sm"
-              onClick={() => void move(index, -1)}
-              disabled={index === 0}
+              type="submit"
+              className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-ink"
             >
-              {t("collectors.widgets.moveUp")}
+              {editing ? t("collectors.widgets.save") : t("collectors.widgets.add")}
             </button>
-            <button
-              className="min-h-11 rounded-full border border-hair px-3 text-sm"
-              onClick={() => void move(index, 1)}
-              disabled={index === widgets.length - 1}
-            >
-              {t("collectors.widgets.moveDown")}
-            </button>
-            <button
-              className="min-h-11 rounded-full border border-danger/40 px-3 text-sm text-danger"
-              onClick={() => void remove(widget.widgetId)}
-            >
-              {t("common.delete")}
-            </button>
+            {editing && (
+              <button
+                type="button"
+                className="min-h-11 rounded-full border border-hair px-4 text-sm"
+                onClick={() => setEditing(null)}
+              >
+                {t("common.cancel")}
+              </button>
+            )}
           </div>
-        </article>
-      ))}
-    </section>
+        </form>
+      </Collapsible>
+    </div>
   );
 }

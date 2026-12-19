@@ -11,6 +11,21 @@ import { BackgroundRefreshSection } from "./BackgroundRefreshSection";
 import { WidgetAssistant } from "./WidgetAssistant";
 import { LocalWidgetsSection } from "./LocalWidgetsSection";
 import { WidgetPreview } from "./ui/WidgetPreview";
+import { Collapsible } from "./ui/Collapsible";
+import { WidgetFilterBar } from "./WidgetFilterBar";
+import { type FilterSection } from "../library/FilterDialog";
+import {
+  NO_FILTERS,
+  STATUS_IDS,
+  facetCount,
+  filtersActive,
+  groupWidgets,
+  visibleLocalIds,
+  widgetTypeKey,
+  type Candidate,
+  type FilterId,
+  type WidgetFilters,
+} from "./widgetFilters";
 import type { LocalWidget, WidgetDefinition, WidgetEntry, WidgetSnapshot } from "./types";
 
 export function WidgetsScreen() {
@@ -23,6 +38,7 @@ export function WidgetsScreen() {
   const [snapshot, setSnapshot] = useState<WidgetSnapshot | null>(null);
   const [localWidgets, setLocalWidgets] = useState<LocalWidget[]>([]);
   const [error, setError] = useState("");
+  const [filters, setFilters] = useState<WidgetFilters>(NO_FILTERS);
   const refresh = useCallback(async () => {
     try {
       const [next, local] = await Promise.all([
@@ -51,11 +67,51 @@ export function WidgetsScreen() {
       setError(text.includes("unsupported") ? t("collectors.widgetUnsupported") : text);
     }
   }
-  const groups = new Map<string, WidgetEntry[]>();
-  for (const widget of snapshot?.widgets ?? []) {
-    if (widget.collectorId === "local") continue;
-    groups.set(widget.collectorId, [...(groups.get(widget.collectorId) ?? []), widget]);
-  }
+  const active = filtersActive(filters);
+  const entries = snapshot?.widgets ?? [];
+  const typeName = (template: string) => t(widgetTypeKey(template));
+  const searchText = (widget: WidgetEntry) =>
+    `${widget.name} ${widget.collectorName} ${typeName(widget.template)}`;
+  const groups = groupWidgets(entries, filters, searchText, snapshot?.default ?? null);
+  const visibleLocal = visibleLocalIds(localWidgets, filters, typeName);
+  const candidates: Candidate[] = [
+    ...localWidgets.map((widget) => ({
+      status: "ok" as const,
+      template: widget.kind as string,
+      text: `${widget.name} ${typeName(widget.kind)}`,
+    })),
+    ...entries
+      .filter((widget) => widget.collectorId !== "local")
+      .map((widget) => ({
+        status: widget.status,
+        template: widget.template as string,
+        text: searchText(widget),
+      })),
+  ];
+  const chip = (id: FilterId, label: string) => ({
+    id,
+    label,
+    count: facetCount(candidates, filters, id),
+  });
+  const sections: FilterSection<FilterId>[] = [
+    {
+      id: "status",
+      label: t("library.filterKind.status"),
+      chips: STATUS_IDS.map((status) =>
+        chip(`status:${status}`, t(`collectors.widgets.filter.${status}`)),
+      ),
+    },
+    {
+      id: "type",
+      label: t("library.filterKind.type"),
+      chips: [...new Set(candidates.map((candidate) => candidate.template))]
+        .map((template) => chip(`type:${template}`, typeName(template)))
+        .sort((x, y) => x.label.localeCompare(y.label)),
+    },
+  ];
+  const shown = visibleLocal.size + groups.reduce((sum, group) => sum + group.widgets.length, 0);
+  const showLocal = !active || visibleLocal.size > 0;
+  const nothingMatches = active && snapshot !== null && shown === 0;
   return (
     <Screen title={t("collectors.widgets")} closeLabel={t("common.back")} onClose={close} back>
       <div className="space-y-6">
@@ -101,11 +157,43 @@ export function WidgetsScreen() {
           </div>
         )}
         <WidgetAssistant refresh={refresh} />
-        <BackgroundRefreshSection />
-        <LocalWidgetsSection widgets={localWidgets} refresh={refresh} />
-        {[...groups].map(([collectorId, widgets]) => (
-          <section key={collectorId} className="space-y-3">
-            <h2 className="text-lg font-semibold">{widgets[0]?.collectorName}</h2>
+        <WidgetFilterBar
+          filters={filters}
+          onChange={setFilters}
+          sections={sections}
+          shown={shown}
+        />
+        {nothingMatches && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hair p-4">
+            <p className="min-w-0 flex-1 text-sm text-paper/75">
+              {t("collectors.widgets.noMatches")}
+            </p>
+            <button className={`${quietButton} min-h-11`} onClick={() => setFilters(NO_FILTERS)}>
+              {t("library.filterClear")}
+            </button>
+          </div>
+        )}
+        {showLocal && (
+          <Collapsible
+            title={t("collectors.widgets.title")}
+            summary={localWidgets.length}
+            forceOpen={active}
+          >
+            <LocalWidgetsSection
+              widgets={localWidgets}
+              visibleIds={active ? visibleLocal : null}
+              refresh={refresh}
+            />
+          </Collapsible>
+        )}
+        {groups.map(({ collectorId, collectorName, widgets, on }) => (
+          <Collapsible
+            key={collectorId}
+            title={collectorName}
+            summary={t("collectors.widgets.onCount", { on, total: widgets.length })}
+            defaultOpen={on > 0}
+            forceOpen={active}
+          >
             <Group>
               {widgets.map((widget) => {
                 const isDefault =
@@ -188,8 +276,9 @@ export function WidgetsScreen() {
                 );
               })}
             </Group>
-          </section>
+          </Collapsible>
         ))}
+        <BackgroundRefreshSection />
       </div>
     </Screen>
   );
