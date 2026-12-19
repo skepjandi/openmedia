@@ -655,6 +655,16 @@ impl<R: Runtime> Siteview<R> {
         )
     }
 
+    /// Opens the file at `path` in the app the system picks for its type. Rust-only: no webview
+    /// can call it.
+    #[cfg(target_os = "android")]
+    pub fn open_file(&self, path: &std::path::Path) -> Result<()> {
+        self.run(
+            "openFile",
+            serde_json::json!({ "path": path.to_string_lossy() }),
+        )
+    }
+
     /// Erases the site data a request names, after checking it against what this platform can
     /// clear: one site on Android, which has no kinds or ranges; kinds and a range on iOS too.
     /// Rust-only: no webview can call it.

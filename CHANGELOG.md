@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(downloads): Open on a downloaded file works on Android
+
+**Area:** `fix(downloads)`
+
+On Android, Open on a finished download always showed "this device has no app to open that file": the opener plugin gives Android a bare file path rather than a link an app can read. Open now starts the viewer for the file's type through the app's file provider (plugin `open_file`). Found on an Android 17 emulator (a downloaded PNG).
+
 ### feat(ai): search the model list and mark OpenRouter's free models
 
 **Area:** `feat(ai)`

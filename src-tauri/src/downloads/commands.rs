@@ -146,12 +146,24 @@ fn finished_file(manager: &Manager, id: Uuid) -> Result<String> {
         .ok_or_else(|| Error::Download("this file is no longer in the download folder".to_owned()))
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
 #[tauri::command]
 pub fn downloads_open(app: AppHandle, manager: State<'_, Manager>, id: Uuid) -> Result<()> {
     let path = finished_file(&manager, id)?;
     app.opener()
         .open_path(path, None::<&str>)
+        .map_err(|_| Error::Download("this device has no app to open that file".to_owned()))
+}
+
+/// The opener plugin hands Android a bare path, which no app accepts; the app's file provider
+/// gives the viewer a URI it may read. The call returns once the viewer is started.
+#[cfg(target_os = "android")]
+#[tauri::command]
+pub async fn downloads_open(app: AppHandle, manager: State<'_, Manager>, id: Uuid) -> Result<()> {
+    let path = std::path::PathBuf::from(finished_file(&manager, id)?);
+    tokio::task::spawn_blocking(move || app.siteview().open_file(&path))
+        .await
+        .map_err(|error| Error::Download(error.to_string()))?
         .map_err(|_| Error::Download("this device has no app to open that file".to_owned()))
 }
 

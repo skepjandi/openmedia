@@ -10,6 +10,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -1417,6 +1418,39 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             } catch (error: Exception) {
                 pendingShareFileInvoke = null
                 invoke.reject("the share sheet could not be opened")
+            }
+        }
+    }
+
+    /**
+     * Opens the file at `path` in the app the system picks for its type, through the app's file
+     * provider. Rust-only: no Tauri command or permission exposes it. Rejects when no app handles
+     * the type, so the caller can say so.
+     */
+    @Command
+    fun openFile(invoke: Invoke) {
+        val args = invoke.parseArgs(ShareFileArgs::class.java)
+        activity.runOnUiThread {
+            try {
+                val file = File(args.path)
+                val uri = FileProvider.getUriForFile(
+                    activity,
+                    "${activity.packageName}.fileprovider",
+                    file,
+                )
+                val type = MimeTypeMap.getSingleton()
+                    .getMimeTypeFromExtension(file.extension.lowercase())
+                    ?: "application/octet-stream"
+                val view = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, type)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                activity.startActivity(view)
+                invoke.resolve()
+            } catch (error: ActivityNotFoundException) {
+                invoke.reject("no app can open this file")
+            } catch (error: Exception) {
+                invoke.reject("the file could not be opened")
             }
         }
     }
