@@ -1017,6 +1017,16 @@ export const ar: Messages = {
     "وصفات للمواقع الشائعة. تُخفى مطالبات التثبيت والنوافذ المنبثقة التي تعترض الصفحة افتراضيًا؛ أما Reels وShorts والاقتراحات فتظهر حتى تخفيها. ضع نجمة على وصفة لإضافة موقعها إلى مفضلتك.",
   "recipes.empty": "ليست لديك وصفات بعد. ستجد وصفات جاهزة للمواقع الشائعة في مكتبة الوصفات.",
   "recipes.openLibrary": "افتح مكتبة الوصفات",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "استيراد نمط UserCSS",
   "usercss.note":
     "يحوّل نمط Stylus بملف .user.css إلى إحدى وصفاتك. يُقرأ الملف على هذا الجهاز، ولا يُحفظ شيء حتى تختار حفظ.",

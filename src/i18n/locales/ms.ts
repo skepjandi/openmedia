@@ -1142,6 +1142,16 @@ export const ms: Messages = {
   "recipes.empty":
     "Anda belum mempunyai resipi. Cari resipi siap pakai untuk laman popular dalam pustaka resipi.",
   "recipes.openLibrary": "Buka pustaka resipi",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Import gaya UserCSS",
   "usercss.note":
     "Menukar gaya Stylus .user.css kepada salah satu resipi anda. Fail dibaca pada peranti ini, dan tiada apa-apa disimpan sehingga anda memilih Simpan.",

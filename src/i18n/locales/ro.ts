@@ -1023,6 +1023,16 @@ export const ro: Messages = {
   "recipes.empty":
     "Nu ai încă rețete. Găsește rețete gata făcute pentru site-uri populare în biblioteca de rețete.",
   "recipes.openLibrary": "Deschide biblioteca de rețete",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Importă un stil UserCSS",
   "usercss.note":
     "Transformă un stil Stylus .user.css într-una dintre rețetele tale. Fișierul este citit pe acest dispozitiv, iar nimic nu se salvează până nu alegi Salvează.",

@@ -965,6 +965,16 @@ export const zhHans: Messages = {
     "为热门网站准备好的配方。默认会隐藏安装提示和遮挡页面的弹窗；Reels、Shorts 和推荐内容会一直显示，直到你把它们隐藏。给配方加星标即可把它的网站加入收藏。",
   "recipes.empty": "你还没有配方。可以在配方库中找到常用网站的现成配方。",
   "recipes.openLibrary": "打开配方库",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "导入 UserCSS 样式",
   "usercss.note":
     "将 Stylus 的 .user.css 样式转换为你的一个配方。文件在本设备上读取，在你选择“保存”之前不会保存任何内容。",

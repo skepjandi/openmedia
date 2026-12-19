@@ -1,6 +1,7 @@
 //! Converts bounded, local `.user.js` source into a personal recipe for explicit review.
 use serde::Serialize;
 use serde_json::{Value, json};
+use uuid::Uuid;
 
 use super::schema::{Recipe, SCHEMA_VERSION, current_platform_tag};
 
@@ -23,6 +24,7 @@ pub struct Line {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Conversion {
+    pub import_id: Uuid,
     pub recipe: Option<Value>,
     pub report: Vec<Line>,
     pub findings: Vec<super::script_policy::Finding>,
@@ -44,6 +46,7 @@ pub fn convert(source: &str, is_taken: impl Fn(&str) -> bool) -> Conversion {
             "Script exceeds the 256 KB import limit.",
         );
         return Conversion {
+            import_id: Uuid::new_v4(),
             recipe: None,
             report,
             findings: Vec::new(),
@@ -52,6 +55,7 @@ pub fn convert(source: &str, is_taken: impl Fn(&str) -> bool) -> Conversion {
     let mut report = Vec::new();
     match build(source, &is_taken, &mut report) {
         Ok((recipe, code)) => Conversion {
+            import_id: Uuid::new_v4(),
             recipe: Some(recipe),
             report,
             findings: super::script_policy::scan(&code),
@@ -59,6 +63,7 @@ pub fn convert(source: &str, is_taken: impl Fn(&str) -> bool) -> Conversion {
         Err(reason) => {
             entry(&mut report, Status::Dropped, reason);
             Conversion {
+                import_id: Uuid::new_v4(),
                 recipe: None,
                 report,
                 findings: Vec::new(),

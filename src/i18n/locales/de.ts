@@ -1025,6 +1025,16 @@ export const de: Messages = {
   "recipes.empty":
     "Du hast noch keine Rezepte. Fertige Rezepte für beliebte Websites findest du in der Rezeptbibliothek.",
   "recipes.openLibrary": "Rezeptbibliothek öffnen",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS-Stil importieren",
   "usercss.note":
     "Wandelt einen Stylus-Stil (.user.css) in eines deiner Rezepte um. Die Datei wird auf diesem Gerät gelesen, und nichts wird gespeichert, bis du Speichern wählst.",

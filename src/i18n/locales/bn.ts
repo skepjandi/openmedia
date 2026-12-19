@@ -995,6 +995,16 @@ export const bn: Messages = {
   "recipes.empty":
     "আপনার এখনো কোনো রেসিপি নেই। জনপ্রিয় সাইটের তৈরি রেসিপি রেসিপি লাইব্রেরিতে খুঁজে নিন।",
   "recipes.openLibrary": "রেসিপি লাইব্রেরি খুলুন",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS স্টাইল আমদানি করুন",
   "usercss.note":
     "Stylus-এর .user.css স্টাইলকে আপনার একটি রেসিপিতে রূপান্তর করে। ফাইলটি এই ডিভাইসেই পড়া হয়, এবং আপনি সংরক্ষণ না করা পর্যন্ত কিছুই সংরক্ষিত হয় না।",

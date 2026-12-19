@@ -1026,6 +1026,16 @@ export const ta: Messages = {
   "recipes.empty":
     "உன்னிடம் இன்னும் ரெசிபிகள் இல்லை. பிரபலமான தளங்களுக்கான தயார் ரெசிபிகளை ரெசிபி நூலகத்தில் கண்டுபிடி.",
   "recipes.openLibrary": "ரெசிபி நூலகத்தைத் திற",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS பாணியை இறக்குமதி செய்",
   "usercss.note":
     "Stylus .user.css பாணியை உங்கள் ரெசிபிகளில் ஒன்றாக மாற்றும். கோப்பு இந்தச் சாதனத்திலேயே படிக்கப்படும்; சேமி என்பதைத் தேர்ந்தெடுக்கும் வரை எதுவும் சேமிக்கப்படாது.",
