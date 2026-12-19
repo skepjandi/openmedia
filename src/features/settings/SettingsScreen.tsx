@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { selectSettingsOpen, useApp } from "../../app/store";
+import { confirmAction } from "../confirm/confirmAction";
 import { LOCALES_BY_NAME } from "../../i18n/locales";
 import type { MessageKey } from "../../i18n/messages";
 import { describeError } from "../../i18n/errors";
@@ -801,7 +802,13 @@ function DataSection() {
                 type="button"
                 className={primaryButton}
                 onClick={() => {
-                  if (window.confirm(t("settings.forgetConfirm"))) void forgetProfileData();
+                  void confirmAction(t("settings.forgetConfirm"), {
+                    confirmLabel: t("settings.forget"),
+                    cancelLabel: t("common.cancel"),
+                    danger: true,
+                  }).then((accepted) => {
+                    if (accepted) void forgetProfileData();
+                  });
                 }}
               >
                 {t("settings.forget")}

@@ -1,4 +1,5 @@
 import { useT } from "../../i18n/useT";
+import { confirmAction } from "../confirm/confirmAction";
 import { Switch } from "./Switch";
 
 export function SeparateSignInControl({
@@ -16,10 +17,17 @@ export function SeparateSignInControl({
         description={t("favorites.separateSignInHint")}
         checked={checked}
         onChange={(enabled) => {
-          if (!enabled && checked && !window.confirm(t("favorites.separateSignInEraseConfirm"))) {
+          if (enabled || !checked) {
+            onChange(enabled);
             return;
           }
-          onChange(enabled);
+          void confirmAction(t("favorites.separateSignInEraseConfirm"), {
+            confirmLabel: t("pageTools.clearDataAction"),
+            cancelLabel: t("common.cancel"),
+            danger: true,
+          }).then((accepted) => {
+            if (accepted) onChange(false);
+          });
         }}
       />
     </div>

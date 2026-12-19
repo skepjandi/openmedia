@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { confirmAction } from "../confirm/confirmAction";
 import {
   downloads,
   library,
@@ -334,10 +335,20 @@ export function WebLayer() {
           try {
             if (await library.httpRequestNeedsApproval(url)) {
               const host = new URL(url).host;
-              if (!window.confirm(translate.current("httpConsent.warning", { host }))) return;
+              const proceed = await confirmAction(
+                translate.current("httpConsent.warning", { host }),
+                {
+                  confirmLabel: translate.current("pause.continue"),
+                  cancelLabel: translate.current("common.cancel"),
+                },
+              );
+              if (!proceed) return;
               const remember =
                 !useApp.getState().incognito.active &&
-                window.confirm(translate.current("httpConsent.remember", { host }));
+                (await confirmAction(translate.current("httpConsent.remember", { host }), {
+                  confirmLabel: translate.current("collectors.library.yes"),
+                  cancelLabel: translate.current("collectors.library.no"),
+                }));
               await library.allowHttpRequest(session, url, remember);
             } else {
               await library.allowHttpRequest(session, url, false);
@@ -354,8 +365,14 @@ export function WebLayer() {
             if (!link) return;
             const kind = translate.current(SYSTEM_LINK_KIND[link.kind]);
             const details = systemLinkDetails(link);
-            if (!window.confirm(translate.current("systemLink.confirm", { site, kind, details })))
-              return;
+            const open = await confirmAction(
+              translate.current("systemLink.confirm", { site, kind, details }),
+              {
+                confirmLabel: translate.current("qr.open"),
+                cancelLabel: translate.current("common.cancel"),
+              },
+            );
+            if (!open) return;
             await library.systemLinkOpen(site, url);
           } catch (error) {
             reportError(appError(error));
