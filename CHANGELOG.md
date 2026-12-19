@@ -18,6 +18,12 @@ All notable changes to OpenMedia are documented here.
 
 Switching "Ask before using HTTP" on or off froze the whole app on iOS: the command ran on the main thread and waited for the site-view plugin, which answers on the main thread. Found on the iPhone 18 Pro Max simulator (main thread sampled inside `set_ask_before_http`, taps no longer reaching the app). The same wait existed in the commands for allowing an HTTP page once, turning a rule on or off, undoing a rule repair, saving snippets and their triggers, mute words, block lists (save and import), a favorite's separate sign-in store, the rule-health check, stopping subtitles, and opening Shortcuts. They are now `#[tauri::command(async)]`, so they run off the main thread. Verified on the simulator: the switch changes the setting and the app keeps answering; the other commands were changed the same way and not each exercised.
 
+### fix(shell): questions the app asks are shown by the app, not by `window.confirm`
+
+**Area:** `fix(shell)`
+
+On iOS the app's own web view shows no dialog for `window.confirm` and answers "no", so these actions did nothing and said nothing: "Forget" (Settings, Data and help), turning off a favorite's separate sign-in, "Save the media I'm looking at", the "{host} uses HTTP, continue?" prompt with Ask before using HTTP on (the page stayed on its spinner), and the mail, phone and text link prompt. They now ask in the app's own dialog (`confirmAction`, `src/features/confirm/`). Seen on the iPhone 18 Pro Max simulator: pressing Forget did nothing and History kept its 15 sites. Not verified after the change: see the pull request.
+
 ### fix(export): Backup, QR picture and block-list exports reach the user on mobile
 
 **Area:** `fix(export)`

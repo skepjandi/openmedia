@@ -11,6 +11,7 @@ import { CommandPalette } from "../features/keybindings/CommandPalette";
 import { FindBar } from "../features/find/FindBar";
 import { AuditPanel } from "../features/audit/AuditPanel";
 import { BackButton } from "../features/back/BackButton";
+import { ConfirmHost } from "../features/confirm/ConfirmHost";
 import { Fab } from "../features/fab/Fab";
 import { CommandBar } from "../features/sheet/CommandBar";
 import { HistorySheet } from "../features/history/HistorySheet";
@@ -378,6 +379,7 @@ export function App() {
       <DesktopTabStrip />
       <UsageGuard />
       <Fab />
+      <ConfirmHost />
       <BackButton />
       <ColorPickBar />
       <ReferenceBar />

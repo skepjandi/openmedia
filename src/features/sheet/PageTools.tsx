@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useModalFocus } from "../../shared/useModalFocus";
+import { confirmAction } from "../confirm/confirmAction";
 import { selectLocale, selectPage, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
@@ -558,7 +559,11 @@ export function PageTools({ onDone }: { onDone: () => void }) {
         return;
       }
       const details = `${candidate.host} · ${candidate.kind}${candidate.size ? ` · ${candidate.size} bytes` : ""}`;
-      if (window.confirm(`${t("pageTools.saveMedia")}\n${details}`)) {
+      const accepted = await confirmAction(`${t("pageTools.saveMedia")}\n${details}`, {
+        confirmLabel: t("downloads.save"),
+        cancelLabel: t("common.cancel"),
+      });
+      if (accepted) {
         await pageTools.saveMedia(candidate, { url: url ?? "", title: page?.title ?? "" });
         setNotice(t("pageTools.mediaQueued"));
       }
