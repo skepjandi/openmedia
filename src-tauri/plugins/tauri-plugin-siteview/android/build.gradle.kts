@@ -42,7 +42,7 @@ dependencies {
     implementation("androidx.biometric:biometric:1.4.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
     implementation("androidx.browser:browser:1.10.0")
-    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation(project(":tauri-android"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20261213")
