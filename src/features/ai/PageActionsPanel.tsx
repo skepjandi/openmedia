@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../i18n/useT";
+import { Chevron } from "../../shared/Chevron";
 import { assistant, type PageActionCard, type PreparedPageAction } from "./ipc";
 
 const button = "min-h-10 rounded-xl px-3 text-sm font-semibold disabled:opacity-40";
@@ -21,6 +22,7 @@ export function PageActionsPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const runRef = useRef<string | null>(null);
 
   useEffect(() => () => {
@@ -93,13 +95,23 @@ export function PageActionsPanel({
     setFinished(false);
   };
 
+  const inUse = runId !== null || prepared !== null || card !== null || finished;
+  const shown = expanded || inUse;
+
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-hair bg-paper/[0.04] p-3">
-      <div>
+      <button
+        type="button"
+        aria-expanded={shown}
+        disabled={inUse}
+        className="flex min-h-8 items-center justify-between gap-2 text-start"
+        onClick={() => setExpanded((open) => !open)}
+      >
         <h3 className="text-sm font-semibold text-paper">{t("pageActions.title")}</h3>
-        <p className="mt-1 text-xs leading-5 text-paper/65">{t("pageActions.notice")}</p>
-      </div>
-      {!runId && !finished && (
+        {!inUse && <Chevron open={shown} />}
+      </button>
+      {shown && <p className="text-xs leading-5 text-paper/65">{t("pageActions.notice")}</p>}
+      {shown && !runId && !finished && (
         <>
           <label className="flex flex-col gap-1.5 text-xs text-paper/75">
             {t("pageActions.goal")}

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(shell): sheet above the keyboard, collapsed Page actions, iOS download Open
+
+**Area:** `fix(shell)`
+
+Found by driving the iOS simulator. With the keyboard up, iOS scrolled the shell and the command sheet lost its top edge and, in Chat, its input; the sheet now sits in the visible area above the keyboard and scrolls the field into view. An opened More or This site panel scrolls into view. The Page actions card in Chat is a collapsed row until opened. Open on a finished download failed on iOS ("no app to open that file"); it now opens the share sheet for the file. A saved download path pointed into the previous app container after a reinstall or restore ("no longer in the download folder"); the same file under the current download folder is found again.
+
 ### fix(audit): Check this page reads the page, and the sheet opens collapsed
 
 **Area:** `fix(audit)`

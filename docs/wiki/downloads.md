@@ -74,6 +74,8 @@ All are app commands for the shell; none is reachable from a site view.
 | `downloads_state`, `downloads_set_settings` | Read the list and settings; save settings |
 | `downloads_add`, `downloads_add_text` | Start downloads from chosen items; from typed text with descriptors |
 | `downloads_open`, `downloads_reveal`, `downloads_preview` | Open, reveal or preview the finished file |
+
+`downloads_open` hands the path to the opener plugin, except on iOS, which has no open-a-path call: there it presents the system share sheet for the file (plugin `share_file`, the same host view controller as Share). A saved path that no longer exists is looked up under the current download folder at load (`relocate_moved_file`), because iOS gives the app a new container path after a reinstall or restore. Checked on the iPhone 18 Pro Max simulator: download from Add, preview, open.
 | `downloads_pdf_merge`, `downloads_pdf_extract`, `downloads_pdf_split`, `downloads_pdf_sign` | Merge, extract, split or place a typed visual signature on finished PDFs |
 | `pdf_ai_prepare`, `pdf_ai_send`, `pdf_ai_cancel` | Prepare a redacted PDF text preview, send only after explicit consent, or cancel it |
 | `downloads_sniff` | Read the page in front (async: the iOS plugin answers from the main thread) |
