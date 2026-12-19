@@ -83,18 +83,18 @@ mod android {
     use std::path::Path;
     use std::time::Duration;
 
-    use jni::JNIEnv;
     use jni::objects::{JClass, JString};
     use jni::sys::{jint, jstring};
+    use jni::{Env, EnvUnowned, Outcome};
 
     use super::{reply_json, run_due};
     use crate::error::{Error, Result};
 
-    fn read(env: &mut JNIEnv, value: &JString) -> Option<String> {
+    fn read(env: &Env, value: &JString) -> Option<String> {
         if value.is_null() {
             return None;
         }
-        env.get_string(value).ok().map(String::from)
+        value.try_to_string(env).ok()
     }
 
     fn run(data_dir: &str, budget: Duration, state: Option<&str>) -> Result<super::Summary> {
@@ -107,22 +107,27 @@ mod android {
 
     #[unsafe(no_mangle)]
     pub extern "system" fn Java_surf_openmedia_siteview_BackgroundRefresh_nativeRunDue<'local>(
-        mut env: JNIEnv<'local>,
+        mut env: EnvUnowned<'local>,
         _class: JClass<'local>,
         data_dir: JString<'local>,
         budget_seconds: jint,
         widget_state: JString<'local>,
     ) -> jstring {
-        let outcome = match read(&mut env, &data_dir) {
-            Some(dir) => {
-                let state = read(&mut env, &widget_state);
-                let budget = Duration::from_secs(u64::try_from(budget_seconds).unwrap_or(0));
-                run(&dir, budget, state.as_deref())
-            }
-            None => Err(Error::Collector("no data folder given".into())),
-        };
-        env.new_string(reply_json(&outcome))
-            .map_or(std::ptr::null_mut(), |text| text.into_raw())
+        let reply = env.with_env(|env| -> jni::errors::Result<jstring> {
+            let outcome = match read(env, &data_dir) {
+                Some(dir) => {
+                    let state = read(env, &widget_state);
+                    let budget = Duration::from_secs(u64::try_from(budget_seconds).unwrap_or(0));
+                    run(&dir, budget, state.as_deref())
+                }
+                None => Err(Error::Collector("no data folder given".into())),
+            };
+            Ok(env.new_string(reply_json(&outcome))?.into_raw())
+        });
+        match reply.into_outcome() {
+            Outcome::Ok(text) => text,
+            Outcome::Err(_) | Outcome::Panic(_) => std::ptr::null_mut(),
+        }
     }
 }
 
