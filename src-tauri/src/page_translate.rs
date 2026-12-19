@@ -99,6 +99,8 @@ mod tests {
         assert_eq!(reply.units[0].text, "Hi");
         assert!(parse_scan(r#"{"url":"https://a.test/","units":[],"extra":1}"#).is_err());
         assert!(parse_scan("not json").is_err());
+        let stringified = serde_json::to_string(r#"{"url":"https://a.test/","units":[]}"#).unwrap();
+        assert!(parse_scan(&stringified).is_err());
     }
 
     #[test]
