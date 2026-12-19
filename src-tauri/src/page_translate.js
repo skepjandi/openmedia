@@ -145,5 +145,5 @@
     return restore();
   }
 
-  return JSON.stringify(run(request));
+  return run(request);
 })

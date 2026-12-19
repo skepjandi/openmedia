@@ -18,7 +18,7 @@ interface ApplyReply {
 
 /** Runs the shipped script with one request, exactly as Rust evaluates it. */
 function run<T>(request: Record<string, unknown>): T {
-  return JSON.parse(evaluate<string>(`(${SCRIPT})(${JSON.stringify(request)})`)) as T;
+  return evaluate<T>(`(${SCRIPT})(${JSON.stringify(request)})`);
 }
 
 function paragraph(index: number): HTMLElement {
