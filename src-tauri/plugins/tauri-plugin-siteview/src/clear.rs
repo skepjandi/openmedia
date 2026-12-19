@@ -22,7 +22,8 @@ pub enum DataKind {
 pub const ALL_DATA_KINDS: [DataKind; 3] = [DataKind::Cache, DataKind::Cookies, DataKind::Storage];
 
 /// A request to clear website data. `site` is one registrable domain or, when absent, every site
-/// of the profile. `since` is a Unix time in seconds: only data changed at or after it is erased.
+/// in the profile and its favorite stores. `since` is a Unix time in seconds: only data changed at
+/// or after it is erased.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClearBrowsingRequest {
@@ -31,6 +32,8 @@ pub struct ClearBrowsingRequest {
     pub kinds: Vec<DataKind>,
     #[serde(default)]
     pub since: Option<u64>,
+    #[serde(default)]
+    pub stores: Vec<String>,
 }
 
 /// What this system can clear. The shell hides every option that is `false`.
@@ -190,6 +193,7 @@ mod tests {
             site: site.map(str::to_owned),
             kinds: kinds.to_vec(),
             since,
+            stores: Vec::new(),
         }
     }
 

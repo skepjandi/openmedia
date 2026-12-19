@@ -106,13 +106,13 @@ pub fn set_rule_lists<R: Runtime>(
     Ok(())
 }
 
-/// Each profile gets its own data folder, so cookies and storage stay apart.
+/// Selects the persistent data directory for a session.
 pub fn configure_profile<R: Runtime>(
     builder: WebviewBuilder<R>,
     profiles: &Path,
-    profile: Uuid,
+    store: Uuid,
 ) -> WebviewBuilder<R> {
-    builder.data_directory(profiles.join(profile.to_string()))
+    builder.data_directory(profiles.join(store.to_string()))
 }
 
 /// Erases a profile by deleting its data folder. The system web view refuses while a view of the

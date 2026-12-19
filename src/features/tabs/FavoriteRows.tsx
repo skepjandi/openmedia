@@ -31,13 +31,25 @@ export function FavoriteRows({
   const t = useT();
 
   const isLive = (favorite: Favorite) =>
-    sessionForFavorite([...sessions], favorite.url, sites) !== undefined;
+    sessionForFavorite(
+      [...sessions],
+      favorite.url,
+      sites,
+      favorite.separateSignIn ? favorite.id : undefined,
+    ) !== undefined;
   const row = (favorite: Favorite) => (
     <QuickRow
       key={favorite.id}
       favorite={favorite}
       live={isLive(favorite)}
-      playing={sessionForFavorite([...sessions], favorite.url, sites)?.playing === true}
+      playing={
+        sessionForFavorite(
+          [...sessions],
+          favorite.url,
+          sites,
+          favorite.separateSignIn ? favorite.id : undefined,
+        )?.playing === true
+      }
       onOpen={() => openFavorite(favorite)}
       onAddToFolder={() => setFiling(favorite)}
     />
@@ -130,6 +142,11 @@ export function QuickRow({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">{favorite.name}</span>
+          {favorite.separateSignIn && (
+            <span className="mt-0.5 inline-flex rounded-full bg-paper/10 px-2 py-0.5 text-xs text-paper/65">
+              {t("favorites.separateSignInBadge")}
+            </span>
+          )}
           <span className="block truncate text-sm text-paper/55">{displayHost(favorite.url)}</span>
         </span>
         <span className={`shrink-0 text-sm ${live ? "text-accent" : "text-paper/40"}`}>

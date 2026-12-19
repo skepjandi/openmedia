@@ -2243,4 +2243,10 @@ export const ja: Messages = {
   "settings.myFiltersTooLong": "ルールが256 KBを超えています。保存するには短くしてください。",
   "settings.myFiltersImport": "ファイルを読み込む",
   "settings.myFiltersImportFailed": "ファイルを読み取れないか、256 KBを超えています。",
+  "favorites.separateSignIn": "Separate sign-in",
+  "favorites.separateSignInHint":
+    "Uses a new, empty store for this favorite. It does not copy or share sign-in data with your other pages.",
+  "favorites.separateSignInEraseConfirm":
+    "Turn off separate sign-in and erase this favorite's saved site data? This cannot be undone.",
+  "favorites.separateSignInBadge": "Separate sign-in",
 };

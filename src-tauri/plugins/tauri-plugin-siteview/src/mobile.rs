@@ -192,6 +192,13 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn open(&self, request: OpenRequest) -> Result<()> {
         let url = parse_web_url(&request.url)?;
+        let profile = parse_profile_id(&request.profile)?;
+        let store = request
+            .store
+            .as_deref()
+            .map(parse_profile_id)
+            .transpose()?
+            .unwrap_or(profile);
         if !gate::permits(&self.navigation_gate, &url) {
             return Err(Error::NavigationRefused);
         }
@@ -219,7 +226,8 @@ impl<R: Runtime> Siteview<R> {
                 url: parsed.to_string(),
                 host: parsed.host_str().unwrap_or_default().to_owned(),
                 title: None,
-                profile: parse_profile_id(&request.profile)?.to_string(),
+                profile: profile.to_string(),
+                store: store.to_string(),
                 active: !request.background,
                 background: false,
             },
@@ -652,18 +660,28 @@ impl<R: Runtime> Siteview<R> {
     /// Rust-only: no webview can call it.
     pub fn clear_browsing(&self, request: ClearBrowsingRequest) -> Result<()> {
         let plan = crate::clear::validate(&request, ClearCapabilities::current())?;
+        let stores = request
+            .stores
+            .iter()
+            .map(|store| parse_profile_id(store).map(|store| store.to_string()))
+            .collect::<Result<std::collections::BTreeSet<_>>>()?
+            .into_iter()
+            .collect::<Vec<_>>();
         #[cfg(target_os = "android")]
         {
             let site = plan
                 .site
                 .ok_or(Error::ClearUnsupported("clearing all sites"))?;
-            self.run("clearSiteData", serde_json::json!({ "site": site }))
+            self.run(
+                "clearSiteData",
+                serde_json::json!({ "site": site, "stores": stores }),
+            )
         }
         #[cfg(not(target_os = "android"))]
         {
             self.run(
                 "clearBrowsingData",
-                serde_json::json!({ "site": plan.site, "kinds": plan.kinds, "since": plan.since }),
+                serde_json::json!({ "site": plan.site, "kinds": plan.kinds, "since": plan.since, "stores": stores }),
             )
         }
     }
@@ -677,6 +695,12 @@ impl<R: Runtime> Siteview<R> {
             .iter()
             .map(|site| check_site(site))
             .collect::<Result<Vec<_>>>()?;
+        let mut stores = request
+            .stores
+            .iter()
+            .map(|store| parse_profile_id(store).map(|store| store.to_string()))
+            .collect::<Result<std::collections::BTreeSet<_>>>()?;
+        stores.insert(profile.clone());
         let mut known_sites = request
             .known_sites
             .iter()
@@ -708,18 +732,47 @@ impl<R: Runtime> Siteview<R> {
             serde_json::json!({
                 "profile": profile,
                 "keepSites": keep_sites,
+                "stores": stores,
                 "knownSites": known_sites,
             }),
+        )
+    }
+    /// Erases one favorite store after closing every view that uses it.
+    pub fn remove_store(&self, request: RemoveStoreRequest) -> Result<()> {
+        let profile = parse_profile_id(&request.profile)?.to_string();
+        let store = parse_profile_id(&request.store)?.to_string();
+        let sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .filter(|session| session.profile == profile && session.store == store)
+            .map(|session| session.session.clone())
+            .collect::<Vec<_>>();
+        for session in sessions {
+            self.close(SessionRequest { session })?;
+        }
+        self.run(
+            "removeStore",
+            serde_json::json!({ "profile": profile, "store": store }),
         )
     }
     /// Erases a deleted profile's whole site data store. Rust-only, like `clear_browsing`. The
     /// system refuses while a view of the profile is alive.
     pub fn remove_profile(&self, request: RemoveProfileRequest) -> Result<()> {
-        let profile = parse_profile_id(&request.profile)?;
-        self.run(
-            "removeProfile",
-            serde_json::json!({ "profile": profile.to_string() }),
-        )
+        let profile = parse_profile_id(&request.profile)?.to_string();
+        let sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .filter(|session| session.profile == profile)
+            .map(|session| session.session.clone())
+            .collect::<Vec<_>>();
+        for session in sessions {
+            self.close(SessionRequest { session })?;
+        }
+        self.run("removeProfile", serde_json::json!({ "profile": profile }))
     }
 
     /// Asks the device owner for Face ID, Touch ID or the device passcode and says whether they

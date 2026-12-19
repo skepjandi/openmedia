@@ -258,6 +258,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         /** The profile the page lives in; a sign-in window shares it, so the cookies are the same. */
         val profile: String,
         val permissionChoices: MutableMap<String, Boolean>,
+        val store: String = profile,
         @Volatile var topUrl: String = initialUrl,
         @Volatile var scope: String,
         @Volatile var blocking: AdBlockSelection = AdBlockSelection(false, emptySet()),
@@ -549,9 +550,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         args.rect?.let { setPageRect(rectOf(it)) }
 
         val view = WebView(activity)
+        val store = args.store ?: args.profile
         try {
-            ProfileStore.getInstance().getOrCreateProfile(args.profile)
-            WebViewCompat.setProfile(view, args.profile)
+            ProfileStore.getInstance().getOrCreateProfile(store)
+            WebViewCompat.setProfile(view, store)
         } catch (error: Exception) {
             invoke.reject("the site profile could not be opened: ${error.message}")
             view.destroy()
@@ -570,6 +572,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             pageZoom = args.pageZoom,
             initialUrl = url.toString(),
             profile = args.profile,
+            store = store,
             scope = DomainScope.registrableDomain(url.host),
             blocking = AdBlockSelection(args.adBlockGloballyEnabled, args.adBlockDisabledSites.toSet()),
             recipe = args.documentStartScript,
@@ -1425,10 +1428,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         val args = invoke.parseArgs(ClearSiteDataArgs::class.java)
         activity.runOnUiThread {
             val session = activeSession()
-            val profile = session?.let {
-                runCatching { ProfileStore.getInstance().getProfile(it.profile) }.getOrNull()
-            }
-            if (session == null || profile == null) {
+            if (session == null) {
                 invoke.reject("no site view is open")
                 return@runOnUiThread
             }
@@ -1436,14 +1436,29 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 invoke.reject("site data cannot be erased in this WebView")
                 return@runOnUiThread
             }
-            try {
-                WebStorageCompat.deleteBrowsingDataForSite(profile.webStorage, args.site) {
+            val stores = args.stores.ifEmpty { listOf(session.store) }.distinct()
+            fun clear(index: Int) {
+                if (index == stores.size) {
                     if (!session.blocked) session.view.reload()
                     invoke.resolve()
+                    return
                 }
-            } catch (error: IllegalArgumentException) {
-                invoke.reject("the site could not be read as a domain")
+                try {
+                    val profile = ProfileStore.getInstance().getProfile(stores[index])
+                    if (profile == null) {
+                        clear(index + 1)
+                        return
+                    }
+                    WebStorageCompat.deleteBrowsingDataForSite(profile.webStorage, args.site) {
+                        clear(index + 1)
+                    }
+                } catch (_: IllegalArgumentException) {
+                    invoke.reject("the site could not be read as a domain")
+                } catch (_: Exception) {
+                    invoke.reject("site data could not be erased")
+                }
             }
+            clear(0)
         }
     }
 
@@ -1459,31 +1474,40 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 invoke.reject("profile data stores are unavailable")
                 return@runOnUiThread
             }
-            try {
-                val profile = ProfileStore.getInstance().getProfile(args.profile)
-                if (profile == null) {
+            val storeNames = (listOf(args.profile) + args.stores).distinct()
+            fun erase(index: Int) {
+                if (index == storeNames.size) {
                     invoke.resolve()
-                    return@runOnUiThread
+                    return
                 }
-                profile.cookieManager.removeAllCookies {
-                    try {
-                        profile.cookieManager.flush()
-                        profile.webStorage.deleteAllData()
-                        val cacheView = WebView(activity)
-                        try {
-                            WebViewCompat.setProfile(cacheView, args.profile)
-                            cacheView.clearCache(true)
-                        } finally {
-                            cacheView.destroy()
-                        }
-                        invoke.resolve()
-                    } catch (error: Exception) {
-                        invoke.reject("profile data could not be erased")
+                try {
+                    val name = storeNames[index]
+                    val profile = ProfileStore.getInstance().getProfile(name)
+                    if (profile == null) {
+                        erase(index + 1)
+                        return
                     }
+                    profile.cookieManager.removeAllCookies {
+                        try {
+                            profile.cookieManager.flush()
+                            profile.webStorage.deleteAllData()
+                            val cacheView = WebView(activity)
+                            try {
+                                WebViewCompat.setProfile(cacheView, name)
+                                cacheView.clearCache(true)
+                            } finally {
+                                cacheView.destroy()
+                            }
+                            erase(index + 1)
+                        } catch (_: Exception) {
+                            invoke.reject("profile data could not be erased")
+                        }
+                    }
+                } catch (_: Exception) {
+                    invoke.reject("profile data could not be erased")
                 }
-            } catch (error: Exception) {
-                invoke.reject("profile data could not be erased")
             }
+            erase(0)
         }
     }
 
@@ -1510,6 +1534,27 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 invoke.resolve()
             } catch (error: Exception) {
                 invoke.reject("the profile could not be erased: ${error.message}")
+            }
+        }
+    }
+    @Command
+    fun removeStore(invoke: Invoke) {
+        val args = invoke.parseArgs(RemoveStoreArgs::class.java)
+        activity.runOnUiThread {
+            if (sessions.values.any { it.profile == args.profile && it.store == args.store }) {
+                invoke.reject("a page of the favorite store is still open")
+                return@runOnUiThread
+            }
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+                invoke.resolve()
+                return@runOnUiThread
+            }
+            try {
+                val store = ProfileStore.getInstance()
+                if (store.getProfile(args.store) != null) store.deleteProfile(args.store)
+                invoke.resolve()
+            } catch (error: Exception) {
+                invoke.reject("the favorite store could not be erased: ${error.message}")
             }
         }
     }
@@ -2515,7 +2560,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 view.destroy()
                 val replacement = WebView(activity)
                 try {
-                    WebViewCompat.setProfile(replacement, session.profile)
+                    WebViewCompat.setProfile(replacement, session.store)
                 } catch (_: Exception) {
                     replacement.destroy()
                     sendError("The page renderer stopped unexpectedly", session.id, "cannotFindServer")
@@ -2830,7 +2875,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         closeSignInWindow()
         val popup = WebView(activity)
         try {
-            WebViewCompat.setProfile(popup, session.profile)
+            WebViewCompat.setProfile(popup, session.store)
         } catch (error: Exception) {
             popup.destroy()
             return false
@@ -2863,7 +2908,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         closeSignInWindow()
         val popup = WebView(activity)
         try {
-            WebViewCompat.setProfile(popup, session.profile)
+            WebViewCompat.setProfile(popup, session.store)
         } catch (error: Exception) {
             popup.destroy()
             return false

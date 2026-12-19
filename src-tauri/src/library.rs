@@ -32,7 +32,7 @@ use crate::tiles::Tiles;
 use crate::video_controls::{MAX_HEIGHT as MAX_VIDEO_HEIGHT, SiteVideo, VideoControls};
 use tauri_plugin_siteview::site::site_of_host;
 
-const FORMAT_VERSION: u32 = 5;
+const FORMAT_VERSION: u32 = 6;
 const MAX_HISTORY: usize = 100;
 const MAX_BACK: usize = 20;
 pub const MAX_FAVORITE_NAME_CHARS: usize = 20;
@@ -286,9 +286,39 @@ pub struct Favorite {
     /// keeps it loose, which is also what a file saved before folders existed means.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub folder: Option<String>,
+    /// Device-local isolated site data store. It is persisted but never serialized to the shell.
+    #[serde(rename = "storeId", default, skip_serializing)]
+    pub store_id: Option<Uuid>,
+    /// Whether this favorite uses a separate sign-in store; its UUID remains Rust-only.
+    #[serde(rename = "separateSignIn", default)]
+    pub separate_sign_in: bool,
     /// Whether opening this favorite's site asks the device owner first. See `favorite_lock`.
     #[serde(default)]
     pub lock: bool,
+}
+#[derive(Serialize)]
+struct StoredFavorite<'a> {
+    #[serde(flatten)]
+    favorite: &'a Favorite,
+    #[serde(rename = "storeId", skip_serializing_if = "Option::is_none")]
+    store_id: Option<Uuid>,
+}
+
+fn serialize_favorites<S>(
+    favorites: &[Favorite],
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+{
+    favorites
+        .iter()
+        .map(|favorite| StoredFavorite {
+            favorite,
+            store_id: favorite.store_id,
+        })
+        .collect::<Vec<_>>()
+        .serialize(serializer)
 }
 
 /// The longest icon name a folder or profile may carry.
@@ -377,6 +407,8 @@ pub struct Bookmarks {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct FavoriteInput {
+    #[serde(default)]
+    pub id: Option<Uuid>,
     pub name: String,
     pub url: String,
     #[serde(default = "enabled")]
@@ -387,6 +419,9 @@ pub struct FavoriteInput {
     /// A folder name; blank means none. At most `MAX_FAVORITE_NAME_CHARS` characters.
     #[serde(default)]
     pub folder: Option<String>,
+    /// Whether this favorite uses its own persistent store. Rust owns the store UUID.
+    #[serde(rename = "separateSignIn", default)]
+    pub separate_sign_in: bool,
     /// Whether opening the site asks the device owner first; a lock is only ever lifted with
     /// the owner's check, see `set_favorites`.
     #[serde(default)]
@@ -669,7 +704,12 @@ fn checked_vocab_source(source: &str) -> Result<String> {
 struct LibraryData {
     version: u32,
     profile_id: Uuid,
+    #[serde(serialize_with = "serialize_favorites")]
     favorites: Vec<Favorite>,
+    /// Favorite stores whose favorite is gone and whose data is not yet erased. Written in the
+    /// same save that drops the favorite, so a crash or a failed erase can be retried.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pending_store_erase: BTreeSet<Uuid>,
     #[serde(default)]
     folders: Vec<Folder>,
     last_url: Option<String>,
@@ -1346,14 +1386,121 @@ impl Library {
     }
 
     pub fn set_favorites(&self, inputs: Vec<FavoriteInput>) -> Result<Vec<Favorite>> {
+        let mut data = self.lock()?;
         let favorites = inputs
             .into_iter()
-            .map(favorite_from_input)
+            .map(|input| {
+                let previous = input
+                    .id
+                    .and_then(|id| data.favorites.iter().find(|favorite| favorite.id == id));
+                let store_id = if input.separate_sign_in {
+                    previous
+                        .and_then(|favorite| favorite.store_id)
+                        .or_else(|| Some(Uuid::new_v4()))
+                } else {
+                    None
+                };
+                let mut favorite = favorite_from_input(input)?;
+                if let Some(previous) = previous {
+                    favorite.id = previous.id;
+                }
+                favorite.store_id = store_id;
+                favorite.separate_sign_in = store_id.is_some();
+                Ok(favorite)
+            })
             .collect::<Result<Vec<_>>>()?;
-        let mut data = self.lock()?;
+        let kept = favorites
+            .iter()
+            .filter_map(|favorite| favorite.store_id)
+            .collect::<BTreeSet<_>>();
+        let dropped = data
+            .favorites
+            .iter()
+            .filter_map(|favorite| favorite.store_id)
+            .filter(|store| !kept.contains(store))
+            .collect::<Vec<_>>();
         data.favorites = favorites;
+        data.pending_store_erase.extend(dropped);
         self.save(&data)?;
         Ok(with_icons(&data, &data.favorites))
+    }
+
+    /// Erases every pending favorite store through `erase(profile, store)` and forgets each one
+    /// that went. The profile and the pending stores are read under one lock, so a store is never
+    /// paired with another profile's id when a profile switch lands mid-way. Every store is tried
+    /// even if one fails; the first failure is returned afterwards, and the failed ones stay
+    /// pending for the next attempt (including after a restart).
+    pub fn erase_pending_stores(
+        &self,
+        mut erase: impl FnMut(Uuid, Uuid) -> Result<()>,
+    ) -> Result<()> {
+        let (profile, pending) = {
+            let data = self.lock()?;
+            (
+                data.profile_id,
+                data.pending_store_erase.iter().copied().collect::<Vec<_>>(),
+            )
+        };
+        let mut failure = None;
+        for store in pending {
+            match erase(profile, store) {
+                Ok(()) => {
+                    let mut data = self.lock()?;
+                    data.pending_store_erase.remove(&store);
+                    self.save(&data)?;
+                }
+                Err(error) => {
+                    failure.get_or_insert(error);
+                }
+            }
+        }
+        failure.map_or(Ok(()), Err)
+    }
+
+    /// Every store this profile's favorites own, plus removed ones whose erase is still pending,
+    /// so deleting the profile or clearing its data reaches them too.
+    pub fn favorite_store_ids(&self) -> Result<Vec<Uuid>> {
+        let data = self.lock()?;
+        Ok(data
+            .favorites
+            .iter()
+            .filter_map(|favorite| favorite.store_id)
+            .chain(data.pending_store_erase.iter().copied())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect())
+    }
+
+    pub fn favorite_store_ids_for_site(&self, site: Option<&str>) -> Result<Vec<Uuid>> {
+        let data = self.lock()?;
+        let site = site.map(site_of_host);
+        Ok(data
+            .favorites
+            .iter()
+            .filter(|favorite| {
+                site.as_ref().is_none_or(|site| {
+                    parse_web_url(&favorite.url)
+                        .ok()
+                        .and_then(|url| url.host_str().map(site_of_host))
+                        .as_deref()
+                        == Some(site.as_str())
+                })
+            })
+            .filter_map(|favorite| favorite.store_id)
+            .collect())
+    }
+    /// The isolated store for a normal favorite. Incognito and non-favorite opens use no
+    /// persistent per-favorite store.
+    pub fn resolve_store(&self, favorite_id: Uuid, mode: Mode) -> Result<Option<Uuid>> {
+        if mode == Mode::Incognito {
+            return Ok(None);
+        }
+        let data = self.lock()?;
+        Ok(data
+            .favorites
+            .iter()
+            .find(|favorite| favorite.id == favorite_id)
+            .and_then(|favorite| favorite.store_id))
     }
 
     /// The sites a locked favorite covers; every page on them waits for the owner.
@@ -3092,16 +3239,18 @@ fn parse(bytes: &[u8]) -> Result<Parsed> {
                     .all(|(favorite, (name, url))| favorite.name == *name && favorite.url == *url)
             {
                 data.favorites.push(favorite_from_input(FavoriteInput {
+                    id: None,
                     name: YOUTUBE_FAVORITE.0.to_owned(),
                     url: YOUTUBE_FAVORITE.1.to_owned(),
                     notify: true,
                     lock: false,
                     landing: None,
                     folder: None,
+                    separate_sign_in: false,
                 })?);
             }
         }
-        3 | 4 | FORMAT_VERSION => {}
+        3 | 4 | 5 | FORMAT_VERSION => {}
         version => return Err(Error::UnsupportedVersion(version)),
     }
     let dropped = drop_foreign_landings(&mut data.favorites)
@@ -3326,6 +3475,16 @@ const LOCAL_LIBRARY_KEYS: &[&str] = &[
 fn backup_library_value(mut value: serde_json::Value) -> serde_json::Value {
     if let Some(fields) = value.as_object_mut() {
         fields.retain(|key, _| BACKUP_LIBRARY_KEYS.contains(&key.as_str()));
+        if let Some(favorites) = fields
+            .get_mut("favorites")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            for favorite in favorites {
+                if let Some(fields) = favorite.as_object_mut() {
+                    fields.remove("storeId");
+                }
+            }
+        }
     }
     value
 }
@@ -3444,6 +3603,8 @@ fn default_favorites() -> Vec<Favorite> {
             lock: false,
             landing: None,
             folder: None,
+            store_id: None,
+            separate_sign_in: false,
         })
         .collect()
 }
@@ -3453,6 +3614,7 @@ fn default_data() -> LibraryData {
         version: FORMAT_VERSION,
         profile_id: Uuid::new_v4(),
         favorites: default_favorites(),
+        pending_store_erase: BTreeSet::new(),
         folders: Vec::new(),
         last_url: None,
         last_back: Vec::new(),
@@ -3586,6 +3748,8 @@ fn favorite_from_input(input: FavoriteInput) -> Result<Favorite> {
         notify: input.notify,
         landing,
         folder,
+        store_id: None,
+        separate_sign_in: false,
         lock: input.lock,
     })
 }
@@ -3949,13 +4113,284 @@ mod tests {
 
     fn input(name: &str, url: &str) -> FavoriteInput {
         FavoriteInput {
+            id: None,
             name: name.into(),
             url: url.into(),
             notify: true,
             lock: false,
             landing: None,
             folder: None,
+            separate_sign_in: false,
         }
+    }
+    #[test]
+    fn favorite_store_is_device_local_and_hidden_from_shell_and_backup() {
+        let (dir, library) = library();
+        let favorite = library
+            .set_favorites(vec![FavoriteInput {
+                separate_sign_in: true,
+                ..input("Account", "https://example.com/")
+            }])
+            .unwrap()
+            .remove(0);
+        let store_id = favorite.store_id.unwrap();
+
+        let stored = reload(&dir).favorites().unwrap().remove(0);
+        assert_eq!(stored.store_id, Some(store_id));
+        assert_eq!(
+            library.resolve_store(favorite.id, Mode::Normal).unwrap(),
+            Some(store_id)
+        );
+        assert_eq!(
+            library.resolve_store(Uuid::new_v4(), Mode::Normal).unwrap(),
+            None
+        );
+        assert_eq!(
+            library.resolve_store(favorite.id, Mode::Incognito).unwrap(),
+            None
+        );
+
+        let state = serde_json::to_value(library.state().unwrap()).unwrap();
+        assert_eq!(state["favorites"][0]["separateSignIn"], true);
+        assert!(state["favorites"][0].get("storeId").is_none());
+        let backup = library.backup_data().unwrap();
+        assert!(backup["favorites"][0].get("storeId").is_none());
+    }
+
+    #[test]
+    fn favorite_store_ids_cover_site_and_deletion_cases() {
+        let (dir, library) = library();
+        let favorites = library
+            .set_favorites(vec![
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("A", "https://example.com/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("B", "https://sub.example.com/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("C", "https://other.test/")
+                },
+            ])
+            .unwrap();
+        let site_stores = library
+            .favorite_store_ids_for_site(Some("example.com"))
+            .unwrap();
+        assert_eq!(
+            site_stores.into_iter().collect::<BTreeSet<_>>(),
+            favorites[..2]
+                .iter()
+                .filter_map(|favorite| favorite.store_id)
+                .collect()
+        );
+        assert_eq!(library.favorite_store_ids().unwrap().len(), 3);
+
+        let retained = [FavoriteInput {
+            id: Some(favorites[1].id),
+            name: favorites[1].name.clone(),
+            url: favorites[1].url.clone(),
+            notify: favorites[1].notify,
+            lock: favorites[1].lock,
+            landing: favorites[1].landing.clone(),
+            folder: favorites[1].folder.clone(),
+            separate_sign_in: false,
+        }];
+        library.set_favorites(retained.to_vec()).unwrap();
+        let pending = library.lock().unwrap().pending_store_erase.clone();
+        assert_eq!(
+            pending,
+            favorites
+                .iter()
+                .filter_map(|favorite| favorite.store_id)
+                .collect()
+        );
+        drop(dir);
+    }
+
+    #[test]
+    fn a_dropped_store_survives_a_restart_until_it_is_erased() {
+        let (dir, library) = library();
+        let kept = library
+            .set_favorites(vec![
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("Kept", "https://kept.test/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("Gone", "https://gone.test/")
+                },
+            ])
+            .unwrap();
+        let gone = kept[1].store_id.unwrap();
+        let keep = kept[0].store_id.unwrap();
+        library
+            .set_favorites(vec![FavoriteInput {
+                id: Some(kept[0].id),
+                separate_sign_in: true,
+                ..input("Kept", "https://kept.test/")
+            }])
+            .unwrap();
+
+        let restarted = reload(&dir);
+        let mut erased = Vec::new();
+        restarted
+            .erase_pending_stores(|_, store| {
+                erased.push(store);
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(erased, vec![gone]);
+        assert!(!erased.contains(&keep));
+        assert!(reload(&dir).lock().unwrap().pending_store_erase.is_empty());
+    }
+
+    #[test]
+    fn a_failed_erase_stays_pending_and_does_not_stop_the_others() {
+        let (_dir, library) = library();
+        let saved = library
+            .set_favorites(vec![
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("A", "https://a.test/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("B", "https://b.test/")
+                },
+            ])
+            .unwrap();
+        let stores = saved
+            .iter()
+            .filter_map(|favorite| favorite.store_id)
+            .collect::<Vec<_>>();
+        library.set_favorites(Vec::new()).unwrap();
+
+        let mut tried = Vec::new();
+        let failing = stores[0];
+        let result = library.erase_pending_stores(|_, store| {
+            tried.push(store);
+            if store == failing {
+                Err(Error::Connection("in use".into()))
+            } else {
+                Ok(())
+            }
+        });
+        assert!(matches!(result, Err(Error::Connection(message)) if message == "in use"));
+        assert_eq!(tried.len(), 2);
+        assert_eq!(
+            library.lock().unwrap().pending_store_erase,
+            BTreeSet::from([failing])
+        );
+    }
+
+    #[test]
+    fn a_store_left_pending_in_another_profile_is_erased_once_that_profile_is_adopted() {
+        let (dir_a, profile_a) = library();
+        let saved = profile_a
+            .set_favorites(vec![FavoriteInput {
+                separate_sign_in: true,
+                ..input("A", "https://a.test/")
+            }])
+            .unwrap();
+        let store = saved[0].store_id.unwrap();
+        let owner = profile_a.profile_id().unwrap();
+        profile_a.set_favorites(Vec::new()).unwrap();
+        let (_dir_b, active) = library();
+
+        active.adopt(reload(&dir_a)).unwrap();
+        let mut erased = Vec::new();
+        active
+            .erase_pending_stores(|profile, store| {
+                erased.push((profile, store));
+                Ok(())
+            })
+            .unwrap();
+
+        assert_eq!(erased, vec![(owner, store)]);
+        assert!(
+            reload(&dir_a)
+                .lock()
+                .unwrap()
+                .pending_store_erase
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn a_profile_deleted_after_a_failed_erase_still_names_the_pending_store() {
+        let (dir, library) = library();
+        let saved = library
+            .set_favorites(vec![
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("Kept", "https://kept.test/")
+                },
+                FavoriteInput {
+                    separate_sign_in: true,
+                    ..input("Gone", "https://gone.test/")
+                },
+            ])
+            .unwrap();
+        let kept = saved[0].store_id.unwrap();
+        let gone = saved[1].store_id.unwrap();
+        library
+            .set_favorites(vec![FavoriteInput {
+                id: Some(saved[0].id),
+                separate_sign_in: true,
+                ..input("Kept", "https://kept.test/")
+            }])
+            .unwrap();
+        let failed = library.erase_pending_stores(|_, _| Err(Error::Connection("in use".into())));
+        assert!(failed.is_err());
+
+        let ids = reload(&dir).favorite_store_ids().unwrap();
+        assert_eq!(
+            ids.into_iter().collect::<BTreeSet<_>>(),
+            BTreeSet::from([kept, gone])
+        );
+    }
+
+    #[test]
+    fn a_rejected_save_drops_no_store() {
+        let (_dir, library) = library();
+        let saved = library
+            .set_favorites(vec![FavoriteInput {
+                separate_sign_in: true,
+                ..input("A", "https://a.test/")
+            }])
+            .unwrap();
+        let rejected = library.set_favorites(vec![FavoriteInput {
+            id: Some(saved[0].id),
+            separate_sign_in: true,
+            ..input("A", "not a url")
+        }]);
+        assert!(rejected.is_err());
+        assert!(library.lock().unwrap().pending_store_erase.is_empty());
+        assert_eq!(library.favorites().unwrap()[0].store_id, saved[0].store_id);
+    }
+
+    #[test]
+    fn version_five_libraries_load_favorites_without_separate_stores() {
+        let (dir, _) = library();
+        let path = dir.path().join("library.json");
+        let mut legacy = default_data();
+        legacy.version = 5;
+        let expected = legacy.favorites.clone();
+        fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+
+        let loaded = reload(&dir);
+        assert_eq!(loaded.favorites().unwrap(), expected);
+        assert!(
+            loaded
+                .favorites()
+                .unwrap()
+                .iter()
+                .all(|favorite| { favorite.store_id.is_none() && !favorite.separate_sign_in })
+        );
     }
 
     fn provider(name: &str) -> ProviderInput {
@@ -3980,6 +4415,8 @@ mod tests {
                 lock: false,
                 landing: None,
                 folder: None,
+                store_id: None,
+                separate_sign_in: false,
             })
             .collect()
     }

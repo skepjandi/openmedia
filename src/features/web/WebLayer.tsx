@@ -84,20 +84,22 @@ export async function perform(
         throw error;
       });
     case "open":
-      return library.openSite(action.id, action.url, rect).catch((error: unknown) => {
-        forget(action.id);
-        throw error;
-      });
+      return library
+        .openSite(action.id, action.url, rect, false, action.favoriteId)
+        .catch((error: unknown) => {
+          forget(action.id);
+          throw error;
+        });
     case "openAll":
     case "preload": {
       const background = action.type === "preload";
-      for (const [index, { id, url }] of action.opens.entries()) {
+      for (const [index, { id, url, favoriteId }] of action.opens.entries()) {
         if (background && !shouldContinue()) {
           action.opens.slice(index).forEach((left) => forget(left.id));
           return;
         }
         try {
-          await library.openSite(id, url, rect, background);
+          await library.openSite(id, url, rect, background, favoriteId);
         } catch (error) {
           action.opens.slice(index).forEach((left) => forget(left.id));
           throw error;

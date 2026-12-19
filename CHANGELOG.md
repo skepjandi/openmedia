@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(profiles): separate sign-in per favorite
+
+**Area:** `feat(profiles)`
+
+A favorite can have its own cookies and storage, so two accounts of one site run side by side. It is off by default and opt-in per favorite; the store starts empty, stays on the device and is not exported. Deleting the favorite or profile, Forget and clear-by-type erase it, and switching it off asks first. Refs #696. Closes #837.
+
 ### feat(userscript): review imported scripts with the configured assistant
 
 **Area:** `feat(userscript)`
