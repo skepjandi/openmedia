@@ -309,7 +309,7 @@ Implemented in `src-tauri/src/recipes/share.rs`. A recipe that arrives from outs
 - refuses a `meta.homepage` that the recipe's own `match` patterns do not cover, because a favorite made from a recipe opens its homepage under the recipe's name;
 - limits a recipe to 256 KiB and refuses duplicate ids. Only the bundled recipes may use `market.` ids (a legacy prefix kept so earlier installs keep working), and only `recipes/official/` may use `market.official.` ids ([Recipe Library](./recipe-library.md#the-library)).
 
-Recipes are not exported or imported as text, with one exception: a Stylus UserCSS file can be converted into a recipe on the device (see [UserCSS import](#usercss-import)).
+Recipes are not exported or imported as text, with two device-local conversion paths: a Stylus UserCSS file can be converted into a recipe on the device (see [UserCSS import](#usercss-import)), and `.user.js` files become personal script recipes that are shown with their code and policy findings before acceptance (see [Userscript import](./userscript-import.md)).
 
 ## UserCSS import
 

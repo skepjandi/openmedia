@@ -1020,6 +1020,16 @@ export const ur: Messages = {
   "recipes.empty":
     "آپ کے پاس ابھی کوئی نسخہ نہیں ہے۔ مقبول سائٹس کے تیار نسخے نسخوں کی لائبریری میں ملیں گے۔",
   "recipes.openLibrary": "نسخوں کی لائبریری کھولیں",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS اسٹائل درآمد کریں",
   "usercss.note":
     "Stylus کے .user.css اسٹائل کو آپ کے ایک نسخے میں بدلتا ہے۔ فائل اسی آلے پر پڑھی جاتی ہے، اور جب تک آپ محفوظ کریں نہ چنیں کچھ بھی محفوظ نہیں ہوتا۔",

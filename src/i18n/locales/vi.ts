@@ -1008,6 +1008,16 @@ export const vi: Messages = {
   "recipes.empty":
     "Bạn chưa có công thức nào. Hãy tìm các công thức làm sẵn cho những trang web phổ biến trong thư viện công thức.",
   "recipes.openLibrary": "Mở thư viện công thức",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "Nhập kiểu UserCSS",
   "usercss.note":
     "Chuyển một kiểu Stylus .user.css thành một trong các công thức của bạn. Tệp được đọc trên thiết bị này và không có gì được lưu cho đến khi bạn chọn Lưu.",

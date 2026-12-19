@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(userscript): review imported scripts with the configured assistant
+
+**Area:** `feat(userscript)`
+
+The Recipes importer can show an exact Rust-redacted script payload and estimate before a reader explicitly sends it to their configured provider. The bounded, single-use review result is displayed as untrusted plain text and never changes or accepts the import; device testing remains unverified. Closes #728.
+
 ### feat(shortcuts): pin Android favorite shortcuts and guide iOS Home Screen setup
 
 **Area:** `feat(shortcuts)`

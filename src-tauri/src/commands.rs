@@ -47,6 +47,7 @@ use crate::ai::{
     rewrite::{self, Action, PreparedRewrite, RewriteResult, Rewrites, WriteOutcome},
     translation::{self, PreparedTranslation, Translations},
     usercss_assistant::{self, PreparedUserCss, Proposal, UserCssAssistant},
+    userscript_review::{self, PreparedReview, Reviews},
     validate_key,
     video_subtitles::{self, PreparedSubtitles, Preview as SubtitlePreview},
 };
@@ -3387,13 +3388,54 @@ pub fn usercss_convert(recipes: State<'_, Recipes>, text: String) -> Result<user
 #[tauri::command(async)]
 pub fn userscript_convert(
     recipes: State<'_, Recipes>,
+    reviews: State<'_, Reviews>,
     text: String,
 ) -> Result<crate::recipes::userscript::Conversion> {
     let taken: std::collections::HashSet<String> =
         recipes.all().into_iter().map(|recipe| recipe.id).collect();
-    Ok(crate::recipes::userscript::convert(&text, |id| {
-        taken.contains(id)
-    }))
+    let conversion = crate::recipes::userscript::convert(&text, |id| taken.contains(id));
+    reviews.register_import(conversion.import_id, &text);
+    Ok(conversion)
+}
+
+/// Prepares the exact redacted userscript review request. No provider request is made here.
+#[tauri::command]
+pub async fn userscript_review_prepare(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    reviews: State<'_, Reviews>,
+    entitlement: State<'_, Entitlement>,
+    import_id: Uuid,
+) -> Result<PreparedReview> {
+    entitlement.require_pro()?;
+    let (provider, _) = active_provider(&library, &secrets)?;
+    reviews.prepare(import_id, provider)
+}
+
+/// Sends only the reviewed userscript payload; the untrusted answer is returned as plain text.
+#[tauri::command]
+pub async fn userscript_review_send(
+    library: State<'_, Library>,
+    secrets: State<'_, Secrets>,
+    reviews: State<'_, Reviews>,
+    entitlement: State<'_, Entitlement>,
+    id: Uuid,
+) -> Result<String> {
+    entitlement.require_pro()?;
+    let reviewed_provider = reviews.provider(id)?;
+    let config = library.provider(reviewed_provider.id)?;
+    if config != reviewed_provider {
+        return Err(provider_changed());
+    }
+    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let model = LiveModel { config, key };
+    userscript_review::send_prepared(&reviews, id, &reviewed_provider, &model).await
+}
+
+#[tauri::command]
+pub async fn userscript_review_cancel(reviews: State<'_, Reviews>, id: Uuid) -> Result<()> {
+    reviews.cancel(id);
+    Ok(())
 }
 
 /// Creates an exact, redacted preview for a UserCSS conversion request.

@@ -1101,6 +1101,16 @@ export const hi: Messages = {
   "recipes.empty":
     "आपके पास अभी कोई रेसिपी नहीं है। लोकप्रिय साइटों के लिए बनी-बनाई रेसिपी रेसिपी लाइब्रेरी में खोजें।",
   "recipes.openLibrary": "रेसिपी लाइब्रेरी खोलें",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "UserCSS स्टाइल आयात करें",
   "usercss.note":
     "Stylus की .user.css स्टाइल को आपकी एक रेसिपी में बदलता है। फ़ाइल इसी डिवाइस पर पढ़ी जाती है, और जब तक आप सहेजें नहीं चुनते, कुछ भी सहेजा नहीं जाता।",

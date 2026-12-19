@@ -969,6 +969,16 @@ export const zhHant: Messages = {
     "為常見網站準備好的配方。安裝提示與擋住頁面的彈出視窗預設會隱藏；Reels、Shorts 與相關內容會一直顯示，直到你把它們隱藏。替配方加上星號即可把它的網站加入我的最愛。",
   "recipes.empty": "你還沒有配方。可以在配方庫中找到熱門網站的現成配方。",
   "recipes.openLibrary": "開啟配方庫",
+  "userscript.review": "Review with assistant",
+  "userscript.reviewNote":
+    "Ask your configured assistant to explain this script and flag possible risks. This does not change or accept it.",
+  "userscript.reviewPayload":
+    "Exact redacted payload sent to {provider} ({model}); {chars} characters, about {count} tokens.",
+  "userscript.reviewConsent": "I agree to send this script to my selected AI provider.",
+  "userscript.reviewSend": "Send for review",
+  "userscript.reviewCancel": "Cancel review",
+  "userscript.reviewResult": "Assistant review — untrusted text",
+  "userscript.reviewPending": "Review only: it does not change or accept this import.",
   "usercss.title": "匯入 UserCSS 樣式",
   "usercss.note":
     "將 Stylus 的 .user.css 樣式轉換為你的一個配方。檔案在本裝置上讀取，在你選擇「儲存」前不會儲存任何內容。",
