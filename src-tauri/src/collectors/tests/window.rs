@@ -474,7 +474,7 @@ fn a_concat_key_is_unambiguous_when_a_part_holds_the_separator() {
 
 #[test]
 fn a_concat_separator_is_one_character_and_not_the_escape_character() {
-    for join in ["\\", "aa", "::"] {
+    for join in ["\\", "aa", "::", " ", "\n", "\t"] {
         let error = error_of(|c| {
             c["source"]["steps"][0]["records"]["extract"]["key"] =
                 json!({ "concat": [ { "path": "list" }, { "path": "id" } ], "join": join });

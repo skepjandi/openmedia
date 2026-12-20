@@ -2340,11 +2340,11 @@ fn validate_concat(extract: &Extract, format: Format, path: &str, in_record: boo
         return Err(invalid(&format!("{path}.concat"), "list 2 to 4 parts"));
     }
     match extract.join.as_deref() {
-        Some(join) if join.chars().count() == 1 && join != "\\" => {}
+        Some(join) if join.chars().count() == 1 && join != "\\" && !join.trim().is_empty() => {}
         _ => {
             return Err(invalid(
                 &format!("{path}.join"),
-                "concat needs a separator of one character that is not a backslash",
+                "concat needs a separator of one character that is neither a backslash nor whitespace",
             ));
         }
     }
