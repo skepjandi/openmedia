@@ -716,23 +716,33 @@
   }
 
   var STATIC_MEDIA = 'img,picture,video,canvas,svg,svg *,iframe,embed,object,[role="img"]';
+  // What shows a state or a value by its own paint (a selected tab, a switch, a progress fill) keeps
+  // it, with everything inside it; the page marks these with ARIA or uses the native control.
+  var STATIC_STATE = 'progress,meter,input[type="checkbox"],input[type="radio"],input[type="range"],' +
+    'input[type="color"],[role="progressbar"],[role="meter"],[role="slider"],[aria-selected="true"],' +
+    '[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"])';
+  var STATIC_KEPT = STATIC_STATE + ',' + STATIC_STATE.split(',').map(function (part) { return part + ' *'; }).join(',');
+  // An empty box has no text to read, so its paint is a dot, a bar's fill or a drawn icon: kept.
+  var STATIC_BARE = ':is(div,span,i,b,em,strong):empty';
   // One id's worth of specificity, so these rules beat a page's own `!important` class rules (utility
   // class systems write `color: ... !important`) without a selector of any real page matching it.
   var STATIC_RAISE = ':not(#om-static)';
 
   // Every element gets the scheme's colours, not just the root: a card or button the page paints
   // light would otherwise keep its own dark text on the new dark page, or the new light text on
-  // its own light paint. Media is left as it is; links and form controls read their own colours.
+  // its own light paint. Media, state and decoration are left as they are; links and form controls
+  // read their own colours.
   function staticCss(theme) {
     var p = palette(theme, false);
     var up = STATIC_RAISE;
+    var kept = ':not(:where(' + STATIC_KEPT + '))' + up;
     return 'html,body{background-color:' + p.bg + '!important;color:' + p.text + '!important}' +
-      'body :not(:where(' + STATIC_MEDIA + '))' + up + '{background-color:' + p.bg + '!important;color:' + p.text +
+      'body :not(:where(' + STATIC_MEDIA + ',' + STATIC_KEPT + ',' + STATIC_BARE + '))' + up +
+      '{background-color:' + p.bg + '!important;color:' + p.text + '!important;border-color:' + p.border + '!important}' +
+      'body :is(input,textarea,select,button)' + kept + '{background-color:' + p.input + '!important;color:' + p.text +
       '!important;border-color:' + p.border + '!important}' +
-      'body :is(input,textarea,select,button)' + up + '{background-color:' + p.input + '!important;color:' + p.text +
-      '!important;border-color:' + p.border + '!important}' +
-      'body button *' + up + '{background-color:transparent!important}' +
-      'body a' + up + ',body a *' + up + '{color:' + p.link + '!important}' +
+      'body button *' + kept + '{background-color:transparent!important}' +
+      'body a' + kept + ',body a *' + kept + '{color:' + p.link + '!important}' +
       'input' + up + '::placeholder,textarea' + up + '::placeholder{color:' + p.muted + '!important;opacity:1!important}';
   }
 

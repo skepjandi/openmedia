@@ -607,13 +607,17 @@ describe("generated css", () => {
     expect(
       rules.find((rule) => rule.startsWith("body :is(input,textarea,select,button)")),
     ).toContain("background-color:");
-    expect(css).toContain("body button *:not(#om-static){background-color:transparent!important}");
+    expect(css).toMatch(
+      /body button \*:not\(:where\([^}]*:not\(#om-static\)\{background-color:transparent!important\}/,
+    );
     expect(css).toContain("::placeholder{");
+    expect(paint).toContain('[aria-selected="true"]');
+    expect(paint).toContain('input[type="checkbox"]');
+    expect(paint).toContain('[role="progressbar"] *');
+    expect(paint).toContain(":is(div,span,i,b,em,strong):empty");
     for (const rule of rules.slice(1)) expect(rule, rule).toContain(":not(#om-static)");
-    const link =
-      /body a:not\(#om-static\),body a \*:not\(#om-static\)\{color:(#[0-9a-f]{6})!important/.exec(
-        css,
-      );
+    const linkRule = rules.find((rule) => rule.startsWith("body a:not("));
+    const link = /\{color:(#[0-9a-f]{6})!important/.exec(linkRule ?? "");
     expect(lightness(E.parseColor(link?.[1] ?? "") as Rgba)).toBeGreaterThan(0.55);
   });
 
