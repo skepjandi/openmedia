@@ -95,7 +95,7 @@ describe("a page opened from Tabs", () => {
   it("keeps Tabs under the page for the whole drag, and Back lands on it", () => {
     const folders = pages()[1] as HTMLElement;
     drag(folders, 150, false);
-    expect(folders.style.transform).toBe("translate3d(146px, 0px, 0px)");
+    expect(folders.style.transform).toMatch(/^translate3d\(146px, 0(px)?, 0(px)?\)$/);
     expect(titles()).toEqual(["tabs.title", "folders.title"]);
     expect(pages()[0]?.style.transform).toBe("");
 
@@ -270,7 +270,7 @@ describe("a collector dashboard opened from My collectors", () => {
   it("keeps My collectors under the dashboard for the whole drag, and Back lands on it", () => {
     const dashboard = pages().at(-1) as HTMLElement;
     drag(dashboard, 150, false);
-    expect(dashboard.style.transform).toBe("translate3d(146px, 0px, 0px)");
+    expect(dashboard.style.transform).toMatch(/^translate3d\(146px, 0(px)?, 0(px)?\)$/);
     expect(titles().slice(-2)).toEqual(["collectors.title", "Nanotek"]);
 
     drag(dashboard, 300, true);
