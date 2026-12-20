@@ -10,8 +10,8 @@ export interface PageInsets {
   bottom: number;
 }
 
-export const TAB_BAR_SIZE = 48;
-export const TAB_SIDEBAR_SIZE = 72;
+export const TAB_BAR_SIZE = 40;
+export const TAB_SIDEBAR_SIZE = 48;
 
 const DESKTOP_TAB_QUERY = "(min-width: 800px) and (pointer: fine)";
 

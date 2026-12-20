@@ -3,11 +3,11 @@ import { pageInsetsAfterTabStrip } from "./tabLayout";
 
 describe("desktop tab strip page reservation", () => {
   it("reserves a top strip at the top edge only", () => {
-    expect(pageInsetsAfterTabStrip("top")).toEqual({ left: 0, top: 48, right: 0, bottom: 0 });
+    expect(pageInsetsAfterTabStrip("top")).toEqual({ left: 0, top: 40, right: 0, bottom: 0 });
   });
 
   it("reserves a side strip at the left edge only", () => {
-    expect(pageInsetsAfterTabStrip("side")).toEqual({ left: 72, top: 0, right: 0, bottom: 0 });
+    expect(pageInsetsAfterTabStrip("side")).toEqual({ left: 48, top: 0, right: 0, bottom: 0 });
   });
 
   it("keeps the shared bottom margin clear with either strip", () => {
