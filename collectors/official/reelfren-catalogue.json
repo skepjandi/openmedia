@@ -1,20 +1,133 @@
 {
   "schema": 2,
-  "id": "market.official.reelfren-net-deep",
-  "name": "ReelFren deep catalogue",
+  "id": "market.official.reelfren-catalogue",
+  "name": "ReelFren catalogue",
   "version": "1.0.0",
   "meta": {
-    "summary": "The long and endless lists of ReelFren's providers and their categories, read a stretch at a time and resumed on every run.",
+    "summary": "Every title the ReelFren providers list, read a stretch at a time and resumed on each run, with episode counts tracked.",
     "homepage": "https://reelfren.net/",
     "tags": ["entertainment", "short-drama", "catalogue"]
   },
   "source": {
     "hosts": ["api.reelfren.net"],
     "delayMs": 400,
-    "maxRequests": 945,
+    "maxRequests": 929,
     "minRecords": 1,
     "window": true,
     "steps": [
+      {
+        "id": "short-lists",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=anamana",
+          "https://api.reelfren.net/api/home?provider=blinkdrama",
+          "https://api.reelfren.net/api/home?provider=bonustv",
+          "https://api.reelfren.net/api/home?provider=candyjar",
+          "https://api.reelfren.net/api/home?provider=cubetv",
+          "https://api.reelfren.net/api/home?provider=dramanova",
+          "https://api.reelfren.net/api/home?provider=dramawave",
+          "https://api.reelfren.net/api/home?provider=flextv2",
+          "https://api.reelfren.net/api/home?provider=hahip",
+          "https://api.reelfren.net/api/home?provider=honeytv",
+          "https://api.reelfren.net/api/home?provider=joyreels",
+          "https://api.reelfren.net/api/home?provider=lumidrama",
+          "https://api.reelfren.net/api/home?provider=luminareels",
+          "https://api.reelfren.net/api/home?provider=minishort",
+          "https://api.reelfren.net/api/home?provider=momeshort",
+          "https://api.reelfren.net/api/home?provider=moreshort",
+          "https://api.reelfren.net/api/home?provider=mydrama",
+          "https://api.reelfren.net/api/home?provider=mymuse",
+          "https://api.reelfren.net/api/home?provider=playlet",
+          "https://api.reelfren.net/api/home?provider=rapidtv",
+          "https://api.reelfren.net/api/home?provider=raptdrama",
+          "https://api.reelfren.net/api/home?provider=readshort",
+          "https://api.reelfren.net/api/home?provider=reelai",
+          "https://api.reelfren.net/api/home?provider=reelygo",
+          "https://api.reelfren.net/api/home?provider=shorten",
+          "https://api.reelfren.net/api/home?provider=shortmax",
+          "https://api.reelfren.net/api/home?provider=sixthshort",
+          "https://api.reelfren.net/api/home?provider=soreel",
+          "https://api.reelfren.net/api/home?provider=stardusttv",
+          "https://api.reelfren.net/api/home?provider=storeel",
+          "https://api.reelfren.net/api/home?provider=storyreel",
+          "https://api.reelfren.net/api/home?provider=tallflix",
+          "https://api.reelfren.net/api/home?provider=toonshort",
+          "https://api.reelfren.net/api/home?provider=vibeshort",
+          "https://api.reelfren.net/api/home?provider=vigloo2",
+          "https://api.reelfren.net/api/home?provider=winknovel"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 7,
+          "resume": {
+            "wrapAt": 150
+          }
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      },
       {
         "id": "long-lists",
         "from": "seed",
@@ -36,7 +149,7 @@
         "paginate": {
           "param": "offset",
           "start": 0,
-          "maxPages": 24,
+          "maxPages": 12,
           "resume": {
             "wrapAt": 2000
           }
@@ -109,14 +222,13 @@
         "from": "seed",
         "urls": [
           "https://api.reelfren.net/api/home?provider=flextv",
-          "https://api.reelfren.net/api/home?provider=loveshots",
           "https://api.reelfren.net/api/home?provider=sereal"
         ],
         "format": "json",
         "paginate": {
           "param": "offset",
           "start": 0,
-          "maxPages": 9,
+          "maxPages": 6,
           "resume": {
             "wrapAt": 100,
             "endAfterErrors": 2
@@ -186,7 +298,7 @@
         }
       },
       {
-        "id": "lists-1",
+        "id": "loops-and-dramabox",
         "from": "seed",
         "urls": [
           "https://api.reelfren.net/api/home?provider=reelshort",
@@ -197,26 +309,74 @@
           "https://api.reelfren.net/api/home?provider=rapidtv2",
           "https://api.reelfren.net/api/home?provider=flareflow",
           "https://api.reelfren.net/api/home?provider=dramabox",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=0",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=101",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192533095425",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192536978448",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192536994832",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537011216",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537043984",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537060368",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537076752",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537093136",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537109520",
-          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537125904"
+          "https://api.reelfren.net/api/home?provider=dramabox&category=new",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=latest",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=trending",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=foryou",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=popular",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=browse",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=dubbed",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=534",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=271",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=189",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=253",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=260",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=273",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=287",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=566",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=288",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=184",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=185",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=252",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=567",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=250",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=563",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=583",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=262",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=249",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=161",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=269",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=276",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=291",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=281",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=255",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=265",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=261",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=586",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=248",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=264",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=676",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=160",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=284",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=169",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=274",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=207",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=286",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=267",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=258",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=263",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=275",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=283",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=292",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=212",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=257",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=677",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=266",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=285",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=251",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=498",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=278",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=254",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=256",
+          "https://api.reelfren.net/api/home?provider=dramabox&category=259"
         ],
         "format": "json",
         "paginate": {
           "param": "offset",
           "start": 0,
-          "maxPages": 9,
+          "maxPages": 4,
           "resume": {
-            "wrapAt": 600
+            "wrapAt": 150
           }
         },
         "records": {
@@ -283,9 +443,21 @@
         }
       },
       {
-        "id": "lists-2",
+        "id": "other-categories",
         "from": "seed",
         "urls": [
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=0",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=101",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192533095425",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192536978448",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192536994832",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537011216",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537043984",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537060368",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537076752",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537093136",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537109520",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537125904",
           "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537142288",
           "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537158672",
           "https://api.reelfren.net/api/home?provider=idrama&category=foryou",
@@ -305,84 +477,7 @@
           "https://api.reelfren.net/api/home?provider=netshort&category=all",
           "https://api.reelfren.net/api/home?provider=netshort&category=browse",
           "https://api.reelfren.net/api/home?provider=happyshort&category=home",
-          "https://api.reelfren.net/api/home?provider=happyshort&category=foryou"
-        ],
-        "format": "json",
-        "paginate": {
-          "param": "offset",
-          "start": 0,
-          "maxPages": 9,
-          "resume": {
-            "wrapAt": 600
-          }
-        },
-        "records": {
-          "path": "data[*]",
-          "extract": {
-            "key": {
-              "concat": [
-                {
-                  "path": "provider",
-                  "parse": [
-                    {
-                      "op": "lower"
-                    }
-                  ]
-                },
-                {
-                  "path": "id"
-                }
-              ],
-              "join": ":"
-            },
-            "id": {
-              "path": "id"
-            },
-            "title": {
-              "path": "title",
-              "parse": [
-                {
-                  "op": "collapse"
-                }
-              ]
-            },
-            "provider": {
-              "path": "provider",
-              "parse": [
-                {
-                  "op": "lower"
-                }
-              ]
-            },
-            "episodes": {
-              "path": "episodes",
-              "parse": [
-                {
-                  "op": "number",
-                  "min": 1
-                }
-              ],
-              "optional": true
-            },
-            "intro": {
-              "path": "intro",
-              "parse": [
-                {
-                  "op": "collapse"
-                }
-              ],
-              "optional": true
-            }
-          },
-          "empty": {
-            "path": "offset"
-          }
-        }
-      },
-      {
-        "id": "lists-3",
-        "from": "seed",
-        "urls": [
+          "https://api.reelfren.net/api/home?provider=happyshort&category=foryou",
           "https://api.reelfren.net/api/home?provider=happyshort&category=nuno%3Atrending",
           "https://api.reelfren.net/api/home?provider=happyshort&category=nuno%3Apopular",
           "https://api.reelfren.net/api/home?provider=happyshort&category=nuno%3Aterbaru",
@@ -402,13 +497,23 @@
           "https://api.reelfren.net/api/home?provider=flickreels&category=trending",
           "https://api.reelfren.net/api/home?provider=reelshort&category=home",
           "https://api.reelfren.net/api/home?provider=reelshort&category=popular",
-          "https://api.reelfren.net/api/home?provider=reelshort&category=foryou"
+          "https://api.reelfren.net/api/home?provider=reelshort&category=foryou",
+          "https://api.reelfren.net/api/home?provider=reelshort&category=new",
+          "https://api.reelfren.net/api/home?provider=reelshort&category=dub",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=foryou",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=popular",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=new",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=asia",
+          "https://api.reelfren.net/api/home?provider=movieboxshorts&category=all",
+          "https://api.reelfren.net/api/home?provider=movieboxshorts&category=trending",
+          "https://api.reelfren.net/api/home?provider=shortwave&category=foryou",
+          "https://api.reelfren.net/api/home?provider=sarostv&category=foryou"
         ],
         "format": "json",
         "paginate": {
           "param": "offset",
           "start": 0,
-          "maxPages": 9,
+          "maxPages": 4,
           "resume": {
             "wrapAt": 600
           }
@@ -477,28 +582,14 @@
         }
       },
       {
-        "id": "lists-4",
+        "id": "one-page-list",
         "from": "seed",
-        "urls": [
-          "https://api.reelfren.net/api/home?provider=reelshort&category=new",
-          "https://api.reelfren.net/api/home?provider=reelshort&category=dub",
-          "https://api.reelfren.net/api/home?provider=reelshort2&category=foryou",
-          "https://api.reelfren.net/api/home?provider=reelshort2&category=popular",
-          "https://api.reelfren.net/api/home?provider=reelshort2&category=new",
-          "https://api.reelfren.net/api/home?provider=reelshort2&category=asia",
-          "https://api.reelfren.net/api/home?provider=movieboxshorts&category=all",
-          "https://api.reelfren.net/api/home?provider=movieboxshorts&category=trending",
-          "https://api.reelfren.net/api/home?provider=shortwave&category=foryou",
-          "https://api.reelfren.net/api/home?provider=sarostv&category=foryou"
-        ],
+        "urls": ["https://api.reelfren.net/api/home?provider=loveshots"],
         "format": "json",
         "paginate": {
           "param": "offset",
           "start": 0,
-          "maxPages": 9,
-          "resume": {
-            "wrapAt": 600
-          }
+          "maxPages": 1
         },
         "records": {
           "path": "data[*]",
@@ -606,7 +697,7 @@
     ]
   },
   "schedule": {
-    "everyMinutes": 2880
+    "everyMinutes": 1440
   },
   "retention": {
     "days": 730
@@ -900,7 +991,7 @@
             "id": "feed-note",
             "type": "text",
             "title": "How this collector reads",
-            "body": "Reads the providers whose lists are very long or never end, and the categories of 14 providers. The lists it reads never end or rotate, so each run reads the next stretch of every list and carries on from there next time. The titles it has seen only grow: nothing is marked gone, and Last seen shows when a title was last in a list it read. A run that is cut short keeps what it read and the next one continues."
+            "body": "Reads every provider list, category and endless list of ReelFren through api.reelfren.net, the JSON behind reelfren.net. A run may make at most 1,000 requests and the lists hold far more pages, so each run reads the next stretch of every list and carries on from there next time; a list that ends starts over, and some lists never end. The titles seen only grow: nothing is marked gone, and Last seen shows when a title was last in a list it read. Offsets of the endless lists are read up to a ceiling, so the deepest pages of those are not reached. A run that is cut short keeps what it read and the next one continues."
           },
           {
             "id": "about",

@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): one ReelFren collector instead of three
+
+**Area:** `feat(collectors)`
+
+`market.official.reelfren-catalogue` is now the only ReelFren collector, replacing `reelfren-net`, `reelfren-net-deep` and `reelfren-net-dramabox` (a new id, because the earlier home-feed collector keyed titles by bare id and its stored titles would otherwise sit beside the new `provider:id` ones): a window over 181 lists (every provider's list, DramaBox's 60 categories and the categories of 13 other providers) that reads the next stretch of each on every run (929 requests, daily) and resumes where it stopped. A seed step may now list up to 100 addresses (was 20). Because everything is read through a window, no title is marked gone; *Last seen* shows when a title was last listed. Offset ceilings of endless lists are measured guesses.
+
 ### feat(collectors): ReelFren catalogue collectors, windows that resume, and composite keys
 
 **Area:** `feat(collectors)`
