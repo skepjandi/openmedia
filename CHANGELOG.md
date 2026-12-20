@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 The gear icon is drawn one size larger (`text-2xl`); the button keeps its size.
 
+### feat(onboarding): choose floating button, top bar or sidebar on desktop
+
+**Area:** `feat(onboarding)`
+
+The desktop first-run guide has a new step where the reader picks how to reach favorites, tabs and tools: the floating button, a top bar or a sidebar. The choice is saved when the guide finishes and can be changed later in Settings, Controls, Floating button, Tab layout.
+
 ### feat(settings): long blocks of Settings fold away
 
 **Area:** `feat(settings)`

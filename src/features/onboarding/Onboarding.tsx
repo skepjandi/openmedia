@@ -31,6 +31,8 @@ import { ProfileAvatar } from "../profiles/ProfileAvatar";
 import { QuickAccessStep, type OptionsState } from "./QuickAccessStep";
 import { SheetToolChoices } from "../sheet/SheetToolChoices";
 import { ReportIssueLink } from "../settings/IssueSections";
+import { useKeybindings } from "../keybindings/store";
+import { LayoutChoiceStep } from "./LayoutChoiceStep";
 import { toggleSelection } from "./selection";
 
 interface DemoItemStyle extends CSSProperties {
@@ -336,8 +338,9 @@ function OnboardingBody() {
   const reloadFavorites = useApp((s) => s.reloadFavorites);
   const t = useT();
   const steps = desktop ? DESKTOP_STEPS : PHONE_STEPS;
-  const quickStep = steps.length;
-  const stepCount = steps.length + 3;
+  const layoutStep = desktop ? steps.length : -1;
+  const quickStep = steps.length + (desktop ? 1 : 0);
+  const stepCount = quickStep + 3;
   const [index, setIndex] = useState(0);
   const [reachedQuick, setReachedQuick] = useState(false);
   const [options, setOptions] = useState<OptionsState>({ status: "loading" });
@@ -346,6 +349,9 @@ function OnboardingBody() {
   const [applyError, setApplyError] = useState<string | null>(null);
   const [notAdded, setNotAdded] = useState<string[] | null>(null);
   const [sheetChoice, setSheetChoice] = useState<SheetTool[]>([...DEFAULT_SHEET_TOOLS]);
+  const savedLayout = useKeybindings((s) => s.tabLayout);
+  const setTabLayout = useKeybindings((s) => s.setTabLayout);
+  const [layoutChoice, setLayoutChoice] = useState(savedLayout);
   const setSheetTools = useApp((s) => s.setSheetTools);
   useBackHandler(index > 0, () => setIndex(index - 1));
 
@@ -371,6 +377,7 @@ function OnboardingBody() {
     if (next >= quickStep) setReachedQuick(true);
   };
 
+  const layout = index === layoutStep;
   const quick = index === quickStep;
   const sheet = index === quickStep + 1;
   const libraryStep = index === quickStep + 2;
@@ -379,6 +386,7 @@ function OnboardingBody() {
   const limit = QUICK_ACCESS_LIMIT;
 
   const finish = async () => {
+    if (desktop && layoutChoice !== savedLayout) setTabLayout(layoutChoice);
     void setSheetTools(sheetChoice);
     if (selected.length === 0 || notAdded !== null) {
       void finishGuide();
@@ -437,6 +445,25 @@ function OnboardingBody() {
       </div>
 
       {step && <div className="flex flex-1 items-center justify-center">{step.visual}</div>}
+
+      {layout && (
+        <div className="flex min-h-0 flex-1 flex-col gap-4 pb-4">
+          <div>
+            <p className="text-xs tracking-[0.22em] text-accent uppercase">
+              {index + 1} / {stepCount}
+            </p>
+            <h1 className="mt-2 text-3xl leading-[1.05] font-semibold tracking-tight">
+              {t("onboarding.layoutTitle")}
+            </h1>
+            <p className="mt-2 max-w-sm text-base leading-snug text-paper/65">
+              {t("onboarding.layoutBody")}
+            </p>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <LayoutChoiceStep value={layoutChoice} onChange={setLayoutChoice} />
+          </div>
+        </div>
+      )}
 
       {quick && (
         <div className="flex min-h-0 flex-1 flex-col gap-4 pb-4">

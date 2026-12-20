@@ -1710,6 +1710,14 @@ export const sv: Messages = {
   "desktop.tabsOff": "Floating button",
   "desktop.tabsTop": "Top bar",
   "desktop.tabsSide": "Sidebar",
+  "onboarding.layoutTitle": "Where should your tools live?",
+  "onboarding.layoutBody":
+    "Choose how you move between sites. You can change it any time in Settings, Controls, Floating button.",
+  "onboarding.layoutOffNote": "A button over the page. Tap it for your favorites and tools.",
+  "onboarding.layoutTopNote": "A slim bar above the page with your favorites and open tabs.",
+  "onboarding.layoutSideNote": "A slim column beside the page with your favorites and open tabs.",
+  "onboarding.layoutNarrow":
+    "The bar and the sidebar show only in windows at least 800 px wide; narrower windows use the floating button.",
   "desktop.compactFab": "Compact floating button",
   "desktop.compactFabNote": "Use a smaller floating button on desktop.",
   "settings.fabOnNote": "Switch off to work with the keyboard alone. Every key keeps working.",
