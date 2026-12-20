@@ -309,7 +309,7 @@ fn failure_reason(crawl: &engine::Crawl, min_records: u32) -> Option<String> {
         Some(block.to_string())
     } else if crawl.unreachable() {
         Some(format!("the site could not be read{first_note}"))
-    } else if found < min_records {
+    } else if found < min_records && !crawl.genuinely_empty() {
         Some(format!(
             "found {found} items, expected at least {min_records}{first_note}"
         ))

@@ -229,6 +229,33 @@ fn shrink(value: &Json, depth: usize) -> Json {
     }
 }
 
+/// A JSON value on one line, arrays cut to three items and long strings clipped; with `mask`
+/// every string and number is only its shape.
+pub fn shape_json(value: &Json, cap: usize, mask: bool) -> String {
+    fn masked(value: &Json) -> Json {
+        match value {
+            Json::String(text) => Json::String(shape(text)),
+            Json::Number(number) => Json::String(shape(&number.to_string())),
+            Json::Array(items) => Json::Array(items.iter().map(masked).collect()),
+            Json::Object(map) => Json::Object(
+                map.iter()
+                    .map(|(key, value)| (key.clone(), masked(value)))
+                    .collect(),
+            ),
+            other => other.clone(),
+        }
+    }
+    let shrunk = shrink(value, 0);
+    let shown = if mask { masked(&shrunk) } else { shrunk };
+    clip(&shown.to_string(), cap)
+}
+
+/// `text` clipped, or only its shape under `mask`.
+pub fn shape_or_text(text: &str, max: usize, mask: bool) -> String {
+    let clipped = clip(&collapse(text), max);
+    if mask { shape(&clipped) } else { clipped }
+}
+
 /// A JSON answer, pretty-printed with arrays cut to three items and long strings clipped.
 pub fn outline_json(body: &str, cap: usize, mask: bool) -> Option<String> {
     let value: Json = serde_json::from_str(body).ok()?;
@@ -319,9 +346,14 @@ pub fn query_html(
 /// One JSON path run against a page: the first few values it reaches.
 pub fn query_json(body: &str, path: &str, limit: usize, mask: bool) -> Result<String, String> {
     let value: Json = serde_json::from_str(body).map_err(|_| "the page is not JSON".to_owned())?;
+    query_value(&value, path, limit, mask)
+}
+
+/// One JSON path run against a value already parsed (the JSON embedded in a page).
+pub fn query_value(value: &Json, path: &str, limit: usize, mask: bool) -> Result<String, String> {
     let segments =
         crate::collectors::locate::parse_path(path, true).map_err(|error| error.to_string())?;
-    let found = crate::collectors::locate::select(&value, &segments);
+    let found = crate::collectors::locate::select(value, &segments);
     let mut out = format!("{} values at `{path}`\n", found.len());
     for (index, item) in found.iter().take(limit).enumerate() {
         let text = clip(&shrink(item, 4).to_string(), 200);

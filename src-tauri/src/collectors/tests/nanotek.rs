@@ -254,3 +254,23 @@ fn the_official_collector_is_polite_and_cheap_enough_to_run_daily() {
     );
     assert!(collector.widgets.len() <= 4);
 }
+
+#[test]
+fn the_shops_own_new_and_special_badges_are_read_from_the_card() {
+    let result = block_on(crawl(
+        &official(),
+        &shop(),
+        Limits::full(),
+        &Control::new(),
+        &|_| {},
+    ))
+    .unwrap();
+    let count = |badge: &str| {
+        result
+            .records
+            .iter()
+            .filter(|record| record.values.get("badge") == Some(&Value::Text(badge.into())))
+            .count()
+    };
+    assert_eq!((count("New"), count("Special"), count("None")), (2, 2, 7));
+}

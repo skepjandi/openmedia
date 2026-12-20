@@ -122,6 +122,11 @@ pub struct Crawl {
     pub failed_requests: u32,
     pub skipped: u32,
     pub duplicates: u32,
+    /// Pages with no records that carried their `records.empty` marker: an empty result the site
+    /// really gave, not a layout change.
+    pub confirmed_empty: u32,
+    /// Pages of a records step with no records and no marker: nothing says they are really empty.
+    pub unconfirmed_empty: u32,
     /// Every requested page answered and the budget was not exhausted.
     pub complete: bool,
     pub notes: Vec<String>,
@@ -144,6 +149,17 @@ impl Crawl {
     /// True when the crawl read nothing at all because no request succeeded.
     pub fn unreachable(&self) -> bool {
         self.requests > 0 && self.failed_requests == self.requests
+    }
+
+    /// Every page was answered, none had a record, and each of them carried the collector's own
+    /// empty marker: the site really has nothing to list.
+    pub fn genuinely_empty(&self) -> bool {
+        self.records.is_empty()
+            && self.skipped == 0
+            && self.confirmed_empty > 0
+            && self.unconfirmed_empty == 0
+            && self.complete
+            && self.blocked.is_none()
     }
 
     /// More than half of the elements that looked like records could not be read: the page layout
@@ -276,6 +292,11 @@ impl<R: Runtime> State<'_, R> {
                     {
                         found.push(link);
                     }
+                }
+                if read.confirmed_empty {
+                    self.crawl.confirmed_empty += 1;
+                } else if step.records.is_some() && read.records.is_empty() && read.skipped == 0 {
+                    self.crawl.unconfirmed_empty += 1;
                 }
                 let had_records = !read.records.is_empty() || read.skipped > 0;
                 self.take_records(read.records, read.skipped)?;

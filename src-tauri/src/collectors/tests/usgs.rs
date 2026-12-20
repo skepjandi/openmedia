@@ -1,5 +1,6 @@
 use super::{Fake, block_on};
 use crate::collectors::bundled;
+use crate::collectors::dashboard::PanelResult;
 use crate::collectors::engine::{Control, Limits, crawl};
 use crate::collectors::schema::Collector;
 use crate::collectors::value::Value;
@@ -43,7 +44,7 @@ fn reads_the_declared_json_feed_and_tracks_public_event_values() {
         .unwrap();
     assert_eq!(
         largest.values["place"],
-        Value::Text("120 km east of Example Bay".into())
+        Value::Text("120 km east of Example Bay, Alaska".into())
     );
     assert_eq!(largest.values["magnitude"], Value::Num(6.2));
     assert_eq!(largest.values["depth_km"], Value::Num(42.5));
@@ -112,4 +113,110 @@ fn the_widgets_name_the_strongest_quake_and_list_the_newly_reported_ones() {
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].title, "90 km south of Newly Reported");
     assert_eq!(entry("summary").tiles.as_ref().unwrap()[0].value, "3");
+}
+
+#[test]
+fn reads_review_state_alerts_felt_reports_and_the_region() {
+    const FEED: &str =
+        "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson";
+    let fake = Fake::at(1_800_000_000);
+    fake.set(FEED, FIXTURE);
+    let result = block_on(crawl(
+        &collector(),
+        &fake,
+        Limits::full(),
+        &Control::new(),
+        &|_| {},
+    ))
+    .unwrap();
+    let strong = result
+        .records
+        .iter()
+        .find(|record| record.key == "us-example")
+        .unwrap();
+    assert_eq!(strong.values["region"], Value::Text("Alaska".into()));
+    assert_eq!(strong.values["significance"], Value::Num(720.0));
+    assert_eq!(strong.values["felt"], Value::Num(340.0));
+    assert_eq!(strong.values["alert"], Value::Text("Orange".into()));
+    assert_eq!(strong.values["status"], Value::Text("reviewed".into()));
+    assert_eq!(strong.values["tsunami"], Value::Bool(true));
+    let quiet = result
+        .records
+        .iter()
+        .find(|record| record.key == "us-sample")
+        .unwrap();
+    assert!(!quiet.values.contains_key("felt"));
+    assert_eq!(quiet.values["tsunami"], Value::Bool(false));
+}
+
+#[test]
+fn every_dashboard_panel_evaluates_and_the_alert_metrics_count_the_fixture() {
+    const FEED: &str =
+        "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson";
+    let now = 1_800_000_000;
+    let mut collector = collector();
+    collector.id = "local.usgs-dashboards".into();
+    let collectors = Collectors::with(Store::in_memory().unwrap());
+    collectors.save_local(&collector, true).unwrap();
+    collectors
+        .set_enabled(&collector.id, true, true, now)
+        .unwrap();
+    let fake = Fake::at(now);
+    fake.set(FEED, FIXTURE);
+    block_on(collectors.run(&fake, &collector.id, true)).unwrap();
+    for page in &collector.dashboard.pages {
+        let rendered = collectors
+            .dashboard_page(&collector.id, Some(&page.id), true, now + 60)
+            .unwrap();
+        for panel in rendered.panels {
+            assert!(
+                !matches!(panel.result, PanelResult::Error { .. }),
+                "{} / {}: {:?}",
+                page.id,
+                panel.id,
+                panel.result
+            );
+        }
+    }
+    let stat = |id: &str| {
+        let out = collectors
+            .dashboard_panel(&collector.id, id, &Default::default(), true, now + 60)
+            .unwrap();
+        let PanelResult::Stat { value, .. } = out.result else {
+            panic!("{id} is a stat")
+        };
+        value
+    };
+    assert_eq!(stat("alerting").as_deref(), Some("1"));
+    assert_eq!(stat("tsunami").as_deref(), Some("1"));
+}
+
+#[test]
+fn a_month_with_no_significant_events_is_a_result_and_an_unrecognisable_answer_is_not() {
+    const FEED: &str =
+        "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson";
+    let now = 1_800_000_000;
+    let mut collector = collector();
+    collector.id = "local.usgs-quiet".into();
+    let collectors = Collectors::with(Store::in_memory().unwrap());
+    collectors.save_local(&collector, true).unwrap();
+    collectors
+        .set_enabled(&collector.id, true, true, now)
+        .unwrap();
+    let fake = Fake::at(now);
+    fake.set(FEED, FIXTURE);
+    block_on(collectors.run(&fake, &collector.id, true)).unwrap();
+
+    fake.tick(3_600);
+    fake.set(
+        FEED,
+        r#"{"type":"FeatureCollection","metadata":{"title":"Significant Earthquakes, Past Month"},"features":[]}"#,
+    );
+    let quiet = block_on(collectors.run(&fake, &collector.id, true)).unwrap();
+    assert_eq!(quiet.records, 0);
+    assert_eq!(quiet.gone, 2);
+
+    fake.tick(3_600);
+    fake.set(FEED, r#"{"message":"maintenance","features":[]}"#);
+    assert!(block_on(collectors.run(&fake, &collector.id, true)).is_err());
 }
