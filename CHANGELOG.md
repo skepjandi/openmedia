@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): ReelFren home feed collector
+
+**Area:** `feat(collectors)`
+
+A new official collector, `market.official.reelfren-net`, reads ReelFren's home feed (`api.reelfren.net/api/home`, one request) and shows what is newly featured, which short-drama series gain episodes and how titles spread across providers. The feed rotates, so it is presented as a window onto the site rather than a complete catalogue. Tested against a synthetic fixture (a rotation, mirrored titles, unknown lengths, a thin answer) and once against the live API.
+
 ### feat(collectors): collectors read the JSON a page already holds, and the assistant learns to find it
 
 **Area:** `feat(collectors)`

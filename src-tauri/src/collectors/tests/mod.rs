@@ -11,6 +11,7 @@ mod live;
 mod nanotek;
 mod preview;
 mod read;
+mod reelfren;
 mod schema;
 mod store;
 mod tecroot;
