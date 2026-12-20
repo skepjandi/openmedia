@@ -1,0 +1,70 @@
+{
+  "data": [
+    {
+      "id": "100001",
+      "provider": "dramabox",
+      "title": "The Heiress Returns",
+      "cover": "https://cdn.example.invalid/c/100001.jpg?auth_key=redacted",
+      "intro": "She left with nothing and comes back owning the company that fired her.",
+      "episodes": 62
+    },
+    {
+      "id": "100002",
+      "provider": "reelshort",
+      "title": "Midnight Contract",
+      "cover": "https://cdn.example.invalid/c/100002.jpg",
+      "intro": "A contract marriage with a rule: no feelings.",
+      "episodes": 80
+    },
+    {
+      "id": "100003",
+      "provider": "vibeshort",
+      "title": "Second Chance Marriage",
+      "cover": "https://cdn.example.invalid/c/100003.jpg",
+      "intro": "Divorced on Monday, remarried on Friday.",
+      "episodes": 73
+    },
+    {
+      "id": "100003",
+      "provider": "storyreel",
+      "title": "Second Chance Marriage",
+      "cover": "https://cdn.example.invalid/c/100003b.jpg",
+      "intro": "Divorced on Monday, remarried on Friday.",
+      "episodes": 73
+    },
+    {
+      "id": "100004",
+      "provider": "sixthshort",
+      "title": "Vows in the Dark",
+      "cover": "https://cdn.example.invalid/c/100004.jpg",
+      "intro": "",
+      "episodes": 0
+    },
+    {
+      "id": "100005",
+      "provider": "shorten",
+      "title": "  The   Long\tWinter  ",
+      "cover": "https://cdn.example.invalid/c/100005.jpg",
+      "intro": "A quiet bookkeeper discovers that her new employer is the family she was taken from as a child.  A quiet bookkeeper discovers that her new employer is the family she was taken from as a child.  A quiet bookkeeper discovers that her new employer is the family she was taken from as a child.  A quiet bookkeeper discovers that her new employer is the family she was taken from as a child.  A quiet bookkeeper discovers that her new employer is the family she was taken from as a child.  A quiet bookkeeper discovers that her new employer is the family she was taken from as a child.",
+      "episodes": 45,
+      "author": "EN"
+    },
+    {
+      "id": "100006",
+      "provider": "netshort",
+      "title": "Borrowed Time",
+      "cover": "https://cdn.example.invalid/c/100006.jpg",
+      "intro": "Line one.\nLine two after a break.",
+      "episodes": 12
+    },
+    {
+      "id": "100007",
+      "provider": "netshort",
+      "title": "Moonlight Auction",
+      "cover": "https://cdn.example.invalid/c/100007.jpg",
+      "intro": "Everything is for sale tonight, including her name.",
+      "episodes": 96
+    }
+  ],
+  "offset": 0
+}
