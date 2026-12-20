@@ -76,6 +76,23 @@ fn build<R: Runtime>(app: &AppHandle<R>, shortcuts: &[MenuShortcut]) -> tauri::R
         )?;
     }
     app.set_menu(menu)?;
+    hide_bar(app)
+}
+
+/// Windows and Linux draw their own title bar in the shell, so the system menu bar stays out of
+/// sight. Its shortcuts keep working: they belong to the menu, not to its bar being shown. Setting
+/// a menu shows the bar again, so this runs after every `set_menu`.
+#[cfg(any(windows, target_os = "linux"))]
+fn hide_bar<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    use tauri::Manager;
+    for window in app.windows().values() {
+        window.hide_menu()?;
+    }
+    Ok(())
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn hide_bar<R: Runtime>(_app: &AppHandle<R>) -> tauri::Result<()> {
     Ok(())
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TITLE_BAR_SIZE } from "./titleBar";
 
 export type DesktopTabLayout = "off" | "top" | "side";
 
@@ -27,14 +28,18 @@ export function useDesktopTabStripActive(desktop: boolean, layout: DesktopTabLay
 }
 
 /**
- * The site view occupies only the part of the window left after the desktop tab strip. Insets
- * rather than a width and height: the browser resolves them against the window as it is now, so
- * the page cannot keep a size taken before the window was resized.
+ * The site view occupies only the part of the window left after the desktop title bar and tab
+ * strip. Insets rather than a width and height: the browser resolves them against the window as
+ * it is now, so the page cannot keep a size taken before the window was resized.
  */
-export function pageInsetsAfterTabStrip(layout: DesktopTabLayout, bottomMargin = 0): PageInsets {
+export function pageInsetsAfterChrome(
+  layout: DesktopTabLayout,
+  titleBar: boolean,
+  bottomMargin = 0,
+): PageInsets {
   return {
     left: layout === "side" ? TAB_SIDEBAR_SIZE : 0,
-    top: layout === "top" ? TAB_BAR_SIZE : 0,
+    top: (titleBar ? TITLE_BAR_SIZE : 0) + (layout === "top" ? TAB_BAR_SIZE : 0),
     right: 0,
     bottom: bottomMargin,
   };
