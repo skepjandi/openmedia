@@ -195,6 +195,12 @@ struct State<R: Runtime> {
     overlay: bool,
 }
 
+/// Whether the pictures on the shell were taken of the page now in front. Pictures of another page
+/// are never kept or reused: through the controls' holes they show that page's colours.
+fn picture_is_of(taken_of: Option<&str>, in_front: Option<&str>) -> bool {
+    taken_of.is_some() && taken_of == in_front
+}
+
 /// A picture of a page for the shell to draw where the page was, under an overlay.
 #[derive(Clone, Serialize)]
 struct BackdropShot {
@@ -902,7 +908,7 @@ impl<R: Runtime> Inner<R> {
     fn picture_is_fresh(&self) -> bool {
         let state = self.state();
         state.backdrop
-            && state.backdrop_of == state.active
+            && picture_is_of(state.backdrop_of.as_deref(), state.active.as_deref())
             && state.backdrop_until.is_some_and(|until| {
                 PRECAPTURE_HOLD.saturating_sub(until.saturating_duration_since(Instant::now()))
                     < KEPT_FRESH
@@ -1147,7 +1153,7 @@ impl<R: Runtime> Inner<R> {
         // Another press right away then finds one under the overlay's dimming, where waiting for a
         // new one (taken after this sync) showed the dimming through the controls' holes as a
         // gray disc.
-        let same_page = self.state().backdrop_of == active;
+        let same_page = picture_is_of(self.state().backdrop_of.as_deref(), active.as_deref());
         let keep = platform::PRECAPTURE
             && was_open
             && backdrop
@@ -2457,6 +2463,14 @@ impl<R: Runtime> Siteview<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_serves_only_the_page_it_was_taken_of() {
+        assert!(picture_is_of(Some("a"), Some("a")));
+        assert!(!picture_is_of(Some("a"), Some("b")));
+        assert!(!picture_is_of(Some("a"), None));
+        assert!(!picture_is_of(None, None));
+    }
 
     #[test]
     fn session_store_matching_requires_the_same_profile_and_store() {
