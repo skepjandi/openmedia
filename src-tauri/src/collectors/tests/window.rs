@@ -473,10 +473,15 @@ fn a_concat_key_is_unambiguous_when_a_part_holds_the_separator() {
 }
 
 #[test]
-fn a_concat_separator_cannot_hold_the_escape_character() {
-    let error = error_of(|c| {
-        c["source"]["steps"][0]["records"]["extract"]["key"] =
-            json!({ "concat": [ { "path": "list" }, { "path": "id" } ], "join": "\\" });
-    });
-    assert!(error.contains("without a backslash"), "{error}");
+fn a_concat_separator_is_one_character_and_not_the_escape_character() {
+    for join in ["\\", "aa", "::"] {
+        let error = error_of(|c| {
+            c["source"]["steps"][0]["records"]["extract"]["key"] =
+                json!({ "concat": [ { "path": "list" }, { "path": "id" } ], "join": join });
+        });
+        assert!(
+            error.contains("separator of one character"),
+            "{join}: {error}"
+        );
+    }
 }

@@ -2339,12 +2339,12 @@ fn validate_concat(extract: &Extract, format: Format, path: &str, in_record: boo
     if !(2..=4).contains(&extract.concat.len()) {
         return Err(invalid(&format!("{path}.concat"), "list 2 to 4 parts"));
     }
-    match &extract.join {
-        Some(join) if !join.is_empty() && join.chars().count() <= 8 && !join.contains('\\') => {}
+    match extract.join.as_deref() {
+        Some(join) if join.chars().count() == 1 && join != "\\" => {}
         _ => {
             return Err(invalid(
                 &format!("{path}.join"),
-                "concat needs a separator of 1 to 8 characters without a backslash",
+                "concat needs a separator of one character that is not a backslash",
             ));
         }
     }
