@@ -265,7 +265,12 @@ function FanButtonSwitches() {
     />
   );
   return (
-    <Section title={t("settings.fanButtons")} note={t("settings.fanButtonsNote")}>
+    <Section
+      title={t("settings.fanButtons")}
+      note={t("settings.fanButtonsNote")}
+      collapseId="settings.fanButtons"
+      defaultOpen={false}
+    >
       <GroupLabel note={t("settings.fanBrowsingNote")}>{t("settings.fanBrowsing")}</GroupLabel>
       <Group>
         {BROWSING_KEYS.map(fanSwitch)}
@@ -548,7 +553,11 @@ function BrowsingSection() {
   };
 
   return (
-    <Section title={t("settings.browsing")} note={t("settings.browsingNote")}>
+    <Section
+      title={t("settings.browsing")}
+      note={t("settings.browsingNote")}
+      collapseId="settings.browsing"
+    >
       <Group>
         <Switch
           label={t("settings.adBlock")}
@@ -736,7 +745,12 @@ function CommandSheetSection() {
   const t = useT();
   const selected = [...inlineSheetTools(sheetTools)];
   return (
-    <Section title={t("settings.commandSheet")} note={t("settings.commandSheetNote")}>
+    <Section
+      title={t("settings.commandSheet")}
+      note={t("settings.commandSheetNote")}
+      collapseId="settings.commandSheet"
+      defaultOpen={false}
+    >
       <Group>
         <SheetToolChoices
           selected={selected}
@@ -764,7 +778,7 @@ function DataSection() {
   const t = useT();
 
   return (
-    <Section title={t("settings.data")} note={t("settings.dataNote")}>
+    <Section title={t("settings.data")} note={t("settings.dataNote")} collapseId="settings.data">
       <Group>
         <BackupSection />
         <div className="flex items-center justify-between gap-3 px-4 py-3.5">

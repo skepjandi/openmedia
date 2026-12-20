@@ -33,7 +33,12 @@ export function AccessibilitySection() {
   const t = useT();
 
   return (
-    <Section title={t("settings.accessibility")} note={t("settings.accessibilityNote")}>
+    <Section
+      title={t("settings.accessibility")}
+      note={t("settings.accessibilityNote")}
+      collapseId="settings.accessibility"
+      defaultOpen={false}
+    >
       <Group>
         <Switch
           label={t("settings.epilepsyProtection")}

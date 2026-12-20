@@ -94,6 +94,7 @@ export function UserScriptImport() {
   return (
     <Section
       title="Userscripts"
+      collapseId="recipes.userscripts"
       note="Import a .user.js as your personal script. Review the code and reported powers before saving; it runs only after you accept."
     >
       <label className={quietButton}>

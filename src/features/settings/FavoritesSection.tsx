@@ -40,7 +40,11 @@ export function FavoritesSection() {
   const t = useT();
 
   return (
-    <Section title={t("favorites.title")} note={t("favorites.note", { limit: QUICK_ACCESS_LIMIT })}>
+    <Section
+      title={t("favorites.title")}
+      note={t("favorites.note", { limit: QUICK_ACCESS_LIMIT })}
+      collapseId="settings.favorites"
+    >
       <FavoritesEditor
         favorites={favorites}
         folders={folders}

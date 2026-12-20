@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(settings): long blocks of Settings fold away
+
+**Area:** `feat(settings)`
+
+The long blocks on the Settings pages (floating-button buttons, browsing, command sheet, favorites, bookmarks, accessibility, snippets, data, assistant, and the import and focus-mode blocks of Recipes) now fold under their title; a chevron shows the state. The rarely used ones start closed. Folded blocks stay loaded, so unsaved input in them survives. Open or closed is kept until the app closes.
+
 ### feat(desktop): a logo button in the tab bar and sidebar opens the command bar
 
 **Area:** `feat(desktop)`
