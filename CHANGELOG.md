@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(paywall): the free profile limit cannot be passed by creating profiles at once
+
+**Area:** `fix(paywall)`
+
+The two-profile limit was checked before the add, so two creations at the same moment could both pass it. `Profiles::create` now takes the number of profiles the user may have and checks it under the same lock as the add; a test creates eight at once and gets exactly one.
+
 ### feat(paywall): what is free and what is Pro
 
 **Area:** `feat(paywall)`

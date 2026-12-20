@@ -163,6 +163,7 @@ mod tests {
                 },
                 None,
                 Theme::System,
+                crate::profiles::MAX_PROFILES,
             )
             .unwrap();
         let work = list
