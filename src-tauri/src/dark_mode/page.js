@@ -438,6 +438,20 @@
     return typeof replacement === 'string' ? 'url("' + replacement + '")' : text;
   }
 
+  // The text before the first comma outside any parentheses or quotes.
+  function firstArgument(inner) {
+    var depth = 0;
+    for (var i = 0; i < inner.length; i++) {
+      var c = inner.charAt(i);
+      if (c === '"' || c === "'") { i = skipQuoted(inner, i) - 1; continue; }
+      if (c === '\\') { i++; continue; }
+      if (c === '(') depth++;
+      else if (c === ')') depth--;
+      else if (c === ',' && depth === 0) return inner.slice(0, i);
+    }
+    return inner;
+  }
+
   // var(--x) in a colour property reads the dark variant of --x when there is one.
   function mapVar(inner, kind, theme, base) {
     var depth = 0, comma = -1;
@@ -482,7 +496,7 @@
           if (lower === 'url') out += mapUrl(value.slice(i, close), kind, theme, base);
           else if (lower === 'var') out += mapVar(value.slice(end + 1, close - 1), kind, theme, base);
           else if (COLOR_FUNCTIONS[lower]) out += recolour(value.slice(i, close), kind, theme);
-          else if (lower === 'light-dark') out += value.slice(i, close);
+          else if (lower === 'light-dark') out += mapValue(firstArgument(value.slice(end + 1, close - 1)).trim(), kind, theme, base);
           else { out += token + '('; i = end + 1; continue; }
           i = close;
           continue;
@@ -701,14 +715,35 @@
       ';border-color:' + p.border + '}';
   }
 
+  var STATIC_MEDIA = 'img,picture,video,canvas,svg,svg *,iframe,embed,object,[role="img"]';
+  // What shows a state or a value by its own paint (a selected tab, a switch, a progress fill) keeps
+  // it, with everything inside it; the page marks these with ARIA or uses the native control.
+  var STATIC_STATE = 'progress,meter,input[type="checkbox"],input[type="radio"],input[type="range"],' +
+    'input[type="color"],[role="progressbar"],[role="meter"],[role="slider"],[aria-selected="true"],' +
+    '[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"])';
+  var STATIC_KEPT = STATIC_STATE + ',' + STATIC_STATE.split(',').map(function (part) { return part + ' *'; }).join(',');
+  // An empty box has no text to read, so its paint is a dot, a bar's fill or a drawn icon: kept.
+  var STATIC_BARE = ':is(div,span,i,b,em,strong):empty';
+  // One id's worth of specificity, so these rules beat a page's own `!important` class rules (utility
+  // class systems write `color: ... !important`) without a selector of any real page matching it.
+  var STATIC_RAISE = ':not(#om-static)';
+
+  // Every element gets the scheme's colours, not just the root: a card or button the page paints
+  // light would otherwise keep its own dark text on the new dark page, or the new light text on
+  // its own light paint. Media, state and decoration are left as they are; links and form controls
+  // read their own colours.
   function staticCss(theme) {
     var p = palette(theme, false);
+    var up = STATIC_RAISE;
+    var kept = ':not(:where(' + STATIC_KEPT + '))' + up;
     return 'html,body{background-color:' + p.bg + '!important;color:' + p.text + '!important}' +
-      'input,textarea,select,button{background-color:' + p.input + '!important;color:' + p.text +
+      'body :not(:where(' + STATIC_MEDIA + ',' + STATIC_KEPT + ',' + STATIC_BARE + '))' + up +
+      '{background-color:' + p.bg + '!important;color:' + p.text + '!important;border-color:' + p.border + '!important}' +
+      'body :is(input,textarea,select,button)' + kept + '{background-color:' + p.input + '!important;color:' + p.text +
       '!important;border-color:' + p.border + '!important}' +
-      'a{color:' + p.link + '!important}' +
-      '::placeholder{color:' + p.muted + '!important;opacity:1!important}' +
-      'table,th,td,hr{border-color:' + p.border + '!important}';
+      'body button *' + kept + '{background-color:transparent!important}' +
+      'body a' + kept + ',body a *' + kept + '{color:' + p.link + '!important}' +
+      'input' + up + '::placeholder,textarea' + up + '::placeholder{color:' + p.muted + '!important;opacity:1!important}';
   }
 
   // The same look without !important, for a page whose own sheets could not be rewritten.
@@ -872,6 +907,22 @@
     return merged;
   }
 
+  // The colours HTML itself carries as attributes (bgcolor, a font's color, a body's text). They sit
+  // in no stylesheet, so they are turned into declarations here, with the bare hex of old markup
+  // given its `#`.
+  function hintDeclarations(name, read) {
+    var legacy = function (value) {
+      var v = String(value || '').trim();
+      return /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? '#' + v : v;
+    };
+    var out = '';
+    var bg = legacy(read('bgcolor'));
+    if (bg) out += 'background-color:' + bg + ';';
+    var ink = name === 'font' ? legacy(read('color')) : name === 'body' ? legacy(read('text')) : '';
+    if (ink) out += 'color:' + ink + ';';
+    return out;
+  }
+
   if (config && config.expose && typeof config.expose === 'object') {
     var exposed = {
       parseColor: parseColor, rgbToHsl: rgbToHsl, hslToRgb: hslToRgb, colorToCss: colorToCss,
@@ -882,7 +933,7 @@
       rewriteDeclarations: rewriteDeclarations, rulesToCss: rulesToCss,
       scheduleActive: scheduleActive, resolveSite: resolveSite, effectiveConfig: effectiveConfig, mergeFixes: mergeFixes,
       dynamicCss: dynamicCss, staticCss: staticCss, filterCss: filterCss, commonCss: commonCss,
-      pageCss: pageCss, analysePixels: analysePixels
+      pageCss: pageCss, analysePixels: analysePixels, hintDeclarations: hintDeclarations
     };
     Object.keys(exposed).forEach(function (name) { config.expose[name] = exposed[name]; });
   }
@@ -1353,6 +1404,8 @@
     // ------- inline style attributes
 
     var INLINE_HINT = /color|background|border|outline|shadow|fill|stroke|--|scrollbar|accent|caret|stop|flood|lighting|tap-highlight|decoration|column-rule|emphasis/i;
+    var INLINE_ATTRIBUTES = ['style', 'bgcolor', 'color', 'text'];
+    var INLINE_SELECTOR = '[style],[bgcolor],font[color],body[text]';
 
     function inlineBox(s, root) {
       var box = s.inline.get(root);
@@ -1369,12 +1422,16 @@
       var root = el.getRootNode();
       if (!s.roots.has(root)) return;
       var text = el.getAttribute('style') || '';
+      var hints = hintDeclarations(el.localName, function (attribute) { return el.getAttribute(attribute); });
+      var source = text + '\n' + hints;
       var box = inlineBox(s, root);
       var id = el.getAttribute(INLINE_ID);
       var previous = id ? box.rules.get(id) : null;
-      if (previous && previous.source === text) return;
+      if (previous && previous.source === source) return;
       var body = INLINE_HINT.test(text) ? rewriteDeclarations(text, s.theme, document.baseURI, true) : '';
-      if (!body) {
+      // An attribute is weaker than any rule of the page's own, as in the browser: zero specificity.
+      var weak = hints ? rewriteDeclarations(hints, s.theme, document.baseURI, false) : '';
+      if (!body && !weak) {
         if (previous) { box.rules.delete(id); touched.add(box); box.dirty = true; }
         if (id) el.removeAttribute(INLINE_ID);
         return;
@@ -1383,7 +1440,12 @@
         id = String(++idCounter);
         el.setAttribute(INLINE_ID, id);
       }
-      box.rules.set(id, { el: el, source: text, css: '[' + INLINE_ID + '="' + id + '"]{' + body + '}' });
+      var selector = '[' + INLINE_ID + '="' + id + '"]';
+      box.rules.set(id, {
+        el: el,
+        source: source,
+        css: (weak ? ':where(' + selector + '){' + weak + '}' : '') + (body ? selector + '{' + body + '}' : '')
+      });
       box.dirty = true;
       touched.add(box);
     }
@@ -1406,7 +1468,7 @@
       s.roots.add(root);
       if (s.observer) {
         s.observer.observe(root, s.dynamic ?
-          { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'media', 'disabled', 'href'], characterData: true } :
+          { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'bgcolor', 'color', 'text', 'media', 'disabled', 'href'], characterData: true } :
           { childList: true, subtree: true });
       }
       if (s.images) {
@@ -1424,14 +1486,14 @@
       if (node.nodeType === 1) {
         var name = node.localName;
         if (s.dynamic && (name === 'style' || name === 'link')) trackElement(s, node);
-        if (s.dynamic && node.hasAttribute('style')) queueInline(s, node);
+        if (s.dynamic && node.matches(INLINE_SELECTOR)) queueInline(s, node);
         if (s.images && name === 'img') analyseImage(s, node);
         if (node.shadowRoot && deep) registerRoot(s, node.shadowRoot);
       }
       if (!node.querySelectorAll) return;
       if (s.dynamic) {
         Array.prototype.forEach.call(node.querySelectorAll('style,link[rel~="stylesheet" i]'), function (el) { trackElement(s, el); });
-        Array.prototype.forEach.call(node.querySelectorAll('[style]'), function (el) { queueInline(s, el); });
+        Array.prototype.forEach.call(node.querySelectorAll(INLINE_SELECTOR), function (el) { queueInline(s, el); });
       }
       if (s.images) Array.prototype.forEach.call(node.querySelectorAll('img'), function (el) { analyseImage(s, el); });
       if (deep) {
@@ -1482,7 +1544,7 @@
             var parent = s.dynamic ? owningStyle(target) : null;
             if (parent && s.entries.has(parent)) markDirty(s, s.entries.get(parent));
           } else if (record.type === 'attributes') {
-            if (record.attributeName === 'style') queueInline(s, target);
+            if (INLINE_ATTRIBUTES.indexOf(record.attributeName) >= 0) queueInline(s, target);
             else if (s.entries.has(target)) markDirty(s, s.entries.get(target));
           }
         } catch (_) {}
