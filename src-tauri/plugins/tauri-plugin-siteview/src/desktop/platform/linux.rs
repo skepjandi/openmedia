@@ -205,6 +205,35 @@ pub fn go_forward<R: Runtime>(webview: &Webview<R>) -> Result<()> {
 }
 
 type Shape = Option<Vec<(Rect, f64)>>;
+/// WebKitGTK scales CSS pixels using screen DPI even when GTK's scale factor remains 1.
+/// Native view placement, shapes, and pointer events need the same conversion.
+fn scale_from_resolution(resolution: f64) -> f64 {
+    if resolution.is_finite() && resolution > 0.0 {
+        resolution / 96.0
+    } else {
+        1.0
+    }
+}
+
+fn native_scale(widget: &gtk::Widget) -> f64 {
+    widget
+        .screen()
+        .map_or(1.0, |screen| scale_from_resolution(screen.resolution()))
+}
+
+fn scale_rect(rect: Rect, scale: f64) -> Rect {
+    Rect {
+        x: rect.x * scale,
+        y: rect.y * scale,
+        width: rect.width * scale,
+        height: rect.height * scale,
+    }
+}
+
+fn native_point(widget: &gtk::Widget, point: (f64, f64)) -> (f64, f64) {
+    let scale = native_scale(widget);
+    (point.0 / scale, point.1 / scale)
+}
 
 /// What the shell is shaped to (`None`: nothing, it shows whole), kept for a shell whose window
 /// does not exist yet, or is made again.
@@ -280,9 +309,9 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
         view.set_background_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 0.0));
         view.connect_size_allocate(|view, _| apply_stored_shape(view.upcast_ref(), true));
         view.connect_map(|view| apply_stored_shape(view.upcast_ref(), true));
-        view.connect_button_press_event(|_, event| {
+        view.connect_button_press_event(|view, event| {
             POINTER_DRAG.with(|drag| *drag.borrow_mut() = None);
-            let (x, y) = event.position();
+            let (x, y) = native_point(view.upcast_ref(), event.position());
             let region = *DRAG_REGION.lock().unwrap_or_else(PoisonError::into_inner);
             if event.button() == 1
                 && region.is_some_and(|r| {
@@ -300,7 +329,7 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
             gtk::glib::Propagation::Proceed
         });
         view.connect_motion_notify_event(|view, event| {
-            let (x, y) = event.position();
+            let (x, y) = native_point(view.upcast_ref(), event.position());
             let moved = POINTER_DRAG.with(|drag| {
                 let mut drag = drag.borrow_mut();
                 if let Some(drag) = drag.as_mut() {
@@ -314,6 +343,7 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
             }
             gtk::glib::Propagation::Proceed
         });
+
         view.connect_button_release_event(|view, _| {
             POINTER_DRAG.with(|drag| *drag.borrow_mut() = None);
             apply_stored_shape(view.upcast_ref(), false);
@@ -373,13 +403,18 @@ fn apply_stored_shape(shell: &gtk::Widget, force: bool) {
         pointer.place(&mut predicted);
         shapes.push((predicted, radius));
     }
+    let scale = native_scale(shell);
     let shape = shape.map(|shapes| {
         shapes
             .iter()
-            .flat_map(|(rect, radius)| layout::rounded_rows(rect, *radius))
+            .flat_map(|(rect, radius)| {
+                let rect = scale_rect(*rect, scale);
+                layout::rounded_rows(&rect, radius * scale)
+            })
             .map(|(x, y, width, height)| gtk::cairo::RectangleInt::new(x, y, width, height))
             .collect::<Vec<_>>()
     });
+
     let mut shaped = SHELL_SHAPED.lock().unwrap_or_else(PoisonError::into_inner);
     if !force && shaped.as_ref() == Some(&shape) {
         return;
@@ -521,18 +556,20 @@ pub fn capture_visible<R: Runtime>(page: &Webview<R>) -> Result<Vec<u8>> {
 /// Puts the page view at `bounds` (the shell's coordinates, logical pixels).
 pub fn place<R: Runtime>(shell: &Webview<R>, page: &Webview<R>, bounds: Rect) -> Result<()> {
     prepare_shell(shell)?;
-    #[allow(
-        clippy::cast_possible_truncation,
-        reason = "a window is far smaller than i32"
-    )]
-    let (x, y, width, height) = (
-        bounds.x.round() as i32,
-        bounds.y.round() as i32,
-        bounds.width.round() as i32,
-        bounds.height.round() as i32,
-    );
     with_view(page, move |view| {
+        let bounds = scale_rect(bounds, native_scale(view.upcast_ref()));
+        #[allow(
+            clippy::cast_possible_truncation,
+            reason = "a window is far smaller than i32"
+        )]
+        let (x, y, width, height) = (
+            bounds.x.round() as i32,
+            bounds.y.round() as i32,
+            bounds.width.round() as i32,
+            bounds.height.round() as i32,
+        );
         let widget: &gtk::Widget = view.upcast_ref();
+
         let Some(pages) = pages_layer(widget) else {
             return;
         };
@@ -660,6 +697,30 @@ mod tests {
         assert!(action.annotate.iter().any(|note| {
             note.key == "org.freedesktop.policykit.exec.path" && note.value == OWNER_CHECK_PROGRAM
         }));
+    }
+
+    #[test]
+    fn native_coordinates_follow_webkit_screen_dpi() {
+        assert_eq!(scale_from_resolution(96.0), 1.0);
+        assert_eq!(scale_from_resolution(144.0), 1.5);
+        assert_eq!(scale_from_resolution(-1.0), 1.0);
+        assert_eq!(
+            scale_rect(
+                Rect {
+                    x: 10.0,
+                    y: 20.0,
+                    width: 300.0,
+                    height: 200.0,
+                },
+                1.5,
+            ),
+            Rect {
+                x: 15.0,
+                y: 30.0,
+                width: 450.0,
+                height: 300.0,
+            }
+        );
     }
 
     #[test]
