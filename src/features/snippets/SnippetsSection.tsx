@@ -16,68 +16,70 @@ export function SnippetsSection() {
 
   return (
     <Section title={t("snippets.title")} note={t("snippets.note")}>
-      {settings && (
-        <Group>
-          <Switch
-            label={t("snippets.triggersOn")}
-            description={t("snippets.triggersOnNote")}
-            checked={settings.triggers}
-            onChange={(on) => void setTriggers(on)}
+      <div className="flex flex-col gap-3">
+        {settings && (
+          <Group>
+            <Switch
+              label={t("snippets.triggersOn")}
+              description={t("snippets.triggersOnNote")}
+              checked={settings.triggers}
+              onChange={(on) => void setTriggers(on)}
+            />
+          </Group>
+        )}
+        {settings && (
+          <Group>
+            {settings.snippets.length === 0 && (
+              <p className="px-4 py-3 text-sm opacity-70">{t("snippets.empty")}</p>
+            )}
+            {settings.snippets.map((snippet) => (
+              <button
+                key={snippet.id}
+                type="button"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
+                onClick={() => setDraft(snippet)}
+              >
+                <span className="min-w-0 truncate">{snippet.name}</span>
+                {snippet.trigger && (
+                  <span className="shrink-0 font-mono text-xs opacity-70">{snippet.trigger}</span>
+                )}
+              </button>
+            ))}
+          </Group>
+        )}
+        {draft ? (
+          <SnippetEditor
+            key={draft.id || "new"}
+            draft={draft}
+            onSave={async (snippet) => {
+              if (await save(snippet)) setDraft(null);
+            }}
+            onDelete={
+              draft.id
+                ? async () => {
+                    if (await remove(draft.id)) setDraft(null);
+                  }
+                : undefined
+            }
+            onCancel={() => setDraft(null)}
           />
-        </Group>
-      )}
-      {settings && (
-        <Group>
-          {settings.snippets.length === 0 && (
-            <p className="px-4 py-3 text-sm opacity-70">{t("snippets.empty")}</p>
-          )}
-          {settings.snippets.map((snippet) => (
+        ) : (
+          settings && (
             <button
-              key={snippet.id}
               type="button"
-              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
-              onClick={() => setDraft(snippet)}
+              className={`${primaryButton} self-start`}
+              onClick={() => setDraft(blankSnippet)}
             >
-              <span className="min-w-0 truncate">{snippet.name}</span>
-              {snippet.trigger && (
-                <span className="shrink-0 font-mono text-xs opacity-70">{snippet.trigger}</span>
-              )}
+              {t("snippets.new")}
             </button>
-          ))}
-        </Group>
-      )}
-      {draft ? (
-        <SnippetEditor
-          key={draft.id || "new"}
-          draft={draft}
-          onSave={async (snippet) => {
-            if (await save(snippet)) setDraft(null);
-          }}
-          onDelete={
-            draft.id
-              ? async () => {
-                  if (await remove(draft.id)) setDraft(null);
-                }
-              : undefined
-          }
-          onCancel={() => setDraft(null)}
-        />
-      ) : (
-        settings && (
-          <button
-            type="button"
-            className={`${primaryButton} self-start`}
-            onClick={() => setDraft(blankSnippet)}
-          >
-            {t("snippets.new")}
-          </button>
-        )
-      )}
-      {error != null && (
-        <p role="alert" className="text-sm text-danger">
-          {describeError(error, t)}
-        </p>
-      )}
+          )
+        )}
+        {error != null && (
+          <p role="alert" className="text-sm text-danger">
+            {describeError(error, t)}
+          </p>
+        )}
+      </div>
     </Section>
   );
 }

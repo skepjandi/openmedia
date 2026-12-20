@@ -35,7 +35,7 @@ import { contains } from "../tiling/layout";
 import { TileLayer } from "../tiling/TileLayer";
 
 import { DashboardLayer } from "../collectors/DashboardLayer";
-import { pageRectAfterTabStrip, useDesktopTabStripActive } from "../desktop/tabLayout";
+import { pageInsetsAfterTabStrip, useDesktopTabStripActive } from "../desktop/tabLayout";
 import { useKeybindings } from "../keybindings/store";
 /** How often idle and surplus hidden sessions are swept. */
 const SWEEP_MS = 60_000;
@@ -129,10 +129,6 @@ export function WebLayer() {
   const desktop = useApp((s) => s.desktop);
   const tabLayout = useKeybindings((s) => s.tabLayout);
   const stripActive = useDesktopTabStripActive(desktop, tabLayout);
-  const [viewport, setViewport] = useState(() => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }));
   const opening = useApp((s) => {
     const page = selectPage(s);
     return s.error === null && (!pageShowing(page) || page?.failureReason != null);
@@ -176,16 +172,7 @@ export function WebLayer() {
     ).catch((error: unknown) => reportError(String(error)));
   };
   const bottomMargin = usePageMargin();
-  const pageRect = stripActive
-    ? pageRectAfterTabStrip(viewport.width, viewport.height, tabLayout, bottomMargin)
-    : null;
-
-  useEffect(() => {
-    if (!stripActive) return;
-    const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, [stripActive]);
+  const insets = stripActive ? pageInsetsAfterTabStrip(tabLayout, bottomMargin) : null;
 
   useSiteViewRect(slot);
 
@@ -411,15 +398,10 @@ export function WebLayer() {
         </div>
       )}
       <div
-        className={`pointer-events-none fixed flex flex-col ${pageRect ? "" : "inset-x-0 top-[var(--safe-top)]"}`}
+        className={`pointer-events-none fixed flex flex-col ${insets ? "" : "inset-x-0 top-[var(--safe-top)]"}`}
         style={
-          pageRect
-            ? {
-                left: pageRect.x,
-                top: pageRect.y,
-                width: pageRect.width,
-                height: pageRect.height,
-              }
+          insets
+            ? { left: insets.left, top: insets.top, right: insets.right, bottom: insets.bottom }
             : { bottom: bottomMargin }
         }
       >

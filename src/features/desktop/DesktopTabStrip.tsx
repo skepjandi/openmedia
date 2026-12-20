@@ -218,7 +218,7 @@ export function DesktopTabStrip() {
         aria-label={t("settings.title")}
         title={t("settings.title")}
         onClick={() => openSheet("settings")}
-        className="grid size-9 shrink-0 place-items-center rounded-xl text-paper/70 hover:bg-paper/10 hover:text-paper"
+        className="grid size-9 shrink-0 place-items-center rounded-xl text-lg text-paper/70 hover:bg-paper/10 hover:text-paper"
       >
         ⚙
       </button>

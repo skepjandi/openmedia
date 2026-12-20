@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(desktop): the top bar and sidebar no longer shrink the page, and Settings blocks have room between them
+
+**Area:** `fix(desktop)`
+
+With the top bar or sidebar on, the page could stop at about half the window and leave an empty strip beside it: its size was computed in script from the window size at start-up and not refreshed until the strip was active. The page now sits at CSS insets from the window edges, so it always matches the window. In Settings, the Tab layout choice sits in its own padded row with a label, and the blocks in Snippets (trigger switch, list, New snippet) have space between them. The sidebar's settings button is larger. Checked on a macOS 27.2 VM; Windows and Linux not run.
+
 ### fix(paywall): the free profile limit cannot be passed by creating profiles at once
 
 **Area:** `fix(paywall)`
