@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 The top tab bar and the sidebar get a button with the app logo, above the Settings gear, that opens the command bar (address, search, assistant) without the floating button.
 
+### fix(dark-mode): LinkedIn and other `light-dark()` sites no longer come out part light, part dark and part pitch black; Static and old table sites are readable
+
+**Area:** `fix(dark-mode)`
+
+LinkedIn (and any site whose colour tokens are `light-dark(light, dark)`) was rendered with the page's own colours: the engine passed `light-dark()` through, and because it also sets `color-scheme: dark` the browser picked the page's dark argument (`#000`) in some places and the light one (white) in subtrees the page keeps on `color-scheme: light`. On `linkedin.com/login` 131 of 140 sampled points were white with the default settings. The dynamic method now reads `light-dark(a, b)` as `a` and recolours it, in properties and in custom-property variants (0 of 140 light, 0 pitch black, 0 low-contrast text). Two more faults of the same kind were found while checking other sites: the dynamic method left the colours HTML keeps in attributes (`bgcolor`, `<font color>`, `<body text>`) alone, so Hacker News kept a light page with light text (112 of 140 points light; now 0), and the Static method only painted the root, so cards kept their own paint and a page's `!important` utility classes kept their own text colour (Stack Overflow 120 light and 12 unreadable; now 0 light and 1 unreadable, a cookie button with an id rule). Static now paints every element but media, above `!important` class rules. Sites that use none of this are unchanged (0 of 600 elements differ on Wikipedia and Stack Overflow, dynamic, before and after). Covered by `src/shared/darkEngine.test.ts`. Not fixed: a page whose Content-Security-Policy refuses injected `<style>` stays unthemed (DuckDuckGo's HTML page).
+
 ### fix(collectors): the TecRoot price tracker reads the shop again, and collectors get their site's icon everywhere
 
 **Area:** `fix(collectors)`

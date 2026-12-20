@@ -46,6 +46,7 @@ interface Engine {
   ) => Record<string, unknown>;
   mergeFixes: (list: unknown) => { mode: string | null; method: string | null; invert: string[] };
   dynamicCss: (theme: Theme) => string;
+  hintDeclarations: (name: string, read: (attribute: string) => string | null) => string;
   staticCss: (theme: Theme) => string;
   filterCss: (method: string, theme: Theme) => string;
   pageCss: (method: string, theme: Theme, invert: string[], images: boolean) => string;
@@ -321,6 +322,22 @@ describe("declaration rewriting", () => {
     expect(E.rewriteDeclaration("--gap", "12px", THEME)).toEqual([]);
   });
 
+  it("reads light-dark() as its light colour, so no part of a page keeps its own black or white", () => {
+    const pairs = E.rewriteDeclaration("--surface", "light-dark(#f4f2ee, #000)", THEME);
+    expect(pairs[0]).toEqual(["--om-bg--surface", E.rewriteValue("background", "#f4f2ee", THEME)]);
+    expect(pairs[0][1]).not.toContain("light-dark");
+    expect(hex(E.parseColor(pairs[0][1]) as Rgba)).not.toBe("#000000");
+    expect(E.rewriteValue("fill", "light-dark(rgb(233, 227, 220), rgb(56, 67, 79))", THEME)).toBe(
+      E.rewriteValue("fill", "rgb(233, 227, 220)", THEME),
+    );
+    expect(E.rewriteValue("color", "light-dark(#111, #eee)", THEME)).toBe(
+      E.rewriteValue("color", "#111", THEME),
+    );
+    expect(E.rewriteValue("background-color", "light-dark(var(--a, #fff), #000)", THEME)).toBe(
+      "var(--om-bg--a,var(--a,#181a1b))",
+    );
+  });
+
   it("chains custom properties through the variants", () => {
     const pairs = E.rewriteDeclaration("--surface", "var(--paper)", THEME);
     expect(pairs[0]).toEqual(["--om-bg--surface", "var(--om-bg--paper,var(--paper))"]);
@@ -580,14 +597,41 @@ describe("generated css", () => {
     expect(Math.abs(rotated.b - 27)).toBeLessThan(2);
   });
 
-  it("builds the static theme", () => {
+  it("builds the static theme for every element, media aside, above a page's !important classes", () => {
     const css = E.staticCss(THEME);
     expect(css).toContain("html,body{background-color:#181a1b!important;color:");
-    expect(css).toContain("input,textarea,select,button{background-color:");
+    const rules = css.split("}").filter(Boolean);
+    const paint = rules.find((rule) => rule.startsWith("body :not(:where(img,"));
+    expect(paint).toContain("background-color:#181a1b!important;color:#e8e6e3!important");
+    expect(paint).toContain(":not(#om-static)");
+    expect(
+      rules.find((rule) => rule.startsWith("body :is(input,textarea,select,button)")),
+    ).toContain("background-color:");
+    expect(css).toContain("body button *:not(#om-static){background-color:transparent!important}");
     expect(css).toContain("::placeholder{");
-    expect(css).toContain("table,th,td,hr{border-color:");
-    const link = /a\{color:(#[0-9a-f]{6})!important\}/.exec(css);
+    for (const rule of rules.slice(1)) expect(rule, rule).toContain(":not(#om-static)");
+    const link =
+      /body a:not\(#om-static\),body a \*:not\(#om-static\)\{color:(#[0-9a-f]{6})!important/.exec(
+        css,
+      );
     expect(lightness(E.parseColor(link?.[1] ?? "") as Rgba)).toBeGreaterThan(0.55);
+  });
+
+  it("turns HTML colour attributes into declarations", () => {
+    const read = (attributes: Record<string, string>) => (name: string) => attributes[name] ?? null;
+    expect(E.hintDeclarations("td", read({ bgcolor: "#f6f6ef" }))).toBe(
+      "background-color:#f6f6ef;",
+    );
+    expect(E.hintDeclarations("td", read({ bgcolor: "ff6600" }))).toBe("background-color:#ff6600;");
+    expect(E.hintDeclarations("font", read({ color: "#828282" }))).toBe("color:#828282;");
+    expect(E.hintDeclarations("body", read({ text: "000" }))).toBe("color:#000;");
+    expect(E.hintDeclarations("div", read({ color: "red", text: "red" }))).toBe("");
+    expect(E.hintDeclarations("td", read({}))).toBe("");
+    const dark = E.rewriteDeclarations(
+      E.hintDeclarations("td", read({ bgcolor: "#ffffff" })),
+      THEME,
+    );
+    expect(dark).toBe("background-color:#181a1b;");
   });
 
   it("builds the dynamic base with the early paint and form controls", () => {

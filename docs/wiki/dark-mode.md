@@ -47,7 +47,7 @@ A site's usage reminder (Settings → Usage, the limit editor) has an optional *
 - **Dynamic** (default). The engine reads the page's stylesheets and writes an override sheet next to each one that holds only the colour declarations, recoloured. Light backgrounds scale down to the scheme background, dark text becomes light, grey takes the scheme's hue, blue links stay readable, borders go to mid tones. Brightness, contrast, sepia and grayscale are applied to every colour it writes. Photos are never touched.
 - **Filter.** `filter: invert(1) hue-rotate(180deg)` on the page with pictures, video and canvases inverted back. Works on anything, at the cost of colours that are only approximate and of a filtered root (fixed elements behave slightly differently).
 - **Filter+.** Filter, with the page background painted so that white lands on exactly the chosen dark background.
-- **Static.** No stylesheet reading: a fixed background, text, link and border colour on the page's root, form controls and tables. Light on CPU; for pages the dynamic method makes sluggish.
+- **Static.** No stylesheet reading: every element except pictures, video, canvases, SVG and frames gets the scheme's background, text and border colour, form controls a slightly lighter one, and links a readable blue, all `!important` and with one id of added specificity so a page's own `!important` utility classes lose. Light on CPU; for pages the dynamic method makes sluggish. It flattens the page: coloured buttons and badges lose their paint, and an icon drawn as a dark SVG fill stays dark.
 
 ## How the dynamic engine works
 
@@ -56,8 +56,8 @@ A site's usage reminder (Settings → Usage, the limit editor) has an optional *
 1. **Early paint.** As soon as `<html>` exists, a base style sets the scheme background and `color-scheme: dark`, so there is no white flash.
 2. **Stylesheets.** For every readable sheet (`document.styleSheets`, adopted sheets, open shadow roots, `@import`s, and rules nested in `@media`, `@supports`, `@layer`, `@container` and CSS nesting) it writes an override sheet right after the original, so the cascade order is unchanged. A sheet the page cannot read (cross-origin) is fetched again by address, like the page did, parsed in a detached sheet and rewritten; if the fetch is refused it is left alone.
 3. **Properties rewritten.** `color`, `background*` (gradient colours; `url()` images go to image analysis), `border*`, `outline-color`, `box-shadow`, `text-shadow`, `text-decoration-color`, `caret-color`, `column-rule-color`, `fill`, `stroke`, `stop-color`, `-webkit-text-fill-color`, `scrollbar-color`, `accent-color` and the like.
-4. **Custom properties.** A variable that holds a colour gets three variants (`--om-bg--name`, `--om-text--name`, `--om-border--name`) and each `var(--name)` in a colour property reads the variant that fits the property.
-5. **Inline styles.** Not rewritten in place: the element gets a `data-om-i` mark and the override lives in a sheet of its own, so the page's own scripts still read the style they wrote.
+4. **Custom properties.** A variable that holds a colour gets three variants (`--om-bg--name`, `--om-text--name`, `--om-border--name`) and each `var(--name)` in a colour property reads the variant that fits the property. `light-dark(a, b)` is read as its first argument `a` and recoloured like any colour, so a page that keeps parts of itself on `color-scheme: light` and the rest on `dark` (the engine sets `dark` on the root) comes out with one palette, not the page's own white in one place and its own black in another.
+5. **Inline styles.** Not rewritten in place: the element gets a `data-om-i` mark and the override lives in a sheet of its own, so the page's own scripts still read the style they wrote. The same sheet carries the colours HTML keeps in attributes (`bgcolor` on any element, a `<font>`'s `color`, a `<body>`'s `text`), which are in no stylesheet; they are written at zero specificity, as the browser ranks them, so a rule of the page still wins over them.
 6. **Changes.** A `MutationObserver` and patches of `CSSStyleSheet.insertRule`, `deleteRule`, `replace`, `replaceSync` and `adoptedStyleSheets` re-process what a page adds later (CSS-in-JS, lazy sheets, shadow roots), debounced.
 7. **Already-dark pages.** Once the document has loaded the engine reads the page's own background and text colour with its sheets off; a dark page is left alone. A site set to Always on skips this check.
 8. **Images.** Where the pixels are readable (same origin, `data:`, or CORS), a dark, mostly transparent, grey image (an icon or logo) is inverted and a large, mostly white, opaque, grey one (a diagram) is inverted and hue-rotated back; everything else is left as is. Pictures whose pixels the page cannot read are not touched.
@@ -105,6 +105,7 @@ The in-app assistant knows the dark mode: the system prompt describes the method
 ## Limits
 
 - A stylesheet the page cannot read and the fetch cannot get (no CORS) stays light; the engine's base colours keep the page usable and the Filter methods cover it.
+- A page whose Content-Security-Policy has a `style-src` without `'unsafe-inline'` refuses the engine's `<style>` elements, so it stays as the site made it (seen on `html.duckduckgo.com/html/` in headless WebKit; Chromium applies the same rule). Not measured inside the app.
 - Colours set by script on every frame (canvas drawing, WebGL, a chart library drawing to a canvas) are not recoloured.
 - Images whose pixels cannot be read are left as they are.
 - Filter methods filter the page root, which changes how `position: fixed` elements behave on some pages. The grayscale look does the same while it is on.
@@ -112,6 +113,8 @@ The in-app assistant knows the dark mode: the system prompt describes the method
 - Dark Reader's per-site fix database is not copied: fixes are recipes.
 
 ## Not verified
+
+Measured by loading real pages in headless WebKit and Chromium on macOS with the engine injected at document start and sampling 140 points per page for light, pitch-black and low-contrast spots: `linkedin.com/login`, Wikipedia, Hacker News, Stack Overflow, DuckDuckGo's HTML page, and `example.com`, GitHub's login and MDN (which are already dark on that machine and must stay untouched). Nothing was measured inside the app on iOS, Android or macOS, nor on a signed-in LinkedIn feed (it needs a login the check cannot make); the app's own web views may differ from both engines.
 
 On-device rendering on iOS and Android; real sites with heavy CSS-in-JS (the engine is tested on local fixtures); the cost on a long, complex page on a phone. The grayscale look on real pages, and its composition with dark mode's Filter methods.
 
