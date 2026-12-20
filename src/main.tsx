@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { prefetchStartup } from "./shared/ipc";
 import { isAndroid, isStorelessDesktop } from "./shared/platform";
 import { App } from "./app/App";
+import { TITLE_BAR_SIZE } from "./features/desktop/titleBar";
 import "./index.css";
 
 // The saved state is on its way while React renders; `App` claims it when it mounts.
@@ -11,6 +12,8 @@ prefetchStartup();
 if (isAndroid()) document.documentElement.dataset.platform = "android";
 else if (isStorelessDesktop()) {
   document.documentElement.dataset.platform = "desktop";
+  // Everything the shell lays out below the status bar on a phone starts below the title bar here.
+  document.documentElement.style.setProperty("--safe-top", `${TITLE_BAR_SIZE}px`);
   if (/Linux/.test(navigator.userAgent)) document.documentElement.dataset.linux = "true";
 }
 

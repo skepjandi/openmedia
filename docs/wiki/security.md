@@ -45,6 +45,8 @@ The eight numbered below are this page's own list. [AGENTS.md](../../AGENTS.md#a
 
 **Widget route safety.** Native widgets may launch the registered `openmedia://widget/` scheme with bounded collector, page, item, or local-widget IDs. The shell parses only that route grammar and resolves collector and item identifiers through the active profile before opening app-owned screens; malformed or unavailable routes fall back to the widget picker. Site views cannot invoke widget commands or choose a destination.
 
+**Window controls (Windows and Linux).** The shell draws its own title bar, so the `main` capability also lists `core:window:allow-minimize`, `allow-toggle-maximize`, `allow-internal-toggle-maximize`, `allow-start-dragging` and `allow-close`. Like every other grant it names the `main` webview only; site views are in no capability, so a page cannot minimize, drag or close the window. A page can carry a `data-tauri-drag-region` attribute, but the drag script's command is refused for its webview.
+
 **Approved page actions.** `ai_page_action_prepare`, `send`, `approve`, `skip` and `stop` are registered app commands but are shell-only: `src-tauri/capabilities/default.json` grants the `main` webview, not remote child site webviews. Incognito activation clears all in-memory action runs. Rust validates the model's closed action schema and snapshot-issued references, previews the redacted provider payload before send, and evaluates a single step only after the reader taps Approve. No CSS selector or page-provided command enters the executor.
 
 ### Reader-supplied proxy {#reader-supplied-proxy}

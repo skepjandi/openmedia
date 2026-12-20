@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(desktop): Windows and Linux get a browser-style title bar
+
+**Area:** `feat(desktop)`
+
+The system title bar and the File / Edit menu strip above the page are gone on Windows and Linux. One bar of the app's own replaces them: Back, Forward and Reload, an address field (an address opens, other text is searched), Settings, and minimize, maximize and close buttons; dragging it moves the window. The Settings gear in the top bar and sidebar is drawn larger, in the same size button. Keyboard shortcuts and the command palette still work. macOS keeps its native bar.
+
 ### fix(sheet): the command sheet no longer runs its tools together on desktop
 
 **Area:** `fix(sheet)`

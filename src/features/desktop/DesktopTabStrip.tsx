@@ -7,6 +7,7 @@ import { PlusIcon } from "../../shared/icons";
 import { useIconForUrl } from "../../shared/siteIcons";
 import { findFavoriteSession, type Session } from "../web/sessions";
 import { useDesktopTabStripActive, TAB_BAR_SIZE, TAB_SIDEBAR_SIZE } from "./tabLayout";
+import { TITLE_BAR_SIZE, titleBarActive } from "./titleBar";
 import { unreadCount } from "../../shared/unread";
 import { useKeybindings } from "../keybindings/store";
 function FavoritePill({
@@ -143,9 +144,10 @@ export function DesktopTabStrip() {
   if (!available || layout === "off") return null;
 
   const side = layout === "side";
+  const below = titleBarActive() ? TITLE_BAR_SIZE : 0;
   const style = side
-    ? { width: TAB_SIDEBAR_SIZE, height: "100dvh" }
-    : { height: TAB_BAR_SIZE, width: "100vw" };
+    ? { width: TAB_SIDEBAR_SIZE, top: below, bottom: 0 }
+    : { height: TAB_BAR_SIZE, width: "100vw", top: below };
   const shownSessions = sessions.filter((session) => {
     const url = session.url ?? session.openedUrl;
     return !isFavoriteSite(favorites, url);
@@ -158,8 +160,8 @@ export function DesktopTabStrip() {
       data-desktop-tab-strip={layout}
       className={`fixed z-20 flex gap-1 bg-ink p-1 text-paper shadow-lg ${
         side
-          ? "inset-y-0 left-0 flex-col border-r border-paper/10"
-          : "inset-x-0 top-0 items-center border-b border-paper/10"
+          ? "left-0 flex-col border-r border-paper/10"
+          : "inset-x-0 items-center border-b border-paper/10"
       }`}
       style={style}
     >
@@ -224,7 +226,7 @@ export function DesktopTabStrip() {
         aria-label={t("settings.title")}
         title={t("settings.title")}
         onClick={() => openSheet("settings")}
-        className="grid size-7 shrink-0 place-items-center self-center rounded-lg text-base text-paper/70 hover:bg-paper/10 hover:text-paper"
+        className="grid size-7 shrink-0 place-items-center self-center rounded-lg text-xl leading-none text-paper/70 hover:bg-paper/10 hover:text-paper"
       >
         ⚙
       </button>

@@ -35,7 +35,8 @@ import { contains } from "../tiling/layout";
 import { TileLayer } from "../tiling/TileLayer";
 
 import { DashboardLayer } from "../collectors/DashboardLayer";
-import { pageInsetsAfterTabStrip, useDesktopTabStripActive } from "../desktop/tabLayout";
+import { pageInsetsAfterChrome, useDesktopTabStripActive } from "../desktop/tabLayout";
+import { titleBarActive } from "../desktop/titleBar";
 import { useKeybindings } from "../keybindings/store";
 /** How often idle and surplus hidden sessions are swept. */
 const SWEEP_MS = 60_000;
@@ -172,7 +173,9 @@ export function WebLayer() {
     ).catch((error: unknown) => reportError(String(error)));
   };
   const bottomMargin = usePageMargin();
-  const insets = stripActive ? pageInsetsAfterTabStrip(tabLayout, bottomMargin) : null;
+  const insets = stripActive
+    ? pageInsetsAfterChrome(tabLayout, titleBarActive(), bottomMargin)
+    : null;
 
   useSiteViewRect(slot);
 

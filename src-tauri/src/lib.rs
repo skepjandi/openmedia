@@ -99,6 +99,11 @@ pub fn run() {
         .setup(|app| {
             #[cfg(desktop)]
             desktop_menu::install(app.handle())?;
+            // The shell draws the title bar and window buttons itself (`DesktopTitleBar`).
+            #[cfg(any(windows, target_os = "linux"))]
+            if let Some(window) = app.get_webview_window("main") {
+                window.set_decorations(false)?;
+            }
             let data_dir = app.path().app_data_dir()?;
             let profiles = profiles::Profiles::load(data_dir.clone())?;
             let stores = profiles.open(profiles.active()?)?;
