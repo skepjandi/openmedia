@@ -24,6 +24,9 @@ import youtube from "../assets/site-icons/youtube.png";
 import appleMusic from "../assets/site-icons/apple-music.png";
 import gmail from "../assets/site-icons/gmail.png";
 import teams from "../assets/site-icons/teams.png";
+import nanotekLk from "../assets/site-icons/nanotek-lk.png";
+import tecrootLk from "../assets/site-icons/tecroot-lk.png";
+import usgsSignificantEarthquakes from "../assets/site-icons/usgs-significant-earthquakes.png";
 
 /** The icons that ship with the app, by the domain of the site they belong to. */
 export const BUNDLED_ICON_BY_DOMAIN: Record<string, string> = {
@@ -52,4 +55,7 @@ export const BUNDLED_ICON_BY_DOMAIN: Record<string, string> = {
   "apple.com": appleMusic,
   "google.com": gmail,
   "microsoft.com": teams,
+  "nanotek.lk": nanotekLk,
+  "tecroot.lk": tecrootLk,
+  "usgs.gov": usgsSignificantEarthquakes,
 };

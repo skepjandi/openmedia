@@ -410,10 +410,16 @@ fn is_system_link(url: &Url) -> bool {
     matches!(url.scheme(), "mailto" | "tel" | "sms")
 }
 
-/// The hidden collector view loads only https, unlike a site view, which also loads `http` and
-/// `about:` frames. A redirect to another https host is allowed; every other scheme is refused.
+/// The hidden collector view loads only https, unlike a site view, which also loads `http`. A
+/// redirect to another https host is allowed, and so are the empty `about:blank` and `about:srcdoc`
+/// frames a browser check builds its widget in: refusing them leaves the check at "Verification
+/// successful" and the page never loads. Every other scheme is refused.
 fn allows_background_navigation(url: &Url) -> bool {
-    url.scheme() == "https"
+    match url.scheme() {
+        "https" => true,
+        "about" => matches!(url.as_str(), "about:blank" | "about:srcdoc"),
+        _ => false,
+    }
 }
 
 fn scope_contains(scope: &str, host: &str) -> bool {
@@ -2329,7 +2335,9 @@ impl<R: Runtime> Siteview<R> {
     /// script, bridge, active-session state, or layout entry. Its profile holds the user's
     /// cookies, so it keeps the navigation, popup, permission and download guards of a site view
     /// without the page scripts: it loads only https, opens no windows, grants no permissions
-    /// and saves no downloads.
+    /// and saves no downloads. It sends the engine's own user agent, not the Safari one the tabs
+    /// claim: a Cloudflare browser check never clears for a frozen `Version/x Safari/x` string on a
+    /// web view that is not that Safari, and clears in seconds for the engine's own.
     pub fn open_background(&self, request: BackgroundRequest) -> Result<String> {
         let session = uuid::Uuid::new_v4().to_string();
         let profile = parse_profile_id(&request.profile)?;
@@ -2358,11 +2366,7 @@ impl<R: Runtime> Siteview<R> {
             .on_new_window(|_, _| NewWindowResponse::Deny)
             .on_permission_request(|_, _| PermissionResponse::Deny)
             .on_download(|_, _| false);
-        let mut builder =
-            platform::configure_profile(builder, &self.inner.profiles_dir()?, profile);
-        if let Some(agent) = platform::USER_AGENT {
-            builder = builder.user_agent(agent);
-        }
+        let builder = platform::configure_profile(builder, &self.inner.profiles_dir()?, profile);
         let view = window.add_child(
             builder,
             LogicalPosition::new(-10_000.0, -10_000.0),
@@ -2461,12 +2465,14 @@ mod tests {
     }
 
     #[test]
-    fn a_hidden_collector_page_loads_only_https() {
+    fn a_hidden_collector_page_loads_only_https_and_the_empty_frames_of_a_browser_check() {
         let allowed = |url: &str| allows_background_navigation(&Url::parse(url).unwrap());
         assert!(allowed("https://example.com/prices"));
         assert!(allowed("https://login.example.org/redirect?next=/prices"));
         assert!(!allowed("http://example.com/prices"));
-        assert!(!allowed("about:blank"));
+        assert!(allowed("about:blank"));
+        assert!(allowed("about:srcdoc"));
+        assert!(!allowed("about:config"));
         assert!(!allowed("data:text/html,<p>hi</p>"));
         assert!(!allowed("blob:https://example.com/0c4f"));
         assert!(!allowed("mailto:someone@example.com"));

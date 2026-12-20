@@ -11,7 +11,7 @@
   "source": {
     "hosts": ["tecroot.lk"],
     "delayMs": 500,
-    "maxRequests": 170,
+    "maxRequests": 260,
     "minRecords": 1000,
     "steps": [
       {
@@ -19,7 +19,7 @@
         "from": "seed",
         "urls": ["https://tecroot.lk/"],
         "format": "html",
-        "render": { "waitFor": "#masthead", "timeoutMs": 20000 },
+        "render": { "waitFor": "#masthead", "timeoutMs": 30000 },
         "links": {
           "css": "a[href*='/product-category/']",
           "attr": "href",
@@ -31,9 +31,9 @@
         "id": "products",
         "from": "categories",
         "format": "html",
-        "render": { "waitFor": "ul.products", "timeoutMs": 20000 },
+        "render": { "waitFor": "ul.products", "timeoutMs": 30000 },
         "context": { "category": { "css": "h1.page-title" } },
-        "paginate": { "next": { "css": "a.next.page-numbers", "attr": "href" }, "maxPages": 60 },
+        "paginate": { "next": { "css": "a.next.page-numbers", "attr": "href" }, "maxPages": 100 },
         "records": {
           "css": "ul.products li.product",
           "extract": {

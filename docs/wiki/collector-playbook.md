@@ -44,7 +44,7 @@ Budget: at most 10 pages fetched, 6 tests and 3 submissions per request. Be frug
 
 ## Client-rendered pages, partial lists and live data
 
-What follows was learned building the official Colombo Stock Exchange collector (`collectors/official/cse-lk.json`), a site that gives a plain read almost nothing.
+What follows was learned building a Colombo Stock Exchange collector (since removed from the library), a site that gives a plain read almost nothing.
 
 - **Spot an app shell.** A plain `fetch_page` that shows only a root element (`#__next`, `#root`), script tags, "Loading" or tables with an empty body means the data arrives by script. You cannot see the calls the page makes, and a collector only does GET, so an API that needs POST or a socket is out of reach. Read the page again with `render: true` and a `waitFor` of a **data cell** (`table tbody tr td`), never of the table or a row shell, which exist before the data does. Rendered text reaches you as shapes: trust the structure and the counts. Then give **every** step the same `render` (`timeoutMs` 15000, `delayMs` 500 or more) and say plainly that Windows and Linux cannot run it.
 - **Client-side paging is not pagination.** "Showing 1 to 25 of 284 entries", a "Show 25" menu or page buttons that are `<button>` rather than links mean only the first page is in the page. A collector cannot click, and a `?page=` parameter is usually ignored: test it once by fetching it and comparing the first row. Look for another page of the same site that holds the whole list at once (a summary, a per-sector or per-category page), or accept the first page and **say so in `message`**; never present a partial list as complete, and compare the "of N" text with the number `query_page` counts.

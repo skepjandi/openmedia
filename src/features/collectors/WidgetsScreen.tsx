@@ -5,6 +5,7 @@ import { Screen } from "../../shared/Screen";
 import { CheckIcon } from "../../shared/icons";
 import { Group, quietButton } from "../settings/ui";
 import { collectors } from "./ipc";
+import { CollectorIconById } from "./CollectorIcon";
 import { widgetDescriptionKey, widgetStatusKey, widgetTemplateKey } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
 import { BackgroundRefreshSection } from "./BackgroundRefreshSection";
@@ -190,6 +191,7 @@ export function WidgetsScreen() {
           <Collapsible
             key={collectorId}
             title={collectorName}
+            icon={<CollectorIconById id={collectorId} name={collectorName} />}
             summary={t("collectors.widgets.onCount", { on, total: widgets.length })}
             defaultOpen={on > 0}
             forceOpen={active}

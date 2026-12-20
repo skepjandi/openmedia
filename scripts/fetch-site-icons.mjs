@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Fetches the icon of every official recipe's site and bundles it with the app.
+ * Fetches the icon of every bundled recipe's and collector's site and bundles it with the app.
  *
- * The recipes are the only source of truth: the script reads `recipes/official/*.json`, takes each
- * recipe's homepage and the domains its match patterns cover, and asks that site for its own
- * icon. Nothing else is contacted: an icon comes from the site's own page or from the site's own
+ * The definitions are the only source of truth: the script reads `recipes/official/*.json` and
+ * `collectors/{official,community}/*.json`, takes each one's homepage and the domains its match
+ * patterns or hosts cover, and asks that site for its own icon. Nothing else is contacted: an icon comes from the site's own page or from the site's own
  * CDN, never from an icon service, so the app keeps its promise of talking to no third party.
  *
- * The result is committed: `src/assets/site-icons/` holds one PNG per recipe and
+ * The result is committed: `src/assets/site-icons/` holds one PNG per recipe or collector and
  * `src/shared/bundledSiteIcons.ts` maps the site's domains to it. The app reads those files
  * offline; the network is only used when this script runs. The manifest beside the icons says
  * where each one came from, and is the cache: a run that finds it needs no network at all.
@@ -37,6 +37,10 @@ const run = promisify(execFile);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RECIPES = path.join(ROOT, "recipes", "official");
+const COLLECTORS = [
+  path.join(ROOT, "collectors", "official"),
+  path.join(ROOT, "collectors", "community"),
+];
 const ASSETS = path.join(ROOT, "src", "assets", "site-icons");
 const MANIFEST = path.join(ASSETS, "manifest.json");
 const GENERATED = path.join(ROOT, "src", "shared", "bundledSiteIcons.ts");
@@ -359,29 +363,50 @@ async function toPng(bytes, extension) {
   }
 }
 
+async function jsonFiles(folder) {
+  try {
+    return (await readdir(folder)).filter((file) => file.endsWith(".json")).sort();
+  } catch {
+    return [];
+  }
+}
+
+function siteOf(file, definition, domainsOf) {
+  const homepage = definition.meta?.homepage;
+  if (!homepage) {
+    console.warn(`${file} has no homepage; skipped`);
+    return null;
+  }
+  const domains = new Set(domainsOf(definition).map((host) => registrableDomain(host)));
+  domains.add(registrableDomain(new URL(homepage).hostname));
+  return {
+    id: definition.id,
+    name: definition.name,
+    slug: file.replace(/\.json$/, ""),
+    homepage,
+    domains: [...domains].sort(),
+  };
+}
+
 async function readSites() {
-  const files = (await readdir(RECIPES)).filter((file) => file.endsWith(".json")).sort();
   const sites = [];
-  for (const file of files) {
+  for (const file of await jsonFiles(RECIPES)) {
     const recipe = JSON.parse(await readFile(path.join(RECIPES, file), "utf8"));
-    const homepage = recipe.meta?.homepage;
-    if (!homepage) {
-      console.warn(`${file} has no homepage; skipped`);
-      continue;
+    const site = siteOf(file, recipe, (definition) =>
+      (definition.match ?? []).map(hostOfPattern).filter(Boolean),
+    );
+    if (site) sites.push(site);
+  }
+  for (const folder of COLLECTORS) {
+    for (const file of await jsonFiles(folder)) {
+      const collector = JSON.parse(await readFile(path.join(folder, file), "utf8"));
+      const site = siteOf(file, collector, (definition) => definition.source?.hosts ?? []);
+      if (!site) continue;
+      if (sites.some((known) => known.slug === site.slug)) {
+        throw new Error(`${file} has the same name as a recipe; icons are named after the file`);
+      }
+      sites.push(site);
     }
-    const domains = new Set();
-    for (const pattern of recipe.match ?? []) {
-      const host = hostOfPattern(pattern);
-      if (host) domains.add(registrableDomain(host));
-    }
-    domains.add(registrableDomain(new URL(homepage).hostname));
-    sites.push({
-      id: recipe.id,
-      name: recipe.name,
-      slug: file.replace(/\.json$/, ""),
-      homepage,
-      domains: [...domains].sort(),
-    });
   }
   return sites;
 }

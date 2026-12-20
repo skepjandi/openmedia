@@ -93,7 +93,7 @@ fn request(message: &str) -> DataRequest {
 fn data_read_with_the_signed_in_session_needs_the_users_word() {
     let harness = Harness::new();
     let mut asked = request("How is the market?");
-    asked.collector_id = "market.official.cse-lk".into();
+    asked.collector_id = "market.official.tecroot-lk".into();
     let brain = Scripted::new(vec![ModelReply::Text("Calm.".into())]);
     let run = |asked: &DataRequest| {
         let record = |_: Step| {};

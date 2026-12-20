@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): the TecRoot price tracker reads the shop again, and collectors get their site's icon everywhere
+
+**Area:** `fix(collectors)`
+
+A collector that reads a page through the app's browser view failed on TecRoot (Cloudflare's browser check) for three reasons, each reproduced in the macOS app: the view sent a frozen `Safari 18.6` identity, which the check does not clear for (it now sends the engine's own); the view refused the `about:blank` frames the check is built from, so it stopped at "Verification successful" (now allowed, on macOS and iOS); and a rendered page larger than the 200,000-byte script answer could never be read, which was every TecRoot page (the document is now read out in pieces, up to 4 MiB; the home page is 2.5 MB). A full run in the macOS app now makes 212 requests and reads 4,025 products in about 14 minutes; the request budget was raised to 260 and the page cap to 100 for the shop's 211 category pages. The Colombo Stock Exchange and Finviz collectors are removed. Collectors now show their site's icon on My collectors, the dashboard header, Tabs, the Widgets screen, the library page and the assistant's proposal, and the bundled collectors' icons ship with the app. Not run on iOS, Android, Windows or Linux.
+
 ### fix(android): restore the Android Tauri activity base class
 
 **Area:** `fix(android)`
