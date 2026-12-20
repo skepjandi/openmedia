@@ -2,7 +2,7 @@
   "schema": 2,
   "id": "market.official.tecroot-lk",
   "name": "TecRoot price tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "meta": {
     "summary": "Price and stock history for every product on tecroot.lk. The shop sits behind a browser check: open it once in a tab before the first run.",
     "homepage": "https://tecroot.lk/",
@@ -19,7 +19,10 @@
         "from": "seed",
         "urls": ["https://tecroot.lk/"],
         "format": "html",
-        "render": { "waitFor": "#masthead", "timeoutMs": 30000 },
+        "render": {
+          "waitFor": "#masthead",
+          "timeoutMs": 30000
+        },
         "links": {
           "css": "a[href*='/product-category/']",
           "attr": "href",
@@ -31,24 +34,66 @@
         "id": "products",
         "from": "categories",
         "format": "html",
-        "render": { "waitFor": "ul.products", "timeoutMs": 30000 },
-        "context": { "category": { "css": "h1.page-title" } },
-        "paginate": { "next": { "css": "a.next.page-numbers", "attr": "href" }, "maxPages": 100 },
+        "render": {
+          "waitFor": "ul.products",
+          "timeoutMs": 30000
+        },
+        "context": {
+          "category": {
+            "css": "h1.page-title"
+          }
+        },
+        "paginate": {
+          "next": {
+            "css": "a.next.page-numbers",
+            "attr": "href"
+          },
+          "maxPages": 100
+        },
         "records": {
           "css": "ul.products li.product",
           "extract": {
-            "id": { "css": ".add-to-cart-wrap a[data-product_id]", "attr": "data-product_id" },
-            "name": { "css": "h2.woocommerce-loop-product__title" },
-            "brand": { "css": ".loop-brand-name a", "optional": true },
-            "category": { "context": "category" },
+            "id": {
+              "css": ".add-to-cart-wrap a[data-product_id]",
+              "attr": "data-product_id"
+            },
+            "name": {
+              "css": "h2.woocommerce-loop-product__title"
+            },
+            "brand": {
+              "css": ".loop-brand-name a",
+              "optional": true
+            },
+            "category": {
+              "context": "category"
+            },
             "price": {
               "css": ".price .woocommerce-Price-amount",
-              "parse": [{ "op": "number" }],
+              "parse": [
+                {
+                  "op": "number"
+                }
+              ],
               "optional": true
             },
             "list_price": {
               "css": ".price del .woocommerce-Price-amount",
-              "parse": [{ "op": "number" }],
+              "parse": [
+                {
+                  "op": "number"
+                }
+              ],
+              "optional": true
+            },
+            "discount_pct": {
+              "css": ".onsale .percentage",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 0,
+                  "max": 100
+                }
+              ],
               "optional": true
             },
             "stock": {
@@ -58,18 +103,34 @@
               "parse": [
                 {
                   "op": "map",
-                  "cases": [{ "contains": "add_to_cart_button", "to": "In stock" }],
+                  "cases": [
+                    {
+                      "contains": "add_to_cart_button",
+                      "to": "In stock"
+                    }
+                  ],
                   "default": "Out of stock"
                 }
               ]
             },
             "rating": {
               "css": ".product-rating .rating",
-              "parse": [{ "op": "number" }],
+              "parse": [
+                {
+                  "op": "number"
+                }
+              ],
               "optional": true
             },
-            "url": { "css": ".woocommerce-loop-product__link", "attr": "href" },
-            "image": { "css": ".product-thumbnail img", "attr": "src", "optional": true }
+            "url": {
+              "css": ".woocommerce-loop-product__link",
+              "attr": "href"
+            },
+            "image": {
+              "css": ".product-thumbnail img",
+              "attr": "src",
+              "optional": true
+            }
           }
         }
       }
@@ -79,10 +140,26 @@
     "key": "id",
     "title": "name",
     "fields": [
-      { "name": "id", "type": "text", "label": "Product ID" },
-      { "name": "name", "type": "text", "label": "Product" },
-      { "name": "brand", "type": "text", "label": "Brand" },
-      { "name": "category", "type": "text", "label": "Category" },
+      {
+        "name": "id",
+        "type": "text",
+        "label": "Product ID"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "label": "Product"
+      },
+      {
+        "name": "brand",
+        "type": "text",
+        "label": "Brand"
+      },
+      {
+        "name": "category",
+        "type": "text",
+        "label": "Category"
+      },
       {
         "name": "price",
         "type": "number",
@@ -99,32 +176,71 @@
         "unit": "LKR",
         "format": "money"
       },
-      { "name": "stock", "type": "text", "label": "Stock", "track": true },
+      {
+        "name": "discount_pct",
+        "type": "number",
+        "label": "Discount shown",
+        "format": "percent",
+        "track": true
+      },
+      {
+        "name": "stock",
+        "type": "text",
+        "label": "Stock",
+        "track": true
+      },
       {
         "name": "rating",
         "type": "number",
         "label": "Rating",
         "format": "plain"
       },
-      { "name": "url", "type": "url", "label": "Shop page" },
-      { "name": "image", "type": "image", "label": "Picture" }
+      {
+        "name": "url",
+        "type": "url",
+        "label": "Shop page"
+      },
+      {
+        "name": "image",
+        "type": "image",
+        "label": "Picture"
+      }
     ]
   },
-  "schedule": { "everyMinutes": 1440 },
-  "retention": { "days": 730 },
+  "schedule": {
+    "everyMinutes": 1440
+  },
+  "retention": {
+    "days": 730
+  },
   "metrics": [
-    { "id": "items", "label": "Products", "agg": "count" },
+    {
+      "id": "items",
+      "label": "Products",
+      "agg": "count"
+    },
     {
       "id": "in_stock",
       "label": "In stock",
       "agg": "count",
-      "where": [{ "field": "stock", "op": "eq", "value": "In stock" }]
+      "where": [
+        {
+          "field": "stock",
+          "op": "eq",
+          "value": "In stock"
+        }
+      ]
     },
     {
       "id": "on_offer",
       "label": "On offer",
       "agg": "count",
-      "where": [{ "field": "list_price", "op": "exists" }]
+      "where": [
+        {
+          "field": "list_price",
+          "op": "exists"
+        }
+      ]
     },
     {
       "id": "avg_price",
@@ -133,7 +249,13 @@
       "field": "price",
       "unit": "LKR",
       "format": "money",
-      "where": [{ "field": "price", "op": "gt", "value": 0 }],
+      "where": [
+        {
+          "field": "price",
+          "op": "gt",
+          "value": 0
+        }
+      ],
       "goodWhen": "down"
     },
     {
@@ -143,7 +265,13 @@
       "field": "price",
       "unit": "LKR",
       "format": "money",
-      "where": [{ "field": "price", "op": "gt", "value": 0 }],
+      "where": [
+        {
+          "field": "price",
+          "op": "gt",
+          "value": 0
+        }
+      ],
       "goodWhen": "down"
     },
     {
@@ -155,7 +283,27 @@
       "groupLimit": 8,
       "unit": "LKR",
       "format": "money",
-      "where": [{ "field": "price", "op": "gt", "value": 0 }]
+      "where": [
+        {
+          "field": "price",
+          "op": "gt",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "avg_discount",
+      "label": "Average discount shown",
+      "agg": "avg",
+      "field": "discount_pct",
+      "format": "percent",
+      "where": [
+        {
+          "field": "discount_pct",
+          "op": "gt",
+          "value": 0
+        }
+      ]
     }
   ],
   "dashboard": {
@@ -164,7 +312,13 @@
         "id": "overview",
         "title": "Overview",
         "panels": [
-          { "id": "products", "type": "stat", "title": "Products", "metric": "items", "span": 3 },
+          {
+            "id": "products",
+            "type": "stat",
+            "title": "Products",
+            "metric": "items",
+            "span": 3
+          },
           {
             "id": "in-stock",
             "type": "stat",
@@ -194,7 +348,13 @@
             "field": "price",
             "rank": "dropPct",
             "window": "7d",
-            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "where": [
+              {
+                "field": "price",
+                "op": "gt",
+                "value": 0
+              }
+            ],
             "limit": 8,
             "span": 6
           },
@@ -223,7 +383,13 @@
             "groupBy": "category",
             "agg": "avg",
             "field": "price",
-            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "where": [
+              {
+                "field": "price",
+                "op": "gt",
+                "value": 0
+              }
+            ],
             "limit": 12,
             "span": 6
           },
@@ -235,7 +401,13 @@
             "field": "price",
             "bins": 12,
             "scale": "log",
-            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "where": [
+              {
+                "field": "price",
+                "op": "gt",
+                "value": 0
+              }
+            ],
             "span": 12
           }
         ]
@@ -260,7 +432,13 @@
             "field": "price",
             "rank": "dropPct",
             "window": "30d",
-            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "where": [
+              {
+                "field": "price",
+                "op": "gt",
+                "value": 0
+              }
+            ],
             "limit": 15,
             "span": 6
           },
@@ -271,7 +449,13 @@
             "field": "price",
             "rank": "risePct",
             "window": "30d",
-            "where": [{ "field": "price", "op": "gt", "value": 0 }],
+            "where": [
+              {
+                "field": "price",
+                "op": "gt",
+                "value": 0
+              }
+            ],
             "limit": 15,
             "span": 6
           },
@@ -294,6 +478,15 @@
             "window": "90d",
             "limit": 15,
             "span": 6
+          },
+          {
+            "id": "discount-trend",
+            "type": "chart",
+            "title": "Average discount the shop shows",
+            "kind": "line",
+            "metrics": ["avg_discount"],
+            "range": "90d",
+            "span": 12
           }
         ]
       },
@@ -359,17 +552,38 @@
             "hint": "Tap a product for its full price history.",
             "columns": [
               "image",
-              { "field": "name", "label": "Product" },
+              {
+                "field": "name",
+                "label": "Product"
+              },
               "brand",
               "category",
               "price",
-              { "kind": "trend", "field": "price", "label": "Trend" },
-              { "kind": "change", "field": "price", "label": "Last change" },
+              {
+                "field": "discount_pct",
+                "label": "Discount"
+              },
+              {
+                "kind": "trend",
+                "field": "price",
+                "label": "Trend"
+              },
+              {
+                "kind": "change",
+                "field": "price",
+                "label": "Last change"
+              },
               "stock",
-              { "kind": "min", "field": "price", "label": "Lowest" },
-              { "kind": "max", "field": "price", "label": "Highest" }
+              {
+                "kind": "min",
+                "field": "price",
+                "label": "Lowest"
+              }
             ],
-            "sort": { "field": "name", "dir": "asc" },
+            "sort": {
+              "field": "name",
+              "dir": "asc"
+            },
             "pageSize": 25,
             "search": true,
             "facets": ["category", "brand", "stock"]
@@ -380,8 +594,19 @@
         "id": "health",
         "title": "Collection",
         "panels": [
-          { "id": "about", "type": "info", "title": "This collector", "span": 5 },
-          { "id": "history", "type": "runs", "title": "Recent runs", "limit": 12, "span": 7 }
+          {
+            "id": "about",
+            "type": "info",
+            "title": "This collector",
+            "span": 5
+          },
+          {
+            "id": "history",
+            "type": "runs",
+            "title": "Recent runs",
+            "limit": 12,
+            "span": 7
+          }
         ]
       }
     ],
@@ -401,7 +626,13 @@
           "field": "price",
           "rank": "dropPct",
           "window": "7d",
-          "where": [{ "field": "price", "op": "gt", "value": 0 }],
+          "where": [
+            {
+              "field": "price",
+              "op": "gt",
+              "value": 0
+            }
+          ],
           "limit": 8
         }
       },
@@ -420,9 +651,18 @@
       "name": "Store summary",
       "template": "metrics",
       "tiles": [
-        { "metric": "items", "label": "Products" },
-        { "metric": "in_stock", "label": "In stock" },
-        { "metric": "avg_price", "label": "Average price" }
+        {
+          "metric": "items",
+          "label": "Products"
+        },
+        {
+          "metric": "in_stock",
+          "label": "In stock"
+        },
+        {
+          "metric": "avg_price",
+          "label": "Average price"
+        }
       ]
     },
     {

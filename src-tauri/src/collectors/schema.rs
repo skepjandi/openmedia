@@ -141,6 +141,8 @@ pub struct Step {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub render: Option<Render>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub embedded: Option<Embedded>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub links: Option<Links>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub paginate: Option<Paginate>,
@@ -158,6 +160,22 @@ pub struct Render {
     pub timeout_ms: u32,
 }
 
+/// Where the JSON a `json` step reads lives inside the fetched HTML: the text of a `<script>`
+/// (`css`), or the first capture group of a pattern (`regex`) such as `window.__STATE__ = (\{.*\});`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Embedded {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub css: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub regex: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<u32>,
+    /// With `css`: every matching element that holds JSON, read as one array (JSON-LD blocks).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub all: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Links {
@@ -169,6 +187,10 @@ pub struct Links {
     pub attr: Option<String>,
     #[serde(default, rename = "match", skip_serializing_if = "Option::is_none")]
     pub pattern: Option<String>,
+    /// Builds each address from what was read: `{value}` is replaced by the percent-encoded text,
+    /// so a list of ids becomes the addresses of their detail pages.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<String>,
     pub limit: u32,
 }
 
@@ -202,7 +224,21 @@ pub struct StepRecords {
     pub css: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path: Option<String>,
+    /// Proof that the page is the real one even with no records (an element the site shows for an
+    /// empty list, or a value every genuine answer carries). Zero records beside it is a real
+    /// empty result, not a changed layout.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub empty: Option<EmptyMarker>,
     pub extract: BTreeMap<String, Extract>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EmptyMarker {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub css: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
 }
 
 /// Where one value comes from. Exactly one locator: `css` (with an optional `attr`), `attr` alone
@@ -222,6 +258,10 @@ pub struct Extract {
     pub page_url: Option<bool>,
     #[serde(default, rename = "const", skip_serializing_if = "Option::is_none")]
     pub constant: Option<Json>,
+    /// Reads every match (every element `css` finds, every value a `[*]` path reaches) and joins
+    /// the texts with this separator.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub join: Option<String>,
     #[serde(default, skip_serializing_if = "is_empty")]
     pub parse: Vec<Op>,
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1073,9 +1113,21 @@ impl Collector {
         if step.links.is_none() && step.records.is_none() {
             return Err(invalid(path, "a step needs `links`, `records` or both"));
         }
+        if let Some(embedded) = &step.embedded {
+            if step.format != Format::Json {
+                return Err(invalid(
+                    &format!("{path}.embedded"),
+                    "only a json step reads embedded JSON",
+                ));
+            }
+            validate_embedded(embedded, &format!("{path}.embedded"))?;
+        }
         if let Some(render) = &step.render {
-            if step.format != Format::Html {
-                return Err(invalid(&format!("{path}.render"), "only html steps render"));
+            if step.format != Format::Html && step.embedded.is_none() {
+                return Err(invalid(
+                    &format!("{path}.render"),
+                    "only html steps render, or json steps that read `embedded` data",
+                ));
             }
             if !(1_000..=30_000).contains(&render.timeout_ms) {
                 return Err(invalid(
@@ -1153,7 +1205,26 @@ impl Collector {
         if let Some(pattern) = &links.pattern {
             locate::check_regex(pattern, &format!("{path}.match"))?;
         }
+        if let Some(template) = &links.template {
+            self.validate_link_template(template, &format!("{path}.template"))?;
+        }
         Ok(())
+    }
+
+    /// A template names exactly one `{value}` and, filled, is a relative address or an HTTPS
+    /// address on a declared host.
+    fn validate_link_template(&self, template: &str, path: &str) -> Result<()> {
+        if template.len() > 300 || template.matches("{value}").count() != 1 {
+            return Err(invalid(
+                path,
+                "must be at most 300 characters and contain `{value}` exactly once",
+            ));
+        }
+        let sample = template.replace("{value}", "x");
+        if sample.starts_with('/') && !sample.starts_with("//") {
+            return Ok(());
+        }
+        self.check_url(&sample, path)
     }
 
     fn validate_step_records(&self, records: &StepRecords, step: &Step, path: &str) -> Result<()> {
@@ -1165,6 +1236,30 @@ impl Collector {
             }
             (Format::Html, ..) => return Err(invalid(path, "an html step's records use `css`")),
             (Format::Json, ..) => return Err(invalid(path, "a json step's records use `path`")),
+        }
+        if let Some(empty) = &records.empty {
+            match (step.format, &empty.css, &empty.path) {
+                (Format::Html, Some(css), None) => {
+                    locate::check_css(css, &format!("{path}.empty.css"))?;
+                }
+                (Format::Json, None, Some(json_path)) => {
+                    locate::parse_path(json_path, true).map_err(|error| {
+                        invalid(&format!("{path}.empty.path"), error.to_string())
+                    })?;
+                }
+                (Format::Html, ..) => {
+                    return Err(invalid(
+                        &format!("{path}.empty"),
+                        "an html step's marker uses `css`",
+                    ));
+                }
+                (Format::Json, ..) => {
+                    return Err(invalid(
+                        &format!("{path}.empty"),
+                        "a json step's marker uses `path`",
+                    ));
+                }
+            }
         }
         if !records.extract.contains_key(&self.record.key) {
             return Err(invalid(
@@ -1999,6 +2094,38 @@ fn validate_paginate(paginate: &Paginate, format: Format, path: &str) -> Result<
     }
 }
 
+fn validate_embedded(embedded: &Embedded, path: &str) -> Result<()> {
+    match (&embedded.css, &embedded.regex) {
+        (Some(css), None) => locate::check_css(css, &format!("{path}.css"))?,
+        (None, Some(pattern)) => {
+            let regex = locate::check_regex(pattern, &format!("{path}.regex"))?;
+            if regex.captures_len() < 2 {
+                return Err(invalid(
+                    &format!("{path}.regex"),
+                    "needs a capture group around the JSON",
+                ));
+            }
+            if embedded
+                .group
+                .is_some_and(|group| group == 0 || group as usize >= regex.captures_len())
+            {
+                return Err(invalid(
+                    &format!("{path}.group"),
+                    "the pattern has no such group",
+                ));
+            }
+        }
+        _ => return Err(invalid(path, "give exactly one of css or regex")),
+    }
+    if embedded.all && embedded.css.is_none() {
+        return Err(invalid(&format!("{path}.all"), "only works with css"));
+    }
+    if embedded.group.is_some() && embedded.regex.is_none() {
+        return Err(invalid(&format!("{path}.group"), "only works with regex"));
+    }
+    Ok(())
+}
+
 fn validate_extract(extract: &Extract, format: Format, path: &str, in_record: bool) -> Result<()> {
     let locators = [
         extract.css.is_some() || (extract.attr.is_some() && extract.css.is_none()),
@@ -2069,8 +2196,22 @@ fn validate_extract(extract: &Extract, format: Format, path: &str, in_record: bo
         ));
     }
     if let Some(json_path) = &extract.path {
-        locate::parse_path(json_path, false)
+        locate::parse_path(json_path, extract.join.is_some())
             .map_err(|error| invalid(&format!("{path}.path"), error.to_string()))?;
+    }
+    if let Some(join) = &extract.join {
+        if extract.css.is_none() && extract.path.is_none() {
+            return Err(invalid(
+                &format!("{path}.join"),
+                "only works with css or path",
+            ));
+        }
+        if join.is_empty() || join.chars().count() > 8 {
+            return Err(invalid(
+                &format!("{path}.join"),
+                "must be 1 to 8 characters",
+            ));
+        }
     }
     if extract.parse.len() > 8 {
         return Err(invalid(&format!("{path}.parse"), "at most 8 operations"));

@@ -5,6 +5,7 @@
 //! closed collector grammar does not have. Design: `docs/wiki/collectors.md` and
 //! `docs/wiki/collector-playbook.md`.
 
+mod discover;
 mod prune;
 
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -21,7 +22,7 @@ use super::provider::{ModelReply, ToolCall, ToolDefinition, ToolResult, Turn};
 use crate::collectors::dashboard::PageRef;
 use crate::collectors::locate;
 use crate::collectors::preview::{TestRun, test_run};
-use crate::collectors::schema::{Collector, LOCAL_ID_PREFIX, host_is_public};
+use crate::collectors::schema::{Collector, Embedded, LOCAL_ID_PREFIX, host_is_public};
 use crate::collectors::widgets::{self, WidgetEntry};
 use crate::collectors::{Collectors, Entry, Origin, Runtime, now, preview::Previews};
 use crate::error::{Error, Result};
@@ -30,7 +31,7 @@ const PLAYBOOK: &str = include_str!("../../../docs/wiki/collector-playbook.md");
 const EXAMPLE: &str = include_str!("../../../collectors/official/nanotek-lk.json");
 
 const MAX_MESSAGE_CHARS: usize = 1_500;
-const MAX_TOOL_CALLS: usize = 18;
+const MAX_TOOL_CALLS: usize = 22;
 const MAX_FETCHES: usize = 10;
 const MAX_TESTS: usize = 6;
 const MAX_SUBMITS: usize = 3;
@@ -49,12 +50,16 @@ You write collectors as ONE complete JSON object in the closed schema-2 grammar 
 test them against the real site, and hand them to the user as a proposal. You never run code: \
 collectors are data.\n\n\
 How you work, always in this order:\n\
-1. Look at the site with `fetch_page` (start with the page the user named). Read the structure; \
-find a server-rendered list, a JSON API, rel=next pagination or a category index. Prefer plain HTTP \
-over `render`; but when the plain page is only an app shell (no list, table or numbers in it), read \
-it again with `render` and a `waitFor` selector of a data cell, and give every step that needs it \
-the same `render`. Fetch the site's /robots.txt and read only URLs it allows.\n\
-2. Verify every selector or path you intend to use with `query_page` on a page you fetched. Never \
+1. Look at the site with `fetch_page` (start with the page the user named), then run `find_data` \
+on every HTML page: it lists the JSON the page already embeds and the data addresses its own \
+scripts call. Climb the data ladder in the playbook: the site's own JSON address, then embedded \
+JSON (a json step with `embedded`), then server-rendered HTML, and `render` only last, because \
+JSON survives redesigns and runs on every platform. When the plain page is only an app shell with \
+nothing machine-readable in it, read it again with `render` and a `waitFor` selector of a data \
+cell, and give every step that needs it the same `render`. Fetch the site's /robots.txt and read \
+only URLs it allows.\n\
+2. Verify every selector or path you intend to use with `query_page` on a page you fetched (a \
+path into embedded JSON needs the same `embedded` you will write in the step). Never \
 write a selector you have not seen in fetched HTML and checked. A page marked `masked` shows only \
 shapes of values (digits 9, letters a/A): the structure is real, the text is hidden on purpose.\n\
 3. Write the whole collector: source, record, metrics, a rich dashboard (3 to 5 pages), and 2 to 4 \
@@ -238,13 +243,21 @@ pub fn tool_definitions() -> Vec<ToolDefinition> {
         ),
         tool(
             "query_page",
-            "Run a CSS selector (HTML pages) or a JSON path (JSON pages) against a page you already fetched and see how many things match and what the first few contain. Use it to verify every selector before writing it into a collector.",
+            "Run a CSS selector (HTML pages) or a JSON path (JSON pages) against a page you already fetched and see how many things match and what the first few contain. Use it to verify every selector before writing it into a collector. To check a path against JSON that an HTML page carries inside a script (what find_data lists), pass `path` together with `embedded`.",
             json!({"type": "object", "additionalProperties": false, "required": ["url"], "properties": {
                 "url": {"type": "string"},
                 "css": {"type": "string"},
                 "path": {"type": "string"},
+                "embedded": {"type": "object", "description": "With `path` on an HTML page: where the JSON lives, exactly as a step's `embedded` is written ({\"css\": \"script#__NEXT_DATA__\"} or {\"regex\": \"...(capture group)...\"}).", "additionalProperties": false, "properties": {
+                    "css": {"type": "string"}, "regex": {"type": "string"}, "group": {"type": "integer"}, "all": {"type": "boolean"}}},
                 "attr": {"type": "string", "description": "Show this attribute instead of the text."},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 20}}}),
+        ),
+        tool(
+            "find_data",
+            "List what a page you already fetched holds that a collector can read without a browser: JSON inside script blocks or assigned state (with the exact `embedded` locator to put on a json step), data addresses its scripts and markup name, and API roots it declares. Costs no page of your budget. Run it on every HTML page before settling on CSS selectors or `render`.",
+            json!({"type": "object", "additionalProperties": false, "required": ["url"], "properties": {
+                "url": {"type": "string", "description": "The address of a page you fetched."}}}),
         ),
         tool(
             "test_collector",
@@ -420,6 +433,23 @@ fn answered(text: impl Into<String>) -> Outcome {
     }
 }
 
+/// One line after an HTML outline when the page holds data a collector can read directly.
+fn data_hint(body: &str, url: &Url, masked: bool) -> String {
+    if prune::looks_like_json(body) || prune::looks_like_plain_text(body) {
+        return String::new();
+    }
+    let found = discover::find(body, url, masked);
+    if found.blocks.is_empty() && found.addresses.is_empty() && found.roots.is_empty() {
+        return String::new();
+    }
+    format!(
+        "\n[this page holds {} JSON block(s), names {} data address(es) and declares {} API root(s): `find_data` lists them]\n",
+        found.blocks.len(),
+        found.addresses.len(),
+        found.roots.len()
+    )
+}
+
 fn public_https(raw: &str) -> std::result::Result<Url, String> {
     let url = Url::parse(raw.trim()).map_err(|_| "that is not a valid URL".to_owned())?;
     let host = url.host_str().unwrap_or_default();
@@ -494,8 +524,9 @@ impl<R: Runtime> Session<'_, R> {
         } else {
             prune::outline_html(&fetched.body, OUTLINE_CAP, render)
         };
+        let hint = data_hint(&fetched.body, &fetched.url, render);
         let text = format!(
-            "status: ok\nurl: {}\nbytes: {}\n{}---\n{outline}",
+            "status: ok\nurl: {}\nbytes: {}\n{}---\n{outline}{hint}",
             fetched.url,
             fetched.body.len(),
             if render {
@@ -528,15 +559,48 @@ impl<R: Runtime> Session<'_, R> {
         let result = match (
             args.get("css").and_then(Value::as_str),
             args.get("path").and_then(Value::as_str),
+            args.get("embedded").filter(|spec| !spec.is_null()),
         ) {
-            (Some(css), None) => prune::query_html(&page.body, css, attr, limit, page.masked),
-            (None, Some(path)) => prune::query_json(&page.body, path, limit, page.masked),
-            _ => Err("give exactly one of `css` or `path`".to_owned()),
+            (Some(css), None, None) => prune::query_html(&page.body, css, attr, limit, page.masked),
+            (None, Some(path), None) => prune::query_json(&page.body, path, limit, page.masked),
+            (None, Some(path), Some(spec)) => serde_json::from_value::<Embedded>(spec.clone())
+                .map_err(|error| format!("`embedded` is not valid: {error}"))
+                .and_then(|embedded| {
+                    locate::embedded_json(&page.body, &embedded).map_err(|error| error.to_string())
+                })
+                .and_then(|root| prune::query_value(&root, path, limit, page.masked)),
+            _ => {
+                Err("give exactly one of `css` or `path` (`embedded` goes with `path`)".to_owned())
+            }
         };
         match result {
             Ok(text) => answered(text),
             Err(message) => failed(message),
         }
+    }
+
+    fn find_data(&self, args: &Value) -> Outcome {
+        let Some(raw) = args.get("url").and_then(Value::as_str) else {
+            return failed("`url` is required");
+        };
+        let Some(page) = self.pages.get(raw.trim()) else {
+            return failed(
+                "fetch that page first with fetch_page, then look into it by the same url",
+            );
+        };
+        let Ok(url) = Url::parse(raw.trim()) else {
+            return failed("that is not a valid URL");
+        };
+        if prune::looks_like_json(&page.body) || prune::looks_like_plain_text(&page.body) {
+            return answered(
+                "this answer is JSON or plain text already: read it with query_page and a `path`",
+            );
+        }
+        answered(discover::report(
+            &discover::find(&page.body, &url, page.masked),
+            &url,
+            page.masked,
+        ))
     }
 
     async fn test_collector(&mut self, args: &Value) -> Outcome {
@@ -682,7 +746,7 @@ fn summarize(
 
 fn step_label(call: &ToolCall) -> (&'static str, String) {
     match call.name.as_str() {
-        "fetch_page" | "query_page" => {
+        "fetch_page" | "query_page" | "find_data" => {
             let page = call
                 .arguments
                 .get("url")
@@ -983,6 +1047,7 @@ pub async fn send<R: Runtime, B: Brain>(
                         }
                         "fetch_page" => session.fetch_page(&call.arguments).await,
                         "query_page" => session.query_page(&call.arguments),
+                        "find_data" => session.find_data(&call.arguments),
                         "test_collector" => session.test_collector(&call.arguments).await,
                         "submit" => {
                             submits += 1;

@@ -72,6 +72,7 @@ export interface Extract {
   parse?: { op: string; [key: string]: unknown }[];
   optional?: boolean;
   default?: string | number | boolean;
+  join?: string;
 }
 export interface CollectorFieldDef {
   name: string;
@@ -87,11 +88,24 @@ export interface CollectorStep {
   from: "seed" | string;
   urls?: string[];
   format: "html" | "json";
-  links?: { css?: string; attr?: string; path?: string; match?: string; limit: number };
+  embedded?: { css?: string; regex?: string; group?: number; all?: boolean };
+  links?: {
+    css?: string;
+    attr?: string;
+    path?: string;
+    match?: string;
+    template?: string;
+    limit: number;
+  };
   paginate?: { next?: Extract; param?: string; start?: number; maxPages: number };
   context?: Record<string, Extract>;
   render?: { waitFor: string; timeoutMs: number };
-  records?: { css?: string; path?: string; extract: Record<string, Extract> };
+  records?: {
+    css?: string;
+    path?: string;
+    empty?: { css?: string; path?: string };
+    extract: Record<string, Extract>;
+  };
 }
 export interface CollectorMetric {
   id: string;

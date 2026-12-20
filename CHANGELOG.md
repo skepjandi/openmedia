@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(collectors): collectors read the JSON a page already holds, and the assistant learns to find it
+
+**Area:** `feat(collectors)`
+
+A JSON step can read data embedded in an HTML page (`embedded`: a script block such as `__NEXT_DATA__` or JSON-LD, or a pattern), build detail addresses from a list of ids or a page's build id (`links.template`), tell a genuinely empty result from a changed layout (`records.empty`) and join every match of a list into one value (`join`). The collector assistant has a new `find_data` tool and a data-ladder section in its playbook (own JSON address, embedded JSON, HTML, `render` last). The official USGS earthquakes collector (felt reports, PAGER alerts, review status, region, an Insights page, empty months), Nanotek (shop badges) and TecRoot (discount shown) were upgraded.
+
 ### fix(desktop): a larger Settings gear in the tab bar and sidebar
 
 **Area:** `fix(desktop)`

@@ -241,6 +241,67 @@ fn what_the_model_is_shown_is_the_outline_of_the_page_and_the_checked_selector_r
 }
 
 #[test]
+fn the_model_can_find_and_check_the_json_a_page_already_holds() {
+    let harness = Harness::new();
+    let fake = Fake::at(NOW);
+    fake.set(
+        "https://www.nanotek.lk/data",
+        r#"<html><body><div id="root"></div><script id="__NEXT_DATA__" type="application/json">{"props":{"items":[{"id":1,"name":"One"},{"id":2,"name":"Two"}]}}</script></body></html>"#,
+    );
+    let page = "https://www.nanotek.lk/data";
+    let brain = Scripted::new(vec![
+        call("find_data", json!({"url": page})),
+        call("fetch_page", json!({"url": page})),
+        call("find_data", json!({"url": page})),
+        call(
+            "query_page",
+            json!({"url": page, "path": "props.items[*].name", "embedded": {"css": "script#__NEXT_DATA__"}}),
+        ),
+        call(
+            "query_page",
+            json!({"url": page, "path": "props", "embedded": {"css": "script#missing"}}),
+        ),
+        ModelReply::Text("done".into()),
+    ]);
+    harness.send(&fake, &brain, &request("x"), &[]).unwrap();
+    let seen = brain.seen.lock().unwrap();
+    let results: Vec<(bool, String)> = seen
+        .last()
+        .unwrap()
+        .iter()
+        .filter_map(|turn| match turn {
+            Turn::ToolResult(result) => Some((result.is_error, result.content.clone())),
+            _ => None,
+        })
+        .collect();
+    assert!(results[0].0 && results[0].1.contains("fetch that page first"));
+    assert!(
+        results[1].1.contains("find_data") && results[1].1.contains("1 JSON block"),
+        "{}",
+        results[1].1
+    );
+    assert!(
+        !results[2].0
+            && results[2]
+                .1
+                .contains(r#""embedded": {"css":"script#__NEXT_DATA__"}"#),
+        "{}",
+        results[2].1
+    );
+    assert!(
+        results[3].1.contains("2 values") && results[3].1.contains("Two"),
+        "{}",
+        results[3].1
+    );
+    assert!(
+        results[4].0 && results[4].1.contains("script#missing"),
+        "{}",
+        results[4].1
+    );
+    assert_eq!(fake.requests(), 1, "looking into a page costs no request");
+}
+
+#[test]
 fn a_plain_text_page_such_as_robots_txt_reaches_the_model_whole() {
     let harness = Harness::new();
     let fake = shop();
@@ -793,8 +854,50 @@ fn playbook_examples_are_valid_collectors() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 3);
+    assert_eq!(checked, 4);
     assert!(Collector::parse(EXAMPLE).is_ok());
+}
+
+#[test]
+fn the_playbook_example_for_embedded_data_reads_a_page_that_holds_its_roles_as_json() {
+    let json = PLAYBOOK
+        .split("```json collector\n")
+        .skip(1)
+        .map(|block| block.split("\n```").next().unwrap())
+        .find(|json| json.contains("local.example-state"))
+        .unwrap();
+    let collector = Collector::parse(json).unwrap();
+    let page = |roles: &str| {
+        format!(
+            r#"<html><body><div id="__next"></div><script id="__NEXT_DATA__" type="application/json">{{"props":{{"pageProps":{{"filters":{{"teams":[]}},"roles":{roles}}}}}}}</script></body></html>"#
+        )
+    };
+    let fake = Fake::at(NOW);
+    fake.set(
+        "https://careers.example.com/roles",
+        &page(
+            r#"[{"id":"r1","title":"Engineer","team":{"name":"Platform"},"locations":[{"city":"Oslo"},{"city":"Remote"}],"remote":true,"salary":{"max":150000},"href":"/roles/r1"},
+                {"id":"r2","title":"Designer","team":{"name":"Design"},"locations":[{"city":"Lyon"}],"remote":false,"href":"/roles/r2"}]"#,
+        ),
+    );
+    fake.set("https://careers.example.com/roles?page=2", &page("[]"));
+    let crawl = block_on(crate::collectors::engine::crawl(
+        &collector,
+        &fake,
+        crate::collectors::engine::Limits::full(),
+        &crate::collectors::engine::Control::new(),
+        &|_| {},
+    ))
+    .unwrap();
+    assert_eq!(crawl.records.len(), 2);
+    let engineer = &crawl.records[0];
+    assert_eq!(engineer.values["locations"].text(), "Oslo, Remote");
+    assert_eq!(engineer.values["salary_max"].text(), "150000");
+    assert_eq!(
+        engineer.values["url"].text(),
+        "https://careers.example.com/roles/r1"
+    );
+    assert!(!crawl.records[1].values.contains_key("salary_max"));
 }
 
 #[test]

@@ -747,6 +747,109 @@
           }
         ]
       }
+    },
+    {
+      "name": "embedded json, link template, join and empty marker",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 60,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "json",
+              "records": {
+                "path": "props.items[*]",
+                "extract": {
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "labels[*].name",
+                    "join": ", "
+                  },
+                  "price": {
+                    "path": "price"
+                  }
+                },
+                "empty": {
+                  "path": "props"
+                }
+              },
+              "embedded": {
+                "css": "script#__NEXT_DATA__"
+              },
+              "links": {
+                "path": "props.items[*].id",
+                "template": "/api/items/{value}.json",
+                "limit": 50
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 120
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "invalid": [
@@ -8308,6 +8411,674 @@
         ]
       },
       "error": "is a Text field, which is not allowed here"
+    },
+    {
+      "name": "embedded on html step",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "html",
+              "records": {
+                "css": "li.item",
+                "extract": {
+                  "id": {
+                    "attr": "data-id"
+                  },
+                  "name": {
+                    "css": "h2"
+                  },
+                  "price": {
+                    "css": ".price"
+                  }
+                }
+              },
+              "embedded": {
+                "css": "script"
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "only a json step reads embedded JSON"
+    },
+    {
+      "name": "embedded both locators",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "json",
+              "records": {
+                "path": "props.items[*]",
+                "extract": {
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "name"
+                  },
+                  "price": {
+                    "path": "price"
+                  }
+                }
+              },
+              "embedded": {
+                "css": "script",
+                "regex": "(x)"
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "exactly one of css or regex"
+    },
+    {
+      "name": "embedded regex without group",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "json",
+              "records": {
+                "path": "props.items[*]",
+                "extract": {
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "name"
+                  },
+                  "price": {
+                    "path": "price"
+                  }
+                }
+              },
+              "embedded": {
+                "regex": "x=.*"
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "needs a capture group"
+    },
+    {
+      "name": "link template without value",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "json",
+              "records": {
+                "path": "props.items[*]",
+                "extract": {
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "name"
+                  },
+                  "price": {
+                    "path": "price"
+                  }
+                }
+              },
+              "links": {
+                "path": "ids[*]",
+                "template": "/items",
+                "limit": 5
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "exactly once"
+    },
+    {
+      "name": "link template host",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "json",
+              "records": {
+                "path": "props.items[*]",
+                "extract": {
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "name"
+                  },
+                  "price": {
+                    "path": "price"
+                  }
+                }
+              },
+              "links": {
+                "path": "ids[*]",
+                "template": "https://other.example.com/{value}",
+                "limit": 5
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "not listed in source.hosts"
+    },
+    {
+      "name": "join without locator",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "html",
+              "records": {
+                "css": "li.item",
+                "extract": {
+                  "id": {
+                    "attr": "data-id"
+                  },
+                  "name": {
+                    "const": "x",
+                    "join": ","
+                  },
+                  "price": {
+                    "css": ".price"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "only works with css or path"
+    },
+    {
+      "name": "empty marker wrong locator",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "html",
+              "records": {
+                "css": "li.item",
+                "extract": {
+                  "id": {
+                    "attr": "data-id"
+                  },
+                  "name": {
+                    "css": "h2"
+                  },
+                  "price": {
+                    "css": ".price"
+                  }
+                },
+                "empty": {
+                  "path": "meta"
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "uses `css`"
     }
   ],
   "validForShare": [

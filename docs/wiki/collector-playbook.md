@@ -6,14 +6,137 @@ A collector is **data**, not code: one JSON object in the closed schema-2 gramma
 
 ## How to work
 
-1. **Look first.** `fetch_page` the page the user named. Read the outline: is there a repeating element (a product, a post, a row), pagination (`a[rel=next]`, `?page=N`), a category index, JSON-LD, a public JSON address? Prefer in this order: a JSON API the site itself calls, server-rendered HTML lists, then `render` (a hidden browser page; only macOS, iOS and Android; text of rendered pages reaches you as shapes only). Then fetch the site's `/robots.txt` (one page of your budget) and keep every URL you plan to read inside what it allows: a `Disallow` for a path or a query pattern (`/search`, `/screener?*`, `/export`) rules that URL out, and a site may allow only a few exact addresses of a disallowed area. Nothing in the engine enforces robots.txt, so you do. When the page you wanted is disallowed, look for an allowed page that carries the same data (often the home page or a public list) instead of arguing with the site.
-2. **Verify every selector.** `query_page` with the selector on the fetched page. Count the matches; confirm the count equals the number of items you see (12 on a page of 12). Check the attribute you plan to use (`attr`) and **which element holds it**: a `data-` attribute is often on a cell or a wrapper inside the row, not on the row you select as the record. Confirm that every field you want is in the fetched HTML of the page you chose: two views of the same list can differ (one has the price and change, a card or chart view has only the company details), so pick the view that has the fields. A selector you have not seen in fetched HTML and checked does not go into the collector. Never guess class names from the framework or from other sites.
+1. **Look first.** `fetch_page` the page the user named. Read the outline: is there a repeating element (a product, a post, a row), pagination (`a[rel=next]`, `?page=N`), a category index, JSON-LD, a public JSON address? Climb the data ladder below in order: the site's own JSON address, JSON the page already embeds (`find_data` lists it on every HTML page you fetch, at no cost to your budget), server-rendered HTML lists, and only then `render` (a hidden browser page; only macOS, iOS and Android; text of rendered pages reaches you as shapes only). Then fetch the site's `/robots.txt` (one page of your budget) and keep every URL you plan to read inside what it allows: a `Disallow` for a path or a query pattern (`/search`, `/screener?*`, `/export`) rules that URL out, and a site may allow only a few exact addresses of a disallowed area. Nothing in the engine enforces robots.txt, so you do. When the page you wanted is disallowed, look for an allowed page that carries the same data (often the home page or a public list) instead of arguing with the site.
+2. **Verify every selector and path.** `query_page` with the selector (or the path, plus `embedded` for JSON inside an HTML page) on the fetched page. Count the matches; confirm the count equals the number of items you see (12 on a page of 12). Check the attribute you plan to use (`attr`) and **which element holds it**: a `data-` attribute is often on a cell or a wrapper inside the row, not on the row you select as the record. Confirm that every field you want is in the fetched HTML of the page you chose: two views of the same list can differ (one has the price and change, a card or chart view has only the company details), so pick the view that has the fields. A selector you have not seen in fetched HTML and checked does not go into the collector. Never guess class names from the framework or from other sites.
 3. **Check a second page and an odd item.** Fetch page 2 or another category before deciding: layouts differ (a missing price, a different badge). Find a sold-out, discounted or unpriced item (`query_page` the "out of stock", sale or "contact us" markers) and look at how its markup differs from a normal one: the record key and the title must exist in every state, and fields that can vanish are `optional`. Mark such fields `optional`.
 4. **Write the whole collector**: source, record, metrics, dashboard, widgets. A collector without a dashboard and widgets is half done.
 5. **`test_collector`.** Read `fieldFill` (percent of records that have each field), `skipped`, `notes` and the sample records. Fix until the key and title are 100 %, every field you show is plausible, and the sample values look right (a price is `99999`, not `99,999 LKR` text).
 6. **`submit` once**, with a short human message and a one-or-two-sentence summary. If the user only asked a question, or you need a choice from them (which categories? how often?), answer in plain words and do not call `submit`.
 
 Budget: at most 10 pages fetched, 6 tests and 3 submissions per request. Be frugal: fetch what you need to decide.
+
+## The data ladder: read what the page already holds
+
+A site's own frontend gets its data from somewhere. Find that source and read it directly: it is smaller, it survives redesigns (a field called `price` outlives a hundred CSS class names), and it needs no browser, so it also works on Windows and Linux. Work down this ladder and stop at the first rung that gives you the fields:
+
+1. **The site's own JSON address.** `find_data` lists the data addresses a page's scripts and markup name (`/api/…`, `.json`, `/graphql`, `/_next/data/…`, preloaded fetches), the API roots it declares (`<link rel="https://api.w.org/">`) and its alternate feeds. Fetch one with `fetch_page`: only a plain GET can be a collector's source, so a POST, GraphQL query or socket is out of reach (say so). Many sites also answer a documented or conventional JSON form of a page, which you may try once each (a failed guess costs one page of budget, so choose the most likely): a `.json` suffix on a forum or list page, an `?format=json` query, a public API the site documents. Ask for the most items per request (`per_page=100`, `limit=250`) and check the answer's own total to size `maxPages`.
+2. **JSON inside the HTML.** `__NEXT_DATA__`, JSON-LD, `window.__STATE__ = {…}` and `application/json` script blocks carry the data the page was drawn from. `find_data` prints each block with the exact `embedded` locator to use and the shape of its JSON; check paths with `query_page` (`path` plus `embedded`). This is how you read an app shell without `render`: if `fetch_page` shows an empty `#root` but `find_data` finds a block, the data is there. Server state that is not plain JSON (`undefined`, `new Date()`, functions, as Nuxt often writes it) is not offered: use the page's JSON-LD or HTML instead.
+3. **Server-rendered HTML** with the selectors of the rest of this playbook.
+4. **`render`** only when rungs 1 to 3 give nothing, for the user's own site, and with the warning about Windows and Linux.
+
+Tricks that decide whether the collector lasts:
+
+- **Never bake a rotating value into a URL.** A build id (`/_next/data/<buildId>/page.json`), a hashed query id, a signature, a timestamp (`_=1712345`) or a session token changes without notice and silently breaks the collector. Drop a parameter that looks like a nonce (`_`, `t`, `ts`, `nonce`, `sig`, `cb`) and test that the answer is the same without it. When the address truly needs the current build id, read it from the page first: step 1 reads the home page with `embedded` and `links: { "path": "buildId", "template": "https://host/_next/data/{value}/en/list.json", "limit": 1 }`, step 2 (`from` step 1) reads the list. Prefer reading the page's own embedded data over its `_next/data` twin when both exist.
+- **Ids from a list, details from a second request.** When the list holds only ids or thin rows, `links.template` builds the detail address from each id. Count first: ids times `delayMs` is the run time and the number of requests; if the list already holds the fields, skip the detail step.
+- **Pagination from the answer.** Look for `next`, `nextPage`, `links.next`, `cursor` or an offset in the JSON. A full next address is `paginate.next.path`; a page counter is `paginate.param`. A cursor you cannot put in a URL by counting is not supported, so use the next address the answer offers or say what is out of reach.
+- **Join arrays instead of keeping the first.** Tags, genres, authors and locations are lists: `join` keeps them all.
+- **Mark a list that may really be empty.** A search with filters, a "new listings" page or a small feed can have nothing to show on a good day. Give `records.empty` a marker every genuine answer has (`meta`, the totals object, the "no results" element) so an empty day is a result and a broken page is still caught by `minRecords`.
+- **Repair by climbing again.** When a collector you are asked to fix returns 0 records or reports a changed layout, do not patch selectors first: fetch the page again, run `find_data`, and see whether the data now sits in a JSON block or address that no longer needs the broken selectors. If the JSON address still answers and only a field moved, change that one path.
+- **Platform fingerprints** (hints to try, never to assume; verify each by fetching it): a `generator` of WordPress or a `wp-json` root: `/wp-json/wp/v2/posts?per_page=100&_fields=id,title,link,date`; WooCommerce: `/wp-json/wc/store/v1/products?per_page=100&page=1` (prices are strings in minor units: `"7750000"` with `currency_minor_unit` 2 is 77,500.00, so strip the last digits with a `regex` parse `^(\\d+)\\d{2}$`, and mark the field `optional` because prices under 1.00 do not match); Shopify: `/products.json?limit=250&page=1` and `/collections/<handle>/products.json` (`variants[0].price` is a string, `variants[0].available` a boolean); Discourse: `/latest.json`, `/c/<category>.json`; Next.js: `__NEXT_DATA__`. A protection that answers the page with a browser check usually answers its API the same way: test one address before building on it.
+- **Keep the same care as for HTML.** Every host is declared and inspected, `robots.txt` still applies to every address you read, and an address that needs a login, a key, a cookie or a header is out of reach.
+
+```json collector
+{
+  "schema": 2,
+  "id": "local.example-state",
+  "name": "Open roles board",
+  "version": "1.0.0",
+  "meta": { "summary": "Open roles on a careers page, read from the data the page embeds, with new and filled roles.", "homepage": "https://careers.example.com/", "tags": ["jobs"] },
+  "source": {
+    "hosts": ["careers.example.com"],
+    "delayMs": 500,
+    "maxRequests": 4,
+    "minRecords": 5,
+    "steps": [
+      {
+        "id": "roles",
+        "from": "seed",
+        "urls": ["https://careers.example.com/roles"],
+        "format": "json",
+        "embedded": { "css": "script#__NEXT_DATA__" },
+        "paginate": { "param": "page", "start": 1, "maxPages": 3 },
+        "records": {
+          "path": "props.pageProps.roles[*]",
+          "empty": { "path": "props.pageProps.filters" },
+          "extract": {
+            "id": { "path": "id" },
+            "title": { "path": "title" },
+            "team": { "path": "team.name", "optional": true },
+            "locations": { "path": "locations[*].city", "join": ", ", "optional": true },
+            "remote": { "path": "remote", "optional": true },
+            "salary_max": { "path": "salary.max", "optional": true },
+            "url": { "path": "href" }
+          }
+        }
+      }
+    ]
+  },
+  "record": {
+    "key": "id",
+    "title": "title",
+    "fields": [
+      { "name": "id", "type": "text", "label": "Role" },
+      { "name": "title", "type": "text", "label": "Title" },
+      { "name": "team", "type": "text", "label": "Team" },
+      { "name": "locations", "type": "text", "label": "Locations" },
+      { "name": "remote", "type": "bool", "label": "Remote", "track": true },
+      { "name": "salary_max", "type": "number", "label": "Top of salary range", "unit": "USD", "format": "money", "track": true },
+      { "name": "url", "type": "url", "label": "Role page" }
+    ]
+  },
+  "schedule": { "everyMinutes": 360 },
+  "metrics": [
+    { "id": "roles", "label": "Open roles", "agg": "count" },
+    { "id": "remote", "label": "Remote roles", "agg": "count", "where": [ { "field": "remote", "op": "eq", "value": true } ] },
+    { "id": "teams", "label": "Teams hiring", "agg": "distinct", "field": "team" }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "panels": [
+          { "id": "roles", "type": "stat", "title": "Open roles", "metric": "roles", "span": 4 },
+          { "id": "remote", "type": "stat", "title": "Remote roles", "metric": "remote", "span": 4 },
+          { "id": "teams", "type": "stat", "title": "Teams hiring", "metric": "teams", "span": 4 },
+          { "id": "new-roles", "type": "events", "title": "Newly opened", "kinds": ["new"], "window": "30d", "limit": 20, "span": 6 },
+          { "id": "filled", "type": "events", "title": "Closed or filled", "kinds": ["gone"], "window": "30d", "limit": 20, "span": 6 },
+          { "id": "by-team", "type": "bars", "title": "Roles by team", "groupBy": "team", "agg": "count", "limit": 10, "span": 6 },
+          { "id": "roles-trend", "type": "chart", "title": "Open roles over time", "kind": "area", "metrics": ["roles", "remote"], "range": "90d", "span": 6 }
+        ]
+      },
+      {
+        "id": "board",
+        "title": "All roles",
+        "panels": [
+          {
+            "id": "all",
+            "type": "table",
+            "title": "Every open role",
+            "columns": ["title", "team", "locations", "remote", "salary_max", { "kind": "firstSeen", "label": "Opened" }],
+            "sort": { "field": "firstSeen", "dir": "desc" },
+            "facets": ["team"],
+            "pageSize": 25
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "title": "Collection",
+        "panels": [
+          { "id": "about", "type": "info", "title": "This collector", "span": 5 },
+          { "id": "history", "type": "runs", "title": "Recent runs", "limit": 10, "span": 7 }
+        ]
+      }
+    ],
+    "item": { "chart": ["salary_max"], "facts": ["team", "locations", "remote", "url"] }
+  },
+  "widgets": [
+    { "id": "new", "name": "Newly opened roles", "template": "list", "source": { "events": { "kinds": ["new"], "window": "30d", "limit": 8 } }, "limit": 5 },
+    { "id": "open", "name": "Open roles", "template": "spark", "metric": "roles", "range": "30d" }
+  ]
+}
+```
 
 ## Source
 
@@ -27,10 +150,13 @@ Budget: at most 10 pages fetched, 6 tests and 3 submissions per request. Be frug
 - `format`: `html` or `json`. `links`: `{ "css": "a.category", "attr": "href", "match": "<regex on the resolved URL>", "limit": 60 }` for HTML or `{ "path": "categories[*].url" }` for JSON. Always give `match` for HTML links so navigation, social and login links are excluded.
 - `paginate`: `{ "next": { "css": "a[rel=next]", "attr": "href" }, "maxPages": 40 }` follows the link the page offers (best: it ends by itself); `{ "param": "page", "start": 1, "maxPages": 10 }` counts. Always set `maxPages` to the real page count plus a little.
 - `records`: `{ "css": "li.item", "extract": { "<field>": <Extract>, ... } }` for HTML (extracts are scoped to each record element) or `{ "path": "items[*]", "extract": {...} }` for JSON (paths relative to the element; use `{ "path": "[*]" }` for a top-level array).
+- `embedded` (a `json` step): the page you fetch is HTML and the JSON is inside it. `{ "css": "script#__NEXT_DATA__" }` reads a script block's text; `{ "css": "script[type='application/ld+json']", "all": true }` reads every JSON-LD block as one array (`records.path` `[*]`); `{ "regex": "(?s)window\\.__STATE__\\s*=\\s*(\\{.*?\\})\\s*;\\s*</script>" }` takes the first capture group (set `group` for another one) and it must be plain JSON (`find_data` only offers patterns it has run on the page). The paths of `records`, `links`, `paginate` and `context` then read that JSON. May carry `render` when the block only exists in the rendered page.
+- `links.template`: `{ "path": "items[*].id", "template": "https://host/api/items/{value}.json", "limit": 100 }` turns each value read (a string or a number; an HTML `css`+`attr` works too) into an address, with the value percent-encoded into `{value}`; a template may start with `/`. Ids from a list become the detail pages a later step reads. `match` then tests the finished address.
+- `records.empty`: `{ "path": "meta" }` (JSON) or `{ "css": "p.no-results" }` (HTML): something every genuine answer carries, or the site shows instead of an empty list. Zero records beside it is a real empty result (the run is fine; items count as gone); zero records without it still fails as a changed layout.
 - `context`: `{ "category": { "css": "h1" } }` reads one page-level value; a record uses it as `{ "context": "category" }`.
 - `render`: `{ "waitFor": "css selector", "timeoutMs": 15000 }` on an HTML step. Only when the data is absent from the fetched HTML.
 
-**Extract** has exactly one locator: `{ "css": "..", "attr": ".." }` (no `attr`: the collapsed text), `{ "path": "a.b[0]" }`, `{ "context": ".." }`, `{ "pageUrl": true }` or `{ "const": .. }`. Optional: `parse` (ordered ops), `optional: true` (a missing value leaves the field empty instead of dropping the record), `default`. `url` and `image` fields are resolved against the page URL, so extract the raw `href`/`src`.
+**Extract** has exactly one locator (add `join` with a separator of 1 to 8 characters to a `css` or `path` locator to read every match, up to 20, and join them into one text: `{ "css": "a.tag", "join": ", " }`, `{ "path": "genres[*].name", "join": " / " }`; a JSON `path` may use one `[*]` only then): `{ "css": "..", "attr": ".." }` (no `attr`: the collapsed text), `{ "path": "a.b[0]" }`, `{ "context": ".." }`, `{ "pageUrl": true }` or `{ "const": .. }`. Optional: `parse` (ordered ops), `optional: true` (a missing value leaves the field empty instead of dropping the record), `default`. `url` and `image` fields are resolved against the page URL, so extract the raw `href`/`src`.
 
 **Parse ops:** `trim`, `collapse`, `lower`, `upper`; `{ "op": "number" }` (strips currency and thousands separators: `"99,999 LKR"` becomes `99999`; `"decimal": "comma"` for `1.234,50`; optional `min`/`max` to reject nonsense); `{ "op": "regex", "pattern": "^([^|]+)", "group": 1 }`; `{ "op": "replace", "from": "Rs.", "to": "" }`; `{ "op": "map", "cases": [ { "contains": "out of stock", "to": "Out of stock" } ], "default": "Other" }` (case-insensitive; `contains`, `equals` or `startsWith`; `to` can be text, a number or a boolean, which is how `bool` fields are made). Use `map` to turn messy text into a few stable values: it keeps history clean and facets short. Never store a phone number, email or other personal text a page happens to contain next to the data: map it away.
 

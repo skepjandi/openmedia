@@ -105,6 +105,7 @@ fn products_carry_prices_offers_brands_ratings_and_absolute_addresses() {
     assert_eq!(discounted.key, "8427");
     assert_eq!(discounted.values["price"], Value::Num(77_500.0));
     assert_eq!(discounted.values["list_price"], Value::Num(102_300.0));
+    assert_eq!(discounted.values["discount_pct"], Value::Num(16.0));
     assert_eq!(discounted.values["brand"], Value::Text("JBL".into()));
     assert_eq!(discounted.values["rating"], Value::Num(5.0));
     assert_eq!(discounted.values["category"], Value::Text("Audio".into()));

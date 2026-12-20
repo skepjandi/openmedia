@@ -4,6 +4,7 @@
 mod ask;
 mod background;
 mod dashboards;
+mod discovery;
 mod engine;
 mod facade;
 mod live;

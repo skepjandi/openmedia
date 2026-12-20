@@ -2,9 +2,9 @@
   "schema": 2,
   "id": "market.official.usgs-significant-earthquakes",
   "name": "Significant earthquakes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "meta": {
-    "summary": "USGS significant earthquakes from the past 30 days, with magnitude, depth and location history.",
+    "summary": "USGS significant earthquakes from the past 30 days, with magnitude, depth, felt reports, PAGER alerts and revisions tracked over time.",
     "homepage": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
     "tags": ["earthquakes", "science", "public-data"]
   },
@@ -24,12 +24,87 @@
         "records": {
           "path": "features[*]",
           "extract": {
-            "id": { "path": "id" },
-            "place": { "path": "properties.place" },
-            "magnitude": { "path": "properties.mag", "optional": true },
-            "time": { "path": "properties.time" },
-            "depth_km": { "path": "geometry.coordinates[2]", "optional": true },
-            "url": { "path": "properties.url" }
+            "id": {
+              "path": "id"
+            },
+            "place": {
+              "path": "properties.place"
+            },
+            "magnitude": {
+              "path": "properties.mag",
+              "optional": true
+            },
+            "time": {
+              "path": "properties.time"
+            },
+            "depth_km": {
+              "path": "geometry.coordinates[2]",
+              "optional": true
+            },
+            "url": {
+              "path": "properties.url"
+            },
+            "region": {
+              "path": "properties.place",
+              "parse": [
+                {
+                  "op": "regex",
+                  "pattern": ", ([^,]+)$"
+                }
+              ],
+              "optional": true
+            },
+            "mag_type": {
+              "path": "properties.magType",
+              "optional": true
+            },
+            "significance": {
+              "path": "properties.sig",
+              "optional": true
+            },
+            "felt": {
+              "path": "properties.felt",
+              "optional": true
+            },
+            "alert": {
+              "path": "properties.alert",
+              "parse": [
+                {
+                  "op": "map",
+                  "cases": [
+                    {
+                      "equals": "green",
+                      "to": "Green"
+                    },
+                    {
+                      "equals": "yellow",
+                      "to": "Yellow"
+                    },
+                    {
+                      "equals": "orange",
+                      "to": "Orange"
+                    },
+                    {
+                      "equals": "red",
+                      "to": "Red"
+                    }
+                  ],
+                  "default": "Other"
+                }
+              ],
+              "optional": true
+            },
+            "status": {
+              "path": "properties.status",
+              "optional": true
+            },
+            "tsunami": {
+              "path": "properties.tsunami",
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "metadata"
           }
         }
       }
@@ -39,20 +114,153 @@
     "key": "id",
     "title": "place",
     "fields": [
-      { "name": "id", "type": "text", "label": "Event ID" },
-      { "name": "place", "type": "text", "label": "Location" },
-      { "name": "magnitude", "type": "number", "label": "Magnitude", "track": true },
-      { "name": "time", "type": "number", "label": "Time (Unix ms)", "track": true },
-      { "name": "depth_km", "type": "number", "label": "Depth (km)" },
-      { "name": "url", "type": "url", "label": "USGS event" }
+      {
+        "name": "id",
+        "type": "text",
+        "label": "Event ID"
+      },
+      {
+        "name": "place",
+        "type": "text",
+        "label": "Location"
+      },
+      {
+        "name": "region",
+        "type": "text",
+        "label": "Region"
+      },
+      {
+        "name": "magnitude",
+        "type": "number",
+        "label": "Magnitude",
+        "track": true
+      },
+      {
+        "name": "mag_type",
+        "type": "text",
+        "label": "Magnitude type"
+      },
+      {
+        "name": "significance",
+        "type": "number",
+        "label": "Significance",
+        "track": true
+      },
+      {
+        "name": "felt",
+        "type": "number",
+        "label": "Felt reports",
+        "format": "compact",
+        "track": true
+      },
+      {
+        "name": "alert",
+        "type": "text",
+        "label": "PAGER alert",
+        "track": true
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "label": "Review status",
+        "track": true
+      },
+      {
+        "name": "tsunami",
+        "type": "bool",
+        "label": "Tsunami flag"
+      },
+      {
+        "name": "time",
+        "type": "number",
+        "label": "Time (Unix ms)",
+        "track": true
+      },
+      {
+        "name": "depth_km",
+        "type": "number",
+        "label": "Depth (km)"
+      },
+      {
+        "name": "url",
+        "type": "url",
+        "label": "USGS event"
+      }
     ]
   },
-  "schedule": { "everyMinutes": 360 },
-  "retention": { "days": 365 },
+  "schedule": {
+    "everyMinutes": 360
+  },
+  "retention": {
+    "days": 365
+  },
   "metrics": [
-    { "id": "events", "label": "Significant events", "agg": "count" },
-    { "id": "largest", "label": "Largest magnitude", "agg": "max", "field": "magnitude" },
-    { "id": "average", "label": "Average magnitude", "agg": "avg", "field": "magnitude" }
+    {
+      "id": "events",
+      "label": "Significant events",
+      "agg": "count"
+    },
+    {
+      "id": "largest",
+      "label": "Largest magnitude",
+      "agg": "max",
+      "field": "magnitude"
+    },
+    {
+      "id": "average",
+      "label": "Average magnitude",
+      "agg": "avg",
+      "field": "magnitude"
+    },
+    {
+      "id": "deepest",
+      "label": "Deepest event (km)",
+      "agg": "max",
+      "field": "depth_km"
+    },
+    {
+      "id": "most_felt",
+      "label": "Most felt reports",
+      "agg": "max",
+      "field": "felt",
+      "format": "compact"
+    },
+    {
+      "id": "alerting",
+      "label": "PAGER alerts above green",
+      "agg": "count",
+      "where": [
+        {
+          "field": "alert",
+          "op": "in",
+          "value": ["Yellow", "Orange", "Red"]
+        }
+      ]
+    },
+    {
+      "id": "tsunami_flagged",
+      "label": "Tsunami flagged",
+      "agg": "count",
+      "where": [
+        {
+          "field": "tsunami",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reviewed",
+      "label": "Reviewed by a seismologist",
+      "agg": "count",
+      "where": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "reviewed"
+        }
+      ]
+    }
   ],
   "dashboard": {
     "pages": [
@@ -60,33 +268,173 @@
         "id": "overview",
         "title": "Overview",
         "panels": [
-          { "id": "count", "type": "stat", "title": "Events", "metric": "events", "span": 4 },
+          {
+            "id": "count",
+            "type": "stat",
+            "title": "Events",
+            "metric": "events",
+            "span": 3
+          },
           {
             "id": "largest",
             "type": "stat",
             "title": "Largest magnitude",
             "metric": "largest",
-            "span": 4
+            "span": 3
           },
           {
-            "id": "average",
+            "id": "alerting",
             "type": "stat",
-            "title": "Average magnitude",
-            "metric": "average",
-            "span": 4
+            "title": "PAGER alerts above green",
+            "metric": "alerting",
+            "goodWhen": "down",
+            "span": 3
+          },
+          {
+            "id": "tsunami",
+            "type": "stat",
+            "title": "Tsunami flagged",
+            "metric": "tsunami_flagged",
+            "goodWhen": "down",
+            "span": 3
+          },
+          {
+            "id": "magnitude-trend",
+            "type": "chart",
+            "title": "Largest and average magnitude",
+            "kind": "line",
+            "metrics": ["largest", "average"],
+            "range": "30d",
+            "span": 6
+          },
+          {
+            "id": "strongest",
+            "type": "ranking",
+            "title": "Strongest right now",
+            "field": "magnitude",
+            "rank": "atHigh",
+            "window": "30d",
+            "limit": 6,
+            "span": 6
           },
           {
             "id": "latest",
             "type": "table",
             "title": "Significant earthquakes",
-            "columns": ["place", "magnitude", "depth_km", "time"],
-            "sort": { "field": "time", "dir": "desc" },
+            "columns": [
+              "place",
+              "magnitude",
+              "alert",
+              {
+                "field": "felt",
+                "label": "Felt"
+              },
+              "depth_km",
+              "time"
+            ],
+            "sort": {
+              "field": "time",
+              "dir": "desc"
+            },
             "pageSize": 25
+          }
+        ]
+      },
+      {
+        "id": "insights",
+        "title": "Insights",
+        "panels": [
+          {
+            "id": "magnitudes",
+            "type": "histogram",
+            "title": "How strong the month's events were",
+            "field": "magnitude",
+            "bins": 8,
+            "span": 6
+          },
+          {
+            "id": "by-region",
+            "type": "bars",
+            "title": "Where they happened",
+            "groupBy": "region",
+            "agg": "count",
+            "limit": 12,
+            "span": 6
+          },
+          {
+            "id": "by-alert",
+            "type": "bars",
+            "title": "PAGER alert levels",
+            "groupBy": "alert",
+            "agg": "count",
+            "limit": 5,
+            "span": 6
+          },
+          {
+            "id": "by-status",
+            "type": "bars",
+            "title": "Automatic and reviewed",
+            "groupBy": "status",
+            "agg": "count",
+            "limit": 3,
+            "span": 6
+          },
+          {
+            "id": "most-felt",
+            "type": "ranking",
+            "title": "Most felt reports gained this week",
+            "field": "felt",
+            "rank": "riseAbs",
+            "window": "7d",
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "revisions",
+            "type": "events",
+            "title": "Revised after first report",
+            "kinds": ["changed"],
+            "field": "magnitude",
+            "window": "30d",
+            "limit": 15,
+            "span": 6
+          },
+          {
+            "id": "upgrades",
+            "type": "events",
+            "title": "PAGER alert changes",
+            "kinds": ["changed"],
+            "field": "alert",
+            "window": "30d",
+            "limit": 15,
+            "span": 12
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "title": "Collection",
+        "panels": [
+          {
+            "id": "about",
+            "type": "info",
+            "title": "This collector",
+            "span": 5
+          },
+          {
+            "id": "history",
+            "type": "runs",
+            "title": "Recent runs",
+            "limit": 10,
+            "span": 7
           }
         ]
       }
     ],
-    "item": { "chart": ["magnitude"], "facts": ["place", "depth_km", "time", "url"] }
+    "item": {
+      "chart": ["magnitude", "significance", "felt"],
+      "facts": ["place", "region", "alert", "status", "tsunami", "depth_km", "time", "url"]
+    }
   },
   "widgets": [
     {
@@ -94,7 +442,13 @@
       "name": "New earthquakes",
       "description": "Significant earthquakes that appeared in the past week.",
       "template": "list",
-      "source": { "events": { "kinds": ["new"], "window": "7d", "limit": 5 } },
+      "source": {
+        "events": {
+          "kinds": ["new"],
+          "window": "7d",
+          "limit": 5
+        }
+      },
       "limit": 5
     },
     {
@@ -104,10 +458,26 @@
       "template": "status",
       "metric": "largest",
       "levels": [
-        { "at": 0, "label": "Moderate", "tone": "neutral" },
-        { "at": 6, "label": "Strong", "tone": "bad" },
-        { "at": 7, "label": "Major", "tone": "bad" },
-        { "at": 8, "label": "Great", "tone": "bad" }
+        {
+          "at": 0,
+          "label": "Moderate",
+          "tone": "neutral"
+        },
+        {
+          "at": 6,
+          "label": "Strong",
+          "tone": "bad"
+        },
+        {
+          "at": 7,
+          "label": "Major",
+          "tone": "bad"
+        },
+        {
+          "at": 8,
+          "label": "Great",
+          "tone": "bad"
+        }
       ]
     },
     {
@@ -122,9 +492,22 @@
       "name": "Month at a glance",
       "template": "metrics",
       "tiles": [
-        { "metric": "events", "label": "Events" },
-        { "metric": "largest", "label": "Largest" },
-        { "metric": "average", "label": "Average" }
+        {
+          "metric": "events",
+          "label": "Events"
+        },
+        {
+          "metric": "largest",
+          "label": "Largest"
+        },
+        {
+          "metric": "alerting",
+          "label": "Alerts"
+        },
+        {
+          "metric": "most_felt",
+          "label": "Most felt"
+        }
       ]
     }
   ]

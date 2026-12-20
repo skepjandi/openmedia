@@ -84,6 +84,11 @@ pub async fn test_run<R: Runtime>(
         Some(block.to_string())
     } else if crawl.unreachable() {
         Some("the site could not be reached".to_owned())
+    } else if records == 0 && crawl.genuinely_empty() {
+        Some(
+            "the page shows its empty marker, so there is nothing to read right now; the fields cannot be tested until it lists items"
+                .to_owned(),
+        )
     } else if records == 0 {
         Some("no items were read; check the selectors".to_owned())
     } else if crawl.layout_suspect() {

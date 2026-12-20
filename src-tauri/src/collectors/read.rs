@@ -27,6 +27,8 @@ pub struct PageRead {
     /// Elements that matched `records` but lacked the key or a required field.
     pub skipped: u32,
     pub next: Option<Url>,
+    /// No records, and the page carries its `records.empty` marker: a genuinely empty result.
+    pub confirmed_empty: bool,
 }
 
 pub fn read_page(
@@ -51,12 +53,56 @@ fn resolve(base: &Url, raw: &str) -> Option<Url> {
     Some(url)
 }
 
+/// `value` as one path segment or query value: everything but unreserved characters escaped.
+fn percent_encode(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
+/// The address a link read from a page stands for: the value itself, or the `links.template` with
+/// the value in it.
+fn link_address(base: &Url, raw: &str, template: Option<&str>) -> Option<Url> {
+    match template {
+        Some(template) => resolve(
+            base,
+            &template.replace("{value}", &percent_encode(raw.trim())),
+        ),
+        None => resolve(base, raw),
+    }
+}
+
 enum Scope<'a> {
     Document(&'a Html),
     Element(ElementRef<'a>),
 }
 
+/// Most values one joined extract keeps.
+const MAX_JOINED: usize = 20;
+
+fn joined(texts: impl Iterator<Item = String>, separator: &str) -> Option<Value> {
+    let kept: Vec<String> = texts
+        .map(|text| value::collapse(&text))
+        .filter(|text| !text.is_empty())
+        .take(MAX_JOINED)
+        .collect();
+    (!kept.is_empty()).then(|| Value::Text(kept.join(separator)))
+}
+
 impl<'a> Scope<'a> {
+    fn all(&self, selector: &Selector) -> Vec<ElementRef<'a>> {
+        match self {
+            Self::Document(html) => html.select(selector).collect(),
+            Self::Element(element) => element.select(selector).collect(),
+        }
+    }
+
     fn first(&self, selector: &Selector) -> Option<ElementRef<'a>> {
         match self {
             Self::Document(html) => html.select(selector).next(),
@@ -75,6 +121,17 @@ fn html_raw(
     page_url: &Url,
     context: &BTreeMap<String, Value>,
 ) -> Option<Value> {
+    if let (Some(css), Some(separator)) = (&extract.css, &extract.join) {
+        let selector = locate::css_selector(css).ok()?;
+        let texts = scope
+            .all(&selector)
+            .into_iter()
+            .filter_map(|element| match &extract.attr {
+                Some(attr) => element.value().attr(attr).map(str::to_owned),
+                None => Some(element_text(element)),
+            });
+        return joined(texts, separator);
+    }
     if let Some(css) = &extract.css {
         let selector = locate::css_selector(css).ok()?;
         let element = scope.first(&selector)?;
@@ -117,10 +174,18 @@ fn json_raw(
 ) -> Option<Value> {
     match &extract.path {
         Some(path) => {
-            let segments = locate::parse_path(path, false).ok()?;
-            locate::select(node, &segments)
-                .first()
-                .and_then(|found| Value::from_json(found))
+            let segments = locate::parse_path(path, extract.join.is_some()).ok()?;
+            let found = locate::select(node, &segments);
+            match &extract.join {
+                Some(separator) => joined(
+                    found
+                        .into_iter()
+                        .filter_map(Value::from_json)
+                        .map(|value| value.text()),
+                    separator,
+                ),
+                None => found.first().and_then(|found| Value::from_json(found)),
+            }
         }
         None => shared_raw(extract, page_url, context),
     }
@@ -202,7 +267,7 @@ fn read_html(collector: &Collector, step: &Step, page_url: &Url, body: &str) -> 
             let Some(url) = element
                 .value()
                 .attr(attr)
-                .and_then(|raw| resolve(page_url, raw))
+                .and_then(|raw| link_address(page_url, raw, links.template.as_deref()))
             else {
                 continue;
             };
@@ -226,6 +291,16 @@ fn read_html(collector: &Collector, step: &Step, page_url: &Url, body: &str) -> 
                 Some(record) => read.records.push(record),
                 None => read.skipped += 1,
             }
+        }
+        if read.records.is_empty()
+            && read.skipped == 0
+            && let Some(css) = records
+                .empty
+                .as_ref()
+                .and_then(|marker| marker.css.as_deref())
+            && let Ok(marker) = locate::css_selector(css)
+        {
+            read.confirmed_empty = html.select(&marker).next().is_some();
         }
     }
     if let Some(next) = step
@@ -254,6 +329,21 @@ fn json_strings<'a>(root: &'a Json, path: &str) -> Vec<&'a str> {
         .collect()
 }
 
+/// The strings a path reaches, and with `numbers` its numbers too (ids a template turns into addresses).
+fn json_scalars(root: &Json, path: &str, numbers: bool) -> Vec<String> {
+    let Ok(segments) = locate::parse_path(path, true) else {
+        return Vec::new();
+    };
+    locate::select(root, &segments)
+        .into_iter()
+        .filter_map(|node| match node {
+            Json::String(text) => Some(text.clone()),
+            Json::Number(number) if numbers => Some(number.to_string()),
+            _ => None,
+        })
+        .collect()
+}
+
 fn json_nodes<'a>(root: &'a Json, segments: &[Seg]) -> Vec<&'a Json> {
     let nodes = locate::select(root, segments);
     match nodes.as_slice() {
@@ -263,8 +353,11 @@ fn json_nodes<'a>(root: &'a Json, segments: &[Seg]) -> Vec<&'a Json> {
 }
 
 fn read_json(collector: &Collector, step: &Step, page_url: &Url, body: &str) -> Result<PageRead> {
-    let root: Json = serde_json::from_str(body)
-        .map_err(|_| Error::Collector("the answer is not valid JSON".into()))?;
+    let root: Json = match &step.embedded {
+        Some(embedded) => locate::embedded_json(body, embedded)?,
+        None => serde_json::from_str(body)
+            .map_err(|_| Error::Collector("the answer is not valid JSON".into()))?,
+    };
     let context = read_context(step, page_url, |extract, context| {
         json_raw(extract, &root, page_url, context)
     });
@@ -274,8 +367,9 @@ fn read_json(collector: &Collector, step: &Step, page_url: &Url, body: &str) -> 
             Some(pattern) => Some(locate::check_regex(pattern, "links.match")?),
             None => None,
         };
-        for raw in json_strings(&root, links.path.as_deref().unwrap_or_default()) {
-            if let Some(url) = resolve(page_url, raw)
+        let numbers = links.template.is_some();
+        for raw in json_scalars(&root, links.path.as_deref().unwrap_or_default(), numbers) {
+            if let Some(url) = link_address(page_url, &raw, links.template.as_deref())
                 && pattern
                     .as_ref()
                     .is_none_or(|pattern| pattern.is_match(url.as_str()))
@@ -294,6 +388,16 @@ fn read_json(collector: &Collector, step: &Step, page_url: &Url, body: &str) -> 
                 Some(record) => read.records.push(record),
                 None => read.skipped += 1,
             }
+        }
+        if read.records.is_empty()
+            && read.skipped == 0
+            && let Some(path) = records
+                .empty
+                .as_ref()
+                .and_then(|marker| marker.path.as_deref())
+            && let Ok(marker) = locate::parse_path(path, true)
+        {
+            read.confirmed_empty = !locate::select(&root, &marker).is_empty();
         }
     }
     if let Some(next) = step

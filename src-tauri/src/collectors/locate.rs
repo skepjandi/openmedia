@@ -4,9 +4,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use regex::{Regex, RegexBuilder};
-use scraper::Selector;
+use scraper::{Html, Selector};
 use serde_json::Value as Json;
 
+use super::schema::Embedded;
 use crate::error::{Error, Result};
 
 const MAX_PATTERN_LEN: usize = 200;
@@ -89,7 +90,7 @@ pub fn parse_path(path: &str, allow_wildcard: bool) -> Result<Vec<Seg>> {
                 segments.push(if inside == "*" {
                     if !allow_wildcard {
                         return Err(bad(
-                            "a wildcard is only allowed in records.path and links.path",
+                            "a wildcard is only allowed in records.path, links.path, empty.path and an extract with join",
                         ));
                     }
                     Seg::Wildcard
@@ -147,4 +148,44 @@ pub fn select<'a>(root: &'a Json, segments: &[Seg]) -> Vec<&'a Json> {
 
 pub fn has_wildcard(segments: &[Seg]) -> bool {
     segments.contains(&Seg::Wildcard)
+}
+
+/// The JSON a page carries inside its markup: a `<script>`'s text (`__NEXT_DATA__`, JSON-LD, an
+/// `application/json` state block) or the first capture group of a pattern (`window.__STATE__ =
+/// {...};`). With `all`, every matching element that holds JSON, as one array.
+pub fn embedded_json(body: &str, embedded: &Embedded) -> Result<Json> {
+    let unreadable = || Error::Collector("the embedded data is not valid JSON".into());
+    if let Some(css) = &embedded.css {
+        let selector = css_selector(css).map_err(Error::Collector)?;
+        let html = Html::parse_document(body);
+        let mut parsed = html
+            .select(&selector)
+            .map(|element| serde_json::from_str::<Json>(element.text().collect::<String>().trim()));
+        if embedded.all {
+            let found: Vec<Json> = parsed.filter_map(std::result::Result::ok).collect();
+            return if found.is_empty() {
+                Err(Error::Collector(format!(
+                    "no element matching `{css}` holds JSON"
+                )))
+            } else {
+                Ok(Json::Array(found))
+            };
+        }
+        return match parsed.next() {
+            None => Err(Error::Collector(format!(
+                "nothing on the page matches the embedded data selector `{css}`"
+            ))),
+            Some(first) => first.map_err(|_| unreadable()),
+        };
+    }
+    let pattern = embedded.regex.as_deref().unwrap_or_default();
+    let regex = check_regex(pattern, "embedded.regex")?;
+    let group = embedded.group.unwrap_or(1) as usize;
+    let captured = regex
+        .captures(body)
+        .and_then(|captures| captures.get(group))
+        .ok_or_else(|| {
+            Error::Collector("the embedded data pattern matches nothing on the page".into())
+        })?;
+    serde_json::from_str(captured.as_str().trim()).map_err(|_| unreadable())
 }
