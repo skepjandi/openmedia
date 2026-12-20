@@ -485,3 +485,24 @@ fn a_concat_separator_is_one_character_and_not_the_escape_character() {
         );
     }
 }
+
+#[test]
+fn a_concat_key_that_would_be_cut_short_is_refused_not_merged_with_another() {
+    let collector = base(|_| {});
+    let long = "x".repeat(499);
+    let fake = Fake::at(NOW);
+    fake.set(
+        &page("a", None),
+        &json!({ "data": [
+            { "list": "a", "id": format!("{long}1"), "title": "long one" },
+            { "list": "a", "id": format!("{long}2"), "title": "long two" },
+            { "list": "a", "id": "short", "title": "short" }
+        ], "offset": 0 })
+        .to_string(),
+    );
+    fake.set(&page("a", Some(1)), r#"{"data":[],"offset":1}"#);
+    let result = crawl_of(&collector, &fake);
+    assert_eq!(result.records.len(), 1);
+    assert_eq!(result.records[0].key, "a:short");
+    assert_eq!(result.skipped, 2);
+}

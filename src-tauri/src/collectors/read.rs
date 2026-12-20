@@ -239,7 +239,10 @@ fn raw_or_concat(
                 .map(|value| escape_part(&value.text(), separator))
         })
         .collect::<Option<Vec<_>>>()?;
-    Some(Value::Text(texts.join(separator)))
+    let joined = texts.join(separator);
+    // A text value is cut at `MAX_TEXT_CHARS`; a part that was cut already fills it, so a key that
+    // would be cut is refused instead of letting two long ids end up as the same key.
+    (joined.chars().count() <= value::MAX_TEXT_CHARS).then_some(Value::Text(joined))
 }
 
 /// A part with its backslashes and any copy of the separator escaped by a backslash, so two
