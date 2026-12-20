@@ -9,6 +9,7 @@ import { useIconForUrl } from "../../shared/siteIcons";
 import { PlayingBadge } from "../../shared/PlayingBadge";
 import { SiteTile } from "../../shared/SiteTile";
 import { describeAddress } from "../history/address";
+import { CollectorIconById } from "../collectors/CollectorIcon";
 import { formatDuration, localDay } from "../stats/format";
 import { Group, GroupLabel, field, primaryBlockButton, quietButton } from "../settings/ui";
 import { findFavoriteSession, type Session } from "../web/sessions";
@@ -154,18 +155,7 @@ function TabsPage({ covered }: { covered: boolean }) {
               <Group>
                 {dashboardTabs.map((dashboard) => (
                   <div key={dashboard.id} className="flex items-center gap-3 px-3 py-2">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 20 20"
-                      className="size-5 shrink-0 text-accent"
-                    >
-                      <path
-                        d="M2 3h16v14H2zM5 13l3-4 3 2 4-5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
+                    <CollectorIconById id={dashboard.id} name={dashboard.name} />
                     <button
                       type="button"
                       className="min-w-0 flex-1 truncate text-left"

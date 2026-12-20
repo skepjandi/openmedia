@@ -12,6 +12,7 @@ import { useRowSites } from "../library/libraryIcons";
 import { knownTags } from "../library/logic";
 import { TAG_LABELS } from "../library/tagLabels";
 import { collectors } from "./ipc";
+import { CollectorIcon } from "./CollectorIcon";
 import type { Collector, CollectorItem } from "./types";
 import { formatInterval, libraryOriginKey, widgetTemplateKey } from "./logic";
 import {
@@ -189,7 +190,14 @@ export function CollectorLibraryScreen() {
             {errorNotice}
 
             <section className="space-y-4">
-              <p>{detail.meta.summary}</p>
+              <div className="flex items-center gap-3">
+                <CollectorIcon
+                  name={detail.name}
+                  homepage={detail.meta.homepage ?? null}
+                  hosts={detail.source.hosts}
+                />
+                <p className="min-w-0 flex-1">{detail.meta.summary}</p>
+              </div>
               {detailItem?.added ? (
                 <div className="space-y-2">
                   <p className="inline-flex items-center gap-1.5 text-sm text-good">

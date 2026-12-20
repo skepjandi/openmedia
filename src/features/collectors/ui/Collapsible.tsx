@@ -3,6 +3,8 @@ import { Chevron } from "../../../shared/Chevron";
 
 interface CollapsibleProps {
   title: string;
+  /** A logo before the title. */
+  icon?: ReactNode;
   /** Small text after the title, such as a count. */
   summary?: ReactNode;
   defaultOpen?: boolean;
@@ -18,6 +20,7 @@ interface CollapsibleProps {
  */
 export function Collapsible({
   title,
+  icon,
   summary,
   defaultOpen = true,
   forceOpen = false,
@@ -41,7 +44,10 @@ export function Collapsible({
           onClick={() => setOpen(!open)}
           className="flex min-h-11 w-full items-center justify-between gap-3 text-start"
         >
-          <span className="min-w-0 truncate">{title}</span>
+          <span className="flex min-w-0 items-center gap-3">
+            {icon}
+            <span className="min-w-0 truncate">{title}</span>
+          </span>
           <span className="flex shrink-0 items-center gap-3">
             {summary != null && (
               <span className="text-sm font-normal text-paper/60">{summary}</span>

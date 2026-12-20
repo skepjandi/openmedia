@@ -6,16 +6,19 @@ import { useApp } from "../../app/store";
 import type { LocalWidget, WidgetEntry, WidgetSnapshot } from "./types";
 import { WidgetsScreen } from "./WidgetsScreen";
 
-const { widgetsList, widgetsLocalList } = vi.hoisted(() => ({
+const { widgetsList, widgetsLocalList, get } = vi.hoisted(() => ({
   widgetsList: vi.fn(),
   widgetsLocalList: vi.fn(),
+  get: vi.fn(),
 }));
 
 vi.mock("../../i18n/useT", () => ({
   useT: () => (key: string, values?: Record<string, unknown>) =>
     values ? `${key} ${JSON.stringify(values)}` : key,
 }));
-vi.mock("./ipc", () => ({ collectors: { widgetsList, widgetsLocalList } }));
+vi.mock("./ipc", () => ({
+  collectors: { widgetsList, widgetsLocalList, get, onChanged: () => Promise.resolve(() => {}) },
+}));
 vi.mock("./WidgetAssistant", () => ({ WidgetAssistant: () => null }));
 vi.mock("./BackgroundRefreshSection", () => ({ BackgroundRefreshSection: () => null }));
 vi.mock("./ui/WidgetPreview", () => ({ WidgetPreview: () => null }));
@@ -65,8 +68,9 @@ let host: HTMLDivElement;
 let root: Root;
 
 const headers = () => [...host.querySelectorAll<HTMLButtonElement>("h2 > button")];
-const titles = () => headers().map((button) => button.querySelector("span")?.textContent);
-const header = (title: string) => headers().find((b) => b.textContent?.startsWith(title));
+const titles = () => headers().map((button) => button.querySelector(".truncate")?.textContent);
+const header = (title: string) =>
+  headers().find((b) => b.querySelector(".truncate")?.textContent?.startsWith(title));
 const labelled = (label: string) => host.querySelector<HTMLElement>(`[aria-label="${label}"]`);
 async function type(input: HTMLElement | null, text: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
@@ -81,6 +85,7 @@ beforeEach(async () => {
   Element.prototype.scrollTo = vi.fn();
   widgetsList.mockResolvedValue(snapshot);
   widgetsLocalList.mockResolvedValue(local);
+  get.mockRejectedValue(new Error("no collector"));
   useApp.setState({ sheet: "collector-widgets" });
   host = document.createElement("div");
   document.body.append(host);

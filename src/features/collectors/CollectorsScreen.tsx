@@ -13,6 +13,7 @@ import {
 } from "../settings/ui";
 import { RequestCard } from "../settings/IssueSections";
 import { collectors } from "./ipc";
+import { CollectorIcon } from "./CollectorIcon";
 import type { CollectorItem } from "./types";
 import { collectorStatus, relativeTime } from "./logic";
 import { StatusDot } from "./ui/StatusDot";
@@ -99,17 +100,20 @@ export function CollectorsScreen() {
           <button
             type="button"
             onClick={() => openDashboardTab(item.id, item.name)}
-            className="flex min-h-[72px] min-w-0 flex-1 flex-col justify-center px-4 py-2 text-start hover:bg-paper/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-[72px] min-w-0 flex-1 items-center gap-3 px-4 py-2 text-start hover:bg-paper/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <span className="max-w-full truncate font-medium">{item.name}</span>
-            <StatusDot tone={tone} className="mt-1 text-sm text-paper/80">
-              {label}
-            </StatusDot>
-            <span className="mt-0.5 truncate text-xs text-paper/70">
-              {t("collectors.itemCount", {
-                count: new Intl.NumberFormat(locale).format(item.itemCount),
-              })}{" "}
-              · {t("collectors.itemUpdated", { time: relative })}
+            <CollectorIcon name={item.name} homepage={item.homepage} hosts={item.hosts} />
+            <span className="flex min-w-0 flex-1 flex-col justify-center">
+              <span className="max-w-full truncate font-medium">{item.name}</span>
+              <StatusDot tone={tone} className="mt-1 text-sm text-paper/80">
+                {label}
+              </StatusDot>
+              <span className="mt-0.5 truncate text-xs text-paper/70">
+                {t("collectors.itemCount", {
+                  count: new Intl.NumberFormat(locale).format(item.itemCount),
+                })}{" "}
+                · {t("collectors.itemUpdated", { time: relative })}
+              </span>
             </span>
           </button>
           <button

@@ -2738,13 +2738,18 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     }
   }
 
-  /// The hidden collector view shares the profile's cookies, so it loads only https and opens no windows.
+  /// The hidden collector view shares the profile's cookies, so it loads only https and opens no
+  /// windows. The empty `about:blank` and `about:srcdoc` frames a browser check builds its widget
+  /// in are allowed too: refusing them leaves the check unfinished and the page never loads.
   private final class BackgroundViewGuard: NSObject, WKNavigationDelegate, WKUIDelegate {
     func webView(
       _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
       decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
-      decisionHandler(navigationAction.request.url?.scheme?.lowercased() == "https" ? .allow : .cancel)
+      let url = navigationAction.request.url
+      let https = url?.scheme?.lowercased() == "https"
+      let emptyFrame = ["about:blank", "about:srcdoc"].contains(url?.absoluteString.lowercased() ?? "")
+      decisionHandler(https || emptyFrame ? .allow : .cancel)
     }
 
     func webView(

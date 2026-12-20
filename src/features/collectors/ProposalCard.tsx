@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { appError } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { collectors } from "./ipc";
+import { CollectorIcon } from "./CollectorIcon";
 import { Panel } from "./panels";
 import { ItemDetailView } from "./ItemDetailView";
 import { WidgetPreview } from "./ui/WidgetPreview";
@@ -66,7 +67,14 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
       className="relative min-w-0 max-w-full space-y-3 rounded-2xl border border-accent/50 p-4"
       style={{ containerType: "inline-size" }}
     >
-      <h2 className="text-lg font-semibold">{proposal.collector.name}</h2>
+      <div className="flex items-center gap-3">
+        <CollectorIcon
+          name={proposal.collector.name}
+          homepage={proposal.collector.meta.homepage ?? null}
+          hosts={proposal.collector.source.hosts}
+        />
+        <h2 className="min-w-0 flex-1 text-lg font-semibold">{proposal.collector.name}</h2>
+      </div>
       <p>{proposal.summary}</p>
       <p className="text-sm text-paper/75">
         {t("collectors.proposal.readsLine", { hosts: proposal.hosts.join(", ") })}

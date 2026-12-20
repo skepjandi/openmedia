@@ -18,11 +18,28 @@ const MAX_DOCUMENT_BYTES: usize = 4 << 20;
 /// How long the page may still be read after a browser check that did not clear in time, so the
 /// caller sees what is on screen and names the check instead of reporting a timeout.
 const CHECK_GRACE: Duration = Duration::from_secs(3);
+/// The least time a ready page gets to be read out, however long the wait for it took.
+const READ_GRACE: Duration = Duration::from_secs(10);
 /// True once the page has left its initial blank document and is not showing a protection's own
 /// waiting or challenge screen. Only the screens' fixed titles and containers count, so a real page
 /// with a captcha in a form is settled.
 const SETTLED: &str = r#"Boolean(location.href!=='about:blank' && !(/^(just a moment|attention required|one moment, please|checking your browser|verifying you are human|making sure you.re not a bot)/i.test(document.title) || document.querySelector('#challenge-running,#challenge-form,#cf-challenge-running,#challenge-stage,#px-captcha')))"#;
 const COMPLETE: &str = r#""complete""#;
+/// The page's answer to one script is capped (200,000 bytes of JSON, by the plugin and by each
+/// platform), and a shop's category page is several times that. The document is stashed in the
+/// page once and read out in pieces of this many UTF-16 units; the JSON of one piece stays under
+/// the cap even when every fourth character needs escaping.
+const CHUNK_UNITS: usize = 50_000;
+/// Stashes the rendered document and reports where the view stands and how long it is.
+const SNAPSHOT: &str = "(function(){window.__openmediaDocument=document.documentElement.outerHTML;return JSON.stringify({url:location.href,length:window.__openmediaDocument.length})})()";
+
+/// Reads `CHUNK_UNITS` units of the stashed document from `start`. A piece never ends between the
+/// two halves of a surrogate pair, so each one is valid text on its own.
+fn chunk_script(start: usize) -> String {
+    format!(
+        "(function(a,n){{var s=window.__openmediaDocument;var e=Math.min(a+n,s.length);var c=s.charCodeAt(e-1);if(e<s.length&&c>=55296&&c<=56319)e-=1;return JSON.stringify({{t:s.slice(a,e),e:e}})}})({start},{CHUNK_UNITS})"
+    )
+}
 
 fn failure(message: &str) -> Error {
     Error::Collector(message.to_owned())
@@ -105,42 +122,72 @@ async fn render_view(
     }
 }
 
-#[derive(Deserialize)]
-struct Document {
-    url: String,
-    html: String,
-}
-
 async fn read_document(
     page: &impl PageEval,
     wait_for: Option<&str>,
     deadline: Instant,
 ) -> Result<Fetched> {
     let read_deadline = match wait_until_ready(page, wait_for, deadline).await? {
-        Readiness::Ready => deadline,
+        Readiness::Ready => deadline.max(Instant::now() + READ_GRACE),
         Readiness::Check => Instant::now() + CHECK_GRACE,
         Readiness::Loading => return Err(failure("the page did not finish loading in time")),
         Readiness::Missing => return Err(missing_element(page).await),
     };
+    let (url, body) = read_pieces(page, read_deadline).await?;
+    let url = Url::parse(&url).map_err(|_| failure("the rendered page has no address"))?;
+    Ok(Fetched { url, body })
+}
+
+#[derive(Deserialize)]
+struct Snapshot {
+    url: String,
+    length: usize,
+}
+
+#[derive(Deserialize)]
+struct Piece {
+    t: String,
+    e: usize,
+}
+
+/// The page's own address and its rendered document, read out piece by piece.
+async fn read_pieces(page: &impl PageEval, deadline: Instant) -> Result<(String, String)> {
+    let unreadable = || failure("the rendered page could not be read");
     let raw = evaluate_by(
         page,
-        "JSON.stringify({url:location.href,html:document.documentElement.outerHTML})",
-        read_deadline,
+        SNAPSHOT,
+        deadline,
         "reading the rendered page timed out",
     )
     .await?;
-    let text: String =
-        serde_json::from_str(&raw).map_err(|_| failure("the rendered page could not be read"))?;
-    if text.len() > MAX_DOCUMENT_BYTES {
-        return Err(failure("the rendered page is too large"));
+    let snapshot: Snapshot = decode(&raw).ok_or_else(unreadable)?;
+    let mut body = String::new();
+    let mut next = 0;
+    while next < snapshot.length {
+        let raw = evaluate_by(
+            page,
+            &chunk_script(next),
+            deadline,
+            "reading the rendered page timed out",
+        )
+        .await?;
+        let piece: Piece = decode(&raw).ok_or_else(unreadable)?;
+        if piece.e <= next || piece.e > snapshot.length {
+            return Err(unreadable());
+        }
+        body.push_str(&piece.t);
+        if body.len() > MAX_DOCUMENT_BYTES {
+            return Err(failure("the rendered page is too large"));
+        }
+        next = piece.e;
     }
-    let document: Document =
-        serde_json::from_str(&text).map_err(|_| failure("the rendered page could not be read"))?;
-    let url = Url::parse(&document.url).map_err(|_| failure("the rendered page has no address"))?;
-    Ok(Fetched {
-        url,
-        body: document.html,
-    })
+    Ok((snapshot.url, body))
+}
+
+/// A script's answer is a JSON string that holds the JSON the script built.
+fn decode<T: for<'de> Deserialize<'de>>(raw: &str) -> Option<T> {
+    let text: String = serde_json::from_str(raw).ok()?;
+    serde_json::from_str(&text).ok()
 }
 
 /// Where the page stood at the last look before the deadline.
@@ -237,6 +284,28 @@ mod tests {
 
     use super::*;
 
+    /// What a page answers to the document scripts: its address, its length, then pieces of `html`.
+    fn document_answer(script: &str, html: &str) -> Option<String> {
+        let units: Vec<u16> = html.encode_utf16().collect();
+        let answer = if script == SNAPSHOT {
+            serde_json::json!({ "url": "https://example.com/a", "length": units.len() })
+        } else {
+            let start: usize = script
+                .rsplit("})(")
+                .next()?
+                .split(',')
+                .next()?
+                .parse()
+                .ok()?;
+            let mut end = (start + CHUNK_UNITS).min(units.len());
+            if end < units.len() && (0xD800..0xDC00).contains(&units[end - 1]) {
+                end -= 1;
+            }
+            serde_json::json!({ "t": String::from_utf16(&units[start..end]).ok()?, "e": end })
+        };
+        Some(serde_json::to_string(&answer.to_string()).unwrap())
+    }
+
     struct Scripted(Mutex<Vec<&'static str>>);
 
     impl PageEval for Scripted {
@@ -251,10 +320,7 @@ mod tests {
             } else if script.starts_with("Boolean") {
                 "true"
             } else {
-                return Ok(serde_json::to_string(
-                    r#"{"url":"https://example.com/a","html":"<p>ok</p>"}"#,
-                )
-                .unwrap());
+                return Ok(document_answer(script, "<p>ok</p>").unwrap());
             };
             Ok(answer.to_owned())
         }
@@ -290,10 +356,7 @@ mod tests {
                 *waits += 1;
                 Ok((*waits > 2).to_string())
             } else {
-                Ok(
-                    serde_json::to_string(r#"{"url":"https://example.com/a","html":"<p>ok</p>"}"#)
-                        .unwrap(),
-                )
+                Ok(document_answer(script, "<p>ok</p>").unwrap())
             }
         }
     }
@@ -327,10 +390,7 @@ mod tests {
             } else if script == SETTLED {
                 Ok("false".to_owned())
             } else {
-                Ok(
-                    serde_json::to_string(r#"{"url":"https://example.com/a","html":"<p>ok</p>"}"#)
-                        .unwrap(),
-                )
+                Ok(document_answer(script, "<p>ok</p>").unwrap())
             }
         }
     }
@@ -349,10 +409,7 @@ mod tests {
             } else if script.starts_with("Boolean") {
                 Ok("false".to_owned())
             } else {
-                Ok(serde_json::to_string(
-                    r#"{"url":"https://example.com/a","html":"<p>check</p>"}"#,
-                )
-                .unwrap())
+                Ok(document_answer(script, "<p>check</p>").unwrap())
             }
         }
     }
@@ -389,5 +446,68 @@ mod tests {
         let message = error.to_string();
         assert!(message.contains("never showed the element"), "{message}");
         assert!(message.contains("Access denied"), "{message}");
+    }
+
+    struct Document(String);
+
+    impl PageEval for Document {
+        async fn evaluate(&self, script: &str) -> Result<String> {
+            if script == "document.readyState" {
+                Ok(r#""complete""#.to_owned())
+            } else if script == SETTLED || script.starts_with("Boolean") {
+                Ok("true".to_owned())
+            } else {
+                Ok(document_answer(script, &self.0).unwrap())
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_page_larger_than_one_answer_is_read_in_pieces_and_put_back_together() {
+        let item = r#"<li class="product" data-id="1">Zażółć gęślą jaźń 🎮</li>"#;
+        let html = item.repeat(CHUNK_UNITS * 5 / item.len());
+        assert!(html.len() > 4 * CHUNK_UNITS);
+        let page = Document(html.clone());
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let fetched = read_document(&page, Some("li"), deadline).await.unwrap();
+        assert_eq!(fetched.body, html);
+        assert_eq!(fetched.url.as_str(), "https://example.com/a");
+    }
+
+    #[tokio::test]
+    async fn a_piece_never_ends_inside_a_surrogate_pair() {
+        let html = format!("{}{}", "a".repeat(CHUNK_UNITS - 1), "🎮".repeat(10));
+        let page = Document(html.clone());
+        let deadline = Instant::now() + Duration::from_secs(5);
+        assert_eq!(
+            read_document(&page, None, deadline).await.unwrap().body,
+            html
+        );
+    }
+
+    struct Stuck;
+
+    impl PageEval for Stuck {
+        async fn evaluate(&self, script: &str) -> Result<String> {
+            if script == "document.readyState" {
+                Ok(r#""complete""#.to_owned())
+            } else if script == SETTLED || script.starts_with("Boolean") {
+                Ok("true".to_owned())
+            } else if script == SNAPSHOT {
+                Ok(
+                    serde_json::to_string(r#"{"url":"https://example.com/a","length":10}"#)
+                        .unwrap(),
+                )
+            } else {
+                Ok(serde_json::to_string(r#"{"t":"","e":0}"#).unwrap())
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_page_that_stops_answering_with_text_is_an_error_not_a_loop() {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let error = read_document(&Stuck, None, deadline).await.unwrap_err();
+        assert!(error.to_string().contains("could not be read"));
     }
 }

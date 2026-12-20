@@ -257,3 +257,56 @@ fn the_official_collector_renders_every_step_and_stays_polite() {
     assert_eq!(collector.schedule.every_minutes, 1_440);
     assert!(collector.widgets.len() <= 4);
 }
+
+#[test]
+fn a_deep_page_of_the_shop_as_served_in_december_reads_in_stock_and_sold_out_products() {
+    let fake = shop();
+    fake.set(
+        "https://tecroot.lk/product-category/gaming-consoles/",
+        fixture!("video-games-20.html"),
+    );
+    let result = block_on(crawl(
+        &for_fixtures(),
+        &fake,
+        Limits::full(),
+        &Control::new(),
+        &|_| {},
+    ))
+    .expect("fixture parses");
+
+    let page: Vec<_> = result
+        .records
+        .iter()
+        .filter(|record| record.values["category"] == Value::Text("Video Games".into()))
+        .collect();
+    assert_eq!(page.len(), 8);
+    assert_eq!(result.skipped, 0);
+    let stock = |wanted: &str| {
+        page.iter()
+            .filter(|record| record.values["stock"] == Value::Text(wanted.into()))
+            .count()
+    };
+    assert_eq!((stock("In stock"), stock("Out of stock")), (4, 4));
+    assert!(
+        page.iter()
+            .all(|record| matches!(record.values["price"], Value::Num(price) if price > 0.0))
+    );
+    assert!(
+        fake.fetched
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|url| url.ends_with("/page/21/"))
+    );
+}
+
+#[test]
+fn the_budget_and_page_cap_cover_the_shop_as_it_is_today() {
+    let collector = official();
+    assert!(
+        collector.source.max_requests >= 230,
+        "212 page loads in December 2026"
+    );
+    let products = &collector.source.steps[1];
+    assert!(products.paginate.as_ref().unwrap().max_pages >= 77);
+}

@@ -29,6 +29,7 @@ import {
   relativeTimeLabel,
 } from "./logic";
 import { ItemDetailView } from "./ItemDetailView";
+import { CollectorIcon } from "./CollectorIcon";
 
 import { Panel } from "./panels/Panel";
 import { BottomSheet } from "../settings/Picker";
@@ -341,6 +342,11 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
               <BackIcon />
             </span>
           </button>
+          <CollectorIcon
+            name={tab.name}
+            homepage={collector?.homepage ?? null}
+            hosts={collector?.hosts ?? []}
+          />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[1.375rem] leading-snug font-semibold tracking-tight">
               {tab.name}
