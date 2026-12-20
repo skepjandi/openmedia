@@ -134,17 +134,21 @@ const REVIEW_VERBS = {
   sponsorBlock: "library.review.asksService",
   dislikeCount: "library.review.asksService",
   dark: "library.review.restyles",
-} as const;
+  blockList: "library.review.hides",
+  scrollStop: null,
+} as const satisfies Record<Exclude<RulePreview["kind"], "script">, string | null>;
 
 function RuleRow({ rule, onEdit }: { rule: RulePreview; onEdit?: (rule: RulePreview) => void }) {
   const t = useT();
   if (rule.kind === "script") return <ScriptRuleRow rule={rule} />;
   const declarations = Object.entries(rule.declarations);
+  const verb = REVIEW_VERBS[rule.kind];
 
   return (
     <div className="px-4 py-3">
       <span className="block text-base">
-        <span className="text-paper/55">{t(REVIEW_VERBS[rule.kind])}</span> {rule.label}
+        {verb && <span className="text-paper/55">{t(verb)} </span>}
+        {rule.label}
       </span>
       <code className="mt-1 block text-[13px] leading-snug break-all text-paper/70">
         {rule.selector}

@@ -4,7 +4,17 @@ export interface RulePreview {
   /** The rule's id in its recipe; the rule editor addresses a rule by it. */
   id: string;
   label: string;
-  kind: "hide" | "css" | "script" | "redirect" | "prune" | "sponsorBlock" | "dislikeCount" | "dark";
+  kind:
+    | "hide"
+    | "css"
+    | "script"
+    | "redirect"
+    | "prune"
+    | "sponsorBlock"
+    | "dislikeCount"
+    | "dark"
+    | "blockList"
+    | "scrollStop";
   selector: string;
   declarations: Record<string, string>;
   /** The script text of a `script` rule, shown in full; absent for other rules. */
