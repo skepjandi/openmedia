@@ -12,6 +12,18 @@ All notable changes to OpenMedia are documented here.
 
 A collector that reads a page through the app's browser view failed on TecRoot (Cloudflare's browser check) for three reasons, each reproduced in the macOS app: the view sent a frozen `Safari 18.6` identity, which the check does not clear for (it now sends the engine's own); the view refused the `about:blank` frames the check is built from, so it stopped at "Verification successful" (now allowed, on macOS and iOS); and a rendered page larger than the 200,000-byte script answer could never be read, which was every TecRoot page (the document is now read out in pieces, up to 4 MiB; the home page is 2.5 MB). A full run in the macOS app now makes 212 requests and reads 4,025 products in about 14 minutes; the request budget was raised to 260 and the page cap to 100 for the shop's 211 category pages. The Colombo Stock Exchange and Finviz collectors are removed. Collectors now show their site's icon on My collectors, the dashboard header, Tabs, the Widgets screen, the library page and the assistant's proposal, and the bundled collectors' icons ship with the app. Not run on iOS, Android, Windows or Linux.
 
+### fix(android): restore the Android Tauri activity base class
+
+**Area:** `fix(android)`
+
+The generated Android `MainActivity` extended `TauriActivity`, a class that lives in an ignored, generated source file, so a clean checkout did not compile. `MainActivity` now extends `WryActivity` directly with the same lifecycle, new-intent and configuration forwarding to Tauri plugins and the same `handleBackNavigation = false` (the shell applies its own Back order), and a JVM test pins the base class. Built as a debug APK and run on an Android 17 (API 37) emulator through onboarding to a start page; Back handling, deep links and most other Android features are not re-verified. Android 17's `ACCESS_LOCAL_NETWORK` permission is still missing: pages on a local network address fail to load there.
+
+### fix(linux): the page view and the floating button follow the screen DPI
+
+**Area:** `fix(linux)`
+
+On a Linux display set to 144 DPI (GTK scale factor 1) the page view was placed and sized in CSS pixels, so it filled only about two thirds of the window (733 x 485 in a 1100 x 760 window) and the floating button's hole and drag region sat in the wrong place, cutting the button down to a crescent. WebKitGTK scales by the screen resolution, so the plugin now converts the shell's rectangles, the shell shape and pointer positions with the same factor (resolution / 96). A 96 DPI screen is unchanged. Run on one SteamOS (aarch64) virtual machine; a physical Linux desktop and other scale settings are not verified. The black ring around the floating button seen on the same build is a separate, still open, defect.
+
 ### feat(desktop): Windows and Linux get a browser-style title bar
 
 **Area:** `feat(desktop)`
