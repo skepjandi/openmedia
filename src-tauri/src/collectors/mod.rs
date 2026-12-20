@@ -29,7 +29,7 @@ mod store;
 pub mod value;
 pub mod widgets;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -113,6 +113,7 @@ impl<T: Runtime> sinks::Transport for T {
 /// Whether background refresh is on at all: off until the user opts in.
 const BACKGROUND_META: &str = "background_refresh";
 const BACKGROUND_OFF_PREFIX: &str = "background_off:";
+const CURSORS_PREFIX: &str = "cursors:";
 /// The OS cannot run periodic work more often than this (Android's WorkManager floor).
 pub const BACKGROUND_MIN_PERIOD_MINUTES: u32 = 15;
 
@@ -717,6 +718,7 @@ impl Collectors {
         let entry = self.require_available(id, pro)?;
         let guard = self.begin(id, replace_after).await?;
         let control = Arc::clone(&guard.control);
+        control.set_cursors(self.load_cursors(id)?);
         let collector = &entry.collector;
         let store = self.store();
         let state = store.state(id)?;
@@ -751,16 +753,24 @@ impl Collectors {
                 return Err(error);
             }
         };
-        if let Some(reason) = failure_reason(&crawl, collector.source.min_records) {
+        let min_records =
+            if collector.source.window && (!crawl.complete || !crawl.cursors.is_empty()) {
+                1
+            } else {
+                collector.source.min_records
+            };
+        if let Some(reason) = failure_reason(&crawl, min_records) {
+            self.keep_failure_cursors(id, &crawl.cursors)?;
             fail(&reason, crawl.requests, crawl.blocked.is_some())?;
             return Err(Error::Collector(reason));
         }
+        let cursors = self.merged_cursors(id, &crawl.cursors)?;
         let status = if crawl.complete {
             RunStatus::Ok
         } else {
             RunStatus::Partial
         };
-        let applied = store.apply_run(
+        let applied = store.apply_run_resuming(
             collector,
             &crawl.records,
             &RunInput {
@@ -769,10 +779,13 @@ impl Collectors {
                 status,
                 requests: crawl.requests,
                 skipped: crawl.skipped,
-                complete: crawl.complete,
+                complete: crawl.complete && !collector.source.window,
                 interval_minutes: interval,
                 retention_days: collector.retention.days,
             },
+            cursors
+                .as_ref()
+                .map(|(key, value)| (key.as_str(), value.as_deref())),
         )?;
         if store.evaluate_alert(id, finished)? {
             runtime.alert(id);
@@ -839,6 +852,54 @@ impl Collectors {
             outcome.ran.push(id);
         }
         Ok(outcome)
+    }
+
+    /// Where the last runs stopped reading the lists a collector resumes, by step and address.
+    fn load_cursors(&self, id: &str) -> Result<HashMap<String, u32>> {
+        Ok(self
+            .store()
+            .meta(&format!("{CURSORS_PREFIX}{id}"))?
+            .and_then(|text| serde_json::from_str(&text).ok())
+            .unwrap_or_default())
+    }
+
+    /// The `meta` entry holding every cursor of a collector once `update` is applied, to be
+    /// stored with the run; `None` when the run touched no cursor.
+    fn merged_cursors(
+        &self,
+        id: &str,
+        update: &BTreeMap<String, Option<u32>>,
+    ) -> Result<Option<(String, Option<String>)>> {
+        if update.is_empty() {
+            return Ok(None);
+        }
+        let mut kept = self.load_cursors(id)?;
+        for (key, next) in update {
+            match next {
+                Some(next) => kept.insert(key.clone(), *next),
+                None => kept.remove(key),
+            };
+        }
+        let text = (!kept.is_empty())
+            .then(|| serde_json::to_string(&kept))
+            .transpose()
+            .map_err(|error| Error::Collector(error.to_string()))?;
+        Ok(Some((format!("{CURSORS_PREFIX}{id}"), text)))
+    }
+
+    /// A run that failed commits no records, so the offsets it reached are not kept; what is kept
+    /// is what cannot skip anything unread: the count of runs a page failed in a row, and a list
+    /// starting over (its end, or a page declared to end it).
+    fn keep_failure_cursors(&self, id: &str, update: &BTreeMap<String, Option<u32>>) -> Result<()> {
+        let settled: BTreeMap<String, Option<u32>> = update
+            .iter()
+            .filter(|(key, next)| next.is_none() || key.ends_with("|errors"))
+            .map(|(key, next)| (key.clone(), *next))
+            .collect();
+        if let Some((key, value)) = self.merged_cursors(id, &settled)? {
+            self.store().set_meta(&key, value.as_deref())?;
+        }
+        Ok(())
     }
 
     /// Whether the user switched background refresh on. Off until they do.

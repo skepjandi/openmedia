@@ -1,8 +1,9 @@
 //! Running a collector's crawl: follow the steps, fetch each page politely, read it, and gather the
 //! records. Nothing here touches the store; the caller decides what a run's outcome means.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use tokio::sync::Notify;
@@ -14,6 +15,8 @@ use super::read::{self, Rec};
 use super::schema::{Collector, Paginate, Step};
 use super::{Fetched, Runtime};
 use crate::error::{Error, Result};
+/// The key under which a resuming crawl remembers which address to start with.
+const UNIT_CURSOR: &str = "@unit";
 
 const MAX_NOTES: usize = 20;
 /// Pages in a row that a protection or a rate limit turned away before the crawl gives up; one
@@ -33,6 +36,7 @@ pub struct Control {
     cancelled: AtomicBool,
     wake: Notify,
     beat_ms: AtomicU64,
+    cursors: Mutex<HashMap<String, u32>>,
 }
 
 impl Default for Control {
@@ -48,7 +52,21 @@ impl Control {
             cancelled: AtomicBool::new(false),
             wake: Notify::new(),
             beat_ms: AtomicU64::new(0),
+            cursors: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// Where the last run stopped reading each `resume` list, keyed by step and address.
+    pub fn set_cursors(&self, cursors: HashMap<String, u32>) {
+        *self.cursors.lock().unwrap_or_else(PoisonError::into_inner) = cursors;
+    }
+
+    fn cursor(&self, key: &str) -> Option<u32> {
+        self.cursors
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(key)
+            .copied()
     }
 
     pub fn cancel(&self) {
@@ -136,6 +154,9 @@ pub struct Crawl {
     pub cancelled: bool,
     /// The wall-clock cap ended the crawl early.
     pub timed_out: bool,
+    /// For each `resume` list this run touched: the offset to continue from next time, or `None`
+    /// when the list ended or wrapped and the next run starts over.
+    pub cursors: BTreeMap<String, Option<u32>>,
     stopped: bool,
 }
 
@@ -181,6 +202,8 @@ struct State<'a, R: Runtime> {
     keys: HashMap<String, ()>,
     block_streak: u32,
     silence_streak: u32,
+    /// The last step was cut short (stopped, or out of budget) before its list ended.
+    interrupted: bool,
     crawl: Crawl,
     on_progress: &'a (dyn Fn(Progress) + Sync),
 }
@@ -204,12 +227,21 @@ pub async fn crawl<R: Runtime>(
         keys: HashMap::new(),
         block_streak: 0,
         silence_streak: 0,
+        interrupted: false,
         crawl: Crawl {
             complete: true,
             ..Crawl::default()
         },
         on_progress,
     };
+    if collector.source.steps.iter().any(|step| {
+        step.paginate
+            .as_ref()
+            .is_some_and(|paginate| paginate.resume.is_some())
+    }) {
+        state.run_units().await?;
+        return Ok(state.crawl);
+    }
     let mut links: HashMap<&str, Vec<Url>> = HashMap::new();
     for step in &collector.source.steps {
         let inputs = if step.from == "seed" {
@@ -242,6 +274,53 @@ impl<R: Runtime> State<'_, R> {
         })
     }
 
+    /// A collector that resumes reads every seed address as one unit, starting at the unit the
+    /// last run was cut short in, so a run that ends early (budget, time, a block) never leaves
+    /// the addresses listed last unread for good.
+    async fn run_units(&mut self) -> Result<()> {
+        let collector = self.collector;
+        let units: Vec<(&Step, Url)> = collector
+            .source
+            .steps
+            .iter()
+            .flat_map(|step| {
+                step.urls
+                    .iter()
+                    .filter_map(|raw| Url::parse(raw).ok())
+                    .map(move |url| (step, url))
+            })
+            .collect();
+        if units.is_empty() {
+            return Ok(());
+        }
+        let start = self
+            .control
+            .cursor(UNIT_CURSOR)
+            .map_or(0, |saved| saved as usize % units.len());
+        for offset in 0..units.len() {
+            let index = (start + offset) % units.len();
+            let (step, url) = &units[index];
+            self.interrupted = false;
+            self.run_step(step, vec![url.clone()]).await?;
+            let last = offset + 1 == units.len();
+            if self.interrupted || self.crawl.stopped {
+                let at = u32::try_from(index).unwrap_or(0);
+                self.crawl.cursors.insert(UNIT_CURSOR.into(), Some(at));
+                return Ok(());
+            }
+            if self.budget == 0 && !last {
+                let next = u32::try_from((index + 1) % units.len()).unwrap_or(0);
+                self.crawl.cursors.insert(UNIT_CURSOR.into(), Some(next));
+                self.crawl.complete = false;
+                self.crawl
+                    .note("the request budget ended before every address was read".into());
+                return Ok(());
+            }
+        }
+        self.crawl.cursors.insert(UNIT_CURSOR.into(), None);
+        Ok(())
+    }
+
     async fn run_step(&mut self, step: &Step, inputs: Vec<Url>) -> Result<Vec<Url>> {
         let mut found: Vec<Url> = Vec::new();
         let mut found_set: HashSet<String> = HashSet::new();
@@ -251,33 +330,83 @@ impl<R: Runtime> State<'_, R> {
             .as_ref()
             .map_or(1, |paginate| paginate.max_pages)
             .min(self.limits.max_pages_per_step);
+        let resume = step
+            .paginate
+            .as_ref()
+            .and_then(|paginate| paginate.resume.as_ref().zip(paginate.param.as_deref()));
         for input in inputs {
+            let cursor_key = format!("{}|{input}", step.id);
             let mut current = Some(input.clone());
             let mut page_number = step
                 .paginate
                 .as_ref()
                 .and_then(|paginate| paginate.start)
                 .unwrap_or(1);
+            if let Some((_, param)) = resume
+                && let Some(saved) = self.control.cursor(&cursor_key)
+            {
+                page_number = saved;
+                current = Some(with_param(&input, param, saved));
+            }
             let mut pages = 0;
             while let Some(url) = current.take() {
                 if self.must_stop() {
+                    if resume.is_some() {
+                        self.crawl
+                            .cursors
+                            .insert(cursor_key.clone(), Some(page_number));
+                    }
+                    self.interrupted = true;
                     return Ok(found);
                 }
                 if pages >= max_pages {
+                    if resume.is_some() {
+                        self.crawl
+                            .cursors
+                            .insert(cursor_key.clone(), Some(page_number));
+                    }
+                    if !self.collector.source.window {
+                        self.crawl.complete = false;
+                        self.crawl.note(format!(
+                            "{} has more pages than maxPages ({max_pages}); the rest was not read",
+                            short(&input)
+                        ));
+                    }
                     break;
                 }
                 if !self.visited.insert(url.to_string()) {
                     break;
                 }
                 if self.budget == 0 {
+                    if resume.is_some() {
+                        self.crawl
+                            .cursors
+                            .insert(cursor_key.clone(), Some(page_number));
+                    }
                     self.crawl
                         .note("the request budget ended before every page was read".into());
                     self.crawl.complete = false;
+                    self.interrupted = true;
                     return Ok(found);
                 }
                 let Some(page) = self.fetch(step, &url).await else {
+                    if let Some((resume, _)) = resume
+                        && self.block_streak == 0
+                    {
+                        self.keep_or_end_list(&cursor_key, resume.end_after_errors, page_number);
+                    }
                     break;
                 };
+                if resume.is_some()
+                    && self
+                        .control
+                        .cursor(&format!("{cursor_key}|errors"))
+                        .is_some()
+                {
+                    self.crawl
+                        .cursors
+                        .insert(format!("{cursor_key}|errors"), None);
+                }
                 let read = match read::read_page(self.collector, step, &page.url, &page.body) {
                     Ok(read) => read,
                     Err(error) => {
@@ -304,17 +433,55 @@ impl<R: Runtime> State<'_, R> {
                 current = match step.paginate.as_ref() {
                     None => None,
                     Some(Paginate {
-                        param: Some(param), ..
+                        param: Some(param),
+                        resume: wrap,
+                        ..
                     }) if had_records => {
                         page_number += 1;
-                        Some(with_param(&input, param, page_number))
+                        if wrap
+                            .as_ref()
+                            .is_some_and(|resume| page_number >= resume.wrap_at)
+                        {
+                            self.crawl.cursors.insert(cursor_key.clone(), None);
+                            None
+                        } else {
+                            Some(with_param(&input, param, page_number))
+                        }
                     }
-                    Some(Paginate { param: Some(_), .. }) => None,
+                    Some(Paginate {
+                        param: Some(_),
+                        resume: wrap,
+                        ..
+                    }) => {
+                        if wrap.is_some() {
+                            self.crawl.cursors.insert(cursor_key.clone(), None);
+                        }
+                        None
+                    }
                     Some(_) => read.next.filter(|next| self.host_allowed(next)),
                 };
             }
         }
         Ok(found)
+    }
+
+    /// A resumed list's page could not be read: keep the offset for the next run, and end the list
+    /// (start over next time) only when the collector declares it ends in errors and the same page
+    /// has failed in that many runs in a row.
+    fn keep_or_end_list(&mut self, cursor_key: &str, end_after: Option<u32>, page_number: u32) {
+        let errors_key = format!("{cursor_key}|errors");
+        let failed_runs = self.control.cursor(&errors_key).unwrap_or(0) + 1;
+        if end_after.is_some_and(|limit| failed_runs >= limit) {
+            self.crawl.cursors.insert(cursor_key.to_owned(), None);
+            self.crawl.cursors.insert(errors_key, None);
+        } else {
+            self.crawl
+                .cursors
+                .insert(cursor_key.to_owned(), Some(page_number));
+            if end_after.is_some() {
+                self.crawl.cursors.insert(errors_key, Some(failed_runs));
+            }
+        }
     }
 
     fn take_records(&mut self, records: Vec<Rec>, skipped: u32) -> Result<()> {

@@ -73,6 +73,7 @@ export interface Extract {
   optional?: boolean;
   default?: string | number | boolean;
   join?: string;
+  concat?: Extract[];
 }
 export interface CollectorFieldDef {
   name: string;
@@ -97,7 +98,13 @@ export interface CollectorStep {
     template?: string;
     limit: number;
   };
-  paginate?: { next?: Extract; param?: string; start?: number; maxPages: number };
+  paginate?: {
+    next?: Extract;
+    param?: string;
+    start?: number;
+    resume?: { wrapAt: number; endAfterErrors?: number };
+    maxPages: number;
+  };
   context?: Record<string, Extract>;
   render?: { waitFor: string; timeoutMs: number };
   records?: {
@@ -148,6 +155,7 @@ export interface Collector {
     maxRequests: number;
     minRecords?: number;
     maxItems?: number;
+    window?: boolean;
     steps: CollectorStep[];
   };
   record: { key: string; title?: string; fields: CollectorFieldDef[] };

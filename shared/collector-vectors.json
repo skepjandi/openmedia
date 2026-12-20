@@ -850,6 +850,204 @@
           ]
         }
       }
+    },
+    {
+      "name": "concat key",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 6,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "param": "offset",
+                "start": 0,
+                "maxPages": 3
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "concat": [
+                      {
+                        "path": "list"
+                      },
+                      {
+                        "path": "id"
+                      }
+                    ],
+                    "join": ":"
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "window with resume",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 6,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "param": "offset",
+                "start": 0,
+                "maxPages": 3,
+                "resume": {
+                  "wrapAt": 50
+                }
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "concat": [
+                      {
+                        "path": "list"
+                      },
+                      {
+                        "path": "id"
+                      }
+                    ],
+                    "join": ":"
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ],
+          "window": true
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "invalid": [
@@ -9079,6 +9277,604 @@
         }
       },
       "error": "uses `css`"
+    },
+    {
+      "name": "concat one part",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 6,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "param": "offset",
+                "start": 0,
+                "maxPages": 3
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "concat": [
+                      {
+                        "path": "id"
+                      }
+                    ],
+                    "join": ":"
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "list 2 to 4 parts"
+    },
+    {
+      "name": "concat without separator",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 6,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "param": "offset",
+                "start": 0,
+                "maxPages": 3
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "concat": [
+                      {
+                        "path": "list"
+                      },
+                      {
+                        "path": "id"
+                      }
+                    ]
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "concat needs a separator"
+    },
+    {
+      "name": "concat with a locator",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 6,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "param": "offset",
+                "start": 0,
+                "maxPages": 3
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "path": "id",
+                    "concat": [
+                      {
+                        "path": "list"
+                      },
+                      {
+                        "path": "id"
+                      }
+                    ],
+                    "join": ":"
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "cannot be combined"
+    },
+    {
+      "name": "resume without window",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 6,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "param": "offset",
+                "start": 0,
+                "maxPages": 3,
+                "resume": {
+                  "wrapAt": 50
+                }
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "concat": [
+                      {
+                        "path": "list"
+                      },
+                      {
+                        "path": "id"
+                      }
+                    ],
+                    "join": ":"
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ],
+          "window": false
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "window: true"
+    },
+    {
+      "name": "resume over budget",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 2,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "param": "offset",
+                "start": 0,
+                "maxPages": 3,
+                "resume": {
+                  "wrapAt": 50
+                }
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "concat": [
+                      {
+                        "path": "list"
+                      },
+                      {
+                        "path": "id"
+                      }
+                    ],
+                    "join": ":"
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ],
+          "window": true
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "must fit every step's pages"
+    },
+    {
+      "name": "resume with next",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 6,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/api?list=a"],
+              "format": "json",
+              "paginate": {
+                "next": {
+                  "path": "next"
+                },
+                "maxPages": 3,
+                "resume": {
+                  "wrapAt": 50
+                }
+              },
+              "records": {
+                "path": "data[*]",
+                "extract": {
+                  "key": {
+                    "concat": [
+                      {
+                        "path": "list"
+                      },
+                      {
+                        "path": "id"
+                      }
+                    ],
+                    "join": ":"
+                  },
+                  "id": {
+                    "path": "id"
+                  },
+                  "name": {
+                    "path": "title"
+                  }
+                }
+              }
+            }
+          ],
+          "window": true
+        },
+        "record": {
+          "key": "key",
+          "title": "name",
+          "fields": [
+            {
+              "name": "key",
+              "type": "text"
+            },
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "error": "only `param` pagination"
     }
   ],
   "validForShare": [

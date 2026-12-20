@@ -220,6 +220,38 @@ fn read_context(
     context
 }
 
+/// The raw value of an extract; for a `concat`, its parts' texts joined, and nothing when any
+/// part has no value.
+fn raw_or_concat(
+    extract: &Extract,
+    raw: &mut impl FnMut(&Extract) -> Option<Value>,
+    page_url: &Url,
+) -> Option<Value> {
+    if extract.concat.is_empty() {
+        return raw(extract);
+    }
+    let separator = extract.join.as_deref().unwrap_or_default();
+    let texts = extract
+        .concat
+        .iter()
+        .map(|part| {
+            finish(part, raw(part), FieldType::Text, page_url)
+                .map(|value| escape_part(&value.text(), separator))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let joined = texts.join(separator);
+    // A text value is cut at `MAX_TEXT_CHARS`; a part that was cut already fills it, so a key that
+    // would be cut is refused instead of letting two long ids end up as the same key.
+    (joined.chars().count() <= value::MAX_TEXT_CHARS).then_some(Value::Text(joined))
+}
+
+/// A part with its backslashes and any copy of the separator escaped by a backslash, so two
+/// different lists of parts never join to the same text (`a:b` + `c` and `a` + `b:c`).
+fn escape_part(text: &str, separator: &str) -> String {
+    text.replace('\\', "\\\\")
+        .replace(separator, &format!("\\{separator}"))
+}
+
 fn build_record(
     collector: &Collector,
     records: &StepRecords,
@@ -229,7 +261,12 @@ fn build_record(
     let mut values = BTreeMap::new();
     for (name, extract) in &records.extract {
         let kind = collector.field(name)?.kind;
-        match finish(extract, raw(extract), kind, page_url) {
+        match finish(
+            extract,
+            raw_or_concat(extract, &mut raw, page_url),
+            kind,
+            page_url,
+        ) {
             Some(value) => {
                 values.insert(name.clone(), value);
             }

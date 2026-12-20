@@ -120,6 +120,10 @@ pub struct Source {
     pub min_records: u32,
     #[serde(default = "default_max_items")]
     pub max_items: u32,
+    /// A list that rotates or never ends, read through a bounded window: reaching `maxPages` or
+    /// the run budget is the normal end of a run, and no item is ever marked gone.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub window: bool,
     pub steps: Vec<Step>,
 }
 
@@ -203,7 +207,23 @@ pub struct Paginate {
     pub param: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start: Option<u32>,
+    /// Continue where the last run stopped instead of starting over (`param` pagination of a
+    /// `window` collector): the offset reached is kept between runs and starts over at `wrapAt`
+    /// or when the list ends.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resume: Option<Resume>,
     pub max_pages: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Resume {
+    pub wrap_at: u32,
+    /// The site answers an error (a 404 or a 502) instead of an empty page past the last page:
+    /// a page that fails in this many runs in a row ends the list and the next run starts over.
+    /// Without it the run retries the same page next time, so a passing error costs no progress.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_after_errors: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -262,6 +282,11 @@ pub struct Extract {
     /// the texts with this separator.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub join: Option<String>,
+    /// Builds one text from several extracts (2 to 4), joined with `join` (1 to 8 characters):
+    /// a key made of a provider and an id. Only inside `records.extract`; a part that has no
+    /// value leaves the whole extract without one.
+    #[serde(default, skip_serializing_if = "is_empty")]
+    pub concat: Vec<Extract>,
     #[serde(default, skip_serializing_if = "is_empty")]
     pub parse: Vec<Op>,
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1064,6 +1089,41 @@ impl Collector {
         if producing_records == 0 {
             return Err(invalid("source.steps", "at least one step needs `records`"));
         }
+        self.validate_resume_budget()?;
+        Ok(())
+    }
+
+    /// A collector that resumes must read every input on every run, or the inputs listed last
+    /// would never be reached: every step reads seed addresses, and the pages they may read
+    /// together fit in `maxRequests`.
+    fn validate_resume_budget(&self) -> Result<()> {
+        let source = &self.source;
+        let resumes = source
+            .steps
+            .iter()
+            .any(|step| step.paginate.as_ref().is_some_and(|p| p.resume.is_some()));
+        if !resumes {
+            return Ok(());
+        }
+        let mut worst_case = 0u64;
+        for step in &source.steps {
+            if step.from != "seed" {
+                return Err(invalid(
+                    "source.steps",
+                    "a collector that resumes reads seed addresses only",
+                ));
+            }
+            let pages = step.paginate.as_ref().map_or(1, |p| u64::from(p.max_pages));
+            worst_case += step.urls.len() as u64 * pages;
+        }
+        if worst_case > u64::from(source.max_requests) {
+            return Err(invalid(
+                "source.maxRequests",
+                format!(
+                    "a collector that resumes must fit every step's pages in one run: {worst_case} pages may be read"
+                ),
+            ));
+        }
         Ok(())
     }
 
@@ -1144,6 +1204,12 @@ impl Collector {
         }
         if let Some(paginate) = &step.paginate {
             validate_paginate(paginate, step.format, &format!("{path}.paginate"))?;
+            if paginate.resume.is_some() && !self.source.window {
+                return Err(invalid(
+                    &format!("{path}.paginate.resume"),
+                    "only a source with `window: true` resumes",
+                ));
+            }
         }
         for (name, extract) in &step.context {
             if !FIELD_NAME.is_match(name) {
@@ -2061,6 +2127,12 @@ fn validate_paginate(paginate: &Paginate, format: Format, path: &str) -> Result<
                     "only `param` pagination has start",
                 ));
             }
+            if paginate.resume.is_some() {
+                return Err(invalid(
+                    &format!("{path}.resume"),
+                    "only `param` pagination resumes",
+                ));
+            }
             match (format, &next.css, &next.path) {
                 (Format::Html, Some(css), None) => {
                     locate::check_css(css, &format!("{path}.next.css"))
@@ -2087,6 +2159,24 @@ fn validate_paginate(paginate: &Paginate, format: Format, path: &str) -> Result<
             }
             if paginate.start.is_some_and(|start| start > 1_000_000) {
                 return Err(invalid(&format!("{path}.start"), "is too large"));
+            }
+            if let Some(resume) = &paginate.resume
+                && !(2..=100_000).contains(&resume.wrap_at)
+            {
+                return Err(invalid(
+                    &format!("{path}.resume.wrapAt"),
+                    "must be between 2 and 100000",
+                ));
+            }
+            if let Some(resume) = &paginate.resume
+                && resume
+                    .end_after_errors
+                    .is_some_and(|runs| !(1..=10).contains(&runs))
+            {
+                return Err(invalid(
+                    &format!("{path}.resume.endAfterErrors"),
+                    "must be between 1 and 10",
+                ));
             }
             Ok(())
         }
@@ -2127,6 +2217,9 @@ fn validate_embedded(embedded: &Embedded, path: &str) -> Result<()> {
 }
 
 fn validate_extract(extract: &Extract, format: Format, path: &str, in_record: bool) -> Result<()> {
+    if !extract.concat.is_empty() {
+        return validate_concat(extract, format, path, in_record);
+    }
     let locators = [
         extract.css.is_some() || (extract.attr.is_some() && extract.css.is_none()),
         extract.path.is_some(),
@@ -2212,6 +2305,57 @@ fn validate_extract(extract: &Extract, format: Format, path: &str, in_record: bo
                 "must be 1 to 8 characters",
             ));
         }
+    }
+    if extract.parse.len() > 8 {
+        return Err(invalid(&format!("{path}.parse"), "at most 8 operations"));
+    }
+    for (index, op) in extract.parse.iter().enumerate() {
+        validate_op(op, &format!("{path}.parse[{index}]"))?;
+    }
+    Ok(())
+}
+
+fn validate_concat(extract: &Extract, format: Format, path: &str, in_record: bool) -> Result<()> {
+    if !in_record {
+        return Err(invalid(
+            &format!("{path}.concat"),
+            "only works inside records.extract",
+        ));
+    }
+    let others = [
+        extract.css.is_some(),
+        extract.attr.is_some(),
+        extract.path.is_some(),
+        extract.context.is_some(),
+        extract.page_url.is_some(),
+        extract.constant.is_some(),
+    ];
+    if others.into_iter().any(|present| present) {
+        return Err(invalid(
+            path,
+            "concat cannot be combined with another locator",
+        ));
+    }
+    if !(2..=4).contains(&extract.concat.len()) {
+        return Err(invalid(&format!("{path}.concat"), "list 2 to 4 parts"));
+    }
+    match extract.join.as_deref() {
+        Some(join) if join.chars().count() == 1 && join != "\\" && !join.trim().is_empty() => {}
+        _ => {
+            return Err(invalid(
+                &format!("{path}.join"),
+                "concat needs a separator of one character that is neither a backslash nor whitespace",
+            ));
+        }
+    }
+    for (index, part) in extract.concat.iter().enumerate() {
+        if !part.concat.is_empty() {
+            return Err(invalid(
+                &format!("{path}.concat[{index}]"),
+                "a part cannot itself be a concat",
+            ));
+        }
+        validate_extract(part, format, &format!("{path}.concat[{index}]"), in_record)?;
     }
     if extract.parse.len() > 8 {
         return Err(invalid(&format!("{path}.parse"), "at most 8 operations"));

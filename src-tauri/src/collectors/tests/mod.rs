@@ -19,6 +19,7 @@ mod usgs;
 mod values;
 mod vectors;
 mod widget_state;
+mod window;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
