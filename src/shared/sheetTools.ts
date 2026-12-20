@@ -28,7 +28,15 @@ export const SHEET_TOOL_LIMIT = 3;
 /** What a new library shows inline; mirrors `DEFAULT_SHEET_TOOLS` in `library.rs`. */
 export const DEFAULT_SHEET_TOOLS: readonly SheetTool[] = ["find", "share"];
 
-/** A missing choice (a library saved before it existed) keeps every tool inline. */
+/**
+ * The tools the sheet shows inline. A missing choice (a library saved before the choice existed)
+ * gets the defaults: keeping every tool inline put all of them in one row, which overflows the
+ * sheet and runs the labels together.
+ */
+export function inlineSheetTools(choice: readonly SheetTool[] | null): readonly SheetTool[] {
+  return choice ?? DEFAULT_SHEET_TOOLS;
+}
+
 export function sheetToolShown(tool: SheetTool, choice: readonly SheetTool[] | null): boolean {
-  return choice === null || choice.includes(tool);
+  return inlineSheetTools(choice).includes(tool);
 }

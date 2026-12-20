@@ -30,7 +30,7 @@ describe("the command sheet's chosen tools", () => {
     expect(useApp.getState().error).not.toBeNull();
   });
 
-  it("returns to keeping every tool inline when that was the previous state", async () => {
+  it("returns to no choice when that was the previous state", async () => {
     useApp.setState({ state: stateWith(null) });
     invoke.mockRejectedValueOnce(new Error("disk full"));
     await useApp.getState().setSheetTools(["find"]);

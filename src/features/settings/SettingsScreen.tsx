@@ -53,7 +53,7 @@ import { BackupSection } from "./BackupSection";
 import { AutoClearRow } from "./AutoClearSection";
 import { SnippetsSection } from "../snippets/SnippetsSection";
 import { moveRovingFocus, rovingStop } from "../../shared/roving";
-import { SHEET_TOOLS, SHEET_TOOL_LIMIT } from "../../shared/sheetTools";
+import { SHEET_TOOL_LIMIT, inlineSheetTools } from "../../shared/sheetTools";
 import { SheetToolChoices } from "../sheet/SheetToolChoices";
 import { toggleSelection } from "../onboarding/selection";
 
@@ -734,8 +734,7 @@ function CommandSheetSection() {
   const sheetTools = useApp((s) => s.state?.sheetTools ?? null);
   const setSheetTools = useApp((s) => s.setSheetTools);
   const t = useT();
-  // null: a library saved before the choice existed keeps every tool inline.
-  const selected = sheetTools ?? [...SHEET_TOOLS];
+  const selected = [...inlineSheetTools(sheetTools)];
   return (
     <Section title={t("settings.commandSheet")} note={t("settings.commandSheetNote")}>
       <Group>
