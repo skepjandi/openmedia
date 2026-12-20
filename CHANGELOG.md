@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): restore the Android Tauri activity base class
+
+**Area:** `fix(android)`
+
+The generated Android `MainActivity` extended `TauriActivity`, a class that lives in an ignored, generated source file, so a clean checkout did not compile. `MainActivity` now extends `WryActivity` directly with the same lifecycle, new-intent and configuration forwarding to Tauri plugins and the same `handleBackNavigation = false` (the shell applies its own Back order), and a JVM test pins the base class. Built as a debug APK and run on an Android 17 (API 37) emulator through onboarding to a start page; Back handling, deep links and most other Android features are not re-verified. Android 17's `ACCESS_LOCAL_NETWORK` permission is still missing: pages on a local network address fail to load there.
+
 ### fix(linux): the page view and the floating button follow the screen DPI
 
 **Area:** `fix(linux)`
