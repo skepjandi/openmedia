@@ -10,7 +10,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `fix(desktop)`
 
-With the top bar or sidebar on, the page could stop at about half the window and leave an empty strip beside it: its size was computed in script from the window size at start-up and not refreshed until the strip was active. The page now sits at CSS insets from the window edges, so it always matches the window. In Settings, the Tab layout choice sits in its own padded row with a label, and the blocks in Snippets (trigger switch, list, New snippet) have space between them. The sidebar's settings button is larger. Checked on a macOS 27.2 VM; Windows and Linux not run.
+With the top bar or sidebar on, the page could stop at about half the window and leave an empty strip beside it: its size was computed in script from the window size at start-up and not refreshed until the strip was active. The page now sits at CSS insets from the window edges, so it always matches the window. In Settings, the Tab layout choice sits in its own padded row with a label, and the blocks in Snippets (trigger switch, list, New snippet) have space between them. The sidebar's icons are centered in their groups, an open tab's close button appears on hover instead of being clipped, and the settings button is larger. Checked on a macOS 27.2 VM; Windows and Linux not run.
 
 ### fix(paywall): the free profile limit cannot be passed by creating profiles at once
 
