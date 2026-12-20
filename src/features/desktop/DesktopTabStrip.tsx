@@ -9,6 +9,7 @@ import { findFavoriteSession, type Session } from "../web/sessions";
 import { useDesktopTabStripActive, TAB_BAR_SIZE, TAB_SIDEBAR_SIZE } from "./tabLayout";
 import { TITLE_BAR_SIZE, titleBarActive } from "./titleBar";
 import { unreadCount } from "../../shared/unread";
+import logoMark from "../../assets/logo-mark.svg";
 import { useKeybindings } from "../keybindings/store";
 function FavoritePill({
   favorite,
@@ -221,6 +222,15 @@ export function DesktopTabStrip() {
           <PlusIcon />
         </button>
       </div>
+      <button
+        type="button"
+        aria-label={t("commandBar.addressLabel")}
+        title={t("commandBar.addressLabel")}
+        onClick={() => openSheet("assistant")}
+        className="grid size-7 shrink-0 place-items-center self-center rounded-lg hover:bg-paper/10"
+      >
+        <img src={logoMark} alt="" draggable={false} className="size-5" />
+      </button>
       <button
         type="button"
         aria-label={t("settings.title")}

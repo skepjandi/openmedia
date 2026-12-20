@@ -121,9 +121,15 @@ describe("desktop tab strip", () => {
     await act(async () =>
       host.querySelector<HTMLButtonElement>('button[aria-label="settings.title"]')?.click(),
     );
+    await act(async () =>
+      host
+        .querySelector<HTMLButtonElement>('button[aria-label="commandBar.addressLabel"]')
+        ?.click(),
+    );
     expect(closeSession).toHaveBeenCalled();
     expect(openNewTab).toHaveBeenCalled();
     expect(openSheet).toHaveBeenCalledWith("settings");
+    expect(openSheet).toHaveBeenCalledWith("assistant");
   });
 
   it("renders nothing when the tab layout is off or the viewport is not eligible", async () => {
