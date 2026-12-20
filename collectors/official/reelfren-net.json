@@ -1,48 +1,229 @@
 {
   "schema": 2,
   "id": "market.official.reelfren-net",
-  "name": "ReelFren home feed",
+  "name": "ReelFren catalogue",
   "version": "1.0.0",
   "meta": {
-    "summary": "Short dramas on ReelFren's home feed: what is newly featured, which series gain episodes and how titles spread across providers.",
+    "summary": "Every title in the ReelFren provider lists that end, with episode counts tracked and titles that leave the catalogue noticed.",
     "homepage": "https://reelfren.net/",
-    "tags": ["entertainment", "short-drama", "feed"]
+    "tags": ["entertainment", "short-drama", "catalogue"]
   },
   "source": {
     "hosts": ["api.reelfren.net"],
-    "delayMs": 1000,
-    "maxRequests": 1,
-    "minRecords": 1500,
+    "delayMs": 400,
+    "maxRequests": 720,
+    "minRecords": 6000,
     "steps": [
       {
-        "id": "home",
+        "id": "providers-a",
         "from": "seed",
-        "urls": ["https://api.reelfren.net/api/home"],
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=anamana",
+          "https://api.reelfren.net/api/home?provider=blinkdrama",
+          "https://api.reelfren.net/api/home?provider=bonustv",
+          "https://api.reelfren.net/api/home?provider=candyjar",
+          "https://api.reelfren.net/api/home?provider=cubetv",
+          "https://api.reelfren.net/api/home?provider=dramanova",
+          "https://api.reelfren.net/api/home?provider=dramawave",
+          "https://api.reelfren.net/api/home?provider=flextv2",
+          "https://api.reelfren.net/api/home?provider=hahip",
+          "https://api.reelfren.net/api/home?provider=honeytv",
+          "https://api.reelfren.net/api/home?provider=joyreels",
+          "https://api.reelfren.net/api/home?provider=lumidrama",
+          "https://api.reelfren.net/api/home?provider=luminareels",
+          "https://api.reelfren.net/api/home?provider=minishort",
+          "https://api.reelfren.net/api/home?provider=momeshort",
+          "https://api.reelfren.net/api/home?provider=moreshort",
+          "https://api.reelfren.net/api/home?provider=mydrama",
+          "https://api.reelfren.net/api/home?provider=mymuse"
+        ],
         "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 100
+        },
         "records": {
           "path": "data[*]",
           "extract": {
-            "id": { "path": "id" },
-            "title": { "path": "title", "parse": [{ "op": "collapse" }] },
-            "provider": { "path": "provider", "parse": [{ "op": "lower" }] },
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
             "episodes": {
               "path": "episodes",
-              "parse": [{ "op": "number", "min": 1 }],
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
               "optional": true
             },
-            "intro": { "path": "intro", "parse": [{ "op": "collapse" }], "optional": true }
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      },
+      {
+        "id": "providers-b",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=playlet",
+          "https://api.reelfren.net/api/home?provider=rapidtv",
+          "https://api.reelfren.net/api/home?provider=raptdrama",
+          "https://api.reelfren.net/api/home?provider=readshort",
+          "https://api.reelfren.net/api/home?provider=reelai",
+          "https://api.reelfren.net/api/home?provider=reelygo",
+          "https://api.reelfren.net/api/home?provider=shorten",
+          "https://api.reelfren.net/api/home?provider=shortmax",
+          "https://api.reelfren.net/api/home?provider=sixthshort",
+          "https://api.reelfren.net/api/home?provider=soreel",
+          "https://api.reelfren.net/api/home?provider=stardusttv",
+          "https://api.reelfren.net/api/home?provider=storeel",
+          "https://api.reelfren.net/api/home?provider=storyreel",
+          "https://api.reelfren.net/api/home?provider=tallflix",
+          "https://api.reelfren.net/api/home?provider=toonshort",
+          "https://api.reelfren.net/api/home?provider=vibeshort",
+          "https://api.reelfren.net/api/home?provider=vigloo2",
+          "https://api.reelfren.net/api/home?provider=winknovel"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 100
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
           }
         }
       }
     ]
   },
   "record": {
-    "key": "id",
+    "key": "key",
     "title": "title",
     "fields": [
-      { "name": "id", "type": "text", "label": "Drama ID" },
-      { "name": "title", "type": "text", "label": "Title" },
-      { "name": "provider", "type": "text", "label": "Provider" },
+      {
+        "name": "key",
+        "type": "text",
+        "label": "Title key"
+      },
+      {
+        "name": "id",
+        "type": "text",
+        "label": "Provider ID"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "label": "Title"
+      },
+      {
+        "name": "provider",
+        "type": "text",
+        "label": "Provider"
+      },
       {
         "name": "episodes",
         "type": "number",
@@ -52,21 +233,44 @@
         "track": true,
         "goodWhen": "up"
       },
-      { "name": "intro", "type": "text", "label": "Synopsis" }
+      {
+        "name": "intro",
+        "type": "text",
+        "label": "Synopsis"
+      }
     ]
   },
-  "schedule": { "everyMinutes": 360 },
-  "retention": { "days": 365 },
+  "schedule": {
+    "everyMinutes": 4320
+  },
+  "retention": {
+    "days": 730
+  },
   "metrics": [
-    { "id": "items", "label": "Titles on the feed", "agg": "count" },
-    { "id": "providers", "label": "Providers", "agg": "distinct", "field": "provider" },
+    {
+      "id": "items",
+      "label": "Titles",
+      "agg": "count"
+    },
+    {
+      "id": "providers",
+      "label": "Providers",
+      "agg": "distinct",
+      "field": "provider"
+    },
     {
       "id": "avg_episodes",
       "label": "Average length",
       "agg": "avg",
       "field": "episodes",
       "unit": "ep",
-      "where": [{ "field": "episodes", "op": "gt", "value": 0 }]
+      "where": [
+        {
+          "field": "episodes",
+          "op": "gt",
+          "value": 0
+        }
+      ]
     },
     {
       "id": "longest",
@@ -74,20 +278,32 @@
       "agg": "max",
       "field": "episodes",
       "unit": "ep",
-      "where": [{ "field": "episodes", "op": "gt", "value": 0 }]
+      "where": [
+        {
+          "field": "episodes",
+          "op": "gt",
+          "value": 0
+        }
+      ]
     },
     {
       "id": "long_series",
       "label": "Series of 80+ episodes",
       "agg": "count",
-      "where": [{ "field": "episodes", "op": "gte", "value": 80 }]
+      "where": [
+        {
+          "field": "episodes",
+          "op": "gte",
+          "value": 80
+        }
+      ]
     },
     {
       "id": "per_provider",
       "label": "Titles per provider",
       "agg": "count",
       "groupBy": "provider",
-      "groupLimit": 8
+      "groupLimit": 10
     }
   ],
   "dashboard": {
@@ -99,7 +315,7 @@
           {
             "id": "items",
             "type": "stat",
-            "title": "Titles on the feed",
+            "title": "Titles listed",
             "metric": "items",
             "span": 3
           },
@@ -115,21 +331,21 @@
             "type": "stat",
             "title": "Average length",
             "metric": "avg_episodes",
-            "goodWhen": "up",
-            "span": 3
+            "span": 3,
+            "goodWhen": "up"
           },
           {
             "id": "new-titles",
             "type": "stat",
-            "title": "Newly featured this run",
+            "title": "Newly listed this run",
             "metric": "_new",
             "span": 3
           },
           {
-            "id": "newly-featured",
+            "id": "newly",
             "type": "events",
-            "title": "Newly featured",
-            "hint": "Titles that came onto the home feed since the last run.",
+            "title": "Newly listed",
+            "hint": "Titles that appeared since the last run.",
             "kinds": ["new", "back"],
             "window": "7d",
             "limit": 15,
@@ -148,10 +364,10 @@
           {
             "id": "size-trend",
             "type": "chart",
-            "title": "Titles on the feed over time",
+            "title": "Titles over time",
             "kind": "line",
             "metrics": ["items"],
-            "range": "30d",
+            "range": "90d",
             "span": 6
           },
           {
@@ -160,7 +376,7 @@
             "title": "Titles by provider",
             "groupBy": "provider",
             "agg": "count",
-            "limit": 12,
+            "limit": 15,
             "span": 6
           }
         ]
@@ -172,15 +388,24 @@
           {
             "id": "arrivals",
             "type": "events",
-            "title": "Arrived on the feed this month",
+            "title": "Arrived this month",
             "kinds": ["new", "back"],
+            "window": "30d",
+            "limit": 50
+          },
+          {
+            "id": "removed",
+            "type": "events",
+            "title": "Left the catalogue this month",
+            "hint": "Absent from a complete run of every list.",
+            "kinds": ["gone"],
             "window": "30d",
             "limit": 50
           },
           {
             "id": "gaining-month",
             "type": "ranking",
-            "title": "Series that gained the most episodes this month",
+            "title": "Gained the most episodes this month",
             "field": "episodes",
             "rank": "riseAbs",
             "window": "30d",
@@ -216,7 +441,6 @@
             "id": "titles-per-provider",
             "type": "bars",
             "title": "Titles per provider",
-            "hint": "The home feed gives each provider a different share of its slots.",
             "groupBy": "provider",
             "agg": "count",
             "limit": 30,
@@ -229,7 +453,13 @@
             "groupBy": "provider",
             "agg": "avg",
             "field": "episodes",
-            "where": [{ "field": "episodes", "op": "gt", "value": 0 }],
+            "where": [
+              {
+                "field": "episodes",
+                "op": "gt",
+                "value": 0
+              }
+            ],
             "limit": 30,
             "span": 6
           },
@@ -239,8 +469,8 @@
             "title": "Titles per provider over time",
             "kind": "line",
             "metrics": ["per_provider"],
-            "range": "30d",
-            "groupLimit": 8
+            "range": "90d",
+            "groupLimit": 10
           },
           {
             "id": "length-spread",
@@ -248,7 +478,13 @@
             "title": "How long the series are",
             "field": "episodes",
             "bins": 12,
-            "where": [{ "field": "episodes", "op": "gt", "value": 0 }],
+            "where": [
+              {
+                "field": "episodes",
+                "op": "gt",
+                "value": 0
+              }
+            ],
             "span": 6
           },
           {
@@ -269,16 +505,32 @@
           {
             "id": "all",
             "type": "table",
-            "title": "Every title seen on the feed",
+            "title": "Every title listed",
             "columns": [
               "title",
               "provider",
-              { "field": "episodes", "label": "Episodes" },
-              { "kind": "trend", "field": "episodes", "label": "Trend" },
-              { "kind": "firstSeen", "label": "First seen" },
-              { "kind": "lastSeen", "label": "Last seen" }
+              {
+                "field": "episodes",
+                "label": "Episodes"
+              },
+              {
+                "kind": "trend",
+                "field": "episodes",
+                "label": "Trend"
+              },
+              {
+                "kind": "firstSeen",
+                "label": "First seen"
+              },
+              {
+                "kind": "lastSeen",
+                "label": "Last seen"
+              }
             ],
-            "sort": { "field": "firstSeen", "dir": "desc" },
+            "sort": {
+              "field": "firstSeen",
+              "dir": "desc"
+            },
             "facets": ["provider"],
             "pageSize": 25
           }
@@ -291,23 +543,43 @@
           {
             "id": "feed-note",
             "type": "text",
-            "title": "About this feed",
-            "body": "This reads ReelFren's home feed, which the site rotates every few hours. It is a window onto the site, not the whole catalogue: a title that stops appearing has left the feed, not necessarily the site, and a title that appears is newly featured, not necessarily newly released. Titles carry no episode links and no pictures; open reelfren.net to watch."
+            "title": "How this collector reads",
+            "body": "Reads the full list of 36 ReelFren providers through api.reelfren.net, the JSON behind reelfren.net. Every list ends with an empty page, so a complete run is the whole catalogue as the site gave it: a title missing from a complete run has left it. A run that ends early (the request budget, an error, a block) is marked partial and marks nothing gone. Pictures and page links are not kept."
           },
-          { "id": "about", "type": "info", "title": "This collector", "span": 5 },
-          { "id": "history", "type": "runs", "title": "Recent runs", "limit": 10, "span": 7 }
+          {
+            "id": "about",
+            "type": "info",
+            "title": "This collector",
+            "span": 5
+          },
+          {
+            "id": "history",
+            "type": "runs",
+            "title": "Recent runs",
+            "limit": 10,
+            "span": 7
+          }
         ]
       }
     ],
-    "item": { "chart": ["episodes"], "facts": ["provider", "episodes", "intro"] }
+    "item": {
+      "chart": ["episodes"],
+      "facts": ["provider", "episodes", "intro"]
+    }
   },
   "widgets": [
     {
-      "id": "newly-featured",
-      "name": "Newly featured",
-      "description": "Titles that just came onto ReelFren's home feed.",
+      "id": "newly",
+      "name": "Newly listed",
+      "description": "Titles that just appeared.",
       "template": "list",
-      "source": { "events": { "kinds": ["new", "back"], "window": "7d", "limit": 8 } },
+      "source": {
+        "events": {
+          "kinds": ["new", "back"],
+          "window": "7d",
+          "limit": 8
+        }
+      },
       "limit": 5
     },
     {
@@ -316,20 +588,40 @@
       "description": "The series that added the most episodes this week.",
       "template": "list",
       "source": {
-        "ranking": { "field": "episodes", "rank": "riseAbs", "window": "7d", "limit": 8 }
+        "ranking": {
+          "field": "episodes",
+          "rank": "riseAbs",
+          "window": "7d",
+          "limit": 8
+        }
       },
       "limit": 5
     },
     {
       "id": "summary",
-      "name": "Feed summary",
+      "name": "Catalogue summary",
       "template": "metrics",
       "tiles": [
-        { "metric": "items", "label": "Titles" },
-        { "metric": "providers", "label": "Providers" },
-        { "metric": "avg_episodes", "label": "Avg episodes" }
+        {
+          "metric": "items",
+          "label": "Titles"
+        },
+        {
+          "metric": "providers",
+          "label": "Providers"
+        },
+        {
+          "metric": "avg_episodes",
+          "label": "Avg episodes"
+        }
       ]
     },
-    { "id": "size", "name": "Feed size", "template": "spark", "metric": "items", "range": "30d" }
+    {
+      "id": "size",
+      "name": "Catalogue size",
+      "template": "spark",
+      "metric": "items",
+      "range": "90d"
+    }
   ]
 }

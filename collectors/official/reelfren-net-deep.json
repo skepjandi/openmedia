@@ -1,0 +1,983 @@
+{
+  "schema": 2,
+  "id": "market.official.reelfren-net-deep",
+  "name": "ReelFren deep catalogue",
+  "version": "1.0.0",
+  "meta": {
+    "summary": "The long and endless lists of ReelFren's providers and their categories, read a stretch at a time and resumed on every run.",
+    "homepage": "https://reelfren.net/",
+    "tags": ["entertainment", "short-drama", "catalogue"]
+  },
+  "source": {
+    "hosts": ["api.reelfren.net"],
+    "delayMs": 400,
+    "maxRequests": 945,
+    "minRecords": 1,
+    "window": true,
+    "steps": [
+      {
+        "id": "long-lists",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=goodshort",
+          "https://api.reelfren.net/api/home?provider=moboreels",
+          "https://api.reelfren.net/api/home?provider=aniboy",
+          "https://api.reelfren.net/api/home?provider=anyreel",
+          "https://api.reelfren.net/api/home?provider=shortwave",
+          "https://api.reelfren.net/api/home?provider=melolo",
+          "https://api.reelfren.net/api/home?provider=movieboxshorts",
+          "https://api.reelfren.net/api/home?provider=netshort",
+          "https://api.reelfren.net/api/home?provider=pinedrama",
+          "https://api.reelfren.net/api/home?provider=happyshort",
+          "https://api.reelfren.net/api/home?provider=idrama",
+          "https://api.reelfren.net/api/home?provider=flickreels"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 24,
+          "resume": {
+            "wrapAt": 2000
+          }
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      },
+      {
+        "id": "ends-in-error",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=flextv",
+          "https://api.reelfren.net/api/home?provider=loveshots",
+          "https://api.reelfren.net/api/home?provider=sereal"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 9,
+          "resume": {
+            "wrapAt": 100,
+            "endAfterErrors": 2
+          }
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      },
+      {
+        "id": "lists-1",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=reelshort",
+          "https://api.reelfren.net/api/home?provider=reelshort2",
+          "https://api.reelfren.net/api/home?provider=freereels",
+          "https://api.reelfren.net/api/home?provider=sarostv",
+          "https://api.reelfren.net/api/home?provider=reelife",
+          "https://api.reelfren.net/api/home?provider=rapidtv2",
+          "https://api.reelfren.net/api/home?provider=flareflow",
+          "https://api.reelfren.net/api/home?provider=dramabox",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=0",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=101",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192533095425",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192536978448",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192536994832",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537011216",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537043984",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537060368",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537076752",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537093136",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537109520",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537125904"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 9,
+          "resume": {
+            "wrapAt": 600
+          }
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      },
+      {
+        "id": "lists-2",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537142288",
+          "https://api.reelfren.net/api/home?provider=pinedrama&category=7628991192537158672",
+          "https://api.reelfren.net/api/home?provider=idrama&category=foryou",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_bea5a53c",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_545fd3b4",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_6af3c7c9",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_79cda405",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_5a8150c8",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_c9804fce",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_f69fa20e",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_6d9ef4ff",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_223b7190",
+          "https://api.reelfren.net/api/home?provider=idrama&category=channel_aa593ffd",
+          "https://api.reelfren.net/api/home?provider=netshort&category=new",
+          "https://api.reelfren.net/api/home?provider=netshort&category=foryou",
+          "https://api.reelfren.net/api/home?provider=netshort&category=trending",
+          "https://api.reelfren.net/api/home?provider=netshort&category=all",
+          "https://api.reelfren.net/api/home?provider=netshort&category=browse",
+          "https://api.reelfren.net/api/home?provider=happyshort&category=home",
+          "https://api.reelfren.net/api/home?provider=happyshort&category=foryou"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 9,
+          "resume": {
+            "wrapAt": 600
+          }
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      },
+      {
+        "id": "lists-3",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=happyshort&category=nuno%3Atrending",
+          "https://api.reelfren.net/api/home?provider=happyshort&category=nuno%3Apopular",
+          "https://api.reelfren.net/api/home?provider=happyshort&category=nuno%3Aterbaru",
+          "https://api.reelfren.net/api/home?provider=melolo&category=foryou",
+          "https://api.reelfren.net/api/home?provider=melolo&category=trending",
+          "https://api.reelfren.net/api/home?provider=melolo&category=new",
+          "https://api.reelfren.net/api/home?provider=melolo&category=all",
+          "https://api.reelfren.net/api/home?provider=freereels&category=all",
+          "https://api.reelfren.net/api/home?provider=freereels&category=new",
+          "https://api.reelfren.net/api/home?provider=freereels&category=popular",
+          "https://api.reelfren.net/api/home?provider=reelife&category=all",
+          "https://api.reelfren.net/api/home?provider=reelife&category=trending",
+          "https://api.reelfren.net/api/home?provider=reelife&category=browse",
+          "https://api.reelfren.net/api/home?provider=anyreel&category=foryou",
+          "https://api.reelfren.net/api/home?provider=anyreel&category=asian",
+          "https://api.reelfren.net/api/home?provider=flickreels&category=home",
+          "https://api.reelfren.net/api/home?provider=flickreels&category=trending",
+          "https://api.reelfren.net/api/home?provider=reelshort&category=home",
+          "https://api.reelfren.net/api/home?provider=reelshort&category=popular",
+          "https://api.reelfren.net/api/home?provider=reelshort&category=foryou"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 9,
+          "resume": {
+            "wrapAt": 600
+          }
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      },
+      {
+        "id": "lists-4",
+        "from": "seed",
+        "urls": [
+          "https://api.reelfren.net/api/home?provider=reelshort&category=new",
+          "https://api.reelfren.net/api/home?provider=reelshort&category=dub",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=foryou",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=popular",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=new",
+          "https://api.reelfren.net/api/home?provider=reelshort2&category=asia",
+          "https://api.reelfren.net/api/home?provider=movieboxshorts&category=all",
+          "https://api.reelfren.net/api/home?provider=movieboxshorts&category=trending",
+          "https://api.reelfren.net/api/home?provider=shortwave&category=foryou",
+          "https://api.reelfren.net/api/home?provider=sarostv&category=foryou"
+        ],
+        "format": "json",
+        "paginate": {
+          "param": "offset",
+          "start": 0,
+          "maxPages": 9,
+          "resume": {
+            "wrapAt": 600
+          }
+        },
+        "records": {
+          "path": "data[*]",
+          "extract": {
+            "key": {
+              "concat": [
+                {
+                  "path": "provider",
+                  "parse": [
+                    {
+                      "op": "lower"
+                    }
+                  ]
+                },
+                {
+                  "path": "id"
+                }
+              ],
+              "join": ":"
+            },
+            "id": {
+              "path": "id"
+            },
+            "title": {
+              "path": "title",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ]
+            },
+            "provider": {
+              "path": "provider",
+              "parse": [
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            "episodes": {
+              "path": "episodes",
+              "parse": [
+                {
+                  "op": "number",
+                  "min": 1
+                }
+              ],
+              "optional": true
+            },
+            "intro": {
+              "path": "intro",
+              "parse": [
+                {
+                  "op": "collapse"
+                }
+              ],
+              "optional": true
+            }
+          },
+          "empty": {
+            "path": "offset"
+          }
+        }
+      }
+    ]
+  },
+  "record": {
+    "key": "key",
+    "title": "title",
+    "fields": [
+      {
+        "name": "key",
+        "type": "text",
+        "label": "Title key"
+      },
+      {
+        "name": "id",
+        "type": "text",
+        "label": "Provider ID"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "label": "Title"
+      },
+      {
+        "name": "provider",
+        "type": "text",
+        "label": "Provider"
+      },
+      {
+        "name": "episodes",
+        "type": "number",
+        "label": "Episodes",
+        "format": "plain",
+        "unit": "ep",
+        "track": true,
+        "goodWhen": "up"
+      },
+      {
+        "name": "intro",
+        "type": "text",
+        "label": "Synopsis"
+      }
+    ]
+  },
+  "schedule": {
+    "everyMinutes": 2880
+  },
+  "retention": {
+    "days": 730
+  },
+  "metrics": [
+    {
+      "id": "items",
+      "label": "Titles",
+      "agg": "count"
+    },
+    {
+      "id": "providers",
+      "label": "Providers",
+      "agg": "distinct",
+      "field": "provider"
+    },
+    {
+      "id": "avg_episodes",
+      "label": "Average length",
+      "agg": "avg",
+      "field": "episodes",
+      "unit": "ep",
+      "where": [
+        {
+          "field": "episodes",
+          "op": "gt",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "longest",
+      "label": "Longest series",
+      "agg": "max",
+      "field": "episodes",
+      "unit": "ep",
+      "where": [
+        {
+          "field": "episodes",
+          "op": "gt",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "long_series",
+      "label": "Series of 80+ episodes",
+      "agg": "count",
+      "where": [
+        {
+          "field": "episodes",
+          "op": "gte",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": "per_provider",
+      "label": "Titles per provider",
+      "agg": "count",
+      "groupBy": "provider",
+      "groupLimit": 10
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "panels": [
+          {
+            "id": "items",
+            "type": "stat",
+            "title": "Titles seen so far",
+            "metric": "items",
+            "span": 3
+          },
+          {
+            "id": "providers",
+            "type": "stat",
+            "title": "Providers",
+            "metric": "providers",
+            "span": 3
+          },
+          {
+            "id": "avg-length",
+            "type": "stat",
+            "title": "Average length",
+            "metric": "avg_episodes",
+            "span": 3,
+            "goodWhen": "up"
+          },
+          {
+            "id": "new-titles",
+            "type": "stat",
+            "title": "Newly seen this run",
+            "metric": "_new",
+            "span": 3
+          },
+          {
+            "id": "newly",
+            "type": "events",
+            "title": "Newly seen",
+            "hint": "Titles that appeared since the last run.",
+            "kinds": ["new", "back"],
+            "window": "7d",
+            "limit": 15,
+            "span": 6
+          },
+          {
+            "id": "gaining",
+            "type": "ranking",
+            "title": "Series that gained the most episodes this week",
+            "field": "episodes",
+            "rank": "riseAbs",
+            "window": "7d",
+            "limit": 8,
+            "span": 6
+          },
+          {
+            "id": "size-trend",
+            "type": "chart",
+            "title": "Titles over time",
+            "kind": "line",
+            "metrics": ["items"],
+            "range": "90d",
+            "span": 6
+          },
+          {
+            "id": "by-provider",
+            "type": "bars",
+            "title": "Titles by provider",
+            "groupBy": "provider",
+            "agg": "count",
+            "limit": 15,
+            "span": 6
+          }
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "What changed",
+        "panels": [
+          {
+            "id": "arrivals",
+            "type": "events",
+            "title": "Arrived this month",
+            "kinds": ["new", "back"],
+            "window": "30d",
+            "limit": 50
+          },
+          {
+            "id": "gaining-month",
+            "type": "ranking",
+            "title": "Gained the most episodes this month",
+            "field": "episodes",
+            "rank": "riseAbs",
+            "window": "30d",
+            "limit": 10,
+            "span": 6
+          },
+          {
+            "id": "most-updated",
+            "type": "ranking",
+            "title": "Series updated most often",
+            "field": "episodes",
+            "rank": "mostChanges",
+            "window": "90d",
+            "limit": 10,
+            "span": 6
+          },
+          {
+            "id": "episode-moves",
+            "type": "events",
+            "title": "Episode count changes",
+            "kinds": ["changed"],
+            "field": "episodes",
+            "window": "30d",
+            "limit": 30
+          }
+        ]
+      },
+      {
+        "id": "providers",
+        "title": "Providers",
+        "panels": [
+          {
+            "id": "titles-per-provider",
+            "type": "bars",
+            "title": "Titles per provider",
+            "groupBy": "provider",
+            "agg": "count",
+            "limit": 30,
+            "span": 6
+          },
+          {
+            "id": "length-per-provider",
+            "type": "bars",
+            "title": "Average series length by provider",
+            "groupBy": "provider",
+            "agg": "avg",
+            "field": "episodes",
+            "where": [
+              {
+                "field": "episodes",
+                "op": "gt",
+                "value": 0
+              }
+            ],
+            "limit": 30,
+            "span": 6
+          },
+          {
+            "id": "provider-trend",
+            "type": "chart",
+            "title": "Titles per provider over time",
+            "kind": "line",
+            "metrics": ["per_provider"],
+            "range": "90d",
+            "groupLimit": 10
+          },
+          {
+            "id": "length-spread",
+            "type": "histogram",
+            "title": "How long the series are",
+            "field": "episodes",
+            "bins": 12,
+            "where": [
+              {
+                "field": "episodes",
+                "op": "gt",
+                "value": 0
+              }
+            ],
+            "span": 6
+          },
+          {
+            "id": "longest-trend",
+            "type": "chart",
+            "title": "Longest series and 80+ episode series",
+            "kind": "line",
+            "metrics": ["longest", "long_series"],
+            "range": "90d",
+            "span": 6
+          }
+        ]
+      },
+      {
+        "id": "catalogue",
+        "title": "Catalogue",
+        "panels": [
+          {
+            "id": "all",
+            "type": "table",
+            "title": "Every title seen",
+            "columns": [
+              "title",
+              "provider",
+              {
+                "field": "episodes",
+                "label": "Episodes"
+              },
+              {
+                "kind": "trend",
+                "field": "episodes",
+                "label": "Trend"
+              },
+              {
+                "kind": "firstSeen",
+                "label": "First seen"
+              },
+              {
+                "kind": "lastSeen",
+                "label": "Last seen"
+              }
+            ],
+            "sort": {
+              "field": "firstSeen",
+              "dir": "desc"
+            },
+            "facets": ["provider"],
+            "pageSize": 25
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "title": "Collection",
+        "panels": [
+          {
+            "id": "feed-note",
+            "type": "text",
+            "title": "How this collector reads",
+            "body": "Reads the providers whose lists are very long or never end, and the categories of 14 providers. The lists it reads never end or rotate, so each run reads the next stretch of every list and carries on from there next time. The titles it has seen only grow: nothing is marked gone, and Last seen shows when a title was last in a list it read. A run that is cut short keeps what it read and the next one continues."
+          },
+          {
+            "id": "about",
+            "type": "info",
+            "title": "This collector",
+            "span": 5
+          },
+          {
+            "id": "history",
+            "type": "runs",
+            "title": "Recent runs",
+            "limit": 10,
+            "span": 7
+          }
+        ]
+      }
+    ],
+    "item": {
+      "chart": ["episodes"],
+      "facts": ["provider", "episodes", "intro"]
+    }
+  },
+  "widgets": [
+    {
+      "id": "newly",
+      "name": "Newly seen",
+      "description": "Titles that just appeared.",
+      "template": "list",
+      "source": {
+        "events": {
+          "kinds": ["new", "back"],
+          "window": "7d",
+          "limit": 8
+        }
+      },
+      "limit": 5
+    },
+    {
+      "id": "gaining",
+      "name": "Series gaining episodes",
+      "description": "The series that added the most episodes this week.",
+      "template": "list",
+      "source": {
+        "ranking": {
+          "field": "episodes",
+          "rank": "riseAbs",
+          "window": "7d",
+          "limit": 8
+        }
+      },
+      "limit": 5
+    },
+    {
+      "id": "summary",
+      "name": "Catalogue summary",
+      "template": "metrics",
+      "tiles": [
+        {
+          "metric": "items",
+          "label": "Titles"
+        },
+        {
+          "metric": "providers",
+          "label": "Providers"
+        },
+        {
+          "metric": "avg_episodes",
+          "label": "Avg episodes"
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "name": "Catalogue size",
+      "template": "spark",
+      "metric": "items",
+      "range": "90d"
+    }
+  ]
+}

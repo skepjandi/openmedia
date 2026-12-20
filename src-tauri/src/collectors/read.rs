@@ -220,6 +220,26 @@ fn read_context(
     context
 }
 
+/// The raw value of an extract; for a `concat`, its parts' texts joined, and nothing when any
+/// part has no value.
+fn raw_or_concat(
+    extract: &Extract,
+    raw: &mut impl FnMut(&Extract) -> Option<Value>,
+    page_url: &Url,
+) -> Option<Value> {
+    if extract.concat.is_empty() {
+        return raw(extract);
+    }
+    let texts = extract
+        .concat
+        .iter()
+        .map(|part| finish(part, raw(part), FieldType::Text, page_url).map(|value| value.text()))
+        .collect::<Option<Vec<_>>>()?;
+    Some(Value::Text(
+        texts.join(extract.join.as_deref().unwrap_or_default()),
+    ))
+}
+
 fn build_record(
     collector: &Collector,
     records: &StepRecords,
@@ -229,7 +249,12 @@ fn build_record(
     let mut values = BTreeMap::new();
     for (name, extract) in &records.extract {
         let kind = collector.field(name)?.kind;
-        match finish(extract, raw(extract), kind, page_url) {
+        match finish(
+            extract,
+            raw_or_concat(extract, &mut raw, page_url),
+            kind,
+            page_url,
+        ) {
             Some(value) => {
                 values.insert(name.clone(), value);
             }

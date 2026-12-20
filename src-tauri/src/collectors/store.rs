@@ -949,6 +949,18 @@ impl Store {
         records: &[Rec],
         input: &RunInput,
     ) -> Result<Applied> {
+        self.apply_run_resuming(collector, records, input, None)
+    }
+
+    /// `apply_run`, with the `meta` entry that remembers where a resuming crawl stopped written
+    /// in the same transaction: the cursor moves only if the records it covers were stored.
+    pub fn apply_run_resuming(
+        &self,
+        collector: &Collector,
+        records: &[Rec],
+        input: &RunInput,
+        cursors: Option<(&str, Option<&str>)>,
+    ) -> Result<Applied> {
         let mut connection = self.conn();
         let transaction = connection.transaction().map_err(sql)?;
         let id = collector.id.as_str();
@@ -1028,6 +1040,16 @@ impl Store {
             .map_err(sql)?;
         enqueue(&transaction, collector, &emitted)?;
         prune(&transaction, id, input.finished, input.retention_days)?;
+        if let Some((key, value)) = cursors {
+            match value {
+                Some(value) => transaction.execute(
+                    "INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2",
+                    params![key, value],
+                ),
+                None => transaction.execute("DELETE FROM meta WHERE key = ?1", [key]),
+            }
+            .map_err(sql)?;
+        }
         transaction.commit().map_err(sql)?;
         Ok(Applied {
             run_id,

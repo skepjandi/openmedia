@@ -1,46 +1,123 @@
+//! The three ReelFren collectors: the catalogue of lists that end (complete runs), and the deep and
+//! DramaBox collectors for lists that never end (windows that resume).
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::time::Duration;
+
 use serde_json::{Value as Json, json};
+use url::Url;
 
 use super::{Fake, block_on};
-use crate::collectors::bundled;
 use crate::collectors::dashboard::PanelResult;
 use crate::collectors::engine::{Control, Limits, crawl};
 use crate::collectors::schema::Collector;
-use crate::collectors::value::Value;
-use crate::collectors::{Collectors, Store};
+use crate::collectors::{Collectors, Fetched, RunStatus, Runtime, Store, bundled};
+use crate::error::Result;
 
-const FEED: &str = "https://api.reelfren.net/api/home";
 const FIXTURE: &str = include_str!("../../../../collectors/fixtures/reelfren-net/home.json");
 const NOW: i64 = 1_800_000_000;
+const HOUR: i64 = 3_600;
 
-fn collector() -> Collector {
+fn bundled_collector(id: &str) -> Collector {
     bundled::all()
         .iter()
-        .find(|bundled| bundled.collector.id == "market.official.reelfren-net")
-        .expect("the ReelFren collector is bundled")
+        .find(|bundled| bundled.collector.id == id)
+        .unwrap_or_else(|| panic!("{id} is bundled"))
         .collector
         .clone()
 }
 
-/// The fixture's titles plus `extra` generated ones, enough to clear the collector's `minRecords`.
-fn feed(extra: std::ops::Range<u32>) -> Json {
-    let mut feed: Json = serde_json::from_str(FIXTURE).unwrap();
-    let rows = feed["data"].as_array_mut().unwrap();
-    let providers = ["netshort", "dramabox", "reelshort"];
-    for number in extra {
-        rows.push(json!({
-            "id": format!("9{number:06}"),
-            "provider": providers[number as usize % providers.len()],
-            "title": format!("Generated drama {number}"),
-            "cover": "https://cdn.example.invalid/c/generated.jpg",
-            "intro": "A generated synopsis.",
-            "episodes": 10 + number % 90,
-        }));
-    }
-    feed
+fn seed_urls(collector: &Collector) -> Vec<String> {
+    collector
+        .source
+        .steps
+        .iter()
+        .flat_map(|step| step.urls.iter().cloned())
+        .collect()
 }
 
-fn collectors_with(id: &str) -> Collectors {
-    let mut collector = collector();
+/// A site whose lists have `depth` pages of two titles each, then an empty page (or, with
+/// `endless`, the same filler forever). Every title is named by the address it came from.
+struct Lists {
+    depth: u32,
+    endless: bool,
+    clock: AtomicI64,
+    asked: Mutex<Vec<String>>,
+}
+
+impl Lists {
+    fn new(depth: u32, endless: bool) -> Self {
+        Self {
+            depth,
+            endless,
+            clock: AtomicI64::new(NOW),
+            asked: Mutex::new(Vec::new()),
+        }
+    }
+
+    fn asked(&self) -> HashSet<String> {
+        self.asked.lock().unwrap().iter().cloned().collect()
+    }
+
+    fn requests(&self) -> usize {
+        self.asked.lock().unwrap().len()
+    }
+
+    fn page(&self, url: &Url) -> String {
+        let pairs: HashMap<String, String> = url.query_pairs().into_owned().collect();
+        let offset: u32 = pairs
+            .get("offset")
+            .map_or(0, |value| value.parse().unwrap());
+        let provider = pairs.get("provider").cloned().unwrap_or_default();
+        let list = url
+            .query_pairs()
+            .filter(|(key, _)| key != "offset")
+            .map(|(key, value)| format!("{key}={value}"))
+            .collect::<Vec<_>>()
+            .join("&");
+        if offset >= self.depth && !self.endless {
+            return json!({ "data": [], "offset": offset }).to_string();
+        }
+        let page = offset % self.depth.max(1);
+        let data: Vec<Json> = (0..2)
+            .map(|index| {
+                json!({
+                    "id": format!("{page}-{index}"),
+                    "provider": provider,
+                    "title": format!("{list} #{page}-{index}"),
+                    "episodes": 20 + page,
+                })
+            })
+            .collect();
+        json!({ "data": data, "offset": offset }).to_string()
+    }
+}
+
+impl Runtime for Lists {
+    fn get(&self, url: &Url) -> impl Future<Output = Result<Fetched>> + Send {
+        self.asked.lock().unwrap().push(url.to_string());
+        let fetched = Fetched {
+            url: url.clone(),
+            body: self.page(url),
+        };
+        async move { Ok(fetched) }
+    }
+
+    async fn render(&self, _: &Url, _: Option<&str>, _: u32) -> Result<Fetched> {
+        unreachable!("these collectors never render")
+    }
+
+    async fn pause(&self, _: Duration) {}
+
+    fn now(&self) -> i64 {
+        self.clock.load(Ordering::SeqCst)
+    }
+}
+
+fn enabled(collector: &Collector, id: &str) -> Collectors {
+    let mut collector = collector.clone();
     collector.id = id.into();
     let collectors = Collectors::with(Store::in_memory().unwrap());
     collectors.save_local(&collector, true).unwrap();
@@ -49,134 +126,179 @@ fn collectors_with(id: &str) -> Collectors {
 }
 
 #[test]
-fn reads_the_home_feed_in_one_request_and_tidies_each_title() {
-    let fake = Fake::at(NOW);
-    fake.set(FEED, FIXTURE);
-    let result = block_on(crawl(
-        &collector(),
-        &fake,
-        Limits::full(),
-        &Control::new(),
-        &|_| {},
-    ))
-    .expect("fixture parses");
-
-    assert!(result.complete);
-    assert_eq!(fake.fetched.lock().unwrap().as_slice(), [FEED]);
+fn the_three_collectors_are_bundled_and_their_budgets_fit() {
+    let catalogue = bundled_collector("market.official.reelfren-net");
+    assert_eq!(seed_urls(&catalogue).len(), 36);
+    assert!(!catalogue.source.window);
+    for id in [
+        "market.official.reelfren-net-deep",
+        "market.official.reelfren-net-dramabox",
+    ] {
+        let collector = bundled_collector(id);
+        assert!(collector.source.window, "{id}");
+        assert!(collector.source.max_requests <= 1_000, "{id}");
+    }
     assert_eq!(
-        result.records.len(),
-        7,
-        "a title mirrored by two providers counts once"
-    );
-    assert_eq!(result.duplicates, 1);
-    let record = |key: &str| result.records.iter().find(|r| r.key == key).unwrap();
-
-    let heiress = record("100001");
-    assert_eq!(heiress.values["provider"], Value::Text("dramabox".into()));
-    assert_eq!(heiress.values["episodes"], Value::Num(62.0));
-
-    let winter = record("100005");
-    assert_eq!(
-        winter.values["title"],
-        Value::Text("The Long Winter".into())
-    );
-    let Value::Text(intro) = &winter.values["intro"] else {
-        panic!("the synopsis is text")
-    };
-    assert!(!intro.contains("  "), "runs of spaces are collapsed");
-    assert_eq!(
-        intro.chars().count(),
-        500,
-        "the engine keeps the first 500 characters"
-    );
-    assert!(intro.starts_with("A quiet bookkeeper"));
-
-    let break_in_text = record("100006");
-    assert_eq!(
-        break_in_text.values["intro"],
-        Value::Text("Line one. Line two after a break.".into())
+        seed_urls(&bundled_collector("market.official.reelfren-net-dramabox")).len(),
+        60
     );
 }
 
 #[test]
-fn a_title_without_a_known_length_or_synopsis_is_kept_with_those_fields_empty() {
+fn the_same_id_under_two_providers_is_two_titles() {
+    let collector = bundled_collector("market.official.reelfren-net");
     let fake = Fake::at(NOW);
-    fake.set(FEED, FIXTURE);
+    for url in seed_urls(&collector) {
+        fake.set(&url, r#"{"data":[],"offset":0}"#);
+        let with_offset = format!("{url}&offset=1");
+        fake.set(&with_offset, r#"{"data":[],"offset":1}"#);
+    }
+    let first = &seed_urls(&collector)[0];
+    fake.set(first, FIXTURE);
+    fake.set(&format!("{first}&offset=1"), r#"{"data":[],"offset":1}"#);
     let result = block_on(crawl(
-        &collector(),
+        &collector,
         &fake,
         Limits::full(),
         &Control::new(),
         &|_| {},
     ))
     .unwrap();
-    let unknown = result.records.iter().find(|r| r.key == "100004").unwrap();
-    assert_eq!(
-        unknown.values["title"],
-        Value::Text("Vows in the Dark".into())
-    );
+    assert!(result.complete);
+    assert_eq!(result.records.len(), 8);
+    assert_eq!(result.duplicates, 0);
+    let mut keys: Vec<&str> = result.records.iter().map(|r| r.key.as_str()).collect();
+    keys.sort_unstable();
+    assert!(keys.contains(&"vibeshort:100003") && keys.contains(&"storyreel:100003"));
+    assert!(keys.contains(&"dramabox:100001"));
+    let unknown = result
+        .records
+        .iter()
+        .find(|record| record.key == "sixthshort:100004")
+        .unwrap();
     assert!(!unknown.values.contains_key("episodes"));
     assert!(!unknown.values.contains_key("intro"));
 }
 
 #[test]
-fn a_rotation_of_the_feed_is_newly_featured_titles_and_series_that_gained_episodes() {
-    let collectors = collectors_with("local.reelfren-rotation");
-    let fake = Fake::at(NOW);
-    fake.set(FEED, &feed(0..1_600).to_string());
-    let baseline = block_on(collectors.run(&fake, "local.reelfren-rotation", true)).unwrap();
-    assert_eq!(baseline.records, 1_607);
-    assert_eq!(baseline.new, 0, "the first run is the baseline");
+fn a_catalogue_run_that_reads_every_list_to_its_end_marks_missing_titles_gone() {
+    let mut catalogue = bundled_collector("market.official.reelfren-net");
+    catalogue.source.min_records = 10;
+    let collectors = enabled(&catalogue, "local.reelfren-complete");
+    let site = Lists::new(3, false);
+    let first = block_on(collectors.run(&site, "local.reelfren-complete", true)).unwrap();
+    assert_eq!(first.status, RunStatus::Ok);
+    assert_eq!(first.records, 36 * 6);
+    assert_eq!(first.requests, 36 * 4, "three pages and the empty one");
 
-    fake.tick(6 * 3_600);
-    let mut rotated = feed(40..1_625);
-    rotated["data"].as_array_mut().unwrap()[0]["episodes"] = json!(68);
-    fake.set(FEED, &rotated.to_string());
-    let second = block_on(collectors.run(&fake, "local.reelfren-rotation", true)).unwrap();
-    assert_eq!(second.new, 25);
-    assert_eq!(second.gone, 40);
-    assert_eq!(second.changed, 1);
-
-    let later = NOW + 6 * 3_600 + 60;
-    let panel = |id: &str| {
-        collectors
-            .dashboard_panel(
-                "local.reelfren-rotation",
-                id,
-                &Default::default(),
-                true,
-                later,
-            )
-            .unwrap()
-            .result
-    };
-    let PanelResult::Stat { value, .. } = panel("new-titles") else {
-        panic!("a stat")
-    };
-    assert_eq!(value.as_deref(), Some("25"));
-    let PanelResult::Ranking { rows, .. } = panel("gaining") else {
-        panic!("a ranking")
-    };
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].title, "The Heiress Returns");
-    assert_eq!(rows[0].from.as_deref(), Some("62 ep"));
-    assert_eq!(rows[0].value, "68 ep");
+    let shrunk = Lists::new(2, false);
+    shrunk.clock.store(NOW + 4 * HOUR, Ordering::SeqCst);
+    let second = block_on(collectors.run(&shrunk, "local.reelfren-complete", true)).unwrap();
+    assert_eq!(second.status, RunStatus::Ok);
+    assert_eq!(second.gone, 36 * 2, "the third page of every list left");
 }
 
 #[test]
-fn every_dashboard_panel_and_widget_works_over_two_runs() {
-    let collectors = collectors_with("local.reelfren-dashboards");
-    let fake = Fake::at(NOW);
-    fake.set(FEED, &feed(0..1_600).to_string());
-    block_on(collectors.run(&fake, "local.reelfren-dashboards", true)).unwrap();
-    fake.tick(6 * 3_600);
-    fake.set(FEED, &feed(30..1_630).to_string());
-    block_on(collectors.run(&fake, "local.reelfren-dashboards", true)).unwrap();
+fn a_list_that_does_not_end_makes_a_catalogue_run_partial_and_marks_nothing_gone() {
+    let mut catalogue = bundled_collector("market.official.reelfren-net");
+    catalogue.source.min_records = 10;
+    catalogue.source.max_requests = 1_000;
+    let collectors = enabled(&catalogue, "local.reelfren-endless");
+    let ends = Lists::new(2, false);
+    block_on(collectors.run(&ends, "local.reelfren-endless", true)).unwrap();
 
-    let later = NOW + 6 * 3_600 + 60;
-    for page in &collector().dashboard.pages {
+    let endless = Lists::new(2, true);
+    endless.clock.store(NOW + 4 * HOUR, Ordering::SeqCst);
+    let run = block_on(collectors.run_limited(
+        &endless,
+        "local.reelfren-endless",
+        true,
+        None,
+        Limits {
+            max_requests: u32::MAX,
+            max_pages_per_step: 5,
+            ..Limits::full()
+        },
+    ))
+    .unwrap();
+    assert_eq!(run.status, RunStatus::Partial);
+    assert_eq!(run.gone, 0);
+}
+
+#[test]
+fn a_thin_answer_fails_the_catalogue_run_instead_of_emptying_it() {
+    let collector = bundled_collector("market.official.reelfren-net");
+    let collectors = enabled(&collector, "local.reelfren-thin");
+    let fake = Fake::at(NOW);
+    for url in seed_urls(&collector) {
+        fake.set(&url, FIXTURE);
+        fake.set(&format!("{url}&offset=1"), r#"{"data":[],"offset":1}"#);
+    }
+    assert!(block_on(collectors.run(&fake, "local.reelfren-thin", true)).is_err());
+}
+
+#[test]
+fn the_deep_collector_reads_every_list_each_run_and_carries_on_where_it_stopped() {
+    let deep = bundled_collector("market.official.reelfren-net-deep");
+    let collectors = enabled(&deep, "local.reelfren-deep");
+    let site = Lists::new(40, true);
+    let first = block_on(collectors.run(&site, "local.reelfren-deep", true)).unwrap();
+    assert_eq!(first.status, RunStatus::Ok);
+    assert_eq!(first.requests, 12 * 24 + 3 * 9 + 70 * 9);
+    let after_first = site.asked();
+    assert!(after_first.len() > 400);
+
+    site.clock.store(NOW + 48 * HOUR, Ordering::SeqCst);
+    let second = block_on(collectors.run(&site, "local.reelfren-deep", true)).unwrap();
+    assert_eq!(second.gone, 0);
+    assert!(
+        second.new > 0,
+        "the second run read pages the first one did not"
+    );
+    let asked_twice = site.requests();
+    assert_eq!(asked_twice, 2 * first.requests as usize);
+    assert!(site.asked().len() > after_first.len());
+}
+
+#[test]
+fn the_list_at_the_end_of_the_deep_collector_is_reached_when_every_run_is_cut_short() {
+    let deep = bundled_collector("market.official.reelfren-net-deep");
+    let collectors = enabled(&deep, "local.reelfren-cut");
+    let site = Lists::new(40, true);
+    let last = seed_urls(&deep).pop().unwrap();
+    let cut = Limits {
+        max_requests: 120,
+        ..Limits::full()
+    };
+    let mut reached = None;
+    for round in 0..12 {
+        site.clock.store(NOW + round * 48 * HOUR, Ordering::SeqCst);
+        let report =
+            block_on(collectors.run_limited(&site, "local.reelfren-cut", true, None, cut)).unwrap();
+        assert_eq!(report.gone, 0);
+        if reached.is_none() && site.asked().iter().any(|asked| asked.starts_with(&last)) {
+            reached = Some(round);
+        }
+    }
+    assert!(
+        reached.is_some(),
+        "the last address was never read in 12 runs of 120 requests"
+    );
+}
+
+#[test]
+fn the_dramabox_collector_reads_its_sixty_categories_and_every_dashboard_panel_works() {
+    let dramabox = bundled_collector("market.official.reelfren-net-dramabox");
+    let collectors = enabled(&dramabox, "local.reelfren-dramabox");
+    let site = Lists::new(30, true);
+    let first = block_on(collectors.run(&site, "local.reelfren-dramabox", true)).unwrap();
+    assert_eq!(first.requests, 60 * 16);
+    site.clock.store(NOW + 48 * HOUR, Ordering::SeqCst);
+    block_on(collectors.run(&site, "local.reelfren-dramabox", true)).unwrap();
+    let later = NOW + 48 * HOUR + 60;
+    for page in &dramabox.dashboard.pages {
         let rendered = collectors
-            .dashboard_page("local.reelfren-dashboards", Some(&page.id), true, later)
+            .dashboard_page("local.reelfren-dramabox", Some(&page.id), true, later)
             .unwrap();
         for panel in rendered.panels {
             assert!(
@@ -189,41 +311,12 @@ fn every_dashboard_panel_and_widget_works_over_two_runs() {
         }
     }
     let snapshot = collectors.widget_snapshot(true, later).unwrap();
-    let ours: Vec<_> = snapshot
-        .widgets
-        .iter()
-        .filter(|entry| entry.collector_id == "local.reelfren-dashboards")
-        .collect();
-    assert_eq!(ours.len(), 4);
-    let newly = ours
-        .iter()
-        .find(|entry| entry.widget_id == "newly-featured")
-        .unwrap();
-    assert_eq!(newly.rows.as_ref().unwrap().len(), 5);
-    let summary = ours
-        .iter()
-        .find(|entry| entry.widget_id == "summary")
-        .unwrap();
-    assert_eq!(summary.tiles.as_ref().unwrap()[0].value, "1,607");
-}
-
-#[test]
-fn a_feed_that_comes_back_thin_fails_the_run_instead_of_marking_everything_gone() {
-    let collectors = collectors_with("local.reelfren-thin");
-    let fake = Fake::at(NOW);
-    fake.set(FEED, &feed(0..1_600).to_string());
-    block_on(collectors.run(&fake, "local.reelfren-thin", true)).unwrap();
-
-    fake.tick(6 * 3_600);
-    fake.set(FEED, FIXTURE);
-    assert!(block_on(collectors.run(&fake, "local.reelfren-thin", true)).is_err());
-
-    fake.tick(6 * 3_600);
-    fake.set(FEED, r#"{"error":"Unauthorized."}"#);
-    assert!(block_on(collectors.run(&fake, "local.reelfren-thin", true)).is_err());
-
-    let item = collectors
-        .item_for("local.reelfren-thin", true, NOW + 13 * 3_600)
-        .unwrap();
-    assert_eq!(item.item_count, 1_607);
+    assert_eq!(
+        snapshot
+            .widgets
+            .iter()
+            .filter(|entry| entry.collector_id == "local.reelfren-dramabox")
+            .count(),
+        4
+    );
 }
