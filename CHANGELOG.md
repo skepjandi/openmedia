@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(desktop): a logo button in the tab bar and sidebar opens the command bar
+
+**Area:** `feat(desktop)`
+
+The top tab bar and the sidebar get a button with the app logo, above the Settings gear, that opens the command bar (address, search, assistant) without the floating button.
+
 ### fix(collectors): the TecRoot price tracker reads the shop again, and collectors get their site's icon everywhere
 
 **Area:** `fix(collectors)`
