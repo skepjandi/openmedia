@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 The long blocks on the Settings pages (floating-button buttons, browsing, command sheet, favorites, bookmarks, accessibility, snippets, data, assistant, and the import and focus-mode blocks of Recipes) now fold under their title; a chevron shows the state. The rarely used ones start closed. Folded blocks stay loaded, so unsaved input in them survives. Open or closed is kept until the app closes.
 
+### fix(desktop): the logo button sits after the Settings gear at the edge
+
+**Area:** `fix(desktop)`
+
+In the top tab bar and the sidebar the logo button that opens the command bar now comes last, after the Settings gear, at the edge of the bar.
+
 ### feat(desktop): a logo button in the tab bar and sidebar opens the command bar
 
 **Area:** `feat(desktop)`
