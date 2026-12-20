@@ -185,10 +185,20 @@ struct State<R: Runtime> {
     /// the page may have changed since, so an overlay opened without a press, a moment later than
     /// `KEPT_FRESH`, takes new ones.
     backdrop_kept: Option<Instant>,
+    /// The page in front when the pictures were taken. Pictures of another page are never kept or
+    /// reused: through the controls' holes they showed the last page's colours around the
+    /// floating button on the page that had just opened.
+    backdrop_of: Option<String>,
     /// When the pictures held for a coming overlay are taken away if none opened; see `precapture`.
     backdrop_until: Option<Instant>,
     /// Whether an overlay was open when the views were last placed (`sync_views`).
     overlay: bool,
+}
+
+/// Whether the pictures on the shell were taken of the page now in front. Pictures of another page
+/// are never kept or reused: through the controls' holes they show that page's colours.
+fn picture_is_of(taken_of: Option<&str>, in_front: Option<&str>) -> bool {
+    taken_of.is_some() && taken_of == in_front
 }
 
 /// A picture of a page for the shell to draw where the page was, under an overlay.
@@ -360,6 +370,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
             panes: Vec::new(),
             backdrop: false,
             backdrop_kept: None,
+            backdrop_of: None,
             backdrop_until: None,
             overlay: false,
         }),
@@ -885,6 +896,7 @@ impl<R: Runtime> Inner<R> {
             let mut state = self.state();
             state.backdrop = true;
             state.backdrop_kept = None;
+            state.backdrop_of = state.active.clone();
             state.backdrop_until = Some(Instant::now() + PRECAPTURE_HOLD);
         }
     }
@@ -896,6 +908,7 @@ impl<R: Runtime> Inner<R> {
     fn picture_is_fresh(&self) -> bool {
         let state = self.state();
         state.backdrop
+            && picture_is_of(state.backdrop_of.as_deref(), state.active.as_deref())
             && state.backdrop_until.is_some_and(|until| {
                 PRECAPTURE_HOLD.saturating_sub(until.saturating_duration_since(Instant::now()))
                     < KEPT_FRESH
@@ -1140,8 +1153,13 @@ impl<R: Runtime> Inner<R> {
         // Another press right away then finds one under the overlay's dimming, where waiting for a
         // new one (taken after this sync) showed the dimming through the controls' holes as a
         // gray disc.
-        let keep =
-            platform::PRECAPTURE && was_open && backdrop && !backdrop_wanted && !shell_in_front;
+        let same_page = picture_is_of(self.state().backdrop_of.as_deref(), active.as_deref());
+        let keep = platform::PRECAPTURE
+            && was_open
+            && backdrop
+            && same_page
+            && !backdrop_wanted
+            && !shell_in_front;
         if backdrop && !backdrop_wanted && !keep {
             std::thread::sleep(BACKDROP_SETTLE);
             let _ = self.app.emit(BACKDROP_EVENT, Vec::<BackdropShot>::new());
@@ -1152,6 +1170,9 @@ impl<R: Runtime> Inner<R> {
         {
             let mut state = self.state();
             state.backdrop = backdrop_wanted || keep;
+            if backdrop_wanted && (!backdrop || stale) {
+                state.backdrop_of = active.clone();
+            }
             state.backdrop_kept = keep.then(Instant::now);
             state.backdrop_until = keep.then(|| Instant::now() + PRECAPTURE_HOLD);
             state.overlay = overlay;
@@ -2442,6 +2463,14 @@ impl<R: Runtime> Siteview<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_serves_only_the_page_it_was_taken_of() {
+        assert!(picture_is_of(Some("a"), Some("a")));
+        assert!(!picture_is_of(Some("a"), Some("b")));
+        assert!(!picture_is_of(Some("a"), None));
+        assert!(!picture_is_of(None, None));
+    }
 
     #[test]
     fn session_store_matching_requires_the_same_profile_and_store() {
