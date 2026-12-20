@@ -15,8 +15,9 @@ describe("which tools the command sheet shows inline", () => {
     expect(shownInline(["find", "reader"])).toEqual(["find", "reader"]);
   });
 
-  it("keeps every tool inline for a library saved before the choice existed", () => {
-    expect(shownInline(null)).toEqual([...SHEET_TOOLS]);
+  it("shows the defaults for a library saved before the choice existed", () => {
+    expect(shownInline(null)).toEqual([...DEFAULT_SHEET_TOOLS]);
+    expect(shownInline(null).length).toBeLessThanOrEqual(SHEET_TOOL_LIMIT);
   });
 
   it("shows nothing when the user chose no tools", () => {

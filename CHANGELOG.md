@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(sheet): the command sheet no longer runs its tools together on desktop
+
+**Area:** `fix(sheet)`
+
+A library saved before the inline-tool choice existed kept every tool in one row, so on a desktop-width sheet the labels overlapped ("Pick anCheck thi..."). Such a library now shows the defaults (Find and Share) inline with This site and More, the same as a new one, and Settings, Command sheet shows those two as ticked. Anyone who had chosen tools keeps their choice. Checked in unit tests and a rebuilt macOS app; not tried on Windows or Linux.
+
 ### fix(desktop): the top bar and sidebar no longer shrink the page, and Settings blocks have room between them
 
 **Area:** `fix(desktop)`

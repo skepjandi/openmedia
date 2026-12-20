@@ -4918,7 +4918,7 @@ mod tests {
     }
 
     #[test]
-    fn a_library_saved_before_sheet_tools_keeps_every_tool_inline() {
+    fn a_library_saved_before_sheet_tools_has_no_choice_yet() {
         let mut saved = serde_json::to_value(default_data()).unwrap();
         saved.as_object_mut().unwrap().remove("sheetTools");
         let data: LibraryData = serde_json::from_value(saved).unwrap();
