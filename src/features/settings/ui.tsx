@@ -26,30 +26,69 @@ interface SectionProps {
   title: string;
   /** Explains the group below it, in small print. */
   note?: ReactNode;
+  /** Makes the block fold away. A stable name: it keeps the block open or closed while Settings is used. */
+  collapseId?: string;
+  /** Whether a collapsible block starts open the first time it is shown. Open unless said otherwise. */
+  defaultOpen?: boolean;
   children: ReactNode;
+}
+
+const collapsedState = new Map<string, boolean>();
+
+/** Open or closed, remembered by name until the app closes; a plain block is always open. */
+function useDisclosure(collapseId: string | undefined, defaultOpen: boolean) {
+  const [open, setOpen] = useState(() =>
+    collapseId === undefined ? true : (collapsedState.get(collapseId) ?? defaultOpen),
+  );
+  const toggle = () => {
+    if (collapseId === undefined) return;
+    collapsedState.set(collapseId, !open);
+    setOpen(!open);
+  };
+  return { open, toggle, collapsible: collapseId !== undefined };
 }
 
 /**
  * A titled block of settings. On a phone the title is a quiet label over the card and the note
  * sits under it, as in the system's own Settings; on desktop the title is a heading with its note
- * above the block. Phones get one part of Settings per page, so no block folds away.
+ * above the block. A block given a `collapseId` folds away under its title, so a long page of
+ * lists can be reduced to its headings; folded, it stays mounted, so what the user was doing in it
+ * (a half-made choice, a preview) is still there when it opens again.
  */
-export function Section({ title, note, children }: SectionProps) {
+export function Section({ title, note, collapseId, defaultOpen = true, children }: SectionProps) {
   const desktop = useApp((s) => s.desktop);
+  const { open, toggle, collapsible } = useDisclosure(collapseId, defaultOpen);
+  const heading = collapsible ? (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={toggle}
+      className="flex w-full cursor-pointer items-center justify-between gap-3 text-start"
+    >
+      <span>{title}</span>
+      <Chevron open={open} />
+    </button>
+  ) : (
+    title
+  );
   if (desktop) {
     return (
       <section>
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        {note && <p className="mt-1 max-w-prose text-sm leading-snug text-paper/55">{note}</p>}
-        <div className="pt-4">{children}</div>
+        <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>
+        <div hidden={!open}>
+          {note && <p className="mt-1 max-w-prose text-sm leading-snug text-paper/55">{note}</p>}
+          <div className="pt-4">{children}</div>
+        </div>
       </section>
     );
   }
   return (
     <section>
-      <h2 className="eyebrow px-1 pb-2.5">{title}</h2>
-      {children}
-      {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/50">{note}</p>}
+      <h2 className={`eyebrow px-1 ${open ? "pb-2.5" : "py-1"}`}>{heading}</h2>
+      <div hidden={!open}>
+        {children}
+        {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/50">{note}</p>}
+      </div>
     </section>
   );
 }

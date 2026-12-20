@@ -15,7 +15,12 @@ export function SnippetsSection() {
   const [draft, setDraft] = useState<Snippet | null>(null);
 
   return (
-    <Section title={t("snippets.title")} note={t("snippets.note")}>
+    <Section
+      title={t("snippets.title")}
+      note={t("snippets.note")}
+      collapseId="settings.snippets"
+      defaultOpen={false}
+    >
       <div className="flex flex-col gap-3">
         {settings && (
           <Group>

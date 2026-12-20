@@ -139,7 +139,11 @@ export function FocusModes({ sites }: { sites: SiteSettings[] }) {
   const canSave = name.trim().length > 0 && included.size > 0 && !busy;
 
   return (
-    <Section title={t("focusModes.title")} note={t("focusModes.note")}>
+    <Section
+      title={t("focusModes.title")}
+      note={t("focusModes.note")}
+      collapseId="recipes.focusModes"
+    >
       <div className="flex flex-col gap-4">
         {modes.length > 0 && (
           <label className="block">

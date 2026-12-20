@@ -91,7 +91,11 @@ export function AiSection() {
   const isPro = useEntitlementStore((state) => state.status === "pro");
 
   return (
-    <Section title={t("ai.title")} note={t("ai.note", { store: secretStoreName() })}>
+    <Section
+      title={t("ai.title")}
+      note={t("ai.note", { store: secretStoreName() })}
+      collapseId="settings.assistant"
+    >
       <p className="px-1 pb-2 text-[13px] leading-snug text-paper/60">{connectionLine(state, t)}</p>
       <div className="pb-3">
         <GuideLink slug="connect-ai" />

@@ -42,7 +42,12 @@ export function BookmarkSection() {
   const loose = items.filter((bookmark) => bookmark.folder === undefined);
 
   return (
-    <Section title={t("bookmark.title")} note={t("bookmark.note")}>
+    <Section
+      title={t("bookmark.title")}
+      note={t("bookmark.note")}
+      collapseId="settings.bookmarks"
+      defaultOpen={false}
+    >
       <div className="flex flex-col gap-4">
         <div>
           <button
