@@ -12,6 +12,13 @@ All notable changes to OpenMedia are documented here.
 
 The system title bar and the File / Edit menu strip above the page are gone on Windows and Linux. One bar of the app's own replaces them: Back, Forward and Reload, an address field (an address opens, other text is searched), Settings, and minimize, maximize and close buttons; dragging it moves the window. The Settings gear in the top bar and sidebar is drawn larger, in the same size button. Keyboard shortcuts and the command palette still work. macOS keeps its native bar.
 
+### fix(fab): keep the Windows hit region inside the button shadow
+
+**Area:** `fix(fab)`
+
+The Windows page hole was 80 px wide around a 64 px button because its hit region added 8 px on every side. On a dark page that exposed the shell background as a black annulus. Windows now uses 4 px of padding for the FAB, leaving the touch padding of other controls and Linux's geometry unchanged. After the build, only the light-page resting button was visually checked; dark-page and overlay states remain unverified.
+
+
 ### fix(sheet): the command sheet no longer runs its tools together on desktop
 
 **Area:** `fix(sheet)`
