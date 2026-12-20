@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(linux): the page view and the floating button follow the screen DPI
+
+**Area:** `fix(linux)`
+
+On a Linux display set to 144 DPI (GTK scale factor 1) the page view was placed and sized in CSS pixels, so it filled only about two thirds of the window (733 x 485 in a 1100 x 760 window) and the floating button's hole and drag region sat in the wrong place, cutting the button down to a crescent. WebKitGTK scales by the screen resolution, so the plugin now converts the shell's rectangles, the shell shape and pointer positions with the same factor (resolution / 96). A 96 DPI screen is unchanged. Run on one SteamOS (aarch64) virtual machine; a physical Linux desktop and other scale settings are not verified. The black ring around the floating button seen on the same build is a separate, still open, defect.
+
 ### feat(desktop): Windows and Linux get a browser-style title bar
 
 **Area:** `feat(desktop)`
