@@ -189,6 +189,16 @@ export function CommandBar() {
       .then(() => input?.focus({ preventScroll: true }));
   }, [open, assistantIdle, desktop]);
 
+  // Link mode over a loaded page starts with that page's address, selected so typing replaces it.
+  const showsLinkField = mode === "link" && dashboard === null && !collectorShown;
+  useEffect(() => {
+    if (!open || !showsLinkField || !pageAddress || chatDomain === null) return;
+    const current = useApp.getState().assistant;
+    if (current.status !== "idle" || current.draft !== "") return;
+    editRequest(pageAddress);
+    requestAnimationFrame(() => inputRef.current?.select());
+  }, [open, showsLinkField, pageAddress, chatDomain, editRequest]);
+
   const routeFor = (inputMode: InputMode) =>
     routeInput(text, {
       ai: aiState,
