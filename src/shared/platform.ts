@@ -18,6 +18,10 @@ export const isStorelessDesktop = (userAgent: string = navigator.userAgent): boo
 export const isLinux = (userAgent: string = navigator.userAgent): boolean =>
   /Linux/.test(userAgent) && !/Android/i.test(userAgent);
 
+/** True on Windows desktop, where the floating button's page hole must fit its shadow. */
+export const isWindows = (userAgent: string = navigator.userAgent): boolean =>
+  /Windows NT/.test(userAgent);
+
 /** True where the shell's bundled PDF.js viewer is used for local downloads. */
 export const supportsPdfViewer = (userAgent: string = navigator.userAgent): boolean =>
   /Android/i.test(userAgent) || isLinux(userAgent);

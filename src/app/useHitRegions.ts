@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { siteView, type Rect } from "../shared/ipc";
-import { isStorelessDesktop } from "../shared/platform";
+import { isStorelessDesktop, isWindows } from "../shared/platform";
 import { createFollower, createRegionReporter } from "./regionReporter";
 
 const TOUCH_PADDING = 8;
+const WINDOWS_FAB_PADDING = 4;
 
 /** Longer than any transition of a shell control, so a transition is followed to its end. */
 const FOLLOW_MS = 800;
@@ -11,10 +12,15 @@ const FOLLOW_MS = 800;
 /** What `data-hit="tight"` asks for: the element's own box, with no padding round it. */
 const TIGHT = "tight";
 
-function measureRegion(element: HTMLElement): Rect | null {
+export function measureRegion(element: HTMLElement, windows: boolean): Rect | null {
   const box = element.getBoundingClientRect();
   if (box.width <= 0 || box.height <= 0) return null;
-  const padding = element.dataset.hit === TIGHT ? 0 : TOUCH_PADDING;
+  const padding =
+    element.dataset.hit === TIGHT
+      ? 0
+      : windows && element.dataset.hit === "fab"
+        ? WINDOWS_FAB_PADDING
+        : TOUCH_PADDING;
   return {
     x: box.x - padding,
     y: box.y - padding,
@@ -24,8 +30,9 @@ function measureRegion(element: HTMLElement): Rect | null {
 }
 
 function measureRegions(): Rect[] {
+  const windows = isWindows();
   return Array.from(document.querySelectorAll<HTMLElement>("[data-hit]")).flatMap((element) => {
-    const region = measureRegion(element);
+    const region = measureRegion(element, windows);
     return region ? [region] : [];
   });
 }
@@ -42,7 +49,7 @@ export function useHitRegions() {
       const fab = document.querySelector<HTMLElement>('[data-hit="fab"]');
       return siteView.setInteractiveRegions(
         regions,
-        fab ? (measureRegion(fab) ?? undefined) : undefined,
+        fab ? (measureRegion(fab, isWindows()) ?? undefined) : undefined,
       );
     });
 
