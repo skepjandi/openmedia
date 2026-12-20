@@ -207,7 +207,7 @@ The History button sits above Settings and below Tabs. It lists up to 100 addres
 
 ## Onboarding
 
-A full-screen guide shows on first launch: the five illustrated steps below, then two more: Whether it has been seen is stored in `library.json` (`onboarded`). Each step has a looping illustration and a short line:
+A full-screen guide shows on first launch and can be replayed from Settings. Whether it has been seen is stored in `library.json` (`onboarded`). It can be skipped at any step. The first five steps have a looping illustration and a short line (under `prefers-reduced-motion` the illustrations stay still); the rest are choices. The phone guide has these eight steps:
 
 1. **The web, minus the noise.** What the app is, and that it hides things like app prompts.
 2. **One button.** Tap to open an address or request a change; connect a provider in Settings and preview the redacted payload before sending.
@@ -215,9 +215,17 @@ A full-screen guide shows on first launch: the five illustrated steps below, the
 4. **Make it yours.** Drag to either edge; change favorites in Settings.
 5. **Collect data from sites.** A miniature dashboard (a history line and rows that moved): a collector reads a site on a schedule while the app is open, keeps what it finds on the device, and gets a dashboard with history charts; switch one on in Settings, Collector library. No Pro wording, so the Windows and Linux guide is the same ([Collectors](./collectors.md)).
 6. **What do you need in quick access?** Checkbox rows for the official recipes of the current platform (site icon, name, one-line summary), a counter `n/limit` (5; a larger selection is refused), the library's search box and *Filters* dialog (Discover, Type and Category sections only, since every option is already official, for this platform and not added; ticked picks stay ticked while hidden), and loading, error with retry, and skip states. Apply installs the picks through the normal verified install path, replaces the favorites with exactly the installed picks (names cut to 20 characters; favorites are left alone if nothing installed), then completes onboarding. A pick that is not an official option for this platform, or fails to install, is reported back and gets no favorite. More than 5 picks, or a repeat, is refused. Offline-safe: skipping is always allowed.
-7. **The recipe library.** What *official* and *community* recipes are; that every recipe ships inside the app and you review every rule (and every script) before anything applies; that exporting needs Pro and sharing a recipe goes through GitHub.
+7. **Pick your sheet tools.** Checkbox rows for the tools of the command sheet, up to three (`SHEET_TOOL_LIMIT`), starting from `DEFAULT_SHEET_TOOLS`; the rest stay under *More*. Saved with `setSheetTools` when the guide finishes (`features/sheet/SheetToolChoices.tsx`, shared with Settings, Command sheet).
+8. **The recipe library.** What *official* and *community* recipes are; that every recipe ships inside the app and you review every rule (and every script) before anything applies; that exporting needs Pro and sharing a recipe goes through GitHub.
 
-The two new steps are Design: not built or driven on a device yet. The guide can be skipped at any step. Under `prefers-reduced-motion` the illustrations stay still.
+The desktop guide (`DESKTOP_STEPS` in `features/onboarding/Onboarding.tsx`) puts the keyboard first and has eleven steps:
+
+- **The keyboard-first browser** replaces step 1, followed by **Everything has a key** (the actions a person reaches for first with the keys bound now, so it follows the saved profile and overrides) and **Your keys, your way** (Standard, Vim and Emacs samples; shortcuts are edited in Settings, Keyboard shortcuts).
+- Steps 2 to 5 (one button, hold for favorites, make it yours, collectors) follow, since the button is the way for a mouse.
+- **Where should your tools live?** comes next, before quick access: three cards, each with a miniature window, for *Floating button*, *Top bar* and *Sidebar* (the `tabLayout` values `off`, `top`, `side`; `features/onboarding/LayoutChoiceStep.tsx`). It starts on the saved layout and is saved through `useKeybindings.setTabLayout` when the guide finishes (skipping the guide keeps the current layout). The step says the bars appear only in windows at least 800 px wide. The same choice stays in Settings, Controls, Floating button, Tab layout.
+- Quick access, sheet tools and the recipe library (steps 6 to 8) close the guide, as on the phone.
+
+The layout step is built and covered by a component test, but not driven in a real desktop window yet.
 
 ## Aesthetic brief
 
