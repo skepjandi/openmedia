@@ -1135,10 +1135,10 @@ impl Collector {
             ));
         }
         if step.from == "seed" {
-            if step.urls.is_empty() || step.urls.len() > 20 {
+            if step.urls.is_empty() || step.urls.len() > 100 {
                 return Err(invalid(
                     &format!("{path}.urls"),
-                    "a seed step lists 1 to 20 urls",
+                    "a seed step lists 1 to 100 urls",
                 ));
             }
             for (index, url) in step.urls.iter().enumerate() {

@@ -116,27 +116,26 @@ fn the_nanotek_collector_reads_the_whole_live_catalogue() {
     }
 }
 
-fn read_live_reelfren(
-    id: &str,
-    at_least: u32,
-    max_requests: u32,
-) -> (Collectors, crate::collectors::RunReport) {
+#[test]
+#[ignore = "uses the network"]
+fn the_reelfren_collector_reads_a_stretch_of_every_list_and_the_next_run_carries_on() {
+    let id = "market.official.reelfren-catalogue";
     let collectors = Collectors::with(Store::in_memory().unwrap());
     collectors.set_enabled(id, true, false, 1).unwrap();
     let started = Instant::now();
-    let report = block_on(collectors.run_limited(
+    let first = block_on(collectors.run_limited(
         &Live,
         id,
         false,
         None,
         crate::collectors::engine::Limits {
-            max_requests,
+            max_requests: 250,
             ..crate::collectors::engine::Limits::full()
         },
     ))
     .unwrap();
-    eprintln!("{id}: {report:?} in {:?}", started.elapsed());
-    assert!(report.records >= at_least, "{report:?}");
+    eprintln!("first run: {first:?} in {:?}", started.elapsed());
+    assert!(first.records >= 1_000, "{first:?}");
     let item = collectors
         .item_for(id, false, crate::collectors::now())
         .unwrap();
@@ -156,25 +155,6 @@ fn read_live_reelfren(
             );
         }
     }
-    (collectors, report)
-}
-
-#[test]
-#[ignore = "uses the network"]
-fn the_reelfren_catalogue_reads_every_list_that_ends() {
-    let (_, report) = read_live_reelfren("market.official.reelfren-net", 6_000, u32::MAX);
-    assert_eq!(
-        report.status,
-        crate::collectors::RunStatus::Ok,
-        "{report:?}"
-    );
-}
-
-#[test]
-#[ignore = "uses the network"]
-fn the_reelfren_deep_collector_reads_a_stretch_and_the_next_run_carries_on() {
-    let id = "market.official.reelfren-net-deep";
-    let (collectors, first) = read_live_reelfren(id, 500, 250);
     let again = block_on(collectors.run_limited(
         &Live,
         id,
@@ -192,16 +172,10 @@ fn the_reelfren_deep_collector_reads_a_stretch_and_the_next_run_carries_on() {
 
 #[test]
 #[ignore = "uses the network"]
-fn the_reelfren_dramabox_collector_reads_its_categories() {
-    read_live_reelfren("market.official.reelfren-net-dramabox", 500, 250);
-}
-
-#[test]
-#[ignore = "uses the network"]
-fn the_reelfren_catalogue_crawl_says_why_it_was_not_complete() {
+fn the_reelfren_collector_crawl_says_what_it_read_and_what_failed() {
     let collector = bundled::all()
         .iter()
-        .find(|bundled| bundled.collector.id == "market.official.reelfren-net")
+        .find(|bundled| bundled.collector.id == "market.official.reelfren-catalogue")
         .unwrap()
         .collector
         .clone();

@@ -147,7 +147,7 @@ Tricks that decide whether the collector lasts:
 
 - `hosts`: 1 to 4 lower-case public hostnames, only hosts you actually fetched. Every URL (seed, discovered link, next page) is HTTPS on one of them.
 - `delayMs`: 400 or more (250 to 5000). `maxRequests`: the hard budget of one run; size it to the real crawl plus about 20 %, never more than the user needs. `minRecords`: about half of what a healthy run returns; it is the layout-change alarm (a run below it fails instead of silently storing nothing).
-- `steps` (1 to 6) run in order. `from: "seed"` with literal `urls` (1 to 20), or `from: "<earlier step id>"` to read the URLs that step's `links` produced.
+- `steps` (1 to 6) run in order. `from: "seed"` with literal `urls` (1 to 100), or `from: "<earlier step id>"` to read the URLs that step's `links` produced.
 - `format`: `html` or `json`. `links`: `{ "css": "a.category", "attr": "href", "match": "<regex on the resolved URL>", "limit": 60 }` for HTML or `{ "path": "categories[*].url" }` for JSON. Always give `match` for HTML links so navigation, social and login links are excluded.
 - `paginate`: `{ "next": { "css": "a[rel=next]", "attr": "href" }, "maxPages": 40 }` follows the link the page offers (best: it ends by itself); `{ "param": "page", "start": 1, "maxPages": 10 }` counts. Always set `maxPages` to the real page count plus a little.
 - `records`: `{ "css": "li.item", "extract": { "<field>": <Extract>, ... } }` for HTML (extracts are scoped to each record element) or `{ "path": "items[*]", "extract": {...} }` for JSON (paths relative to the element; use `{ "path": "[*]" }` for a top-level array).
