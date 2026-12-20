@@ -33,10 +33,10 @@ function FavoritePill({
       aria-label={name}
       aria-current={active ? "page" : undefined}
       onClick={onOpen}
-      className="relative grid size-9 shrink-0 place-items-center rounded-xl text-sm font-semibold hover:bg-paper/10 aria-[current=page]:bg-accent/25"
+      className="relative grid size-7 shrink-0 place-items-center rounded-xl text-sm font-semibold hover:bg-paper/10 aria-[current=page]:bg-accent/25"
     >
       {icon ? (
-        <img src={icon} alt="" draggable={false} className="size-6 rounded-md object-contain" />
+        <img src={icon} alt="" draggable={false} className="size-5 rounded-md object-contain" />
       ) : (
         name.slice(0, 1).toUpperCase()
       )}
@@ -83,7 +83,7 @@ function OpenSitePill({
         if (id && id !== session.id) onMove(id, session.id);
       }}
       className={`group relative flex min-w-0 shrink-0 items-center rounded-xl hover:bg-paper/10 ${
-        side ? "w-full" : "max-w-56"
+        side ? "size-7 justify-center" : "max-w-56"
       } ${active ? "bg-paper/[0.12]" : ""}`}
     >
       <button
@@ -95,23 +95,29 @@ function OpenSitePill({
         onAuxClick={(event) => {
           if (event.button === 1) onClose();
         }}
-        className={`flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 text-start text-xs aria-[current=page]:text-accent ${side ? "w-full" : "flex-1"}`}
+        className={`flex min-w-0 items-center rounded-xl text-start text-xs aria-[current=page]:text-accent ${
+          side ? "size-7 justify-center" : "flex-1 gap-2 px-2 py-1.5"
+        }`}
       >
-        <span className="relative grid size-6 shrink-0 place-items-center rounded-md bg-paper/10 text-[11px] font-semibold">
+        <span className="relative grid size-5 shrink-0 place-items-center rounded bg-paper/10 text-[10px] font-semibold">
           {icon ? (
-            <img src={icon} alt="" className="size-5 rounded object-contain" />
+            <img src={icon} alt="" className="size-4 rounded-sm object-contain" />
           ) : (
             title.slice(0, 1).toUpperCase()
           )}
           {session.playing && <PlayingBadge />}
         </span>
-        <span className={`min-w-0 truncate ${side ? "hidden" : ""}`}>{title}</span>
+        {!side && <span className="min-w-0 truncate">{title}</span>}
       </button>
       <button
         type="button"
         aria-label={`${t("tabs.close")} ${title}`}
         onClick={onClose}
-        className="grid size-6 shrink-0 place-items-center rounded-full text-paper/50 hover:bg-paper/10 hover:text-paper"
+        className={
+          side
+            ? "absolute -end-1 -top-1 hidden size-4 place-items-center rounded-full bg-ink text-[10px] leading-none text-paper/70 hover:text-paper group-focus-within:grid group-hover:grid"
+            : "grid size-5 shrink-0 place-items-center rounded-full text-paper/50 hover:bg-paper/10 hover:text-paper"
+        }
       >
         ×
       </button>
@@ -150,7 +156,7 @@ export function DesktopTabStrip() {
       aria-label={t("tabs.title")}
       data-hit=""
       data-desktop-tab-strip={layout}
-      className={`fixed z-20 flex gap-2 bg-ink/95 p-1.5 text-paper shadow-lg ${
+      className={`fixed z-20 flex gap-1 bg-ink p-1 text-paper shadow-lg ${
         side
           ? "inset-y-0 left-0 flex-col border-r border-paper/10"
           : "inset-x-0 top-0 items-center border-b border-paper/10"
@@ -160,7 +166,7 @@ export function DesktopTabStrip() {
       <div
         role="group"
         aria-label={t("favorites.title")}
-        className={`flex min-h-0 gap-1 rounded-2xl bg-paper/[0.07] p-1 ${side ? "max-h-1/3 flex-col overflow-y-auto" : "min-w-0 overflow-x-auto"}`}
+        className={`flex min-h-0 gap-0.5 rounded-xl bg-paper/[0.07] p-0.5 ${side ? "max-h-1/3 flex-col items-center overflow-y-auto" : "min-w-0 items-center overflow-x-auto"}`}
       >
         {favorites.map((favorite) => {
           const live = findFavoriteSession(
@@ -185,7 +191,7 @@ export function DesktopTabStrip() {
       <div
         role="group"
         aria-label={t("tabs.open")}
-        className={`flex min-h-0 min-w-0 gap-1 rounded-2xl bg-paper/[0.07] p-1 ${side ? "flex-1 flex-col overflow-y-auto" : "flex-1 overflow-x-auto"}`}
+        className={`flex min-h-0 min-w-0 gap-0.5 rounded-xl bg-paper/[0.07] p-0.5 ${side ? "flex-1 flex-col items-center overflow-y-auto" : "flex-1 items-center overflow-x-auto"}`}
       >
         {shownSessions.map((session) => (
           <OpenSitePill
@@ -208,7 +214,7 @@ export function DesktopTabStrip() {
           title={t("tabs.newTab")}
           aria-label={t("tabs.newTab")}
           onClick={openNewTab}
-          className="grid size-9 shrink-0 place-items-center rounded-xl text-paper/70 hover:bg-paper/10 hover:text-paper"
+          className="grid size-7 shrink-0 place-items-center rounded-xl text-paper/70 hover:bg-paper/10 hover:text-paper"
         >
           <PlusIcon />
         </button>
@@ -218,7 +224,7 @@ export function DesktopTabStrip() {
         aria-label={t("settings.title")}
         title={t("settings.title")}
         onClick={() => openSheet("settings")}
-        className="grid size-9 shrink-0 place-items-center rounded-xl text-paper/70 hover:bg-paper/10 hover:text-paper"
+        className="grid size-7 shrink-0 place-items-center self-center rounded-lg text-base text-paper/70 hover:bg-paper/10 hover:text-paper"
       >
         ⚙
       </button>

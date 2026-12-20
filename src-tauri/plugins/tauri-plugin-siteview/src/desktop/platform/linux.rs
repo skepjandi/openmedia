@@ -2,7 +2,7 @@
 //!
 //! Tauri packs every web view of a window into one vertical box, so a second web view would take
 //! its share of the height instead of floating over the shell. The page views are therefore moved
-//! into a `GtkFixed` that is the main child of a `GtkOverlay`, each at the rectangle the shell
+//! into a `GtkLayout` that is the main child of a `GtkOverlay`, each at the rectangle the shell
 //! asked for, and the shell becomes the overlay above it, shaped to its controls (`shape_shell`):
 //! where the shell has no shape the page shows and takes the clicks. The page keeps its full size,
 //! so a control moving over it never reflows it. (A shell transparent over its whole area does not
@@ -268,7 +268,10 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
             .and_then(|at| i32::try_from(at).ok())
             .unwrap_or(0);
         let overlay = gtk::Overlay::new();
-        let pages = gtk::Fixed::new();
+        // A `Layout`, not a `Fixed`: a `Fixed` asks for room for every child, so a page sized to the
+        // window (plus a tab strip's offset) became the window's smallest size, and the window could
+        // neither shrink nor take a strip without growing.
+        let pages = gtk::Layout::new(None::<&gtk::Adjustment>, None::<&gtk::Adjustment>);
         pages.set_widget_name(PAGES_LAYER);
         container.remove(view);
         overlay.add(&pages);
@@ -424,8 +427,8 @@ fn apply_shape(shell: &gtk::Widget, shape: Option<&[gtk::cairo::RectangleInt]>) 
 }
 
 /// The pages layer inside the window `widget` is in.
-fn pages_layer(widget: &gtk::Widget) -> Option<gtk::Fixed> {
-    fn search(node: &gtk::Widget) -> Option<gtk::Fixed> {
+fn pages_layer(widget: &gtk::Widget) -> Option<gtk::Layout> {
+    fn search(node: &gtk::Widget) -> Option<gtk::Layout> {
         if node.widget_name().as_str() == PAGES_LAYER {
             return node.clone().downcast().ok();
         }
@@ -548,6 +551,8 @@ pub fn place<R: Runtime>(shell: &Webview<R>, page: &Webview<R>, bounds: Rect) ->
             pages.put(view, x, y);
         }
         view.set_size_request(width, height);
+        // The part the page left must repaint, or the old page shows beside the new one.
+        pages.queue_draw();
     })
 }
 

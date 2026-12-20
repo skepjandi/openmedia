@@ -52,16 +52,19 @@ export function FloatingButtonSection() {
           disabled={stuck}
           onChange={setShowFab}
         />
-        <Segmented
-          label={t("desktop.tabsLayout")}
-          value={tabLayout}
-          options={[
-            { value: "off", label: t("desktop.tabsOff") },
-            { value: "top", label: t("desktop.tabsTop") },
-            { value: "side", label: t("desktop.tabsSide") },
-          ]}
-          onChange={setTabLayout}
-        />
+        <div className="flex flex-col gap-2 px-4 py-3.5">
+          <div className="text-xs text-paper/60">{t("desktop.tabsLayout")}</div>
+          <Segmented
+            label={t("desktop.tabsLayout")}
+            value={tabLayout}
+            options={[
+              { value: "off", label: t("desktop.tabsOff") },
+              { value: "top", label: t("desktop.tabsTop") },
+              { value: "side", label: t("desktop.tabsSide") },
+            ]}
+            onChange={setTabLayout}
+          />
+        </div>
         <Switch
           label={t("desktop.compactFab")}
           description={t("desktop.compactFabNote")}
