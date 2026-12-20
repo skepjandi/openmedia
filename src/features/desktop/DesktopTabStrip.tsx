@@ -224,21 +224,21 @@ export function DesktopTabStrip() {
       </div>
       <button
         type="button"
-        aria-label={t("commandBar.addressLabel")}
-        title={t("commandBar.addressLabel")}
-        onClick={() => openSheet("assistant")}
-        className="grid size-7 shrink-0 place-items-center self-center rounded-lg hover:bg-paper/10"
-      >
-        <img src={logoMark} alt="" draggable={false} className="size-5" />
-      </button>
-      <button
-        type="button"
         aria-label={t("settings.title")}
         title={t("settings.title")}
         onClick={() => openSheet("settings")}
         className="grid size-7 shrink-0 place-items-center self-center rounded-lg text-xl leading-none text-paper/70 hover:bg-paper/10 hover:text-paper"
       >
         ⚙
+      </button>
+      <button
+        type="button"
+        aria-label={t("commandBar.addressLabel")}
+        title={t("commandBar.addressLabel")}
+        onClick={() => openSheet("assistant")}
+        className="grid size-7 shrink-0 place-items-center self-center rounded-lg hover:bg-paper/10"
+      >
+        <img src={logoMark} alt="" draggable={false} className="size-5" />
       </button>
     </nav>
   );
