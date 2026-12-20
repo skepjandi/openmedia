@@ -230,14 +230,23 @@ fn raw_or_concat(
     if extract.concat.is_empty() {
         return raw(extract);
     }
+    let separator = extract.join.as_deref().unwrap_or_default();
     let texts = extract
         .concat
         .iter()
-        .map(|part| finish(part, raw(part), FieldType::Text, page_url).map(|value| value.text()))
+        .map(|part| {
+            finish(part, raw(part), FieldType::Text, page_url)
+                .map(|value| escape_part(&value.text(), separator))
+        })
         .collect::<Option<Vec<_>>>()?;
-    Some(Value::Text(
-        texts.join(extract.join.as_deref().unwrap_or_default()),
-    ))
+    Some(Value::Text(texts.join(separator)))
+}
+
+/// A part with its backslashes and any copy of the separator escaped by a backslash, so two
+/// different lists of parts never join to the same text (`a:b` + `c` and `a` + `b:c`).
+fn escape_part(text: &str, separator: &str) -> String {
+    text.replace('\\', "\\\\")
+        .replace(separator, &format!("\\{separator}"))
 }
 
 fn build_record(

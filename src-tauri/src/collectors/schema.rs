@@ -2340,11 +2340,11 @@ fn validate_concat(extract: &Extract, format: Format, path: &str, in_record: boo
         return Err(invalid(&format!("{path}.concat"), "list 2 to 4 parts"));
     }
     match &extract.join {
-        Some(join) if !join.is_empty() && join.chars().count() <= 8 => {}
+        Some(join) if !join.is_empty() && join.chars().count() <= 8 && !join.contains('\\') => {}
         _ => {
             return Err(invalid(
                 &format!("{path}.join"),
-                "concat needs a separator of 1 to 8 characters",
+                "concat needs a separator of 1 to 8 characters without a backslash",
             ));
         }
     }

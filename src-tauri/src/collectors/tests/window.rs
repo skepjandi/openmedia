@@ -449,3 +449,34 @@ fn a_list_declared_to_end_in_an_error_starts_over_only_after_the_same_page_faile
         "the list started over"
     );
 }
+
+#[test]
+fn a_concat_key_is_unambiguous_when_a_part_holds_the_separator() {
+    let collector = base(|_| {});
+    let fake = Fake::at(NOW);
+    fake.set(
+        &page("a", None),
+        r#"{"data":[
+            {"list":"a:b","id":"c","title":"first"},
+            {"list":"a","id":"b:c","title":"second"},
+            {"list":"a\\","id":"b","title":"third"},
+            {"list":"a","id":"\\:b","title":"fourth"}
+        ],"offset":0}"#,
+    );
+    fake.set(&page("a", Some(1)), r#"{"data":[],"offset":1}"#);
+    let result = crawl_of(&collector, &fake);
+    let keys: std::collections::HashSet<&str> =
+        result.records.iter().map(|r| r.key.as_str()).collect();
+    assert_eq!(keys.len(), 4, "{keys:?}");
+    assert_eq!(result.duplicates, 0);
+    assert!(keys.contains("a\\:b:c") && keys.contains("a:b\\:c"));
+}
+
+#[test]
+fn a_concat_separator_cannot_hold_the_escape_character() {
+    let error = error_of(|c| {
+        c["source"]["steps"][0]["records"]["extract"]["key"] =
+            json!({ "concat": [ { "path": "list" }, { "path": "id" } ], "join": "\\" });
+    });
+    assert!(error.contains("without a backslash"), "{error}");
+}
