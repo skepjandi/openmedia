@@ -337,11 +337,12 @@ impl<R: Runtime> State<'_, R> {
         for input in inputs {
             let cursor_key = format!("{}|{input}", step.id);
             let mut current = Some(input.clone());
-            let mut page_number = step
+            let first_page = step
                 .paginate
                 .as_ref()
                 .and_then(|paginate| paginate.start)
                 .unwrap_or(1);
+            let mut page_number = first_page;
             if let Some((_, param)) = resume
                 && let Some(saved) = self.control.cursor(&cursor_key)
             {
@@ -395,7 +396,7 @@ impl<R: Runtime> State<'_, R> {
                         && self.block_streak == 0
                     {
                         self.keep_or_end_list(&cursor_key, resume.end_after_errors, page_number);
-                        if resume.end_after_errors.is_some() {
+                        if resume.end_after_errors.is_some() && page_number > first_page {
                             self.crawl.complete = complete_before;
                         }
                     }

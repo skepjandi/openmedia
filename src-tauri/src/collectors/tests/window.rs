@@ -456,6 +456,19 @@ fn a_list_declared_to_end_in_an_error_starts_over_only_after_the_same_page_faile
 }
 
 #[test]
+fn an_error_on_the_first_page_of_a_declared_error_ending_list_is_never_its_end() {
+    let (collectors, collector, fake) = broken_end(Some(2));
+    fake.pages.lock().unwrap().remove(&page("a", None));
+    fake.down.lock().unwrap().insert(page("a", None));
+    let report = block_on(collectors.run(&fake, &collector.id, true));
+    let status = report.map(|report| report.status);
+    assert!(
+        !matches!(status, Ok(RunStatus::Ok)),
+        "a list that could not be read at all is not a finished list: {status:?}"
+    );
+}
+
+#[test]
 fn a_concat_key_is_unambiguous_when_a_part_holds_the_separator() {
     let collector = base(|_| {});
     let fake = Fake::at(NOW);

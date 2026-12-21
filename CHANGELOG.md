@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): an error on a list's first page is never its declared end
+
+**Area:** `fix(collectors)`
+
+A failed request on a list declared to end in an error (`endAfterErrors`) only keeps the run `ok` when it is past the list's first page; a list that cannot be read at all still makes the run `partial`.
+
 ### fix(collectors): filtering, searching, sorting and paging a dashboard table no longer blanks it; ReelFren is `ok`
 
 **Area:** `fix(collectors)`
