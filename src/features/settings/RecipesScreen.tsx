@@ -66,9 +66,11 @@ export function RecipesScreen() {
           <GuideLink slug="change-a-site" labelKey="guides.customizeSite" />
         </div>
       </div>
-      <UserCssImport />
-      <UserScriptImport />
-      {!incognitoActive && <FocusModes sites={sites} />}
+      <div className="mb-6 flex flex-col gap-6">
+        <UserCssImport />
+        <UserScriptImport />
+        {!incognitoActive && <FocusModes sites={sites} />}
+      </div>
       {sites.length === 0 && (
         <div className="flex flex-col items-start gap-3 px-1">
           <p className="text-sm text-paper/70">{t("recipes.empty")}</p>
