@@ -152,6 +152,8 @@ The sandboxed Mac app was only launched to the onboarding screen (an ad-hoc sign
    Expected output: `src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab`. A previous build without signing properties produced an unsigned AAB; do not upload it. Check the current artifact’s signature with `jarsigner -verify` and inspect Gradle’s release signing configuration before submission.
 4. Upload the signed AAB through Play Console, finish required listing and policy forms, and use an internal testing track before production rollout.
 
+Play turns the camera, microphone and location permissions the site view forwards to pages into required hardware unless the manifest declares it optional. `src-tauri/gen/android/app/src/main/AndroidManifest.xml` therefore marks `android.hardware.camera`, `camera.autofocus`, `microphone`, `location` and `location.gps` `required="false"`; keep that line for any new permission that implies hardware, or Play's "no longer supports N devices" warning returns. The release libraries still ship unstripped (147 to 185 MB per ABI): the Android Gradle plugin leaves them as they are even with `debugSymbolLevel = "FULL"` and the NDK installed, so Play also warns that no native debug symbols were uploaded. Setting `ndkVersion` from `NDK_HOME` did not change that.
+
 The Kotlin Android implementation and AAB build path exist, but Android runtime behavior and a signed release have not been verified. Store account setup, policy declarations, review, and rollout are manual Play Console work.
 
 ## See also
