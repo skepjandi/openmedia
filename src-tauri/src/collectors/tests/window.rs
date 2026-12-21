@@ -430,7 +430,12 @@ fn a_page_that_fails_is_retried_by_the_next_run_and_progress_is_not_lost() {
 #[test]
 fn a_list_declared_to_end_in_an_error_starts_over_only_after_the_same_page_failed_twice() {
     let (collectors, collector, fake) = broken_end(Some(2));
-    block_on(collectors.run(&fake, &collector.id, true)).unwrap();
+    let first = block_on(collectors.run(&fake, &collector.id, true)).unwrap();
+    assert_eq!(
+        first.status,
+        RunStatus::Ok,
+        "a list the collector declares to end in an error is not a failed run"
+    );
     assert_eq!(reads_of(&fake, &page("a", None)), 1);
 
     fake.tick(3_600);
