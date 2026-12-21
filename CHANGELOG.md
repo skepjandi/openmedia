@@ -2560,6 +2560,12 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 ## 2026-12-21
 
+### chore(release): version 1.0.17
+
+**Area:** `chore(release)`
+
+**Change:** The app version is `1.0.17` (build 1049) in `package.json` and `src-tauri/tauri.conf.json`.
+
 ### chore(release): version 1.0.16
 
 **Area:** `chore(release)`
