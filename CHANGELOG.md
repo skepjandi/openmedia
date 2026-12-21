@@ -10,7 +10,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `fix(android)`
 
-The camera, microphone and location permissions the site view forwards to pages made Google Play require that hardware, hiding the app from 489 devices. They are now declared `android:required="false"`.
+The camera, microphone and location permissions the site view forwards to pages made Google Play require that hardware, which is the likely reason build 1048 showed "no longer supports 489 devices" in Play Console. The app manifest now declares camera, camera autofocus, microphone, location and GPS `android:required="false"`; the device count after this change has not been checked in Play Console.
 
 ### fix(collectors): an error on a list's first page is never its declared end
 
