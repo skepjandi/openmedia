@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): ad-block rules no longer exhaust the app heap and crash the app
+
+**Area:** `fix(android)`
+
+`BlockingRules` parsed every converted rule list whole (`JSONArray`) and compiled a `Pattern` for each of about 180,000 rules, holding roughly 230 MB on the Java heap; the heap limit of an emulator or a Redmi-class phone is 192 to 256 MB, so opening a site ended in blocking GCs and a crash. Lists are now streamed and a rule compiles its pattern on first use, which holds about 50 MB with the same blocking results.
+
 ### fix(downloads): This page keeps its selection, Download selected stays in reach, errors wrap
 
 **Area:** `fix(downloads)`

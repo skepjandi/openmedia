@@ -1,8 +1,8 @@
 package surf.openmedia.siteview
 
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
+import java.io.Reader
+import java.io.StringReader
 import java.util.regex.Pattern
 
 internal data class AdBlockSelection(
@@ -42,8 +42,12 @@ class BlockingRules {
         val isEmpty: Boolean get() = lists.all { it.blocking.isEmpty }
     }
 
-    private inner class Rule(
-        val pattern: Pattern,
+    /**
+     * The filter is compiled the first time a request gets past the cheap tests, not when the list
+     * is read: a list holds well over a hundred thousand rules and a page only ever reaches a few.
+     */
+    private class Rule(
+        val filter: String,
         /** A literal the URL must contain for the pattern to have any chance of matching. */
         val literal: String?,
         val ifDomains: List<String>?,
@@ -52,6 +56,17 @@ class BlockingRules {
         val loadTypes: Set<String>?,
         val blocks: Boolean,
     ) {
+        @Volatile
+        private var compiled: Pattern? = null
+
+        private fun pattern(): Pattern {
+            compiled?.let { return it }
+            val pattern = runCatching { Pattern.compile(filter, Pattern.CASE_INSENSITIVE) }
+                .getOrDefault(NEVER)
+            compiled = pattern
+            return pattern
+        }
+
         fun matches(
             url: String,
             topHost: String,
@@ -67,37 +82,50 @@ class BlockingRules {
             if (ifDomains != null && ifDomains.none { domainMatches(it, topHost) }) return false
             if (unlessDomains != null && unlessDomains.any { domainMatches(it, topHost) }) return false
             if (literal != null && !url.contains(literal, ignoreCase = true)) return false
-            return pattern.matcher(url).find()
+            return pattern().matcher(url).find()
         }
     }
 
     @Volatile
     private var snapshot = EMPTY
 
-    /** Reads the rule files and replaces the rules in force. A file that is missing is skipped. */
+    /**
+     * Reads the rule files and replaces the rules in force. A file that is missing is skipped.
+     * Each file is streamed, so no more than one rule is ever held as parsed JSON.
+     */
     fun load(paths: List<String>) {
-        val texts = ArrayList<String>()
+        val sources = ArrayList<() -> Reader>()
         for (path in paths) {
             val file = File(path)
-            if (!file.isFile) continue
-            texts.add(runCatching { file.readText() }.getOrNull() ?: continue)
+            if (file.isFile) sources.add { file.bufferedReader() }
         }
-        loadTexts(texts)
+        loadSources(sources)
     }
 
     /** Replaces the rules in force with the given rule lists, one text per list. */
     fun loadTexts(texts: List<String>) {
+        loadSources(texts.map { text -> { StringReader(text) } })
+    }
+
+    private fun loadSources(sources: List<() -> Reader>) {
+        val pool = Pool()
         val lists = ArrayList<ListRules>()
-        for (text in texts) {
+        for (open in sources) {
+            val rules = runCatching { open().use { parse(it, pool) } }.getOrNull() ?: continue
             val blockHost = HashMap<String, MutableList<Rule>>()
             val blockGeneral = ArrayList<Rule>()
             val exceptHost = HashMap<String, MutableList<Rule>>()
             val exceptGeneral = ArrayList<Rule>()
-            for (rule in parse(text)) {
-                val host = hostOf(rule.pattern.pattern())
+            for (rule in rules) {
+                val host = hostOf(rule.filter)
                 val (byHost, general) = if (rule.blocks) blockHost to blockGeneral else exceptHost to exceptGeneral
                 if (host == null) general.add(rule) else byHost.getOrPut(host) { ArrayList() }.add(rule)
             }
+            for (byHost in listOf(blockHost, exceptHost)) {
+                for (bucket in byHost.values) (bucket as ArrayList<Rule>).trimToSize()
+            }
+            blockGeneral.trimToSize()
+            exceptGeneral.trimToSize()
             lists.add(ListRules(Bucket(blockHost, blockGeneral), Bucket(exceptHost, exceptGeneral)))
         }
         snapshot = Snapshot(lists)
@@ -128,56 +156,49 @@ class BlockingRules {
         return current.lists.any { any(it.blocking) && !any(it.exceptions) }
     }
 
-    private fun parse(text: String): List<Rule> {
-        val array = runCatching { JSONArray(text) }.getOrNull() ?: return emptyList()
+    /** Condition lists repeat from rule to rule; each distinct one is held once. */
+    private class Pool {
+        private val lists = HashMap<List<String>, List<String>>()
+        private val sets = HashMap<List<String>, Set<String>>()
+
+        fun list(values: List<String>): List<String> = lists.getOrPut(values) { values }
+
+        fun set(values: List<String>): Set<String> = sets.getOrPut(values) { values.toHashSet() }
+    }
+
+    /** A list that is not valid JSON has no rules; one that breaks off part-way is dropped whole. */
+    private fun parse(reader: Reader, pool: Pool): List<Rule> {
         val rules = ArrayList<Rule>()
-        for (i in 0 until array.length()) {
-            val obj = array.optJSONObject(i) ?: continue
-            val action = obj.optJSONObject("action") ?: continue
-            val blocks = when (action.optString("type")) {
-                "block" -> true
-                "ignore-previous-rules" -> false
-                else -> continue
-            }
-            val trigger = obj.optJSONObject("trigger") ?: continue
-            val filter = trigger.optString("url-filter")
-            if (filter.isEmpty()) continue
-            val pattern = runCatching { Pattern.compile(filter, Pattern.CASE_INSENSITIVE) }.getOrNull() ?: continue
-            rules.add(
-                Rule(
-                    pattern = pattern,
-                    literal = literalHint(filter),
-                    ifDomains = stringList(trigger, "if-domain"),
-                    unlessDomains = stringList(trigger, "unless-domain"),
-                    resourceTypes = stringList(trigger, "resource-type")?.toSet(),
-                    loadTypes = stringList(trigger, "load-type")?.toSet(),
-                    blocks = blocks,
-                ),
-            )
-        }
+        JsonStream(reader).forEachObject { obj -> ruleOf(obj, pool)?.let(rules::add) }
         return rules
     }
 
-    private fun stringList(trigger: JSONObject, key: String): List<String>? {
-        val array = trigger.optJSONArray(key) ?: return null
-        val out = ArrayList<String>(array.length())
-        for (i in 0 until array.length()) {
-            val value = array.optString(i)
-            if (value.isNotEmpty()) out.add(value)
+    private fun ruleOf(obj: Map<String, Any?>, pool: Pool): Rule? {
+        val action = obj["action"] as? Map<*, *> ?: return null
+        val blocks = when (action["type"]) {
+            "block" -> true
+            "ignore-previous-rules" -> false
+            else -> return null
         }
-        return out
+        val trigger = obj["trigger"] as? Map<*, *> ?: return null
+        val filter = trigger["url-filter"] as? String ?: return null
+        if (filter.isEmpty()) return null
+        return Rule(
+            filter = filter,
+            literal = literalHint(filter),
+            ifDomains = stringList(trigger, "if-domain")?.let(pool::list),
+            unlessDomains = stringList(trigger, "unless-domain")?.let(pool::list),
+            resourceTypes = stringList(trigger, "resource-type")?.let(pool::set),
+            loadTypes = stringList(trigger, "load-type")?.let(pool::set),
+            blocks = blocks,
+        )
     }
 
-    /**
-     * WebKit's domain conditions: `*example.org` covers the domain and its subdomains, a plain
-     * `example.org` covers only that exact host.
-     */
-    private fun domainMatches(raw: String, host: String): Boolean {
-        return if (raw.startsWith("*")) {
-            DomainScope.contains(raw.removePrefix("*"), host)
-        } else {
-            raw.equals(host, ignoreCase = true)
-        }
+    private fun stringList(trigger: Map<*, *>, key: String): List<String>? {
+        val array = trigger[key] as? List<*> ?: return null
+        val out = ArrayList<String>(array.size)
+        for (value in array) if (value is String && value.isNotEmpty()) out.add(value)
+        return out
     }
 
     /** Every dot-suffix of a host, so a rule for `ads.example.com` is found for `a.ads.example.com`. */
@@ -299,8 +320,23 @@ class BlockingRules {
 
         fun pathOfUrl(url: String): String? = PATH.find(url)?.groupValues?.get(1)
 
+        /**
+         * WebKit's domain conditions: `*example.org` covers the domain and its subdomains, a plain
+         * `example.org` covers only that exact host.
+         */
+        fun domainMatches(raw: String, host: String): Boolean {
+            return if (raw.startsWith("*")) {
+                DomainScope.contains(raw.removePrefix("*"), host)
+            } else {
+                raw.equals(host, ignoreCase = true)
+            }
+        }
+
         const val HOST_PREFIX = "^[^:]+:(//)?([^/]+\\.)?"
         const val MIN_LITERAL = 4
         private val EMPTY = Snapshot(emptyList())
+
+        /** Stands in for a filter that does not compile: it matches nothing. */
+        private val NEVER: Pattern = Pattern.compile("(?!)")
     }
 }
