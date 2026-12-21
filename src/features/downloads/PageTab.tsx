@@ -153,14 +153,16 @@ export function PageTab({
           />
         ))}
       </ul>
-      <button
-        type="button"
-        disabled={chosen.length === 0}
-        onClick={start}
-        className={primaryBlockButton}
-      >
-        {t("downloads.downloadSelected", { count: chosen.length })}
-      </button>
+      <div className="sticky bottom-0 z-10 -mx-4 bg-ink/80 px-4 py-3 backdrop-blur-xl">
+        <button
+          type="button"
+          disabled={chosen.length === 0}
+          onClick={start}
+          className={primaryBlockButton}
+        >
+          {t("downloads.downloadSelected", { count: chosen.length })}
+        </button>
+      </div>
     </div>
   );
 }
