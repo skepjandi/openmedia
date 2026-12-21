@@ -48,6 +48,34 @@ class BlockingRulesTest {
 
 
     @Test
+    fun aFilterThatDoesNotCompileMatchesNothingAndSparesTheRest() {
+        val blocking = rules(listOf(rule("""ads[unclosed"""), rule(host + """tracker\\.net/x""")))
+        assertFalse(blocking.blocks("https://ads.example.com/[unclosed", false, "https://a.org/"))
+        assertTrue(blocking.blocks("https://tracker.net/x", false, "https://a.org/"))
+    }
+
+    @Test
+    fun aListThatBreaksOffPartWayBlocksNothing() {
+        val truncated = """[${rule(host + """tracker\\.net/x""")},{"trigger":{"url-filter":"ba"""
+        val blocking = BlockingRules().also { it.loadTexts(listOf(truncated)) }
+        assertFalse(blocking.blocks("https://tracker.net/x", false, "https://a.org/"))
+    }
+
+    @Test
+    fun escapesInAFilterAreReadAsJsonReadsThem() {
+        val blocking = rules(listOf(rule("""\u0061ds/banner""")))
+        assertTrue(blocking.blocks("https://x.org/ads/banner", false, "https://a.org/"))
+    }
+
+    @Test
+    fun aBigListIsReadWithoutAnyRuleStayingParsed() {
+        val many = (0 until 20_000).map { rule(host + "host$it\\\\.example/ad") }
+        val blocking = rules(many)
+        assertTrue(blocking.blocks("https://host19999.example/ad.js", false, "https://a.org/"))
+        assertFalse(blocking.blocks("https://host20000.example/ad.js", false, "https://a.org/"))
+    }
+
+    @Test
     fun adBlockScriptletsRequireEnabledDocumentStartSupport() {
         val scriptlet = "(function(){})()"
         assertTrue(activeAdBlockScriptlet(scriptlet, enabled = true, documentStartSupported = true) == scriptlet)
