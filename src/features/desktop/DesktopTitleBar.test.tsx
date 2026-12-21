@@ -105,6 +105,17 @@ describe("desktop title bar", () => {
     expect(openSheet).toHaveBeenCalledWith("settings");
   });
 
+  it("drops the site's controls while Settings is on screen but keeps the window buttons", async () => {
+    useApp.setState({ sheet: "settings", sheetParent: "none" });
+    await render();
+    expect(host.querySelector("input")).toBeNull();
+    expect(button("common.back")).toBeNull();
+    expect(button("commandBar.reload")).toBeNull();
+    expect(button("settings.title")).toBeNull();
+    expect(button("commandBar.close")).not.toBeNull();
+    useApp.setState({ sheet: "none" });
+  });
+
   it("is not drawn on a Mac, which keeps its own title bar", async () => {
     Object.defineProperty(navigator, "userAgent", {
       configurable: true,

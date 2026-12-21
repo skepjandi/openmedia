@@ -1,6 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { selectPage, useApp } from "../../app/store";
+import { selectPage, selectSettingsOpen, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { BackIcon, ForwardIcon, ReloadIcon } from "../../shared/icons";
 import { siteView, type CustomSearchEngine } from "../../shared/ipc";
@@ -158,6 +158,8 @@ function TitleBar() {
   const goBack = useApp((s) => s.goBack);
   const openSheet = useApp((s) => s.openSheet);
   const tabLayout = useKeybindings((s) => s.tabLayout);
+  // Settings and its pages are the app's own, not the site's: the page's controls mean nothing there.
+  const settingsOpen = useApp(selectSettingsOpen);
   // With the tab strip on, its own settings button is the one to use.
   const stripActive = useDesktopTabStripActive(desktop, tabLayout);
   const run = (action: () => Promise<unknown>) => void action().catch(() => undefined);
@@ -165,47 +167,52 @@ function TitleBar() {
   return (
     <header
       data-desktop-title-bar=""
+      data-hit="tight"
       data-tauri-drag-region="deep"
-      className="fixed inset-x-0 top-0 z-[10000] flex items-center gap-1 bg-ink pl-2 text-paper"
+      className="fixed inset-x-0 top-0 z-[10000] flex items-center gap-1 border-b border-hair bg-ink pl-2 text-paper"
       style={{ height: TITLE_BAR_SIZE }}
     >
-      <button
-        type="button"
-        aria-label={t("common.back")}
-        title={t("common.back")}
-        disabled={!canStepBack(page)}
-        className={tool}
-        onClick={() => run(goBack)}
-      >
-        <BackIcon />
-      </button>
-      <button
-        type="button"
-        aria-label={t("commandBar.forward")}
-        title={t("commandBar.forward")}
-        disabled={!page?.canGoForward}
-        className={tool}
-        onClick={() => run(siteView.goForward)}
-      >
-        <ForwardIcon />
-      </button>
-      <button
-        type="button"
-        aria-label={t("commandBar.reload")}
-        title={t("commandBar.reload")}
-        disabled={!page}
-        className={tool}
-        onClick={() => run(siteView.reload)}
-      >
-        <ReloadIcon />
-      </button>
+      {!settingsOpen && (
+        <>
+          <button
+            type="button"
+            aria-label={t("common.back")}
+            title={t("common.back")}
+            disabled={!canStepBack(page)}
+            className={tool}
+            onClick={() => run(goBack)}
+          >
+            <BackIcon />
+          </button>
+          <button
+            type="button"
+            aria-label={t("commandBar.forward")}
+            title={t("commandBar.forward")}
+            disabled={!page?.canGoForward}
+            className={tool}
+            onClick={() => run(siteView.goForward)}
+          >
+            <ForwardIcon />
+          </button>
+          <button
+            type="button"
+            aria-label={t("commandBar.reload")}
+            title={t("commandBar.reload")}
+            disabled={!page}
+            className={tool}
+            onClick={() => run(siteView.reload)}
+          >
+            <ReloadIcon />
+          </button>
+        </>
+      )}
       <div
         data-tauri-drag-region="deep"
         className="flex min-w-0 flex-1 items-center justify-center px-2"
       >
-        <AddressField />
+        {!settingsOpen && <AddressField />}
       </div>
-      {!stripActive && (
+      {!stripActive && !settingsOpen && (
         <button
           type="button"
           aria-label={t("settings.title")}
