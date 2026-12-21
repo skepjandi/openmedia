@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): camera, microphone and GPS stay optional so no device is dropped
+
+**Area:** `fix(android)`
+
+The camera, microphone and location permissions the site view forwards to pages made Google Play require that hardware, which is the likely reason build 1048 showed "no longer supports 489 devices" in Play Console. The app manifest now declares camera, camera autofocus, microphone, location and GPS `android:required="false"`; the device count after this change has not been checked in Play Console.
+
 ### fix(collectors): an error on a list's first page is never its declared end
 
 **Area:** `fix(collectors)`
