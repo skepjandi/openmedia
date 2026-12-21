@@ -60,7 +60,9 @@ export const collectors = {
   dashboardPage: (target: DashboardTarget, pageId?: string) =>
     invoke<DashboardPage>("dashboard_page", { target, pageId }),
   dashboardPanel: (target: DashboardTarget, panelId: string, ctx: PanelContext) =>
-    invoke<PanelResult>("dashboard_panel", { target, panelId, ctx }),
+    invoke<{ result: PanelResult }>("dashboard_panel", { target, panelId, ctx }).then(
+      (panel) => panel.result,
+    ),
   itemDetail: (target: DashboardTarget, key: string) =>
     invoke<ItemDetail>("item_detail", { target, key }),
   itemWatch: (id: string, key: string, watched: boolean) =>

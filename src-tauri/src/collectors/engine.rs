@@ -389,11 +389,15 @@ impl<R: Runtime> State<'_, R> {
                     self.interrupted = true;
                     return Ok(found);
                 }
+                let complete_before = self.crawl.complete;
                 let Some(page) = self.fetch(step, &url).await else {
                     if let Some((resume, _)) = resume
                         && self.block_streak == 0
                     {
                         self.keep_or_end_list(&cursor_key, resume.end_after_errors, page_number);
+                        if resume.end_after_errors.is_some() {
+                            self.crawl.complete = complete_before;
+                        }
                     }
                     break;
                 };
