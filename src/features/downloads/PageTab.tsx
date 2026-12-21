@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../../i18n/useT";
 import { downloads, type FoundMedia, type SniffedPage } from "../../shared/ipc";
 import { Thumb } from "./Thumb";
@@ -26,6 +26,10 @@ export function PageTab({
   const [pattern, setPattern] = useState("");
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const t = useT();
+  const reportError = useRef(onError);
+  useEffect(() => {
+    reportError.current = onError;
+  }, [onError]);
 
   const load = useCallback(
     () =>
@@ -36,10 +40,10 @@ export function PageTab({
             setFound(result);
             setPicked(new Set());
           },
-          (error: unknown) => onError(String(error)),
+          (error: unknown) => reportError.current(String(error)),
         )
         .finally(() => setScanning(false)),
-    [onError],
+    [],
   );
 
   useEffect(() => {
