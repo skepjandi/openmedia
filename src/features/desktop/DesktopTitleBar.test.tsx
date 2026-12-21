@@ -116,6 +116,11 @@ describe("desktop title bar", () => {
     useApp.setState({ sheet: "none" });
   });
 
+  it("is a hit region of its own box, or Linux shapes the shell without it and the bar vanishes", async () => {
+    await render();
+    expect(host.querySelector("header")?.getAttribute("data-hit")).toBe("tight");
+  });
+
   it("is not drawn on a Mac, which keeps its own title bar", async () => {
     Object.defineProperty(navigator, "userAgent", {
       configurable: true,
