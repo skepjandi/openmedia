@@ -444,8 +444,8 @@ function FileRow({
         <div className="min-w-0 flex-1">
           <div className="truncate text-base font-medium">{download.fileName}</div>
           <div
-            className={`truncate text-sm tabular-nums ${
-              download.status === "failed" ? "text-danger" : "text-paper/55"
+            className={`text-sm tabular-nums ${
+              download.status === "failed" ? "break-words text-danger" : "truncate text-paper/55"
             }`}
           >
             {statusLine(download, t, locale)}

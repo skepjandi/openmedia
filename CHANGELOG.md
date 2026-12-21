@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(downloads): This page keeps its selection, Download selected stays in reach, errors wrap
+
+**Area:** `fix(downloads)`
+
+On the This page tab the picked items could clear on their own: the sheet passed a new error handler on every render, which re-ran the page scan and reset the selection. The handler is now stable. The Download selected button is pinned to the bottom of the sheet instead of sitting below a list that can hold over a hundred rows, and a failed download's message wraps instead of being cut off.
+
 ### fix(desktop): Linux title bar is drawn, Settings sits below it and hides site controls
 
 **Area:** `fix(desktop)`

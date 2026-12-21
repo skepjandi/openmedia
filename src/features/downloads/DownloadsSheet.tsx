@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
@@ -24,6 +24,8 @@ export function DownloadsSheet() {
   const [error, setError] = useState<string | null>(null);
   const t = useT();
 
+  const fail = useCallback((message: string) => setError(message), []);
+
   useEffect(() => {
     if (!open) return;
     markSeen();
@@ -36,7 +38,6 @@ export function DownloadsSheet() {
     setError(null);
     setTab("files");
   };
-  const fail = (message: string) => setError(message);
 
   return (
     <Screen
