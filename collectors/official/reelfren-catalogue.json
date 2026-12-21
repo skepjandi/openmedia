@@ -11,7 +11,7 @@
   "source": {
     "hosts": ["api.reelfren.net"],
     "delayMs": 400,
-    "maxRequests": 929,
+    "maxRequests": 934,
     "minRecords": 1,
     "window": true,
     "steps": [
@@ -222,7 +222,8 @@
         "from": "seed",
         "urls": [
           "https://api.reelfren.net/api/home?provider=flextv",
-          "https://api.reelfren.net/api/home?provider=sereal"
+          "https://api.reelfren.net/api/home?provider=sereal",
+          "https://api.reelfren.net/api/home?provider=loveshots"
         ],
         "format": "json",
         "paginate": {
@@ -517,79 +518,6 @@
           "resume": {
             "wrapAt": 600
           }
-        },
-        "records": {
-          "path": "data[*]",
-          "extract": {
-            "key": {
-              "concat": [
-                {
-                  "path": "provider",
-                  "parse": [
-                    {
-                      "op": "lower"
-                    }
-                  ]
-                },
-                {
-                  "path": "id"
-                }
-              ],
-              "join": ":"
-            },
-            "id": {
-              "path": "id"
-            },
-            "title": {
-              "path": "title",
-              "parse": [
-                {
-                  "op": "collapse"
-                }
-              ]
-            },
-            "provider": {
-              "path": "provider",
-              "parse": [
-                {
-                  "op": "lower"
-                }
-              ]
-            },
-            "episodes": {
-              "path": "episodes",
-              "parse": [
-                {
-                  "op": "number",
-                  "min": 1
-                }
-              ],
-              "optional": true
-            },
-            "intro": {
-              "path": "intro",
-              "parse": [
-                {
-                  "op": "collapse"
-                }
-              ],
-              "optional": true
-            }
-          },
-          "empty": {
-            "path": "offset"
-          }
-        }
-      },
-      {
-        "id": "one-page-list",
-        "from": "seed",
-        "urls": ["https://api.reelfren.net/api/home?provider=loveshots"],
-        "format": "json",
-        "paginate": {
-          "param": "offset",
-          "start": 0,
-          "maxPages": 1
         },
         "records": {
           "path": "data[*]",

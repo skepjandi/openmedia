@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(collectors): ReelFren `loveshots` stays a resumable list
+
+**Area:** `fix(collectors)`
+
+`loveshots` was read as a single page so that its 502 past the first page never showed; that would have hidden any growth of its list and made a failed request look like success. It is back in the error-ending group (`endAfterErrors: 2`), so runs that reach its end are `partial`, and the collector now makes up to 934 requests a run.
+
 ### feat(collectors): one ReelFren collector instead of three
 
 **Area:** `feat(collectors)`
