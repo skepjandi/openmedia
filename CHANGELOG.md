@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(desktop): Linux title bar is drawn, Settings sits below it and hides site controls
+
+**Area:** `fix(desktop)`
+
+On Linux the title bar was not drawn at all: the shell is shaped to its `data-hit` regions and the bar had none, so the window's own background showed in its place. It is now a hit region. Settings and every page built on the desktop `Screen` started at the window's top edge, so their headers sat under the bar; they now start below it. The bar gets a hairline bottom border, and while Settings (or a page opened from it) is on screen it hides the address field, Back, Forward, Reload and the Settings button, which act on a site that is not showing.
+
 ### fix(android): camera, microphone and GPS stay optional so no device is dropped
 
 **Area:** `fix(android)`
