@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(deps): upgrade sqlx to 0.9 (patched `rsa`)
+
+**Area:** `fix(deps)`
+
+**Change:** The database sinks now use `sqlx` 0.9, which moves `rsa` to 0.10.0 and clears the Dependabot alert for the Marvin timing attack. The sink's table name is still checked by `validate_identifier` before it reaches the SQL text.
+
 ### feat(hover-preview): enlarge a picture or video when you point at it (desktop)
 
 **Area:** `feat(hover-preview)`

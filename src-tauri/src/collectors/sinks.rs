@@ -246,7 +246,7 @@ async fn send_postgres(config: &SinkConfig, rows: &[OutboxRow], password: &str) 
             config.table
         );
         let (num, text) = split_value(&row.value);
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
             .bind(&row.collector_id)
             .bind(&row.key)
             .bind(&row.field)
@@ -309,7 +309,7 @@ async fn send_mysql(config: &SinkConfig, rows: &[OutboxRow], password: &str) -> 
             config.table
         );
         let (num, text) = split_value(&row.value);
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
             .bind(&row.collector_id)
             .bind(&row.key)
             .bind(&row.field)
