@@ -31,6 +31,12 @@ private let holdMediaScript = "window.__openmediaHold=true"
 /// True while a video of the page plays.
 private let isPlayingScript =
   "(function(){var v=document.querySelectorAll('video');for(var i=0;i<v.length;i++){if(!v[i].paused&&!v[i].ended)return true}return false})()"
+/// True while the shell has a field being edited: the first responder must stay with it.
+private let shellEditingScript =
+  "(function(){var a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))})()"
+/// How long the shell is given, after a touch ends in it, to take the first responder and to focus
+/// the field the touch was for.
+private let shellFocusSettle: TimeInterval = 0.1
 /// The page is no longer away: the feed player may play again.
 private let resumeAwayScript =
   "window.__openmediaAway=false;document.dispatchEvent(new Event('openmedia-resume'))"
@@ -799,6 +805,39 @@ final class TouchRouter: UIView {
     let shellOwnsTouch = siteView == nil || regions.contains { $0.contains(inShell) }
     let target: UIView = shellOwnsTouch ? shell : (siteView ?? shell)
     return target.hitTest(convert(point, to: target), with: event)
+  }
+
+  /// Whether the touch is inside one of the shell's interactive regions.
+  func isInShell(_ touch: UITouch) -> Bool {
+    guard let shell else { return false }
+    let inShell = convert(touch.location(in: self), to: shell)
+    return regions.contains { $0.contains(inShell) }
+  }
+}
+
+/// Tells when a touch has ended, without taking part in it: it never recognizes, never delays or
+/// cancels a touch and is never held back by another recognizer, so the web views see exactly
+/// what they would without it.
+final class TouchEndObserver: UIGestureRecognizer {
+  var onEnd: ((UITouch) -> Void)?
+
+  override init(target: Any?, action: Selector?) {
+    super.init(target: target, action: action)
+    cancelsTouchesInView = false
+    delaysTouchesBegan = false
+    delaysTouchesEnded = false
+  }
+
+  override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+  override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+    touches.forEach { onEnd?($0) }
+    state = .failed
+  }
+
+  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+    state = .failed
   }
 }
 
@@ -3896,8 +3935,28 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     router.shell = shell
     router.regions = interactiveRegions
     host.addSubview(router)
+    let observer = TouchEndObserver(target: nil, action: nil)
+    observer.onEnd = { [weak self, weak router] touch in
+      guard let router, router.isInShell(touch) else { return }
+      self?.returnFocusAfterShellTouch()
+    }
+    host.addGestureRecognizer(observer)
     self.router = router
     return router
+  }
+
+  /// A touch in the shell makes the shell's web view the first responder, so the page loses the
+  /// window's focus: a site that pauses its video when its page has lost focus (Instagram's Reels
+  /// do) pauses it as the finger lifts, and the feed player's retries are paused again within
+  /// milliseconds for as long as the shell holds the focus. The page gets the focus back once the
+  /// shell has settled it, unless the touch was for a field in the shell.
+  private func returnFocusAfterShellTouch() {
+    DispatchQueue.main.asyncAfter(deadline: .now() + shellFocusSettle) { [weak self] in
+      guard let self, let shell = self.shell else { return }
+      shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
+        if (editing as? Bool) != true { self?.focusActivePage() }
+      }
+    }
   }
 
   /// Looks each list up in WebKit's persistent store and compiles it from its JSON file only on a
