@@ -947,3 +947,198 @@ fn without_a_chosen_default_the_snapshot_names_the_widget_with_the_most_to_show(
     let none = widgets::snapshot(&store, &[], FRESH).unwrap();
     assert!(none.default.is_none() && none.widgets.is_empty());
 }
+
+fn with_dashboard_and_widgets(panels: Json, widgets: Json) -> Collector {
+    let mut value = serde_json::to_value(dashboard_collector()).unwrap();
+    value["dashboard"]["pages"] =
+        json!([{"id": "overview", "title": "Overview", "panels": panels}]);
+    value["widgets"] = widgets;
+    Collector::parse(&value.to_string()).unwrap()
+}
+
+fn ranked(result: &PanelResult) -> Vec<(String, String)> {
+    match result {
+        PanelResult::Ranking { rows, .. } => rows
+            .iter()
+            .map(|row| (row.title.clone(), row.value.clone()))
+            .collect(),
+        other => panic!("not a ranking: {other:?}"),
+    }
+}
+
+/// Day 16: A and C tie at 80, E is negative, D is gone, G has no price at all.
+fn seeded_with_oddities() -> (Store, Collector, i64) {
+    let (store, _, _) = seeded();
+    let collector = with_dashboard_and_widgets(
+        json!([
+            {"id": "top", "type": "ranking", "title": "Top", "field": "price", "rank": "highest", "limit": 10},
+            {"id": "bottom", "type": "ranking", "title": "Bottom", "field": "price", "rank": "lowest", "limit": 10},
+            {"id": "two", "type": "ranking", "title": "Two", "field": "price", "rank": "lowest", "limit": 2}
+        ]),
+        json!([
+            {"id": "cheap", "name": "Cheapest", "template": "list", "source": {"ranking": {"field": "price", "rank": "lowest", "limit": 3}}, "limit": 3}
+        ]),
+    );
+    let mut odd_one = rec("G", "Odd", "Cams", 1.0, "In stock");
+    odd_one.values.remove("price");
+    run(
+        &store,
+        &collector,
+        16 * DAY,
+        &[
+            rec("A", "Mouse", "Mice", 80.0, "In stock"),
+            rec("B", "Keyboard", "Keys", 220.0, "In stock"),
+            rec("C", "Pad", "Mice", 80.0, "In stock"),
+            rec("E", "Headset", "Keys", -5.0, "In stock"),
+            rec("F", "Webcam", "Cams", 90.0, "In stock"),
+            odd_one,
+        ],
+    );
+    (store, collector, 16 * DAY + 60)
+}
+
+#[test]
+fn highest_and_lowest_rank_current_values_and_skip_gone_and_priceless_items() {
+    let (store, collector, now) = seeded_with_oddities();
+    let table = TableCtx::default();
+    let value = |price: &str| price.to_owned();
+    assert_eq!(
+        ranked(&eval(&store, &collector, now, "top", &table)),
+        [
+            ("Keyboard".into(), value("220 LKR")),
+            ("Webcam".into(), value("90 LKR")),
+            ("Mouse".into(), value("80 LKR")),
+            ("Pad".into(), value("80 LKR")),
+            ("Headset".into(), value("-5 LKR")),
+        ]
+    );
+    assert_eq!(
+        ranked(&eval(&store, &collector, now, "bottom", &table)),
+        [
+            ("Headset".into(), value("-5 LKR")),
+            ("Mouse".into(), value("80 LKR")),
+            ("Pad".into(), value("80 LKR")),
+            ("Webcam".into(), value("90 LKR")),
+            ("Keyboard".into(), value("220 LKR")),
+        ]
+    );
+    assert_eq!(
+        ranked(&eval(&store, &collector, now, "two", &table)).len(),
+        2
+    );
+    let PanelResult::Ranking { rows, .. } = eval(&store, &collector, now, "top", &table) else {
+        panic!()
+    };
+    assert!(
+        rows.iter()
+            .all(|row| row.delta_text.is_none() && row.from.is_none() && row.tone == Tone::Neutral)
+    );
+}
+
+#[test]
+fn a_ranking_widget_by_value_lists_the_cheapest_items_without_a_change() {
+    let (store, collector, now) = seeded_with_oddities();
+    let snapshot = snapshot_of(&store, &collector, now);
+    let rows = snapshot.widgets[0].rows.as_ref().unwrap();
+    assert_eq!(
+        rows.iter()
+            .map(|row| (row.title.as_str(), row.value.as_str()))
+            .collect::<Vec<_>>(),
+        [
+            ("Headset", "-5 LKR"),
+            ("Mouse", "80 LKR"),
+            ("Pad", "80 LKR")
+        ]
+    );
+    assert!(rows.iter().all(|row| row.delta.is_none()));
+}
+
+fn events_widget(window: &str) -> Json {
+    json!([
+        {"id": "feed", "name": "Feed", "template": "list", "source": {"events": {"kinds": ["new", "back", "gone"], "window": window}}, "limit": 8}
+    ])
+}
+
+/// The newest event of each item: the feed lists newest first.
+fn feed_values(snapshot: &Snapshot) -> BTreeMap<String, String> {
+    let mut newest = BTreeMap::new();
+    for row in snapshot.widgets[0].rows.iter().flatten() {
+        newest
+            .entry(row.title.clone())
+            .or_insert_with(|| row.value.clone());
+    }
+    newest
+}
+
+#[test]
+fn new_and_back_items_show_their_tracked_number_and_gone_items_say_gone() {
+    let (store, _, _) = seeded();
+    let collector = with_dashboard_and_widgets(
+        json!([{"id": "items", "type": "stat", "title": "Items", "metric": "items"}]),
+        events_widget("30d"),
+    );
+    let without_cable = || {
+        vec![
+            rec("A", "Mouse", "Mice", 80.0, "In stock"),
+            rec("B", "Keyboard", "Keys", 220.0, "In stock"),
+            rec("C", "Pad", "Mice", 50.0, "In stock"),
+            rec("E", "Headset", "Keys", 200.0, "In stock"),
+            rec("F", "Webcam", "Cams", 90.0, "In stock"),
+        ]
+    };
+    run(&store, &collector, 16 * DAY, &without_cable());
+    let gone = feed_values(&snapshot_of(&store, &collector, 16 * DAY + 60));
+    assert_eq!(gone["Webcam"], "90 LKR");
+    assert_eq!(gone["Cable"], "Gone");
+
+    let mut back = without_cable();
+    back.push(rec("D", "Cable", "Cables", 14.0, "In stock"));
+    run(&store, &collector, 17 * DAY, &back);
+    let returned = feed_values(&snapshot_of(&store, &collector, 17 * DAY + 60));
+    assert_eq!(returned["Cable"], "14 LKR");
+}
+
+#[test]
+fn a_new_item_without_a_usable_tracked_number_keeps_the_word_new() {
+    let (store, _, _) = seeded();
+    let build = |edit: &dyn Fn(&mut Json)| {
+        let mut value = serde_json::to_value(with_dashboard_and_widgets(
+            json!([{"id": "items", "type": "stat", "title": "Items", "metric": "items"}]),
+            events_widget("30d"),
+        ))
+        .unwrap();
+        edit(&mut value);
+        Collector::parse(&value.to_string()).unwrap()
+    };
+    let mut priceless = rec("G", "Odd", "Cams", 1.0, "In stock");
+    priceless.values.remove("price");
+    let mut records = vec![
+        rec("A", "Mouse", "Mice", 80.0, "In stock"),
+        rec("B", "Keyboard", "Keys", 220.0, "In stock"),
+        rec("C", "Pad", "Mice", 50.0, "In stock"),
+        rec("D", "Cable", "Cables", 12.0, "In stock"),
+        rec("E", "Headset", "Keys", 200.0, "In stock"),
+        rec("F", "Webcam", "Cams", 90.0, "In stock"),
+    ];
+    records.push(priceless);
+    run(&store, &build(&|_| {}), 16 * DAY, &records);
+    let now = 16 * DAY + 60;
+
+    assert_eq!(
+        feed_values(&snapshot_of(&store, &build(&|_| {}), now))["Odd"],
+        "New"
+    );
+    let sensitive = build(&|value| value["record"]["fields"][2]["sensitive"] = json!(true));
+    let from_sensitive = feed_values(&snapshot_of(&store, &sensitive, now));
+    assert_eq!(from_sensitive["Webcam"], "New");
+    let untracked = build(&|value| {
+        value["record"]["fields"][2]["track"] = json!(false);
+        value["record"]["fields"][2]
+            .as_object_mut()
+            .unwrap()
+            .remove("goodWhen");
+        value["dashboard"]["item"] = json!({});
+    });
+    let from_untracked = feed_values(&snapshot_of(&store, &untracked, now));
+    assert!(from_untracked.values().all(|value| value == "New"));
+}
