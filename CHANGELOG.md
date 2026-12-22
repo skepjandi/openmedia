@@ -18,6 +18,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** A new Hover preview setting for the desktop app, global and per site, off by default: on hover, or only while Shift is held. Pointing at a small picture or video shows the larger version next to the pointer, fitted to the window, with its size. It uses links to images, `srcset`, lazy-load attributes, thumbnail size suffixes and video files that the page itself carries, and only loads them from hosts the page already uses; nothing is shown when no larger version exists. The preview ignores the pointer, and Esc, a click, a scroll or leaving the picture closes it. Tested in jsdom and in a headless WebKit browser on Wikipedia (larger `srcset` size), a CSS-gallery page (link to the full picture), IMDb (overlay over a poster; no larger version offered), BBC News and The Guardian (no larger version offered), Hacker News and example.com (no media; untouched), and hold-Shift and Esc on Wikipedia. The Tauri app on macOS, Windows and Linux, iframes and recipe-driven site resolvers are not covered.
 
+### fix(ios): opening the floating button no longer pauses or stutters a playing Reel
+
+**Area:** `fix(ios)`
+
+A touch in the shell makes the shell's web view the first responder, so the page lost the window's focus as the finger lifted. Instagram pauses a video when its page has no focus: the Reel paused 23 ms later, and each replay by the feed player was paused again within 12 ms (one frame shown every 1.2 s) while the fan or a sheet stayed open. The page now takes the focus back a moment after a touch ends in the shell, unless a field in the shell is being edited, so the shell's own fields keep the keyboard.
+
 ### fix(android): release builds no longer close the moment they open
 
 **Area:** `fix(android)`
