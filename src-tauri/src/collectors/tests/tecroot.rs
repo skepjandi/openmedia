@@ -230,6 +230,15 @@ fn a_run_builds_the_dashboard_the_rankings_and_the_widgets() {
         .unwrap();
     assert_eq!(list.status, Status::Ok);
     assert_eq!(list.rows.as_ref().unwrap()[0].value, "18,540 LKR");
+    let deals = snapshot
+        .widgets
+        .iter()
+        .find(|entry| entry.widget_id == "deals")
+        .unwrap();
+    assert_eq!(deals.status, Status::Ok);
+    let discounts = deals.rows.as_ref().unwrap();
+    assert!(discounts[0].value.ends_with('%'), "{:?}", discounts[0]);
+    assert!(discounts[0].delta.is_none());
     let summary = snapshot
         .widgets
         .iter()

@@ -2,7 +2,7 @@
   "schema": 2,
   "id": "market.official.tecroot-lk",
   "name": "TecRoot price tracker",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "meta": {
     "summary": "Price and stock history for every product on tecroot.lk. The shop sits behind a browser check: open it once in a tab before the first run.",
     "homepage": "https://tecroot.lk/",
@@ -666,11 +666,19 @@
       ]
     },
     {
-      "id": "average",
-      "name": "Average price",
-      "template": "spark",
-      "metric": "avg_price",
-      "range": "30d"
+      "id": "deals",
+      "name": "Biggest discounts",
+      "description": "The in-stock products with the largest discount the shop shows right now.",
+      "template": "list",
+      "source": {
+        "ranking": {
+          "field": "discount_pct",
+          "rank": "highest",
+          "where": [{ "field": "stock", "op": "eq", "value": "In stock" }],
+          "limit": 6
+        }
+      },
+      "limit": 6
     }
   ]
 }
