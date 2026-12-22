@@ -30,6 +30,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** A new Hover preview setting for the desktop app, global and per site, off by default: on hover, or only while Shift is held. Pointing at a small picture or video shows the larger version next to the pointer, fitted to the window, with its size. It uses links to images, `srcset`, lazy-load attributes, thumbnail size suffixes and video files that the page itself carries, and only loads them from hosts the page already uses; nothing is shown when no larger version exists. The preview ignores the pointer, and Esc, a click, a scroll or leaving the picture closes it. Tested in jsdom and in a headless WebKit browser on Wikipedia (larger `srcset` size), a CSS-gallery page (link to the full picture), IMDb (overlay over a poster; no larger version offered), BBC News and The Guardian (no larger version offered), Hacker News and example.com (no media; untouched), and hold-Shift and Esc on Wikipedia. The Tauri app on macOS, Windows and Linux, iframes and recipe-driven site resolvers are not covered.
 
+### fix(ios): the page's focus watch asks the page, not the view
+
+**Area:** `fix(ios)`
+
+The focus watch from the previous change decided whether the page had lost the focus from `UIView.isFirstResponder`, which a web view reports as false even while its page has the focus, so it called `becomeFirstResponder` every 30 ms for a second after every touch in the shell, needed or not. It now asks the page (`document.hasFocus()`) and only acts when the page has lost it, and it ends as soon as a field in the shell is being edited. A result that is not a yes or no from the shell is no longer taken as "no field is being edited". Run on an iPhone 18 Pro Max simulator (iOS 27.2) on an Instagram Reel, from `document.hasFocus()` and each video's `paused` and `currentTime` read every 100 ms: with the watch off the touch left the page without focus and the Reel paused for good; with it on, in seven holds on the floating button the page lost the focus once and had it back, the Reel playing, by the next 100 ms sample, and the Reel was not paused again while the fan stayed open. The Reel can still hiccup for that moment: the shell takes the focus as the finger lifts, and the site pauses the video before it is given back. A shell field tapped and typed into while the watch ran kept the keyboard and the text. Not run on a device, or on a site other than Instagram.
+
 ### fix(ios): the page takes its focus back after the shell has taken it
 
 **Area:** `fix(ios)`

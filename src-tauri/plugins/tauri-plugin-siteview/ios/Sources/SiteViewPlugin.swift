@@ -31,6 +31,9 @@ private let holdMediaScript = "window.__openmediaHold=true"
 /// True while a video of the page plays.
 private let isPlayingScript =
   "(function(){var v=document.querySelectorAll('video');for(var i=0;i<v.length;i++){if(!v[i].paused&&!v[i].ended)return true}return false})()"
+/// True while the page's document has the focus: false once the shell has taken the first responder.
+/// `UIView.isFirstResponder` cannot tell: a web view reports false even while its page has the focus.
+private let pageFocusedScript = "document.hasFocus()"
 /// True while the shell has a field being edited: the first responder must stay with it.
 private let shellEditingScript =
   "(function(){var a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))})()"
@@ -3964,11 +3967,18 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     DispatchQueue.main.asyncAfter(deadline: .now() + shellFocusPoll) { [weak self] in
       guard let self, Date() < self.focusWatchUntil else { return }
       self.watchPageFocus()
-      guard let shell = self.shell, let session = self.activeId.flatMap({ self.sessions[$0] }),
-        !session.view.isFirstResponder
+      guard let shell = self.shell, let session = self.activeId.flatMap({ self.sessions[$0] })
       else { return }
-      shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
-        if (editing as? Bool) != true { self?.focusActivePage() }
+      session.view.evaluateJavaScript(pageFocusedScript) { [weak self] focused, _ in
+        guard (focused as? Bool) == false else { return }
+        shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
+          guard let self, let editing = editing as? Bool else { return }
+          if editing {
+            self.focusWatchUntil = .distantPast
+          } else {
+            self.focusActivePage()
+          }
+        }
       }
     }
   }
