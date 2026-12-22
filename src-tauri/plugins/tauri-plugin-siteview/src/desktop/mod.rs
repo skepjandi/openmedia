@@ -49,9 +49,9 @@ use platform::{Clearance, PageSnapshot, Track};
 
 use crate::clear::{ClearBrowsingRequest, ClearCapabilities};
 use crate::events::{
-    BACKDROP_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT, NAVIGATION_REFUSED_EVENT,
-    NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT, STATE_EVENT,
-    SYSTEM_LINK_EVENT,
+    BACKDROP_EVENT, BACKDROP_EXPOSED_EVENT, FOCUS_EVENT, HTTP_REQUEST_EVENT,
+    NAVIGATION_REFUSED_EVENT, NOTIFICATION_TAP_EVENT, POPUP_BLOCKED_EVENT, SESSION_ERROR_EVENT,
+    STATE_EVENT, SYSTEM_LINK_EVENT,
 };
 use crate::gate::{self, NavigationGate, SharedGate};
 use crate::header::{HeaderPolicy, SharedHeaderPolicy};
@@ -191,6 +191,8 @@ struct State<R: Runtime> {
     backdrop_of: Option<String>,
     /// When the pictures held for a coming overlay are taken away if none opened; see `precapture`.
     backdrop_until: Option<Instant>,
+    /// Whether the shell was last told that the pictures are on view (an overlay hides the pages).
+    backdrop_exposed: bool,
     /// Whether an overlay was open when the views were last placed (`sync_views`).
     overlay: bool,
 }
@@ -372,6 +374,7 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
             backdrop_kept: None,
             backdrop_of: None,
             backdrop_until: None,
+            backdrop_exposed: false,
             overlay: false,
         }),
         backgrounds: Mutex::new(HashMap::new()),
@@ -935,6 +938,19 @@ impl<R: Runtime> Inner<R> {
         }
     }
 
+    /// Tells the shell whether the pictures are on view, once per change. A picture under a page
+    /// in front shows through the controls' holes as the colours the last page had round the
+    /// floating button, so the shell keeps it out of the holes until the pages are hidden.
+    fn expose_backdrop(&self, exposed: bool) {
+        let changed = {
+            let mut state = self.state();
+            std::mem::replace(&mut state.backdrop_exposed, exposed) != exposed
+        };
+        if changed {
+            let _ = self.app.emit(BACKDROP_EXPOSED_EVENT, exposed);
+        }
+    }
+
     /// Follows the shell's controls with the pages in front, when that is all that changed: no view
     /// is shown, hidden or moved to another window, so the media, the keyboard and the pictures of
     /// the pages are left alone. Dragging the floating button reports its place every frame, and a
@@ -1030,7 +1046,7 @@ impl<R: Runtime> Inner<R> {
             .sync_gate
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let (rect, regions, overlay, covered, views, active, backdrop, kept, was_open) = {
+        let (rect, mut regions, overlay, covered, views, active, backdrop, kept, was_open) = {
             let state = self.state();
             let rect = state.rect.and_then(layout::usable);
             let overlay = rect.is_some_and(|rect| layout::overlay_open(&rect, &state.regions));
@@ -1072,6 +1088,9 @@ impl<R: Runtime> Inner<R> {
         // Where an overlay hides a page, the shell shows a picture of it, as long as the shell is
         // not covering it with a page of its own.
         let backdrop_wanted = clearance != Clearance::ClickThrough && overlay && !covered;
+        if shell_in_front {
+            self.expose_backdrop(true);
+        }
         // Asked of the main thread, so never while the state lock is held.
         let frame = rect.and_then(|_| self.shell_frame().ok());
         let shell = self.app.get_webview(MAIN_WINDOW);
@@ -1123,6 +1142,11 @@ impl<R: Runtime> Inner<R> {
                 self.focus(MAIN_WINDOW);
                 return;
             }
+            // The controls kept moving while this waited: the floating button shrinks back from
+            // its held size as the fan closes. The holes are cut where they are now, not where they
+            // were when the overlay closed, or the page opens with a ring of the old picture round
+            // the button.
+            regions = self.state().regions.clone();
         }
         let mut front = None;
         for (view, target) in views.iter().zip(targets) {
@@ -1148,6 +1172,9 @@ impl<R: Runtime> Inner<R> {
             if shown && active.as_deref() == Some(view.session.as_str()) {
                 front = Some(view.webview.label().to_owned());
             }
+        }
+        if !shell_in_front {
+            self.expose_backdrop(false);
         }
         // Windows: the pictures stay on the shell a while after the overlay closed, as after a press.
         // Another press right away then finds one under the overlay's dimming, where waiting for a
