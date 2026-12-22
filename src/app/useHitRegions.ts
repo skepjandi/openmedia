@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { siteView, type Rect } from "../shared/ipc";
 import { isStorelessDesktop, isWindows } from "../shared/platform";
+import { useMeasuredRegions } from "./measuredRegions";
 import { createFollower, createRegionReporter } from "./regionReporter";
 
 const TOUCH_PADDING = 8;
@@ -53,9 +54,15 @@ export function useHitRegions() {
       );
     });
 
+    const measureAndReport = () => {
+      const regions = measureRegions();
+      useMeasuredRegions.getState().set(regions);
+      reporter.report(regions);
+    };
+
     const sync = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => reporter.report(measureRegions()));
+      frame = requestAnimationFrame(measureAndReport);
     };
 
     // The window may have been minimized or hidden while frames were not running: tell native
@@ -70,7 +77,7 @@ export function useHitRegions() {
     // control that grows through a transition must have them follow it frame by frame, not jump
     // when it ends.
     const follower = createFollower(
-      () => reporter.report(measureRegions()),
+      measureAndReport,
       {
         request: (callback) => requestAnimationFrame(callback),
         cancel: (id) => cancelAnimationFrame(id),

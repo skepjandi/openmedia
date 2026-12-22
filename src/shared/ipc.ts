@@ -1800,6 +1800,12 @@ export const siteView = {
    */
   onBackdrop: (handler: (shots: PageShot[]) => void): Promise<UnlistenFn> =>
     listen<PageShot[]>("siteview:backdrop", (event) => handler(event.payload)),
+  /**
+   * Windows: whether the pictures of the pages are on view, because an overlay hides the pages
+   * (`true`), or only behind a page in front (`false`), where they must stay out of its holes.
+   */
+  onBackdropExposed: (handler: (exposed: boolean) => void): Promise<UnlistenFn> =>
+    listen<boolean>("siteview:backdrop-exposed", (event) => handler(event.payload)),
   /** A pop-up or redirect the page made on its own was dropped; the payload is the host it wanted. */
   onPopupBlocked: (handler: (host: string) => void): Promise<UnlistenFn> =>
     listen<string>("siteview:popup-blocked", (event) => handler(event.payload)),

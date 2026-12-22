@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** A new page view started at alpha 0 and was shown by its first-paint message or 10 s after its load ended, and the startup splash waits for that paint. Pages that were ready before their load ended reported the paint late: Google and a fixture that answers at once showed after about 12 s, one with a slow image after 17.6 s (arm64 emulator, release build). The view now stays at full alpha under an opaque cover that comes off on the paint message, and the same pages show after 2.3 to 2.8 s, and pages that wait on the server are unchanged. See `docs/wiki/platform-support.md#android-the-page-waited-10-s-to-be-shown` for the table and what was not measured.
 
+### fix(siteview): no ring of the last page's colours round the Windows floating button
+
+**Area:** `fix(siteview)`
+
+**Change:** On Windows, switching pages from the fan left a ring of the old page round the floating button for a few frames, and dragging the button showed a stale tint in its glass and round it. The page's holes were cut from regions read before the 260 ms the old page stays hidden, when the button was still at its held size; they are read again after the wait. The picture of a page is also kept out of the page's holes while the page is in front (`siteview:backdrop-exposed`, `backdropClip`). Run on one Windows 11 PC and sampled every 50 ms by pixel colour: before, 10 of 12 fan selections showed a ring of the old colour in one or two frames; after, 0 of 12 did (10 of them changed the page's colour, 2 reselected the same one). A drag across an animated page showed no stale tint in the steady frames; the one-frame hole lag at the start of a drag and at the snap to the edge remains. Other hardware, a release build and dark-theme states remain unchecked.
+
 ### fix(deps): upgrade sqlx to 0.9 (patched `rsa`)
 
 **Area:** `fix(deps)`

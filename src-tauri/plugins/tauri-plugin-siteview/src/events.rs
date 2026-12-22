@@ -36,3 +36,8 @@ pub const FOCUS_EVENT: &str = "siteview:focus";
 /// `{ image, x, y, width, height }`, empty when the pages are back (Windows).
 #[cfg(desktop)]
 pub const BACKDROP_EVENT: &str = "siteview:backdrop";
+/// Whether the pictures of the pages are on view (`true`: an overlay hides the pages and they
+/// stand in for them) or only behind a page in front, where the shell keeps them out of the holes
+/// the page has for its controls (`false`) (Windows).
+#[cfg(desktop)]
+pub const BACKDROP_EXPOSED_EVENT: &str = "siteview:backdrop-exposed";
