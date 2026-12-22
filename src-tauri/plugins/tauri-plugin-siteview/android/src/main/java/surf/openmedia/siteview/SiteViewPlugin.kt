@@ -319,6 +319,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         /** True while the view itself is paused because the app is in the background. */
         var viewPaused: Boolean = false,
         var shield: View? = null,
+        /**
+         * Opaque layer above the page until it has painted. The page itself stays at full alpha
+         * underneath so the WebView keeps drawing and presenting frames: at alpha 0 it is skipped
+         * by the renderer, and the first-paint report that would reveal it never arrives.
+         */
+        var cover: View? = null,
         var recipe: String? = null,
         var adBlockScriptlet: String? = null,
         @Volatile var adBlockEnabled: Boolean = false,
@@ -638,7 +644,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             ),
         )
         pageLayer?.addView(frame)
-        view.alpha = 0f
+        val cover = View(activity)
+        cover.setBackgroundColor(backdropColor())
+        cover.visibility = View.GONE
+        cover.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        pageLayer?.addView(cover)
+        session.cover = cover
         if (args.background) frame.visibility = View.GONE else show(session)
 
         if (isBlocked(args.session)) {
@@ -2098,10 +2109,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (other === session) continue
             other.frame.visibility = View.GONE
             other.shield?.visibility = View.GONE
+            other.cover?.visibility = View.GONE
         }
         session.frame.visibility = View.VISIBLE
         session.shield?.visibility = View.VISIBLE
         activeId = session.id
+        showCover(session)
         refreshMedia()
         if (session.needsReload && !session.blocked) {
             session.needsReload = false
@@ -2119,6 +2132,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         if (pausedByControl == session.id) pausedByControl = null
         if (signInOwner == session.id) closeSignInWindow()
         removeShield(session)
+        session.cover?.let { pageLayer?.removeView(it) }
+        session.cover = null
         session.scriptHandler?.remove()
         session.paintHandler?.remove()
         session.scriptHandler = null
@@ -2475,12 +2490,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 session.userNavigationPending = false
                 session.frame.isRefreshing = false
                 session.progress = 1.0
-                view.postDelayed(
-                    {
-                        if (!session.loading && !session.painted) reveal(session)
-                    },
-                    PAINT_FALLBACK_MS,
-                )
+                armPaintFallback(session)
                 sendState(session)
             }
 
@@ -2613,6 +2623,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 session.settled = true
                 session.frame.isRefreshing = false
                 session.painted = false
+                showCover(session)
                 session.progress = 0.0
                 session.userNavigationPending = false
                 val url = session.topUrl
@@ -3153,12 +3164,40 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     // MARK: Painting
 
-    /** Shows the page once it has something to show; until then the backdrop is visible. */
+    /** Shows the page once it has something to show; until then the cover hides it. */
     private fun reveal(session: Session) {
         if (session.painted) return
         session.painted = true
-        session.view.animate().alpha(1f).setDuration(REVEAL_FADE_MS).start()
+        val cover = session.cover
+        if (cover != null && cover.visibility == View.VISIBLE) {
+            cover.animate().alpha(0f).setDuration(REVEAL_FADE_MS).withEndAction {
+                if (session.painted) cover.visibility = View.GONE
+            }.start()
+        }
         sendState(session)
+    }
+
+    /** Covers the page again, or leaves it bare, as its place on screen and paint state ask. */
+    private fun showCover(session: Session) {
+        val cover = session.cover ?: return
+        cover.animate().cancel()
+        cover.alpha = 1f
+        cover.visibility = if (session.id == activeId && !session.painted) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * A page that never reports a first contentful paint (blank, canvas only) is shown anyway
+     * [PAINT_FALLBACK_MS] after its load finished. A page out of sight is marked the same way, so
+     * a preloaded favorite that is brought to the front shows at once; a page brought to the front
+     * earlier is revealed by its own paint, which a visible page reports within a frame or two.
+     */
+    private fun armPaintFallback(session: Session) {
+        session.view.postDelayed(
+            {
+                if (!session.disposed && !session.loading && !session.painted) reveal(session)
+            },
+            PAINT_FALLBACK_MS,
+        )
     }
 
     // MARK: Layout and touch
@@ -3421,6 +3460,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     private fun applyColorScheme() {
         backdrop?.setBackgroundColor(backdropColor())
+        for (session in sessions.values) session.cover?.setBackgroundColor(backdropColor())
         applyStatusBarIcons()
     }
 
