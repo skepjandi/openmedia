@@ -254,7 +254,7 @@ On Android the page view started at alpha 0 and was shown by the page's first-co
 
 | Start page | First contentful paint before | After |
 |------------|-------------------------------|-------|
-| `google.com` | 12.3 s (second run; the first run's trace has no page paint slice, its recording changes at 13.0 s) | 2.8 s, 2.5 s |
+| `google.com` | 12.3 s (second run; the first run's trace has no page paint slice, its recording changes at 13.0 s) | 2.6 s, 3.3 s |
 | fixture `/ok` (answers at once) | 12.1 s | 2.4 s |
 | fixture `/image?ms=6000` (paints at once, an image takes 6 s) | 17.6 s | 2.3 s |
 | fixture `/latepaint?ms=4000` (a script draws after 4 s) | 11.9 s | 5.9 s (the paint itself) |
