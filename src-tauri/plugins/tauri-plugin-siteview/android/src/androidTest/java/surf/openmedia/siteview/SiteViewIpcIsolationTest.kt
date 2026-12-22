@@ -21,12 +21,13 @@ class SiteViewIpcIsolationTest {
     fun remotePageCanSendBridgeMessageButCannotInvokeTauriCommands() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
-        val webView = WebView(instrumentation.targetContext)
+        lateinit var webView: WebView
         val bridgeReceived = CountDownLatch(1)
         val received = AtomicReference<Pair<String, String>>()
         val resolvedCommands = AtomicReference<String>()
 
         instrumentation.runOnMainSync {
+            webView = WebView(instrumentation.targetContext)
             webView.settings.javaScriptEnabled = true
             webView.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
