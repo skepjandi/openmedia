@@ -31,13 +31,19 @@ private let holdMediaScript = "window.__openmediaHold=true"
 /// True while a video of the page plays.
 private let isPlayingScript =
   "(function(){var v=document.querySelectorAll('video');for(var i=0;i<v.length;i++){if(!v[i].paused&&!v[i].ended)return true}return false})()"
+/// True while the page's document has the focus: false once the shell has taken the first responder.
+/// `UIView.isFirstResponder` cannot tell: a web view reports false even while its page has the focus.
+private let pageFocusedScript = "document.hasFocus()"
 /// True while the shell has a field being edited: the first responder must stay with it.
 private let shellEditingScript =
   "(function(){var a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))})()"
-/// The shell takes the first responder some 150 ms after a touch ends in it, so the page is asked
-/// whether it has lost the focus every `shellFocusPoll` for `shellFocusWatch` after each touch.
+/// The shell takes the first responder a moment after a touch begins in it (the floating button
+/// held down) and again after one ends, so the page is asked whether it has lost the focus every
+/// `shellFocusPoll` while a finger is down in the shell, capped at `shellFocusHold`, and for
+/// `shellFocusWatch` after each touch ends.
 private let shellFocusPoll: TimeInterval = 0.03
 private let shellFocusWatch: TimeInterval = 1.0
+private let shellFocusHold: TimeInterval = 15.0
 /// The page is no longer away: the feed player may play again.
 private let resumeAwayScript =
   "window.__openmediaAway=false;document.dispatchEvent(new Event('openmedia-resume'))"
@@ -816,10 +822,11 @@ final class TouchRouter: UIView {
   }
 }
 
-/// Tells when a touch has ended, without taking part in it: it never recognizes, never delays or
-/// cancels a touch and is never held back by another recognizer, so the web views see exactly
+/// Tells when a touch begins and ends, without taking part in it: it never recognizes, never delays
+/// or cancels a touch and is never held back by another recognizer, so the web views see exactly
 /// what they would without it.
-final class TouchEndObserver: UIGestureRecognizer {
+final class TouchObserver: UIGestureRecognizer {
+  var onBegin: ((UITouch) -> Void)?
   var onEnd: ((UITouch) -> Void)?
 
   override init(target: Any?, action: Selector?) {
@@ -832,12 +839,17 @@ final class TouchEndObserver: UIGestureRecognizer {
   override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
   override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 
+  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+    touches.forEach { onBegin?($0) }
+  }
+
   override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
     touches.forEach { onEnd?($0) }
     state = .failed
   }
 
   override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+    touches.forEach { onEnd?($0) }
     state = .failed
   }
 }
@@ -3938,37 +3950,47 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     router.shell = shell
     router.regions = interactiveRegions
     host.addSubview(router)
-    let observer = TouchEndObserver(target: nil, action: nil)
+    let observer = TouchObserver(target: nil, action: nil)
+    observer.onBegin = { [weak self, weak router] touch in
+      guard let router, router.isInShell(touch) else { return }
+      self?.watchPageFocus(for: shellFocusHold)
+    }
     observer.onEnd = { [weak self, weak router] touch in
       guard let router, router.isInShell(touch) else { return }
-      self?.returnFocusAfterShellTouch()
+      self?.watchPageFocus(for: shellFocusWatch)
     }
     host.addGestureRecognizer(observer)
     self.router = router
     return router
   }
 
-  /// A touch in the shell makes the shell's web view the first responder a moment after it ends, so
-  /// the page loses the window's focus: a site that pauses its video when its page has lost focus
-  /// (Instagram's Reels do) pauses it, and the feed player's retries are paused again within
-  /// milliseconds for as long as the shell holds the focus. The page is given the focus back as soon
-  /// as it is seen to have lost it, unless a field in the shell is being edited. Each touch in the
-  /// shell watches for `shellFocusWatch`.
-  private func returnFocusAfterShellTouch() {
+  /// A touch in the shell makes the shell's web view the first responder, so the page loses the
+  /// window's focus: a site that pauses its video when its page has lost focus (Instagram's Reels
+  /// do) pauses it, and the feed player's retries are paused again within milliseconds for as long
+  /// as the shell holds the focus. The page is given the focus back as soon as it is seen to have
+  /// lost it, unless a field in the shell is being edited.
+  private func watchPageFocus(for duration: TimeInterval) {
     let watching = Date() < focusWatchUntil
-    focusWatchUntil = Date().addingTimeInterval(shellFocusWatch)
-    if !watching { watchPageFocus() }
+    focusWatchUntil = Date().addingTimeInterval(duration)
+    if !watching { pollPageFocus() }
   }
 
-  private func watchPageFocus() {
+  private func pollPageFocus() {
     DispatchQueue.main.asyncAfter(deadline: .now() + shellFocusPoll) { [weak self] in
       guard let self, Date() < self.focusWatchUntil else { return }
-      self.watchPageFocus()
-      guard let shell = self.shell, let session = self.activeId.flatMap({ self.sessions[$0] }),
-        !session.view.isFirstResponder
+      self.pollPageFocus()
+      guard let shell = self.shell, let session = self.activeId.flatMap({ self.sessions[$0] })
       else { return }
-      shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
-        if (editing as? Bool) != true { self?.focusActivePage() }
+      session.view.evaluateJavaScript(pageFocusedScript) { [weak self] focused, _ in
+        guard (focused as? Bool) == false else { return }
+        shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
+          guard let self, let editing = editing as? Bool else { return }
+          if editing {
+            self.focusWatchUntil = .distantPast
+          } else {
+            self.focusActivePage()
+          }
+        }
       }
     }
   }
