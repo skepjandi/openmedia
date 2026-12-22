@@ -26,6 +26,7 @@ use crate::dark_mode::{DarkMode, SiteDark, SiteDarkMode};
 use crate::error::{Error, Result};
 use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
+use crate::hover_preview::HoverPreviewMode;
 use crate::recipes::{OptionChoices, OptionValue};
 use crate::reference_overlay::Settings;
 use crate::tiles::Tiles;
@@ -527,6 +528,10 @@ pub struct AppState {
     pub autoplay: AutoplayMode,
     /// Per-site autoplay choices by registrable domain; a site without one follows `autoplay`.
     pub autoplay_sites: BTreeMap<String, AutoplayMode>,
+    /// When the hover preview shows: `off`, `hover` or `key`.
+    pub hover_preview: HoverPreviewMode,
+    /// Per-site hover preview choices by registrable domain; a site without one follows `hover_preview`.
+    pub hover_preview_sites: BTreeMap<String, HoverPreviewMode>,
     /// Whether pages are told the reader opts out of the sale or sharing of their data: `off` or `on`.
     pub gpc: GpcMode,
     /// Per-site Global Privacy Control choices by registrable domain; a site without one follows `gpc`.
@@ -906,6 +911,12 @@ struct LibraryData {
     /// Per-site autoplay choices by registrable domain; a site without one follows `autoplay`.
     #[serde(default)]
     autoplay_sites: BTreeMap<String, AutoplayMode>,
+    /// When the hover preview shows; off until changed.
+    #[serde(default)]
+    hover_preview: HoverPreviewMode,
+    /// Per-site hover preview choices by registrable domain; a site without one follows `hover_preview`.
+    #[serde(default)]
+    hover_preview_sites: BTreeMap<String, HoverPreviewMode>,
     /// Whether pages are sent the Global Privacy Control signal; off until changed.
     #[serde(default)]
     gpc: GpcMode,
@@ -1175,6 +1186,8 @@ impl Library {
             reference_sites: data.reference_sites.clone(),
             autoplay: data.autoplay,
             autoplay_sites: data.autoplay_sites.clone(),
+            hover_preview: data.hover_preview,
+            hover_preview_sites: data.hover_preview_sites.clone(),
             gpc: data.gpc,
             gpc_sites: data.gpc_sites.clone(),
             bookmarks: bookmarks_of(&data),
@@ -2670,6 +2683,35 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn hover_preview(&self) -> Result<HoverPreviewMode> {
+        Ok(self.lock()?.hover_preview)
+    }
+
+    pub fn set_hover_preview(&self, mode: HoverPreviewMode) -> Result<()> {
+        let mut data = self.lock()?;
+        data.hover_preview = mode;
+        self.save(&data)
+    }
+
+    pub fn hover_preview_sites(&self) -> Result<BTreeMap<String, HoverPreviewMode>> {
+        Ok(self.lock()?.hover_preview_sites.clone())
+    }
+
+    /// Saves one site's hover preview choice; `None` returns the site to the global choice.
+    pub fn set_site_hover_preview(&self, site: &str, mode: Option<HoverPreviewMode>) -> Result<()> {
+        let site = checked_site(site)?;
+        let mut data = self.lock()?;
+        match mode {
+            Some(mode) => {
+                data.hover_preview_sites.insert(site, mode);
+            }
+            None => {
+                data.hover_preview_sites.remove(&site);
+            }
+        }
+        self.save(&data)
+    }
+
     pub fn gpc(&self) -> Result<GpcMode> {
         Ok(self.lock()?.gpc)
     }
@@ -3421,6 +3463,8 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "referenceSites",
     "autoplay",
     "autoplaySites",
+    "hoverPreview",
+    "hoverPreviewSites",
     "gpc",
     "gpcSites",
     "bookmarks",
@@ -3668,6 +3712,8 @@ fn default_data() -> LibraryData {
         reference_sites: BTreeMap::new(),
         autoplay: AutoplayMode::default(),
         autoplay_sites: BTreeMap::new(),
+        hover_preview: HoverPreviewMode::default(),
+        hover_preview_sites: BTreeMap::new(),
         gpc: GpcMode::default(),
         gpc_sites: BTreeMap::new(),
         bookmarks: Vec::new(),
@@ -5674,6 +5720,32 @@ mod tests {
         );
         library.set_site_grayscale("youtube.com", None).unwrap();
         assert!(reload(&dir).grayscale_sites().unwrap().is_empty());
+    }
+
+    #[test]
+    fn hover_preview_is_off_until_changed_and_site_choices_survive_reload() {
+        let (dir, library) = library();
+        assert_eq!(library.hover_preview().unwrap(), HoverPreviewMode::Off);
+        assert!(library.hover_preview_sites().unwrap().is_empty());
+        library.set_hover_preview(HoverPreviewMode::Hover).unwrap();
+        assert_eq!(
+            reload(&dir).hover_preview().unwrap(),
+            HoverPreviewMode::Hover
+        );
+        library
+            .set_site_hover_preview("Example.com", Some(HoverPreviewMode::Key))
+            .unwrap();
+        assert_eq!(
+            reload(&dir).hover_preview_sites().unwrap()["example.com"],
+            HoverPreviewMode::Key
+        );
+        assert!(
+            library
+                .set_site_hover_preview("https://a.example/", Some(HoverPreviewMode::Off))
+                .is_err()
+        );
+        library.set_site_hover_preview("example.com", None).unwrap();
+        assert!(reload(&dir).hover_preview_sites().unwrap().is_empty());
     }
 
     #[test]

@@ -1171,6 +1171,15 @@ export const pt: Messages = {
     'Com "Perguntar antes", o vídeo e o som que uma página inicia sem toque ou tecla são pausados. O que você inicia continua funcionando.',
   "settings.autoplayFollow": "Usar a configuração geral",
   "favorites.autoplayLabel": "Reprodução automática de {site}",
+  "settings.hoverPreview": "Pré-visualização ao passar o cursor",
+  "settings.hoverPreviewNote": "Amplia uma imagem ou vídeo quando você aponta para ele.",
+  "settings.hoverPreviewSubtitle": "Amplia uma imagem ou vídeo pequeno ao lado do cursor.",
+  "settings.hoverPreviewHelp":
+    "Ao passar o cursor, a versão maior aparece assim que o cursor para sobre ela. Com Shift, aparece apenas enquanto você mantém Shift pressionada. Cliques e rolagem continuam chegando à página, e Esc fecha a pré-visualização.",
+  "settings.hoverPreviewOff": "Desativada",
+  "settings.hoverPreviewHover": "Ao passar o cursor",
+  "settings.hoverPreviewKey": "Segurar Shift",
+  "favorites.hoverPreviewLabel": "Pré-visualização ao passar o cursor em {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Diga aos sites que você não quer que seus dados sejam vendidos ou compartilhados.",

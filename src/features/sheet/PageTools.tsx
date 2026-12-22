@@ -495,6 +495,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   const setSiteGrayscale = useApp((s) => s.setSiteGrayscale);
   const autoplaySites = useApp((s) => s.state?.autoplaySites);
   const setSiteAutoplay = useApp((s) => s.setSiteAutoplay);
+  const hoverPreviewSites = useApp((s) => s.state?.hoverPreviewSites);
+  const setSiteHoverPreview = useApp((s) => s.setSiteHoverPreview);
   const gpcSites = useApp((s) => s.state?.gpcSites);
   const setSiteGpc = useApp((s) => s.setSiteGpc);
   const videoControls = useApp((s) => s.state?.videoControls);
@@ -1114,6 +1116,26 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                   { value: "ask", label: t("settings.autoplayAsk") },
                 ]}
                 onChange={(value) => void setSiteAutoplay(site, value === "follow" ? null : value)}
+              />
+            </section>
+          )}
+          {isDesktopApp && site && hoverPreviewSites && (
+            <section className="mt-2 border-t border-hair pt-2">
+              <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
+                {t("settings.hoverPreview")}
+              </h3>
+              <Segmented
+                label={t("favorites.hoverPreviewLabel", { site: siteName })}
+                value={hoverPreviewSites[site] ?? "follow"}
+                options={[
+                  { value: "follow", label: t("settings.autoplayFollow") },
+                  { value: "off", label: t("settings.hoverPreviewOff") },
+                  { value: "hover", label: t("settings.hoverPreviewHover") },
+                  { value: "key", label: t("settings.hoverPreviewKey") },
+                ]}
+                onChange={(value) =>
+                  void setSiteHoverPreview(site, value === "follow" ? null : value)
+                }
               />
             </section>
           )}

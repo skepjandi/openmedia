@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(hover-preview): enlarge a picture or video when you point at it (desktop)
+
+**Area:** `feat(hover-preview)`
+
+**Change:** A new Hover preview setting for the desktop app, global and per site, off by default: on hover, or only while Shift is held. Pointing at a small picture or video shows the larger version next to the pointer, fitted to the window, with its size. It uses links to images, `srcset`, lazy-load attributes, thumbnail size suffixes and video files that the page itself carries, and only loads them from hosts the page already uses; nothing is shown when no larger version exists. The preview ignores the pointer, and Esc, a click, a scroll or leaving the picture closes it. Tested in jsdom and in a headless WebKit browser on Wikipedia (larger `srcset` size), a CSS-gallery page (link to the full picture), IMDb (overlay over a poster; no larger version offered), BBC News and The Guardian (no larger version offered), Hacker News and example.com (no media; untouched), and hold-Shift and Esc on Wikipedia. The Tauri app on macOS, Windows and Linux, iframes and recipe-driven site resolvers are not covered.
+
 ### fix(android): release builds no longer close the moment they open
 
 **Area:** `fix(android)`

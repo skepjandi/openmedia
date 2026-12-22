@@ -1167,6 +1167,16 @@ export const it: Messages = {
     "Con «Chiedi prima», video e audio che una pagina avvia senza un tocco o un tasto vengono messi in pausa. Ciò che avvii tu continua a funzionare.",
   "settings.autoplayFollow": "Usa l'impostazione generale",
   "favorites.autoplayLabel": "Riproduzione automatica per {site}",
+  "settings.hoverPreview": "Anteprima al passaggio",
+  "settings.hoverPreviewNote": "Ingrandisce un’immagine o un video quando lo indichi.",
+  "settings.hoverPreviewSubtitle":
+    "Ingrandisce una piccola immagine o un video accanto al puntatore.",
+  "settings.hoverPreviewHelp":
+    "Al passaggio la versione grande compare appena il puntatore si ferma sopra. Con Maiusc compare solo finché tieni premuto Maiusc. Clic e scorrimento raggiungono comunque la pagina, e Esc chiude l’anteprima.",
+  "settings.hoverPreviewOff": "Disattivata",
+  "settings.hoverPreviewHover": "Al passaggio",
+  "settings.hoverPreviewKey": "Tieni premuto Maiusc",
+  "favorites.hoverPreviewLabel": "Anteprima al passaggio per {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "Dì ai siti che non vuoi che i tuoi dati vengano venduti o condivisi.",
   "settings.gpcSubtitle":

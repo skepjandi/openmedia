@@ -59,6 +59,7 @@ import {
   type DarkMode,
   type Grayscale,
   type AutoplayMode,
+  type HoverPreviewMode,
   type GpcMode,
   type UserFiltersReport,
   type SiteDark,
@@ -158,6 +159,7 @@ export type Sheet =
   | "dark-mode"
   | "grayscale"
   | "autoplay"
+  | "hover-preview"
   | "gpc"
   | "my-filters"
   | "vocabulary"
@@ -194,6 +196,7 @@ const SETTINGS_CHILDREN: readonly Sheet[] = [
   "dark-mode",
   "grayscale",
   "autoplay",
+  "hover-preview",
   "gpc",
   "my-filters",
   "vocabulary",
@@ -621,6 +624,10 @@ export interface AppStore {
   setAutoplay: (mode: AutoplayMode) => Promise<void>;
   /** One site's autoplay choice; `null` returns the site to the global choice. */
   setSiteAutoplay: (site: string, mode: AutoplayMode | null) => Promise<void>;
+  /** Changes the hover preview choice for every site without its own. */
+  setHoverPreview: (mode: HoverPreviewMode) => Promise<void>;
+  /** One site's hover preview choice; `null` returns the site to the global choice. */
+  setSiteHoverPreview: (site: string, mode: HoverPreviewMode | null) => Promise<void>;
   /** Changes the Global Privacy Control choice for every site without its own. */
   setGpc: (mode: GpcMode) => Promise<void>;
   /** One site's Global Privacy Control choice; `null` returns the site to the global choice. */
@@ -2428,6 +2435,36 @@ export const useApp = create<AppStore>((set, get) => {
       } catch (error) {
         set((current) => ({
           state: current.state && { ...current.state, autoplaySites: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setHoverPreview: async (mode) => {
+      const previous = get().state?.hoverPreview;
+      if (!previous) return;
+      set((current) => ({ state: current.state && { ...current.state, hoverPreview: mode } }));
+      try {
+        await library.setHoverPreview(mode);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, hoverPreview: previous },
+          error: appError(error),
+        }));
+      }
+    },
+
+    setSiteHoverPreview: async (site, mode) => {
+      const previous = get().state?.hoverPreviewSites;
+      if (!previous) return;
+      const others = Object.fromEntries(Object.entries(previous).filter(([key]) => key !== site));
+      const next = mode === null ? others : { ...others, [site]: mode };
+      set((current) => ({ state: current.state && { ...current.state, hoverPreviewSites: next } }));
+      try {
+        await library.setSiteHoverPreview(site, mode);
+      } catch (error) {
+        set((current) => ({
+          state: current.state && { ...current.state, hoverPreviewSites: previous },
           error: appError(error),
         }));
       }

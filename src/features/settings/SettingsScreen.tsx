@@ -32,6 +32,7 @@ import { KeybindingsLink } from "../keybindings/KeybindingsScreen";
 import { DarkModeLink } from "./DarkModeScreen";
 import { GrayscaleLink } from "./GrayscaleScreen";
 import { AutoplayLink } from "./AutoplayScreen";
+import { HoverPreviewLink } from "./HoverPreviewScreen";
 import { GpcLink } from "./GpcScreen";
 import { MyFiltersLink } from "./MyFiltersScreen";
 import { VocabularyLink } from "../vocabulary/VocabularyScreen";
@@ -165,6 +166,7 @@ function CategoryPanel({
           <DarkModeLink />
           <GrayscaleLink />
           <AutoplayLink />
+          <HoverPreviewLink />
           <GpcLink />
           <VideoControlsLink />
           <DownloadsLink />

@@ -1165,6 +1165,15 @@ export const de: Messages = {
     "Bei „Vorher fragen“ werden Video und Ton, die eine Seite ohne Tippen oder Tastendruck startet, angehalten. Was Sie selbst starten, funktioniert weiter.",
   "settings.autoplayFollow": "Globale Einstellung verwenden",
   "favorites.autoplayLabel": "Automatische Wiedergabe für {site}",
+  "settings.hoverPreview": "Vorschau beim Darüberfahren",
+  "settings.hoverPreviewNote": "Vergrößert ein Bild oder Video, wenn Sie darauf zeigen.",
+  "settings.hoverPreviewSubtitle": "Vergrößert ein kleines Bild oder Video neben dem Mauszeiger.",
+  "settings.hoverPreviewHelp":
+    "Beim Darüberfahren erscheint die größere Version, sobald der Zeiger darauf ruht. Mit Shift erscheint sie nur, solange Shift gehalten wird. Klicks und Scrollen erreichen weiter die Seite, und Esc schließt die Vorschau.",
+  "settings.hoverPreviewOff": "Aus",
+  "settings.hoverPreviewHover": "Beim Darüberfahren",
+  "settings.hoverPreviewKey": "Shift halten",
+  "favorites.hoverPreviewLabel": "Vorschau beim Darüberfahren für {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Teilen Sie Websites mit, dass Ihre Daten nicht verkauft oder weitergegeben werden sollen.",

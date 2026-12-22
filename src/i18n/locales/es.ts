@@ -1198,6 +1198,15 @@ export const es: Messages = {
     "Con «Preguntar antes», el vídeo y el sonido que una página inicie sin un toque o una tecla se pausan. Lo que inicies tú sigue funcionando.",
   "settings.autoplayFollow": "Usar el ajuste general",
   "favorites.autoplayLabel": "Reproducción automática de {site}",
+  "settings.hoverPreview": "Vista previa al pasar el cursor",
+  "settings.hoverPreviewNote": "Amplía una imagen o un vídeo cuando lo señalas.",
+  "settings.hoverPreviewSubtitle": "Amplía una imagen o un vídeo pequeño junto al cursor.",
+  "settings.hoverPreviewHelp":
+    "Al pasar el cursor, la versión grande aparece cuando se detiene sobre ella. Con Mayús aparece solo mientras mantienes pulsada la tecla Mayús. Los clics y el desplazamiento siguen llegando a la página, y Esc cierra la vista previa.",
+  "settings.hoverPreviewOff": "Desactivada",
+  "settings.hoverPreviewHover": "Al pasar el cursor",
+  "settings.hoverPreviewKey": "Mantener Mayús",
+  "favorites.hoverPreviewLabel": "Vista previa al pasar el cursor en {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "Dile a los sitios que no quieres que tus datos se vendan ni se compartan.",
   "settings.gpcSubtitle":

@@ -1168,6 +1168,15 @@ export const uk: Messages = {
     "У режимі «Спершу питати» відео та звук, які сторінка запускає без дотику чи натискання клавіші, призупиняються. Те, що ви запускаєте самі, працює як звичайно.",
   "settings.autoplayFollow": "Використовувати загальне налаштування",
   "favorites.autoplayLabel": "Автовідтворення для {site}",
+  "settings.hoverPreview": "Перегляд при наведенні",
+  "settings.hoverPreviewNote": "Збільшує зображення або відео, коли ви на нього наводите.",
+  "settings.hoverPreviewSubtitle": "Збільшує невелике зображення або відео поруч із вказівником.",
+  "settings.hoverPreviewHelp":
+    "Під час наведення збільшена версія з’являється, щойно вказівник зупиниться на елементі. З Shift вона показується, лише поки утримується Shift. Клацання й прокручування, як і раніше, доходять до сторінки, а Esc закриває перегляд.",
+  "settings.hoverPreviewOff": "Вимк.",
+  "settings.hoverPreviewHover": "При наведенні",
+  "settings.hoverPreviewKey": "Утримувати Shift",
+  "favorites.hoverPreviewLabel": "Перегляд при наведенні для {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Повідомляйте сайтам, що ви не хочете, щоб ваші дані продавали чи передавали.",

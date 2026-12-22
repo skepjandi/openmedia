@@ -143,6 +143,9 @@ export interface DarkMode {
 /** Whether a page may start media the reader did not start: `allow` lets it, `ask` pauses it until a tap or key press. */
 export type AutoplayMode = "allow" | "ask";
 
+/** When the hover preview of a picture or video shows: never, as the pointer rests on it, or while Shift is held. */
+export type HoverPreviewMode = "off" | "hover" | "key";
+
 /** Whether pages are told the reader opts out of the sale or sharing of their data (Global Privacy Control). */
 export type GpcMode = "off" | "on";
 /** The most text of "My filters" the app keeps, in bytes. */
@@ -405,6 +408,10 @@ export interface AppState {
   autoplay: AutoplayMode;
   /** Per-site autoplay choices; a site without one follows `autoplay`. */
   autoplaySites: Record<string, AutoplayMode>;
+  /** When the hover preview shows on desktop: `off` (the default), `hover` or `key`. */
+  hoverPreview: HoverPreviewMode;
+  /** Per-site hover preview choices; a site without one follows `hoverPreview`. */
+  hoverPreviewSites: Record<string, HoverPreviewMode>;
   /** Global Privacy Control for pages: `on` lets pages read the signal, `off` (the default) sends nothing. */
   gpc: GpcMode;
   /** Per-site Global Privacy Control choices; a site without one follows `gpc`. */
@@ -1612,6 +1619,10 @@ export const library = {
   setSiteAutoplay: (site: string, mode: AutoplayMode | null) =>
     command("set_site_autoplay", { site, mode }),
   setAutoplay: (mode: AutoplayMode) => command("set_autoplay", { mode }),
+  /** Saves one site's hover preview choice; `null` returns the site to the global choice. */
+  setSiteHoverPreview: (site: string, mode: HoverPreviewMode | null) =>
+    command("set_site_hover_preview", { site, mode }),
+  setHoverPreview: (mode: HoverPreviewMode) => command("set_hover_preview", { mode }),
   /** Saves one site's Global Privacy Control choice; `null` returns the site to the global choice. */
   setSiteGpc: (site: string, mode: GpcMode | null) => command("set_site_gpc", { site, mode }),
   setGpc: (mode: GpcMode) => command("set_gpc", { mode }),

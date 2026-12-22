@@ -1158,6 +1158,15 @@ export const ur: Messages = {
     '"پہلے پوچھیں" چننے پر، صفحے کی جانب سے بغیر ٹیپ یا کلید دبائے شروع ہونے والی ویڈیو اور آواز روک دی جاتی ہے۔ جو آپ خود شروع کریں وہ معمول کے مطابق چلتا ہے۔',
   "settings.autoplayFollow": "عمومی ترتیب استعمال کریں",
   "favorites.autoplayLabel": "{site} کے لیے خودکار چلنا",
+  "settings.hoverPreview": "ہوور پیش منظر",
+  "settings.hoverPreviewNote": "تصویر یا ویڈیو پر پوائنٹ کرنے پر اسے بڑا کر کے دکھائیں۔",
+  "settings.hoverPreviewSubtitle": "پوائنٹر کے ساتھ چھوٹی تصویر یا ویڈیو کو بڑا کر کے دکھائیں۔",
+  "settings.hoverPreviewHelp":
+    "ہوور پر پوائنٹر کے رکتے ہی بڑا ورژن نظر آتا ہے۔ Shift تھامنے پر یہ صرف اس وقت تک نظر آتا ہے جب تک Shift دبا رہے۔ کلک اور اسکرول پھر بھی صفحے تک پہنچتے ہیں، اور Esc پیش منظر بند کرتا ہے۔",
+  "settings.hoverPreviewOff": "بند",
+  "settings.hoverPreviewHover": "ہوور پر",
+  "settings.hoverPreviewKey": "Shift تھامے رکھیں",
+  "favorites.hoverPreviewLabel": "{site} کے لیے ہوور پیش منظر",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "سائٹس کو بتائیں کہ آپ اپنے ڈیٹا کی فروخت یا شیئرنگ نہیں چاہتے۔",
   "settings.gpcSubtitle":

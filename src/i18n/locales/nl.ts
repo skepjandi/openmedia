@@ -1140,6 +1140,15 @@ export const nl: Messages = {
     'Bij "Eerst vragen" wordt video of geluid dat een pagina zonder tik of toetsdruk start, gepauzeerd. Wat u zelf start, blijft werken.',
   "settings.autoplayFollow": "Algemene instelling gebruiken",
   "favorites.autoplayLabel": "Automatisch afspelen voor {site}",
+  "settings.hoverPreview": "Voorbeeld bij aanwijzen",
+  "settings.hoverPreviewNote": "Vergroot een afbeelding of video wanneer u erop wijst.",
+  "settings.hoverPreviewSubtitle": "Vergroot een kleine afbeelding of video naast de aanwijzer.",
+  "settings.hoverPreviewHelp":
+    "Bij aanwijzen verschijnt de grotere versie zodra de aanwijzer erop rust. Met Shift verschijnt ze alleen zolang u Shift ingedrukt houdt. Klikken en scrollen bereiken de pagina nog steeds, en Esc sluit het voorbeeld.",
+  "settings.hoverPreviewOff": "Uit",
+  "settings.hoverPreviewHover": "Bij aanwijzen",
+  "settings.hoverPreviewKey": "Shift ingedrukt houden",
+  "favorites.hoverPreviewLabel": "Voorbeeld bij aanwijzen voor {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Laat sites weten dat u niet wilt dat uw gegevens worden verkocht of gedeeld.",
