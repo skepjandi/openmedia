@@ -34,9 +34,10 @@ private let isPlayingScript =
 /// True while the shell has a field being edited: the first responder must stay with it.
 private let shellEditingScript =
   "(function(){var a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))})()"
-/// How long the shell is given, after a touch ends in it, to take the first responder and to focus
-/// the field the touch was for.
-private let shellFocusSettle: TimeInterval = 0.1
+/// The shell takes the first responder some 150 ms after a touch ends in it, so the page is asked
+/// whether it has lost the focus every `shellFocusPoll` for `shellFocusWatch` after each touch.
+private let shellFocusPoll: TimeInterval = 0.03
+private let shellFocusWatch: TimeInterval = 1.0
 /// The page is no longer away: the feed player may play again.
 private let resumeAwayScript =
   "window.__openmediaAway=false;document.dispatchEvent(new Event('openmedia-resume'))"
@@ -1007,6 +1008,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// True while the keyboard is up, whoever asked for it. The page is not given the focus then: it
   /// would take the keyboard away from the shell's address field.
   private var keyboardUp = false
+  /// Until when the page's focus is watched after a touch in the shell.
+  private var focusWatchUntil = Date.distantPast
   /// Pages that were left for another while their video played: the page stays alive, hidden, so
   /// its picture-in-picture window keeps playing, until the window is closed or the page in front
   /// plays a video of its own.
@@ -3945,14 +3948,25 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     return router
   }
 
-  /// A touch in the shell makes the shell's web view the first responder, so the page loses the
-  /// window's focus: a site that pauses its video when its page has lost focus (Instagram's Reels
-  /// do) pauses it as the finger lifts, and the feed player's retries are paused again within
-  /// milliseconds for as long as the shell holds the focus. The page gets the focus back once the
-  /// shell has settled it, unless the touch was for a field in the shell.
+  /// A touch in the shell makes the shell's web view the first responder a moment after it ends, so
+  /// the page loses the window's focus: a site that pauses its video when its page has lost focus
+  /// (Instagram's Reels do) pauses it, and the feed player's retries are paused again within
+  /// milliseconds for as long as the shell holds the focus. The page is given the focus back as soon
+  /// as it is seen to have lost it, unless a field in the shell is being edited. Each touch in the
+  /// shell watches for `shellFocusWatch`.
   private func returnFocusAfterShellTouch() {
-    DispatchQueue.main.asyncAfter(deadline: .now() + shellFocusSettle) { [weak self] in
-      guard let self, let shell = self.shell else { return }
+    let watching = Date() < focusWatchUntil
+    focusWatchUntil = Date().addingTimeInterval(shellFocusWatch)
+    if !watching { watchPageFocus() }
+  }
+
+  private func watchPageFocus() {
+    DispatchQueue.main.asyncAfter(deadline: .now() + shellFocusPoll) { [weak self] in
+      guard let self, Date() < self.focusWatchUntil else { return }
+      self.watchPageFocus()
+      guard let shell = self.shell, let session = self.activeId.flatMap({ self.sessions[$0] }),
+        !session.view.isFirstResponder
+      else { return }
       shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
         if (editing as? Bool) != true { self?.focusActivePage() }
       }
