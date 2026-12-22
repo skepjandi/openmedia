@@ -2,7 +2,7 @@
   "schema": 2,
   "id": "market.official.usgs-significant-earthquakes",
   "name": "Significant earthquakes",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "meta": {
     "summary": "USGS significant earthquakes from the past 30 days, with magnitude, depth, felt reports, PAGER alerts and revisions tracked over time.",
     "homepage": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
@@ -43,6 +43,21 @@
             },
             "url": {
               "path": "properties.url"
+            },
+            "impact": {
+              "path": "properties.alert",
+              "parse": [
+                {
+                  "op": "map",
+                  "cases": [
+                    { "equals": "green", "to": "Little damage expected" },
+                    { "equals": "yellow", "to": "Some damage possible" },
+                    { "equals": "orange", "to": "Significant damage likely" },
+                    { "equals": "red", "to": "Extensive damage likely" }
+                  ]
+                }
+              ],
+              "optional": true
             },
             "region": {
               "path": "properties.place",
@@ -123,6 +138,11 @@
         "name": "place",
         "type": "text",
         "label": "Location"
+      },
+      {
+        "name": "impact",
+        "type": "text",
+        "label": "Expected impact"
       },
       {
         "name": "region",
@@ -310,10 +330,9 @@
           {
             "id": "strongest",
             "type": "ranking",
-            "title": "Strongest right now",
+            "title": "Strongest of the month",
             "field": "magnitude",
-            "rank": "atHigh",
-            "window": "30d",
+            "rank": "highest",
             "limit": 6,
             "span": 6
           },
@@ -438,9 +457,23 @@
   },
   "widgets": [
     {
+      "id": "strongest",
+      "name": "Strongest this month",
+      "description": "The five strongest significant earthquakes of the past 30 days: where, how strong and the expected damage.",
+      "template": "list",
+      "source": {
+        "ranking": {
+          "field": "magnitude",
+          "rank": "highest",
+          "limit": 5
+        }
+      },
+      "limit": 5
+    },
+    {
       "id": "latest",
-      "name": "New earthquakes",
-      "description": "Significant earthquakes that appeared in the past week.",
+      "name": "Newly reported",
+      "description": "Earthquakes that appeared in the feed since the last check, newest first, with their magnitude. Fills from the second check on.",
       "template": "list",
       "source": {
         "events": {
@@ -458,56 +491,21 @@
       "template": "status",
       "metric": "largest",
       "levels": [
-        {
-          "at": 0,
-          "label": "Moderate",
-          "tone": "neutral"
-        },
-        {
-          "at": 6,
-          "label": "Strong",
-          "tone": "bad"
-        },
-        {
-          "at": 7,
-          "label": "Major",
-          "tone": "bad"
-        },
-        {
-          "at": 8,
-          "label": "Great",
-          "tone": "bad"
-        }
+        { "at": 0, "label": "Moderate", "tone": "neutral" },
+        { "at": 6, "label": "Strong", "tone": "bad" },
+        { "at": 7, "label": "Major", "tone": "bad" },
+        { "at": 8, "label": "Great", "tone": "bad" }
       ]
-    },
-    {
-      "id": "trend",
-      "name": "Largest magnitude",
-      "template": "spark",
-      "metric": "largest",
-      "range": "30d"
     },
     {
       "id": "summary",
       "name": "Month at a glance",
       "template": "metrics",
       "tiles": [
-        {
-          "metric": "events",
-          "label": "Events"
-        },
-        {
-          "metric": "largest",
-          "label": "Largest"
-        },
-        {
-          "metric": "alerting",
-          "label": "Alerts"
-        },
-        {
-          "metric": "most_felt",
-          "label": "Most felt"
-        }
+        { "metric": "events", "label": "Quakes" },
+        { "metric": "largest", "label": "Strongest" },
+        { "metric": "alerting", "label": "Damage alerts" },
+        { "metric": "most_felt", "label": "Felt reports" }
       ]
     }
   ]

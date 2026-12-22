@@ -606,6 +606,8 @@ pub enum Rank {
     AtLow,
     AtHigh,
     MostChanges,
+    Highest,
+    Lowest,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

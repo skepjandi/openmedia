@@ -189,10 +189,10 @@ pub fn tool_definitions() -> Vec<ToolDefinition> {
         ),
         skill(
             "movers",
-            "Items ranked by how a TRACKED number field moved over a window: dropPct, risePct, dropAbs, riseAbs (before, current, change, change percent), atLow / atHigh (items now at their lowest or highest recorded value) or mostChanges (how often it changed).",
+            "Items ranked by how a TRACKED number field moved over a window: dropPct, risePct, dropAbs, riseAbs (before, current, change, change percent), atLow / atHigh (items now at their lowest or highest recorded value), mostChanges (how often it changed) or highest / lowest (the items with the largest or smallest current value, whatever their history).",
             json!({
                 "field": {"type": "string"},
-                "rank": {"type": "string", "enum": ["dropPct", "risePct", "dropAbs", "riseAbs", "atLow", "atHigh", "mostChanges"]},
+                "rank": {"type": "string", "enum": ["dropPct", "risePct", "dropAbs", "riseAbs", "atLow", "atHigh", "mostChanges", "highest", "lowest"]},
                 "window": window(),
                 "where": predicates(),
                 "limit": {"type": "integer", "minimum": 1, "maximum": 25},

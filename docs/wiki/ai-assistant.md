@@ -447,7 +447,7 @@ While a collector's dashboard is open (as a page above My collectors, or as a ta
 | `search_items` | items with current values: `where`, `text`, `sort`, `fields`, `limit` ≤ 25, `watchedOnly`, `includeGone`; the matching count |
 | `aggregate` | count, sum, avg, min, max, median or distinct, optionally per group |
 | `field_stats` | count, min, p10, p25, median, p75, p90, max, mean, standard deviation, sum and an 8-bin histogram of a number field |
-| `movers` | `dropPct`, `risePct`, `dropAbs`, `riseAbs`, `atLow`, `atHigh`, `mostChanges` over 1, 7, 30 or 90 days, for tracked number fields |
+| `movers` | `dropPct`, `risePct`, `dropAbs`, `riseAbs`, `atLow`, `atHigh`, `mostChanges` over 1, 7, 30 or 90 days, plus `highest` and `lowest` (the largest or smallest current values), for tracked number fields |
 | `events` | new, changed, gone and back, newest first, by kind, field, direction and window |
 | `item_history` | one item by key or title: values, first and last seen, per tracked field first, latest, lowest, highest, change count and up to 40 sampled points, recent events; several matches are returned to choose from, never guessed |
 | `metric_history` | a declared or built-in metric over 7 days to all time, per group, sampled to 40 points |
