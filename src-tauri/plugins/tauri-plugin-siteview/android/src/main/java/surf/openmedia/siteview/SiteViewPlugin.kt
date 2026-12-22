@@ -88,10 +88,39 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.Executors
 
-private data class WidgetSnapshotArgs(val json: String)
-private data class PinWidgetArgs(val collectorId: String, val widgetId: String)
-private data class WidgetStateGetArgs(val widgetIds: List<String>)
-private data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
+internal data class PinWidgetArgs(val collectorId: String, val widgetId: String)
+internal data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
+
+// Tauri reads command payloads with a plain Jackson mapper, which cannot build a Kotlin class that
+// has constructor parameters and no empty constructor, or one that meets a field it does not
+// know (`onRefresh`). The payloads of these commands are read from the JSON object instead.
+private fun JSObject.strings(name: String): List<String> {
+    val array = getJSONArray(name)
+    return List(array.length()) { array.getString(it) }
+}
+
+private fun JSObject.stringOrNull(name: String): String? = if (isNull(name)) null else getString(name)
+
+private fun JSObject.intOrNull(name: String): Int? = if (isNull(name)) null else getInt(name)
+
+internal fun parseWidgetSnapshotJson(args: JSObject): String = args.getString("json")
+
+internal fun parsePinWidgetArgs(args: JSObject): PinWidgetArgs =
+    PinWidgetArgs(args.getString("collectorId"), args.getString("widgetId"))
+
+internal fun parseWidgetStateGetIds(args: JSObject): List<String> = args.strings("widgetIds")
+
+internal fun parseBackgroundRefreshArgs(args: JSObject): BackgroundRefreshArgs =
+    BackgroundRefreshArgs(args.intOrNull("minutes"), args.getString("dataDir"))
+
+internal fun parseWidgetStateApplyArgs(args: JSObject): WidgetStateApplyArgs = WidgetStateApplyArgs(
+    widgetId = args.getString("widgetId"),
+    widgetIds = args.strings("widgetIds"),
+    operation = args.getString("operation"),
+    itemId = args.stringOrNull("itemId"),
+    value = args.intOrNull("value"),
+    periodKey = args.stringOrNull("periodKey"),
+)
 internal data class SetFocusGateArgs(
     val allowedSites: List<String>,
     val expiresAtUnixMs: Long,
@@ -1027,11 +1056,11 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     @Command
     fun writeWidgetSnapshot(invoke: Invoke) {
         runCatching {
-            val args = invoke.parseArgs(WidgetSnapshotArgs::class.java)
-            WidgetSnapshot.parse(args.json)
+            val json = parseWidgetSnapshotJson(invoke.getArgs())
+            WidgetSnapshot.parse(json)
             val destination = java.io.File(activity.filesDir, SNAPSHOT_FILE)
             val temporary = java.io.File(activity.filesDir, "$SNAPSHOT_FILE.tmp")
-            temporary.writeText(args.json)
+            temporary.writeText(json)
             check(temporary.renameTo(destination))
             CollectorWidgetProvider.refresh(activity)
         }.onSuccess { invoke.resolve() }
@@ -1041,7 +1070,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     @Command
     fun scheduleBackgroundRefresh(invoke: Invoke) {
         runCatching {
-            val args = invoke.parseArgs(BackgroundRefreshArgs::class.java)
+            val args = parseBackgroundRefreshArgs(invoke.getArgs())
             BackgroundRefresh.apply(activity.applicationContext, args.minutes, args.dataDir)
         }.onSuccess { invoke.resolve() }
             .onFailure { invoke.reject(it.message ?: "could not schedule the background refresh") }
@@ -1131,8 +1160,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     @Command
     fun widgetStateGet(invoke: Invoke) {
         runCatching {
-            val args = invoke.parseArgs(WidgetStateGetArgs::class.java)
-            WidgetStateStore.get(activity, args.widgetIds)
+            WidgetStateStore.get(activity, parseWidgetStateGetIds(invoke.getArgs()))
         }.onSuccess {
             invoke.resolve(JSObject().put("json", it))
         }.onFailure { invoke.reject(it.message ?: "could not read widget state") }
@@ -1141,7 +1169,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     @Command
     fun widgetStateApply(invoke: Invoke) {
         runCatching {
-            val args = invoke.parseArgs(WidgetStateApplyArgs::class.java)
+            val args = parseWidgetStateApplyArgs(invoke.getArgs())
             WidgetStateStore.apply(activity, args)
         }.onSuccess {
             CollectorWidgetProvider.refresh(activity)
@@ -1152,7 +1180,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     @Command
     fun pinCollectorWidget(invoke: Invoke) {
         runCatching {
-            val args = invoke.parseArgs(PinWidgetArgs::class.java)
+            val args = parsePinWidgetArgs(invoke.getArgs())
             val snapshot = WidgetSnapshot.parse(java.io.File(activity.filesDir, SNAPSHOT_FILE).readText())
             require(snapshot.widgets.any { it.collectorId == args.collectorId && it.widgetId == args.widgetId }) { "widget choice not found" }
             check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { "unsupported" }

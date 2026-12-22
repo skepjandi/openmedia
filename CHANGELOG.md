@@ -12,6 +12,12 @@ All notable changes to OpenMedia are documented here.
 
 Since `MainActivity` stopped extending `TauriActivity` (#881), Tauri's generated R8 rule no longer kept `getPluginManager()`, so release builds removed it. Rust reads it through JNI at startup, found nothing and aborted (`NoSuchMethodError`, then `PluginInitialization` panic) as soon as the app opened. Debug builds do not shrink, so only store builds were affected. `proguard-rules.pro` now keeps the method on `MainActivity`. Checked on an API 37 emulator: the 1.0.17 release build closed at launch; with the rule it stays open.
 
+### fix(android): home-screen widgets and background refresh work
+
+**Area:** `fix(android)`
+
+Five siteview commands (`writeWidgetSnapshot`, `widgetStateGet`, `widgetStateApply`, `pinCollectorWidget`, `scheduleBackgroundRefresh`) read their payload through Tauri's plain Jackson mapper into Kotlin classes with no empty constructor, which Jackson cannot build, and the refresh payload also carried a field the class did not have. Every call was rejected (the shell ignores the result), so widgets never updated and background refresh was never scheduled. The payloads are now read from the JSON object, as the focus gate already was. Release builds also keep the `BackgroundRefresh` native method and its worker, which R8 would otherwise rename. Checked on an API 37 emulator with a release build: the collector widget pins and binds, and WorkManager runs `BackgroundRefreshWorker` to success.
+
 ### fix(android): ad-block rules no longer exhaust the app heap and crash the app
 
 **Area:** `fix(android)`
