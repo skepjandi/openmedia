@@ -36,6 +36,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** A new Hover preview setting for the desktop app, global and per site, off by default: on hover, or only while Shift is held. Pointing at a small picture or video shows the larger version next to the pointer, fitted to the window, with its size. It uses links to images, `srcset`, lazy-load attributes, thumbnail size suffixes and video files that the page itself carries, and only loads them from hosts the page already uses; nothing is shown when no larger version exists. The preview ignores the pointer, and Esc, a click, a scroll or leaving the picture closes it. Tested in jsdom and in a headless WebKit browser on Wikipedia (larger `srcset` size), a CSS-gallery page (link to the full picture), IMDb (overlay over a poster; no larger version offered), BBC News and The Guardian (no larger version offered), Hacker News and example.com (no media; untouched), and hold-Shift and Esc on Wikipedia. The Tauri app on macOS, Windows and Linux, iframes and recipe-driven site resolvers are not covered.
 
+### fix(ios): the focus watch no longer stops on one answer from the shell
+
+**Area:** `fix(ios)`
+
+The watch ended for good the first time the shell said a field was being edited, so one such answer left the page without focus, and without its watch, for the rest of the touch: a Reel then stayed paused, its replays paused again every 1.2 s. It now only declines to take the focus on that answer and keeps watching. A touch that began in the shell now ends its watch a second after it ends wherever the finger lifts (before, a hold dragged out of the shell's area kept the 15 s cap), and a second finger keeps the watch going. On an iPhone 18 Pro Max simulator, WebKit's media log: sixteen holds on an Instagram Reel, each recovering within 150 ms of release and none staying paused. One hold in four had stayed paused on the build before this one and the cause was never found, so this is not shown to be the cause of that, only not to have recurred.
+
 ### fix(ios): the page keeps its focus while the floating button is held
 
 **Area:** `fix(ios)`

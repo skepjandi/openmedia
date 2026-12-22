@@ -1022,6 +1022,9 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   private var keyboardUp = false
   /// Until when the page's focus is watched after a touch in the shell.
   private var focusWatchUntil = Date.distantPast
+  /// The touches that began in the shell and have not ended: each one keeps the watch going, and
+  /// ends it a second later wherever it finishes.
+  private var shellTouches = Set<ObjectIdentifier>()
   /// Pages that were left for another while their video played: the page stays alive, hidden, so
   /// its picture-in-picture window keeps playing, until the window is closed or the page in front
   /// plays a video of its own.
@@ -3952,12 +3955,13 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     host.addSubview(router)
     let observer = TouchObserver(target: nil, action: nil)
     observer.onBegin = { [weak self, weak router] touch in
-      guard let router, router.isInShell(touch) else { return }
-      self?.watchPageFocus(for: shellFocusHold)
+      guard let self, let router, router.isInShell(touch) else { return }
+      self.shellTouches.insert(ObjectIdentifier(touch))
+      self.watchPageFocus(for: shellFocusHold)
     }
-    observer.onEnd = { [weak self, weak router] touch in
-      guard let router, router.isInShell(touch) else { return }
-      self?.watchPageFocus(for: shellFocusWatch)
+    observer.onEnd = { [weak self] touch in
+      guard let self, self.shellTouches.remove(ObjectIdentifier(touch)) != nil else { return }
+      self.watchPageFocus(for: self.shellTouches.isEmpty ? shellFocusWatch : shellFocusHold)
     }
     host.addGestureRecognizer(observer)
     self.router = router
@@ -3984,12 +3988,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       session.view.evaluateJavaScript(pageFocusedScript) { [weak self] focused, _ in
         guard (focused as? Bool) == false else { return }
         shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
-          guard let self, let editing = editing as? Bool else { return }
-          if editing {
-            self.focusWatchUntil = .distantPast
-          } else {
-            self.focusActivePage()
-          }
+          if (editing as? Bool) == false { self?.focusActivePage() }
         }
       }
     }
