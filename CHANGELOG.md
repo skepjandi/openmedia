@@ -17,6 +17,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(siteview)`
 
 **Change:** On Windows, switching pages from the fan left a ring of the old page round the floating button for a few frames, and dragging the button showed a stale tint in its glass and round it. The page's holes were cut from regions read before the 260 ms the old page stays hidden, when the button was still at its held size; they are read again after the wait. The picture of a page is also kept out of the page's holes while the page is in front (`siteview:backdrop-exposed`, `backdropClip`). Run on one Windows 11 PC and sampled every 50 ms by pixel colour: before, 10 of 12 fan selections showed a ring of the old colour in one or two frames; after, 0 of 12 did (10 of them changed the page's colour, 2 reselected the same one). A drag across an animated page showed no stale tint in the steady frames; the one-frame hole lag at the start of a drag and at the snap to the edge remains. Other hardware, a release build and dark-theme states remain unchecked.
+### feat(collectors): make the earthquake widgets say where and how strong
+
+**Area:** `feat(collectors)`
+
+**Change:** The USGS collector (1.3.0) now offers *Strongest this month* (the five biggest quakes with place, magnitude and expected damage, full from the first run) and *Newly reported* (new quakes with their magnitude instead of a bare "New"), next to the strongest-class and month-at-a-glance widgets, whose tiles are named plainly. For this, `ranking` gains `highest` and `lowest` (the current largest or smallest values, no history needed); `list` widgets show a new item's first tracked number. The dashboard's "Strongest of the month" panel used `atHigh`, which stays empty until a magnitude is revised, and now uses `highest`.
 
 ### fix(deps): upgrade sqlx to 0.9 (patched `rsa`)
 

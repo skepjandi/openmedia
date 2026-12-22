@@ -701,7 +701,7 @@ fn movers(ctx: &Ctx<'_>, args: &Json) -> Answer {
             });
             if args.rank == Rank::MostChanges {
                 row["changes"] = json!(movement.delta as u32);
-            } else {
+            } else if !matches!(args.rank, Rank::Highest | Rank::Lowest) {
                 row["before"] = number(movement.from);
                 row["change"] = number(movement.delta);
                 row["changePercent"] = movement.percent.map_or(Json::Null, number);

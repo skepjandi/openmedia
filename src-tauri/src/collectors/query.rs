@@ -411,6 +411,9 @@ pub fn ranking(
         Rank::AtLow | Rank::AtHigh => {
             extremes(connection, collector, field, rank, predicates, limit)
         }
+        Rank::Highest | Rank::Lowest => {
+            by_value(connection, collector, field, rank, predicates, limit)
+        }
         Rank::MostChanges => most_changes(
             connection,
             collector,
@@ -510,6 +513,41 @@ fn extremes(
             from,
             delta,
             percent: (from != 0.0).then(|| delta * 100.0 / from),
+        })
+    })
+}
+
+/// The items whose current value of `field` is the largest (or smallest), however often it was
+/// seen: the answer a list needs on the first run, before anything has moved.
+fn by_value(
+    connection: &Connection,
+    collector: &Collector,
+    field: &str,
+    rank: Rank,
+    predicates: &[Predicate],
+    limit: u32,
+) -> Result<Vec<Movement>> {
+    let mut query = Sql::new("SELECT i.key, i.latest, CAST(");
+    field_expr("i", field, &mut query);
+    query.push(" AS REAL) AS cur FROM items i WHERE i.collector =");
+    query.bind(collector.id.clone());
+    query.push(" AND i.gone = 0 AND cur IS NOT NULL");
+    query.append(conditions(collector, predicates, "i"));
+    query.push(if rank == Rank::Lowest {
+        " ORDER BY cur ASC, i.key LIMIT"
+    } else {
+        " ORDER BY cur DESC, i.key LIMIT"
+    });
+    query.bind(i64::from(limit));
+    query.rows(connection, |row| {
+        let current: f64 = row.get(2)?;
+        Ok(Movement {
+            key: row.get(0)?,
+            latest: latest_map(&row.get::<_, String>(1)?),
+            current,
+            from: current,
+            delta: 0.0,
+            percent: None,
         })
     })
 }

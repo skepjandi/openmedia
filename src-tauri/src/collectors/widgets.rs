@@ -10,7 +10,8 @@ use super::dashboard::{self, Ctx, ItemView};
 use super::fmt::{self, Tone};
 use super::query::{self, Sql};
 use super::schema::{
-    Collector, Display, FieldDef, GaugeStyle, LevelTone, Range, Widget, WidgetTemplate, WidgetTheme,
+    Collector, Display, EventKind, FieldDef, GaugeStyle, LevelTone, Range, Widget, WidgetTemplate,
+    WidgetTheme,
 };
 use super::store::{State, Store};
 use super::value::Value;
@@ -723,7 +724,14 @@ fn list_rows(
                 id: None,
                 subtitle: view.subtitle(&event.latest),
                 title: row.title,
-                value: row.new.unwrap_or_else(|| kind_label(row.kind).to_owned()),
+                value: row
+                    .new
+                    .or_else(|| {
+                        matches!(event.kind, EventKind::New | EventKind::Back)
+                            .then(|| view.headline(&event.latest))
+                            .flatten()
+                    })
+                    .unwrap_or_else(|| kind_label(row.kind).to_owned()),
                 delta: row.delta_text.map(|text| Change {
                     text,
                     tone: row.tone,

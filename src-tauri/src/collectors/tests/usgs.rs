@@ -55,7 +55,7 @@ fn reads_the_declared_json_feed_and_tracks_public_event_values() {
 }
 
 #[test]
-fn the_widgets_name_the_strongest_quake_and_list_the_newly_reported_ones() {
+fn the_widgets_rank_the_strongest_quakes_and_show_the_magnitude_of_the_newly_reported_ones() {
     const FEED: &str =
         "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson";
     let now = 1_800_000_000;
@@ -83,6 +83,17 @@ fn the_widgets_name_the_strongest_quake_and_list_the_newly_reported_ones() {
         "Strong"
     );
     assert_eq!(on_first_run("latest").status, Status::Empty);
+    let strongest = on_first_run("strongest");
+    assert_eq!(strongest.status, Status::Ok);
+    let ranked = strongest.rows.as_ref().unwrap();
+    assert_eq!(ranked.len(), 2);
+    assert_eq!(ranked[0].title, "120 km east of Example Bay, Alaska");
+    assert_eq!(ranked[0].value, "6.2");
+    assert_eq!(
+        ranked[0].subtitle.as_deref(),
+        Some("Significant damage likely")
+    );
+    assert_eq!(ranked[0].delta, None);
 
     fake.tick(3_600);
     let reported = r#"{"type":"Feature","properties":{"mag":7.1,"place":"90 km south of Newly Reported","time":1800003000000,"url":"https://earthquake.usgs.gov/earthquakes/eventpage/us-new"},"geometry":{"type":"Point","coordinates":[100.0,-5.0,30.0]},"id":"us-new"},"#;
@@ -112,6 +123,8 @@ fn the_widgets_name_the_strongest_quake_and_list_the_newly_reported_ones() {
     let rows = latest.rows.as_ref().unwrap();
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].title, "90 km south of Newly Reported");
+    assert_eq!(rows[0].value, "7.1");
+    assert_eq!(entry("strongest").rows.as_ref().unwrap()[0].value, "7.1");
     assert_eq!(entry("summary").tiles.as_ref().unwrap()[0].value, "3");
 }
 
@@ -187,6 +200,24 @@ fn every_dashboard_panel_evaluates_and_the_alert_metrics_count_the_fixture() {
         };
         value
     };
+    let strongest = collectors
+        .dashboard_panel(
+            &collector.id,
+            "strongest",
+            &Default::default(),
+            true,
+            now + 60,
+        )
+        .unwrap();
+    let PanelResult::Ranking { rows, .. } = strongest.result else {
+        panic!("strongest is a ranking")
+    };
+    let values: Vec<_> = rows.iter().map(|row| row.value.as_str()).collect();
+    assert_eq!(values, ["6.2", "5.8"]);
+    assert!(
+        rows.iter()
+            .all(|row| row.delta_text.is_none() && row.from.is_none())
+    );
     assert_eq!(stat("alerting").as_deref(), Some("1"));
     assert_eq!(stat("tsunami").as_deref(), Some("1"));
 }

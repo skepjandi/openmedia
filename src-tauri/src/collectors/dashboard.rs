@@ -348,6 +348,18 @@ impl ItemView<'_> {
             .find_map(|field| Self::text_of(latest, &field.name))
     }
 
+    /// The number an item is best known by: its first tracked number field (a price, a magnitude).
+    pub fn headline(&self, latest: &Json) -> Option<String> {
+        let field = self
+            .collector
+            .record
+            .fields
+            .iter()
+            .find(|field| field.kind == FieldType::Number && field.track && !field.sensitive)?;
+        let value = latest.get(&field.name).and_then(Value::from_json)?;
+        Some(show_value(field, &value))
+    }
+
     pub fn image(&self, latest: &Json) -> Option<String> {
         self.first_of(latest, FieldType::Image)
     }
@@ -1133,16 +1145,18 @@ pub fn movement_row(
         }
         Rank::DropAbs | Rank::RiseAbs => Some(fmt::signed(movement.delta, display, unit)),
         Rank::MostChanges => Some(format!("{} changes", movement.delta as u32)),
+        Rank::Highest | Rank::Lowest => None,
     };
+    let steady = matches!(rank, Rank::MostChanges | Rank::Highest | Rank::Lowest);
     RankRow {
         key: movement.key.clone(),
         title: view.title(&movement.latest, &movement.key),
         subtitle: view.subtitle(&movement.latest),
         image: view.image(&movement.latest),
         value: fmt::number(movement.current, display, unit),
-        from: (rank != Rank::MostChanges).then(|| fmt::number(movement.from, display, unit)),
+        from: (!steady).then(|| fmt::number(movement.from, display, unit)),
         delta_text,
-        tone: if rank == Rank::MostChanges {
+        tone: if steady {
             Tone::Neutral
         } else {
             fmt::tone(movement.delta, good_when)
