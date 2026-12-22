@@ -18,6 +18,12 @@ All notable changes to OpenMedia are documented here.
 
 **Change:** A new Hover preview setting for the desktop app, global and per site, off by default: on hover, or only while Shift is held. Pointing at a small picture or video shows the larger version next to the pointer, fitted to the window, with its size. It uses links to images, `srcset`, lazy-load attributes, thumbnail size suffixes and video files that the page itself carries, and only loads them from hosts the page already uses; nothing is shown when no larger version exists. The preview ignores the pointer, and Esc, a click, a scroll or leaving the picture closes it. Tested in jsdom and in a headless WebKit browser on Wikipedia (larger `srcset` size), a CSS-gallery page (link to the full picture), IMDb (overlay over a poster; no larger version offered), BBC News and The Guardian (no larger version offered), Hacker News and example.com (no media; untouched), and hold-Shift and Esc on Wikipedia. The Tauri app on macOS, Windows and Linux, iframes and recipe-driven site resolvers are not covered.
 
+### fix(ios): the page takes its focus back after the shell has taken it
+
+**Area:** `fix(ios)`
+
+The refocus added for the floating button ran 100 ms after the touch ended, but the shell takes the first responder about 150 ms after it, so the call found the page still focused and did nothing: the Reel still paused and the feed player's retries were still paused again. The page is now watched for a second after each touch in the shell (every 30 ms) and is given the focus back as soon as it is seen to have lost it, unless a field in the shell is being edited.
+
 ### fix(ios): opening the floating button no longer pauses or stutters a playing Reel
 
 **Area:** `fix(ios)`
