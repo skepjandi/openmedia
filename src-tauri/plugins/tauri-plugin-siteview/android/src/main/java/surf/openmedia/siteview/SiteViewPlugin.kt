@@ -319,12 +319,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         /** True while the view itself is paused because the app is in the background. */
         var viewPaused: Boolean = false,
         var shield: View? = null,
-        /**
-         * Opaque layer above the page until it has painted. The page itself stays at full alpha
-         * underneath so the WebView keeps drawing and presenting frames: at alpha 0 it is skipped
-         * by the renderer, and the first-paint report that would reveal it never arrives.
-         */
-        var cover: View? = null,
+        /** Hides the page until it has painted; see [PageCover]. */
+        var cover: PageCover? = null,
         var recipe: String? = null,
         var adBlockScriptlet: String? = null,
         @Volatile var adBlockEnabled: Boolean = false,
@@ -644,11 +640,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             ),
         )
         pageLayer?.addView(frame)
-        val cover = View(activity)
-        cover.setBackgroundColor(backdropColor())
-        cover.visibility = View.GONE
-        cover.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        pageLayer?.addView(cover)
+        val cover = PageCover(activity, backdropColor(), frame)
+        pageLayer?.addView(cover.view)
         session.cover = cover
         if (args.background) frame.visibility = View.GONE else show(session)
 
@@ -2109,12 +2102,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (other === session) continue
             other.frame.visibility = View.GONE
             other.shield?.visibility = View.GONE
-            other.cover?.visibility = View.GONE
+            other.cover?.place(inFront = false, painted = other.painted)
         }
         session.frame.visibility = View.VISIBLE
         session.shield?.visibility = View.VISIBLE
         activeId = session.id
-        showCover(session)
+        placeCover(session)
         refreshMedia()
         if (session.needsReload && !session.blocked) {
             session.needsReload = false
@@ -2132,7 +2125,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         if (pausedByControl == session.id) pausedByControl = null
         if (signInOwner == session.id) closeSignInWindow()
         removeShield(session)
-        session.cover?.let { pageLayer?.removeView(it) }
+        session.cover?.let { pageLayer?.removeView(it.view) }
         session.cover = null
         session.scriptHandler?.remove()
         session.paintHandler?.remove()
@@ -2623,7 +2616,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 session.settled = true
                 session.frame.isRefreshing = false
                 session.painted = false
-                showCover(session)
+                placeCover(session)
                 session.progress = 0.0
                 session.userNavigationPending = false
                 val url = session.topUrl
@@ -3168,21 +3161,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private fun reveal(session: Session) {
         if (session.painted) return
         session.painted = true
-        val cover = session.cover
-        if (cover != null && cover.visibility == View.VISIBLE) {
-            cover.animate().alpha(0f).setDuration(REVEAL_FADE_MS).withEndAction {
-                if (session.painted) cover.visibility = View.GONE
-            }.start()
-        }
+        session.cover?.lift(REVEAL_FADE_MS)
         sendState(session)
     }
 
-    /** Covers the page again, or leaves it bare, as its place on screen and paint state ask. */
-    private fun showCover(session: Session) {
-        val cover = session.cover ?: return
-        cover.animate().cancel()
-        cover.alpha = 1f
-        cover.visibility = if (session.id == activeId && !session.painted) View.VISIBLE else View.GONE
+    private fun placeCover(session: Session) {
+        session.cover?.place(inFront = session.id == activeId, painted = session.painted)
     }
 
     /**
@@ -3239,6 +3223,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (interactiveRegions.any { it.contains(event.x, event.y) }) return false
             val target = signInWindow ?: session.shield ?: session.frame
             if (target.visibility != View.VISIBLE) return false
+            // A page hidden behind its cover is not touched blind.
+            if (target === session.frame && session.cover?.isHiding == true) return false
             touchTarget = target
         }
         val target = touchTarget ?: return false
@@ -3460,7 +3446,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     private fun applyColorScheme() {
         backdrop?.setBackgroundColor(backdropColor())
-        for (session in sessions.values) session.cover?.setBackgroundColor(backdropColor())
+        for (session in sessions.values) session.cover?.setColor(backdropColor())
         applyStatusBarIcons()
     }
 
@@ -3553,7 +3539,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 "else{var h=held;held=[];h.forEach(function(m){if(!m.isConnected)return;try{var p=m.play();" +
                 "if(p&&p.catch)p.catch(function(){})}catch(x){}})}" +
                 "down(on)})})()"
-        private const val PAINT_OBJECT = "openmediaPaint"
+        internal const val PAINT_OBJECT = "openmediaPaint"
         private const val SCROLL_OBJECT = "openmediaScroll"
         private const val VOLUME_OBJECT = "openmediaVolume"
         private const val OPENER_OBJECT = "openmediaOpener"
@@ -3597,7 +3583,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
          * Reports the page's first contentful paint, so the page is shown when it has something to
          * show rather than when the document merely exists.
          */
-        private val FIRST_PAINT_SCRIPT = """
+        internal val FIRST_PAINT_SCRIPT = """
 (function () {
   var sent = false;
   function report() {
