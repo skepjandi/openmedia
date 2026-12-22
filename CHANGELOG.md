@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): release builds no longer close the moment they open
+
+**Area:** `fix(android)`
+
+Since `MainActivity` stopped extending `TauriActivity` (#881), Tauri's generated R8 rule no longer kept `getPluginManager()`, so release builds removed it. Rust reads it through JNI at startup, found nothing and aborted (`NoSuchMethodError`, then `PluginInitialization` panic) as soon as the app opened. Debug builds do not shrink, so only store builds were affected. `proguard-rules.pro` now keeps the method on `MainActivity`. Checked on an API 37 emulator: the 1.0.17 release build closed at launch; with the rule it stays open.
+
 ### fix(android): ad-block rules no longer exhaust the app heap and crash the app
 
 **Area:** `fix(android)`
