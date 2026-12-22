@@ -70,7 +70,7 @@ tauri-plugin-updater = { version = "2", optional = true }
 tauri-plugin-dialog = "2"
 
 # Direct database collector sinks use pure-Rust rustls TLS clients on desktop only.
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio-rustls", "postgres", "mysql"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "mysql", "mysql-rsa"] }
 aes = "0.9"
 cbc = "0.2"
 
