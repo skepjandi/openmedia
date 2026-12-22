@@ -6,6 +6,12 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): the first page shows when it has painted, not 10 s after it loaded
+
+**Area:** `fix(android)`
+
+**Change:** A new page view started at alpha 0 and was shown by its first-paint message or 10 s after its load ended, and the startup splash waits for that paint. Pages that were ready before their load ended reported the paint late: Google and a fixture that answers at once showed after about 12 s, one with a slow image after 17.6 s (arm64 emulator, release build). The view now stays at full alpha under an opaque cover that comes off on the paint message, and the same pages show after 2.3 to 2.8 s, and pages that wait on the server are unchanged. See `docs/wiki/platform-support.md#android-the-page-waited-10-s-to-be-shown` for the table and what was not measured.
+
 ### fix(deps): upgrade sqlx to 0.9 (patched `rsa`)
 
 **Area:** `fix(deps)`

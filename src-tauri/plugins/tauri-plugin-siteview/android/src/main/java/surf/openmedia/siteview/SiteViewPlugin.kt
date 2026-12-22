@@ -319,6 +319,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         /** True while the view itself is paused because the app is in the background. */
         var viewPaused: Boolean = false,
         var shield: View? = null,
+        /** Hides the page until it has painted; see [PageCover]. */
+        var cover: PageCover? = null,
         var recipe: String? = null,
         var adBlockScriptlet: String? = null,
         @Volatile var adBlockEnabled: Boolean = false,
@@ -638,7 +640,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             ),
         )
         pageLayer?.addView(frame)
-        view.alpha = 0f
+        val cover = PageCover(activity, backdropColor(), frame)
+        pageLayer?.addView(cover.view)
+        session.cover = cover
         if (args.background) frame.visibility = View.GONE else show(session)
 
         if (isBlocked(args.session)) {
@@ -2098,10 +2102,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (other === session) continue
             other.frame.visibility = View.GONE
             other.shield?.visibility = View.GONE
+            other.cover?.place(inFront = false, painted = other.painted)
         }
         session.frame.visibility = View.VISIBLE
         session.shield?.visibility = View.VISIBLE
         activeId = session.id
+        placeCover(session)
         refreshMedia()
         if (session.needsReload && !session.blocked) {
             session.needsReload = false
@@ -2119,6 +2125,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         if (pausedByControl == session.id) pausedByControl = null
         if (signInOwner == session.id) closeSignInWindow()
         removeShield(session)
+        session.cover?.let { pageLayer?.removeView(it.view) }
+        session.cover = null
         session.scriptHandler?.remove()
         session.paintHandler?.remove()
         session.scriptHandler = null
@@ -2475,12 +2483,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 session.userNavigationPending = false
                 session.frame.isRefreshing = false
                 session.progress = 1.0
-                view.postDelayed(
-                    {
-                        if (!session.loading && !session.painted) reveal(session)
-                    },
-                    PAINT_FALLBACK_MS,
-                )
+                armPaintFallback(session)
                 sendState(session)
             }
 
@@ -2613,6 +2616,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 session.settled = true
                 session.frame.isRefreshing = false
                 session.painted = false
+                placeCover(session)
                 session.progress = 0.0
                 session.userNavigationPending = false
                 val url = session.topUrl
@@ -3153,12 +3157,31 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     // MARK: Painting
 
-    /** Shows the page once it has something to show; until then the backdrop is visible. */
+    /** Shows the page once it has something to show; until then the cover hides it. */
     private fun reveal(session: Session) {
         if (session.painted) return
         session.painted = true
-        session.view.animate().alpha(1f).setDuration(REVEAL_FADE_MS).start()
+        session.cover?.lift(REVEAL_FADE_MS)
         sendState(session)
+    }
+
+    private fun placeCover(session: Session) {
+        session.cover?.place(inFront = session.id == activeId, painted = session.painted)
+    }
+
+    /**
+     * A page that never reports a first contentful paint (blank, canvas only) is shown anyway
+     * [PAINT_FALLBACK_MS] after its load finished. A page out of sight is marked the same way, so
+     * a preloaded favorite that is brought to the front shows at once; a page brought to the front
+     * earlier is revealed by its own paint, which a visible page reports within a frame or two.
+     */
+    private fun armPaintFallback(session: Session) {
+        session.view.postDelayed(
+            {
+                if (!session.disposed && !session.loading && !session.painted) reveal(session)
+            },
+            PAINT_FALLBACK_MS,
+        )
     }
 
     // MARK: Layout and touch
@@ -3200,6 +3223,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             if (interactiveRegions.any { it.contains(event.x, event.y) }) return false
             val target = signInWindow ?: session.shield ?: session.frame
             if (target.visibility != View.VISIBLE) return false
+            // A page hidden behind its cover is not touched blind.
+            if (target === session.frame && session.cover?.isHiding == true) return false
             touchTarget = target
         }
         val target = touchTarget ?: return false
@@ -3421,6 +3446,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     private fun applyColorScheme() {
         backdrop?.setBackgroundColor(backdropColor())
+        for (session in sessions.values) session.cover?.setColor(backdropColor())
         applyStatusBarIcons()
     }
 
@@ -3513,7 +3539,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 "else{var h=held;held=[];h.forEach(function(m){if(!m.isConnected)return;try{var p=m.play();" +
                 "if(p&&p.catch)p.catch(function(){})}catch(x){}})}" +
                 "down(on)})})()"
-        private const val PAINT_OBJECT = "openmediaPaint"
+        internal const val PAINT_OBJECT = "openmediaPaint"
         private const val SCROLL_OBJECT = "openmediaScroll"
         private const val VOLUME_OBJECT = "openmediaVolume"
         private const val OPENER_OBJECT = "openmediaOpener"
@@ -3557,7 +3583,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
          * Reports the page's first contentful paint, so the page is shown when it has something to
          * show rather than when the document merely exists.
          */
-        private val FIRST_PAINT_SCRIPT = """
+        internal val FIRST_PAINT_SCRIPT = """
 (function () {
   var sent = false;
   function report() {
