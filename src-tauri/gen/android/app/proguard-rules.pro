@@ -19,3 +19,10 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Rust reads the plugin manager through JNI as MainActivity.getPluginManager(). Tauri's generated
+# keep rule names TauriActivity, which MainActivity does not extend, so without this R8 removes the
+# method and the release app aborts while starting.
+-keep class surf.openmedia.MainActivity {
+    public app.tauri.plugin.PluginManager getPluginManager();
+}

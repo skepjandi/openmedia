@@ -109,6 +109,33 @@ class SiteViewPluginTest {
     }
 
     @Test
+    fun widgetAndRefreshArgsAreReadFromTheRustPayload() {
+        assertEquals("{}", parseWidgetSnapshotJson(JSObject("""{"json":"{}"}""")))
+        assertEquals(PinWidgetArgs("c", "w"), parsePinWidgetArgs(JSObject("""{"collectorId":"c","widgetId":"w"}""")))
+        assertEquals(listOf("a", "b"), parseWidgetStateGetIds(JSObject("""{"widgetIds":["a","b"]}""")))
+        assertEquals(
+            BackgroundRefreshArgs(15, "/data"),
+            parseBackgroundRefreshArgs(JSObject("""{"minutes":15,"dataDir":"/data","onRefresh":{"id":3}}""")),
+        )
+        assertEquals(
+            BackgroundRefreshArgs(null, "/data"),
+            parseBackgroundRefreshArgs(JSObject("""{"minutes":null,"dataDir":"/data"}""")),
+        )
+    }
+
+    @Test
+    fun widgetStateApplyArgsKeepNullFieldsNull() {
+        val args = parseWidgetStateApplyArgs(
+            JSObject(
+                """{"widgetId":"w","widgetIds":["w","x"],"operation":"inc","itemId":"i","value":2,"periodKey":null}""",
+            ),
+        )
+
+        assertEquals(WidgetStateApplyArgs("w", listOf("w", "x"), "inc", "i", 2, null), args)
+        assertNull(parseWidgetStateApplyArgs(JSObject("""{"widgetId":"w","widgetIds":[],"operation":"reset","itemId":null,"value":null,"periodKey":null}""")).value)
+    }
+
+    @Test
     fun focusGateUsesAllowedDomainsAndFailsOpenOnExpiry() {
         val gate = SetFocusGateArgs(listOf("example.co.uk"), 2_000L, true)
 
