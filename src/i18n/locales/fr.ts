@@ -1207,6 +1207,15 @@ export const fr: Messages = {
     "Avec « Demander d'abord », la vidéo et le son qu'une page lance sans toucher l'écran ni appuyer sur une touche sont mis en pause. Ce que vous lancez vous-même continue de fonctionner.",
   "settings.autoplayFollow": "Utiliser le réglage général",
   "favorites.autoplayLabel": "Lecture automatique pour {site}",
+  "settings.hoverPreview": "Aperçu au survol",
+  "settings.hoverPreviewNote": "Agrandit une image ou une vidéo quand vous la pointez.",
+  "settings.hoverPreviewSubtitle": "Agrandit une petite image ou vidéo à côté du pointeur.",
+  "settings.hoverPreviewHelp":
+    "Au survol, la version agrandie apparaît dès que le pointeur s’y arrête. Avec Maj, elle n’apparaît que tant que Maj est maintenue. Les clics et le défilement atteignent toujours la page, et Échap ferme l’aperçu.",
+  "settings.hoverPreviewOff": "Désactivé",
+  "settings.hoverPreviewHover": "Au survol",
+  "settings.hoverPreviewKey": "Maintenir Maj",
+  "favorites.hoverPreviewLabel": "Aperçu au survol pour {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Indiquez aux sites que vous ne voulez pas que vos données soient vendues ou partagées.",

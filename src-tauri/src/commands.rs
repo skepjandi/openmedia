@@ -61,6 +61,7 @@ use crate::error::{Error, Result};
 use crate::find_in_page;
 use crate::gpc::GpcMode;
 use crate::grayscale::Grayscale;
+use crate::hover_preview::HoverPreviewMode;
 use crate::incognito::Incognito;
 use crate::library::{
     BlockedAccount, Bookmarks, CommandBarMode, CustomSearchEngine, Favorite, FavoriteInput,
@@ -1506,10 +1507,14 @@ pub(crate) fn script_for(
         &library.local_block_lists()?,
     )?;
     Ok(format!(
-        "{recipe_script}\n{}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}\n{}",
+        "{recipe_script}\n{}\n{}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}\n{}",
         library.accessibility()?.page_script(),
         crate::autoplay::page_script(library.autoplay()?, &library.autoplay_sites()?),
         crate::gpc::page_script(library.gpc()?, &library.gpc_sites()?),
+        crate::hover_preview::page_script(
+            library.hover_preview()?,
+            &library.hover_preview_sites()?
+        ),
         library
             .video_controls()?
             .page_script(&library.video_sites()?),
@@ -2655,6 +2660,32 @@ pub async fn set_site_autoplay(
     mode: Option<AutoplayMode>,
 ) -> Result<()> {
     library.set_site_autoplay(&site, mode)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves the hover preview choice for every site. Open pages take it at once.
+#[tauri::command]
+pub async fn set_hover_preview(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    mode: HoverPreviewMode,
+) -> Result<()> {
+    library.set_hover_preview(mode)?;
+    reload_script(&app, &library, &recipes)
+}
+
+/// Saves one site's hover preview choice (`site` is a registrable domain); `None` returns the site
+/// to the global choice. Open pages take it at once.
+#[tauri::command]
+pub async fn set_site_hover_preview(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    site: String,
+    mode: Option<HoverPreviewMode>,
+) -> Result<()> {
+    library.set_site_hover_preview(&site, mode)?;
     reload_script(&app, &library, &recipes)
 }
 

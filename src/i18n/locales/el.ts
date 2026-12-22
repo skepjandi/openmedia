@@ -1204,6 +1204,15 @@ export const el: Messages = {
     "Με «Ερώτηση πρώτα», το βίντεο και ο ήχος που ξεκινά μια σελίδα χωρίς πάτημα ή πλήκτρο σταματούν. Ό,τι ξεκινάτε εσείς συνεχίζει να λειτουργεί.",
   "settings.autoplayFollow": "Χρήση της γενικής ρύθμισης",
   "favorites.autoplayLabel": "Αυτόματη αναπαραγωγή για {site}",
+  "settings.hoverPreview": "Προεπισκόπηση με το ποντίκι",
+  "settings.hoverPreviewNote": "Μεγεθύνει μια εικόνα ή ένα βίντεο όταν το δείχνετε.",
+  "settings.hoverPreviewSubtitle": "Μεγεθύνει μια μικρή εικόνα ή ένα βίντεο δίπλα στον δείκτη.",
+  "settings.hoverPreviewHelp":
+    "Με το ποντίκι εμφανίζεται η μεγαλύτερη έκδοση μόλις ο δείκτης σταματήσει πάνω της. Με Shift εμφανίζεται μόνο όσο κρατάτε πατημένο το Shift. Τα κλικ και η κύλιση φτάνουν κανονικά στη σελίδα και το Esc κλείνει την προεπισκόπηση.",
+  "settings.hoverPreviewOff": "Ανενεργή",
+  "settings.hoverPreviewHover": "Με το ποντίκι",
+  "settings.hoverPreviewKey": "Κράτημα Shift",
+  "favorites.hoverPreviewLabel": "Προεπισκόπηση με το ποντίκι για {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Πείτε στους ιστότοπους ότι δεν θέλετε να πωλούνται ή να κοινοποιούνται τα δεδομένα σας.",

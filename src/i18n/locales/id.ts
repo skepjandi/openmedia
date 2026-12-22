@@ -1122,6 +1122,16 @@ export const id: Messages = {
     'Dengan "Tanya dulu", video dan suara yang dimulai halaman tanpa ketukan atau tombol akan dijeda. Yang Anda mulai sendiri tetap berfungsi.',
   "settings.autoplayFollow": "Gunakan pengaturan global",
   "favorites.autoplayLabel": "Pemutaran otomatis untuk {site}",
+  "settings.hoverPreview": "Pratinjau saat diarahkan",
+  "settings.hoverPreviewNote":
+    "Perbesar gambar atau video saat Anda mengarahkan penunjuk ke atasnya.",
+  "settings.hoverPreviewSubtitle": "Perbesar gambar atau video kecil di samping penunjuk.",
+  "settings.hoverPreviewHelp":
+    "Saat diarahkan, versi besar muncul begitu penunjuk berhenti di atasnya. Dengan Shift, versi besar hanya muncul selama Shift ditahan. Klik dan pengguliran tetap sampai ke halaman, dan Esc menutup pratinjau.",
+  "settings.hoverPreviewOff": "Mati",
+  "settings.hoverPreviewHover": "Saat diarahkan",
+  "settings.hoverPreviewKey": "Tahan Shift",
+  "favorites.hoverPreviewLabel": "Pratinjau saat diarahkan untuk {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "Beri tahu situs bahwa Anda tidak ingin data Anda dijual atau dibagikan.",
   "settings.gpcSubtitle":

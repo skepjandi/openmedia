@@ -1166,6 +1166,15 @@ export const tr: Messages = {
     '"Önce sor" seçiliyken, bir sayfanın dokunma veya tuş basma olmadan başlattığı video ve ses duraklatılır. Kendiniz başlattıklarınız normal çalışır.',
   "settings.autoplayFollow": "Genel ayarı kullan",
   "favorites.autoplayLabel": "{site} için otomatik oynatma",
+  "settings.hoverPreview": "Üzerine gelince önizleme",
+  "settings.hoverPreviewNote": "Bir resmi veya videoyu işaret ettiğinizde büyütür.",
+  "settings.hoverPreviewSubtitle": "Küçük bir resmi veya videoyu imlecin yanında büyütür.",
+  "settings.hoverPreviewHelp":
+    "Üzerine gelindiğinde imleç durur durmaz büyük sürüm görünür. Shift ile yalnızca Shift basılı tutulduğu sürece görünür. Tıklamalar ve kaydırma sayfaya ulaşmaya devam eder, Esc önizlemeyi kapatır.",
+  "settings.hoverPreviewOff": "Kapalı",
+  "settings.hoverPreviewHover": "Üzerine gelince",
+  "settings.hoverPreviewKey": "Shift'i basılı tut",
+  "favorites.hoverPreviewLabel": "{site} için üzerine gelince önizleme",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Sitelere verilerinizin satılmasını veya paylaşılmasını istemediğinizi bildirin.",

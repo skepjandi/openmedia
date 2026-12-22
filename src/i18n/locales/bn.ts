@@ -1130,6 +1130,15 @@ export const bn: Messages = {
     "“আগে জিজ্ঞাসা করুন” বেছে নিলে, আপনার ট্যাপ বা কী চাপ ছাড়া পৃষ্ঠা যে ভিডিও বা শব্দ চালায়, তা থেমে যাবে। আপনি নিজে যা শুরু করেন তা আগের মতোই কাজ করবে।",
   "settings.autoplayFollow": "সাধারণ সেটিং ব্যবহার করুন",
   "favorites.autoplayLabel": "{site} স্বয়ংক্রিয় চালু",
+  "settings.hoverPreview": "হোভার প্রিভিউ",
+  "settings.hoverPreviewNote": "ছবি বা ভিডিওতে পয়েন্ট করলে বড় করে দেখান।",
+  "settings.hoverPreviewSubtitle": "পয়েন্টারের পাশে ছোট ছবি বা ভিডিও বড় করে দেখান।",
+  "settings.hoverPreviewHelp":
+    "হোভারে পয়েন্টার স্থির হলেই বড় সংস্করণ দেখায়। Shift ধরে রাখলে শুধু Shift চেপে রাখা অবস্থায় দেখায়। ক্লিক ও স্ক্রল পেজে পৌঁছায়, আর Esc প্রিভিউ বন্ধ করে।",
+  "settings.hoverPreviewOff": "বন্ধ",
+  "settings.hoverPreviewHover": "হোভারে",
+  "settings.hoverPreviewKey": "Shift ধরে রাখুন",
+  "favorites.hoverPreviewLabel": "{site} হোভার প্রিভিউ",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "সাইটগুলোকে জানান যে আপনি আপনার ডেটা বিক্রি বা শেয়ার করা চান না।",
   "settings.gpcSubtitle":

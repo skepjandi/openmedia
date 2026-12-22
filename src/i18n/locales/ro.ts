@@ -1166,6 +1166,15 @@ export const ro: Messages = {
     "Cu „Întreabă mai întâi”, videoclipul și sunetul pornite de o pagină fără atingere sau apăsare de tastă sunt puse pe pauză. Ce porniți singur funcționează în continuare.",
   "settings.autoplayFollow": "Folosește setarea generală",
   "favorites.autoplayLabel": "Redare automată pentru {site}",
+  "settings.hoverPreview": "Previzualizare la survol",
+  "settings.hoverPreviewNote": "Mărește o imagine sau un videoclip când îl indicați.",
+  "settings.hoverPreviewSubtitle": "Mărește o imagine sau un videoclip mic lângă cursor.",
+  "settings.hoverPreviewHelp":
+    "La survol, versiunea mare apare imediat ce cursorul se oprește pe element. Cu Shift, apare doar cât timp țineți apăsat Shift. Clicurile și derularea ajung în continuare la pagină, iar Esc închide previzualizarea.",
+  "settings.hoverPreviewOff": "Dezactivată",
+  "settings.hoverPreviewHover": "La survol",
+  "settings.hoverPreviewKey": "Țineți apăsat Shift",
+  "favorites.hoverPreviewLabel": "Previzualizare la survol pentru {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "Spune site-urilor că nu vrei ca datele tale să fie vândute sau partajate.",
   "settings.gpcSubtitle":

@@ -1127,6 +1127,15 @@ export const ms: Messages = {
     'Dengan "Tanya dahulu", video dan bunyi yang dimulakan halaman tanpa ketikan atau kekunci akan dijeda. Apa yang anda mulakan sendiri terus berfungsi.',
   "settings.autoplayFollow": "Guna tetapan global",
   "favorites.autoplayLabel": "Main balik automatik untuk {site}",
+  "settings.hoverPreview": "Pratonton tuding",
+  "settings.hoverPreviewNote": "Besarkan gambar atau video apabila anda menuding padanya.",
+  "settings.hoverPreviewSubtitle": "Besarkan gambar atau video kecil di sebelah penuding.",
+  "settings.hoverPreviewHelp":
+    "Semasa menuding, versi besar muncul sebaik sahaja penuding berhenti di atasnya. Dengan Shift, ia muncul hanya selagi Shift ditahan. Klik dan tatal masih sampai ke halaman, dan Esc menutup pratonton.",
+  "settings.hoverPreviewOff": "Mati",
+  "settings.hoverPreviewHover": "Semasa menuding",
+  "settings.hoverPreviewKey": "Tahan Shift",
+  "favorites.hoverPreviewLabel": "Pratonton tuding untuk {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "Beritahu laman bahawa anda tidak mahu data anda dijual atau dikongsi.",
   "settings.gpcSubtitle":

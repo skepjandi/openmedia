@@ -1168,6 +1168,15 @@ export const pl: Messages = {
     "Przy „Pytaj najpierw” wideo i dźwięk, które strona uruchamia bez dotknięcia lub klawisza, są wstrzymywane. To, co uruchomisz sam, działa normalnie.",
   "settings.autoplayFollow": "Użyj ustawienia ogólnego",
   "favorites.autoplayLabel": "Automatyczne odtwarzanie dla: {site}",
+  "settings.hoverPreview": "Podgląd po najechaniu",
+  "settings.hoverPreviewNote": "Powiększa obraz lub wideo, gdy na nie wskażesz.",
+  "settings.hoverPreviewSubtitle": "Powiększa mały obraz lub wideo obok wskaźnika.",
+  "settings.hoverPreviewHelp":
+    "Po najechaniu większa wersja pojawia się, gdy wskaźnik zatrzyma się na elemencie. Z klawiszem Shift pojawia się tylko wtedy, gdy go przytrzymujesz. Kliknięcia i przewijanie nadal trafiają do strony, a Esc zamyka podgląd.",
+  "settings.hoverPreviewOff": "Wyłączony",
+  "settings.hoverPreviewHover": "Po najechaniu",
+  "settings.hoverPreviewKey": "Przytrzymaj Shift",
+  "favorites.hoverPreviewLabel": "Podgląd po najechaniu: {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Poinformuj strony, że nie chcesz, aby Twoje dane były sprzedawane ani udostępniane.",

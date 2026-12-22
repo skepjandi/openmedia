@@ -62,6 +62,8 @@ const startup = {
   grayscaleSites: {},
   autoplay: "allow",
   autoplaySites: {},
+  hoverPreview: "off",
+  hoverPreviewSites: {},
   gpc: "off",
   gpcSites: {},
   bookmarks: { items: [], folders: [] },

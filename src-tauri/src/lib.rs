@@ -25,6 +25,7 @@ mod focus_session;
 mod focus_session_commands;
 mod gpc;
 mod grayscale;
+mod hover_preview;
 mod identity;
 mod identity_commands;
 mod identity_fill;
@@ -548,6 +549,8 @@ pub fn run() {
             commands::set_usage_grayscale,
             commands::set_autoplay,
             commands::set_site_autoplay,
+            commands::set_hover_preview,
+            commands::set_site_hover_preview,
             commands::set_gpc,
             shortcuts::shortcuts_publish,
             shortcuts::shortcuts_take_pending,

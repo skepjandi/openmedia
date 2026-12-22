@@ -1168,6 +1168,16 @@ export const ru: Messages = {
     "При режиме «Спрашивать» видео и звук, которые страница запускает без касания или нажатия клавиши, ставятся на паузу. То, что вы запускаете сами, работает как обычно.",
   "settings.autoplayFollow": "Как в общих настройках",
   "favorites.autoplayLabel": "Автовоспроизведение для {site}",
+  "settings.hoverPreview": "Просмотр при наведении",
+  "settings.hoverPreviewNote": "Увеличивает изображение или видео, когда вы на него наводите.",
+  "settings.hoverPreviewSubtitle":
+    "Увеличивает небольшое изображение или видео рядом с указателем.",
+  "settings.hoverPreviewHelp":
+    "При наведении увеличенная версия появляется, как только указатель задержится на элементе. С Shift она показывается, только пока Shift удерживается. Клики и прокрутка по-прежнему доходят до страницы, а Esc закрывает просмотр.",
+  "settings.hoverPreviewOff": "Выкл.",
+  "settings.hoverPreviewHover": "При наведении",
+  "settings.hoverPreviewKey": "Удерживать Shift",
+  "favorites.hoverPreviewLabel": "Просмотр при наведении для {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Сообщайте сайтам, что вы не хотите, чтобы ваши данные продавались или передавались.",

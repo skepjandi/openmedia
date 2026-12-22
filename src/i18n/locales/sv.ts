@@ -1166,6 +1166,15 @@ export const sv: Messages = {
     'Med "Fråga först" pausas video och ljud som en sida startar utan tryck eller knapptryckning. Det du startar själv fungerar som vanligt.',
   "settings.autoplayFollow": "Använd den allmänna inställningen",
   "favorites.autoplayLabel": "Automatisk uppspelning för {site}",
+  "settings.hoverPreview": "Förhandsvisning vid hovring",
+  "settings.hoverPreviewNote": "Förstorar en bild eller video när du pekar på den.",
+  "settings.hoverPreviewSubtitle": "Förstorar en liten bild eller video bredvid pekaren.",
+  "settings.hoverPreviewHelp":
+    "Vid hovring visas den större versionen så fort pekaren vilar på den. Med Skift visas den bara medan Skift hålls nedtryckt. Klick och scrollning når fortfarande sidan, och Esc stänger förhandsvisningen.",
+  "settings.hoverPreviewOff": "Av",
+  "settings.hoverPreviewHover": "Vid hovring",
+  "settings.hoverPreviewKey": "Håll Skift",
+  "favorites.hoverPreviewLabel": "Förhandsvisning vid hovring för {site}",
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote":
     "Berätta för webbplatser att du inte vill att dina uppgifter säljs eller delas.",
