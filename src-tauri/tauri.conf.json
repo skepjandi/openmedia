@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "OpenMedia",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "identifier": "surf.openmedia",
   "build": {
     "beforeDevCommand": "yarn dev",
@@ -36,15 +36,15 @@
     ],
     "iOS": {
       "minimumSystemVersion": "17.0",
-      "bundleVersion": "1049"
+      "bundleVersion": "1053"
     },
     "macOS": {
       "minimumSystemVersion": "14.0",
-      "bundleVersion": "1049"
+      "bundleVersion": "1053"
     },
     "android": {
       "minSdkVersion": 24,
-      "versionCode": 1049
+      "versionCode": 1053
     },
     "windows": {
       "nsis": {
