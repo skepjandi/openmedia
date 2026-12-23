@@ -4,15 +4,16 @@
 
 use std::{net::IpAddr, time::Duration};
 
-use reqwest::{Client, Response, StatusCode, redirect::Policy};
+use reqwest::{Client, Method, Response, StatusCode, redirect::Policy};
 use serde::Deserialize;
 use url::{Host, Url};
 
-use super::messages;
+use super::{feedback::FeedbackError, messages};
 use crate::error::{Error, Result};
 
 const SHARE_URL: Option<&str> = option_env!("OPENMEDIA_SHARE_URL");
 const MAX_REPLY_BYTES: usize = 8 * 1024;
+const MAX_LIBRARY_BYTES: usize = 512 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(20);
 const HEADER_POLL_TOKEN: &str = "X-Poll-Token";
 const HEADER_REMEMBER_TOKEN: &str = "X-Remember-Token";
@@ -87,6 +88,45 @@ impl Worker {
 
     pub async fn create_collector(&self, body: Vec<u8>, remember: Option<&str>) -> Result<Created> {
         self.create_at("v1/collectors", body, remember).await
+    }
+
+    /// A session that only signs in: nothing is sent with it.
+    pub async fn sign_in(&self) -> Result<Created> {
+        self.create_at("v1/signins", Vec::new(), None).await
+    }
+
+    /// A request about the library: downloads, votes and reviews. `remember` names the account.
+    pub async fn library(
+        &self,
+        method: Method,
+        path: &str,
+        remember: Option<&str>,
+        body: Option<&serde_json::Value>,
+    ) -> std::result::Result<Vec<u8>, FeedbackError> {
+        let url = self
+            .endpoint(path)
+            .map_err(|_| FeedbackError::Unavailable)?;
+        let mut request = self.http.request(method, url);
+        if let Some(token) = remember {
+            request = request.header(HEADER_REMEMBER_TOKEN, token);
+        }
+        request = match body {
+            Some(body) => request
+                .header("content-type", "application/json")
+                .body(body.to_string()),
+            None => request,
+        };
+        let response = request.send().await.map_err(|_| FeedbackError::Offline)?;
+        match response.status() {
+            status if status.is_success() => read_capped(response, MAX_LIBRARY_BYTES)
+                .await
+                .map_err(|_| FeedbackError::Unavailable),
+            StatusCode::BAD_REQUEST => Err(FeedbackError::Refused),
+            StatusCode::UNAUTHORIZED => Err(FeedbackError::SignIn),
+            StatusCode::FORBIDDEN => Err(FeedbackError::Blocked),
+            StatusCode::TOO_MANY_REQUESTS => Err(FeedbackError::Busy),
+            _ => Err(FeedbackError::Unavailable),
+        }
     }
 
     async fn create_at(

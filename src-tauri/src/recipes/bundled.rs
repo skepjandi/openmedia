@@ -77,7 +77,7 @@ static DISCOVER: LazyLock<DiscoverTable> = LazyLock::new(|| {
 });
 
 /// Where a recipe stands in the editorial popular list, 0 for the first. The list is chosen by the
-/// maintainers from how widely each site is used; the app collects no usage data to rank it.
+/// maintainers from how widely each site is used; the shell puts what was really downloaded first.
 pub fn popular_rank(id: &str) -> Option<u32> {
     DISCOVER.popular.get(id).copied()
 }

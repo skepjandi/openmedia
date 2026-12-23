@@ -580,6 +580,8 @@ export interface AppStore {
   setBookmarkButton: (enabled: boolean) => Promise<void>;
   /** Shows or hides the Reload / Stop button on the floating button's fan. */
   setReloadButton: (enabled: boolean) => Promise<void>;
+  /** Whether adding a recipe or collector adds one to its public download count. */
+  setCountDownloads: (enabled: boolean) => Promise<void>;
   setFanButtonHidden: (button: FanButtonKey, hidden: boolean) => Promise<void>;
   /** The technologies panel: being read, or listed; null while closed. */
   tech: TechState | null;
@@ -2173,6 +2175,22 @@ export const useApp = create<AppStore>((set, get) => {
           state:
             current.state && previous !== undefined
               ? { ...current.state, reloadButton: previous }
+              : current.state,
+          error: appError(error),
+        }));
+      }
+    },
+
+    setCountDownloads: async (enabled) => {
+      const previous = get().state?.countDownloads;
+      set((current) => ({ state: current.state && { ...current.state, countDownloads: enabled } }));
+      try {
+        await library.setCountDownloads(enabled);
+      } catch (error) {
+        set((current) => ({
+          state:
+            current.state && previous !== undefined
+              ? { ...current.state, countDownloads: previous }
               : current.state,
           error: appError(error),
         }));

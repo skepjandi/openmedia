@@ -105,3 +105,19 @@ describe("collectorSites", () => {
     expect(collectorSites({ homepage: null, hosts })).toEqual(hosts.slice(0, 4));
   });
 });
+
+describe("popular and top rated", () => {
+  const ranked = [
+    { ...official, popularRank: 1, ratedRank: 0 },
+    { ...community, popularRank: 0, ratedRank: null },
+    { ...mine, popularRank: null, ratedRank: null },
+  ];
+
+  it("keeps only the ranked collectors, in rank order, and counts them", () => {
+    const popular = new Set<FilterId>(["discover:popular"]);
+    expect(ids(visibleCollectors(ranked, popular, ""))).toEqual(["b", "a"]);
+    expect(ids(visibleCollectors(ranked, new Set(["discover:topRated"]), ""))).toEqual(["a"]);
+    const counts = facetCounts(ranked, popular, "", "discover");
+    expect([counts.get("discover:popular"), counts.get("discover:topRated")]).toEqual([2, 1]);
+  });
+});

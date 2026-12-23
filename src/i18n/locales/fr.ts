@@ -870,6 +870,9 @@ export const fr: Messages = {
     "Vide le cache de tous les sites après ce délai sans saisie. La page ouverte est rechargée. Attend qu’un téléchargement soit terminé ou qu’un site ne lise plus de média.",
   "settings.autoClearOff": "Désactivé",
   "settings.autoClearMinutes": "Après {minutes} minutes",
+  "settings.countDownloads": "Compter mes téléchargements",
+  "settings.countDownloadsNote":
+    "Lorsque vous ajoutez une recette ou un collecteur, son nombre public de téléchargements augmente d’une unité. Aucune information vous concernant n’est envoyée, et rien n’est compté en navigation privée.",
   "settings.forgetKeepSites": "Conserver ces sites",
   "recovery.reset":
     "Impossible de lire {file}. L’application a démarré avec les réglages par défaut ; l’ancien fichier est conservé sous le nom {kept}.",
@@ -1303,14 +1306,45 @@ export const fr: Messages = {
   "library.resultCount": "{count} recipes",
   "library.filterKind.discover": "Discover",
   "library.tag.popular": "Popular",
+  "library.tag.topRated": "Les mieux notés",
   "library.tag.new": "New",
   "library.seeAll": "See all",
-  "library.shelfNote":
-    "Popular is the maintainers' pick of widely used sites, not usage data: OpenMedia collects none.",
+  "library.shelfNote": "Les plus téléchargés d’abord, puis les choix des mainteneurs.",
   "library.removeFilter": "Remove filter: {name}",
   "library.noMatch": "Rien ne correspond à ces filtres.",
   "library.search": "Rechercher des recettes",
   "library.searchNone": "Aucune recette ne correspond à votre recherche.",
+
+  "feedback.title": "Ce qu’en pensent les utilisateurs",
+  "feedback.downloads": "Téléchargements : {count}",
+  "feedback.likes": "J’aime : {count}",
+  "feedback.dislikes": "Je n’aime pas : {count}",
+  "feedback.reviews": "Avis : {count}",
+  "feedback.like": "J’aime",
+  "feedback.dislike": "Je n’aime pas",
+  "feedback.signIn": "Connectez-vous avec GitHub pour aimer ou donner un avis",
+  "feedback.signInNote":
+    "Un avis est public et affiche votre nom d’utilisateur GitHub ainsi que votre « J’aime » ou « Je n’aime pas ». Sans avis, votre vote ne compte que dans le total.",
+  "feedback.write": "Rédiger un avis",
+  "feedback.placeholder": "Qu’est-ce qui fonctionne, et qu’est-ce qui ne fonctionne pas ?",
+  "feedback.rules":
+    "De 3 à 500 caractères, sans lien. Public, avec votre nom d’utilisateur GitHub.",
+  "feedback.publish": "Publier",
+  "feedback.hidden": "Vous seul voyez cet avis : il a été masqué après des signalements.",
+  "feedback.none": "Aucun avis pour le moment.",
+  "feedback.show": "Afficher les avis",
+  "feedback.more": "Voir plus",
+  "feedback.report": "Signaler",
+  "feedback.reported": "Signalement envoyé. Merci.",
+  "feedback.error.signIn": "Votre connexion a expiré. Reconnectez-vous pour continuer.",
+  "feedback.error.tooNew": "Votre compte GitHub est trop récent. Réessayez dans quelques jours.",
+  "feedback.error.blocked": "Ce compte GitHub ne peut plus voter ni donner d’avis.",
+  "feedback.error.refused": "Impossible de publier. Utilisez de 3 à 500 caractères et aucun lien.",
+  "feedback.error.busy": "Trop de requêtes. Veuillez réessayer dans une minute.",
+  "feedback.error.offline":
+    "Pas de connexion à OpenMedia. Vérifiez votre connexion Internet et réessayez.",
+  "feedback.error.unavailable":
+    "Ceci n’est pas disponible pour le moment. Veuillez réessayer plus tard.",
 
   "shareRecipe.linkNote": "Envoyez l’une de vos recettes à tout le monde via GitHub",
   "shareRecipe.link": "Partager une recette",

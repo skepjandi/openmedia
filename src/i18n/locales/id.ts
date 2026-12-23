@@ -822,6 +822,9 @@ export const id: Messages = {
     "Menghapus cache semua situs setelah waktu ini tanpa input. Halaman yang terbuka akan dimuat ulang. Menunggu selama unduhan berjalan atau situs memutar media.",
   "settings.autoClearOff": "Mati",
   "settings.autoClearMinutes": "Setelah {minutes} menit",
+  "settings.countDownloads": "Sertakan unduhan saya dalam hitungan publik",
+  "settings.countDownloadsNote":
+    "Saat Anda menambahkan resep atau kolektor, jumlah unduhan publiknya bertambah satu. Tidak ada informasi tentang Anda yang dikirim, dan tidak ada yang dihitung di Penyamaran.",
   "settings.forgetKeepSites": "Simpan situs ini",
   "recovery.reset":
     "{file} tidak dapat dibaca. Aplikasi dimulai dengan pengaturan standar; berkas lama disimpan sebagai {kept}.",
@@ -1248,14 +1251,45 @@ export const id: Messages = {
   "library.resultCount": "{count} recipes",
   "library.filterKind.discover": "Discover",
   "library.tag.popular": "Popular",
+  "library.tag.topRated": "Rating tertinggi",
   "library.tag.new": "New",
   "library.seeAll": "See all",
-  "library.shelfNote":
-    "Popular is the maintainers' pick of widely used sites, not usage data: OpenMedia collects none.",
+  "library.shelfNote": "Yang paling banyak diunduh tampil lebih dulu, lalu pilihan pengelola.",
   "library.removeFilter": "Remove filter: {name}",
   "library.noMatch": "Tidak ada yang cocok dengan filter ini.",
   "library.search": "Cari resep",
   "library.searchNone": "Tidak ada resep yang cocok dengan pencarian Anda.",
+
+  "feedback.title": "Pendapat orang",
+  "feedback.downloads": "Unduhan: {count}",
+  "feedback.likes": "Suka: {count}",
+  "feedback.dislikes": "Tidak suka: {count}",
+  "feedback.reviews": "Ulasan: {count}",
+  "feedback.like": "Suka",
+  "feedback.dislike": "Tidak suka",
+  "feedback.signIn": "Masuk dengan GitHub untuk menyukai atau mengulas",
+  "feedback.signInNote":
+    "Ulasan bersifat publik beserta nama pengguna GitHub Anda dan suka atau tidak suka Anda. Tanpa ulasan, suara Anda hanya dihitung dalam total.",
+  "feedback.write": "Tulis ulasan",
+  "feedback.placeholder": "Apa yang berhasil, dan apa yang tidak?",
+  "feedback.rules":
+    "3 sampai 500 karakter, tanpa tautan. Publik, dengan nama pengguna GitHub Anda.",
+  "feedback.publish": "Terbitkan",
+  "feedback.hidden":
+    "Hanya Anda yang bisa melihat ulasan ini: ulasan disembunyikan setelah ada laporan.",
+  "feedback.none": "Belum ada ulasan.",
+  "feedback.show": "Lihat ulasan",
+  "feedback.more": "Lihat lainnya",
+  "feedback.report": "Laporkan",
+  "feedback.reported": "Dilaporkan. Terima kasih.",
+  "feedback.error.signIn": "Sesi masuk Anda telah berakhir. Masuk lagi untuk melanjutkan.",
+  "feedback.error.tooNew": "Akun GitHub Anda terlalu baru. Coba lagi dalam beberapa hari.",
+  "feedback.error.blocked": "Akun GitHub ini tidak lagi dapat memberi suara atau ulasan.",
+  "feedback.error.refused":
+    "Tidak dapat diterbitkan. Gunakan 3 sampai 500 karakter dan tanpa tautan.",
+  "feedback.error.busy": "Terlalu banyak permintaan. Coba lagi dalam satu menit.",
+  "feedback.error.offline": "Tidak ada koneksi ke OpenMedia. Periksa internet Anda dan coba lagi.",
+  "feedback.error.unavailable": "Tidak tersedia saat ini. Coba lagi nanti.",
 
   "shareRecipe.linkNote": "Kirim salah satu resep Anda ke semua orang lewat GitHub",
   "shareRecipe.link": "Bagikan resep",

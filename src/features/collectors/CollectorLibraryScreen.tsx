@@ -7,6 +7,10 @@ import { CheckIcon, FilterIcon } from "../../shared/icons";
 import { Screen } from "../../shared/Screen";
 import { SiteTile } from "../../shared/SiteTile";
 import { Spinner } from "../../shared/Spinner";
+import { FeedbackLine } from "../feedback/FeedbackLine";
+import { FeedbackPanel } from "../feedback/FeedbackPanel";
+import { useFeedback } from "../feedback/feedbackStore";
+import { rankItems } from "../feedback/ranking";
 import { FilterSheet, type FilterSection } from "../library/FilterDialog";
 import { useRowSites } from "../library/libraryIcons";
 import { knownTags } from "../library/logic";
@@ -17,6 +21,7 @@ import type { Collector, CollectorItem } from "./types";
 import { formatInterval, libraryOriginKey, widgetTemplateKey } from "./logic";
 import {
   DEFAULT_FILTER,
+  DISCOVER,
   ORIGINS,
   STATUSES,
   categoriesOf,
@@ -26,6 +31,7 @@ import {
   visibleCollectors,
   type FilterId,
   type FilterKind,
+  type ListedCollector,
 } from "./libraryFilter";
 import { RequestCard } from "../settings/IssueSections";
 import { field, Group, primaryBlockButton, quietBlockButton, quietButton } from "../settings/ui";
@@ -48,11 +54,12 @@ export function CollectorLibraryScreen() {
   const [pending, setPending] = useState<string | null>(null);
   const openDashboardTab = useApp((state) => state.openDashboardTab);
   useEffect(() => {
-    if (open)
-      void collectors
-        .list()
-        .then(setItems)
-        .catch((reason: unknown) => setError(appError(reason)));
+    if (!open) return;
+    void collectors
+      .list()
+      .then(setItems)
+      .catch((reason: unknown) => setError(appError(reason)));
+    void useFeedback.getState().load();
   }, [open]);
   useEffect(() => {
     if (selected)
@@ -63,16 +70,16 @@ export function CollectorLibraryScreen() {
   }, [selected]);
   const detail = detailState?.id === selected ? detailState.definition : null;
   const detailItem = items?.find((entry) => entry.id === selected);
-  const shown = useMemo(
-    () => visibleCollectors(items ?? [], filter, query),
-    [items, filter, query],
-  );
+  const totals = useFeedback((state) => state.totals);
+  const listed = useMemo(() => rankItems("collector", items ?? [], totals), [items, totals]);
+  const shown = useMemo(() => visibleCollectors(listed, filter, query), [listed, filter, query]);
   if (!open) return null;
   async function change(item: CollectorItem, add: boolean) {
     setError("");
     setPending(item.id);
     try {
       await (add ? collectors.add(item.id) : collectors.remove(item.id));
+      if (add) void useFeedback.getState().countDownload("collector", item.id);
       setItems(await collectors.list());
     } catch (reason) {
       setError(appError(reason));
@@ -154,7 +161,7 @@ export function CollectorLibraryScreen() {
           {filtersOpen && items && (
             <FilterSheet
               title={t("library.filterButton")}
-              sections={filterSections(items, filter, query, t)}
+              sections={filterSections(listed, filter, query, t)}
               selected={filter}
               shown={shown.length}
               onToggle={(id) => setFilter((current) => toggleFilter(current, id))}
@@ -229,6 +236,9 @@ export function CollectorLibraryScreen() {
                   {pending === detail.id ? t("collectors.adding") : t("collectors.addToMine")}
                 </button>
               )}
+              {detailItem && detailItem.origin !== "local" && (
+                <FeedbackPanel kind="collector" id={detail.id} />
+              )}
               <details className="rounded-2xl border border-hair bg-paper/[0.04] px-4">
                 <summary className="flex min-h-11 cursor-pointer items-center font-medium">
                   {t("collectors.library.hosts")}
@@ -300,9 +310,10 @@ const STATUS_LABELS: Record<(typeof STATUSES)[number], MessageKey> = {
   added: "library.tag.added",
 };
 
-/** What a chip is called: the source and status have fixed names, a category is a recipe category when it is one. */
+/** What a chip is called: every kind has fixed names, except a category that is no recipe category. */
 function chipLabel(id: FilterId, t: Translate): string {
   const value = id.slice(id.indexOf(":") + 1);
+  if (id.startsWith("discover:")) return t(TAG_LABELS[value as (typeof DISCOVER)[number]]);
   if (id.startsWith("origin:")) return t(libraryOriginKey(value as (typeof ORIGINS)[number]));
   if (id.startsWith("status:")) return t(STATUS_LABELS[value as (typeof STATUSES)[number]]);
   const known = knownTags([value])[0];
@@ -310,6 +321,7 @@ function chipLabel(id: FilterId, t: Translate): string {
 }
 
 const KIND_LABELS: Record<FilterKind, MessageKey> = {
+  discover: "library.filterKind.discover",
   origin: "library.filterKind.origin",
   status: "library.filterKind.status",
   category: "library.filterKind.category",
@@ -317,12 +329,16 @@ const KIND_LABELS: Record<FilterKind, MessageKey> = {
 
 /** The filter sheet's sections, each chip with how many collectors it would show. */
 function filterSections(
-  items: readonly CollectorItem[],
+  items: readonly ListedCollector[],
   filter: ReadonlySet<FilterId>,
   query: string,
   t: Translate,
 ): FilterSection<FilterId>[] {
   const chips: Record<FilterKind, FilterId[]> = {
+    // A chip appears once enough people added or voted on a collector to fill it.
+    discover: DISCOVER.filter((name) =>
+      items.some((item) => (name === "popular" ? item.popularRank : item.ratedRank) != null),
+    ).map((name) => `discover:${name}` as const),
     origin: ORIGINS.map((origin) => `origin:${origin}` as const),
     status: STATUSES.map((status) => `status:${status}` as const),
     category: categoriesOf(items).map((tag) => `category:${tag}` as const),
@@ -392,6 +408,7 @@ const CollectorRow = memo(function CollectorRow({
             </span>
           ))}
         </span>
+        <FeedbackLine kind="collector" id={item.id} />
       </span>
       {item.added && <span className="shrink-0 text-sm text-accent">{t("collectors.added")}</span>}
     </button>

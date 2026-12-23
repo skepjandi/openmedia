@@ -868,6 +868,9 @@ export const el: Messages = {
     "Διαγράφει την cache όλων των ιστότοπων μετά από αυτόν τον χρόνο χωρίς είσοδο. Η ανοιχτή σελίδα φορτώνεται ξανά. Περιμένει όσο γίνεται λήψη ή όσο ιστότοπος αναπαράγει πολυμέσα.",
   "settings.autoClearOff": "Ανενεργό",
   "settings.autoClearMinutes": "Μετά από {minutes} λεπτά",
+  "settings.countDownloads": "Καταμέτρηση των λήψεών μου",
+  "settings.countDownloadsNote":
+    "Όταν προσθέτετε μια συνταγή ή έναν συλλέκτη, ο δημόσιος μετρητής λήψεών του αυξάνεται κατά ένα. Δεν αποστέλλεται κανένα στοιχείο σας και δεν μετράται τίποτα στην Ανώνυμη περιήγηση.",
   "settings.forgetKeepSites": "Διατήρηση αυτών των ιστοτόπων",
   "recovery.reset":
     "Δεν ήταν δυνατή η ανάγνωση του {file}. Η εφαρμογή ξεκίνησε με τις προεπιλογές και το παλιό αρχείο διατηρείται ως {kept}.",
@@ -1300,14 +1303,47 @@ export const el: Messages = {
   "library.resultCount": "{count} recipes",
   "library.filterKind.discover": "Discover",
   "library.tag.popular": "Popular",
+  "library.tag.topRated": "Υψηλότερη βαθμολογία",
   "library.tag.new": "New",
   "library.seeAll": "See all",
-  "library.shelfNote":
-    "Popular is the maintainers' pick of widely used sites, not usage data: OpenMedia collects none.",
+  "library.shelfNote": "Πρώτα οι πιο κατεβασμένες, έπειτα οι επιλογές των συντηρητών.",
   "library.removeFilter": "Remove filter: {name}",
   "library.noMatch": "Τίποτα δεν ταιριάζει με αυτά τα φίλτρα.",
   "library.search": "Αναζήτηση συνταγών",
   "library.searchNone": "Καμία συνταγή δεν ταιριάζει με την αναζήτησή σας.",
+
+  "feedback.title": "Τι λένε οι χρήστες",
+  "feedback.downloads": "Λήψεις: {count}",
+  "feedback.likes": "Μου αρέσει: {count}",
+  "feedback.dislikes": "Δεν μου αρέσει: {count}",
+  "feedback.reviews": "Κριτικές: {count}",
+  "feedback.like": "Μου αρέσει",
+  "feedback.dislike": "Δεν μου αρέσει",
+  "feedback.signIn": "Συνδεθείτε με το GitHub για να αξιολογήσετε ή να γράψετε κριτική",
+  "feedback.signInNote":
+    "Η κριτική δημοσιεύεται με το όνομα χρήστη σας στο GitHub και με την ψήφο σας. Χωρίς κριτική, η ψήφος σας μετράει μόνο στο σύνολο.",
+  "feedback.write": "Γράψτε κριτική",
+  "feedback.placeholder": "Τι λειτουργεί και τι όχι;",
+  "feedback.rules":
+    "3 έως 500 χαρακτήρες, χωρίς συνδέσμους. Δημόσια, με το όνομα χρήστη σας στο GitHub.",
+  "feedback.publish": "Δημοσίευση",
+  "feedback.hidden": "Μόνο εσείς βλέπετε αυτή την κριτική: αποκρύφθηκε μετά από αναφορές.",
+  "feedback.none": "Δεν υπάρχουν κριτικές ακόμη.",
+  "feedback.show": "Εμφάνιση κριτικών",
+  "feedback.more": "Εμφάνιση περισσότερων",
+  "feedback.report": "Αναφορά",
+  "feedback.reported": "Η αναφορά στάλθηκε. Σας ευχαριστούμε.",
+  "feedback.error.signIn": "Η σύνδεσή σας έληξε. Συνδεθείτε ξανά για να συνεχίσετε.",
+  "feedback.error.tooNew":
+    "Ο λογαριασμός σας στο GitHub είναι πολύ νέος. Δοκιμάστε ξανά σε λίγες μέρες.",
+  "feedback.error.blocked":
+    "Αυτός ο λογαριασμός GitHub δεν μπορεί πλέον να ψηφίζει ή να γράφει κριτικές.",
+  "feedback.error.refused":
+    "Δεν ήταν δυνατή η δημοσίευση. Χρησιμοποιήστε 3 έως 500 χαρακτήρες και χωρίς συνδέσμους.",
+  "feedback.error.busy": "Πάρα πολλά αιτήματα. Δοκιμάστε ξανά σε ένα λεπτό.",
+  "feedback.error.offline":
+    "Δεν υπάρχει σύνδεση με το OpenMedia. Ελέγξτε τη σύνδεσή σας στο internet και δοκιμάστε ξανά.",
+  "feedback.error.unavailable": "Δεν είναι διαθέσιμο αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.",
 
   "shareRecipe.linkNote": "Στείλτε μία από τις συνταγές σας σε όλους μέσω GitHub",
   "shareRecipe.link": "Μοιραστείτε μια συνταγή",

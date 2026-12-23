@@ -8,7 +8,7 @@
 
 **Project status: implemented, with platform verification limits.** iOS is the verified platform; Android implementation and build support exist but are not device-verified. Desktop site views remain deferred. The wiki describes current behavior and labels unverified work.
 
-OpenMedia is a Tauri v2 app for browsing websites in native web views and customizing them with user-controlled recipes. It includes ad blocking, an optional AI assistant, and a built-in recipe library (official and community recipes ship inside the app; new ones arrive as GitHub pull requests). No analytics or telemetry; the only OpenMedia-operated server is a small Worker that opens a GitHub pull request when a user shares a recipe; purchases use RevenueCat.
+OpenMedia is a Tauri v2 app for browsing websites in native web views and customizing them with user-controlled recipes. It includes ad blocking, an optional AI assistant, and a built-in recipe library (official and community recipes ship inside the app; new ones arrive as GitHub pull requests). No analytics or telemetry about the user; the only OpenMedia-operated server is a small Worker that opens a GitHub pull request when a user shares a recipe and keeps the libraries' download counts, votes and reviews; purchases use RevenueCat.
 
 ## Pages
 

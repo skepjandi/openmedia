@@ -10,6 +10,10 @@ import { bundledIconForHosts, faviconPageUrlForHost, useIconForUrl } from "../..
 import { FilterIcon } from "../../shared/icons";
 import { Screen } from "../../shared/Screen";
 import { Spinner } from "../../shared/Spinner";
+import { FeedbackLine } from "../feedback/FeedbackLine";
+import { FeedbackPanel } from "../feedback/FeedbackPanel";
+import { useFeedback } from "../feedback/feedbackStore";
+import { rankItems } from "../feedback/ranking";
 import { RequestCard } from "../settings/IssueSections";
 import { Group, primaryBlockButton, field, quietBlockButton, quietButton } from "../settings/ui";
 import {
@@ -31,6 +35,7 @@ import {
   visibleIndexed,
   type IndexedItem,
   type LibraryView,
+  type ShelfTag,
 } from "./logic";
 import { FilterDialog } from "./FilterDialog";
 import { RecipeReview } from "./RecipeReview";
@@ -68,6 +73,10 @@ function LibraryBody() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    void useFeedback.getState().load();
+  }, []);
 
   const openItem = useCallback((item: LibraryItem) => setView({ kind: "detail", id: item.id }), []);
 
@@ -147,7 +156,11 @@ function ListView({
   onOpen,
 }: ListViewProps) {
   const t = useT();
-  const index = useMemo(() => (listing ? indexItems(listing.items) : []), [listing]);
+  const totals = useFeedback((state) => state.totals);
+  const index = useMemo(
+    () => (listing ? indexItems(rankItems("recipe", listing.items, totals)) : []),
+    [listing, totals],
+  );
   const deferredQuery = useDeferredValue(query);
   const shown = useMemo(
     () => visibleIndexed(index, filter, deferredQuery),
@@ -163,15 +176,15 @@ function ListView({
     [shown, rows],
   );
   const active = activeTags(filter);
-  // Shelves are for browsing: they give way to a search, and to the popular or new chip, whose list
-  // is the same recipes in full.
-  const browsing = !deferredQuery.trim() && !filter.has("popular") && !filter.has("new");
+  // Shelves are for browsing: they give way to a search, and to a discover chip, whose list is the
+  // same recipes in full.
+  const browsing = !deferredQuery.trim() && !SHELVES.some((tag) => filter.has(tag));
   const shelves = useMemo(
     () =>
       browsing
-        ? (["popular", "new"] as const)
-            .map((tag) => ({ tag, entries: shelfOf(shown, tag) }))
-            .filter(({ entries }) => entries.length > 0)
+        ? SHELVES.map((tag) => ({ tag, entries: shelfOf(shown, tag) })).filter(
+            ({ entries }) => entries.length > 0,
+          )
         : [],
     [shown, browsing],
   );
@@ -307,14 +320,16 @@ function EndOfPage({ onReach }: { onReach: () => void }) {
   return <div ref={marker} aria-hidden="true" className="h-px" />;
 }
 
+const SHELVES: readonly ShelfTag[] = ["popular", "topRated", "new"];
+
 interface ShelfProps {
-  tag: "popular" | "new";
+  tag: ShelfTag;
   entries: readonly IndexedItem[];
   onOpen: (item: LibraryItem) => void;
   onSeeAll: () => void;
 }
 
-/** A row of recipes to find something new: the popular ones, or what the latest release added. */
+/** A row of recipes to find something new: popular, top rated, or what the latest release added. */
 function Shelf({ tag, entries, onOpen, onSeeAll }: ShelfProps) {
   const t = useT();
   return (
@@ -418,6 +433,7 @@ const ItemRow = memo(function ItemRow({
           )}
           <TagBadges tags={item.tags} />
         </span>
+        <FeedbackLine kind="recipe" id={item.id} />
       </span>
       {state && <span className="shrink-0 text-sm text-accent">{state}</span>}
     </button>
@@ -507,8 +523,12 @@ function DetailView({ item, onChanged }: DetailViewProps) {
     const firstAdd = !item.installedVersion;
     await recipeLibrary.install(item.id);
     if (!firstAdd) return;
-    if (incognitoActive) await placeInIncognito(true);
-    else await setSiteFavorite(item.id, true);
+    if (incognitoActive) {
+      await placeInIncognito(true);
+      return;
+    }
+    await setSiteFavorite(item.id, true);
+    void useFeedback.getState().countDownload("recipe", item.id);
   };
 
   /**
@@ -575,6 +595,7 @@ function DetailView({ item, onChanged }: DetailViewProps) {
       </div>
       {error && <p className="px-1 text-sm text-paper/70">{error}</p>}
       {preview === null && !error && <Spinner className="px-1" label={t("library.loading")} />}
+      <FeedbackPanel kind="recipe" id={item.id} />
       {preview && <RecipeReview preview={preview} />}
     </div>
   );

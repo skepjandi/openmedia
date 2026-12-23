@@ -83,9 +83,9 @@ export type CategoryTag =
 
 /**
  * Platform and origin tags are joined by subject categories and the optional hub listing tag. The
- * status tags (`notAdded`, `added`, `updatable`) and the discover tags (`popular`, `new`) are never
- * sent as tags by Rust: the shell derives them from what is installed and from `popularRank` and
- * `isNew`.
+ * status tags (`notAdded`, `added`, `updatable`) and the discover tags (`popular`, `topRated`,
+ * `new`) are never sent as tags by Rust: the shell derives them from what is installed, from the
+ * ranks (`feedback/ranking.ts`) and from `isNew`.
  */
 export type LibraryTag =
   | "official"
@@ -97,6 +97,7 @@ export type LibraryTag =
   | "added"
   | "updatable"
   | "popular"
+  | "topRated"
   | "new"
   | CategoryTag;
 

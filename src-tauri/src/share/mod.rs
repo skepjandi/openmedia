@@ -1,12 +1,14 @@
-//! Sharing a recipe with everyone: the user signs in with GitHub on our sharing service, which
-//! opens a pull request that adds the recipe to `recipes/community/`. Maintainers review it and
-//! it ships with a later release. This is the client side. The poll token and the sign-in
-//! address stay in Rust: the shell gets an opaque share id and a small status, never a token,
-//! a sign-in address or anything from GitHub except the public pull request page and the login
-//! name. See `client` for how the service itself is distrusted.
+//! Our Worker, the one server the app has, from the client side. It has two jobs. Sharing: the
+//! user signs in with GitHub and the Worker opens a pull request that adds a recipe or collector
+//! to the community folder; maintainers review it and it ships with a later release. Feedback
+//! (`feedback`): download counts, votes and reviews of what ships in the app. The poll token and
+//! the sign-in address stay in Rust: the shell gets an opaque share id and a small status, never
+//! a token, a sign-in address or anything from GitHub except the public pull request page and the
+//! login name. See `client` for how the service itself is distrusted.
 
 mod client;
 pub mod commands;
+pub mod feedback;
 
 use std::{
     collections::HashMap,
@@ -20,7 +22,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 pub use client::Worker;
-use client::{Polled, Reply, is_token};
+use client::{Created, Polled, Reply, is_token};
 
 use crate::error::{Error, Result};
 use crate::recipes::{
@@ -141,10 +143,11 @@ struct Session {
     pr_url: Option<String>,
 }
 
-/// The sharing service this build talks to (if any) and the shares in flight.
+/// The Worker this build talks to (if any), the shares in flight and the totals last read.
 pub struct Shares {
     worker: Option<Worker>,
     sessions: Mutex<HashMap<String, Session>>,
+    totals: Mutex<Option<feedback::CachedTotals>>,
 }
 
 impl Shares {
@@ -156,6 +159,7 @@ impl Shares {
         Self {
             worker,
             sessions: Mutex::default(),
+            totals: Mutex::default(),
         }
     }
 
@@ -167,6 +171,10 @@ impl Shares {
         self.worker
             .as_ref()
             .ok_or_else(|| Error::Share(messages::UNAVAILABLE.into()))
+    }
+
+    fn totals(&self) -> std::sync::MutexGuard<'_, Option<feedback::CachedTotals>> {
+        self.totals.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn sessions(&self) -> std::sync::MutexGuard<'_, HashMap<String, Session>> {
@@ -256,6 +264,15 @@ pub async fn start(
             remember.as_ref().map(|account| account.token.as_str()),
         )
         .await?;
+    follow(shares, created, open)
+}
+
+/// Keeps the session the service opened and shows its sign-in page, if it needs one.
+fn follow(
+    shares: &Shares,
+    created: Created,
+    open: impl FnOnce(&str) -> Result<()>,
+) -> Result<String> {
     shares.insert(created.id.clone(), created.poll_token);
     if let Some(login_url) = created.login_url
         && open(login_url.as_str()).is_err()
@@ -303,14 +320,7 @@ pub async fn start_collector(
             remember.as_ref().map(|account| account.token.as_str()),
         )
         .await?;
-    shares.insert(created.id.clone(), created.poll_token);
-    if let Some(login_url) = created.login_url
-        && open(login_url.as_str()).is_err()
-    {
-        shares.cancel(&created.id);
-        return Err(Error::Share(messages::BROWSER.into()));
-    }
-    Ok(created.id)
+    follow(shares, created, open)
 }
 
 /// The JSON the service gets: the recipe under its new `market.` id, and the summary.
@@ -564,5 +574,7 @@ fn is_pull_request_url(text: &str) -> bool {
         )
 }
 
+#[cfg(test)]
+mod feedback_tests;
 #[cfg(test)]
 mod tests;

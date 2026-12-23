@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Tauri-v2-24C8DB.svg" alt="Tauri v2">
 </p>
 
-OpenMedia is an open-source mobile browser built with Tauri, Rust, React, and TypeScript. It loads websites directly in native web views and applies local, user-controlled recipes. No account, no analytics; the only OpenMedia-operated server is a small Worker that opens a GitHub pull request when you share a recipe, and purchases use RevenueCat.
+OpenMedia is an open-source mobile browser built with Tauri, Rust, React, and TypeScript. It loads websites directly in native web views and applies local, user-controlled recipes. No account needed, no analytics; the only OpenMedia-operated server is a small Worker that opens a GitHub pull request when you share a recipe and keeps the public download counts, votes and reviews of the built-in recipes and collectors, and purchases use RevenueCat.
 
 ## Features
 

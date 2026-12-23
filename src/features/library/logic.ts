@@ -1,14 +1,16 @@
+import type { Ranks } from "../feedback/ranking";
 import type { CategoryTag, LibraryItem, LibraryTag } from "./ipc";
 
 /** What the filter, the counts and the search read from a recipe; the library and the guide both have it. */
 export type Filterable = Pick<LibraryItem, "name" | "summary" | "tags" | "popularRank" | "isNew"> &
-  Partial<Pick<LibraryItem, "author" | "hosts" | "installedVersion" | "updateAvailable">>;
+  Partial<Pick<LibraryItem, "author" | "hosts" | "installedVersion" | "updateAvailable">> &
+  Partial<Pick<Ranks, "ratedRank">>;
 
 const ORIGIN_TAGS: readonly LibraryTag[] = ["official", "community"];
 const PLATFORM_TAGS: readonly LibraryTag[] = ["mobile", "desktop"];
 const HUB_TAGS: readonly LibraryTag[] = ["hub"];
 const STATUS_TAGS: readonly LibraryTag[] = ["notAdded", "added", "updatable"];
-const DISCOVER_TAGS: readonly LibraryTag[] = ["popular", "new"];
+const DISCOVER_TAGS: readonly LibraryTag[] = ["popular", "topRated", "new"];
 
 /** The subject categories, in the order the filter dialog lists them. */
 export const CATEGORY_TAGS: readonly CategoryTag[] = [
@@ -139,6 +141,7 @@ export function indexItems<T extends Filterable>(items: readonly T[]): IndexedIt
   const indexed = items.map((item) => {
     const tags = new Set([...item.tags, statusTag(item)]);
     if (item.popularRank !== null) tags.add("popular");
+    if (item.ratedRank != null) tags.add("topRated");
     if (item.isNew) tags.add("new");
     return { item, tags, text: searchText(item) };
   });
@@ -157,8 +160,8 @@ const passes = (
   words.every((word) => entry.text.includes(word));
 
 /**
- * The indexed items the filter and the search let through, in index order. With the popular chip
- * on they come in the maintainers' popular order instead.
+ * The indexed items the filter and the search let through, in index order. With the popular or
+ * top rated chip on they come in that order instead.
  */
 export function visibleIndexed<T extends Filterable>(
   index: readonly IndexedItem<T>[],
@@ -167,30 +170,36 @@ export function visibleIndexed<T extends Filterable>(
 ): IndexedItem<T>[] {
   const words = searchWords(query);
   const found = index.filter((entry) => passes(entry, filter, words));
-  return filter.has("popular") ? byPopularity(found) : found;
+  if (filter.has("popular")) return byRank(found, "popularRank");
+  return filter.has("topRated") ? byRank(found, "ratedRank") : found;
 }
 
-const byPopularity = <T extends Filterable>(entries: readonly IndexedItem<T>[]): IndexedItem<T>[] =>
+const byRank = <T extends Filterable>(
+  entries: readonly IndexedItem<T>[],
+  rank: keyof Ranks,
+): IndexedItem<T>[] =>
   [...entries].sort(
-    (a, b) =>
-      (a.item.popularRank ?? Number.MAX_SAFE_INTEGER) -
-      (b.item.popularRank ?? Number.MAX_SAFE_INTEGER),
+    (a, b) => (a.item[rank] ?? Number.MAX_SAFE_INTEGER) - (b.item[rank] ?? Number.MAX_SAFE_INTEGER),
   );
 
 /** How many recipes a discover shelf shows. */
 export const SHELF_SIZE = 10;
 
+export type ShelfTag = "popular" | "topRated" | "new";
+
 /**
- * The recipes for a discover shelf out of what the list shows: the popular ones in the
- * maintainers' order, or the ones the latest release added. Recipes already on this device are
- * left out, since a shelf is for finding something to add.
+ * The recipes for a discover shelf out of what the list shows: the popular or top rated ones in
+ * their order, or the ones the latest release added. Recipes already on this device are left out,
+ * since a shelf is for finding something to add.
  */
 export function shelfOf<T extends Filterable>(
   shown: readonly IndexedItem<T>[],
-  tag: "popular" | "new",
+  tag: ShelfTag,
 ): IndexedItem<T>[] {
   const open = shown.filter((entry) => entry.tags.has(tag) && entry.tags.has("notAdded"));
-  return (tag === "popular" ? byPopularity(open) : open).slice(0, SHELF_SIZE);
+  const ordered =
+    tag === "new" ? open : byRank(open, tag === "popular" ? "popularRank" : "ratedRank");
+  return ordered.slice(0, SHELF_SIZE);
 }
 
 /**

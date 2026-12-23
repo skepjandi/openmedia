@@ -840,6 +840,9 @@ export const nl: Messages = {
     "Wist de cache van alle sites na deze tijd zonder invoer. De geopende pagina wordt opnieuw geladen. Wacht terwijl een download loopt of een site media afspeelt.",
   "settings.autoClearOff": "Uit",
   "settings.autoClearMinutes": "Na {minutes} minuten",
+  "settings.countDownloads": "Mijn downloads tellen",
+  "settings.countDownloadsNote":
+    "Wanneer je een recept of verzamelaar toevoegt, gaat het openbare aantal downloads met één omhoog. Er wordt niets over jou verstuurd en in incognito wordt niets geteld.",
   "settings.forgetKeepSites": "Deze sites bewaren",
   "recovery.reset":
     "{file} kon niet worden gelezen. De app is gestart met de standaardinstellingen; het oude bestand is bewaard als {kept}.",
@@ -1266,14 +1269,45 @@ export const nl: Messages = {
   "library.resultCount": "{count} recipes",
   "library.filterKind.discover": "Discover",
   "library.tag.popular": "Popular",
+  "library.tag.topRated": "Best beoordeeld",
   "library.tag.new": "New",
   "library.seeAll": "See all",
-  "library.shelfNote":
-    "Popular is the maintainers' pick of widely used sites, not usage data: OpenMedia collects none.",
+  "library.shelfNote": "Eerst de meest gedownloade, daarna de keuzes van de beheerders.",
   "library.removeFilter": "Remove filter: {name}",
   "library.noMatch": "Niets komt overeen met deze filters.",
   "library.search": "Recepten zoeken",
   "library.searchNone": "Geen recepten komen overeen met je zoekopdracht.",
+
+  "feedback.title": "Wat mensen ervan vinden",
+  "feedback.downloads": "Downloads: {count}",
+  "feedback.likes": "Likes: {count}",
+  "feedback.dislikes": "Dislikes: {count}",
+  "feedback.reviews": "Beoordelingen: {count}",
+  "feedback.like": "Leuk",
+  "feedback.dislike": "Niet leuk",
+  "feedback.signIn": "Meld je aan met GitHub om te liken of te beoordelen",
+  "feedback.signInNote":
+    "Een beoordeling is openbaar en toont je GitHub-gebruikersnaam en je like of dislike. Zonder beoordeling telt je stem alleen mee in het totaal.",
+  "feedback.write": "Beoordeling schrijven",
+  "feedback.placeholder": "Wat werkt goed, en wat niet?",
+  "feedback.rules": "3 tot 500 tekens, geen links. Openbaar, met je GitHub-gebruikersnaam.",
+  "feedback.publish": "Publiceren",
+  "feedback.hidden": "Alleen jij kunt deze beoordeling zien: ze is verborgen na meldingen.",
+  "feedback.none": "Nog geen beoordelingen.",
+  "feedback.show": "Beoordelingen tonen",
+  "feedback.more": "Meer tonen",
+  "feedback.report": "Melden",
+  "feedback.reported": "Gemeld. Bedankt.",
+  "feedback.error.signIn": "Je aanmelding is verlopen. Meld je opnieuw aan om door te gaan.",
+  "feedback.error.tooNew":
+    "Je GitHub-account is nog te nieuw. Probeer het over een paar dagen opnieuw.",
+  "feedback.error.blocked": "Dit GitHub-account kan niet meer stemmen of beoordelen.",
+  "feedback.error.refused":
+    "Dit kon niet worden gepubliceerd. Gebruik 3 tot 500 tekens en geen links.",
+  "feedback.error.busy": "Te veel verzoeken. Probeer het over een minuut opnieuw.",
+  "feedback.error.offline":
+    "Geen verbinding met OpenMedia. Controleer je internet en probeer het opnieuw.",
+  "feedback.error.unavailable": "Dit is nu niet beschikbaar. Probeer het later opnieuw.",
 
   "shareRecipe.linkNote": "Stuur een van je recepten via GitHub naar iedereen",
   "shareRecipe.link": "Deel een recept",

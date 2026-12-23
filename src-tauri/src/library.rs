@@ -499,6 +499,8 @@ pub struct AppState {
     pub bookmark_button: bool,
     /// Whether the floating button's fan shows a Reload / Stop button. Off by default.
     pub reload_button: bool,
+    /// Whether adding a recipe or collector adds one to its public download count. On by default.
+    pub count_downloads: bool,
     /// The fan's buttons the user hid (see `FAN_BUTTONS`). Settings is never one of them.
     pub fan_hidden: Vec<String>,
     /// Show the exact AI payload and ask before sending it.
@@ -829,6 +831,9 @@ struct LibraryData {
     /// Off by default: the fan can show a Stop / Reload button.
     #[serde(default)]
     reload_button: bool,
+    /// On by default: an added recipe or collector adds one to its public download count.
+    #[serde(default = "enabled")]
+    count_downloads: bool,
     /// Empty by default: the fan buttons the user hid.
     #[serde(default)]
     fan_hidden: BTreeSet<String>,
@@ -1168,6 +1173,7 @@ impl Library {
             collectors_button: data.collectors_button,
             reload_button: data.reload_button,
             bookmark_button: data.bookmark_button,
+            count_downloads: data.count_downloads,
             fan_hidden: data.fan_hidden.iter().cloned().collect(),
             ai_preview: data.ai_preview,
             ai_compact_snapshot: data.ai_compact_snapshot,
@@ -2412,6 +2418,16 @@ impl Library {
         self.save(&data)
     }
 
+    pub fn count_downloads(&self) -> Result<bool> {
+        Ok(self.lock()?.count_downloads)
+    }
+
+    pub fn set_count_downloads(&self, enabled: bool) -> Result<()> {
+        let mut data = self.lock()?;
+        data.count_downloads = enabled;
+        self.save(&data)
+    }
+
     /// Hides or shows one of the fan's buttons. `button` must be one of `FAN_BUTTONS`.
     pub fn set_fan_button_hidden(&self, button: &str, hidden: bool) -> Result<()> {
         if !FAN_BUTTONS.contains(&button) {
@@ -3447,6 +3463,7 @@ const BACKUP_LIBRARY_KEYS: &[&str] = &[
     "collectorsButton",
     "bookmarkButton",
     "reloadButton",
+    "countDownloads",
     "fanHidden",
     "aiPreview",
     "aiCompactSnapshot",
@@ -3691,6 +3708,7 @@ fn default_data() -> LibraryData {
         collectors_button: false,
         bookmark_button: false,
         reload_button: false,
+        count_downloads: true,
         fan_hidden: BTreeSet::new(),
         ai_preview: true,
         ai_compact_snapshot: false,
@@ -5883,6 +5901,15 @@ mod tests {
         assert!(!library.state().unwrap().reload_button);
         library.set_reload_button(true).unwrap();
         assert!(reload(&dir).state().unwrap().reload_button);
+    }
+
+    #[test]
+    fn downloads_are_counted_until_the_user_says_no_and_the_choice_persists() {
+        let (dir, library) = library();
+        assert!(library.count_downloads().unwrap());
+        library.set_count_downloads(false).unwrap();
+        assert!(!reload(&dir).count_downloads().unwrap());
+        assert!(!reload(&dir).state().unwrap().count_downloads);
     }
 
     #[test]

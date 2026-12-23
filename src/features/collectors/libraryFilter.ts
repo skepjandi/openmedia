@@ -1,22 +1,29 @@
 import { registrableDomain } from "../../shared/site";
+import type { Ranks } from "../feedback/ranking";
 import type { CollectorItem } from "./types";
 
-export type FilterKind = "origin" | "status" | "category";
+export type FilterKind = "discover" | "origin" | "status" | "category";
 
-/** A filter chip: `origin:official`, `status:added`, `category:shopping`. */
+/** A filter chip: `discover:popular`, `origin:official`, `status:added`, `category:shopping`. */
 export type FilterId = `${FilterKind}:${string}`;
 
-export const FILTER_KINDS: readonly FilterKind[] = ["origin", "status", "category"];
+export const FILTER_KINDS: readonly FilterKind[] = ["discover", "origin", "status", "category"];
+export const DISCOVER = ["popular", "topRated"] as const;
 export const ORIGINS = ["official", "community", "local"] as const;
 export const STATUSES = ["notAdded", "added"] as const;
 
 /** What the library shows at first, as for recipes: the official ones. */
 export const DEFAULT_FILTER: ReadonlySet<FilterId> = new Set<FilterId>(["origin:official"]);
 
+/** A collector with its place among the popular and top rated ones, once those are known. */
+export type ListedCollector = CollectorItem & Partial<Ranks>;
+
 const kindOf = (id: FilterId): FilterKind => id.slice(0, id.indexOf(":")) as FilterKind;
 
-function facetsOf(item: CollectorItem): Set<string> {
+function facetsOf(item: ListedCollector): Set<string> {
   return new Set<string>([
+    ...(item.popularRank != null ? ["discover:popular"] : []),
+    ...(item.ratedRank != null ? ["discover:topRated"] : []),
     `origin:${item.origin}`,
     `status:${item.added ? "added" : "notAdded"}`,
     ...item.tags.map((tag) => `category:${tag}`),
@@ -31,7 +38,7 @@ function matchesQuery(item: CollectorItem, query: string): boolean {
 
 /** Each kind widens within itself and narrows the others, like the recipe filter. `skip` leaves one kind out. */
 function matchesFilter(
-  item: CollectorItem,
+  item: ListedCollector,
   filter: ReadonlySet<FilterId>,
   skip?: FilterKind,
 ): boolean {
@@ -43,17 +50,27 @@ function matchesFilter(
   });
 }
 
+/** In the library's order, or in popular or top rated order while that chip is on. */
 export function visibleCollectors(
-  items: readonly CollectorItem[],
+  items: readonly ListedCollector[],
   filter: ReadonlySet<FilterId>,
   query: string,
-): CollectorItem[] {
-  return items.filter((item) => matchesFilter(item, filter) && matchesQuery(item, query));
+): ListedCollector[] {
+  const shown = items.filter((item) => matchesFilter(item, filter) && matchesQuery(item, query));
+  const rank = filter.has("discover:popular")
+    ? "popularRank"
+    : filter.has("discover:topRated")
+      ? "ratedRank"
+      : null;
+  if (rank === null) return shown;
+  return shown.sort(
+    (a, b) => (a[rank] ?? Number.MAX_SAFE_INTEGER) - (b[rank] ?? Number.MAX_SAFE_INTEGER),
+  );
 }
 
 /** How many collectors a chip would show: the other kinds' choices and the search still apply. */
 export function facetCounts(
-  items: readonly CollectorItem[],
+  items: readonly ListedCollector[],
   filter: ReadonlySet<FilterId>,
   query: string,
   kind: FilterKind,

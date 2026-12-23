@@ -837,6 +837,9 @@ export const uk: Messages = {
     "Очищає кеш усіх сайтів після цього часу без введення. Відкриту сторінку буде перезавантажено. Чекає, поки триває завантаження або сайт відтворює медіа.",
   "settings.autoClearOff": "Вимкнено",
   "settings.autoClearMinutes": "Через {minutes} хв",
+  "settings.countDownloads": "Враховувати мої завантаження",
+  "settings.countDownloadsNote":
+    "Коли ви додаєте рецепт або збирач даних, його публічний лічильник завантажень збільшується на одиницю. Нічого про вас не надсилається, а в режимі «Інкогніто» нічого не зараховується.",
   "settings.forgetKeepSites": "Зберегти ці сайти",
   "recovery.reset":
     "Не вдалося прочитати {file}. Застосунок запустився зі стандартними налаштуваннями, а старий файл збережено як {kept}.",
@@ -1263,14 +1266,45 @@ export const uk: Messages = {
   "library.resultCount": "{count} recipes",
   "library.filterKind.discover": "Discover",
   "library.tag.popular": "Popular",
+  "library.tag.topRated": "Найвищий рейтинг",
   "library.tag.new": "New",
   "library.seeAll": "See all",
-  "library.shelfNote":
-    "Popular is the maintainers' pick of widely used sites, not usage data: OpenMedia collects none.",
+  "library.shelfNote": "Спочатку найбільш завантажувані, потім добірка супровідників.",
   "library.removeFilter": "Remove filter: {name}",
   "library.noMatch": "Нічого не відповідає цим фільтрам.",
   "library.search": "Пошук рецептів",
   "library.searchNone": "Немає рецептів, що відповідають вашому запиту.",
+
+  "feedback.title": "Що думають люди",
+  "feedback.downloads": "Завантаження: {count}",
+  "feedback.likes": "Лайки: {count}",
+  "feedback.dislikes": "Дизлайки: {count}",
+  "feedback.reviews": "Відгуки: {count}",
+  "feedback.like": "Лайк",
+  "feedback.dislike": "Дизлайк",
+  "feedback.signIn": "Увійдіть через GitHub, щоб ставити лайки та писати відгуки",
+  "feedback.signInNote":
+    "Відгук публікується з вашим ім’ям користувача GitHub та вашою оцінкою. Без відгуку ваш голос враховується лише в загальній сумі.",
+  "feedback.write": "Написати відгук",
+  "feedback.placeholder": "Що працює, а що ні?",
+  "feedback.rules":
+    "Від 3 до 500 символів, без посилань. Публічно, з вашим ім’ям користувача GitHub.",
+  "feedback.publish": "Опублікувати",
+  "feedback.hidden": "Лише ви бачите цей відгук: його приховано після скарг.",
+  "feedback.none": "Відгуків поки немає.",
+  "feedback.show": "Показати відгуки",
+  "feedback.more": "Показати більше",
+  "feedback.report": "Поскаржитися",
+  "feedback.reported": "Скаргу надіслано. Дякуємо.",
+  "feedback.error.signIn": "Ваш вхід завершився. Увійдіть знову, щоб продовжити.",
+  "feedback.error.tooNew": "Ваш обліковий запис GitHub занадто новий. Спробуйте за кілька днів.",
+  "feedback.error.blocked":
+    "Цей обліковий запис GitHub більше не може голосувати та писати відгуки.",
+  "feedback.error.refused":
+    "Не вдалося опублікувати. Використовуйте від 3 до 500 символів без посилань.",
+  "feedback.error.busy": "Забагато запитів. Спробуйте ще раз за хвилину.",
+  "feedback.error.offline": "Немає з’єднання з OpenMedia. Перевірте інтернет і спробуйте знову.",
+  "feedback.error.unavailable": "Зараз це недоступно. Спробуйте пізніше.",
 
   "shareRecipe.linkNote": "Надішліть один зі своїх рецептів усім через GitHub",
   "shareRecipe.link": "Поділитися рецептом",

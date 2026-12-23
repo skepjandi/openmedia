@@ -382,6 +382,8 @@ export interface AppState {
   bookmarkButton: boolean;
   /** A Stop / Reload button in the floating menu. Off until the user turns it on. */
   reloadButton: boolean;
+  /** Whether adding a recipe or collector adds one to its public download count. On by default. */
+  countDownloads: boolean;
   /** The fan buttons (`FanButtonKey`) the user hid. Settings is never one of them. */
   fanHidden: FanButtonKey[];
   aiPreview: boolean;
@@ -1673,6 +1675,7 @@ export const library = {
   setCollectorsButton: (enabled: boolean) => command("set_collectors_button", { enabled }),
   setBookmarkButton: (enabled: boolean) => command("set_bookmark_button", { enabled }),
   setReloadButton: (enabled: boolean) => command("set_reload_button", { enabled }),
+  setCountDownloads: (enabled: boolean) => command("set_count_downloads", { enabled }),
   setFanButtonHidden: (button: FanButtonKey, hidden: boolean) =>
     command("set_fan_button_hidden", { button, hidden }),
   setAccessibility: (accessibility: Accessibility) =>

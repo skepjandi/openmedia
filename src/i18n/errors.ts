@@ -42,6 +42,16 @@ const PAGE_CAPTURE_ERRORS: Partial<Record<string, MessageKey>> = {
   "page-capture-too-large": "pageTools.captureTooLarge",
 };
 
+/** The codes Rust sends when a vote, a review or a report did not go through. */
+const FEEDBACK_ERRORS: Partial<Record<string, MessageKey>> = {
+  "feedback-sign-in": "feedback.error.signIn",
+  "feedback-blocked": "feedback.error.blocked",
+  "feedback-refused": "feedback.error.refused",
+  "feedback-busy": "feedback.error.busy",
+  "feedback-offline": "feedback.error.offline",
+  "feedback-unavailable": "feedback.error.unavailable",
+};
+
 /**
  * The message for something that went wrong. Rust sends short fixed texts, so what reaches the
  * user is already safe to show; anything the app cannot describe gets a translated line.
@@ -53,7 +63,8 @@ export function describeError(error: unknown, t: Translate): string {
       LOGIN_FORM_MESSAGES.get(error) ??
       RULE_EDITOR_ERRORS[error] ??
       FOCUS_SESSION_ERRORS[error] ??
-      PAGE_CAPTURE_ERRORS[error];
+      PAGE_CAPTURE_ERRORS[error] ??
+      FEEDBACK_ERRORS[error];
     return message ? t(message) : error;
   }
   return error instanceof Error ? error.message : t("app.unknownError");

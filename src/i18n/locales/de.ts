@@ -832,6 +832,9 @@ export const de: Messages = {
     "Leert den Cache aller Websites nach dieser Zeit ohne Eingabe. Die geöffnete Seite wird neu geladen. Wartet, solange ein Download läuft oder eine Website Medien abspielt.",
   "settings.autoClearOff": "Aus",
   "settings.autoClearMinutes": "Nach {minutes} Minuten",
+  "settings.countDownloads": "Meine Downloads zählen",
+  "settings.countDownloadsNote":
+    "Wenn du ein Rezept oder einen Sammler hinzufügst, steigt seine öffentliche Download-Zahl um eins. Dabei wird nichts über dich gesendet, und im Inkognito wird nichts gezählt.",
   "settings.forgetKeepSites": "Diese Websites behalten",
   "recovery.reset":
     "{file} konnte nicht gelesen werden. Die App startete mit den Standardeinstellungen; die alte Datei ist als {kept} erhalten.",
@@ -1261,14 +1264,46 @@ export const de: Messages = {
   "library.resultCount": "{count} recipes",
   "library.filterKind.discover": "Discover",
   "library.tag.popular": "Popular",
+  "library.tag.topRated": "Top bewertet",
   "library.tag.new": "New",
   "library.seeAll": "See all",
-  "library.shelfNote":
-    "Popular is the maintainers' pick of widely used sites, not usage data: OpenMedia collects none.",
+  "library.shelfNote": "Zuerst die meistgeladenen, dann die Empfehlungen der Betreuer.",
   "library.removeFilter": "Remove filter: {name}",
   "library.noMatch": "Nichts passt zu diesen Filtern.",
   "library.search": "Rezepte suchen",
   "library.searchNone": "Keine Rezepte passen zu deiner Suche.",
+
+  "feedback.title": "Was Leute denken",
+  "feedback.downloads": "Downloads: {count}",
+  "feedback.likes": "Likes: {count}",
+  "feedback.dislikes": "Dislikes: {count}",
+  "feedback.reviews": "Rezensionen: {count}",
+  "feedback.like": "Gefällt mir",
+  "feedback.dislike": "Gefällt mir nicht",
+  "feedback.signIn": "Mit GitHub anmelden, um zu bewerten",
+  "feedback.signInNote":
+    "Eine Rezension ist öffentlich und zeigt deinen GitHub-Benutzernamen sowie dein Like oder Dislike. Ohne Rezension zählt deine Stimme nur in der Gesamtzahl.",
+  "feedback.write": "Rezension schreiben",
+  "feedback.placeholder": "Was funktioniert, und was nicht?",
+  "feedback.rules": "3 bis 500 Zeichen, keine Links. Öffentlich, mit deinem GitHub-Benutzernamen.",
+  "feedback.publish": "Veröffentlichen",
+  "feedback.hidden": "Nur du kannst diese Rezension sehen: Sie wurde nach Meldungen ausgeblendet.",
+  "feedback.none": "Noch keine Rezensionen.",
+  "feedback.show": "Rezensionen anzeigen",
+  "feedback.more": "Mehr anzeigen",
+  "feedback.report": "Melden",
+  "feedback.reported": "Gemeldet. Danke dir.",
+  "feedback.error.signIn": "Deine Anmeldung ist abgelaufen. Melde dich erneut an, um fortzufahren.",
+  "feedback.error.tooNew":
+    "Dein GitHub-Konto ist noch zu neu. Versuche es in ein paar Tagen erneut.",
+  "feedback.error.blocked":
+    "Dieses GitHub-Konto kann nicht mehr abstimmen oder Rezensionen schreiben.",
+  "feedback.error.refused":
+    "Das konnte nicht veröffentlicht werden. Verwende 3 bis 500 Zeichen und keine Links.",
+  "feedback.error.busy": "Zu viele Anfragen. Bitte versuche es in einer Minute erneut.",
+  "feedback.error.offline":
+    "Keine Verbindung zu OpenMedia. Prüfe deine Internetverbindung und versuche es erneut.",
+  "feedback.error.unavailable": "Das ist gerade nicht verfügbar. Bitte versuche es später erneut.",
 
   "shareRecipe.linkNote": "Schicke eines deiner Rezepte über GitHub an alle",
   "shareRecipe.link": "Ein Rezept teilen",

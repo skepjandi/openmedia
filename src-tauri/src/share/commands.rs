@@ -15,7 +15,7 @@ pub struct StartedShare {
     pub id: String,
 }
 
-fn open_in_browser(app: &AppHandle, url: &str) -> Result<()> {
+pub(super) fn open_in_browser(app: &AppHandle, url: &str) -> Result<()> {
     app.opener()
         .open_url(url, None::<&str>)
         .map_err(|_| Error::Share(messages::BROWSER.into()))

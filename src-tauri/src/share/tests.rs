@@ -15,13 +15,13 @@ use std::{
 use super::*;
 use crate::secrets::MemoryStore;
 
-const SHARE_ID: &str = "abcdefghijklmnopqrstuv";
+pub(super) const SHARE_ID: &str = "abcdefghijklmnopqrstuv";
 const POLL_TOKEN: &str = "0123456789012345678901234567890123456789012";
 const PR: &str = "https://github.com/skepjandi/openmedia/pull/42";
 
 type Hits = Arc<Mutex<Vec<String>>>;
 
-struct Server {
+pub(super) struct Server {
     port: u16,
     hits: Hits,
     stop: Arc<AtomicBool>,
@@ -30,12 +30,12 @@ struct Server {
 
 impl Server {
     /// `routes` maps `"GET /v1/x"` to `(status, body)`; anything else is a 404.
-    fn start(routes: BTreeMap<String, (u16, String)>) -> Self {
+    pub(super) fn start(routes: BTreeMap<String, (u16, String)>) -> Self {
         Self::start_with(|_| routes)
     }
 
     /// The routes may depend on the port the server got.
-    fn start_with(routes: impl FnOnce(u16) -> BTreeMap<String, (u16, String)>) -> Self {
+    pub(super) fn start_with(routes: impl FnOnce(u16) -> BTreeMap<String, (u16, String)>) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -77,15 +77,15 @@ impl Server {
         }
     }
 
-    fn url(&self) -> String {
+    pub(super) fn url(&self) -> String {
         format!("http://127.0.0.1:{}", self.port)
     }
 
-    fn hits(&self) -> Vec<String> {
+    pub(super) fn hits(&self) -> Vec<String> {
         self.hits.lock().unwrap().clone()
     }
 
-    fn shares(&self) -> Shares {
+    pub(super) fn shares(&self) -> Shares {
         Shares::new(Some(Worker::new(&self.url()).unwrap()))
     }
 }
@@ -125,17 +125,17 @@ fn read_request(stream: &mut std::net::TcpStream) -> String {
     }
 }
 
-fn run<F: std::future::Future>(future: F) -> F::Output {
+pub(super) fn run<F: std::future::Future>(future: F) -> F::Output {
     tauri::async_runtime::block_on(future)
 }
 
-fn created(port: u16) -> String {
+pub(super) fn created(port: u16) -> String {
     format!(
         r#"{{"id":"{SHARE_ID}","pollToken":"{POLL_TOKEN}","loginUrl":"http://127.0.0.1:{port}/v1/shares/{SHARE_ID}/login","expiresAt":1}}"#
     )
 }
 
-fn routes(entries: &[(&str, u16, String)]) -> BTreeMap<String, (u16, String)> {
+pub(super) fn routes(entries: &[(&str, u16, String)]) -> BTreeMap<String, (u16, String)> {
     entries
         .iter()
         .map(|(key, status, body)| ((*key).to_owned(), (*status, body.clone())))
@@ -169,7 +169,7 @@ fn custom(script: &str) -> String {
 }
 
 /// A server that has no route at all, for the cases where nothing may be sent.
-fn silent() -> Server {
+pub(super) fn silent() -> Server {
     Server::start(BTreeMap::new())
 }
 
