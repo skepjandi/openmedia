@@ -1225,8 +1225,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           {site && (
             <section className="mt-2 border-t border-hair pt-1">
               <Switch
-                label="Assistant text rewrite"
-                description="Let the assistant rewrite text on this site."
+                label={t("rewrite.switch")}
+                description={t("rewrite.switchSiteNote")}
                 checked={!assistantRewriteDisabledSites.includes(site)}
                 disabled={!assistantRewriteEnabled}
                 onChange={(on) =>
@@ -1241,8 +1241,8 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           {site && (
             <section className="mt-2 border-t border-hair pt-1">
               <Switch
-                label="Never translate this site"
-                description="Hide page translation for this site."
+                label={t("pageTools.translateNever")}
+                description={t("pageTools.translateNeverNote")}
                 checked={translationExcludedSites.includes(site)}
                 onChange={(excluded) =>
                   void library

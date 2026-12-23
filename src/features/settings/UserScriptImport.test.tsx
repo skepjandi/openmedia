@@ -73,7 +73,7 @@ describe("userscript import", () => {
     expect(host.textContent).toContain("document.body.textContent = 'review me';");
     expect(save).not.toHaveBeenCalled();
     const button = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Accept"),
+      b.textContent?.includes("userscript.accept"),
     );
     await act(async () => button?.click());
     expect(save).toHaveBeenCalledOnce();

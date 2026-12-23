@@ -224,6 +224,10 @@ export const en = {
   "qr.copied": "Copied",
   "pageTools.rewrite": "Rewrite text",
   "rewrite.title": "Rewrite text",
+  "rewrite.switch": "Assistant text rewrite",
+  "rewrite.switchNote": "Allow text rewrite on pages.",
+  "rewrite.switchSiteNote": "Let the assistant rewrite text on this site.",
+  "rewrite.customInstruction": "Custom instruction",
   "rewrite.hint":
     "Works on the selected text on the page, or on the whole field you are typing in.",
   "rewrite.action.rewrite": "Rewrite",
@@ -348,6 +352,8 @@ export const en = {
   "pageTools.pageTranslateApplied": "{count} blocks translated",
   "pageTools.pageTranslateSkipped": "{count} blocks skipped",
   "pageTools.pageTranslateUnits": "{count} blocks to translate",
+  "pageTools.translateNever": "Never translate this site",
+  "pageTools.translateNeverNote": "Hide page translation for this site.",
   "pageTools.translateTo": "Translate to",
   "pageTools.savedCopyNote":
     "Saved copy; it may be stale or incomplete. Return to the live page below.",
@@ -1104,6 +1110,13 @@ export const en = {
   "userscript.reviewCancel": "Cancel review",
   "userscript.reviewResult": "Assistant review — untrusted text",
   "userscript.reviewPending": "Review only: it does not change or accept this import.",
+  "userscript.title": "Userscripts",
+  "userscript.note":
+    "Import a .user.js as your personal script. Review the code and reported powers before saving; it runs only after you accept.",
+  "userscript.choose": "Choose a .user.js file",
+  "userscript.findingLine": "{message} (line {line})",
+  "userscript.accept": "Accept and save personal script",
+  "userscript.saved": "Saved. The script is now active for its matching pages.",
   "usercss.title": "Import a UserCSS style",
   "usercss.note":
     "Turns a Stylus .user.css style into one of your recipes. The file is read on this device, and nothing is saved until you choose Save.",
@@ -1662,6 +1675,10 @@ export const en = {
   "downloads.pdfExtract": "Extract pages",
   "downloads.pdfSplit": "Split into pages",
   "downloads.pdfSaved": "Saved: {names}",
+  "downloads.pdfOpenFailed": "This PDF could not be opened.",
+  "downloads.pdfLoading": "Loading PDF",
+  "downloads.pdfLoaded": "{count} page loaded | {count} pages loaded",
+  "downloads.pdfLicense": "PDF.js license",
   "downloads.pdfAiTitle": "Ask this PDF",
   "downloads.pdfAiNote":
     "PDF text is prepared locally and sent only after you review the preview and tap Send.",
@@ -2008,6 +2025,9 @@ export const en = {
   "collectors.vsPreviousRun": "vs previous run",
   "collectors.empty.events": "No events in this period yet.",
   "collectors.empty.ranking": "Nothing to rank in this period yet.",
+  "collectors.runSummary":
+    "{requests} requests · {records} records · {new} new · {changed} changed · {gone} gone · {seconds} s",
+  "collectors.chartLabel": "{title}, {count} series from {from} to {to}",
   "collectors.empty.itemEvents": "No changes have been recorded for this item yet.",
   "collectors.tableSearch": "Search items",
   "collectors.sortBy": "Sort by",
@@ -2151,6 +2171,7 @@ export const en = {
   "collectors.alert.repeatInterval": "Repeat interval (minutes, 15–43200)",
   "collectors.alert.notify": "Notify me for this condition",
   "collectors.alert.save": "Save alert",
+  "collectors.alert.met": "A collector alert condition was met.",
   "collectors.copyName": "{name} copy",
   "collectors.widgets.title": "Local widgets",
   "collectors.widgets.search": "Search widgets",

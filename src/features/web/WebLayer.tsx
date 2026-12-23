@@ -227,13 +227,11 @@ export function WebLayer() {
       const { activeId, sessions } = useApp.getState();
       const session = activeId ?? sessions[0]?.id;
       if (session) {
-        void siteView
-          .notify(session, "OpenMedia", "A collector alert condition was met.")
-          .catch(() => {});
+        void siteView.notify(session, "OpenMedia", t("collectors.alert.met")).catch(() => {});
       }
     });
     return () => void unlisten.then((stop) => stop());
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     let lastPopupWarning = 0;

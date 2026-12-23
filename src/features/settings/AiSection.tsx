@@ -204,8 +204,8 @@ export function AiSection() {
       <div className="mt-4">
         <Group>
           <Switch
-            label="Assistant text rewrite"
-            description="Allow text rewrite on pages."
+            label={t("rewrite.switch")}
+            description={t("rewrite.switchNote")}
             checked={assistantRewriteEnabled}
             onChange={(enabled) =>
               void library

@@ -143,7 +143,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
           </label>
         )}
         <label className="flex flex-col gap-1 text-sm">
-          Custom instruction
+          {t("rewrite.customInstruction")}
           <textarea
             value={customInstruction}
             onChange={(event) => setCustomInstruction(event.target.value)}
