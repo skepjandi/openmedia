@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(backup): a restored recipe is held to the rules for recipes from outside
+
+**Area:** `fix(backup)`
+
+**Change:** Restoring a backup trusted the `origin` and the `market.official.` id written in the archive. A restored recipe is now checked as an imported one: custom scripts must pass the imported-recipe script policy, and an official id resolves to the copy bundled in the app. Rollback writes the profile's own recipes back unchanged. See `docs/wiki/profiles.md#backup-and-restore`.
+
+**PR:** n/a
+
 ### fix(android): the first page shows when it has painted, not 10 s after it loaded
 
 **Area:** `fix(android)`
