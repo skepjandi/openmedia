@@ -558,8 +558,8 @@ function OnboardingBody() {
         </div>
       )}
 
-      <div className="mt-6 flex items-center justify-between">
-        <div className="flex gap-2" aria-hidden="true">
+      <div className="mt-6 flex items-center justify-between gap-4">
+        <div className="flex gap-1" aria-hidden="true">
           {Array.from({ length: stepCount }, (_, i) => (
             <span
               key={i}

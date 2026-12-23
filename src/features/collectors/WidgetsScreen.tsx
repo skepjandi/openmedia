@@ -3,6 +3,7 @@ import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { CheckIcon } from "../../shared/icons";
+import { Switch } from "../settings/Switch";
 import { Group, quietButton } from "../settings/ui";
 import { collectors } from "./ipc";
 import { CollectorIconById } from "./CollectorIcon";
@@ -113,24 +114,13 @@ export function WidgetsScreen() {
   const shown = visibleLocal.size + groups.reduce((sum, group) => sum + group.widgets.length, 0);
   const showLocal = !active || visibleLocal.size > 0;
   const nothingMatches = active && snapshot !== null && shown === 0;
+  const onlyOneOn = groups.filter((group) => group.on > 0).length === 1;
   return (
     <Screen title={t("collectors.widgets")} closeLabel={t("common.back")} onClose={close} back>
       <div className="space-y-6">
         <p className="max-w-2xl text-sm leading-relaxed text-paper/75">
           {t("collectors.widgets.explainer")}
         </p>
-        <label className="flex min-h-11 items-center gap-3 text-sm">
-          <input
-            type="checkbox"
-            checked={widgetTapTargets}
-            onChange={(event) => {
-              const enabled = event.target.checked;
-              setWidgetTapTargets(enabled);
-              localStorage.setItem("openmedia.widgetTapTargets", String(enabled));
-            }}
-          />
-          {t("collectors.widgets.tapOpens")}
-        </label>
         {!canPin && document.documentElement.dataset.platform === "ios" && (
           <p className="rounded-xl border border-hair bg-paper/[.04] px-4 py-3 text-sm text-paper/75">
             {t("collectors.widgets.platformInstruction")}
@@ -193,7 +183,7 @@ export function WidgetsScreen() {
             title={collectorName}
             icon={<CollectorIconById id={collectorId} name={collectorName} />}
             summary={t("collectors.widgets.onCount", { on, total: widgets.length })}
-            defaultOpen={on > 0}
+            defaultOpen={on > 0 && onlyOneOn}
             forceOpen={active}
           >
             <Group>
@@ -229,11 +219,14 @@ export function WidgetsScreen() {
                     <div className="flex max-w-full flex-wrap items-start gap-4">
                       <div className="contents">
                         {(["small", "medium"] as const).map((size) => (
-                          <div key={size} className="w-fit max-w-full shrink-0 snap-start">
+                          <div
+                            key={size}
+                            className={`w-fit max-w-full shrink-0 ${size === "small" ? "hidden sm:block" : ""}`}
+                          >
                             <div className="w-fit max-w-full rounded-[28px] bg-paper/[.06] p-3">
                               <WidgetPreview widget={widget} size={size} />
                             </div>
-                            <p className="mt-1 px-1 text-xs text-paper/65">
+                            <p className="mt-1 hidden px-1 text-xs text-paper/65 sm:block">
                               {t(`collectors.widget.size.${size}`)}
                             </p>
                           </div>
@@ -280,6 +273,16 @@ export function WidgetsScreen() {
             </Group>
           </Collapsible>
         ))}
+        <Group>
+          <Switch
+            label={t("collectors.widgets.tapOpens")}
+            checked={widgetTapTargets}
+            onChange={(enabled) => {
+              setWidgetTapTargets(enabled);
+              localStorage.setItem("openmedia.widgetTapTargets", String(enabled));
+            }}
+          />
+        </Group>
         <BackgroundRefreshSection />
       </div>
     </Screen>

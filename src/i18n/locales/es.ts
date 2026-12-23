@@ -570,7 +570,7 @@ export const es: Messages = {
   "usage.pauseAllHint":
     "Desactiva o activa todas las pantallas de pausa. Cada sitio conserva su propia espera.",
   "usage.pauseAllEmptyHint":
-    "Ningún sitio tiene aún una pantalla de pausa. Abre un sitio de abajo para añadir una.",
+    "Ningún sitio tiene aún una pantalla de pausa. Abre un sitio para añadir una.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -703,7 +703,7 @@ export const es: Messages = {
   "settings.themeDark": "Oscuro",
   "settings.browsing": "Navegación",
   "settings.browsingNote":
-    "El bloqueo de anuncios usa listas integradas en la app; si un sitio deja de funcionar, desactívalo y la página se recargará. El botón de retroceso se sitúa frente al botón principal para los sitios que no tienen uno propio. Una receta puede fijar su propio margen inferior.",
+    "El bloqueo de anuncios usa listas integradas en la app; si un sitio deja de funcionar, desactívalo y la página se recargará.",
   "settings.adBlock": "Bloquear anuncios y rastreadores",
   "pageTools.adBlockOff": "Desactivar el bloqueo en este sitio",
   "pageTools.adBlockOffNote":
@@ -1045,7 +1045,6 @@ export const es: Messages = {
   "focusModes.title": "Modos de concentración",
   "focusModes.note":
     "Guarda, previsualiza y aplica conjuntos con nombre de opciones de recetas. Los modos pertenecen a este perfil; los límites de uso siguen siendo del dispositivo.",
-  "focusModes.select": "Modo de concentración",
   "focusModes.newMode": "Nuevo modo de concentración",
   "focusModes.name": "Nombre del modo",
   "focusModes.namePlaceholder": "Por ejemplo: lectura",
@@ -1196,7 +1195,6 @@ export const es: Messages = {
   "settings.autoplayAsk": "Preguntar antes",
   "settings.autoplayAskNote":
     "Con «Preguntar antes», el vídeo y el sonido que una página inicie sin un toque o una tecla se pausan. Lo que inicies tú sigue funcionando.",
-  "settings.autoplayFollow": "Usar el ajuste general",
   "favorites.autoplayLabel": "Reproducción automática de {site}",
   "settings.hoverPreview": "Vista previa al pasar el cursor",
   "settings.hoverPreviewNote": "Amplía una imagen o un vídeo cuando lo señalas.",
@@ -1211,8 +1209,8 @@ export const es: Messages = {
   "settings.gpcNote": "Dile a los sitios que no quieres que tus datos se vendan ni se compartan.",
   "settings.gpcSubtitle":
     "Una señal de privacidad que las páginas pueden leer. Desactivada hasta que la actives.",
-  "settings.gpcOn": "Activado",
-  "settings.gpcOff": "Desactivado",
+  "common.on": "Activado",
+  "common.off": "Desactivado",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1308,12 +1306,10 @@ export const es: Messages = {
   "shareRecipe.link": "Compartir una receta",
   "shareCollector.link": "Compartir un recopilador",
   "shareCollector.linkNote": "Envía uno de tus recopiladores a todos con GitHub",
-  "shareCollector.title": "Comparte tu recopilador con todos",
   "shareCollector.none": "Aún no tienes recopiladores propios.",
   "shareCollector.pick": "Tu recopilador",
   "shareCollector.definition": "Lo que se enviará",
   "share.none": "Aún no tienes recetas propias.",
-  "share.github.title": "Comparte tu receta con todos",
   "share.github.recipe": "Tu receta",
   "share.github.summary": "Descríbela en pocas palabras",
   "share.github.count": "{count} / 140",
@@ -1348,7 +1344,7 @@ export const es: Messages = {
 
   "ai.title": "Asistente de IA",
   "ai.note":
-    "Usa tu propia clave. Se guarda en {store}, solo el núcleo Rust de la app puede leerla y se envía únicamente al proveedor que elijas. Elige uno como activo y después describe un cambio en la barra de comandos. La estructura de la página (ni tus cookies, contraseñas ni el texto que escribas) se envía a ese proveedor solo cuando pulsas Enviar.",
+    "Usa tu propia clave. Se guarda en {store} y se envía únicamente al proveedor que elijas. Elige uno como activo y después describe un cambio en la barra de comandos. La estructura de la página (ni tus cookies, contraseñas ni el texto que escribas) se envía a ese proveedor solo cuando pulsas Enviar.",
   "ai.noProviderYet": "Todavía no hay proveedor. La barra de comandos solo abre direcciones.",
   "ai.noProviderActive":
     "No hay ningún proveedor activo. La barra de comandos solo abre direcciones.",
@@ -1477,7 +1473,6 @@ export const es: Messages = {
   "chats.recent": "Recientes",
   "chats.favorites": "Favoritos",
   "chats.history": "Historial",
-  "chats.none": "Aún no hay chats de este sitio.",
   "chats.emptyBody":
     "Abre un sitio, elige Chat en la barra y pregunta al asistente. Tus chats aparecen aquí.",
   "assistant.historyEmpty": "Aún no hay chats guardados para este sitio.",

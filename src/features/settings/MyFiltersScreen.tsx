@@ -5,7 +5,7 @@ import { library, type UserFiltersReport } from "../../shared/ipc";
 import { Screen } from "../../shared/Screen";
 import { filtersTooLong, fitsFiltersLimit, ruleLineCount, withImportedRules } from "./myFilters";
 import { NavRow } from "./SiteParts";
-import { Group, Section, field, primaryButton, quietButton } from "./ui";
+import { Section, field, primaryButton, quietButton } from "./ui";
 
 /** The row in Settings that opens the page where the reader writes their own block and hide rules. */
 export function MyFiltersLink() {
@@ -14,13 +14,11 @@ export function MyFiltersLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.myFilters")}
-        note={hasFilters ? t("settings.myFiltersOn") : t("settings.myFiltersNote")}
-        onClick={() => openSheet("my-filters")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.myFilters")}
+      note={hasFilters ? t("settings.myFiltersOn") : t("settings.myFiltersNote")}
+      onClick={() => openSheet("my-filters")}
+    />
   );
 }
 
@@ -101,7 +99,7 @@ export function MyFiltersScreen() {
       onClose={closeSheet}
       back={parent === "settings"}
     >
-      <Section title={t("settings.myFilters")} note={t("settings.myFiltersRefusedNote")}>
+      <Section note={t("settings.myFiltersRefusedNote")}>
         <textarea
           aria-label={t("settings.myFilters")}
           className={`${field} min-h-56 font-mono text-sm`}

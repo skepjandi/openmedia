@@ -543,8 +543,7 @@ export const uk: Messages = {
   "usage.pauseAll": "Екрани паузи",
   "usage.pauseAllHint":
     "Вимкніть або ввімкніть усі екрани паузи. Кожен сайт зберігає власну затримку.",
-  "usage.pauseAllEmptyHint":
-    "Жоден сайт ще не має екрана паузи. Відкрийте сайт нижче, щоб додати його.",
+  "usage.pauseAllEmptyHint": "Жоден сайт ще не має екрана паузи. Відкрийте сайт, щоб додати його.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -677,7 +676,7 @@ export const uk: Messages = {
   "settings.themeDark": "Темна",
   "settings.browsing": "Перегляд",
   "settings.browsingNote":
-    "Блокування реклами використовує списки, вбудовані в застосунок. Якщо сайт перестав працювати, вимкніть її — сторінка перезавантажиться. Кнопка «Назад» розташована навпроти основної кнопки — для сайтів, у яких немає власної. Рецепт може задати власне нижнє поле.",
+    "Блокування реклами використовує списки, вбудовані в застосунок. Якщо сайт перестав працювати, вимкніть її — сторінка перезавантажиться.",
   "settings.adBlock": "Блокувати рекламу та трекери",
   "pageTools.adBlockOff": "Вимкнути блокування на цьому сайті",
   "pageTools.adBlockOffNote":
@@ -1015,7 +1014,6 @@ export const uk: Messages = {
   "focusModes.title": "Режими фокусу",
   "focusModes.note":
     "Зберігайте, переглядайте й застосовуйте іменовані набори параметрів рецептів. Режими належать цьому профілю; ліміти використання залишаються спільними для пристрою.",
-  "focusModes.select": "Режим фокусу",
   "focusModes.newMode": "Новий режим фокусу",
   "focusModes.name": "Назва режиму",
   "focusModes.namePlaceholder": "Наприклад: читання",
@@ -1166,7 +1164,6 @@ export const uk: Messages = {
   "settings.autoplayAsk": "Спершу питати",
   "settings.autoplayAskNote":
     "У режимі «Спершу питати» відео та звук, які сторінка запускає без дотику чи натискання клавіші, призупиняються. Те, що ви запускаєте самі, працює як звичайно.",
-  "settings.autoplayFollow": "Використовувати загальне налаштування",
   "favorites.autoplayLabel": "Автовідтворення для {site}",
   "settings.hoverPreview": "Перегляд при наведенні",
   "settings.hoverPreviewNote": "Збільшує зображення або відео, коли ви на нього наводите.",
@@ -1182,8 +1179,8 @@ export const uk: Messages = {
     "Повідомляйте сайтам, що ви не хочете, щоб ваші дані продавали чи передавали.",
   "settings.gpcSubtitle":
     "Сигнал конфіденційності, який можуть читати сторінки. Вимкнено, доки ви його не ввімкнете.",
-  "settings.gpcOn": "Увімк.",
-  "settings.gpcOff": "Вимк.",
+  "common.on": "Увімк.",
+  "common.off": "Вимк.",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1279,12 +1276,10 @@ export const uk: Messages = {
   "shareRecipe.link": "Поділитися рецептом",
   "shareCollector.link": "Поділитися збирачем даних",
   "shareCollector.linkNote": "Надішліть один зі своїх збирачів даних усім через GitHub",
-  "shareCollector.title": "Поділіться своїм збирачем даних з усіма",
   "shareCollector.none": "У вас ще немає власних збирачів даних.",
   "shareCollector.pick": "Ваш збирач даних",
   "shareCollector.definition": "Що буде надіслано",
   "share.none": "У вас ще немає власних рецептів.",
-  "share.github.title": "Поділіться своїм рецептом з усіма",
   "share.github.recipe": "Ваш рецепт",
   "share.github.summary": "Опишіть його кількома словами",
   "share.github.count": "{count} / 140",
@@ -1319,7 +1314,7 @@ export const uk: Messages = {
 
   "ai.title": "ШІ-помічник",
   "ai.note":
-    "Використайте власний ключ. Він зберігається в {store}, читається лише ядром Rust у застосунку й надсилається лише вибраному вами провайдеру. Виберіть провайдера як активного, а потім опишіть зміну в рядку адреси. Структура сторінки (не ваші cookies, паролі чи набраний текст) надсилається цьому провайдеру лише після натискання «Надіслати».",
+    "Використайте власний ключ. Він зберігається в {store} й надсилається лише вибраному вами провайдеру. Виберіть провайдера як активного, а потім опишіть зміну в рядку адреси. Структура сторінки (не ваші cookies, паролі чи набраний текст) надсилається цьому провайдеру лише після натискання «Надіслати».",
   "ai.noProviderYet": "Провайдера ще немає. Рядок адреси відкриває лише адреси.",
   "ai.noProviderActive": "Активного провайдера не вибрано. Рядок адреси відкриває лише адреси.",
   "ai.providerNoKey":
@@ -1446,7 +1441,6 @@ export const uk: Messages = {
   "chats.recent": "Нещодавні",
   "chats.favorites": "Обране",
   "chats.history": "Історія",
-  "chats.none": "Для цього сайту ще немає чатів.",
   "chats.emptyBody":
     "Відкрийте сайт, виберіть Чат у рядку й поставте запитання асистенту. Ваші чати з’являться тут.",
   "assistant.historyEmpty": "Для цього сайту ще немає збережених чатів.",

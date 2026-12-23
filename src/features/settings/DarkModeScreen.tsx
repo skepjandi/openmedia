@@ -15,13 +15,11 @@ export function DarkModeLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.darkMode")}
-        note={t("settings.darkModeNote")}
-        onClick={() => openSheet("dark-mode")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.darkMode")}
+      note={t("settings.darkModeNote")}
+      onClick={() => openSheet("dark-mode")}
+    />
   );
 }
 

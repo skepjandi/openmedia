@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useT } from "../../i18n/useT";
+import { Chevron } from "../../shared/Chevron";
 import { CodeBlock, Chip } from "../../shared/CodeBlock";
 import { Group, GroupLabel } from "../settings/ui";
 import { Markdown } from "./Markdown";
@@ -95,6 +96,7 @@ export function RecipeReview({
 
 /** Notes are Markdown and can run long: a faded preview shows first, a tap shows the rest. */
 function Notes({ source }: { source: string }) {
+  const t = useT();
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
 
@@ -114,12 +116,11 @@ function Notes({ source }: { source: string }) {
         <button
           type="button"
           aria-expanded={expanded}
+          aria-label={t("pageTools.more")}
           onClick={() => setExpanded((open) => !open)}
-          className="mt-1 flex w-full justify-center py-1 text-paper/55"
+          className="mt-1 flex min-h-11 w-full items-center justify-center text-paper/55"
         >
-          <span aria-hidden="true" className={expanded ? "rotate-180" : ""}>
-            ⌄
-          </span>
+          <Chevron open={expanded} />
         </button>
       )}
     </div>

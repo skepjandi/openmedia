@@ -531,8 +531,7 @@ export const ms: Messages = {
   "usage.pauseAll": "Skrin jeda",
   "usage.pauseAllHint":
     "Matikan atau hidupkan semua skrin jeda. Setiap laman mengekalkan kelewatannya sendiri.",
-  "usage.pauseAllEmptyHint":
-    "Belum ada laman dengan skrin jeda. Buka laman di bawah untuk menambahnya.",
+  "usage.pauseAllEmptyHint": "Belum ada laman dengan skrin jeda. Buka laman untuk menambahnya.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -666,7 +665,7 @@ export const ms: Messages = {
   "settings.themeDark": "Gelap",
   "settings.browsing": "Pelayaran",
   "settings.browsingNote":
-    "Pemblokiran iklan guna senarai yang dibina dalam aplikasi; jika sesebuah laman terhenti berfungsi, matikan sahaja dan halaman itu akan dimuat semula. Butang kembali terletak di seberang butang utama, untuk laman yang tiada butang sendiri. Resipi boleh menetapkan margin bawahnya sendiri.",
+    "Pemblokiran iklan guna senarai yang dibina dalam aplikasi; jika sesebuah laman terhenti berfungsi, matikan sahaja dan halaman itu akan dimuat semula.",
   "settings.adBlock": "Blokir iklan dan penjejak",
   "pageTools.adBlockOff": "Matikan sekatan di tapak ini",
   "pageTools.adBlockOffNote":
@@ -1006,7 +1005,6 @@ export const ms: Messages = {
   "focusModes.title": "Mod fokus",
   "focusModes.note":
     "Simpan, pratonton dan gunakan set pilihan resipi yang dinamakan. Mod milik profil ini; had penggunaan kekal dikongsi pada peranti.",
-  "focusModes.select": "Mod fokus",
   "focusModes.newMode": "Mod fokus baharu",
   "focusModes.name": "Nama mod",
   "focusModes.namePlaceholder": "Contohnya: Membaca",
@@ -1125,7 +1123,6 @@ export const ms: Messages = {
   "settings.autoplayAsk": "Tanya dahulu",
   "settings.autoplayAskNote":
     'Dengan "Tanya dahulu", video dan bunyi yang dimulakan halaman tanpa ketikan atau kekunci akan dijeda. Apa yang anda mulakan sendiri terus berfungsi.',
-  "settings.autoplayFollow": "Guna tetapan global",
   "favorites.autoplayLabel": "Main balik automatik untuk {site}",
   "settings.hoverPreview": "Pratonton tuding",
   "settings.hoverPreviewNote": "Besarkan gambar atau video apabila anda menuding padanya.",
@@ -1140,8 +1137,8 @@ export const ms: Messages = {
   "settings.gpcNote": "Beritahu laman bahawa anda tidak mahu data anda dijual atau dikongsi.",
   "settings.gpcSubtitle":
     "Isyarat privasi yang boleh dibaca oleh halaman. Mati sehingga anda menghidupkannya.",
-  "settings.gpcOn": "Hidup",
-  "settings.gpcOff": "Mati",
+  "common.on": "Hidup",
+  "common.off": "Mati",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1267,12 +1264,10 @@ export const ms: Messages = {
   "shareRecipe.link": "Kongsi resipi",
   "shareCollector.link": "Kongsi pengumpul",
   "shareCollector.linkNote": "Hantar salah satu pengumpul anda kepada semua orang melalui GitHub",
-  "shareCollector.title": "Kongsi pengumpul anda dengan semua orang",
   "shareCollector.none": "Anda belum mempunyai pengumpul sendiri.",
   "shareCollector.pick": "Pengumpul anda",
   "shareCollector.definition": "Apa yang akan dihantar",
   "share.none": "Anda belum mempunyai resipi sendiri.",
-  "share.github.title": "Kongsi resipi anda dengan semua orang",
   "share.github.recipe": "Resipi anda",
   "share.github.summary": "Terangkan dalam beberapa patah perkataan",
   "share.github.count": "{count} / 140",
@@ -1308,7 +1303,7 @@ export const ms: Messages = {
 
   "ai.title": "Pembantu AI",
   "ai.note":
-    "Guna kunci anda sendiri. Ia disimpan dalam {store}, hanya dibaca oleh inti Rust aplikasi, dan dihantar hanya kepada pembekal yang anda pilih. Pilih satu sebagai aktif, kemudian terangkan perubahan pada bar arahan. Struktur halaman (bukan kuki, kata laluan atau teks yang anda taip) dihantar kepada pembekal tersebut hanya apabila anda menekan Hantar.",
+    "Guna kunci anda sendiri. Ia disimpan dalam {store} dan dihantar hanya kepada pembekal yang anda pilih. Pilih satu sebagai aktif, kemudian terangkan perubahan pada bar arahan. Struktur halaman (bukan kuki, kata laluan atau teks yang anda taip) dihantar kepada pembekal tersebut hanya apabila anda menekan Hantar.",
   "ai.noProviderYet": "Belum ada pembekal. Bar arahan hanya boleh membuka alamat.",
   "ai.noProviderActive": "Tiada pembekal yang aktif. Bar arahan hanya boleh membuka alamat.",
   "ai.providerNoKey": "{name} aktif tetapi belum ada kunci. Bar arahan hanya boleh membuka alamat.",
@@ -1433,7 +1428,6 @@ export const ms: Messages = {
   "chats.recent": "Terkini",
   "chats.favorites": "Kegemaran",
   "chats.history": "Sejarah",
-  "chats.none": "Belum ada sembang untuk tapak ini.",
   "chats.emptyBody":
     "Buka tapak, pilih Sembang pada bar dan tanya pembantu. Sembang anda muncul di sini.",
   "assistant.historyEmpty": "Belum ada sembang yang disimpan untuk laman ini.",

@@ -19,7 +19,7 @@ import { RecipeDetails } from "./RecipeDetails";
 import { LocalMuteWords } from "./LocalMuteWords";
 import { LocalBlockLists } from "./LocalBlockLists";
 import { RequestCard } from "./IssueSections";
-import { Group, GroupLabel, LinkRow, quietButton } from "./ui";
+import { Group, GroupLabel, LinkRow, field, quietButton } from "./ui";
 import { FocusModes } from "./FocusModes";
 import { UserCssImport } from "./UserCssImport";
 import { UserScriptImport } from "./UserScriptImport";
@@ -28,6 +28,9 @@ const GROUPS: { group: OptionGroup; title: MessageKey }[] = [
   { group: "annoyance", title: "recipes.annoyances" },
   { group: "content", title: "recipes.content" },
 ];
+
+/** From this many recipes on, the page offers a search field. */
+const SEARCH_FROM = 8;
 
 /** The row in Settings that opens the Recipes page. */
 export function RecipesLink() {
@@ -41,7 +44,7 @@ export function RecipesLink() {
     total === 0
       ? undefined
       : hidden === 0
-        ? t("recipes.nothingHidden")
+        ? t("recipes.nothingHidden", { count: 0, total })
         : t("recipes.hiddenCount", { count: hidden, total });
 
   return <LinkRow title={t("recipes.title")} note={note} onClick={() => openSheet("recipes")} />;
@@ -66,28 +69,60 @@ export function RecipesScreen() {
           <GuideLink slug="change-a-site" labelKey="guides.customizeSite" />
         </div>
       </div>
-      <div className="mb-6 flex flex-col gap-6">
-        <UserCssImport />
-        <UserScriptImport />
-        {!incognitoActive && <FocusModes sites={sites} />}
-      </div>
-      {sites.length === 0 && (
+      {!incognitoActive && sites.length > 0 && (
+        <div className="mb-6">
+          <FocusModes sites={sites} />
+        </div>
+      )}
+      {sites.length === 0 ? (
         <div className="flex flex-col items-start gap-3 px-1">
           <p className="text-sm text-paper/70">{t("recipes.empty")}</p>
           <button type="button" onClick={() => openSheet("library")} className={quietButton}>
             {t("recipes.openLibrary")}
           </button>
         </div>
+      ) : (
+        <SiteList sites={sites} />
       )}
-      <div className="flex flex-col gap-3">
-        {sites.map((site) => (
-          <SiteCard key={site.recipeId} site={site} />
-        ))}
-      </div>
-      <div className="mt-6">
+      <div className="mt-6 flex flex-col gap-3">
         <RequestCard kind="recipe" />
+        <UserCssImport />
+        <UserScriptImport />
       </div>
     </Screen>
+  );
+}
+
+/** The recipes as folded cards, with a field to find one by name once there are many. */
+function SiteList({ sites }: { sites: SiteSettings[] }) {
+  const [query, setQuery] = useState("");
+  const t = useT();
+  const wanted = query.trim().toLowerCase();
+  const shown = sites.filter((site) => site.name.toLowerCase().includes(wanted));
+
+  return (
+    <div className="flex flex-col gap-3">
+      {sites.length >= SEARCH_FROM && (
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          aria-label={t("library.search")}
+          placeholder={t("library.search")}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          className={field}
+        />
+      )}
+      {shown.length === 0 && (
+        <p className="px-1 text-sm text-paper/55">{t("library.searchNone")}</p>
+      )}
+      {shown.map((site) => (
+        <SiteCard key={site.recipeId} site={site} />
+      ))}
+    </div>
   );
 }
 
@@ -135,11 +170,14 @@ export function SiteCard({ site, incognito = false }: { site: SiteSettings; inco
                 </span>
               )}
             </span>
-            <span className="block text-sm text-paper/55">
-              {hidden === 0
-                ? t("recipes.nothingHidden")
-                : t("recipes.hiddenCount", { count: hidden, total: site.options.length })}
-            </span>
+            {site.options.length > 0 && (
+              <span className="block text-sm text-paper/55">
+                {t(hidden === 0 ? "recipes.nothingHidden" : "recipes.hiddenCount", {
+                  count: hidden,
+                  total: site.options.length,
+                })}
+              </span>
+            )}
           </span>
           <span
             className={`text-paper/50 transition-transform duration-200 ${open ? "rotate-180" : ""}`}

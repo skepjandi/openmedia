@@ -2,6 +2,7 @@ import { useState } from "react";
 import { collectors } from "./ipc";
 import type { LocalWidget, WidgetEntry } from "./types";
 import { WidgetPreview } from "./ui/WidgetPreview";
+import { confirmDelete } from "../confirm/confirmAction";
 import { field } from "../settings/ui";
 import { useT } from "../../i18n/useT";
 import { Collapsible } from "./ui/Collapsible";
@@ -153,7 +154,8 @@ export function LocalWidgetsSection({
     }
   }
 
-  async function remove(widgetId: string) {
+  async function remove(widgetId: string, name: string) {
+    if (!(await confirmDelete(name, t("common.delete"), t))) return;
     try {
       setError("");
       await collectors.widgetsLocalDelete(widgetId);
@@ -181,7 +183,7 @@ export function LocalWidgetsSection({
     (widget) =>
       ({
         collectorId: "local",
-        collectorName: "Local widgets",
+        collectorName: t("collectors.widgets.title"),
         widgetId: widget.id,
         name: widget.name,
         template: widget.kind,
@@ -258,7 +260,7 @@ export function LocalWidgetsSection({
               </button>
               <button
                 className="min-h-11 rounded-full border border-danger/40 px-3 text-sm text-danger"
-                onClick={() => void remove(widget.widgetId)}
+                onClick={() => void remove(widget.widgetId, widget.name)}
               >
                 {t("common.delete")}
               </button>

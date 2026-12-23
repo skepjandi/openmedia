@@ -551,7 +551,7 @@ export const ar: Messages = {
     "انتظر بضع ثوانٍ مع دائرة التنفس قبل أن يُفتح هذا الموقع، أو عند عودتك إليه.",
   "usage.pauseAll": "شاشات التوقف",
   "usage.pauseAllHint": "أوقف كل شاشات التوقف أو شغّلها. يحتفظ كل موقع بمهلته الخاصة.",
-  "usage.pauseAllEmptyHint": "لا يوجد موقع به شاشة توقف بعد. افتح موقعًا أدناه لإضافة واحدة.",
+  "usage.pauseAllEmptyHint": "لا يوجد موقع به شاشة توقف بعد. افتح موقعًا لإضافة واحدة.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -678,7 +678,7 @@ export const ar: Messages = {
   "settings.themeDark": "داكن",
   "settings.browsing": "التصفح",
   "settings.browsingNote":
-    "حجب الإعلانات يستخدم قوائم مدمجة في التطبيق. إذا توقف موقع عن العمل، عطّله وستُعاد تحميل الصفحة. زر الرجوع موجود في الجهة المقابلة للزر الرئيسي، للمواقع التي لا تملك زر رجوع خاصًا بها. يمكن لوصفة أن تحدد هامشًا سفليًا خاصًا بها.",
+    "حجب الإعلانات يستخدم قوائم مدمجة في التطبيق. إذا توقف موقع عن العمل، عطّله وستُعاد تحميل الصفحة.",
   "settings.adBlock": "حجب الإعلانات وأدوات التتبع",
   "pageTools.adBlockOff": "إيقاف الحظر على هذا الموقع",
   "pageTools.adBlockOffNote":
@@ -1006,7 +1006,6 @@ export const ar: Messages = {
   "focusModes.title": "أوضاع التركيز",
   "focusModes.note":
     "احفظ خيارات الوصفات وعاينها وطبّقها كأوضاع مسماة. الأوضاع خاصة بهذا الملف الشخصي؛ تظل حدود الاستخدام مشتركة على الجهاز.",
-  "focusModes.select": "وضع التركيز",
   "focusModes.newMode": "وضع تركيز جديد",
   "focusModes.name": "اسم الوضع",
   "focusModes.namePlaceholder": "مثال: القراءة",
@@ -1151,7 +1150,6 @@ export const ar: Messages = {
   "settings.autoplayAsk": "اسأل أولاً",
   "settings.autoplayAskNote":
     "عند اختيار «اسأل أولاً»، يُوقَف الفيديو والصوت الذي تبدأه الصفحة دون نقرة أو ضغطة مفتاح. ما تبدأه بنفسك يعمل كالمعتاد.",
-  "settings.autoplayFollow": "استخدام الإعداد العام",
   "favorites.autoplayLabel": "التشغيل التلقائي لـ {site}",
   "settings.hoverPreview": "معاينة التمرير",
   "settings.hoverPreviewNote": "كبّر الصورة أو الفيديو عند الإشارة إليه.",
@@ -1165,8 +1163,8 @@ export const ar: Messages = {
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "أخبر المواقع أنك لا تريد بيع بياناتك أو مشاركتها.",
   "settings.gpcSubtitle": "إشارة خصوصية يمكن للصفحات قراءتها. متوقفة حتى تشغّلها.",
-  "settings.gpcOn": "تشغيل",
-  "settings.gpcOff": "إيقاف",
+  "common.on": "تشغيل",
+  "common.off": "إيقاف",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1260,12 +1258,10 @@ export const ar: Messages = {
   "shareRecipe.link": "شارك وصفة",
   "shareCollector.link": "شارك جامع بيانات",
   "shareCollector.linkNote": "أرسل أحد جامعي بياناتك إلى الجميع عبر GitHub",
-  "shareCollector.title": "شارك جامع بياناتك مع الجميع",
   "shareCollector.none": "ليس لديك جامعو بيانات خاصون بك بعد.",
   "shareCollector.pick": "جامع بياناتك",
   "shareCollector.definition": "ما سيتم إرساله",
   "share.none": "ليست لديك وصفات خاصة بعد.",
-  "share.github.title": "شارك وصفتك مع الجميع",
   "share.github.recipe": "وصفتك",
   "share.github.summary": "صِفها في بضع كلمات",
   "share.github.count": "{count} / 140",
@@ -1293,7 +1289,7 @@ export const ar: Messages = {
 
   "ai.title": "المساعد الذكي",
   "ai.note":
-    "استخدم مفتاحك الخاص. يُحفظ في {store}، ولا يقرأه إلا نواة Rust في التطبيق، ولا يُرسل إلا إلى المزوّد الذي تختاره. اختر مزوّدًا ليكون النشط، ثم صف التغيير في شريط العنوان. بنية الصفحة (لا ملفات تعريف ارتباطك ولا كلمات مرورك ولا النص الذي كتبته) لا تصل إلى ذلك المزوّد إلا عند الضغط على إرسال.",
+    "استخدم مفتاحك الخاص. يُحفظ في {store}، ولا يُرسل إلا إلى المزوّد الذي تختاره. اختر مزوّدًا ليكون النشط، ثم صف التغيير في شريط العنوان. بنية الصفحة (لا ملفات تعريف ارتباطك ولا كلمات مرورك ولا النص الذي كتبته) لا تصل إلى ذلك المزوّد إلا عند الضغط على إرسال.",
   "ai.noProviderYet": "لا مزوّد بعد. شريط العنوان يفتح العناوين فقط.",
   "ai.noProviderActive": "لا يوجد مزوّد نشط. شريط العنوان يفتح العناوين فقط.",
   "ai.providerNoKey": "{name} نشط، لكن لم يُضف مفتاح له بعد. شريط العنوان يفتح العناوين فقط.",
@@ -1415,7 +1411,6 @@ export const ar: Messages = {
   "chats.recent": "الأحدث",
   "chats.favorites": "المفضلة",
   "chats.history": "السجل",
-  "chats.none": "لا توجد محادثات لهذا الموقع بعد.",
   "chats.emptyBody": "افتح موقعًا، واختر الدردشة في الشريط واسأل المساعد. ستظهر محادثاتك هنا.",
   "assistant.historyEmpty": "لا محادثات محفوظة لهذا الموقع بعد.",
   "assistant.chatEmpty": "صف تغييرًا لهذه الصفحة، مثل «أخفِ الفيديوهات المقترحة».",

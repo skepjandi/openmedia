@@ -1,6 +1,12 @@
 import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
-import { DARK_METHODS, DARK_PRESETS, activePreset, strokeLabel } from "../../shared/darkMode";
+import {
+  DARK_METHODS,
+  DARK_MODE_DEFAULT,
+  DARK_PRESETS,
+  activePreset,
+  strokeLabel,
+} from "../../shared/darkMode";
 import type { DarkMode, SiteDark } from "../../shared/ipc";
 import { ColorInput } from "./ColorInput";
 import { ScheduleControl } from "./ScheduleControl";
@@ -54,6 +60,12 @@ const SWITCHES: readonly SwitchSpec[] = [
   { key: "images", label: "settings.darkImages", note: "settings.darkImagesNote" },
 ];
 
+const FINE_FIELDS = [
+  "method",
+  ...SLIDERS.map((slider) => slider.key),
+  ...SWITCHES.map((entry) => entry.key),
+] as const;
+
 interface DarkModeControlsProps {
   /** What is in effect: general's value, or a site's own where it sets one. */
   value: DarkMode;
@@ -65,56 +77,28 @@ interface DarkModeControlsProps {
 
 /**
  * Every dark mode setting except the on/off choice, which each page words for itself. General and
- * a site's page render this one component, so a site can never lack a setting general has.
+ * a site's page render this one component, so a site can never lack a setting general has. When it
+ * applies and which colours it uses come first; the fine tuning folds under More, which starts open
+ * when any of it differs from the defaults or is set by the site.
  */
 export function DarkModeControls({ value, change, overrides }: DarkModeControlsProps) {
   const t = useT();
   const method = DARK_METHODS.find((entry) => entry.value === value.method) ?? DARK_METHODS[0];
   const preset = activePreset(value);
+  const fineTuned = FINE_FIELDS.some((name) =>
+    overrides ? overrides.own[name] !== undefined : value[name] !== DARK_MODE_DEFAULT[name],
+  );
   const follows = (fields: (keyof SiteDark)[], label: MessageKey, className?: string) => (
     <FollowGeneral overrides={overrides} fields={fields} label={t(label)} className={className} />
   );
 
   return (
     <>
-      <Section title={t("settings.darkMethod")}>
+      <Section title={t("settings.darkSchedule")}>
         <div className="flex flex-col gap-2">
-          <Segmented
-            label={t("settings.darkMethod")}
-            value={value.method}
-            options={DARK_METHODS.map((entry) => ({
-              value: entry.value,
-              label: t(entry.label),
-            }))}
-            onChange={(next) => change({ method: next })}
-          />
-          <p className="px-1 text-[13px] leading-snug text-paper/50">{t(method.note)}</p>
-          {follows(["method"], "settings.darkMethod", "px-1")}
+          <ScheduleControl value={value.schedule} onChange={(schedule) => change({ schedule })} />
+          {follows(["schedule"], "settings.darkSchedule", "px-1")}
         </div>
-      </Section>
-
-      <Section title={t("settings.darkLook")}>
-        <Group>
-          {SLIDERS.map((slider) => (
-            <div key={slider.key} className="flex flex-col gap-1.5 px-4 py-3">
-              <div className="text-base">{t(slider.label)}</div>
-              <StepSlider
-                label={t(slider.label)}
-                value={value[slider.key]}
-                min={slider.min}
-                max={slider.max}
-                step={slider.step}
-                format={slider.format}
-                onCommit={(next) => {
-                  const changes: Partial<DarkMode> = {};
-                  changes[slider.key] = next;
-                  change(changes);
-                }}
-              />
-              {follows([slider.key], slider.label)}
-            </div>
-          ))}
-        </Group>
       </Section>
 
       <Section title={t("settings.darkColors")} note={t("settings.darkColorsNote")}>
@@ -165,31 +149,72 @@ export function DarkModeControls({ value, change, overrides }: DarkModeControlsP
         </Group>
       </Section>
 
-      <Section title={t("settings.darkSchedule")}>
-        <div className="flex flex-col gap-2">
-          <ScheduleControl value={value.schedule} onChange={(schedule) => change({ schedule })} />
-          {follows(["schedule"], "settings.darkSchedule", "px-1")}
-        </div>
-      </Section>
-
-      <Section title={t("settings.darkBehavior")}>
-        <Group>
-          {SWITCHES.map((entry) => (
-            <div key={entry.key}>
-              <Switch
-                label={t(entry.label)}
-                description={t(entry.note)}
-                checked={value[entry.key]}
-                onChange={(on) => {
-                  const changes: Partial<DarkMode> = {};
-                  changes[entry.key] = on;
-                  change(changes);
-                }}
+      <Section
+        title={t("pageTools.more")}
+        collapseId={overrides ? "site.darkMore" : "settings.darkMore"}
+        defaultOpen={fineTuned}
+      >
+        <div className="flex flex-col gap-9 pt-3">
+          <Section title={t("settings.darkMethod")}>
+            <div className="flex flex-col gap-2">
+              <Segmented
+                label={t("settings.darkMethod")}
+                value={value.method}
+                options={DARK_METHODS.map((entry) => ({
+                  value: entry.value,
+                  label: t(entry.label),
+                }))}
+                onChange={(next) => change({ method: next })}
               />
-              {follows([entry.key], entry.label, "px-4 pb-3")}
+              <p className="px-1 text-[13px] leading-snug text-paper/50">{t(method.note)}</p>
+              {follows(["method"], "settings.darkMethod", "px-1")}
             </div>
-          ))}
-        </Group>
+          </Section>
+
+          <Section title={t("settings.darkLook")}>
+            <Group>
+              {SLIDERS.map((slider) => (
+                <div key={slider.key} className="flex flex-col gap-1.5 px-4 py-3">
+                  <div className="text-base">{t(slider.label)}</div>
+                  <StepSlider
+                    label={t(slider.label)}
+                    value={value[slider.key]}
+                    min={slider.min}
+                    max={slider.max}
+                    step={slider.step}
+                    format={slider.format}
+                    onCommit={(next) => {
+                      const changes: Partial<DarkMode> = {};
+                      changes[slider.key] = next;
+                      change(changes);
+                    }}
+                  />
+                  {follows([slider.key], slider.label)}
+                </div>
+              ))}
+            </Group>
+          </Section>
+
+          <Section title={t("settings.darkBehavior")}>
+            <Group>
+              {SWITCHES.map((entry) => (
+                <div key={entry.key}>
+                  <Switch
+                    label={t(entry.label)}
+                    description={t(entry.note)}
+                    checked={value[entry.key]}
+                    onChange={(on) => {
+                      const changes: Partial<DarkMode> = {};
+                      changes[entry.key] = on;
+                      change(changes);
+                    }}
+                  />
+                  {follows([entry.key], entry.label, "px-4 pb-3")}
+                </div>
+              ))}
+            </Group>
+          </Section>
+        </div>
       </Section>
     </>
   );

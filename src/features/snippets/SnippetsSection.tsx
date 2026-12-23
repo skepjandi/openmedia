@@ -2,6 +2,7 @@ import { useState } from "react";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import type { Snippet } from "../../shared/ipc";
+import { confirmDelete } from "../confirm/confirmAction";
 import { Switch } from "../settings/Switch";
 import { Group, Section, dangerButton, field, primaryButton, quietButton } from "../settings/ui";
 import { useSnippets } from "./useSnippets";
@@ -62,6 +63,7 @@ export function SnippetsSection() {
             onDelete={
               draft.id
                 ? async () => {
+                    if (!(await confirmDelete(draft.name, t("common.delete"), t))) return;
                     if (await remove(draft.id)) setDraft(null);
                   }
                 : undefined

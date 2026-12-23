@@ -564,7 +564,7 @@ export const ja: Messages = {
   "usage.pauseAllHint":
     "すべてのひと息画面をオフ／オンにします。待ち時間はサイトごとに保持されます。",
   "usage.pauseAllEmptyHint":
-    "ひと息画面があるサイトはまだありません。下のサイトを開いて追加してください。",
+    "ひと息画面があるサイトはまだありません。サイトを開いて追加してください。",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -693,7 +693,7 @@ export const ja: Messages = {
   "settings.themeDark": "ダーク",
   "settings.browsing": "ブラウジング",
   "settings.browsingNote":
-    "広告ブロックはアプリに内蔵されたリストを使います。サイトが表示されなくなった場合はオフにすると、ページが再読み込みされます。戻るボタンはメインボタンの反対側にあり、ページに元の戻る機能がないサイト向けのものです。レシピには独自の下余白を設定できます。",
+    "広告ブロックはアプリに内蔵されたリストを使います。サイトが表示されなくなった場合はオフにすると、ページが再読み込みされます。",
   "settings.adBlock": "広告とトラッカーをブロック",
   "pageTools.adBlockOff": "このサイトではブロックをオフ",
   "pageTools.adBlockOffNote":
@@ -1028,7 +1028,6 @@ export const ja: Messages = {
   "focusModes.title": "集中モード",
   "focusModes.note":
     "レシピのオプションを名前付きセットとして保存し、変更を確認して適用できます。モードはこのプロフィール用です。利用制限は端末全体で共有されます。",
-  "focusModes.select": "集中モード",
   "focusModes.newMode": "新しい集中モード",
   "focusModes.name": "モード名",
   "focusModes.namePlaceholder": "例：読書",
@@ -1144,7 +1143,6 @@ export const ja: Messages = {
   "settings.autoplayAsk": "確認する",
   "settings.autoplayAskNote":
     "「確認する」を選ぶと、タップやキー操作なしにページが始めた動画や音声は一時停止します。自分で再生したものはそのまま使えます。",
-  "settings.autoplayFollow": "全体の設定を使う",
   "favorites.autoplayLabel": "{site} の自動再生",
   "settings.hoverPreview": "ホバープレビュー",
   "settings.hoverPreviewNote": "画像や動画をポイントすると拡大して表示します。",
@@ -1158,8 +1156,8 @@ export const ja: Messages = {
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "データを販売・共有してほしくないことをサイトに伝えます。",
   "settings.gpcSubtitle": "ページが読み取れるプライバシー信号です。オンにするまでオフです。",
-  "settings.gpcOn": "オン",
-  "settings.gpcOff": "オフ",
+  "common.on": "オン",
+  "common.off": "オフ",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1285,12 +1283,10 @@ export const ja: Messages = {
   "shareRecipe.link": "レシピを共有",
   "shareCollector.link": "コレクターを共有",
   "shareCollector.linkNote": "GitHub を使って、自分のコレクターを全員に送ります",
-  "shareCollector.title": "コレクターをみんなと共有",
   "shareCollector.none": "自分のコレクターはまだありません。",
   "shareCollector.pick": "あなたのコレクター",
   "shareCollector.definition": "送信される内容",
   "share.none": "自分のレシピはまだありません。",
-  "share.github.title": "みんなにレシピを共有する",
   "share.github.recipe": "あなたのレシピ",
   "share.github.summary": "ひとことで説明してください",
   "share.github.count": "{count} / 140",
@@ -1325,7 +1321,7 @@ export const ja: Messages = {
 
   "ai.title": "AI アシスタント",
   "ai.note":
-    "自分の API キーを用意します。キーは {store} に保存され、アプリの Rust コアだけが読み取ります。選んだプロバイダーにだけ送信されます。どれかを有効にしてから、コマンドバーで変更内容を伝えてください。ページの構造（Cookie、パスワード、入力した文字は含まれません）は、送信を押したときにだけそのプロバイダーへ送られます。",
+    "自分の API キーを用意します。キーは {store} に保存され、選んだプロバイダーにだけ送信されます。どれかを有効にしてから、コマンドバーで変更内容を伝えてください。ページの構造（Cookie、パスワード、入力した文字は含まれません）は、送信を押したときにだけそのプロバイダーへ送られます。",
   "ai.noProviderYet": "プロバイダーがまだありません。コマンドバーはアドレスの入力にだけ使えます。",
   "ai.noProviderActive":
     "有効なプロバイダーがありません。コマンドバーはアドレスの入力にだけ使えます。",
@@ -1449,7 +1445,6 @@ export const ja: Messages = {
   "chats.recent": "最近",
   "chats.favorites": "お気に入り",
   "chats.history": "履歴",
-  "chats.none": "このサイトのチャットはまだありません。",
   "chats.emptyBody":
     "サイトを開き、バーでチャットを選んでアシスタントに質問してください。チャットはここに表示されます。",
   "assistant.historyEmpty": "このサイトの保存済みチャットはまだありません。",

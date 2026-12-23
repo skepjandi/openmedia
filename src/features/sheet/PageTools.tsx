@@ -969,7 +969,10 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             type="button"
             aria-expanded={confirming}
             className={`${tool} ${confirming ? "text-warning" : ""}`}
-            onClick={() => setConfirming((now) => !now)}
+            onClick={() => {
+              setPanel(null);
+              setConfirming((now) => !now);
+            }}
           >
             <TrashIcon />
             <span className="line-clamp-2 break-words text-center leading-tight">
@@ -1048,6 +1051,36 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               {t("pageTools.thisSite")}
             </h3>
           )}
+          <div className="mt-1 flex items-center gap-2 px-3 py-1">
+            <span className="me-auto text-xs text-paper/60">{t("pageTools.zoom")}</span>
+            <button
+              type="button"
+              aria-label={t("pageTools.zoomOut")}
+              disabled={!site || pageZoom <= 50}
+              className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
+              onClick={() => site && void setPageZoom(site, pageZoom - 10)}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              aria-label={t("pageTools.zoomReset")}
+              disabled={!site || pageZoom === 100}
+              className="min-w-12 rounded-lg px-2 py-1.5 text-xs text-paper/70 active:bg-paper/[0.08] disabled:opacity-30"
+              onClick={() => site && void setPageZoom(site, 100)}
+            >
+              {pageZoom}%
+            </button>
+            <button
+              type="button"
+              aria-label={t("pageTools.zoomIn")}
+              disabled={!site || pageZoom >= 300}
+              className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
+              onClick={() => site && void setPageZoom(site, pageZoom + 10)}
+            >
+              A+
+            </button>
+          </div>
           {site && darkMode && darkSites && (
             <section className="mt-2 border-t border-hair pt-2">
               <h3 className="px-2 pb-1 text-xs font-medium text-paper/70">
@@ -1111,7 +1144,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                 label={t("favorites.autoplayLabel", { site: siteName })}
                 value={autoplaySites[site] ?? "follow"}
                 options={[
-                  { value: "follow", label: t("settings.autoplayFollow") },
+                  { value: "follow", label: t("favorites.darkFollow") },
                   { value: "allow", label: t("settings.autoplayAllow") },
                   { value: "ask", label: t("settings.autoplayAsk") },
                 ]}
@@ -1128,7 +1161,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                 label={t("favorites.hoverPreviewLabel", { site: siteName })}
                 value={hoverPreviewSites[site] ?? "follow"}
                 options={[
-                  { value: "follow", label: t("settings.autoplayFollow") },
+                  { value: "follow", label: t("favorites.darkFollow") },
                   { value: "off", label: t("settings.hoverPreviewOff") },
                   { value: "hover", label: t("settings.hoverPreviewHover") },
                   { value: "key", label: t("settings.hoverPreviewKey") },
@@ -1146,9 +1179,9 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                 label={t("favorites.gpcLabel", { site: siteName })}
                 value={gpcSites[site] ?? "follow"}
                 options={[
-                  { value: "follow", label: t("settings.autoplayFollow") },
-                  { value: "off", label: t("settings.gpcOff") },
-                  { value: "on", label: t("settings.gpcOn") },
+                  { value: "follow", label: t("favorites.darkFollow") },
+                  { value: "off", label: t("common.off") },
+                  { value: "on", label: t("common.on") },
                 ]}
                 onChange={(value) => void setSiteGpc(site, value === "follow" ? null : value)}
               />
@@ -1193,7 +1226,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
             <section className="mt-2 border-t border-hair pt-1">
               <Switch
                 label="Assistant text rewrite"
-                description="Turn off rewrite for this site."
+                description="Let the assistant rewrite text on this site."
                 checked={!assistantRewriteDisabledSites.includes(site)}
                 disabled={!assistantRewriteEnabled}
                 onChange={(on) =>
@@ -1249,36 +1282,6 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           )}
           <SitePermissions />
 
-          <div className="mt-1 flex items-center gap-2 px-3 py-1">
-            <span className="me-auto text-xs text-paper/60">{t("pageTools.zoom")}</span>
-            <button
-              type="button"
-              aria-label={t("pageTools.zoomOut")}
-              disabled={!site || pageZoom <= 50}
-              className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
-              onClick={() => site && void setPageZoom(site, pageZoom - 10)}
-            >
-              A−
-            </button>
-            <button
-              type="button"
-              aria-label={t("pageTools.zoomReset")}
-              disabled={!site || pageZoom === 100}
-              className="min-w-12 rounded-lg px-2 py-1.5 text-xs text-paper/70 active:bg-paper/[0.08] disabled:opacity-30"
-              onClick={() => site && void setPageZoom(site, 100)}
-            >
-              {pageZoom}%
-            </button>
-            <button
-              type="button"
-              aria-label={t("pageTools.zoomIn")}
-              disabled={!site || pageZoom >= 300}
-              className="rounded-lg px-3 py-1.5 text-sm text-paper/80 active:bg-paper/[0.08] disabled:opacity-30"
-              onClick={() => site && void setPageZoom(site, pageZoom + 10)}
-            >
-              A+
-            </button>
-          </div>
           <PageSecurityStatus
             url={url}
             painted={page?.painted ?? false}

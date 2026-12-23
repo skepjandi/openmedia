@@ -545,7 +545,7 @@ export const ru: Messages = {
   "usage.pauseAll": "Экраны паузы",
   "usage.pauseAllHint": "Выключить или включить все экраны паузы. У каждого сайта своя задержка.",
   "usage.pauseAllEmptyHint":
-    "Ни у одного сайта пока нет экрана паузы. Откройте сайт ниже, чтобы добавить его.",
+    "Ни у одного сайта пока нет экрана паузы. Откройте сайт, чтобы добавить его.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -677,7 +677,7 @@ export const ru: Messages = {
   "settings.themeDark": "Тёмная",
   "settings.browsing": "Просмотр",
   "settings.browsingNote":
-    "Блокировка рекламы использует списки, встроенные в приложение. Если сайт перестал работать, выключите её — страница перезагрузится. Кнопка «Назад» находится напротив основной кнопки — для сайтов, у которых нет своей. Рецепт может задать своё нижнее поле.",
+    "Блокировка рекламы использует списки, встроенные в приложение. Если сайт перестал работать, выключите её — страница перезагрузится.",
   "settings.adBlock": "Блокировать рекламу и трекеры",
   "pageTools.adBlockOff": "Отключить блокировку на этом сайте",
   "pageTools.adBlockOffNote":
@@ -1015,7 +1015,6 @@ export const ru: Messages = {
   "focusModes.title": "Режимы фокуса",
   "focusModes.note":
     "Сохраняйте, просматривайте и применяйте именованные наборы параметров рецептов. Режимы относятся к этому профилю; лимиты использования общие для устройства.",
-  "focusModes.select": "Режим фокуса",
   "focusModes.newMode": "Новый режим фокуса",
   "focusModes.name": "Название режима",
   "focusModes.namePlaceholder": "Например: чтение",
@@ -1166,7 +1165,6 @@ export const ru: Messages = {
   "settings.autoplayAsk": "Спрашивать",
   "settings.autoplayAskNote":
     "При режиме «Спрашивать» видео и звук, которые страница запускает без касания или нажатия клавиши, ставятся на паузу. То, что вы запускаете сами, работает как обычно.",
-  "settings.autoplayFollow": "Как в общих настройках",
   "favorites.autoplayLabel": "Автовоспроизведение для {site}",
   "settings.hoverPreview": "Просмотр при наведении",
   "settings.hoverPreviewNote": "Увеличивает изображение или видео, когда вы на него наводите.",
@@ -1183,8 +1181,8 @@ export const ru: Messages = {
     "Сообщайте сайтам, что вы не хотите, чтобы ваши данные продавались или передавались.",
   "settings.gpcSubtitle":
     "Сигнал конфиденциальности, который могут читать страницы. Выключен, пока вы его не включите.",
-  "settings.gpcOn": "Вкл.",
-  "settings.gpcOff": "Выкл.",
+  "common.on": "Вкл.",
+  "common.off": "Выкл.",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1279,12 +1277,10 @@ export const ru: Messages = {
   "shareRecipe.link": "Поделиться рецептом",
   "shareCollector.link": "Поделиться сборщиком",
   "shareCollector.linkNote": "Отправьте один из своих сборщиков всем через GitHub",
-  "shareCollector.title": "Поделитесь своим сборщиком со всеми",
   "shareCollector.none": "У вас пока нет собственных сборщиков.",
   "shareCollector.pick": "Ваш сборщик",
   "shareCollector.definition": "Что будет отправлено",
   "share.none": "У вас пока нет собственных рецептов.",
-  "share.github.title": "Поделитесь своим рецептом со всеми",
   "share.github.recipe": "Ваш рецепт",
   "share.github.summary": "Опишите его в нескольких словах",
   "share.github.count": "{count} / 140",
@@ -1320,7 +1316,7 @@ export const ru: Messages = {
 
   "ai.title": "ИИ-помощник",
   "ai.note":
-    "Принесите свой ключ. Он хранится в {store}, читается только ядром Rust в приложении и отправляется только выбранному вами провайдеру. Выберите провайдера в качестве активного, затем опишите изменение в строке адреса. Структура страницы (не ваши cookies, пароли или набранный текст) уходит этому провайдеру только после нажатия «Отправить».",
+    "Принесите свой ключ. Он хранится в {store} и отправляется только выбранному вами провайдеру. Выберите провайдера в качестве активного, затем опишите изменение в строке адреса. Структура страницы (не ваши cookies, пароли или набранный текст) уходит этому провайдеру только после нажатия «Отправить».",
   "ai.noProviderYet": "Провайдера пока нет. Строка адреса открывает только адреса.",
   "ai.noProviderActive": "Активный провайдер не выбран. Строка адреса открывает только адреса.",
   "ai.providerNoKey":
@@ -1447,7 +1443,6 @@ export const ru: Messages = {
   "chats.recent": "Недавние",
   "chats.favorites": "Избранное",
   "chats.history": "История",
-  "chats.none": "Для этого сайта пока нет чатов.",
   "chats.emptyBody":
     "Откройте сайт, выберите Чат в строке и задайте вопрос ассистенту. Ваши чаты появятся здесь.",
   "assistant.historyEmpty": "Для этого сайта пока нет сохранённых чатов.",

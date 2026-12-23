@@ -19,6 +19,7 @@ import { isAndroid, isIos, isLinux, isMac } from "../../shared/platform";
 import { normalizeWebUrl } from "../../shared/url";
 import { pinFavoriteDescriptor } from "../shortcuts/shortcuts";
 import { describeAddress } from "../history/address";
+import { confirmDelete } from "../confirm/confirmAction";
 import { MarginSlider } from "./MarginSlider";
 import { NavRow } from "./SiteParts";
 import { MAX_FAVORITE_NAME } from "./presets";
@@ -134,8 +135,14 @@ export function FavoritesEditor({
     return replaceAll(next);
   };
 
-  const remove = (index: number) => {
-    void replaceAll(favorites.map(asInput).filter((_, at) => at !== index));
+  /** A favorite with its own sign-in takes that sign-in's saved data with it, so that one asks. */
+  const remove = async (index: number) => {
+    if (
+      favorites[index].separateSignIn &&
+      !(await confirmDelete(t("favorites.separateSignInEraseConfirm"), t("common.remove"), t))
+    )
+      return;
+    await replaceAll(favorites.map(asInput).filter((_, at) => at !== index));
   };
 
   const folders = folderChoices(favorites, managedFolders);
@@ -164,6 +171,7 @@ export function FavoritesEditor({
   };
 
   if (part === "more") {
+    if (more.length === 0) return null;
     return (
       <Group>
         {more.map((favorite, index) => renderRow(favorite, index + QUICK_ACCESS_LIMIT))}

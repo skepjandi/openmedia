@@ -4,6 +4,7 @@ import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { vault, type VaultLogin } from "../../shared/ipc";
+import { confirmDelete } from "../confirm/confirmAction";
 import { BiometricIcon } from "../incognito/BiometricIcon";
 import {
   Group,
@@ -92,6 +93,8 @@ export function PasswordsScreen() {
   };
 
   const remove = async (login: VaultLogin) => {
+    const what = `${login.site} · ${login.username || login.origin}`;
+    if (!(await confirmDelete(what, t("passwords.delete"), t))) return;
     try {
       await vault.remove(login.id);
       setShown(null);
@@ -126,10 +129,15 @@ export function PasswordsScreen() {
           </p>
         )}
         {logins === null ? (
-          <button type="button" className={primaryBlockButton} onClick={() => void unlock()}>
-            <BiometricIcon />
-            {t("passwords.unlock")}
-          </button>
+          <>
+            <p className="px-1 text-sm leading-relaxed text-paper/65">
+              {t("settings.passwordsNote")}
+            </p>
+            <button type="button" className={primaryBlockButton} onClick={() => void unlock()}>
+              <BiometricIcon />
+              {t("passwords.unlock")}
+            </button>
+          </>
         ) : editing !== null ? (
           <LoginEditor
             login={editing === "new" ? undefined : editing}

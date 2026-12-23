@@ -546,7 +546,7 @@ export const nl: Messages = {
   "usage.pauseAll": "Pauzeschermen",
   "usage.pauseAllHint": "Zet alle pauzeschermen uit of aan. Elke site houdt zijn eigen wachttijd.",
   "usage.pauseAllEmptyHint":
-    "Nog geen enkele site heeft een pauzescherm. Open hieronder een site om er een toe te voegen.",
+    "Nog geen enkele site heeft een pauzescherm. Open een site om er een toe te voegen.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -679,7 +679,7 @@ export const nl: Messages = {
   "settings.themeDark": "Donker",
   "settings.browsing": "Browsen",
   "settings.browsingNote":
-    "Advertentieblokkering gebruikt lijsten die in de app zijn ingebouwd; als een site niet meer werkt, zet je het uit en wordt de pagina opnieuw geladen. De terugknop staat tegenover de hoofdknop, voor sites zonder eigen terugknop. Een recept kan zijn eigen ondermarge instellen.",
+    "Advertentieblokkering gebruikt lijsten die in de app zijn ingebouwd; als een site niet meer werkt, zet je het uit en wordt de pagina opnieuw geladen.",
   "settings.adBlock": "Advertenties en trackers blokkeren",
   "pageTools.adBlockOff": "Blokkering op deze site uitzetten",
   "pageTools.adBlockOffNote":
@@ -1019,7 +1019,6 @@ export const nl: Messages = {
   "focusModes.title": "Focusmodi",
   "focusModes.note":
     "Bewaar, bekijk en pas benoemde sets receptopties toe. Modi horen bij dit profiel; gebruikslimieten blijven apparaatbreed.",
-  "focusModes.select": "Focusmodus",
   "focusModes.newMode": "Nieuwe focusmodus",
   "focusModes.name": "Modusnaam",
   "focusModes.namePlaceholder": "Bijvoorbeeld: Lezen",
@@ -1138,7 +1137,6 @@ export const nl: Messages = {
   "settings.autoplayAsk": "Eerst vragen",
   "settings.autoplayAskNote":
     'Bij "Eerst vragen" wordt video of geluid dat een pagina zonder tik of toetsdruk start, gepauzeerd. Wat u zelf start, blijft werken.',
-  "settings.autoplayFollow": "Algemene instelling gebruiken",
   "favorites.autoplayLabel": "Automatisch afspelen voor {site}",
   "settings.hoverPreview": "Voorbeeld bij aanwijzen",
   "settings.hoverPreviewNote": "Vergroot een afbeelding of video wanneer u erop wijst.",
@@ -1153,8 +1151,8 @@ export const nl: Messages = {
   "settings.gpcNote":
     "Laat sites weten dat u niet wilt dat uw gegevens worden verkocht of gedeeld.",
   "settings.gpcSubtitle": "Een privacysignaal dat pagina’s kunnen lezen. Uit tot u het inschakelt.",
-  "settings.gpcOn": "Aan",
-  "settings.gpcOff": "Uit",
+  "common.on": "Aan",
+  "common.off": "Uit",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1281,12 +1279,10 @@ export const nl: Messages = {
   "shareRecipe.link": "Deel een recept",
   "shareCollector.link": "Een verzamelaar delen",
   "shareCollector.linkNote": "Stuur een van je verzamelaars naar iedereen, via GitHub",
-  "shareCollector.title": "Deel je verzamelaar met iedereen",
   "shareCollector.none": "Je hebt nog geen eigen verzamelaars.",
   "shareCollector.pick": "Je verzamelaar",
   "shareCollector.definition": "Wat er wordt verstuurd",
   "share.none": "Je hebt nog geen eigen recepten.",
-  "share.github.title": "Deel je recept met iedereen",
   "share.github.recipe": "Je recept",
   "share.github.summary": "Beschrijf het in een paar woorden",
   "share.github.count": "{count} / 140",
@@ -1323,7 +1319,7 @@ export const nl: Messages = {
 
   "ai.title": "AI-assistent",
   "ai.note":
-    "Gebruik je eigen sleutel. Die wordt opgeslagen in {store}, alleen gelezen door de Rust-kern van de app, en alleen verstuurd naar de aanbieder die je kiest. Kies er een als actief en beschrijf daarna een wijziging in de opdrachtbalk. De structuur van de pagina (niet je cookies, wachtwoorden of getypte tekst) gaat alleen naar die aanbieder als je op Verstuur drukt.",
+    "Gebruik je eigen sleutel. Die wordt opgeslagen in {store} en alleen verstuurd naar de aanbieder die je kiest. Kies er een als actief en beschrijf daarna een wijziging in de opdrachtbalk. De structuur van de pagina (niet je cookies, wachtwoorden of getypte tekst) gaat alleen naar die aanbieder als je op Verstuur drukt.",
   "ai.noProviderYet": "Nog geen aanbieder. De opdrachtbalk opent alleen adressen.",
   "ai.noProviderActive": "Er is geen aanbieder actief. De opdrachtbalk opent alleen adressen.",
   "ai.providerNoKey":
@@ -1451,7 +1447,6 @@ export const nl: Messages = {
   "chats.recent": "Recent",
   "chats.favorites": "Favorieten",
   "chats.history": "Geschiedenis",
-  "chats.none": "Nog geen chats voor deze site.",
   "chats.emptyBody":
     "Open een site, kies Chat in de balk en stel de assistent een vraag. Je chats verschijnen hier.",
   "assistant.historyEmpty": "Nog geen opgeslagen chats voor deze site.",

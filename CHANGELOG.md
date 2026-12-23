@@ -6,6 +6,16 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(settings): shorter pages, plain words, nothing dead on arrival
+
+**Area:** `fix(settings)`
+
+**Change:** Every page was opened at phone size with all bundled recipes installed. Recipes was 24 screens long because the focus mode editor listed every option of every site; it now lists sites, shows On and Off instead of true and false, and stays folded until wanted. "Protect with the settings lock" no longer repeats a card's options until opened. Recipes gains a search field, Widgets folds by collector, Limits starts with the sites, and rare video, dark page, proxy and PDF settings fold away. Folded blocks say what is inside.
+
+Also fixed: recipe cards that showed `On: {count} of {total}`, custom search engines that could not be removed, a backup that started with nothing selected, and Vocabulary's missing back arrow. Renaming a focus mode no longer replaces its values with today's, and its preview follows the editor. Deleting something for good (passwords, focus modes, AI providers and keys, chats, snippets, bookmarks, proxy sign-ins, collector data, local widgets, added recipes, favorites with their own sign-in) now asks first. See `docs/wiki/ui-design.md#settings`.
+
+**PR:** n/a
+
 ### fix(backup): a restored recipe is held to the rules for recipes from outside
 
 **Area:** `fix(backup)`

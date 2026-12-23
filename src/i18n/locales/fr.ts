@@ -573,7 +573,7 @@ export const fr: Messages = {
   "usage.pauseAllHint":
     "Désactivez ou activez tous les écrans de pause. Chaque site garde son propre délai.",
   "usage.pauseAllEmptyHint":
-    "Aucun site n’a encore d’écran de pause. Ouvrez un site ci-dessous pour en ajouter un.",
+    "Aucun site n’a encore d’écran de pause. Ouvrez un site pour en ajouter un.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -707,7 +707,7 @@ export const fr: Messages = {
   "settings.themeDark": "Sombre",
   "settings.browsing": "Navigation",
   "settings.browsingNote":
-    "Le blocage des publicités utilise des listes intégrées à l’application ; si un site cesse de fonctionner, désactivez-le et la page se rechargera. Le bouton de retour se place à l’opposé du bouton principal pour les sites qui n’en ont pas. Une recette peut définir sa propre marge inférieure.",
+    "Le blocage des publicités utilise des listes intégrées à l’application ; si un site cesse de fonctionner, désactivez-le et la page se rechargera.",
   "settings.adBlock": "Bloquer les publicités et les traceurs",
   "pageTools.adBlockOff": "Désactiver le blocage sur ce site",
   "pageTools.adBlockOffNote":
@@ -1051,7 +1051,6 @@ export const fr: Messages = {
   "focusModes.title": "Modes de concentration",
   "focusModes.note":
     "Enregistrez, prévisualisez et appliquez des ensembles nommés d’options de recettes. Les modes appartiennent à ce profil ; les limites d’usage restent communes à l’appareil.",
-  "focusModes.select": "Mode de concentration",
   "focusModes.newMode": "Nouveau mode de concentration",
   "focusModes.name": "Nom du mode",
   "focusModes.namePlaceholder": "Par exemple : lecture",
@@ -1205,7 +1204,6 @@ export const fr: Messages = {
   "settings.autoplayAsk": "Demander d'abord",
   "settings.autoplayAskNote":
     "Avec « Demander d'abord », la vidéo et le son qu'une page lance sans toucher l'écran ni appuyer sur une touche sont mis en pause. Ce que vous lancez vous-même continue de fonctionner.",
-  "settings.autoplayFollow": "Utiliser le réglage général",
   "favorites.autoplayLabel": "Lecture automatique pour {site}",
   "settings.hoverPreview": "Aperçu au survol",
   "settings.hoverPreviewNote": "Agrandit une image ou une vidéo quand vous la pointez.",
@@ -1221,8 +1219,8 @@ export const fr: Messages = {
     "Indiquez aux sites que vous ne voulez pas que vos données soient vendues ou partagées.",
   "settings.gpcSubtitle":
     "Un signal de confidentialité que les pages peuvent lire. Désactivé tant que vous ne l’activez pas.",
-  "settings.gpcOn": "Activé",
-  "settings.gpcOff": "Désactivé",
+  "common.on": "Activé",
+  "common.off": "Désactivé",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1318,12 +1316,10 @@ export const fr: Messages = {
   "shareRecipe.link": "Partager une recette",
   "shareCollector.link": "Partager un collecteur",
   "shareCollector.linkNote": "Envoyez l'un de vos collecteurs à tout le monde, via GitHub",
-  "shareCollector.title": "Partagez votre collecteur avec tout le monde",
   "shareCollector.none": "Vous n'avez pas encore de collecteur à vous.",
   "shareCollector.pick": "Votre collecteur",
   "shareCollector.definition": "Ce qui sera envoyé",
   "share.none": "Vous n’avez pas encore de recettes à vous.",
-  "share.github.title": "Partagez votre recette avec tout le monde",
   "share.github.recipe": "Votre recette",
   "share.github.summary": "Décrivez-la en quelques mots",
   "share.github.count": "{count} / 140",
@@ -1360,7 +1356,7 @@ export const fr: Messages = {
 
   "ai.title": "Assistant IA",
   "ai.note":
-    "Utilisez votre propre clé. Elle est conservée dans {store}, lisible uniquement par le cœur Rust de l’application, et envoyée uniquement au fournisseur que vous choisissez. Choisissez-en un comme fournisseur actif, puis décrivez une modification dans la barre de commande. La structure de la page (pas vos cookies, vos mots de passe ni le texte que vous saisissez) n’est envoyée à ce fournisseur que lorsque vous appuyez sur Envoyer.",
+    "Utilisez votre propre clé. Elle est conservée dans {store} et envoyée uniquement au fournisseur que vous choisissez. Choisissez-en un comme fournisseur actif, puis décrivez une modification dans la barre de commande. La structure de la page (pas vos cookies, vos mots de passe ni le texte que vous saisissez) n’est envoyée à ce fournisseur que lorsque vous appuyez sur Envoyer.",
   "ai.noProviderYet":
     "Aucun fournisseur pour l’instant. La barre de commande ouvre uniquement les adresses.",
   "ai.noProviderActive":
@@ -1491,7 +1487,6 @@ export const fr: Messages = {
   "chats.recent": "Récentes",
   "chats.favorites": "Favoris",
   "chats.history": "Historique",
-  "chats.none": "Aucune discussion pour ce site pour l'instant.",
   "chats.emptyBody":
     "Ouvrez un site, choisissez Chat dans la barre et posez une question à l'assistant. Vos discussions apparaissent ici.",
   "assistant.historyEmpty": "Aucune discussion enregistrée pour ce site pour le moment.",

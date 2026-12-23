@@ -32,6 +32,7 @@ import { ItemDetailView } from "./ItemDetailView";
 import { CollectorIcon } from "./CollectorIcon";
 
 import { Panel } from "./panels/Panel";
+import { confirmDelete } from "../confirm/confirmAction";
 import { BottomSheet } from "../settings/Picker";
 import { dangerButton, field, primaryButton, quietButton } from "../settings/ui";
 import { BackIcon, CheckIcon, ReloadIcon } from "../../shared/icons";
@@ -311,7 +312,16 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
           },
         ]
       : []),
-    { label: t("collectors.clearData"), onSelect: () => act(collectors.clearData(tab.id)) },
+    {
+      label: t("collectors.clearData"),
+      danger: true,
+      onSelect: () => {
+        setMenuOpen(false);
+        void confirmDelete(tab.name, t("collectors.clearData"), t).then((accepted) => {
+          if (accepted) act(collectors.clearData(tab.id));
+        });
+      },
+    },
     {
       label: t("collectors.remove"),
       danger: true,

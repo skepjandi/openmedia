@@ -27,7 +27,7 @@ const CATEGORY_LABELS: Record<BackupCategory, MessageKey> = {
 export function BackupSection() {
   const t = useT();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [selected, setSelected] = useState<BackupCategory[]>([]);
+  const [selected, setSelected] = useState<BackupCategory[]>(() => CATEGORIES.map(({ id }) => id));
   const [archive, setArchive] = useState<string | null>(null);
   const [preview, setPreview] = useState<BackupPreview | null>(null);
   const [resolutions, setResolutions] = useState<Record<string, ConflictAction>>({});
@@ -124,8 +124,8 @@ export function BackupSection() {
   }
 
   return (
-    <div className="border-b border-paper/10 px-4 py-4">
-      <div className="text-base">Backup and restore</div>
+    <div className="px-4 py-4">
+      <div className="text-base">{t("settings.backup.title")}</div>
       <p className="mt-1 text-sm text-paper/55">{t("settings.backup.intro")}</p>
       <div className="mt-3 grid gap-2">
         {CATEGORIES.map(({ id, labelKey }) => (

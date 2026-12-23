@@ -8,7 +8,7 @@ export function CollectorsLink() {
   return (
     <LinkRow
       title={t("collectors.title")}
-      note={t("collectors.library.summary")}
+      note={t("collectors.emptyCopy")}
       onClick={() => openSheet("collectors")}
     />
   );
@@ -20,7 +20,7 @@ export function CollectorWidgetsLink() {
   return (
     <LinkRow
       title={t("collectors.widgets")}
-      note={t("collectors.widgets.explainer")}
+      note={t("collectors.widgetsSavedData")}
       onClick={() => openSheet("collector-widgets")}
     />
   );

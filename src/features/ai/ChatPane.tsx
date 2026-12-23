@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useApp } from "../../app/store";
+import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
+import { confirmDelete } from "../confirm/confirmAction";
 import { ChatsIcon, HistoryIcon, PlusIcon } from "../../shared/icons";
 import { PageActionsPanel } from "./PageActionsPanel";
 import { AssistantPanel } from "./AssistantPanel";
@@ -38,7 +39,13 @@ export function ChatPane({
   const assistant = useApp((s) => s.assistant);
   const openSheet = useApp((s) => s.openSheet);
   const openCollectorChat = useApp((s) => s.openCollectorChat);
+  const reportError = useApp((s) => s.reportError);
   const t = useT();
+  const deleteChat = async (id: string) => {
+    const title = chats.find((chat) => chat.id === id)?.title ?? "";
+    if (!(await confirmDelete(title, t("common.delete"), t))) return;
+    await remove(id).catch((error: unknown) => reportError(appError(error)));
+  };
   const scroller = useRef<HTMLDivElement>(null);
 
   const idle = assistant.status === "idle";
@@ -118,7 +125,7 @@ export function ChatPane({
               resume(id);
               onToggleHistory();
             }}
-            onDelete={(id) => void remove(id).catch(() => {})}
+            onDelete={(id) => void deleteChat(id)}
           />
         ) : (
           <>

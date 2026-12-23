@@ -539,7 +539,7 @@ export const ur: Messages = {
   "usage.pauseAll": "وقفہ اسکرینیں",
   "usage.pauseAllHint": "تمام وقفہ اسکرینیں بند یا چالو کریں۔ ہر سائٹ اپنی تاخیر برقرار رکھتی ہے۔",
   "usage.pauseAllEmptyHint":
-    "ابھی کسی سائٹ پر وقفہ اسکرین نہیں ہے۔ شامل کرنے کے لیے نیچے کوئی سائٹ کھولیں۔",
+    "ابھی کسی سائٹ پر وقفہ اسکرین نہیں ہے۔ شامل کرنے کے لیے کوئی سائٹ کھولیں۔",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -671,7 +671,7 @@ export const ur: Messages = {
   "settings.themeDark": "گہرا",
   "settings.browsing": "براؤزنگ",
   "settings.browsingNote":
-    "اشتہارات روکنے کے لیے ایپ میں شامل فہرستیں استعمال ہوتی ہیں؛ اگر کوئی سائٹ کام نہ کرے تو اسے بند کر دیں، صفحہ دوبارہ لوڈ ہو جائے گا۔ واپسی کا بٹن مرکزی بٹن کے مقابلے میں ہے، اُن سائٹس کے لیے جن کی اپنی واپسی نہیں ہوتی۔ ریسپی اپنا نیچے والا مارجن مقرر کر سکتی ہے۔",
+    "اشتہارات روکنے کے لیے ایپ میں شامل فہرستیں استعمال ہوتی ہیں؛ اگر کوئی سائٹ کام نہ کرے تو اسے بند کر دیں، صفحہ دوبارہ لوڈ ہو جائے گا۔",
   "settings.adBlock": "اشتہارات اور ٹریکرز روکیں",
   "pageTools.adBlockOff": "اس سائٹ پر بلاکنگ بند کریں",
   "pageTools.adBlockOffNote":
@@ -1008,7 +1008,6 @@ export const ur: Messages = {
   "focusModes.title": "توجہ کے طریقے",
   "focusModes.note":
     "نامزد ریسپی اختیارات کے مجموعے محفوظ کریں، پیش منظر دیکھیں اور لاگو کریں۔ طریقے اسی پروفائل کے ہیں؛ استعمال کی حدیں آلہ بھر میں مشترک ہیں۔",
-  "focusModes.select": "توجہ کا طریقہ",
   "focusModes.newMode": "نیا توجہ کا طریقہ",
   "focusModes.name": "طریقے کا نام",
   "focusModes.namePlaceholder": "مثال: مطالعہ",
@@ -1156,7 +1155,6 @@ export const ur: Messages = {
   "settings.autoplayAsk": "پہلے پوچھیں",
   "settings.autoplayAskNote":
     '"پہلے پوچھیں" چننے پر، صفحے کی جانب سے بغیر ٹیپ یا کلید دبائے شروع ہونے والی ویڈیو اور آواز روک دی جاتی ہے۔ جو آپ خود شروع کریں وہ معمول کے مطابق چلتا ہے۔',
-  "settings.autoplayFollow": "عمومی ترتیب استعمال کریں",
   "favorites.autoplayLabel": "{site} کے لیے خودکار چلنا",
   "settings.hoverPreview": "ہوور پیش منظر",
   "settings.hoverPreviewNote": "تصویر یا ویڈیو پر پوائنٹ کرنے پر اسے بڑا کر کے دکھائیں۔",
@@ -1171,8 +1169,8 @@ export const ur: Messages = {
   "settings.gpcNote": "سائٹس کو بتائیں کہ آپ اپنے ڈیٹا کی فروخت یا شیئرنگ نہیں چاہتے۔",
   "settings.gpcSubtitle":
     "ایک رازداری کا اشارہ جسے صفحات پڑھ سکتے ہیں۔ آپ کے آن کرنے تک بند رہتا ہے۔",
-  "settings.gpcOn": "آن",
-  "settings.gpcOff": "آف",
+  "common.on": "آن",
+  "common.off": "آف",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1267,12 +1265,10 @@ export const ur: Messages = {
   "shareRecipe.link": "ریسپی شیئر کریں",
   "shareCollector.link": "ڈیٹا جمع کرنے والا شیئر کریں",
   "shareCollector.linkNote": "GitHub کے ذریعے اپنا کوئی ڈیٹا جمع کرنے والا سب کو بھیجیں",
-  "shareCollector.title": "اپنا ڈیٹا جمع کرنے والا سب کے ساتھ شیئر کریں",
   "shareCollector.none": "آپ کے اپنے کوئی ڈیٹا جمع کرنے والا ابھی نہیں ہیں۔",
   "shareCollector.pick": "آپ کا ڈیٹا جمع کرنے والا",
   "shareCollector.definition": "جو بھیجا جائے گا",
   "share.none": "آپ کی اپنی کوئی ریسپی ابھی نہیں ہے۔",
-  "share.github.title": "اپنا نسخہ سب کے ساتھ شیئر کریں",
   "share.github.recipe": "آپ کا نسخہ",
   "share.github.summary": "چند الفاظ میں بیان کریں",
   "share.github.count": "{count} / 140",
@@ -1305,7 +1301,7 @@ export const ur: Messages = {
 
   "ai.title": "AI معاون",
   "ai.note":
-    "اپنی کلید خود لائیں۔ یہ {store} میں محفوظ ہوتی ہے، صرف ایپ کے Rust کور تک ہی پڑھی جاتی ہے، اور صرف آپ کے منتخب کردہ فراہم کنندہ کو بھیجی جاتی ہے۔ کوئی ایک فعال کریں، پھر کمانڈ بار میں تبدیلی بیان کریں۔ صفحے کی ساخت (آپ کی کوکیز، پاس ورڈ یا لکھا گیا متن نہیں) اسی فراہم کنندہ تک جاتی ہے، اور صرف اس وقت جب آپ بھیجنے کا بٹن دبائیں۔",
+    "اپنی کلید خود لائیں۔ یہ {store} میں محفوظ ہوتی ہے، اور صرف آپ کے منتخب کردہ فراہم کنندہ کو بھیجی جاتی ہے۔ کوئی ایک فعال کریں، پھر کمانڈ بار میں تبدیلی بیان کریں۔ صفحے کی ساخت (آپ کی کوکیز، پاس ورڈ یا لکھا گیا متن نہیں) اسی فراہم کنندہ تک جاتی ہے، اور صرف اس وقت جب آپ بھیجنے کا بٹن دبائیں۔",
   "ai.noProviderYet": "ابھی کوئی فراہم کنندہ نہیں۔ کمانڈ بار صرف پتے کھولتا ہے۔",
   "ai.noProviderActive": "کوئی فراہم کنندہ فعال نہیں۔ کمانڈ بار صرف پتے کھولتا ہے۔",
   "ai.providerNoKey": "{name} فعال ہے مگر ابھی کلید نہیں ہے۔ کمانڈ بار صرف پتے کھولتا ہے۔",
@@ -1430,7 +1426,6 @@ export const ur: Messages = {
   "chats.recent": "حالیہ",
   "chats.favorites": "پسندیدہ",
   "chats.history": "تاریخ",
-  "chats.none": "اس سائٹ کے لیے ابھی کوئی چیٹ نہیں۔",
   "chats.emptyBody":
     "کوئی سائٹ کھولیں، بار میں چیٹ منتخب کریں اور معاون سے پوچھیں۔ آپ کی چیٹس یہاں نظر آئیں گی۔",
   "assistant.historyEmpty": "اس سائٹ کے لیے ابھی کوئی محفوظ چیٹ نہیں۔",

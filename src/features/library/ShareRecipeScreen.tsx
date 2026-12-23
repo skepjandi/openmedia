@@ -19,7 +19,7 @@ function ShareRecipeBody() {
   const t = useT();
 
   return (
-    <Screen title={t("share.github.title")} closeLabel={t("common.back")} onClose={closeSheet} back>
+    <Screen title={t("shareRecipe.link")} closeLabel={t("common.back")} onClose={closeSheet} back>
       <div className="flex flex-col items-start gap-2">
         <GithubFlow />
         <GuideLink slug="your-recipe" labelKey="guides.makeRecipe" />
