@@ -852,6 +852,8 @@ function DataSection() {
   const forgetKeepSites = useApp((s) => s.state?.forgetKeepSites ?? []);
   const forgetOnExit = useApp((s) => s.state?.forgetOnExit ?? false);
   const desktop = useApp((s) => s.desktop);
+  const countDownloads = useApp((s) => s.state?.countDownloads ?? true);
+  const setCountDownloads = useApp((s) => s.setCountDownloads);
   const android = isAndroid();
   const resetGuide = useApp((s) => s.resetGuide);
   const [confirming, setConfirming] = useState(false);
@@ -867,6 +869,12 @@ function DataSection() {
       <div className="flex flex-col gap-6">
         <Group>
           <BackupSection />
+          <Switch
+            label={t("settings.countDownloads")}
+            description={t("settings.countDownloadsNote")}
+            checked={countDownloads}
+            onChange={(on) => void setCountDownloads(on)}
+          />
         </Group>
         <Group>
           <div className="flex items-center justify-between gap-3 px-4 py-3.5">

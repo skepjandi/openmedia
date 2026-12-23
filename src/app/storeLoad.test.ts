@@ -45,6 +45,7 @@ const startup = {
   collectorsButton: false,
   bookmarkButton: false,
   reloadButton: false,
+  countDownloads: true,
   fanHidden: [],
   aiPreview: true,
   aiCompactSnapshot: false,

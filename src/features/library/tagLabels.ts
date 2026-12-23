@@ -11,6 +11,7 @@ export const TAG_LABELS: Record<LibraryTag, MessageKey> = {
   added: "library.tag.added",
   updatable: "library.tag.updatable",
   popular: "library.tag.popular",
+  topRated: "library.tag.topRated",
   new: "library.tag.new",
   ai: "library.tag.ai",
   archive: "library.tag.archive",

@@ -105,7 +105,7 @@ It applies only to an exact address. A video, a profile or a link the reader fol
 
 Platform tags on the recipe are `mobile`, `desktop`, or both. They are part of the recipe and shown alongside the library tags in the recipe library.
 
-- **The origin tag (`official` or `community`) is never in the recipe.** The Worker adds it to the index entry; an upload cannot claim to be official.
+- **The origin tag (`official` or `community`) is never in the recipe.** It comes from the folder the recipe ships in; a shared recipe cannot claim to be official.
 - **The `hub` content tag is also library-only.** The library adds it exactly when the recipe has `hub` tab metadata, so multi-site launchers are identifiable without changing the recipe's platform tags.
 - Recipes the app itself creates get the current platform tag before validation. Imported files must already carry their platform tags; files without them are refused.
 - For official recipes the platform tags follow the fixtures: `desktop` when `recipes/fixtures/<site>/desktop-*.html` exists, `mobile` when any other fixture exists.

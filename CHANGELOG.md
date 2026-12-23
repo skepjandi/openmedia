@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(library): download counts, likes, dislikes and reviews
+
+**Area:** `feat(library)`, `feat(collectors)`
+
+**Change:** The recipe and collector libraries show how often each item was added, how many people like it and what they wrote about it. *Popular* now ranks by downloads, with the maintainers' picks after them, and *Top rated* is new. Liking, disliking, reviewing and reporting use the GitHub sign-in that sharing uses; reading needs no account. Adding an item raises its public count by one with a request that carries nothing about you; *Settings → Data and help → Count my downloads* switches that off, and Incognito is never counted. Recipes and collectors still ship inside the app. The unused purchase-id lookup left over from the marketplace is gone from the billing plugin. See `docs/wiki/recipe-library.md#counts-votes-and-reviews`.
+
+**PR:** [#918](https://github.com/skepjandi/openmedia/pull/918)
+
 ### fix(settings): shorter pages, plain words, nothing dead on arrival
 
 **Area:** `fix(settings)`

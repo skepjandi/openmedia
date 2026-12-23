@@ -36,9 +36,4 @@ impl<R: Runtime> Billing<R> {
     pub fn restore(&self) -> Result<Snapshot> {
         Err(Error::Unsupported)
     }
-
-    /// There is no store here, so there is no app user id.
-    pub fn app_user_id(&self) -> Result<Option<String>> {
-        Ok(None)
-    }
 }

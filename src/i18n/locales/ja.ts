@@ -851,6 +851,9 @@ export const ja: Messages = {
     "入力がこの時間ない場合、すべてのサイトのキャッシュを消去します。開いているページは再読み込みされます。ダウンロード中やサイトのメディア再生中は待機します。",
   "settings.autoClearOff": "オフ",
   "settings.autoClearMinutes": "{minutes} 分後",
+  "settings.countDownloads": "自分のダウンロードを公開件数に含める",
+  "settings.countDownloadsNote":
+    "レシピやコレクターを追加すると、その公開ダウンロード数が1つ増えます。あなたに関する情報は送信されず、シークレットでは数えられません。",
   "settings.forgetKeepSites": "保持するサイト",
   "recovery.reset":
     "{file} を読み込めませんでした。既定の設定で起動し、元のファイルは {kept} として保存されています。",
@@ -1270,14 +1273,46 @@ export const ja: Messages = {
   "library.resultCount": "{count} recipes",
   "library.filterKind.discover": "Discover",
   "library.tag.popular": "Popular",
+  "library.tag.topRated": "高評価",
   "library.tag.new": "New",
   "library.seeAll": "See all",
-  "library.shelfNote":
-    "Popular is the maintainers' pick of widely used sites, not usage data: OpenMedia collects none.",
+  "library.shelfNote": "ダウンロード数の多い順に表示し、その後にメンテナーのおすすめを表示します。",
   "library.removeFilter": "Remove filter: {name}",
   "library.noMatch": "これらの条件に一致するものはありません。",
   "library.search": "レシピを検索",
   "library.searchNone": "検索に一致するレシピはありません。",
+
+  "feedback.title": "みんなの評価",
+  "feedback.downloads": "ダウンロード: {count}",
+  "feedback.likes": "いいね: {count}",
+  "feedback.dislikes": "低評価: {count}",
+  "feedback.reviews": "レビュー: {count}",
+  "feedback.like": "いいね",
+  "feedback.dislike": "低評価",
+  "feedback.signIn": "GitHub でサインインすると、いいねやレビューができます",
+  "feedback.signInNote":
+    "レビューは、GitHub のユーザー名といいねまたは低評価とともに公開されます。レビューを書かない場合、あなたの投票は合計にだけ数えられます。",
+  "feedback.write": "レビューを書く",
+  "feedback.placeholder": "良かった点と、そうでない点は？",
+  "feedback.rules": "3〜500 文字、リンクなし。GitHub のユーザー名とともに公開されます。",
+  "feedback.publish": "投稿",
+  "feedback.hidden": "このレビューはあなたにしか見えません。通報を受けて非表示になりました。",
+  "feedback.none": "まだレビューはありません。",
+  "feedback.show": "レビューを表示",
+  "feedback.more": "さらに表示",
+  "feedback.report": "通報",
+  "feedback.reported": "通報しました。ありがとうございます。",
+  "feedback.error.signIn":
+    "サインインの期限が切れました。続けるには、もう一度サインインしてください。",
+  "feedback.error.tooNew":
+    "GitHub アカウントが作成されてから間もないため、利用できません。数日後にもう一度お試しください。",
+  "feedback.error.blocked": "この GitHub アカウントは、もう投票もレビューもできません。",
+  "feedback.error.refused": "投稿できませんでした。3〜500 文字で、リンクを含めないでください。",
+  "feedback.error.busy": "リクエストが多すぎます。1分ほど待ってから、もう一度お試しください。",
+  "feedback.error.offline":
+    "OpenMedia に接続できません。インターネット接続を確認して、もう一度お試しください。",
+  "feedback.error.unavailable":
+    "現在ご利用いただけません。しばらくしてから、もう一度お試しください。",
 
   "shareRecipe.linkNote": "自分のレシピを GitHub でみんなに送れます",
   "shareRecipe.link": "レシピを共有",

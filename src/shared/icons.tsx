@@ -453,6 +453,16 @@ export const MoreIcon = () => (
   </Icon>
 );
 
+/** A thumb up for a like; `down` turns it over for a dislike. */
+export const ThumbIcon = ({ down = false }: { down?: boolean }) => (
+  <Icon>
+    <g transform={down ? "matrix(1 0 0 -1 0 24)" : undefined}>
+      <path d="M4 11h3v9H4z" />
+      <path d="M7 11l4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1 6a2 2 0 0 1-2 1.7H7" />
+    </g>
+  </Icon>
+);
+
 export const PrintIcon = () => (
   <Icon>
     <path d="M7 9V4h10v5" />

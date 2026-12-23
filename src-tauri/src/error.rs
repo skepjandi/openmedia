@@ -147,6 +147,8 @@ pub enum Error {
     Library(String),
     #[error("{0}")]
     Share(String),
+    #[error(transparent)]
+    Feedback(#[from] crate::share::feedback::FeedbackError),
     #[error("invalid provider: {0}")]
     InvalidProvider(String),
     #[error("provider not found")]

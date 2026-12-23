@@ -147,11 +147,10 @@ export function FilterDialog({
   const sections = FILTER_KINDS.filter((kind) => !kinds || kinds.includes(kind.id)).map((kind) => ({
     id: kind.id,
     label: t(KIND_LABELS[kind.id]),
-    chips: kind.tags.map((tag) => ({
-      id: tag,
-      label: t(TAG_LABELS[tag]),
-      count: counts.get(tag) ?? 0,
-    })),
+    chips: kind.tags
+      // Nothing is rated until enough people voted, and never in the first-run guide.
+      .filter((tag) => tag !== "topRated" || filter.has(tag) || (counts.get(tag) ?? 0) > 0)
+      .map((tag) => ({ id: tag, label: t(TAG_LABELS[tag]), count: counts.get(tag) ?? 0 })),
   }));
 
   return (
