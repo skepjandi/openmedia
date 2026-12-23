@@ -594,11 +594,24 @@ export function Panel({
           {result.rows.map((row, index) => (
             <li key={`${row.at}-${index}`} className="border-b border-hair py-2">
               <strong>
-                {new Date(row.at * 1000).toLocaleString(locale)} · {row.status}
+                {new Date(row.at * 1000).toLocaleString(locale)} ·{" "}
+                {t(
+                  row.status === "failed"
+                    ? "collectors.statusFailed"
+                    : row.status === "partial"
+                      ? "collectors.statusPartial"
+                      : "collectors.statusOk",
+                )}
               </strong>
               <p className="text-sm">
-                {row.requests} requests · {row.records} records · {row.new} new · {row.changed}{" "}
-                changed · {row.gone} gone · {Math.round(row.durationMs / 1000)} s
+                {t("collectors.runSummary", {
+                  requests: row.requests,
+                  records: row.records,
+                  new: row.new,
+                  changed: row.changed,
+                  gone: row.gone,
+                  seconds: Math.round(row.durationMs / 1000),
+                })}
               </p>
               {row.error && <p className="text-sm text-danger">{row.error}</p>}
             </li>
@@ -629,6 +642,8 @@ export function ChartPanel({
   const allDates = result.series.flatMap((series) => series.points.map((point) => point[0]));
   const firstAt = Math.min(...allDates);
   const lastAt = Math.max(...allDates);
+  const formatDay = (at: number) =>
+    Number.isFinite(at) ? new Date(at * 1000).toLocaleDateString(locale) : "—";
   const formatValue = (value: number) =>
     `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)}${result.unit ? ` ${result.unit}` : ""}`;
   const choose = (label: string, at: number, value: number) => setSelected({ label, at, value });
@@ -666,7 +681,12 @@ export function ChartPanel({
         viewBox="0 0 320 116"
         className="mt-2 h-36 w-full"
         role="img"
-        aria-label={`${result.title}, ${result.series.length} series from ${Number.isFinite(firstAt) ? new Date(firstAt * 1000).toLocaleDateString(locale) : "—"} to ${Number.isFinite(lastAt) ? new Date(lastAt * 1000).toLocaleDateString(locale) : "—"}`}
+        aria-label={t("collectors.chartLabel", {
+          title: result.title,
+          count: result.series.length,
+          from: formatDay(firstAt),
+          to: formatDay(lastAt),
+        })}
       >
         {chartTicks(min, max).map((tick, index) => (
           <g key={index}>

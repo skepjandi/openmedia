@@ -16,6 +16,7 @@ describe("catalog", () => {
       for (const key of keys) {
         const english = (CATALOG.en as Record<string, string>)[key];
         const forms = messages[key].split(SEPARATOR);
+        expect(messages[key], key).not.toContain("\uFFFD");
         const isPlural = english.includes(SEPARATOR);
         expect(forms.length, key).toBe(isPlural ? locale.pluralForms.length : 1);
         for (const form of forms) {

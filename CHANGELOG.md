@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(i18n): the app is translated again in all 28 languages
+
+**Area:** `fix(i18n)`
+
+**Change:** About 480 strings had been added in English only and showed in English everywhere: the page check, element picker, QR codes, page translation, keyboard shortcuts, PDF tools, section pauses, window layouts, the widget assistant and more. All are translated, and 19 texts that were written into the components (userscript import, PDF viewer, text rewrite switches, collector run summaries and alerts) moved into the catalog. Three labels with a broken character (Spanish, French, Portuguese) are repaired, and long tool labels were shortened to fit. The translations are machine-drafted and not yet read by native speakers. See `docs/wiki/i18n.md`.
+
+**PR:** n/a
+
 ### feat(library): download counts, likes, dislikes and reviews
 
 **Area:** `feat(library)`, `feat(collectors)`
@@ -240,7 +248,6 @@ The system title bar and the File / Edit menu strip above the page are gone on W
 **Area:** `fix(fab)`
 
 The Windows page hole was 80 px wide around a 64 px button because its hit region added 8 px on every side. On a dark page that exposed the shell background as a black annulus. Windows now uses 4 px of padding for the FAB, leaving the touch padding of other controls and Linux's geometry unchanged. After the build, only the light-page resting button was visually checked; dark-page and overlay states remain unverified.
-
 
 ### fix(sheet): the command sheet no longer runs its tools together on desktop
 
@@ -717,13 +724,11 @@ explicit send consent, Rust-only provider keys, and an in-place reversible resul
 
 **Change:** The official `script`, `prune`, `sponsorBlock` and `dislikeCount` rules are now run, not only parsed: the four script rules on fixtures (new `twitter/home-tabs.html`, `linkedin/feed-suggested.html`) with cleanup and option-off cases, and the YouTube prune and crowd rules as Rust compiles them (`recipes/fixtures-compiled/youtube.json`, pinned to the compiler) through their runtimes with mocked network. A Rust check keeps the count of rules only a synthetic or hand-written fixture reaches from growing, and requires empty-body fixtures to declare an address. `yarn recipes:freshness` and a monthly workflow list recipes whose `lastVerified` is over 90 days old, missing or malformed (warnings only, no live-site checks); the review procedure is in the recipe library page. Issue #570.
 
-
 ### test(runtime): verify the injected page scripts
 
 **Area:** `test(runtime)`
 
 **Change:** Deterministic jsdom tests now run the shipped `snapshot.js`, `accessibility/page.js`, `fill.js`, `find_in_page.js`, `tech_detect.js` and `page_scroll.js`: snapshot redaction and bounds, teardown, hostile and dynamic DOM, and the user-facing behavior of each. The development guide lists what the harness cannot exercise. Fixes `fill.js` filling the last text field when a page has several and no password field. Issue #572.
-
 
 ### feat(usage): pause configured path sections without blocking a site
 
@@ -747,7 +752,6 @@ explicit send consent, Rust-only provider keys, and an in-place reversible resul
 **Area:** `test(security)`
 
 **Change:** A native Android WebView test exercises the production bridge installer with a remote-origin fixture, checks bridge delivery, and attempts non-bridge Tauri commands. Issue #571.
-
 
 ### feat(collectors): add opt-in local alerts
 
@@ -802,11 +806,9 @@ settings lock refuses to disable them; leaving and closing a page stay available
 print or save a PDF through iOS, Android or desktop system UI; OpenMedia does not upload or retain
 the output. Issue #595.
 
-
 **Area:** `docs(runtime)`
 
 **Change:** The runtime and roadmap record why generic sticky-bar and overlay heuristics risk hiding navigation, sign-in, consent and access UI. Reviewed recipe targets remain the safe path; per-site blocking stays in #521. Issue #566.
-
 
 ### docs(recipes): record the class, attribute and scroll-unlock decision
 
@@ -821,8 +823,6 @@ the output. Issue #595.
 
 **PR:** #601
 
-
-
 ### feat(recipes): add bounded semantic target predicates
 
 **Area:** `feat(recipes)`
@@ -835,7 +835,6 @@ Issue #577.
 **Area:** `feat(tabs)`
 
 **Change:** Tabs now filters open sites by a case-insensitive match against page title or host. Filtering is temporary and does not change sessions or saved data; drag reordering is paused while a search is active. Issue #592.
-
 
 ### feat(browser): open external web links
 
@@ -851,7 +850,6 @@ incoming URLs before opening them. iOS default-browser registration is not inclu
 **Change:** Settings can export selected favorites/settings, recipes, and collector definitions to a
 versioned local archive, preview conflicts, and restore them to the active profile. Secrets,
 site storage, and device-wide usage policy are excluded. Issue #588.
-
 
 ### fix(siteview): scope Android grants to approved resources
 
@@ -900,7 +898,6 @@ first-contentful-paint for page reveal and native load progress where available.
 **Area:** `feat(siteview)`
 
 **Change:** iOS and Android now answer page `alert`, `confirm` and `prompt` natively and ask before camera, microphone or location access. Decisions are stored per profile and registrable domain, shown in Page Tools and revocable; Android also checks the system runtime permission. Issue #520.
-
 
 ### feat(search): add per-profile custom search engines
 
@@ -2581,8 +2578,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **PR:** n/a
 
-
-
 ### fix(back): Back survives a restart
 
 **Area:** `fix(back)`
@@ -2611,9 +2606,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **PR:** n/a
 
-
-
-
 ### fix(recipes): clarify YouTube video ad limits
 
 **Area:** `fix(recipes)`
@@ -2632,7 +2624,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 **Verified:** TypeScript check, changed-file ESLint and Prettier. **Not verified:** visual review inside Tauri; the browser preview cannot supply Tauri IPC.
 
 **PR:** n/a
-
 
 ### fix(tabs): avoid showing the boot page twice
 
@@ -2824,7 +2815,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **PR:** #177
 
-
 ### fix(ui): remove repeated usage editor hints
 
 **Area:** `fix(ui)`
@@ -2851,13 +2841,11 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **Change:** Recipes no longer move as pasted text. The *Import and export* page, the three commands behind it and the Pro gate on export are gone; the recipe library and *Share a recipe* are the only ways recipes reach the app.
 
-
 ### feat(share): sharing a recipe has its own page, and the Recipes guide links sit in the description
 
 **Area:** `feat(share)`
 
 **Change:** *Share a recipe* is a separate row and page in Settings instead of a section under Import and export, which is now only import and export. The row appears only when the build has a share address. The "Create a recipe" and "Customize a site" guide links are inline at the end of the Recipes description.
-
 
 ### fix(shell): the site no longer flashes when a page opens from Settings on a cold launch
 
@@ -2901,7 +2889,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **Not verified:** on a device or simulator; the GitHub login and pull request against real GitHub; the scanner on iOS and Android targets.
 
-
 ## 2026-11-12
 
 ### feat(onboarding): a new library starts with Google only, and Google is the default search engine
@@ -2909,7 +2896,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 **Area:** `feat(onboarding)`
 
 **Change:** A person who picks nothing in the guide no longer gets Instagram, Facebook, Twitter, Reddit and YouTube as favorites. A new library holds one favorite, Google, which is also the page the app opens first, and the default search engine is Google instead of DuckDuckGo. Libraries that already exist keep their favorites and their search engine (a saved library always records its engine). The version 2 upgrade still recognises the four original favorites.
-
 
 ### fix(media): the app no longer hangs on the splash on iOS
 
@@ -2920,7 +2906,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 **Change:** the list is sent from a background task instead.
 
 **Verified:** the app starts on the iOS simulator again. Android was not affected.
-
 
 ### fix(app): the splash logo no longer jumps when it takes over from the launch screen
 
@@ -3053,7 +3038,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **Verified:** `yarn ts:check`, ESLint and 389 frontend tests. **Not verified:** on a device.
 
-
 ### fix(hubs): show the hub bar only on a hub page's own area
 
 **Area:** `fix(hubs)`
@@ -3112,7 +3096,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **Verified:** Android plugin unit tests and the iOS standalone domain-scope check. **Not verified:** a device; a full Android app build (blocked by an unrelated generated TypeScript icon import).
 
-
 ### fix(command-bar): route hub requests through Chat (#128)
 
 **Area:** `fix(command-bar)`
@@ -3121,7 +3104,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 
 **Verified:** 71 focused route, localization, and marketplace tests; TypeScript and changed-file Prettier checks. Browser DOM smoke confirmed the command bar exposes Auto, Link, Search, and Chat only.
 
-
 ### fix(marketplace): label hubs experimental
 
 **Area:** `fix(marketplace)`
@@ -3129,7 +3111,6 @@ A floating video now survives leaving its page. Before, Back and an address type
 **Change:** The Marketplace hub tag and recipe badge now read “Experimental” in every supported language. Hub listings use tab labels instead of the generic “Quieter” fallback.
 
 **Verified:** The official Messages Hub is live in signed catalog sequence 86 with the `hub` tag and tab-derived summary. Locale tests and the official-recipe validator passed.
-
 
 ### feat(recipes): official Messages Hub
 

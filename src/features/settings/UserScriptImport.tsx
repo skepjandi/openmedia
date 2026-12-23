@@ -1,12 +1,20 @@
 import { useEffect, useState } from "react";
 import { appError, useApp } from "../../app/store";
+import type { MessageKey } from "../../i18n/messages";
 import { useT } from "../../i18n/useT";
 import {
   library,
   type PreparedUserscriptReview,
   type UserScriptConversion,
+  type UserScriptStatus,
 } from "../../shared/ipc";
 import { Section, primaryButton, quietButton } from "./ui";
+
+const STATUS_KEYS: Record<UserScriptStatus, MessageKey> = {
+  kept: "usercss.kept",
+  dropped: "usercss.skipped",
+  warning: "usercss.notice",
+};
 
 export function UserScriptImport() {
   const t = useT();
@@ -93,13 +101,13 @@ export function UserScriptImport() {
       : "";
   return (
     <Section
-      title="Userscripts"
+      title={t("userscript.title")}
       collapseId="recipes.userscripts"
       defaultOpen={false}
-      note="Import a .user.js as your personal script. Review the code and reported powers before saving; it runs only after you accept."
+      note={t("userscript.note")}
     >
       <label className={quietButton}>
-        {busy ? "Reading…" : "Choose .user.js"}
+        {t(busy ? "import.reading" : "userscript.choose")}
         <input
           className="hidden"
           type="file"
@@ -116,7 +124,7 @@ export function UserScriptImport() {
           <ul className="mt-3 flex flex-col gap-1.5 text-sm text-paper/75">
             {conversion.report.map((line, i) => (
               <li key={i}>
-                {line.status}: {line.text}
+                {t(STATUS_KEYS[line.status])}: {line.text}
               </li>
             ))}
           </ul>
@@ -124,7 +132,7 @@ export function UserScriptImport() {
             <ul className="mt-2 text-sm text-danger">
               {conversion.findings.map((finding, i) => (
                 <li key={i}>
-                  {finding.message} (line {finding.line})
+                  {t("userscript.findingLine", { message: finding.message, line: finding.line })}
                 </li>
               ))}
             </ul>
@@ -149,7 +157,7 @@ export function UserScriptImport() {
               <p className="text-sm text-paper/75">
                 {t("userscript.reviewPayload", {
                   provider: prepared.providerName,
-                  model: prepared.model ?? "default",
+                  model: prepared.model ?? t("pageActions.defaultModel"),
                   chars: prepared.chars,
                   count: prepared.tokenEstimate,
                 })}
@@ -200,12 +208,12 @@ export function UserScriptImport() {
               disabled={busy}
               onClick={() => void save()}
             >
-              Accept and save personal script
+              {t("userscript.accept")}
             </button>
           )}
           {saved && (
             <p role="status" className="mt-2 text-sm">
-              Saved. The script is now active for its matching pages.
+              {t("userscript.saved")}
             </p>
           )}
         </>

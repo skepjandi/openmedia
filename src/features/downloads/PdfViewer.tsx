@@ -61,8 +61,7 @@ export function PdfViewer({ data, title }: { data: string; title: string }) {
         setPages(pdf.numPages);
       },
       (reason: unknown) => {
-        if (active)
-          setError(reason instanceof Error ? reason.message : "This PDF could not be opened.");
+        if (active) setError(reason instanceof Error ? reason.message : "");
       },
     );
     return () => {
@@ -154,12 +153,12 @@ export function PdfViewer({ data, title }: { data: string; title: string }) {
           rel="noreferrer"
           className="text-xs text-paper/55 underline"
         >
-          PDF.js license
+          {t("downloads.pdfLicense")}
         </a>
       </div>
-      {error ? (
+      {error !== null ? (
         <p role="alert" className="p-4 text-sm text-danger">
-          {error}
+          {error || t("downloads.pdfOpenFailed")}
         </p>
       ) : (
         <div className="relative h-[65vh] overflow-hidden">
@@ -168,7 +167,9 @@ export function PdfViewer({ data, title }: { data: string; title: string }) {
           </div>
         </div>
       )}
-      <span className="sr-only">{pages ? `${pages} pages loaded` : "Loading PDF"}</span>
+      <span className="sr-only">
+        {pages ? t("downloads.pdfLoaded", { count: pages }) : t("downloads.pdfLoading")}
+      </span>
     </section>
   );
 }
