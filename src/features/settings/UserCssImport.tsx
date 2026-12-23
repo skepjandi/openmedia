@@ -126,7 +126,12 @@ export function UserCssImport() {
   };
 
   return (
-    <Section title={t("usercss.title")} note={t("usercss.note")} collapseId="recipes.usercss">
+    <Section
+      title={t("usercss.title")}
+      note={t("usercss.note")}
+      collapseId="recipes.usercss"
+      defaultOpen={false}
+    >
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

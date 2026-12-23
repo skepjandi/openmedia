@@ -542,7 +542,7 @@ export const ro: Messages = {
   "usage.pauseAllHint":
     "Dezactivează sau activează toate ecranele de pauză. Fiecare site își păstrează propria întârziere.",
   "usage.pauseAllEmptyHint":
-    "Niciun site nu are încă ecran de pauză. Deschide un site de mai jos pentru a adăuga unul.",
+    "Niciun site nu are încă ecran de pauză. Deschide un site pentru a adăuga unul.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -673,7 +673,7 @@ export const ro: Messages = {
   "settings.themeDark": "Întunecată",
   "settings.browsing": "Navigare",
   "settings.browsingNote":
-    "Blocarea reclamelor folosește liste integrate în aplicație; dacă un site nu mai funcționează, dezactivează-o și pagina se reîncarcă. Butonul Înapoi este plasat opus butonului principal, pentru site-urile care nu au unul propriu. O rețetă își poate seta propria margine inferioară.",
+    "Blocarea reclamelor folosește liste integrate în aplicație; dacă un site nu mai funcționează, dezactivează-o și pagina se reîncarcă.",
   "settings.adBlock": "Blochează reclamele și trackerele",
   "pageTools.adBlockOff": "Dezactivează blocarea pe acest site",
   "pageTools.adBlockOffNote":
@@ -1011,7 +1011,6 @@ export const ro: Messages = {
   "focusModes.title": "Moduri de concentrare",
   "focusModes.note":
     "Salvează, previzualizează și aplică seturi denumite de opțiuni ale rețetelor. Modurile aparțin acestui profil; limitele de utilizare rămân comune dispozitivului.",
-  "focusModes.select": "Mod de concentrare",
   "focusModes.newMode": "Mod nou de concentrare",
   "focusModes.name": "Numele modului",
   "focusModes.namePlaceholder": "De exemplu: lectură",
@@ -1164,7 +1163,6 @@ export const ro: Messages = {
   "settings.autoplayAsk": "Întreabă mai întâi",
   "settings.autoplayAskNote":
     "Cu „Întreabă mai întâi”, videoclipul și sunetul pornite de o pagină fără atingere sau apăsare de tastă sunt puse pe pauză. Ce porniți singur funcționează în continuare.",
-  "settings.autoplayFollow": "Folosește setarea generală",
   "favorites.autoplayLabel": "Redare automată pentru {site}",
   "settings.hoverPreview": "Previzualizare la survol",
   "settings.hoverPreviewNote": "Mărește o imagine sau un videoclip când îl indicați.",
@@ -1179,8 +1177,8 @@ export const ro: Messages = {
   "settings.gpcNote": "Spune site-urilor că nu vrei ca datele tale să fie vândute sau partajate.",
   "settings.gpcSubtitle":
     "Un semnal de confidențialitate pe care paginile îl pot citi. Dezactivat până îl activezi.",
-  "settings.gpcOn": "Activat",
-  "settings.gpcOff": "Dezactivat",
+  "common.on": "Activat",
+  "common.off": "Dezactivat",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1272,12 +1270,10 @@ export const ro: Messages = {
   "shareRecipe.link": "Distribuie o rețetă",
   "shareCollector.link": "Distribuie un colector",
   "shareCollector.linkNote": "Trimite unul dintre colectoarele tale tuturor, prin GitHub",
-  "shareCollector.title": "Distribuie colectorul tău tuturor",
   "shareCollector.none": "Nu ai încă colectoare proprii.",
   "shareCollector.pick": "Colectorul tău",
   "shareCollector.definition": "Ce va fi trimis",
   "share.none": "Nu ai încă rețete proprii.",
-  "share.github.title": "Împarte rețeta ta cu toată lumea",
   "share.github.recipe": "Rețeta ta",
   "share.github.summary": "Descrie-o în câteva cuvinte",
   "share.github.count": "{count} / 140",
@@ -1313,7 +1309,7 @@ export const ro: Messages = {
     "A durat prea mult, așa că nu s-a trimis nimic. Te rugăm să încerci din nou.",
   "ai.title": "Asistent AI",
   "ai.note":
-    "Folosește propria cheie. Este stocată în {store}, citită doar de nucleul Rust al aplicației și trimisă numai furnizorului ales de tine. Alege unul ca activ, apoi descrie o modificare în bara de comenzi. Structura paginii (nu cookie-urile, parolele sau textul tastat) ajunge la acel furnizor doar când apeși Trimite.",
+    "Folosește propria cheie. Este stocată în {store} și trimisă numai furnizorului ales de tine. Alege unul ca activ, apoi descrie o modificare în bara de comenzi. Structura paginii (nu cookie-urile, parolele sau textul tastat) ajunge la acel furnizor doar când apeși Trimite.",
   "ai.noProviderYet": "Niciun furnizor încă. Bara de comenzi deschide doar adrese.",
   "ai.noProviderActive": "Niciun furnizor nu este activ. Bara de comenzi deschide doar adrese.",
   "ai.providerNoKey":
@@ -1441,7 +1437,6 @@ export const ro: Messages = {
   "chats.recent": "Recente",
   "chats.favorites": "Favorite",
   "chats.history": "Istoric",
-  "chats.none": "Nicio conversație pentru acest site încă.",
   "chats.emptyBody":
     "Deschide un site, alege Chat în bară și întreabă asistentul. Conversațiile tale apar aici.",
   "assistant.historyEmpty": "Nu există încă conversații salvate pentru acest site.",

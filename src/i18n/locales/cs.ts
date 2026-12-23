@@ -562,8 +562,7 @@ export const cs: Messages = {
   "usage.pauseAll": "Pauzové obrazovky",
   "usage.pauseAllHint":
     "Vypněte nebo zapněte všechny pauzové obrazovky. Každý web si ponechá vlastní prodlevu.",
-  "usage.pauseAllEmptyHint":
-    "Žádný web zatím nemá pauzovou obrazovku. Otevřete web níže a přidejte ji.",
+  "usage.pauseAllEmptyHint": "Žádný web zatím nemá pauzovou obrazovku. Otevřete web a přidejte ji.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -693,7 +692,7 @@ export const cs: Messages = {
   "settings.themeDark": "Tmavý",
   "settings.browsing": "Procházení",
   "settings.browsingNote":
-    "Blokování reklam používá seznamy zabudované v aplikaci; pokud web přestane fungovat, vypněte je a stránka se znovu načte. Tlačítko Zpět je naproti hlavnímu tlačítku, pro weby, které žádné vlastní nemají. Recept může mít vlastní spodní okraj.",
+    "Blokování reklam používá seznamy zabudované v aplikaci; pokud web přestane fungovat, vypněte je a stránka se znovu načte.",
   "settings.adBlock": "Blokovat reklamy a sledovače",
   "pageTools.adBlockOff": "Na tomto webu vypnout blokování",
   "pageTools.adBlockOffNote":
@@ -1029,7 +1028,6 @@ export const cs: Messages = {
   "focusModes.title": "Režimy soustředění",
   "focusModes.note":
     "Ukládejte, zobrazujte náhledy a používejte pojmenované sady voleb receptů. Režimy patří k tomuto profilu; limity používání jsou sdílené v zařízení.",
-  "focusModes.select": "Režim soustředění",
   "focusModes.newMode": "Nový režim soustředění",
   "focusModes.name": "Název režimu",
   "focusModes.namePlaceholder": "Například: čtení",
@@ -1176,7 +1174,6 @@ export const cs: Messages = {
   "settings.autoplayAsk": "Nejdřív se zeptat",
   "settings.autoplayAskNote":
     "Při volbě „Nejdřív se zeptat“ se video a zvuk, které stránka spustí bez klepnutí nebo stisku klávesy, pozastaví. Co spustíte sami, funguje dál.",
-  "settings.autoplayFollow": "Použít globální nastavení",
   "favorites.autoplayLabel": "Automatické přehrávání: {site}",
   "settings.hoverPreview": "Náhled při najetí",
   "settings.hoverPreviewNote": "Zvětší obrázek nebo video, když na něj ukážete.",
@@ -1190,8 +1187,8 @@ export const cs: Messages = {
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "Sdělte webům, že nechcete, aby se vaše data prodávala nebo sdílela.",
   "settings.gpcSubtitle": "Signál soukromí, který stránky mohou číst. Vypnuto, dokud ho nezapnete.",
-  "settings.gpcOn": "Zapnuto",
-  "settings.gpcOff": "Vypnuto",
+  "common.on": "Zapnuto",
+  "common.off": "Vypnuto",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1285,12 +1282,10 @@ export const cs: Messages = {
   "shareRecipe.link": "Sdílet recept",
   "shareCollector.link": "Sdílet sběrač",
   "shareCollector.linkNote": "Pošlete jeden ze svých sběračů všem přes GitHub",
-  "shareCollector.title": "Sdílejte svůj sběrač se všemi",
   "shareCollector.none": "Zatím nemáte žádné vlastní sběrače.",
   "shareCollector.pick": "Váš sběrač",
   "shareCollector.definition": "Co se odešle",
   "share.none": "Zatím nemáte žádné vlastní recepty.",
-  "share.github.title": "Sdílejte svůj recept se všemi",
   "share.github.recipe": "Váš recept",
   "share.github.summary": "Popište ho pár slovy",
   "share.github.count": "{count} / 140",
@@ -1325,7 +1320,7 @@ export const cs: Messages = {
 
   "ai.title": "Asistent AI",
   "ai.note":
-    "Použijte vlastní klíč. Je uložen v {store}, čte ho pouze jádro aplikace v Rustu a odesílá se jen poskytovateli, kterého zvolíte. Jednoho vyberte jako aktivního a poté popište změnu v příkazovém řádku. Struktura stránky (ne vaše cookies, hesla ani zadaný text) se tomuto poskytovateli odešle, až když stisknete Odeslat.",
+    "Použijte vlastní klíč. Je uložen v {store} a odesílá se jen poskytovateli, kterého zvolíte. Jednoho vyberte jako aktivního a poté popište změnu v příkazovém řádku. Struktura stránky (ne vaše cookies, hesla ani zadaný text) se tomuto poskytovateli odešle, až když stisknete Odeslat.",
   "ai.noProviderYet": "Zatím žádný poskytovatel. Příkazový řádek otevírá pouze adresy.",
   "ai.noProviderActive": "Žádný poskytovatel není aktivní. Příkazový řádek otevírá pouze adresy.",
   "ai.providerNoKey":
@@ -1451,7 +1446,6 @@ export const cs: Messages = {
   "chats.recent": "Nedávné",
   "chats.favorites": "Oblíbené",
   "chats.history": "Historie",
-  "chats.none": "Pro tento web zatím nejsou žádné chaty.",
   "chats.emptyBody":
     "Otevřete web, v liště zvolte Chat a zeptejte se asistenta. Vaše chaty se zobrazí tady.",
   "assistant.historyEmpty": "Pro tento web zatím nejsou uloženy žádné chaty.",

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { Translate } from "../../i18n/translate";
 
 export interface ConfirmOptions {
   confirmLabel: string;
@@ -32,4 +33,9 @@ export function confirmAction(message: string, options: ConfirmOptions): Promise
       },
     });
   });
+}
+
+/** Asks before `what` is deleted for good; `confirmLabel` names the deed on the button. */
+export function confirmDelete(what: string, confirmLabel: string, t: Translate): Promise<boolean> {
+  return confirmAction(what, { confirmLabel, cancelLabel: t("common.cancel"), danger: true });
 }

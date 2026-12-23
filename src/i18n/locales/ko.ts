@@ -560,7 +560,7 @@ export const ko: Messages = {
   "usage.pauseAll": "잠깐 멈춤 화면",
   "usage.pauseAllHint": "모든 잠깐 멈춤 화면을 끄거나 켭니다. 대기 시간은 사이트마다 유지됩니다.",
   "usage.pauseAllEmptyHint":
-    "아직 잠깐 멈춤 화면이 있는 사이트가 없습니다. 아래에서 사이트를 열어 추가하세요.",
+    "아직 잠깐 멈춤 화면이 있는 사이트가 없습니다. 사이트를 열어 추가하세요.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -689,7 +689,7 @@ export const ko: Messages = {
   "settings.themeDark": "어둡게",
   "settings.browsing": "탐색",
   "settings.browsingNote":
-    "광고 차단은 앱에 내장된 목록을 사용합니다. 사이트가 동작하지 않으면 끄면 페이지가 새로 고쳐집니다. 뒤로 가기 버튼은 메인 버튼의 반대편에 있으며, 자체 뒤로 가기가 없는 사이트를 위한 것입니다. 레시피는 자체 하단 여백을 지정할 수 있습니다.",
+    "광고 차단은 앱에 내장된 목록을 사용합니다. 사이트가 동작하지 않으면 끄면 페이지가 새로 고쳐집니다.",
   "settings.adBlock": "광고 및 추적기 차단",
   "pageTools.adBlockOff": "이 사이트에서 차단 끄기",
   "pageTools.adBlockOffNote":
@@ -1025,7 +1025,6 @@ export const ko: Messages = {
   "focusModes.title": "집중 모드",
   "focusModes.note":
     "레시피 옵션을 이름이 있는 세트로 저장하고 미리 본 뒤 적용하세요. 모드는 이 프로필에 속하며 사용 한도는 기기 전체에서 공유됩니다.",
-  "focusModes.select": "집중 모드",
   "focusModes.newMode": "새 집중 모드",
   "focusModes.name": "모드 이름",
   "focusModes.namePlaceholder": "예: 읽기",
@@ -1141,7 +1140,6 @@ export const ko: Messages = {
   "settings.autoplayAsk": "먼저 묻기",
   "settings.autoplayAskNote":
     "‘먼저 묻기’를 선택하면, 탭이나 키 입력 없이 페이지가 시작한 동영상과 소리는 일시 정지됩니다. 직접 재생한 것은 그대로 작동합니다.",
-  "settings.autoplayFollow": "전체 설정 사용",
   "favorites.autoplayLabel": "{site} 자동 재생",
   "settings.hoverPreview": "호버 미리보기",
   "settings.hoverPreviewNote": "이미지나 동영상에 포인터를 올리면 확대해 보여 줍니다.",
@@ -1155,8 +1153,8 @@ export const ko: Messages = {
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "데이터를 판매하거나 공유하지 말라는 뜻을 사이트에 알립니다.",
   "settings.gpcSubtitle": "페이지가 읽을 수 있는 개인정보 신호입니다. 켜기 전까지 꺼져 있습니다.",
-  "settings.gpcOn": "켜짐",
-  "settings.gpcOff": "꺼짐",
+  "common.on": "켜짐",
+  "common.off": "꺼짐",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1282,12 +1280,10 @@ export const ko: Messages = {
   "shareRecipe.link": "레시피 공유하기",
   "shareCollector.link": "수집기 공유",
   "shareCollector.linkNote": "GitHub를 통해 내 수집기 하나를 모두에게 보냅니다",
-  "shareCollector.title": "내 수집기를 모두와 공유",
   "shareCollector.none": "아직 직접 만든 수집기가 없습니다.",
   "shareCollector.pick": "내 수집기",
   "shareCollector.definition": "전송될 내용",
   "share.none": "아직 직접 만든 레시피가 없습니다.",
-  "share.github.title": "모두에게 레시피 공유하기",
   "share.github.recipe": "내 레시피",
   "share.github.summary": "몇 마디로 설명해 주세요",
   "share.github.count": "{count} / 140",
@@ -1320,7 +1316,7 @@ export const ko: Messages = {
 
   "ai.title": "AI 어시스턴트",
   "ai.note":
-    "직접 API 키를 가져다 사용합니다. 키는 {store}에 저장되며 앱의 Rust 코어만 읽을 수 있고, 선택한 제공자에게만 전송됩니다. 하나를 사용 중인 상태로 지정한 뒤 명령 표시줄에서 변경할 내용을 설명하세요. 페이지의 구조(쿠키, 비밀번호, 입력한 글은 제외)는 보내기를 누를 때만 해당 제공자에게 전달됩니다.",
+    "직접 API 키를 가져다 사용합니다. 키는 {store}에 저장되며, 선택한 제공자에게만 전송됩니다. 하나를 사용 중인 상태로 지정한 뒤 명령 표시줄에서 변경할 내용을 설명하세요. 페이지의 구조(쿠키, 비밀번호, 입력한 글은 제외)는 보내기를 누를 때만 해당 제공자에게 전달됩니다.",
   "ai.noProviderYet": "아직 제공자가 없습니다. 명령 표시줄에서는 주소만 열 수 있습니다.",
   "ai.noProviderActive": "사용 중인 제공자가 없습니다. 명령 표시줄에서는 주소만 열 수 있습니다.",
   "ai.providerNoKey":
@@ -1444,7 +1440,6 @@ export const ko: Messages = {
   "chats.recent": "최근",
   "chats.favorites": "즐겨찾기",
   "chats.history": "기록",
-  "chats.none": "이 사이트의 채팅이 아직 없습니다.",
   "chats.emptyBody":
     "사이트를 열고 막대에서 채팅을 선택해 어시스턴트에게 질문하세요. 채팅이 여기에 표시됩니다.",
   "assistant.historyEmpty": "이 사이트에 저장된 채팅이 아직 없습니다.",

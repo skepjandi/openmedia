@@ -572,7 +572,7 @@ export const el: Messages = {
   "usage.pauseAllHint":
     "Απενεργοποιήστε ή ενεργοποιήστε όλες τις οθόνες παύσης. Κάθε ιστότοπος κρατά τη δική του καθυστέρηση.",
   "usage.pauseAllEmptyHint":
-    "Κανένας ιστότοπος δεν έχει ακόμη οθόνη παύσης. Ανοίξτε έναν ιστότοπο παρακάτω για να προσθέσετε.",
+    "Κανένας ιστότοπος δεν έχει ακόμη οθόνη παύσης. Ανοίξτε έναν ιστότοπο για να προσθέσετε.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -705,7 +705,7 @@ export const el: Messages = {
   "settings.themeDark": "Σκοτεινό",
   "settings.browsing": "Περιήγηση",
   "settings.browsingNote":
-    "Η αποκλοπή διαφημίσεων χρησιμοποιεί λίστες ενσωματωμένες στην εφαρμογή. Αν ένας ιστότοπος σταματήσει να λειτουργεί, απενεργοποιήστε την και η σελίδα θα φορτωθεί ξανά. Το κουμπί πίσω βρίσκεται απέναντι στο κύριο κουμπί, για ιστότοπους που δεν έχουν δικό τους. Μια συνταγή μπορεί να ορίσει δικό της κάτω περιθώριο.",
+    "Η αποκλοπή διαφημίσεων χρησιμοποιεί λίστες ενσωματωμένες στην εφαρμογή. Αν ένας ιστότοπος σταματήσει να λειτουργεί, απενεργοποιήστε την και η σελίδα θα φορτωθεί ξανά.",
   "settings.adBlock": "Αποκλοπή διαφημίσεων και trackers",
   "pageTools.adBlockOff": "Απενεργοποίηση αποκλεισμού σε αυτόν τον ιστότοπο",
   "pageTools.adBlockOffNote":
@@ -1049,7 +1049,6 @@ export const el: Messages = {
   "focusModes.title": "Λειτουργίες εστίασης",
   "focusModes.note":
     "Αποθηκεύστε, κάντε προεπισκόπηση και εφαρμόστε επώνυμες ρυθμίσεις επιλογών συνταγών. Οι λειτουργίες αφορούν αυτό το προφίλ· τα όρια χρήσης παραμένουν κοινά στη συσκευή.",
-  "focusModes.select": "Λειτουργία εστίασης",
   "focusModes.newMode": "Νέα λειτουργία εστίασης",
   "focusModes.name": "Όνομα λειτουργίας",
   "focusModes.namePlaceholder": "Για παράδειγμα: διάβασμα",
@@ -1202,7 +1201,6 @@ export const el: Messages = {
   "settings.autoplayAsk": "Ερώτηση πρώτα",
   "settings.autoplayAskNote":
     "Με «Ερώτηση πρώτα», το βίντεο και ο ήχος που ξεκινά μια σελίδα χωρίς πάτημα ή πλήκτρο σταματούν. Ό,τι ξεκινάτε εσείς συνεχίζει να λειτουργεί.",
-  "settings.autoplayFollow": "Χρήση της γενικής ρύθμισης",
   "favorites.autoplayLabel": "Αυτόματη αναπαραγωγή για {site}",
   "settings.hoverPreview": "Προεπισκόπηση με το ποντίκι",
   "settings.hoverPreviewNote": "Μεγεθύνει μια εικόνα ή ένα βίντεο όταν το δείχνετε.",
@@ -1218,8 +1216,8 @@ export const el: Messages = {
     "Πείτε στους ιστότοπους ότι δεν θέλετε να πωλούνται ή να κοινοποιούνται τα δεδομένα σας.",
   "settings.gpcSubtitle":
     "Ένα σήμα απορρήτου που μπορούν να διαβάσουν οι σελίδες. Ανενεργό μέχρι να το ενεργοποιήσετε.",
-  "settings.gpcOn": "Ενεργό",
-  "settings.gpcOff": "Ανενεργό",
+  "common.on": "Ενεργό",
+  "common.off": "Ανενεργό",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1315,12 +1313,10 @@ export const el: Messages = {
   "shareRecipe.link": "Μοιραστείτε μια συνταγή",
   "shareCollector.link": "Κοινοποίηση συλλέκτη",
   "shareCollector.linkNote": "Στείλτε έναν από τους συλλέκτες σας σε όλους, μέσω GitHub",
-  "shareCollector.title": "Μοιραστείτε τον συλλέκτη σας με όλους",
   "shareCollector.none": "Δεν έχετε ακόμη δικούς σας συλλέκτες.",
   "shareCollector.pick": "Ο συλλέκτης σας",
   "shareCollector.definition": "Τι θα σταλεί",
   "share.none": "Δεν έχετε ακόμη δικές σας συνταγές.",
-  "share.github.title": "Μοιραστείτε τη συνταγή σας με όλους",
   "share.github.recipe": "Η συνταγή σας",
   "share.github.summary": "Περιγράψτε τη με λίγες λέξεις",
   "share.github.count": "{count} / 140",
@@ -1354,7 +1350,7 @@ export const el: Messages = {
 
   "ai.title": "Βοηθός AI",
   "ai.note":
-    "Φέρτε το δικό σας κλειδί. Αποθηκεύεται στο {store}, διαβάζεται μόνο από τον πυρήνα Rust της εφαρμογής και στέλνεται μόνο στον πάροχο που επιλέξετε. Επιλέξτε έναν ως ενεργό και μετά περιγράψτε την αλλαγή στη γραμμή διευθύνσεων. Η δομή της σελίδας (όχι τα cookies, οι κωδικοί ή το κείμενο που πληκτρολογήσατε) στέλνεται σε αυτόν τον πάροχο μόνο όταν πατήσετε Αποστολή.",
+    "Φέρτε το δικό σας κλειδί. Αποθηκεύεται στο {store} και στέλνεται μόνο στον πάροχο που επιλέξετε. Επιλέξτε έναν ως ενεργό και μετά περιγράψτε την αλλαγή στη γραμμή διευθύνσεων. Η δομή της σελίδας (όχι τα cookies, οι κωδικοί ή το κείμενο που πληκτρολογήσατε) στέλνεται σε αυτόν τον πάροχο μόνο όταν πατήσετε Αποστολή.",
   "ai.noProviderYet": "Δεν υπάρχει ακόμη πάροχος. Η γραμμή διευθύνσεων ανοίγει μόνο διευθύνσεις.",
   "ai.noProviderActive":
     "Δεν υπάρχει ενεργός πάροχος. Η γραμμή διευθύνσεων ανοίγει μόνο διευθύνσεις.",
@@ -1484,7 +1480,6 @@ export const el: Messages = {
   "chats.recent": "Πρόσφατες",
   "chats.favorites": "Αγαπημένα",
   "chats.history": "Ιστορικό",
-  "chats.none": "Δεν υπάρχουν ακόμη συνομιλίες για αυτόν τον ιστότοπο.",
   "chats.emptyBody":
     "Ανοίξτε έναν ιστότοπο, επιλέξτε Συνομιλία στη γραμμή και ρωτήστε τον βοηθό. Οι συνομιλίες σας εμφανίζονται εδώ.",
   "assistant.historyEmpty": "Δεν υπάρχουν αποθηκευμένες συνομιλίες για αυτόν τον ιστότοπο ακόμη.",

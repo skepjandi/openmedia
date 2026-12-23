@@ -21,7 +21,7 @@ function ShareCollectorBody() {
 
   return (
     <Screen
-      title={t("shareCollector.title")}
+      title={t("shareCollector.link")}
       closeLabel={t("common.back")}
       onClose={closeSheet}
       back

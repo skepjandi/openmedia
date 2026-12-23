@@ -18,7 +18,8 @@ const NO_FAVORITES: Favorite[] = [];
 
 /**
  * Every saved chat in one place: the latest across all sites on top, then a dropdown for each
- * favorite and each history address with the chats of that site inside.
+ * favorite and each history address that has chats. A site is listed once, under its favorite if it
+ * has one.
  */
 export function ChatsSheet() {
   const open = useApp((s) => s.sheet === "chats");
@@ -37,6 +38,15 @@ export function ChatsSheet() {
   if (!open) return null;
 
   const recent = recentChats(chats, RECENT_CHATS);
+  const listed = new Set<string>();
+  const claimsChats = (url: string) => {
+    const domain = siteOf(url);
+    if (!domain || listed.has(domain) || savedFor(chats, domain).length === 0) return false;
+    listed.add(domain);
+    return true;
+  };
+  const favoriteSites = favorites.filter((favorite) => claimsChats(favorite.url));
+  const historySites = history.filter(claimsChats);
 
   return (
     <Screen
@@ -64,11 +74,11 @@ export function ChatsSheet() {
             </ul>
           </section>
         )}
-        {favorites.length > 0 && (
+        {favoriteSites.length > 0 && (
           <section aria-label={t("chats.favorites")}>
             <h2 className="eyebrow px-1 pb-3">{t("chats.favorites")}</h2>
             <div className="flex flex-col gap-2">
-              {favorites.map((favorite) => (
+              {favoriteSites.map((favorite) => (
                 <SiteChats
                   key={favorite.id}
                   url={favorite.url}
@@ -80,11 +90,11 @@ export function ChatsSheet() {
             </div>
           </section>
         )}
-        {history.length > 0 && (
+        {historySites.length > 0 && (
           <section aria-label={t("chats.history")}>
             <h2 className="eyebrow px-1 pb-3">{t("chats.history")}</h2>
             <div className="flex flex-col gap-2">
-              {history.map((url) => (
+              {historySites.map((url) => (
                 <SiteChats
                   key={url}
                   url={url}
@@ -110,7 +120,6 @@ interface SiteChatsProps {
 
 /** A favorite or a history address as a dropdown: closed it shows how many chats the site has. */
 function SiteChats({ url, name, chats, favorites }: SiteChatsProps) {
-  const t = useT();
   const icon = useIconForUrl(url, favorites);
   const domain = siteOf(url);
   const saved = domain ? savedFor(chats, domain) : [];
@@ -130,15 +139,11 @@ function SiteChats({ url, name, chats, favorites }: SiteChatsProps) {
           <DownIcon />
         </span>
       </summary>
-      {saved.length === 0 ? (
-        <p className="border-t border-hair px-4 py-3 text-sm text-paper/55">{t("chats.none")}</p>
-      ) : (
-        <ul className="divide-y divide-hair border-t border-hair">
-          {saved.map((chat) => (
-            <ChatRow key={chat.id} chat={chat} favorites={favorites} url={url} />
-          ))}
-        </ul>
-      )}
+      <ul className="divide-y divide-hair border-t border-hair">
+        {saved.map((chat) => (
+          <ChatRow key={chat.id} chat={chat} favorites={favorites} url={url} />
+        ))}
+      </ul>
     </details>
   );
 }

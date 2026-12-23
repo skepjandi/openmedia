@@ -527,8 +527,7 @@ export const vi: Messages = {
     "Chờ vài giây cùng vòng tròn hít thở trước khi trang này mở, hoặc khi bạn quay lại trang.",
   "usage.pauseAll": "Màn hình tạm dừng",
   "usage.pauseAllHint": "Bật hoặc tắt mọi màn hình tạm dừng. Mỗi trang giữ độ trễ riêng.",
-  "usage.pauseAllEmptyHint":
-    "Chưa có trang nào có màn hình tạm dừng. Hãy mở một trang bên dưới để thêm.",
+  "usage.pauseAllEmptyHint": "Chưa có trang nào có màn hình tạm dừng. Hãy mở một trang để thêm.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -659,7 +658,7 @@ export const vi: Messages = {
   "settings.themeDark": "Tối",
   "settings.browsing": "Duyệt web",
   "settings.browsingNote":
-    "Chặn quảng cáo dùng các danh sách có sẵn trong ứng dụng; nếu một trang ngừng hoạt động, hãy tắt và trang sẽ tải lại. Nút quay lại nằm đối diện với nút chính, dành cho các trang không có nút riêng. Một công thức có thể đặt lề dưới riêng.",
+    "Chặn quảng cáo dùng các danh sách có sẵn trong ứng dụng; nếu một trang ngừng hoạt động, hãy tắt và trang sẽ tải lại.",
   "settings.adBlock": "Chặn quảng cáo và trình theo dõi",
   "pageTools.adBlockOff": "Tắt chặn trên trang này",
   "pageTools.adBlockOffNote":
@@ -996,7 +995,6 @@ export const vi: Messages = {
   "focusModes.title": "Chế độ tập trung",
   "focusModes.note":
     "Lưu, xem trước và áp dụng các bộ tùy chọn công thức có tên. Chế độ thuộc hồ sơ này; giới hạn sử dụng vẫn áp dụng trên toàn thiết bị.",
-  "focusModes.select": "Chế độ tập trung",
   "focusModes.newMode": "Chế độ tập trung mới",
   "focusModes.name": "Tên chế độ",
   "focusModes.namePlaceholder": "Ví dụ: Đọc sách",
@@ -1144,7 +1142,6 @@ export const vi: Messages = {
   "settings.autoplayAsk": "Hỏi trước",
   "settings.autoplayAskNote":
     'Với "Hỏi trước", video và âm thanh mà trang tự phát khi bạn không chạm hoặc nhấn phím sẽ bị tạm dừng. Những gì bạn tự phát vẫn hoạt động bình thường.',
-  "settings.autoplayFollow": "Dùng cài đặt chung",
   "favorites.autoplayLabel": "Tự động phát cho {site}",
   "settings.hoverPreview": "Xem trước khi rê chuột",
   "settings.hoverPreviewNote": "Phóng to ảnh hoặc video khi bạn trỏ vào.",
@@ -1159,8 +1156,8 @@ export const vi: Messages = {
   "settings.gpcNote": "Cho các trang web biết bạn không muốn dữ liệu của mình bị bán hoặc chia sẻ.",
   "settings.gpcSubtitle":
     "Một tín hiệu quyền riêng tư mà trang có thể đọc. Tắt cho đến khi bạn bật.",
-  "settings.gpcOn": "Bật",
-  "settings.gpcOff": "Tắt",
+  "common.on": "Bật",
+  "common.off": "Tắt",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1254,12 +1251,10 @@ export const vi: Messages = {
   "shareRecipe.link": "Chia sẻ công thức",
   "shareCollector.link": "Chia sẻ bộ thu thập dữ liệu",
   "shareCollector.linkNote": "Gửi một bộ thu thập dữ liệu của bạn cho mọi người qua GitHub",
-  "shareCollector.title": "Chia sẻ bộ thu thập dữ liệu của bạn với mọi người",
   "shareCollector.none": "Bạn chưa có bộ thu thập dữ liệu nào của riêng mình.",
   "shareCollector.pick": "Bộ thu thập của bạn",
   "shareCollector.definition": "Nội dung sẽ được gửi",
   "share.none": "Bạn chưa có công thức riêng nào.",
-  "share.github.title": "Chia sẻ công thức của bạn với mọi người",
   "share.github.recipe": "Công thức của bạn",
   "share.github.summary": "Mô tả bằng vài từ",
   "share.github.count": "{count} / 140",
@@ -1292,7 +1287,7 @@ export const vi: Messages = {
 
   "ai.title": "Trợ lý AI",
   "ai.note":
-    "Dùng khóa của bạn. Nó được lưu trong {store}, chỉ lõi Rust của ứng dụng đọc được, và chỉ gửi tới nhà cung cấp bạn chọn. Chọn một nhà cung cấp để dùng, rồi mô tả thay đổi trong thanh lệnh. Cấu trúc của trang (không phải cookie, mật khẩu hay văn bản bạn đã gõ) chỉ được gửi tới nhà cung cấp đó khi bạn bấm Gửi.",
+    "Dùng khóa của bạn. Nó được lưu trong {store} và chỉ gửi tới nhà cung cấp bạn chọn. Chọn một nhà cung cấp để dùng, rồi mô tả thay đổi trong thanh lệnh. Cấu trúc của trang (không phải cookie, mật khẩu hay văn bản bạn đã gõ) chỉ được gửi tới nhà cung cấp đó khi bạn bấm Gửi.",
   "ai.noProviderYet": "Chưa có nhà cung cấp nào. Thanh lệnh chỉ mở được địa chỉ.",
   "ai.noProviderActive": "Chưa có nhà cung cấp nào đang hoạt động. Thanh lệnh chỉ mở được địa chỉ.",
   "ai.providerNoKey": "{name} đang hoạt động nhưng chưa có khóa. Thanh lệnh chỉ mở được địa chỉ.",
@@ -1417,7 +1412,6 @@ export const vi: Messages = {
   "chats.recent": "Gần đây",
   "chats.favorites": "Yêu thích",
   "chats.history": "Lịch sử",
-  "chats.none": "Chưa có cuộc trò chuyện nào cho trang web này.",
   "chats.emptyBody":
     "Mở một trang web, chọn Trò chuyện trên thanh và hỏi trợ lý. Các cuộc trò chuyện của bạn hiện ở đây.",
   "assistant.historyEmpty": "Chưa có cuộc trò chuyện nào được lưu cho trang web này.",

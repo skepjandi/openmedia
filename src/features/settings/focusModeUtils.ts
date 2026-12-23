@@ -68,6 +68,24 @@ export function previewFocusMode(mode: FocusMode, sites: SiteSettings[]): FocusM
   return { changes, unavailable };
 }
 
+/** What a saved mode sets, without the options its recipes no longer offer: saving refuses those. */
+export function usableFocusOptions(mode: FocusMode, sites: SiteSettings[]): FocusModeOptions {
+  const gone = previewFocusMode(mode, sites).unavailable;
+  return Object.fromEntries(
+    Object.entries(mode.options)
+      .map(([recipeId, values]) => [
+        recipeId,
+        Object.fromEntries(
+          Object.entries(values).filter(
+            ([optionId]) =>
+              !gone.some((entry) => entry.recipeId === recipeId && entry.optionId === optionId),
+          ),
+        ),
+      ])
+      .filter(([, values]) => Object.keys(values).length > 0),
+  );
+}
+
 export async function applyFocusMode(
   preview: FocusModePreview,
   write: (recipeId: string, optionId: string, value: OptionValue) => Promise<unknown>,

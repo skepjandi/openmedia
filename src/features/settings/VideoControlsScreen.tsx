@@ -16,13 +16,11 @@ export function VideoControlsLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.videoControls")}
-        note={t("settings.videoControlsNote")}
-        onClick={() => openSheet("video-controls")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.videoControls")}
+      note={t("settings.videoControlsNote")}
+      onClick={() => openSheet("video-controls")}
+    />
   );
 }
 

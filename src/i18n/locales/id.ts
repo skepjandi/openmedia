@@ -529,8 +529,7 @@ export const id: Messages = {
   "usage.pauseAll": "Layar jeda",
   "usage.pauseAllHint":
     "Matikan atau nyalakan semua layar jeda. Setiap situs menyimpan jedanya sendiri.",
-  "usage.pauseAllEmptyHint":
-    "Belum ada situs dengan layar jeda. Buka situs di bawah untuk menambahkannya.",
+  "usage.pauseAllEmptyHint": "Belum ada situs dengan layar jeda. Buka situs untuk menambahkannya.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -663,7 +662,7 @@ export const id: Messages = {
   "settings.themeDark": "Gelap",
   "settings.browsing": "Penjelajahan",
   "settings.browsingNote":
-    "Pemblokiran iklan memakai daftar yang sudah ada di dalam aplikasi; jika sebuah situs berhenti berfungsi, matikan saja dan halamannya akan dimuat ulang. Tombol kembali berada di seberang tombol utama, untuk situs yang tidak punya tombol sendiri. Resep bisa mengatur margin bawahnya sendiri.",
+    "Pemblokiran iklan memakai daftar yang sudah ada di dalam aplikasi; jika sebuah situs berhenti berfungsi, matikan saja dan halamannya akan dimuat ulang.",
   "settings.adBlock": "Blokir iklan dan pelacak",
   "pageTools.adBlockOff": "Nonaktifkan pemblokiran di situs ini",
   "pageTools.adBlockOffNote":
@@ -1001,7 +1000,6 @@ export const id: Messages = {
   "focusModes.title": "Mode fokus",
   "focusModes.note":
     "Simpan, pratinjau, dan terapkan kumpulan opsi resep bernama. Mode hanya untuk profil ini; batas penggunaan tetap berlaku di seluruh perangkat.",
-  "focusModes.select": "Mode fokus",
   "focusModes.newMode": "Mode fokus baru",
   "focusModes.name": "Nama mode",
   "focusModes.namePlaceholder": "Contoh: Membaca",
@@ -1120,7 +1118,6 @@ export const id: Messages = {
   "settings.autoplayAsk": "Tanya dulu",
   "settings.autoplayAskNote":
     'Dengan "Tanya dulu", video dan suara yang dimulai halaman tanpa ketukan atau tombol akan dijeda. Yang Anda mulai sendiri tetap berfungsi.',
-  "settings.autoplayFollow": "Gunakan pengaturan global",
   "favorites.autoplayLabel": "Pemutaran otomatis untuk {site}",
   "settings.hoverPreview": "Pratinjau saat diarahkan",
   "settings.hoverPreviewNote":
@@ -1136,8 +1133,8 @@ export const id: Messages = {
   "settings.gpcNote": "Beri tahu situs bahwa Anda tidak ingin data Anda dijual atau dibagikan.",
   "settings.gpcSubtitle":
     "Sinyal privasi yang dapat dibaca halaman. Mati sampai Anda menyalakannya.",
-  "settings.gpcOn": "Nyala",
-  "settings.gpcOff": "Mati",
+  "common.on": "Nyala",
+  "common.off": "Mati",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1264,12 +1261,10 @@ export const id: Messages = {
   "shareRecipe.link": "Bagikan resep",
   "shareCollector.link": "Bagikan kolektor",
   "shareCollector.linkNote": "Kirim salah satu kolektor Anda ke semua orang lewat GitHub",
-  "shareCollector.title": "Bagikan kolektor Anda ke semua orang",
   "shareCollector.none": "Anda belum punya kolektor sendiri.",
   "shareCollector.pick": "Kolektor Anda",
   "shareCollector.definition": "Yang akan dikirim",
   "share.none": "Anda belum punya resep buatan sendiri.",
-  "share.github.title": "Bagikan resep Anda dengan semua orang",
   "share.github.recipe": "Resep Anda",
   "share.github.summary": "Jelaskan dengan beberapa kata",
   "share.github.count": "{count} / 140",
@@ -1305,7 +1300,7 @@ export const id: Messages = {
 
   "ai.title": "Asisten AI",
   "ai.note":
-    "Gunakan kunci Anda sendiri. Kunci disimpan di {store}, hanya dibaca oleh inti Rust aplikasi, dan hanya dikirim ke penyedia yang Anda pilih. Pilih salah satu sebagai aktif, lalu jelaskan perubahan di bilah perintah. Struktur halaman (bukan cookie, kata sandi, atau teks yang Anda ketik) dikirim ke penyedia tersebut hanya saat Anda menekan Kirim.",
+    "Gunakan kunci Anda sendiri. Kunci disimpan di {store} dan hanya dikirim ke penyedia yang Anda pilih. Pilih salah satu sebagai aktif, lalu jelaskan perubahan di bilah perintah. Struktur halaman (bukan cookie, kata sandi, atau teks yang Anda ketik) dikirim ke penyedia tersebut hanya saat Anda menekan Kirim.",
   "ai.noProviderYet": "Belum ada penyedia. Bilah perintah hanya membuka alamat.",
   "ai.noProviderActive": "Tidak ada penyedia yang aktif. Bilah perintah hanya membuka alamat.",
   "ai.providerNoKey": "{name} aktif tetapi belum punya kunci. Bilah perintah hanya membuka alamat.",
@@ -1429,7 +1424,6 @@ export const id: Messages = {
   "chats.recent": "Terbaru",
   "chats.favorites": "Favorit",
   "chats.history": "Riwayat",
-  "chats.none": "Belum ada obrolan untuk situs ini.",
   "chats.emptyBody":
     "Buka situs, pilih Obrolan di bilah, lalu tanya asisten. Obrolan Anda muncul di sini.",
   "assistant.historyEmpty": "Belum ada obrolan tersimpan untuk situs ini.",

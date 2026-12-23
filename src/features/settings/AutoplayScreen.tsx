@@ -4,7 +4,7 @@ import type { AutoplayMode } from "../../shared/ipc";
 import { Screen } from "../../shared/Screen";
 import { Segmented } from "./Segmented";
 import { NavRow } from "./SiteParts";
-import { Group, Section } from "./ui";
+import { Section } from "./ui";
 
 /** The row in Settings that opens the autoplay page. */
 export function AutoplayLink() {
@@ -12,13 +12,11 @@ export function AutoplayLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.autoplay")}
-        note={t("settings.autoplayNote")}
-        onClick={() => openSheet("autoplay")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.autoplay")}
+      note={t("settings.autoplayNote")}
+      onClick={() => openSheet("autoplay")}
+    />
   );
 }
 
@@ -43,7 +41,7 @@ export function AutoplayScreen() {
       onClose={closeSheet}
       back={parent === "settings"}
     >
-      <Section title={t("settings.autoplay")} note={t("settings.autoplayAskNote")}>
+      <Section note={t("settings.autoplayAskNote")}>
         <Segmented
           label={t("settings.autoplay")}
           value={autoplay}

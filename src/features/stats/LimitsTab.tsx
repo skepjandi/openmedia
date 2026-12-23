@@ -176,10 +176,6 @@ function LimitRow({
       {open && (
         <>
           <LimitEditor host={site.host} section={null} policy={policy} spentSeconds={spent} />
-          <ScheduleEditor host={site.host} schedule={limits.schedules[site.host]} />
-          <PauseEditor host={site.host} seconds={limits.pauses[site.host]} />
-          <OpenEditor host={site.host} policy={limits.openPolicies[site.host]} />
-          <PathSectionEditor host={site.host} sections={limits.pathSections[site.host] ?? []} />
           {parts.length > 0 && (
             <div>
               <p className="px-4 pt-5 pb-3 text-sm font-semibold text-paper/60">
@@ -200,8 +196,46 @@ function LimitRow({
               </ul>
             </div>
           )}
+          <MoreRules host={site.host} />
         </>
       )}
+    </div>
+  );
+}
+
+/** The rules beyond a daily limit, folded until one of them is in use. */
+function MoreRules({ host }: { host: string }) {
+  const t = useT();
+  const limits = useUsageControl((s) => s.limits);
+  const schedule = limits.schedules[host];
+  const pause = limits.pauses[host];
+  const openPolicy = limits.openPolicies[host];
+  const pathSections = limits.pathSections[host] ?? [];
+  const [open, setOpen] = useState(
+    () =>
+      schedule !== undefined ||
+      pause !== undefined ||
+      openPolicy !== undefined ||
+      pathSections.length > 0,
+  );
+
+  return (
+    <div className="border-t border-hair">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-start text-sm font-medium active:bg-paper/[0.05]"
+      >
+        {t("pageTools.more")}
+        <Chevron open={open} />
+      </button>
+      <div hidden={!open}>
+        <ScheduleEditor host={host} schedule={schedule} />
+        <PauseEditor host={host} seconds={pause} />
+        <OpenEditor host={host} policy={openPolicy} />
+        <PathSectionEditor host={host} sections={pathSections} />
+      </div>
     </div>
   );
 }
@@ -409,9 +443,6 @@ function LimitsPanel() {
 
   return (
     <div className="flex flex-col gap-7">
-      <LockSection />
-      <FocusSection />
-      <PauseSwitch />
       <p className="px-1 text-sm leading-relaxed text-paper/60">{t("usage.limitsIntro")}</p>
 
       <section>
@@ -434,6 +465,10 @@ function LimitsPanel() {
         <GroupLabel>{t("usage.groupAdd")}</GroupLabel>
         <AddSite suggestions={suggestions} onAdd={add} />
       </section>
+
+      <FocusSection />
+      <PauseSwitch />
+      <LockSection />
     </div>
   );
 }

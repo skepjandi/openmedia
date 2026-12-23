@@ -3,6 +3,7 @@ import { useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import type { SiteSettings } from "../../shared/ipc";
+import { confirmDelete } from "../confirm/confirmAction";
 import { recipeLibrary } from "./ipc";
 
 /** Shown on a recipe installed from the library: says so, and removes it. */
@@ -21,6 +22,7 @@ export function ImportedNotice({
   if (site.origin !== "imported") return null;
 
   const remove = async () => {
+    if (!(await confirmDelete(site.name, t("common.remove"), t))) return;
     try {
       await recipeLibrary.uninstall(site.recipeId);
       await loadSites();

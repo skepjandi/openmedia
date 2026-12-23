@@ -536,7 +536,7 @@ export const de: Messages = {
   "usage.pauseAllHint":
     "Schalte alle Pausenbildschirme aus oder ein. Jede Website behält ihre eigene Verzögerung.",
   "usage.pauseAllEmptyHint":
-    "Noch keine Website hat einen Pausenbildschirm. Öffne unten eine Website, um einen hinzuzufügen.",
+    "Noch keine Website hat einen Pausenbildschirm. Öffne eine Website, um einen hinzuzufügen.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -671,7 +671,7 @@ export const de: Messages = {
   "settings.themeDark": "Dunkel",
   "settings.browsing": "Surfen",
   "settings.browsingNote":
-    "Der Werbeblocker verwendet Listen, die in der App integriert sind; wenn eine Website nicht mehr funktioniert, schalte ihn aus und die Seite wird neu geladen. Die Zurück-Taste befindet sich gegenüber der Haupttaste, für Websites ohne eigene Zurück-Schaltfläche. Ein Rezept kann einen eigenen unteren Rand festlegen.",
+    "Der Werbeblocker verwendet Listen, die in der App integriert sind; wenn eine Website nicht mehr funktioniert, schalte ihn aus und die Seite wird neu geladen.",
   "settings.adBlock": "Werbung und Tracker blockieren",
   "pageTools.adBlockOff": "Blockierung auf dieser Website aus",
   "pageTools.adBlockOffNote":
@@ -1013,7 +1013,6 @@ export const de: Messages = {
   "focusModes.title": "Fokusmodi",
   "focusModes.note":
     "Rezeptoptionen als benannte Modi speichern, vorab ansehen und anwenden. Modi gelten für dieses Profil; Nutzungsgrenzen bleiben geräteweit.",
-  "focusModes.select": "Fokusmodus",
   "focusModes.newMode": "Neuer Fokusmodus",
   "focusModes.name": "Modusname",
   "focusModes.namePlaceholder": "Zum Beispiel: Lesen",
@@ -1163,7 +1162,6 @@ export const de: Messages = {
   "settings.autoplayAsk": "Vorher fragen",
   "settings.autoplayAskNote":
     "Bei „Vorher fragen“ werden Video und Ton, die eine Seite ohne Tippen oder Tastendruck startet, angehalten. Was Sie selbst starten, funktioniert weiter.",
-  "settings.autoplayFollow": "Globale Einstellung verwenden",
   "favorites.autoplayLabel": "Automatische Wiedergabe für {site}",
   "settings.hoverPreview": "Vorschau beim Darüberfahren",
   "settings.hoverPreviewNote": "Vergrößert ein Bild oder Video, wenn Sie darauf zeigen.",
@@ -1179,8 +1177,8 @@ export const de: Messages = {
     "Teilen Sie Websites mit, dass Ihre Daten nicht verkauft oder weitergegeben werden sollen.",
   "settings.gpcSubtitle":
     "Ein Datenschutzsignal, das Seiten lesen können. Aus, bis Sie es einschalten.",
-  "settings.gpcOn": "Ein",
-  "settings.gpcOff": "Aus",
+  "common.on": "Ein",
+  "common.off": "Aus",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1276,12 +1274,10 @@ export const de: Messages = {
   "shareRecipe.link": "Ein Rezept teilen",
   "shareCollector.link": "Einen Sammler teilen",
   "shareCollector.linkNote": "Sende einen deiner Sammler über GitHub an alle",
-  "shareCollector.title": "Teile deinen Sammler mit allen",
   "shareCollector.none": "Du hast noch keine eigenen Sammler.",
   "shareCollector.pick": "Dein Sammler",
   "shareCollector.definition": "Das wird gesendet",
   "share.none": "Du hast noch keine eigenen Rezepte.",
-  "share.github.title": "Teile dein Rezept mit allen",
   "share.github.recipe": "Dein Rezept",
   "share.github.summary": "Beschreibe es in wenigen Worten",
   "share.github.count": "{count} / 140",
@@ -1439,7 +1435,6 @@ export const de: Messages = {
   "chats.recent": "Zuletzt",
   "chats.favorites": "Favoriten",
   "chats.history": "Verlauf",
-  "chats.none": "Für diese Website gibt es noch keine Chats.",
   "chats.emptyBody":
     "Öffne eine Website, wähle in der Leiste Chat und frag den Assistenten. Deine Chats erscheinen hier.",
   "assistant.historyEmpty": "Noch keine gespeicherten Chats für diese Website.",
@@ -1491,7 +1486,7 @@ export const de: Messages = {
   "ai.previewToggle": "Vor dem Senden anzeigen",
   "ai.previewNote": "Zeigt den genauen Text, der an den Anbieter geht, und wartet auf dich.",
   "ai.note":
-    "Bring deinen eigenen Schlüssel mit. Er wird in {store} gespeichert, nur vom Rust-Kern der App gelesen und nur an den Anbieter gesendet, den du wählst. Wähle einen als aktiv und beschreibe dann eine Änderung in der Befehlsleiste. Die Struktur der Seite (nicht deine Cookies, Passwörter oder eingegebenen Texte) geht nur an diesen Anbieter, wenn du auf Senden tippst.",
+    "Bring deinen eigenen Schlüssel mit. Er wird in {store} gespeichert und nur an den Anbieter gesendet, den du wählst. Wähle einen als aktiv und beschreibe dann eine Änderung in der Befehlsleiste. Die Struktur der Seite (nicht deine Cookies, Passwörter oder eingegebenen Texte) geht nur an diesen Anbieter, wenn du auf Senden tippst.",
   "notify.newActivity": "Neue Aktivität",
 
   "paywall.title": "OpenMedia Pro",

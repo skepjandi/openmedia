@@ -4,7 +4,7 @@ import type { GpcMode } from "../../shared/ipc";
 import { Screen } from "../../shared/Screen";
 import { Segmented } from "./Segmented";
 import { NavRow } from "./SiteParts";
-import { Group, Section } from "./ui";
+import { Section } from "./ui";
 
 /** The row in Settings that opens the Global Privacy Control page. */
 export function GpcLink() {
@@ -12,13 +12,11 @@ export function GpcLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.gpc")}
-        note={t("settings.gpcNote")}
-        onClick={() => openSheet("gpc")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.gpc")}
+      note={t("settings.gpcNote")}
+      onClick={() => openSheet("gpc")}
+    />
   );
 }
 
@@ -43,13 +41,13 @@ export function GpcScreen() {
       onClose={closeSheet}
       back={parent === "settings"}
     >
-      <Section title={t("settings.gpc")} note={t("settings.gpcOnNote")}>
+      <Section note={t("settings.gpcOnNote")}>
         <Segmented
           label={t("settings.gpc")}
           value={gpc}
           options={[
-            { value: "off", label: t("settings.gpcOff") },
-            { value: "on", label: t("settings.gpcOn") },
+            { value: "off", label: t("common.off") },
+            { value: "on", label: t("common.on") },
           ]}
           onChange={(mode: GpcMode) => void setGpc(mode)}
         />

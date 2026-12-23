@@ -546,7 +546,7 @@ export const sv: Messages = {
   "usage.pauseAllHint":
     "Stäng av eller slå på alla pausskärmar. Varje webbplats behåller sin egen fördröjning.",
   "usage.pauseAllEmptyHint":
-    "Ingen webbplats har någon pausskärm än. Öppna en webbplats nedan för att lägga till en.",
+    "Ingen webbplats har någon pausskärm än. Öppna en webbplats för att lägga till en.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -679,7 +679,7 @@ export const sv: Messages = {
   "settings.themeDark": "Mörkt",
   "settings.browsing": "Surfning",
   "settings.browsingNote":
-    "Annonsblockering använder listor som är inbyggda i appen; om en webbplats slutar fungera, stäng av den så laddas sidan om. Bakåtknappen sitter mittemot huvudknappen, för webbplatser som saknar en egen. Ett recept kan ange sin egen nedre marginal.",
+    "Annonsblockering använder listor som är inbyggda i appen; om en webbplats slutar fungera, stäng av den så laddas sidan om.",
   "settings.adBlock": "Blockera annonser och spårare",
   "pageTools.adBlockOff": "Stäng av blockering på den här webbplatsen",
   "pageTools.adBlockOffNote":
@@ -1016,7 +1016,6 @@ export const sv: Messages = {
   "focusModes.title": "Fokuslägen",
   "focusModes.note":
     "Spara, förhandsgranska och använd namngivna uppsättningar av receptalternativ. Lägen gäller den här profilen; användningsgränser delas fortfarande på enheten.",
-  "focusModes.select": "Fokusläge",
   "focusModes.newMode": "Nytt fokusläge",
   "focusModes.name": "Lägesnamn",
   "focusModes.namePlaceholder": "Till exempel: Läsning",
@@ -1164,7 +1163,6 @@ export const sv: Messages = {
   "settings.autoplayAsk": "Fråga först",
   "settings.autoplayAskNote":
     'Med "Fråga först" pausas video och ljud som en sida startar utan tryck eller knapptryckning. Det du startar själv fungerar som vanligt.',
-  "settings.autoplayFollow": "Använd den allmänna inställningen",
   "favorites.autoplayLabel": "Automatisk uppspelning för {site}",
   "settings.hoverPreview": "Förhandsvisning vid hovring",
   "settings.hoverPreviewNote": "Förstorar en bild eller video när du pekar på den.",
@@ -1179,8 +1177,8 @@ export const sv: Messages = {
   "settings.gpcNote":
     "Berätta för webbplatser att du inte vill att dina uppgifter säljs eller delas.",
   "settings.gpcSubtitle": "En integritetssignal som sidor kan läsa. Av tills du slår på den.",
-  "settings.gpcOn": "På",
-  "settings.gpcOff": "Av",
+  "common.on": "På",
+  "common.off": "Av",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1277,12 +1275,10 @@ export const sv: Messages = {
   "shareRecipe.link": "Dela ett recept",
   "shareCollector.link": "Dela en insamlare",
   "shareCollector.linkNote": "Skicka en av dina insamlare till alla via GitHub",
-  "shareCollector.title": "Dela din insamlare med alla",
   "shareCollector.none": "Du har inga egna insamlare ännu.",
   "shareCollector.pick": "Din insamlare",
   "shareCollector.definition": "Det som skickas",
   "share.none": "Du har inga egna recept ännu.",
-  "share.github.title": "Dela ditt recept med alla",
   "share.github.recipe": "Ditt recept",
   "share.github.summary": "Beskriv det med några ord",
   "share.github.count": "{count} / 140",
@@ -1316,7 +1312,7 @@ export const sv: Messages = {
 
   "ai.title": "AI-assistent",
   "ai.note":
-    "Använd din egen nyckel. Den lagras i {store}, läses bara av appens Rust-kärna och skickas bara till den leverantör du väljer. Välj en som aktiv och beskriv sedan en ändring i kommandofältet. Sidans struktur (inte dina cookies, lösenord eller inskriven text) skickas till leverantören först när du trycker på Skicka.",
+    "Använd din egen nyckel. Den lagras i {store} och skickas bara till den leverantör du väljer. Välj en som aktiv och beskriv sedan en ändring i kommandofältet. Sidans struktur (inte dina cookies, lösenord eller inskriven text) skickas till leverantören först när du trycker på Skicka.",
   "ai.noProviderYet": "Ingen leverantör ännu. Kommandofältet öppnar bara adresser.",
   "ai.noProviderActive": "Ingen leverantör är aktiv. Kommandofältet öppnar bara adresser.",
   "ai.providerNoKey":
@@ -1441,7 +1437,6 @@ export const sv: Messages = {
   "chats.recent": "Senaste",
   "chats.favorites": "Favoriter",
   "chats.history": "Historik",
-  "chats.none": "Inga chattar för den här webbplatsen än.",
   "chats.emptyBody":
     "Öppna en webbplats, välj Chatt i fältet och fråga assistenten. Dina chattar visas här.",
   "assistant.historyEmpty": "Inga sparade chattar för den här webbplatsen än.",

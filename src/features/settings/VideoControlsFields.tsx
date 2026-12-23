@@ -1,5 +1,4 @@
 import type { MessageKey } from "../../i18n/messages";
-import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import type { SiteVideo, VideoControls } from "../../shared/ipc";
 import { VIDEO_QUALITY_CHOICES, VIDEO_SKIP_CHOICES } from "../../shared/videoControls";
@@ -7,8 +6,17 @@ import { MarginSlider } from "./MarginSlider";
 import { Segmented } from "./Segmented";
 import { FollowGeneral, type SiteOverrides } from "./SiteParts";
 import { Switch } from "./Switch";
-import { Group, GroupLabel } from "./ui";
+import { Group, GroupLabel, Section, field } from "./ui";
 import { useVideoSubtitleSession } from "./videoSubtitleStore";
+
+const RARE_FIELDS = [
+  "loopOff",
+  "autoAdvance",
+  "boost",
+  "audioOnly",
+  "glow",
+  "subtitles",
+] as const satisfies readonly (keyof SiteVideo)[];
 
 interface VideoControlsFieldsProps {
   /** What is in effect: general's value, or a site's own where it sets one. */
@@ -22,11 +30,12 @@ interface VideoControlsFieldsProps {
 /**
  * Every video controls setting except whether the panel shows, which each page words for itself.
  * General and a site's page render this one component, so a site can never lack a setting general has.
- * Desktop splits them into the panel's own settings and the playback ones; a phone keeps one card.
+ * The panel's own settings come first, then playback; the ones few people change fold under More,
+ * which starts open when one of them is on or set by the site.
  */
 export function VideoControlsFields({ value, change, overrides }: VideoControlsFieldsProps) {
   const t = useT();
-  const desktop = useApp((s) => s.desktop);
+  const rareInUse = RARE_FIELDS.some((name) => value[name] || overrides?.own[name] !== undefined);
   const follows = (fields: (keyof SiteVideo)[], label: MessageKey, className: string) => (
     <FollowGeneral overrides={overrides} fields={fields} label={t(label)} className={className} />
   );
@@ -108,6 +117,9 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
       />
       {follows(["remember"], "settings.videoRemember", "px-4 pb-3")}
     </div>,
+  ];
+
+  const rareRows = [
     <div key="loop">
       <Switch
         label={t("settings.videoLoopOff")}
@@ -164,20 +176,22 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
         }}
       />
       {follows(["subtitles"], "settings.videoSubtitles", "px-4 pb-3")}
-      <label className="flex flex-col gap-1 px-4 pb-3 text-sm">
-        {t("pageTools.translateTo")}
-        <input
-          value={value.subtitleLanguage}
-          onChange={(event) => change({ subtitleLanguage: event.target.value })}
-          maxLength={60}
-          className="rounded-lg border border-current/20 bg-transparent px-2 py-1.5 outline-none focus:border-current/50"
-        />
-      </label>
-      {follows(["subtitleLanguage"], "settings.videoSubtitles", "px-4 pb-3")}
+      {value.subtitles && (
+        <>
+          <label className="flex flex-col gap-1 px-4 pb-3 text-sm">
+            {t("pageTools.translateTo")}
+            <input
+              value={value.subtitleLanguage}
+              onChange={(event) => change({ subtitleLanguage: event.target.value })}
+              maxLength={60}
+              className={field}
+            />
+          </label>
+          {follows(["subtitleLanguage"], "settings.videoSubtitles", "px-4 pb-3")}
+        </>
+      )}
     </div>,
   ];
-
-  if (!desktop) return <Group>{[...panelRows, ...playbackRows]}</Group>;
 
   return (
     <div className="flex flex-col gap-8">
@@ -191,6 +205,13 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
         <GroupLabel>{t("settings.videoGroupPlayback")}</GroupLabel>
         <Group>{playbackRows}</Group>
       </div>
+      <Section
+        title={t("pageTools.more")}
+        collapseId={overrides ? "site.videoMore" : "settings.videoMore"}
+        defaultOpen={rareInUse}
+      >
+        <Group>{rareRows}</Group>
+      </Section>
     </div>
   );
 }

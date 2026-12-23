@@ -13,13 +13,11 @@ export function GrayscaleLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.grayscale")}
-        note={t("settings.grayscaleNote")}
-        onClick={() => openSheet("grayscale")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.grayscale")}
+      note={t("settings.grayscaleNote")}
+      onClick={() => openSheet("grayscale")}
+    />
   );
 }
 

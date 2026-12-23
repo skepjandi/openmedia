@@ -545,7 +545,7 @@ export const ta: Messages = {
   "usage.pauseAllHint":
     "எல்லா இடைநிறுத்தத் திரைகளையும் அணை அல்லது இயக்கு. ஒவ்வொரு தளமும் தனது தாமதத்தை வைத்திருக்கும்.",
   "usage.pauseAllEmptyHint":
-    "எந்தத் தளத்திற்கும் இன்னும் இடைநிறுத்தத் திரை இல்லை. ஒன்றைச் சேர்க்க கீழே ஒரு தளத்தைத் திறக்கவும்.",
+    "எந்தத் தளத்திற்கும் இன்னும் இடைநிறுத்தத் திரை இல்லை. ஒன்றைச் சேர்க்க ஒரு தளத்தைத் திறக்கவும்.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -676,7 +676,7 @@ export const ta: Messages = {
   "settings.themeDark": "கருமை",
   "settings.browsing": "உலவல்",
   "settings.browsingNote":
-    "விளம்பரி தடுப்பு, செயலியில் உள்ள பட்டியல்களைப் பயன்படுத்துகிறது; ஒரு தளம் வேல்படாவிட்டால் அதை அணுகிய பின் பக்கம் மீண்டும் ஏற்றப்படும். முக்கியப் பொத்தானுக்கு எதிராகப் பின்செல் பொத்தான் உள்ளது, தளங்களுக்குத் தங்கள் பின்செல் இல்லாதபோது. ஒரு ரெசிபி தனக்கான கீழ் விளிச்சையை அமைக்கலாம்.",
+    "விளம்பரி தடுப்பு, செயலியில் உள்ள பட்டியல்களைப் பயன்படுத்துகிறது; ஒரு தளம் வேல்படாவிட்டால் அதை அணுகிய பின் பக்கம் மீண்டும் ஏற்றப்படும்.",
   "settings.adBlock": "விளம்பரங்களையும் டிராக்கர்களையும் தடு",
   "pageTools.adBlockOff": "இந்தத் தளத்தில் தடுப்பை முடக்கு",
   "pageTools.adBlockOffNote":
@@ -1014,7 +1014,6 @@ export const ta: Messages = {
   "focusModes.title": "கவனநிலை முறைகள்",
   "focusModes.note":
     "பெயரிட்ட ரெசிபி விருப்பத் தொகுப்புகளைச் சேமித்து, முன்னோட்டமிட்டு, பயன்படுத்தவும். முறைகள் இந்தச் சுயவிவரத்திற்குரியவை; பயன்பாட்டு வரம்புகள் சாதனம் முழுவதும் பகிரப்படும்.",
-  "focusModes.select": "கவனநிலை முறை",
   "focusModes.newMode": "புதிய கவனநிலை முறை",
   "focusModes.name": "முறையின் பெயர்",
   "focusModes.namePlaceholder": "எடுத்துக்காட்டு: வாசிப்பு",
@@ -1163,7 +1162,6 @@ export const ta: Messages = {
   "settings.autoplayAsk": "முதலில் கேள்",
   "settings.autoplayAskNote":
     '"முதலில் கேள்" என்பதைத் தேர்ந்தால், தட்டாமல் அல்லது விசையை அழுத்தாமல் பக்கம் தொடங்கும் வீடியோவும் ஒலியும் இடைநிறுத்தப்படும். நீங்கள் தொடங்குபவை வழக்கம்போல் செயல்படும்.',
-  "settings.autoplayFollow": "பொது அமைப்பைப் பயன்படுத்து",
   "favorites.autoplayLabel": "{site} க்கான தானியங்கு இயக்கம்",
   "settings.hoverPreview": "ஹோவர் முன்னோட்டம்",
   "settings.hoverPreviewNote": "படம் அல்லது வீடியோவை சுட்டும்போது அதைப் பெரிதாகக் காட்டும்.",
@@ -1177,8 +1175,8 @@ export const ta: Messages = {
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "உங்கள் தரவு விற்கப்படவோ பகிரப்படவோ வேண்டாம் என்று தளங்களுக்குத் தெரிவிக்கவும்.",
   "settings.gpcSubtitle": "பக்கங்கள் படிக்கக்கூடிய தனியுரிமை சமிக்ஞை. நீங்கள் இயக்கும் வரை அணைந்திருக்கும்.",
-  "settings.gpcOn": "இயக்கம்",
-  "settings.gpcOff": "அணைப்பு",
+  "common.on": "இயக்கம்",
+  "common.off": "அணைப்பு",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1275,12 +1273,10 @@ export const ta: Messages = {
   "shareRecipe.link": "ரெசிபியைப் பகிர்",
   "shareCollector.link": "சேகரிப்பானைப் பகிரவும்",
   "shareCollector.linkNote": "GitHub மூலம் உங்கள் சேகரிப்பான்களில் ஒன்றை அனைவருக்கும் அனுப்பவும்",
-  "shareCollector.title": "உங்கள் சேகரிப்பானை அனைவருடனும் பகிரவும்",
   "shareCollector.none": "உங்களுக்கென சேகரிப்பான்கள் இன்னும் இல்லை.",
   "shareCollector.pick": "உங்கள் சேகரிப்பான்",
   "shareCollector.definition": "அனுப்பப்படுவது",
   "share.none": "உனக்கு இன்னும் சொந்த ரெசிபிகள் இல்லை.",
-  "share.github.title": "உன் ரெசிபியை எல்லோருடனும் பகிர்",
   "share.github.recipe": "உன் ரெசிபி",
   "share.github.summary": "சில வார்த்தைகளில் விவரி",
   "share.github.count": "{count} / 140",
@@ -1313,7 +1309,7 @@ export const ta: Messages = {
 
   "ai.title": "AI உதவியாளர்",
   "ai.note":
-    "உங்கள் சொந்த விசையைக் கொண்டுவாருங்கள். அது {store}-இல் சேமிக்கப்படுகிறது, செயலியின் Rust கரு மட்டுமே அதைப் படிக்கிறது, நீ தேர்ந்தெடுத்த வழங்கிக்கு மட்டுமே அனுப்பப்படுகிறது. ஒரு வழங்கியைச் செயலுடையதாகத் தேர்ந்தெடுத்து, கோரிக்கைப் பட்டியலில் மாற்றத்தை விவரிக்கவும். பக்கத்தின் அமைப்பு (உங்கள் குக்கீகள், கடவுச்சொற்கள் அல்லது தட்டச்சு செய்த உரை அல்ல) நீ அனுப்பு என்பதை அழுத்தும்போது மட்டுமே அந்த வழங்கிக்கு அனுப்பப்படும்.",
+    "உங்கள் சொந்த விசையைக் கொண்டுவாருங்கள். அது {store}-இல் சேமிக்கப்படுகிறது, நீ தேர்ந்தெடுத்த வழங்கிக்கு மட்டுமே அனுப்பப்படுகிறது. ஒரு வழங்கியைச் செயலுடையதாகத் தேர்ந்தெடுத்து, கோரிக்கைப் பட்டியலில் மாற்றத்தை விவரிக்கவும். பக்கத்தின் அமைப்பு (உங்கள் குக்கீகள், கடவுச்சொற்கள் அல்லது தட்டச்சு செய்த உரை அல்ல) நீ அனுப்பு என்பதை அழுத்தும்போது மட்டுமே அந்த வழங்கிக்கு அனுப்பப்படும்.",
   "ai.noProviderYet": "வழங்கி இன்னும் இல்லை. கோரிக்கைப் பட்டியல் முகவரிகளை மட்டுமே திறக்கும்.",
   "ai.noProviderActive": "செயலுடைய வழங்கி இல்லை. கோரிக்கைப் பட்டியல் முகவரிகளை மட்டுமே திறக்கும்.",
   "ai.providerNoKey":
@@ -1438,7 +1434,6 @@ export const ta: Messages = {
   "chats.recent": "சமீபத்தியவை",
   "chats.favorites": "பிடித்துக்கொள்ளவிடைகள்",
   "chats.history": "வரலாறு",
-  "chats.none": "இந்தத் தளத்திற்கு இன்னும் அரட்டைகள் இல்லை.",
   "chats.emptyBody":
     "ஒரு தளத்தைத் திறந்து, பட்டியில் அரட்டையைத் தேர்ந்தெடுத்து உதவியாளரிடம் கேளுங்கள். உங்கள் அரட்டைகள் இங்கே தோன்றும்.",
   "assistant.historyEmpty": "இந்தத் தளத்துக்குச் சேமித்த அரட்டைகள் இன்னும் இல்லை.",

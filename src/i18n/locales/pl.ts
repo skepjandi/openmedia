@@ -546,7 +546,7 @@ export const pl: Messages = {
   "usage.pauseAllHint":
     "Wyłącz lub włącz wszystkie ekrany pauzy. Każda witryna zachowuje własne opóźnienie.",
   "usage.pauseAllEmptyHint":
-    "Żadna witryna nie ma jeszcze ekranu pauzy. Otwórz witrynę poniżej, aby go dodać.",
+    "Żadna witryna nie ma jeszcze ekranu pauzy. Otwórz witrynę, aby go dodać.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -679,7 +679,7 @@ export const pl: Messages = {
   "settings.themeDark": "Ciemny",
   "settings.browsing": "Przeglądanie",
   "settings.browsingNote":
-    "Blokowanie reklam korzysta z list wbudowanych w aplikację; jeśli witryna przestanie działać, wyłącz je, a strona zostanie wczytana ponownie. Przycisk wstecz znajduje się naprzeciw głównego przycisku, dla witryn, które nie mają własnego. Przepis może ustawić własny dolny margines.",
+    "Blokowanie reklam korzysta z list wbudowanych w aplikację; jeśli witryna przestanie działać, wyłącz je, a strona zostanie wczytana ponownie.",
   "settings.adBlock": "Blokuj reklamy i skrypty śledzące",
   "pageTools.adBlockOff": "Wyłącz blokowanie w tej witrynie",
   "pageTools.adBlockOffNote":
@@ -1017,7 +1017,6 @@ export const pl: Messages = {
   "focusModes.title": "Tryby skupienia",
   "focusModes.note":
     "Zapisuj, sprawdzaj podgląd i stosuj nazwane zestawy opcji przepisów. Tryby należą do tego profilu; limity użycia pozostają wspólne dla urządzenia.",
-  "focusModes.select": "Tryb skupienia",
   "focusModes.newMode": "Nowy tryb skupienia",
   "focusModes.name": "Nazwa trybu",
   "focusModes.namePlaceholder": "Na przykład: czytanie",
@@ -1166,7 +1165,6 @@ export const pl: Messages = {
   "settings.autoplayAsk": "Pytaj najpierw",
   "settings.autoplayAskNote":
     "Przy „Pytaj najpierw” wideo i dźwięk, które strona uruchamia bez dotknięcia lub klawisza, są wstrzymywane. To, co uruchomisz sam, działa normalnie.",
-  "settings.autoplayFollow": "Użyj ustawienia ogólnego",
   "favorites.autoplayLabel": "Automatyczne odtwarzanie dla: {site}",
   "settings.hoverPreview": "Podgląd po najechaniu",
   "settings.hoverPreviewNote": "Powiększa obraz lub wideo, gdy na nie wskażesz.",
@@ -1182,8 +1180,8 @@ export const pl: Messages = {
     "Poinformuj strony, że nie chcesz, aby Twoje dane były sprzedawane ani udostępniane.",
   "settings.gpcSubtitle":
     "Sygnał prywatności, który mogą odczytać strony. Wyłączony, dopóki go nie włączysz.",
-  "settings.gpcOn": "Włączone",
-  "settings.gpcOff": "Wyłączone",
+  "common.on": "Włączone",
+  "common.off": "Wyłączone",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1278,12 +1276,10 @@ export const pl: Messages = {
   "shareRecipe.link": "Udostępnij przepis",
   "shareCollector.link": "Udostępnij kolektor",
   "shareCollector.linkNote": "Wyślij jeden ze swoich kolektorów wszystkim przez GitHub",
-  "shareCollector.title": "Udostępnij swój kolektor wszystkim",
   "shareCollector.none": "Nie masz jeszcze własnych kolektorów.",
   "shareCollector.pick": "Twój kolektor",
   "shareCollector.definition": "Co zostanie wysłane",
   "share.none": "Nie masz jeszcze własnych przepisów.",
-  "share.github.title": "Udostępnij swój przepis wszystkim",
   "share.github.recipe": "Twój przepis",
   "share.github.summary": "Opisz go kilkoma słowami",
   "share.github.count": "{count} / 140",
@@ -1317,7 +1313,7 @@ export const pl: Messages = {
 
   "ai.title": "Asystent AI",
   "ai.note":
-    "Użyj własnego klucza. Jest przechowywany w {store}, odczytuje go tylko rdzeń aplikacji napisany w Rust i jest wysyłany wyłącznie do wybranego dostawcy. Wybierz jednego jako aktywnego, a potem opisz zmianę w pasku poleceń. Struktura strony (bez ciasteczek, haseł i wpisanego tekstu) trafia do tego dostawcy dopiero po naciśnięciu Wyślij.",
+    "Użyj własnego klucza. Jest przechowywany w {store} i jest wysyłany wyłącznie do wybranego dostawcy. Wybierz jednego jako aktywnego, a potem opisz zmianę w pasku poleceń. Struktura strony (bez ciasteczek, haseł i wpisanego tekstu) trafia do tego dostawcy dopiero po naciśnięciu Wyślij.",
   "ai.noProviderYet": "Brak dostawcy. Pasek poleceń otwiera tylko adresy.",
   "ai.noProviderActive": "Żaden dostawca nie jest aktywny. Pasek poleceń otwiera tylko adresy.",
   "ai.providerNoKey":
@@ -1444,7 +1440,6 @@ export const pl: Messages = {
   "chats.recent": "Ostatnie",
   "chats.favorites": "Ulubione",
   "chats.history": "Historia",
-  "chats.none": "Brak czatów dla tej witryny.",
   "chats.emptyBody":
     "Otwórz witrynę, wybierz Czat na pasku i zadaj asystentowi pytanie. Twoje czaty pojawią się tutaj.",
   "assistant.historyEmpty": "Brak zapisanych czatów dla tej witryny.",

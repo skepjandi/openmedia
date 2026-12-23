@@ -4,10 +4,11 @@ import { useT } from "../../i18n/useT";
 import { Chevron } from "../../shared/Chevron";
 import { displayHost, isFavoriteSite } from "../../shared/favorites";
 import { FolderTile } from "../../shared/FolderTile";
-import { CloseIcon, PlusIcon, StarIcon } from "../../shared/icons";
+import { CloseIcon, FolderIcon, PlusIcon, StarIcon } from "../../shared/icons";
 import type { Bookmark, Bookmarks, Favorite } from "../../shared/ipc";
 import { useIconForUrl } from "../../shared/siteIcons";
 import { SiteTile } from "../../shared/SiteTile";
+import { confirmDelete } from "../confirm/confirmAction";
 import { MAX_FAVORITE_NAME } from "./presets";
 import { Group, Section, dangerButton, field, primaryButton, quietButton } from "./ui";
 
@@ -250,19 +251,22 @@ function BookmarkRow({ bookmark, folders }: { bookmark: Bookmark; folders: strin
         </span>
       </button>
       {folders.length > 0 && (
-        <select
-          aria-label={t("bookmark.moveTo", { title: bookmark.title })}
-          value={bookmark.folder ?? ""}
-          onChange={(event) => void moveBookmark(bookmark.url, event.target.value || undefined)}
-          className="max-w-28 shrink-0 rounded-lg border border-hair bg-paper/[0.05] px-2 py-1.5 text-sm text-paper outline-none focus:border-accent"
-        >
-          <option value="">{t("bookmark.noFolder")}</option>
-          {folders.map((folder) => (
-            <option key={folder} value={folder}>
-              {folder}
-            </option>
-          ))}
-        </select>
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-full text-paper/55 focus-within:outline-2 focus-within:outline-accent active:bg-paper/[0.08]">
+          <FolderIcon />
+          <select
+            aria-label={t("bookmark.moveTo", { title: bookmark.title })}
+            value={bookmark.folder ?? ""}
+            onChange={(event) => void moveBookmark(bookmark.url, event.target.value || undefined)}
+            className="absolute inset-0 cursor-pointer text-base opacity-0"
+          >
+            <option value="">{t("bookmark.noFolder")}</option>
+            {folders.map((folder) => (
+              <option key={folder} value={folder}>
+                {folder}
+              </option>
+            ))}
+          </select>
+        </span>
       )}
       {!isFavoriteSite(favorites, bookmark.url) && (
         <button
@@ -277,7 +281,13 @@ function BookmarkRow({ bookmark, folders }: { bookmark: Bookmark; folders: strin
       <button
         type="button"
         aria-label={t("bookmark.removeOne", { title: bookmark.title })}
-        onClick={() => void removeBookmark(bookmark.url)}
+        onClick={() =>
+          void confirmDelete(t("bookmark.removeConfirm"), t("common.remove"), t).then(
+            (accepted) => {
+              if (accepted) void removeBookmark(bookmark.url);
+            },
+          )
+        }
         className="grid size-9 shrink-0 place-items-center rounded-full text-paper/55 active:bg-paper/[0.08]"
       >
         <CloseIcon />

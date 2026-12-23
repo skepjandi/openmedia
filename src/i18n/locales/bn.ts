@@ -521,7 +521,7 @@ export const bn: Messages = {
     "এই সাইট খোলার আগে, বা আবার ফিরে আসার সময়, শ্বাসের বৃত্তের সঙ্গে কয়েক সেকেন্ড অপেক্ষা করুন।",
   "usage.pauseAll": "বিরতি স্ক্রিন",
   "usage.pauseAllHint": "সব বিরতি স্ক্রিন বন্ধ বা চালু করুন। প্রতিটি সাইট নিজের বিলম্ব ধরে রাখে।",
-  "usage.pauseAllEmptyHint": "এখনও কোনো সাইটে বিরতি স্ক্রিন নেই। যোগ করতে নিচের একটি সাইট খুলুন।",
+  "usage.pauseAllEmptyHint": "এখনও কোনো সাইটে বিরতি স্ক্রিন নেই। যোগ করতে একটি সাইট খুলুন।",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -650,7 +650,7 @@ export const bn: Messages = {
   "settings.themeDark": "ডার্ক",
   "settings.browsing": "ব্রাউজিং",
   "settings.browsingNote":
-    "বিজ্ঞাপন বন্ধ করার জন্য অ্যাপে তৈরি তালিকা ব্যবহার করা হয়; কোনো সাইট কাজ না করলে সেটি বন্ধ করুন, পেজটি আবার লোড হয়। সাইটে নিজস্ব ব্যাক বোতাম না থাকলে ব্যাক বোতামটি প্রধান বোতামের উল্টো দিকে থাকে। রেসিপি নিজস্ব নিচের মার্জিন নির্ধারণ করতে পারে।",
+    "বিজ্ঞাপন বন্ধ করার জন্য অ্যাপে তৈরি তালিকা ব্যবহার করা হয়; কোনো সাইট কাজ না করলে সেটি বন্ধ করুন, পেজটি আবার লোড হয়।",
   "settings.adBlock": "বিজ্ঞাপন ও ট্র্যাকার ব্লক করুন",
   "pageTools.adBlockOff": "এই সাইটে ব্লকিং বন্ধ",
   "pageTools.adBlockOffNote":
@@ -983,7 +983,6 @@ export const bn: Messages = {
   "focusModes.title": "ফোকাস মোড",
   "focusModes.note":
     "নামযুক্ত মোডে রেসিপির বিকল্প সংরক্ষণ, পূর্বরূপ দেখা ও প্রয়োগ করুন। মোড এই প্রোফাইলের; ব্যবহারসীমা ডিভাইসজুড়ে ভাগ করা থাকে।",
-  "focusModes.select": "ফোকাস মোড",
   "focusModes.newMode": "নতুন ফোকাস মোড",
   "focusModes.name": "মোডের নাম",
   "focusModes.namePlaceholder": "যেমন: পড়া",
@@ -1128,7 +1127,6 @@ export const bn: Messages = {
   "settings.autoplayAsk": "আগে জিজ্ঞাসা করুন",
   "settings.autoplayAskNote":
     "“আগে জিজ্ঞাসা করুন” বেছে নিলে, আপনার ট্যাপ বা কী চাপ ছাড়া পৃষ্ঠা যে ভিডিও বা শব্দ চালায়, তা থেমে যাবে। আপনি নিজে যা শুরু করেন তা আগের মতোই কাজ করবে।",
-  "settings.autoplayFollow": "সাধারণ সেটিং ব্যবহার করুন",
   "favorites.autoplayLabel": "{site} স্বয়ংক্রিয় চালু",
   "settings.hoverPreview": "হোভার প্রিভিউ",
   "settings.hoverPreviewNote": "ছবি বা ভিডিওতে পয়েন্ট করলে বড় করে দেখান।",
@@ -1143,8 +1141,8 @@ export const bn: Messages = {
   "settings.gpcNote": "সাইটগুলোকে জানান যে আপনি আপনার ডেটা বিক্রি বা শেয়ার করা চান না।",
   "settings.gpcSubtitle":
     "একটি গোপনীয়তা সংকেত যা পেজগুলো পড়তে পারে। আপনি চালু না করা পর্যন্ত বন্ধ থাকে।",
-  "settings.gpcOn": "চালু",
-  "settings.gpcOff": "বন্ধ",
+  "common.on": "চালু",
+  "common.off": "বন্ধ",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1238,12 +1236,10 @@ export const bn: Messages = {
   "shareRecipe.link": "একটি রেসিপি শেয়ার করুন",
   "shareCollector.link": "একটি তথ্যসংগ্রাহক শেয়ার করুন",
   "shareCollector.linkNote": "GitHub ব্যবহার করে আপনার একটি তথ্যসংগ্রাহক সবার কাছে পাঠান",
-  "shareCollector.title": "আপনার তথ্যসংগ্রাহক সবার সঙ্গে শেয়ার করুন",
   "shareCollector.none": "আপনার নিজের কোনো তথ্যসংগ্রাহক এখনও নেই।",
   "shareCollector.pick": "আপনার তথ্যসংগ্রাহক",
   "shareCollector.definition": "যা পাঠানো হবে",
   "share.none": "আপনার নিজের কোনো রেসিপি এখনও নেই।",
-  "share.github.title": "আপনার রেসিপি সবার সঙ্গে শেয়ার করুন",
   "share.github.recipe": "আপনার রেসিপি",
   "share.github.summary": "কয়েকটি শব্দে বর্ণনা করুন",
   "share.github.count": "{count} / 140",
@@ -1275,7 +1271,7 @@ export const bn: Messages = {
 
   "ai.title": "AI সহকারী",
   "ai.note":
-    "নিজের কী ব্যবহার করুন। এটি {store}-এ সংরক্ষিত থাকে, অ্যাপের Rust core-ই কেবল এটি পড়তে পারে, এবং আপনার বেছে নেওয়া প্রদানকারীর কাছেই এটি পাঠানো হয়। একটি প্রদানকারীকে সক্রিয় হিসেবে বেছে নিয়ে কমান্ড বারে পরিবর্তনের বর্ণনা দিন। পেজের কাঠামো (আপনার কুকি, পাসওয়ার্ড বা টাইপ করা লেখা নয়) কেবল আপনি “পাঠান” চাপলেই সেই প্রদানকারীর কাছে যায়।",
+    "নিজের কী ব্যবহার করুন। এটি {store}-এ সংরক্ষিত থাকে, এবং আপনার বেছে নেওয়া প্রদানকারীর কাছেই এটি পাঠানো হয়। একটি প্রদানকারীকে সক্রিয় হিসেবে বেছে নিয়ে কমান্ড বারে পরিবর্তনের বর্ণনা দিন। পেজের কাঠামো (আপনার কুকি, পাসওয়ার্ড বা টাইপ করা লেখা নয়) কেবল আপনি “পাঠান” চাপলেই সেই প্রদানকারীর কাছে যায়।",
   "ai.noProviderYet": "এখনও কোনো প্রদানকারী নেই। কমান্ড বার শুধু ঠিকানা খুলবে।",
   "ai.noProviderActive": "কোনো প্রদানকারী সক্রিয় নয়। কমান্ড বার শুধু ঠিকানা খুলবে।",
   "ai.providerNoKey": "{name} সক্রিয়, তবে এখনও কোনো কী নেই। কমান্ড বার শুধু ঠিকানা খুলবে।",
@@ -1396,7 +1392,6 @@ export const bn: Messages = {
   "chats.recent": "সাম্প্রতিক",
   "chats.favorites": "পছন্দের তালিকা",
   "chats.history": "ইতিহাস",
-  "chats.none": "এই সাইটের জন্য এখনও কোনো চ্যাট নেই।",
   "chats.emptyBody": "একটি সাইট খুলুন, বারে চ্যাট বেছে সহকারীকে প্রশ্ন করুন। আপনার চ্যাট এখানে দেখা যাবে।",
   "assistant.historyEmpty": "এই সাইটের জন্য এখনও কোনো চ্যাট সংরক্ষিত নেই।",
   "assistant.chatEmpty": "এই পেজে একটি পরিবর্তনের বর্ণনা দিন, যেমন “প্রস্তাবিত ভিডিও লুকান”।",

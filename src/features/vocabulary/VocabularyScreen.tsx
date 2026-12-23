@@ -13,13 +13,11 @@ export function VocabularyLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.vocabulary")}
-        note={t("settings.vocabularyNote")}
-        onClick={() => openSheet("vocabulary")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.vocabulary")}
+      note={t("settings.vocabularyNote")}
+      onClick={() => openSheet("vocabulary")}
+    />
   );
 }
 
@@ -80,62 +78,67 @@ export function VocabularyScreen() {
       subtitle={t("vocabulary.subtitle")}
       closeLabel={t(parent === "settings" ? "common.back" : "settings.close")}
       onClose={closeSheet}
+      back={parent === "settings"}
     >
-      <Section
-        title={t("vocabulary.reviewTitle")}
-        note={t("vocabulary.dueCount", { count: due.length })}
-      >
-        <Group>
-          {next ? (
-            <div className="space-y-3 p-4">
-              <p className="text-lg font-semibold">{next.word}</p>
-              {revealed ? (
-                <>
-                  <p className="whitespace-pre-wrap text-sm">{next.gloss}</p>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      className={quietButton}
-                      onClick={() => void grade("again")}
-                    >
-                      {t("vocabulary.again")}
-                    </button>
-                    <button
-                      type="button"
-                      className={primaryButton}
-                      onClick={() => void grade("good")}
-                    >
-                      {t("vocabulary.good")}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <button type="button" className={quietButton} onClick={() => setRevealed(true)}>
-                  {t("vocabulary.reveal")}
-                </button>
-              )}
-            </div>
-          ) : (
-            <p className="p-4 text-sm opacity-70">{t("vocabulary.nothingDue")}</p>
-          )}
-        </Group>
-      </Section>
-      <Section title={t("vocabulary.title")}>
-        <Group>
-          {words.length === 0 && <p className="p-4 text-sm opacity-70">{t("vocabulary.empty")}</p>}
-          {words.map((word) => (
-            <div key={word.id} className="flex items-start justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="font-semibold">{word.word}</p>
-                <p className="whitespace-pre-wrap text-sm opacity-80">{word.gloss}</p>
+      <div className="flex flex-col gap-8">
+        <Section
+          title={t("vocabulary.reviewTitle")}
+          note={t("vocabulary.dueCount", { count: due.length })}
+        >
+          <Group>
+            {next ? (
+              <div className="space-y-3 p-4">
+                <p className="text-lg font-semibold">{next.word}</p>
+                {revealed ? (
+                  <>
+                    <p className="whitespace-pre-wrap text-sm">{next.gloss}</p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        className={quietButton}
+                        onClick={() => void grade("again")}
+                      >
+                        {t("vocabulary.again")}
+                      </button>
+                      <button
+                        type="button"
+                        className={primaryButton}
+                        onClick={() => void grade("good")}
+                      >
+                        {t("vocabulary.good")}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button type="button" className={quietButton} onClick={() => setRevealed(true)}>
+                    {t("vocabulary.reveal")}
+                  </button>
+                )}
               </div>
-              <button type="button" className={dangerButton} onClick={() => void remove(word.id)}>
-                {t("vocabulary.remove")}
-              </button>
-            </div>
-          ))}
-        </Group>
-      </Section>
+            ) : (
+              <p className="p-4 text-sm opacity-70">{t("vocabulary.nothingDue")}</p>
+            )}
+          </Group>
+        </Section>
+        <Section title={t("vocabulary.title")}>
+          <Group>
+            {words.length === 0 && (
+              <p className="p-4 text-sm opacity-70">{t("vocabulary.empty")}</p>
+            )}
+            {words.map((word) => (
+              <div key={word.id} className="flex items-start justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <p className="font-semibold">{word.word}</p>
+                  <p className="whitespace-pre-wrap text-sm opacity-80">{word.gloss}</p>
+                </div>
+                <button type="button" className={dangerButton} onClick={() => void remove(word.id)}>
+                  {t("vocabulary.remove")}
+                </button>
+              </div>
+            ))}
+          </Group>
+        </Section>
+      </div>
     </Screen>
   );
 }

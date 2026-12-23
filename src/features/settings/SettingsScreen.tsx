@@ -21,6 +21,7 @@ import {
   type Theme,
   library,
 } from "../../shared/ipc";
+import { PlusIcon } from "../../shared/icons";
 import {
   DEFAULT_SEARCH_ENGINE,
   SEARCH_ENGINES,
@@ -49,7 +50,7 @@ import { Picker } from "./Picker";
 import { NavRow } from "./SiteParts";
 import { FloatingButtonSection } from "./FloatingButtonSection";
 import { SettingsIndex, SettingsNav, categoryLabel, type SettingsCategory } from "./SettingsNav";
-import { Group, GroupLabel, Section, field, primaryButton, quietButton } from "./ui";
+import { Group, GroupLabel, Section, dangerButton, field, primaryButton, quietButton } from "./ui";
 import { BackupSection } from "./BackupSection";
 import { AutoClearRow } from "./AutoClearSection";
 import { SnippetsSection } from "../snippets/SnippetsSection";
@@ -160,17 +161,25 @@ function CategoryPanel({
       return (
         <>
           <BrowsingSection />
+          <Group>
+            <DarkModeLink />
+            <GrayscaleLink />
+          </Group>
+          <Group>
+            <VideoControlsLink />
+            <AutoplayLink />
+            <HoverPreviewLink />
+          </Group>
+          <Group>
+            <MyFiltersLink />
+            <GpcLink />
+          </Group>
+          <Group>
+            <DownloadsLink />
+            <VocabularyLink />
+            <ImportLinks />
+          </Group>
           <CommandSheetSection />
-          <MyFiltersLink />
-          <VocabularyLink />
-          <DarkModeLink />
-          <GrayscaleLink />
-          <AutoplayLink />
-          <HoverPreviewLink />
-          <GpcLink />
-          <VideoControlsLink />
-          <DownloadsLink />
-          <ImportLinks />
         </>
       );
     case "controls":
@@ -205,9 +214,9 @@ function CategoryPanel({
       return (
         <>
           <UpdatesSection />
+          <DataSection />
           <ReportIssueSection />
           <RequestFeatureSection />
-          <DataSection />
         </>
       );
   }
@@ -364,7 +373,7 @@ function ImportLinks() {
   const t = useT();
 
   return (
-    <Group>
+    <>
       <NavRow
         title={t("settings.import")}
         note={t("settings.importNote")}
@@ -375,7 +384,7 @@ function ImportLinks() {
         note={t("settings.passwordsNote")}
         onClick={() => openSheet("passwords")}
       />
-    </Group>
+    </>
   );
 }
 
@@ -385,13 +394,11 @@ function DownloadsLink() {
   const t = useT();
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.downloads")}
-        note={t("settings.downloadsNote")}
-        onClick={() => openSheet("downloads")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.downloads")}
+      note={t("settings.downloadsNote")}
+      onClick={() => openSheet("downloads")}
+    />
   );
 }
 
@@ -535,208 +542,280 @@ function BrowsingSection() {
   const [engineNickname, setEngineNickname] = useState("");
   const [engineTemplate, setEngineTemplate] = useState("");
   const [engineError, setEngineError] = useState<string | null>(null);
-  const addEngine = async () => {
-    const engines: CustomSearchEngine[] = [
-      ...customSearchEngines,
-      { name: engineName, nickname: engineNickname, urlTemplate: engineTemplate },
-    ];
+  const [addingEngine, setAddingEngine] = useState(false);
+  const desktop = useApp((s) => s.desktop);
+  const saveEngines = async (engines: CustomSearchEngine[]) => {
     try {
       await library.setCustomSearchEngines(engines);
       useApp.setState((state) => ({
-        state: state.state && { ...state.state, customSearchEngines: engines },
+        state: state.state && {
+          ...state.state,
+          customSearchEngines: engines,
+          activeCustomSearchEngine: engines.some(
+            (engine) => engine.nickname === state.state?.activeCustomSearchEngine,
+          )
+            ? state.state.activeCustomSearchEngine
+            : null,
+        },
       }));
-      setEngineName("");
-      setEngineNickname("");
-      setEngineTemplate("");
       setEngineError(null);
+      return true;
     } catch (error) {
       setEngineError(describeError(error, t));
+      return false;
     }
+  };
+  const addEngine = async () => {
+    // Rust stores nicknames in lower case and matches them exactly.
+    const nickname = engineNickname.trim().toLowerCase();
+    const added = { name: engineName.trim(), nickname, urlTemplate: engineTemplate.trim() };
+    if (!(await saveEngines([...customSearchEngines, added]))) return;
+    setEngineName("");
+    setEngineNickname("");
+    setEngineTemplate("");
+    setAddingEngine(false);
   };
 
   return (
     <Section
-      title={t("settings.browsing")}
+      title={desktop ? t("settings.browsing") : undefined}
       note={t("settings.browsingNote")}
       collapseId="settings.browsing"
     >
-      <Group>
-        <Switch
-          label={t("settings.adBlock")}
-          checked={adBlock}
-          onChange={(on) => void setAdBlock(on)}
-        />
-        <div className="ps-6">
+      <div className="flex flex-col gap-6">
+        <Group>
           <Switch
-            label={t("settings.blockPopups")}
-            description={t("settings.blockPopupsNote")}
-            checked={blockPopups}
-            disabled={!adBlock}
-            onChange={(on) => void setBlockPopups(on)}
+            label={t("settings.adBlock")}
+            checked={adBlock}
+            onChange={(on) => void setAdBlock(on)}
           />
-        </div>
-        <div className="ps-6">
-          <Switch
-            label={t("settings.cookieNotices")}
-            description={t("settings.cookieNoticesNote")}
-            checked={cookieNotices}
-            disabled={!adBlock}
-            onChange={(on) => void setCookieNotices(on)}
-          />
-        </div>
-        {(
-          [
-            ["adult", "settings.blockCategoryAdult"],
-            ["gambling", "settings.blockCategoryGambling"],
-            ["socialWidgets", "settings.blockCategorySocialWidgets"],
-          ] as const
-        ).map(([category, label]) => (
-          <div className="ps-6" key={category}>
+          <div className="ps-6">
             <Switch
-              label={t(label)}
-              description={[
-                t("settings.blockCategoryRuleCount", {
-                  count: categoryRuleCounts?.[category] ?? 0,
-                }),
-                ...(category === "adult" ? [t("settings.blockCategoryAdultLockNote")] : []),
-              ].join(". ")}
-              checked={blockCategories.includes(category)}
+              label={t("settings.blockPopups")}
+              description={t("settings.blockPopupsNote")}
+              checked={blockPopups}
               disabled={!adBlock}
-              onChange={(enabled) =>
-                void setBlockCategory(category, enabled, t("settings.blockCategoryAdultLockNote"))
-              }
+              onChange={(on) => void setBlockPopups(on)}
             />
           </div>
-        ))}
-        <Switch
-          label={t("settings.askBeforeHttp")}
-          description={t("settings.askBeforeHttpNote")}
-          checked={askBeforeHttp}
-          onChange={(on) => void setAskBeforeHttp(on)}
-        />
-        <Switch
-          label={t("settings.preloadFavorites")}
-          description={t("settings.preloadFavoritesNote")}
-          checked={preloadFavorites}
-          onChange={(on) => void setPreloadFavorites(on)}
-        />
-        <Switch
-          label={t("settings.systemLinks")}
-          description={t("settings.systemLinksNote")}
-          checked={systemLinks}
-          onChange={(on) => void setSystemLinks(on)}
-        />
-        <div className="flex flex-col gap-2 px-4 py-3.5">
-          <div className="text-xs text-paper/60">{t("settings.searchEngine")}</div>
-          <Picker
-            label={t("settings.searchEngine")}
-            value={activeCustomSearchEngine ? `custom:${activeCustomSearchEngine}` : searchEngine}
-            options={[
-              ...SEARCH_ENGINES.map((engine) => ({ value: engine.id, label: engine.name })),
-              ...customSearchEngines.map((engine) => ({
-                value: `custom:${engine.nickname}`,
-                label: `${engine.name} (!${engine.nickname})`,
-              })),
-            ]}
-            onChange={(next) => {
-              if (next.startsWith("custom:")) {
-                const nickname = next.slice("custom:".length);
-                void library.setActiveCustomSearchEngine(nickname).then(() => {
-                  useApp.setState((state) => ({
-                    state: state.state && { ...state.state, activeCustomSearchEngine: nickname },
-                  }));
-                });
-              } else {
-                void setSearchEngine(next as SearchEngine);
-                useApp.setState((state) => ({
-                  state: state.state && { ...state.state, activeCustomSearchEngine: null },
-                }));
-              }
-            }}
-          />
-        </div>
-        <div className="flex flex-col gap-2 px-4 py-3.5">
-          {customSearchEngines.map((engine) => (
-            <div key={engine.nickname} className="text-sm text-paper/70">
-              {engine.name} · !{engine.nickname}
+          <div className="ps-6">
+            <Switch
+              label={t("settings.cookieNotices")}
+              description={t("settings.cookieNoticesNote")}
+              checked={cookieNotices}
+              disabled={!adBlock}
+              onChange={(on) => void setCookieNotices(on)}
+            />
+          </div>
+          {(
+            [
+              ["adult", "settings.blockCategoryAdult"],
+              ["gambling", "settings.blockCategoryGambling"],
+              ["socialWidgets", "settings.blockCategorySocialWidgets"],
+            ] as const
+          ).map(([category, label]) => (
+            <div className="ps-6" key={category}>
+              <Switch
+                label={t(label)}
+                description={[
+                  t("settings.blockCategoryRuleCount", {
+                    count: categoryRuleCounts?.[category] ?? 0,
+                  }),
+                  ...(category === "adult" ? [t("settings.blockCategoryAdultLockNote")] : []),
+                ].join(". ")}
+                checked={blockCategories.includes(category)}
+                disabled={!adBlock}
+                onChange={(enabled) =>
+                  void setBlockCategory(category, enabled, t("settings.blockCategoryAdultLockNote"))
+                }
+              />
             </div>
           ))}
-          <label className="flex flex-col gap-1 text-xs text-paper/60">
-            {t("settings.engine.name")}
-            <input
-              className={field}
-              value={engineName}
-              onChange={(event) => setEngineName(event.target.value)}
+        </Group>
+        <Group>
+          <Switch
+            label={t("settings.askBeforeHttp")}
+            description={t("settings.askBeforeHttpNote")}
+            checked={askBeforeHttp}
+            onChange={(on) => void setAskBeforeHttp(on)}
+          />
+          <Switch
+            label={t("settings.preloadFavorites")}
+            description={t("settings.preloadFavoritesNote")}
+            checked={preloadFavorites}
+            onChange={(on) => void setPreloadFavorites(on)}
+          />
+          <Switch
+            label={t("settings.systemLinks")}
+            description={t("settings.systemLinksNote")}
+            checked={systemLinks}
+            onChange={(on) => void setSystemLinks(on)}
+          />
+        </Group>
+        <Group>
+          <div className="flex flex-col gap-2 px-4 py-3.5">
+            <div className="text-xs text-paper/60">{t("settings.searchEngine")}</div>
+            <Picker
+              label={t("settings.searchEngine")}
+              value={activeCustomSearchEngine ? `custom:${activeCustomSearchEngine}` : searchEngine}
+              options={[
+                ...SEARCH_ENGINES.map((engine) => ({ value: engine.id, label: engine.name })),
+                ...customSearchEngines.map((engine) => ({
+                  value: `custom:${engine.nickname}`,
+                  label: `${engine.name} (!${engine.nickname})`,
+                })),
+              ]}
+              onChange={(next) => {
+                if (next.startsWith("custom:")) {
+                  const nickname = next.slice("custom:".length);
+                  void library.setActiveCustomSearchEngine(nickname).then(
+                    () =>
+                      useApp.setState((state) => ({
+                        state: state.state && {
+                          ...state.state,
+                          activeCustomSearchEngine: nickname,
+                        },
+                      })),
+                    (error: unknown) => setEngineError(describeError(error, t)),
+                  );
+                } else {
+                  void setSearchEngine(next as SearchEngine);
+                  useApp.setState((state) => ({
+                    state: state.state && { ...state.state, activeCustomSearchEngine: null },
+                  }));
+                }
+              }}
             />
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-paper/60">
-            {t("settings.engine.nickname")}
-            <input
-              className={field}
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              value={engineNickname}
-              onChange={(event) => setEngineNickname(event.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-paper/60">
-            {t("settings.engine.urlTemplate")}
-            <input
-              className={field}
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              inputMode="url"
-              value={engineTemplate}
-              onChange={(event) => setEngineTemplate(event.target.value)}
-            />
-          </label>
-          <button type="button" className={quietButton} onClick={() => void addEngine()}>
-            {t("settings.engine.add")}
-          </button>
-          {engineError && (
-            <div role="alert" className="text-sm text-danger">
-              {engineError}
+          </div>
+          {(customSearchEngines.length > 0 || engineError) && (
+            <div className="flex flex-col gap-2 px-4 py-3">
+              {customSearchEngines.map((engine) => (
+                <div
+                  key={engine.nickname}
+                  className="flex items-center justify-between gap-3 text-sm text-paper/70"
+                >
+                  <span className="min-w-0 truncate">
+                    {engine.name} · !{engine.nickname}
+                  </span>
+                  <button
+                    type="button"
+                    className={quietButton}
+                    aria-label={t("settings.forgetRemoveSite", { site: engine.name })}
+                    onClick={() =>
+                      void saveEngines(customSearchEngines.filter((entry) => entry !== engine))
+                    }
+                  >
+                    {t("common.remove")}
+                  </button>
+                </div>
+              ))}
+              {engineError && (
+                <div role="alert" className="text-sm text-danger">
+                  {engineError}
+                </div>
+              )}
             </div>
           )}
-        </div>
-        <div className="flex flex-col gap-2 px-4 py-3.5">
-          <div className="text-xs text-paper/60">{t("settings.startPage")}</div>
-          <Picker
-            label={t("settings.startPage")}
-            value={startPage}
-            options={[
-              { value: "lastPage", label: t("settings.startPageLast") },
-              {
-                value: "searchHome",
-                label: t("settings.startPageSearch", { engine: searchEngineName(searchEngine) }),
-              },
-            ]}
-            onChange={(next) => void setStartPage(next as StartPage)}
-          />
-          <div className="text-sm leading-snug text-paper/55">{t("settings.startPageNote")}</div>
-        </div>
-        <div className="flex flex-col gap-2 px-4 py-3.5">
-          <div className="text-xs text-paper/60">{t("settings.commandBarMode")}</div>
-          <Picker
-            label={t("settings.commandBarMode")}
-            value={commandBarMode}
-            options={INPUT_MODES.map((mode) => ({
-              value: mode,
-              label: t(`commandBar.mode.${mode}`),
-              locked: mode === "chat" && !isPro,
-            }))}
-            onChange={(next) => {
-              if (next === "chat" && !isPro) openSheet("paywall");
-              else void setCommandBarMode(next as InputMode);
-            }}
-          />
-          <div className="text-sm leading-snug text-paper/55">
-            {t("settings.commandBarModeNote")}
+          {addingEngine ? (
+            <div className="flex flex-col gap-3 px-4 py-3.5">
+              <label className="flex flex-col gap-1 text-xs text-paper/60">
+                {t("settings.engine.name")}
+                <input
+                  className={field}
+                  value={engineName}
+                  onChange={(event) => setEngineName(event.target.value)}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-paper/60">
+                {t("settings.engine.nickname")}
+                <input
+                  className={field}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={engineNickname}
+                  onChange={(event) => setEngineNickname(event.target.value)}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-paper/60">
+                {t("settings.engine.urlTemplate")}
+                <input
+                  className={field}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  inputMode="url"
+                  value={engineTemplate}
+                  onChange={(event) => setEngineTemplate(event.target.value)}
+                />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={primaryButton}
+                  disabled={!engineName.trim() || !engineNickname.trim() || !engineTemplate.trim()}
+                  onClick={() => void addEngine()}
+                >
+                  {t("settings.engine.add")}
+                </button>
+                <button
+                  type="button"
+                  className={quietButton}
+                  onClick={() => {
+                    setAddingEngine(false);
+                    setEngineError(null);
+                  }}
+                >
+                  {t("common.cancel")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAddingEngine(true)}
+              className="flex w-full items-center gap-2 px-4 py-3.5 text-start text-sm font-medium text-accent active:bg-paper/[0.05]"
+            >
+              <PlusIcon /> {t("settings.engine.add")}
+            </button>
+          )}
+          <div className="flex flex-col gap-2 px-4 py-3.5">
+            <div className="text-xs text-paper/60">{t("settings.startPage")}</div>
+            <Picker
+              label={t("settings.startPage")}
+              value={startPage}
+              options={[
+                { value: "lastPage", label: t("settings.startPageLast") },
+                {
+                  value: "searchHome",
+                  label: t("settings.startPageSearch", { engine: searchEngineName(searchEngine) }),
+                },
+              ]}
+              onChange={(next) => void setStartPage(next as StartPage)}
+            />
+            <div className="text-sm leading-snug text-paper/55">{t("settings.startPageNote")}</div>
           </div>
-        </div>
-      </Group>
+          <div className="flex flex-col gap-2 px-4 py-3.5">
+            <div className="text-xs text-paper/60">{t("settings.commandBarMode")}</div>
+            <Picker
+              label={t("settings.commandBarMode")}
+              value={commandBarMode}
+              options={INPUT_MODES.map((mode) => ({
+                value: mode,
+                label: t(`commandBar.mode.${mode}`),
+                locked: mode === "chat" && !isPro,
+              }))}
+              onChange={(next) => {
+                if (next === "chat" && !isPro) openSheet("paywall");
+                else void setCommandBarMode(next as InputMode);
+              }}
+            />
+            <div className="text-sm leading-snug text-paper/55">
+              {t("settings.commandBarModeNote")}
+            </div>
+          </div>
+        </Group>
+      </div>
     </Section>
   );
 }
@@ -780,45 +859,55 @@ function DataSection() {
   const t = useT();
 
   return (
-    <Section title={t("settings.data")} note={t("settings.dataNote")} collapseId="settings.data">
-      <Group>
-        <BackupSection />
-        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-          <div className="min-w-0">
-            <div className="text-base">{t("settings.history")}</div>
-            <div className="text-sm text-paper/55">
-              {count === 0 ? t("settings.historyEmpty") : t("settings.historyCount", { count })}
+    <Section
+      title={desktop ? t("settings.data") : undefined}
+      note={t("settings.dataNote")}
+      collapseId="settings.data"
+    >
+      <div className="flex flex-col gap-6">
+        <Group>
+          <BackupSection />
+        </Group>
+        <Group>
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+            <div className="min-w-0">
+              <div className="text-base">{t("settings.history")}</div>
+              <div className="text-sm text-paper/55">
+                {count === 0 ? t("settings.historyEmpty") : t("settings.historyCount", { count })}
+              </div>
             </div>
-          </div>
-          {confirming ? (
-            <div className="flex shrink-0 items-center gap-2">
-              <button type="button" onClick={() => setConfirming(false)} className={quietButton}>
-                {t("common.cancel")}
-              </button>
+            {confirming ? (
+              <div className="flex shrink-0 items-center gap-2">
+                <button type="button" onClick={() => setConfirming(false)} className={quietButton}>
+                  {t("common.cancel")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirming(false);
+                    void clearHistory();
+                  }}
+                  className={dangerButton}
+                >
+                  {t("common.clear")}
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={() => {
-                  setConfirming(false);
-                  void clearHistory();
-                }}
-                className={primaryButton}
+                disabled={count === 0}
+                onClick={() => setConfirming(true)}
+                className={quietButton}
               >
                 {t("common.clear")}
               </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              disabled={count === 0}
-              onClick={() => setConfirming(true)}
-              className={quietButton}
-            >
-              {t("common.clear")}
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+          <ChatHistoryRow />
+          <AutoClearRow />
+        </Group>
         {!desktop && (
-          <>
+          <Group>
             <div className="flex items-center justify-between gap-3 px-4 py-3.5">
               <div className="min-w-0">
                 <div className="text-base">{t("settings.forget")}</div>
@@ -826,7 +915,7 @@ function DataSection() {
               </div>
               <button
                 type="button"
-                className={primaryButton}
+                className={dangerButton}
                 onClick={() => {
                   void confirmAction(t("settings.forgetConfirm"), {
                     confirmLabel: t("settings.forget"),
@@ -840,13 +929,11 @@ function DataSection() {
                 {t("settings.forget")}
               </button>
             </div>
-            <div className="px-4 py-3.5">
-              <Switch
-                label={t("settings.forgetOnExit")}
-                checked={forgetOnExit}
-                onChange={(enabled) => void setForgetOnExit(enabled)}
-              />
-            </div>
+            <Switch
+              label={t("settings.forgetOnExit")}
+              checked={forgetOnExit}
+              onChange={(enabled) => void setForgetOnExit(enabled)}
+            />
             <div className="flex flex-col gap-2 px-4 py-3.5">
               <div className="text-base">{t("settings.forgetKeepSites")}</div>
               {android && (
@@ -888,20 +975,20 @@ function DataSection() {
                 </div>
               ))}
             </div>
-          </>
+          </Group>
         )}
-        <AutoClearRow />
-        <ChatHistoryRow />
-        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-          <div className="min-w-0">
-            <div className="text-base">{t("settings.guide")}</div>
-            <div className="text-sm text-paper/55">{t("settings.guideNote")}</div>
+        <Group>
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+            <div className="min-w-0">
+              <div className="text-base">{t("settings.guide")}</div>
+              <div className="text-sm text-paper/55">{t("settings.guideNote")}</div>
+            </div>
+            <button type="button" onClick={() => void resetGuide()} className={quietButton}>
+              {t("settings.replay")}
+            </button>
           </div>
-          <button type="button" onClick={() => void resetGuide()} className={quietButton}>
-            {t("settings.replay")}
-          </button>
-        </div>
-      </Group>
+        </Group>
+      </div>
     </Section>
   );
 }
@@ -942,7 +1029,7 @@ function ChatHistoryRow() {
           <button type="button" onClick={() => setConfirming(false)} className={quietButton}>
             {t("common.cancel")}
           </button>
-          <button type="button" onClick={erase} className={primaryButton}>
+          <button type="button" onClick={erase} className={dangerButton}>
             {t("common.clear")}
           </button>
         </div>

@@ -6,6 +6,7 @@ import { useT } from "../../i18n/useT";
 import { PlusIcon } from "../../shared/icons";
 import { ai, library, type AiState, type Provider, type ProviderKind } from "../../shared/ipc";
 import { secretStoreName } from "../../shared/platform";
+import { confirmDelete } from "../confirm/confirmAction";
 import { Picker } from "./Picker";
 import { PRESETS, isFreeModel } from "./presets";
 import { Switch } from "./Switch";
@@ -89,10 +90,23 @@ export function AiSection() {
   const setAiCompactSnapshot = useApp((s) => s.setAiCompactSnapshot);
   const assistantRewriteEnabled = useApp((s) => s.state?.assistantRewrite ?? true);
   const isPro = useEntitlementStore((state) => state.status === "pro");
+  const desktop = useApp((s) => s.desktop);
+
+  const removeSavedKey = async (provider: Provider) => {
+    const what = `${provider.name} · ${t("ai.apiKey")}`;
+    if (!(await confirmDelete(what, t("common.remove"), t))) return;
+    await ai.removeKey(provider.id);
+    await reload();
+  };
+  const deleteSavedProvider = async (provider: Provider) => {
+    if (!(await confirmDelete(provider.name, t("common.delete"), t))) return;
+    await ai.deleteProvider(provider.id);
+    await reload();
+  };
 
   return (
     <Section
-      title={t("ai.title")}
+      title={desktop ? t("ai.title") : undefined}
       note={t("ai.note", { store: secretStoreName() })}
       collapseId="settings.assistant"
     >
@@ -101,17 +115,6 @@ export function AiSection() {
         <GuideLink slug="connect-ai" />
       </div>
       <ProRow className="mb-3" />
-      <Switch
-        label="Assistant text rewrite"
-        description="Allow text rewrite on pages."
-        checked={assistantRewriteEnabled}
-        onChange={(enabled) =>
-          void library
-            .setAssistantRewrite(enabled)
-            .then(() => useApp.getState().load())
-            .catch((e: unknown) => setError(appError(e)))
-        }
-      />
       {state && state.providers.length > 0 && (
         <Group>
           {state.providers.map((p) => (
@@ -157,10 +160,7 @@ export function AiSection() {
                       type="button"
                       className={quietButton}
                       onClick={() =>
-                        void ai
-                          .removeKey(p.id)
-                          .then(reload)
-                          .catch((e: unknown) => setError(appError(e)))
+                        void removeSavedKey(p).catch((e: unknown) => setError(appError(e)))
                       }
                     >
                       {t("common.remove")}
@@ -170,10 +170,7 @@ export function AiSection() {
                     type="button"
                     className={quietButton}
                     onClick={() =>
-                      void ai
-                        .deleteProvider(p.id)
-                        .then(reload)
-                        .catch((e: unknown) => setError(appError(e)))
+                      void deleteSavedProvider(p).catch((e: unknown) => setError(appError(e)))
                     }
                   >
                     {t("common.delete")}
@@ -204,22 +201,37 @@ export function AiSection() {
         ))}
       {error && !draft && <p className="mt-2 px-1 text-sm text-accent">{error}</p>}
 
-      {isPro && (
+      <div className="mt-4">
         <Group>
           <Switch
-            label={t("ai.previewToggle")}
-            description={t("ai.previewNote")}
-            checked={preview}
-            onChange={(on) => void setAiPreview(on)}
+            label="Assistant text rewrite"
+            description="Allow text rewrite on pages."
+            checked={assistantRewriteEnabled}
+            onChange={(enabled) =>
+              void library
+                .setAssistantRewrite(enabled)
+                .then(() => useApp.getState().load())
+                .catch((e: unknown) => setError(appError(e)))
+            }
           />
-          <Switch
-            label={t("ai.compactSnapshotToggle")}
-            description={t("ai.compactSnapshotNote")}
-            checked={compactSnapshot}
-            onChange={(on) => void setAiCompactSnapshot(on)}
-          />
+          {isPro && (
+            <>
+              <Switch
+                label={t("ai.previewToggle")}
+                description={t("ai.previewNote")}
+                checked={preview}
+                onChange={(on) => void setAiPreview(on)}
+              />
+              <Switch
+                label={t("ai.compactSnapshotToggle")}
+                description={t("ai.compactSnapshotNote")}
+                checked={compactSnapshot}
+                onChange={(on) => void setAiCompactSnapshot(on)}
+              />
+            </>
+          )}
         </Group>
-      )}
+      </div>
 
       <details className="mt-4 rounded-2xl border border-hair bg-paper/[0.04] px-4 py-3 text-sm text-paper/70">
         <summary className="cursor-pointer font-medium text-paper">{t("ai.whereToGetKey")}</summary>
@@ -308,22 +320,27 @@ export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
       onClose();
     });
 
-  const remove = () =>
-    run(async () => {
-      if (!draft.id) return;
-      await ai.deleteProvider(draft.id);
+  const remove = async () => {
+    const { id } = draft;
+    if (!id || !(await confirmDelete(draft.name, t("common.delete"), t))) return;
+    await run(async () => {
+      await ai.deleteProvider(id);
       await onChanged();
       onClose();
     });
+  };
 
-  const removeKey = () =>
-    run(async () => {
-      if (!draft.id) return;
-      await ai.removeKey(draft.id);
+  const removeKey = async () => {
+    const { id } = draft;
+    const what = `${draft.name} · ${t("ai.apiKey")}`;
+    if (!id || !(await confirmDelete(what, t("common.remove"), t))) return;
+    await run(async () => {
+      await ai.removeKey(id);
       setDraft((d) => ({ ...d, hasKey: false }));
       setReplacing(true);
       await onChanged();
     });
+  };
 
   const preset = PRESETS.find((p) => p.id === draft.presetId);
 

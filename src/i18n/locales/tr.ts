@@ -545,7 +545,7 @@ export const tr: Messages = {
   "usage.pauseAllHint":
     "Tüm duraklatma ekranlarını açın veya kapatın. Her site kendi gecikmesini korur.",
   "usage.pauseAllEmptyHint":
-    "Henüz hiçbir sitede duraklatma ekranı yok. Eklemek için aşağıdan bir site açın.",
+    "Henüz hiçbir sitede duraklatma ekranı yok. Eklemek için bir site açın.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -677,7 +677,7 @@ export const tr: Messages = {
   "settings.themeDark": "Koyu",
   "settings.browsing": "Gezinme",
   "settings.browsingNote":
-    "Reklam engelleme, uygulamaya gömülü listeleri kullanır. Bir site çalışmaz hâle gelirse kapatın, sayfa yeniden yüklenir. Geri düğmesi, kendi geri düğmesi olmayan siteler için ana düğmenin karşısında durur. Bir tarif kendi alt kenar boşluğunu ayarlayabilir.",
+    "Reklam engelleme, uygulamaya gömülü listeleri kullanır. Bir site çalışmaz hâle gelirse kapatın, sayfa yeniden yüklenir.",
   "settings.adBlock": "Reklamları ve izleyicileri engelle",
   "pageTools.adBlockOff": "Bu sitede engellemeyi kapat",
   "pageTools.adBlockOffNote":
@@ -1015,7 +1015,6 @@ export const tr: Messages = {
   "focusModes.title": "Odak modları",
   "focusModes.note":
     "Adlandırılmış tarif seçeneği kümelerini kaydedin, önizleyin ve uygulayın. Modlar bu profile aittir; kullanım sınırları cihaz genelinde paylaşılır.",
-  "focusModes.select": "Odak modu",
   "focusModes.newMode": "Yeni odak modu",
   "focusModes.name": "Mod adı",
   "focusModes.namePlaceholder": "Örneğin: Okuma",
@@ -1164,7 +1163,6 @@ export const tr: Messages = {
   "settings.autoplayAsk": "Önce sor",
   "settings.autoplayAskNote":
     '"Önce sor" seçiliyken, bir sayfanın dokunma veya tuş basma olmadan başlattığı video ve ses duraklatılır. Kendiniz başlattıklarınız normal çalışır.',
-  "settings.autoplayFollow": "Genel ayarı kullan",
   "favorites.autoplayLabel": "{site} için otomatik oynatma",
   "settings.hoverPreview": "Üzerine gelince önizleme",
   "settings.hoverPreviewNote": "Bir resmi veya videoyu işaret ettiğinizde büyütür.",
@@ -1180,8 +1178,8 @@ export const tr: Messages = {
     "Sitelere verilerinizin satılmasını veya paylaşılmasını istemediğinizi bildirin.",
   "settings.gpcSubtitle":
     "Sayfaların okuyabildiği bir gizlilik sinyali. Siz açana kadar kapalıdır.",
-  "settings.gpcOn": "Açık",
-  "settings.gpcOff": "Kapalı",
+  "common.on": "Açık",
+  "common.off": "Kapalı",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1276,12 +1274,10 @@ export const tr: Messages = {
   "shareRecipe.link": "Bir tarif paylaşın",
   "shareCollector.link": "Bir veri toplayıcıyı paylaş",
   "shareCollector.linkNote": "Veri toplayıcılarından birini GitHub ile herkese gönder",
-  "shareCollector.title": "Veri toplayıcını herkesle paylaş",
   "shareCollector.none": "Henüz kendi veri toplayıcın yok.",
   "shareCollector.pick": "Veri toplayıcın",
   "shareCollector.definition": "Gönderilecek olan",
   "share.none": "Henüz kendi tarifiniz yok.",
-  "share.github.title": "Tarifini herkesle paylaş",
   "share.github.recipe": "Tarifin",
   "share.github.summary": "Birkaç kelimeyle anlat",
   "share.github.count": "{count} / 140",
@@ -1314,7 +1310,7 @@ export const tr: Messages = {
 
   "ai.title": "YZ asistanı",
   "ai.note":
-    "Kendi anahtarınızı kullanın. {store}'de saklanır, yalnızca uygulamanın Rust çekirdeği tarafından okunur ve yalnızca sizin seçtiğiniz sağlayıcıya gönderilir. Bir sağlayıcıyı etkin olarak seçin, ardından değişikliği adres çubuğunda tanımlayın. Sayfanın yapısı (çerezleriniz, parolalarınız veya yazdığınız metin değil) yalnızca Gönder'e bastığınızda o sağlayıcıya gider.",
+    "Kendi anahtarınızı kullanın. {store}'de saklanır ve yalnızca sizin seçtiğiniz sağlayıcıya gönderilir. Bir sağlayıcıyı etkin olarak seçin, ardından değişikliği adres çubuğunda tanımlayın. Sayfanın yapısı (çerezleriniz, parolalarınız veya yazdığınız metin değil) yalnızca Gönder'e bastığınızda o sağlayıcıya gider.",
   "ai.noProviderYet": "Henüz sağlayıcı yok. Adres çubuğu yalnızca adresleri açar.",
   "ai.noProviderActive": "Etkin bir sağlayıcı seçilmemiş. Adres çubuğu yalnızca adresleri açar.",
   "ai.providerNoKey":
@@ -1441,7 +1437,6 @@ export const tr: Messages = {
   "chats.recent": "Son",
   "chats.favorites": "Favoriler",
   "chats.history": "Geçmiş",
-  "chats.none": "Bu site için henüz sohbet yok.",
   "chats.emptyBody":
     "Bir site açın, çubukta Sohbet'i seçin ve asistana sorun. Sohbetleriniz burada görünür.",
   "assistant.historyEmpty": "Bu site için henüz kayıtlı sohbet yok.",

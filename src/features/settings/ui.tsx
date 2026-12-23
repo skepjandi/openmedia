@@ -23,7 +23,8 @@ export const quietBlockButton = `flex min-h-11 w-full items-center justify-cente
 export const primaryBlockButton = `flex min-h-11 w-full items-center justify-center gap-2 ${primaryButton}`;
 
 interface SectionProps {
-  title: string;
+  /** Left out where the page's own title already says it: the block then has no label and never folds. */
+  title?: string;
   /** Explains the group below it, in small print. */
   note?: ReactNode;
   /** Makes the block fold away. A stable name: it keeps the block open or closed while Settings is used. */
@@ -53,19 +54,33 @@ function useDisclosure(collapseId: string | undefined, defaultOpen: boolean) {
  * sits under it, as in the system's own Settings; on desktop the title is a heading with its note
  * above the block. A block given a `collapseId` folds away under its title, so a long page of
  * lists can be reduced to its headings; folded, it stays mounted, so what the user was doing in it
- * (a half-made choice, a preview) is still there when it opens again.
+ * (a half-made choice, a preview) is still there when it opens again. A folded block on a phone is
+ * a row like any other that opens something: its name with the start of the note under it.
  */
 export function Section({ title, note, collapseId, defaultOpen = true, children }: SectionProps) {
   const desktop = useApp((s) => s.desktop);
-  const { open, toggle, collapsible } = useDisclosure(collapseId, defaultOpen);
+  const { open, toggle, collapsible } = useDisclosure(
+    title === undefined ? undefined : collapseId,
+    defaultOpen,
+  );
+  const folded = !open && !desktop;
   const heading = collapsible ? (
     <button
       type="button"
       aria-expanded={open}
       onClick={toggle}
-      className="flex w-full cursor-pointer items-center justify-between gap-3 text-start"
+      className={`flex w-full cursor-pointer items-center justify-between gap-3 text-start ${
+        folded
+          ? "rounded-2xl border border-hair bg-paper/[0.04] px-4 py-3.5 active:bg-paper/[0.05]"
+          : ""
+      }`}
     >
-      <span>{title}</span>
+      <span className="min-w-0">
+        <span className={folded ? "block text-base font-medium" : ""}>{title}</span>
+        {folded && note && (
+          <span className="mt-0.5 line-clamp-2 text-sm font-normal text-paper/55">{note}</span>
+        )}
+      </span>
       <Chevron open={open} />
     </button>
   ) : (
@@ -74,7 +89,7 @@ export function Section({ title, note, collapseId, defaultOpen = true, children 
   if (desktop) {
     return (
       <section>
-        <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>
+        {title !== undefined && <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>}
         <div hidden={!open}>
           {note && <p className="mt-1 max-w-prose text-sm leading-snug text-paper/55">{note}</p>}
           <div className="pt-4">{children}</div>
@@ -84,7 +99,7 @@ export function Section({ title, note, collapseId, defaultOpen = true, children 
   }
   return (
     <section>
-      <h2 className={`eyebrow px-1 ${open ? "pb-2.5" : "py-1"}`}>{heading}</h2>
+      {title !== undefined && <h2 className={open ? "eyebrow px-1 pb-2.5" : ""}>{heading}</h2>}
       <div hidden={!open}>
         {children}
         {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/50">{note}</p>}

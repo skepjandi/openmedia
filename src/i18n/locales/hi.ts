@@ -518,7 +518,7 @@ export const hi: Messages = {
   "usage.pauseScreenHint": "साइट खुलने से पहले, या उस पर लौटने पर, साँस लेने वाले गोले के साथ कुछ सेकंड रुकें।",
   "usage.pauseAll": "पॉज़ स्क्रीन",
   "usage.pauseAllHint": "सभी पॉज़ स्क्रीन बंद या चालू करें। हर साइट की अपनी देरी बनी रहती है।",
-  "usage.pauseAllEmptyHint": "अभी किसी साइट पर पॉज़ स्क्रीन नहीं है। जोड़ने के लिए नीचे कोई साइट खोलें।",
+  "usage.pauseAllEmptyHint": "अभी किसी साइट पर पॉज़ स्क्रीन नहीं है। जोड़ने के लिए कोई साइट खोलें।",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -644,7 +644,7 @@ export const hi: Messages = {
   "settings.themeDark": "गहरा",
   "settings.browsing": "ब्राउज़िंग",
   "settings.browsingNote":
-    "विज्ञापन अवरोध ऐप में बनी सूचियों का उपयोग करते हैं; अगर कोई साइट काम न करे, तो उसे बंद कर दें और पृष्ठ फिर से लोड हो जाएगा। वापस जाने का बटन मुख्य बटन के ठीक उल्टे होता है, उन साइटों के लिए जिनका अपना कोई बटन नहीं होता। रेसिपी अपनी अलग निचली मार्जिन रख सकती है।",
+    "विज्ञापन अवरोध ऐप में बनी सूचियों का उपयोग करते हैं; अगर कोई साइट काम न करे, तो उसे बंद कर दें और पृष्ठ फिर से लोड हो जाएगा।",
   "settings.adBlock": "विज्ञापन और ट्रैकर ब्लॉक करें",
   "pageTools.adBlockOff": "इस साइट पर ब्लॉकिंग बंद करें",
   "pageTools.adBlockOffNote":
@@ -971,7 +971,6 @@ export const hi: Messages = {
   "focusModes.title": "फ़ोकस मोड",
   "focusModes.note":
     "रेसिपी विकल्पों के नामित सेट सहेजें, उनका पूर्वावलोकन करें और लागू करें। मोड इस प्रोफ़ाइल के हैं; उपयोग सीमाएँ डिवाइस पर साझा रहती हैं।",
-  "focusModes.select": "फ़ोकस मोड",
   "focusModes.newMode": "नया फ़ोकस मोड",
   "focusModes.name": "मोड का नाम",
   "focusModes.namePlaceholder": "उदाहरण: पढ़ना",
@@ -1085,7 +1084,6 @@ export const hi: Messages = {
   "settings.autoplayAsk": "पहले पूछें",
   "settings.autoplayAskNote":
     '"पहले पूछें" चुनने पर, जो वीडियो या आवाज़ पेज बिना टैप या कुंजी दबाए शुरू करता है, वह रोक दी जाती है। जो आप खुद शुरू करते हैं, वह पहले की तरह चलता है।',
-  "settings.autoplayFollow": "सामान्य सेटिंग इस्तेमाल करें",
   "favorites.autoplayLabel": "{site} के लिए स्वतः चलना",
   "settings.hoverPreview": "होवर पूर्वावलोकन",
   "settings.hoverPreviewNote": "किसी चित्र या वीडियो पर पॉइंट करने पर उसे बड़ा दिखाएँ।",
@@ -1099,8 +1097,8 @@ export const hi: Messages = {
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "साइटों को बताएं कि आप नहीं चाहते कि आपका डेटा बेचा या साझा किया जाए।",
   "settings.gpcSubtitle": "एक गोपनीयता संकेत जिसे पेज पढ़ सकते हैं। आपके चालू करने तक बंद रहता है।",
-  "settings.gpcOn": "चालू",
-  "settings.gpcOff": "बंद",
+  "common.on": "चालू",
+  "common.off": "बंद",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1226,12 +1224,10 @@ export const hi: Messages = {
   "shareRecipe.link": "रेसिपी साझा करें",
   "shareCollector.link": "डेटा संग्रहक साझा करें",
   "shareCollector.linkNote": "GitHub के ज़रिए अपना कोई डेटा संग्रहक सबको भेजें",
-  "shareCollector.title": "अपना डेटा संग्रहक सबके साथ साझा करें",
   "shareCollector.none": "आपके पास अभी अपना कोई डेटा संग्रहक नहीं है।",
   "shareCollector.pick": "आपका डेटा संग्रहक",
   "shareCollector.definition": "क्या भेजा जाएगा",
   "share.none": "आपके पास अभी अपनी कोई रेसिपी नहीं है।",
-  "share.github.title": "अपनी रेसिपी सबके साथ साझा करें",
   "share.github.recipe": "आपकी रेसिपी",
   "share.github.summary": "कुछ शब्दों में बताएँ",
   "share.github.count": "{count} / 140",
@@ -1260,7 +1256,7 @@ export const hi: Messages = {
 
   "ai.title": "AI सहायक",
   "ai.note":
-    "अपनी कुंजी लाएँ। यह {store} में संग्रहीत रहती है, इसे केवल ऐप का Rust कोर पढ़ता है, और यह केवल आपके चुने हुए प्रदाता को भेजी जाती है। इनमें से किसी एक को सक्रिय चुनें, फिर कमांड बार में बदलाव बताएँ। पृष्ठ की संरचना (आपकी कुकी, पासवर्ड या लिखा गया टेक्स्ट नहीं) तभी उस प्रदाता को भेजी जाती है जब आप भेजें दबाते हैं।",
+    "अपनी कुंजी लाएँ। यह {store} में संग्रहीत रहती है, और यह केवल आपके चुने हुए प्रदाता को भेजी जाती है। इनमें से किसी एक को सक्रिय चुनें, फिर कमांड बार में बदलाव बताएँ। पृष्ठ की संरचना (आपकी कुकी, पासवर्ड या लिखा गया टेक्स्ट नहीं) तभी उस प्रदाता को भेजी जाती है जब आप भेजें दबाते हैं।",
   "ai.noProviderYet": "अभी कोई प्रदाता नहीं है। कमांड बार केवल पते खोलता है।",
   "ai.noProviderActive": "कोई प्रदाता सक्रिय नहीं है। कमांड बार केवल पते खोलता है।",
   "ai.providerNoKey": "{name} सक्रिय है पर उसमें अभी कुंजी नहीं है। कमांड बार केवल पते खोलता है।",
@@ -1380,7 +1376,6 @@ export const hi: Messages = {
   "chats.recent": "हाल के",
   "chats.favorites": "पसंदीदा",
   "chats.history": "इतिहास",
-  "chats.none": "इस साइट के लिए अभी कोई चैट नहीं है।",
   "chats.emptyBody": "कोई साइट खोलें, बार में चैट चुनें और सहायक से पूछें। आपकी चैट यहाँ दिखेंगी।",
   "assistant.historyEmpty": "इस साइट के लिए अभी कोई चैट सहेजी नहीं गई है।",
   "assistant.chatEmpty": "इस पृष्ठ में बदलाव बताएँ, जैसे “सुझाए गए वीडियो छिपाएँ”।",

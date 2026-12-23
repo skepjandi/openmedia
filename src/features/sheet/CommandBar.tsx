@@ -434,7 +434,11 @@ export function CommandBar() {
                     ↵
                   </kbd>
                 )}
-                <button type="submit" disabled={hubBusy || collectorWorking || dataWorking}>
+                <button
+                  type="submit"
+                  aria-label={t("commandBar.go")}
+                  disabled={hubBusy || collectorWorking || dataWorking}
+                >
                   <ArrowIcon />
                 </button>
               </form>

@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
+import { Chevron } from "../../shared/Chevron";
 import { GlyphPicker } from "../../shared/GlyphPicker";
 import { CheckIcon, PlusIcon } from "../../shared/icons";
 import type { Profile, ProfileInput } from "../../shared/ipc";
 import { Screen } from "../../shared/Screen";
 import { Spinner } from "../../shared/Spinner";
+import { confirmDelete } from "../confirm/confirmAction";
 import { Group, dangerButton, field, primaryButton, quietButton } from "../settings/ui";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { MAX_PROFILE_NAME, MAX_PROFILES, profilesIpc, shownProfile } from "./profiles";
@@ -79,9 +81,7 @@ export function ProfilesScreen() {
                   />
                 )}
                 {editing === profile.id && list.proxySupported && (
-                  <Group>
-                    <ProfileProxyEditor profile={profile} />
-                  </Group>
+                  <ProfileProxyEditor profile={profile} />
                 )}
               </div>
             );
@@ -202,7 +202,10 @@ function ProfileEditor({
     </div>
   );
 }
+
+/** The profile's proxy, folded unless it has one: most people never set it. */
 function ProfileProxyEditor({ profile }: { profile: Profile }) {
+  const [open, setOpen] = useState(profile.proxyUrl !== undefined);
   const [url, setUrl] = useState(profile.proxyUrl ?? "");
   const [notice, setNotice] = useState<string | null>(null);
   const t = useT();
@@ -234,66 +237,82 @@ function ProfileProxyEditor({ profile }: { profile: Profile }) {
   };
 
   const deleteCredentials = async () => {
+    if (!(await confirmDelete(t("profiles.proxyTitle"), t("profiles.proxyCredentialsDelete"), t)))
+      return;
     try {
       await profilesIpc.deleteProxyCredentials(profile.id);
-      setNotice(t("profiles.proxySaved"));
+      setNotice(t("common.done"));
     } catch {
       setNotice(t("profiles.proxySaveFailed"));
     }
   };
 
   return (
-    <div className="flex flex-col gap-3 border-t border-hair bg-paper/[0.03] px-4 py-3.5">
-      <div>
-        <p className="text-sm font-medium">{t("profiles.proxyTitle")}</p>
-        <p className="mt-1 text-[13px] leading-snug text-paper/55">{t("profiles.proxyNote")}</p>
-      </div>
-      <input
-        aria-label={t("profiles.proxyAddress")}
-        autoComplete="off"
-        className={field}
-        placeholder={t("profiles.proxyAddress")}
-        value={url}
-        onChange={(event) => setUrl(event.target.value)}
-      />
-      <button type="button" className={primaryButton} onClick={() => void saveUrl()}>
-        {t("profiles.proxySave")}
+    <div className="border-t border-hair bg-paper/[0.03]">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-start text-sm font-medium"
+      >
+        {t("profiles.proxyTitle")}
+        <Chevron open={open} />
       </button>
-      <div className="text-[13px] leading-snug text-paper/55">
-        {t("profiles.proxyCredentialsNote")}
-      </div>
-      <form className="flex flex-col gap-3" onSubmit={(event) => void saveCredentials(event)}>
-        <input
-          aria-label={t("profiles.proxyUsername")}
-          autoComplete="off"
-          className={field}
-          name="username"
-          placeholder={t("profiles.proxyUsername")}
-          required
-        />
-        <input
-          aria-label={t("profiles.proxyPassword")}
-          autoComplete="new-password"
-          className={field}
-          name="password"
-          placeholder={t("profiles.proxyPassword")}
-          required
-          type="password"
-        />
-        <div className="flex flex-wrap gap-2">
-          <button type="submit" className={quietButton} disabled={!url.trim()}>
-            {t("profiles.proxyCredentialsSave")}
+      <div hidden={!open}>
+        <div className="flex flex-col gap-3 px-4 pb-3.5">
+          <p className="text-[13px] leading-snug text-paper/55">{t("profiles.proxyNote")}</p>
+          <input
+            aria-label={t("profiles.proxyAddress")}
+            autoComplete="off"
+            className={field}
+            placeholder={t("profiles.proxyAddress")}
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+          />
+          <button type="button" className={primaryButton} onClick={() => void saveUrl()}>
+            {t("profiles.proxySave")}
           </button>
-          <button type="button" className={quietButton} onClick={() => void deleteCredentials()}>
-            {t("profiles.proxyCredentialsDelete")}
-          </button>
+          <div className="text-[13px] leading-snug text-paper/55">
+            {t("profiles.proxyCredentialsNote")}
+          </div>
+          <form className="flex flex-col gap-3" onSubmit={(event) => void saveCredentials(event)}>
+            <input
+              aria-label={t("profiles.proxyUsername")}
+              autoComplete="off"
+              className={field}
+              name="username"
+              placeholder={t("profiles.proxyUsername")}
+              required
+            />
+            <input
+              aria-label={t("profiles.proxyPassword")}
+              autoComplete="new-password"
+              className={field}
+              name="password"
+              placeholder={t("profiles.proxyPassword")}
+              required
+              type="password"
+            />
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" className={quietButton} disabled={!url.trim()}>
+                {t("profiles.proxyCredentialsSave")}
+              </button>
+              <button
+                type="button"
+                className={quietButton}
+                onClick={() => void deleteCredentials()}
+              >
+                {t("profiles.proxyCredentialsDelete")}
+              </button>
+            </div>
+          </form>
+          {notice && (
+            <p role="status" className="text-[13px] text-paper/65">
+              {notice}
+            </p>
+          )}
         </div>
-      </form>
-      {notice && (
-        <p role="status" className="text-[13px] text-paper/65">
-          {notice}
-        </p>
-      )}
+      </div>
     </div>
   );
 }

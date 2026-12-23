@@ -10,11 +10,15 @@ import {
   type PdfAiPreview,
 } from "../../shared/ipc";
 import { isAndroid, isIos, supportsPdfViewer } from "../../shared/platform";
+import { DownIcon } from "../../shared/icons";
 import { quietButton } from "../settings/ui";
 import { PdfViewer } from "./PdfViewer";
 import { formatBytes, formatEta, formatSpeed } from "./format";
 import { fraction, isActive, isFinished, newestFirst } from "./list";
 import { forget, refresh, useDownloadsStore } from "./store";
+
+const pdfField = "rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm";
+const pdfLabel = "flex flex-col gap-1 text-xs text-paper/65";
 
 const rowButton =
   "rounded-full px-3 py-1.5 text-sm font-medium text-paper/80 active:bg-paper/[0.08]";
@@ -39,7 +43,6 @@ export function FilesTab({ onError }: { onError: (message: string) => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {pdfs.length > 0 && <PdfToolsPanel pdfs={pdfs} onError={onError} />}
       {anyFinished && (
         <div className="flex justify-end">
           <button
@@ -58,6 +61,7 @@ export function FilesTab({ onError }: { onError: (message: string) => void }) {
           <FileRow key={download.id} download={download} onError={onError} />
         ))}
       </ul>
+      {pdfs.length > 0 && <PdfToolsPanel pdfs={pdfs} onError={onError} />}
     </div>
   );
 }
@@ -152,219 +156,235 @@ function PdfToolsPanel({
     signaturePosition[2] <= 1;
 
   return (
-    <section
-      aria-label={t("downloads.pdfTools")}
-      className="flex flex-col gap-3 rounded-2xl border border-hair bg-paper/[0.04] p-4"
-    >
-      <div>
-        <h2 className="text-base font-semibold">{t("downloads.pdfTools")}</h2>
-        <p className="mt-1 text-xs leading-relaxed text-paper/55">{t("downloads.pdfToolsNote")}</p>
-      </div>
-      <fieldset className="flex max-h-32 flex-col gap-2 overflow-y-auto">
-        <legend className="mb-2 text-xs text-paper/65">{t("downloads.pdfChoose")}</legend>
-        {pdfs.map((pdf) => (
-          <label key={pdf.id} className="flex min-w-0 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={selected.includes(pdf.id)}
-              disabled={busy}
-              onChange={() => changeSelected(pdf.id)}
-              className="accent-accent"
-            />
-            <span className="truncate">{pdf.fileName}</span>
-          </label>
-        ))}
-      </fieldset>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className={accentButton}
-          disabled={busy || selected.length < 2 || selected.length > 10}
-          onClick={() => run(() => downloads.pdfMerge(selected))}
-        >
-          {t("downloads.pdfMerge")}
-        </button>
-        {selected.length === 1 && (
-          <>
-            <input
-              aria-label={t("downloads.pdfPages")}
-              value={pageText}
-              onChange={(event) => setPageText(event.currentTarget.value)}
-              placeholder={t("downloads.pdfPagesHint")}
-              className="min-w-0 flex-1 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
-            />
+    <section aria-label={t("downloads.pdfTools")}>
+      <details className="group rounded-2xl border border-hair bg-paper/[0.04]">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-medium">{t("downloads.pdfTools")}</span>
+            <span className="mt-0.5 block text-sm leading-snug text-paper/55">
+              {t("downloads.pdfToolsNote")}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="shrink-0 text-paper/45 transition-transform duration-200 group-open:rotate-180"
+          >
+            <DownIcon />
+          </span>
+        </summary>
+        <div className="flex flex-col gap-3 border-t border-hair p-4">
+          <fieldset className="flex max-h-32 flex-col gap-2 overflow-y-auto">
+            <legend className="mb-2 text-xs text-paper/65">{t("downloads.pdfChoose")}</legend>
+            {pdfs.map((pdf) => (
+              <label key={pdf.id} className="flex min-w-0 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(pdf.id)}
+                  disabled={busy}
+                  onChange={() => changeSelected(pdf.id)}
+                  className="accent-accent"
+                />
+                <span className="truncate">{pdf.fileName}</span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               className={accentButton}
-              disabled={busy || extractPages === null}
-              onClick={() =>
-                extractPages && run(() => downloads.pdfExtract(selected[0], extractPages))
-              }
+              disabled={busy || selected.length < 2 || selected.length > 10}
+              onClick={() => run(() => downloads.pdfMerge(selected))}
             >
-              {t("downloads.pdfExtract")}
+              {t("downloads.pdfMerge")}
             </button>
-            <button
-              type="button"
-              className={rowButton}
-              disabled={busy}
-              onClick={() => run(() => downloads.pdfSplit(selected[0]))}
-            >
-              {t("downloads.pdfSplit")}
-            </button>
-          </>
-        )}
-        {selected.length === 1 && (
-          <>
-            <div className="flex flex-col gap-2 border-t border-hair pt-3">
-              <h3 className="text-sm font-semibold">{t("downloads.pdfAiTitle")}</h3>
-              <p className="text-xs text-paper/55">{t("downloads.pdfAiNote")}</p>
-              <div className="flex flex-wrap gap-2">
-                <select
-                  aria-label={t("downloads.pdfAiAction")}
-                  value={aiAction}
-                  disabled={busy || aiPreview !== null}
-                  onChange={(event) => setAiAction(event.currentTarget.value as PdfAiAction)}
-                  className="rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
-                >
-                  <option value="ask">{t("downloads.pdfAiAsk")}</option>
-                  <option value="summarise">{t("downloads.pdfAiSummarise")}</option>
-                  <option value="translate">{t("downloads.pdfAiTranslate")}</option>
-                </select>
+            {selected.length === 1 && (
+              <>
                 <input
-                  aria-label={t("downloads.pdfAiRequest")}
-                  value={aiRequest}
-                  disabled={busy || aiPreview !== null}
-                  onChange={(event) => setAiRequest(event.currentTarget.value)}
-                  placeholder={t(
-                    aiAction === "translate"
-                      ? "downloads.pdfAiLanguage"
-                      : "downloads.pdfAiQuestion",
-                  )}
+                  aria-label={t("downloads.pdfPages")}
+                  value={pageText}
+                  onChange={(event) => setPageText(event.currentTarget.value)}
+                  placeholder={t("downloads.pdfPagesHint")}
                   className="min-w-0 flex-1 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
                 />
                 <button
                   type="button"
                   className={accentButton}
-                  disabled={busy || (aiAction !== "summarise" && !aiRequest.trim())}
-                  onClick={() => void prepareAi()}
+                  disabled={busy || extractPages === null}
+                  onClick={() =>
+                    extractPages && run(() => downloads.pdfExtract(selected[0], extractPages))
+                  }
                 >
-                  {t("downloads.pdfAiPrepare")}
+                  {t("downloads.pdfExtract")}
                 </button>
-              </div>
-              {aiPreview && (
-                <div className="flex flex-col gap-2 rounded-xl border border-hair p-3">
-                  <p className="text-xs text-paper/65">
-                    {t("downloads.pdfAiPreviewInfo", {
-                      provider: aiPreview.providerName,
-                      model: aiPreview.model ?? "",
-                      pages: aiPreview.pages,
-                      chars: aiPreview.chars,
-                      tokens: aiPreview.tokenEstimate,
-                    })}
-                  </p>
-                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-ink/40 p-2 text-xs">
-                    {aiPreview.payload}
-                  </pre>
-                  <div className="flex gap-2">
+                <button
+                  type="button"
+                  className={rowButton}
+                  disabled={busy}
+                  onClick={() => run(() => downloads.pdfSplit(selected[0]))}
+                >
+                  {t("downloads.pdfSplit")}
+                </button>
+              </>
+            )}
+            {selected.length === 1 && (
+              <>
+                <div className="flex flex-col gap-2 border-t border-hair pt-3">
+                  <h3 className="text-sm font-semibold">{t("downloads.pdfAiTitle")}</h3>
+                  <p className="text-xs text-paper/55">{t("downloads.pdfAiNote")}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      aria-label={t("downloads.pdfAiAction")}
+                      value={aiAction}
+                      disabled={busy || aiPreview !== null}
+                      onChange={(event) => setAiAction(event.currentTarget.value as PdfAiAction)}
+                      className="rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
+                    >
+                      <option value="ask">{t("downloads.pdfAiAsk")}</option>
+                      <option value="summarise">{t("downloads.pdfAiSummarise")}</option>
+                      <option value="translate">{t("downloads.pdfAiTranslate")}</option>
+                    </select>
+                    <input
+                      aria-label={t("downloads.pdfAiRequest")}
+                      value={aiRequest}
+                      disabled={busy || aiPreview !== null}
+                      onChange={(event) => setAiRequest(event.currentTarget.value)}
+                      placeholder={t(
+                        aiAction === "translate"
+                          ? "downloads.pdfAiLanguage"
+                          : "downloads.pdfAiQuestion",
+                      )}
+                      className="min-w-0 flex-1 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
+                    />
                     <button
                       type="button"
                       className={accentButton}
-                      disabled={busy}
-                      onClick={() => void sendAi()}
+                      disabled={busy || (aiAction !== "summarise" && !aiRequest.trim())}
+                      onClick={() => void prepareAi()}
                     >
-                      {t("downloads.pdfAiSend")}
+                      {t("downloads.pdfAiPrepare")}
                     </button>
+                  </div>
+                  {aiPreview && (
+                    <div className="flex flex-col gap-2 rounded-xl border border-hair p-3">
+                      <p className="text-xs text-paper/65">
+                        {t("downloads.pdfAiPreviewInfo", {
+                          provider: aiPreview.providerName,
+                          model: aiPreview.model ?? "",
+                          pages: aiPreview.pages,
+                          chars: aiPreview.chars,
+                          tokens: aiPreview.tokenEstimate,
+                        })}
+                      </p>
+                      <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-ink/40 p-2 text-xs">
+                        {aiPreview.payload}
+                      </pre>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          className={accentButton}
+                          disabled={busy}
+                          onClick={() => void sendAi()}
+                        >
+                          {t("downloads.pdfAiSend")}
+                        </button>
+                        <button
+                          type="button"
+                          className={rowButton}
+                          disabled={busy}
+                          onClick={() => void cancelAi()}
+                        >
+                          {t("downloads.pdfAiCancel")}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {aiAnswer && (
+                    <pre
+                      role="status"
+                      className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm"
+                    >
+                      {aiAnswer}
+                    </pre>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 border-t border-hair pt-3">
+                  <h3 className="text-sm font-semibold">{t("downloads.pdfSign")}</h3>
+                  <p className="text-xs text-paper/55">{t("downloads.pdfSignNote")}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <label className={pdfLabel}>
+                      {t("downloads.pdfSignPage")}
+                      <input
+                        aria-label={t("downloads.pdfSignPage")}
+                        inputMode="numeric"
+                        value={signaturePage}
+                        onChange={(event) => setSignaturePage(event.currentTarget.value)}
+                        className={`w-20 ${pdfField}`}
+                      />
+                    </label>
+                    <label className={`min-w-40 flex-1 ${pdfLabel}`}>
+                      {t("downloads.pdfSignText")}
+                      <input
+                        aria-label={t("downloads.pdfSignText")}
+                        value={signature}
+                        onChange={(event) => setSignature(event.currentTarget.value)}
+                        className={pdfField}
+                      />
+                    </label>
+                    {(
+                      [
+                        ["downloads.pdfSignX", signatureX, setSignatureX],
+                        ["downloads.pdfSignY", signatureY, setSignatureY],
+                        ["downloads.pdfSignWidth", signatureWidth, setSignatureWidth],
+                      ] as const
+                    ).map(([label, value, setValue]) => (
+                      <label key={label} className={pdfLabel}>
+                        {t(label)}
+                        <input
+                          aria-label={t(label)}
+                          inputMode="decimal"
+                          value={value}
+                          onChange={(event) => setValue(event.currentTarget.value)}
+                          className={`w-24 ${pdfField}`}
+                        />
+                      </label>
+                    ))}
                     <button
                       type="button"
-                      className={rowButton}
-                      disabled={busy}
-                      onClick={() => void cancelAi()}
+                      className={accentButton}
+                      disabled={
+                        busy ||
+                        !signature.trim() ||
+                        !Number.isInteger(Number(signaturePage)) ||
+                        Number(signaturePage) < 1 ||
+                        !signaturePositionValid
+                      }
+                      onClick={() =>
+                        run(() =>
+                          downloads.pdfSign(
+                            selected[0],
+                            Number(signaturePage),
+                            Number(signatureX),
+                            Number(signatureY),
+                            Number(signatureWidth),
+                            signature,
+                          ),
+                        )
+                      }
                     >
-                      {t("downloads.pdfAiCancel")}
+                      {t("downloads.pdfSignApply")}
                     </button>
                   </div>
                 </div>
-              )}
-              {aiAnswer && (
-                <pre
-                  role="status"
-                  className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm"
-                >
-                  {aiAnswer}
-                </pre>
-              )}
-            </div>
-            <div className="flex flex-col gap-2 border-t border-hair pt-3">
-              <h3 className="text-sm font-semibold">{t("downloads.pdfSign")}</h3>
-              <p className="text-xs text-paper/55">{t("downloads.pdfSignNote")}</p>
-              <div className="flex flex-wrap gap-2">
-                <input
-                  aria-label={t("downloads.pdfSignPage")}
-                  inputMode="numeric"
-                  value={signaturePage}
-                  onChange={(event) => setSignaturePage(event.currentTarget.value)}
-                  className="w-20 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
-                />
-                <input
-                  aria-label={t("downloads.pdfSignText")}
-                  value={signature}
-                  onChange={(event) => setSignature(event.currentTarget.value)}
-                  placeholder={t("downloads.pdfSignText")}
-                  className="min-w-0 flex-1 rounded-xl border border-hair bg-ink/40 px-3 py-2 text-sm"
-                />
-                <input
-                  aria-label={t("downloads.pdfSignX")}
-                  value={signatureX}
-                  onChange={(event) => setSignatureX(event.currentTarget.value)}
-                  className="w-20 rounded-xl border border-hair bg-ink/40 px-2 py-2 text-sm"
-                />
-                <input
-                  aria-label={t("downloads.pdfSignY")}
-                  value={signatureY}
-                  onChange={(event) => setSignatureY(event.currentTarget.value)}
-                  className="w-20 rounded-xl border border-hair bg-ink/40 px-2 py-2 text-sm"
-                />
-                <input
-                  aria-label={t("downloads.pdfSignWidth")}
-                  value={signatureWidth}
-                  onChange={(event) => setSignatureWidth(event.currentTarget.value)}
-                  className="w-20 rounded-xl border border-hair bg-ink/40 px-2 py-2 text-sm"
-                />
-                <button
-                  type="button"
-                  className={accentButton}
-                  disabled={
-                    busy ||
-                    !signature.trim() ||
-                    !Number.isInteger(Number(signaturePage)) ||
-                    Number(signaturePage) < 1 ||
-                    !signaturePositionValid
-                  }
-                  onClick={() =>
-                    run(() =>
-                      downloads.pdfSign(
-                        selected[0],
-                        Number(signaturePage),
-                        Number(signatureX),
-                        Number(signatureY),
-                        Number(signatureWidth),
-                        signature,
-                      ),
-                    )
-                  }
-                >
-                  {t("downloads.pdfSignApply")}
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-      {result && (
-        <p role="status" className="text-xs text-paper/65">
-          {t("downloads.pdfSaved", { names: result })}
-        </p>
-      )}
+              </>
+            )}
+          </div>
+          {result && (
+            <p role="status" className="text-xs text-paper/65">
+              {t("downloads.pdfSaved", { names: result })}
+            </p>
+          )}
+        </div>
+      </details>
     </section>
   );
 }

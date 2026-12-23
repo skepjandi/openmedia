@@ -4,7 +4,7 @@ import type { HoverPreviewMode } from "../../shared/ipc";
 import { Screen } from "../../shared/Screen";
 import { Segmented } from "./Segmented";
 import { NavRow } from "./SiteParts";
-import { Group, Section } from "./ui";
+import { Section } from "./ui";
 
 /** The row in Settings that opens the hover preview page; only the desktop app has a pointer to hover with. */
 export function HoverPreviewLink() {
@@ -14,13 +14,11 @@ export function HoverPreviewLink() {
   if (!desktop) return null;
 
   return (
-    <Group>
-      <NavRow
-        title={t("settings.hoverPreview")}
-        note={t("settings.hoverPreviewNote")}
-        onClick={() => openSheet("hover-preview")}
-      />
-    </Group>
+    <NavRow
+      title={t("settings.hoverPreview")}
+      note={t("settings.hoverPreviewNote")}
+      onClick={() => openSheet("hover-preview")}
+    />
   );
 }
 
@@ -45,7 +43,7 @@ export function HoverPreviewScreen() {
       onClose={closeSheet}
       back={parent === "settings"}
     >
-      <Section title={t("settings.hoverPreview")} note={t("settings.hoverPreviewHelp")}>
+      <Section note={t("settings.hoverPreviewHelp")}>
         <Segmented
           label={t("settings.hoverPreview")}
           value={hoverPreview}

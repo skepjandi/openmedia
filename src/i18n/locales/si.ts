@@ -525,7 +525,7 @@ export const si: Messages = {
     "මෙම අඩවිය විවෘත වීමට පෙර, හෝ ඔබ නැවත පැමිණෙන විට, හුස්ම ගන්නා රවුමක් සමඟ තත්පර කිහිපයක් රැඳී සිටින්න.",
   "usage.pauseAll": "විරාම තිර",
   "usage.pauseAllHint": "සියලු විරාම තිර ක්‍රියාවිරහිත හෝ ක්‍රියාත්මක කරන්න. සෑම අඩවියක්ම තමන්ගේම ප්‍රමාදය තබා ගනී.",
-  "usage.pauseAllEmptyHint": "තවම කිසිම අඩවියකට විරාම තිරයක් නැත. එකක් එක් කිරීමට පහත අඩවියක් විවෘත කරන්න.",
+  "usage.pauseAllEmptyHint": "තවම කිසිම අඩවියකට විරාම තිරයක් නැත. එකක් එක් කිරීමට අඩවියක් විවෘත කරන්න.",
   "usage.pauseIntentions": "Ask me what I came here to do",
   "usage.pauseRepause": "Show a pause-again action",
   "usage.pauseEscalation": "Increase the wait after each resume",
@@ -652,7 +652,7 @@ export const si: Messages = {
   "settings.themeDark": "අඳුරු",
   "settings.browsing": "බ්‍රවුස් කිරීම",
   "settings.browsingNote":
-    "දැනුම්දීම් අවුරුදු කිරීම ඇප් එකේ ඇතුළත් ලැයිස්තු භාවිතයෙන් සිදු කරයි; යම් අඩවියක් අපැය නොකළ නම් එය අක්‍රිය කර පිටුව නැවත පෙන්වන්න. අපේම පිටුමාණ නොමැති අඩවි සඳහා ප්‍රධාන බොත්තට පටුපස තබා ඇති බැකුණු බොත්ත දැන්ම ඇත. ක්‍රමයකට එයට එකම පිට දුරස්ථයක් තිබිය හැකිය.",
+    "දැනුම්දීම් අවුරුදු කිරීම ඇප් එකේ ඇතුළත් ලැයිස්තු භාවිතයෙන් සිදු කරයි; යම් අඩවියක් අපැය නොකළ නම් එය අක්‍රිය කර පිටුව නැවත පෙන්වන්න.",
   "settings.adBlock": "දැනුම්දීම් සහ ලකුණු අවලංගු කරන්න",
   "pageTools.adBlockOff": "මෙම අඩවියේ අවහිර කිරීම අක්‍රිය කරන්න",
   "pageTools.adBlockOffNote":
@@ -978,7 +978,6 @@ export const si: Messages = {
   "focusModes.title": "අවධානය යොමු කිරීමේ මාදිලි",
   "focusModes.note":
     "නම් කළ වට්ටෝරු විකල්ප කට්ටල සුරකින්න, පෙරදසුන් කර යොදන්න. මාදිලි මෙම පැතිකඩට අයත්ය; භාවිත සීමා උපාංගය පුරා බෙදා ඇත.",
-  "focusModes.select": "අවධානයේ මාදිලිය",
   "focusModes.newMode": "නව අවධානයේ මාදිලිය",
   "focusModes.name": "මාදිලියේ නම",
   "focusModes.namePlaceholder": "උදාහරණය: කියවීම",
@@ -1122,7 +1121,6 @@ export const si: Messages = {
   "settings.autoplayAsk": "පළමුව අසන්න",
   "settings.autoplayAskNote":
     '"පළමුව අසන්න" තෝරා ගත්විට, ටැප් කිරීමකින් හෝ යතුරු ඔබීමකින් තොරව පිටුව ආරම්භ කරන වීඩියෝ සහ ශබ්දය විරාම කෙරේ. ඔබ විසින්ම ආරම්භ කරන ඒවා සාමාන්‍ය ලෙස ක්‍රියා කරයි.',
-  "settings.autoplayFollow": "සාමාන්‍ය සැකසුම භාවිත කරන්න",
   "favorites.autoplayLabel": "{site} සඳහා ස්වයංක්‍රීය ධාවනය",
   "settings.hoverPreview": "හෝවර් පෙරදසුන",
   "settings.hoverPreviewNote": "පින්තූරයක් හෝ වීඩියෝවක් වෙත යොමු කළ විට එය විශාල කර පෙන්වන්න.",
@@ -1136,8 +1134,8 @@ export const si: Messages = {
   "settings.gpc": "Global Privacy Control",
   "settings.gpcNote": "ඔබේ දත්ත විකිණීම හෝ බෙදා ගැනීම අවශ්‍ය නැති බව අඩවිවලට දන්වන්න.",
   "settings.gpcSubtitle": "පිටුවලට කියවිය හැකි රහස්‍යතා සංඥාවකි. ඔබ ක්‍රියාත්මක කරන තෙක් අක්‍රියයි.",
-  "settings.gpcOn": "සක්‍රිය",
-  "settings.gpcOff": "අක්‍රිය",
+  "common.on": "සක්‍රිය",
+  "common.off": "අක්‍රිය",
   "settings.gpcOnNote":
     "When on, pages that look for it can read that you opt out of the sale or sharing of your data. On Windows and Linux the app also sends the Sec-GPC header with each request a page makes. On macOS, iOS and Android only the page signal is set. Some sites ignore it and a few may behave differently.",
   "favorites.gpcLabel": "{site} Global Privacy Control",
@@ -1232,12 +1230,10 @@ export const si: Messages = {
   "shareRecipe.link": "ක්‍රමයක් බෙදාගන්න",
   "shareCollector.link": "දත්ත රැස්කරන්නෙකු බෙදාගන්න",
   "shareCollector.linkNote": "GitHub භාවිතයෙන් ඔබේ දත්ත රැස්කරන්නෙකු සියලුදෙනාට යවන්න",
-  "shareCollector.title": "ඔබේ දත්ත රැස්කරන්නා සියලුදෙනා සමඟ බෙදාගන්න",
   "shareCollector.none": "ඔබට තවම ඔබේම දත්ත රැස්කරන්නන් නැත.",
   "shareCollector.pick": "ඔබේ දත්ත රැස්කරන්නා",
   "shareCollector.definition": "යවනු ලබන දේ",
   "share.none": "ඔබට තවම ඔබේම ක්‍රම නැත.",
-  "share.github.title": "ඔබේ ක්‍රමය සැවොම සමඟ බෙදාගන්න",
   "share.github.recipe": "ඔබේ ක්‍රමය",
   "share.github.summary": "වචන කීපයකින් විස්තර කරන්න",
   "share.github.count": "{count} / 140",
@@ -1267,7 +1263,7 @@ export const si: Messages = {
 
   "ai.title": "AI සහායක",
   "ai.note":
-    "ඔබගේම යතුර ගෙන එන්න. එය {store} තුළ ගබඩා වා, ඇප් එකේ Rust core එකට පමණක් කියවීමට ලබා දී, ඔබ තෝරාගත් සපයන්නා වෙනු පමණක් එවයි. එකක් ක්‍රියාත්මක ලෙස තෝරාගත් පසු කම්කරු තුළ වෙනසක් විස්තර කරන්න. පිටුවේ ව්‍යුහය (ඔබගේ කුකි, මුරපද හෝ ලියන ලද අකුරු නොව) ඔබ එවන්න බැරි නම් පමණක් එම සපයන්නා වෙත යයි.",
+    "ඔබගේම යතුර ගෙන එන්න. එය {store} තුළ ගබඩා වා, ඔබ තෝරාගත් සපයන්නා වෙනු පමණක් එවයි. එකක් ක්‍රියාත්මක ලෙස තෝරාගත් පසු කම්කරු තුළ වෙනසක් විස්තර කරන්න. පිටුවේ ව්‍යුහය (ඔබගේ කුකි, මුරපද හෝ ලියන ලද අකුරු නොව) ඔබ එවන්න බැරි නම් පමණක් එම සපයන්නා වෙත යයි.",
   "ai.noProviderYet": "තවම සපයන්නාක් නැත. කම්කරු තුළ ලිපින පමණක් විවෘත වේ.",
   "ai.noProviderActive": "ක්‍රියාත්මක සපයන්නාක් නැත. කම්කරු තුළ ලිපින පමණක් විවෘත වේ.",
   "ai.providerNoKey": "{name} ක්‍රියාත්මකයි, නමුත් තවම යතුරක් නැත. කම්කරු තුළ ලිපින පමණක් විවෘත වේ.",
@@ -1388,7 +1384,6 @@ export const si: Messages = {
   "chats.recent": "මෑත",
   "chats.favorites": "ආදරණීය",
   "chats.history": "ඉතිහාසය",
-  "chats.none": "මෙම අඩවියට තවම කතාබහ නැත.",
   "chats.emptyBody": "අඩවියක් විවෘත කර, තීරුවේ කතාබහ තෝරා සහායකයාගෙන් අසන්න. ඔබේ කතාබහ මෙහි පෙනේ.",
   "assistant.historyEmpty": "මෙම අඩවිය සඳහා සුරකින ලද කතාබහ තවම නැත.",
   "assistant.chatEmpty": "මෙම පිටුවට වෙනසක් විස්තර කරන්න, උදා: “යෝජිත වීඩියෝ සඟවන්න”.",
