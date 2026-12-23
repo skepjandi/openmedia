@@ -92,11 +92,4 @@ impl<R: Runtime> Billing<R> {
     pub fn restore(&self) -> Result<Snapshot> {
         self.run("restore", ())
     }
-
-    /// RevenueCat's anonymous app user id. Only the Rust side ever sees it: the marketplace
-    /// Worker uses it to ask RevenueCat whether this device is Pro. Needs `configure` first.
-    pub fn app_user_id(&self) -> Result<Option<String>> {
-        let response: AppUserResponse = self.run("appUserId", ())?;
-        Ok(Some(response.app_user_id))
-    }
 }
