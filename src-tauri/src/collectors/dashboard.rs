@@ -546,7 +546,7 @@ fn series_delta(
         format!(
             "{} ({})",
             fmt::signed(delta, display, unit),
-            fmt::signed_percent(delta * 100.0 / previous)
+            fmt::signed_percent(delta * 100.0 / previous.abs())
         )
     };
     Some(Delta {

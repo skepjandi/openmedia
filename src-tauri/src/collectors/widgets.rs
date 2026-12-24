@@ -259,6 +259,16 @@ pub fn preview_collector_widget(
     entry_for(store, collector, &state, widget, now)
 }
 
+/// The seconds a clock on the wall shows at `now`: a day or a week ends at local midnight, as the
+/// widgets themselves count it (`localSeconds` in Swift and Kotlin).
+fn local_seconds(now: i64) -> i64 {
+    use chrono::{Local, Offset, TimeZone};
+    now + Local
+        .timestamp_opt(now, 0)
+        .single()
+        .map_or(0, |time| i64::from(time.offset().fix().local_minus_utc()))
+}
+
 fn local_widget_entry(
     widget: &super::local_widgets::LocalWidget,
     all_state: &super::local_widgets::WidgetsState,
@@ -266,7 +276,7 @@ fn local_widget_entry(
 ) -> WidgetEntry {
     use super::local_widgets::LocalWidget;
 
-    let state = all_state.for_widget(widget, now);
+    let state = all_state.for_widget(widget, local_seconds(now));
     let (headline, tiles, rows, target, show_days, show_time) = match widget {
         LocalWidget::Countdown {
             label,

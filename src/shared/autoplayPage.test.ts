@@ -89,6 +89,21 @@ describe("autoplay page script", () => {
     expect(pause).toHaveBeenCalledTimes(1);
   });
 
+  it("hears a player that keeps its video in a shadow root, and leaves it alone afterwards", () => {
+    const original = Element.prototype.attachShadow;
+    run({ mode: "ask" }, { window: frame("example.com") });
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const video = document.createElement("video");
+    host.attachShadow({ mode: "closed" }).appendChild(video);
+    started(video);
+    expect(pause).toHaveBeenCalledTimes(1);
+    teardown();
+    started(video);
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(Element.prototype.attachShadow).toBe(original);
+  });
+
   it("does not touch elements that are not media", () => {
     run({ mode: "ask" }, { window: frame("example.com") });
     const div = document.createElement("div");

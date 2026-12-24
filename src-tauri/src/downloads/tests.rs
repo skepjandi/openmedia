@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
@@ -23,9 +23,15 @@ fn body(len: usize) -> Vec<u8> {
 struct Server {
     port: u16,
     ranged: Arc<AtomicUsize>,
+    /// `/slow.bin` is another, shorter file from now on.
+    replaced: Arc<AtomicBool>,
 }
 
-fn serve(stream: &mut TcpStream, ranged: &AtomicUsize) -> std::io::Result<()> {
+fn serve(
+    stream: &mut TcpStream,
+    ranged: &AtomicUsize,
+    replaced: &AtomicBool,
+) -> std::io::Result<()> {
     let mut request = Vec::new();
     let mut buffer = [0u8; 1024];
     while !request.windows(4).any(|w| w == b"\r\n\r\n") {
@@ -44,6 +50,7 @@ fn serve(stream: &mut TcpStream, ranged: &AtomicUsize) -> std::io::Result<()> {
     });
     let (content, supports_range, slow, extra): (Vec<u8>, bool, bool, &str) = match path.as_str() {
         "/file.bin" => (body(LARGE), true, false, ""),
+        "/slow.bin" if replaced.load(Ordering::SeqCst) => (body(300), false, false, ""),
         "/slow.bin" => (body(LARGE), true, true, ""),
         "/plain.bin" => (body(LARGE), false, false, ""),
         "/named" => (
@@ -111,17 +118,24 @@ fn start_server() -> Server {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let ranged = Arc::new(AtomicUsize::new(0));
+    let replaced = Arc::new(AtomicBool::new(false));
     let counter = Arc::clone(&ranged);
+    let changed = Arc::clone(&replaced);
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let counter = Arc::clone(&counter);
+            let changed = Arc::clone(&changed);
             std::thread::spawn(move || {
                 let mut stream = stream;
-                let _ = serve(&mut stream, &counter);
+                let _ = serve(&mut stream, &counter, &changed);
             });
         }
     });
-    Server { port, ranged }
+    Server {
+        port,
+        ranged,
+        replaced,
+    }
 }
 
 fn request(server: &Server, path: &str) -> AddRequest {
@@ -215,6 +229,27 @@ fn pausing_keeps_the_bytes_and_resuming_finishes_the_file() {
     let download = finished(&manager, id);
     assert_eq!(download.status, Status::Done, "{:?}", download.error);
     assert_eq!(std::fs::read(download.path.unwrap()).unwrap(), body(LARGE));
+}
+
+#[test]
+fn a_file_that_changed_while_paused_is_downloaded_again_on_retry() {
+    let server = start_server();
+    let dir = tempfile::tempdir().unwrap();
+    let manager = manager(dir.path());
+    let id = manager
+        .add(vec![request(&server, "/slow.bin")], false)
+        .unwrap()[0]
+        .id;
+    wait_for(&manager, id, |d| d.received > 0);
+    manager.pause(id);
+    wait_for(&manager, id, |d| d.status == Status::Paused);
+    server.replaced.store(true, Ordering::SeqCst);
+    manager.resume(id).unwrap();
+    assert_eq!(finished(&manager, id).status, Status::Failed);
+    manager.resume(id).unwrap();
+    let download = finished(&manager, id);
+    assert_eq!(download.status, Status::Done, "{:?}", download.error);
+    assert_eq!(std::fs::read(download.path.unwrap()).unwrap(), body(300));
 }
 
 #[test]

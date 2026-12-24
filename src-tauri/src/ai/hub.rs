@@ -11,6 +11,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use url::Url;
 use uuid::Uuid;
 
@@ -562,7 +563,8 @@ fn parse_answer(text: &str, looked: &Looked) -> Result<(Recipe, String, String, 
     Ok((recipe, name, summary, views))
 }
 
-/// The id of the saved hub: `custom.hub-<slug>`.
+/// The id of the saved hub: `custom.hub-<slug>`. A name the slug cannot spell (Cyrillic, Arabic,
+/// accents) also gets a mark of its own, so two such hubs never share an id and replace each other.
 fn slug(name: &str) -> String {
     let mut out = String::new();
     for character in name.chars() {
@@ -575,12 +577,19 @@ fn slug(name: &str) -> String {
             break;
         }
     }
-    let out = out.trim_matches('-').to_owned();
-    if out.is_empty() {
-        "pages".to_owned()
-    } else {
-        out
+    let out = out.trim_matches('-');
+    let spelled = name
+        .chars()
+        .all(|character| character.is_ascii() || !character.is_alphanumeric());
+    if spelled && !out.is_empty() {
+        return out.to_owned();
     }
+    let mark = Sha256::digest(name.as_bytes())
+        .iter()
+        .take(4)
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    format!("{}-{mark}", if out.is_empty() { "pages" } else { out })
 }
 
 #[cfg(test)]
@@ -770,6 +779,23 @@ mod tests {
             seen.iter()
                 .any(|text| text.contains("market.official.example"))
         );
+    }
+
+    #[test]
+    fn hubs_named_in_other_alphabets_do_not_replace_each_other() {
+        let ids = ["Чаты", "Работа", "Чаты 1", "Работа 1", "Café", "Caf"].map(slug);
+        let distinct: std::collections::HashSet<_> = ids.iter().collect();
+        assert_eq!(distinct.len(), ids.len(), "{ids:?}");
+        assert_eq!(
+            slug("Чаты"),
+            slug("Чаты"),
+            "the same name still updates its hub"
+        );
+        assert_eq!(slug("Example hub"), "example-hub");
+        assert!(ids.iter().all(|id| {
+            id.bytes()
+                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+        }));
     }
 
     #[test]

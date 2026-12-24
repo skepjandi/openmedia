@@ -204,7 +204,13 @@ async fn test_http(config: &SinkConfig, secret: &str) -> Result<()> {
         .send()
         .await
         .map_err(|_| Error::Collector("sink connection failed".into()))?;
-    if !response.status().is_success() {
+    let status = response.status();
+    // Many webhooks answer `POST` only: refusing the method means the address is there.
+    let post_only = matches!(
+        status,
+        reqwest::StatusCode::METHOD_NOT_ALLOWED | reqwest::StatusCode::NOT_IMPLEMENTED
+    );
+    if !status.is_success() && !post_only {
         return Err(Error::Collector("sink connection failed".into()));
     }
     Ok(())

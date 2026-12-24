@@ -23,7 +23,7 @@ use url::Url;
 use uuid::Uuid;
 
 use super::kind::{Kind, extension_for_mime, extension_of};
-use super::manager::{Ctl, Inner, part_path};
+use super::manager::{Ctl, Inner, discard_partial, part_path};
 use super::model::{Origin, Resume, Segment, Status};
 use super::naming::{NameContext, expand_folder, expand_mask, sanitize_component, unique_path};
 
@@ -137,8 +137,12 @@ fn settle(inner: &Inner, id: Uuid, outcome: &Outcome) {
                 record.resume = None;
             }
             Outcome::Failed(message) => {
-                download.status = Status::Failed;
-                download.error = Some(message.clone());
+                // What arrived belongs to a file that is gone: a retry has to start over.
+                if message == CHANGED {
+                    discard_partial(record);
+                }
+                record.download.status = Status::Failed;
+                record.download.error = Some(message.clone());
             }
         }
     });

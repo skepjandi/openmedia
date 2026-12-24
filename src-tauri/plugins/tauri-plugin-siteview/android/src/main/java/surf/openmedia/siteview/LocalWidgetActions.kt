@@ -58,7 +58,11 @@ internal data class LocalSpec(
 }
 
 internal object LocalWidgetReducer {
-    /** The key of the period `now` (epoch seconds, UTC) is in, as the app computes it. */
+    /** The seconds a clock on the wall shows at `millis`, so a day or week ends at local midnight. */
+    fun localSeconds(millis: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Long =
+        Math.floorDiv(millis + zone.getOffset(millis), 1000L)
+
+    /** The key of the period `now` (`localSeconds`) is in, as the app computes it. */
     fun resetKey(resetEvery: String, now: Long): String {
         val day = Math.floorDiv(now, 86_400L)
         return when (resetEvery) {

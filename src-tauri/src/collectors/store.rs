@@ -6,6 +6,8 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use rusqlite::functions::FunctionFlags;
+use rusqlite::types::{Value as SqlValue, ValueRef};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value as Json};
@@ -289,6 +291,26 @@ CREATE TABLE local_widgets (
 
 const LEGACY_TABLES: [&str; 6] = ["samples", "local", "dashboards", "state", "sinks", "outbox"];
 
+/// SQLite's own `lower()` changes ASCII letters only, so a search for "école" or "москва" never
+/// found "École" or "Москва". This one folds what Rust folds in the text it is compared with.
+fn fold_case_like_rust(connection: &Connection) -> Result<()> {
+    connection
+        .create_scalar_function(
+            "lower",
+            1,
+            FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC,
+            |context| {
+                Ok(match context.get_raw(0) {
+                    ValueRef::Text(text) => {
+                        SqlValue::Text(String::from_utf8_lossy(text).to_lowercase())
+                    }
+                    other => SqlValue::try_from(other)?,
+                })
+            },
+        )
+        .map_err(sql)
+}
+
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent() {
@@ -302,6 +324,7 @@ impl Store {
     }
 
     fn with(connection: Connection) -> Result<Self> {
+        fold_case_like_rust(&connection)?;
         let version: i64 = connection
             .query_row("PRAGMA user_version", [], |row| row.get(0))
             .map_err(sql)?;
@@ -1180,7 +1203,8 @@ fn enqueue(
             .execute(
                 "UPDATE sinks SET dropped_count = dropped_count + (
                    SELECT COUNT(*) FROM outbox WHERE sequence IN (SELECT sequence FROM outbox ORDER BY sequence LIMIT ?1)
-                     AND sink_id = sinks.id), last_error = 'Outbox limit dropped the oldest queued rows'",
+                     AND sink_id = sinks.id), last_error = 'Outbox limit dropped the oldest queued rows'
+                 WHERE id IN (SELECT sink_id FROM (SELECT sink_id FROM outbox ORDER BY sequence LIMIT ?1))",
                 [excess],
             )
             .map_err(sql)?;

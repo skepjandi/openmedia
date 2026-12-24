@@ -26,7 +26,7 @@ enum LocalWidgetActions {
         guard let entry = snapshot.widgets.first(where: { $0.collectorId == "local" && $0.widgetId == widgetId }),
               entry.interactive != false,
               let spec = LocalWidgetSpec(entry: entry) else { throw LocalWidgetActionError.refused }
-        let now = Int64(Date().timeIntervalSince1970)
+        let now = LocalWidgetReducer.localSeconds(at: Date())
         let stateURL = container.appendingPathComponent(stateName)
         var saved: WidgetsStateFile?
         var failure: Error?

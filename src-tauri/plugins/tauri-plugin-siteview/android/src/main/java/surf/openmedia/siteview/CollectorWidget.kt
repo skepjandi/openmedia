@@ -282,7 +282,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 "toggle" -> LocalAction.Toggle(intent.getStringExtra("itemId") ?: return)
                 else -> return
             }
-            val now = System.currentTimeMillis() / 1000
+            val now = LocalWidgetReducer.localSeconds(System.currentTimeMillis())
             val saved = WidgetStateStore.update(context) { stored ->
                 val next = LocalWidgetReducer.apply(LocalWidgetReducer.parseWidgets(stored.optJSONObject("widgets")), widgetId, spec, action, now)
                 next?.let { LocalWidgetReducer.toJson(it, stored) }

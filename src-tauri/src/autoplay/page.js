@@ -43,6 +43,8 @@
   if (mode !== 'ask') return;
 
   var lastGesture = -Infinity;
+  // Off after the teardown, for the roots that still carry the listener.
+  var asking = true;
 
   function track() {
     lastGesture = Date.now();
@@ -55,19 +57,30 @@
 
   function onPlay(event) {
     var media = event.target;
-    if (media instanceof HTMLMediaElement && !gestureActive()) media.pause();
+    if (asking && media instanceof HTMLMediaElement && !gestureActive()) media.pause();
   }
 
   GESTURES.forEach(function (name) {
     window.addEventListener(name, track, { capture: true, passive: true });
   });
   document.addEventListener('play', onPlay, true);
+  // A `play` event stops at the shadow root it happened in, so a player built as a web component
+  // is only heard from inside: every root the page makes gets the listener too.
+  var attachShadow = Element.prototype.attachShadow;
+  function attachHeard() {
+    var root = attachShadow.apply(this, arguments);
+    root.addEventListener('play', onPlay, true);
+    return root;
+  }
+  if (attachShadow) Element.prototype.attachShadow = attachHeard;
   document[ASK] = true;
 
   Object.defineProperty(document, KEY, {
     configurable: true,
     value: function () {
+      asking = false;
       document.removeEventListener('play', onPlay, true);
+      if (Element.prototype.attachShadow === attachHeard) Element.prototype.attachShadow = attachShadow;
       GESTURES.forEach(function (name) {
         window.removeEventListener(name, track, { capture: true });
       });

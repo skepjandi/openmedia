@@ -78,7 +78,12 @@ public struct LocalWidgetSpec: Equatable, Sendable {
 }
 
 public enum LocalWidgetReducer {
-    /// The key of the period `now` (epoch seconds, UTC) is in, as the app computes it.
+    /// The seconds a clock on the wall shows at `date`, so a day or week ends at local midnight.
+    public static func localSeconds(at date: Date, in zone: TimeZone = .current) -> Int64 {
+        Int64(date.timeIntervalSince1970.rounded(.down)) + Int64(zone.secondsFromGMT(for: date))
+    }
+
+    /// The key of the period `now` (`localSeconds`) is in, as the app computes it.
     public static func resetKey(_ resetEvery: String, now: Int64) -> String {
         let day = floorDiv(now, 86_400)
         switch resetEvery {

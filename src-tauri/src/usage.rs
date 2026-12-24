@@ -285,7 +285,8 @@ impl Usage {
     }
 
     /// Adds `seconds` to a site section for `day`, then drops days older than the retention
-    /// window counted back from the newest recorded day. Sites or sections beyond the per-day caps are not recorded.
+    /// window counted back from `day`: a day recorded while the clock was ahead must not push
+    /// today out. Sites or sections beyond the per-day caps are not recorded.
     /// A site that has reached its daily limit does not accrue more time: the app closes it, so
     /// the seconds it would earn are never counted. A part of a site that has reached its own
     /// daily limit stops accruing time as well, while the rest of the site keeps counting.
@@ -319,14 +320,8 @@ impl Usage {
                 *total = total.saturating_add(u64::from(seconds));
             }
         }
-        let newest = data
-            .days
-            .keys()
-            .filter_map(|key| day_number(key))
-            .max()
-            .unwrap_or(today);
         data.days.retain(|key, _| {
-            day_number(key).is_some_and(|number| number > newest - i64::from(RETAINED_DAYS))
+            day_number(key).is_some_and(|number| number > today - i64::from(RETAINED_DAYS))
         });
         self.save(&data)
     }
@@ -863,13 +858,25 @@ impl Usage {
     }
 
     /// Wipes every recorded usage second. The limits the user set stay: they are the user's
-    /// settings, not the numbers they produced.
+    /// settings, not the numbers they produced. Forgetting today's use hands every limit its
+    /// full allowance again, so the settings lock judges it as a relaxation while there are any.
     pub fn clear(&self) -> Result<()> {
+        let now = (self.clock)();
         let mut data = self.lock()?;
+        let limited = !(data.policies.is_empty()
+            && data.section_policies.is_empty()
+            && data.path_sections.is_empty()
+            && data.open_policies.is_empty());
+        let before = data.lock.clone();
+        data.lock.allow(limited, now)?;
         data.days.clear();
         data.open_log.clear();
         data.path_days.clear();
-        self.save(&data)
+        if let Err(error) = self.save(&data) {
+            data.lock = before;
+            return Err(error);
+        }
+        Ok(())
     }
 
     fn lock(&self) -> Result<MutexGuard<'_, UsageData>> {
@@ -1252,6 +1259,19 @@ mod tests {
         let reloaded = reload(&dir);
         assert_eq!(reloaded.report("2026-10-10", 30).unwrap().total_seconds, 5);
         assert_eq!(reloaded.report("2026-11-08", 30).unwrap().total_seconds, 10);
+    }
+
+    #[test]
+    fn a_day_recorded_while_the_clock_was_ahead_does_not_stop_the_limits() {
+        let (dir, usage) = usage();
+        usage.set_limit("a.com", policy(None, Some(60))).unwrap();
+        usage.record("2030-01-01", "a.com", "/", 5).unwrap();
+        usage.record("2026-11-08", "a.com", "/", 40).unwrap();
+        usage.record("2026-11-08", "a.com", "/", 20).unwrap();
+        assert_eq!(
+            reload(&dir).report("2026-11-08", 1).unwrap().total_seconds,
+            60
+        );
     }
 
     #[test]
@@ -2459,6 +2479,20 @@ mod time_controls_tests {
         h.usage.clear().unwrap();
         assert!(h.usage.path_seconds_on(DAY).unwrap().is_empty());
         assert_eq!(h.usage.limits().unwrap().path_sections["a.com"].len(), 1);
+    }
+
+    #[test]
+    fn the_lock_keeps_the_counts_a_limit_is_measured_with() {
+        let h = harness();
+        h.usage.set_limit("a.com", policy(None, Some(60))).unwrap();
+        h.usage.record(DAY, "a.com", "/", 60).unwrap();
+        h.usage.enable_lock().unwrap();
+        assert!(is_locked(h.usage.clear()));
+        assert_eq!(h.usage.report(DAY, 1).unwrap().total_seconds, 60);
+        h.usage.request_unlock().unwrap();
+        h.advance(COOLING_OFF_SECONDS);
+        h.usage.clear().unwrap();
+        assert_eq!(h.usage.report(DAY, 1).unwrap().total_seconds, 0);
     }
 
     #[test]

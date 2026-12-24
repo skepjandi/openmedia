@@ -66,16 +66,18 @@ pub fn plain(value: f64) -> String {
 
 pub fn compact(value: f64) -> String {
     let magnitude = value.abs();
-    let (scaled, suffix) = if magnitude >= 1e9 {
-        (value / 1e9, "B")
-    } else if magnitude >= 1e6 {
-        (value / 1e6, "M")
-    } else if magnitude >= 1e3 {
-        (value / 1e3, "K")
-    } else {
+    if magnitude < 1e3 {
         return plain(value);
+    }
+    // A value that rounds up to 1000 of a unit is one of the next: 999,950 is 1M, not 1000K.
+    let (size, suffix) = if magnitude >= 999.95e6 {
+        (1e9, "B")
+    } else if magnitude >= 999.95e3 {
+        (1e6, "M")
+    } else {
+        (1e3, "K")
     };
-    format!("{}{suffix}", trim_zeros(format!("{scaled:.1}")))
+    format!("{}{suffix}", trim_zeros(format!("{:.1}", value / size)))
 }
 
 pub fn percent(value: f64) -> String {
@@ -175,6 +177,9 @@ mod tests {
         assert_eq!(plain(0.00012), "0.00012");
         assert_eq!(plain(0.0), "0");
         assert_eq!(compact(1_260.0), "1.3K");
+        assert_eq!(compact(999_949.0), "999.9K");
+        assert_eq!(compact(999_950.0), "1M");
+        assert_eq!(compact(-999_960_000.0), "-1B");
         assert_eq!(
             number(199_000.0, Some(Display::Money), Some("LKR")),
             "199,000 LKR"

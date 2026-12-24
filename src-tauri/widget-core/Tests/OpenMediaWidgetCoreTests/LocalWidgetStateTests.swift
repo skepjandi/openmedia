@@ -97,4 +97,14 @@ final class LocalWidgetStateTests: XCTestCase {
         XCTAssertEqual(snapshot.widgets[1].rows?.first?.checked, true)
         XCTAssertEqual(snapshot.widgets[1].rows?.first?.value, "Done")
     }
+
+    func testADayEndsAtLocalMidnightNotAtMidnightUTC() throws {
+        let colombo = try XCTUnwrap(TimeZone(identifier: "Asia/Colombo"))
+        let key = { (iso: String) throws -> String in
+            let date = try XCTUnwrap(ISO8601DateFormatter().date(from: iso))
+            return LocalWidgetReducer.resetKey("day", now: LocalWidgetReducer.localSeconds(at: date, in: colombo))
+        }
+        XCTAssertNotEqual(try key("2026-12-24T17:30:00Z"), try key("2026-12-24T22:30:00Z"), "23:00 and 04:00 local")
+        XCTAssertEqual(try key("2026-12-24T22:30:00Z"), try key("2026-12-25T01:30:00Z"), "04:00 and 07:00 local")
+    }
 }

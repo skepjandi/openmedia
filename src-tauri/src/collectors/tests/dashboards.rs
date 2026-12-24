@@ -1142,3 +1142,67 @@ fn a_new_item_without_a_usable_tracked_number_keeps_the_word_new() {
     let from_untracked = feed_values(&snapshot_of(&store, &untracked, now));
     assert!(from_untracked.values().all(|value| value == "New"));
 }
+
+#[test]
+fn values_below_zero_rank_and_read_like_any_other() {
+    let store = Store::in_memory().unwrap();
+    let collector = with_dashboard_and_widgets(
+        json!([
+            {"id": "highs", "type": "ranking", "title": "Highs", "field": "price", "rank": "atHigh", "limit": 10},
+            {"id": "rises", "type": "ranking", "title": "Rises", "field": "price", "rank": "risePct", "window": "7d", "limit": 10}
+        ]),
+        json!([]),
+    );
+    let day = |at: i64, cold: f64, zero: f64, small: f64| {
+        run(
+            &store,
+            &collector,
+            at,
+            &[
+                rec("A", "Cold", "Mice", cold, "In stock"),
+                rec("B", "Zero", "Mice", zero, "In stock"),
+                rec("C", "Small", "Mice", small, "In stock"),
+            ],
+        );
+    };
+    day(DAY, -10.0, 0.0, 100.0);
+    day(2 * DAY, -5.0, 40.0, 101.0);
+    let table = TableCtx::default();
+    assert_eq!(
+        ranking_titles(&eval(&store, &collector, 3 * DAY, "highs", &table)),
+        ["Zero", "Cold", "Small"]
+    );
+    let PanelResult::Ranking { rows, .. } = eval(&store, &collector, 3 * DAY, "rises", &table)
+    else {
+        panic!("ranking");
+    };
+    let cold = rows.iter().find(|row| row.title == "Cold").unwrap();
+    assert_eq!(cold.delta_text.as_deref(), Some("+50%"));
+}
+
+#[test]
+fn a_search_ignores_case_in_every_alphabet() {
+    let store = Store::in_memory().unwrap();
+    let collector = dashboard_collector();
+    run(
+        &store,
+        &collector,
+        DAY,
+        &[
+            rec("A", "ÉCOLE", "Mice", 1.0, "In stock"),
+            rec("B", "Москва", "Mice", 1.0, "In stock"),
+        ],
+    );
+    for (word, key) in [("école", "A"), ("МОСКВА", "B")] {
+        let searched = TableCtx {
+            search: Some(word.into()),
+            ..TableCtx::default()
+        };
+        let PanelResult::Table { rows, .. } = eval(&store, &collector, 2 * DAY, "all", &searched)
+        else {
+            panic!("table");
+        };
+        assert_eq!(rows.len(), 1, "{word}");
+        assert_eq!(rows[0].key, key);
+    }
+}
