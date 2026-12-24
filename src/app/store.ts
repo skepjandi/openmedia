@@ -303,7 +303,13 @@ export type SessionAction = { nonce: number } & (
   | { type: "adopt"; id: string; url: string; previousId: null }
   | { type: "activate"; id: string }
   /** Several pages at once (a saved layout), then the one to put in front. */
-  | { type: "openAll"; opens: { id: string; url: string; favoriteId?: string }[]; focus: string }
+  | {
+      type: "openAll";
+      opens: { id: string; url: string; favoriteId?: string }[];
+      focus: string;
+      /** The page in front before, which gets the front back when `focus` does not open. */
+      previousId: string | null;
+    }
   /** Loads favorites behind the page in front without changing native focus. */
   | { type: "preload"; opens: { id: string; url: string; favoriteId?: string }[] }
 );
@@ -1259,7 +1265,7 @@ export const useApp = create<AppStore>((set, get) => {
       }
       const behind = page.restoredBack[page.restoredBack.length - 1];
       const rest = page.restoredBack.slice(0, -1);
-      startSession(behind, page.source, undefined, page.hubId, rest);
+      startSession(behind, page.source, undefined, page.hubId, rest, page.favoriteId);
       get().closeSession(page.id);
     },
 
@@ -1271,7 +1277,7 @@ export const useApp = create<AppStore>((set, get) => {
       } catch {
         return;
       }
-      startSession(url, page.source, undefined, page.hubId);
+      startSession(url, page.source, undefined, page.hubId, [], page.favoriteId);
       get().closeSession(page.id);
     },
 
@@ -1313,7 +1319,14 @@ export const useApp = create<AppStore>((set, get) => {
       if (layout !== null && contains(layout, id)) {
         set({ tileIntent: { target: id, drop: "center" } });
       }
-      startSession(session.openedUrl, session.source, undefined, session.hubId);
+      startSession(
+        session.openedUrl,
+        session.source,
+        undefined,
+        session.hubId,
+        [],
+        session.favoriteId,
+      );
       set({ tileIntent: null });
       const closedTabs = get().closedTabs;
       get().closeSession(id);
@@ -1439,7 +1452,13 @@ export const useApp = create<AppStore>((set, get) => {
         tileIntent: null,
         action:
           opens.length > 0
-            ? { nonce: ++nonce, type: "openAll", opens, focus: ids[0] }
+            ? {
+                nonce: ++nonce,
+                type: "openAll",
+                opens,
+                focus: ids[0],
+                previousId: current.activeId,
+              }
             : { nonce: ++nonce, type: "activate", id: ids[0] },
       }));
       get().trimSessions("routine");
@@ -1463,10 +1482,13 @@ export const useApp = create<AppStore>((set, get) => {
       if (!tab) return;
       set((current) => ({ closedTabs: withoutClosed(current.closedTabs, id) }));
       const live = get().sessions.find(
-        (session) => session.hubId === tab.hubId && (session.url ?? session.openedUrl) === tab.url,
+        (session) =>
+          session.hubId === tab.hubId &&
+          session.favoriteId === tab.favoriteId &&
+          (session.url ?? session.openedUrl) === tab.url,
       );
       if (live) switchTo(live.id);
-      else startSession(tab.url, tab.source, undefined, tab.hubId);
+      else startSession(tab.url, tab.source, undefined, tab.hubId, [], tab.favoriteId);
     },
 
     setSessionState: (page) =>
@@ -1486,7 +1508,8 @@ export const useApp = create<AppStore>((set, get) => {
       set((current) => {
         const action = current.action;
         const failed = action?.type === "open" && action.id === id ? action : null;
-        const previousId = failed ? failed.previousId : null;
+        const previousId =
+          failed?.previousId ?? (action?.type === "openAll" ? action.previousId : null);
         const sessions = current.sessions.filter((session) => session.id !== id);
         const wasFront = current.activeId === id;
         const front = wasFront
@@ -1616,6 +1639,7 @@ export const useApp = create<AppStore>((set, get) => {
         set((current) => ({
           sessions: [],
           dashboardTabs: [],
+          closedTabs: [],
           activeId: null,
           blankTab: true,
           state: current.state
@@ -2702,7 +2726,7 @@ export const useApp = create<AppStore>((set, get) => {
       try {
         const prepared = await assistantIpc.prepare(started.request, earlier, chat?.id ?? null);
         // The site Rust read from the page is the authority for which chat this is.
-        useChat.getState().begin(prepared.domain);
+        if (prepared.domain !== domain) useChat.getState().begin(prepared.domain);
         const current = get().assistant;
         if (current.status !== "preparing" || current.request !== started.request) {
           dropJob(prepared.id);

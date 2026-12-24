@@ -11,6 +11,19 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(desktop)`
 
 **Change:** With two or more pages tiled, the app asks every 400 ms which page has the keyboard. When none did (the page that had it was just closed, so the window itself was first responder), the question went to the window, which cannot answer it, and the app closed. Only views are asked now.
+### fix(shell): a tab closed while it opens stays closed; answers land in the chat that asked
+
+**Area:** `fix(shell)`
+
+**Change:** Closing a tab before its page had opened found nothing to close, so the page then came up in front with no tab, over the page the app thought was showing. It is closed as soon as it opens, and the page in front is shown again. A folder none of whose pages open gives the front back to the page before it. An assistant answer that arrived after the reader had opened another chat was saved into that chat; it now goes to the chat that asked.
+
+**PR:** n/a
+
+### fix(shell): a separate sign-in survives reset, reopen and back; Forget empties Recently closed
+
+**Area:** `fix(shell)`
+
+**Change:** A favorite with *Separate sign-in* on opened in the profile's shared cookies, signed out or as the other account, after its tab was reset, reopened from Recently closed, stepped back to a page from before a restart, or left through a paused part of the site; tapping the favorite then opened a second page. Those paths now keep the favorite's own store. *Forget* also empties Recently closed, which kept listing the pages whose history had just been erased.
 
 **PR:** n/a
 

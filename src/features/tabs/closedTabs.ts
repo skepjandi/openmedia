@@ -9,6 +9,8 @@ export interface ClosedTab {
   title: string | null;
   source: SessionSource;
   hubId: string | null;
+  /** The favorite whose separate sign-in the page used, so it reopens signed in as before. */
+  favoriteId?: string;
   closedAt: number;
 }
 
@@ -23,13 +25,15 @@ export function closedTabFrom(session: Session, now: number): ClosedTab {
     title: session.title?.trim() || null,
     source: session.source,
     hubId: session.hubId,
+    favoriteId: session.favoriteId,
     closedAt: now,
   };
 }
 
 /**
  * The closed sites with `sessions` added, newest first. A page that is already listed moves to the
- * top instead of listing twice, and the oldest fall off past `MAX_CLOSED_TABS`.
+ * top instead of listing twice (the same address under a separate sign-in is another page), and
+ * the oldest fall off past `MAX_CLOSED_TABS`.
  */
 export function rememberClosed(
   closed: readonly ClosedTab[],
@@ -38,8 +42,10 @@ export function rememberClosed(
 ): ClosedTab[] {
   if (sessions.length === 0) return [...closed];
   const added = sessions.map((session) => closedTabFrom(session, now));
-  const urls = new Set(added.map((tab) => tab.url));
-  return [...added, ...closed.filter((tab) => !urls.has(tab.url))].slice(0, MAX_CLOSED_TABS);
+  const others = closed.filter(
+    (tab) => !added.some((entry) => entry.url === tab.url && entry.favoriteId === tab.favoriteId),
+  );
+  return [...added, ...others].slice(0, MAX_CLOSED_TABS);
 }
 
 /** The closed sites without the one being reopened. */

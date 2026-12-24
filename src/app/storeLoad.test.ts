@@ -10,6 +10,7 @@ import { ACCESSIBILITY_OFF } from "../shared/accessibility";
 import { DARK_MODE_DEFAULT } from "../shared/darkMode";
 import { VIDEO_CONTROLS_DEFAULT } from "../shared/videoControls";
 
+import { rememberClosed } from "../features/tabs/closedTabs";
 import { newSession } from "../features/web/sessions";
 
 const startup = {
@@ -187,6 +188,11 @@ describe("app startup", () => {
       sessions: [newSession("active", "typed", "https://example.com/", Date.now())],
       activeId: "active",
       blankTab: false,
+      closedTabs: rememberClosed(
+        [],
+        [newSession("closed", "typed", "https://closed.example/", Date.now())],
+        Date.now(),
+      ),
     });
 
     await useApp.getState().forgetProfileData();
@@ -196,6 +202,7 @@ describe("app startup", () => {
       sessions: [],
       activeId: null,
       blankTab: true,
+      closedTabs: [],
       state: { history: [], lastUrl: null, lastBack: [] },
     });
   });

@@ -292,6 +292,51 @@ describe("recently closed sites", () => {
     expect(useApp.getState().activeId).toBe("again");
     expect(useApp.getState().sessions).toHaveLength(2);
   });
+
+  describe("a favorite with a separate sign-in", () => {
+    const separate = (id: string) => ({
+      ...live(id, Date.now()),
+      favoriteId: "f1",
+    });
+    const front = () => {
+      const { sessions, activeId, action } = useApp.getState();
+      return { session: sessions.find((s) => s.id === activeId), action };
+    };
+
+    it("keeps its own store when reset", () => {
+      useApp.setState({ sessions: [separate("a")], activeId: "a" });
+      useApp.getState().resetSession("a");
+      expect(front().session?.favoriteId).toBe("f1");
+      expect(front().action).toMatchObject({ type: "open", favoriteId: "f1" });
+    });
+
+    it("keeps its own store when reopened, beside a shared page on the same address", () => {
+      const shared = { ...live("shared", Date.now()), openedUrl: "https://a.example/" };
+      useApp.setState({ sessions: [separate("a"), shared], activeId: "a" });
+      useApp.getState().closeSession("a");
+      const [closed] = useApp.getState().closedTabs;
+      useApp.getState().reopenClosedTab(closed.id);
+      expect(useApp.getState().activeId).not.toBe("shared");
+      expect(front().action).toMatchObject({ type: "open", favoriteId: "f1" });
+    });
+
+    it("keeps its own store when the reader steps back to a page from before a restart", async () => {
+      const page = { ...separate("a"), restoredBack: ["https://a.example/before"] };
+      useApp.setState({ sessions: [page], activeId: "a" });
+      await useApp.getState().goBack();
+      expect(front().action).toMatchObject({
+        type: "open",
+        url: "https://a.example/before",
+        favoriteId: "f1",
+      });
+    });
+
+    it("keeps its own store when the reader leaves a paused part of the site", () => {
+      useApp.setState({ sessions: [separate("a")], activeId: "a" });
+      useApp.getState().leavePage("https://a.example/home");
+      expect(front().action).toMatchObject({ type: "open", favoriteId: "f1" });
+    });
+  });
 });
 
 describe("a collector dashboard opened from a collector page", () => {
