@@ -463,7 +463,20 @@ impl<R: Runtime> State<'_, R> {
                         }
                         None
                     }
-                    Some(_) => read.next.filter(|next| self.host_allowed(next)),
+                    Some(_) => match read.next {
+                        // The list goes on where this collector may not read, so what it has
+                        // not seen is unread, not gone.
+                        Some(next) if next.host_str().is_some() && !self.host_allowed(&next) => {
+                            self.fail(
+                                &next,
+                                &Error::Collector(
+                                    "the next page is on a host that is not in source.hosts".into(),
+                                ),
+                            );
+                            None
+                        }
+                        next => next.filter(|next| self.host_allowed(next)),
+                    },
                 };
             }
         }

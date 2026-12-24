@@ -451,7 +451,7 @@ fn movers(
     query.bind(collector.id.clone());
     query.push(" AND i.gone = 0");
     query.append(conditions(collector, predicates, "i"));
-    query.push(") SELECT key, latest, cur, base, cur - base, (cur - base) * 100.0 / base FROM c WHERE cur IS NOT NULL AND base IS NOT NULL AND base != 0 AND cur - base ");
+    query.push(") SELECT key, latest, cur, base, cur - base, (cur - base) * 100.0 / ABS(base) FROM c WHERE cur IS NOT NULL AND base IS NOT NULL AND base != 0 AND cur - base ");
     query.push(if falling { "< -1e-9" } else { "> 1e-9" });
     query.push(match (by_percent, falling) {
         (true, true) => " ORDER BY 6 ASC",
@@ -488,17 +488,19 @@ fn extremes(
     query.push(" AND field =").bind(field.to_owned());
     query.push(" AND num IS NOT NULL GROUP BY key) s ON s.key = i.key WHERE i.collector =");
     query.bind(collector.id.clone());
-    query.push(" AND i.gone = 0 AND s.n >= 2 AND cur IS NOT NULL AND s.mx > 0 AND ");
+    query.push(" AND i.gone = 0 AND s.n >= 2 AND cur IS NOT NULL AND ");
     query.push(if low {
         "cur <= s.mn + 1e-9"
     } else {
         "cur >= s.mx - 1e-9"
     });
     query.append(conditions(collector, predicates, "i"));
+    // Relative, so a cheap item's halving outranks a dear one's small dip; from zero, any move is
+    // the largest there is.
     query.push(if low {
-        " ORDER BY (s.mx - cur) / s.mx DESC, i.key LIMIT"
+        " ORDER BY (s.mx - cur) / MAX(ABS(s.mx), 1e-9) DESC, i.key LIMIT"
     } else {
-        " ORDER BY (cur - s.mn) / s.mn DESC, i.key LIMIT"
+        " ORDER BY (cur - s.mn) / MAX(ABS(s.mn), 1e-9) DESC, i.key LIMIT"
     });
     query.bind(i64::from(limit));
     query.rows(connection, |row| {
@@ -512,7 +514,7 @@ fn extremes(
             current,
             from,
             delta,
-            percent: (from != 0.0).then(|| delta * 100.0 / from),
+            percent: (from != 0.0).then(|| delta * 100.0 / from.abs()),
         })
     })
 }

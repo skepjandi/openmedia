@@ -502,7 +502,7 @@ fn remove_partial(record: &Record) {
 }
 
 /// Forgets what had arrived, so the next run starts the file over.
-fn discard_partial(record: &mut Record) {
+pub(super) fn discard_partial(record: &mut Record) {
     remove_partial(record);
     record.resume = None;
     record.download.path = None;

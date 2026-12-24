@@ -298,6 +298,8 @@ class BlockingRules {
                 continue
             }
             if (c in ".^$*+?(){}|") {
+                // The character before one of these may be absent (`https?`), so it is no part of the run.
+                if (c in "?*{" && run.isNotEmpty()) run.setLength(run.length - 1)
                 if (run.length >= MIN_LITERAL) best = run.toString()
                 run.clear()
                 i += 1

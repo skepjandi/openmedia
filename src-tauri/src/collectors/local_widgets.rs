@@ -326,6 +326,7 @@ impl WidgetsState {
     }
 }
 
+/// The key of the period `now` is in, in seconds of local wall-clock time (`local_seconds`).
 fn reset_key(reset_every: ResetEvery, now: i64) -> String {
     let day = now.div_euclid(86_400);
     match reset_every {

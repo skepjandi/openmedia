@@ -34,6 +34,35 @@ All notable changes to OpenMedia are documented here.
 **Area:** `perf(i18n)`
 
 **Change:** All 29 languages were part of the shell's first script, which had grown to 5.7 MB and was parsed at every launch. English stays in it as the fallback and the other languages are files loaded when they are the reader's: the first script is 1.2 MB, plus 120 to 280 KB for the language.
+### fix(usage): limits survive a clock that was ahead, and the settings lock covers Clear
+
+**Area:** `fix(usage)`
+
+**Change:** One day recorded with the clock set ahead pushed every real day out of the usage record, so counts stayed at zero and limits never applied. Days are now pruned against the day being recorded. *Clear* handed every limit a full allowance while the settings lock was on; it is refused like any other relaxation. Two assistant hubs named in Cyrillic, Arabic or another alphabet no longer replace each other.
+
+**PR:** n/a
+
+### fix(downloads): Retry works after the file changed on the server
+
+**Area:** `fix(downloads)`
+
+**Change:** A paused download whose file had changed failed with "Retry to download it again", but every retry asked for the rest of the old file and failed the same way. What had arrived is dropped now, so Retry starts over.
+
+**PR:** n/a
+
+### fix(collectors): negative values, other alphabets, local midnight and unreadable next pages
+
+**Area:** `fix(collectors)`
+
+**Change:** Rankings skipped items whose values never rose above zero, and a change from a negative value had the wrong percent sign. Search and filters found accented and Cyrillic text only when the case matched. Daily and weekly widget counters started over at midnight UTC instead of local midnight. A list whose next page is on another host was taken as finished, so its other items were marked gone. 999,950 reads 1M, not 1000K. A webhook that only answers `POST` passes the sink test, and a full queue marks only the sinks that lost rows.
+
+**PR:** n/a
+
+### fix(autoplay): Ask to play also stops players built as web components
+
+**Area:** `fix(autoplay)`
+
+**Change:** A `play` event does not leave a shadow root, so a video inside one started without a tap even with *Ask to play* on. Roots made while asking are listened to as well. On Android, a block rule with an optional character (`https?`) also missed `http://` addresses.
 
 **PR:** n/a
 

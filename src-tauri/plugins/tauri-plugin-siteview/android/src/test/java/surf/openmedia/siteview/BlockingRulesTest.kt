@@ -62,6 +62,13 @@ class BlockingRulesTest {
     }
 
     @Test
+    fun anOptionalCharacterIsNotRequiredOfTheAddress() {
+        val blocking = rules(listOf(rule("""^https?://""")))
+        assertTrue(blocking.blocks("http://ads.example/x", false, "http://a.org/"))
+        assertTrue(blocking.blocks("https://ads.example/x", false, "https://a.org/"))
+    }
+
+    @Test
     fun escapesInAFilterAreReadAsJsonReadsThem() {
         val blocking = rules(listOf(rule("""\u0061ds/banner""")))
         assertTrue(blocking.blocks("https://x.org/ads/banner", false, "https://a.org/"))

@@ -424,3 +424,30 @@ fn a_site_that_stops_answering_ends_the_crawl_instead_of_costing_every_page() {
             .any(|note| note.contains("stopped answering"))
     );
 }
+
+#[test]
+fn a_next_page_on_another_host_leaves_the_list_unread_instead_of_finished() {
+    let collector = paged(|_| {});
+    let fake = Fake::default();
+    fake.set(
+        LIST,
+        &listing(
+            &[("1", "A", "10")],
+            Some("https://cdn.example.net/list?page=2"),
+        ),
+    );
+    let result = block_on(crawl(
+        &collector,
+        &fake,
+        Limits::full(),
+        &Control::new(),
+        &|_| {},
+    ))
+    .unwrap();
+    assert_eq!(result.records.len(), 1);
+    assert_eq!(result.requests, 1);
+    assert!(
+        !result.complete,
+        "what was not read must not be marked gone"
+    );
+}
