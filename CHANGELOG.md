@@ -29,6 +29,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(shell)`
 
 **Change:** Tapping twice before the first tap was answered made two profiles or two snippets, inserted a snippet twice, sent a rewrite to the provider twice on one consent, and showed an error after a rewrite or a word had been saved. Those buttons now wait for the first answer. Deleting saved identity details asks first, like every other delete. A hub with a page for a whole site and one for a part of it marks the part's tab while the reader is in it.
+### perf(i18n): a launch loads one language instead of 29
+
+**Area:** `perf(i18n)`
+
+**Change:** All 29 languages were part of the shell's first script, which had grown to 5.7 MB and was parsed at every launch. English stays in it as the fallback and the other languages are files loaded when they are the reader's: the first script is 1.2 MB, plus 120 to 280 KB for the language.
 
 **PR:** n/a
 

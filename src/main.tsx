@@ -1,5 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { loadMessages } from "./i18n/catalog";
+import { detectLocale } from "./i18n/locales";
 import { prefetchStartup } from "./shared/ipc";
 import { isAndroid, isStorelessDesktop } from "./shared/platform";
 import { App } from "./app/App";
@@ -8,6 +10,7 @@ import "./index.css";
 
 // The saved state is on its way while React renders; `App` claims it when it mounts.
 prefetchStartup();
+void loadMessages(detectLocale());
 
 if (isAndroid()) document.documentElement.dataset.platform = "android";
 else if (isStorelessDesktop()) {
