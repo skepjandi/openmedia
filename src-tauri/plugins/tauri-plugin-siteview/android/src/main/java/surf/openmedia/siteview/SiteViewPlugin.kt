@@ -2473,6 +2473,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 session.topUrl = url
                 session.loading = true
                 session.progress = 0.0
+                // Until the new document paints, the backdrop shows instead of a white sheet.
+                view.setBackgroundColor(Color.TRANSPARENT)
                 // While the initial load or a user-initiated navigation is unsettled, redirects may
                 // change the scope; it then stays pinned to the destination domain.
                 if (!session.settled) {
@@ -3039,6 +3041,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         popup.isClickable = true
         var firstAddress = true
         popup.webViewClient = object : WebViewClient() {
+            override fun onPageCommitVisible(view: WebView, url: String) {
+                view.setBackgroundColor(Color.WHITE)
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest,
@@ -3180,6 +3186,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     /** Shows the page once it has something to show; until then the cover hides it. */
     private fun reveal(session: Session) {
+        // The canvas every browser gives a page. A page that sets no background of its own counts on
+        // it: over the app's dark backdrop its black text could not be read.
+        session.view.setBackgroundColor(Color.WHITE)
         if (session.painted) return
         session.painted = true
         session.cover?.lift(REVEAL_FADE_MS)
@@ -3199,7 +3208,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private fun armPaintFallback(session: Session) {
         session.view.postDelayed(
             {
-                if (!session.disposed && !session.loading && !session.painted) reveal(session)
+                if (!session.disposed && !session.loading) reveal(session)
             },
             PAINT_FALLBACK_MS,
         )

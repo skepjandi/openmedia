@@ -24,6 +24,14 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(widgets)`
 
 **Change:** The app accepts a countdown target with a time (`2027-01-14T12:30`, with optional seconds, fraction and zone), but the iOS widget read only a plain date or a full timestamp without a fraction, so the others drew nothing. It reads every form the app accepts now, whatever the device's clock and digits. In Downloads, links typed while the previous ones are being added are no longer cleared with them.
+### fix(android): pages without a background of their own are readable in dark mode
+
+**Area:** `fix(android)`
+
+**Change:** A page's view stayed transparent for good, so a page that sets no background (a plain text file, a directory listing, many older sites) was drawn over the app's own backdrop: black text on near-black in dark mode. Once a page has painted it now gets the white canvas every browser gives it; until then the backdrop still shows, so opening a page does not flash white. The sign-in window does the same.
+
+**PR:** n/a
+
 ### fix(android): the keyboard comes up with the command bar
 
 **Area:** `fix(android)`
