@@ -31,6 +31,7 @@ import {
 } from "../../shared/favorites";
 import { siteView, type Favorite } from "../../shared/ipc";
 import { withoutHiddenTools } from "./hiddenTools";
+import { swallowRestOfTap } from "./restOfTap";
 import { ringTabs } from "./ringTabs";
 import { DARK_MODE_DEFAULT, darkActiveFor } from "../../shared/darkMode";
 import { siteOf } from "../../shared/site";
@@ -1177,6 +1178,7 @@ function FloatingButton() {
 
   const onPointerUp = (event: PointerEvent<HTMLButtonElement>) => {
     clearTimeout(holdTimer.current);
+    if (event.pointerType !== "mouse") swallowRestOfTap(event.currentTarget);
     if (ignorePress.current) {
       ignorePress.current = false;
       return;

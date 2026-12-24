@@ -348,12 +348,6 @@ export function CommandBar() {
     <div
       data-hit={open ? "" : undefined}
       onPointerDown={closeSheet}
-      // The tap on the floating button opens the bar on `pointerup`; Android then sends the tap's
-      // mouse press here, where it would take the focus from the field just opened. Cancelling the
-      // button's `touchend` instead would also cancel the tap that gives this web view the focus.
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) event.preventDefault();
-      }}
       className={`fixed inset-0 ${overDashboardPage ? "z-[60]" : "z-40"} desktop:transition-colors desktop:duration-150 ${open ? "desktop:bg-black/35 desktop:delay-50" : "pointer-events-none desktop:bg-black/0"}`}
     >
       <section
