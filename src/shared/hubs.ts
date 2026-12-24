@@ -28,15 +28,16 @@ const firstSegment = (url: string): string => {
  * a page that points into one area of its site (`/direct/inbox/`), outside that area. Pages
  * are matched by the site they live on, not by their exact address, so a hub page stays the
  * current one while the user walks around inside it, and the rest of the site stays a plain page.
+ * A page for the area wins over one for the whole site, whichever comes first.
  */
 export function tabIndexFor(tabs: readonly HubTab[], url: string): number {
   const site = siteOf(url);
   if (!site) return -1;
   const area = firstSegment(url);
-  return tabs.findIndex((tab) => {
-    const tabArea = firstSegment(tab.url);
-    return siteOf(tab.url) === site && (tabArea === "" || tabArea === area);
-  });
+  const pageOf = (wanted: string) =>
+    tabs.findIndex((tab) => siteOf(tab.url) === site && firstSegment(tab.url) === wanted);
+  const own = pageOf(area);
+  return own === -1 ? pageOf("") : own;
 }
 
 /**

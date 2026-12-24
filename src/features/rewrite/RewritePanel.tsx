@@ -52,6 +52,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
   const [rewritten, setRewritten] = useState<Rewritten | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const prepare = async () => {
     setError(null);
@@ -69,6 +70,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
   const send = async () => {
     if (!preview || !consent) return;
     setError(null);
+    setBusy(true);
     try {
       const result = await assistantRewrite.send(preview.id);
       setRewritten({ ...result, editable: preview.editable });
@@ -76,18 +78,23 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
       setConsent(false);
     } catch (failure) {
       setError(describeError(failure, t));
+    } finally {
+      setBusy(false);
     }
   };
 
   const accept = async () => {
     if (!rewritten) return;
     setError(null);
+    setBusy(true);
     try {
       const outcome = await assistantRewrite.apply(rewritten.id);
       setNotice(t(OUTCOME_KEYS[outcome]));
       if (outcome === "written") setRewritten(null);
     } catch (failure) {
       setError(describeError(failure, t));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -189,7 +196,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
             </label>
             <button
               type="button"
-              disabled={!consent}
+              disabled={!consent || busy}
               onClick={() => void send()}
               className={primaryButton}
             >
@@ -208,7 +215,12 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
             )}
             <div className="flex flex-wrap gap-2">
               {rewritten.editable && (
-                <button type="button" onClick={() => void accept()} className={quietButton}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void accept()}
+                  className={quietButton}
+                >
                   {t("rewrite.accept")}
                 </button>
               )}

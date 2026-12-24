@@ -54,6 +54,15 @@ describe("tabIndexFor", () => {
     expect(tabIndexFor(inbox, "https://www.instagram.com/direct/t/123/")).toBe(0);
   });
 
+  it("prefers the page for the area over the page for the whole site", () => {
+    const tabs: HubTab[] = [
+      { label: "Home", url: "https://www.example.com/" },
+      { label: "Inbox", url: "https://www.example.com/inbox/" },
+    ];
+    expect(tabIndexFor(tabs, "https://www.example.com/inbox/7")).toBe(1);
+    expect(tabIndexFor(tabs, "https://www.example.com/about")).toBe(0);
+  });
+
   it("finds no page for another site or a broken address", () => {
     expect(tabIndexFor(TABS, "https://example.com/")).toBe(-1);
     expect(tabIndexFor(TABS, "nonsense")).toBe(-1);
