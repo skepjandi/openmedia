@@ -44,7 +44,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `fix(android)`
 
-**Change:** Tapping the floating button opened the bar with its field focused, but Android then sent the tap's leftover mouse press to the bar's backdrop, which took the focus away: no keyboard until the field was tapped. The button now ends the touch itself, so nothing follows it and you can type at once.
+**Change:** Tapping the floating button opened the bar with its field focused, but Android then sent the tap's leftover mouse press to the bar's backdrop, which took the focus away: no keyboard until the field was tapped. The backdrop no longer takes the focus, so you can type at once.
 
 **PR:** n/a
 
