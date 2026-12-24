@@ -188,6 +188,22 @@ describe("folders as layouts", () => {
     ]);
   });
 
+  it("goes back to the page in front before when none of the folder's pages open", () => {
+    setup(["z", "front"], null, "front");
+    withFolder({
+      kind: "split",
+      direction: "row",
+      ratio: 0.5,
+      first: { kind: "pane", url: "https://new.example/" },
+      second: { kind: "pane", url: "https://a.example/" },
+    });
+    useApp.getState().openFolder("Desk");
+    const { action, sessionOpenFailed } = useApp.getState();
+    if (action?.type === "openAll") action.opens.forEach(({ id }) => sessionOpenFailed(id));
+    expect(useApp.getState().sessions.map((session) => session.id)).toEqual(["z", "front"]);
+    expect(useApp.getState().activeId).toBe("front");
+  });
+
   it("opens a folder in the layout it was saved in", () => {
     withFolder({
       kind: "split",

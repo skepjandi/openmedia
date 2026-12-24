@@ -16,6 +16,7 @@ import { newSession } from "../features/web/sessions";
 import { prepared, proposal } from "../features/ai/fixtures";
 import type { AppState } from "../shared/ipc";
 import type { ChatSession } from "../features/ai/ipc";
+import { newSession as newChat } from "../features/ai/chat";
 import { useEntitlementStore } from "../features/paywall/store";
 
 const appState = (aiPreview: boolean) =>
@@ -104,6 +105,19 @@ describe("assistant wiring", () => {
     });
     expect(useApp.getState().assistant.status).toBe("proposal");
     expect(useApp.getState().sheet).toBe("none");
+  });
+
+  it("files the answer in the chat that asked, not the one the reader opened meanwhile", async () => {
+    const other = newChat("other", "example.org", 1);
+    mockCommands();
+    await useApp.getState().submitRequest("hide the suggested videos");
+    const asked = useChat.getState().activeId;
+    useChat.setState((current) => ({ chats: [...current.chats, other] }));
+    useChat.getState().resume("other");
+    await useApp.getState().confirmSend();
+    expect(savedChat().id).toBe(asked);
+    expect(savedChat().domain).toBe("youtube.com");
+    expect(useChat.getState().activeId).toBe("other");
   });
 
   it("sends right away when the preview is off", async () => {

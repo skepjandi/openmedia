@@ -104,6 +104,8 @@ export async function perform(
           await library.openSite(id, url, rect, background, favoriteId);
         } catch (error) {
           action.opens.slice(index).forEach((left) => forget(left.id));
+          // The pages before it did open, each in front in turn: the shell's front goes back there.
+          if (!background && index > 0) await showFront();
           throw error;
         }
         if (background && !shouldContinue()) {
@@ -117,6 +119,26 @@ export async function perform(
     }
   }
 }
+
+/** Puts the page the shell shows in front natively, if there is one. */
+async function showFront(): Promise<void> {
+  const { activeId } = useApp.getState();
+  if (activeId !== null) await siteView.activate(activeId).catch(() => {});
+}
+
+/**
+ * Closes the pages of `action` whose tab the reader closed before they had opened: closing found
+ * nothing to close then, and the page would now sit in front with no tab for it.
+ */
+export async function closeAbandoned(action: SessionAction): Promise<void> {
+  const opened = action.type === "open" ? [action] : action.type === "openAll" ? action.opens : [];
+  const { sessions } = useApp.getState();
+  const abandoned = opened.filter(({ id }) => !sessions.some((session) => session.id === id));
+  if (abandoned.length === 0) return;
+  await Promise.all(abandoned.map(({ id }) => siteView.close(id).catch(() => {})));
+  await showFront();
+}
+
 /**
  * The page itself. This component only reserves the rectangle the native site view fills and
  * mirrors page state into the store; the web content is drawn by native code underneath. Each
@@ -212,9 +234,9 @@ export function WebLayer() {
           );
         }
       : undefined;
-    perform(action, readRect(element), sessionOpenFailed, shouldContinue).catch((error: unknown) =>
-      reportError(appError(error)),
-    );
+    perform(action, readRect(element), sessionOpenFailed, shouldContinue)
+      .then(() => closeAbandoned(action))
+      .catch((error: unknown) => reportError(appError(error)));
   }, [listening, profileId, action, sessionOpenFailed, reportError]);
 
   // The person clicked in another window of the layout: it is the one in front now.

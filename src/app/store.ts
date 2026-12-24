@@ -303,7 +303,13 @@ export type SessionAction = { nonce: number } & (
   | { type: "adopt"; id: string; url: string; previousId: null }
   | { type: "activate"; id: string }
   /** Several pages at once (a saved layout), then the one to put in front. */
-  | { type: "openAll"; opens: { id: string; url: string; favoriteId?: string }[]; focus: string }
+  | {
+      type: "openAll";
+      opens: { id: string; url: string; favoriteId?: string }[];
+      focus: string;
+      /** The page in front before, which gets the front back when `focus` does not open. */
+      previousId: string | null;
+    }
   /** Loads favorites behind the page in front without changing native focus. */
   | { type: "preload"; opens: { id: string; url: string; favoriteId?: string }[] }
 );
@@ -1446,7 +1452,13 @@ export const useApp = create<AppStore>((set, get) => {
         tileIntent: null,
         action:
           opens.length > 0
-            ? { nonce: ++nonce, type: "openAll", opens, focus: ids[0] }
+            ? {
+                nonce: ++nonce,
+                type: "openAll",
+                opens,
+                focus: ids[0],
+                previousId: current.activeId,
+              }
             : { nonce: ++nonce, type: "activate", id: ids[0] },
       }));
       get().trimSessions("routine");
@@ -1496,7 +1508,8 @@ export const useApp = create<AppStore>((set, get) => {
       set((current) => {
         const action = current.action;
         const failed = action?.type === "open" && action.id === id ? action : null;
-        const previousId = failed ? failed.previousId : null;
+        const previousId =
+          failed?.previousId ?? (action?.type === "openAll" ? action.previousId : null);
         const sessions = current.sessions.filter((session) => session.id !== id);
         const wasFront = current.activeId === id;
         const front = wasFront
@@ -2713,7 +2726,7 @@ export const useApp = create<AppStore>((set, get) => {
       try {
         const prepared = await assistantIpc.prepare(started.request, earlier, chat?.id ?? null);
         // The site Rust read from the page is the authority for which chat this is.
-        useChat.getState().begin(prepared.domain);
+        if (prepared.domain !== domain) useChat.getState().begin(prepared.domain);
         const current = get().assistant;
         if (current.status !== "preparing" || current.request !== started.request) {
           dropJob(prepared.id);

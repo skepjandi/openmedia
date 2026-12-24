@@ -1,6 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { library, siteView, type Rect } from "../../shared/ipc";
-import { perform } from "./WebLayer";
+import { useApp } from "../../app/store";
+import { newSession } from "./sessions";
+import { closeAbandoned, perform } from "./WebLayer";
 
 const openSite = vi.spyOn(library, "openSite");
 const close = vi.spyOn(siteView, "close");
@@ -41,4 +43,64 @@ it("stops a preload batch and closes its in-flight page when its profile becomes
   expect(close).toHaveBeenCalledWith("warm-1");
   expect(openSite).toHaveBeenCalledTimes(1);
   expect(forget.mock.calls).toEqual([["warm-1"], ["warm-2"]]);
+});
+
+const activate = vi.spyOn(siteView, "activate");
+
+it("closes a page whose tab was closed while it was opening, and brings the front back", async () => {
+  activate.mockReset().mockResolvedValue(undefined);
+  useApp.setState({
+    sessions: [newSession("front", "typed", "https://a.example/", 1)],
+    activeId: "front",
+  });
+  await closeAbandoned({
+    nonce: 1,
+    type: "open",
+    id: "gone",
+    url: "https://gone.example/",
+    previousId: "front",
+    previousLayout: null,
+  });
+  expect(close.mock.calls).toEqual([["gone"]]);
+  expect(activate.mock.calls).toEqual([["front"]]);
+});
+
+it("leaves a page alone while its tab is open", async () => {
+  activate.mockReset().mockResolvedValue(undefined);
+  useApp.setState({ sessions: [newSession("a", "typed", "https://a.example/", 1)], activeId: "a" });
+  await closeAbandoned({
+    nonce: 1,
+    type: "open",
+    id: "a",
+    url: "https://a.example/",
+    previousId: null,
+    previousLayout: null,
+  });
+  expect(close).not.toHaveBeenCalled();
+  expect(activate).not.toHaveBeenCalled();
+});
+
+it("shows the shell's front page when a later page of a folder does not open", async () => {
+  activate.mockReset().mockResolvedValue(undefined);
+  useApp.setState({
+    sessions: [newSession("a", "favorite", "https://a.example/", 1)],
+    activeId: "a",
+  });
+  openSite.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("refused"));
+  const opening = perform(
+    {
+      nonce: 1,
+      type: "openAll",
+      opens: [
+        { id: "a", url: "https://a.example/" },
+        { id: "b", url: "https://b.example/" },
+      ],
+      focus: "a",
+      previousId: "before",
+    },
+    rect,
+    vi.fn(),
+  );
+  await expect(opening).rejects.toThrow("refused");
+  expect(activate.mock.calls).toEqual([["a"]]);
 });

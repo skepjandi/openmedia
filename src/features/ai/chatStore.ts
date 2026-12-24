@@ -11,6 +11,8 @@ interface ChatStore {
   loaded: boolean;
   /** The chat the next request continues; `null` is a new chat that does not exist yet. */
   activeId: string | null;
+  /** The chat the request in flight belongs to, whichever chat the user looks at meanwhile. */
+  askingId: string | null;
   /** The site the user started a blank chat for; reopening the bar there keeps it blank. */
   blankDomain: string | null;
   /** Counts the chats the user picked to continue, so the bar can leave a mode that hides them. */
@@ -39,10 +41,26 @@ interface ChatStore {
   forget: () => void;
 }
 
+type OpenChat = Pick<ChatStore, "chats" | "activeId" | "blankDomain">;
+
+/** `current` with a chat of the site `domain` open: the one that is, or a new one. */
+function withChatFor({ chats, activeId, blankDomain }: OpenChat, domain: string): OpenChat {
+  if (chats.find((chat) => chat.id === activeId)?.domain === domain)
+    return { chats, activeId, blankDomain };
+  const created = newSession(crypto.randomUUID(), domain, Date.now());
+  return {
+    // A chat that never got a turn is not worth keeping.
+    chats: [created, ...chats.filter((chat) => chat.id !== activeId || chat.turns.length > 0)],
+    activeId: created.id,
+    blankDomain: null,
+  };
+}
+
 export const useChat = create<ChatStore>()((set, get) => ({
   chats: [],
   loaded: false,
   activeId: null,
+  askingId: null,
   blankDomain: null,
   resumed: 0,
   tabs: [],
@@ -55,7 +73,9 @@ export const useChat = create<ChatStore>()((set, get) => ({
         chats: [
           ...saved,
           ...current.chats.filter(
-            (chat) => chat.id === current.activeId && !saved.some((s) => s.id === chat.id),
+            (chat) =>
+              (chat.id === current.activeId || chat.id === current.askingId) &&
+              !saved.some((s) => s.id === chat.id),
           ),
         ],
         loaded: true,
@@ -72,24 +92,15 @@ export const useChat = create<ChatStore>()((set, get) => ({
   resume: (id) =>
     set((current) => ({ activeId: id, blankDomain: null, resumed: current.resumed + 1 })),
 
-  begin: (domain) => {
-    const { chats, activeId } = get();
-    if (chats.find((chat) => chat.id === activeId)?.domain === domain) return;
-    const created = newSession(crypto.randomUUID(), domain, Date.now());
-    set((current) => ({
-      // A chat that never got a turn is not worth keeping.
-      chats: [
-        created,
-        ...current.chats.filter((chat) => chat.id !== current.activeId || chat.turns.length > 0),
-      ],
-      activeId: created.id,
-      blankDomain: null,
-    }));
-  },
+  begin: (domain) =>
+    set((current) => {
+      const next = withChatFor(current, domain);
+      return { ...next, askingId: next.activeId };
+    }),
 
   keep: (state) => {
-    const { chats, activeId } = get();
-    const chat = chats.find((c) => c.id === activeId);
+    const { chats, activeId, askingId } = get();
+    const chat = chats.find((c) => c.id === (askingId ?? activeId));
     const now = Date.now();
     const turn = turnOf(state, now);
     if (!chat || !turn) return;
@@ -101,7 +112,7 @@ export const useChat = create<ChatStore>()((set, get) => ({
   loadTabs: async () => set({ tabs: await collectors.tabsList() }),
 
   attach: async (domain, tabId) => {
-    get().begin(domain);
+    set((current) => withChatFor(current, domain));
     const chatId = get().activeId;
     if (chatId === null) return;
     const live = await collectors.tabsList();
