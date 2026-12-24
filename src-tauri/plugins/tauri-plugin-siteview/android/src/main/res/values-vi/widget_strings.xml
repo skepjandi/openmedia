@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Bộ thu thập dữ liệu</string>
+    <string name="widget_open_app">Mở OpenMedia</string>
+    <string name="widget_default">Mặc định của ứng dụng</string>
+    <string name="widget_off">Bộ thu thập đã tắt</string>
+    <string name="widget_error">Cần xử lý</string>
+    <string name="widget_empty">Chưa có dữ liệu được lưu</string>
+    <string name="widget_stale">Dữ liệu đã cũ</string>
+    <string name="widget_off_hint">Mở OpenMedia để bật.</string>
+    <string name="widget_error_hint">Mở OpenMedia để kiểm tra.</string>
+    <string name="widget_empty_hint">Mở OpenMedia để chạy bộ thu thập.</string>
+    <string name="widget_choose">Chọn tiện ích của bộ thu thập</string>
+    <string name="widget_no_choices">Tiện ích sẽ xuất hiện ở đây khi bộ thu thập có giao diện trên Màn hình chính.</string>
+    <string name="widget_vs_previous">so với lần chạy trước</string>
+    <string name="widget_sparkline">Các giá trị gần đây của bộ thu thập</string>
+    <string name="widget_gauge">%1$s mục tiêu</string>
+    <string name="widget_subtract">%1$s: giảm</string>
+    <string name="widget_add">%1$s: tăng</string>
+    <string name="widget_done">Xong</string>
+    <string name="widget_open">Chưa xong</string>
+</resources>

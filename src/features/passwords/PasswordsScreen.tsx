@@ -75,7 +75,9 @@ export function PasswordsScreen() {
       return;
     }
     try {
-      setShown({ id: login.id, password: await vault.reveal(login.id) });
+      const password = await vault.reveal(login.id);
+      window.clearTimeout(hide.current);
+      setShown({ id: login.id, password });
       hide.current = window.setTimeout(() => setShown(null), SHOWN_MS);
     } catch (failure) {
       fail(failure);

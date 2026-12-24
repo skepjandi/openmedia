@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Συλλέκτες</string>
+    <string name="widget_open_app">Άνοιγμα OpenMedia</string>
+    <string name="widget_default">Προεπιλογή εφαρμογής</string>
+    <string name="widget_off">Ο συλλέκτης είναι απενεργοποιημένος</string>
+    <string name="widget_error">Χρειάζεται προσοχή</string>
+    <string name="widget_empty">Δεν υπάρχουν ακόμη αποθηκευμένα δεδομένα</string>
+    <string name="widget_stale">Τα δεδομένα δεν είναι ενημερωμένα</string>
+    <string name="widget_off_hint">Ανοίξτε το OpenMedia για να τον ενεργοποιήσετε.</string>
+    <string name="widget_error_hint">Ανοίξτε το OpenMedia για να τον ελέγξετε.</string>
+    <string name="widget_empty_hint">Ανοίξτε το OpenMedia για να εκτελέσετε τον συλλέκτη.</string>
+    <string name="widget_choose">Επιλέξτε γραφικό στοιχείο συλλέκτη</string>
+    <string name="widget_no_choices">Τα γραφικά στοιχεία εμφανίζονται εδώ όταν ένας συλλέκτης προσφέρει προβολή στην αρχική οθόνη.</string>
+    <string name="widget_vs_previous">σε σχέση με την προηγούμενη εκτέλεση</string>
+    <string name="widget_sparkline">Πρόσφατες τιμές του συλλέκτη</string>
+    <string name="widget_gauge">%1$s του στόχου</string>
+    <string name="widget_subtract">%1$s: μείωση</string>
+    <string name="widget_add">%1$s: αύξηση</string>
+    <string name="widget_done">Ολοκληρώθηκε</string>
+    <string name="widget_open">Εκκρεμεί</string>
+</resources>

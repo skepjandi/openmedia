@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Verzamelaars</string>
+    <string name="widget_open_app">OpenMedia openen</string>
+    <string name="widget_default">Standaard van de app</string>
+    <string name="widget_off">Collector staat uit</string>
+    <string name="widget_error">Aandacht vereist</string>
+    <string name="widget_empty">Nog geen gegevens opgeslagen</string>
+    <string name="widget_stale">Gegevens zijn verouderd</string>
+    <string name="widget_off_hint">Open OpenMedia om deze in te schakelen.</string>
+    <string name="widget_error_hint">Open OpenMedia om dit te controleren.</string>
+    <string name="widget_empty_hint">Open OpenMedia om de collector uit te voeren.</string>
+    <string name="widget_choose">Kies een collectorwidget</string>
+    <string name="widget_no_choices">Widgets verschijnen hier wanneer een collector een beginschermweergave biedt.</string>
+    <string name="widget_vs_previous">t.o.v. vorige keer</string>
+    <string name="widget_sparkline">Recente waarden van de collector</string>
+    <string name="widget_gauge">%1$s van het doel</string>
+    <string name="widget_subtract">%1$s: verlagen</string>
+    <string name="widget_add">%1$s: verhogen</string>
+    <string name="widget_done">Klaar</string>
+    <string name="widget_open">Te doen</string>
+</resources>

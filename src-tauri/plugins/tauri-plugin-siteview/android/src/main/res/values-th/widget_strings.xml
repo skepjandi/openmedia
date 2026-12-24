@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">ตัวรวบรวมข้อมูล</string>
+    <string name="widget_open_app">เปิด OpenMedia</string>
+    <string name="widget_default">ค่าเริ่มต้นของแอป</string>
+    <string name="widget_off">ตัวรวบรวมข้อมูลปิดอยู่</string>
+    <string name="widget_error">ต้องตรวจสอบ</string>
+    <string name="widget_empty">ยังไม่มีข้อมูลที่บันทึก</string>
+    <string name="widget_stale">ข้อมูลล้าสมัย</string>
+    <string name="widget_off_hint">เปิด OpenMedia เพื่อเปิดใช้งาน</string>
+    <string name="widget_error_hint">เปิด OpenMedia เพื่อตรวจสอบ</string>
+    <string name="widget_empty_hint">เปิด OpenMedia เพื่อเรียกใช้ตัวรวบรวมข้อมูล</string>
+    <string name="widget_choose">เลือกวิดเจ็ตของตัวรวบรวมข้อมูล</string>
+    <string name="widget_no_choices">วิดเจ็ตจะแสดงที่นี่เมื่อตัวรวบรวมข้อมูลมีมุมมองสำหรับหน้าจอโฮม</string>
+    <string name="widget_vs_previous">เทียบกับครั้งก่อน</string>
+    <string name="widget_sparkline">ค่าล่าสุดของตัวรวบรวมข้อมูล</string>
+    <string name="widget_gauge">%1$s ของเป้าหมาย</string>
+    <string name="widget_subtract">%1$s: ลด</string>
+    <string name="widget_add">%1$s: เพิ่ม</string>
+    <string name="widget_done">เสร็จแล้ว</string>
+    <string name="widget_open">ยังไม่เสร็จ</string>
+</resources>

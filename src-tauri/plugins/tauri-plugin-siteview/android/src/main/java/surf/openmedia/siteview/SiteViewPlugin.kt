@@ -240,6 +240,7 @@ internal object WidgetStateStore {
         widget.put("periodKey", args.periodKey)
         widget.put("counters", counters)
         widget.put("checked", checked)
+        widgets.put(args.widgetId, widget)
         state.put("widgets", widgets)
         val json = state.toString()
         check(preferences.edit().putString("state", json).commit()) { "could not save widget state" }

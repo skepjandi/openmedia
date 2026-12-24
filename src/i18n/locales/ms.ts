@@ -993,13 +993,12 @@ export const ms: Messages = {
   "incognito.unlockReason": "Tunjukkan tetapan inkognito anda",
   "incognito.favoritesTitle": "Kegemaran inkognito",
   "incognito.favoritesNote":
-    "Dipaparkan menggantikan kegemaran anda semasa inkognito dihidupkan. {limit} yang pertama membentuk menu akses pantas. Membuka bahagian ini meminta Face ID, Touch ID atau kod laluan setiap kali.",
+    "Dipaparkan menggantikan kegemaran anda semasa inkognito dihidupkan. {limit} yang pertama membentuk menu akses pantas. Membuka bahagian ini meminta kaedah buka kunci peranti anda setiap kali.",
   "incognito.favoritesEmpty": "Belum ada apa-apa. Tambah kegemaran di bawah.",
   "incognito.recipesTitle": "Resipi inkognito",
   "incognito.recipesNote":
     "Suis ini hanya digunakan semasa inkognito dihidupkan. Ia bermula daripada lalai setiap resipi dan tidak pernah mengubah resipi biasa anda.",
-  "incognito.locked":
-    "Dikunci. Ketik untuk membuka kunci dengan Face ID, Touch ID atau kod laluan.",
+  "incognito.locked": "Dikunci. Ketik untuk membuka kunci dengan kaedah buka kunci peranti anda.",
 
   "recipes.title": "Resipi",
   "focus.title": "Sesi fokus",

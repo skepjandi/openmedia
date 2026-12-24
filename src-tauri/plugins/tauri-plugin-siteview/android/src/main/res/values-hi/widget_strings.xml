@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">डेटा संग्रहक</string>
+    <string name="widget_open_app">OpenMedia खोलें</string>
+    <string name="widget_default">ऐप का डिफ़ॉल्ट</string>
+    <string name="widget_off">डेटा संग्रहक बंद है</string>
+    <string name="widget_error">ध्यान देने की ज़रूरत है</string>
+    <string name="widget_empty">अभी कोई डेटा सहेजा नहीं गया है</string>
+    <string name="widget_stale">डेटा पुराना है</string>
+    <string name="widget_off_hint">इसे चालू करने के लिए OpenMedia खोलें।</string>
+    <string name="widget_error_hint">इसे देखने के लिए OpenMedia खोलें।</string>
+    <string name="widget_empty_hint">डेटा संग्रहक चलाने के लिए OpenMedia खोलें।</string>
+    <string name="widget_choose">डेटा संग्रहक का विजेट चुनें</string>
+    <string name="widget_no_choices">जब कोई डेटा संग्रहक होम स्क्रीन के लिए दृश्य देता है, तो उसके विजेट यहाँ दिखते हैं।</string>
+    <string name="widget_vs_previous">पिछली बार की तुलना में</string>
+    <string name="widget_sparkline">डेटा संग्रहक के हाल के मान</string>
+    <string name="widget_gauge">लक्ष्य का %1$s</string>
+    <string name="widget_subtract">%1$s: घटाएँ</string>
+    <string name="widget_add">%1$s: बढ़ाएँ</string>
+    <string name="widget_done">पूरा</string>
+    <string name="widget_open">बाकी</string>
+</resources>

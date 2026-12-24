@@ -978,12 +978,12 @@ export const vi: Messages = {
   "incognito.unlockReason": "Hiện cài đặt ẩn danh",
   "incognito.favoritesTitle": "Mục yêu thích ẩn danh",
   "incognito.favoritesNote":
-    "Hiển thị thay cho mục yêu thích của bạn khi chế độ ẩn danh đang bật. {limit} mục đầu tiên tạo thành menu truy cập nhanh. Mỗi lần mở phần này đều cần Face ID, Touch ID hoặc mật mã.",
+    "Hiển thị thay cho mục yêu thích của bạn khi chế độ ẩn danh đang bật. {limit} mục đầu tiên tạo thành menu truy cập nhanh. Mỗi lần mở phần này đều cần cách mở khóa thiết bị của bạn.",
   "incognito.favoritesEmpty": "Chưa có gì. Hãy thêm một mục yêu thích bên dưới.",
   "incognito.recipesTitle": "Công thức ẩn danh",
   "incognito.recipesNote":
     "Các công tắc này chỉ áp dụng khi chế độ ẩn danh đang bật. Chúng bắt đầu từ mặc định của từng công thức và không bao giờ thay đổi công thức thường của bạn.",
-  "incognito.locked": "Đã khóa. Chạm để mở khóa bằng Face ID, Touch ID hoặc mật mã.",
+  "incognito.locked": "Đã khóa. Chạm để mở khóa bằng cách mở khóa thiết bị của bạn.",
 
   "recipes.title": "Công thức",
   "focus.title": "Phiên tập trung",

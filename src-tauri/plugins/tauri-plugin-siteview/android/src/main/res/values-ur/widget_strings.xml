@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">ڈیٹا جمع کرنے والے</string>
+    <string name="widget_open_app">OpenMedia کھولیں</string>
+    <string name="widget_default">ایپ کا طے شدہ</string>
+    <string name="widget_off">ڈیٹا جمع کرنے والا بند ہے</string>
+    <string name="widget_error">توجہ درکار ہے</string>
+    <string name="widget_empty">ابھی کوئی ڈیٹا محفوظ نہیں</string>
+    <string name="widget_stale">ڈیٹا پرانا ہے</string>
+    <string name="widget_off_hint">اسے آن کرنے کے لیے OpenMedia کھولیں۔</string>
+    <string name="widget_error_hint">اسے دیکھنے کے لیے OpenMedia کھولیں۔</string>
+    <string name="widget_empty_hint">ڈیٹا جمع کرنے والا چلانے کے لیے OpenMedia کھولیں۔</string>
+    <string name="widget_choose">ڈیٹا جمع کرنے والے کا ویجٹ منتخب کریں</string>
+    <string name="widget_no_choices">جب کسی ڈیٹا جمع کرنے والے کا ہوم اسکرین ویو دستیاب ہو، تو ویجٹس یہاں دکھائی دیں گے۔</string>
+    <string name="widget_vs_previous">پچھلی بار کے مقابلے میں</string>
+    <string name="widget_sparkline">حالیہ جمع شدہ قدریں</string>
+    <string name="widget_gauge">ہدف کا %1$s</string>
+    <string name="widget_subtract">%1$s: کم کریں</string>
+    <string name="widget_add">%1$s: بڑھائیں</string>
+    <string name="widget_done">مکمل</string>
+    <string name="widget_open">باقی</string>
+</resources>

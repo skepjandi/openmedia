@@ -43,9 +43,8 @@ class CollectorWidgetConfigActivity : Activity() {
         val defaultWidget = snapshot?.default?.let { choice ->
             widgets.firstOrNull { it.collectorId == choice.collectorId && it.widgetId == choice.widgetId }
         }
-        val defaultSubtitle = defaultWidget?.let {
-            "${it.name} · ${it.template} · ${CollectorWidgetProvider.statusText(it.status)}"
-        } ?: getString(R.string.widget_default_preview)
+        val statusOf = { widget: SnapshotWidget -> CollectorWidgetProvider.statusText(widget.status)?.let(::getString) }
+        val defaultSubtitle = defaultWidget?.let { describe(it.name, statusOf(it)) }.orEmpty()
         entries += Entry(getString(R.string.widget_default), defaultSubtitle, null)
         var lastCollector: String? = null
         widgets.forEach { widget ->
@@ -55,7 +54,7 @@ class CollectorWidgetConfigActivity : Activity() {
             }
             entries += Entry(
                 widget.name,
-                "${widget.template} · ${CollectorWidgetProvider.statusText(widget.status)} · ${WidgetFormatting.preview(widget)}",
+                describe(statusOf(widget), WidgetFormatting.preview(this, widget)),
                 WidgetChoice(widget.collectorId, widget.widgetId),
             )
         }
@@ -68,7 +67,7 @@ class CollectorWidgetConfigActivity : Activity() {
             setPadding(dp(20), dp(18), dp(20), dp(16))
         }
         root.addView(TextView(this).apply {
-            text = getString(R.string.widget_choose_collector)
+            text = getString(R.string.widget_choose)
             textSize = 20f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(resolveColor(android.R.attr.textColorPrimary))
@@ -88,11 +87,13 @@ class CollectorWidgetConfigActivity : Activity() {
         }
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(Button(this).apply {
-            text = getString(R.string.widget_use_choice)
+            text = getString(android.R.string.ok)
             setOnClickListener { saveSelection() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
     }
+
+    private fun describe(vararg parts: String?): String = parts.filterNot { it.isNullOrBlank() }.joinToString(" · ")
 
     private fun saveSelection() {
         val preferences = getSharedPreferences(PREFS, MODE_PRIVATE)
@@ -134,6 +135,8 @@ class CollectorWidgetConfigActivity : Activity() {
             }
             row.removeAllViews()
             row.alpha = if (entry.header) 0.78f else 1f
+            // TalkBack says "selected" itself, in the phone's language.
+            row.isSelected = !entry.header && entry.choice == selectedChoice
             val labels = LinearLayout(this@CollectorWidgetConfigActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -159,7 +162,7 @@ class CollectorWidgetConfigActivity : Activity() {
                 textSize = 18f
                 setTextColor(resolveColor(android.R.attr.colorAccent))
                 gravity = Gravity.CENTER
-                contentDescription = if (entry.choice == selectedChoice) getString(R.string.widget_selected) else null
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(32), ViewGroup.LayoutParams.WRAP_CONTENT))
             return row
         }

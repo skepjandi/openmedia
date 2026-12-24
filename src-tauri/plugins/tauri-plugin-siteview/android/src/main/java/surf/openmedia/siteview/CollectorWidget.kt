@@ -13,6 +13,9 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
+import android.icu.text.DisplayContext
+import android.icu.text.RelativeDateTimeFormatter
+import android.icu.util.ULocale
 import android.os.Build
 import android.net.Uri
 import android.util.SizeF
@@ -22,6 +25,8 @@ import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.NumberFormat
+import kotlin.math.abs
 
 internal data class WidgetChoice(val collectorId: String, val widgetId: String)
 
@@ -79,12 +84,12 @@ internal data class WidgetSnapshot(val default: WidgetChoice?, val widgets: List
                         spark = item.optJSONArray("spark").numberValues(),
                         tiles = item.optJSONArray("tiles").objects(),
                         rows = item.optJSONArray("rows").objects(),
-                        target = item.optString("target").takeIf { !it.isNullOrBlank() },
+                        target = item.text("target").takeIf { !it.isNullOrBlank() },
                         showDays = item.optBoolean("showDays").takeIf { item.has("showDays") && !item.isNull("showDays") },
                         showTime = item.optBoolean("showTime").takeIf { item.has("showTime") && !item.isNull("showTime") },
-                        openTarget = item.optString("openTarget").takeIf { !it.isNullOrBlank() },
+                        openTarget = item.text("openTarget").takeIf { !it.isNullOrBlank() },
                         gauge = item.optJSONObject("gauge"),
-                        tone = item.optString("tone").takeIf { !it.isNullOrBlank() },
+                        tone = item.text("tone").takeIf { !it.isNullOrBlank() },
                         theme = item.optJSONObject("theme"),
                         interactive = item.optBoolean("interactive").takeIf { item.has("interactive") && !item.isNull("interactive") },
                     )
@@ -101,7 +106,7 @@ internal object WidgetFormatting {
         .filterNotNull().map(String::trim).filter(String::isNotEmpty).joinToString(" ")
 
     fun delta(delta: JSONObject?): String? =
-        delta?.optString("text")?.takeIf(String::isNotBlank)
+        delta?.text("text")?.takeIf(String::isNotBlank)
 
     fun arrowDelta(delta: JSONObject?): String? {
         val text = delta(delta) ?: return null
@@ -132,36 +137,74 @@ internal object WidgetFormatting {
         }
     }
 
-    fun countdown(target: String, today: java.util.Calendar = java.util.Calendar.getInstance()): String {
+    /** Calendar days from today to `target`, negative for a past day; null when it is not a date. */
+    fun daysUntil(target: String, today: java.util.Calendar = java.util.Calendar.getInstance()): Int? {
         val utc = java.util.TimeZone.getTimeZone("UTC")
         val date = runCatching {
             java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).apply {
                 isLenient = false
                 timeZone = utc
             }.parse(target.take(10))
-        }.getOrNull() ?: return target
+        }.getOrNull() ?: return null
         val targetDay = java.util.Calendar.getInstance(utc).apply { time = date }
         val todayDay = java.util.Calendar.getInstance(utc).apply {
             clear()
             set(today.get(java.util.Calendar.YEAR), today.get(java.util.Calendar.MONTH), today.get(java.util.Calendar.DAY_OF_MONTH))
         }
-        val days = ((targetDay.timeInMillis - todayDay.timeInMillis) / 86_400_000L).toInt()
-        return when {
-            days == 1 -> "tomorrow"
-            days > 1 -> "in $days days"
-            days == -1 -> "yesterday"
-            days < -1 -> "${-days} days ago"
-            else -> "today"
-        }
+        return ((targetDay.timeInMillis - todayDay.timeInMillis) / 86_400_000L).toInt()
     }
 
-    fun preview(widget: SnapshotWidget): String = when {
-        widget.headline != null -> value(widget.headline.optString("value"), widget.headline.optString("unit"))
-        widget.tiles.isNotEmpty() -> value(widget.tiles.first().optString("label"), widget.tiles.first().optString("value"))
-        widget.rows.isNotEmpty() -> value(widget.rows.first().optString("title"), widget.rows.first().optString("value"))
+    fun preview(context: Context, widget: SnapshotWidget): String = when {
+        widget.target != null -> WidgetText.countdown(widget.target)
+        widget.headline != null -> value(widget.headline.text("value"), widget.headline.text("unit"))
+        widget.tiles.isNotEmpty() -> value(widget.tiles.first().text("label"), widget.tiles.first().text("value"))
+        widget.rows.isNotEmpty() -> value(widget.rows.first().text("title"), WidgetText.rowValue(context, widget.rows.first()))
         else -> ""
     }
 }
+
+/** What a widget says in the phone's language. The system's own formatter knows every plural. */
+internal object WidgetText {
+    fun countdown(target: String): String {
+        val days = WidgetFormatting.daysUntil(target) ?: return target
+        val formatter = RelativeDateTimeFormatter.getInstance()
+        val direction = if (days < 0) RelativeDateTimeFormatter.Direction.LAST else RelativeDateTimeFormatter.Direction.NEXT
+        return when (abs(days)) {
+            0 -> formatter.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.DAY)
+            1 -> formatter.format(direction, RelativeDateTimeFormatter.AbsoluteUnit.DAY)
+            else -> formatter.format(abs(days).toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.DAYS)
+        }
+    }
+
+    fun age(timestamp: Long): String {
+        val seconds = (System.currentTimeMillis() / 1000 - timestamp).coerceAtLeast(0)
+        val formatter = RelativeDateTimeFormatter.getInstance(
+            ULocale.getDefault(), null, RelativeDateTimeFormatter.Style.NARROW, DisplayContext.CAPITALIZATION_NONE,
+        )
+        val ago = { amount: Long, unit: RelativeDateTimeFormatter.RelativeUnit ->
+            formatter.format(amount.toDouble(), RelativeDateTimeFormatter.Direction.LAST, unit)
+        }
+        return when {
+            seconds < 60 -> formatter.format(RelativeDateTimeFormatter.Direction.PLAIN, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
+            seconds < 3600 -> ago(seconds / 60, RelativeDateTimeFormatter.RelativeUnit.MINUTES)
+            seconds < 86400 -> ago(seconds / 3600, RelativeDateTimeFormatter.RelativeUnit.HOURS)
+            else -> ago(seconds / 86400, RelativeDateTimeFormatter.RelativeUnit.DAYS)
+        }
+    }
+
+    fun gauge(context: Context, fraction: Double): String =
+        context.getString(R.string.widget_gauge, NumberFormat.getPercentInstance().format(GaugeGeometry.clamp(fraction)))
+
+    /** A checklist row says done or not from `checked`: the stored `value` is always English. */
+    fun rowValue(context: Context, row: JSONObject): String = when {
+        row.isNull("checked") -> row.text("value")
+        row.optBoolean("checked") -> context.getString(R.string.widget_done)
+        else -> context.getString(R.string.widget_open)
+    }
+}
+
+/** Android's `optString` answers the word "null" for a JSON null, which a widget must not show. */
+private fun JSONObject.text(name: String): String = if (isNull(name)) "" else optString(name)
 
 internal object WidgetChoiceStore {
     fun key(widgetId: Int) = "$widgetId.selection"
@@ -273,7 +316,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val snapshot = runCatching { file.readText() }.getOrNull() ?: return
             val entries = runCatching { JSONObject(snapshot).getJSONArray("widgets") }.getOrNull() ?: return
             val entry = (0 until entries.length()).map(entries::getJSONObject)
-                .firstOrNull { it.optString("collectorId") == "local" && it.optString("widgetId") == widgetId } ?: return
+                .firstOrNull { it.text("collectorId") == "local" && it.text("widgetId") == widgetId } ?: return
             if (entry.has("interactive") && !entry.optBoolean("interactive", true)) return
             val spec = LocalSpec.fromEntry(entry) ?: return
             val action = when (intent.getStringExtra("kind")) {
@@ -407,7 +450,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
         private fun showHeader(views: RemoteViews, context: Context, title: String, updatedAt: Long?, dot: Int, stale: Boolean) {
             views.setTextViewText(R.id.widget_title, title)
             views.setInt(R.id.widget_dot, "setColorFilter", dot)
-            val age = updatedAt?.let { ageText(context, it) }.orEmpty()
+            val age = updatedAt?.let { WidgetText.age(it) }.orEmpty()
             views.setTextViewText(R.id.widget_updated, age)
             views.setTextColor(R.id.widget_updated, context.getColor(if (stale) R.color.widget_warn else R.color.widget_secondary))
             views.setViewVisibility(R.id.widget_updated, if (age.isEmpty()) View.GONE else View.VISIBLE)
@@ -418,7 +461,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 StateKind.OFF -> StateStyle(R.drawable.collector_widget_ic_off, R.drawable.collector_widget_state_circle, R.color.widget_neutral, R.string.widget_off, R.string.widget_off_hint)
                 StateKind.ERROR -> StateStyle(R.drawable.collector_widget_ic_alert, R.drawable.collector_widget_state_circle_bad, R.color.widget_bad, R.string.widget_error, R.string.widget_error_hint)
                 StateKind.EMPTY -> StateStyle(R.drawable.collector_widget_ic_empty, R.drawable.collector_widget_state_circle, R.color.widget_neutral, R.string.widget_empty, R.string.widget_empty_hint)
-                StateKind.NONE -> StateStyle(R.drawable.collector_widget_ic_empty, R.drawable.collector_widget_state_circle, R.color.widget_neutral, R.string.widget_choose_collector, R.string.widget_open_app)
+                StateKind.NONE -> StateStyle(R.drawable.collector_widget_ic_empty, R.drawable.collector_widget_state_circle, R.color.widget_neutral, R.string.widget_choose, R.string.widget_open_app)
             }
             views.setImageViewResource(R.id.widget_state_icon, icon)
             views.setInt(R.id.widget_state_icon, "setBackgroundResource", circle)
@@ -433,9 +476,9 @@ class CollectorWidgetProvider : AppWidgetProvider() {
 
         private fun showHeadline(views: RemoteViews, context: Context, widget: SnapshotWidget, size: LayoutSize, look: WidgetLook, accent: Int) {
             val headline = widget.headline ?: return
-            val value = widget.target?.let { WidgetFormatting.countdown(it) }
-                ?: WidgetFormatting.value(headline.optString("value"), headline.optString("unit"))
-            views.setTextViewText(R.id.widget_headline_label, headline.optString("label"))
+            val value = widget.target?.let { WidgetText.countdown(it) }
+                ?: WidgetFormatting.value(headline.text("value"), headline.text("unit"))
+            views.setTextViewText(R.id.widget_headline_label, headline.text("label"))
             views.setTextViewText(R.id.widget_headline_value, value)
             views.setTextViewTextSize(R.id.widget_headline_value, TypedValue.COMPLEX_UNIT_SP, WidgetFormatting.valueSize(size.valueSp * (if (look.compact) COMPACT_SCALE else 1f), value))
             val delta = headline.optJSONObject("delta")
@@ -445,7 +488,8 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             } else views.setViewVisibility(R.id.widget_headline_delta_row, View.GONE)
             val gauge = widget.gauge
             if (gauge != null) {
-                views.setImageViewBitmap(R.id.widget_chart, gaugeBitmap(context, gauge.optDouble("fraction", 0.0), gauge.optString("style") == "ring", size, accent))
+                views.setImageViewBitmap(R.id.widget_chart, gaugeBitmap(context, gauge.optDouble("fraction", 0.0), gauge.text("style") == "ring", size, accent))
+                views.setContentDescription(R.id.widget_chart, WidgetText.gauge(context, gauge.optDouble("fraction", 0.0)))
                 views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
             } else if (widget.template == "spark" && widget.spark.size > 1) {
                 views.setImageViewBitmap(R.id.widget_chart, sparkline(context, widget.spark, size, accent))
@@ -460,16 +504,16 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             widget.collectorId == "local" && widget.interactive != false && size != LayoutSize.SMALL
 
         private fun showCounters(views: RemoteViews, context: Context, widget: SnapshotWidget, appWidgetId: Int, size: LayoutSize) {
-            val visible = widget.tiles.filter { it.optString("id").isNotBlank() }.take(if (size == LayoutSize.LARGE) 4 else 2)
+            val visible = widget.tiles.filter { it.text("id").isNotBlank() }.take(if (size == LayoutSize.LARGE) 4 else 2)
             val top = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
             val bottom = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
             visible.forEachIndexed { index, tile ->
-                val id = tile.optString("id")
+                val id = tile.text("id")
                 val cell = RemoteViews(context.packageName, R.layout.collector_widget_counter)
-                cell.setTextViewText(R.id.widget_counter_label, tile.optString("label"))
-                cell.setTextViewText(R.id.widget_counter_value, WidgetFormatting.value(tile.optString("value"), tile.optString("unit")))
-                cell.setContentDescription(R.id.widget_counter_minus, context.getString(R.string.widget_counter_subtract) + " " + tile.optString("label"))
-                cell.setContentDescription(R.id.widget_counter_plus, context.getString(R.string.widget_counter_add) + " " + tile.optString("label"))
+                cell.setTextViewText(R.id.widget_counter_label, tile.text("label"))
+                cell.setTextViewText(R.id.widget_counter_value, WidgetFormatting.value(tile.text("value"), tile.text("unit")))
+                cell.setContentDescription(R.id.widget_counter_minus, context.getString(R.string.widget_subtract, tile.text("label")))
+                cell.setContentDescription(R.id.widget_counter_plus, context.getString(R.string.widget_add, tile.text("label")))
                 cell.setOnClickPendingIntent(R.id.widget_counter_minus, localAction(context, appWidgetId * 1000 + index * 2 + 1, widget.widgetId, "decrement", id))
                 cell.setOnClickPendingIntent(R.id.widget_counter_plus, localAction(context, appWidgetId * 1000 + index * 2 + 2, widget.widgetId, "increment", id))
                 (if (index < 2) top else bottom).addView(R.id.widget_metric_cells, cell)
@@ -487,8 +531,8 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val bottom = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
             visible.forEachIndexed { index, tile ->
                 val cell = RemoteViews(context.packageName, size.metricLayout)
-                cell.setTextViewText(R.id.widget_metric_label, tile.optString("label"))
-                cell.setTextViewText(R.id.widget_metric_value, WidgetFormatting.value(tile.optString("value"), tile.optString("unit")))
+                cell.setTextViewText(R.id.widget_metric_label, tile.text("label"))
+                cell.setTextViewText(R.id.widget_metric_value, WidgetFormatting.value(tile.text("value"), tile.text("unit")))
                 styleDelta(cell, context, R.id.widget_metric_delta, tile.optJSONObject("delta"), pill = false)
                 (if (index < if (small) 1 else 2) top else bottom).addView(R.id.widget_metric_cells, cell)
             }
@@ -505,25 +549,25 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             rows.take(limit).forEachIndexed { index, row ->
                 val line = RemoteViews(context.packageName, R.layout.collector_widget_row)
                 if (index == 0) line.setViewVisibility(R.id.widget_row_divider, View.GONE)
-                if (tapWidget != null && row.optString("id").isNotBlank()) {
+                if (tapWidget != null && row.text("id").isNotBlank()) {
                     val mark = if (row.optBoolean("checked")) "\u2611 " else "\u2610 "
-                    line.setTextViewText(R.id.widget_row_title, mark + row.optString("title"))
-                    line.setOnClickPendingIntent(R.id.widget_row, localAction(context, widgetId * 1000 + index + 1, tapWidget.widgetId, "toggle", row.optString("id")))
-                } else line.setTextViewText(R.id.widget_row_title, row.optString("title"))
+                    line.setTextViewText(R.id.widget_row_title, mark + row.text("title"))
+                    line.setOnClickPendingIntent(R.id.widget_row, localAction(context, widgetId * 1000 + index + 1, tapWidget.widgetId, "toggle", row.text("id")))
+                } else line.setTextViewText(R.id.widget_row_title, row.text("title"))
                 if (ranked && !small) {
                     line.setTextViewText(R.id.widget_row_rank, (index + 1).toString())
                     line.setViewVisibility(R.id.widget_row_rank, View.VISIBLE)
                 }
-                val subtitle = row.optString("subtitle")
+                val subtitle = row.text("subtitle")
                 if (!small && subtitle.isNotBlank()) {
                     line.setTextViewText(R.id.widget_row_subtitle, subtitle)
                     line.setViewVisibility(R.id.widget_row_subtitle, View.VISIBLE)
                 }
                 val hasDelta = styleDelta(line, context, R.id.widget_row_delta, row.optJSONObject("delta"), pill = true)
-                val value = row.optString("value")
+                val value = WidgetText.rowValue(context, row)
                 if (value.isBlank() || (small && hasDelta)) line.setViewVisibility(R.id.widget_row_value, View.GONE)
                 else line.setTextViewText(R.id.widget_row_value, value)
-                row.optString("openTarget").takeIf { it.isNotBlank() }?.let { target ->
+                row.text("openTarget").takeIf { it.isNotBlank() }?.let { target ->
                     clickIntent(context, widgetId * 100 + index + 1, target)?.let {
                         line.setOnClickPendingIntent(R.id.widget_row, it)
                     }
@@ -546,7 +590,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             return true
         }
 
-        private fun pillBackground(delta: JSONObject?): Int = when (delta?.optString("tone")) {
+        private fun pillBackground(delta: JSONObject?): Int = when (delta?.text("tone")) {
             "good" -> R.drawable.collector_widget_pill_good
             "bad" -> R.drawable.collector_widget_pill_bad
             else -> R.drawable.collector_widget_pill_neutral
@@ -561,20 +605,10 @@ class CollectorWidgetProvider : AppWidgetProvider() {
 
         private const val COMPACT_SCALE = 0.8f
 
-        private fun toneColor(context: Context, delta: JSONObject?): Int = when (delta?.optString("tone")) {
+        private fun toneColor(context: Context, delta: JSONObject?): Int = when (delta?.text("tone")) {
             "good" -> context.getColor(R.color.widget_good)
             "bad" -> context.getColor(R.color.widget_bad)
             else -> context.getColor(R.color.widget_neutral)
-        }
-
-        private fun ageText(context: Context, timestamp: Long): String {
-            val seconds = (System.currentTimeMillis() / 1000 - timestamp).coerceAtLeast(0)
-            return when {
-                seconds < 60 -> context.getString(R.string.widget_age_now)
-                seconds < 3600 -> context.getString(R.string.widget_age_minutes, seconds / 60)
-                seconds < 86400 -> context.getString(R.string.widget_age_hours, seconds / 3600)
-                else -> context.getString(R.string.widget_age_days, seconds / 86400)
-            }
         }
 
         private fun sparkline(context: Context, values: List<Double>, size: LayoutSize, accent: Int): Bitmap {
@@ -661,12 +695,12 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             return bitmap
         }
 
-        internal fun statusText(status: String): String = when (status) {
-            "ok" -> ""
-            "stale" -> "Stale"
-            "off" -> "Off"
-            "error" -> "Error"
-            else -> "No data"
+        internal fun statusText(status: String): Int? = when (status) {
+            "ok" -> null
+            "stale" -> R.string.widget_stale
+            "off" -> R.string.widget_off
+            "error" -> R.string.widget_error
+            else -> R.string.widget_empty
         }
     }
 }

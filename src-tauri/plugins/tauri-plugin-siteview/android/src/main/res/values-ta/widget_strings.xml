@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">சேகரிப்பான்கள்</string>
+    <string name="widget_open_app">OpenMedia-வைத் திற</string>
+    <string name="widget_default">செயலியின் இயல்புநிலை</string>
+    <string name="widget_off">சேகரிப்பான் முடக்கப்பட்டுள்ளது</string>
+    <string name="widget_error">கவனம் தேவை</string>
+    <string name="widget_empty">சேமித்த தரவு இன்னும் இல்லை</string>
+    <string name="widget_stale">தரவு பழையது</string>
+    <string name="widget_off_hint">இதை இயக்க OpenMedia-வைத் திறக்கவும்.</string>
+    <string name="widget_error_hint">இதைச் சரிபார்க்க OpenMedia-வைத் திறக்கவும்.</string>
+    <string name="widget_empty_hint">சேகரிப்பானை இயக்க OpenMedia-வைத் திறக்கவும்.</string>
+    <string name="widget_choose">சேகரிப்பான் விட்ஜெட்டைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="widget_no_choices">சேகரிப்பான் முகப்புத் திரைக் காட்சியை வழங்கினால், அதன் விட்ஜெட்டுகள் இங்கே தோன்றும்.</string>
+    <string name="widget_vs_previous">முந்தைய இயக்கத்துடன் ஒப்பிடுகையில்</string>
+    <string name="widget_sparkline">சேகரிப்பானின் சமீபத்திய மதிப்புகள்</string>
+    <string name="widget_gauge">இலக்கில் %1$s</string>
+    <string name="widget_subtract">%1$s: குறை</string>
+    <string name="widget_add">%1$s: கூட்டு</string>
+    <string name="widget_done">முடிந்தது</string>
+    <string name="widget_open">முடிக்கவில்லை</string>
+</resources>

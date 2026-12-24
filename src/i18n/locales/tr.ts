@@ -1002,12 +1002,12 @@ export const tr: Messages = {
   "incognito.unlockReason": "Gizli ayarlarınızı göster",
   "incognito.favoritesTitle": "Gizli favoriler",
   "incognito.favoritesNote":
-    "Gizli mod açıkken favorilerinizin yerine gösterilir. İlk {limit} tanesi hızlı erişim menüsünü oluşturur. Bu bölümü açmak her seferinde Face ID, Touch ID veya şifrenizi ister.",
+    "Gizli mod açıkken favorilerinizin yerine gösterilir. İlk {limit} tanesi hızlı erişim menüsünü oluşturur. Bu bölümü açmak her seferinde cihazınızın kilit açma yöntemini ister.",
   "incognito.favoritesEmpty": "Henüz bir şey yok. Aşağıdan bir favori ekleyin.",
   "incognito.recipesTitle": "Gizli tarifler",
   "incognito.recipesNote":
     "Bu anahtarlar yalnızca gizli mod açıkken geçerlidir. Her tarifin varsayılanlarından başlar ve normal tariflerinizi asla değiştirmez.",
-  "incognito.locked": "Kilitli. Face ID, Touch ID veya şifrenizle açmak için dokunun.",
+  "incognito.locked": "Kilitli. Cihazınızın kilit açma yöntemiyle açmak için dokunun.",
 
   "recipes.title": "Tarifler",
   "focus.title": "Odak oturumu",

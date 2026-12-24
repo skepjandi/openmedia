@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Veri toplayıcıları</string>
+    <string name="widget_open_app">OpenMedia’yı aç</string>
+    <string name="widget_default">Uygulama varsayılanı</string>
+    <string name="widget_off">Toplayıcı kapalı</string>
+    <string name="widget_error">İlgilenilmesi gerekiyor</string>
+    <string name="widget_empty">Henüz kaydedilmiş veri yok</string>
+    <string name="widget_stale">Veriler güncel değil</string>
+    <string name="widget_off_hint">Açmak için OpenMedia’ya gidin.</string>
+    <string name="widget_error_hint">Kontrol etmek için OpenMedia’yı açın.</string>
+    <string name="widget_empty_hint">Toplayıcıyı çalıştırmak için OpenMedia’yı açın.</string>
+    <string name="widget_choose">Bir toplayıcı araç takımı seçin</string>
+    <string name="widget_no_choices">Bir toplayıcı Ana Ekran görünümü sunduğunda araç takımları burada görünür.</string>
+    <string name="widget_vs_previous">önceki çalıştırmaya göre</string>
+    <string name="widget_sparkline">Toplayıcının son değerleri</string>
+    <string name="widget_gauge">Hedefe göre: %1$s</string>
+    <string name="widget_subtract">%1$s: azalt</string>
+    <string name="widget_add">%1$s: artır</string>
+    <string name="widget_done">Tamamlandı</string>
+    <string name="widget_open">Yapılacak</string>
+</resources>

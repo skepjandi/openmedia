@@ -1010,12 +1010,13 @@ export const pt: Messages = {
   "incognito.unlockReason": "Mostrar suas configurações anônimas",
   "incognito.favoritesTitle": "Favoritos anônimos",
   "incognito.favoritesNote":
-    "Mostrados no lugar dos seus favoritos enquanto o modo anônimo está ativo. Os primeiros {limit} formam o menu de acesso rápido. Abrir esta seção pede Face ID, Touch ID ou seu código a cada vez.",
+    "Mostrados no lugar dos seus favoritos enquanto o modo anônimo está ativo. Os primeiros {limit} formam o menu de acesso rápido. Abrir esta seção pede a cada vez o método de desbloqueio do seu dispositivo.",
   "incognito.favoritesEmpty": "Nada aqui ainda. Adicione um favorito abaixo.",
   "incognito.recipesTitle": "Receitas anônimas",
   "incognito.recipesNote":
     "Estes interruptores só valem com o modo anônimo ativo. Eles partem dos padrões de cada receita e nunca alteram suas receitas normais.",
-  "incognito.locked": "Bloqueado. Toque para desbloquear com Face ID, Touch ID ou seu código.",
+  "incognito.locked":
+    "Bloqueado. Toque para desbloquear com o método de desbloqueio do seu dispositivo.",
 
   "recipes.title": "Receitas",
   "focus.title": "Sessão de foco",

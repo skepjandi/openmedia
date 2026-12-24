@@ -1007,12 +1007,12 @@ export const de: Messages = {
   "incognito.unlockReason": "Deine Inkognito-Einstellungen anzeigen",
   "incognito.favoritesTitle": "Inkognito-Favoriten",
   "incognito.favoritesNote":
-    "Werden statt deiner Favoriten angezeigt, solange Inkognito aktiv ist. Die ersten {limit} bilden das Schnellzugriffsmenü. Beim Öffnen dieses Bereichs wird jedes Mal Face ID, Touch ID oder dein Code verlangt.",
+    "Werden statt deiner Favoriten angezeigt, solange Inkognito aktiv ist. Die ersten {limit} bilden das Schnellzugriffsmenü. Beim Öffnen dieses Bereichs wird jedes Mal die Gerätesperre abgefragt.",
   "incognito.favoritesEmpty": "Noch nichts hier. Füge unten einen Favoriten hinzu.",
   "incognito.recipesTitle": "Inkognito-Rezepte",
   "incognito.recipesNote":
     "Diese Schalter gelten nur, solange Inkognito aktiv ist. Sie beginnen mit den Standardwerten jedes Rezepts und ändern nie deine normalen Rezepte.",
-  "incognito.locked": "Gesperrt. Tippe zum Entsperren mit Face ID, Touch ID oder deinem Code.",
+  "incognito.locked": "Gesperrt. Tippe zum Entsperren über die Gerätesperre.",
 
   "recipes.title": "Rezepte",
   "focus.title": "Fokussitzung",

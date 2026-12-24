@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">දත්ත රැස්කරන්නන්</string>
+    <string name="widget_open_app">OpenMedia විවෘත කරන්න</string>
+    <string name="widget_default">යෙදුමේ පෙරනිමිය</string>
+    <string name="widget_off">දත්ත රැස්කරන්නා අක්‍රියයි</string>
+    <string name="widget_error">අවධානය අවශ්‍යයි</string>
+    <string name="widget_empty">තවම සුරැකි දත්ත නැත</string>
+    <string name="widget_stale">දත්ත යාවත්කාලීන නැත</string>
+    <string name="widget_off_hint">එය ක්‍රියාත්මක කිරීමට OpenMedia විවෘත කරන්න.</string>
+    <string name="widget_error_hint">එය පරීක්ෂා කිරීමට OpenMedia විවෘත කරන්න.</string>
+    <string name="widget_empty_hint">දත්ත රැස්කරන්නා ධාවනය කිරීමට OpenMedia විවෘත කරන්න.</string>
+    <string name="widget_choose">දත්ත රැස්කරන්නාගේ විජට් එකක් තෝරන්න</string>
+    <string name="widget_no_choices">දත්ත රැස්කරන්නෙකු මුල් තිර දසුනක් සපයන විට විජට් මෙහි පෙන්වයි.</string>
+    <string name="widget_vs_previous">පෙර ධාවනයට සාපේක්ෂව</string>
+    <string name="widget_sparkline">දත්ත රැස්කරන්නාගේ මෑත අගයන්</string>
+    <string name="widget_gauge">ඉලක්කයෙන් %1$s</string>
+    <string name="widget_subtract">%1$s: අඩු කරන්න</string>
+    <string name="widget_add">%1$s: වැඩි කරන්න</string>
+    <string name="widget_done">නිමයි</string>
+    <string name="widget_open">ඉතිරියි</string>
+</resources>

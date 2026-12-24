@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Pengumpul</string>
+    <string name="widget_open_app">Buka OpenMedia</string>
+    <string name="widget_default">Lalai apl</string>
+    <string name="widget_off">Pengumpul dimatikan</string>
+    <string name="widget_error">Perlu perhatian</string>
+    <string name="widget_empty">Belum ada data tersimpan</string>
+    <string name="widget_stale">Data sudah lapuk</string>
+    <string name="widget_off_hint">Buka OpenMedia untuk menghidupkannya.</string>
+    <string name="widget_error_hint">Buka OpenMedia untuk menyemaknya.</string>
+    <string name="widget_empty_hint">Buka OpenMedia untuk menjalankan pengumpul.</string>
+    <string name="widget_choose">Pilih widget pengumpul</string>
+    <string name="widget_no_choices">Widget akan muncul di sini apabila pengumpul menyediakan paparan Skrin Utama.</string>
+    <string name="widget_vs_previous">berbanding larian sebelumnya</string>
+    <string name="widget_sparkline">Nilai terkini pengumpul</string>
+    <string name="widget_gauge">%1$s daripada sasaran</string>
+    <string name="widget_subtract">%1$s: kurangkan</string>
+    <string name="widget_add">%1$s: tambah</string>
+    <string name="widget_done">Selesai</string>
+    <string name="widget_open">Belum selesai</string>
+</resources>

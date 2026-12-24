@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Coletores</string>
+    <string name="widget_open_app">Abrir o OpenMedia</string>
+    <string name="widget_default">Padrão do app</string>
+    <string name="widget_off">Coletor desligado</string>
+    <string name="widget_error">Precisa de atenção</string>
+    <string name="widget_empty">Ainda não há dados guardados</string>
+    <string name="widget_stale">Os dados estão desatualizados</string>
+    <string name="widget_off_hint">Abra o OpenMedia para ativá-lo.</string>
+    <string name="widget_error_hint">Abra o OpenMedia para verificá-lo.</string>
+    <string name="widget_empty_hint">Abra o OpenMedia para executar o coletor.</string>
+    <string name="widget_choose">Escolha um widget de coletor</string>
+    <string name="widget_no_choices">Os widgets aparecem aqui quando um coletor disponibiliza uma vista para o ecrã principal.</string>
+    <string name="widget_vs_previous">vs. execução anterior</string>
+    <string name="widget_sparkline">Valores recentes do coletor</string>
+    <string name="widget_gauge">%1$s da meta</string>
+    <string name="widget_subtract">%1$s: diminuir</string>
+    <string name="widget_add">%1$s: aumentar</string>
+    <string name="widget_done">Concluído</string>
+    <string name="widget_open">Pendente</string>
+</resources>

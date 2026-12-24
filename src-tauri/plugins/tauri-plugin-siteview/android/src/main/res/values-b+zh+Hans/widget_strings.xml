@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">数据采集器</string>
+    <string name="widget_open_app">打开 OpenMedia</string>
+    <string name="widget_default">App 默认</string>
+    <string name="widget_off">采集器已关闭</string>
+    <string name="widget_error">需要处理</string>
+    <string name="widget_empty">尚无已保存的数据</string>
+    <string name="widget_stale">数据已过期</string>
+    <string name="widget_off_hint">打开 OpenMedia 以开启。</string>
+    <string name="widget_error_hint">打开 OpenMedia 查看。</string>
+    <string name="widget_empty_hint">打开 OpenMedia 运行采集器。</string>
+    <string name="widget_choose">选择采集器小组件</string>
+    <string name="widget_no_choices">采集器提供主屏幕视图后，小组件会显示在这里。</string>
+    <string name="widget_vs_previous">与上次运行相比</string>
+    <string name="widget_sparkline">采集器的近期数值</string>
+    <string name="widget_gauge">目标的 %1$s</string>
+    <string name="widget_subtract">%1$s：减少</string>
+    <string name="widget_add">%1$s：增加</string>
+    <string name="widget_done">已完成</string>
+    <string name="widget_open">待办</string>
+</resources>

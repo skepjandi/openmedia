@@ -1058,12 +1058,12 @@ export const en = {
   "incognito.unlockReason": "Show your incognito settings",
   "incognito.favoritesTitle": "Incognito favorites",
   "incognito.favoritesNote":
-    "Shown instead of your favorites while incognito is on. The first {limit} are its quick-access menu. Opening this section asks for Face ID, Touch ID or your passcode each time.",
+    "Shown instead of your favorites while incognito is on. The first {limit} are its quick-access menu. Opening this section asks you to unlock it the way you unlock your device each time.",
   "incognito.favoritesEmpty": "Nothing here yet. Add a favorite below.",
   "incognito.recipesTitle": "Incognito recipes",
   "incognito.recipesNote":
     "These switches apply only while incognito is on. They start from each recipe's defaults and never change your normal recipes.",
-  "incognito.locked": "Locked. Tap to unlock with Face ID, Touch ID or your passcode.",
+  "incognito.locked": "Locked. Tap to unlock the way you unlock your device.",
 
   "recipes.title": "Recipes",
   "focus.title": "Focus session",

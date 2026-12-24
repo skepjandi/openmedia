@@ -17,10 +17,6 @@ class WidgetSnapshotTest {
         assertNull(snapshot.select(WidgetChoice("missing", "missing")))
         assertNotNull(snapshot.widgets.firstOrNull { it.status == "stale" })
         assertEquals(9, WidgetSnapshot.parse(fixture.replaceFirst("\"schema\":2", "\"schema\":3")).widgets.size)
-        assertEquals("Stale", CollectorWidgetProvider.statusText("stale"))
-        assertEquals("Off", CollectorWidgetProvider.statusText("off"))
-        assertEquals("Error", CollectorWidgetProvider.statusText("error"))
-        assertEquals("No data", CollectorWidgetProvider.statusText("empty"))
     }
 
     @Test
@@ -90,9 +86,10 @@ class WidgetSnapshotTest {
             clear()
             set(2026, java.util.Calendar.MARCH, 8, 23, 0)
         }
-        assertEquals("tomorrow", WidgetFormatting.countdown("2026-03-09", today))
-        assertEquals("today", WidgetFormatting.countdown("2026-03-08", today))
-        assertEquals("2026-02-30", WidgetFormatting.countdown("2026-02-30", today))
+        assertEquals(1, WidgetFormatting.daysUntil("2026-03-09", today))
+        assertEquals(0, WidgetFormatting.daysUntil("2026-03-08", today))
+        assertEquals(-7, WidgetFormatting.daysUntil("2026-03-01T09:30", today))
+        assertNull(WidgetFormatting.daysUntil("2026-02-30", today))
     }
 
 

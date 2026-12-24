@@ -934,12 +934,12 @@ export const zhHant: Messages = {
   "incognito.unlockReason": "顯示你的無痕設定",
   "incognito.favoritesTitle": "無痕最愛",
   "incognito.favoritesNote":
-    "無痕模式開啟期間，這裡的內容會取代你的最愛顯示。前 {limit} 個組成快速存取選單。每次開啟此部分都需要 Face ID、Touch ID 或密碼。",
+    "無痕模式開啟期間，這裡的內容會取代你的最愛顯示。前 {limit} 個組成快速存取選單。每次開啟此部分都需要使用裝置的解鎖方式驗證。",
   "incognito.favoritesEmpty": "這裡還沒有內容。請在下方新增最愛。",
   "incognito.recipesTitle": "無痕配方",
   "incognito.recipesNote":
     "這些開關僅在無痕模式下生效。它們從每個配方的預設值開始，絕不會更改你的一般配方。",
-  "incognito.locked": "已鎖定。點一下並使用 Face ID、Touch ID 或密碼解鎖。",
+  "incognito.locked": "已鎖定。點一下並使用裝置的解鎖方式解鎖。",
 
   "recipes.title": "配方",
   "focus.title": "專注時段",

@@ -929,12 +929,12 @@ export const zhHans: Messages = {
   "incognito.unlockReason": "显示你的无痕设置",
   "incognito.favoritesTitle": "无痕收藏",
   "incognito.favoritesNote":
-    "无痕模式开启期间，这里的内容会代替你的收藏显示。前 {limit} 个组成快速访问菜单。每次打开此部分都需要面容 ID、触控 ID 或密码。",
+    "无痕模式开启期间，这里的内容会代替你的收藏显示。前 {limit} 个组成快速访问菜单。每次打开此部分都需要使用设备的解锁方式验证。",
   "incognito.favoritesEmpty": "这里还没有内容。请在下方添加收藏。",
   "incognito.recipesTitle": "无痕配方",
   "incognito.recipesNote":
     "这些开关仅在无痕模式下生效。它们从每个配方的默认值开始，绝不会更改你的常规配方。",
-  "incognito.locked": "已锁定。点按并使用面容 ID、触控 ID 或密码解锁。",
+  "incognito.locked": "已锁定。点按并使用设备的解锁方式解锁。",
 
   "recipes.title": "配方",
   "focus.title": "专注时段",

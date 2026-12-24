@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Colectoare</string>
+    <string name="widget_open_app">Deschide OpenMedia</string>
+    <string name="widget_default">Implicit în aplicație</string>
+    <string name="widget_off">Colectorul este oprit</string>
+    <string name="widget_error">Necesită atenție</string>
+    <string name="widget_empty">Nu există încă date salvate</string>
+    <string name="widget_stale">Datele nu sunt actualizate</string>
+    <string name="widget_off_hint">Deschide OpenMedia pentru a-l porni.</string>
+    <string name="widget_error_hint">Deschide OpenMedia pentru a-l verifica.</string>
+    <string name="widget_empty_hint">Deschide OpenMedia pentru a rula colectorul.</string>
+    <string name="widget_choose">Alege un widget de colector</string>
+    <string name="widget_no_choices">Widgeturile apar aici când un colector oferă o vizualizare pentru ecranul principal.</string>
+    <string name="widget_vs_previous">față de rularea anterioară</string>
+    <string name="widget_sparkline">Valorile recente ale colectorului</string>
+    <string name="widget_gauge">%1$s din obiectiv</string>
+    <string name="widget_subtract">%1$s: scade</string>
+    <string name="widget_add">%1$s: adaugă</string>
+    <string name="widget_done">Gata</string>
+    <string name="widget_open">De făcut</string>
+</resources>

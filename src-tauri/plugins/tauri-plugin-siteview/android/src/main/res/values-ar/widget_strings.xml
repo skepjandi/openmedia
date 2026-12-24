@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">جامعو البيانات</string>
+    <string name="widget_open_app">فتح OpenMedia</string>
+    <string name="widget_default">الافتراضي في التطبيق</string>
+    <string name="widget_off">جامع البيانات متوقف</string>
+    <string name="widget_error">يتطلب الانتباه</string>
+    <string name="widget_empty">لا توجد بيانات محفوظة بعد</string>
+    <string name="widget_stale">البيانات قديمة</string>
+    <string name="widget_off_hint">افتح OpenMedia لتشغيله.</string>
+    <string name="widget_error_hint">افتح OpenMedia للتحقق منه.</string>
+    <string name="widget_empty_hint">افتح OpenMedia لتشغيل جامع البيانات.</string>
+    <string name="widget_choose">اختر أداة مصغّرة لجامع بيانات</string>
+    <string name="widget_no_choices">ستظهر الأدوات المصغّرة هنا عندما يوفّر جامع البيانات عرضًا للشاشة الرئيسية.</string>
+    <string name="widget_vs_previous">مقارنةً بالتشغيل السابق</string>
+    <string name="widget_sparkline">أحدث قيم جامع البيانات</string>
+    <string name="widget_gauge">%1$s من الهدف</string>
+    <string name="widget_subtract">%1$s: إنقاص</string>
+    <string name="widget_add">%1$s: زيادة</string>
+    <string name="widget_done">تم</string>
+    <string name="widget_open">لم يتم</string>
+</resources>

@@ -1010,12 +1010,12 @@ export const nl: Messages = {
   "incognito.unlockReason": "Je incognito-instellingen tonen",
   "incognito.favoritesTitle": "Incognitofavorieten",
   "incognito.favoritesNote":
-    "Worden getoond in plaats van je favorieten zolang incognito aan staat. De eerste {limit} vormen het snelmenu. Bij het openen van dit onderdeel wordt elke keer Face ID, Touch ID of je code gevraagd.",
+    "Worden getoond in plaats van je favorieten zolang incognito aan staat. De eerste {limit} vormen het snelmenu. Bij het openen van dit onderdeel wordt elke keer om de ontgrendeling van je apparaat gevraagd.",
   "incognito.favoritesEmpty": "Nog niets hier. Voeg hieronder een favoriet toe.",
   "incognito.recipesTitle": "Incognitorecepten",
   "incognito.recipesNote":
     "Deze schakelaars gelden alleen als incognito aan staat. Ze beginnen bij de standaardwaarden van elk recept en wijzigen je gewone recepten nooit.",
-  "incognito.locked": "Vergrendeld. Tik om te ontgrendelen met Face ID, Touch ID of je code.",
+  "incognito.locked": "Vergrendeld. Tik om te ontgrendelen zoals je je apparaat ontgrendelt.",
 
   "recipes.title": "Recepten",
   "focus.title": "Focussessie",
