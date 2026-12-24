@@ -1410,6 +1410,9 @@ function FloatingButton() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
+        // Android sends a tap's mouse events after `pointerup`, to whatever is under the finger by
+        // then: the bar's backdrop, where the press takes the focus from the field just opened.
+        onTouchEnd={(event) => event.preventDefault()}
         onContextMenu={(event) => event.preventDefault()}
         style={{
           width: fabSize,

@@ -24,6 +24,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(widgets)`
 
 **Change:** The app accepts a countdown target with a time (`2027-01-14T12:30`, with optional seconds, fraction and zone), but the iOS widget read only a plain date or a full timestamp without a fraction, so the others drew nothing. It reads every form the app accepts now, whatever the device's clock and digits. In Downloads, links typed while the previous ones are being added are no longer cleared with them.
+### fix(android): the keyboard comes up with the command bar
+
+**Area:** `fix(android)`
+
+**Change:** Tapping the floating button opened the bar with its field focused, but Android then sent the tap's leftover mouse press to the bar's backdrop, which took the focus away: no keyboard until the field was tapped. The button now ends the touch itself, so nothing follows it and you can type at once.
 
 **PR:** n/a
 
