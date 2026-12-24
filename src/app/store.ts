@@ -484,7 +484,7 @@ export interface AppStore {
    * empty page, which starts over with that page alone. A folder always starts over, opened in
    * its layout.
    */
-  dropPage: (page: DroppedPage, target: string | null, drop: Drop) => void;
+  dropPage: (page: DroppedPage, target: string | null, drop: Drop) => Promise<void>;
   /** Puts the window beside the one in front in front. */
   focusWindow: (heading: Heading) => void;
   /** Puts the next (or previous) window in front, wrapping round. */
@@ -1184,13 +1184,18 @@ export const useApp = create<AppStore>((set, get) => {
       }
     },
 
-    openAddress: (url) =>
-      cleanOrKeep(url)
+    openAddress: (url) => {
+      // Where a drop wants the page is only known now; the address is cleaned a moment later.
+      const { tileIntent } = get();
+      return cleanOrKeep(url)
         .then((address) => {
+          set({ tileIntent });
           startSession(address, "typed");
+          set({ tileIntent: null });
           recordHistory(address).catch((error: unknown) => set({ error: appError(error) }));
         })
-        .catch((error: unknown) => set({ error: appError(error) })),
+        .catch((error: unknown) => set({ error: appError(error) }));
+    },
 
     recordVisit: (url) => void recordHistory(url).catch(() => {}),
 
@@ -1348,14 +1353,16 @@ export const useApp = create<AppStore>((set, get) => {
       set((current) => ({ sessions: moveTab(current.sessions, id, toIndex) }));
     },
 
-    dropPage: (page, target, drop) => {
+    dropPage: async (page, target, drop) => {
       const fresh = target === null || page.kind === "folder";
       set(fresh ? { layout: null, tileIntent: null } : { tileIntent: { target, drop } });
+      let opened: Promise<void> | undefined;
       if (page.kind === "favorite") get().openFavorite(page.favorite);
-      else if (page.kind === "address") get().openAddress(page.url);
+      else if (page.kind === "address") opened = get().openAddress(page.url);
       else if (page.kind === "folder") get().openFolder(page.name);
       else get().openSession(page.id);
       set({ tileIntent: null });
+      await opened;
     },
 
     focusWindow: (heading) => {

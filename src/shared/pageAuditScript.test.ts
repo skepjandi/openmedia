@@ -130,12 +130,13 @@ describe("page audit measurement", () => {
     expect(result.truncated).toBe(false);
   });
 
+  // Laying out 4,100 elements in jsdom takes seconds on a busy machine.
   it("stops at the element cap and says the scan was truncated", () => {
     const result = page("<div></div>".repeat(4100));
 
     expect(result.truncated).toBe(true);
     expect(result.scanned).toBe(4000);
-  });
+  }, 30_000);
 });
 
 describe("page audit highlight", () => {

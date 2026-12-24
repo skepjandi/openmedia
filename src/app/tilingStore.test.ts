@@ -68,6 +68,19 @@ describe("windows in the store", () => {
     });
   });
 
+  it("opens a typed address in a new window on the chosen side", async () => {
+    useApp.getState().dropPage({ kind: "address", url: "https://typed.example/" }, "a", "right");
+    await vi.waitFor(() => expect(useApp.getState().sessions).toHaveLength(4));
+    const { activeId, tileIntent } = useApp.getState();
+    expect(layoutIds()).toEqual(["a", activeId]);
+    expect(tileIntent).toBeNull();
+  });
+
+  it("opens a typed address in place of the page when nothing was dropped", async () => {
+    await useApp.getState().openAddress("https://typed.example/");
+    expect(useApp.getState().layout).toBeNull();
+  });
+
   it("a drop on the middle takes the window's place and leaves the old page open", () => {
     setup(["a", "b", "c"], row(pane("a"), pane("b")));
     useApp.getState().dropPage({ kind: "session", id: "c" }, "b", "center");
