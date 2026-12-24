@@ -707,8 +707,24 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     fun setInteractiveRegions(invoke: Invoke) {
         val args = invoke.parseArgs(SetInteractiveRegionsArgs::class.java)
         interactiveRegions = args.regions.map { rectOf(it) }
-        shell?.let { excludeEdgeGestures(it) }
+        shell?.let {
+            excludeEdgeGestures(it)
+            updatePageAccessibility(it)
+        }
         invoke.resolve()
+    }
+
+    /**
+     * A part of the shell that takes every touch (a sheet, Settings, the guide) also takes the pages
+     * behind it away from TalkBack, which would otherwise read on into what nobody can see.
+     */
+    private fun updatePageAccessibility(shellView: View) {
+        val covered = interactiveRegions.any {
+            it.left <= 1 && it.top <= 1 && it.right >= shellView.width - 1 && it.bottom >= shellView.height - 1
+        }
+        pageLayer?.importantForAccessibility =
+            if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     }
 
     /**
@@ -2275,7 +2291,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             }
 
             override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
-                showJavaScriptDialog(view, message, null) { accepted ->
+                showJavaScriptDialog(view, message, null, cancelable = false) { accepted ->
                     if (accepted) result.confirm() else result.cancel()
                 }
                 return true
@@ -2672,13 +2688,16 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         view: WebView,
         message: String,
         defaultValue: String?,
+        cancelable: Boolean = true,
         complete: (Boolean) -> Unit,
-    ) = showJavaScriptDialog(view, message, defaultValue) { accepted, _ -> complete(accepted) }
+    ) = showJavaScriptDialog(view, message, defaultValue, cancelable) { accepted, _ -> complete(accepted) }
 
+    /** An `alert` only tells, so it has nothing to cancel (`cancelable`): it shows OK alone. */
     private fun showJavaScriptDialog(
         view: WebView,
         message: String,
         defaultValue: String?,
+        cancelable: Boolean = true,
         complete: (Boolean, String?) -> Unit,
     ) {
         val session = sessionOf(view)
@@ -2695,10 +2714,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             val builder = AlertDialog.Builder(activity)
                 .setTitle(Uri.parse(session.topUrl).host ?: session.scope)
                 .setMessage(message)
-                .setNegativeButton(android.R.string.cancel) { _, _ -> complete(false, null) }
                 .setPositiveButton(android.R.string.ok) { _, _ ->
                     complete(true, input?.text?.toString())
                 }
+            if (cancelable) {
+                builder.setNegativeButton(android.R.string.cancel) { _, _ -> complete(false, null) }
+            }
             if (input != null) builder.setView(input)
             val dialog = builder.create()
             javaScriptDialog = dialog

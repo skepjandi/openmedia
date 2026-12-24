@@ -352,6 +352,8 @@ export function CommandBar() {
     >
       <section
         ref={barRef}
+        // Closed, it is only transparent: without this it stays over the page for VoiceOver and Tab.
+        inert={!open}
         data-open={open}
         style={
           keyboardArea

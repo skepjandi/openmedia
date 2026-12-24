@@ -13,7 +13,21 @@ describe("normalizeWebUrl", () => {
   });
 
   it("treats host:port as a host, not a scheme", () => {
-    expect(normalizeWebUrl("localhost:3000")).toBe("https://localhost:3000/");
+    expect(normalizeWebUrl("example.com:8443")).toBe("https://example.com:8443/");
+  });
+
+  it("reads an address on the reader's own network or machine as http", () => {
+    expect(normalizeWebUrl("localhost:3000")).toBe("http://localhost:3000/");
+    expect(normalizeWebUrl("192.168.1.1")).toBe("http://192.168.1.1/");
+    expect(normalizeWebUrl("10.0.0.2:8080/admin?tab=1")).toBe("http://10.0.0.2:8080/admin?tab=1");
+    expect(normalizeWebUrl("printer.local")).toBe("http://printer.local/");
+    expect(normalizeWebUrl("[::1]:8080")).toBe("http://[::1]:8080/");
+  });
+
+  it("keeps https for a site that only looks like one, and where it was typed", () => {
+    expect(normalizeWebUrl("192.168.1.1.example.com")).toBe("https://192.168.1.1.example.com/");
+    expect(normalizeWebUrl("local.example.com")).toBe("https://local.example.com/");
+    expect(normalizeWebUrl("https://192.168.1.1")).toBe("https://192.168.1.1/");
   });
 
   it("rejects non-web schemes", () => {

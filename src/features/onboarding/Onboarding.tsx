@@ -558,7 +558,7 @@ function OnboardingBody() {
         </div>
       )}
 
-      <div className="mt-6 flex items-center justify-between gap-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex gap-1" aria-hidden="true">
           {Array.from({ length: stepCount }, (_, i) => (
             <span
@@ -569,7 +569,7 @@ function OnboardingBody() {
             />
           ))}
         </div>
-        <div className="flex gap-3">
+        <div className="ms-auto flex gap-3 whitespace-nowrap">
           {index > 0 && (
             <button
               type="button"

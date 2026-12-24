@@ -1504,7 +1504,17 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     DispatchQueue.main.async {
       self.interactiveRegions = args.regions.map(\.cgRect)
       self.router?.regions = self.interactiveRegions
+      self.sessions.values.forEach(self.updateAccessibility)
       invoke.resolve()
+    }
+  }
+
+  /// A part of the shell that takes every touch (a sheet, Settings, the guide) also takes the page
+  /// behind it away from VoiceOver, which would otherwise read on into what nobody can see.
+  private func updateAccessibility(of session: Session) {
+    guard let screen = shell?.bounds, !screen.isEmpty else { return }
+    session.view.accessibilityElementsHidden = interactiveRegions.contains {
+      $0.insetBy(dx: -1, dy: -1).contains(screen)
     }
   }
 
@@ -2990,7 +3000,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     initiatedByFrame frame: WKFrameInfo,
     completionHandler: @escaping () -> Void
   ) {
-    presentJavaScriptDialog(webView, message: message, prompt: nil, isPrompt: false) { _ in completionHandler() }
+    presentJavaScriptDialog(webView, message: message, kind: .alert) { _ in completionHandler() }
   }
 
   func webView(
@@ -2999,7 +3009,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     initiatedByFrame frame: WKFrameInfo,
     completionHandler: @escaping (Bool) -> Void
   ) {
-    presentJavaScriptDialog(webView, message: message, prompt: nil, isPrompt: false, completionHandler: completionHandler)
+    presentJavaScriptDialog(webView, message: message, kind: .confirm, completionHandler: completionHandler)
   }
 
   func webView(
@@ -3009,18 +3019,24 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     initiatedByFrame frame: WKFrameInfo,
     completionHandler: @escaping (String?) -> Void
   ) {
-    presentJavaScriptDialog(webView, message: prompt, prompt: defaultText, isPrompt: true) {
+    presentJavaScriptDialog(webView, message: prompt, kind: .prompt(defaultText)) {
       completionHandler($0 ? self.dialogInput : nil)
     }
   }
 
   private var dialogInput: String?
 
+  /// What a page asked for: an `alert` only tells, so it has nothing to cancel.
+  private enum JavaScriptDialog {
+    case alert
+    case confirm
+    case prompt(String?)
+  }
+
   private func presentJavaScriptDialog(
     _ webView: WKWebView,
     message: String,
-    prompt: String?,
-    isPrompt: Bool,
+    kind: JavaScriptDialog,
     completionHandler: @escaping (Bool) -> Void
   ) {
     guard let session = session(of: webView), session.id == activeId,
@@ -3044,12 +3060,14 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       message: message,
       preferredStyle: .alert
     )
-    if isPrompt {
-      controller.addTextField { $0.text = prompt }
+    if case .prompt(let text) = kind {
+      controller.addTextField { $0.text = text }
     }
-    controller.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
-      self?.finishJavaScriptDialog(completionHandler, accepted: false)
-    })
+    if case .alert = kind {} else {
+      controller.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+        self?.finishJavaScriptDialog(completionHandler, accepted: false)
+      })
+    }
     controller.addAction(UIAlertAction(title: "OK", style: .default) { [weak self, weak controller] _ in
       self?.dialogInput = controller?.textFields?.first?.text
       self?.finishJavaScriptDialog(completionHandler, accepted: true)
@@ -3757,6 +3775,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     activeId = session.id
     if let host = shell?.superview { session.view.frame = pageFrame(in: host) }
     router?.siteView = session.view
+    updateAccessibility(of: session)
     refreshMedia()
     focusActivePage()
     if session.needsReload && !session.blocked {
