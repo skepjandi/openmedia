@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(a11y)`
 
 **Change:** The closed command bar was only transparent: VoiceOver read all of it, a touch where it opens answered with its invisible buttons instead of the page, and Tab walked through it on desktop. It is now out of reach until it opens. On iOS and Android the page behind Settings, the guide or a sheet is hidden from the screen reader as well. Also: an `alert` from a page shows OK alone, an address on your own network typed without a scheme (`192.168.1.1`, `localhost:3000`, `printer.local`) opens over http, where https could only fail, and *Start browsing* stays on one line.
+### fix(widgets): a countdown to a date and time shows on iOS
+
+**Area:** `fix(widgets)`
+
+**Change:** The app accepts a countdown target with a time (`2027-01-14T12:30`, with optional seconds, fraction and zone), but the iOS widget read only a plain date or a full timestamp without a fraction, so the others drew nothing. It reads every form the app accepts now, whatever the device's clock and digits. In Downloads, links typed while the previous ones are being added are no longer cleared with them.
 
 **PR:** n/a
 

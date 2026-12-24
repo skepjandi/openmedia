@@ -21,7 +21,8 @@ export function AddTab({
       .addText(text)
       .then(
         () => {
-          setText("");
+          // Links typed while this went out are not part of it.
+          setText((now) => (now === text ? "" : now));
           onAdded();
         },
         (error: unknown) => onError(String(error)),

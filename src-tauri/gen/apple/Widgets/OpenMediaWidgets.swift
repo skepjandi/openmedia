@@ -389,7 +389,7 @@ private struct WidgetView: View {
 
     @ViewBuilder
     private func countdown(_ widget: OpenMediaWidgetCore.Widget) -> some View {
-        if let target = widget.target.flatMap(targetDate) {
+        if let target = widget.target.flatMap({ CountdownTarget.date(from: $0) }) {
             VStack(alignment: .leading, spacing: 4) {
                 Spacer(minLength: 0)
                 Text(widget.headline?.label ?? widget.name)
@@ -403,15 +403,6 @@ private struct WidgetView: View {
                     .minimumScaleFactor(0.5)
             }
         }
-    }
-
-    private func targetDate(_ value: String) -> Date? {
-        if let date = ISO8601DateFormatter().date(from: value) { return date }
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.timeZone = .current
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: value)
     }
 
     private func headlineView(
