@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(desktop): an address typed into *Add a window* opens beside the page
+
+**Area:** `fix(desktop)`
+
+**Change:** Choosing *Add a window on the right* (or left, above, below) and typing an address replaced the page instead of splitting the view; only favorites and open pages could be added. The chosen side was forgotten while the address was being cleaned of tracking parameters. It is kept until the page opens.
+
+**PR:** n/a
+
 ### fix(downloads): the prompt says which file a page wants to download
 
 **Area:** `fix(downloads)`

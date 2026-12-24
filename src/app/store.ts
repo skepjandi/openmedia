@@ -1184,13 +1184,18 @@ export const useApp = create<AppStore>((set, get) => {
       }
     },
 
-    openAddress: (url) =>
-      cleanOrKeep(url)
+    openAddress: (url) => {
+      // Where a drop wants the page is only known now; the address is cleaned a moment later.
+      const { tileIntent } = get();
+      return cleanOrKeep(url)
         .then((address) => {
+          set({ tileIntent });
           startSession(address, "typed");
+          set({ tileIntent: null });
           recordHistory(address).catch((error: unknown) => set({ error: appError(error) }));
         })
-        .catch((error: unknown) => set({ error: appError(error) })),
+        .catch((error: unknown) => set({ error: appError(error) }));
+    },
 
     recordVisit: (url) => void recordHistory(url).catch(() => {}),
 
