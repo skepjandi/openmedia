@@ -1259,7 +1259,7 @@ export const useApp = create<AppStore>((set, get) => {
       }
       const behind = page.restoredBack[page.restoredBack.length - 1];
       const rest = page.restoredBack.slice(0, -1);
-      startSession(behind, page.source, undefined, page.hubId, rest);
+      startSession(behind, page.source, undefined, page.hubId, rest, page.favoriteId);
       get().closeSession(page.id);
     },
 
@@ -1271,7 +1271,7 @@ export const useApp = create<AppStore>((set, get) => {
       } catch {
         return;
       }
-      startSession(url, page.source, undefined, page.hubId);
+      startSession(url, page.source, undefined, page.hubId, [], page.favoriteId);
       get().closeSession(page.id);
     },
 
@@ -1313,7 +1313,14 @@ export const useApp = create<AppStore>((set, get) => {
       if (layout !== null && contains(layout, id)) {
         set({ tileIntent: { target: id, drop: "center" } });
       }
-      startSession(session.openedUrl, session.source, undefined, session.hubId);
+      startSession(
+        session.openedUrl,
+        session.source,
+        undefined,
+        session.hubId,
+        [],
+        session.favoriteId,
+      );
       set({ tileIntent: null });
       const closedTabs = get().closedTabs;
       get().closeSession(id);
@@ -1463,10 +1470,13 @@ export const useApp = create<AppStore>((set, get) => {
       if (!tab) return;
       set((current) => ({ closedTabs: withoutClosed(current.closedTabs, id) }));
       const live = get().sessions.find(
-        (session) => session.hubId === tab.hubId && (session.url ?? session.openedUrl) === tab.url,
+        (session) =>
+          session.hubId === tab.hubId &&
+          session.favoriteId === tab.favoriteId &&
+          (session.url ?? session.openedUrl) === tab.url,
       );
       if (live) switchTo(live.id);
-      else startSession(tab.url, tab.source, undefined, tab.hubId);
+      else startSession(tab.url, tab.source, undefined, tab.hubId, [], tab.favoriteId);
     },
 
     setSessionState: (page) =>
@@ -1616,6 +1626,7 @@ export const useApp = create<AppStore>((set, get) => {
         set((current) => ({
           sessions: [],
           dashboardTabs: [],
+          closedTabs: [],
           activeId: null,
           blankTab: true,
           state: current.state
