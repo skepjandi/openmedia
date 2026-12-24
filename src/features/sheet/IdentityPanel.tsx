@@ -7,6 +7,7 @@ import {
   type IdentityFormField,
   type IdentityPick,
 } from "../../shared/ipc";
+import { confirmDelete } from "../confirm/confirmAction";
 
 type DetailField = Exclude<keyof Identity, "id" | "label">;
 
@@ -119,6 +120,16 @@ export function IdentityPanel({
     }
   };
 
+  const remove = async (entry: Identity, name: string) => {
+    if (!(await confirmDelete(name, t("common.delete"), t))) return;
+    try {
+      await identity.remove(entry.id);
+      await reload();
+    } catch (error) {
+      onError(error);
+    }
+  };
+
   if (!unlocked) return null;
 
   if (stage.name === "editing") {
@@ -215,31 +226,34 @@ export function IdentityPanel({
   return (
     <div className="mt-2 flex flex-col gap-1 border-t border-hair pt-2">
       {saved.length ? (
-        saved.map((entry) => (
-          <div key={entry.id} className="flex items-center gap-2">
-            <button
-              type="button"
-              className="min-w-0 flex-1 truncate text-start text-xs"
-              onClick={() => void detect(entry, false)}
-            >
-              {entry.label || `${entry.firstName} ${entry.lastName}`.trim()}
-            </button>
-            <button
-              type="button"
-              className="rounded-lg px-2 py-1 text-xs"
-              onClick={() => setStage({ name: "editing", draft: entry })}
-            >
-              {t("common.edit")}
-            </button>
-            <button
-              type="button"
-              className="rounded-lg px-2 py-1 text-xs"
-              onClick={() => void identity.remove(entry.id).then(reload).catch(onError)}
-            >
-              {t("common.delete")}
-            </button>
-          </div>
-        ))
+        saved.map((entry) => {
+          const name = entry.label || `${entry.firstName} ${entry.lastName}`.trim();
+          return (
+            <div key={entry.id} className="flex items-center gap-2">
+              <button
+                type="button"
+                className="min-w-0 flex-1 truncate text-start text-xs"
+                onClick={() => void detect(entry, false)}
+              >
+                {name}
+              </button>
+              <button
+                type="button"
+                className="rounded-lg px-2 py-1 text-xs"
+                onClick={() => setStage({ name: "editing", draft: entry })}
+              >
+                {t("common.edit")}
+              </button>
+              <button
+                type="button"
+                className="rounded-lg px-2 py-1 text-xs"
+                onClick={() => void remove(entry, name)}
+              >
+                {t("common.delete")}
+              </button>
+            </div>
+          );
+        })
       ) : (
         <p className="text-xs text-paper/60">{t("identity.empty")}</p>
       )}

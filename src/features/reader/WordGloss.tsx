@@ -130,11 +130,14 @@ export function GlossCard({
   const save = async () => {
     if (gloss === null) return;
     setError(null);
+    setBusy(true);
     try {
       await vocabulary.save(lookup.word, gloss, sourceUrl);
       setSaved(true);
     } catch (failure) {
       setError(describeError(failure, t));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -197,7 +200,7 @@ export function GlossCard({
           )}
           <button
             type="button"
-            disabled={saved}
+            disabled={saved || busy}
             onClick={() => void save()}
             className="rounded-lg border border-current/20 px-3 py-2 text-sm disabled:opacity-40"
           >

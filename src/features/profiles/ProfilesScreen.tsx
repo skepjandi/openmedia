@@ -145,8 +145,18 @@ function ProfileEditor({
   const [name, setName] = useState(initial.name);
   const [icon, setIcon] = useState<string | undefined>(initial.icon);
   const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
   const t = useT();
   const letter = { id: preview?.id ?? "new", name: name.trim() || preview?.name };
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      await onSubmit({ name: name.trim(), ...(icon ? { icon } : {}) });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-3 border-t border-hair bg-paper/[0.03] px-4 py-3.5 first:border-t-0">
@@ -176,8 +186,8 @@ function ProfileEditor({
         <button
           type="button"
           className={primaryButton}
-          disabled={name.trim() === ""}
-          onClick={() => void onSubmit({ name: name.trim(), ...(icon ? { icon } : {}) })}
+          disabled={busy || name.trim() === ""}
+          onClick={() => void submit()}
         >
           {submitLabel}
         </button>

@@ -103,13 +103,17 @@ function SnippetEditor({ draft, onSave, onDelete, onCancel }: SnippetEditorProps
   const [name, setName] = useState(draft.name);
   const [text, setText] = useState(draft.text);
   const [trigger, setTrigger] = useState(draft.trigger ?? "");
+  const [busy, setBusy] = useState(false);
 
   return (
     <form
       className="flex flex-col gap-3 py-3"
       onSubmit={(event) => {
         event.preventDefault();
-        void onSave({ id: draft.id, name, text, trigger: trigger.trim() || undefined });
+        setBusy(true);
+        void onSave({ id: draft.id, name, text, trigger: trigger.trim() || undefined }).finally(
+          () => setBusy(false),
+        );
       }}
     >
       <label className="flex flex-col gap-1 text-sm">
@@ -145,7 +149,7 @@ function SnippetEditor({ draft, onSave, onDelete, onCancel }: SnippetEditorProps
         <span className="text-xs opacity-70">{t("snippets.triggerNote")}</span>
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className={primaryButton}>
+        <button type="submit" disabled={busy} className={primaryButton}>
           {t("common.save")}
         </button>
         <button type="button" className={quietButton} onClick={onCancel}>

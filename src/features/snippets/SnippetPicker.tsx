@@ -18,15 +18,19 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
   const t = useT();
   const { settings, error, setTriggerSite, insert } = useSnippets();
   const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const host = hostOf(url) ?? null;
   const override = host ? (settings?.triggerSites[host] ?? null) : null;
 
   const insertSnippet = async (id: string) => {
+    setBusy(true);
     try {
       if (await insert(url, id)) onInserted();
       else setNotice(t("snippets.noField"));
     } catch (failure) {
       setNotice(describeError(failure, t));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -66,6 +70,7 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
               <button
                 key={snippet.id}
                 type="button"
+                disabled={busy}
                 className="flex min-h-11 w-full flex-col items-start gap-0.5 px-4 py-3 text-start active:bg-paper/[0.05]"
                 onClick={() => void insertSnippet(snippet.id)}
               >
