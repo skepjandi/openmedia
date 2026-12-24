@@ -24,6 +24,14 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(widgets)`
 
 **Change:** The app accepts a countdown target with a time (`2027-01-14T12:30`, with optional seconds, fraction and zone), but the iOS widget read only a plain date or a full timestamp without a fraction, so the others drew nothing. It reads every form the app accepts now, whatever the device's clock and digits. In Downloads, links typed while the previous ones are being added are no longer cleared with them.
+### fix(a11y): the floating button is out of reach while a sheet hides it
+
+**Area:** `fix(a11y)`
+
+**Change:** Under an open sheet the floating button is only transparent, so TalkBack, VoiceOver and Tab still reached it and could open the favorites behind the sheet. It is now skipped while it is not on screen, as it already was when tucked into the edge.
+
+**PR:** n/a
+
 ### fix(android): pages without a background of their own are readable in dark mode
 
 **Area:** `fix(android)`

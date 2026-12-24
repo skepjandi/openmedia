@@ -1195,6 +1195,8 @@ function FloatingButton() {
   const onDashboard = sheet === "collector-dashboard";
   const hidden = (sheet !== "none" && !onDashboard) || onboardingOpen;
   const tucked = position.hidden;
+  // Not on screen either way, so out of reach of Tab and screen readers too.
+  const away = hidden || tucked;
   const pushing =
     gesture.phase === "dragging" && pushedOffEdge(gesture.position, viewport) !== null;
   const tuckShift = position.edge === "left" ? -FAB_SIZE : FAB_SIZE;
@@ -1384,10 +1386,10 @@ function FloatingButton() {
 
       <button
         type="button"
-        data-hit={hidden || tucked ? undefined : "fab"}
+        data-hit={away ? undefined : "fab"}
         data-hold={holdState}
-        tabIndex={tucked ? -1 : undefined}
-        aria-hidden={tucked || undefined}
+        tabIndex={away ? -1 : undefined}
+        aria-hidden={away || undefined}
         aria-label={t("fab.assistant")}
         aria-expanded={fanOpen}
         onKeyDown={(event) => {
@@ -1427,7 +1429,7 @@ function FloatingButton() {
               : "transform 320ms var(--ease-spring), opacity 200ms",
           touchAction: "none",
         }}
-        className={`fab fixed top-0 left-0 z-30 grid place-items-center rounded-full ${hidden || tucked ? "pointer-events-none" : ""} ${hidden ? "opacity-0" : ""}`}
+        className={`fab fixed top-0 left-0 z-30 grid place-items-center rounded-full ${away ? "pointer-events-none" : ""} ${hidden ? "opacity-0" : ""}`}
       >
         <img
           src={logoMark}
