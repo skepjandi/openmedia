@@ -13,6 +13,14 @@ export function externalWebUrl(input: string): string | null {
   }
 }
 
+/**
+ * A device on the reader's own network or machine: `localhost`, an IP address, a `.local` name.
+ * None of them can have a certificate a browser trusts by default, so an address typed without a
+ * scheme is read as http there, as browsers do.
+ */
+const LOCAL_HOST =
+  /^(?:localhost|[^/]+\.(?:localhost|local)|\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:.]+\])(?::\d+)?(?:[/?#]|$)/i;
+
 /** Turns what a user typed into an http(s) URL, or null when it cannot be one. */
 export function normalizeWebUrl(input: string): string | null {
   const text = input.trim();
@@ -21,10 +29,11 @@ export function normalizeWebUrl(input: string): string | null {
 
   let url: URL;
   try {
-    url = new URL(WEB_URL.test(text) ? text : `https://${text}`);
+    const scheme = LOCAL_HOST.test(text) ? "http" : "https";
+    url = new URL(WEB_URL.test(text) ? text : `${scheme}://${text}`);
   } catch {
     return null;
   }
-  const hasRealHost = url.hostname.includes(".") || url.hostname === "localhost";
+  const hasRealHost = /[.:]/.test(url.hostname) || url.hostname === "localhost";
   return hasRealHost ? url.href : null;
 }

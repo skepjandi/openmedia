@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(a11y): screen readers no longer meet the closed command bar or the page behind a sheet
+
+**Area:** `fix(a11y)`
+
+**Change:** The closed command bar was only transparent: VoiceOver read all of it, a touch where it opens answered with its invisible buttons instead of the page, and Tab walked through it on desktop. It is now out of reach until it opens. On iOS and Android the page behind Settings, the guide or a sheet is hidden from the screen reader as well. Also: an `alert` from a page shows OK alone, an address on your own network typed without a scheme (`192.168.1.1`, `localhost:3000`, `printer.local`) opens over http, where https could only fail, and *Start browsing* stays on one line.
+
+**PR:** n/a
+
 ### fix(desktop): closing a tiled page no longer ends the app on macOS
 
 **Area:** `fix(desktop)`
