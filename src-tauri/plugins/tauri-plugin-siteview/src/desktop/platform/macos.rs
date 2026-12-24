@@ -169,15 +169,32 @@ pub fn has_keyboard<R: Runtime>(webview: &Webview<R>) -> bool {
             if responder.is_null() {
                 return false;
             }
-            if std::ptr::eq(responder, (view as *const WKWebView).cast::<AnyObject>()) {
-                return true;
-            }
-            let is_view: Bool = msg_send![responder, isKindOfClass: class!(NSView)];
-            let inside: Bool = msg_send![responder, isDescendantOf: view];
-            is_view.as_bool() && inside.as_bool()
+            holds_responder((view as *const WKWebView).cast::<AnyObject>(), responder)
         }
     })
     .unwrap_or(false)
+}
+
+/// Whether `responder` is `view` or a view inside it. A window with no focused view is its own
+/// first responder (closing the page that had the keyboard leaves it so), and a window does not
+/// answer `isDescendantOf:`: sending it raises an exception that ends the app.
+///
+/// # Safety
+///
+/// `view` is a live `NSView` and `responder` a live object, both used on the main thread.
+unsafe fn holds_responder(view: *const AnyObject, responder: *const AnyObject) -> bool {
+    if std::ptr::eq(responder, view) {
+        return true;
+    }
+    // SAFETY: the caller gives live objects; only a view is asked for its ancestors.
+    unsafe {
+        let is_view: Bool = msg_send![responder, isKindOfClass: class!(NSView)];
+        if !is_view.as_bool() {
+            return false;
+        }
+        let inside: Bool = msg_send![responder, isDescendantOf: view];
+        inside.as_bool()
+    }
 }
 
 /// The color the page view shows at a point of its viewport, in CSS pixels: a one-pixel snapshot
@@ -679,6 +696,17 @@ pub fn remove_profile<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_responder_that_is_not_a_view_is_in_no_page() {
+        // SAFETY: plain objects made and released on this thread; neither is in a window.
+        unsafe {
+            let page: Retained<AnyObject> = msg_send![class!(NSObject), new];
+            let window: Retained<AnyObject> = msg_send![class!(NSResponder), new];
+            assert!(!holds_responder(&*page, &*window));
+            assert!(holds_responder(&*page, &*page));
+        }
+    }
 
     #[test]
     fn a_data_record_belongs_to_its_site_and_its_subdomains() {
