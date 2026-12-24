@@ -529,6 +529,11 @@ svg {
   animation: screen-in 260ms var(--ease-spring) backwards;
 }
 
+/* A popup opened inside a page: WebKit hands a scroll the popup cannot use to the page under it. */
+.screen:has([aria-modal="true"]) {
+  overflow-y: hidden;
+}
+
 @keyframes screen-in {
   from {
     opacity: 0;

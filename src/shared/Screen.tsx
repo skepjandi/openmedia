@@ -70,7 +70,7 @@ export function Screen({
         ref={root}
         data-hit=""
         inert={inert}
-        className="screen fixed inset-x-0 top-[var(--safe-top)] bottom-0 z-50 scroll-pt-20 overflow-y-auto overscroll-contain bg-ink"
+        className="screen fixed inset-x-0 top-[var(--safe-top)] bottom-0 z-50 scroll-pt-20 overflow-y-auto overscroll-contain bg-ink [scrollbar-gutter:stable]"
       >
         <header className="sticky top-0 z-10 border-b border-hair bg-ink/70 backdrop-blur-xl backdrop-saturate-150">
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-8">
