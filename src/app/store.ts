@@ -118,6 +118,7 @@ import { useEntitlementStore } from "../features/paywall/store";
 import { isProRequired } from "../features/paywall/ipc";
 import { detectLocale, resolveLocale, type Locale } from "../i18n/locales";
 import { describeError } from "../i18n/errors";
+import { loadMessages } from "../i18n/catalog";
 import { createTranslator, type Translate } from "../i18n/translate";
 import type { Edge } from "../features/fab/geometry";
 import { loadPosition } from "../features/fab/position";
@@ -1047,7 +1048,9 @@ export const useApp = create<AppStore>((set, get) => {
           await library.getState();
         void siteView.setColorScheme(state.theme).catch(() => {});
         if (rememberProfile(profiles.active, PROFILE_STORAGE)) useKeybindings.getState().reload();
-        const t = createTranslator(resolveLocale(state.locale) ?? DEVICE_LOCALE);
+        const locale = resolveLocale(state.locale) ?? DEVICE_LOCALE;
+        await loadMessages(locale);
+        const t = createTranslator(locale);
         const notices = [
           ...recovery.map((item) => recoveryNotice(item, t)),
           ...(forgetWarning ? [appError(forgetWarning)] : []),
@@ -1739,6 +1742,7 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     setLocale: async (locale) => {
+      await loadMessages(resolveLocale(locale) ?? DEVICE_LOCALE);
       const previous = get().state?.locale ?? null;
       set((current) => ({ state: current.state && { ...current.state, locale } }));
       try {

@@ -1,6 +1,7 @@
-import { CATALOG } from "./catalog";
 import { localeInfo, type Locale } from "./locales";
+import { en } from "./locales/en";
 import type { MessageKey } from "./messages";
+import { useMessages } from "./catalog";
 
 export type TranslateParams = Record<string, string | number>;
 export type Translate = (key: MessageKey, params?: TranslateParams) => string;
@@ -18,15 +19,15 @@ function interpolate(template: string, params: TranslateParams): string {
 
 /**
  * The translator for one language. A missing key falls back to English, so a half-finished
- * language shows English rather than a raw key.
+ * language, or one that is still loading (`loadMessages`), shows English rather than a raw key.
  */
 export function createTranslator(locale: Locale): Translate {
-  const messages = CATALOG[locale];
+  const messages = useMessages.getState()[locale] ?? en;
   const forms = localeInfo(locale).pluralForms;
   const rules = new Intl.PluralRules(locale);
 
   return (key, params) => {
-    const template = messages[key] ?? CATALOG.en[key] ?? key;
+    const template = messages[key] ?? en[key] ?? key;
     const count = params?.count;
     if (count === undefined || !template.includes(PLURAL_SEPARATOR)) {
       return interpolate(template, params ?? {});
