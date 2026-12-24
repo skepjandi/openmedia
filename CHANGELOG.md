@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(shell): the page behind a popup no longer scrolls
+
+**Area:** `fix(shell)`
+
+**Change:** On iOS and macOS, scrolling over a popup that opens inside a page (the library filters, *Add to folder*, the Home Screen shortcut guide) moved the page underneath. The page now stays where it was until the popup closes, and long lists inside the popup still scroll.
+
+**PR:** n/a
+
 ### fix(i18n): the app is translated again in all 28 languages
 
 **Area:** `fix(i18n)`
