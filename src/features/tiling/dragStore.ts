@@ -136,7 +136,7 @@ export function beginTileDrag(
   const onUp = (event: PointerEvent) => {
     const landing = currentDropTarget({ x: event.clientX, y: event.clientY });
     stop();
-    if (landing) useApp.getState().dropPage(page, landing.target, landing.drop);
+    if (landing) void useApp.getState().dropPage(page, landing.target, landing.drop);
   };
   const onCancel = () => stop();
   const onKey = (event: KeyboardEvent) => {

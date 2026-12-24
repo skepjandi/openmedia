@@ -91,9 +91,14 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
     list.current?.children[selected]?.scrollIntoView({ block: "nearest" });
   }, [selected]);
 
-  const choose = (choice: Choice) => {
+  const choosing = useRef(false);
+  // The picker leaves as the page opens, not before: in between, the window already there would be
+  // given the keyboard, and it would end up in front of the new one.
+  const choose = async (choice: Choice) => {
+    if (choosing.current) return;
+    choosing.current = true;
+    await dropPage(choice.page, showing ? activeId : null, side);
     onClose();
-    dropPage(choice.page, showing ? activeId : null, side);
   };
   const move = (step: number) =>
     setSelected((current) =>
@@ -103,7 +108,7 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
     const control = event.ctrlKey && !event.metaKey;
     if (event.key === "ArrowDown" || (control && event.key === "n")) move(1);
     else if (event.key === "ArrowUp" || (control && event.key === "p")) move(-1);
-    else if (event.key === "Enter" && choices[selected]) choose(choices[selected]);
+    else if (event.key === "Enter" && choices[selected]) void choose(choices[selected]);
     else return;
     event.preventDefault();
   };
@@ -154,7 +159,7 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
                 type="button"
                 tabIndex={-1}
                 aria-current={index === selected}
-                onClick={() => choose(choice)}
+                onClick={() => void choose(choice)}
                 onMouseMove={() => index === selected || setSelected(index)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm ${
                   index === selected ? "bg-accent/15" : ""

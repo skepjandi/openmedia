@@ -10,7 +10,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `fix(desktop)`
 
-**Change:** Choosing *Add a window on the right* (or left, above, below) and typing an address replaced the page instead of splitting the view; only favorites and open pages could be added. The chosen side was forgotten while the address was being cleaned of tracking parameters. It is kept until the page opens.
+**Change:** Choosing *Add a window on the right* (or left, above, below) and typing an address replaced the page instead of splitting the view; only favorites and open pages could be added. The chosen side was forgotten while the address was being cleaned of tracking parameters. It is kept until the page opens. A page just added could also lose its place in front to the window next to it, so *Close the window* closed the wrong one: while the new page was being built, the window that still held the keyboard was taken for one you had clicked.
 
 **PR:** n/a
 

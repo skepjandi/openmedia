@@ -203,6 +203,12 @@ fn picture_is_of(taken_of: Option<&str>, in_front: Option<&str>) -> bool {
     taken_of.is_some() && taken_of == in_front
 }
 
+/// Whether the person moved the keyboard to the window that has it now. The window it was last given
+/// to still has it while the page opened after that one is being built: nobody chose it again.
+fn person_took_keyboard(holder: &str, given_to: Option<&str>) -> bool {
+    given_to != Some(holder)
+}
+
 /// A picture of a page for the shell to draw where the page was, under an overlay.
 #[derive(Clone, Serialize)]
 struct BackdropShot {
@@ -1524,6 +1530,11 @@ impl<R: Runtime> Inner<R> {
     /// where the keyboard is leaves the choice to the shell (a click on a window's title).
     fn follow_keyboard(&self) {
         let given = self.keyboard_given.load(Ordering::SeqCst);
+        let given_to = self
+            .focused
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
         let candidates: Vec<(String, Webview<R>)> = {
             let state = self.state();
             if state.panes.len() < 2 || state.window_hidden || state.covered {
@@ -1551,7 +1562,8 @@ impl<R: Runtime> Inner<R> {
             let mut state = self.state();
             // The shell may have chosen a window while the system was being asked.
             let changed = self.keyboard_given.load(Ordering::SeqCst) == given
-                && state.active.as_deref() != Some(id.as_str());
+                && state.active.as_deref() != Some(id.as_str())
+                && person_took_keyboard(webview.label(), given_to.as_deref());
             if changed {
                 state.active = Some(id.clone());
             }
@@ -2497,6 +2509,14 @@ mod tests {
         assert!(!picture_is_of(Some("a"), Some("b")));
         assert!(!picture_is_of(Some("a"), None));
         assert!(!picture_is_of(None, None));
+    }
+
+    #[test]
+    fn a_window_still_holding_the_keyboard_it_was_given_was_not_chosen() {
+        assert!(!person_took_keyboard("page-a", Some("page-a")));
+        assert!(person_took_keyboard("page-b", Some("page-a")));
+        assert!(person_took_keyboard("page-a", Some("main")));
+        assert!(person_took_keyboard("page-a", None));
     }
 
     #[test]
