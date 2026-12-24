@@ -441,7 +441,7 @@ export function WebLayer() {
           <PathPauseCover />
         </div>
       </div>
-      {pageDownload && <PageDownloadDialog onAnswer={settlePageDownload} />}
+      {pageDownload && <PageDownloadDialog url={pageDownload.url} onAnswer={settlePageDownload} />}
       <div
         aria-hidden="true"
         style={{ height: bottomMargin }}

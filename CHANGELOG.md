@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(downloads): the prompt says which file a page wants to download
+
+**Area:** `fix(downloads)`
+
+**Change:** When a page starts a download on iOS or Android, the app asks first, but the question borrowed the text of another screen ("Links to download. The links, images, video and audio this page offers") and named neither the file nor the site. It now shows the file's name and the host it comes from, without hidden characters a site could use to disguise the extension.
+
+**PR:** n/a
+
 ### fix(a11y): screen readers no longer meet the closed command bar or the page behind a sheet
 
 **Area:** `fix(a11y)`
