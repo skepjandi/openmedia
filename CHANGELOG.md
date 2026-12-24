@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(desktop): closing a tiled page no longer ends the app on macOS
+
+**Area:** `fix(desktop)`
+
+**Change:** With two or more pages tiled, the app asks every 400 ms which page has the keyboard. When none did (the page that had it was just closed, so the window itself was first responder), the question went to the window, which cannot answer it, and the app closed. Only views are asked now.
+
+**PR:** n/a
+
 ### fix(shell): the page behind a popup no longer scrolls
 
 **Area:** `fix(shell)`
