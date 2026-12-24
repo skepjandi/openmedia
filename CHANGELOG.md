@@ -24,6 +24,27 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(widgets)`
 
 **Change:** The app accepts a countdown target with a time (`2027-01-14T12:30`, with optional seconds, fraction and zone), but the iOS widget read only a plain date or a full timestamp without a fraction, so the others drew nothing. It reads every form the app accepts now, whatever the device's clock and digits. In Downloads, links typed while the previous ones are being added are no longer cleared with them.
+### fix(a11y): the floating button is out of reach while a sheet hides it
+
+**Area:** `fix(a11y)`
+
+**Change:** Under an open sheet the floating button is only transparent, so TalkBack, VoiceOver and Tab still reached it and could open the favorites behind the sheet. It is now skipped while it is not on screen, as it already was when tucked into the edge.
+
+**PR:** n/a
+
+### fix(android): pages without a background of their own are readable in dark mode
+
+**Area:** `fix(android)`
+
+**Change:** A page's view stayed transparent for good, so a page that sets no background (a plain text file, a directory listing, many older sites) was drawn over the app's own backdrop: black text on near-black in dark mode. Once a page has painted it now gets the white canvas every browser gives it; until then the backdrop still shows, so opening a page does not flash white. The sign-in window does the same.
+
+**PR:** n/a
+
+### fix(android): the keyboard comes up with the command bar
+
+**Area:** `fix(android)`
+
+**Change:** Tapping the floating button opened the bar with its field focused, but Android then sent the tap's leftover mouse press and click to whatever had opened under the finger. That took the focus away, so there was no keyboard until the field was tapped, and in landscape, where the bar opens over the button, it could press one of the bar's own controls. The rest of that tap is now dropped, so you can type at once.
 
 **PR:** n/a
 
