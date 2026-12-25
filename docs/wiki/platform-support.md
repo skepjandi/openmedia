@@ -349,7 +349,7 @@ Reserved: Cmd/Ctrl with C, V, X, A, Z, Q, H, M, W belong to the system menu and 
 
 **State.** Tauri has no navigation-state API. A poll thread (400 ms) reads URL, title, loading, back and forward from each session's `WKWebView` (`native.rs`) and emits `siteview:state` when something changed, the same event and payload as mobile. Desktop reports `painted` after a first-contentful-paint entry or the 1.5 s fallback; HTTP 5xx responses become typed main-frame failures. Linux load progress uses WebKitGTK's native estimate; Windows uses the WebView load callbacks. Single-page navigations are caught by the poll, not by a load event.
 
-**Sessions and profiles.** One child webview per session, all but the active one hidden. Each gets its own label (`site-<session>-<n>`) and a data store per profile (`data_store_identifier`), which is why the bundle requires macOS 14.
+**Sessions and profiles.** One child webview per session, all but the active one hidden. Each gets its own label (`site-<session>-<n>`) and a data store per profile (`profile_identifier`), which is why the bundle requires macOS 14.
 
 **Page script.** The recipe script is the webview's `initialization_script` (main frame, document start). A webview cannot swap it, so changing a site option rebuilds the visible page at its current address (its back/forward history is lost) and hidden sessions when next shown.
 
