@@ -983,12 +983,12 @@ export const ar: Messages = {
   "incognito.unlockReason": "عرض إعداداتك الخفية",
   "incognito.favoritesTitle": "المفضلة الخفية",
   "incognito.favoritesNote":
-    "تظهر بدلًا من مفضلتك ما دام التصفح الخفي مفعّلًا. أول {limit} منها تشكّل قائمة الوصول السريع. يطلب فتح هذا القسم Face ID أو Touch ID أو رمز المرور في كل مرة.",
+    "تظهر بدلًا من مفضلتك ما دام التصفح الخفي مفعّلًا. أول {limit} منها تشكّل قائمة الوصول السريع. يطلب فتح هذا القسم طريقة فتح قفل جهازك في كل مرة.",
   "incognito.favoritesEmpty": "لا شيء هنا بعد. أضف مفضلة أدناه.",
   "incognito.recipesTitle": "وصفات خفية",
   "incognito.recipesNote":
     "تسري هذه المفاتيح فقط أثناء التصفح الخفي. تبدأ من القيم الافتراضية لكل وصفة ولا تغيّر وصفاتك العادية أبدًا.",
-  "incognito.locked": "مقفل. المس للفتح باستخدام Face ID أو Touch ID أو رمز المرور.",
+  "incognito.locked": "مقفل. المس للفتح بطريقة فتح قفل جهازك.",
 
   "recipes.title": "وصفات",
   "focus.title": "جلسة تركيز",

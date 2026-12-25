@@ -988,12 +988,12 @@ export const id: Messages = {
   "incognito.unlockReason": "Tampilkan pengaturan penyamaran",
   "incognito.favoritesTitle": "Favorit penyamaran",
   "incognito.favoritesNote":
-    "Ditampilkan menggantikan favorit Anda selama penyamaran aktif. {limit} pertama menjadi menu akses cepat. Membuka bagian ini meminta Face ID, Touch ID, atau kode sandi setiap kali.",
+    "Ditampilkan menggantikan favorit Anda selama penyamaran aktif. {limit} pertama menjadi menu akses cepat. Membuka bagian ini selalu meminta metode buka kunci perangkat Anda.",
   "incognito.favoritesEmpty": "Belum ada apa pun. Tambahkan favorit di bawah.",
   "incognito.recipesTitle": "Resep penyamaran",
   "incognito.recipesNote":
     "Sakelar ini hanya berlaku saat penyamaran aktif. Dimulai dari bawaan tiap resep dan tidak pernah mengubah resep biasa Anda.",
-  "incognito.locked": "Terkunci. Ketuk untuk membuka dengan Face ID, Touch ID, atau kode sandi.",
+  "incognito.locked": "Terkunci. Ketuk untuk membuka dengan metode buka kunci perangkat Anda.",
 
   "recipes.title": "Resep",
   "focus.title": "Sesi fokus",

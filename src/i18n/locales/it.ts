@@ -1038,12 +1038,12 @@ export const it: Messages = {
   "incognito.unlockReason": "Mostra le tue impostazioni incognito",
   "incognito.favoritesTitle": "Preferiti incognito",
   "incognito.favoritesNote":
-    "Mostrati al posto dei tuoi preferiti mentre incognito è attivo. I primi {limit} formano il menu di accesso rapido. Aprire questa sezione richiede ogni volta Face ID, Touch ID o il codice.",
+    "Mostrati al posto dei tuoi preferiti mentre incognito è attivo. I primi {limit} formano il menu di accesso rapido. Aprire questa sezione richiede ogni volta il metodo di sblocco del dispositivo.",
   "incognito.favoritesEmpty": "Ancora niente. Aggiungi un preferito qui sotto.",
   "incognito.recipesTitle": "Ricette incognito",
   "incognito.recipesNote":
     "Questi interruttori valgono solo con incognito attivo. Partono dai valori predefiniti di ogni ricetta e non modificano mai le ricette normali.",
-  "incognito.locked": "Bloccato. Tocca per sbloccare con Face ID, Touch ID o il codice.",
+  "incognito.locked": "Bloccato. Tocca per sbloccare con il metodo di sblocco del dispositivo.",
 
   "recipes.title": "Ricette",
   "focus.title": "Sessione di concentrazione",

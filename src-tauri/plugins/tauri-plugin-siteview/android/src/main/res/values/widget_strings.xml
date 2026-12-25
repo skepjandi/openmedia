@@ -1,26 +1,23 @@
 <resources>
-    <string name="widget_title">OpenMedia collector</string>
+    <string name="widget_title">Collectors</string>
     <string name="widget_open_app">Open OpenMedia</string>
-    <string name="widget_age_now">now</string>
-    <string name="widget_age_minutes">%1$dm ago</string>
-    <string name="widget_age_hours">%1$dh ago</string>
-    <string name="widget_age_days">%1$dd ago</string>
-    <string name="widget_default">Use the app’s default</string>
-    <string name="widget_default_preview">Shows the default collector widget selected in OpenMedia.</string>
+    <string name="widget_default">App default</string>
     <string name="widget_off">Collector is off</string>
     <string name="widget_error">Needs attention</string>
     <string name="widget_empty">No saved data yet</string>
+    <string name="widget_stale">Data is stale</string>
     <string name="widget_off_hint">Open OpenMedia to turn it on.</string>
     <string name="widget_error_hint">Open OpenMedia to check it.</string>
     <string name="widget_empty_hint">Open OpenMedia to run the collector.</string>
-    <string name="widget_choose_collector">Choose a collector widget</string>
-    <string name="widget_use_choice">Use this widget</string>
-    <string name="widget_no_choices">Open OpenMedia to add a collector widget first.</string>
-    <string name="widget_selected">Selected</string>
+    <string name="widget_choose">Choose a collector widget</string>
+    <string name="widget_no_choices">Widgets appear here when a collector offers a home-screen view.</string>
     <string name="widget_vs_previous">vs previous run</string>
-    <string name="widget_sparkline_description">Recent collector values</string>
-    <string name="widget_counter_minus">−</string>
-    <string name="widget_counter_plus">+</string>
-    <string name="widget_counter_subtract">Subtract</string>
-    <string name="widget_counter_add">Add</string>
+    <string name="widget_sparkline">Recent collector values</string>
+    <string name="widget_gauge">%1$s of the target</string>
+    <string name="widget_subtract">%1$s: subtract</string>
+    <string name="widget_add">%1$s: add</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_open">To do</string>
+    <string name="widget_counter_minus" translatable="false">−</string>
+    <string name="widget_counter_plus" translatable="false">+</string>
 </resources>

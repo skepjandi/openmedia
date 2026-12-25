@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Recopiladores</string>
+    <string name="widget_open_app">Abrir OpenMedia</string>
+    <string name="widget_default">Predeterminado de la app</string>
+    <string name="widget_off">El recopilador está desactivado</string>
+    <string name="widget_error">Requiere atención</string>
+    <string name="widget_empty">Aún no hay datos guardados</string>
+    <string name="widget_stale">Los datos están desactualizados</string>
+    <string name="widget_off_hint">Abre OpenMedia para activarlo.</string>
+    <string name="widget_error_hint">Abre OpenMedia para revisarlo.</string>
+    <string name="widget_empty_hint">Abre OpenMedia para ejecutar el recopilador.</string>
+    <string name="widget_choose">Elige un widget de recopilador</string>
+    <string name="widget_no_choices">Los widgets aparecen aquí cuando un recopilador ofrece una vista para la pantalla de inicio.</string>
+    <string name="widget_vs_previous">vs. ejecución anterior</string>
+    <string name="widget_sparkline">Valores recientes del recopilador</string>
+    <string name="widget_gauge">%1$s del objetivo</string>
+    <string name="widget_subtract">%1$s: restar</string>
+    <string name="widget_add">%1$s: sumar</string>
+    <string name="widget_done">Hecho</string>
+    <string name="widget_open">Pendiente</string>
+</resources>

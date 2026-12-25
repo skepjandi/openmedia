@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Сборщики</string>
+    <string name="widget_open_app">Открыть OpenMedia</string>
+    <string name="widget_default">По умолчанию в приложении</string>
+    <string name="widget_off">Сборщик данных выключен</string>
+    <string name="widget_error">Требуется внимание</string>
+    <string name="widget_empty">Сохранённых данных пока нет</string>
+    <string name="widget_stale">Данные устарели</string>
+    <string name="widget_off_hint">Откройте OpenMedia, чтобы включить его.</string>
+    <string name="widget_error_hint">Откройте OpenMedia, чтобы проверить его.</string>
+    <string name="widget_empty_hint">Откройте OpenMedia, чтобы запустить сборщик.</string>
+    <string name="widget_choose">Выберите виджет сборщика</string>
+    <string name="widget_no_choices">Здесь появятся виджеты, если сборщик данных поддерживает отображение на главном экране.</string>
+    <string name="widget_vs_previous">к прошлому запуску</string>
+    <string name="widget_sparkline">Последние значения сборщика</string>
+    <string name="widget_gauge">%1$s от цели</string>
+    <string name="widget_subtract">%1$s: уменьшить</string>
+    <string name="widget_add">%1$s: увеличить</string>
+    <string name="widget_done">Готово</string>
+    <string name="widget_open">Не сделано</string>
+</resources>

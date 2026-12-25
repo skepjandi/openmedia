@@ -1001,12 +1001,12 @@ export const sv: Messages = {
   "incognito.unlockReason": "Visa dina inkognitoinställningar",
   "incognito.favoritesTitle": "Inkognitofavoriter",
   "incognito.favoritesNote":
-    "Visas i stället för dina favoriter medan inkognito är på. De första {limit} utgör snabbmenyn. När du öppnar den här delen krävs Face ID, Touch ID eller din kod varje gång.",
+    "Visas i stället för dina favoriter medan inkognito är på. De första {limit} utgör snabbmenyn. När du öppnar den här delen krävs enhetslåset varje gång.",
   "incognito.favoritesEmpty": "Inget här än. Lägg till en favorit nedan.",
   "incognito.recipesTitle": "Inkognitorecept",
   "incognito.recipesNote":
     "De här reglagen gäller bara när inkognito är på. De utgår från standardvärdena för varje recept och ändrar aldrig dina vanliga recept.",
-  "incognito.locked": "Låst. Tryck för att låsa upp med Face ID, Touch ID eller din kod.",
+  "incognito.locked": "Låst. Tryck för att låsa upp med enhetslåset.",
 
   "recipes.title": "Recept",
   "focus.title": "Fokussession",

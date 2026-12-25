@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">তথ্যসংগ্রাহক</string>
+    <string name="widget_open_app">OpenMedia খুলুন</string>
+    <string name="widget_default">অ্যাপের ডিফল্ট</string>
+    <string name="widget_off">তথ্যসংগ্রাহক বন্ধ</string>
+    <string name="widget_error">মনোযোগ প্রয়োজন</string>
+    <string name="widget_empty">এখনও কোনো তথ্য সংরক্ষিত নেই</string>
+    <string name="widget_stale">তথ্য পুরোনো</string>
+    <string name="widget_off_hint">এটি চালু করতে OpenMedia খুলুন।</string>
+    <string name="widget_error_hint">এটি দেখতে OpenMedia খুলুন।</string>
+    <string name="widget_empty_hint">তথ্যসংগ্রাহক চালাতে OpenMedia খুলুন।</string>
+    <string name="widget_choose">তথ্যসংগ্রাহকের উইজেট বেছে নিন</string>
+    <string name="widget_no_choices">কোনো তথ্যসংগ্রাহক হোম স্ক্রিনের দৃশ্য দিলে উইজেট এখানে দেখা যাবে।</string>
+    <string name="widget_vs_previous">আগের বারের তুলনায়</string>
+    <string name="widget_sparkline">তথ্যসংগ্রাহকের সাম্প্রতিক মান</string>
+    <string name="widget_gauge">লক্ষ্যের %1$s</string>
+    <string name="widget_subtract">%1$s: কমান</string>
+    <string name="widget_add">%1$s: বাড়ান</string>
+    <string name="widget_done">সম্পন্ন</string>
+    <string name="widget_open">বাকি</string>
+</resources>

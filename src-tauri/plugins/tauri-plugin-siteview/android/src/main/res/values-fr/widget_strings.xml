@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Collecteurs</string>
+    <string name="widget_open_app">Ouvrir OpenMedia</string>
+    <string name="widget_default">Choix de l’app</string>
+    <string name="widget_off">Le collecteur est désactivé</string>
+    <string name="widget_error">Attention requise</string>
+    <string name="widget_empty">Aucune donnée enregistrée pour l’instant</string>
+    <string name="widget_stale">Les données ne sont plus à jour</string>
+    <string name="widget_off_hint">Ouvrez OpenMedia pour l’activer.</string>
+    <string name="widget_error_hint">Ouvrez OpenMedia pour le vérifier.</string>
+    <string name="widget_empty_hint">Ouvrez OpenMedia pour lancer le collecteur.</string>
+    <string name="widget_choose">Choisissez un widget de collecteur</string>
+    <string name="widget_no_choices">Les widgets s’affichent ici lorsqu’un collecteur propose une vue pour l’écran d’accueil.</string>
+    <string name="widget_vs_previous">vs exécution précédente</string>
+    <string name="widget_sparkline">Valeurs récentes du collecteur</string>
+    <string name="widget_gauge">%1$s de l’objectif</string>
+    <string name="widget_subtract">%1$s : diminuer</string>
+    <string name="widget_add">%1$s : augmenter</string>
+    <string name="widget_done">Terminé</string>
+    <string name="widget_open">À faire</string>
+</resources>

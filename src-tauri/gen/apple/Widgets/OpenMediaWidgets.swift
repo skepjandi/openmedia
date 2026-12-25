@@ -96,7 +96,7 @@ struct LocalChecklistIntent: AppIntent {
 }
 
 struct WidgetChoice: AppEntity, Hashable, Sendable {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Collector widget")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "widget.widget")
     static let defaultQuery = WidgetChoiceQuery()
 
     let id: String
@@ -120,7 +120,7 @@ struct WidgetChoiceQuery: EntityQuery {
     }
 
     private func choices() -> [WidgetChoice] {
-        let defaultChoice = WidgetChoice(id: "default", title: "App default", choice: nil)
+        let defaultChoice = WidgetChoice(id: "default", title: String(localized: "widget.default"), choice: nil)
         guard let snapshot = readSnapshot() else { return [defaultChoice] }
         let widgets = snapshot.widgets.map {
             WidgetChoice(
@@ -134,8 +134,8 @@ struct WidgetChoiceQuery: EntityQuery {
 }
 
 struct CollectorWidgetIntent: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "Collector widget"
-    @Parameter(title: "Widget") var widget: WidgetChoice?
+    static let title: LocalizedStringResource = "widget.title"
+    @Parameter(title: "widget.widget") var widget: WidgetChoice?
 }
 
 private struct Entry: TimelineEntry {
@@ -366,7 +366,7 @@ private struct WidgetView: View {
                     Text(updated, style: .relative).font(.caption2).lineLimit(1)
                 }
             } else {
-                Text("Open OpenMedia to choose a widget.").font(.caption2).lineLimit(2)
+                Text("widget.choose").font(.caption2).lineLimit(2)
             }
         }
     }
@@ -426,13 +426,15 @@ private struct WidgetView: View {
                     .widgetAccentable()
                     .frame(height: small ? 24 : family == .systemMedium ? 36 : 64)
                     .padding(.top, 6)
-                    .accessibilityLabel("\(Int((min(1, max(0, gauge.fraction)) * 100).rounded())) percent of the target")
+                    .accessibilityLabel(Text(String(
+                        format: String(localized: "widget.gauge"),
+                        min(1, max(0, gauge.fraction)).formatted(.percent.precision(.fractionLength(0))))))
             }
             if let delta = headline.delta {
                 HStack(spacing: 8) {
                     pill(delta)
                     if !small {
-                        Text("vs previous run").font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
+                        Text("widget.vs_previous").font(.caption2).foregroundStyle(palette.secondary).lineLimit(1)
                     }
                 }
                 .padding(.top, 2)
@@ -442,7 +444,7 @@ private struct WidgetView: View {
                     .widgetAccentable()
                     .frame(height: small ? 32 : family == .systemMedium ? 52 : 96)
                     .padding(.top, 6)
-                    .accessibilityLabel("Recent collector values")
+                    .accessibilityLabel(Text("widget.sparkline"))
             }
         }
     }
@@ -484,7 +486,7 @@ private struct WidgetView: View {
                 Image(systemName: "minus").frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Subtract from \(tile.label)")
+            .accessibilityLabel(Text(String(format: String(localized: "widget.subtract"), tile.label)))
             VStack(spacing: 1) {
                 Text(tile.label).font(.system(size: 10)).foregroundStyle(palette.secondary).lineLimit(1)
                 Text(value(tile.value, tile.unit))
@@ -498,7 +500,7 @@ private struct WidgetView: View {
                 Image(systemName: "plus").frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Add to \(tile.label)")
+            .accessibilityLabel(Text(String(format: String(localized: "widget.add"), tile.label)))
         }
         .font(.system(size: 16, weight: .semibold))
         .foregroundStyle(palette.accent)
@@ -549,7 +551,7 @@ private struct WidgetView: View {
                             .frame(minHeight: 44)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(row.title), \(row.checked == true ? "done" : "open")")
+                        .accessibilityLabel(Text(verbatim: "\(row.title), \(rowValue(row) ?? "")"))
                     } else if let url = row.openTarget.flatMap(URL.init(string:)) {
                         Link(destination: url) { rowContent(index: index, row: row, ranked: ranked) }
                     } else {
@@ -578,7 +580,7 @@ private struct WidgetView: View {
             }
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 2) {
-                if let value = row.value, !small || row.delta == nil {
+                if let value = rowValue(row), !small || row.delta == nil {
                     Text(value).font(.system(size: small ? 12 : 13, weight: .bold)).monospacedDigit().lineLimit(1)
                 }
                 if let delta = row.delta { pill(delta) }
@@ -603,32 +605,38 @@ private struct WidgetView: View {
     @ViewBuilder
     private func accessoryValue(_ widget: OpenMediaWidgetCore.Widget) -> some View {
         if let headline = widget.headline {
-            Text("\(headline.label): \(value(headline.value, headline.unit))").font(.caption2).lineLimit(2)
-            if let delta = headline.delta { Text("\(arrow(delta.text)) \(delta.text)").font(.caption2).lineLimit(1) }
+            Text(verbatim: "\(headline.label): \(value(headline.value, headline.unit))").font(.caption2).lineLimit(2)
+            if let delta = headline.delta { Text(verbatim: "\(arrow(delta.text)) \(delta.text)").font(.caption2).lineLimit(1) }
         } else if let first = widget.rows?.first {
-            Text("\(first.title) \(first.value ?? "")").font(.caption2).lineLimit(2)
+            Text(verbatim: "\(first.title) \(rowValue(first) ?? "")").font(.caption2).lineLimit(2)
         } else if let first = widget.tiles?.first {
-            Text("\(first.label): \(value(first.value, first.unit))").font(.caption2).lineLimit(2)
+            Text(verbatim: "\(first.label): \(value(first.value, first.unit))").font(.caption2).lineLimit(2)
         } else {
-            Text("Open OpenMedia to view this collector.").font(.caption2).lineLimit(2)
+            Text("widget.open_app").font(.caption2).lineLimit(2)
         }
     }
 
-    private func statusTitle(_ status: String) -> String {
+    private func statusTitle(_ status: String) -> LocalizedStringKey {
         switch status {
-        case "off": "Collector is off"
-        case "error": "Needs attention"
-        case "empty": "No saved data yet"
-        default: "Choose a collector widget"
+        case "off": "widget.off"
+        case "error": "widget.error"
+        case "empty": "widget.empty"
+        default: "widget.choose"
         }
     }
 
-    private func statusMessage(_ status: String) -> String {
+    /// A checklist row says done or not from `checked`: the stored `value` is always English.
+    private func rowValue(_ row: OpenMediaWidgetCore.Widget.Row) -> String? {
+        guard let checked = row.checked else { return row.value }
+        return checked ? String(localized: "widget.done") : String(localized: "widget.open")
+    }
+
+    private func statusMessage(_ status: String) -> LocalizedStringKey {
         switch status {
-        case "off": "Open OpenMedia to turn it on."
-        case "error": "Open OpenMedia to check it."
-        case "empty": "Open OpenMedia to run the collector."
-        default: "Open OpenMedia to choose a collector widget."
+        case "off": "widget.off_hint"
+        case "error": "widget.error_hint"
+        case "empty": "widget.empty_hint"
+        default: "widget.open_app"
         }
     }
 
@@ -727,8 +735,8 @@ struct OpenMediaWidgets: SwiftUI.Widget {
         AppIntentConfiguration(kind: "CollectorWidget", intent: CollectorWidgetIntent.self, provider: Provider()) { entry in
             WidgetView(widget: entry.widget)
         }
-        .configurationDisplayName("OpenMedia collectors")
-        .description("Your latest collector data")
+        .configurationDisplayName(Text("widget.title"))
+        .description(Text("widget.description"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
         .contentMarginsDisabled()
     }

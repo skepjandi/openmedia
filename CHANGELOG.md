@@ -21,6 +21,27 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(collectors)`
 
 **Change:** On its first start the app created the collectors' database one table at a time and wrote its version last. Closed or killed in between, it left a half-made file, and from then on the app stopped at every start until it was reinstalled. The database is now set up in one step that either happens completely or not at all, and a half-made file from before is repaired.
+### fix(widgets): Android widgets keep their rows and their numbers
+
+**Area:** `fix(widgets)`
+
+**Change:** Each refresh of a list or checklist widget on Android added its rows below the ones already shown, until they were too thin to read. At the size a launcher gives a new widget the numbers of the metrics, trend and progress widgets were cut off. A new widget is now two cells high, each size draws only what fits in it, and an update starts from an empty widget; a color or a transparent background from an earlier choice no longer stays either.
+
+**PR:** n/a
+
+### fix(widgets): home-screen widgets speak the phone's language
+
+**Area:** `fix(widgets)`
+
+**Change:** The text the iOS and Android widgets add themselves (states and hints, *Done* and *To do*, the previous-run caption, the widget chooser, what a screen reader says) was English for everyone. It now follows the phone's language in all 29 languages of the app; ages and countdowns on Android use the system's own wording. An Android widget also printed the word "null" after a number without a unit and under a row without a subtitle, and the chooser listed internal template names.
+
+**PR:** n/a
+
+### fix(incognito): the lock text fits every device
+
+**Area:** `fix(incognito)`
+
+**Change:** The locked Incognito sections promised "Face ID, Touch ID or your passcode" on Android, Windows and Linux too. They now ask you to unlock them the way you unlock your device. In Passwords, showing a second password while the first was still being read could hide it early.
 
 **PR:** n/a
 

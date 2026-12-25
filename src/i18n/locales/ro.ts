@@ -998,12 +998,12 @@ export const ro: Messages = {
   "incognito.unlockReason": "Arată setările incognito",
   "incognito.favoritesTitle": "Favorite incognito",
   "incognito.favoritesNote":
-    "Sunt afișate în locul favoritelor tale cât timp incognito este activ. Primele {limit} formează meniul de acces rapid. Deschiderea acestei secțiuni cere de fiecare dată Face ID, Touch ID sau codul.",
+    "Sunt afișate în locul favoritelor tale cât timp incognito este activ. Primele {limit} formează meniul de acces rapid. Deschiderea acestei secțiuni cere de fiecare dată metoda de deblocare a dispozitivului.",
   "incognito.favoritesEmpty": "Nimic aici încă. Adaugă o favorită mai jos.",
   "incognito.recipesTitle": "Rețete incognito",
   "incognito.recipesNote":
     "Aceste comutatoare se aplică doar cât timp incognito este activ. Pornesc de la valorile implicite ale fiecărei rețete și nu schimbă niciodată rețetele obișnuite.",
-  "incognito.locked": "Blocat. Atinge pentru a debloca cu Face ID, Touch ID sau codul.",
+  "incognito.locked": "Blocat. Atinge pentru a debloca cu metoda de deblocare a dispozitivului.",
   "recipes.title": "Rețete",
   "focus.title": "Sesiune de concentrare",
   "focus.intro":

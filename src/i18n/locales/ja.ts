@@ -1016,12 +1016,12 @@ export const ja: Messages = {
   "incognito.unlockReason": "シークレット設定を表示",
   "incognito.favoritesTitle": "シークレットのお気に入り",
   "incognito.favoritesNote":
-    "シークレットがオンの間、通常のお気に入りの代わりに表示されます。最初の {limit} 件がクイックアクセスメニューになります。このセクションを開くたびに Face ID、Touch ID、またはパスコードが求められます。",
+    "シークレットがオンの間、通常のお気に入りの代わりに表示されます。最初の {limit} 件がクイックアクセスメニューになります。このセクションを開くたびに 端末のロック解除方法での確認が求められます。",
   "incognito.favoritesEmpty": "まだ何もありません。下からお気に入りを追加してください。",
   "incognito.recipesTitle": "シークレットのレシピ",
   "incognito.recipesNote":
     "これらのスイッチはシークレットがオンの間だけ有効です。各レシピの初期値から始まり、通常のレシピは変更されません。",
-  "incognito.locked": "ロック中。タップして Face ID、Touch ID、またはパスコードで解除。",
+  "incognito.locked": "ロック中。タップして 端末のロック解除方法で解除。",
 
   "recipes.title": "レシピ",
   "focus.title": "集中セッション",

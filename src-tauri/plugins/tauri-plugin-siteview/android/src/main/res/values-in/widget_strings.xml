@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Kolektor</string>
+    <string name="widget_open_app">Buka OpenMedia</string>
+    <string name="widget_default">Default aplikasi</string>
+    <string name="widget_off">Kolektor nonaktif</string>
+    <string name="widget_error">Perlu perhatian</string>
+    <string name="widget_empty">Belum ada data tersimpan</string>
+    <string name="widget_stale">Data sudah lama</string>
+    <string name="widget_off_hint">Buka OpenMedia untuk mengaktifkannya.</string>
+    <string name="widget_error_hint">Buka OpenMedia untuk memeriksanya.</string>
+    <string name="widget_empty_hint">Buka OpenMedia untuk menjalankan kolektor.</string>
+    <string name="widget_choose">Pilih widget kolektor</string>
+    <string name="widget_no_choices">Widget akan muncul di sini jika kolektor menyediakan tampilan Layar Utama.</string>
+    <string name="widget_vs_previous">dibanding proses sebelumnya</string>
+    <string name="widget_sparkline">Nilai kolektor terbaru</string>
+    <string name="widget_gauge">%1$s dari target</string>
+    <string name="widget_subtract">%1$s: kurangi</string>
+    <string name="widget_add">%1$s: tambah</string>
+    <string name="widget_done">Selesai</string>
+    <string name="widget_open">Belum selesai</string>
+</resources>

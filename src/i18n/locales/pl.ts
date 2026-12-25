@@ -1003,12 +1003,12 @@ export const pl: Messages = {
   "incognito.unlockReason": "Pokaż ustawienia incognito",
   "incognito.favoritesTitle": "Ulubione incognito",
   "incognito.favoritesNote":
-    "Pokazywane zamiast zwykłych ulubionych, gdy incognito jest włączone. Pierwsze {limit} tworzą menu szybkiego dostępu. Otwarcie tej sekcji za każdym razem wymaga Face ID, Touch ID lub kodu.",
+    "Pokazywane zamiast zwykłych ulubionych, gdy incognito jest włączone. Pierwsze {limit} tworzą menu szybkiego dostępu. Otwarcie tej sekcji za każdym razem wymaga odblokowania w taki sposób, jak urządzenie.",
   "incognito.favoritesEmpty": "Na razie pusto. Dodaj ulubioną poniżej.",
   "incognito.recipesTitle": "Przepisy incognito",
   "incognito.recipesNote":
     "Te przełączniki działają tylko przy włączonym incognito. Zaczynają od ustawień domyślnych każdego przepisu i nigdy nie zmieniają zwykłych przepisów.",
-  "incognito.locked": "Zablokowane. Dotknij, aby odblokować przez Face ID, Touch ID lub kod.",
+  "incognito.locked": "Zablokowane. Dotknij, aby odblokować tak jak urządzenie.",
 
   "recipes.title": "Przepisy",
   "focus.title": "Sesja skupienia",

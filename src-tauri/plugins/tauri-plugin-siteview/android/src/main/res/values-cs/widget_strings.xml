@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">Sběrače</string>
+    <string name="widget_open_app">Otevřít OpenMedia</string>
+    <string name="widget_default">Výchozí v aplikaci</string>
+    <string name="widget_off">Sběrač je vypnutý</string>
+    <string name="widget_error">Vyžaduje pozornost</string>
+    <string name="widget_empty">Zatím žádná uložená data</string>
+    <string name="widget_stale">Data jsou zastaralá</string>
+    <string name="widget_off_hint">Otevřete OpenMedia a zapněte ho.</string>
+    <string name="widget_error_hint">Otevřete OpenMedia a zkontrolujte ho.</string>
+    <string name="widget_empty_hint">Otevřete OpenMedia a spusťte sběrač.</string>
+    <string name="widget_choose">Vyberte widget sběrače</string>
+    <string name="widget_no_choices">Widgety se zobrazí zde, když sběrač nabízí zobrazení na ploše.</string>
+    <string name="widget_vs_previous">oproti minulému běhu</string>
+    <string name="widget_sparkline">Poslední hodnoty sběrače</string>
+    <string name="widget_gauge">%1$s z cíle</string>
+    <string name="widget_subtract">%1$s: ubrat</string>
+    <string name="widget_add">%1$s: přidat</string>
+    <string name="widget_done">Hotovo</string>
+    <string name="widget_open">Zbývá</string>
+</resources>

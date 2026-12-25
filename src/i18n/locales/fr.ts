@@ -1046,13 +1046,13 @@ export const fr: Messages = {
   "incognito.unlockReason": "Afficher vos réglages privés",
   "incognito.favoritesTitle": "Favoris privés",
   "incognito.favoritesNote":
-    "Affichés à la place de vos favoris tant que la navigation privée est active. Les {limit} premiers forment son menu d'accès rapide. L'ouverture de cette section demande Face ID, Touch ID ou votre code à chaque fois.",
+    "Affichés à la place de vos favoris tant que la navigation privée est active. Les {limit} premiers forment son menu d'accès rapide. L'ouverture de cette section demande à chaque fois la méthode de déverrouillage de votre appareil.",
   "incognito.favoritesEmpty": "Rien ici pour le moment. Ajoutez un favori ci-dessous.",
   "incognito.recipesTitle": "Recettes privées",
   "incognito.recipesNote":
     "Ces interrupteurs ne s'appliquent que pendant la navigation privée. Ils partent des valeurs par défaut de chaque recette et ne modifient jamais vos recettes habituelles.",
   "incognito.locked":
-    "Verrouillé. Touchez pour déverrouiller avec Face ID, Touch ID ou votre code.",
+    "Verrouillé. Touchez pour déverrouiller comme vous déverrouillez votre appareil.",
 
   "recipes.title": "Recettes",
   "focus.title": "Session de concentration",

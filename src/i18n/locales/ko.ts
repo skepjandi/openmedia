@@ -1009,12 +1009,12 @@ export const ko: Messages = {
   "incognito.unlockReason": "시크릿 설정 보기",
   "incognito.favoritesTitle": "시크릿 즐겨찾기",
   "incognito.favoritesNote":
-    "시크릿이 켜져 있는 동안 일반 즐겨찾기 대신 표시됩니다. 처음 {limit}개가 빠른 실행 메뉴가 됩니다. 이 섹션을 열 때마다 Face ID, Touch ID 또는 암호를 요청합니다.",
+    "시크릿이 켜져 있는 동안 일반 즐겨찾기 대신 표시됩니다. 처음 {limit}개가 빠른 실행 메뉴가 됩니다. 이 섹션을 열 때마다 기기 잠금 해제 방식으로 확인합니다.",
   "incognito.favoritesEmpty": "아직 아무것도 없습니다. 아래에서 즐겨찾기를 추가하세요.",
   "incognito.recipesTitle": "시크릿 레시피",
   "incognito.recipesNote":
     "이 스위치는 시크릿이 켜져 있을 때만 적용됩니다. 각 레시피의 기본값에서 시작하며 일반 레시피는 절대 바꾸지 않습니다.",
-  "incognito.locked": "잠김. 탭하여 Face ID, Touch ID 또는 암호로 잠금 해제하세요.",
+  "incognito.locked": "잠김. 탭하여 기기 잠금 해제 방식으로 잠금 해제하세요.",
 
   "recipes.title": "레시피",
   "focus.title": "집중 세션",

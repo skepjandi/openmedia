@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_title">コレクター</string>
+    <string name="widget_open_app">OpenMedia を開く</string>
+    <string name="widget_default">アプリの既定</string>
+    <string name="widget_off">コレクターはオフです</string>
+    <string name="widget_error">要対応</string>
+    <string name="widget_empty">保存されたデータはありません</string>
+    <string name="widget_stale">データが古くなっています</string>
+    <string name="widget_off_hint">OpenMedia を開いてオンにしてください。</string>
+    <string name="widget_error_hint">OpenMedia を開いて確認してください。</string>
+    <string name="widget_empty_hint">OpenMedia を開いてコレクターを実行してください。</string>
+    <string name="widget_choose">コレクターのウィジェットを選択</string>
+    <string name="widget_no_choices">コレクターがホーム画面表示に対応している場合、ここにウィジェットが表示されます。</string>
+    <string name="widget_vs_previous">前回の実行との比較</string>
+    <string name="widget_sparkline">コレクターの最近の値</string>
+    <string name="widget_gauge">目標の %1$s</string>
+    <string name="widget_subtract">%1$s：減らす</string>
+    <string name="widget_add">%1$s：増やす</string>
+    <string name="widget_done">完了</string>
+    <string name="widget_open">未完了</string>
+</resources>

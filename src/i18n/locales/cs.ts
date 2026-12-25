@@ -1015,12 +1015,12 @@ export const cs: Messages = {
   "incognito.unlockReason": "Zobrazit anonymní nastavení",
   "incognito.favoritesTitle": "Anonymní oblíbené",
   "incognito.favoritesNote":
-    "Zobrazují se místo vašich oblíbených, dokud je anonymní režim zapnutý. Prvních {limit} tvoří nabídku rychlého přístupu. Otevření této sekce pokaždé vyžaduje Face ID, Touch ID nebo kód.",
+    "Zobrazují se místo vašich oblíbených, dokud je anonymní režim zapnutý. Prvních {limit} tvoří nabídku rychlého přístupu. Otevření této sekce pokaždé vyžaduje odemknutí stejně jako u zařízení.",
   "incognito.favoritesEmpty": "Zatím nic. Níže přidejte oblíbenou.",
   "incognito.recipesTitle": "Anonymní recepty",
   "incognito.recipesNote":
     "Tyto přepínače platí jen při zapnutém anonymním režimu. Vycházejí z výchozích hodnot každého receptu a nikdy nemění vaše běžné recepty.",
-  "incognito.locked": "Zamčeno. Klepnutím odemknete pomocí Face ID, Touch ID nebo kódu.",
+  "incognito.locked": "Zamčeno. Klepnutím odemknete stejně jako zařízení.",
 
   "recipes.title": "Recepty",
   "focus.title": "Soustředěné sezení",
