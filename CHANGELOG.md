@@ -43,6 +43,9 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(backup)`
 
 **Change:** Restoring an archive that held both a recipe or collector and an earlier second copy of it failed with a conflict the preview had not listed. The new copy now takes a name no other entry in the archive has.
+
+**PR:** n/a
+
 ### fix(ios): the floating button and its dial use the whole screen
 
 **Area:** `fix(ios)`
@@ -136,11 +139,17 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(a11y)`
 
 **Change:** The closed command bar was only transparent: VoiceOver read all of it, a touch where it opens answered with its invisible buttons instead of the page, and Tab walked through it on desktop. It is now out of reach until it opens. On iOS and Android the page behind Settings, the guide or a sheet is hidden from the screen reader as well. Also: an `alert` from a page shows OK alone, an address on your own network typed without a scheme (`192.168.1.1`, `localhost:3000`, `printer.local`) opens over http, where https could only fail, and *Start browsing* stays on one line.
+
+**PR:** n/a
+
 ### fix(widgets): a countdown to a date and time shows on iOS
 
 **Area:** `fix(widgets)`
 
 **Change:** The app accepts a countdown target with a time (`2027-01-14T12:30`, with optional seconds, fraction and zone), but the iOS widget read only a plain date or a full timestamp without a fraction, so the others drew nothing. It reads every form the app accepts now, whatever the device's clock and digits. In Downloads, links typed while the previous ones are being added are no longer cleared with them.
+
+**PR:** n/a
+
 ### fix(a11y): the floating button is out of reach while a sheet hides it
 
 **Area:** `fix(a11y)`
@@ -170,6 +179,9 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(desktop)`
 
 **Change:** With two or more pages tiled, the app asks every 400 ms which page has the keyboard. When none did (the page that had it was just closed, so the window itself was first responder), the question went to the window, which cannot answer it, and the app closed. Only views are asked now.
+
+**PR:** n/a
+
 ### fix(shell): a tab closed while it opens stays closed; answers land in the chat that asked
 
 **Area:** `fix(shell)`
