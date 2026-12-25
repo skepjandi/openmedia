@@ -11,6 +11,9 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(ios)`
 
 **Change:** Turning an iPhone with the command bar open closed the keyboard, and what was typed next went nowhere. iOS hides and shows the keyboard as the screen turns, and the page took the focus in between. It now asks first whether a field is still being edited.
+
+**PR:** n/a
+
 ### fix(picker): a page without a site name gets a readable answer
 
 **Area:** `fix(picker)`
@@ -256,11 +259,17 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(shell)`
 
 **Change:** A favorite with *Separate sign-in* on opened in the profile's shared cookies, signed out or as the other account, after its tab was reset, reopened from Recently closed, stepped back to a page from before a restart, or left through a paused part of the site; tapping the favorite then opened a second page. Those paths now keep the favorite's own store. *Forget* also empties Recently closed, which kept listing the pages whose history had just been erased.
+
+**PR:** n/a
+
 ### fix(shell): a second tap no longer repeats a save, an insert or a request
 
 **Area:** `fix(shell)`
 
 **Change:** Tapping twice before the first tap was answered made two profiles or two snippets, inserted a snippet twice, sent a rewrite to the provider twice on one consent, and showed an error after a rewrite or a word had been saved. Those buttons now wait for the first answer. Deleting saved identity details asks first, like every other delete. A hub with a page for a whole site and one for a part of it marks the part's tab while the reader is in it.
+
+**PR:** n/a
+
 ### perf(i18n): a launch loads one language instead of 29
 
 **Area:** `perf(i18n)`
