@@ -147,6 +147,22 @@ describe("the floating button", () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ["opens the dial for a hold whose timer came too late", HOLD_MS + 100, "true", "none"],
+    ["opens the bar for a tap", 80, "false", "assistant"],
+  ])("%s", async (_, heldMs, fanOpen, sheet) => {
+    const { button } = await show("none");
+    const send = (type: string, timeStamp: number) => {
+      const event = new MouseEvent(type, { bubbles: true });
+      Object.defineProperty(event, "timeStamp", { value: timeStamp });
+      return act(async () => button.dispatchEvent(event));
+    };
+    await send("pointerdown", 1000);
+    await send("pointerup", 1000 + heldMs);
+    expect(button.getAttribute("aria-expanded")).toBe(fanOpen);
+    expect(useApp.getState().sheet).toBe(sheet);
+  });
+
   it("is still hidden under other pages", async () => {
     for (const sheet of ["settings", "collectors", "tabs", "assistant"] as const) {
       const { button } = await show(sheet);

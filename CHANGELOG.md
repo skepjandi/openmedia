@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(shell): holding the floating button right after the start opens the dial
+
+**Area:** `fix(shell)`
+
+**Change:** While the app was still busy starting, a press held long enough could count as a tap and open the command bar instead of the dial. How long the button was held is now read from the touch itself, not only from a timer that a busy app runs late.
+
+**PR:** n/a
+
 ### fix(profiles): switching profile works again, and assistant chats are saved again
 
 **Area:** `fix(profiles)`
