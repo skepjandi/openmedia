@@ -29,6 +29,7 @@ use crate::clear::{ClearPlan, DataKind, record_belongs_to};
 use crate::header::SharedHeaderPolicy;
 use crate::{ContentRuleList, Error, Rect, Result};
 
+mod dialogs;
 pub mod notify;
 mod shell;
 
@@ -365,6 +366,11 @@ pub fn enable_gestures<R: Runtime>(webview: &Webview<R>) -> Result<()> {
         view.setAllowsBackForwardNavigationGestures(true);
         view.setAllowsMagnification(true);
     })
+}
+
+/// Shows the page's `alert`, `confirm` and `prompt` (see `dialogs.rs`).
+pub fn answer_dialogs<R: Runtime>(webview: &Webview<R>) -> Result<()> {
+    with_view(webview, dialogs::answer)
 }
 
 /// Suspends or resumes the media of every frame of the page, the iframes of a player included,

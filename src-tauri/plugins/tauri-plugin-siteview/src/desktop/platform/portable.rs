@@ -48,6 +48,11 @@ pub fn enable_gestures<R: Runtime>(_webview: &Webview<R>) -> Result<()> {
     Ok(())
 }
 
+/// WebView2 and WebKitGTK show a page's `alert`, `confirm` and `prompt` themselves.
+pub fn answer_dialogs<R: Runtime>(_webview: &Webview<R>) -> Result<()> {
+    Ok(())
+}
+
 /// A page's media is paused by its own script; frames of other origins are left to play.
 pub fn set_media_suspended<R: Runtime>(_webview: &Webview<R>, _suspended: bool) -> Result<()> {
     Ok(())

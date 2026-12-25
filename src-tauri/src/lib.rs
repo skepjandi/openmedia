@@ -40,6 +40,7 @@ mod link_clean;
 mod offline_reading;
 mod page_audit;
 mod page_capture;
+mod page_scripts;
 mod page_translate;
 mod password_gen;
 mod picker;
@@ -87,13 +88,13 @@ pub fn run() {
     }));
     let builder = builder
         .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(page_scripts::opener())
         .plugin(tauri_plugin_siteview::init())
         .plugin(tauri_plugin_billing::init());
     #[cfg(all(desktop, feature = "self-update"))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     #[cfg(desktop)]
-    let builder = builder.plugin(tauri_plugin_dialog::init());
+    let builder = builder.plugin(page_scripts::dialog());
     #[cfg(desktop)]
     let builder = builder.on_menu_event(desktop_menu::handle);
     builder

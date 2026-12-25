@@ -19,6 +19,14 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(shell)`
 
 **Change:** While the app was still busy starting, a press held long enough could count as a tap and open the command bar instead of the dial. How long the button was held is now read from the touch itself, not only from a timer that a busy app runs late.
+### fix(desktop): site questions and new-tab links work again
+
+**Area:** `fix(desktop)`
+
+**Change:** On macOS, Windows and Linux, a site's "Are you sure?" question was never shown and always counted as yes, its messages did not appear, and links meant for a new tab did nothing. Two Tauri plugins put a script into every page that caused this; it is gone. A new-tab link you click opens in the same page, also to another site; windows a page opens by itself are still blocked. macOS now shows a site's messages and questions as a sheet with the name of the site that asks.
+
+**PR:** n/a
+
 ### fix(incognito): pages opened in incognito close when it ends
 
 **Area:** `fix(incognito)`
