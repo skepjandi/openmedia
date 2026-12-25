@@ -3417,6 +3417,8 @@ dependencies = [
  "keyring",
  "libc",
  "lopdf",
+ "objc2",
+ "objc2-foundation",
  "oxc_allocator",
  "oxc_ast",
  "oxc_parser",

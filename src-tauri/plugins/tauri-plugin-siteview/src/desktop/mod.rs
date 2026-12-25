@@ -835,8 +835,10 @@ impl<R: Runtime> Inner<R> {
                 serde_json::json!({ "session": session, "url": initial_url }),
             );
         }
-        platform::enable_gestures(&webview)?;
-        platform::answer_dialogs(&webview)?;
+        // A busy main thread answers late, and the work still runs then. Failing here would leave the
+        // view in the window, above every page, with no session to close it.
+        let _ = platform::enable_gestures(&webview);
+        let _ = platform::answer_dialogs(&webview);
         Ok(webview)
     }
 
@@ -1757,7 +1759,7 @@ impl<R: Runtime> Siteview<R> {
             allowed_http_url: &allowed_http_url,
         };
         let webview = inner.build_webview(&window, view)?;
-        platform::set_zoom(&webview, f64::from(request.page_zoom) / 100.0)?;
+        let _ = platform::set_zoom(&webview, f64::from(request.page_zoom) / 100.0);
         {
             let mut state = inner.state();
             state.sessions.insert(
@@ -1785,7 +1787,15 @@ impl<R: Runtime> Siteview<R> {
         }
         inner.raise_shell();
         inner.attach_rule_lists(&request.session, &webview);
-        platform::attach_request_headers(&webview, Arc::clone(&inner.header_policy))?;
+        if let Err(error) =
+            platform::attach_request_headers(&webview, Arc::clone(&inner.header_policy))
+        {
+            // The shell forgets a page that failed to open, so its view must not stay behind.
+            let _ = self.close(SessionRequest {
+                session: request.session,
+            });
+            return Err(error);
+        }
         inner.sync_views();
         Ok(())
     }

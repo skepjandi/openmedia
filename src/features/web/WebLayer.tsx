@@ -140,6 +140,30 @@ export async function closeAbandoned(action: SessionAction): Promise<void> {
 }
 
 /**
+ * Puts the shell's page back in front when `action` finished after a newer one was asked for.
+ * Actions run side by side and each brings its own page forward, so a slow one (the start page,
+ * when a link from another app opened meanwhile) would cover the page the reader asked for last.
+ */
+export async function keepNewestInFront(action: SessionAction): Promise<void> {
+  if (action.type === "preload" || useApp.getState().action?.nonce === action.nonce) return;
+  await showFront();
+}
+
+/**
+ * Adds every action the store takes to `waiting`, in order. The store holds the newest one alone, so
+ * of two asked for before a render (the start page and a link from another app) the first was lost.
+ */
+export function collectActions(waiting: SessionAction[]): () => void {
+  const take = (action: SessionAction | null) => {
+    if (action) waiting.push(action);
+  };
+  take(useApp.getState().action);
+  return useApp.subscribe((state, previous) => {
+    if (state.action?.nonce !== previous.action?.nonce) take(state.action);
+  });
+}
+
+/**
  * The page itself. This component only reserves the rectangle the native site view fills and
  * mirrors page state into the store; the web content is drawn by native code underneath. Each
  * session is its own native view; this layer opens, shows and sweeps them.
@@ -219,24 +243,37 @@ export function WebLayer() {
     siteView.setCovered(showEmpty).catch(() => {});
   }, [showEmpty]);
 
+  const waiting = useRef<SessionAction[]>([]);
+  useEffect(() => {
+    const actions = waiting.current;
+    const stop = collectActions(actions);
+    return () => {
+      stop();
+      actions.length = 0;
+    };
+  }, []);
+
   useEffect(() => {
     const element = slot.current;
     if (!listening || !profileId || !action || !element) return;
-    const preload = action.type === "preload" ? action : null;
-    const shouldContinue = preload
-      ? () => {
-          const current = useApp.getState();
-          return (
-            !current.profileSwitching &&
-            current.state?.profileId === profileId &&
-            current.action?.nonce === preload.nonce &&
-            preload.opens.every(({ id }) => current.sessions.some((session) => session.id === id))
-          );
-        }
-      : undefined;
-    perform(action, readRect(element), sessionOpenFailed, shouldContinue)
-      .then(() => closeAbandoned(action))
-      .catch((error: unknown) => reportError(appError(error)));
+    for (const next of waiting.current.splice(0)) {
+      const preload = next.type === "preload" ? next : null;
+      const shouldContinue = preload
+        ? () => {
+            const current = useApp.getState();
+            return (
+              !current.profileSwitching &&
+              current.state?.profileId === profileId &&
+              current.action?.nonce === preload.nonce &&
+              preload.opens.every(({ id }) => current.sessions.some((session) => session.id === id))
+            );
+          }
+        : undefined;
+      perform(next, readRect(element), sessionOpenFailed, shouldContinue)
+        .then(() => closeAbandoned(next))
+        .then(() => keepNewestInFront(next))
+        .catch((error: unknown) => reportError(appError(error)));
+    }
   }, [listening, profileId, action, sessionOpenFailed, reportError]);
 
   // The person clicked in another window of the layout: it is the one in front now.

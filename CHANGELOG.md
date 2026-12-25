@@ -6,11 +6,43 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(macos): zooming a page keeps your place
+
+**Area:** `fix(macos)`
+
+**Change:** Each zoom step moved the page up by half a screen, so a few steps in and out left you somewhere else in the text. The page now stays where it was.
+
+**PR:** n/a
+
 ### fix(ios): VoiceOver finds the floating button and its dial in Incognito
 
 **Area:** `fix(ios)`
 
 **Change:** Incognito turns every icon gray, and that made WebKit report the floating button and all buttons of its dial several times their size and partly off the screen, so VoiceOver pointed at the wrong places. The icons are now placed so that nothing on them can change the button's reported size.
+
+**PR:** n/a
+
+### fix(desktop): a page that opens slowly no longer leaves a view over every other page
+
+**Area:** `fix(desktop)`
+
+**Change:** When the computer was so busy that a new page's view was not ready within three seconds, the app said "the page did not answer in time" and dropped the tab, but the view stayed on top of all other pages until the app was restarted. The page now opens once the computer catches up. On a Mac, an action with two shortcuts, such as "Reload page", is listed only once in the menu bar.
+
+**PR:** n/a
+
+### fix(web): the page you asked for last stays in front
+
+**Area:** `fix(web)`
+
+**Change:** A link opened from another app while OpenMedia was closed could end up hidden behind the page from last time, which finished opening a moment later, or leave that page listed but never opened. The same could happen when one page was picked while another was still opening. Every page asked for now opens, and the last one stays in front.
+
+**PR:** n/a
+
+### fix(android): changing the text or display size no longer empties the page
+
+**Area:** `fix(android)`
+
+**Change:** Changing the text size, bold text, the display size or the direction of the phone's language while OpenMedia was open left the page area blank until the app was closed, and kept a second copy of the app's screen in memory. The page now stays, and the app's own text follows the new size at once. With the phone held sideways, a site no longer runs under the camera or a navigation bar at the side.
 
 **PR:** n/a
 
