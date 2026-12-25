@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(profiles): switching profile works again, and assistant chats are saved again
+
+**Area:** `fix(profiles)`
+
+**Change:** Since 1.0.14 the chat store was no longer handed to the app at start, by mistake (#455). A profile switch stopped half-way and stayed on "Switching…" until the app was restarted, and no assistant chat was saved, without a word about it. Both work again; a chat that cannot be saved now says so, and a store that is left out no longer passes the checks.
+
+**PR:** n/a
+
 ### fix(android): links from other apps open, and video calls get the microphone
 
 **Area:** `fix(android)`

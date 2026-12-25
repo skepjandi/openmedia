@@ -29,8 +29,8 @@ interface ChatStore {
   resume: (id: string) => void;
   /** Makes sure the chat the next request goes into exists. */
   begin: (domain: string) => void;
-  /** Saves the request in flight, once it has something worth keeping. */
-  keep: (state: AssistantState) => void;
+  /** Saves the request in flight, once it has something worth keeping. Rejects when it cannot. */
+  keep: (state: AssistantState) => Promise<void>;
   loadTabs: () => Promise<void>;
   /** Lets the chat of the site on screen read another open tab; read-only, for this chat only. */
   attach: (domain: string, tabId: string) => Promise<void>;
@@ -98,7 +98,7 @@ export const useChat = create<ChatStore>()((set, get) => ({
       return { ...next, askingId: next.activeId };
     }),
 
-  keep: (state) => {
+  keep: async (state) => {
     const { chats, activeId, askingId } = get();
     const chat = chats.find((c) => c.id === (askingId ?? activeId));
     const now = Date.now();
@@ -106,7 +106,7 @@ export const useChat = create<ChatStore>()((set, get) => ({
     if (!chat || !turn) return;
     const updated = withTurn(chat, turn, now);
     set({ chats: chats.map((c) => (c.id === updated.id ? updated : c)) });
-    void chatIpc.save(updated).catch(() => {});
+    await chatIpc.save(updated);
   },
 
   loadTabs: async () => set({ tabs: await collectors.tabsList() }),

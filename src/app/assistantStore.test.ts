@@ -313,6 +313,17 @@ describe("assistant wiring", () => {
     ]);
   });
 
+  it("says so when the chat cannot be saved", async () => {
+    mockCommands({
+      chat_save: () => {
+        throw "The disk is full.";
+      },
+    });
+    useApp.setState({ state: appState(false), error: null });
+    await useApp.getState().submitRequest("hide stories");
+    await vi.waitFor(() => expect(useApp.getState().error).toBe("The disk is full."));
+  });
+
   it("cancelling an open proposal is recorded as rejected", async () => {
     mockCommands();
     useApp.setState({ state: appState(false) });
