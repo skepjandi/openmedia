@@ -1624,6 +1624,7 @@ export const tr: Messages = {
   "downloads.tabPage": "Bu sayfa",
   "downloads.tabAdd": "Ekle",
   "downloads.tabSettings": "Ayarlar",
+  "downloads.madeInPage": "Bu dosyayı sayfanın kendisi oluşturdu, bu yüzden OpenMedia indiremiyor.",
   "downloads.empty": "Henüz bir şey indirilmedi",
   "downloads.emptyBody":
     "Önünüzdeki sayfadan medya seçmek için Bu sayfa'yı, bağlantı yapıştırmak için Ekle'yi açın.",

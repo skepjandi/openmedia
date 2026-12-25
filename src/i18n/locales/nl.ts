@@ -1643,6 +1643,8 @@ export const nl: Messages = {
   "downloads.tabPage": "Deze pagina",
   "downloads.tabAdd": "Toevoegen",
   "downloads.tabSettings": "Instellingen",
+  "downloads.madeInPage":
+    "De pagina heeft dit bestand zelf gemaakt, dus OpenMedia kan het niet downloaden.",
   "downloads.empty": "Nog niets gedownload",
   "downloads.emptyBody":
     "Open Deze pagina om media van de pagina voor je te kiezen, of Toevoegen om links te plakken.",

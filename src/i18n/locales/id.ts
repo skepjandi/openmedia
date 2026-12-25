@@ -1643,6 +1643,8 @@ export const id: Messages = {
   "downloads.tabPage": "Halaman ini",
   "downloads.tabAdd": "Tambah",
   "downloads.tabSettings": "Pengaturan",
+  "downloads.madeInPage":
+    "Halaman ini membuat berkasnya sendiri, jadi OpenMedia tidak dapat mengunduhnya.",
   "downloads.empty": "Belum ada yang diunduh",
   "downloads.emptyBody":
     "Buka Halaman ini untuk memilih media dari halaman di depan Anda, atau Tambah untuk menempel tautan.",

@@ -85,7 +85,7 @@ Event `downloads:changed` carries one download's new state.
 
 ## Platform notes
 
-- **Page-started downloads (iOS and Android).** The cookie-free manager fetches only after reader confirmation; session-only resources may be refused.
+- **Page-started downloads (iOS and Android).** The cookie-free manager fetches only after reader confirmation; session-only resources may be refused. A file the page makes itself (`blob:`, `data:`) has no address to fetch: Android says so (`downloads.madeInPage`), and only the scheme leaves the site view.
 - **macOS.** Site downloads still go through WebKit; the manager handles items the reader selects through its own UI.
 - **Windows and Linux.** There is no site view, so *This page* is unavailable.
 - **Android and Linux PDFs.** In Downloads, **Open** displays an already downloaded PDF in the shell viewer. Rust checks the finished file before returning bytes to the shell.

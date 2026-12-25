@@ -1489,6 +1489,7 @@ export const th: Messages = {
   "downloads.tabPage": "หน้านี้",
   "downloads.tabAdd": "เพิ่ม",
   "downloads.tabSettings": "การตั้งค่า",
+  "downloads.madeInPage": "หน้านี้สร้างไฟล์นี้ขึ้นเอง OpenMedia จึงดาวน์โหลดไม่ได้",
   "downloads.empty": "ยังไม่มีไฟล์ที่ดาวน์โหลด",
   "downloads.emptyBody": "เปิด “หน้านี้” เพื่อเลือกสื่อจากหน้าที่เปิดอยู่ หรือ “เพิ่ม” เพื่อวางลิงก์",
   "downloads.clearFinished": "ล้างรายการที่เสร็จแล้ว",

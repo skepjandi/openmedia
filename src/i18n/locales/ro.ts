@@ -1625,6 +1625,8 @@ export const ro: Messages = {
   "downloads.tabPage": "Această pagină",
   "downloads.tabAdd": "Adaugă",
   "downloads.tabSettings": "Setări",
+  "downloads.madeInPage":
+    "Pagina a creat singură acest fișier, așa că OpenMedia nu îl poate descărca.",
   "downloads.empty": "Nimic descărcat încă",
   "downloads.emptyBody":
     "Deschide Această pagină ca să alegi conținut media din pagina din fața ta, sau Adaugă ca să lipești linkuri.",

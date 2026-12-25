@@ -1549,6 +1549,7 @@ export const si: Messages = {
   "downloads.tabPage": "මෙම පිටුව",
   "downloads.tabAdd": "එක් කරන්න",
   "downloads.tabSettings": "සැකසුම්",
+  "downloads.madeInPage": "පිටුව විසින්ම මෙම ගොනුව සෑදූ නිසා OpenMedia හට එය බාගත කළ නොහැක.",
   "downloads.empty": "තවම කිසිවක් බාගෙන නැත",
   "downloads.emptyBody":
     "ඔබ ඉදිරියේ ඇති පිටුවෙන් මාධ්‍ය තෝරාගැනීමට මෙම පිටුව විවෘත කරන්න, නැතහොත් සබැඳි අලවන්න එක් කරන්න විවෘත කරන්න.",

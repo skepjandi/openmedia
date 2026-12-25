@@ -1617,6 +1617,8 @@ export const ko: Messages = {
   "downloads.tabPage": "이 페이지",
   "downloads.tabAdd": "추가",
   "downloads.tabSettings": "설정",
+  "downloads.madeInPage":
+    "이 파일은 페이지가 직접 만든 것이어서 OpenMedia에서 다운로드할 수 없습니다.",
   "downloads.empty": "아직 다운로드한 항목이 없습니다",
   "downloads.emptyBody":
     "'이 페이지'를 열어 현재 페이지에서 미디어를 고르거나, '추가'를 열어 링크를 붙여넣으세요.",

@@ -1683,6 +1683,8 @@ export const de: Messages = {
   "downloads.tabPage": "Diese Seite",
   "downloads.tabAdd": "Hinzufügen",
   "downloads.tabSettings": "Einstellungen",
+  "downloads.madeInPage":
+    "Die Seite hat diese Datei selbst erzeugt, deshalb kann OpenMedia sie nicht herunterladen.",
   "downloads.empty": "Noch nichts heruntergeladen",
   "downloads.emptyBody":
     "Öffne „Diese Seite“, um Medien von der aktuellen Seite auszuwählen, oder „Hinzufügen“, um Links einzufügen.",

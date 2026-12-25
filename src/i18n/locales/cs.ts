@@ -1630,6 +1630,8 @@ export const cs: Messages = {
   "downloads.tabPage": "Tato stránka",
   "downloads.tabAdd": "Přidat",
   "downloads.tabSettings": "Nastavení",
+  "downloads.madeInPage":
+    "Stránka tento soubor vytvořila sama, proto ho OpenMedia nemůže stáhnout.",
   "downloads.empty": "Zatím nic nestaženo",
   "downloads.emptyBody":
     "Otevři Tato stránka a vyber média z aktuální stránky, nebo Přidat a vlož odkazy.",

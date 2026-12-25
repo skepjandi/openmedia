@@ -640,6 +640,15 @@ pub fn run() {
             self_update::app_update_check,
             self_update::app_update_install,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_app, _event| {
+            // The event loop ends in `process::exit`, whose C++ destructors meet web views that
+            // are still alive: Chromium aborts, and Android counts every close as a crash.
+            #[cfg(target_os = "android")]
+            if matches!(_event, tauri::RunEvent::Exit) {
+                // SAFETY: ends the process at once; nothing of it runs afterwards.
+                unsafe { libc::_exit(0) }
+            }
+        });
 }

@@ -1604,6 +1604,7 @@ export const vi: Messages = {
   "downloads.tabPage": "Trang này",
   "downloads.tabAdd": "Thêm",
   "downloads.tabSettings": "Cài đặt",
+  "downloads.madeInPage": "Trang đã tự tạo tệp này nên OpenMedia không thể tải xuống.",
   "downloads.empty": "Chưa tải gì",
   "downloads.emptyBody":
     "Mở Trang này để chọn phương tiện từ trang trước mặt, hoặc Thêm để dán liên kết.",

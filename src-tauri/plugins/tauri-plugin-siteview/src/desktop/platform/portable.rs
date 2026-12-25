@@ -137,10 +137,14 @@ pub fn remove_profile<R: Runtime>(
 
 /// Shows the folder holding a finished download.
 pub fn reveal_file(file: &Path) {
+    // Explorer wants only the path in quotes. `arg` would quote `/select,` along with it, or leave
+    // a name with a comma unquoted, and Explorer then opens the Documents folder instead.
     #[cfg(windows)]
-    let _ = Command::new("explorer.exe")
-        .arg(format!("/select,{}", file.display()))
-        .spawn();
+    let _ = std::os::windows::process::CommandExt::raw_arg(
+        &mut Command::new("explorer.exe"),
+        format!("/select,\"{}\"", file.display()),
+    )
+    .spawn();
     #[cfg(target_os = "linux")]
     if let Some(folder) = file.parent() {
         let _ = Command::new("xdg-open").arg(folder).spawn();

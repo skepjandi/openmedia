@@ -1683,6 +1683,8 @@ export const el: Messages = {
   "downloads.tabPage": "Αυτή η σελίδα",
   "downloads.tabAdd": "Προσθήκη",
   "downloads.tabSettings": "Ρυθμίσεις",
+  "downloads.madeInPage":
+    "Η σελίδα δημιούργησε η ίδια αυτό το αρχείο, γι' αυτό το OpenMedia δεν μπορεί να το κατεβάσει.",
   "downloads.empty": "Δεν έχει γίνει καμία λήψη ακόμα",
   "downloads.emptyBody":
     "Ανοίξτε το «Αυτή η σελίδα» για να επιλέξετε πολυμέσα από τη σελίδα μπροστά σας, ή το «Προσθήκη» για να επικολλήσετε συνδέσμους.",

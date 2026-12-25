@@ -1625,6 +1625,7 @@ export const pl: Messages = {
   "downloads.tabPage": "Ta strona",
   "downloads.tabAdd": "Dodaj",
   "downloads.tabSettings": "Ustawienia",
+  "downloads.madeInPage": "Strona sama utworzyła ten plik, więc OpenMedia nie może go pobrać.",
   "downloads.empty": "Nic jeszcze nie pobrano",
   "downloads.emptyBody":
     "Otwórz „Ta strona”, by wybrać multimedia z oglądanej strony, albo „Dodaj”, by wkleić linki.",

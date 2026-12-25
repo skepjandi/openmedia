@@ -50,11 +50,17 @@ app; links are validated by the shell and opened through its normal navigation p
 system can offer OpenMedia as a handler, and users may choose it using that system's default-app
 settings. OpenMedia does not silently change the system default.
 
-Android's `MainActivity` declares separate `http` and `https` `VIEW`/`BROWSABLE` intent filters,
-and the deep-link plugin delivers initial and subsequent URLs. Android may offer OpenMedia as an
-app choice or let the user select it as the default browser. These generic filters are not verified
-Android App Links: verification requires domain-owner files on every site, which OpenMedia does
-not control. Android device behavior has not been verified for this feature.
+Android's `MainActivity` declares separate `http` and `https` `VIEW`/`BROWSABLE` intent filters.
+The deep-link plugin takes a web address only for a host named at build time and drops every other
+one, so `MainActivity` hands it over inside the app's own link, `openmedia://open?url=<address>`
+(`openLink`), which the shell unwraps on Android only (`src/app/launchLinks.ts`). A start from
+Recents repeats the first intent of the task; its link is dropped, as it was opened before. Android
+may offer OpenMedia as an app choice or let the user select it as the default browser. These generic
+filters are not verified Android App Links: verification requires domain-owner files on every site,
+which OpenMedia does not control.
+
+The plugin keeps the last link while the app runs, and a profile switch reloads the shell. The shell
+remembers it in `sessionStorage`, so the reload does not open it again in the other profile.
 
 iOS is not registered for generic `http`/`https` links. Its existing `openmedia` URL scheme is
 unrelated, and universal links require per-domain association files. This change does not request
@@ -69,7 +75,9 @@ hidden sessions or while another page dialog is open. Camera, microphone and loc
 are explicitly asked in native UI and remembered by registrable domain in the active profile's
 `library.json`; Page Tools lists each allow/deny choice and can forget it. iOS delegates the
 decision through `WKUIDelegate` and relies on the app's privacy usage descriptions. Android uses
-`WebChromeClient`, then checks the matching Android runtime permission before granting access.
+`WebChromeClient`, then checks the matching Android runtime permission before granting access. A
+request for camera and microphone asks one question after the other; a question closed without an
+answer (a tap outside it, Back) refuses that request and is not remembered.
 
 Desktop child webviews retain the underlying web engine's JavaScript dialog behavior. Wry exposes
 a synchronous permission callback, not the deferred per-origin prompt used on mobile; the desktop
@@ -286,7 +294,7 @@ Fallback if the native-plugin approach fails: navigate the main webview to the s
 ## The Android site view
 
 `src-tauri/plugins/tauri-plugin-siteview/android` (Kotlin, package `surf.openmedia.siteview`, class `SiteViewPlugin`) is the Android twin of the Swift plugin and speaks the same Rust API (`src-tauri/plugins/tauri-plugin-siteview/src/models.rs` is the source of truth; the JSON is camelCase, and `setBlocked`, `authenticate`, `biometryKind` and `evaluate` stay Rust-only).
-- **Activity lifecycle.** The generated `MainActivity` extends `WryActivity` directly so clean builds do not depend on an ignored, generated `TauriActivity` source file. Because Tauri's generated R8 rule keeps `getPluginManager()` only on `TauriActivity`, `app/proguard-rules.pro` keeps it on `MainActivity`; a release build without that rule starts and aborts at once with `NoSuchMethodError`. Tauri reads command payloads with a plain Jackson mapper, so a siteview command takes either an `@InvokeArg` class with an empty constructor and `var` fields (`SiteViewArgs.kt`) or reads `invoke.getArgs()` directly (the widget, focus-gate and background-refresh payloads); a Kotlin data class with constructor parameters cannot be built from it. `consumer-rules.pro` keeps `BackgroundRefresh`'s native method, which Rust calls by its JNI name, and its worker. It disables Tauri's default Back navigation handling so the shell can apply its priority stack, and forwards lifecycle, configuration-change and new-intent events to `PluginManager`.
+- **Activity lifecycle.** The generated `MainActivity` extends `WryActivity` directly so clean builds do not depend on an ignored, generated `TauriActivity` source file. Because Tauri's generated R8 rule keeps `getPluginManager()` only on `TauriActivity`, `app/proguard-rules.pro` keeps it on `MainActivity`; a release build without that rule starts and aborts at once with `NoSuchMethodError`. Tauri reads command payloads with a plain Jackson mapper, so a siteview command takes either an `@InvokeArg` class with an empty constructor and `var` fields (`SiteViewArgs.kt`) or reads `invoke.getArgs()` directly (the widget, focus-gate and background-refresh payloads); a Kotlin data class with constructor parameters cannot be built from it. `consumer-rules.pro` keeps `BackgroundRefresh`'s native method, which Rust calls by its JNI name, and its worker. It disables Tauri's default Back navigation handling so the shell can apply its priority stack, and forwards lifecycle, configuration-change and new-intent events to `PluginManager`. `onPause` writes the cookies of every open store (`saveCookies`), since Chromium does so up to 30 seconds late and the system may end the app at any time after. When the activity is destroyed the event loop ends; `lib.rs` answers `RunEvent::Exit` with `_exit`, because `process::exit` would run Chromium's destructors with web views alive and crash.
 
 - **Layout.** Tauri puts the shell webview straight into the activity's content view, so the plugin adds its own `PageLayer` (a `ViewGroup`) as the first child of that content frame: the page views live in the layer, below the shell, and the layer lays them out at the rectangle the shell reports with `set_rect`. The shell is made transparent (`setBackgroundColor(Color.TRANSPARENT)`) so the page shows through it, and a backdrop in the layer holds the app's own colour until a page has painted.
 - **Touch routing.** Android has no hit-test fall-through between sibling views, so the shell webview keeps an `OnTouchListener`: a touch inside a region the shell reported goes to the shell, every other touch is copied to the page webview with its coordinates moved into the page's space and dispatched there. DOM rectangles are CSS pixels; the plugin scales them by display density before comparing them with Android's physical-pixel touch coordinates.

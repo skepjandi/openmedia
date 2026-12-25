@@ -1574,6 +1574,7 @@ export const hi: Messages = {
   "downloads.tabPage": "यह पेज",
   "downloads.tabAdd": "जोड़ें",
   "downloads.tabSettings": "सेटिंग्स",
+  "downloads.madeInPage": "यह फ़ाइल पेज ने खुद बनाई है, इसलिए OpenMedia इसे डाउनलोड नहीं कर सकता।",
   "downloads.empty": "अभी तक कुछ डाउनलोड नहीं हुआ",
   "downloads.emptyBody":
     'सामने खुले पेज से मीडिया चुनने के लिए "यह पेज" खोलें, या लिंक चिपकाने के लिए "जोड़ें" खोलें।',

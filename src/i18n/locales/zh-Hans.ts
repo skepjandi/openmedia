@@ -1498,6 +1498,7 @@ export const zhHans: Messages = {
   "downloads.tabPage": "此页面",
   "downloads.tabAdd": "添加",
   "downloads.tabSettings": "设置",
+  "downloads.madeInPage": "此文件由页面自行生成，OpenMedia 无法下载。",
   "downloads.empty": "尚无下载内容",
   "downloads.emptyBody": "打开“此页面”可从当前页面选取媒体，或打开“添加”粘贴链接。",
   "downloads.clearFinished": "清除已完成",

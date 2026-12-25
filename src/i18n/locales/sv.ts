@@ -1621,6 +1621,7 @@ export const sv: Messages = {
   "downloads.tabPage": "Den här sidan",
   "downloads.tabAdd": "Lägg till",
   "downloads.tabSettings": "Inställningar",
+  "downloads.madeInPage": "Sidan skapade den här filen själv, så OpenMedia kan inte ladda ner den.",
   "downloads.empty": "Inget nedladdat ännu",
   "downloads.emptyBody":
     "Öppna Den här sidan för att välja media från sidan framför dig, eller Lägg till för att klistra in länkar.",
