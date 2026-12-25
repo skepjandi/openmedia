@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "../../i18n/useT";
+import { isIos } from "../../shared/platform";
 import { Group } from "../settings/ui";
 import { Switch } from "../settings/Switch";
 import { collectors } from "./ipc";
 import type { BackgroundSettings, CollectorItem } from "./types";
 
-/** Opt-in refresh with the app closed (Android). Off until the user switches it on. */
+/** Opt-in refresh with the app closed (Android and iOS). Off until the user switches it on. */
 export function BackgroundRefreshSection() {
   const t = useT();
   const [settings, setSettings] = useState<BackgroundSettings | null>(null);
@@ -33,7 +34,6 @@ export function BackgroundRefreshSection() {
     }
   }
   if (!settings?.supported) return null;
-  const ios = document.documentElement.dataset.platform === "ios";
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">{t("collectors.background.title")}</h2>
@@ -41,7 +41,7 @@ export function BackgroundRefreshSection() {
         <Switch
           label={t("collectors.background.switch")}
           description={t(
-            ios ? "collectors.background.descriptionIos" : "collectors.background.description",
+            isIos() ? "collectors.background.descriptionIos" : "collectors.background.description",
           )}
           checked={settings.enabled}
           onChange={(enabled) => void change(() => collectors.setBackground(enabled))}

@@ -42,6 +42,10 @@ private let shellEditingScript =
 /// `shellFocusPoll` while a finger is down in the shell, capped at `shellFocusHold`, and for
 /// `shellFocusWatch` after each touch ends.
 private let shellFocusPoll: TimeInterval = 0.03
+/// The shell takes the focus just before a tap's click focuses its field (the command bar's). A page
+/// given the focus in between would cost that field its keyboard, so one "no field is being edited"
+/// is not enough.
+private let shellIdleAnswersNeeded = 2
 private let shellFocusWatch: TimeInterval = 1.0
 private let shellFocusHold: TimeInterval = 15.0
 /// The page is no longer away: the feed player may play again.
@@ -1020,6 +1024,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// True while the keyboard is up, whoever asked for it. The page is not given the focus then: it
   /// would take the keyboard away from the shell's address field.
   private var keyboardUp = false
+  /// How often in a row the shell answered that no field is being edited while the page had no focus.
+  private var shellIdleAnswers = 0
   /// Until when the page's focus is watched after a touch in the shell.
   private var focusWatchUntil = Date.distantPast
   /// The touches that began in the shell and have not ended: each one keeps the watch going, and
@@ -3313,6 +3319,16 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       decisionHandler(.cancel)
       return
     }
+    if navigationAction.shouldPerformDownload, let url {
+      // A link marked `download`. A file the page made itself (`blob:`, `data:`) exists only inside
+      // the page, so the shell is told of it without its address and can only explain that.
+      decisionHandler(.cancel)
+      let web = scheme == "http" || scheme == "https"
+      if session !== standby, web || scheme == "blob" || scheme == "data" {
+        requestDownload(web ? url.absoluteString : "blob:", from: webView, session: session)
+      }
+      return
+    }
     switch DomainScope.verdict(
       scheme: url?.scheme, host: url?.host, scope: session.scope, settled: session.settled,
       isMainFrame: isMainFrame, userInitiated: userInitiated, signIn: !blockPopups || looksLikeSignIn(url))
@@ -3358,6 +3374,13 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
 
 
 
+  private func requestDownload(_ url: String, from webView: WKWebView, session: Session) {
+    send(PageDownloadEvent(
+      session: session.id, url: url, pageUrl: webView.url?.absoluteString ?? url,
+      pageTitle: webView.title
+    ))
+  }
+
   /// Confirms main-frame downloads before surfacing HTTP server failures.
   func webView(
     _ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
@@ -3376,11 +3399,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       response.value(forHTTPHeaderField: "Content-Disposition")
     )
     if attachment || !navigationResponse.canShowMIMEType {
-      send(PageDownloadEvent(
-        session: page.id, url: url.absoluteString,
-        pageUrl: webView.url?.absoluteString ?? url.absoluteString,
-        pageTitle: webView.title
-      ))
+      requestDownload(url.absoluteString, from: webView, session: page)
       decisionHandler(.cancel)
       return
     }
@@ -4005,9 +4024,17 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       guard let shell = self.shell, let session = self.activeId.flatMap({ self.sessions[$0] })
       else { return }
       session.view.evaluateJavaScript(pageFocusedScript) { [weak self] focused, _ in
-        guard (focused as? Bool) == false else { return }
+        guard (focused as? Bool) == false else {
+          self?.shellIdleAnswers = 0
+          return
+        }
         shell.evaluateJavaScript(shellEditingScript) { [weak self] editing, _ in
-          if (editing as? Bool) == false { self?.focusActivePage() }
+          guard let self else { return }
+          self.shellIdleAnswers = (editing as? Bool) == false ? self.shellIdleAnswers + 1 : 0
+          if self.shellIdleAnswers == shellIdleAnswersNeeded {
+            self.shellIdleAnswers = 0
+            self.focusActivePage()
+          }
         }
       }
     }

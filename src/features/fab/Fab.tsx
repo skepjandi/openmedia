@@ -32,6 +32,7 @@ import {
 import { siteView, type Favorite } from "../../shared/ipc";
 import { withoutHiddenTools } from "./hiddenTools";
 import { swallowRestOfTap } from "./restOfTap";
+import { onTapClick } from "./tapClick";
 import { ringTabs } from "./ringTabs";
 import { DARK_MODE_DEFAULT, darkActiveFor } from "../../shared/darkMode";
 import { siteOf } from "../../shared/site";
@@ -121,6 +122,7 @@ import { ProfileAvatar } from "../profiles/ProfileAvatar";
 import { selectActiveProfile, shownProfile } from "../profiles/profiles";
 import { useBackHandler } from "../back/useBackHandler";
 import { useModalFocus } from "../../shared/useModalFocus";
+import { isIos } from "../../shared/platform";
 import logoMark from "../../assets/logo-mark.svg";
 import { useDownloadsStore } from "../downloads/store";
 import { setVideoPanel } from "../settings/videoPanel";
@@ -1005,9 +1007,12 @@ function FloatingButton() {
 
   const apply = (effect: GestureEffect) => {
     switch (effect.type) {
-      case "tap":
-        openSheet("assistant");
+      case "tap": {
+        const open = () => openSheet("assistant");
+        if (isIos() && triggerRef.current) onTapClick(triggerRef.current, open);
+        else open();
         break;
+      }
       case "snap": {
         const pushed = pushedOffEdge(effect.drop, viewport);
         const next = pushed
@@ -1435,7 +1440,8 @@ function FloatingButton() {
           alt=""
           draggable={false}
           style={compactFab && desktop ? { width: 28, height: 28 } : undefined}
-          className="fab-logo relative size-10"
+          // Not `relative`: WebKit then counts the button's offset twice in the frame it gives VoiceOver.
+          className="fab-logo size-10"
         />
         {anyUnread && !fanOpen && (
           <span

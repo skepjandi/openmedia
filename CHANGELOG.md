@@ -43,6 +43,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(backup)`
 
 **Change:** Restoring an archive that held both a recipe or collector and an earlier second copy of it failed with a conflict the preview had not listed. The new copy now takes a name no other entry in the archive has.
+### fix(ios): the keyboard comes up with the command bar, and download links answer
+
+**Area:** `fix(ios)`
+
+**Change:** On an iPhone the command bar opened over a page without the keyboard, so its field needed a second tap. The button acted as the finger lifted, when the page still had the focus, and iOS then gives a field no keyboard; it now acts on the click that follows, and the page waits a moment longer before it takes the focus back. A link marked as a download was opened as a page, and one to a file the page had made itself did nothing at all; both now go through the download question or say why they cannot be saved. The note on how to add a home-screen widget and the iOS wording for background refresh were never shown. VoiceOver took the floating button to be several times its size.
 
 **PR:** n/a
 
