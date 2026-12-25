@@ -401,6 +401,74 @@ fn a_version_ten_database_keeps_its_collectors_and_lists_the_used_ones_as_added(
 }
 
 #[test]
+fn a_first_start_that_was_interrupted_does_not_stop_the_next_one() {
+    let directory = tempfile::tempdir().unwrap();
+    let whole = directory.path().join("whole.db");
+    drop(Store::open(&whole).unwrap());
+    let statements: Vec<String> = rusqlite::Connection::open(&whole)
+        .unwrap()
+        .prepare("SELECT sql FROM sqlite_master WHERE name NOT LIKE 'sqlite%' ORDER BY rowid")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    for done in 1..=statements.len() {
+        let path = directory.path().join(format!("interrupted-{done}.db"));
+        rusqlite::Connection::open(&path)
+            .unwrap()
+            .execute_batch(&statements[..done].join(";"))
+            .unwrap();
+        let store = Store::open(&path)
+            .unwrap_or_else(|error| panic!("stopped after {done} statements: {error}"));
+        assert_eq!(count(&store, "PRAGMA user_version"), SCHEMA_VERSION);
+        assert_eq!(
+            count(
+                &store,
+                "SELECT COUNT(*) FROM sqlite_master WHERE name NOT LIKE 'sqlite%'"
+            ),
+            i64::try_from(statements.len()).unwrap()
+        );
+    }
+}
+
+#[test]
+fn an_interrupted_update_from_version_ten_goes_on_where_it_stopped() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("collectors.db");
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute_batch(
+            "CREATE TABLE state (id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0,
+                interval_minutes INTEGER, last_run INTEGER, next_due INTEGER NOT NULL DEFAULT 0,
+                failures INTEGER NOT NULL DEFAULT 0, paused INTEGER NOT NULL DEFAULT 0,
+                last_error TEXT, last_status TEXT, baseline_done INTEGER NOT NULL DEFAULT 0,
+                added INTEGER NOT NULL DEFAULT 0);
+             INSERT INTO state (id, enabled) VALUES ('on', 1);
+             CREATE TABLE alert_rules (collector TEXT PRIMARY KEY, rule_json TEXT NOT NULL,
+                was_active INTEGER NOT NULL DEFAULT 0, last_notified INTEGER);
+             PRAGMA user_version = 10;",
+        )
+        .unwrap();
+    let store = Store::open(&path).unwrap();
+    assert_eq!(count(&store, "PRAGMA user_version"), SCHEMA_VERSION);
+    assert!(store.state("on").unwrap().added);
+    assert_eq!(count(&store, "SELECT COUNT(*) FROM local_widgets"), 0);
+}
+
+#[test]
+fn a_new_database_opened_twice_at_once_is_created_once() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("collectors.db");
+    std::thread::scope(|scope| {
+        let opening: Vec<_> = (0..4).map(|_| scope.spawn(|| Store::open(&path))).collect();
+        for opened in opening {
+            opened.join().unwrap().unwrap();
+        }
+    });
+}
+
+#[test]
 fn a_database_from_a_newer_app_is_refused() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("collectors.db");
