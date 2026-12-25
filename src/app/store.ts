@@ -943,13 +943,13 @@ export const useApp = create<AppStore>((set, get) => {
    * Entering incognito takes the owner check and leaving does not, so a page opened there must not
    * stay behind in the list of open sites, where anyone holding the device could bring it back.
    */
-  const closeIncognitoSessions = () => {
+  const closeIncognitoSessions = async () => {
     const doomed = get()
       .sessions.filter((session) => !normalSessions.has(session.id))
       .map((session) => session.id);
     if (doomed.length === 0) return;
-    doomed.forEach((id) => void siteView.close(id).catch(() => {}));
     get().forgetSessions(doomed);
+    await Promise.all(doomed.map((id) => siteView.close(id).catch(() => {})));
   };
 
   /** Incognito chats live only in memory: switching modes drops them and loads the saved ones again. */
@@ -2849,13 +2849,15 @@ export const useApp = create<AppStore>((set, get) => {
       if (get().incognito.busy) return;
       setIncognitoBusy(true);
       try {
+        // First, while nothing is recorded yet: a private page that finished loading just after the
+        // switch would be saved as the last page.
+        await closeIncognitoSessions();
         await incognitoIpc.exit();
         set({
           incognito: { active: false, favorites: [], folders: [], busy: false },
           incognitoSites: [],
           blankTab: true,
         });
-        closeIncognitoSessions();
         resetChats();
         get().trimSessions("routine");
         set({ closedTabs: [] });

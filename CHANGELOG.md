@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(incognito): a page still loading as you leave is not remembered
+
+**Area:** `fix(incognito)`
+
+**Change:** Leaving incognito switched back to normal first and closed the private pages after that. A private page that finished loading in between could be saved as the page to open at the next start. The pages are now closed first.
+
+**PR:** n/a
+
 ### fix(desktop): a downloaded file shows its real ending
 
 **Area:** `fix(desktop)`
