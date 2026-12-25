@@ -1169,6 +1169,8 @@ impl<R: Runtime> Inner<R> {
                 };
                 let _ = platform::place(shell, &view.webview, within(frame, fitted));
             }
+            let behind = target.is_some_and(|target| layout::covered_whole(&target, &regions));
+            let _ = platform::set_read_aloud(&view.webview, !behind);
             let shown = view.shown && !shell_in_front;
             let _ = if shown {
                 view.webview.show()

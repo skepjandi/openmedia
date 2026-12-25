@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(deps)`
 
 **Change:** Tauri 2.12 held the Linux build on `glib` 0.18, which has a memory-safety flaw in one of its iterators ([GHSA-wrw7-89jp-8q8g](https://github.com/advisories/GHSA-wrw7-89jp-8q8g)); nothing in the app or its dependencies calls that iterator. Tauri 2.13.1 moves the Linux libraries to `glib` 0.22, `gtk` 0.19 and `webkit2gtk` 3, and the web view layer (`wry`, `tao`) up on every platform.
+### fix(a11y): VoiceOver no longer reads the page behind Settings or the guide on a Mac
+
+**Area:** `fix(a11y)`
+
+**Change:** On macOS the app draws over the live page, so VoiceOver still read and could press the page behind Settings, the guide, the command bar or a sheet. A page that is wholly covered now has nothing for VoiceOver until it is uncovered; in a split view, only the covered windows.
 
 **PR:** n/a
 

@@ -19,6 +19,19 @@ pub fn overlay_open(page: &Rect, regions: &[Rect]) -> bool {
     })
 }
 
+/// How far a region may fall short of a page's edge and still cover it: layout rounding.
+const EDGE_SLACK: f64 = 1.0;
+
+/// True when one region lies over the whole of `page`: Settings, the guide, a sheet's backdrop.
+pub fn covered_whole(page: &Rect, regions: &[Rect]) -> bool {
+    regions.iter().any(|region| {
+        region.x <= page.x + EDGE_SLACK
+            && region.y <= page.y + EDGE_SLACK
+            && region.x + region.width >= page.x + page.width - EDGE_SLACK
+            && region.y + region.height >= page.y + page.height - EDGE_SLACK
+    })
+}
+
 /// A rectangle a native view can take: finite, not negative, at least one pixel across.
 pub fn usable(rect: Rect) -> Option<Rect> {
     let finite = [rect.x, rect.y, rect.width, rect.height]
@@ -339,6 +352,23 @@ mod tests {
     #[test]
     fn no_regions_is_no_overlay() {
         assert!(!overlay_open(&PAGE, &[]));
+    }
+
+    #[test]
+    fn only_a_region_over_the_whole_page_covers_it() {
+        let page = region(0.0, 40.0, 800.0, 560.0);
+        assert!(covered_whole(&page, &[region(0.0, 0.0, 800.0, 600.0)]));
+        assert!(covered_whole(&page, &[region(0.4, 40.6, 799.2, 558.8)]));
+        assert!(!covered_whole(&page, &[region(0.0, 0.0, 800.0, 400.0)]));
+        assert!(!covered_whole(&page, &[]));
+    }
+
+    #[test]
+    fn a_panel_over_one_window_leaves_the_other_readable() {
+        let left = region(0.0, 0.0, 400.0, 600.0);
+        let right = region(400.0, 0.0, 400.0, 600.0);
+        assert!(!covered_whole(&left, &[right]));
+        assert!(covered_whole(&right, &[right]));
     }
 
     #[test]
