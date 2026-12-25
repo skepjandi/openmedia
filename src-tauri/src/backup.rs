@@ -245,6 +245,8 @@ pub fn data_backup_restore(
     let original_collector_defs = collectors.store().defs()?;
 
     let mut used_recipe_ids = recipe_ids(&original_recipes);
+    let archived_recipe_ids = value_ids(archive.recipes.as_deref());
+    let archived_collector_ids = value_ids(archive.collectors.as_deref());
     let mut incoming_recipes = Vec::new();
     for value in archive.recipes.unwrap_or_default() {
         let mut recipe = crate::recipes::parse_backup(&value.to_string())
@@ -255,7 +257,9 @@ pub fn data_backup_restore(
                 ConflictAction::Skip => continue,
                 ConflictAction::Abort => return Err(invalid("restore was canceled")),
                 ConflictAction::KeepBoth => {
-                    recipe.id = unique_id(&recipe.id, &used_recipe_ids, "-backup-");
+                    recipe.id = unique_id(&recipe.id, "-backup-", |id| {
+                        used_recipe_ids.contains(id) || archived_recipe_ids.contains(id)
+                    });
                     recipe = crate::recipes::parse_backup(&serde_json::to_string(&recipe)?)
                         .map_err(|_| invalid("a recipe id could not be made unique"))?;
                 }
@@ -281,8 +285,9 @@ pub fn data_backup_restore(
                 ConflictAction::Skip => continue,
                 ConflictAction::Abort => return Err(invalid("restore was canceled")),
                 ConflictAction::KeepBoth => {
-                    let existing: HashSet<_> = collector_defs.keys().cloned().collect();
-                    collector.id = unique_id(&collector.id, &existing, "-backup-");
+                    collector.id = unique_id(&collector.id, "-backup-", |id| {
+                        collector_defs.contains_key(id) || archived_collector_ids.contains(id)
+                    });
                     collector = crate::collectors::schema::Collector::parse(
                         &serde_json::to_string(&collector)?,
                     )
@@ -372,10 +377,21 @@ fn recipe_ids(recipes: &[crate::recipes::Recipe]) -> HashSet<String> {
     recipes.iter().map(|recipe| recipe.id.clone()).collect()
 }
 
-fn unique_id(id: &str, existing: &HashSet<String>, suffix: &str) -> String {
+fn value_ids(values: Option<&[Value]>) -> HashSet<String> {
+    values
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|value| value.get("id")?.as_str())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// A free name for a second copy of `id`. An id later in the same archive is taken too, or its
+/// turn would raise a conflict the preview never showed.
+fn unique_id(id: &str, suffix: &str, taken: impl Fn(&str) -> bool) -> String {
     (1..)
         .map(|number| format!("{id}{suffix}{number}"))
-        .find(|candidate| !existing.contains(candidate))
+        .find(|candidate| !taken(candidate))
         .unwrap_or_else(|| format!("{id}{suffix}copy"))
 }
 
@@ -494,6 +510,18 @@ mod tests {
     fn rejects_duplicate_and_missing_ids() {
         assert!(Archive::parse(&archive(r#"[{"id":"custom.a"},{"id":"custom.a"}]"#)).is_err());
         assert!(Archive::parse(&archive(r#"[{}]"#)).is_err());
+    }
+
+    #[test]
+    fn a_second_copy_never_takes_the_id_of_another_archived_entry() {
+        let archived = value_ids(Some(&[
+            serde_json::json!({"id": "custom.a"}),
+            serde_json::json!({"id": "custom.a-backup-1"}),
+        ]));
+        assert_eq!(
+            unique_id("custom.a", "-backup-", |id| archived.contains(id)),
+            "custom.a-backup-2"
+        );
     }
 
     #[test]
