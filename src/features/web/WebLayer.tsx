@@ -325,6 +325,10 @@ export function WebLayer() {
       }),
       siteView.onMemoryWarning(() => trimSessions("memory")),
       siteView.onDownloadRequested((request) => {
+        if (!/^https?:/i.test(request.url)) {
+          reportError(translate.current("downloads.madeInPage"));
+          return;
+        }
         if (pageDownloadPending.current) return;
         pageDownloadPending.current = true;
         setPageDownload(request);

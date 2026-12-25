@@ -6,6 +6,46 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): links from other apps open, and video calls get the microphone
+
+**Area:** `fix(android)`
+
+**Change:** A web link tapped in another app brought OpenMedia forward but was never opened, because the deep-link plugin drops addresses whose host is not named at build time. A page asking for camera and microphone together was refused the microphone, for good and without a question, when the app already held the camera permission. Closing a permission question without answering no longer counts as "no" forever. Back now leaves a full-screen video instead of moving the page behind it, a page closed by a limit or a lock no longer loads when its renderer restarts, and a download the page builds itself says why it cannot be saved instead of doing nothing.
+
+**PR:** n/a
+
+### fix(android): closing the app is no longer a crash, and a new sign-in is kept
+
+**Area:** `fix(android)`
+
+**Change:** Leaving the app with Back ended it in a native crash (`SIGTRAP`): the event loop finished in `process::exit`, whose destructors met web views that were still alive. Android showed nothing but counted a crash each time. The app now ends without running them. Cookies are written when the app is left; before, Chromium wrote them up to 30 seconds late, so signing in and closing the app soon after could sign the reader out again.
+
+**PR:** n/a
+
+### fix(desktop): a finished download is selected in Explorer on Windows
+
+**Area:** `fix(desktop)`
+
+**Change:** A file whose path has a space or a comma was passed to Explorer in quotes it does not understand, so it opened another folder. Not run on a Windows PC; compiled in CI.
+
+**PR:** n/a
+
+### fix(shell): no "This favorite is locked" on pages without a lock
+
+**Area:** `fix(shell)`
+
+**Change:** Every page showed the locked-favorite card, with its Unlock button, until the app had checked whether the page was locked. The page is still covered during that check, but the card appears only for a page that is locked. A profile switch also no longer opens the last link from another app again, in the other profile.
+
+**PR:** n/a
+
+### fix(backup): keeping both copies no longer stops a restore
+
+**Area:** `fix(backup)`
+
+**Change:** Restoring an archive that held both a recipe or collector and an earlier second copy of it failed with a conflict the preview had not listed. The new copy now takes a name no other entry in the archive has.
+
+**PR:** n/a
+
 ### fix(deps): Tauri 2.13, and a `glib` without its known flaw on Linux
 
 **Area:** `fix(deps)`

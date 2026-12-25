@@ -1504,6 +1504,7 @@ export const zhHant: Messages = {
   "downloads.tabPage": "此頁面",
   "downloads.tabAdd": "新增",
   "downloads.tabSettings": "設定",
+  "downloads.madeInPage": "此檔案由頁面自行產生，OpenMedia 無法下載。",
   "downloads.empty": "尚無下載內容",
   "downloads.emptyBody": "開啟「此頁面」可從目前頁面挑選媒體，或開啟「新增」貼上連結。",
   "downloads.clearFinished": "清除已完成",

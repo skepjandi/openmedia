@@ -3415,6 +3415,7 @@ dependencies = [
  "dotenvy",
  "jni 0.22.4",
  "keyring",
+ "libc",
  "lopdf",
  "oxc_allocator",
  "oxc_ast",

@@ -1632,6 +1632,8 @@ export const uk: Messages = {
   "downloads.tabPage": "Ця сторінка",
   "downloads.tabAdd": "Додати",
   "downloads.tabSettings": "Налаштування",
+  "downloads.madeInPage":
+    "Сторінка сама створила цей файл, тому OpenMedia не може його завантажити.",
   "downloads.empty": "Ще нічого не завантажено",
   "downloads.emptyBody":
     "Відкрийте «Ця сторінка», щоб вибрати медіа з поточної сторінки, або «Додати», щоб вставити посилання.",

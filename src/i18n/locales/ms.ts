@@ -1627,6 +1627,8 @@ export const ms: Messages = {
   "downloads.tabPage": "Halaman ini",
   "downloads.tabAdd": "Tambah",
   "downloads.tabSettings": "Tetapan",
+  "downloads.madeInPage":
+    "Halaman ini membuat fail ini sendiri, jadi OpenMedia tidak dapat memuat turunnya.",
   "downloads.empty": "Belum ada apa-apa dimuat turun",
   "downloads.emptyBody":
     "Buka Halaman ini untuk memilih media daripada halaman di hadapan anda, atau Tambah untuk menampal pautan.",

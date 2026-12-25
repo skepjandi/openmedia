@@ -1575,6 +1575,7 @@ export const ar: Messages = {
   "downloads.tabPage": "هذه الصفحة",
   "downloads.tabAdd": "إضافة",
   "downloads.tabSettings": "الإعدادات",
+  "downloads.madeInPage": "أنشأت الصفحة هذا الملف بنفسها، لذلك لا يستطيع OpenMedia تنزيله.",
   "downloads.empty": "لم يتم تنزيل أي شيء بعد",
   "downloads.emptyBody":
     "افتح «هذه الصفحة» لاختيار وسائط من الصفحة أمامك، أو «إضافة» للصق الروابط.",

@@ -1618,6 +1618,7 @@ export const ta: Messages = {
   "downloads.tabPage": "இந்தப் பக்கம்",
   "downloads.tabAdd": "சேர்",
   "downloads.tabSettings": "அமைப்புகள்",
+  "downloads.madeInPage": "இந்தக் கோப்பைப் பக்கமே உருவாக்கியதால், OpenMedia அதைப் பதிவிறக்க முடியாது.",
   "downloads.empty": "இன்னும் எதுவும் பதிவிறக்கப்படவில்லை",
   "downloads.emptyBody":
     "உங்கள் முன் உள்ள பக்கத்திலிருந்து ஊடகத்தைத் தேர்ந்தெடுக்க இந்தப் பக்கம் என்பதைத் திறக்கவும், இணைப்புகளை ஒட்ட சேர் என்பதைத் திறக்கவும்.",

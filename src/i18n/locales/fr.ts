@@ -1686,6 +1686,8 @@ export const fr: Messages = {
   "downloads.tabPage": "Cette page",
   "downloads.tabAdd": "Ajouter",
   "downloads.tabSettings": "Réglages",
+  "downloads.madeInPage":
+    "La page a créé ce fichier elle-même, OpenMedia ne peut donc pas le télécharger.",
   "downloads.empty": "Rien de téléchargé pour l’instant",
   "downloads.emptyBody":
     "Ouvrez Cette page pour choisir des médias de la page affichée, ou Ajouter pour coller des liens.",

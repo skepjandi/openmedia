@@ -1631,6 +1631,8 @@ export const ru: Messages = {
   "downloads.tabPage": "Эта страница",
   "downloads.tabAdd": "Добавить",
   "downloads.tabSettings": "Настройки",
+  "downloads.madeInPage":
+    "Страница создала этот файл сама, поэтому OpenMedia не может его скачать.",
   "downloads.empty": "Пока ничего не скачано",
   "downloads.emptyBody":
     "Откройте «Эта страница», чтобы выбрать медиа с текущей страницы, или «Добавить», чтобы вставить ссылки.",

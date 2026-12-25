@@ -1610,6 +1610,8 @@ export const ur: Messages = {
   "downloads.tabPage": "یہ صفحہ",
   "downloads.tabAdd": "شامل کریں",
   "downloads.tabSettings": "ترتیبات",
+  "downloads.madeInPage":
+    "یہ فائل صفحے نے خود بنائی ہے، اس لیے OpenMedia اسے ڈاؤن لوڈ نہیں کر سکتا۔",
   "downloads.empty": "ابھی تک کچھ ڈاؤن لوڈ نہیں ہوا",
   "downloads.emptyBody":
     'اپنے سامنے کے صفحے سے میڈیا چننے کے لیے "یہ صفحہ" کھولیں، یا لنک پیسٹ کرنے کے لیے "شامل کریں" کھولیں۔',

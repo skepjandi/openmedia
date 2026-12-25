@@ -1634,6 +1634,8 @@ export const ja: Messages = {
   "downloads.tabPage": "このページ",
   "downloads.tabAdd": "追加",
   "downloads.tabSettings": "設定",
+  "downloads.madeInPage":
+    "このファイルはページ自身が作成したものなので、OpenMedia ではダウンロードできません。",
   "downloads.empty": "まだダウンロードはありません",
   "downloads.emptyBody":
     "「このページ」で今のページからメディアを選ぶか、「追加」でリンクを貼り付けます。",

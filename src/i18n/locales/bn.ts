@@ -1593,6 +1593,8 @@ export const bn: Messages = {
   "downloads.tabPage": "এই পেজ",
   "downloads.tabAdd": "যোগ করুন",
   "downloads.tabSettings": "সেটিংস",
+  "downloads.madeInPage":
+    "পৃষ্ঠাটি নিজেই এই ফাইলটি তৈরি করেছে, তাই OpenMedia এটি ডাউনলোড করতে পারে না।",
   "downloads.empty": "এখনও কিছু ডাউনলোড হয়নি",
   "downloads.emptyBody":
     "সামনের পেজ থেকে মিডিয়া বেছে নিতে “এই পেজ” খুলুন, অথবা লিঙ্ক পেস্ট করতে “যোগ করুন” খুলুন।",

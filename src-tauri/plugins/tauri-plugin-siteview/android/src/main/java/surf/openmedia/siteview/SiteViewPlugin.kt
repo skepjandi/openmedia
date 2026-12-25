@@ -63,6 +63,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -430,6 +431,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     /** The full screen a page's video asked for: the box over the window and what to tell the page. */
     private var fullScreenBox: FrameLayout? = null
     private var fullScreenCallback: WebChromeClient.CustomViewCallback? = null
+    /** Back leaves the full screen before anything else gets the press. */
+    private var fullScreenBack: OnBackPressedCallback? = null
 
     private fun showFullScreen(content: View, callback: WebChromeClient.CustomViewCallback) {
         if (fullScreenBox != null) {
@@ -466,12 +469,19 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         )
         fullScreenBox = box
         fullScreenCallback = callback
+        val back = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = hideFullScreen()
+        }
+        (activity as? ComponentActivity)?.onBackPressedDispatcher?.addCallback(back)
+        fullScreenBack = back
         WindowCompat.getInsetsController(activity.window, decor).hide(WindowInsetsCompat.Type.systemBars())
     }
 
     private fun hideFullScreen() {
         val box = fullScreenBox ?: return
         fullScreenBox = null
+        fullScreenBack?.remove()
+        fullScreenBack = null
         (box.parent as? ViewGroup)?.removeView(box)
         fullScreenCallback?.onCustomViewHidden()
         fullScreenCallback = null
@@ -1745,6 +1755,18 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         // Started here, while the app is still allowed to: Android 12 refuses a foreground
         // service begun from the background.
         refreshMediaService()
+        saveCookies()
+    }
+
+    /**
+     * Chromium writes cookies up to 30 seconds late, and the system may end the app at any moment
+     * once it is left: a sign-in made just before would be lost.
+     */
+    private fun saveCookies() {
+        val stores = synchronized(sessions) { sessions.values.map { it.store }.distinct() }
+        for (store in stores) {
+            ProfileStore.getInstance().getProfile(store)?.cookieManager?.flush()
+        }
     }
 
     override fun onResume() {
@@ -2129,7 +2151,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         if (session.needsReload && !session.blocked) {
             session.needsReload = false
             if (session.view.url == null) {
-                session.view.loadUrl(session.initialUrl)
+                session.view.loadUrl(session.topUrl)
             } else {
                 session.view.reload()
             }
@@ -2262,12 +2284,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     private fun configure(view: WebView) {
         view.setDownloadListener { url, _, _, _, _ ->
             val session = sessionOf(view) ?: return@setDownloadListener
-            val uri = Uri.parse(url)
-            if (uri.scheme != "http" && uri.scheme != "https") return@setDownloadListener
             val payload = JSObject()
             payload.put("type", "downloadRequested")
             payload.put("session", session.id)
-            payload.put("url", url)
+            // A `blob:` or `data:` address holds the file itself; its scheme says enough.
+            val web = url.startsWith("http://", true) || url.startsWith("https://", true)
+            payload.put("url", if (web) url else url.substringBefore(':') + ":")
             payload.put("pageUrl", session.topUrl)
             payload.put("pageTitle", view.title ?: JSONObject.NULL)
             events?.send(payload)
@@ -2682,7 +2704,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 installScripts(session, session.recipe)
                 sendError("The page renderer stopped unexpectedly", session.id, "cannotFindServer")
                 sendState(session)
-                replacement.loadUrl(url)
+                if (session.blocked) {
+                    replacement.onPause()
+                    session.needsReload = true
+                } else {
+                    replacement.loadUrl(url)
+                }
                 return true
             }
         }
@@ -2761,11 +2788,14 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                     }
                 }
                 null -> showSitePermissionDialog(session, host, kind) { accepted ->
-                    if (!accepted) {
-                        rememberPermission(session, site, kind, false)
-                        complete(false)
-                    } else {
-                        requestRuntimePermission(session, kind) { granted ->
+                    when (accepted) {
+                        // Dismissed without an answer: the next request asks again.
+                        null -> complete(false)
+                        false -> {
+                            rememberPermission(session, site, kind, false)
+                            complete(false)
+                        }
+                        true -> requestRuntimePermission(session, kind) { granted ->
                             rememberPermission(session, site, kind, granted)
                             if (granted) requestNext(index + 1) else complete(false)
                         }
@@ -2780,15 +2810,16 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         }
     }
 
+    /** Answers with the reader's choice, or null when the question closed without one. */
     private fun showSitePermissionDialog(
         session: Session,
         host: String,
         kind: String,
-        complete: (Boolean) -> Unit,
+        complete: (Boolean?) -> Unit,
     ) {
         activity.runOnUiThread {
             if (session.id != activeId || session.blocked || javaScriptDialog != null) {
-                complete(false)
+                complete(null)
                 return@runOnUiThread
             }
             val group = when (kind) {
@@ -2799,17 +2830,23 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             // Android's own name for it, in the phone's language.
             val packages = activity.packageManager
             val label = packages.getPermissionGroupInfo(group, 0).loadLabel(packages)
+            // A button's listener runs before its dialog is dismissed, and the answer may ask the
+            // next question at once: this dialog must no longer count as the one on screen.
+            val answer = { accepted: Boolean? ->
+                javaScriptDialog = null
+                complete(accepted)
+            }
             val dialog = AlertDialog.Builder(activity)
                 .setTitle(host)
                 .setMessage(activity.getString(R.string.site_permission, host, label))
-                .setNegativeButton(android.R.string.cancel) { _, _ -> complete(false) }
-                .setPositiveButton(android.R.string.ok) { _, _ -> complete(true) }
+                .setNegativeButton(android.R.string.cancel) { _, _ -> answer(false) }
+                .setPositiveButton(android.R.string.ok) { _, _ -> answer(true) }
                 .create()
             javaScriptDialog = dialog
             dialog.setOnDismissListener {
                 if (javaScriptDialog === dialog) javaScriptDialog = null
             }
-            dialog.setOnCancelListener { complete(false) }
+            dialog.setOnCancelListener { answer(null) }
             dialog.show()
         }
     }
@@ -2856,8 +2893,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             ActivityResultContracts.RequestMultiplePermissions(),
         ) { results ->
             val granted = results.isNotEmpty() && results.values.all { it }
-            pendingWebPermissionResult?.invoke(granted)
+            // Cleared first: the answer may ask the system for the next permission at once.
+            val answered = pendingWebPermissionResult
             pendingWebPermissionResult = null
+            answered?.invoke(granted)
         }.also { webPermissionLauncher = it }
         pendingWebPermissionResult = { granted ->
             complete(granted && session.id == activeId && !session.blocked)

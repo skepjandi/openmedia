@@ -1663,6 +1663,7 @@ export const en = {
   "downloads.tabPage": "This page",
   "downloads.tabAdd": "Add",
   "downloads.tabSettings": "Settings",
+  "downloads.madeInPage": "The page made this file itself, so OpenMedia can't download it.",
   "downloads.empty": "Nothing downloaded yet",
   "downloads.emptyBody":
     "Open This page to pick media from the page in front of you, or Add to paste links.",

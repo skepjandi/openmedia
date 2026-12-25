@@ -26,7 +26,7 @@ import { DesktopTabStrip } from "../features/desktop/DesktopTabStrip";
 import { DesktopTitleBar } from "../features/desktop/DesktopTitleBar";
 import { handleShortcutRoute, startShortcuts } from "../features/shortcuts/handle";
 import { parseShortcutRoute, type ShortcutRoute } from "../features/shortcuts/route";
-import { externalWebUrl } from "../shared/url";
+import { linkedWebUrl, rememberLinks, unopenedLinks } from "./launchLinks";
 import { useApplyTheme } from "../shared/theme";
 import { ACCESSIBILITY_OFF, useApplyAccessibility } from "../shared/accessibility";
 import {
@@ -296,6 +296,7 @@ export function App() {
     };
     const receiveUrls = (urls: string[]) => {
       if (disposed) return;
+      rememberLinks(urls);
       for (const value of urls) {
         let url: URL;
         try {
@@ -316,7 +317,7 @@ export function App() {
           else void handleShortcutRoute(shortcutRoute);
           continue;
         }
-        const externalUrl = externalWebUrl(value);
+        const externalUrl = linkedWebUrl(value);
         if (!externalUrl) continue;
         if (!appReady || !initialResolved) {
           if (!pendingUrls.includes(externalUrl)) pendingUrls.push(externalUrl);
@@ -334,7 +335,7 @@ export function App() {
       .catch(() => undefined)
       .then(() => getCurrent())
       .then((urls) => {
-        if (urls) receiveUrls(urls);
+        if (urls) receiveUrls(unopenedLinks(urls));
       })
       .catch(() => undefined)
       .finally(() => {
