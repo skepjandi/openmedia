@@ -23,7 +23,7 @@ function ConfirmDialog({ request }: { request: ConfirmRequest }) {
         aria-modal="true"
         aria-label={request.message}
         onPointerDown={(event) => event.stopPropagation()}
-        className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
+        className="glass absolute inset-x-safe top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
       >
         <p className="text-base font-semibold whitespace-pre-line">{request.message}</p>
         <div className="flex justify-end gap-2">

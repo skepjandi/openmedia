@@ -25,11 +25,25 @@
 /* `desktop:` styles apply on the desktop app, where a pointer and a keyboard replace the finger. */
 @custom-variant desktop (&:where([data-desktop], [data-desktop] *));
 
+/* A phone held sideways has its camera at one side of the screen: pages keep their content, and
+   floating bars keep themselves, clear of it. */
+@utility px-safe {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+@utility inset-x-safe {
+  left: calc(var(--safe-left) + 0.75rem);
+  right: calc(var(--safe-right) + 0.75rem);
+}
+
 :root {
   /* iOS reports the safe area through env(). Android's WebView does not for system bars, so the
      siteview plugin overrides these on the root element. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --glass: rgb(9 14 26 / 0.64);
   --glass-shadow: rgb(0 0 0 / 0.35);
   color-scheme: dark;

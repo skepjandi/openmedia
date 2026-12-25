@@ -44,7 +44,7 @@ function TechCard({ tech }: { tech: TechState }) {
       data-hit=""
       role="dialog"
       aria-label={t("tech.title")}
-      className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+12px)] z-[85] flex max-h-[60vh] flex-col rounded-2xl text-sm text-paper"
+      className="glass fixed inset-x-safe bottom-[calc(var(--safe-bottom)+12px)] z-[85] flex max-h-[60vh] flex-col rounded-2xl text-sm text-paper"
     >
       <div className="flex items-center gap-3 px-4 pt-3 pb-2">
         <h2 className="min-w-0 flex-1 text-base font-medium">{t("tech.title")}</h2>

@@ -61,7 +61,7 @@ export function FilterSheet<Id extends string>({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-[70] flex flex-col justify-end bg-black/50"
+      className="px-safe fixed inset-0 z-[70] flex flex-col justify-end bg-black/50"
       onClick={onClose}
     >
       <div

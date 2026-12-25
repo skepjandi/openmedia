@@ -59,7 +59,9 @@ export function BackButton() {
 
   const half = SIZE / 2;
   const restingX =
-    position.edge === "left" ? EDGE_MARGIN + half : viewport.width - EDGE_MARGIN - half;
+    position.edge === "left"
+      ? insets.left + EDGE_MARGIN + half
+      : viewport.width - insets.right - EDGE_MARGIN - half;
   const minY = insets.top + EDGE_MARGIN + half;
   const maxY = viewport.height - insets.bottom - EDGE_MARGIN - half;
   const restingY = Math.min(Math.max(position.yRatio * viewport.height, minY), maxY);
@@ -158,7 +160,9 @@ export function BackButton() {
           height: PEEK_HEIGHT,
         }}
         className={`fab-peek fab-glass fixed z-[80] grid place-items-center text-white ${
-          position.edge === "left" ? "left-0 rounded-r-full" : "right-0 rounded-l-full"
+          position.edge === "left"
+            ? "left-[var(--safe-left)] rounded-r-full"
+            : "right-[var(--safe-right)] rounded-l-full"
         }`}
         data-edge={position.edge}
       >

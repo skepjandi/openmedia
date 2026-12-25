@@ -431,7 +431,7 @@ function OnboardingBody() {
       role="dialog"
       aria-modal="true"
       aria-label={t("onboarding.label")}
-      className="fixed inset-0 z-[60] flex flex-col bg-ink px-6 pt-[calc(var(--safe-top)+12px)] pb-[calc(var(--safe-bottom)+20px)]"
+      className="fixed inset-0 z-[60] flex flex-col bg-ink pr-[calc(var(--safe-right)+1.5rem)] pl-[calc(var(--safe-left)+1.5rem)] pt-[calc(var(--safe-top)+12px)] pb-[calc(var(--safe-bottom)+20px)]"
     >
       <div className="flex items-center justify-between">
         <ReportIssueLink className="px-2 py-3 text-xs tracking-[0.2em] text-paper/60 uppercase" />

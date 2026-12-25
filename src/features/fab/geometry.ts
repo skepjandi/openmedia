@@ -11,6 +11,8 @@ export interface Size {
 export interface Insets {
   top: number;
   bottom: number;
+  left: number;
+  right: number;
 }
 
 export type Edge = "left" | "right";
@@ -80,7 +82,10 @@ export function separateVerticalPosition(
 export function fabCenter(edge: Edge, y: number, viewport: Size, insets: Insets): Point {
   const half = FAB_SIZE / 2;
   return {
-    x: edge === "left" ? FAB_REST_MARGIN + half : viewport.width - FAB_REST_MARGIN - half,
+    x:
+      edge === "left"
+        ? insets.left + FAB_REST_MARGIN + half
+        : viewport.width - insets.right - FAB_REST_MARGIN - half,
     y: clamp(
       y,
       insets.top + FAB_REST_MARGIN + half,
@@ -188,8 +193,8 @@ export function dialWindow(origin: Point, edge: Edge, viewport: Size, insets: In
   const fits = (a: number) => {
     const p = dialPoint(origin, edge, a);
     return (
-      p.x >= reach &&
-      p.x <= viewport.width - reach &&
+      p.x >= insets.left + reach &&
+      p.x <= viewport.width - insets.right - reach &&
       p.y >= insets.top + reach &&
       p.y <= viewport.height - insets.bottom - reach
     );

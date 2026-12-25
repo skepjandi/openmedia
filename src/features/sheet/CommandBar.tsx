@@ -364,7 +364,7 @@ export function CommandBar() {
             : undefined
         }
         onPointerDown={(event) => event.stopPropagation()}
-        className="command-bar glass absolute inset-x-3 top-[calc(var(--safe-top)+8px)] flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-24px)] flex-col rounded-3xl p-3 desktop:top-[12vh] desktop:max-h-[76vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
+        className="command-bar glass absolute inset-x-safe top-[calc(var(--safe-top)+8px)] flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-24px)] flex-col rounded-3xl p-3 desktop:top-[12vh] desktop:max-h-[76vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
       >
         <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {collectorShown ? (

@@ -66,7 +66,7 @@ export function AuditPanel() {
       aria-label={t("audit.title")}
       data-hit=""
       style={drag ? { transform: `translateY(${drag}px)` } : undefined}
-      className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom,0px)+12px)] z-[85] flex max-h-[60dvh] flex-col gap-2 rounded-2xl px-3 pb-3 text-paper"
+      className="glass fixed inset-x-safe bottom-[calc(var(--safe-bottom,0px)+12px)] z-[85] flex max-h-[60dvh] flex-col gap-2 rounded-2xl px-3 pb-3 text-paper"
     >
       <div
         className="touch-none pt-2"

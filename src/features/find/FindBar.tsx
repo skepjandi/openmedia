@@ -65,7 +65,7 @@ export function FindBar() {
     <div
       data-hit=""
       role="search"
-      className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex items-center gap-1 rounded-2xl px-3 py-2 text-sm text-paper"
+      className="glass fixed inset-x-safe top-[calc(var(--safe-top,0px)+12px)] z-[85] flex items-center gap-1 rounded-2xl px-3 py-2 text-sm text-paper"
     >
       <input
         ref={input}

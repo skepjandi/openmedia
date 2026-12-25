@@ -1389,7 +1389,9 @@ function FloatingButton() {
             height: PEEK_HEIGHT,
           }}
           className={`fab-peek fab-glass fixed z-30 grid place-items-center text-white ${
-            position.edge === "left" ? "left-0 rounded-r-full" : "right-0 rounded-l-full"
+            position.edge === "left"
+              ? "left-[var(--safe-left)] rounded-r-full"
+              : "right-[var(--safe-right)] rounded-l-full"
           }`}
           data-edge={position.edge}
         >
@@ -1496,7 +1498,7 @@ function RemoveConfirm({ onCancel, onConfirm }: { onCancel: () => void; onConfir
         aria-modal="true"
         aria-label={t("bookmark.removeConfirm")}
         onPointerDown={(event) => event.stopPropagation()}
-        className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
+        className="glass absolute inset-x-safe top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
       >
         <p className="text-base font-semibold">{t("bookmark.removeConfirm")}</p>
         <div className="flex justify-end gap-2">
