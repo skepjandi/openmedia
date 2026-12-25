@@ -11,6 +11,11 @@ use tauri::{
     menu::{IsMenuItem, Menu, MenuEvent, MenuItem, Submenu},
 };
 
+#[cfg(target_os = "macos")]
+use objc2::{class, msg_send, rc::Retained, runtime::AnyObject};
+#[cfg(target_os = "macos")]
+use objc2_foundation::{NSArray, NSString};
+
 use crate::error::{Error, Result};
 use crate::keyboard::MenuShortcut;
 
@@ -76,14 +81,14 @@ fn build<R: Runtime>(app: &AppHandle<R>, shortcuts: &[MenuShortcut]) -> tauri::R
         )?;
     }
     app.set_menu(menu)?;
-    hide_bar(app)
+    tidy_bar(app)
 }
 
 /// Windows and Linux draw their own title bar in the shell, so the system menu bar stays out of
 /// sight. Its shortcuts keep working: they belong to the menu, not to its bar being shown. Setting
 /// a menu shows the bar again, so this runs after every `set_menu`.
 #[cfg(any(windows, target_os = "linux"))]
-fn hide_bar<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+fn tidy_bar<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     use tauri::Manager;
     for window in app.windows().values() {
         window.hide_menu()?;
@@ -91,9 +96,34 @@ fn hide_bar<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     Ok(())
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
-fn hide_bar<R: Runtime>(_app: &AppHandle<R>) -> tauri::Result<()> {
-    Ok(())
+/// An action with several shortcuts has an item for each, since an item carries one key. A Mac shows
+/// the bar, so the repeats are hidden there; a hidden item may keep its key.
+#[cfg(target_os = "macos")]
+fn tidy_bar<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    app.run_on_main_thread(|| {
+        // SAFETY: AppKit's menu is read and changed on the main thread, through the documented
+        // types of each selector; `itemArray` holds live items.
+        unsafe {
+            let app: Retained<AnyObject> = msg_send![class!(NSApplication), sharedApplication];
+            let bar: Option<Retained<AnyObject>> = msg_send![&*app, mainMenu];
+            let Some(bar) = bar else { return };
+            let menus: Retained<NSArray<AnyObject>> = msg_send![&*bar, itemArray];
+            for menu in &menus {
+                let submenu: Option<Retained<AnyObject>> = msg_send![&*menu, submenu];
+                let Some(submenu) = submenu else { continue };
+                let items: Retained<NSArray<AnyObject>> = msg_send![&*submenu, itemArray];
+                let mut previous: Option<Retained<NSString>> = None;
+                for item in &items {
+                    let title: Retained<NSString> = msg_send![&*item, title];
+                    if title.length() > 0 && previous.as_ref() == Some(&title) {
+                        let _: () = msg_send![&*item, setAllowsKeyEquivalentWhenHidden: true];
+                        let _: () = msg_send![&*item, setHidden: true];
+                    }
+                    previous = Some(title);
+                }
+            }
+        }
+    })
 }
 
 /// Installs the default menu bar; the shell sends its shortcuts once it is up.

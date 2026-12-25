@@ -11,6 +11,14 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(ios)`
 
 **Change:** Incognito turns every icon gray, and that made WebKit report the floating button and all buttons of its dial several times their size and partly off the screen, so VoiceOver pointed at the wrong places. The icons are now placed so that nothing on them can change the button's reported size.
+### fix(desktop): a page that opens slowly no longer leaves a view over every other page
+
+**Area:** `fix(desktop)`
+
+**Change:** When the computer was so busy that a new page's view was not ready within three seconds, the app said "the page did not answer in time" and dropped the tab, but the view stayed on top of all other pages until the app was restarted. The page now opens once the computer catches up. On a Mac, an action with two shortcuts, such as "Reload page", is listed only once in the menu bar.
+
+**PR:** n/a
+
 ### fix(web): the page you asked for last stays in front
 
 **Area:** `fix(web)`
