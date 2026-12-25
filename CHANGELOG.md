@@ -14,6 +14,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** n/a
 
+### fix(reader): the reader is offered the first time you open the bar
+
+**Area:** `fix(reader)`
+
+**Change:** On an article, *Reader* was missing from the page tools until the command bar had been closed and opened again: the page was searched for an article as its address changed, before it had any text, and not when the bar opened. It is searched on every opening now, and once more when the page has loaded. *Save for offline reading* depended on the same search.
+
+**PR:** n/a
+
 ### fix(ios): VoiceOver finds the floating button and its dial in Incognito
 
 **Area:** `fix(ios)`
