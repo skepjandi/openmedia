@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ios): the keyboard stays while the phone is turned
+
+**Area:** `fix(ios)`
+
+**Change:** Turning an iPhone with the command bar open closed the keyboard, and what was typed next went nowhere. iOS hides and shows the keyboard as the screen turns, and the page took the focus in between. It now asks first whether a field is still being edited.
+
+**PR:** n/a
+
 ### fix(ios): a phone held sideways keeps pages clear of its camera
 
 **Area:** `fix(ios)`
