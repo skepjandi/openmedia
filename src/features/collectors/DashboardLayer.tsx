@@ -338,7 +338,8 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       ref={asPage ? root : undefined}
       data-hit={asPage ? "" : undefined}
       inert={!uncovered}
-      className={`flex flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper ${asPage ? "screen px-safe fixed inset-0 z-50 overscroll-contain" : "pointer-events-auto absolute inset-0 z-20"}`}
+      // As a tab it fills the page's place, which starts below the status bar already.
+      className={`px-safe flex flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper ${asPage ? "screen fixed inset-0 z-50 overscroll-contain" : "pointer-events-auto absolute inset-0 z-20 [--safe-top:0px]"}`}
     >
       <header className="sticky top-0 z-10 border-b border-hair bg-ink/60 px-4 pt-[calc(var(--safe-top)+12px)] pb-3 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
@@ -569,7 +570,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
             id="collector-page-tabs"
             role="tablist"
             onKeyDown={(event) => moveRovingFocus(event, "tab")}
-            className="collector-tabs -mx-4 flex h-11 snap-x snap-mandatory gap-6 overflow-x-auto whitespace-nowrap border-b border-hair px-4"
+            className="collector-tabs -mx-4 flex h-11 snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto whitespace-nowrap border-b border-hair px-4"
           >
             {page.pages.map((entry, index) => (
               <button
