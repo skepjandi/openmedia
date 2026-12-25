@@ -126,6 +126,28 @@ describe("incognito mode", () => {
     ]);
   });
 
+  it("leaves incognito only once its pages are closed, so none is recorded afterwards", async () => {
+    let closed!: () => void;
+    invoke.mockImplementation((name: string) => {
+      if (name === "enter_incognito") return Promise.resolve(secret);
+      if (name === "plugin:siteview|close") return new Promise<void>((done) => (closed = done));
+      return Promise.resolve(null);
+    });
+    await useApp.getState().enterIncognito();
+    useApp.setState({
+      sessions: [newSession("i", "typed", "https://secret.example/", Date.now())],
+      activeId: "i",
+    });
+    const leaving = useApp.getState().exitIncognito();
+    await Promise.resolve();
+    expect(useApp.getState().activeId).toBeNull();
+    expect(calls("exit_incognito")).toEqual([]);
+    closed();
+    await leaving;
+    expect(calls("exit_incognito")).toHaveLength(1);
+    expect(useApp.getState().incognito.active).toBe(false);
+  });
+
   it("drops an open assistant turn when the mode changes, so it cannot be seen in the other mode", async () => {
     invoke.mockImplementation(async (name: string) => (name === "enter_incognito" ? secret : null));
     await useApp.getState().enterIncognito();
