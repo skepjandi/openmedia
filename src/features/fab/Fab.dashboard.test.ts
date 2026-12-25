@@ -26,6 +26,13 @@ const show = async (sheet: Sheet) => {
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
   Object.defineProperty(window, "matchMedia", {
     configurable: true,
     value: () => ({
@@ -85,6 +92,7 @@ afterEach(async () => {
   vi.useRealTimers();
   await act(async () => root.unmount());
   host.remove();
+  vi.unstubAllGlobals();
 });
 
 describe("the floating button", () => {

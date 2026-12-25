@@ -43,6 +43,14 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(backup)`
 
 **Change:** Restoring an archive that held both a recipe or collector and an earlier second copy of it failed with a conflict the preview had not listed. The new copy now takes a name no other entry in the archive has.
+### fix(ios): the floating button and its dial use the whole screen
+
+**Area:** `fix(ios)`
+
+**Change:** iOS lays the app out 96 pixels too short at first and corrects it a moment later, which the floating button did not notice. It could not be moved to the bottom of the screen, and its dial hid buttons, such as Downloads, although there was room for them. The screen is now watched instead of read once.
+
+**PR:** n/a
+
 ### fix(ios): the keyboard comes up with the command bar, and download links answer
 
 **Area:** `fix(ios)`
