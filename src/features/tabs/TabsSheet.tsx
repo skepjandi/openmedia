@@ -471,7 +471,7 @@ function OpenTab({
       ref={rowRef}
       data-lifted={lifted ? "true" : undefined}
       style={lifted ? { transform: `translateY(${offset}px) scale(1.02)` } : undefined}
-      className={`relative flex flex-wrap items-center transition-[transform,box-shadow] duration-150 sm:flex-nowrap ${
+      className={`relative flex flex-wrap items-center has-[[aria-current=page]]:bg-paper/[0.08] transition-[transform,box-shadow] duration-150 sm:flex-nowrap ${
         lifted ? "z-10 rounded-xl bg-ink shadow-2xl shadow-black/50" : ""
       } ${dropMark === "before" ? "border-t-2 border-t-paper" : ""} ${
         dropMark === "after" ? "border-b-2 border-b-paper" : ""
@@ -486,7 +486,7 @@ function OpenTab({
         onPointerUp={onPointerUp}
         onPointerCancel={endPress}
         onContextMenu={(event) => event.preventDefault()}
-        className="flex min-w-0 flex-1 basis-full select-none items-center gap-3 px-4 py-3 text-start aria-[current=page]:bg-paper/[0.08] active:bg-paper/[0.06] sm:basis-0"
+        className="flex min-w-0 flex-1 basis-full select-none items-center gap-3 px-4 py-3 text-start active:bg-paper/[0.06] sm:basis-0"
       >
         <span
           role={number === null ? undefined : "img"}
