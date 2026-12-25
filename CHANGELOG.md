@@ -46,6 +46,22 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** n/a
 
+### fix(ios): the floating button and its dial use the whole screen
+
+**Area:** `fix(ios)`
+
+**Change:** iOS lays the app out 96 pixels too short at first and corrects it a moment later, which the floating button did not notice. It could not be moved to the bottom of the screen, and its dial hid buttons, such as Downloads, although there was room for them. The screen is now watched instead of read once.
+
+**PR:** n/a
+
+### fix(ios): the keyboard comes up with the command bar, and download links answer
+
+**Area:** `fix(ios)`
+
+**Change:** On an iPhone the command bar opened over a page without the keyboard, so its field needed a second tap. The button acted as the finger lifted, when the page still had the focus, and iOS then gives a field no keyboard; it now acts on the click that follows, and the page waits a moment longer before it takes the focus back. A link marked as a download was opened as a page, and one to a file the page had made itself did nothing at all; both now go through the download question or say why they cannot be saved. The note on how to add a home-screen widget and the iOS wording for background refresh were never shown. VoiceOver took the floating button to be several times its size.
+
+**PR:** n/a
+
 ### fix(deps): Tauri 2.13, and a `glib` without its known flaw on Linux
 
 **Area:** `fix(deps)`
@@ -123,11 +139,17 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(a11y)`
 
 **Change:** The closed command bar was only transparent: VoiceOver read all of it, a touch where it opens answered with its invisible buttons instead of the page, and Tab walked through it on desktop. It is now out of reach until it opens. On iOS and Android the page behind Settings, the guide or a sheet is hidden from the screen reader as well. Also: an `alert` from a page shows OK alone, an address on your own network typed without a scheme (`192.168.1.1`, `localhost:3000`, `printer.local`) opens over http, where https could only fail, and *Start browsing* stays on one line.
+
+**PR:** n/a
+
 ### fix(widgets): a countdown to a date and time shows on iOS
 
 **Area:** `fix(widgets)`
 
 **Change:** The app accepts a countdown target with a time (`2027-01-14T12:30`, with optional seconds, fraction and zone), but the iOS widget read only a plain date or a full timestamp without a fraction, so the others drew nothing. It reads every form the app accepts now, whatever the device's clock and digits. In Downloads, links typed while the previous ones are being added are no longer cleared with them.
+
+**PR:** n/a
+
 ### fix(a11y): the floating button is out of reach while a sheet hides it
 
 **Area:** `fix(a11y)`
@@ -157,6 +179,9 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(desktop)`
 
 **Change:** With two or more pages tiled, the app asks every 400 ms which page has the keyboard. When none did (the page that had it was just closed, so the window itself was first responder), the question went to the window, which cannot answer it, and the app closed. Only views are asked now.
+
+**PR:** n/a
+
 ### fix(shell): a tab closed while it opens stays closed; answers land in the chat that asked
 
 **Area:** `fix(shell)`

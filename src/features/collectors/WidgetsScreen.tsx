@@ -3,6 +3,7 @@ import { useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
 import { CheckIcon } from "../../shared/icons";
+import { isIos } from "../../shared/platform";
 import { Switch } from "../settings/Switch";
 import { Group, quietButton } from "../settings/ui";
 import { collectors } from "./ipc";
@@ -121,7 +122,7 @@ export function WidgetsScreen() {
         <p className="max-w-2xl text-sm leading-relaxed text-paper/75">
           {t("collectors.widgets.explainer")}
         </p>
-        {!canPin && document.documentElement.dataset.platform === "ios" && (
+        {isIos() && (
           <p className="rounded-xl border border-hair bg-paper/[.04] px-4 py-3 text-sm text-paper/75">
             {t("collectors.widgets.platformInstruction")}
           </p>
