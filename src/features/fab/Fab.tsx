@@ -729,7 +729,7 @@ function FloatingButton() {
           {isGlyph(icon) ? (
             <Glyph name={icon} size={24} />
           ) : (
-            <span className="grid grid-cols-2 gap-0.5">
+            <span className="fan-folder grid grid-cols-2 gap-0.5">
               {item.members.slice(0, 4).map(({ favorite }) =>
                 favorite.icon ? (
                   <img
@@ -1448,7 +1448,6 @@ function FloatingButton() {
           alt=""
           draggable={false}
           style={compactFab && desktop ? { width: 28, height: 28 } : undefined}
-          // Not `relative`: WebKit then counts the button's offset twice in the frame it gives VoiceOver.
           className="fab-logo size-10"
         />
         {anyUnread && !fanOpen && (
