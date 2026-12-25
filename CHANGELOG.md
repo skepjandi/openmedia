@@ -19,6 +19,9 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(shell)`
 
 **Change:** While the app was still busy starting, a press held long enough could count as a tap and open the command bar instead of the dial. How long the button was held is now read from the touch itself, not only from a timer that a busy app runs late.
+
+**PR:** n/a
+
 ### fix(desktop): site questions and new-tab links work again
 
 **Area:** `fix(desktop)`
