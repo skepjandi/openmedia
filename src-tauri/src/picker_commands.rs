@@ -12,6 +12,7 @@ use crate::error::{Error, Result};
 use crate::library::Library;
 use crate::picker::{self, Added, PageState, Picker, Reading, Target};
 use crate::recipes::Recipes;
+use crate::rule_editor::RuleEditorError;
 
 fn page_of<'a>(app: &'a AppHandle, session: &'a str) -> SessionPage<'a> {
     SessionPage { app, session }
@@ -31,7 +32,7 @@ pub async fn picker_start(app: AppHandle, picker: State<'_, Picker>) -> Result<R
     let domain = url
         .host_str()
         .and_then(registrable_domain)
-        .ok_or_else(|| Error::Recipe("the page has no site name to save a rule under".into()))?;
+        .ok_or(RuleEditorError::SiteUnnamed)?;
     take_down(&app, &picker);
     page_of(&app, &session.session).evaluate(picker::START_SCRIPT.to_owned())?;
     picker.begin(Target {
