@@ -125,4 +125,4 @@ No new command or capability is reachable from a site view. Profile commands are
 
 ## Not verified
 
-Switching, creating and deleting were exercised by Rust unit tests (`profiles.rs`, `library.rs`, `vault.rs`) and the shell's type check and unit tests only. Not run: a two-profile sign-in on a device or simulator (iOS, Android), on macOS, Windows or Linux; erasing a deleted profile's data store on any platform.
+Rust unit tests (`profiles.rs`, `library.rs`, `vault.rs`) and the shell's unit tests cover the stores one by one. Every store of `ProfileStores` reaches the app's state in `ProfileStores::manage`; one left out does not compile without a warning, which the checks refuse. Creating a profile, switching there and back and separate cookies were run on an Android 17 emulator. Not run: a physical phone, macOS, Windows or Linux; erasing a deleted profile's data store on any platform.

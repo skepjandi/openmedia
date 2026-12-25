@@ -117,6 +117,28 @@ pub struct ProfileStores {
     pub collectors: Collectors,
 }
 
+impl ProfileStores {
+    /// Puts the stores in the app's state at launch. They are named one by one: a store that is
+    /// left out is an unused variable, which the build refuses. Missing from the state, its
+    /// commands panic at run time, and so does the next profile switch.
+    pub fn manage(self, app: &AppHandle) {
+        let Self {
+            library,
+            recipes,
+            chats,
+            vault,
+            identities,
+            collectors,
+        } = self;
+        app.manage(library);
+        app.manage(recipes);
+        app.manage(chats);
+        app.manage(vault);
+        app.manage(identities);
+        app.manage(collectors);
+    }
+}
+
 pub struct Profiles {
     root: PathBuf,
     data: Mutex<ProfilesData>,

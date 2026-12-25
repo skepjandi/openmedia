@@ -109,7 +109,7 @@ pub fn run() {
             let profiles = profiles::Profiles::load(data_dir.clone())?;
             let stores = profiles.open(profiles.active()?)?;
             app.manage(profiles);
-            let library = stores.library;
+            let library = &stores.library;
             let ad_block_enabled = library.ad_block_enabled()?;
             let cookie_notices_enabled = library.cookie_notices_enabled()?;
             let user_filters = library.user_filters()?;
@@ -117,7 +117,7 @@ pub fn run() {
             let background_media = library.background_media_sites()?;
             let picture_in_picture = library.picture_in_picture_sites()?;
             let desktop_sites = library.desktop_sites()?;
-            app.manage(library);
+            stores.manage(app.handle());
             // Off the setup thread: on iOS the plugin answers from the main thread, which is the
             // thread running this closure, so asking from here would wait for itself.
             let handle = app.handle().clone();
@@ -137,8 +137,6 @@ pub fn run() {
             app.manage(incognito::Incognito::default());
             app.manage(import::ImportState::default());
             app.manage(import_commands::Unlock::default());
-            app.manage(stores.vault);
-            app.manage(stores.identities);
             let emitter = app.handle().clone();
             let reporter = app.handle().clone();
             let downloads = downloads::Manager::load(
@@ -154,8 +152,6 @@ pub fn run() {
                 }),
             )?;
             app.manage(downloads);
-            app.manage(stores.recipes);
-            app.manage(stores.collectors);
             app.manage(collectors::preview::Previews::default());
             app.manage(share::Shares::from_build());
             let ad_block = ad_block::AdBlock::bundled(app.path().app_cache_dir()?.join("ad-block"));

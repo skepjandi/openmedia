@@ -950,7 +950,11 @@ export const useApp = create<AppStore>((set, get) => {
     const before = get().assistant;
     set((current) => ({ assistant: assistantReducer(current.assistant, event) }));
     const after = get().assistant;
-    if (after !== before) useChat.getState().keep(after);
+    if (after === before) return;
+    useChat
+      .getState()
+      .keep(after)
+      .catch((error: unknown) => set({ error: appError(error) }));
   };
 
   /** Adds `url` to history (Rust skips it while incognito) and fetches its icon. */
