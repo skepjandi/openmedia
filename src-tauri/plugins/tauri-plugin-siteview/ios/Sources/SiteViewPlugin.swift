@@ -1106,7 +1106,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       forName: UIResponder.keyboardDidHideNotification, object: nil, queue: .main
     ) { [weak self] _ in
       self?.keyboardUp = false
-      self?.focusActivePage()
+      // The keyboard also goes and comes back as the phone turns: the field keeps the focus then.
+      self?.watchPageFocus(for: shellFocusWatch)
     }
     NotificationCenter.default.addObserver(
       forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
