@@ -11,6 +11,9 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(macos)`
 
 **Change:** Each zoom step moved the page up by half a screen, so a few steps in and out left you somewhere else in the text. The page now stays where it was.
+
+**PR:** n/a
+
 ### fix(reader): the reader is offered the first time you open the bar
 
 **Area:** `fix(reader)`
