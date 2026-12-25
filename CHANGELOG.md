@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ios): VoiceOver finds the floating button and its dial in Incognito
+
+**Area:** `fix(ios)`
+
+**Change:** Incognito turns every icon gray, and that made WebKit report the floating button and all buttons of its dial several times their size and partly off the screen, so VoiceOver pointed at the wrong places. The icons are now placed so that nothing on them can change the button's reported size.
+
+**PR:** n/a
+
 ### fix(ios): the keyboard stays while the phone is turned
 
 **Area:** `fix(ios)`

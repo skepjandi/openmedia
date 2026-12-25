@@ -201,6 +201,22 @@ input {
   pointer-events: none;
 }
 
+/* The button and the dial's buttons are placed with a transform. WebKit adds that offset twice for
+   an icon in the flow that has a layer of its own (Incognito's gray filter gives every icon one),
+   and tells VoiceOver that the button reaches across the screen. An icon out of the flow is not
+   counted. */
+.fab > img,
+.fan-item > :is(img, svg:not(.fab-ring), .fan-folder) {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.fan-folder {
+  width: fit-content;
+  height: fit-content;
+}
+
 /* The Pro lock sits on glass over any page in either theme, so it keeps its own colours: the
    theme tokens flip to near-white in light mode and would hide a white icon. */
 .pro-badge {
