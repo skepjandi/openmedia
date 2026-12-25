@@ -21,6 +21,14 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(collectors)`
 
 **Change:** On its first start the app created the collectors' database one table at a time and wrote its version last. Closed or killed in between, it left a half-made file, and from then on the app stopped at every start until it was reinstalled. The database is now set up in one step that either happens completely or not at all, and a half-made file from before is repaired.
+### fix(widgets): Android widgets keep their rows and their numbers
+
+**Area:** `fix(widgets)`
+
+**Change:** Each refresh of a list or checklist widget on Android added its rows below the ones already shown, until they were too thin to read. At the size a launcher gives a new widget the numbers of the metrics, trend and progress widgets were cut off. A new widget is now two cells high, each size draws only what fits in it, and an update starts from an empty widget; a color or a transparent background from an earlier choice no longer stays either.
+
+**PR:** n/a
+
 ### fix(widgets): home-screen widgets speak the phone's language
 
 **Area:** `fix(widgets)`

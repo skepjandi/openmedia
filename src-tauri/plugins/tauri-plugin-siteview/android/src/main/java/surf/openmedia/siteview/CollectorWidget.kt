@@ -357,23 +357,24 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val clickIntent = clickIntent(context, id, widget?.openTarget)
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 RemoteViews(
-                    mapOf(
-                        SizeF(110f, 70f) to createViews(context, id, widget, clickIntent, LayoutSize.SMALL),
-                        SizeF(180f, 110f) to createViews(context, id, widget, clickIntent, LayoutSize.MEDIUM),
-                        SizeF(250f, 180f) to createViews(context, id, widget, clickIntent, LayoutSize.LARGE),
-                    ),
+                    LayoutSize.entries.associate {
+                        SizeF(it.minWidth.toFloat(), it.minHeight.toFloat()) to createViews(context, id, widget, clickIntent, it)
+                    },
                 )
             } else {
                 val options = manager.getAppWidgetOptions(id)
                 val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
                 val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-                val size = if (width >= 250 && height >= 180) LayoutSize.LARGE else if (width >= 180) LayoutSize.MEDIUM else LayoutSize.SMALL
+                val size = LayoutSize.entries.lastOrNull { width >= it.minWidth && height >= it.minHeight } ?: LayoutSize.TINY
                 createViews(context, id, widget, clickIntent, size)
             }
             manager.updateAppWidget(id, views)
         }
 
+        /** The layouts by size, smallest first, each with the least space (in dp) its content fits in. */
         private enum class LayoutSize(
+            val minWidth: Int,
+            val minHeight: Int,
             val layout: Int,
             val metricLayout: Int,
             val rows: Int,
@@ -381,10 +382,13 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             val chartWidthDp: Int,
             val chartHeightDp: Int,
         ) {
-            SMALL(R.layout.collector_widget, R.layout.collector_widget_metric, 3, 26f, 120, 32),
-            MEDIUM(R.layout.collector_widget_medium, R.layout.collector_widget_metric, 4, 36f, 240, 52),
-            LARGE(R.layout.collector_widget_large, R.layout.collector_widget_metric_large, 5, 48f, 240, 96),
+            /** One launcher cell high: a single value, without its change or chart. */
+            TINY(110, 70, R.layout.collector_widget, R.layout.collector_widget_metric, 2, 26f, 120, 32),
+            SMALL(110, 150, R.layout.collector_widget, R.layout.collector_widget_metric, 3, 26f, 120, 32),
+            MEDIUM(250, 180, R.layout.collector_widget_medium, R.layout.collector_widget_metric, 4, 36f, 240, 52),
+            LARGE(250, 260, R.layout.collector_widget_large, R.layout.collector_widget_metric_large, 5, 48f, 240, 96),
         }
+
         private fun clickIntent(context: Context, requestCode: Int, target: String?): PendingIntent? {
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
             if (!target.isNullOrBlank()) launch.data = Uri.parse(target)
@@ -405,12 +409,19 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_metrics, View.GONE)
             views.setViewVisibility(R.id.widget_rows, View.GONE)
             views.setViewVisibility(R.id.widget_state, View.GONE)
+            // The launcher draws an update onto the views it already has, so a row that is only
+            // added would join those of every update before it.
+            views.removeAllViews(R.id.widget_rows)
+            views.removeAllViews(R.id.widget_metric_row_top)
+            views.removeAllViews(R.id.widget_metric_row_bottom)
 
             val look = WidgetLook.from(widget?.theme)
             val accent = accentColor(context, look)
-            if (look.transparent) {
-                views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.collector_widget_background_clear)
-            }
+            views.setInt(
+                R.id.widget_root,
+                "setBackgroundResource",
+                if (look.transparent) R.drawable.collector_widget_background_clear else R.drawable.collector_widget_background,
+            )
 
             if (widget == null) {
                 showHeader(views, context, context.getString(R.string.widget_title), null, accent, false)
@@ -468,7 +479,7 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.widget_state_icon, "setColorFilter", context.getColor(color))
             views.setTextViewText(R.id.widget_state_title, context.getString(title))
             views.setTextViewText(R.id.widget_state_hint, context.getString(hint))
-            views.setViewVisibility(R.id.widget_state_hint, if (size == LayoutSize.SMALL) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_state_hint, if (size <= LayoutSize.SMALL) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.widget_state, View.VISIBLE)
         }
 
@@ -482,28 +493,34 @@ class CollectorWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_headline_value, value)
             views.setTextViewTextSize(R.id.widget_headline_value, TypedValue.COMPLEX_UNIT_SP, WidgetFormatting.valueSize(size.valueSp * (if (look.compact) COMPACT_SCALE else 1f), value))
             val delta = headline.optJSONObject("delta")
-            if (styleDelta(views, context, R.id.widget_headline_delta, delta, pill = true)) {
-                views.setViewVisibility(R.id.widget_headline_caption, if (size == LayoutSize.SMALL) View.GONE else View.VISIBLE)
+            if (styleDelta(views, context, R.id.widget_headline_delta, delta, pill = true) && size > LayoutSize.TINY) {
+                views.setTextViewText(R.id.widget_headline_caption, context.getString(R.string.widget_vs_previous))
+                views.setViewVisibility(R.id.widget_headline_caption, if (size <= LayoutSize.SMALL) View.GONE else View.VISIBLE)
                 views.setViewVisibility(R.id.widget_headline_delta_row, View.VISIBLE)
             } else views.setViewVisibility(R.id.widget_headline_delta_row, View.GONE)
             val gauge = widget.gauge
-            if (gauge != null) {
+            if (gauge != null && size > LayoutSize.TINY) {
                 views.setImageViewBitmap(R.id.widget_chart, gaugeBitmap(context, gauge.optDouble("fraction", 0.0), gauge.text("style") == "ring", size, accent))
                 views.setContentDescription(R.id.widget_chart, WidgetText.gauge(context, gauge.optDouble("fraction", 0.0)))
                 views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
-            } else if (widget.template == "spark" && widget.spark.size > 1) {
+            } else if (widget.template == "spark" && widget.spark.size > 1 && size > LayoutSize.TINY) {
                 views.setImageViewBitmap(R.id.widget_chart, sparkline(context, widget.spark, size, accent))
+                views.setContentDescription(R.id.widget_chart, context.getString(R.string.widget_sparkline))
                 views.setViewVisibility(R.id.widget_chart, View.VISIBLE)
             } else views.setViewVisibility(R.id.widget_chart, View.GONE)
-            widget.tone?.let { views.setTextColor(R.id.widget_headline_value, toneColor(context, JSONObject().put("tone", it))) }
+            views.setTextColor(
+                R.id.widget_headline_value,
+                widget.tone?.let { toneColor(context, JSONObject().put("tone", it)) } ?: context.getColor(R.color.widget_primary),
+            )
             views.setViewVisibility(R.id.widget_headline, View.VISIBLE)
         }
 
-        /** Buttons on a local widget fit medium and large; small stays display-only. */
+        /** Buttons on a local widget need two launcher cells of height; one cell is display-only. */
         private fun canTap(widget: SnapshotWidget, size: LayoutSize): Boolean =
-            widget.collectorId == "local" && widget.interactive != false && size != LayoutSize.SMALL
+            widget.collectorId == "local" && widget.interactive != false && size > LayoutSize.TINY
 
         private fun showCounters(views: RemoteViews, context: Context, widget: SnapshotWidget, appWidgetId: Int, size: LayoutSize) {
+            val perRow = if (size == LayoutSize.SMALL) 1 else 2
             val visible = widget.tiles.filter { it.text("id").isNotBlank() }.take(if (size == LayoutSize.LARGE) 4 else 2)
             val top = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
             val bottom = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
@@ -516,17 +533,17 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 cell.setContentDescription(R.id.widget_counter_plus, context.getString(R.string.widget_add, tile.text("label")))
                 cell.setOnClickPendingIntent(R.id.widget_counter_minus, localAction(context, appWidgetId * 1000 + index * 2 + 1, widget.widgetId, "decrement", id))
                 cell.setOnClickPendingIntent(R.id.widget_counter_plus, localAction(context, appWidgetId * 1000 + index * 2 + 2, widget.widgetId, "increment", id))
-                (if (index < 2) top else bottom).addView(R.id.widget_metric_cells, cell)
+                (if (index < perRow) top else bottom).addView(R.id.widget_metric_cells, cell)
             }
             views.addView(R.id.widget_metric_row_top, top)
-            if (visible.size > 2) views.addView(R.id.widget_metric_row_bottom, bottom)
-            else views.setViewVisibility(R.id.widget_metric_row_bottom, View.GONE)
+            if (visible.size > perRow) views.addView(R.id.widget_metric_row_bottom, bottom)
+            views.setViewVisibility(R.id.widget_metric_row_bottom, if (visible.size > perRow) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.widget_metrics, View.VISIBLE)
         }
 
         private fun showMetrics(views: RemoteViews, context: Context, tiles: List<JSONObject>, size: LayoutSize) {
-            val small = size == LayoutSize.SMALL
-            val visible = tiles.take(if (small) 2 else 4)
+            val perRow = if (size <= LayoutSize.SMALL) 1 else 2
+            val visible = tiles.take(if (size == LayoutSize.TINY) 1 else perRow * 2)
             val top = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
             val bottom = RemoteViews(context.packageName, R.layout.collector_widget_metric_row)
             visible.forEachIndexed { index, tile ->
@@ -534,16 +551,16 @@ class CollectorWidgetProvider : AppWidgetProvider() {
                 cell.setTextViewText(R.id.widget_metric_label, tile.text("label"))
                 cell.setTextViewText(R.id.widget_metric_value, WidgetFormatting.value(tile.text("value"), tile.text("unit")))
                 styleDelta(cell, context, R.id.widget_metric_delta, tile.optJSONObject("delta"), pill = false)
-                (if (index < if (small) 1 else 2) top else bottom).addView(R.id.widget_metric_cells, cell)
+                (if (index < perRow) top else bottom).addView(R.id.widget_metric_cells, cell)
             }
             views.addView(R.id.widget_metric_row_top, top)
-            if (visible.size > (if (small) 1 else 2)) views.addView(R.id.widget_metric_row_bottom, bottom)
-            else views.setViewVisibility(R.id.widget_metric_row_bottom, View.GONE)
+            if (visible.size > perRow) views.addView(R.id.widget_metric_row_bottom, bottom)
+            views.setViewVisibility(R.id.widget_metric_row_bottom, if (visible.size > perRow) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.widget_metrics, View.VISIBLE)
         }
 
         private fun showRows(views: RemoteViews, context: Context, rows: List<JSONObject>, size: LayoutSize, widgetId: Int, ranked: Boolean, tapWidget: SnapshotWidget? = null) {
-            val small = size == LayoutSize.SMALL
+            val small = size <= LayoutSize.SMALL
             // A tick target needs height: an interactive checklist shows fewer rows.
             val limit = if (tapWidget != null) (if (size == LayoutSize.LARGE) 4 else 2) else size.rows
             rows.take(limit).forEachIndexed { index, row ->
