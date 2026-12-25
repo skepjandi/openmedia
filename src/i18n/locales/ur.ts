@@ -14,6 +14,8 @@ export const ur: Messages = {
   "web.reason.timedOut": "کنکشن کا وقت ختم ہو گیا۔",
   "web.reason.connectionReset": "کنکشن منقطع ہو گیا۔",
   "web.reason.secureConnectionFailed": "محفوظ کنکشن ناکام ہو گیا۔",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia کو آپ کے نیٹ ورک کے آلات تک رسائی کی اجازت نہیں ہے۔ فون کی ترتیبات میں اجازت دیں۔",
   "web.stop": "روکیں",
 
   "common.back": "واپس",

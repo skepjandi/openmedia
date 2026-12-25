@@ -1452,6 +1452,8 @@ export const bn: Messages = {
   "web.reason.timedOut": "সংযোগের সময়সীমা শেষ হয়েছে।",
   "web.reason.connectionReset": "সংযোগ বিচ্ছিন্ন হয়েছে।",
   "web.reason.secureConnectionFailed": "নিরাপদ সংযোগ ব্যর্থ হয়েছে।",
+  "web.reason.localNetworkBlocked":
+    "আপনার নেটওয়ার্কের ডিভাইসে পৌঁছানোর অনুমতি OpenMedia-র নেই। ফোনের সেটিংসে অনুমতি দিন।",
   "web.stop": "থামুন",
   "pageActions.title": "পৃষ্ঠার অ্যাকশন",
   "pageActions.notice":

@@ -15,6 +15,8 @@ export const el: Messages = {
   "web.reason.timedOut": "Έληξε το χρονικό όριο σύνδεσης.",
   "web.reason.connectionReset": "Η σύνδεση διακόπηκε.",
   "web.reason.secureConnectionFailed": "Η ασφαλής σύνδεση απέτυχε.",
+  "web.reason.localNetworkBlocked":
+    "Το OpenMedia δεν επιτρέπεται να συνδεθεί με συσκευές στο δίκτυό σας. Επιτρέψτε το στις ρυθμίσεις του τηλεφώνου.",
   "web.stop": "Διακοπή",
   "pageActions.title": "Ενέργειες σελίδας",
   "pageActions.notice":

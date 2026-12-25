@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="site_permission">کیا %1$s کو یہ استعمال کرنے دیں: %2$s؟</string>
+</resources>

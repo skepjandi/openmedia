@@ -14,6 +14,8 @@ export const ar: Messages = {
   "web.reason.timedOut": "انتهت مهلة الاتصال.",
   "web.reason.connectionReset": "انقطع الاتصال.",
   "web.reason.secureConnectionFailed": "تعذّر الاتصال الآمن.",
+  "web.reason.localNetworkBlocked":
+    "لا يُسمح لـ OpenMedia بالوصول إلى الأجهزة على شبكتك. اسمح بذلك في إعدادات الهاتف.",
   "web.stop": "إيقاف",
   "pageActions.title": "إجراءات الصفحة",
   "pageActions.notice":

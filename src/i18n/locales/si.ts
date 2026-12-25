@@ -14,6 +14,8 @@ export const si: Messages = {
   "web.reason.timedOut": "සම්බන්ධතාවයේ කාලය ඉකුත් විය.",
   "web.reason.connectionReset": "සම්බන්ධතාව යළි පිහිටුවන ලදී.",
   "web.reason.secureConnectionFailed": "ආරක්ෂිත සම්බන්ධතාව අසාර්ථක විය.",
+  "web.reason.localNetworkBlocked":
+    "ඔබේ ජාලයේ උපාංග වෙත පිවිසීමට OpenMedia හට අවසර නැත. දුරකථනයේ සැකසීම් තුළ අවසර දෙන්න.",
   "web.stop": "නවත්වන්න",
 
   "common.back": "ආපසු",

@@ -20,6 +20,8 @@ export const en = {
   "web.reason.timedOut": "The connection timed out.",
   "web.reason.connectionReset": "The connection was reset.",
   "web.reason.secureConnectionFailed": "The secure connection failed.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia may not reach devices on your network. Allow it in your phone’s settings.",
   "web.stop": "Stop",
 
   "common.back": "Back",

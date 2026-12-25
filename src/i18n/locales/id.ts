@@ -1495,6 +1495,8 @@ export const id: Messages = {
   "web.reason.timedOut": "Waktu koneksi habis.",
   "web.reason.connectionReset": "Koneksi terputus.",
   "web.reason.secureConnectionFailed": "Koneksi aman gagal.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia tidak diizinkan mengakses perangkat di jaringan Anda. Izinkan di setelan ponsel.",
   "web.stop": "Hentikan",
   "pageActions.title": "Tindakan halaman",
   "pageActions.notice":

@@ -14,6 +14,7 @@ export const zhHant: Messages = {
   "web.reason.timedOut": "連線逾時。",
   "web.reason.connectionReset": "連線已重設。",
   "web.reason.secureConnectionFailed": "安全連線失敗。",
+  "web.reason.localNetworkBlocked": "OpenMedia 無權存取您網路中的裝置。請在手機設定中允許。",
   "web.stop": "停止",
 
   "common.back": "返回",

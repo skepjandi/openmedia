@@ -15,6 +15,8 @@ export const pl: Messages = {
   "web.reason.timedOut": "Przekroczono limit czasu połączenia.",
   "web.reason.connectionReset": "Połączenie zostało zresetowane.",
   "web.reason.secureConnectionFailed": "Bezpieczne połączenie nie powiodło się.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia nie ma dostępu do urządzeń w Twojej sieci. Zezwól na to w ustawieniach telefonu.",
   "web.stop": "Zatrzymaj",
 
   "common.back": "Wstecz",

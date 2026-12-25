@@ -14,6 +14,8 @@ export const tr: Messages = {
   "web.reason.timedOut": "Bağlantı zaman aşımına uğradı.",
   "web.reason.connectionReset": "Bağlantı sıfırlandı.",
   "web.reason.secureConnectionFailed": "Güvenli bağlantı kurulamadı.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia’nın ağınızdaki cihazlara erişme izni yok. Telefonun ayarlarından izin verin.",
   "web.stop": "Durdur",
 
   "common.back": "Geri",

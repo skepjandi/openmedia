@@ -14,6 +14,8 @@ export const uk: Messages = {
   "web.reason.timedOut": "Час очікування підключення минув.",
   "web.reason.connectionReset": "Підключення було скинуто.",
   "web.reason.secureConnectionFailed": "Не вдалося встановити захищене з’єднання.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia не має дозволу на доступ до пристроїв у вашій мережі. Дозвольте його в налаштуваннях телефону.",
   "web.stop": "Зупинити",
 
   "common.back": "Назад",

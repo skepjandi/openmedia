@@ -608,7 +608,12 @@ export interface PageShot extends Rect {
 }
 
 export type FailureReason =
-  "offline" | "cannotFindServer" | "timedOut" | "connectionReset" | "secureConnectionFailed";
+  | "offline"
+  | "cannotFindServer"
+  | "timedOut"
+  | "connectionReset"
+  | "secureConnectionFailed"
+  | "localNetworkBlocked";
 
 export interface SiteViewSessionError {
   session: string;

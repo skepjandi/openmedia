@@ -8,6 +8,7 @@ describe("failureMessageKey", () => {
     ["timedOut", "web.reason.timedOut"],
     ["connectionReset", "web.reason.connectionReset"],
     ["secureConnectionFailed", "web.reason.secureConnectionFailed"],
+    ["localNetworkBlocked", "web.reason.localNetworkBlocked"],
   ] as const)("maps %s to its localized message", (reason, key) => {
     expect(failureMessageKey(reason)).toBe(key);
   });

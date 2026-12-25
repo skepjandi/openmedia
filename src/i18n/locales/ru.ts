@@ -14,6 +14,8 @@ export const ru: Messages = {
   "web.reason.timedOut": "Время ожидания подключения истекло.",
   "web.reason.connectionReset": "Подключение было сброшено.",
   "web.reason.secureConnectionFailed": "Не удалось установить защищённое соединение.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia не разрешён доступ к устройствам в вашей сети. Разрешите его в настройках телефона.",
   "web.stop": "Остановить",
 
   "common.back": "Назад",

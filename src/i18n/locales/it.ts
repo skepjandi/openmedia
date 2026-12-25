@@ -15,6 +15,8 @@ export const it: Messages = {
   "web.reason.timedOut": "La connessione è scaduta.",
   "web.reason.connectionReset": "La connessione è stata interrotta.",
   "web.reason.secureConnectionFailed": "La connessione sicura non è riuscita.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia non è autorizzato a raggiungere i dispositivi della tua rete. Consentilo nelle impostazioni del telefono.",
   "web.stop": "Interrompi",
   "pageActions.title": "Azioni sulla pagina",
   "pageActions.notice":

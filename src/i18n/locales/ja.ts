@@ -14,6 +14,8 @@ export const ja: Messages = {
   "web.reason.timedOut": "接続がタイムアウトしました。",
   "web.reason.connectionReset": "接続がリセットされました。",
   "web.reason.secureConnectionFailed": "安全な接続に失敗しました。",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia にはネットワーク上のデバイスへのアクセスが許可されていません。端末の設定で許可してください。",
   "web.stop": "停止",
   "pageActions.title": "ページ操作",
   "pageActions.notice":

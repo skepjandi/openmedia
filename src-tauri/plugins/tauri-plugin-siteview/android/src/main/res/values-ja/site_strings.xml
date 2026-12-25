@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="site_permission">%1$s に次の使用を許可しますか：%2$s</string>
+</resources>

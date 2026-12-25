@@ -15,6 +15,8 @@ export const ta: Messages = {
   "web.reason.timedOut": "இணைப்பு நேரம் முடிந்தது.",
   "web.reason.connectionReset": "இணைப்பு மீட்டமைக்கப்பட்டது.",
   "web.reason.secureConnectionFailed": "பாதுகாப்பான இணைப்பு தோல்வியடைந்தது.",
+  "web.reason.localNetworkBlocked":
+    "உங்கள் நெட்வொர்க்கில் உள்ள சாதனங்களை அணுக OpenMedia-க்கு அனுமதி இல்லை. மொபைலின் அமைப்புகளில் அனுமதிக்கவும்.",
   "web.stop": "நிறுத்து",
 
   "common.back": "பின்செல்",

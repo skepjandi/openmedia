@@ -42,6 +42,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(incognito)`
 
 **Change:** The locked Incognito sections promised "Face ID, Touch ID or your passcode" on Android, Windows and Linux too. They now ask you to unlock them the way you unlock your device. In Passwords, showing a second password while the first was still being read could hide it early.
+### fix(android): pages on your own network open on Android 17
+
+**Area:** `fix(android)`
+
+**Change:** Android 17 lets an app reach a router, a NAS or a computer on your network only after you allow it, and OpenMedia never asked: every such address failed with *The server could not be found*. It now asks the first time you open one and then loads the page; if you decline, the page says what to change. The question whether a site may use the camera, microphone or location is also asked in the phone's language instead of English.
 
 **PR:** n/a
 

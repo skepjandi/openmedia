@@ -1519,6 +1519,8 @@ export const de: Messages = {
   "web.reason.timedOut": "Die Verbindung hat das Zeitlimit überschritten.",
   "web.reason.connectionReset": "Die Verbindung wurde zurückgesetzt.",
   "web.reason.secureConnectionFailed": "Die sichere Verbindung ist fehlgeschlagen.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia darf nicht auf Geräte in deinem Netzwerk zugreifen. Erlaube es in den Einstellungen des Telefons.",
   "web.stop": "Stoppen",
   "pageActions.title": "Seitenaktionen",
   "pageActions.notice":

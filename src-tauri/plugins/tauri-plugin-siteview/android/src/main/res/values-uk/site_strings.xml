@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="site_permission">Дозволити %1$s використовувати: %2$s?</string>
+</resources>
