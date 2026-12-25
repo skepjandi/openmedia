@@ -13,6 +13,8 @@ export const th: Messages = {
   "web.reason.timedOut": "การเชื่อมต่อหมดเวลา",
   "web.reason.connectionReset": "การเชื่อมต่อถูกรีเซ็ต",
   "web.reason.secureConnectionFailed": "การเชื่อมต่อที่ปลอดภัยล้มเหลว",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia ไม่ได้รับอนุญาตให้เข้าถึงอุปกรณ์ในเครือข่ายของคุณ โปรดอนุญาตในการตั้งค่าโทรศัพท์",
   "web.stop": "หยุด",
   "common.back": "ย้อนกลับ",
   "common.cancel": "ยกเลิก",

@@ -1889,7 +1889,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             .setTitle(args.reason)
             .setAllowedAuthenticators(authenticators)
         // Without device credentials (before Android 11) the prompt needs a negative button.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) builder.setNegativeButtonText("Cancel")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) builder.setNegativeButtonText(activity.getString(android.R.string.cancel))
         val info = builder.build()
         try {
             prompt.authenticate(info)
@@ -2524,6 +2524,10 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 finishHandoff(session)
                 session.userNavigationPending = false
                 session.frame.isRefreshing = false
+                if (error.description?.toString() == LOCAL_NETWORK_ERROR) {
+                    askForLocalNetwork(session)
+                    return
+                }
                 sendError(
                     error.description?.toString() ?: "the page could not be loaded",
                     session.id,
@@ -2787,16 +2791,19 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 complete(false)
                 return@runOnUiThread
             }
-            val label = when (kind) {
-                "camera" -> "camera"
-                "microphone" -> "microphone"
-                else -> "location"
+            val group = when (kind) {
+                "camera" -> Manifest.permission_group.CAMERA
+                "microphone" -> Manifest.permission_group.MICROPHONE
+                else -> Manifest.permission_group.LOCATION
             }
+            // Android's own name for it, in the phone's language.
+            val packages = activity.packageManager
+            val label = packages.getPermissionGroupInfo(group, 0).loadLabel(packages)
             val dialog = AlertDialog.Builder(activity)
                 .setTitle(host)
-                .setMessage("Allow $label access for $host?")
-                .setNegativeButton("Deny") { _, _ -> complete(false) }
-                .setPositiveButton("Allow") { _, _ -> complete(true) }
+                .setMessage(activity.getString(R.string.site_permission, host, label))
+                .setNegativeButton(android.R.string.cancel) { _, _ -> complete(false) }
+                .setPositiveButton(android.R.string.ok) { _, _ -> complete(true) }
                 .create()
             javaScriptDialog = dialog
             dialog.setOnDismissListener {
@@ -2807,11 +2814,29 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         }
     }
 
+    /**
+     * Since Android 17 a page on the user's own network (a router, a NAS) loads only after they let
+     * the app reach it. Asked when they open such a page, never before.
+     */
+    private fun askForLocalNetwork(session: Session) {
+        val refuse = { sendError(LOCAL_NETWORK_ERROR, session.id, "localNetworkBlocked") }
+        val allowed = ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_LOCAL_NETWORK) ==
+            PackageManager.PERMISSION_GRANTED
+        if (allowed || session.id != activeId || session.blocked) {
+            refuse()
+            return
+        }
+        requestRuntimePermission(session, "localNetwork") { granted ->
+            if (granted) session.view.reload() else refuse()
+        }
+    }
+
     private fun requestRuntimePermission(session: Session, kind: String, complete: (Boolean) -> Unit) {
         val permission = when (kind) {
             "camera" -> Manifest.permission.CAMERA
             "microphone" -> Manifest.permission.RECORD_AUDIO
             "location" -> Manifest.permission.ACCESS_FINE_LOCATION
+            "localNetwork" -> Manifest.permission.ACCESS_LOCAL_NETWORK
             else -> {
                 complete(false)
                 return
@@ -3521,6 +3546,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         private const val FILE_CHOOSER_KEY = "surf.openmedia.siteview.fileChooser"
         private const val SHARE_FILE_KEY = "surf.openmedia.siteview.shareFile"
         private const val WEB_PERMISSION_KEY = "surf.openmedia.siteview.webPermission"
+        private const val LOCAL_NETWORK_ERROR = "net::ERR_LOCAL_NETWORK_PERMISSION_MISSING"
 
         /**
          * Pauses what plays and remembers which elements it paused, so only those resume. A script

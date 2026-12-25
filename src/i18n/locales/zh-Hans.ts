@@ -14,6 +14,7 @@ export const zhHans: Messages = {
   "web.reason.timedOut": "连接超时。",
   "web.reason.connectionReset": "连接已重置。",
   "web.reason.secureConnectionFailed": "安全连接失败。",
+  "web.reason.localNetworkBlocked": "OpenMedia 无权访问您网络中的设备。请在手机设置中允许。",
   "web.stop": "停止",
 
   "common.back": "返回",

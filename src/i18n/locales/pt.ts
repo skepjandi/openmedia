@@ -15,6 +15,8 @@ export const pt: Messages = {
   "web.reason.timedOut": "A conexão expirou.",
   "web.reason.connectionReset": "A conexão foi redefinida.",
   "web.reason.secureConnectionFailed": "A conexão segura falhou.",
+  "web.reason.localNetworkBlocked":
+    "O OpenMedia não tem permissão para acessar dispositivos da sua rede. Permita nas configurações do telefone.",
   "web.stop": "Parar",
 
   "common.back": "Voltar",

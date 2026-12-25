@@ -1434,6 +1434,8 @@ export const hi: Messages = {
   "web.reason.timedOut": "कनेक्शन का समय समाप्त हो गया।",
   "web.reason.connectionReset": "कनेक्शन रीसेट हो गया।",
   "web.reason.secureConnectionFailed": "सुरक्षित कनेक्शन विफल रहा।",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia को आपके नेटवर्क के डिवाइस तक पहुँचने की अनुमति नहीं है। फ़ोन की सेटिंग में अनुमति दें।",
   "web.stop": "रोकें",
   "pageActions.title": "पेज पर कार्रवाइयाँ",
   "pageActions.notice":

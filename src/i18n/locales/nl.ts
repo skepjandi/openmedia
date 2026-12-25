@@ -14,6 +14,8 @@ export const nl: Messages = {
   "web.reason.timedOut": "De verbinding is verlopen.",
   "web.reason.connectionReset": "De verbinding is opnieuw ingesteld.",
   "web.reason.secureConnectionFailed": "De beveiligde verbinding is mislukt.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia mag geen apparaten op je netwerk benaderen. Sta dit toe in de instellingen van je telefoon.",
   "web.stop": "Stoppen",
 
   "common.back": "Terug",

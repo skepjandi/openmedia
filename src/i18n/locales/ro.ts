@@ -13,6 +13,8 @@ export const ro: Messages = {
   "web.reason.timedOut": "Conexiunea a expirat.",
   "web.reason.connectionReset": "Conexiunea a fost resetată.",
   "web.reason.secureConnectionFailed": "Conexiunea securizată a eșuat.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia nu are permisiunea de a accesa dispozitivele din rețeaua ta. Permite accesul din setările telefonului.",
   "web.stop": "Oprește",
   "common.back": "Înapoi",
   "common.cancel": "Anulează",

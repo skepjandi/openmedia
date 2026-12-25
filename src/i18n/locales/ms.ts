@@ -1500,6 +1500,8 @@ export const ms: Messages = {
   "web.reason.timedOut": "Sambungan tamat masa.",
   "web.reason.connectionReset": "Sambungan telah ditetapkan semula.",
   "web.reason.secureConnectionFailed": "Sambungan selamat gagal.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia tidak dibenarkan mengakses peranti pada rangkaian anda. Benarkannya dalam tetapan telefon.",
   "web.stop": "Hentikan",
   "notify.newActivity": "Aktiviti baharu",
 

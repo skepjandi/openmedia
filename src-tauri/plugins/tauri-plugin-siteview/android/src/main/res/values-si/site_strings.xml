@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="site_permission">%1$s හට මෙය භාවිත කිරීමට ඉඩ දෙන්නද: %2$s?</string>
+</resources>

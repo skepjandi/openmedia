@@ -329,6 +329,8 @@ pub enum FailureReason {
     TimedOut,
     ConnectionReset,
     SecureConnectionFailed,
+    /// Android 17 and later: the user has not let the app reach devices on their network.
+    LocalNetworkBlocked,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
@@ -556,6 +558,10 @@ mod tests {
         assert_eq!(
             serde_json::to_value(FailureReason::SecureConnectionFailed).unwrap(),
             "secureConnectionFailed"
+        );
+        assert_eq!(
+            serde_json::from_str::<FailureReason>(r#""localNetworkBlocked""#).unwrap(),
+            FailureReason::LocalNetworkBlocked
         );
     }
 

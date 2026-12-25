@@ -15,6 +15,8 @@ export const sv: Messages = {
   "web.reason.timedOut": "Anslutningen tog för lång tid.",
   "web.reason.connectionReset": "Anslutningen återställdes.",
   "web.reason.secureConnectionFailed": "Den säkra anslutningen misslyckades.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia får inte nå enheter i ditt nätverk. Tillåt det i telefonens inställningar.",
   "web.stop": "Stoppa",
 
   "common.back": "Tillbaka",

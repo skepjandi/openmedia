@@ -15,6 +15,8 @@ export const cs: Messages = {
   "web.reason.timedOut": "Připojení vypršelo.",
   "web.reason.connectionReset": "Spojení bylo přerušeno.",
   "web.reason.secureConnectionFailed": "Zabezpečené spojení se nezdařilo.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia nemá povolený přístup k zařízením ve vaší síti. Povolte jej v nastavení telefonu.",
   "web.stop": "Zastavit",
   "pageActions.title": "Akce na stránce",
   "pageActions.notice":

@@ -1477,6 +1477,8 @@ export const vi: Messages = {
   "web.reason.timedOut": "Kết nối đã hết thời gian chờ.",
   "web.reason.connectionReset": "Kết nối đã bị đặt lại.",
   "web.reason.secureConnectionFailed": "Kết nối an toàn không thành công.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia không được phép truy cập các thiết bị trong mạng của bạn. Hãy cho phép trong cài đặt điện thoại.",
   "web.stop": "Dừng",
   "notify.newActivity": "Có hoạt động mới",
 

@@ -14,6 +14,8 @@ export const ko: Messages = {
   "web.reason.timedOut": "연결 시간이 초과되었습니다.",
   "web.reason.connectionReset": "연결이 재설정되었습니다.",
   "web.reason.secureConnectionFailed": "보안 연결에 실패했습니다.",
+  "web.reason.localNetworkBlocked":
+    "OpenMedia가 네트워크의 기기에 접근할 수 없습니다. 휴대전화 설정에서 허용하세요.",
   "web.stop": "중지",
   "pageActions.title": "페이지 동작",
   "pageActions.notice":
