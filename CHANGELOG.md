@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(desktop): a downloaded file shows its real ending
+
+**Area:** `fix(desktop)`
+
+**Change:** A site could put an invisible text-direction mark into the name of a download, so that a program was listed as if it were a PDF. Such marks are now replaced with "_", as the app's own downloads already did.
+
+**PR:** n/a
+
 ### fix(macos): zooming a page keeps your place
 
 **Area:** `fix(macos)`

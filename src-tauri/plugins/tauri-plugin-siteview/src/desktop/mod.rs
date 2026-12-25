@@ -420,6 +420,29 @@ fn spawn_poller<R: Runtime>(inner: Weak<Inner<R>>) -> Result<()> {
     Ok(())
 }
 
+/// Direction marks let a file name show an ending it does not have (an `.exe` that reads as a
+/// `.pdf`), so they are replaced; the new name gets a number when it is taken.
+fn show_real_name(file: &mut PathBuf) {
+    let misleading = |c: char| {
+        c.is_control()
+            || matches!(c, '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+    };
+    let Some(name) = file.file_name().and_then(|name| name.to_str()) else {
+        return;
+    };
+    if !name.contains(misleading) {
+        return;
+    }
+    let name = name.replace(misleading, "_");
+    let (stem, ending) = name.split_at(name.find('.').unwrap_or(name.len()));
+    file.set_file_name(&name);
+    let mut number = 1;
+    while file.exists() {
+        file.set_file_name(format!("{stem} ({number}){ending}"));
+        number += 1;
+    }
+}
+
 /// Only web pages are shown: every other scheme (`mailto:`, `tel:`, app store links) is refused,
 /// as on mobile. `about:` covers blank and `srcdoc` frames. The popup-close address is refused
 /// too, so a page that is not a popup cannot load it.
@@ -756,6 +779,7 @@ impl<R: Runtime> Inner<R> {
                 let mut pending = downloading.lock().unwrap_or_else(PoisonError::into_inner);
                 match event {
                     DownloadEvent::Requested { destination, .. } => {
+                        show_real_name(destination);
                         *pending = Some(destination.clone());
                     }
                     DownloadEvent::Finished { success: true, .. } => {
@@ -2555,6 +2579,22 @@ mod tests {
             profile,
             shared_store
         ));
+    }
+
+    #[test]
+    fn a_downloaded_file_shows_its_real_ending_and_replaces_no_other_file() {
+        let folder = std::env::temp_dir().join(format!("openmedia-names-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let named = |name: &str| {
+            let mut file = folder.join(name);
+            show_real_name(&mut file);
+            file.file_name().unwrap().to_str().unwrap().to_owned()
+        };
+        assert_eq!(named("report.pdf"), "report.pdf");
+        assert_eq!(named("bill\u{202e}fdp.exe"), "bill_fdp.exe");
+        std::fs::write(folder.join("bill_fdp.exe"), "").unwrap();
+        assert_eq!(named("bill\u{202e}fdp.exe"), "bill_fdp (1).exe");
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]
