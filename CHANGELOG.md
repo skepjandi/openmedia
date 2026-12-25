@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(desktop)`
 
 **Change:** A site could put an invisible text-direction mark into the name of a download, so that a program was listed as if it were a PDF. Such marks are now replaced with "_", as the app's own downloads already did.
+### fix(collectors): a dashboard opened as a tab starts at the top
+
+**Area:** `fix(collectors)`
+
+**Change:** A collector's dashboard opened as a tab, which is what a tap on a home-screen widget does, had an empty band above its title: it left room for the status bar (on Windows and Linux the title bar) a second time. Its first page name also touched the left edge of the screen, and on a phone held sideways its content could sit behind the camera.
 
 **PR:** n/a
 
