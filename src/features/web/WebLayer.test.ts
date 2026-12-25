@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { library, siteView, type Rect } from "../../shared/ipc";
 import { useApp } from "../../app/store";
 import { newSession } from "./sessions";
-import { closeAbandoned, perform } from "./WebLayer";
+import { closeAbandoned, collectActions, keepNewestInFront, perform } from "./WebLayer";
 
 const openSite = vi.spyOn(library, "openSite");
 const close = vi.spyOn(siteView, "close");
@@ -103,4 +103,27 @@ it("shows the shell's front page when a later page of a folder does not open", a
   );
   await expect(opening).rejects.toThrow("refused");
   expect(activate.mock.calls).toEqual([["a"]]);
+});
+
+it("keeps the page asked for last in front when an earlier one finishes after it", async () => {
+  activate.mockReset().mockResolvedValue(undefined);
+  const start = { nonce: 1, type: "activate", id: "start" } as const;
+  const link = { nonce: 2, type: "activate", id: "link" } as const;
+  useApp.setState({ activeId: "link", action: link });
+  await keepNewestInFront(link);
+  expect(activate).not.toHaveBeenCalled();
+  await keepNewestInFront(start);
+  expect(activate.mock.calls).toEqual([["link"]]);
+});
+
+it("keeps both of two actions asked for before a render", () => {
+  const waiting: Parameters<typeof collectActions>[0] = [];
+  useApp.setState({ action: null });
+  const stop = collectActions(waiting);
+  useApp.setState({ action: { nonce: 10, type: "activate", id: "start" } });
+  useApp.setState({ action: { nonce: 11, type: "activate", id: "link" } });
+  useApp.setState({ activeId: "link" });
+  stop();
+  useApp.setState({ action: { nonce: 12, type: "activate", id: "later" } });
+  expect(waiting.map((action) => action.nonce)).toEqual([10, 11]);
 });
