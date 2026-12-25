@@ -476,6 +476,8 @@ export const uk: Messages = {
   "usage.seeUsage": "Переглянути використання",
   "usage.browseOther": "Переглянути інші розділи",
   "favorites.lock": "Вимагати розблокування",
+  "favoriteLock.noScreenLock":
+    "Спершу налаштуйте на цьому пристрої блокування екрана, наприклад PIN-код або пароль. За його допомогою OpenMedia перевіряє, що це ви.",
   "favoriteLock.label": "Заблоковане обране",
   "favoriteLock.title": "Це обране заблоковано",
   "favoriteLock.body": "Щоб відкрити його, розблокуйте за допомогою перевірки власника пристрою.",

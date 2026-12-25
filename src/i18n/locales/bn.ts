@@ -448,6 +448,8 @@ export const bn: Messages = {
   "usage.seeUsage": "ব্যবহার দেখুন",
   "usage.browseOther": "অন্য অংশ ব্রাউজ করুন",
   "favorites.lock": "আনলক করা আবশ্যক",
+  "favoriteLock.noScreenLock":
+    "আগে এই ডিভাইসে একটি স্ক্রিন লক সেট করুন, যেমন পিন বা পাসওয়ার্ড। এটি যে আপনিই, তা যাচাই করতে OpenMedia এটি ব্যবহার করে।",
   "favoriteLock.label": "লক করা পছন্দের সাইট",
   "favoriteLock.title": "এই পছন্দের সাইটটি লক করা আছে",
   "favoriteLock.body": "এটি খুলতে ডিভাইসের মালিকানা যাচাই করে আনলক করুন।",

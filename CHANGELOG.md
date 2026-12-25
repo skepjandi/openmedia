@@ -19,6 +19,19 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(shell)`
 
 **Change:** While the app was still busy starting, a press held long enough could count as a tap and open the command bar instead of the dial. How long the button was held is now read from the touch itself, not only from a timer that a busy app runs late.
+### fix(incognito): pages opened in incognito close when it ends
+
+**Area:** `fix(incognito)`
+
+**Change:** Entering incognito asks for your fingerprint, face or PIN, but a page opened there stayed in the list of open sites after leaving, where anyone holding the device could open it. Those pages now close when incognito ends; pages that were open before stay. On Android, a phone without a screen lock now says that one has to be set up first, in the app's language, instead of "No fingerprints enrolled".
+
+**PR:** n/a
+
+### fix(tabs): open sites are readable on a phone
+
+**Area:** `fix(tabs)`
+
+**Change:** In the Tabs page on a narrow screen, the buttons of a row left so little room that its details ran over six lines and most addresses were cut off. The buttons now sit under the text there; wider windows look as before.
 
 **PR:** n/a
 

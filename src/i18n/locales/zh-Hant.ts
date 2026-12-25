@@ -451,6 +451,8 @@ export const zhHant: Messages = {
   "usage.seeUsage": "查看使用情況",
   "usage.browseOther": "瀏覽其他部分",
   "favorites.lock": "需要解鎖",
+  "favoriteLock.noScreenLock":
+    "請先在此裝置上設定螢幕鎖定，例如 PIN 碼或密碼。OpenMedia 會用它確認是你本人。",
   "favoriteLock.label": "已鎖定的我的最愛",
   "favoriteLock.title": "此我的最愛已鎖定",
   "favoriteLock.body": "通過裝置擁有者驗證解鎖後即可開啟。",

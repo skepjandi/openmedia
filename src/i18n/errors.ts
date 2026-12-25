@@ -42,6 +42,11 @@ const PAGE_CAPTURE_ERRORS: Partial<Record<string, MessageKey>> = {
   "page-capture-too-large": "pageTools.captureTooLarge",
 };
 
+/** The code Android sends when the device has no lock to check its owner with. */
+const OWNER_CHECK_ERRORS: Partial<Record<string, MessageKey>> = {
+  "no-screen-lock": "favoriteLock.noScreenLock",
+};
+
 /** The codes Rust sends when a vote, a review or a report did not go through. */
 const FEEDBACK_ERRORS: Partial<Record<string, MessageKey>> = {
   "feedback-sign-in": "feedback.error.signIn",
@@ -64,6 +69,7 @@ export function describeError(error: unknown, t: Translate): string {
       RULE_EDITOR_ERRORS[error] ??
       FOCUS_SESSION_ERRORS[error] ??
       PAGE_CAPTURE_ERRORS[error] ??
+      OWNER_CHECK_ERRORS[error] ??
       FEEDBACK_ERRORS[error];
     return message ? t(message) : error;
   }

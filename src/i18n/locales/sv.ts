@@ -473,6 +473,8 @@ export const sv: Messages = {
   "usage.seeUsage": "Visa användning",
   "usage.browseOther": "Bläddra bland andra delar",
   "favorites.lock": "Kräv upplåsning",
+  "favoriteLock.noScreenLock":
+    "Ställ först in ett skärmlås på den här enheten, till exempel en pinkod eller ett lösenord. OpenMedia använder det för att kontrollera att det är du.",
   "favoriteLock.label": "Låst favorit",
   "favoriteLock.title": "Den här favoriten är låst",
   "favoriteLock.body": "Lås upp den med enhetslåset för att öppna den.",

@@ -107,6 +107,25 @@ describe("incognito mode", () => {
     expect(useApp.getState().closedTabs).toEqual([]);
   });
 
+  it("closes the pages opened in incognito when it ends, and keeps the others", async () => {
+    invoke.mockImplementation(async (name: string) => (name === "enter_incognito" ? secret : null));
+    const normal = newSession("n", "typed", "https://normal.example/", Date.now());
+    useApp.setState({ sessions: [normal], activeId: "n" });
+    await useApp.getState().enterIncognito();
+    useApp.setState({
+      sessions: [normal, newSession("i", "typed", "https://secret.example/", Date.now())],
+      activeId: "i",
+    });
+    await useApp.getState().exitIncognito();
+
+    expect(useApp.getState().sessions.map((session) => session.id)).toEqual(["n"]);
+    expect(useApp.getState().activeId).toBeNull();
+    expect(useApp.getState().closedTabs).toEqual([]);
+    expect(calls("plugin:siteview|close")).toEqual([
+      ["plugin:siteview|close", { request: { session: "i" } }],
+    ]);
+  });
+
   it("drops an open assistant turn when the mode changes, so it cannot be seen in the other mode", async () => {
     invoke.mockImplementation(async (name: string) => (name === "enter_incognito" ? secret : null));
     await useApp.getState().enterIncognito();

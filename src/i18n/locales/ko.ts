@@ -489,6 +489,8 @@ export const ko: Messages = {
   "usage.seeUsage": "사용 시간 보기",
   "usage.browseOther": "다른 부분 둘러보기",
   "favorites.lock": "잠금 해제 필요",
+  "favoriteLock.noScreenLock":
+    "먼저 이 기기에 PIN이나 비밀번호 같은 화면 잠금을 설정하세요. OpenMedia는 이를 사용해 본인인지 확인합니다.",
   "favoriteLock.label": "잠긴 즐겨찾기",
   "favoriteLock.title": "이 즐겨찾기는 잠겨 있습니다",
   "favoriteLock.body": "열려면 기기 소유자 인증으로 잠금을 해제하세요.",

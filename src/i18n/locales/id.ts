@@ -459,6 +459,8 @@ export const id: Messages = {
   "usage.seeUsage": "Lihat penggunaan",
   "usage.browseOther": "Jelajahi bagian lain",
   "favorites.lock": "Wajib buka kunci",
+  "favoriteLock.noScreenLock":
+    "Atur dulu kunci layar di perangkat ini, misalnya PIN atau kata sandi. OpenMedia memakainya untuk memastikan bahwa ini Anda.",
   "favoriteLock.label": "Favorit terkunci",
   "favoriteLock.title": "Favorit ini terkunci",
   "favoriteLock.body": "Buka kuncinya dengan verifikasi pemilik perangkat untuk membukanya.",

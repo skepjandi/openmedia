@@ -443,6 +443,8 @@ export const hi: Messages = {
   "usage.seeUsage": "उपयोग देखें",
   "usage.browseOther": "अन्य हिस्से देखें",
   "favorites.lock": "अनलॉक करना ज़रूरी",
+  "favoriteLock.noScreenLock":
+    "पहले इस डिवाइस पर स्क्रीन लॉक सेट करें, जैसे पिन या पासवर्ड। OpenMedia इससे जाँचता है कि यह आप ही हैं।",
   "favoriteLock.label": "लॉक किया गया पसंदीदा",
   "favoriteLock.title": "यह पसंदीदा लॉक है",
   "favoriteLock.body": "इसे खोलने के लिए डिवाइस के मालिक के रूप में अपनी पहचान की पुष्टि करके अनलॉक करें।",

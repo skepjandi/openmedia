@@ -1894,12 +1894,18 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    // From Android 11 a PIN is enough, so the system's "no fingerprints" misleads.
+                    val noScreenLock = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                        (errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS ||
+                            errorCode == BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL)
                     val unavailable = errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS ||
                         errorCode == BiometricPrompt.ERROR_HW_NOT_PRESENT ||
                         errorCode == BiometricPrompt.ERROR_HW_UNAVAILABLE ||
                         errorCode == BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL ||
                         errorCode == BiometricPrompt.ERROR_SECURITY_UPDATE_REQUIRED
-                    if (unavailable) {
+                    if (noScreenLock) {
+                        invoke.reject("no-screen-lock")
+                    } else if (unavailable) {
                         invoke.reject(errString.toString())
                     } else {
                         resolveAuthenticated(invoke, false)

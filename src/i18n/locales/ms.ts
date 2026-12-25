@@ -463,6 +463,8 @@ export const ms: Messages = {
   "usage.seeUsage": "Lihat penggunaan",
   "usage.browseOther": "Layari bahagian lain",
   "favorites.lock": "Perlu buka kunci",
+  "favoriteLock.noScreenLock":
+    "Tetapkan kunci skrin pada peranti ini dahulu, seperti PIN atau kata laluan. OpenMedia menggunakannya untuk memastikan ini anda.",
   "favoriteLock.label": "Kegemaran berkunci",
   "favoriteLock.title": "Kegemaran ini dikunci",
   "favoriteLock.body": "Buka kuncinya dengan pengesahan pemilik peranti untuk membukanya.",

@@ -455,6 +455,8 @@ export const vi: Messages = {
   "usage.seeUsage": "Xem mức sử dụng",
   "usage.browseOther": "Duyệt các phần khác",
   "favorites.lock": "Yêu cầu mở khóa",
+  "favoriteLock.noScreenLock":
+    "Trước tiên hãy đặt khóa màn hình trên thiết bị này, chẳng hạn mã PIN hoặc mật khẩu. OpenMedia dùng khóa này để kiểm tra đó là bạn.",
   "favoriteLock.label": "Mục yêu thích bị khóa",
   "favoriteLock.title": "Mục yêu thích này đang bị khóa",
   "favoriteLock.body": "Xác thực chủ sở hữu thiết bị để mở khóa và mở mục này.",

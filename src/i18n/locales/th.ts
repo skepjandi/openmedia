@@ -445,6 +445,8 @@ export const th: Messages = {
   "usage.seeUsage": "ดูการใช้งาน",
   "usage.browseOther": "เรียกดูส่วนอื่น",
   "favorites.lock": "ต้องปลดล็อก",
+  "favoriteLock.noScreenLock":
+    "ตั้งค่าการล็อกหน้าจอบนอุปกรณ์นี้ก่อน เช่น PIN หรือรหัสผ่าน OpenMedia ใช้การล็อกนี้ตรวจสอบว่าเป็นคุณ",
   "favoriteLock.label": "รายการโปรดที่ล็อกไว้",
   "favoriteLock.title": "รายการโปรดนี้ล็อกอยู่",
   "favoriteLock.body": "ยืนยันว่าเป็นเจ้าของอุปกรณ์เพื่อปลดล็อกและเปิด",

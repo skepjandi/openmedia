@@ -20,6 +20,11 @@ describe("describeError", () => {
   it("localizes a capture refused by the pixel limit", () => {
     expect(describeError("page-capture-too-large", t)).toBe(t("pageTools.captureTooLarge"));
   });
+
+  it("says what to set up when the device has no screen lock", () => {
+    expect(describeError("no-screen-lock", t)).toBe(t("favoriteLock.noScreenLock"));
+  });
+
   it("passes other Rust messages through", () => {
     expect(describeError("invalid usage record: invalid host", t)).toBe(
       "invalid usage record: invalid host",

@@ -466,6 +466,8 @@ export const de: Messages = {
   "usage.seeUsage": "Nutzung ansehen",
   "usage.browseOther": "Andere Bereiche ansehen",
   "favorites.lock": "Entsperren erforderlich",
+  "favoriteLock.noScreenLock":
+    "Richte auf diesem Gerät zuerst eine Displaysperre ein, etwa eine PIN oder ein Passwort. OpenMedia prüft damit, dass du es bist.",
   "favoriteLock.label": "Gesperrter Favorit",
   "favoriteLock.title": "Dieser Favorit ist gesperrt",
   "favoriteLock.body": "Entsperre ihn über die Gerätesperre, um ihn zu öffnen.",

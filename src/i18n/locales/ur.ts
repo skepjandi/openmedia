@@ -471,6 +471,8 @@ export const ur: Messages = {
   "usage.seeUsage": "استعمال دیکھیں",
   "usage.browseOther": "دیگر حصے دیکھیں",
   "favorites.lock": "ان لاک کرنا لازمی",
+  "favoriteLock.noScreenLock":
+    "پہلے اس آلے پر اسکرین لاک سیٹ کریں، جیسے پن یا پاس ورڈ۔ OpenMedia اسی سے جانچتا ہے کہ یہ آپ ہی ہیں۔",
   "favoriteLock.label": "مقفل پسندیدہ",
   "favoriteLock.title": "یہ پسندیدہ مقفل ہے",
   "favoriteLock.body": "اسے کھولنے کے لیے ڈیوائس کے مالک کی تصدیق سے ان لاک کریں۔",

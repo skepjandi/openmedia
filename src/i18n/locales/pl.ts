@@ -474,6 +474,8 @@ export const pl: Messages = {
   "usage.seeUsage": "Zobacz użycie",
   "usage.browseOther": "Przeglądaj inne części",
   "favorites.lock": "Wymagaj odblokowania",
+  "favoriteLock.noScreenLock":
+    "Najpierw ustaw na tym urządzeniu blokadę ekranu, np. kod PIN lub hasło. OpenMedia sprawdza dzięki niej, że to Ty.",
   "favoriteLock.label": "Zablokowana ulubiona strona",
   "favoriteLock.title": "Ta ulubiona strona jest zablokowana",
   "favoriteLock.body": "Aby ją otworzyć, odblokuj ją, potwierdzając, że to Twoje urządzenie.",

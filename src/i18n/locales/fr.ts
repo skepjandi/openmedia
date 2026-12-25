@@ -508,6 +508,8 @@ export const fr: Messages = {
   "usage.seeUsage": "Voir l’utilisation",
   "usage.browseOther": "Parcourir d’autres sections",
   "favorites.lock": "Exiger le déverrouillage",
+  "favoriteLock.noScreenLock":
+    "Configurez d'abord un verrouillage de l'écran sur cet appareil, comme un code PIN ou un mot de passe. OpenMedia s'en sert pour vérifier que c'est bien vous.",
   "favoriteLock.label": "Favori verrouillé",
   "favoriteLock.title": "Ce favori est verrouillé",
   "favoriteLock.body":

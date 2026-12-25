@@ -936,6 +936,22 @@ export const useApp = create<AppStore>((set, get) => {
     else startSession(startUrl, hubId ? "hub" : "favorite", undefined, hubId, [], favoriteId);
   };
 
+  /** The pages that were open when incognito began. */
+  let normalSessions: ReadonlySet<string> = new Set();
+
+  /**
+   * Entering incognito takes the owner check and leaving does not, so a page opened there must not
+   * stay behind in the list of open sites, where anyone holding the device could bring it back.
+   */
+  const closeIncognitoSessions = () => {
+    const doomed = get()
+      .sessions.filter((session) => !normalSessions.has(session.id))
+      .map((session) => session.id);
+    if (doomed.length === 0) return;
+    doomed.forEach((id) => void siteView.close(id).catch(() => {}));
+    get().forgetSessions(doomed);
+  };
+
   /** Incognito chats live only in memory: switching modes drops them and loads the saved ones again. */
   const resetChats = () => {
     // The open assistant turn belongs to the mode it started in: drop it before the chats go, so
@@ -2812,6 +2828,7 @@ export const useApp = create<AppStore>((set, get) => {
           return;
         }
         const folders = await incognitoIpc.folders();
+        normalSessions = new Set(get().sessions.map((session) => session.id));
         set({
           incognito: { active: true, favorites, folders, busy: false },
           error: null,
@@ -2838,6 +2855,7 @@ export const useApp = create<AppStore>((set, get) => {
           incognitoSites: [],
           blankTab: true,
         });
+        closeIncognitoSessions();
         resetChats();
         get().trimSessions("routine");
         set({ closedTabs: [] });

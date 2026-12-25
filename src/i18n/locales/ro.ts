@@ -472,6 +472,8 @@ export const ro: Messages = {
   "usage.seeUsage": "Vezi utilizarea",
   "usage.browseOther": "Răsfoiește alte secțiuni",
   "favorites.lock": "Cere deblocarea",
+  "favoriteLock.noScreenLock":
+    "Configurează mai întâi o blocare a ecranului pe acest dispozitiv, de exemplu un PIN sau o parolă. OpenMedia o folosește ca să verifice că ești tu.",
   "favoriteLock.label": "Favorit blocat",
   "favoriteLock.title": "Acest favorit este blocat",
   "favoriteLock.body":

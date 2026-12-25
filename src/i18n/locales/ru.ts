@@ -477,6 +477,8 @@ export const ru: Messages = {
   "usage.seeUsage": "Показать использование",
   "usage.browseOther": "Открыть другие разделы",
   "favorites.lock": "Требовать разблокировку",
+  "favoriteLock.noScreenLock":
+    "Сначала настройте на этом устройстве блокировку экрана, например PIN-код или пароль. С её помощью OpenMedia проверяет, что это вы.",
   "favoriteLock.label": "Заблокированное избранное",
   "favoriteLock.title": "Это избранное заблокировано",
   "favoriteLock.body": "Чтобы открыть его, подтвердите, что вы владелец устройства.",

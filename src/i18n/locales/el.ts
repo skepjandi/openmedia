@@ -508,6 +508,8 @@ export const el: Messages = {
   "usage.seeUsage": "Προβολή χρήσης",
   "usage.browseOther": "Περιήγηση σε άλλα μέρη",
   "favorites.lock": "Να απαιτείται ξεκλείδωμα",
+  "favoriteLock.noScreenLock":
+    "Ορίστε πρώτα κλείδωμα οθόνης σε αυτήν τη συσκευή, π.χ. PIN ή κωδικό πρόσβασης. Το OpenMedia το χρησιμοποιεί για να ελέγξει ότι είστε εσείς.",
   "favoriteLock.label": "Κλειδωμένο αγαπημένο",
   "favoriteLock.title": "Αυτό το αγαπημένο είναι κλειδωμένο",
   "favoriteLock.body":
