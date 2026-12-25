@@ -483,6 +483,7 @@ function FloatingButton() {
   };
   const gestureRef = useRef<GestureState>(idle);
   const holdTimer = useRef(0);
+  const pressedAt = useRef(0);
   const ignorePress = useRef(false);
   const controlsHold = useRef(0);
   const controlsHeld = useRef(false);
@@ -1143,6 +1144,7 @@ function FloatingButton() {
       return;
     }
     dispatch({ type: "down", point: pointOf(event) });
+    pressedAt.current = event.timeStamp;
     holdTimer.current = window.setTimeout(() => dispatch({ type: "holdElapsed" }), HOLD_MS);
   };
 
@@ -1188,6 +1190,10 @@ function FloatingButton() {
       ignorePress.current = false;
       return;
     }
+    // A busy app (one that just started) runs the timer late, after the finger is up: the touch's own
+    // times still tell a hold from a tap.
+    if (gestureRef.current.phase === "pressing" && event.timeStamp - pressedAt.current >= HOLD_MS)
+      dispatch({ type: "holdElapsed" });
     const point = pointOf(event);
     dispatch({ type: "up", point, hit: hitAt(point) });
   };
