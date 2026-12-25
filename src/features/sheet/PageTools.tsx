@@ -527,10 +527,6 @@ export function PageTools({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     let current = true;
     if (web && url) {
-      pageTools
-        .readerExtract()
-        .then((result) => current && setArticleResult(result ? { url, article: result } : null))
-        .catch(() => current && setArticleResult(null));
       offlineReading
         .forUrl(url)
         .then((saved) => current && setSavedPage(saved))
@@ -544,6 +540,22 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       current = false;
     };
   }, [url, web, incognitoActive]);
+
+  // Asked when the sheet opens and again when the page has loaded: right after the address changed
+  // the page has no text yet. A reader that is open keeps the article it shows.
+  const open = useApp((s) => s.sheet === "assistant");
+  const loading = page?.loading ?? false;
+  useEffect(() => {
+    if (!open || !web || !url || reading) return;
+    let current = true;
+    pageTools
+      .readerExtract()
+      .then((result) => current && setArticleResult(result ? { url, article: result } : null))
+      .catch(() => current && setArticleResult(null));
+    return () => {
+      current = false;
+    };
+  }, [open, loading, url, web, reading]);
 
   // A number only, no owner check: it decides whether the fill button shows.
   useEffect(() => {

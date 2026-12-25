@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(macos)`
 
 **Change:** Each zoom step moved the page up by half a screen, so a few steps in and out left you somewhere else in the text. The page now stays where it was.
+### fix(reader): the reader is offered the first time you open the bar
+
+**Area:** `fix(reader)`
+
+**Change:** On an article, *Reader* was missing from the page tools until the command bar had been closed and opened again: the page was searched for an article as its address changed, before it had any text, and not when the bar opened. It is searched on every opening now, and once more when the page has loaded. *Save for offline reading* depended on the same search.
 
 **PR:** n/a
 
