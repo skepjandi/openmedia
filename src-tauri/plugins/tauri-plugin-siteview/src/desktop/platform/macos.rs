@@ -352,6 +352,11 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
     with_view(shell, shell::prepare)
 }
 
+/// Whether VoiceOver may read the page (see `shell.rs`).
+pub fn set_read_aloud<R: Runtime>(page: &Webview<R>, readable: bool) -> Result<()> {
+    with_view(page, move |view| shell::set_read_aloud(view, readable))
+}
+
 /// Turns on the trackpad gestures a Mac browser has: a two-finger swipe goes back and forward
 /// through the page's history, and pinching or double-tapping with two fingers zooms.
 pub fn enable_gestures<R: Runtime>(webview: &Webview<R>) -> Result<()> {

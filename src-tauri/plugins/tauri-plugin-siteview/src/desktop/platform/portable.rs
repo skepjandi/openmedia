@@ -28,6 +28,11 @@ pub fn sample_color<R: Runtime>(_webview: &Webview<R>, _x: f64, _y: f64) -> Resu
     Ok(None)
 }
 
+/// A page behind a sheet is hidden outright on these systems, so no reader meets it.
+pub fn set_read_aloud<R: Runtime>(_page: &Webview<R>, _readable: bool) -> Result<()> {
+    Ok(())
+}
+
 /// The shell's web view fills the window, so a page's coordinates need no offset.
 pub fn content_insets<R: Runtime>(_webview: &Webview<R>) -> Result<(f64, f64, f64, f64)> {
     Ok((0.0, 0.0, 0.0, 0.0))

@@ -112,6 +112,70 @@ fn hook_hit_test(view: &WKWebView) {
     });
 }
 
+/// The pages VoiceOver must not read now, by address (see `set_read_aloud`).
+static SILENCED: Mutex<Vec<usize>> = Mutex::new(Vec::new());
+static CHILDREN: OnceLock<Imp> = OnceLock::new();
+static CHILDREN_HOOKED: Once = Once::new();
+
+type Children = unsafe extern "C-unwind" fn(*mut AnyObject, Sel) -> *mut AnyObject;
+
+/// Whether VoiceOver may read the page `view`. The shell draws over the live page, so a page that
+/// lies wholly behind Settings, the guide or a sheet would otherwise still be read and pressed.
+///
+/// WebKit ignores `setAccessibilityHidden:`, and an empty `setAccessibilityChildren:` cannot be
+/// taken back (checked on macOS 27), so the page's own answer is replaced while it is covered.
+pub fn set_read_aloud(view: &WKWebView, readable: bool) {
+    let address = view as *const WKWebView as usize;
+    let mut silenced = SILENCED.lock().unwrap_or_else(PoisonError::into_inner);
+    silenced.retain(|page| *page != address);
+    if !readable {
+        silenced.push(address);
+    }
+}
+
+extern "C-unwind" fn accessibility_children(this: *mut AnyObject, sel: Sel) -> *mut AnyObject {
+    let silenced = SILENCED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .contains(&(this as usize));
+    if silenced {
+        // SAFETY: an autoreleased empty array, which is what the method returns.
+        return unsafe { msg_send![class!(NSArray), array] };
+    }
+    let Some(original) = CHILDREN.get() else {
+        return null_mut();
+    };
+    // SAFETY: `CHILDREN` is this very method's previous implementation, with this signature.
+    unsafe { transmute::<Imp, Children>(*original)(this, sel) }
+}
+
+/// Replaces `accessibilityChildren` on the web views' class, for `set_read_aloud`.
+fn hook_children(view: &WKWebView) {
+    CHILDREN_HOOKED.call_once(|| {
+        // SAFETY: same pattern as `hook_hit_test`; the replacement has the signature of
+        // `accessibilityChildren`.
+        unsafe {
+            let object = &*(view as *const WKWebView).cast::<AnyObject>();
+            let class = object.class();
+            let Some(method) = class.instance_method(sel!(accessibilityChildren)) else {
+                return;
+            };
+            let _ = CHILDREN.set(method.implementation());
+            let replacement: Imp =
+                transmute(accessibility_children as extern "C-unwind" fn(_, _) -> _);
+            let added = objc2::ffi::class_addMethod(
+                (class as *const objc2::runtime::AnyClass).cast_mut(),
+                sel!(accessibilityChildren),
+                replacement,
+                objc2::ffi::method_getTypeEncoding(method),
+            );
+            if !added.as_bool() {
+                method.set_implementation(replacement);
+            }
+        }
+    });
+}
+
 /// How an event relates to the others of its gesture: a press starts a sequence that its drags
 /// and its release belong to, and the rest stand alone.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -374,6 +438,7 @@ pub fn prepare(view: &WKWebView) {
     hook_hit_test(view);
     hook_routed_events(view);
     hook_pointer_events();
+    hook_children(view);
     // SAFETY: a KVC write of a boolean, and a re-add of the shell above its siblings, on the
     // main thread.
     unsafe {
