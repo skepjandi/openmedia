@@ -82,7 +82,7 @@ pub fn configure_profile<R: Runtime>(
     _profiles: &Path,
     store: Uuid,
 ) -> WebviewBuilder<R> {
-    builder.data_store_identifier(store.into_bytes())
+    builder.profile_identifier(store.into_bytes())
 }
 
 /// Selects a file in Finder.

@@ -10,7 +10,7 @@ rust-version = "1.90"
 links = "tauri-plugin-siteview"
 
 [dependencies]
-tauri = { version = "2.12.5" }
+tauri = { version = "2.13.1" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -20,7 +20,7 @@ image = { version = "0.25", default-features = false, features = ["png", "ico", 
 
 # Desktop site views are Tauri child webviews, which sit behind the `unstable` feature.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-tauri = { version = "2.12.5", features = ["unstable"] }
+tauri = { version = "2.13.1", features = ["unstable"] }
 base64 = "0.23"
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 
@@ -43,8 +43,8 @@ windows-future = "0.3"
 # Linux moves the page views into a GtkOverlay and reads page history from WebKitGTK; the versions
 # are the ones Tauri itself uses.
 [target.'cfg(target_os = "linux")'.dependencies]
-gtk = { version = "0.18", features = ["v3_24"] }
-webkit2gtk = { version = "2", features = ["v2_40"] }
+gtk = { version = "0.19", features = ["v3_24"] }
+webkit2gtk = { version = "3", features = ["v2_40"] }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 quick-xml = { version = "0.42", features = ["serialize"] }

@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(deps): Tauri 2.13, and a `glib` without its known flaw on Linux
+
+**Area:** `fix(deps)`
+
+**Change:** Tauri 2.12 held the Linux build on `glib` 0.18, which has a memory-safety flaw in one of its iterators ([GHSA-wrw7-89jp-8q8g](https://github.com/advisories/GHSA-wrw7-89jp-8q8g)); nothing in the app or its dependencies calls that iterator. Tauri 2.13.1 moves the Linux libraries to `glib` 0.22, `gtk` 0.19 and `webkit2gtk` 3, and the web view layer (`wry`, `tao`) up on every platform.
+
+**PR:** n/a
+
 ### fix(desktop): an address typed into *Add a window* opens beside the page
 
 **Area:** `fix(desktop)`
