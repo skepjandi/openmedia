@@ -494,6 +494,8 @@ export const cs: Messages = {
   "usage.seeUsage": "Zobrazit využití",
   "usage.browseOther": "Procházet jiné části",
   "favorites.lock": "Vyžadovat odemknutí",
+  "favoriteLock.noScreenLock":
+    "Nejprve na tomto zařízení nastavte zámek obrazovky, například PIN nebo heslo. OpenMedia jím ověřuje, že jste to vy.",
   "favoriteLock.label": "Zamčený oblíbený web",
   "favoriteLock.title": "Tento oblíbený web je zamčený",
   "favoriteLock.body": "Chcete-li ho otevřít, odemkněte ho ověřením vlastníka zařízení.",

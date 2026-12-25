@@ -449,6 +449,8 @@ export const zhHans: Messages = {
   "usage.seeUsage": "查看使用情况",
   "usage.browseOther": "浏览其他部分",
   "favorites.lock": "需要解锁",
+  "favoriteLock.noScreenLock":
+    "请先在此设备上设置屏幕锁定，例如 PIN 码或密码。OpenMedia 用它确认是你本人。",
   "favoriteLock.label": "已锁定的收藏",
   "favoriteLock.title": "此收藏已锁定",
   "favoriteLock.body": "通过设备机主验证解锁后即可打开。",

@@ -480,6 +480,8 @@ export const ar: Messages = {
   "usage.seeUsage": "عرض الاستخدام",
   "usage.browseOther": "تصفح أجزاء أخرى",
   "favorites.lock": "طلب فتح القفل",
+  "favoriteLock.noScreenLock":
+    "عيّن أولًا قفلًا لشاشة هذا الجهاز، مثل رقم PIN أو كلمة مرور. يستخدمه OpenMedia للتحقق من أنك أنت.",
   "favoriteLock.label": "مفضّل مقفل",
   "favoriteLock.title": "هذا المفضّل مقفل",
   "favoriteLock.body": "افتح قفله بالتحقق من أنك مالك الجهاز لتتمكن من فتحه.",

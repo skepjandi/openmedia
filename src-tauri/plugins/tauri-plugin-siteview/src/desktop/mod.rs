@@ -126,6 +126,8 @@ const PICTURE_IN_PICTURE_WAIT: Duration = Duration::from_secs(1);
 /// its own site, re-sent after each load by the view's page-load callback and by `report`
 /// when the session's site changes.
 const PIP_GUARD_SCRIPT: &str = include_str!("pip_guard.js");
+/// Loads a clicked `target=_blank` link in the page's own view instead of refusing it as a pop-up.
+const NEW_TAB_LINKS_SCRIPT: &str = include_str!("new_tab_links.js");
 /// Whether the guard runs at all. Only WebKit, on macOS, is known to honour
 /// `disablepictureinpicture`; elsewhere the script is not injected and nothing is told to a
 /// page, leaving picture-in-picture to the web view as before.
@@ -813,7 +815,9 @@ impl<R: Runtime> Inner<R> {
         if let Some(agent) = platform::USER_AGENT {
             builder = builder.user_agent(agent);
         }
-        builder = builder.initialization_script(POPUP_CLOSE_SCRIPT);
+        builder = builder
+            .initialization_script(POPUP_CLOSE_SCRIPT)
+            .initialization_script(NEW_TAB_LINKS_SCRIPT);
         if !script.is_empty() {
             builder = builder.initialization_script_for_all_frames(script);
         }
@@ -832,6 +836,7 @@ impl<R: Runtime> Inner<R> {
             );
         }
         platform::enable_gestures(&webview)?;
+        platform::answer_dialogs(&webview)?;
         Ok(webview)
     }
 

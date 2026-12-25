@@ -494,6 +494,8 @@ export const ja: Messages = {
   "usage.seeUsage": "利用状況を見る",
   "usage.browseOther": "他のページを見る",
   "favorites.lock": "ロック解除を必須にする",
+  "favoriteLock.noScreenLock":
+    "先にこのデバイスで PIN やパスワードなどの画面ロックを設定してください。OpenMedia は本人確認に画面ロックを使います。",
   "favoriteLock.label": "ロックされたお気に入り",
   "favoriteLock.title": "このお気に入りはロックされています",
   "favoriteLock.body": "開くには、端末の所有者確認でロックを解除してください。",

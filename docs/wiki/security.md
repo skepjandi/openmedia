@@ -88,7 +88,7 @@ Tauri has reportedly had an advisory where remote-origin iframes could reach IPC
 ## Native site dialogs and permissions
 
 The iOS and Android site-view plugins answer JavaScript `alert`, `confirm` and `prompt` in native
-UI titled with the page host. A page cannot reach these handlers through IPC. Camera, microphone
+UI titled with the page host, and so does macOS. A page cannot reach these handlers through IPC. Camera, microphone
 and location requests are shown as native prompts with their requesting host; choices are stored
 as registrable-domain grants in that profile's `library.json`, default to denied until chosen. iOS
 applies choices through `WKUIDelegate`; Android also requires the matching runtime permission and

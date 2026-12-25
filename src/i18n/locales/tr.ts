@@ -473,6 +473,8 @@ export const tr: Messages = {
   "usage.seeUsage": "Kullanımı gör",
   "usage.browseOther": "Diğer bölümlere göz at",
   "favorites.lock": "Kilit açmayı zorunlu tut",
+  "favoriteLock.noScreenLock":
+    "Önce bu cihazda PIN veya parola gibi bir ekran kilidi ayarlayın. OpenMedia bununla siz olduğunuzu doğrular.",
   "favoriteLock.label": "Kilitli favori",
   "favoriteLock.title": "Bu favori kilitli",
   "favoriteLock.body": "Açmak için cihaz sahibi doğrulamasıyla kilidini açın.",

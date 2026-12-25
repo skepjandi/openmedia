@@ -531,6 +531,8 @@ export const en = {
   "usage.seeUsage": "See usage",
   "usage.browseOther": "Browse other parts",
   "favorites.lock": "Require unlock",
+  "favoriteLock.noScreenLock":
+    "Set up a screen lock on this device first, such as a PIN or a password. OpenMedia uses it to check that it's you.",
   "favoriteLock.label": "Locked favorite",
   "favoriteLock.title": "This favorite is locked",
   "favoriteLock.body": "Unlock it with your device owner check to open it.",

@@ -505,6 +505,8 @@ export const it: Messages = {
   "usage.seeUsage": "Vedi utilizzo",
   "usage.browseOther": "Esplora altre sezioni",
   "favorites.lock": "Richiedi sblocco",
+  "favoriteLock.noScreenLock":
+    "Imposta prima un blocco schermo su questo dispositivo, ad esempio un PIN o una password. OpenMedia lo usa per verificare che sia tu.",
   "favoriteLock.label": "Preferito bloccato",
   "favoriteLock.title": "Questo preferito è bloccato",
   "favoriteLock.body": "Per aprirlo, sbloccalo con la verifica del proprietario del dispositivo.",

@@ -471,7 +471,7 @@ function OpenTab({
       ref={rowRef}
       data-lifted={lifted ? "true" : undefined}
       style={lifted ? { transform: `translateY(${offset}px) scale(1.02)` } : undefined}
-      className={`relative flex items-center transition-[transform,box-shadow] duration-150 ${
+      className={`relative flex flex-wrap items-center has-[[aria-current=page]]:bg-paper/[0.08] transition-[transform,box-shadow] duration-150 sm:flex-nowrap ${
         lifted ? "z-10 rounded-xl bg-ink shadow-2xl shadow-black/50" : ""
       } ${dropMark === "before" ? "border-t-2 border-t-paper" : ""} ${
         dropMark === "after" ? "border-b-2 border-b-paper" : ""
@@ -486,7 +486,7 @@ function OpenTab({
         onPointerUp={onPointerUp}
         onPointerCancel={endPress}
         onContextMenu={(event) => event.preventDefault()}
-        className="flex min-w-0 flex-1 select-none items-center gap-3 px-4 py-3 text-start aria-[current=page]:bg-paper/[0.08] active:bg-paper/[0.06]"
+        className="flex min-w-0 flex-1 basis-full select-none items-center gap-3 px-4 py-3 text-start active:bg-paper/[0.06] sm:basis-0"
       >
         <span
           role={number === null ? undefined : "img"}
@@ -509,52 +509,54 @@ function OpenTab({
           </span>
         </span>
       </button>
-      {count > 1 && (
-        <span className="flex shrink-0 flex-col">
-          <button
-            type="button"
-            aria-label={t("tabs.moveUp", { name: title })}
-            disabled={index === 0}
-            onClick={() => onMove(index - 1)}
-            className="grid h-6 w-9 place-items-center text-paper/55 active:bg-paper/[0.06] disabled:opacity-30"
-          >
-            <MoveIcon up />
-          </button>
-          <button
-            type="button"
-            aria-label={t("tabs.moveDown", { name: title })}
-            disabled={index === count - 1}
-            onClick={() => onMove(index + 1)}
-            className="grid h-6 w-9 place-items-center text-paper/55 active:bg-paper/[0.06] disabled:opacity-30"
-          >
-            <MoveIcon up={false} />
-          </button>
-        </span>
-      )}
-      <button
-        type="button"
-        aria-label={t("folders.addToTitle", { name: title })}
-        onClick={onAddToFolder}
-        className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
-      >
-        <FolderIcon size={18} />
-      </button>
-      <button
-        type="button"
-        aria-label={t("tabs.resetOne", { name: title })}
-        onClick={onReset}
-        className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
-      >
-        <ReloadIcon />
-      </button>
-      <button
-        type="button"
-        aria-label={t("tabs.closeOne", { name: title })}
-        onClick={onClose}
-        className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
-      >
-        <TabsCloseIcon />
-      </button>
+      <span className="ms-auto flex shrink-0 items-center">
+        {count > 1 && (
+          <span className="flex shrink-0 flex-col">
+            <button
+              type="button"
+              aria-label={t("tabs.moveUp", { name: title })}
+              disabled={index === 0}
+              onClick={() => onMove(index - 1)}
+              className="grid h-6 w-9 place-items-center text-paper/55 active:bg-paper/[0.06] disabled:opacity-30"
+            >
+              <MoveIcon up />
+            </button>
+            <button
+              type="button"
+              aria-label={t("tabs.moveDown", { name: title })}
+              disabled={index === count - 1}
+              onClick={() => onMove(index + 1)}
+              className="grid h-6 w-9 place-items-center text-paper/55 active:bg-paper/[0.06] disabled:opacity-30"
+            >
+              <MoveIcon up={false} />
+            </button>
+          </span>
+        )}
+        <button
+          type="button"
+          aria-label={t("folders.addToTitle", { name: title })}
+          onClick={onAddToFolder}
+          className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+        >
+          <FolderIcon size={18} />
+        </button>
+        <button
+          type="button"
+          aria-label={t("tabs.resetOne", { name: title })}
+          onClick={onReset}
+          className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+        >
+          <ReloadIcon />
+        </button>
+        <button
+          type="button"
+          aria-label={t("tabs.closeOne", { name: title })}
+          onClick={onClose}
+          className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+        >
+          <TabsCloseIcon />
+        </button>
+      </span>
     </div>
   );
 }

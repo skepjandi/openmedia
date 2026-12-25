@@ -454,6 +454,8 @@ export const si: Messages = {
   "usage.seeUsage": "භාවිතය බලන්න",
   "usage.browseOther": "වෙනත් කොටස් බලන්න",
   "favorites.lock": "අගුළු හැරීම අවශ්‍ය කරන්න",
+  "favoriteLock.noScreenLock":
+    "පළමුව මෙම උපාංගයේ PIN එකක් හෝ මුරපදයක් වැනි තිර අගුලක් සකසන්න. මේ ඔබම දැයි පරීක්ෂා කිරීමට OpenMedia එය භාවිත කරයි.",
   "favoriteLock.label": "අගුළු දැමූ ප්‍රියතමය",
   "favoriteLock.title": "මෙම ප්‍රියතමය අගුළු දමා ඇත",
   "favoriteLock.body": "එය විවෘත කිරීමට උපාංග හිමිකරුගේ සත්‍යාපනයෙන් අගුළු හරින්න.",

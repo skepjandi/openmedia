@@ -479,6 +479,8 @@ export const nl: Messages = {
   "usage.seeUsage": "Gebruik bekijken",
   "usage.browseOther": "Andere delen bekijken",
   "favorites.lock": "Ontgrendeling vereisen",
+  "favoriteLock.noScreenLock":
+    "Stel eerst een schermvergrendeling in op dit apparaat, zoals een pincode of wachtwoord. OpenMedia controleert daarmee of jij het bent.",
   "favoriteLock.label": "Vergrendelde favoriet",
   "favoriteLock.title": "Deze favoriet is vergrendeld",
   "favoriteLock.body":

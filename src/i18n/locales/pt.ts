@@ -479,6 +479,8 @@ export const pt: Messages = {
   "usage.seeUsage": "Ver uso",
   "usage.browseOther": "Explorar outras secções",
   "favorites.lock": "Exigir desbloqueio",
+  "favoriteLock.noScreenLock":
+    "Primeiro configure um bloqueio de tela neste dispositivo, como um PIN ou uma senha. O OpenMedia o usa para confirmar que é você.",
   "favoriteLock.label": "Favorito bloqueado",
   "favoriteLock.title": "Este favorito está bloqueado",
   "favoriteLock.body":
