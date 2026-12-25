@@ -16,6 +16,7 @@ use crate::reference_overlay::{
     Layer, MAX_IMAGE_BYTES, Settings, Status, parse_status, read_script, sniff, start_script,
     stop_script, update_script,
 };
+use crate::rule_editor::RuleEditorError;
 
 /// The tab in front and the site its settings are kept under.
 struct Active {
@@ -34,7 +35,7 @@ fn active(app: &AppHandle) -> Result<Active> {
     let site = url
         .host_str()
         .and_then(registrable_domain)
-        .ok_or_else(|| Error::Recipe("the page has no site name to save settings under".into()))?;
+        .ok_or(RuleEditorError::SiteUnnamed)?;
     Ok(Active {
         session: session.session,
         site,

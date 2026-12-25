@@ -11,6 +11,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(ios)`
 
 **Change:** Turning an iPhone with the command bar open closed the keyboard, and what was typed next went nowhere. iOS hides and shows the keyboard as the screen turns, and the page took the focus in between. It now asks first whether a field is still being edited.
+### fix(picker): a page without a site name gets a readable answer
+
+**Area:** `fix(picker)`
+
+**Change:** *Pick an element* and the reference image cannot keep anything for a page that has no domain, such as a router at `192.168.1.1`. They answered with an internal English message ("invalid recipe: …"); they now say so in the app's language, with the sentence the rule editor already uses.
 
 **PR:** n/a
 
