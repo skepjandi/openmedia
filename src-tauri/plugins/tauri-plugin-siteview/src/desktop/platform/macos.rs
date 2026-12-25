@@ -386,7 +386,10 @@ pub fn set_media_suspended<R: Runtime>(webview: &Webview<R>, suspended: bool) ->
 pub fn set_zoom<R: Runtime>(webview: &Webview<R>, zoom: f64) -> Result<()> {
     with_view(webview, move |view| unsafe {
         view.setPageZoom(zoom);
-        view.setMagnification(1.0);
+        // Setting it scrolls the page up by half a view, even to the value it has.
+        if view.magnification() != 1.0 {
+            view.setMagnification(1.0);
+        }
     })
 }
 
