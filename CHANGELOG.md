@@ -16,6 +16,11 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(a11y)`
 
 **Change:** On macOS the app draws over the live page, so VoiceOver still read and could press the page behind Settings, the guide, the command bar or a sheet. A page that is wholly covered now has nothing for VoiceOver until it is uncovered; in a split view, only the covered windows.
+### fix(collectors): an interrupted first start no longer keeps the app from opening
+
+**Area:** `fix(collectors)`
+
+**Change:** On its first start the app created the collectors' database one table at a time and wrote its version last. Closed or killed in between, it left a half-made file, and from then on the app stopped at every start until it was reinstalled. The database is now set up in one step that either happens completely or not at all, and a half-made file from before is repaired.
 
 **PR:** n/a
 

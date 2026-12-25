@@ -8,7 +8,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use rusqlite::functions::FunctionFlags;
 use rusqlite::types::{Value as SqlValue, ValueRef};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value as Json};
 
@@ -289,7 +289,81 @@ CREATE TABLE local_widgets (
 );
 ";
 
-const LEGACY_TABLES: [&str; 6] = ["samples", "local", "dashboards", "state", "sinks", "outbox"];
+/// Tables version 12 added. `IF NOT EXISTS`: see `migrate`.
+const ADDED_IN_12: &str = "
+CREATE TABLE IF NOT EXISTS alert_rules (
+    collector TEXT PRIMARY KEY,
+    rule_json TEXT NOT NULL,
+    was_active INTEGER NOT NULL DEFAULT 0,
+    last_notified INTEGER
+);
+CREATE TABLE IF NOT EXISTS local_widgets (
+    id TEXT PRIMARY KEY,
+    json TEXT NOT NULL,
+    position INTEGER NOT NULL
+);
+";
+
+/// Brings the tables to `SCHEMA_VERSION`. The caller's transaction makes it all or nothing.
+///
+/// Before it did, an app killed while it set the file up left tables behind with the old version
+/// number, and every later start failed on the first one that already existed. So each step also
+/// accepts a file it was interrupted in.
+fn migrate(transaction: &Transaction<'_>) -> Result<()> {
+    let version: i64 = transaction
+        .query_row("PRAGMA user_version", [], |row| row.get(0))
+        .map_err(sql)?;
+    if version > SCHEMA_VERSION {
+        return Err(Error::UnsupportedVersion(
+            u32::try_from(version).unwrap_or(u32::MAX),
+        ));
+    }
+    if version == SCHEMA_VERSION {
+        return Ok(());
+    }
+    if version < REBUILD_BELOW {
+        for table in tables(transaction)? {
+            transaction
+                .execute_batch(&format!("DROP TABLE IF EXISTS \"{table}\";"))
+                .map_err(sql)?;
+        }
+        transaction.execute_batch(DDL).map_err(sql)?;
+    } else {
+        if version == 10 {
+            let has_added = transaction
+                .prepare("SELECT 1 FROM pragma_table_info('state') WHERE name = 'added'")
+                .and_then(|mut statement| statement.exists([]))
+                .map_err(sql)?;
+            if !has_added {
+                transaction
+                    .execute_batch("ALTER TABLE state ADD COLUMN added INTEGER NOT NULL DEFAULT 0;")
+                    .map_err(sql)?;
+            }
+            transaction
+                .execute_batch(
+                    "UPDATE state SET added = 1 WHERE enabled = 1 OR last_run IS NOT NULL;",
+                )
+                .map_err(sql)?;
+        }
+        transaction.execute_batch(ADDED_IN_12).map_err(sql)?;
+    }
+    transaction
+        .execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))
+        .map_err(sql)
+}
+
+fn tables(connection: &Connection) -> Result<Vec<String>> {
+    connection
+        .prepare(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'",
+        )
+        .and_then(|mut statement| {
+            statement
+                .query_map([], |row| row.get(0))?
+                .collect::<rusqlite::Result<_>>()
+        })
+        .map_err(sql)
+}
 
 /// SQLite's own `lower()` changes ASCII letters only, so a search for "école" or "москва" never
 /// found "École" or "Москва". This one folds what Rust folds in the text it is compared with.
@@ -323,54 +397,15 @@ impl Store {
         Self::with(Connection::open_in_memory().map_err(sql)?)
     }
 
-    fn with(connection: Connection) -> Result<Self> {
+    fn with(mut connection: Connection) -> Result<Self> {
         fold_case_like_rust(&connection)?;
-        let version: i64 = connection
-            .query_row("PRAGMA user_version", [], |row| row.get(0))
+        // The version is read under the write lock, so an app and a background run that open a new
+        // file together do not both create it.
+        let transaction = connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(sql)?;
-        if version > SCHEMA_VERSION {
-            return Err(Error::UnsupportedVersion(
-                u32::try_from(version).unwrap_or(u32::MAX),
-            ));
-        }
-        if version == 10 {
-            connection
-                .execute_batch(&format!(
-                    "ALTER TABLE state ADD COLUMN added INTEGER NOT NULL DEFAULT 0;
-                     UPDATE state SET added = 1 WHERE enabled = 1 OR last_run IS NOT NULL;
-                     CREATE TABLE alert_rules (
-                         collector TEXT PRIMARY KEY,
-                         rule_json TEXT NOT NULL,
-                         was_active INTEGER NOT NULL DEFAULT 0,
-                         last_notified INTEGER
-                     );
-                     CREATE TABLE local_widgets (id TEXT PRIMARY KEY, json TEXT NOT NULL, position INTEGER NOT NULL);
-                     PRAGMA user_version = {SCHEMA_VERSION};"
-                ))
-                .map_err(sql)?;
-        } else if version == 11 {
-            connection
-                .execute_batch(&format!(
-                    "CREATE TABLE alert_rules (
-                         collector TEXT PRIMARY KEY,
-                         rule_json TEXT NOT NULL,
-                         was_active INTEGER NOT NULL DEFAULT 0,
-                         last_notified INTEGER
-                     );
-                     CREATE TABLE local_widgets (id TEXT PRIMARY KEY, json TEXT NOT NULL, position INTEGER NOT NULL);
-                     PRAGMA user_version = {SCHEMA_VERSION};"
-                ))
-                .map_err(sql)?;
-        } else if version < REBUILD_BELOW {
-            for table in LEGACY_TABLES {
-                connection
-                    .execute_batch(&format!("DROP TABLE IF EXISTS {table};"))
-                    .map_err(sql)?;
-            }
-            connection
-                .execute_batch(&format!("{DDL} PRAGMA user_version = {SCHEMA_VERSION};"))
-                .map_err(sql)?;
-        }
+        migrate(&transaction)?;
+        transaction.commit().map_err(sql)?;
         connection
             .execute_batch(
                 "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;",
