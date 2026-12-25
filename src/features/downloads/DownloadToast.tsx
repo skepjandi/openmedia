@@ -30,7 +30,7 @@ export function DownloadToast() {
         dismiss();
         openSheet("downloads");
       }}
-      className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex items-center gap-3 rounded-2xl px-4 py-3 text-start text-sm text-paper"
+      className="glass fixed inset-x-safe top-[calc(var(--safe-top,0px)+12px)] z-[85] flex items-center gap-3 rounded-2xl px-4 py-3 text-start text-sm text-paper"
     >
       <span className="min-w-0 flex-1 truncate">
         {t(announcement.failed ? "downloads.announceFailed" : "downloads.announceDone", {

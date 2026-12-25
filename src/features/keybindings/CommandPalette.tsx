@@ -78,7 +78,7 @@ function PaletteBody() {
         aria-modal="true"
         aria-label={t("keys.palette")}
         onPointerDown={(event) => event.stopPropagation()}
-        className="glass absolute inset-x-3 top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col overflow-hidden rounded-2xl text-paper shadow-2xl"
+        className="glass absolute inset-x-safe top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col overflow-hidden rounded-2xl text-paper shadow-2xl"
       >
         <div className="flex items-center gap-3 px-4">
           <span aria-hidden="true" className="text-paper/45">

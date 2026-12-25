@@ -32,7 +32,7 @@ import {
 } from "./geometry";
 
 const phone = { width: 393, height: 852 };
-const insets: Insets = { top: 59, bottom: 34 };
+const insets: Insets = { top: 59, bottom: 34, left: 0, right: 0 };
 
 describe("snapToEdge", () => {
   it("picks the nearer edge", () => {
@@ -53,6 +53,14 @@ describe("snapToEdge", () => {
 });
 
 describe("separateVerticalPosition", () => {
+  it("rests clear of the camera at either side of a phone held sideways", () => {
+    const sideways = { width: 874, height: 402 };
+    const camera: Insets = { top: 0, bottom: 20, left: 62, right: 62 };
+    const half = FAB_SIZE / 2;
+    expect(fabCenter("left", 200, sideways, camera).x - half).toBeGreaterThanOrEqual(62);
+    expect(fabCenter("right", 200, sideways, camera).x + half).toBeLessThanOrEqual(874 - 62);
+  });
+
   it("moves to the nearest safe position without crossing the viewport bounds", () => {
     expect(separateVerticalPosition(150, 150, 50, 250, 74)).toBe(76);
     expect(separateVerticalPosition(80, 100, 50, 250, 74)).toBe(174);

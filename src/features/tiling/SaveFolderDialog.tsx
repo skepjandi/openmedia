@@ -54,7 +54,7 @@ function DialogBody() {
         aria-label={t("tile.saveTitle")}
         onSubmit={(event) => void submit(event)}
         onPointerDown={(event) => event.stopPropagation()}
-        className="glass absolute inset-x-3 top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
+        className="glass absolute inset-x-safe top-[18vh] mx-auto flex max-w-md flex-col gap-4 rounded-2xl p-5 text-paper shadow-2xl"
       >
         <h2 className="text-base font-semibold">{t("tile.saveTitle")}</h2>
         {blocked ? (

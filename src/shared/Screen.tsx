@@ -104,7 +104,7 @@ export function Screen({
       ref={root}
       data-hit=""
       inert={inert}
-      className="screen fixed inset-0 z-50 scroll-pt-[calc(var(--safe-top)+88px)] overflow-y-auto overscroll-contain bg-ink"
+      className="screen px-safe fixed inset-0 z-50 scroll-pt-[calc(var(--safe-top)+88px)] overflow-y-auto overscroll-contain bg-ink"
     >
       <header
         className={`sticky top-0 z-10 flex gap-3 border-b border-hair bg-ink/60 px-4 pt-[calc(var(--safe-top)+12px)] pb-3 backdrop-blur-xl backdrop-saturate-150 ${back ? "items-center" : "items-end"}`}

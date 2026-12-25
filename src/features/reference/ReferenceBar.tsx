@@ -34,7 +34,7 @@ export function ReferenceBar() {
       data-hit=""
       role="toolbar"
       aria-label={t("fab.referenceOverlay")}
-      className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom,0px)+12px)] z-[85] flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm text-paper"
+      className="glass fixed inset-x-safe bottom-[calc(var(--safe-bottom,0px)+12px)] z-[85] flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm text-paper"
     >
       {status === "failed" && (
         <span role="alert" className="min-w-0 flex-1 text-paper/70">

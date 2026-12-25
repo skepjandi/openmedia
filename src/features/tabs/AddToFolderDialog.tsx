@@ -80,7 +80,7 @@ export function AddToFolderDialog({
         aria-modal="true"
         aria-label={t("folders.addToTitle", { name })}
         onPointerDown={(event) => event.stopPropagation()}
-        className="glass absolute inset-x-3 top-[12vh] mx-auto flex max-h-[76vh] max-w-md flex-col gap-3 rounded-2xl p-5 text-paper shadow-2xl"
+        className="glass absolute inset-x-safe top-[12vh] mx-auto flex max-h-[76vh] max-w-md flex-col gap-3 rounded-2xl p-5 text-paper shadow-2xl"
       >
         <h2 className="truncate text-base font-semibold">{t("folders.addToTitle", { name })}</h2>
         <div className="flex min-h-0 flex-col overflow-y-auto">

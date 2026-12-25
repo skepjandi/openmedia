@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(ios): a phone held sideways keeps pages clear of its camera
+
+**Area:** `fix(ios)`
+
+**Change:** Turned to landscape, an iPhone kept the margins of the upright screen: an empty band at the top, and nothing at the sides, so the start of each line, the app's own pages and the floating button could sit behind the Dynamic Island. The window now follows the turn, and the app's pages, bars and buttons keep clear of both sides.
+
+**PR:** n/a
+
 ### fix(shell): holding the floating button right after the start opens the dial
 
 **Area:** `fix(shell)`

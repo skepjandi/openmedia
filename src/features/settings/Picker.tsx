@@ -152,7 +152,7 @@ export function BottomSheet({
     <div
       ref={overlay}
       data-hit=""
-      className="fixed inset-0 z-[70] flex flex-col justify-end desktop:items-center desktop:justify-center"
+      className="px-safe fixed inset-0 z-[70] flex flex-col justify-end desktop:items-center desktop:justify-center"
     >
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/55" />
       <div

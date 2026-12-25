@@ -1024,6 +1024,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// True while the keyboard is up, whoever asked for it. The page is not given the focus then: it
   /// would take the keyboard away from the shell's address field.
   private var keyboardUp = false
+  private var followsScene = false
   /// How often in a row the shell answered that no field is being edited while the page had no focus.
   private var shellIdleAnswers = 0
   /// Until when the page's focus is watched after a touch in the shell.
@@ -1078,6 +1079,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     NotificationCenter.default.addObserver(
       forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
     ) { [weak self] _ in
+      self?.followSceneOrientation()
       self?.send(ShortcutNoteEvent())
     }
     NotificationCenter.default.addObserver(
@@ -3844,7 +3846,21 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       return
     }
     installBackdrop()
+    followSceneOrientation()
     for session in sessions.values { mount(session) }
+  }
+
+  /// tao gives its window the view controller before the window joins its scene. Such a controller
+  /// never hears that the scene turned, and the window keeps the portrait safe area in landscape:
+  /// room at the top, none beside the Dynamic Island. Setting the controller again, once the window
+  /// has its scene, puts them in the right order.
+  private func followSceneOrientation() {
+    guard !followsScene, let window = shell?.window, window.windowScene != nil,
+      let controller = window.rootViewController
+    else { return }
+    followsScene = true
+    window.rootViewController = nil
+    window.rootViewController = controller
   }
 
   /// Shows the outside page in the system's in-app browser. One at a time: a page cannot stack

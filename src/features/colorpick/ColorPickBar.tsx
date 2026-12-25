@@ -80,7 +80,7 @@ export function ColorPickBar() {
     <div
       data-hit=""
       role="status"
-      className="glass fixed inset-x-3 top-[calc(var(--safe-top,0px)+12px)] z-[85] flex flex-col gap-2 rounded-2xl px-4 py-3 text-sm text-paper"
+      className="glass fixed inset-x-safe top-[calc(var(--safe-top,0px)+12px)] z-[85] flex flex-col gap-2 rounded-2xl px-4 py-3 text-sm text-paper"
     >
       <div className="flex items-center gap-3">
         {swatch}
