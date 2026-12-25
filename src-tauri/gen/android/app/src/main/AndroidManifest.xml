@@ -20,7 +20,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|fontScale|fontWeightAdjustment|density|layoutDirection|colorMode|grammaticalGender|navigation|touchscreen|mcc|mnc|assetsPaths"
             android:launchMode="singleTask"
             android:label="@string/main_activity_title"
             android:name=".MainActivity"

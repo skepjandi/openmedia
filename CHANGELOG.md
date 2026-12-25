@@ -11,6 +11,19 @@ All notable changes to OpenMedia are documented here.
 **Area:** `fix(ios)`
 
 **Change:** Incognito turns every icon gray, and that made WebKit report the floating button and all buttons of its dial several times their size and partly off the screen, so VoiceOver pointed at the wrong places. The icons are now placed so that nothing on them can change the button's reported size.
+### fix(web): the page you asked for last stays in front
+
+**Area:** `fix(web)`
+
+**Change:** A link opened from another app while OpenMedia was closed could end up hidden behind the page from last time, which finished opening a moment later, or leave that page listed but never opened. The same could happen when one page was picked while another was still opening. Every page asked for now opens, and the last one stays in front.
+
+**PR:** n/a
+
+### fix(android): changing the text or display size no longer empties the page
+
+**Area:** `fix(android)`
+
+**Change:** Changing the text size, bold text, the display size or the direction of the phone's language while OpenMedia was open left the page area blank until the app was closed, and kept a second copy of the app's screen in memory. The page now stays, and the app's own text follows the new size at once. With the phone held sideways, a site no longer runs under the camera or a navigation bar at the side.
 
 **PR:** n/a
 

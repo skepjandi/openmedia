@@ -51,6 +51,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.Insets
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.browser.customtabs.CustomTabsIntent
@@ -88,6 +89,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 internal data class PinWidgetArgs(val collectorId: String, val widgetId: String)
 internal data class BackgroundRefreshArgs(val minutes: Int?, val dataDir: String)
@@ -338,6 +340,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     /** The layer under the shell that holds the page views and the backdrop behind them. */
     private class PageLayer(context: Context) : ViewGroup(context) {
         var pageRect = RectF()
+
+        /** What the camera cutout or a side navigation bar takes at the left and the right. */
+        var sides = 0 to 0
         private var backdrop: View? = null
 
         fun setBackdrop(view: View) {
@@ -358,7 +363,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             backdrop?.layout(0, 0, r - l, b - t)
-            val width = (pageRect.width()).toInt().coerceAtLeast(0)
+            val left = pageRect.left.toInt().coerceAtLeast(sides.first)
+            val right = pageRect.right.toInt().coerceAtMost(r - l - sides.second)
+            val width = (right - left).coerceAtLeast(0)
             val height = (pageRect.height()).toInt().coerceAtLeast(0)
             val widthSpec = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
             val heightSpec = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
@@ -367,9 +374,9 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 if (child === backdrop || child.visibility == View.GONE) continue
                 child.measure(widthSpec, heightSpec)
                 child.layout(
-                    pageRect.left.toInt(),
+                    left,
                     pageRect.top.toInt(),
-                    pageRect.right.toInt(),
+                    left + width,
                     pageRect.bottom.toInt(),
                 )
             }
@@ -493,7 +500,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     /** The session whose page is loading the address the sign-in window handed back. */
     private var handoffSession: String? = null
     private val worker = Executors.newSingleThreadExecutor()
-    private var safeArea: Pair<Int, Int>? = null
+    private var safeArea: Insets? = null
     private var safeAreaScript: ScriptHandler? = null
 
     override fun load(webView: WebView) {
@@ -533,8 +540,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
     }
 
     /**
-     * Android's WebView reports no safe area for the system bars, so the shell's `--safe-top` and
-     * `--safe-bottom` would stay 0 and content would sit under the status and navigation bars.
+     * Android's WebView reports no safe area for the system bars, so the shell's `--safe-*`
+     * would stay 0 and content would sit under the status and navigation bars.
      * The insets are pushed into the shell as CSS pixels, now and on every document loaded later.
      */
     private fun trackSafeArea(webView: WebView) {
@@ -549,13 +556,17 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         val bars = insets.getInsets(
             WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
         )
-        val next = bars.top to bars.bottom
-        if (next == safeArea) return
-        safeArea = next
+        if (bars == safeArea) return
+        safeArea = bars
+        // Browsers keep a page clear of the camera and of a navigation bar at the side.
+        pageLayer?.sides = bars.left to bars.right
+        pageLayer?.requestLayout()
         val density = activity.resources.displayMetrics.density
         val script = "(function(){var s=document.documentElement.style;" +
             "s.setProperty('--safe-top','${bars.top / density}px');" +
             "s.setProperty('--safe-bottom','${bars.bottom / density}px');" +
+            "s.setProperty('--safe-left','${bars.left / density}px');" +
+            "s.setProperty('--safe-right','${bars.right / density}px');" +
             "window.dispatchEvent(new Event('resize'));})();"
         safeAreaScript?.remove()
         safeAreaScript = null
@@ -3531,8 +3542,19 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         sendMemoryWarning()
     }
 
-    /** With the "system" scheme the app follows the device, which can change while it runs. */
+    /**
+     * The manifest declares every device setting the app can take while it runs, since an activity
+     * Android rebuilds comes back with an empty page area. A web view reads the device's text size
+     * only when it is made, so the shell is told the new one. With the "system" scheme the app
+     * follows the device's.
+     */
     override fun onConfigurationChanged(newConfig: Configuration) {
+        shell?.let { view ->
+            view.settings.textZoom = (newConfig.fontScale * 100).roundToInt()
+            // The insets are kept in physical pixels; their size on the page follows the density.
+            safeArea = null
+            ViewCompat.requestApplyInsets(view)
+        }
         if (colorScheme == "system") applyColorScheme()
     }
 
