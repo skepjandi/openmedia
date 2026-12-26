@@ -34,7 +34,7 @@ const MAX_RULES_PER_LIST: usize = 150_000;
 /// Part of every list id. Bump it when the `adblock` crate is upgraded or this file changes what
 /// the conversion produces, so lists the old conversion made are rebuilt instead of reused from
 /// WebKit's store.
-const CONVERTER_REVISION: &str = "adblock-0.13.5-lone-exceptions";
+const CONVERTER_REVISION: &str = "adblock-0.14.0-lone-exceptions";
 
 /// Every id of a list built from the reader's own rules starts with this.
 const USER_LIST_PREFIX: &str = "openmedia-mine-";
