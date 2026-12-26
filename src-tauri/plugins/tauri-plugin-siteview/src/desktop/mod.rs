@@ -18,6 +18,8 @@
 
 mod favicon;
 mod layout;
+#[cfg(any(windows, test))]
+mod page_keys;
 mod platform;
 
 use std::{
@@ -353,6 +355,9 @@ struct Inner<R: Runtime> {
     navigation_gate: SharedGate,
     /// The header the app answers for each request a site view makes; see `header`.
     header_policy: SharedHeaderPolicy,
+    /// The app's shortcuts, for the page that has the keyboard; see `page_keys`.
+    #[cfg(windows)]
+    page_keys: page_keys::SharedPageKeys,
 }
 
 pub struct Siteview<R: Runtime> {
@@ -396,6 +401,8 @@ pub fn init<R: Runtime, C: DeserializeOwned>(
         pip_sites: Arc::new(Mutex::new(Vec::new())),
         navigation_gate: Arc::new(RwLock::new(None)),
         header_policy: Arc::new(RwLock::new(None)),
+        #[cfg(windows)]
+        page_keys: Arc::new(RwLock::new(None)),
     });
     spawn_poller(Arc::downgrade(&inner))?;
     let tapped = app.clone();
@@ -867,6 +874,8 @@ impl<R: Runtime> Inner<R> {
         // view in the window, above every page, with no session to close it.
         let _ = platform::enable_gestures(&webview);
         let _ = platform::answer_dialogs(&webview);
+        #[cfg(windows)]
+        let _ = platform::watch_keys(&webview, Arc::clone(&self.page_keys));
         Ok(webview)
     }
 
@@ -2139,6 +2148,23 @@ impl<R: Runtime> Siteview<R> {
             .header_policy
             .write()
             .unwrap_or_else(PoisonError::into_inner) = Some(policy);
+    }
+
+    /// The app's shortcuts, as pairs of a menu accelerator and an id, and what runs one pressed while
+    /// a page has the keyboard. Replaces the earlier list, also for the pages already open.
+    /// Rust-only, and only on Windows: elsewhere the app's menu sees these keys first.
+    #[cfg(windows)]
+    pub fn set_page_keys(
+        &self,
+        shortcuts: impl IntoIterator<Item = (String, String)>,
+        run: impl Fn(&str) + Send + Sync + 'static,
+    ) {
+        *self
+            .inner
+            .page_keys
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) =
+            Some(page_keys::PageKeys::new(shortcuts, run));
     }
 
     /// Closes a session for the day: the view is hidden, its media stops and its load is cut.

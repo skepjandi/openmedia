@@ -82,7 +82,10 @@ pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
-        if let Some(window) = app.get_webview_window("main") {
+        // Not `get_webview_window`: that finds nothing once a page is open in the window.
+        if let Some(window) = app.get_window("main") {
+            // A minimized window ignores `set_focus`.
+            let _ = window.unminimize();
             let _ = window.set_focus();
         }
     }));

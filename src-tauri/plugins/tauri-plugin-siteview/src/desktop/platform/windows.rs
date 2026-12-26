@@ -10,14 +10,17 @@ use std::{
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Webview};
 use url::Url;
 use webview2_com::{
-    CapturePreviewCompletedHandler, ClearBrowsingDataCompletedHandler,
+    AcceleratorKeyPressedEventHandler, CapturePreviewCompletedHandler,
+    ClearBrowsingDataCompletedHandler,
     Microsoft::Web::WebView2::Win32::{
         COREWEBVIEW2_BROWSING_DATA_KINDS, COREWEBVIEW2_BROWSING_DATA_KINDS_ALL_DOM_STORAGE,
         COREWEBVIEW2_BROWSING_DATA_KINDS_CACHE_STORAGE, COREWEBVIEW2_BROWSING_DATA_KINDS_COOKIES,
         COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE, COREWEBVIEW2_BROWSING_DATA_KINDS_INDEXED_DB,
         COREWEBVIEW2_BROWSING_DATA_KINDS_SERVICE_WORKERS, COREWEBVIEW2_BROWSING_DATA_KINDS_WEB_SQL,
-        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
-        ICoreWebView2, ICoreWebView2_13, ICoreWebView2Profile2,
+        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, COREWEBVIEW2_KEY_EVENT_KIND,
+        COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN, COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN,
+        COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL, ICoreWebView2, ICoreWebView2_13,
+        ICoreWebView2AcceleratorKeyPressedEventArgs, ICoreWebView2Profile2,
         ICoreWebView2WebResourceRequestedEventArgs,
     },
     WebResourceRequestedEventHandler, take_pwstr,
@@ -42,7 +45,12 @@ use windows::{
             },
             WinRT::IUserConsentVerifierInterop,
         },
-        UI::WindowsAndMessaging::{GetClientRect, GetParent},
+        UI::{
+            Input::KeyboardAndMouse::{
+                GetKeyState, VIRTUAL_KEY, VK_CONTROL, VK_MENU, VK_RMENU, VK_SHIFT,
+            },
+            WindowsAndMessaging::{GetClientRect, GetParent},
+        },
     },
     core::{BOOL, HSTRING, Interface, PWSTR},
 };
@@ -53,7 +61,10 @@ use crate::header::{SharedHeaderPolicy, header_for};
 use crate::{
     Error, Rect, Result,
     clear::{ClearPlan, DataKind},
-    desktop::{MAIN_WINDOW, layout},
+    desktop::{
+        MAIN_WINDOW, layout,
+        page_keys::{self, KeyPress, SharedPageKeys},
+    },
 };
 
 /// How long to wait for the main thread. It only has to answer between two events.
@@ -87,6 +98,66 @@ where
         .recv_timeout(MAIN_THREAD_WAIT)
         .map_err(|_| Error::PageTimeout)?
         .map_err(Error::Native)
+}
+
+/// Runs the app's shortcuts while the page has the keyboard: WebView2 reports each key that could be
+/// one before the page or its own browser keys (find, print) get it. It only dispatches to the main
+/// thread and does not wait there.
+pub fn watch_keys<R: Runtime>(webview: &Webview<R>, keys: SharedPageKeys) -> Result<()> {
+    webview.with_webview(move |platform| {
+        let handler = AcceleratorKeyPressedEventHandler::create(Box::new(move |_, args| {
+            if let Some(args) = args {
+                run_shortcut(&args, &keys)?;
+            }
+            Ok(())
+        }));
+        let mut token = 0;
+        // SAFETY: the controller is alive for the duration of this main-thread call.
+        let _ = unsafe {
+            platform
+                .controller()
+                .add_AcceleratorKeyPressed(&handler, &mut token)
+        };
+    })?;
+    Ok(())
+}
+
+/// Takes the key from the page when it is one of the app's shortcuts.
+fn run_shortcut(
+    args: &ICoreWebView2AcceleratorKeyPressedEventArgs,
+    keys: &SharedPageKeys,
+) -> windows::core::Result<()> {
+    let mut kind = COREWEBVIEW2_KEY_EVENT_KIND::default();
+    let mut key = 0;
+    // SAFETY: `args` is alive for the duration of its event, and both pointers are to locals.
+    unsafe {
+        args.KeyEventKind(&mut kind)?;
+        args.VirtualKey(&mut key)?;
+    }
+    let pressed = kind == COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN
+        || kind == COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN;
+    let (ctrl, alt) = (held(VK_CONTROL), held(VK_MENU));
+    // AltGr arrives as Ctrl with the right Alt key, and types a character on many keyboards.
+    let types_a_character = ctrl && held(VK_RMENU);
+    if !pressed || types_a_character {
+        return Ok(());
+    }
+    let press = KeyPress {
+        ctrl,
+        alt,
+        shift: held(VK_SHIFT),
+        key,
+    };
+    if page_keys::run(keys, press) {
+        // SAFETY: as above.
+        unsafe { args.SetHandled(true)? };
+    }
+    Ok(())
+}
+
+fn held(key: VIRTUAL_KEY) -> bool {
+    // SAFETY: reads this thread's keyboard state; it takes no pointers. The sign bit is "down".
+    unsafe { GetKeyState(i32::from(key.0)) < 0 }
 }
 
 /// Adds the header the policy names to each request the page makes. It only dispatches to the main

@@ -22,6 +22,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** n/a
 
+### fix(desktop): shortcuts work inside a page on Windows, and a second start shows the window
+
+**Area:** `fix(desktop)`
+
+**Change:** On Windows, clicking into a page switched the app's keyboard shortcuts off: Ctrl+L and Ctrl+T did nothing, and Ctrl+F opened Edge's find bar instead of the app's. They now work there as everywhere else, and characters typed with AltGr still reach the page. On Windows and Linux, starting the app again, or opening a link in it, while it was already running with a page open left its window minimized or behind the others; the window now comes to the front.
+
+**PR:** n/a
+
 ### fix(incognito): a page still loading as you leave is not remembered
 
 **Area:** `fix(incognito)`
