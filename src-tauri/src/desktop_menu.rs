@@ -1,6 +1,7 @@
 //! The desktop menu bar: the shortcuts the shell's key bindings ask for (Cmd on a Mac, Ctrl on
 //! Windows and Linux). The page is a native view, so a key press in it never reaches the shell;
-//! menu items are handled by the app before either sees the key.
+//! menu items are handled by the app before either sees the key. On Windows only the shell's keys
+//! pass the menu, so `set` gives the same list to the pages.
 //!
 //! The shell owns the bindings. It sends the list of items to show with `set_menu_shortcuts`
 //! whenever they change, and every item that is chosen goes back to it as `menu:action` with the
@@ -138,8 +139,23 @@ pub fn handle<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     }
 }
 
-/// Shows these items, with their keys, in the menu bar.
+/// Shows these items, with their keys, in the menu bar. On Windows the pages get the keys too: a page
+/// there reads the keyboard in its own process, out of the menu's sight.
 pub fn set<R: Runtime>(app: &AppHandle<R>, shortcuts: &[MenuShortcut]) -> Result<()> {
+    #[cfg(windows)]
+    {
+        use tauri_plugin_siteview::SiteviewExt;
+        let keys: Vec<_> = shortcuts
+            .iter()
+            .filter_map(|shortcut| {
+                Some((shortcut.accelerator()?.to_owned(), shortcut.id().to_owned()))
+            })
+            .collect();
+        let shell = app.clone();
+        app.siteview().set_page_keys(keys, move |action| {
+            let _ = shell.emit(ACTION_EVENT, action);
+        });
+    }
     build(app, shortcuts).map_err(|error| Error::Menu(error.to_string()))
 }
 
