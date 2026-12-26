@@ -1,10 +1,10 @@
 //! Linux: WebKitGTK through its GTK widget, for what Tauri's webview API does not expose.
 //!
-//! Tauri packs every web view of a window into one vertical box, so a second web view would take
-//! its share of the height instead of floating over the shell. The page views are therefore moved
-//! into a `GtkLayout` that is the main child of a `GtkOverlay`, each at the rectangle the shell
-//! asked for, and the shell becomes the overlay above it, shaped to its controls (`shape_shell`):
-//! where the shell has no shape the page shows and takes the clicks. The page keeps its full size,
+//! Tauri puts every web view of a window into one `GtkFixed`, the shell among them, so nothing
+//! keeps the shell above the pages. The shell is therefore moved out: that `GtkFixed` becomes the
+//! main child of a `GtkOverlay` and keeps the page views, each at the rectangle the shell asked for,
+//! and the shell becomes the overlay above it, shaped to its controls (`shape_shell`): where the
+//! shell has no shape the page shows and takes the clicks. The page keeps its full size,
 //! so a control moving over it never reflows it. (A shell transparent over its whole area does not
 //! work: WebKit repaints only what changed, and a window beside it painting over the rest erases
 //! what it left. Inside a shape that is only the control, every frame covers it.) Everything else
@@ -40,8 +40,6 @@ use crate::{
 const MAIN_THREAD_WAIT: Duration = Duration::from_secs(3);
 /// How long a clear may take: WebKitGTK does the disk work before it reports back.
 const CLEAR_DATA_WAIT: Duration = Duration::from_secs(15);
-/// The name that marks the layer the page views live in.
-const PAGES_LAYER: &str = "openmedia-pages";
 
 /// Runs `work` on the main thread with the session's WebKitGTK widget and returns its result.
 fn with_view<R, T>(
@@ -282,27 +280,33 @@ const WHOLE: i32 = 1 << 15;
 pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
     with_view(shell, |view| {
         let widget: &gtk::Widget = view.upcast_ref();
-        let Some(container) = widget
-            .parent()
-            .and_then(|parent| parent.downcast::<gtk::Box>().ok())
-        else {
+        let parent = widget.parent();
+        if parent
+            .as_ref()
+            .is_some_and(|parent| parent.is::<gtk::Overlay>())
+        {
             raise_shell(widget);
             apply_stored_shape(widget, false);
-            return;
-        };
+            return Ok(());
+        }
+        let pages = parent
+            .and_then(|parent| parent.downcast::<gtk::Fixed>().ok())
+            .ok_or_else(|| unexpected("the shell is not in Tauri's GtkFixed"))?;
+        let container = pages
+            .parent()
+            .and_then(|parent| parent.downcast::<gtk::Box>().ok())
+            .ok_or_else(|| unexpected("Tauri's GtkFixed is not in the window's box"))?;
         let position = container
             .children()
             .iter()
-            .position(|child| child == widget)
+            .position(|child| child == pages.upcast_ref::<gtk::Widget>())
             .and_then(|at| i32::try_from(at).ok())
             .unwrap_or(0);
         let overlay = gtk::Overlay::new();
-        // A `Layout`, not a `Fixed`: a `Fixed` asks for room for every child, so a page sized to the
-        // window (plus a tab strip's offset) became the window's smallest size, and the window could
-        // neither shrink nor take a strip without growing.
-        let pages = gtk::Layout::new(None::<&gtk::Adjustment>, None::<&gtk::Adjustment>);
-        pages.set_widget_name(PAGES_LAYER);
-        container.remove(view);
+        pages.remove(view);
+        container.remove(&pages);
+        // Tauri sized the shell with a request; in the overlay it fills the window instead.
+        view.set_size_request(-1, -1);
         overlay.add(&pages);
         overlay.add_overlay(view);
         overlay.set_overlay_pass_through(view, true);
@@ -356,10 +360,18 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
         });
         container.pack_start(&overlay, true, true, 0);
         container.reorder_child(&overlay, position);
-        overlay.show_all();
+        overlay.show();
+        view.show();
         apply_stored_shape(widget, true);
-    })
+        Ok(())
+    })?
 }
+
+/// The window is not laid out the way this file rearranges it (a Tauri update changed it).
+fn unexpected(what: &str) -> Error {
+    Error::Native(what.to_owned())
+}
+
 /// Puts the shell's windows above the page views'.
 fn raise_shell(shell: &gtk::Widget) {
     if let Some(window) = shell.window() {
@@ -461,22 +473,6 @@ fn apply_shape(shell: &gtk::Widget, shape: Option<&[gtk::cairo::RectangleInt]>) 
     true
 }
 
-/// The pages layer inside the window `widget` is in.
-fn pages_layer(widget: &gtk::Widget) -> Option<gtk::Layout> {
-    fn search(node: &gtk::Widget) -> Option<gtk::Layout> {
-        if node.widget_name().as_str() == PAGES_LAYER {
-            return node.clone().downcast().ok();
-        }
-        node.clone()
-            .downcast::<gtk::Container>()
-            .ok()?
-            .children()
-            .iter()
-            .find_map(search)
-    }
-    search(&widget.toplevel()?)
-}
-
 /// The page keeps its full size under a shell shaped to the controls (`shape_shell`).
 pub const CLEARANCE: Clearance = Clearance::Cut;
 
@@ -568,29 +564,16 @@ pub fn place<R: Runtime>(shell: &Webview<R>, page: &Webview<R>, bounds: Rect) ->
             bounds.width.round() as i32,
             bounds.height.round() as i32,
         );
-        let widget: &gtk::Widget = view.upcast_ref();
-
-        let Some(pages) = pages_layer(widget) else {
-            return;
-        };
-        let in_layer = widget
+        let pages = view
             .parent()
-            .is_some_and(|parent| &parent == pages.upcast_ref::<gtk::Widget>());
-        if in_layer {
-            pages.move_(view, x, y);
-        } else {
-            if let Some(parent) = widget
-                .parent()
-                .and_then(|parent| parent.downcast::<gtk::Container>().ok())
-            {
-                parent.remove(view);
-            }
-            pages.put(view, x, y);
-        }
+            .and_then(|parent| parent.downcast::<gtk::Fixed>().ok())
+            .ok_or_else(|| unexpected("the page is not in Tauri's GtkFixed"))?;
+        pages.move_(view, x, y);
         view.set_size_request(width, height);
         // The part the page left must repaint, or the old page shows beside the new one.
         pages.queue_draw();
-    })
+        Ok(())
+    })?
 }
 
 /// Asks the person at the keyboard to prove they are present. The `.deb` ships a PolicyKit action
@@ -654,6 +637,70 @@ mod tests {
         key: String,
         #[serde(rename = "$text")]
         value: String,
+    }
+
+    /// The parts of a real window this file relies on, which a Tauri update can change: without
+    /// them the shell stays whole above the pages and takes every click meant for them.
+    fn layer_a_real_window(shell: &Webview<tauri::Wry>, page: &Webview<tauri::Wry>) -> Result<()> {
+        let bounds = Rect {
+            x: 40.0,
+            y: 30.0,
+            width: 300.0,
+            height: 200.0,
+        };
+        place(shell, page, bounds)?;
+        shape_shell(shell, Some(&[]))?;
+        let above = with_view(shell, |view| {
+            view.parent()
+                .is_some_and(|parent| parent.is::<gtk::Overlay>())
+        })?;
+        assert!(above, "the shell is above the pages");
+        let shaped = SHELL_SHAPED
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        assert_eq!(shaped, Some(Some(Vec::new())), "clicks pass the shell");
+        let (position, size) = with_view(page, |view| {
+            let pages = view.parent().and_then(|parent| parent.downcast().ok());
+            let position =
+                pages.map(|pages: gtk::Fixed| (pages.child_x(view), pages.child_y(view)));
+            (position, view.size_request())
+        })?;
+        assert_eq!((position, size), (Some((40, 30)), (300, 200)));
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "needs a display: xvfb-run cargo test -p tauri-plugin-siteview -- --ignored"]
+    fn a_real_window_gives_the_page_the_clicks_the_shell_does_not_want() {
+        let (sender, receiver) = mpsc::channel();
+        let app = tauri::Builder::<tauri::Wry>::new()
+            .any_thread()
+            .setup(move |app| {
+                let blank = || tauri::WebviewUrl::External("about:blank".parse().unwrap());
+                let shell = tauri::WebviewWindowBuilder::new(app, "main", blank())
+                    .inner_size(800.0, 600.0)
+                    .build()?;
+                let page = shell.as_ref().window().add_child(
+                    tauri::webview::WebviewBuilder::new("page", blank()),
+                    tauri::LogicalPosition::new(0.0, 0.0),
+                    tauri::LogicalSize::new(800.0, 600.0),
+                )?;
+                let (app, shell) = (app.handle().clone(), shell.as_ref().clone());
+                std::thread::spawn(move || {
+                    let check = std::panic::AssertUnwindSafe(|| layer_a_real_window(&shell, &page));
+                    let _ = sender.send(std::panic::catch_unwind(check));
+                    app.exit(0);
+                });
+                Ok(())
+            })
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        app.run_return(|_, _| {});
+        match receiver.recv().unwrap() {
+            Ok(result) => result.unwrap(),
+            Err(panic) => std::panic::resume_unwind(panic),
+        }
     }
 
     #[test]
