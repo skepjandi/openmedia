@@ -33,11 +33,11 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["unbounded_depth"] }
 # Parses and serializes the recipe `script` rules for the script policy. oxc changes its API on every
 # release, so the versions are pinned exactly and bumped together.
-oxc_parser = "=0.163.0"
-oxc_allocator = "=0.163.0"
-oxc_span = "=0.163.0"
-oxc_semantic = "=0.163.0"
-oxc_ast = { version = "=0.163.0", features = ["serialize"] }
+oxc_parser = "=0.164.0"
+oxc_allocator = "=0.164.0"
+oxc_span = "=0.164.0"
+oxc_semantic = "=0.164.0"
+oxc_ast = { version = "=0.164.0", features = ["serialize"] }
 thiserror = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
 regex = "1.13.1"
@@ -45,7 +45,7 @@ zeroize = "1.9.1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2", "gzip", "brotli"] }
 url = "2.5.8"
 # Brave's filter engine. The resource assembler supplies URL-matched scriptlet code.
-adblock = { version = "0.13.5", default-features = false, features = ["content-blocking", "embedded-domain-resolver", "resource-assembler"] }
+adblock = { version = "0.14.0", default-features = false, features = ["content-blocking", "embedded-domain-resolver", "resource-assembler"] }
 sha2 = "0.11"
 ring = "0.17"
 base64 = "0.23"

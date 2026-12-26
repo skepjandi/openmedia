@@ -697,8 +697,8 @@ fn drop_hides_made_from_lone_exceptions(rules: &mut Vec<CbRule>, lists: &[&str])
 }
 
 /// ABP's `example.org##.ad` applies on `www.example.org` too, but WebKit matches a bare domain
-/// exactly and needs a `*` prefix to include subdomains. The converter adds the prefix for
-/// `$domain=` options and not for element-hiding rules, which would leave most of them inert on
+/// exactly and needs a `*` prefix to include subdomains. The converter adds the prefix
+/// itself since adblock 0.13.8; this covers any rule it leaves bare, which would be inert on
 /// `www.` hosts.
 fn include_subdomains(rules: &mut [CbRule]) {
     for trigger in rules.iter_mut().map(|rule| &mut rule.trigger) {
