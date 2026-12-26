@@ -1,7 +1,7 @@
-//! The app's shortcuts while a page has the keyboard, on Windows. WebView2 reads keys in its own
-//! process, so the accelerators of the app's menu never see a key pressed in a page. Each page view
-//! therefore compares the keys WebView2 reports with this list, which the app keeps equal to its
-//! menu.
+//! The app's shortcuts while a page has the keyboard, on Windows and Linux. WebView2 reads keys in
+//! its own process, and GTK switches off the accelerators of a hidden menu bar, so the app's menu
+//! never sees a key pressed in a page. Each page view therefore compares the keys it is told of with
+//! this list, which the app keeps equal to its menu.
 
 use std::sync::{Arc, PoisonError, RwLock};
 
@@ -40,7 +40,8 @@ impl KeyPress {
     }
 }
 
-fn virtual_key(name: &str) -> Option<u32> {
+/// The virtual-key code of a key by the name menu accelerators use.
+pub fn virtual_key(name: &str) -> Option<u32> {
     let mut chars = name.chars();
     if let (Some(only), None) = (chars.next(), chars.next()) {
         return match only {

@@ -139,10 +139,10 @@ pub fn handle<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     }
 }
 
-/// Shows these items, with their keys, in the menu bar. On Windows the pages get the keys too: a page
-/// there reads the keyboard in its own process, out of the menu's sight.
+/// Shows these items, with their keys, in the menu bar. On Windows and Linux the pages get the keys
+/// too: the menu bar is hidden there, and a page reads the keyboard out of its sight.
 pub fn set<R: Runtime>(app: &AppHandle<R>, shortcuts: &[MenuShortcut]) -> Result<()> {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     {
         use tauri_plugin_siteview::SiteviewExt;
         let keys: Vec<_> = shortcuts
