@@ -285,12 +285,23 @@ pub fn rounded_rows(hole: &Rect, radius: f64) -> Vec<(i32, i32, i32, i32)> {
         .collect()
 }
 
-/// What the shell may show over the pages, as rounded rectangles: each of its controls.
+/// What the shell may show over the pages, as rounded rectangles: each of its controls. One beside
+/// `page`, such as the title bar, keeps square corners: there is no page to show in them.
 #[cfg(any(target_os = "linux", test))]
-pub fn shell_shape(regions: &[Rect]) -> Vec<(Rect, f64)> {
+pub fn shell_shape(page: Option<&Rect>, regions: &[Rect]) -> Vec<(Rect, f64)> {
     regions
         .iter()
-        .map(|region| (*region, corner_radius(region)))
+        .map(|region| {
+            let over_page = page.is_none_or(|page| overlaps(page, region));
+            (
+                *region,
+                if over_page {
+                    corner_radius(region)
+                } else {
+                    0.0
+                },
+            )
+        })
         .collect()
 }
 
@@ -538,8 +549,14 @@ mod tests {
         let button = region(0.0, 0.0, 80.0, 80.0);
         let panel = region(0.0, 100.0, 600.0, 60.0);
         assert_eq!(
-            shell_shape(&[button, panel]),
+            shell_shape(None, &[button, panel]),
             vec![(button, 40.0), (panel, PANEL_CORNER)]
+        );
+        let below_a_title_bar = region(0.0, 40.0, 800.0, 560.0);
+        let title_bar = region(0.0, 0.0, 800.0, 40.0);
+        assert_eq!(
+            shell_shape(Some(&below_a_title_bar), &[title_bar, panel]),
+            vec![(title_bar, 0.0), (panel, PANEL_CORNER)]
         );
     }
 

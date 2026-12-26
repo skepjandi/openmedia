@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(linux): a clean floating button, and no lost press after moving the window
+
+**Area:** `fix(linux)`
+
+**Change:** On Linux the glass of the floating button showed old frames of itself instead of the page: a dark ring in the dark theme, smeared copies after a resize. The page now shows through it, also while it moves. The title bar lost its cut corners, and the first press on the button after moving the window by the title bar works.
+
+**PR:** n/a
+
 ### fix(linux): save files a page makes itself
 
 **Area:** `fix(linux)`
