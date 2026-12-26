@@ -1045,7 +1045,7 @@ impl<R: Runtime> Inner<R> {
                 || state.overlay
                 || overlay_now
                 || Self::pages_in_front(&state).is_empty();
-            (!whole).then(|| layout::shell_shape(&state.regions))
+            (!whole).then(|| layout::shell_shape(rect.as_ref(), &state.regions))
         };
         if let Some(shell) = self.app.get_webview(MAIN_WINDOW) {
             let _ = platform::shape_shell(&shell, shape.as_deref());

@@ -13,7 +13,7 @@
 //! The calls run on the main thread and are waited for, so none may run on it.
 
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     io,
     process::{Command, ExitStatus},
     sync::{Mutex, PoisonError, mpsc},
@@ -261,6 +261,8 @@ impl PointerDrag {
 
 thread_local! {
     static POINTER_DRAG: RefCell<Option<PointerDrag>> = const { RefCell::new(None) };
+    /// The mouse button the shell saw go down and not come up again.
+    static HELD_BUTTON: Cell<Option<u32>> = const { Cell::new(None) };
 }
 
 pub fn set_drag_region(region: Option<Rect>) {
@@ -311,9 +313,25 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
         overlay.add_overlay(view);
         overlay.set_overlay_pass_through(view, true);
         view.set_background_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 0.0));
+        let behind = pages.clone();
+        view.connect_draw(move |view, context| {
+            paint_behind(view.upcast_ref(), &behind, context);
+            gtk::glib::Propagation::Proceed
+        });
+        // The shell shows a copy of the page, so it follows each frame of it.
+        let shell = view.downgrade();
+        pages.connect_draw(move |pages, _| {
+            if let Some(shell) = shell.upgrade() {
+                for part in seen_through(shell.upcast_ref(), pages) {
+                    shell.queue_draw_area(part.x(), part.y(), part.width(), part.height());
+                }
+            }
+            gtk::glib::Propagation::Proceed
+        });
         view.connect_size_allocate(|view, _| apply_stored_shape(view.upcast_ref(), true));
         view.connect_map(|view| apply_stored_shape(view.upcast_ref(), true));
         view.connect_button_press_event(|view, event| {
+            release_lost_press(view.upcast_ref(), event);
             POINTER_DRAG.with(|drag| *drag.borrow_mut() = None);
             let (x, y) = native_point(view.upcast_ref(), event.position());
             let region = *DRAG_REGION.lock().unwrap_or_else(PoisonError::into_inner);
@@ -349,6 +367,7 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
         });
 
         view.connect_button_release_event(|view, _| {
+            HELD_BUTTON.set(None);
             POINTER_DRAG.with(|drag| *drag.borrow_mut() = None);
             apply_stored_shape(view.upcast_ref(), false);
             gtk::glib::Propagation::Proceed
@@ -367,9 +386,126 @@ pub fn prepare_shell<R: Runtime>(shell: &Webview<R>) -> Result<()> {
     })?
 }
 
+/// Sends the shell the release it never got before the same button goes down again. Moving the
+/// window by the title bar hands the mouse to the window manager, which keeps the release; WebKitGTK
+/// then takes the next press for one still held, and the floating button ignored it.
+fn release_lost_press(shell: &gtk::Widget, press: &gtk::gdk::EventButton) {
+    if press.event_type() != gtk::gdk::EventType::ButtonPress {
+        return;
+    }
+    if HELD_BUTTON.take() == Some(press.button()) {
+        let mut release = press.clone();
+        release.as_mut().type_ = gtk::gdk::ffi::GDK_BUTTON_RELEASE;
+        shell.event(&release);
+    }
+    HELD_BUTTON.set(Some(press.button()));
+}
+
 /// The window is not laid out the way this file rearranges it (a Tauri update changed it).
 fn unexpected(what: &str) -> Error {
     Error::Native(what.to_owned())
+}
+
+/// The parts of the shell's controls that lie over a shown page, in GTK's pixels. None while the
+/// shell shows whole: the pages are hidden then.
+fn seen_through(shell: &gtk::Widget, pages: &gtk::Fixed) -> Vec<gtk::gdk::Rectangle> {
+    let shape = SHELL_SHAPE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
+        .flatten()
+        .unwrap_or_default();
+    let scale = native_scale(shell);
+    let controls: Vec<_> = shape
+        .iter()
+        .map(|(rect, _)| outward(&scale_rect(*rect, scale)))
+        .collect();
+    shown_pages(pages)
+        .iter()
+        .flat_map(|(_, page)| {
+            controls
+                .iter()
+                .filter_map(|control| control.intersect(page))
+        })
+        .collect()
+}
+
+/// The page views on screen, each with its place in the pages' layer.
+fn shown_pages(pages: &gtk::Fixed) -> Vec<(gtk::Widget, gtk::gdk::Rectangle)> {
+    pages
+        .children()
+        .into_iter()
+        .filter(WidgetExt::is_visible)
+        .map(|page| {
+            let (width, height) = page.size_request();
+            let (x, y) = (pages.child_x(&page), pages.child_y(&page));
+            (page, gtk::gdk::Rectangle::new(x, y, width, height))
+        })
+        .collect()
+}
+
+/// The whole pixels `rect` touches.
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "a window is far smaller than i32"
+)]
+fn outward(rect: &Rect) -> gtk::gdk::Rectangle {
+    let (left, top) = (rect.x.floor(), rect.y.floor());
+    let (right, bottom) = (rect.x + rect.width, rect.y + rect.height);
+    gtk::gdk::Rectangle::new(
+        left as i32,
+        top as i32,
+        (right.ceil() - left) as i32,
+        (bottom.ceil() - top) as i32,
+    )
+}
+
+/// Paints the page under the shell's controls before the shell draws them. The shell's window is
+/// opaque and WebKitGTK draws a transparent page over what the window held before, so the glass and
+/// the shadow of the floating button showed its earlier frames instead of the page.
+fn paint_behind(shell: &gtk::Widget, pages: &gtk::Fixed, context: &gtk::cairo::Context) {
+    let shown = shown_pages(pages);
+    for part in seen_through(shell, pages) {
+        for (page, place) in &shown {
+            if place.intersect(&part).is_some() {
+                // A control without its page behind it is only less pretty.
+                let _ = paint_page(page, place, &part, context);
+            }
+        }
+    }
+}
+
+/// Copies `part` of `page` to `context`. The page is drawn on a surface of its own: GTK draws a
+/// widget into a context it handed out only if the context is for that widget's window.
+fn paint_page(
+    page: &gtk::Widget,
+    place: &gtk::gdk::Rectangle,
+    part: &gtk::gdk::Rectangle,
+    context: &gtk::cairo::Context,
+) -> std::result::Result<(), gtk::cairo::Error> {
+    let scale = page.scale_factor();
+    let copy = gtk::cairo::ImageSurface::create(
+        gtk::cairo::Format::Rgb24,
+        part.width() * scale,
+        part.height() * scale,
+    )?;
+    copy.set_device_scale(f64::from(scale), f64::from(scale));
+    let on_copy = gtk::cairo::Context::new(&copy)?;
+    on_copy.translate(
+        f64::from(place.x() - part.x()),
+        f64::from(place.y() - part.y()),
+    );
+    page.draw(&on_copy);
+    context.save()?;
+    context.set_source_surface(&copy, f64::from(part.x()), f64::from(part.y()))?;
+    context.rectangle(
+        f64::from(part.x()),
+        f64::from(part.y()),
+        f64::from(part.width()),
+        f64::from(part.height()),
+    );
+    context.fill()?;
+    context.restore()
 }
 
 /// Puts the shell's windows above the page views'.
