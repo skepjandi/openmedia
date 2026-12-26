@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(desktop): shortcuts inside a page on Linux, and the find bar takes the keyboard
+
+**Area:** `fix(desktop)`
+
+**Change:** After a click into a page on Linux, the app's shortcuts (Ctrl+L, Ctrl+T, Ctrl+F, reload, back and the rest) did nothing. They run now, as on Windows. Find in page opened from a page or from the command bar left the keyboard with the page, so what you typed went there; the bar takes the keyboard and gives it back when it closes. On Linux panels over a page are nearly opaque, so their text stays readable.
+
+**PR:** n/a
+
 ### fix(linux): a clean floating button, and no lost press after moving the window
 
 **Area:** `fix(linux)`

@@ -91,7 +91,8 @@ function selectTab(position: number): Runner {
 
 const THEME_CYCLE: readonly Theme[] = ["system", "light", "dark"];
 
-function focusPage(): void {
+/** Gives the keyboard back to the page, unless something of the shell's covers it. */
+export function focusPage(): void {
   if (sheetOpen() || selectPage(app()) === null) return;
   void keyboard.focus("page");
 }
@@ -162,7 +163,11 @@ const RUNNERS: Readonly<Record<string, Runner>> = {
   "tab.select8": selectTab(7),
   "tab.last": selectTab(-1),
 
-  "page.find": () => useFind.getState().openBar(),
+  "page.find": () => {
+    useFind.getState().openBar();
+    // The key was pressed in the page, which keeps the keyboard until it is taken from it.
+    return keyboard.focus("shell");
+  },
   "page.findNext": (count) => repeat(count, () => useFind.getState().step(true)),
   "page.findPrev": (count) => repeat(count, () => useFind.getState().step(false)),
   "page.zoomIn": zoomPage(1),

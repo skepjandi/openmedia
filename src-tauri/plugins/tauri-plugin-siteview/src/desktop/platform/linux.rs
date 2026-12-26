@@ -33,7 +33,10 @@ use crate::header::{SharedHeaderPolicy, header_for};
 use crate::{
     Error, Rect, Result,
     clear::{ClearPlan, DataKind, record_belongs_to},
-    desktop::layout,
+    desktop::{
+        layout,
+        page_keys::{self, KeyPress, SharedPageKeys},
+    },
 };
 
 /// How long to wait for the main thread. It only has to answer between two events.
@@ -67,6 +70,80 @@ pub fn history<R: Runtime>(webview: &Webview<R>) -> Result<(bool, bool)> {
 /// WebKitGTK's native estimate of the current main-frame load.
 pub fn estimated_progress<R: Runtime>(webview: &Webview<R>) -> Result<f64> {
     with_view(webview, |view| view.estimated_load_progress())
+}
+
+/// Runs the app's shortcuts while the page has the keyboard, before the page gets the key. It only
+/// dispatches to the main thread and does not wait there.
+pub fn watch_keys<R: Runtime>(webview: &Webview<R>, keys: SharedPageKeys) -> Result<()> {
+    webview.with_webview(move |platform| {
+        platform.inner().connect_key_press_event(move |_, event| {
+            if key_press(event).is_some_and(|press| page_keys::run(&keys, press)) {
+                gtk::glib::Propagation::Stop
+            } else {
+                gtk::glib::Propagation::Proceed
+            }
+        });
+    })?;
+    Ok(())
+}
+
+/// The key of `event` with its modifiers. None for a key no shortcut can name, and while AltGr is
+/// held, which types a character.
+fn key_press(event: &gtk::gdk::EventKey) -> Option<KeyPress> {
+    use gtk::gdk::ModifierType;
+    let held = event.state();
+    if held.intersects(ModifierType::MOD5_MASK | ModifierType::SUPER_MASK) {
+        return None;
+    }
+    let keymap = gtk::gdk::Keymap::for_display(&event.window()?.display())?;
+    let entries: Vec<_> = keymap
+        .entries_for_keycode(u32::from(event.hardware_keycode()))
+        .iter()
+        .map(|(key, value)| (key.group(), key.level(), *value))
+        .collect();
+    Some(KeyPress {
+        ctrl: held.contains(ModifierType::CONTROL_MASK),
+        alt: held.contains(ModifierType::MOD1_MASK),
+        shift: held.contains(ModifierType::SHIFT_MASK),
+        key: key_of(i32::from(event.group()), &entries)?,
+    })
+}
+
+/// The virtual key among what one key of the keyboard types, as (layout, level, key symbol). The
+/// layout in use comes first and its plain level before the shifted one; the others follow for a
+/// layout without Latin letters or, as in France, with its digits behind Shift.
+fn key_of(layout: i32, entries: &[(i32, i32, u32)]) -> Option<u32> {
+    let mut entries = entries.to_vec();
+    entries.sort_by_key(|(group, level, _)| (*group != layout, *group, *level));
+    entries
+        .iter()
+        .find_map(|(_, _, symbol)| page_keys::virtual_key(&key_name(*symbol)?))
+}
+
+/// The name menu accelerators use for an X11 key symbol.
+fn key_name(symbol: u32) -> Option<String> {
+    let name = match symbol {
+        0x20 => "Space",
+        0x21..=0x7E => return Some(char::from_u32(symbol)?.to_ascii_uppercase().to_string()),
+        0xFF08 => "Backspace",
+        // Shift+Tab has a symbol of its own.
+        0xFF09 | 0xFE20 => "Tab",
+        0xFF0D => "Enter",
+        0xFF1B => "Escape",
+        0xFF50 => "Home",
+        0xFF51 => "Left",
+        0xFF52 => "Up",
+        0xFF53 => "Right",
+        0xFF54 => "Down",
+        0xFF55 => "PageUp",
+        0xFF56 => "PageDown",
+        0xFF57 => "End",
+        0xFF63 => "Insert",
+        0xFFFF => "Delete",
+        0xFFBE..=0xFFC9 => return Some(format!("F{}", symbol - 0xFFBD)),
+        _ => return None,
+    };
+    Some(name.to_owned())
 }
 
 /// Adds the header the policy names to each request the page makes. The signal runs on the main
@@ -880,6 +957,22 @@ mod tests {
         assert!(action.annotate.iter().any(|note| {
             note.key == "org.freedesktop.policykit.exec.path" && note.value == OWNER_CHECK_PROGRAM
         }));
+    }
+
+    #[test]
+    fn a_key_is_named_by_the_layout_in_use_then_by_what_else_it_types() {
+        let letter = u32::from('T');
+        assert_eq!(key_of(0, &[(0, 1, 0x54), (0, 0, 0x74)]), Some(letter));
+        let russian_over_latin = [(0, 0, 0x74), (1, 0, 0x6C5), (1, 1, 0x6E5)];
+        assert_eq!(key_of(1, &russian_over_latin), Some(letter));
+        let french_one = [(0, 0, 0x26), (0, 1, 0x31)];
+        assert_eq!(key_of(0, &french_one), Some(u32::from('1')));
+        let german_then_us = [(0, 0, 0x7A), (1, 0, 0x79)];
+        assert_eq!(key_of(0, &german_then_us), Some(u32::from('Z')));
+        assert_eq!(key_of(1, &german_then_us), Some(u32::from('Y')));
+        assert_eq!(key_of(0, &[(0, 0, 0xFF09), (0, 1, 0xFE20)]), Some(0x09));
+        assert_eq!(key_of(0, &[(0, 0, 0xFFC2)]), Some(0x74));
+        assert_eq!(key_of(0, &[(0, 0, 0xFFE3)]), None);
     }
 
     #[test]
