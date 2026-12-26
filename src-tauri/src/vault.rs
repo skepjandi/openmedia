@@ -471,7 +471,11 @@ mod tests {
         let added = vault
             .add_many(
                 &store,
-                vec![new_entry("https://example.com", "me", "hunter2-pw")],
+                vec![new_entry(
+                    "https://example.com",
+                    "someone@mail",
+                    "hunter2-pw",
+                )],
             )
             .unwrap();
         assert_eq!(added, 1);
@@ -480,7 +484,8 @@ mod tests {
         let entry = vault.get(&store, metas[0].id).unwrap().unwrap();
         assert_eq!(entry.password, "hunter2-pw");
         let raw = fs::read(dir.path().join("passwords.vault")).unwrap();
-        for needle in ["hunter2-pw", "example.com", "me"] {
+        // Each is long enough not to turn up by chance among the random bytes.
+        for needle in ["hunter2-pw", "example.com", "someone@mail"] {
             assert!(
                 !raw.windows(needle.len()).any(|w| w == needle.as_bytes()),
                 "{needle}"
