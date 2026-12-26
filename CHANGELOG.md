@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(linux): pages take clicks again
+
+**Area:** `fix(linux)`
+
+**Change:** Since the move to Tauri 2.13 no page could be clicked or typed into on Linux: Tauri now lays out a window's web views differently, so the app's own transparent view stayed on top and took every click. The app's view is lifted out of the new layout and cut to its controls again. CI opens a real window and checks this from now on. No released version had the fault.
+
+**PR:** n/a
+
 ### fix(incognito): a page still loading as you leave is not remembered
 
 **Area:** `fix(incognito)`
