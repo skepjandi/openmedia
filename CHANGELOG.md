@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### build(deps): dependency updates, and pop-up rules from the filter lists
+
+**Area:** `build(deps)`
+
+**Change:** Fourteen dependency updates together: adblock 0.14, all `oxc` crates 0.164, serde_json, plist, jni, androidx core-ktx 1.20, RevenueCat for Android 11.10.1, and the web build tools. adblock now understands the lists' `$popup` rules, so about 3,000 more rules block pop-up windows of known ad addresses on iOS and macOS. No other rule changed.
+
+**PR:** n/a
+
 ### fix(desktop): shortcuts inside a page on Linux, and the find bar takes the keyboard
 
 **Area:** `fix(desktop)`
