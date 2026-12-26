@@ -445,9 +445,13 @@ fn show_real_name(file: &mut PathBuf) {
 
 /// Only web pages are shown: every other scheme (`mailto:`, `tel:`, app store links) is refused,
 /// as on mobile. `about:` covers blank and `srcdoc` frames. The popup-close address is refused
-/// too, so a page that is not a popup cannot load it.
+/// too, so a page that is not a popup cannot load it. WebKitGTK asks here before it saves a file the
+/// page made (`blob:`), as if it were a page to open, so Linux lets those through; the other systems
+/// know a download from a page.
 fn allows_navigation(url: &Url) -> bool {
-    url.as_str() != POPUP_CLOSE_URL && matches!(url.scheme(), "http" | "https" | "about")
+    let shown = matches!(url.scheme(), "http" | "https" | "about");
+    let made_by_the_page = cfg!(target_os = "linux") && url.scheme() == "blob";
+    url.as_str() != POPUP_CLOSE_URL && (shown || made_by_the_page)
 }
 
 /// `mailto:`, `tel:` and `sms:` links leave the app only after the user confirms in the shell.
@@ -2697,6 +2701,15 @@ mod tests {
                 "{refused}"
             );
         }
+    }
+
+    #[test]
+    fn linux_lets_a_page_save_the_file_it_made() {
+        let blob = Url::parse("blob:https://example.com/0c4f").unwrap();
+        assert_eq!(allows_navigation(&blob), cfg!(target_os = "linux"));
+        assert!(!allows_navigation(
+            &Url::parse("data:text/html,<p>hi</p>").unwrap()
+        ));
     }
 
     #[test]
