@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(blocking): rebuild the block lists after the adblock update
+
+**Area:** `fix(blocking)`
+
+**Change:** The lists' ids still carried the old converter version, so an iPhone or Mac that already had compiled lists would have kept them without the new pop-up rules. They are rebuilt once after this update.
+
+**PR:** n/a
+
 ### build(deps): dependency updates, and pop-up rules from the filter lists
 
 **Area:** `build(deps)`
