@@ -3,11 +3,17 @@ import { selectPage, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useBackHandler } from "../back/useBackHandler";
 import { useT } from "../../i18n/useT";
+import { focusPage } from "../keybindings/runActions";
 import { CloseIcon, DownIcon, UpIcon } from "../../shared/icons";
+import { keyboard } from "../../shared/ipc";
 import { MAX_FIND_QUERY_CHARS, useFind } from "./findStore";
 
 /** How long typing pauses before the page is searched. */
 const TYPING_PAUSE_MS = 150;
+
+/** The command bar this may have been opened from is gone by then. Until it is, its closing gives
+ * the keyboard to the page, and the find bar takes it back. */
+const SHEET_CLOSED_MS = 1000;
 
 const step =
   "grid size-10 shrink-0 place-items-center rounded-full text-paper/80 active:bg-paper/[0.08] disabled:opacity-30";
@@ -30,7 +36,19 @@ export function FindBar() {
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (open) input.current?.focus();
+    if (!open) return;
+    input.current?.focus();
+    const retake = () => void keyboard.focus("shell");
+    const settled = window.setTimeout(
+      () => window.removeEventListener("blur", retake),
+      SHEET_CLOSED_MS,
+    );
+    if (useApp.getState().desktop) window.addEventListener("blur", retake, { once: true });
+    return () => {
+      window.clearTimeout(settled);
+      window.removeEventListener("blur", retake);
+      if (useApp.getState().desktop && document.hasFocus()) focusPage();
+    };
   }, [open]);
 
   // Another page or another site: the old highlights are gone and the count means nothing.
