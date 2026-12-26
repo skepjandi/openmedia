@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(linux): save files a page makes itself
+
+**Area:** `fix(linux)`
+
+**Change:** On Linux an export or "Save as" button that builds its file inside the page did nothing: WebKitGTK treats the download as opening a page, and the app refused that address. It is saved to Downloads now, as on Windows.
+
+**PR:** n/a
+
 ### fix(linux): pages take clicks again
 
 **Area:** `fix(linux)`
