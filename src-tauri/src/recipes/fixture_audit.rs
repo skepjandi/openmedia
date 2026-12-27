@@ -27,7 +27,6 @@ const ONLY_RECONSTRUCTED: &[(&str, usize)] = &[
     ("gmail", 1),
     ("google-chat", 1),
     ("google-meet", 1),
-    ("instagram", 1),
     ("linkedin", 7),
     ("miruro", 35),
     ("movy", 32),
@@ -38,9 +37,9 @@ const ONLY_RECONSTRUCTED: &[(&str, usize)] = &[
     ("teams", 1),
     ("telegram", 2),
     ("twitch", 8),
-    ("twitter", 17),
+    ("twitter", 7),
     ("whatsapp", 9),
-    ("youtube-music", 22),
+    ("youtube-music", 21),
     ("youtube", 16),
 ];
 

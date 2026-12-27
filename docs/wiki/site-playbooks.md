@@ -2,7 +2,7 @@
 
 > **Status: Implemented for 13 site playbooks.** The first five cover Instagram, Facebook, X, Reddit and YouTube; Threads, Telegram, Discord, LinkedIn, WhatsApp, Snapchat, TikTok and Twitch were added later from logged-out research. WeChat and QQ have no recipe because their logged-out pages offer nothing to hide. The app currently bundles 20 official recipe files under `recipes/official/`; this page documents 13 detailed site sections, with fixtures under `recipes/fixtures/`. The playbook is compiled into the assistant prompt, which includes the general selector rules and only the section matching the requested site. When a selector here stops matching, fix the recipe and this page together.
 
-Researched 2026-11-07 with an iPhone user agent at 390×844 in headless Chromium (not WebKit, so iOS rendering of these selectors is untested), logged out, plus community filter lists. **Nobody on this team could log in during research, so every logged-in selector below is `SOURCE` or `INFERRED`, not `LIVE`.** On-device checks on a real, logged-in account remain the user's.
+Researched 2026-11-07 with an iPhone user agent at 390×844 in headless Chromium (not WebKit), logged out, plus community filter lists. **Logged-in selectors are `SOURCE` or `INFERRED` unless a line says "Signed in".** On 2026-12-27 the phone sites of Instagram, Facebook, X, YouTube, YouTube Music, TikTok and Twitch were checked signed in, in the iOS Simulator (WebKit). LinkedIn was signed out there; signed-in desktop pages remain unchecked except where noted.
 
 Evidence tags used everywhere:
 
@@ -53,6 +53,7 @@ What the validator allows: one CSS selector (comma lists fine) per rule; at most
 - **Where it lands.** `www.instagram.com`, no redirect to `m.`. One React app for phone and desktop; an iPhone UA at phone width gets a mobile layout. SPA (pushState). Logged out, `/reels/` rewrites itself to `/reels/<shortcode>/`. Logged-out home `/` is a splash, not a feed; every deep link is an app or login funnel.
 - **Classes are atomic hashes** (`x1i10hfl …`); only hrefs, roles, aria-labels, `main`, `header`, `article` are stable.
 - **Logged-out bottom bar** is plain `div`s (fixed, 44 px, five `div > a` cells), not a `nav`. `nav a[href="/reels/"]` matches nothing.
+- **Signed in, phone, 2026-12-27** (iOS Simulator): `LIVE` ads `article:has(a[href*="facebook.com/ads/"])` 2; Stories `[data-pagelet="story_tray"]` 1; feed avatars `article [role="link"] img` 11 and photos `article img:not([role="link"] img)` 12 (photos have no `srcset` now, and avatars no `header`); numbers under posts `article section span[role="button"]` 18. These replace the `INFERRED` feed selectors in the table below.
 
 | Option (default) | Rules and evidence |
 |---|---|
@@ -87,6 +88,7 @@ Re-checked 2026-11-13 (headless Chrome, iPhone UA 390x844, logged out: `/nasa/`,
 
 - **Where it lands.** `www.facebook.com` redirects an iPhone UA to `m.facebook.com`, which is Meta's **Bloks** layout (`<html class="wbloks_10">`, `#screen-root`, `#app-body`, `data-mcomponent`, `data-type`), not the desktop Comet UI. `/marketplace/` stays on `www` but still serves Bloks. Desktop selectors (`[role=feed]`, `[aria-posinset]`, `div[role=banner]`, hashed `x…` classes) match nothing here. `wbloks_N`, `m` and `bg-sN` classes sit on almost every element; never use them. Bloks likely navigates inside `#screen-root` without reloads (`INFERRED`).
 - Logged out: a login screen with an app banner; public pages (profile, Watch, Marketplace, a Reel) with a sticky Log In and Open app bar, and on Watch and Reels a bottom sheet "Get the full experience".
+- **Signed in, phone, 2026-12-27** (iOS Simulator): each Home block is a direct child of `[data-type="vscroller"]`, after the `[role="tablist"]` bar, so a block is `[data-type="vscroller"] > [role="tablist"] ~ div`. `LIVE`: Stories `:has([aria-label="Create story"])` 1, Reels row `:has([aria-label^="View reel video"])` 1, tabs `[role="tab"][aria-label^="Reels,"]` and `^="Marketplace,"` 1 each, Comment 7, Share 6. Blocks known only by text use a `text` target on `[data-mcomponent="TextArea"] span` with `closest` set to the block: `Ad`, `People you may know`, `Suggested for you`. A `Follow` button in a post (`[role="button"][data-mcomponent="TextArea"] span`) is the sign used for accounts the reader does not follow; it is a heuristic. The Like button's label ends in "reactions" too, so counts need `:not([aria-label*="double-tap"])`. `/?sk=h_chr` is dropped and shows the normal Home; the Feeds menu entry has no address.
 
 | Option (default) | Rules and evidence |
 |---|---|
@@ -102,7 +104,7 @@ Re-checked 2026-11-13 (headless Chrome, iPhone UA 390x844, logged out: `/nasa/`,
 | `profile-pictures` (choice, show) | blur 8 px or hide: `[aria-label$="Profile Picture"] img` `LIVE` 5 (role=button, English), `[aria-label^="Unseen story from"] img` `LIVE` 3, `[aria-label$="profile picture"] img` seen in a server dump only. |
 | `suggested-sections` (off) | `[aria-posinset]:has(a[href="/friends/"])`, `…:has(a[href="/groups/discover/"])`, `…:has([aria-label="Suggested pages"])` `SOURCE` (mustafamohsen Facebook uBO filters gist, undated; desktop feed only, hand-written fixture). |
 
-**CSS cannot:** block `/reel/` or `/stories/` (network rules only); match "Suggested for you", "Sponsored", "People you may know" by text (Facebook splits "Sponsored" into one-character spans). No Bloks selector was found for suggested or sponsored posts, People you may know, Groups suggestions, or the Marketplace/Watch/Gaming tabs, so there are no options for them: `INFERRED` tab labels would be English-only guesses. The cookie dialog (`[data-testid="cookie-policy-manage-dialog"]`, a second-hand summary) and a Messenger prompt were not seen and are not shipped.
+**CSS cannot:** block `/reel/` or `/stories/` (network rules only); match text on its own (use a `text` target; the desktop site splits "Sponsored" into one-character spans, so its text cannot be matched either). The cookie dialog (`[data-testid="cookie-policy-manage-dialog"]`, a second-hand summary) and a Messenger prompt were not seen and are not shipped.
 
 **Pitfalls.** Never hide `[role="dialog"]` or every `aria-modal` dialog: a logged-in comment or share sheet is one too (`INFERRED`), and `[role=dialog]` alone matched 0 on some pages and 1 on others. On the login page a 844 px `div.wbloks_115` sits four levels above the banner and wraps the whole form: never climb that far. `:has()` over `[data-mcomponent]` can match the feed container itself and hide every post. `[aria-label="Open app"]` matches 2 (the bar and the sheet button); prefer the data attribute. Search-engine-suggested filters like `[data-type*="reel" i]` match nothing (`data-type` is `container` or `text`). The 2020 `m.facebook.com###login_top_banner` rule is for a different DOM and reportedly broke login.
 
@@ -120,6 +122,7 @@ Re-checked 2026-11-13: `m.facebook.com/watch/`, iPhone UA 390x844, headless Chro
 - **Where it lands.** `twitter.com` → `x.com`; iPhone UA stays on `x.com`. The match patterns cover both hosts.
 - **Two front ends.** X announced a rebuilt web app on 2026-11-04 (The Verge, 2026-11-05). Logged-out visitors get it now; signed-in users move one country at a time. The rebuilt one has **no `data-testid` at all** (checked on `/`, a profile, a post, the login page, mobile and desktop); it uses `data-interaction`, `data-slot`, `data-engagement-action`, `role`, `href`, and Tailwind-style classes. The classic app keeps `data-testid` and hashed classes. SPA (pushState) in both. Same DOM for phone and desktop width. **Each option ships both families in separate rules; whichever is absent matches nothing.**
 - Logged out, every action link on a profile or post is `https://m.x.com/…?launch_app_store=true&ct=engagement_*`; following one aborts and ends at the login page. No bottom sign-up bar, no cookie banner and no scroll lock on the rebuilt app in the research session.
+- **Signed in, phone, 2026-12-27** (iOS Simulator): the classic app. `LIVE` on `/home` and a public profile: the classic rules for counts, avatars, media, badges and bookmarks, `article button[aria-label="Share post"]` 11, and Who to follow between a profile's posts (each row is a `[data-testid="cellInnerDiv"]`; the last links to `/i/connect_people`). No promoted post appeared.
 
 | Option (default) | Rules and evidence |
 |---|---|
@@ -155,6 +158,7 @@ Rebuilt front end re-checked logged out on 2026-11-13 on `/elonmusk` with an iPh
 - Logged-out bottom bar: Home, Shorts, You (Subscriptions appears logged in, `INFERRED`). A fresh logged-out Home is the empty "Try searching to get started" page on both platforms, so Home rules are checked against older fixtures. "Open App" appears only on `/watch`. No overlay and no scroll lock anywhere; `body{overflow:hidden}` on the watch layout is normal, do not override it.
 - Lazy loading: Shorts cards appear after scrolling (0 → 3 → 9); CSS applies as nodes arrive. The desktop app needs about 20 s in headless Chrome before the page renders.
 - 2026-11-13 re-check: real Chrome over CDP, logged out, iPhone UA 390x844 (home, watch, search, channel Videos) and Chrome desktop UA (watch, search). Counts below are `querySelectorAll` on that DOM; new fixtures are sanitised excerpts of it.
+- **Signed in, phone, 2026-12-27** (iOS Simulator): Home cards are `yt-lockup-view-model`; their view count has no `aria-label`, so `video-stats` matches the text " views". Channel posts are `ytm-rich-section-renderer:has(ytm-backstage-post-thread-renderer)` `LIVE` 2 (option `community-posts`, off).
 
 | Option (default) | Rules and evidence |
 |---|---|
@@ -402,6 +406,7 @@ Matches `https://*.telegram.org/*` and `https://t.me/*`. Lands on the `t.me/<nam
 - **Where it lands.** `www.tiktok.com` with an iPhone UA serves the mobile web app (feed `/foryou`, `/discover`, `/@user`, `/@user/video/<id>`); a desktop UA serves the desktop web app (For You column, `/@user`, `/discover`, `/@user/video/<id>`). The mobile app uses styled-components (`css-<hash>-<hash>--DivName`), the desktop app uses `css-<hash>-<hash>--DivName` plus `e<hash>` shorthands, so rules use `data-e2e` hooks, ids and custom elements. Match pattern `https://*.tiktok.com/*`.
 - **Two very different pages.** The mobile feed renders a full-screen slide (`[data-e2e="video-slide-active"]`) with a right-hand action column; the desktop For You page renders a vertical column of media cards (`#main-content-homepage_hot`) with the action buttons and the caption in the description layer of each card. A rule written for one rarely matches the other, so each option carries one rule per platform.
 - **Checked logged out on 2026-11-13**, headless Chromium, iPhone UA 390x844 for the mobile app and a macOS Safari UA 1440x900 for the desktop site. `www.tiktok.com` served both apps without a bot wall; `/explore` redirects to `/foryou`.
+- **Signed in, phone, 2026-12-27** (iOS Simulator): the bottom bar has an Open TikTok button, `div:has(> [data-e2e="open-titok-icon"])` LIVE 1 (the site's own spelling), part of `app-prompts`.
 
 | Option (default) | Rules and evidence |
 |---|---|
@@ -430,6 +435,8 @@ Pitfalls: the mobile feed slide is a `background-image` on a `div`, so an avatar
 ## Twitch (`twitch.default`)
 
 Matches `https://*.twitch.tv/*`. One recipe, two different sites: an iPhone UA lands on `m.twitch.tv`, a React app whose classes are hashed styled-components (`Layout-sc-…`, `ScCoreLink-sc-…`) and unusable, so selectors use `data-a-target`, `data-test-selector`, `aria-label`, `href` and structure; a desktop UA lands on `www.twitch.tv`, the full site. Checked 2026-11-13, logged out, real Chrome over CDP: iPhone UA 390x844 on m.twitch.tv (Home, `/directory/all`, a live channel) and desktop UA on www.twitch.tv (Home, a category page, several live channels). Counts are `querySelectorAll` on the live DOM; the fixtures are sanitised excerpts of it.
+
+Signed in on a phone (iOS Simulator, 2026-12-27) the top bar adds `button[aria-label="Get Bits"]` and `button[aria-label="mweb-turbo-button"]` `LIVE` 1 each (`prime-offers`), and Home adds Recommended rows, `div:has(> div > h2 > a[href^="/directory/category/"])` `LIVE` 2, and "Live channels we think you'll like", which links to `/directory/all` like "Live on Twitch" does, so `suggested-rows` tells them apart by text.
 
 | Option (default) | Rules and evidence |
 |---|---|

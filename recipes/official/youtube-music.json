@@ -2,11 +2,18 @@
   "schema": 4,
   "id": "market.official.youtube-music",
   "name": "YouTube Music",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "origin": "user",
   "tags": ["desktop", "mobile"],
   "match": ["https://music.youtube.com/*"],
   "options": [
+    {
+      "id": "open-app",
+      "label": "Hide Open App links",
+      "description": "The Open App button in the top bar and the Open App entry in the menu.",
+      "group": "annoyance",
+      "default": true
+    },
     {
       "id": "promos",
       "label": "Hide promo banners",
@@ -161,7 +168,7 @@
     {
       "id": "explore-tab",
       "label": "Hide the Explore tab",
-      "description": "The Explore tab in the narrow-layout tab bar (new releases, charts, moods and genres).",
+      "description": "The Explore entry in the menu or tab bar (new releases, charts, moods and genres).",
       "group": "content",
       "default": false
     },
@@ -190,6 +197,25 @@
       "option": "promos",
       "target": {
         "css": "ytmusic-statement-banner-renderer"
+      }
+    },
+    {
+      "id": "open-app-button",
+      "label": "Open App button in the top bar",
+      "type": "hide",
+      "option": "open-app",
+      "target": {
+        "css": "ytmusic-nav-bar a.app-install-link"
+      }
+    },
+    {
+      "id": "open-app-entry",
+      "label": "Open App in the menu",
+      "type": "hide",
+      "option": "open-app",
+      "target": {
+        "css": "ytmusic-guide-entry-renderer",
+        "text": { "equals": "Open App" }
       }
     },
     {
@@ -388,6 +414,16 @@
       }
     },
     {
+      "id": "explore-entry",
+      "label": "Explore in the menu",
+      "type": "hide",
+      "option": "explore-tab",
+      "target": {
+        "css": "ytmusic-guide-entry-renderer",
+        "text": { "equals": "Explore" }
+      }
+    },
+    {
       "id": "keep-playing",
       "label": "Keep playing past the idle pause",
       "type": "script",
@@ -399,7 +435,7 @@
     "author": "OpenMedia",
     "homepage": "https://music.youtube.com/",
     "summary": "Hides YouTube Music promos, Premium nags and sign-in cards; toggles for shelves, chips, cover art, the player panel and more",
-    "notes": "**Live check (2026-11-17).** Opened `https://music.youtube.com/` logged out in a desktop-UA browser at 1440×900 and read the DOM 9 seconds after load, including the Polymer shadow children. `recipes/fixtures/youtube-music/desktop-live-home.html` is a trimmed reconstruction of that structure (not a verbatim capture).\n\nSeen live and used: `ytmusic-guide-signin-promo-renderer` 1, `ytmusic-tastebuilder-shelf-renderer` 1, `ytmusic-chip-cloud-renderer` (Relax, Sleep, Sad, Romance... 10 chips), `ytmusic-carousel-shelf-renderer` 3, `ytmusic-thumbnail-renderer`, `ytmusic-inline-badge-renderer` (Explicit), `ytmusic-content-update-chip`, `ytmusic-av-toggle`, `ytmusic-player-page #side-panel`, `ytmusic-like-button-renderer`, `ytmusic-playback-rate-renderer`, `ytmusic-guide-renderer` and `ytmusic-search-box #suggestion-list`.\n\n**Not verified:** the original `ytmusic-mealbar-promo-renderer`, `ytmusic-statement-banner-renderer`, `ytmusic-upsell-dialog-renderer` and `SPunlimited` Upgrade tab (they appear only signed in or after a trigger; they stay in the synthetic fixtures), the narrow-layout `ytmusic-pivot-bar-item-renderer[tab-id=\"FEmusic_explore\"]` Explore tab (not rendered at 1440px), the mobile layout, signed-in pages, the cookie dialog (none was shown) and what a Dim or Blur looks like on every page.\n\nThe recipe covers `music.youtube.com` only; the YouTube recipe covers `www.youtube.com` and `m.youtube.com`. Ads inside playback are not touched: CSS cannot remove them.\n\n- Promo banners, the Premium upsell, the sidebar sign-in card, the taste-builder card, the refresh chip and cookie banners are on by default.\n- Everything else (Upgrade and Explore tabs, chips, shelves, cover art, Explicit badges, Song/Video switch, side panel, like and speed buttons, sidebar, search suggestions) is off by default: you may want it.",
+    "notes": "**2026-12-27** (iOS Simulator, signed in, phone site): Open App button 1 in the top bar and an Open App entry in the menu; Explore is a menu entry with no link, matched by its text (English).\n\n**Live check (2026-11-17).** Opened `https://music.youtube.com/` logged out in a desktop-UA browser at 1440×900 and read the DOM 9 seconds after load, including the Polymer shadow children. `recipes/fixtures/youtube-music/desktop-live-home.html` is a trimmed reconstruction of that structure (not a verbatim capture).\n\nSeen live and used: `ytmusic-guide-signin-promo-renderer` 1, `ytmusic-tastebuilder-shelf-renderer` 1, `ytmusic-chip-cloud-renderer` (Relax, Sleep, Sad, Romance... 10 chips), `ytmusic-carousel-shelf-renderer` 3, `ytmusic-thumbnail-renderer`, `ytmusic-inline-badge-renderer` (Explicit), `ytmusic-content-update-chip`, `ytmusic-av-toggle`, `ytmusic-player-page #side-panel`, `ytmusic-like-button-renderer`, `ytmusic-playback-rate-renderer`, `ytmusic-guide-renderer` and `ytmusic-search-box #suggestion-list`.\n\n**Not verified:** the original `ytmusic-mealbar-promo-renderer`, `ytmusic-statement-banner-renderer`, `ytmusic-upsell-dialog-renderer` and `SPunlimited` Upgrade tab (they appear only signed in or after a trigger; they stay in the synthetic fixtures), the narrow-layout `ytmusic-pivot-bar-item-renderer[tab-id=\"FEmusic_explore\"]` Explore tab (not rendered at 1440px), the mobile layout, signed-in pages, the cookie dialog (none was shown) and what a Dim or Blur looks like on every page.\n\nThe recipe covers `music.youtube.com` only; the YouTube recipe covers `www.youtube.com` and `m.youtube.com`. Ads inside playback are not touched: CSS cannot remove them.\n\n- Promo banners, the Premium upsell, the sidebar sign-in card, the taste-builder card, the refresh chip and cookie banners are on by default.\n- Everything else (Upgrade and Explore tabs, chips, shelves, cover art, Explicit badges, Song/Video switch, side panel, like and speed buttons, sidebar, search suggestions) is off by default: you may want it.",
     "lastVerified": "2026-11-17"
   }
 }
