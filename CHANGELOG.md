@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(recipes): the phone sites, checked signed in
+
+**Area:** `fix(recipes)`
+
+**Change:** Facebook: ads, Stories, the Reels row, People you may know and the Open app bar in the signed-in phone feed can be hidden; Hide reaction counts no longer hides the Like button; Only show people and Pages I follow no longer reloads the page over and over, and hides suggestions instead. Instagram: ads are hidden, and the photo and profile picture settings work in the feed again. Open App buttons are gone from YouTube Music and TikTok, and the Turbo and Bits buttons from Twitch. New or wider switches: channel posts and view counts on YouTube Home, Who to follow and Share on X, recommended rows on Twitch, Explore on YouTube Music. Installed recipes get this through the library's update button.
+
+**PR:** n/a
+
 ### fix(blocking): rebuild the block lists after the adblock update
 
 **Area:** `fix(blocking)`

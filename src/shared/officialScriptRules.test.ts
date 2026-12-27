@@ -181,6 +181,18 @@ describe.each([
   });
 });
 
+describe("official script rule: facebook on its phone site", () => {
+  it("leaves m.facebook.com alone, because that site drops the address of the following feed", () => {
+    const win = fakeWindow();
+    const location = { hostname: "m.facebook.com", pathname: "/", search: "", replace: vi.fn() };
+    const history = { pushState: vi.fn(), replaceState: vi.fn() };
+    const scope = { window: win, location, history, fetch: network };
+    evaluate<() => void>(scriptOf("facebook", "following-feed"), scope)();
+    history.replaceState();
+    expect(location.replace).not.toHaveBeenCalled();
+  });
+});
+
 describe("official script rule: twitter selects the Following tab", () => {
   const FIXTURE = "recipes/fixtures/twitter/home-tabs.html";
 

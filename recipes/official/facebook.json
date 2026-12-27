@@ -2,7 +2,7 @@
   "schema": 4,
   "id": "market.official.facebook",
   "name": "Facebook",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "origin": "user",
   "tags": ["desktop", "mobile"],
   "match": ["https://*.facebook.com/*"],
@@ -19,7 +19,7 @@
     {
       "id": "app-prompts",
       "label": "Hide \"get the app\" banners",
-      "description": "The Get Facebook for iOS bar and the Open app button in the top bar.",
+      "description": "The Get Facebook for iOS bar and the Open app button at the top or bottom of the page.",
       "group": "annoyance",
       "default": true
     },
@@ -40,7 +40,7 @@
     {
       "id": "reels",
       "label": "Hide Reels",
-      "description": "The Reels tab on profiles and the Reels chip and thumbnails in Watch.",
+      "description": "The Reels tab, the Reels row in the feed, and the Reels chip and thumbnails in Watch.",
       "group": "content",
       "default": false
     },
@@ -75,7 +75,7 @@
     {
       "id": "reaction-counts",
       "label": "Hide reaction counts",
-      "description": "The reactions number and reaction bar under posts and videos.",
+      "description": "The reactions number and reaction bar under posts and videos. The Like button stays.",
       "group": "content",
       "default": false
     },
@@ -139,14 +139,14 @@
     {
       "id": "suggested-sections",
       "label": "Hide People you may know and Suggested",
-      "description": "The People you may know, Suggested groups and Suggested pages blocks in the desktop feed.",
+      "description": "The People you may know, Suggested groups and Suggested pages blocks, and posts marked Suggested for you on phones.",
       "group": "content",
       "default": false
     },
     {
       "id": "following-only",
       "label": "Only show people and Pages I follow",
-      "description": "Opens the Most recent feed (friends, Pages and groups you follow) instead of the suggested feed.",
+      "description": "On a computer, opens the Most recent feed. On a phone, hides suggestions and posts that show a Follow button.",
       "group": "content",
       "default": false
     }
@@ -168,6 +168,17 @@
       "option": "app-prompts",
       "target": {
         "css": "[data-log-comp-type=\"navbar:open_app\"]"
+      }
+    },
+    {
+      "id": "open-app-bar-mobile",
+      "label": "Open app bar at the bottom",
+      "type": "hide",
+      "option": "app-prompts",
+      "target": {
+        "css": ".fixed-container [role=\"button\"]",
+        "text": { "equals": "Open app" },
+        "closest": ".fixed-container"
       }
     },
     {
@@ -219,12 +230,50 @@
       }
     },
     {
+      "id": "reels-nav-tab-mobile",
+      "label": "Reels tab in the top bar",
+      "type": "hide",
+      "option": "reels",
+      "target": {
+        "css": "[role=\"tab\"][aria-label^=\"Reels,\"]"
+      }
+    },
+    {
+      "id": "reels-row-mobile",
+      "label": "Reels in the feed",
+      "type": "hide",
+      "option": "reels",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div:has([aria-label^=\"View reel video\"])"
+      }
+    },
+    {
       "id": "stories-row",
       "label": "Stories row",
       "type": "hide",
       "option": "stories",
       "target": {
         "css": "div[aria-label=\"Stories\"]"
+      }
+    },
+    {
+      "id": "stories-row-mobile",
+      "label": "Stories row",
+      "type": "hide",
+      "option": "stories",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div:has([aria-label=\"Create story\"])"
+      }
+    },
+    {
+      "id": "sponsored-feed-posts-mobile",
+      "label": "Ads in the feed",
+      "type": "hide",
+      "option": "sponsored",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div [data-mcomponent=\"TextArea\"] span",
+        "text": { "equals": "Ad" },
+        "closest": "[data-type=\"vscroller\"] > div"
       }
     },
     {
@@ -300,12 +349,21 @@
       }
     },
     {
+      "id": "marketplace-tab-mobile",
+      "label": "Marketplace tab",
+      "type": "hide",
+      "option": "video-tabs",
+      "target": {
+        "css": "[role=\"tab\"][aria-label^=\"Marketplace,\"]"
+      }
+    },
+    {
       "id": "reaction-count-buttons",
       "label": "Reactions count",
       "type": "hide",
       "option": "reaction-counts",
       "target": {
-        "css": "[role=\"button\"][aria-label$=\" reactions\"]"
+        "css": "[role=\"button\"][aria-label$=\" reactions\"]:not([aria-label*=\"double-tap\"])"
       }
     },
     {
@@ -324,6 +382,15 @@
       "option": "post-buttons",
       "target": {
         "css": "[data-log-comp-type$=\"ufi_like_button\"], [data-log-comp-type$=\"ufi_comment_button\"], [data-log-comp-type$=\"ufi_share_button\"]"
+      }
+    },
+    {
+      "id": "post-buttons-mobile",
+      "label": "Like, Comment and Share buttons",
+      "type": "hide",
+      "option": "post-buttons",
+      "target": {
+        "css": "[role=\"button\"][aria-label*=\"double-tap and hold for more reactions\"], [role=\"button\"][aria-label^=\"Comment,\"], [role=\"button\"][aria-label^=\"Share,\"]"
       }
     },
     {
@@ -428,11 +495,66 @@
       }
     },
     {
+      "id": "suggested-people-mobile",
+      "label": "People you may know",
+      "type": "hide",
+      "option": "suggested-sections",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div [data-mcomponent=\"TextArea\"] span",
+        "text": { "equals": "People you may know" },
+        "closest": "[data-type=\"vscroller\"] > div"
+      }
+    },
+    {
+      "id": "suggested-posts-mobile",
+      "label": "Posts marked Suggested for you",
+      "type": "hide",
+      "option": "suggested-sections",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div [data-mcomponent=\"TextArea\"] span",
+        "text": { "equals": "Suggested for you" },
+        "closest": "[data-type=\"vscroller\"] > div"
+      }
+    },
+    {
+      "id": "following-people-mobile",
+      "label": "People you may know",
+      "type": "hide",
+      "option": "following-only",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div [data-mcomponent=\"TextArea\"] span",
+        "text": { "equals": "People you may know" },
+        "closest": "[data-type=\"vscroller\"] > div"
+      }
+    },
+    {
+      "id": "following-suggested-mobile",
+      "label": "Posts marked Suggested for you",
+      "type": "hide",
+      "option": "following-only",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div [data-mcomponent=\"TextArea\"] span",
+        "text": { "equals": "Suggested for you" },
+        "closest": "[data-type=\"vscroller\"] > div"
+      }
+    },
+    {
+      "id": "following-unfollowed-mobile",
+      "label": "Posts that offer a Follow button",
+      "type": "hide",
+      "option": "following-only",
+      "target": {
+        "css": "[data-type=\"vscroller\"] > [role=\"tablist\"] ~ div [role=\"button\"][data-mcomponent=\"TextArea\"] span",
+        "text": { "equals": "Follow" },
+        "closest": "[data-type=\"vscroller\"] > div"
+      }
+    },
+    {
       "id": "following-feed",
       "label": "Open the Most recent feed on Home",
       "type": "script",
       "option": "following-only",
-      "code": "if (window.top !== window) return;\nconst stateKey = Symbol.for('openmedia.following-only');\nconst state = window[stateKey] || (window[stateKey] = { on: false, installed: false, check: null });\nconst attempts = 'openmedia.following-only.attempts';\nconst atHome = () => location.pathname === '/' || location.pathname === '/home.php';\nconst onFollowing = () => new URLSearchParams(location.search).get('sk') === 'h_chr';\nconst allowed = () => {\n  const now = Date.now();\n  let times = [];\n  try { times = JSON.parse(sessionStorage.getItem(attempts) || '[]').filter((at) => now - at < 5000); } catch (_) {}\n  if (times.length >= 3) return false;\n  times.push(now);\n  try { sessionStorage.setItem(attempts, JSON.stringify(times)); } catch (_) {}\n  return true;\n};\nstate.on = true;\nstate.check = () => {\n  if (state.on && atHome() && !onFollowing() && allowed()) location.replace('/?filter=all&sk=h_chr');\n};\n(window[Symbol.for('openmedia.cleanup')] ||= []).push(() => { state.on = false; });\nif (!state.installed) {\n  state.installed = true;\n  for (const name of ['pushState', 'replaceState']) {\n    const original = history[name];\n    history[name] = function () {\n      const result = original.apply(this, arguments);\n      state.check();\n      return result;\n    };\n  }\n  window.addEventListener('popstate', () => state.check());\n}\nstate.check();\n"
+      "code": "if (window.top !== window) return;\nif (location.hostname === 'm.facebook.com') return;\nconst stateKey = Symbol.for('openmedia.following-only');\nconst state = window[stateKey] || (window[stateKey] = { on: false, installed: false, check: null });\nconst attempts = 'openmedia.following-only.attempts';\nconst atHome = () => location.pathname === '/' || location.pathname === '/home.php';\nconst onFollowing = () => new URLSearchParams(location.search).get('sk') === 'h_chr';\nconst allowed = () => {\n  const now = Date.now();\n  let times = [];\n  try { times = JSON.parse(sessionStorage.getItem(attempts) || '[]').filter((at) => now - at < 5000); } catch (_) {}\n  if (times.length >= 3) return false;\n  times.push(now);\n  try { sessionStorage.setItem(attempts, JSON.stringify(times)); } catch (_) {}\n  return true;\n};\nstate.on = true;\nstate.check = () => {\n  if (state.on && atHome() && !onFollowing() && allowed()) location.replace('/?filter=all&sk=h_chr');\n};\n(window[Symbol.for('openmedia.cleanup')] ||= []).push(() => { state.on = false; });\nif (!state.installed) {\n  state.installed = true;\n  for (const name of ['pushState', 'replaceState']) {\n    const original = history[name];\n    history[name] = function () {\n      const result = original.apply(this, arguments);\n      state.check();\n      return result;\n    };\n  }\n  window.addEventListener('popstate', () => state.check());\n}\nstate.check();\n"
     }
   ],
   "meta": {
@@ -440,6 +562,6 @@
     "homepage": "https://www.facebook.com/",
     "lastVerified": "2026-11-13",
     "summary": "Hides app banners, sign-in pop-up, ads, Reels, Stories, columns, tabs, counts, buttons, suggestions; blurs or hides videos, avatars",
-    "notes": "**2026-11-13 additions** (m.facebook.com Bloks, iPhone UA 390x844, headless Chrome, logged out, /watch/): `videos` and `profile-pictures` are choice options (Show, Blur, Hide).\n- **LIVE** on /watch/: `[data-log-comp-type$=\"ufi_like_button\"]`, `ufi_comment_button` and `ufi_share_button` 8 each (24 together; the attribute is language-independent); `[role=\"button\"][aria-label$=\" reactions\"]` 8 (English label, the counter is part of it); `[data-type=\"video\"]` 8 (one per video card); `[aria-label$=\"Profile Picture\"] img` 5 and `[aria-label^=\"Unseen story from\"] img` 3 (English labels). `[data-log-comp-type=\"feed_post:ufi_blingbar\"]` was in one server dump of /watch/ and absent after hydration in the next load: kept as a harmless extra.\n- **SOURCE**: the three suggested-section rules come from mustafamohsen's Facebook uBO filters (gist, undated): `[aria-posinset]` units that link to `/friends/`, `/groups/discover/` or carry `aria-label=\"Suggested pages\"`. They are desktop-feed rules; the Bloks feed was not reachable logged out. `[data-pagelet^=\"FeedUnit\"] video` in `videos` is desktop INFERRED.\n- Fixtures: `desktop-feed.html` is hand-written (logged-out desktop is only a login form); the new Bloks hooks were added to `public-watch.html` with the attributes seen live.\n- Not verified: any logged-in page, Marketplace, Gaming, the Bloks feed. No selector for ads by label (Facebook splits `Sponsored` into one-letter spans).\n\n**Earlier checks**\n\nFacebook serves iPhone user agents the Bloks layout on m.facebook.com (www redirects there); desktop selectors (aria-posinset, role=feed, hashed x* classes) match nothing, and the generic wbloks_* and m classes sit on almost every element. LIVE (logged out): get-app-bar matched the 42 px banner on the login page, open-app-button matched the sticky button on public pages, full-experience-sheet matched the one dialog on /watch/ and /reel/ (its aria-label starts \"Get the full experience\"; hiding every aria-modal dialog would also hide logged-in comment and share sheets), reels-profile-tab matched on a page's tab strip, reels-chip matched the \"Reels , 2 of 5\" chip, reels-thumbnails matched the \"View reel video from ...\" buttons. On /reel/ the whole page is the wall, so hiding the sheet is cosmetic. unlock-scroll is scoped to pages that hold the sheet because Bloks may rely on body overflow elsewhere. SOURCE only, not seen live (logged-in): stories-row (kurtnettle/uBO-filters-fb). Labels are English only. No CSS selector was found for suggested or sponsored posts on Bloks, so there is no option for them. DESKTOP (macOS Safari UA): www.facebook.com serves the full React site, not the Bloks layout above. Logged out it is only the login form, so every desktop rule is INFERRED from data-pagelet and aria-label attributes (hand-written fixture desktop-feed.html): sponsored-feed-posts, sponsored-right-rail, stories-pagelet, reels-feed-posts, reels-nav-link, right-column, left-column, video-tab-links."
+    "notes": "**2026-12-27** (iOS Simulator, signed in, phone site): on the Home feed every block is a direct child of `[data-type=\"vscroller\"]`, after the tab bar. `LIVE`: ads carry the label `Ad`, `People you may know` 1, `Suggested for you` 1, Stories 1, Reels row 1, Reels and Marketplace tabs 1 each, Like 7, Comment 7, Share 6, bottom Open app bar 1. `reaction-count-buttons` used to match the 7 Like buttons too, whose label also ends in \"reactions\". `following-feed` is skipped on m.facebook.com: that site drops `?sk=h_chr` and shows the normal Home, so the script reloaded it three times; phones hide blocks instead. English labels only.\n\n**2026-11-13 additions** (m.facebook.com Bloks, iPhone UA 390x844, headless Chrome, logged out, /watch/): `videos` and `profile-pictures` are choice options (Show, Blur, Hide).\n- **LIVE** on /watch/: `[data-log-comp-type$=\"ufi_like_button\"]`, `ufi_comment_button` and `ufi_share_button` 8 each (24 together; the attribute is language-independent); `[role=\"button\"][aria-label$=\" reactions\"]` 8 (English label, the counter is part of it); `[data-type=\"video\"]` 8 (one per video card); `[aria-label$=\"Profile Picture\"] img` 5 and `[aria-label^=\"Unseen story from\"] img` 3 (English labels). `[data-log-comp-type=\"feed_post:ufi_blingbar\"]` was in one server dump of /watch/ and absent after hydration in the next load: kept as a harmless extra.\n- **SOURCE**: the three suggested-section rules come from mustafamohsen's Facebook uBO filters (gist, undated): `[aria-posinset]` units that link to `/friends/`, `/groups/discover/` or carry `aria-label=\"Suggested pages\"`. They are desktop-feed rules; the Bloks feed was not reachable logged out. `[data-pagelet^=\"FeedUnit\"] video` in `videos` is desktop INFERRED.\n- Fixtures: `desktop-feed.html` is hand-written (logged-out desktop is only a login form); the new Bloks hooks were added to `public-watch.html` with the attributes seen live.\n- Not verified: Marketplace, Gaming, the signed-in desktop feed.\n\n**Earlier checks**\n\nFacebook serves iPhone user agents the Bloks layout on m.facebook.com (www redirects there); desktop selectors (aria-posinset, role=feed, hashed x* classes) match nothing, and the generic wbloks_* and m classes sit on almost every element. LIVE (logged out): get-app-bar matched the 42 px banner on the login page, open-app-button matched the sticky button on public pages, full-experience-sheet matched the one dialog on /watch/ and /reel/ (its aria-label starts \"Get the full experience\"; hiding every aria-modal dialog would also hide logged-in comment and share sheets), reels-profile-tab matched on a page's tab strip, reels-chip matched the \"Reels , 2 of 5\" chip, reels-thumbnails matched the \"View reel video from ...\" buttons. On /reel/ the whole page is the wall, so hiding the sheet is cosmetic. unlock-scroll is scoped to pages that hold the sheet because Bloks may rely on body overflow elsewhere. SOURCE only, not seen live (logged-in): stories-row (kurtnettle/uBO-filters-fb). Labels are English only. DESKTOP (macOS Safari UA): www.facebook.com serves the full React site, not the Bloks layout above. Logged out it is only the login form, so every desktop rule is INFERRED from data-pagelet and aria-label attributes (hand-written fixture desktop-feed.html): sponsored-feed-posts, sponsored-right-rail, stories-pagelet, reels-feed-posts, reels-nav-link, right-column, left-column, video-tab-links."
   }
 }
