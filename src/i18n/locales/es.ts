@@ -716,6 +716,12 @@ export const es: Messages = {
   "settings.title": "Ajustes",
   "settings.close": "Cerrar ajustes",
   "settings.appearance": "Tema de la app",
+  "settings.appIcon": "Icono de la app",
+  "settings.appIconNote":
+    "Elige el icono de tu pantalla de inicio. Las alternativas vienen con Pro.",
+  "settings.appIconDefault": "Predeterminado",
+  "settings.appIconError": "No se pudo cambiar el icono. Inténtalo de nuevo.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "Tema",
   "settings.themeSystem": "Sistema",
   "settings.themeLight": "Claro",

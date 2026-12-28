@@ -1,6 +1,7 @@
 mod accessibility;
 mod ad_block;
 mod ai;
+mod app_icon;
 mod autoplay;
 pub mod background;
 pub mod backup;
@@ -93,7 +94,8 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(page_scripts::opener())
         .plugin(tauri_plugin_siteview::init())
-        .plugin(tauri_plugin_billing::init());
+        .plugin(tauri_plugin_billing::init())
+        .plugin(tauri_plugin_app_icon::init());
     #[cfg(all(desktop, feature = "self-update"))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     #[cfg(desktop)]
@@ -248,6 +250,8 @@ pub fn run() {
             entitlement::get_offerings,
             entitlement::purchase_package,
             entitlement::restore_purchases,
+            app_icon::get_app_icon,
+            app_icon::set_app_icon,
             downloads::downloads_state,
             downloads::downloads_set_settings,
             downloads::downloads_add,

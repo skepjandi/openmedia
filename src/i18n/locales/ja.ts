@@ -701,6 +701,12 @@ export const ja: Messages = {
   "settings.title": "設定",
   "settings.close": "設定を閉じる",
   "settings.appearance": "アプリのテーマ",
+  "settings.appIcon": "アプリアイコン",
+  "settings.appIconNote":
+    "ホーム画面に表示するアイコンを選べます。ほかのアイコンは Pro で使えます。",
+  "settings.appIconDefault": "デフォルト",
+  "settings.appIconError": "アイコンを変更できませんでした。もう一度お試しください。",
+  "settings.appIconLocked": "{name}（Pro）",
   "settings.themeLabel": "テーマ",
   "settings.themeSystem": "システム",
   "settings.themeLight": "ライト",

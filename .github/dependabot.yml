@@ -24,6 +24,9 @@ updates:
   - package-ecosystem: swift
     directory: /src-tauri/plugins/tauri-plugin-billing/ios
     schedule: { interval: weekly }
+  - package-ecosystem: gradle
+    directory: /src-tauri/plugins/tauri-plugin-app-icon/android
+    schedule: { interval: weekly }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

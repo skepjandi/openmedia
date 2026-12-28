@@ -693,6 +693,12 @@ export const ko: Messages = {
   "settings.title": "설정",
   "settings.close": "설정 닫기",
   "settings.appearance": "앱 테마",
+  "settings.appIcon": "앱 아이콘",
+  "settings.appIconNote":
+    "홈 화면에 표시할 아이콘을 고르세요. 다른 아이콘은 Pro에서 사용할 수 있습니다.",
+  "settings.appIconDefault": "기본",
+  "settings.appIconError": "아이콘을 바꾸지 못했습니다. 다시 시도해 주세요.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "테마",
   "settings.themeSystem": "시스템",
   "settings.themeLight": "밝게",

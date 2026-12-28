@@ -681,6 +681,12 @@ export const ro: Messages = {
   "settings.title": "Setări",
   "settings.close": "Închide setările",
   "settings.appearance": "Tema aplicației",
+  "settings.appIcon": "Pictograma aplicației",
+  "settings.appIconNote":
+    "Alege pictograma de pe ecranul de pornire. Variantele alternative vin cu Pro.",
+  "settings.appIconDefault": "Implicită",
+  "settings.appIconError": "Pictograma nu a putut fi schimbată. Încearcă din nou.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "Temă",
   "settings.themeSystem": "Sistem",
   "settings.themeLight": "Luminoasă",

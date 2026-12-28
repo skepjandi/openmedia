@@ -720,6 +720,12 @@ export const el: Messages = {
   "settings.title": "Ρυθμίσεις",
   "settings.close": "Κλείσιμο ρυθμίσεων",
   "settings.appearance": "Θέμα εφαρμογής",
+  "settings.appIcon": "Εικονίδιο εφαρμογής",
+  "settings.appIconNote":
+    "Επιλέξτε το εικονίδιο στην αρχική οθόνη σας. Οι εναλλακτικές περιλαμβάνονται στο Pro.",
+  "settings.appIconDefault": "Προεπιλογή",
+  "settings.appIconError": "Δεν ήταν δυνατή η αλλαγή του εικονιδίου. Δοκιμάστε ξανά.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "Θέμα",
   "settings.themeSystem": "Σύστημα",
   "settings.themeLight": "Φωτεινό",

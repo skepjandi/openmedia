@@ -681,6 +681,12 @@ export const ta: Messages = {
   "settings.title": "அமைப்புகள்",
   "settings.close": "அமைப்புகளை மூடு",
   "settings.appearance": "ஆப் தீம்",
+  "settings.appIcon": "பயன்பாட்டு ஐகான்",
+  "settings.appIconNote":
+    "முகப்புத் திரையில் தோன்றும் ஐகானைத் தேர்ந்தெடுக்கவும். மாற்று ஐகான்கள் Pro உடன் கிடைக்கும்.",
+  "settings.appIconDefault": "இயல்புநிலை",
+  "settings.appIconError": "ஐகானை மாற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "தீம்",
   "settings.themeSystem": "அமைப்பு",
   "settings.themeLight": "வெளிர்",

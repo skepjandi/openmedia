@@ -681,6 +681,12 @@ export const de: Messages = {
   "settings.title": "Einstellungen",
   "settings.close": "Einstellungen schließen",
   "settings.appearance": "App-Design",
+  "settings.appIcon": "App-Symbol",
+  "settings.appIconNote":
+    "Wähle das Symbol auf deinem Home-Bildschirm. Die Alternativen gehören zu Pro.",
+  "settings.appIconDefault": "Standard",
+  "settings.appIconError": "Das Symbol konnte nicht geändert werden. Versuch es noch einmal.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "Design",
   "settings.themeSystem": "System",
   "settings.themeLight": "Hell",

@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(settings): Pro users can change the app icon
+
+**Area:** `feat(settings)`
+
+**Change:** Settings, General has an App icon picker on iOS and Android with eight alternative icons (Midnight, Neon, Gold, Sunset, Forest, Grape, Rose, Graphite) next to the default. The alternatives are Pro: a free user who taps one sees the purchase page, and going back to the default icon is always free. On iOS the icons are alternate icons of the asset catalog; on Android the launcher entry is an `activity-alias` per icon. A new Rust-only plugin, `tauri-plugin-app-icon`, does the switch after `set_app_icon` has checked the name and the plan. `scripts/app-icons.mjs` renders the icons from `assets/app-icons.json`.
+
+**PR:** n/a
+
 ### fix(recipes): the phone sites, checked signed in
 
 **Area:** `fix(recipes)`
