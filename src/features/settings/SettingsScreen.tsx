@@ -29,6 +29,7 @@ import {
 } from "../../shared/searchEngines";
 import { isAndroid } from "../../shared/platform";
 import { AccessibilitySection } from "./AccessibilitySection";
+import { AppIconSection } from "./AppIconSection";
 import { KeybindingsLink } from "../keybindings/KeybindingsScreen";
 import { DarkModeLink } from "./DarkModeScreen";
 import { GrayscaleLink } from "./GrayscaleScreen";
@@ -154,6 +155,7 @@ function CategoryPanel({
           <ProRow />
           <ProfilesLink />
           <AppearanceSection />
+          <AppIconSection />
           <LanguageSection />
         </>
       );

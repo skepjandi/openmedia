@@ -116,6 +116,10 @@ pub enum Error {
     Export(String),
     #[error(transparent)]
     Billing(#[from] tauri_plugin_billing::Error),
+    #[error(transparent)]
+    AppIcon(#[from] tauri_plugin_app_icon::Error),
+    #[error("no such app icon")]
+    UnknownAppIcon,
     #[error("pro-required")]
     ProRequired,
     #[error("Purchases are not available in this build.")]

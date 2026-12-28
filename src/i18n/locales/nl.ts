@@ -689,6 +689,12 @@ export const nl: Messages = {
   "settings.title": "Instellingen",
   "settings.close": "Instellingen sluiten",
   "settings.appearance": "App-thema",
+  "settings.appIcon": "App-icoon",
+  "settings.appIconNote":
+    "Kies het icoon op je beginscherm. De alternatieven zijn onderdeel van Pro.",
+  "settings.appIconDefault": "Standaard",
+  "settings.appIconError": "Het icoon kon niet worden gewijzigd. Probeer het opnieuw.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "Thema",
   "settings.themeSystem": "Systeem",
   "settings.themeLight": "Licht",

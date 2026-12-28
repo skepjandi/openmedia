@@ -660,6 +660,12 @@ export const vi: Messages = {
   "settings.title": "Cài đặt",
   "settings.close": "Đóng cài đặt",
   "settings.appearance": "Giao diện ứng dụng",
+  "settings.appIcon": "Biểu tượng ứng dụng",
+  "settings.appIconNote":
+    "Chọn biểu tượng hiển thị trên màn hình chính. Các biểu tượng thay thế có trong Pro.",
+  "settings.appIconDefault": "Mặc định",
+  "settings.appIconError": "Không đổi được biểu tượng. Hãy thử lại.",
+  "settings.appIconLocked": "{name} (Pro)",
   "settings.themeLabel": "Chủ đề",
   "settings.themeSystem": "Hệ thống",
   "settings.themeLight": "Sáng",

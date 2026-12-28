@@ -192,6 +192,7 @@ src-tauri/
   plugins/
     tauri-plugin-siteview/  Swift and Kotlin native site views
     tauri-plugin-billing/   Store billing adapters
+    tauri-plugin-app-icon/  Home-screen icon switching (iOS alternate icons, Android launcher aliases)
   gen/                  Generated Apple and Android native projects
 recipes/
   official/             Official recipes, embedded in the app (validated and fixture-tested)

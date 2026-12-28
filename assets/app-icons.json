@@ -1,0 +1,50 @@
+[
+  {
+    "id": "midnight",
+    "name": "Midnight",
+    "background": "#0A0F24",
+    "art": ["#2B4AA0", "#4C74E0", "#9DB7FF"]
+  },
+  {
+    "id": "neon",
+    "name": "Neon",
+    "background": "#0B0B1A",
+    "art": ["#7A1FD1", "#D12BFF", "#00F0FF"]
+  },
+  {
+    "id": "gold",
+    "name": "Gold",
+    "background": "#14100A",
+    "art": ["#8A5F12", "#C99A2E", "#F6D983"]
+  },
+  {
+    "id": "sunset",
+    "name": "Sunset",
+    "background": "#FFF3E8",
+    "art": ["#7A1F2B", "#D94F30", "#FF9A3C"]
+  },
+  {
+    "id": "forest",
+    "name": "Forest",
+    "background": "#EEF7F0",
+    "art": ["#0B3D2B", "#1F7A4D", "#4CC38A"]
+  },
+  {
+    "id": "grape",
+    "name": "Grape",
+    "background": "#F4EEFF",
+    "art": ["#2D1A5E", "#5B3CC4", "#9B7BFF"]
+  },
+  {
+    "id": "rose",
+    "name": "Rose",
+    "background": "#FFF0F4",
+    "art": ["#6B1233", "#C2185B", "#FF6FA3"]
+  },
+  {
+    "id": "graphite",
+    "name": "Graphite",
+    "background": "#F2F2F4",
+    "art": ["#1C1C1E", "#48484A", "#8E8E93"]
+  }
+]

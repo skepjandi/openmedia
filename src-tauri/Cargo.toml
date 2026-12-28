@@ -29,6 +29,7 @@ tauri = { version = "2.13.1", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-siteview = { version = "0.1.0", path = "plugins/tauri-plugin-siteview" }
 tauri-plugin-billing = { version = "0.1.0", path = "plugins/tauri-plugin-billing" }
+tauri-plugin-app-icon = { version = "0.1.0", path = "plugins/tauri-plugin-app-icon" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["unbounded_depth"] }
 # Parses and serializes the recipe `script` rules for the script policy. oxc changes its API on every
