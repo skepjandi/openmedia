@@ -110,6 +110,12 @@ pub fn run() {
             #[cfg(any(windows, target_os = "linux"))]
             if let Some(window) = app.get_webview_window("main") {
                 window.set_decorations(false)?;
+                // Windows keeps a system-drawn frame strip (a 1 px border, 2 px or more at higher
+                // display scales) along the edges of a frameless window that has a shadow, and
+                // paints it light and shimmering above the shell's own dark bar. Without the
+                // shadow the page area reaches the window's very edge and nothing is left to draw.
+                #[cfg(windows)]
+                window.set_shadow(false)?;
             }
             let data_dir = app.path().app_data_dir()?;
             let profiles = profiles::Profiles::load(data_dir.clone())?;

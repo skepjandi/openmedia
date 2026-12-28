@@ -14,6 +14,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** n/a
 
+### fix(windows): no light line along the edge of the title bar
+
+**Area:** `fix(windows)`
+
+**Change:** On Windows the window's own frame strip, drawn light and shimmering, showed above the title bar. The window is now frameless without a system shadow, so the title bar reaches the window's edge. The window has no drop shadow or rounded corners from Windows 11 any more.
+
+**PR:** n/a
+
 ### fix(recipes): the phone sites, checked signed in
 
 **Area:** `fix(recipes)`
