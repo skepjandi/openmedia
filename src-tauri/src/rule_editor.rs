@@ -141,7 +141,7 @@ fn check(draft: &Draft) -> std::result::Result<Checked, RuleEditorError> {
 
 /// Adds the rule as a new option of the user's recipe for the site, creating that recipe when
 /// there is none. Returns the recipe's id.
-pub fn add(recipes: &Recipes, site_url: &str, draft: &Draft) -> Result<String> {
+pub fn add(recipes: &Recipes, site_url: &str, draft: &Draft, pro: bool) -> Result<String> {
     let rule = check(draft)?;
     let url = Url::parse(site_url).map_err(|_| RuleEditorError::SiteUnnamed)?;
     let domain = url
@@ -183,7 +183,7 @@ pub fn add(recipes: &Recipes, site_url: &str, draft: &Draft) -> Result<String> {
     {
         meta.notes = Some("Written in the rule editor.".to_owned());
     }
-    Ok(recipes.save_made(&recipe)?.id)
+    Ok(recipes.install_made(&recipe, pro)?.id)
 }
 
 /// Replaces the css rule `rule_id` of the user's recipe `recipe_id` with the draft. The rule keeps
@@ -244,10 +244,11 @@ pub async fn rule_editor_add(
     app: AppHandle,
     library: State<'_, Library>,
     recipes: State<'_, Recipes>,
+    entitlement: State<'_, crate::entitlement::Entitlement>,
     site_url: String,
     draft: Draft,
 ) -> Result<String> {
-    let recipe_id = add(&recipes, &site_url, &draft)?;
+    let recipe_id = add(&recipes, &site_url, &draft, entitlement.is_pro())?;
     reload_script(&app, &library, &recipes)?;
     Ok(recipe_id)
 }

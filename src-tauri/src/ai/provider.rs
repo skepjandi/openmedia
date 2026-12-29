@@ -8,9 +8,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use zeroize::Zeroizing;
 
+use super::oauth::siwc;
 use super::{
     ProviderConfig, ProviderKind, anthropic, connection::describe_status, normalize_base_url,
-    openai, prompt::Prompt, validate_key,
+    openai, openai_responses, prompt::Prompt, validate_key,
 };
 use crate::error::{Error, Result};
 
@@ -152,7 +153,9 @@ pub async fn complete(
     if key.is_empty() {
         return Err(Error::NoKey);
     }
-    validate_key(key)?;
+    if config.kind != ProviderKind::ChatGptPlan {
+        validate_key(key)?;
+    }
     let base = normalize_base_url(&config.base_url)?;
     let client = client()?;
     match config.kind {
@@ -161,6 +164,9 @@ pub async fn complete(
         }
         ProviderKind::OpenAiCompatible => {
             openai::complete(&client, &base, config, key, prompt, schema).await
+        }
+        ProviderKind::ChatGptPlan => {
+            openai_responses::complete(&client, siwc::RESOURCE, config, key, prompt, schema).await
         }
     }
 }
@@ -189,7 +195,9 @@ pub async fn complete_with_tools(
     if key.is_empty() {
         return Err(Error::NoKey);
     }
-    validate_key(key)?;
+    if config.kind != ProviderKind::ChatGptPlan {
+        validate_key(key)?;
+    }
     let base = normalize_base_url(&config.base_url)?;
     check_tools(tools)?;
     let client = client()?;
@@ -199,6 +207,18 @@ pub async fn complete_with_tools(
         }
         ProviderKind::OpenAiCompatible => {
             openai::complete_with_tools(&client, &base, config, key, system, tools, turns).await
+        }
+        ProviderKind::ChatGptPlan => {
+            openai_responses::complete_with_tools(
+                &client,
+                siwc::RESOURCE,
+                config,
+                key,
+                system,
+                tools,
+                turns,
+            )
+            .await
         }
     }
 }

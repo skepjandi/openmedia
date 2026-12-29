@@ -1411,6 +1411,13 @@ export const ro: Messages = {
   "ai.searchModels": "Caută modele",
   "ai.noModelMatch": "Niciun model nu se potrivește",
   "ai.modelFree": "Gratuit",
+  "ai.signInWith": "Conectează-te cu {name}",
+  "ai.signingIn": "Se așteaptă browserul…",
+  "ai.chatGptNote":
+    "Folosește planul tău ChatGPT. Conectează-te pe pagina ChatGPT; OpenMedia nu îți vede niciodată parola.",
+  "ai.chatGptSignedIn": "Conectat la ChatGPT",
+  "ai.chatGptSignOut": "Deconectează-te de la ChatGPT",
+  "ai.signedIn": "Conectat la {name}.",
   "ai.connected":
     "Conectat. {count} model disponibil. | Conectat. {count} modele disponibile. | Conectat. {count} de modele disponibile.",
   "ai.testConnection": "Testează conexiunea",
@@ -1512,10 +1519,14 @@ export const ro: Messages = {
   "notify.newActivity": "Activitate nouă",
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Deblochează asistentul AI, colectoarele, limitele de utilizare, mai multe profiluri și automatizarea descărcărilor.",
+    "Deblochează modul întunecat al paginilor, blocarea reclamelor, colectoarele, rețetele nelimitate, limitele de utilizare, mai multe profiluri și automatizarea descărcărilor.",
   "paywall.close": "Închide paywall-ul",
   "paywall.collectorsNote":
-    "Creează-ți propriile colectoare cu asistentul, rulează până la 25 simultan și exportă datele sau trimite-le către propriul endpoint ori propria bază de date.",
+    "Rulează colectoarele programat, creează-ți propriile cu asistentul, activează până la 25 și exportă datele sau trimite-le către propriul endpoint ori propria bază de date.",
+  "paywall.toolsTitle": "Instrumente pagină",
+  "paywall.toolsNote":
+    "Modul întunecat al paginilor, blocarea reclamelor și a trackerelor, selectorul de culoare și detectorul de tehnologii.",
+  "paywall.recipesNote": "Versiunea gratuită include 3 rețete. Pro nu are limită.",
   "paywall.locked": "Funcție Pro",
   "paywall.lifetime": "Pe viață",
   "paywall.yearly": "Anual",

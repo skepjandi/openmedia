@@ -1418,6 +1418,13 @@ export const de: Messages = {
   "ai.searchModels": "Modelle suchen",
   "ai.noModelMatch": "Kein Modell passt",
   "ai.modelFree": "Kostenlos",
+  "ai.signInWith": "Mit {name} anmelden",
+  "ai.signingIn": "Warte auf den Browser…",
+  "ai.chatGptNote":
+    "Nutzt deinen ChatGPT-Tarif. Melde dich auf der ChatGPT-Seite an; OpenMedia sieht dein Passwort nie.",
+  "ai.chatGptSignedIn": "Bei ChatGPT angemeldet",
+  "ai.chatGptSignOut": "Von ChatGPT abmelden",
+  "ai.signedIn": "Bei {name} angemeldet.",
   "ai.connected": "Verbunden. {count} Modell verfügbar. | Verbunden. {count} Modelle verfügbar.",
   "ai.testConnection": "Verbindung testen",
   "ai.presetCustom": "Benutzerdefiniert (OpenAI-kompatibel)",
@@ -1569,10 +1576,14 @@ export const de: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Freischalten: KI-Assistent, Sammler, Nutzungslimits, mehr Profile und automatisierte Downloads.",
+    "Freischalten: dunkle Seiten, Werbe- und Tracker-Blocker, Sammler, unbegrenzte Rezepte, Nutzungslimits, mehr Profile und automatisierte Downloads.",
   "paywall.close": "Bezahlwand schließen",
   "paywall.collectorsNote":
-    "Erstelle mit dem Assistenten eigene Sammler, lass bis zu 25 gleichzeitig laufen und exportiere die Daten oder sende sie an deinen eigenen Endpunkt oder deine Datenbank.",
+    "Lass Sammler nach Zeitplan laufen, erstelle eigene mit dem Assistenten, aktiviere bis zu 25 und exportiere die Daten oder sende sie an deinen eigenen Endpunkt oder deine Datenbank.",
+  "paywall.toolsTitle": "Seiten-Tools",
+  "paywall.toolsNote":
+    "Dunkle Seiten, Werbe- und Tracker-Blocker, Farbwähler und Technologie-Erkennung.",
+  "paywall.recipesNote": "Kostenlos sind 3 Rezepte enthalten. Pro hat kein Limit.",
   "paywall.locked": "Pro-Funktion",
   "paywall.lifetime": "Lebenslang",
   "paywall.yearly": "Jährlich",

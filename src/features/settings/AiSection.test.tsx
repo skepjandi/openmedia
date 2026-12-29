@@ -14,7 +14,6 @@ vi.mock("../../shared/ipc", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../shared/ipc")>()),
   ai: { saveProvider, test: testConnection },
 }));
-
 const MODELS = ["openai/gpt-4o", "google/gemma-3-27b-it:free", "meta-llama/llama-3.3-70b:free"];
 const initial = (baseUrl: string): Draft => ({
   presetId: "custom",
@@ -40,7 +39,12 @@ async function render(baseUrl: string) {
   const onChanged = vi.fn().mockResolvedValue(undefined);
   await act(async () =>
     root.render(
-      createElement(ProviderForm, { initial: initial(baseUrl), onClose: vi.fn(), onChanged }),
+      createElement(ProviderForm, {
+        initial: initial(baseUrl),
+        presets: [],
+        onClose: vi.fn(),
+        onChanged,
+      }),
     ),
   );
   const testButton = [...host.querySelectorAll("button")].find(

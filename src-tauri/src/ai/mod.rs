@@ -9,11 +9,15 @@ pub mod data_agent;
 pub mod gloss;
 pub mod hub;
 pub mod inspect;
+pub mod login_commands;
+pub mod oauth;
 pub mod openai;
+pub mod openai_responses;
 pub mod page_actions;
 pub mod page_translation;
 pub mod patch;
 pub mod pdf_assistant;
+pub mod presets;
 pub mod prompt;
 pub mod provider;
 pub mod redact;
@@ -30,8 +34,11 @@ pub mod widget_agent;
 use serde::{Deserialize, Serialize};
 use url::Url;
 use uuid::Uuid;
+use zeroize::Zeroizing;
 
+use self::oauth::siwc;
 use crate::error::{Error, Result};
+use crate::secrets::SecretStore;
 
 pub const MAX_PROVIDERS: usize = 8;
 const MAX_NAME_CHARS: usize = 30;
@@ -42,6 +49,7 @@ const MAX_MODEL_CHARS: usize = 100;
 pub enum ProviderKind {
     Anthropic,
     OpenAiCompatible,
+    ChatGptPlan,
 }
 
 /// Non-secret provider settings. The API key is never part of this: it lives in the secret store
@@ -89,14 +97,32 @@ impl ProviderConfig {
         {
             return Err(invalid("the model name is not valid"));
         }
+        let base_url = normalize_base_url(&input.base_url)?;
+        if input.kind == ProviderKind::ChatGptPlan && base_url != siwc::RESOURCE {
+            return Err(invalid(
+                "a ChatGPT plan provider uses the ChatGPT API address only",
+            ));
+        }
         Ok(Self {
             id: input.id.unwrap_or_else(Uuid::new_v4),
             name: name.to_owned(),
             kind: input.kind,
-            base_url: normalize_base_url(&input.base_url)?,
+            base_url,
             model,
         })
     }
+}
+
+/// A ChatGPT plan's access token lives under the sign-in, not the provider, and is refreshed
+/// here when it has run out.
+pub async fn credential(
+    config: &ProviderConfig,
+    store: &dyn SecretStore,
+) -> Result<Zeroizing<String>> {
+    if config.kind == ProviderKind::ChatGptPlan {
+        return siwc::access_token(store).await;
+    }
+    store.get(config.id)?.ok_or(Error::NoKey)
 }
 
 /// HTTPS only, except plain HTTP to this device for local models (Ollama, LM Studio). No
@@ -164,6 +190,52 @@ mod tests {
         assert_eq!(config.name, "My provider");
         assert_eq!(config.base_url, "https://api.openai.com/v1");
         assert_eq!(config.model.as_deref(), Some("gpt-x"));
+    }
+
+    #[test]
+    fn a_chatgpt_plan_provider_only_accepts_the_chatgpt_api_address() {
+        let plan = |base: &str| ProviderInput {
+            id: None,
+            name: "ChatGPT".into(),
+            kind: ProviderKind::ChatGptPlan,
+            base_url: base.into(),
+            model: None,
+        };
+        assert!(ProviderConfig::from_input(plan(siwc::RESOURCE)).is_ok());
+        assert!(ProviderConfig::from_input(plan("https://example.com/v1")).is_err());
+    }
+
+    #[tokio::test]
+    async fn a_keyed_provider_reads_its_own_slot_and_reports_a_missing_key() {
+        let store = crate::secrets::MemoryStore::default();
+        let config =
+            ProviderConfig::from_input(input("Provider", "https://api.openai.com/v1")).unwrap();
+        assert!(matches!(
+            credential(&config, &store).await,
+            Err(Error::NoKey)
+        ));
+        store.set(config.id, "sk-test").unwrap();
+        assert_eq!(
+            credential(&config, &store).await.unwrap().as_str(),
+            "sk-test"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_chatgpt_plan_without_a_sign_in_has_no_credential() {
+        let store = crate::secrets::MemoryStore::default();
+        let config = ProviderConfig::from_input(ProviderInput {
+            id: None,
+            name: "ChatGPT".into(),
+            kind: ProviderKind::ChatGptPlan,
+            base_url: siwc::RESOURCE.into(),
+            model: None,
+        })
+        .unwrap();
+        assert!(matches!(
+            credential(&config, &store).await,
+            Err(Error::NoKey)
+        ));
     }
 
     #[test]

@@ -25,7 +25,7 @@ pub fn models_request(kind: ProviderKind, base_url: &str, key: &str) -> RequestS
                 ("anthropic-version", ANTHROPIC_VERSION.to_owned()),
             ],
         },
-        ProviderKind::OpenAiCompatible => RequestSpec {
+        ProviderKind::OpenAiCompatible | ProviderKind::ChatGptPlan => RequestSpec {
             url: format!("{base_url}/models"),
             headers: vec![("authorization", format!("Bearer {key}"))],
         },
@@ -123,6 +123,20 @@ mod tests {
         assert_eq!(
             spec.headers,
             vec![("authorization", "Bearer sk-secret".to_string())]
+        );
+    }
+
+    #[test]
+    fn chatgpt_plan_lists_models_with_its_access_token_as_a_bearer() {
+        let spec = models_request(
+            ProviderKind::ChatGptPlan,
+            "https://api.openai.com/v1",
+            "access-token",
+        );
+        assert_eq!(spec.url, "https://api.openai.com/v1/models");
+        assert_eq!(
+            spec.headers,
+            vec![("authorization", "Bearer access-token".to_string())]
         );
     }
 

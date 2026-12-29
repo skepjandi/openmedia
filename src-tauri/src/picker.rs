@@ -409,7 +409,7 @@ impl Picker {
     /// Saves the choice as a switchable rule in the user's own recipe for the site. `seen` is the
     /// selector the reader was shown: a choice that changed since is refused. The page's layer
     /// and preview, and reloading the page script, are the caller's.
-    pub fn accept(&self, recipes: &Recipes, seen: &str) -> Result<Added> {
+    pub fn accept(&self, recipes: &Recipes, seen: &str, pro: bool) -> Result<Added> {
         let (chosen, started) = {
             let state = self.state();
             let chosen = state.chosen.clone().ok_or_else(no_choice)?;
@@ -438,7 +438,7 @@ impl Picker {
             ));
         }
         let (recipe, added) = rule_recipe(base.as_ref(), &started.domain, &chosen)?;
-        let saved = recipes.save_made(&recipe)?;
+        let saved = recipes.install_made(&recipe, pro)?;
         self.state().undo = Some(Undo {
             recipe_id: saved.id,
             previous: base,
@@ -798,7 +798,7 @@ mod tests {
                 ..
             }
         ));
-        assert!(picker.accept(&recipes, "body").is_err());
+        assert!(picker.accept(&recipes, "body", true).is_err());
         assert!(recipes.all().is_empty());
     }
 
@@ -887,7 +887,7 @@ mod tests {
         picker.begin(target("https://www.example.org/news"));
         let page = FakePage::counting(&["[1]"]);
         picker.settle(&page, selected("#newsletter")).unwrap();
-        let added = picker.accept(&recipes, "#newsletter").unwrap();
+        let added = picker.accept(&recipes, "#newsletter", true).unwrap();
         assert_eq!(added.recipe_id, "custom.example.org");
         let saved = recipes.get("custom.example.org").unwrap();
         assert_eq!(saved.origin, Origin::User);
@@ -915,7 +915,7 @@ mod tests {
             picker.begin(target("https://www.example.org/news"));
             let page = FakePage::counting(&["[1]"]);
             picker.settle(&page, selected(selector)).unwrap();
-            picker.accept(&recipes, selector).unwrap();
+            picker.accept(&recipes, selector, true).unwrap();
         }
         let both = recipes.get("custom.example.org").unwrap();
         assert_eq!(both.rules.len(), 2);
@@ -935,8 +935,8 @@ mod tests {
         picker.begin(target("https://www.example.org/"));
         let page = FakePage::counting(&["[1]"]);
         picker.settle(&page, selected("#newsletter")).unwrap();
-        assert!(picker.accept(&recipes, "#other").is_err());
-        assert!(picker.accept(&recipes, "div").is_err());
+        assert!(picker.accept(&recipes, "#other", true).is_err());
+        assert!(picker.accept(&recipes, "div", true).is_err());
         assert!(recipes.all().is_empty());
         assert!(picker.state().undo.is_none());
     }
@@ -1024,12 +1024,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let recipes = recipes_in(dir.path());
         let picker = Picker::default();
-        assert!(picker.accept(&recipes, "#x").is_err());
+        assert!(picker.accept(&recipes, "#x", true).is_err());
         picker.begin(target("https://www.example.org/"));
         let page = FakePage::counting(&["[1]"]);
         picker.settle(&page, selected("#x")).unwrap();
         picker.finish();
-        assert!(picker.accept(&recipes, "#x").is_err());
+        assert!(picker.accept(&recipes, "#x", true).is_err());
         assert!(recipes.all().is_empty());
     }
 
@@ -1089,7 +1089,7 @@ mod tests {
         picker.begin(target("https://www.example.org/"));
         let page = FakePage::counting(&["[1]"]);
         picker.settle(&page, selected("#x")).unwrap();
-        assert!(picker.accept(&recipes, "#x").is_err());
+        assert!(picker.accept(&recipes, "#x", true).is_err());
         assert!(recipes.get("custom.example.org").unwrap().rules.is_empty());
     }
 

@@ -1381,6 +1381,13 @@ export const vi: Messages = {
   "ai.searchModels": "Tìm mô hình",
   "ai.noModelMatch": "Không có mô hình phù hợp",
   "ai.modelFree": "Miễn phí",
+  "ai.signInWith": "Đăng nhập bằng {name}",
+  "ai.signingIn": "Đang chờ trình duyệt…",
+  "ai.chatGptNote":
+    "Sử dụng gói ChatGPT của bạn. Đăng nhập trên trang ChatGPT; OpenMedia không bao giờ thấy mật khẩu của bạn.",
+  "ai.chatGptSignedIn": "Đã đăng nhập ChatGPT",
+  "ai.chatGptSignOut": "Đăng xuất khỏi ChatGPT",
+  "ai.signedIn": "Đã đăng nhập vào {name}.",
   "ai.connected": "Đã kết nối. Có {count} mô hình khả dụng.",
   "ai.testConnection": "Kiểm tra kết nối",
   "ai.presetCustom": "Tùy chỉnh (tương thích OpenAI)",
@@ -1492,10 +1499,14 @@ export const vi: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Mở khóa trợ lý AI, bộ thu thập dữ liệu, giới hạn sử dụng, thêm hồ sơ và tự động hóa tải xuống.",
+    "Mở khóa chế độ tối chung, chặn quảng cáo, bộ thu thập dữ liệu, công thức không giới hạn, giới hạn sử dụng, thêm hồ sơ và tự động hóa tải xuống.",
   "paywall.close": "Đóng màn hình thanh toán",
   "paywall.collectorsNote":
-    "Tạo bộ thu thập dữ liệu của riêng bạn cùng trợ lý, chạy tối đa 25 bộ cùng lúc, rồi xuất dữ liệu hoặc gửi đến endpoint hay cơ sở dữ liệu của bạn.",
+    "Chạy bộ thu thập dữ liệu theo lịch, tự tạo bộ riêng với trợ lý, bật tối đa 25 bộ và xuất dữ liệu hoặc gửi đến endpoint hay cơ sở dữ liệu của bạn.",
+  "paywall.toolsTitle": "Công cụ trang",
+  "paywall.toolsNote":
+    "Chế độ tối chung, chặn quảng cáo và trình theo dõi, công cụ chọn màu và trình phát hiện công nghệ.",
+  "paywall.recipesNote": "Bản miễn phí có 3 công thức. Pro không giới hạn.",
   "paywall.locked": "Tính năng Pro",
   "paywall.lifetime": "Trọn đời",
   "paywall.yearly": "Hằng năm",

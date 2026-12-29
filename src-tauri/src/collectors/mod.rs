@@ -47,8 +47,7 @@ use store::{RunInput, State};
 
 use crate::error::{Error, Result};
 
-/// Collectors a free profile may have switched on at once, and a Pro one.
-pub const FREE_ACTIVE_CAP: u32 = 1;
+/// Collectors a profile may have switched on at once. Collectors are Pro.
 pub const PRO_ACTIVE_CAP: u32 = 25;
 
 pub fn now() -> i64 {
@@ -149,9 +148,9 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// False for a local collector while the profile is not Pro.
+    /// Every collector is Pro, so none is available while the profile is not.
     pub fn available(&self, pro: bool) -> bool {
-        pro || self.origin != Origin::Local
+        pro
     }
 }
 
@@ -505,24 +504,19 @@ impl Collectors {
     pub fn set_enabled(&self, id: &str, enabled: bool, pro: bool, at: i64) -> Result<()> {
         self.require_available(id, pro)?;
         let store = self.store();
-        if enabled && !store.state(id)?.enabled {
-            let cap = if pro { PRO_ACTIVE_CAP } else { FREE_ACTIVE_CAP };
-            if self.enabled_available(&store, pro)? >= cap {
-                let noun = if cap == 1 { "collector" } else { "collectors" };
-                return Err(Error::Collector(format!(
-                    "at most {cap} {noun} can be switched on at once"
-                )));
-            }
+        if enabled && !store.state(id)?.enabled && self.enabled_count(&store)? >= PRO_ACTIVE_CAP {
+            return Err(Error::Collector(format!(
+                "at most {PRO_ACTIVE_CAP} collectors can be switched on at once"
+            )));
         }
         store.set_enabled(id, enabled, at)
     }
 
-    /// How many collectors the plan can use are switched on. A local collector left on by a
-    /// lapsed Pro plan does not run and cannot be switched off, so it must not use up the cap.
-    fn enabled_available(&self, store: &Store, pro: bool) -> Result<u32> {
+    /// How many collectors are switched on that still exist. A removed one does not use up the cap.
+    fn enabled_count(&self, store: &Store) -> Result<u32> {
         let mut count = 0;
         for id in store.enabled_ids()? {
-            if self.entry(&id)?.is_some_and(|entry| entry.available(pro)) {
+            if self.entry(&id)?.is_some() {
                 count += 1;
             }
         }

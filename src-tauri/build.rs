@@ -1,11 +1,13 @@
 use std::{collections::HashMap, env, fs, path::Path};
 
-const BUILD_KEYS: [&str; 5] = [
+const BUILD_KEYS: [&str; 7] = [
     "OPENMEDIA_SHARE_URL",
     "OPENMEDIA_RC_KEY_IOS",
     "OPENMEDIA_RC_KEY_MACOS",
     "OPENMEDIA_RC_KEY_ANDROID",
     "OPENMEDIA_DEV_ENTITLEMENT",
+    "OPENMEDIA_HF_CLIENT_ID",
+    "OPENMEDIA_SIWC_STORE_APPROVED",
 ];
 
 fn main() {

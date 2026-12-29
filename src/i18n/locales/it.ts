@@ -1451,6 +1451,13 @@ export const it: Messages = {
   "ai.searchModels": "Cerca modelli",
   "ai.noModelMatch": "Nessun modello corrisponde",
   "ai.modelFree": "Gratis",
+  "ai.signInWith": "Accedi con {name}",
+  "ai.signingIn": "In attesa del browser…",
+  "ai.chatGptNote":
+    "Usa il tuo piano ChatGPT. Accedi dalla pagina di ChatGPT; OpenMedia non vede mai la tua password.",
+  "ai.chatGptSignedIn": "Accesso a ChatGPT effettuato",
+  "ai.chatGptSignOut": "Esci da ChatGPT",
+  "ai.signedIn": "Accesso a {name} effettuato.",
   "ai.connected": "Connesso. {count} modello disponibile. | Connesso. {count} modelli disponibili.",
   "ai.testConnection": "Prova la connessione",
   "ai.presetCustom": "Personalizzato (compatibile con OpenAI)",
@@ -1552,10 +1559,14 @@ export const it: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Sblocca l'assistente IA, i raccoglitori, i limiti di uso, più profili e l'automazione dei download.",
+    "Sblocca modalità scura, blocco annunci, raccoglitori, ricette illimitate, limiti di uso, più profili e automazione dei download.",
   "paywall.close": "Chiudi paywall",
   "paywall.collectorsNote":
-    "Crea i tuoi raccoglitori con l'assistente, eseguine fino a 25 insieme ed esporta i dati o inviali al tuo endpoint o database.",
+    "Esegui i raccoglitori secondo una pianificazione, creane di tuoi con l'assistente, attivane fino a 25 ed esporta i dati o inviali al tuo endpoint o database.",
+  "paywall.toolsTitle": "Strumenti pagina",
+  "paywall.toolsNote":
+    "Modalità scura, blocco di annunci e tracker, selettore colore e rilevatore di tecnologie.",
+  "paywall.recipesNote": "La versione gratuita include 3 ricette. Pro non ha limiti.",
   "paywall.locked": "Funzione Pro",
   "paywall.lifetime": "A vita",
   "paywall.yearly": "Annuale",

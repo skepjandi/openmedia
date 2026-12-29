@@ -233,8 +233,10 @@ pub fn data_backup_restore(
     library: State<'_, Library>,
     recipes: State<'_, Recipes>,
     collectors: State<'_, Collectors>,
+    entitlement: State<'_, crate::entitlement::Entitlement>,
 ) -> Result<()> {
     let archive = Archive::parse(&text)?;
+    let pro = entitlement.is_pro();
     let has_collector_data = archive.collectors.is_some();
     let choices: std::collections::HashMap<_, _> = resolutions
         .into_iter()
@@ -310,6 +312,7 @@ pub fn data_backup_restore(
     }
 
     let apply = (|| {
+        recipes.install_backup(&incoming_recipes, pro)?;
         if restore_library && let Some(value) = &archive.library {
             library.restore_backup(value)?;
         }
@@ -319,9 +322,6 @@ pub fn data_backup_restore(
                     .into_iter()
                     .collect::<Vec<(String, String)>>(),
             )?;
-        }
-        for recipe in &incoming_recipes {
-            recipes.save_backup(recipe)?;
         }
         Ok(())
     })();

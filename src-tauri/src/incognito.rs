@@ -19,6 +19,7 @@ use tauri_plugin_siteview::{
 };
 
 use crate::commands::{current_script, script_for};
+use crate::entitlement::Entitlement;
 use crate::error::Result;
 use crate::library::{Favorite, FavoriteInput, Folder, Library, Mode};
 use crate::recipes::Recipes;
@@ -56,7 +57,12 @@ fn switch_mode(app: &AppHandle, active: bool) -> Result<()> {
     let recipes = app.state::<Recipes>();
     let incognito = app.state::<Incognito>();
     let before = current_script(app, &library, &recipes)?;
-    let after = script_for(&library, &recipes, Mode::from(active))?;
+    let after = script_for(
+        &library,
+        &recipes,
+        Mode::from(active),
+        app.state::<Entitlement>().is_pro(),
+    )?;
     if before != after {
         app.siteview()
             .set_document_start_script(SetDocumentStartScriptRequest { script: after })?;

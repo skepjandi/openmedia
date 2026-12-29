@@ -19,7 +19,6 @@ import {
   BackIcon,
   CloseIcon,
   ForwardIcon,
-  ProIcon,
   ReloadIcon,
   StarIcon,
 } from "../../shared/icons";
@@ -108,12 +107,11 @@ export function CommandBar() {
   const pageAddress = page?.url ?? null;
   const chatDomain = pageAddress && /^https?:\/\//i.test(pageAddress) ? siteOf(pageAddress) : null;
   // A site that already has a chat opens the bar as a chat, so the next words continue it.
-  const siteHasChat =
-    (activeChat?.turns.length ?? 0) > 0 && activeChat?.domain === chatDomain && isPro;
+  const siteHasChat = (activeChat?.turns.length ?? 0) > 0 && activeChat?.domain === chatDomain;
   const mode: InputMode =
     modeChoice ??
     openingMode(preferredMode, { pro: isPro, siteHasChat, dashboard: dashboard !== null });
-  const chatVisible = !assistantIdle || (isPro && chatDomain !== null && mode === "chat");
+  const chatVisible = !assistantIdle || (chatDomain !== null && mode === "chat");
   // On a dashboard, Chat is a conversation about its data, unless a collector one is open.
   const dataChatFor =
     dashboard !== null && isPro && mode === "chat" && assistantIdle && !collectorShown
@@ -125,8 +123,8 @@ export function CommandBar() {
   }, [open, loadAi]);
 
   useEffect(() => {
-    if (open && isPro) void loadChats();
-  }, [open, isPro, loadChats]);
+    if (open) void loadChats();
+  }, [open, loadChats]);
 
   // Each opening starts from the mode chosen in Settings.
   const [wasOpen, setWasOpen] = useState(open);
@@ -144,7 +142,7 @@ export function CommandBar() {
   const [seenResumed, setSeenResumed] = useState(resumedChats);
   if (seenResumed !== resumedChats) {
     setSeenResumed(resumedChats);
-    setModeChoice(isPro ? "chat" : null);
+    setModeChoice("chat");
     setHistoryOpen(false);
   }
 
@@ -503,8 +501,6 @@ export function CommandBar() {
                   className="mt-2 flex gap-1 px-1"
                 >
                   {INPUT_MODES.map((option, index) => {
-                    // Chat uses the assistant; without Pro it opens the plans.
-                    const locked = option === "chat" && !isPro;
                     return (
                       <button
                         key={option}
@@ -512,25 +508,20 @@ export function CommandBar() {
                         role="radio"
                         aria-checked={mode === option}
                         tabIndex={rovingStop(index, INPUT_MODES.indexOf(mode))}
-                        aria-disabled={locked}
                         data-testid={`commandBar.mode.${option}`}
                         onClick={() => {
                           setNotice(null);
                           setBlocked(false);
-                          if (locked) openSheet("paywall");
-                          else {
-                            setModeChoice(option);
-                            setRouteOverride(null);
-                          }
+                          setModeChoice(option);
+                          setRouteOverride(null);
                         }}
                         className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
                           mode === option
                             ? "bg-accent text-on-accent"
                             : "text-paper/70 bg-paper/[0.06] hover:bg-paper/[0.1]"
-                        } ${locked ? "opacity-45" : ""}`}
+                        }`}
                       >
                         {t(`commandBar.mode.${option}`)}
-                        {locked && <ProIcon size={12} />}
                       </button>
                     );
                   })}

@@ -1413,6 +1413,13 @@ export const ko: Messages = {
   "ai.searchModels": "모델 검색",
   "ai.noModelMatch": "일치하는 모델이 없습니다",
   "ai.modelFree": "무료",
+  "ai.signInWith": "{name}(으)로 로그인",
+  "ai.signingIn": "브라우저를 기다리는 중…",
+  "ai.chatGptNote":
+    "ChatGPT 요금제를 사용합니다. ChatGPT 페이지에서 로그인하세요. OpenMedia는 비밀번호를 볼 수 없습니다.",
+  "ai.chatGptSignedIn": "ChatGPT에 로그인됨",
+  "ai.chatGptSignOut": "ChatGPT에서 로그아웃",
+  "ai.signedIn": "{name}에 로그인했습니다.",
   "ai.connected": "연결됨. 모델 {count}개를 사용할 수 있습니다.",
   "ai.testConnection": "연결 테스트",
   "ai.presetCustom": "직접 설정(OpenAI 호환)",
@@ -1510,10 +1517,13 @@ export const ko: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "AI 어시스턴트, 수집기, 사용량 제한은 물론 추가 프로필과 다운로드 자동화도 이용하세요.",
+    "다크 모드, 광고 차단, 수집기, 무제한 레시피, 사용량 제한, 추가 프로필, 다운로드 자동화를 잠금 해제하세요.",
   "paywall.close": "페이월 닫기",
   "paywall.collectorsNote":
-    "도우미로 나만의 수집기를 만들고, 최대 25개를 동시에 실행하고, 데이터를 내보내거나 내 엔드포인트 또는 데이터베이스로 보낼 수 있습니다.",
+    "일정에 따라 수집기를 실행하고, 도우미로 직접 만들고, 최대 25개까지 켜고, 데이터를 내보내거나 내 엔드포인트 또는 데이터베이스로 보낼 수 있습니다.",
+  "paywall.toolsTitle": "페이지 도구",
+  "paywall.toolsNote": "다크 모드, 광고 및 추적기 차단, 색상 선택기, 기술 감지기.",
+  "paywall.recipesNote": "무료에는 레시피 3개가 포함됩니다. Pro는 제한이 없습니다.",
   "paywall.locked": "Pro 기능",
   "paywall.lifetime": "일회 구매",
   "paywall.yearly": "연간",

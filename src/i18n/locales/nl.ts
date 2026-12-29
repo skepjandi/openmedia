@@ -1428,6 +1428,13 @@ export const nl: Messages = {
   "ai.searchModels": "Modellen zoeken",
   "ai.noModelMatch": "Geen model gevonden",
   "ai.modelFree": "Gratis",
+  "ai.signInWith": "Aanmelden met {name}",
+  "ai.signingIn": "Wachten op de browser…",
+  "ai.chatGptNote":
+    "Gebruikt je ChatGPT-abonnement. Meld je aan op de ChatGPT-pagina; OpenMedia ziet je wachtwoord nooit.",
+  "ai.chatGptSignedIn": "Aangemeld bij ChatGPT",
+  "ai.chatGptSignOut": "Afmelden bij ChatGPT",
+  "ai.signedIn": "Aangemeld bij {name}.",
   "ai.connected":
     "Verbonden. {count} model beschikbaar. | Verbonden. {count} modellen beschikbaar.",
   "ai.testConnection": "Verbinding testen",
@@ -1530,10 +1537,14 @@ export const nl: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Ontgrendel de AI-assistent, verzamelaars, gebruikslimieten, meer profielen en downloadautomatisering.",
+    "Ontgrendel donkere modus, advertentieblokkering, verzamelaars, onbeperkt recepten, gebruikslimieten, meer profielen en downloadautomatisering.",
   "paywall.close": "Betaalmuur sluiten",
   "paywall.collectorsNote":
-    "Maak met de assistent je eigen verzamelaars, laat er tot 25 tegelijk draaien en exporteer de gegevens of stuur ze naar je eigen endpoint of database.",
+    "Laat verzamelaars volgens schema draaien, bouw er zelf met de assistent, schakel er tot 25 in en exporteer de gegevens of stuur ze naar je eigen endpoint of database.",
+  "paywall.toolsTitle": "Paginatools",
+  "paywall.toolsNote":
+    "Donkere modus, advertentie- en trackerblokkering, kleurkiezer en technologiedetector.",
+  "paywall.recipesNote": "Gratis bevat 3 recepten. Pro heeft geen limiet.",
   "paywall.locked": "Pro-functie",
   "paywall.lifetime": "Levenslang",
   "paywall.yearly": "Jaarlijks",

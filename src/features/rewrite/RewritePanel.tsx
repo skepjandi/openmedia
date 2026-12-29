@@ -9,9 +9,6 @@ import {
   type RewriteOutcome,
   type RewriteResult,
 } from "../../shared/ipc";
-import { isStorelessDesktop } from "../../shared/platform";
-import { ProRow } from "../paywall/ProRow";
-import { useEntitlementStore } from "../paywall/store";
 import { field, primaryButton, quietButton } from "../settings/ui";
 import { PanelScreen } from "../sheet/PanelScreen";
 
@@ -42,8 +39,6 @@ interface Rewritten extends RewriteResult {
  */
 export function RewritePanel({ onBack }: { onBack: () => void }) {
   const t = useT();
-  const hasPro = useEntitlementStore((state) => state.status === "pro");
-  const isPro = isStorelessDesktop() || hasPro;
   const [action, setAction] = useState<RewriteAction>("rewrite");
   const [targetLanguage, setTargetLanguage] = useState("");
   const [customInstruction, setCustomInstruction] = useState("");
@@ -118,7 +113,6 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
   return (
     <PanelScreen title={t("rewrite.title")} help={t("help.tool.rewrite")} onBack={back}>
       <div className="space-y-4">
-        {!isPro && <ProRow />}
         <p className="text-sm text-paper/60">{t("rewrite.hint")}</p>
         <div role="group" className="flex flex-wrap gap-2">
           {ACTIONS.map((option) => (
@@ -126,7 +120,6 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
               key={option}
               type="button"
               aria-pressed={action === option}
-              disabled={!isPro}
               onClick={() => setAction(option)}
               className={`rounded-full border px-4 py-2 text-sm font-medium disabled:opacity-40 ${
                 action === option
@@ -161,7 +154,7 @@ export function RewritePanel({ onBack }: { onBack: () => void }) {
         </label>
         <button
           type="button"
-          disabled={!isPro || (action === "translate" && !targetLanguage.trim())}
+          disabled={action === "translate" && !targetLanguage.trim()}
           onClick={() => void prepare()}
           className={quietButton}
         >

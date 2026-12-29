@@ -8,7 +8,6 @@ import { useT } from "../../i18n/useT";
 import { useChat } from "../ai/chatStore";
 import { INPUT_MODES } from "../ai/route";
 import { ProRow } from "../paywall/ProRow";
-import { useEntitlementStore } from "../paywall/store";
 import { useDownloadsStore } from "../downloads/store";
 import { Screen } from "../../shared/Screen";
 import { useBackHandler } from "../back/useBackHandler";
@@ -319,6 +318,7 @@ function FanButtonSwitches() {
         {PAGE_KEYS.map(fanSwitch)}
         <Switch
           label={t("settings.colorPicker")}
+          pro
           description={t("settings.colorPickerNote")}
           checked={colorPicker}
           onChange={(on) => void setColorPicker(on)}
@@ -333,6 +333,7 @@ function FanButtonSwitches() {
         )}
         <Switch
           label={t("settings.techDetector")}
+          pro
           description={t("settings.techDetectorNote")}
           checked={techDetector}
           onChange={(on) => void setTechDetector(on)}
@@ -535,8 +536,6 @@ function BrowsingSection() {
   const setStartPage = useApp((s) => s.setStartPage);
   const commandBarMode = useApp((s) => s.state?.commandBarMode ?? "auto");
   const setCommandBarMode = useApp((s) => s.setCommandBarMode);
-  const openSheet = useApp((s) => s.openSheet);
-  const isPro = useEntitlementStore((s) => s.status === "pro");
   const t = useT();
   const customSearchEngines = useApp((s) => s.state?.customSearchEngines ?? []);
   const activeCustomSearchEngine = useApp((s) => s.state?.activeCustomSearchEngine ?? null);
@@ -588,6 +587,7 @@ function BrowsingSection() {
         <Group>
           <Switch
             label={t("settings.adBlock")}
+            pro
             checked={adBlock}
             onChange={(on) => void setAdBlock(on)}
           />
@@ -805,12 +805,8 @@ function BrowsingSection() {
               options={INPUT_MODES.map((mode) => ({
                 value: mode,
                 label: t(`commandBar.mode.${mode}`),
-                locked: mode === "chat" && !isPro,
               }))}
-              onChange={(next) => {
-                if (next === "chat" && !isPro) openSheet("paywall");
-                else void setCommandBarMode(next as InputMode);
-              }}
+              onChange={(next) => void setCommandBarMode(next as InputMode)}
             />
             <div className="text-sm leading-snug text-paper/55">
               {t("settings.commandBarModeNote")}

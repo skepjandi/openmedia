@@ -45,7 +45,6 @@ import {
   type ReaderArticle,
   type VaultLogin,
 } from "../../shared/ipc";
-import { isStorelessDesktop } from "../../shared/platform";
 import { SHEET_TOOLS, sheetToolShown, type SheetTool } from "../../shared/sheetTools";
 import { cleanOrKeep, copyCleanAddress } from "../../shared/clipboard";
 import { siteOf } from "../../shared/site";
@@ -67,8 +66,6 @@ import { effectiveDark } from "../../shared/darkMode";
 import { effectiveVideo } from "../../shared/videoControls";
 import { Segmented } from "../settings/Segmented";
 import { Group, quietButton } from "../settings/ui";
-import { ProRow } from "../paywall/ProRow";
-import { useEntitlementStore } from "../paywall/store";
 import { Switch } from "../settings/Switch";
 import { ClearDataPanel } from "./ClearDataPanel";
 import { IdentityPanel } from "./IdentityPanel";
@@ -117,8 +114,6 @@ function ReaderView({
   onReturn: () => void;
 }) {
   const t = useT();
-  const hasPro = useEntitlementStore((state) => state.status === "pro");
-  const isPro = isStorelessDesktop() || hasPro;
   const [font, setFont] = useState(initialFont);
   const [size, setSize] = useState(18);
   const [theme, setTheme] = useState<ReaderTheme>("light");
@@ -207,8 +202,7 @@ function ReaderView({
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="relative z-10 mx-auto max-w-2xl px-5 py-6 sm:px-8">
           {offline && <p className="mb-4 text-sm opacity-70">{t("pageTools.savedCopyNote")}</p>}
-          {!offline && article.text && !isPro && <ProRow className="mb-5" />}
-          {article.text && isPro && (
+          {article.text && (
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -230,10 +224,10 @@ function ReaderView({
               )}
             </div>
           )}
-          {lookupOn && article.text && isPro && (
+          {lookupOn && article.text && (
             <p className="mb-5 text-sm opacity-70">{t("gloss.toggleNote")}</p>
           )}
-          {!offline && article.text && isPro && translateOpen && (
+          {!offline && article.text && translateOpen && (
             <section
               aria-label={t("pageTools.translatePage")}
               className="mb-5 rounded-xl border border-current/15 p-3"

@@ -1418,6 +1418,13 @@ export const cs: Messages = {
   "ai.searchModels": "Hledat modely",
   "ai.noModelMatch": "Žádný model neodpovídá",
   "ai.modelFree": "Zdarma",
+  "ai.signInWith": "Přihlásit se přes {name}",
+  "ai.signingIn": "Čeká se na prohlížeč…",
+  "ai.chatGptNote":
+    "Využívá váš plán ChatGPT. Přihlaste se na stránce ChatGPT; OpenMedia nikdy nevidí vaše heslo.",
+  "ai.chatGptSignedIn": "Přihlášeno do ChatGPT",
+  "ai.chatGptSignOut": "Odhlásit se z ChatGPT",
+  "ai.signedIn": "Přihlášeno k {name}.",
   "ai.connected":
     "Připojeno. Dostupný {count} model. | Připojeno. Dostupné {count} modely. | Připojeno. Dostupného {count} modelu. | Připojeno. Dostupných {count} modelů.",
   "ai.testConnection": "Otestovat připojení",
@@ -1517,10 +1524,14 @@ export const cs: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Odemkněte AI asistenta, sběrače, limity používání, více profilů a automatizaci stahování.",
+    "Odemkněte tmavý režim stránek, blokování reklam, sběrače, neomezené recepty, limity používání, více profilů a automatizaci stahování.",
   "paywall.close": "Zavřít platební stěnu",
   "paywall.collectorsNote":
-    "Vytvářejte vlastní sběrače s asistentem, spusťte jich najednou až 25 a data exportujte nebo posílejte na vlastní koncový bod či do vlastní databáze.",
+    "Spouštějte sběrače podle plánu, vytvářejte vlastní s asistentem, zapněte až 25 a data exportujte nebo posílejte na vlastní koncový bod či do vlastní databáze.",
+  "paywall.toolsTitle": "Nástroje stránky",
+  "paywall.toolsNote":
+    "Tmavý režim stránek, blokování reklam a sledovačů, výběr barvy a detektor technologií.",
+  "paywall.recipesNote": "Zdarma zahrnuje 3 recepty. Pro nemá žádný limit.",
   "paywall.locked": "Funkce Pro",
   "paywall.lifetime": "Doživotní",
   "paywall.yearly": "Roční",

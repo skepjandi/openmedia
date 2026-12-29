@@ -8,8 +8,11 @@ The user brings their own API key. For a page request, the assistant proposes a 
 
 Settings has an "AI assistant" section modelled on GitNotes' provider list: several providers, one active.
 
-- A provider is a name, a kind (`anthropic` or `openAiCompatible`), a base URL and an optional model. Presets fill the form: Anthropic, OpenAI, Google Gemini (its OpenAI-compatible endpoint), OpenRouter, OpenCode Zen, and a blank custom entry for Ollama, LM Studio or anything else that speaks the OpenAI API. Gemini, OpenRouter and OpenCode Zen are therefore `openAiCompatible`, not separate adapters.
+- A provider is a name, a kind (`anthropic`, `openAiCompatible` or `chatGptPlan`), a base URL and an optional model. Presets come from Rust (`ai_presets`) and fill the form: Anthropic, OpenAI, OpenRouter (sign-in), Hugging Face (sign-in), Google Gemini, OpenCode Zen, Groq, Mistral, DeepSeek, xAI, Together AI, Fireworks AI, Perplexity, Cerebras, Ollama and LM Studio. A Custom entry covers anything else that speaks the OpenAI API. Presets are starting points; every field stays editable. Gemini, OpenRouter, OpenCode Zen, Ollama and LM Studio are `openAiCompatible`, not separate adapters.
 - The key is entered once and goes to the Keychain through Rust; see [Security: key storage](./security.md#key-storage). The shell only learns whether a key exists.
+- **Sign in** (OpenRouter, Hugging Face): the button opens the provider's page in the browser. Rust listens on a loopback port for the return, checks the PKCE verifier and `state`, exchanges the code, and saves the returned key in the Keychain through the same path as a typed key. The shell learns only that the provider is connected. Sign-in is refused when the provider's base URL no longer matches its preset. Hugging Face needs a client ID compiled into the build (`OPENMEDIA_HF_CLIENT_ID`); without it the button is refused and an API key still works. Hugging Face tokens are not refreshed: sign in again when requests are refused.
+- **Sign in with ChatGPT** (`chatGptPlan`; `ai/oauth/siwc.rs`, `ai/login_commands.rs`): the button opens `auth.openai.com` in the browser with PKCE and `state`, and Rust receives the return on its loopback callback. Rust verifies the ID token against the issuer's JWKS (RS256) and requires the `chatgpt.tokens.use.direct` scope. The access and refresh tokens are saved as one session in the Keychain under `ai-oauth:chatgpt`. The access token is refreshed within 60 seconds of expiry. A refresh the server rejects as dead clears the session; a transient failure keeps it. Requests go only to the ChatGPT API address (`https://api.openai.com/v1`) through `ai/openai_responses.rs`, never to a base URL the user typed. Sign out revokes the refresh token on a best-effort basis and deletes the session. The button appears only when `ai_chatgpt_status` reports `available`: always on Windows and Linux, and on iOS, Android and macOS only in builds made with `OPENMEDIA_SIWC_STORE_APPROVED=1`. The client ID is `dynamic_agent_client`, not verified against live OpenAI.
+- Not offered: GitHub Copilot (its known device flow reuses GitHub's first-party client ID).
 - "Test connection" saves the provider, then asks it for its model list from Rust (`GET {base}/v1/models` with `x-api-key` for Anthropic, `GET {base}/models` with a bearer token for the rest). Success proves the key and fills a model picker; failures show a fixed message ("The provider rejected the key.", rate limit, unreachable) and never a response body.
 - Limits: 8 providers, names up to 30 characters, models up to 100.
 - The command bar uses the active provider for requests; see [Implemented: shell flow](#implemented-shell-flow).
@@ -26,13 +29,14 @@ All in `src-tauri/src/ai/`; the orchestration that strings them together (prepar
 | `prompt.rs` | `build(&PromptInput) -> Prompt { system, user, version }`, `estimate_tokens`, `payload_preview`, `selector_rules()`, `site_section(host)`, `RepairNote`, `RuleFailure` |
 | `patch.rs` | `Patch`, `patch_schema()`, `parse_patch(json, recipe)`, `apply_patch(base, domain, patch)`, `preview_css(patch)`, `option_css(recipe, option_id)`, `option_id_for` (the registrable domain comes from `tauri-plugin-siteview/src/site.rs`, the Public Suffix List matcher) |
 | `provider.rs`, `anthropic.rs`, `openai.rs` | `provider::complete(...)` for recipe patches and `provider::complete_with_tools(...)` for bounded tool turns |
+| `oauth/siwc.rs`, `openai_responses.rs` | `siwc::sign_in`, `siwc::access_token`, `siwc::sign_out`, `siwc::is_signed_in`, `siwc::signed_in_email`; `openai_responses::complete` and `complete_with_tools` (the ChatGPT plan uses the Responses API, streamed, with `store: false`) |
 | `hub.rs` | `build`, `accept`, `reject`; the bounded recipe tool loop, proposal state and validation. Tauri command adapters are in `src-tauri/src/commands.rs`. |
 
 ## Build a hub
 
 The user asks in natural language for a collection of sites, for example messaging pages. On explicit action, `ai_hub_build({ request })` calls the configured BYOK provider with exactly two read-only tools: `search_recipes(query)` and `read_recipe(id)`. Search returns a small set of bundled-recipe matches; reads are limited to recipes surfaced by that build. The model cannot call arbitrary network destinations or write anything.
 
-Rust validates the model's structured proposal: 2–6 tabs, safe HTTPS URLs, source recipe IDs that were actually read, and each URL covered by its source recipe. Unknown tools, unread sources, invalid URLs or malformed output are refused. The returned preview includes every tab's label, hostname and source recipe name. `ai_hub_accept({ id })` is the only operation that saves the validated recipe (`origin: ai`); `ai_hub_reject({ id })` discards it. Both build and accept are Pro-gated. Acceptance does not share anything: sharing a recipe as a pull request remains a separate, explicit user action.
+Rust validates the model's structured proposal: 2–6 tabs, safe HTTPS URLs, source recipe IDs that were actually read, and each URL covered by its source recipe. Unknown tools, unread sources, invalid URLs or malformed output are refused. The returned preview includes every tab's label, hostname and source recipe name. `ai_hub_accept({ id })` is the only operation that saves the validated recipe (`origin: ai`); `ai_hub_reject({ id })` discards it. Build and accept are available to every user, like the rest of the assistant. Acceptance does not share anything: sharing a recipe as a pull request remains a separate, explicit user action.
 
 Hub recipes launch each site in an independent ordinary session. The feature does not combine site accounts/inboxes, inspect messages, scrape pages, or automate actions. See [Recipe Format: Hub recipes](./recipe-format.md#hub-recipes).
 
@@ -149,6 +153,7 @@ All requests go through Rust (`reqwest`). The webview never sees the key and nev
 - Read only inside the `ai` module at request time; held in a zeroizing buffer for the duration of the call.
 - Never logged, never in error strings (errors from providers are scrubbed of headers/bodies containing it), never in recipe exports or settings files.
 - "Test key" issues a minimal request and reports success/failure only.
+- The OAuth code verifier and `state` live in Rust memory for one attempt; the returned key is written straight to the store and never returned to the shell (see [Security: key storage](./security.md#key-storage)).
 - Delete removes it from the store.
 
 ## Privacy: what is sent
@@ -184,7 +189,7 @@ reader's **Send to provider** tap calls `pdf_ai_send`. Rust takes a one-use prep
 that the active provider has not changed, reads the saved key from the secure store and invokes the
 existing provider adapter. **Cancel** removes the prepared request without sending it. The answer
 is bounded plain text and is displayed as text, not interpreted as markup. These commands are
-Pro-gated. See [Downloads: PDF tools](./downloads.md#what-it-does).
+available to every user. See [Downloads: PDF tools](./downloads.md#what-it-does).
 
 Redaction is a privacy filter, not proof that every sensitive detail in a PDF has been identified.
 Review the actual preview and provider's data policy before sending; a local OpenAI-compatible
@@ -201,7 +206,7 @@ reply is untrusted recipe JSON: Rust restricts it to `hide` and `css` rules and 
 recipe validator (including the existing CSS property/value safety checks). It is returned as a
 proposal and is saved only through `usercss_save` after the reader accepts.
 
-Imported `.user.js` review is analysis-only, separate from assistant code generation. The Recipes panel prepares a request from the original script source; Rust applies `redact::scrub_text`, refuses redacted source over 128 KiB, and returns the exact fixed prompt plus source as a preview and rough token estimate. `userscript_review_prepare` does not call the provider. After the reader checks the preview and consents, `userscript_review_send` consumes the five-minute, single-use prepared id, checks the configured provider is unchanged, reads its key in Rust, and sends the reviewed payload. The assistant is asked for a bounded plain-language summary of behavior and risks; Rust returns only a bounded string, which the shell renders as text. It never executes the response, modifies the recipe or accepts the import. The import remains unchanged until the reader explicitly accepts it. This path is Pro-gated like UserCSS assistant conversion.
+Imported `.user.js` review is analysis-only, separate from assistant code generation. The Recipes panel prepares a request from the original script source; Rust applies `redact::scrub_text`, refuses redacted source over 128 KiB, and returns the exact fixed prompt plus source as a preview and rough token estimate. `userscript_review_prepare` does not call the provider. After the reader checks the preview and consents, `userscript_review_send` consumes the five-minute, single-use prepared id, checks the configured provider is unchanged, reads its key in Rust, and sends the reviewed payload. The assistant is asked for a bounded plain-language summary of behavior and risks; Rust returns only a bounded string, which the shell renders as text. It never executes the response, modifies the recipe or accepts the import. The import remains unchanged until the reader explicitly accepts it.
 
 ## Prompt contract
 
@@ -268,7 +273,7 @@ The panel of the video controls offers on every site what the browser knows of a
 
 A rule flagged stale (see [Recipe Format](./recipe-format.md#health)) can be repaired with the same pipeline scoped to that one rule. Everything is explicit and in the user's hands:
 
-1. **Propose repair** is the only thing that reads the page. It must be tapped on a rule's warning, in a recipe the user made (`custom.`), with a page the rule is written for on screen. The snapshot is the ordinary one: the page script's filter, then Rust's allow-list redaction and size bounds (`tabs::read_snapshot`). Pro entitlement and an active provider are required, as for any request.
+1. **Propose repair** is the only thing that reads the page. It must be tapped on a rule's warning, in a recipe the user made (`custom.`), with a page the rule is written for on screen. The snapshot is the ordinary one: the page script's filter, then Rust's allow-list redaction and size bounds (`tabs::read_snapshot`). An active provider is required, as for any request.
 2. **Preview.** The shell shows the exact system and user message and a token estimate. They hold the recipe name, the rule's label and selector, the page host and scrubbed path, and the snapshot; no other rule, no other recipe, no chat history, no attached tabs. This step cannot be switched off (unlike the request preview).
 3. **Send** goes to the provider the preview named. The model answers `{ summary, selector }`, nothing else; it cannot change the rule's id, label, switch or kind. Rust validates it: unknown fields refused, bounded text without control characters, the same selector validator as any recipe (length, `:has(` count, forbidden characters), not the whole page, and different from the failing selector. A refused answer or one that matches nothing on the page is retried at most twice with the same snapshot the user reviewed, so nothing new about the page leaves the device.
 4. **Diff.** The proposal is shown as a line diff of the rule's JSON (old selector removed, new added) with how many elements each selector matches on this page now. The new selector is previewed on the page like any assistant preview. The recipe is untouched.
@@ -471,20 +476,19 @@ text to 30,000 characters, applies the shared text redaction, and prepares at mo
 parts. The shell shows the exact prompt payload, provider and model before the user sends it.
 Prepared requests live only in Rust memory (at most eight); provider configuration is checked again
 before sending. API keys never enter the shell or a webview. The translated result is rendered as
-escaped text in Reader and can be toggled off to restore the original article. Translation is
-Pro-gated in Rust; Windows and Linux remain unlocked by their build entitlement.
+escaped text in Reader and can be toggled off to restore the original article.
 
 ## Word gloss (Reader)
 
 > Status: Implemented. Code: `src-tauri/src/ai/gloss.rs`, the shell-only `gloss_prepare`, `gloss_send` and `gloss_cancel` commands in `commands.rs`, the vocabulary commands and `VocabWord` in `library.rs`, `features/reader/WordGloss.tsx`, and `features/vocabulary/VocabularyScreen.tsx`.
 
-The reader turns on *Look up words* in Page Tools (off by default, Pro-gated on iOS, Android and macOS). With it on, a tap on a word, or a selected phrase, opens a gloss card for the sentence around it. The first send shows the exact payload and asks the user to confirm it (the preview checkbox persists); later sends go directly, with a *What was sent* disclosure on the card. The reply is one gloss string in context; lemma and part of speech are not returned yet. Limits: 120 characters for the word, 400 for the sentence, 300 for the gloss, and at most 8 prepared jobs held in Rust memory. A saved word is stored under the local library key `vocabulary` with its source URL (http and https only, query and fragment removed). Duplicates are rejected when they match exactly, and the list is capped at 500 words. Review uses a Leitner schedule with intervals of 0, 1, 3, 7 and 16 days. Saving, listing, reviewing and removing words is local and ungated; only `gloss_prepare` and `gloss_send` are Pro-gated in Rust. Windows and Linux remain unlocked by their build entitlement.
+The reader turns on *Look up words* in Page Tools (off by default). With it on, a tap on a word, or a selected phrase, opens a gloss card for the sentence around it. The first send shows the exact payload and asks the user to confirm it (the preview checkbox persists); later sends go directly, with a *What was sent* disclosure on the card. The reply is one gloss string in context; lemma and part of speech are not returned yet. Limits: 120 characters for the word, 400 for the sentence, 300 for the gloss, and at most 8 prepared jobs held in Rust memory. A saved word is stored under the local library key `vocabulary` with its source URL (http and https only, query and fragment removed). Duplicates are rejected when they match exactly, and the list is capped at 500 words. Review uses a Leitner schedule with intervals of 0, 1, 3, 7 and 16 days. Saving, listing, reviewing and removing words is local; `gloss_prepare` and `gloss_send` call the provider, like any other AI request.
 
 ## Selection rewrite
 
 > Status: Implemented. Code: `src-tauri/src/ai/rewrite.rs`, the page script `src-tauri/src/rewrite.js`, reversible redaction `redact::scrub_reversible` in `src-tauri/src/ai/redact.rs`, the shell-only `rewrite_*` commands in `commands.rs`, and the panel in `features/rewrite/RewritePanel.tsx`, opened from Page Tools.
 
-The user selects text, or focuses an editable field, and picks rewrite, shorten, fix grammar or translate (with a target language). The panel offers an optional plain-text custom instruction, bounded to 500 characters. Rust redacts it along with the selected text, appends it after the fixed system instruction, and shows the complete payload in the preview before consent. The feature is enabled globally by default and can be disabled in AI settings; Page Tools also offers a per-site off switch, and Rust refuses prepare while disabled. The reply appears as a preview with Accept, offered only for an editable target and written back to the page, and Copy. Limits: 8,000 characters per request, at most 8 prepared jobs, and a language name of at most 60 characters. Sensitive fields are refused in the page script and again in Rust. A non-editable selection can be previewed and copied but is never written back. Prepare is Pro-gated on iOS, Android and macOS; Windows and Linux are unlocked by their build entitlement.
+The user selects text, or focuses an editable field, and picks rewrite, shorten, fix grammar or translate (with a target language). The panel offers an optional plain-text custom instruction, bounded to 500 characters. Rust redacts it along with the selected text, appends it after the fixed system instruction, and shows the complete payload in the preview before consent. The feature is enabled globally by default and can be disabled in AI settings; Page Tools also offers a per-site off switch, and Rust refuses prepare while disabled. The reply appears as a preview with Accept, offered only for an editable target and written back to the page, and Copy. Limits: 8,000 characters per request, at most 8 prepared jobs, and a language name of at most 60 characters. Sensitive fields are refused in the page script and again in Rust. A non-editable selection can be previewed and copied but is never written back.
 ## Page translation
 
 > Status: Implemented. Code: `src-tauri/src/ai/page_translation.rs` (planner, prompts, parser, session),
@@ -520,8 +524,7 @@ The "Never translate this site" switch in Page Tools persists per profile, hides
 for that site and is enforced in Rust before provider access. Glossary, viewport-lazy translation and
 caching remain out of scope.
 
-Pro-gated in Rust (`entitlement.require_pro()`); Windows and Linux remain unlocked by their build
-entitlement. API keys never enter the shell or a webview.
+API keys never enter the shell or a webview.
 
 ## Video subtitle translation
 

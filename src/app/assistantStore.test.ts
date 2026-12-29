@@ -128,15 +128,6 @@ describe("assistant wiring", () => {
     expect(useApp.getState().assistant.status).toBe("proposal");
   });
 
-  it("routes a rejected AI request to the paywall without leaving a retry error", async () => {
-    useEntitlementStore.setState({ status: "free", configured: true, snapshot: null });
-    mockCommands({ ai_prepare: () => Promise.reject("pro-required") });
-    await useApp.getState().submitRequest("hide stories");
-    expect(calls("ai_prepare")).toHaveLength(1);
-    expect(useApp.getState().sheet).toBe("paywall");
-    expect(useApp.getState().assistant.status).toBe("idle");
-  });
-
   it("keeps the command bar, links and searches free while Usage opens the paywall", async () => {
     mockCommands({ add_history: () => [], clean_link: (args) => (args as { url: string }).url });
     useEntitlementStore.setState({ status: "free", configured: true, snapshot: null });

@@ -2,6 +2,8 @@
 
 > **Status: Implemented, not device-verified.** Rust, the settings screen and the page engine are covered by unit tests and by runs of the engine against local HTML fixtures; nothing has been looked at on a real iOS or Android page yet.
 
+> **Pro.** Dark pages need Pro on iOS, Android and macOS ([Paywall](./paywall.md)). Without it the page state reports dark mode off; the saved choices are kept and apply again with Pro. Windows and Linux are fully free.
+
 **App theme** (Settings, Light / Dark / System) themes OpenMedia's own screens and nothing on a page. How pages look is the **Dark pages** feature: Settings → Dark pages for every site, a per-site choice in Page Tools → *This site*, and a button in the floating button's fan. A site with no dark stylesheet stays white until Dark mode paints it. Pages see the device's own light or dark setting as `prefers-color-scheme` (on iOS and Android the app no longer overrides it; on macOS the window's appearance is the page's, which the view cannot separate). The engine is the feature set of the Dark Reader extension, reimplemented for the page script: original code, with Dark Reader (MIT) as prior art for the approach.
 
 Everything is off until chosen, nothing leaves the device, and the reader can switch it off globally and per site ([invariant 10](../../AGENTS.md)).

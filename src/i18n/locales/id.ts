@@ -1398,6 +1398,13 @@ export const id: Messages = {
   "ai.searchModels": "Cari model",
   "ai.noModelMatch": "Tidak ada model yang cocok",
   "ai.modelFree": "Gratis",
+  "ai.signInWith": "Masuk dengan {name}",
+  "ai.signingIn": "Menunggu browser…",
+  "ai.chatGptNote":
+    "Menggunakan paket ChatGPT Anda. Masuk di halaman ChatGPT; OpenMedia tidak pernah melihat kata sandi Anda.",
+  "ai.chatGptSignedIn": "Sudah masuk ke ChatGPT",
+  "ai.chatGptSignOut": "Keluar dari ChatGPT",
+  "ai.signedIn": "Sudah masuk ke {name}.",
   "ai.connected": "Terhubung. {count} model tersedia.",
   "ai.testConnection": "Uji koneksi",
   "ai.presetCustom": "Kustom (kompatibel dengan OpenAI)",
@@ -1530,10 +1537,14 @@ export const id: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Buka asisten AI, kolektor, batas penggunaan, lebih banyak profil, dan otomatisasi unduhan.",
+    "Buka mode gelap, blokir iklan, kolektor, resep tanpa batas, batas penggunaan, lebih banyak profil, dan otomatisasi unduhan.",
   "paywall.close": "Tutup paywall",
   "paywall.collectorsNote":
-    "Buat kolektor Anda sendiri dengan asisten, jalankan hingga 25 sekaligus, lalu ekspor data atau kirim ke endpoint atau basis data Anda sendiri.",
+    "Jalankan kolektor sesuai jadwal, buat sendiri dengan asisten, aktifkan hingga 25, lalu ekspor data atau kirim ke endpoint atau basis data Anda sendiri.",
+  "paywall.toolsTitle": "Alat halaman",
+  "paywall.toolsNote":
+    "Mode gelap, pemblokiran iklan dan pelacak, pemilih warna, dan pendeteksi teknologi.",
+  "paywall.recipesNote": "Gratis mencakup 3 resep. Pro tidak ada batas.",
   "paywall.locked": "Fitur Pro",
   "paywall.lifetime": "Seumur hidup",
   "paywall.yearly": "Tahunan",
