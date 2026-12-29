@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(paywall): ad and tracker blocking is free again
+
+**Area:** `feat(paywall)`
+
+**Change:** Ad and tracker blocking (the switch, categories, cookie notices, popups, your own filters, the native content-blocker lists and link cleaning) needs no Pro on any platform. The Pro page tools are dark pages, the color picker and the technology detector. The paywall sheet, the wiki ([Paywall](docs/wiki/paywall.md), [Ad blocking](docs/wiki/ad-blocking.md)) and the landing page show the new split.
+
+**PR:** n/a
+
 ### feat(paywall): AI is free for everyone; big tools, collectors and more than three recipes are Pro
 
 **Area:** `feat(paywall)`

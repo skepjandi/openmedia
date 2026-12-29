@@ -1515,13 +1515,12 @@ export const sv: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Lås upp mörkt läge för sidor, annonsblockering, insamlare, obegränsade recept, användningsgränser, fler profiler och automatiserade nedladdningar.",
+    "Lås upp mörkt läge för sidor, insamlare, obegränsade recept, användningsgränser, fler profiler och automatiserade nedladdningar.",
   "paywall.close": "Stäng betalväggen",
   "paywall.collectorsNote":
     "Kör insamlare enligt schema, skapa egna med assistenten, aktivera upp till 25 och exportera datan eller skicka den till din egen endpoint eller databas.",
   "paywall.toolsTitle": "Sidverktyg",
-  "paywall.toolsNote":
-    "Mörkt läge för sidor, blockering av annonser och spårare, färgväljare och teknikdetektor.",
+  "paywall.toolsNote": "Mörkt läge för sidor, färgväljare och teknikdetektor.",
   "paywall.recipesNote": "Gratisversionen inkluderar 3 recept. Pro har ingen gräns.",
   "paywall.locked": "Pro-funktion",
   "paywall.lifetime": "Livstid",

@@ -1576,13 +1576,12 @@ export const de: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Freischalten: dunkle Seiten, Werbe- und Tracker-Blocker, Sammler, unbegrenzte Rezepte, Nutzungslimits, mehr Profile und automatisierte Downloads.",
+    "Freischalten: dunkle Seiten, Sammler, unbegrenzte Rezepte, Nutzungslimits, mehr Profile und automatisierte Downloads.",
   "paywall.close": "Bezahlwand schließen",
   "paywall.collectorsNote":
     "Lass Sammler nach Zeitplan laufen, erstelle eigene mit dem Assistenten, aktiviere bis zu 25 und exportiere die Daten oder sende sie an deinen eigenen Endpunkt oder deine Datenbank.",
   "paywall.toolsTitle": "Seiten-Tools",
-  "paywall.toolsNote":
-    "Dunkle Seiten, Werbe- und Tracker-Blocker, Farbwähler und Technologie-Erkennung.",
+  "paywall.toolsNote": "Dunkle Seiten, Farbwähler und Technologie-Erkennung.",
   "paywall.recipesNote": "Kostenlos sind 3 Rezepte enthalten. Pro hat kein Limit.",
   "paywall.locked": "Pro-Funktion",
   "paywall.lifetime": "Lebenslang",

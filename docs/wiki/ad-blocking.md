@@ -2,7 +2,7 @@
 
 > **Status: Implemented on iOS, Android and macOS.** Bundled EasyList, EasyPrivacy, uBlock, Brave, AdGuard Mobile and Peter Lowe filter data feed six default WebKit content-rule lists; optional cookie-notice, adult, gambling and social-widget groups compile as separate lists. iOS also bundles Brave's iOS-specific rules. URL-matched filter-list scriptlets and a link cleaner are registered at document start on supported native webviews. The macOS site view uses WebKit rule lists; Windows and Linux do not currently block network requests. See [Verified results](#verified-results) for the exact checks; live-site ad removal is not guaranteed.
 
-> **Pro.** Ad and tracker blocking (categories, cookie notices, popups, your filters, the native content-blocker lists) needs Pro on iOS, Android and macOS ([Paywall](./paywall.md)). Without it no list is installed and no cosmetic filter runs; the saved choices are kept. Windows and Linux are fully free.
+> **Free.** Ad and tracker blocking (categories, cookie notices, popups, your filters, the native content-blocker lists) is free on every platform and never asks for Pro ([Paywall](./paywall.md)).
 
 ## What it does
 

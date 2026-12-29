@@ -1562,13 +1562,12 @@ export const en = {
   "notify.newActivity": "New activity",
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Unlock dark pages, ad blocking, collectors, unlimited recipes, usage limits, more profiles and download automation.",
+    "Unlock dark pages, collectors, unlimited recipes, usage limits, more profiles and download automation.",
   "paywall.close": "Close paywall",
   "paywall.collectorsNote":
     "Run collectors on a schedule, build your own with the assistant, switch on up to 25, and export the data or send it to your own endpoint or database.",
   "paywall.toolsTitle": "Page tools",
-  "paywall.toolsNote":
-    "Dark pages, ad and tracker blocking, the color picker and the technology detector.",
+  "paywall.toolsNote": "Dark pages, the color picker and the technology detector.",
   "paywall.recipesNote": "Free includes 3 recipes. Pro has no limit.",
   "paywall.locked": "Pro feature",
   "paywall.lifetime": "Lifetime",
