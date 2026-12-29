@@ -1402,6 +1402,13 @@ export const ms: Messages = {
   "ai.searchModels": "Cari model",
   "ai.noModelMatch": "Tiada model yang sepadan",
   "ai.modelFree": "Percuma",
+  "ai.signInWith": "Log masuk dengan {name}",
+  "ai.signingIn": "Menunggu pelayar…",
+  "ai.chatGptNote":
+    "Menggunakan pelan ChatGPT anda. Log masuk di halaman ChatGPT; OpenMedia tidak pernah melihat kata laluan anda.",
+  "ai.chatGptSignedIn": "Sudah log masuk ke ChatGPT",
+  "ai.chatGptSignOut": "Log keluar dari ChatGPT",
+  "ai.signedIn": "Telah log masuk ke {name}.",
   "ai.connected": "Bersambung. {count} model tersedia.",
   "ai.testConnection": "Uji sambungan",
   "ai.presetCustom": "Tersuai (serasi dengan OpenAI)",
@@ -1514,10 +1521,14 @@ export const ms: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Buka pembantu AI, pengumpul, had penggunaan, lebih banyak profil dan automasi muat turun.",
+    "Buka mod gelap, sekatan iklan, pengumpul, resipi tanpa had, had penggunaan, lebih banyak profil dan automasi muat turun.",
   "paywall.close": "Tutup paywall",
   "paywall.collectorsNote":
-    "Bina pengumpul anda sendiri dengan pembantu, jalankan sehingga 25 sekali gus, dan eksport data atau hantar ke titik akhir atau pangkalan data anda sendiri.",
+    "Jalankan pengumpul mengikut jadual, bina sendiri dengan pembantu, hidupkan sehingga 25, dan eksport data atau hantar ke titik akhir atau pangkalan data anda sendiri.",
+  "paywall.toolsTitle": "Alat halaman",
+  "paywall.toolsNote":
+    "Mod gelap, sekatan iklan dan penjejak, pemilih warna dan pengesan teknologi.",
+  "paywall.recipesNote": "Percuma termasuk 3 resipi. Pro tiada had.",
   "paywall.locked": "Ciri Pro",
   "paywall.lifetime": "Sepanjang hayat",
   "paywall.yearly": "Tahunan",

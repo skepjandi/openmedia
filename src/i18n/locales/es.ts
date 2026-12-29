@@ -1458,6 +1458,13 @@ export const es: Messages = {
   "ai.searchModels": "Buscar modelos",
   "ai.noModelMatch": "Ningún modelo coincide",
   "ai.modelFree": "Gratis",
+  "ai.signInWith": "Iniciar sesión con {name}",
+  "ai.signingIn": "Esperando al navegador…",
+  "ai.chatGptNote":
+    "Usa tu plan de ChatGPT. Inicia sesión en la página de ChatGPT; OpenMedia nunca ve tu contraseña.",
+  "ai.chatGptSignedIn": "Sesión iniciada en ChatGPT",
+  "ai.chatGptSignOut": "Cerrar sesión en ChatGPT",
+  "ai.signedIn": "Sesión iniciada en {name}.",
   "ai.connected": "Conectado. {count} modelo disponible. | Conectado. {count} modelos disponibles.",
   "ai.testConnection": "Probar conexión",
   "ai.presetCustom": "Personalizado (compatible con OpenAI)",
@@ -1558,10 +1565,14 @@ export const es: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Desbloquea el asistente de IA, los recopiladores, los límites de uso, más perfiles y la automatización de descargas.",
+    "Desbloquea páginas en modo oscuro, bloqueo de anuncios, recopiladores, recetas ilimitadas, límites de uso, más perfiles y automatización de descargas.",
   "paywall.close": "Cerrar muro de pago",
   "paywall.collectorsNote":
-    "Crea tus propios recopiladores con el asistente, ejecuta hasta 25 a la vez y exporta los datos o envíalos a tu propio endpoint o base de datos.",
+    "Ejecuta los recopiladores según un horario, crea los tuyos con el asistente, activa hasta 25 y exporta los datos o envíalos a tu propio endpoint o base de datos.",
+  "paywall.toolsTitle": "Herramientas de página",
+  "paywall.toolsNote":
+    "Páginas en modo oscuro, bloqueo de anuncios y rastreadores, selector de color y detector de tecnologías.",
+  "paywall.recipesNote": "El plan gratuito incluye 3 recetas. Pro no tiene límite.",
   "paywall.locked": "Función Pro",
   "paywall.lifetime": "De por vida",
   "paywall.yearly": "Anual",

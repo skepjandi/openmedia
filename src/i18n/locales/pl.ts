@@ -1412,6 +1412,13 @@ export const pl: Messages = {
   "ai.searchModels": "Szukaj modeli",
   "ai.noModelMatch": "Brak pasujących modeli",
   "ai.modelFree": "Darmowy",
+  "ai.signInWith": "Zaloguj się przez {name}",
+  "ai.signingIn": "Oczekiwanie na przeglądarkę…",
+  "ai.chatGptNote":
+    "Korzysta z Twojego planu ChatGPT. Zaloguj się na stronie ChatGPT; OpenMedia nigdy nie widzi Twojego hasła.",
+  "ai.chatGptSignedIn": "Zalogowano do ChatGPT",
+  "ai.chatGptSignOut": "Wyloguj się z ChatGPT",
+  "ai.signedIn": "Zalogowano do {name}.",
   "ai.connected":
     "Połączono. Dostępny model: {count}. | Połączono. Dostępne modele: {count}. | Połączono. Dostępnych modeli: {count}. | Połączono. Dostępnych modeli: {count}.",
   "ai.testConnection": "Przetestuj połączenie",
@@ -1512,10 +1519,14 @@ export const pl: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Odblokuj asystenta AI, kolektory, limity użycia, więcej profili i automatyzację pobierania.",
+    "Odblokuj tryb ciemny stron, blokowanie reklam, kolektory, nieograniczone przepisy, limity użycia, więcej profili i automatyzację pobierania.",
   "paywall.close": "Zamknij ścianę płatności",
   "paywall.collectorsNote":
-    "Twórz własne kolektory z asystentem, uruchamiaj do 25 naraz i eksportuj dane lub wysyłaj je do własnego punktu końcowego albo bazy danych.",
+    "Uruchamiaj kolektory według harmonogramu, twórz własne z asystentem, włączaj do 25 naraz i eksportuj dane lub wysyłaj je do własnego punktu końcowego albo bazy danych.",
+  "paywall.toolsTitle": "Narzędzia strony",
+  "paywall.toolsNote":
+    "Tryb ciemny stron, blokowanie reklam i śledzących, próbnik kolorów i wykrywacz technologii.",
+  "paywall.recipesNote": "Wersja darmowa obejmuje 3 przepisy. Pro bez limitu.",
   "paywall.locked": "Funkcja Pro",
   "paywall.lifetime": "Dożywotni",
   "paywall.yearly": "Roczny",

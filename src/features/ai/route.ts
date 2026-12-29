@@ -26,7 +26,7 @@ export interface RouteContext {
   ai: AiState | null;
   /** The address of the page the user is on, when a site is open. */
   pageUrl: string | null;
-  /** Whether the Pro entitlement is active. The assistant is the only Pro route. */
+  /** Whether the Pro entitlement is active. Collector requests and dashboard questions need it. */
   pro: boolean;
   mode: InputMode;
   /** The engine a `search` route uses. */
@@ -40,16 +40,16 @@ export interface RouteContext {
 }
 
 /**
- * The mode the bar opens in: the one the user chose in Settings. Chat is the assistant, so
- * without Pro it opens in Auto. In Auto, a site that already has a chat opens as that chat. On a
- * collector's dashboard it opens as Chat, which there is about the dashboard's data.
+ * The mode the bar opens in: the one the user chose in Settings. On a collector's dashboard it
+ * opens as Chat, which there is about the dashboard's data (Pro). In Auto, a site that already has
+ * a chat opens as that chat.
  */
 export function openingMode(
   preferred: InputMode,
   context: { pro: boolean; siteHasChat: boolean; dashboard: boolean },
 ): InputMode {
   if (context.dashboard && context.pro) return "chat";
-  if (preferred === "chat") return context.pro ? "chat" : "auto";
+  if (preferred === "chat") return "chat";
   if (preferred === "auto" && context.siteHasChat) return "chat";
   return preferred;
 }
@@ -89,9 +89,8 @@ export function maxRequestLength(
   return collector ? MAX_COLLECTOR_REQUEST_LENGTH : MAX_REQUEST_LENGTH;
 }
 
-/** An assistant request. Pro is checked first so a free user is shown the paywall, not setup steps. */
+/** An assistant request. */
 function assistantRoute(text: string, context: RouteContext): Route {
-  if (!context.pro) return { kind: "paywall" };
   if (!providerReady(context.ai)) return { kind: "blocked", reason: "noProvider" };
   if (!isSitePage(context.pageUrl)) return { kind: "blocked", reason: "noPage" };
   return { kind: "request", request: text.slice(0, MAX_REQUEST_LENGTH) };
@@ -99,7 +98,6 @@ function assistantRoute(text: string, context: RouteContext): Route {
 
 /** A hub request has no current-page dependency: its only context is the user's words. */
 function hubRoute(text: string, context: RouteContext): Route {
-  if (!context.pro) return { kind: "paywall" };
   if (!providerReady(context.ai)) return { kind: "blocked", reason: "noProvider" };
   return { kind: "hub", request: text.slice(0, MAX_REQUEST_LENGTH) };
 }
@@ -119,7 +117,8 @@ function dataRoute(text: string, context: RouteContext): Route {
 }
 
 /**
- * Decides what the typed text does. Links and searches are free; only the assistant is Pro.
+ * Decides what the typed text does. Links, searches and the assistant are free; collector requests
+ * and dashboard questions are Pro.
  *
  * - `link`: opens the text as an address, or says it is not one.
  * - `search`: searches the web for the text.

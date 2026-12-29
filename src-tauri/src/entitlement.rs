@@ -18,6 +18,7 @@
 use std::{
     fs,
     path::Path,
+    sync::atomic::{AtomicBool, Ordering},
     sync::{Mutex, MutexGuard, PoisonError},
     thread,
     time::Duration,
@@ -123,6 +124,18 @@ impl Machine {
         self.forced.unwrap_or(self.status)
     }
 
+    /// Whether Pro-only display features (dark pages, blocking) may run. A store that has not
+    /// answered yet, or never did, falls back to the last answer it gave, so a paying user does
+    /// not see ads or a light page on every launch. A store answer, a dev override or no
+    /// remembered Pro always decides as `status` does.
+    fn features_pro(&self, remembered_pro: bool) -> bool {
+        match self.status() {
+            Status::Pro => true,
+            Status::Loading => remembered_pro,
+            Status::Free => remembered_pro && self.forced.is_none() && self.snapshot.is_none(),
+        }
+    }
+
     fn view(&self) -> EntitlementView {
         EntitlementView {
             status: self.status(),
@@ -190,6 +203,8 @@ impl Machine {
 
 pub struct Entitlement {
     machine: Mutex<Machine>,
+    /// What the store last said, read once at launch (`last_known_pro`).
+    remembered_pro: AtomicBool,
     api_key: Option<String>,
     /// Held while configuring so two callers never configure the store twice.
     native_ready: Mutex<bool>,
@@ -211,6 +226,7 @@ impl Entitlement {
         let api_key = usable_key(raw_key).map(str::to_owned);
         Self {
             machine: Mutex::new(Machine::new(api_key.is_some(), forced)),
+            remembered_pro: AtomicBool::new(false),
             api_key,
             native_ready: Mutex::new(false),
             publishing: Mutex::new(()),
@@ -221,10 +237,24 @@ impl Entitlement {
         self.machine().view()
     }
 
+    /// Whether Pro features may run now. `Loading` is not Pro.
+    pub fn is_pro(&self) -> bool {
+        matches!(self.machine().status(), Status::Pro)
+    }
+
+    /// Whether Pro-only display and blocking features may run now. Looser than [`Self::is_pro`]
+    /// while the store has not answered: it follows the last remembered answer. Purchases and
+    /// every command that changes something keep the strict `require_pro`.
+    pub fn features_pro(&self) -> bool {
+        self.machine()
+            .features_pro(self.remembered_pro.load(Ordering::Relaxed))
+    }
+
     pub fn require_pro(&self) -> Result<()> {
-        match self.machine().status() {
-            Status::Pro => Ok(()),
-            Status::Loading | Status::Free => Err(Error::ProRequired),
+        if self.is_pro() {
+            Ok(())
+        } else {
+            Err(Error::ProRequired)
         }
     }
 
@@ -267,6 +297,7 @@ fn publish(app: &AppHandle, transition: Transition) {
             remember(&dir, view.status);
         }
         let _ = app.emit(CHANGED_EVENT, view);
+        crate::commands::reapply_pro_features(app);
     }
 }
 
@@ -320,6 +351,12 @@ fn fetch_customer_info(app: &AppHandle, entitlement: &Entitlement) -> Result<()>
 /// Resolves the entitlement in the background; the shell renders locked meanwhile.
 pub fn start(app: &AppHandle) {
     let handle = AppHandle::clone(app);
+    if let Ok(dir) = handle.path().app_data_dir() {
+        handle
+            .state::<Entitlement>()
+            .remembered_pro
+            .store(last_known_pro(&dir), Ordering::Relaxed);
+    }
     handle.listen(SNAPSHOT_EVENT, {
         let handle = handle.clone();
         move |event| {
@@ -609,6 +646,37 @@ mod tests {
         assert!(matches!(entitlement.require_pro(), Err(Error::ProRequired)));
         entitlement.update(|machine| machine.apply_authoritative(snapshot(true)));
         assert!(entitlement.require_pro().is_ok());
+    }
+
+    #[test]
+    fn display_features_follow_the_remembered_answer_until_the_store_answers() {
+        let entitlement = Entitlement::new(Some("appl_abc"), None);
+        let machine = || entitlement.machine();
+        assert!(!machine().features_pro(false));
+        assert!(machine().features_pro(true), "loading, remembered Pro");
+
+        entitlement.update(Machine::give_up);
+        assert_eq!(entitlement.view().status, Status::Free);
+        assert!(
+            entitlement.machine().features_pro(true),
+            "the store never answered: keep the remembered Pro"
+        );
+        assert!(!entitlement.machine().features_pro(false));
+        assert!(entitlement.require_pro().is_err(), "mutations stay strict");
+
+        entitlement.update(|machine| machine.apply_authoritative(snapshot(false)));
+        assert!(
+            !entitlement.machine().features_pro(true),
+            "a store answer of Free beats the remembered Pro"
+        );
+        entitlement.update(|machine| machine.apply_authoritative(snapshot(true)));
+        assert!(entitlement.machine().features_pro(false));
+    }
+
+    #[test]
+    fn a_forced_free_status_ignores_the_remembered_answer() {
+        let entitlement = Entitlement::new(Some("appl_abc"), Some(Status::Free));
+        assert!(!entitlement.machine().features_pro(true));
     }
 
     #[test]

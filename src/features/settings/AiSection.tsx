@@ -7,12 +7,13 @@ import { PlusIcon } from "../../shared/icons";
 import { ai, library, type AiState, type Provider, type ProviderKind } from "../../shared/ipc";
 import { secretStoreName } from "../../shared/platform";
 import { confirmDelete } from "../confirm/confirmAction";
+import { aiLogin, type AiPreset, type LoginProvider } from "../ai/login/ipc";
+import { SignInButton } from "../ai/login/SignInButton";
+import { ChatGptSignIn } from "../ai/login/ChatGptSignIn";
 import { Picker } from "./Picker";
-import { PRESETS, isFreeModel } from "./presets";
+import { CUSTOM_PRESET, isFreeModel } from "./presets";
 import { Switch } from "./Switch";
 import { Group, Section, field, quietButton } from "./ui";
-import { ProRow } from "../paywall/ProRow";
-import { useEntitlementStore } from "../paywall/store";
 
 export interface Draft {
   id?: string;
@@ -24,18 +25,18 @@ export interface Draft {
   hasKey: boolean;
 }
 
-const blankDraft = (): Draft => ({
-  presetId: PRESETS[0].id,
-  name: PRESETS[0].label,
-  kind: PRESETS[0].kind,
-  baseUrl: PRESETS[0].baseUrl,
+const blankDraft = (presets: AiPreset[]): Draft => ({
+  presetId: presets[0]?.id ?? CUSTOM_PRESET.id,
+  name: presets[0]?.name ?? "",
+  kind: presets[0]?.kind ?? "openAiCompatible",
+  baseUrl: presets[0]?.baseUrl ?? "",
   model: "",
   hasKey: false,
 });
 
-const draftOf = (p: Provider): Draft => ({
+const draftOf = (p: Provider, presets: AiPreset[]): Draft => ({
   id: p.id,
-  presetId: PRESETS.find((x) => x.baseUrl === p.baseUrl)?.id ?? "custom",
+  presetId: presets.find((x) => x.baseUrl === p.baseUrl)?.id ?? CUSTOM_PRESET.id,
   name: p.name,
   kind: p.kind,
   baseUrl: p.baseUrl,
@@ -53,9 +54,10 @@ function connectionLine(state: AiState | null, t: Translate): string {
   return t("ai.providerReady", { name: active.name, model });
 }
 
-/** Bring-your-own-key providers. Keys go to Rust and the Keychain and never come back. */
+/** Provider logins and API keys. Keys and tokens go to Rust and the secure store and never come back. */
 export function AiSection() {
   const [state, setState] = useState<AiState | null>(null);
+  const [presets, setPresets] = useState<AiPreset[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const t = useT();
@@ -70,8 +72,12 @@ export function AiSection() {
 
   useEffect(() => {
     let cancelled = false;
-    ai.state().then(
-      (loaded) => !cancelled && setState(loaded),
+    Promise.all([ai.state(), aiLogin.presets()]).then(
+      ([loaded, offered]) => {
+        if (cancelled) return;
+        setState(loaded);
+        setPresets(offered);
+      },
       (e: unknown) => !cancelled && setError(appError(e)),
     );
     return () => {
@@ -89,7 +95,6 @@ export function AiSection() {
   const compactSnapshot = useApp((s) => s.state?.aiCompactSnapshot ?? false);
   const setAiCompactSnapshot = useApp((s) => s.setAiCompactSnapshot);
   const assistantRewriteEnabled = useApp((s) => s.state?.assistantRewrite ?? true);
-  const isPro = useEntitlementStore((state) => state.status === "pro");
   const desktop = useApp((s) => s.desktop);
 
   const removeSavedKey = async (provider: Provider) => {
@@ -114,91 +119,76 @@ export function AiSection() {
       <div className="pb-3">
         <GuideLink slug="connect-ai" />
       </div>
-      <ProRow className="mb-3" />
+      <ChatGptSignIn onChanged={reload} />
       {state && state.providers.length > 0 && (
         <Group>
           {state.providers.map((p) => (
             <div key={p.id} className="flex items-center gap-3 px-4 py-3">
-              {isPro ? (
-                <>
-                  <button
-                    type="button"
-                    aria-label={t("ai.use", { name: p.name })}
-                    aria-pressed={state.activeId === p.id}
-                    onClick={() => void makeActive(p.id)}
-                    className={`grid size-5 shrink-0 place-items-center rounded-full border ${state.activeId === p.id ? "border-accent" : "border-paper/30"}`}
-                  >
-                    {state.activeId === p.id && (
-                      <span className="size-2.5 rounded-full bg-accent" />
-                    )}
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-base font-medium">{p.name}</div>
-                    <div className="truncate text-sm text-paper/55">
-                      {p.hasKey ? t("ai.keySaved") : t("ai.noKey")}
-                      {p.model ? ` · ${p.model}` : ""}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className={quietButton}
-                    onClick={() => setDraft(draftOf(p))}
-                  >
-                    {t("common.edit")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-base font-medium">{p.name}</div>
-                    <div className="truncate text-sm text-paper/55">
-                      {p.hasKey ? t("ai.keySaved") : t("ai.noKey")}
-                    </div>
-                  </div>
-                  {p.hasKey && (
-                    <button
-                      type="button"
-                      className={quietButton}
-                      onClick={() =>
-                        void removeSavedKey(p).catch((e: unknown) => setError(appError(e)))
-                      }
-                    >
-                      {t("common.remove")}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={quietButton}
-                    onClick={() =>
-                      void deleteSavedProvider(p).catch((e: unknown) => setError(appError(e)))
-                    }
-                  >
-                    {t("common.delete")}
-                  </button>
-                </>
+              <button
+                type="button"
+                aria-label={t("ai.use", { name: p.name })}
+                aria-pressed={state.activeId === p.id}
+                onClick={() => void makeActive(p.id)}
+                className={`grid size-5 shrink-0 place-items-center rounded-full border ${state.activeId === p.id ? "border-accent" : "border-paper/30"}`}
+              >
+                {state.activeId === p.id && <span className="size-2.5 rounded-full bg-accent" />}
+              </button>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-base font-medium">{p.name}</div>
+                <div className="truncate text-sm text-paper/55">
+                  {p.hasKey ? t("ai.keySaved") : t("ai.noKey")}
+                  {p.model ? ` · ${p.model}` : ""}
+                </div>
+              </div>
+              <button
+                type="button"
+                className={quietButton}
+                onClick={() => setDraft(draftOf(p, presets))}
+              >
+                {t("common.edit")}
+              </button>
+              {p.hasKey && (
+                <button
+                  type="button"
+                  className={quietButton}
+                  onClick={() =>
+                    void removeSavedKey(p).catch((e: unknown) => setError(appError(e)))
+                  }
+                >
+                  {t("common.remove")}
+                </button>
               )}
+              <button
+                type="button"
+                className={quietButton}
+                onClick={() =>
+                  void deleteSavedProvider(p).catch((e: unknown) => setError(appError(e)))
+                }
+              >
+                {t("common.delete")}
+              </button>
             </div>
           ))}
         </Group>
       )}
 
-      {isPro &&
-        (draft ? (
-          <ProviderForm
-            key={draft.id ?? "new"}
-            initial={draft}
-            onClose={() => setDraft(null)}
-            onChanged={reload}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setDraft(blankDraft())}
-            className="mt-3 flex items-center gap-2 px-1 py-1 text-sm font-medium text-accent"
-          >
-            <PlusIcon /> {t("ai.addProvider")}
-          </button>
-        ))}
+      {draft ? (
+        <ProviderForm
+          key={draft.id ?? "new"}
+          initial={draft}
+          presets={presets}
+          onClose={() => setDraft(null)}
+          onChanged={reload}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setDraft(blankDraft(presets))}
+          className="mt-3 flex items-center gap-2 px-1 py-1 text-sm font-medium text-accent"
+        >
+          <PlusIcon /> {t("ai.addProvider")}
+        </button>
+      )}
       {error && !draft && <p className="mt-2 px-1 text-sm text-accent">{error}</p>}
 
       <div className="mt-4">
@@ -214,22 +204,18 @@ export function AiSection() {
                 .catch((e: unknown) => setError(appError(e)))
             }
           />
-          {isPro && (
-            <>
-              <Switch
-                label={t("ai.previewToggle")}
-                description={t("ai.previewNote")}
-                checked={preview}
-                onChange={(on) => void setAiPreview(on)}
-              />
-              <Switch
-                label={t("ai.compactSnapshotToggle")}
-                description={t("ai.compactSnapshotNote")}
-                checked={compactSnapshot}
-                onChange={(on) => void setAiCompactSnapshot(on)}
-              />
-            </>
-          )}
+          <Switch
+            label={t("ai.previewToggle")}
+            description={t("ai.previewNote")}
+            checked={preview}
+            onChange={(on) => void setAiPreview(on)}
+          />
+          <Switch
+            label={t("ai.compactSnapshotToggle")}
+            description={t("ai.compactSnapshotNote")}
+            checked={compactSnapshot}
+            onChange={(on) => void setAiCompactSnapshot(on)}
+          />
         </Group>
       </div>
 
@@ -248,11 +234,12 @@ export function AiSection() {
 
 interface FormProps {
   initial: Draft;
+  presets: AiPreset[];
   onClose: () => void;
   onChanged: () => Promise<void>;
 }
 
-export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
+export function ProviderForm({ initial, presets, onClose, onChanged }: FormProps) {
   const [draft, setDraft] = useState(initial);
   const [key, setKey] = useState("");
   const [showKey, setShowKey] = useState(false);
@@ -268,9 +255,17 @@ export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
   };
 
   const choosePreset = (id: string) => {
-    const preset = PRESETS.find((p) => p.id === id);
-    if (preset)
-      patch({ presetId: id, name: preset.label, kind: preset.kind, baseUrl: preset.baseUrl });
+    const preset = presets.find((p) => p.id === id);
+    if (preset) {
+      patch({ presetId: id, name: preset.name, kind: preset.kind, baseUrl: preset.baseUrl });
+      return;
+    }
+    patch({
+      presetId: CUSTOM_PRESET.id,
+      name: t(CUSTOM_PRESET.labelKey),
+      kind: "openAiCompatible",
+      baseUrl: "",
+    });
   };
 
   /** Saves the settings, then the key if one was typed; returns the provider id. */
@@ -314,6 +309,16 @@ export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
       setNote(t("ai.connected", { count: found.length }));
     });
 
+  const signIn = (login: LoginProvider, name: string) =>
+    run(async () => {
+      const id = await persist();
+      await aiLogin.oauthLogin(id, login);
+      setReplacing(false);
+      setDraft((d) => ({ ...d, id, hasKey: true }));
+      await onChanged();
+      setNote(t("ai.signedIn", { name }));
+    });
+
   const save = () =>
     run(async () => {
       await persist();
@@ -342,7 +347,9 @@ export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
     });
   };
 
-  const preset = PRESETS.find((p) => p.id === draft.presetId);
+  const preset = presets.find((p) => p.id === draft.presetId);
+  const login = preset?.login ?? null;
+  const placeholder = draft.presetId === CUSTOM_PRESET.id ? CUSTOM_PRESET.placeholder : "https://…";
 
   return (
     <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-hair bg-paper/[0.04] p-4">
@@ -350,10 +357,10 @@ export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
         <Picker
           label={t("ai.providerLabel")}
           value={draft.presetId}
-          options={PRESETS.map((p) => ({
-            value: p.id,
-            label: p.labelKey ? t(p.labelKey) : p.label,
-          }))}
+          options={[
+            ...presets.map((p) => ({ value: p.id, label: p.name })),
+            { value: CUSTOM_PRESET.id, label: t(CUSTOM_PRESET.labelKey) },
+          ]}
           onChange={choosePreset}
         />
       )}
@@ -371,10 +378,18 @@ export function ProviderForm({ initial, onClose, onChanged }: FormProps) {
         autoCapitalize="none"
         autoCorrect="off"
         inputMode="url"
-        placeholder={preset?.placeholder ?? "https://…"}
+        placeholder={placeholder}
         value={draft.baseUrl}
         onChange={(e) => patch({ baseUrl: e.target.value })}
       />
+
+      {login && preset && (
+        <SignInButton
+          name={preset.name}
+          busy={busy}
+          onSignIn={() => void signIn(login, preset.name)}
+        />
+      )}
 
       {replacing ? (
         <div className="flex items-center gap-2">

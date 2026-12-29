@@ -1459,6 +1459,13 @@ export const en = {
   "ai.searchModels": "Search models",
   "ai.noModelMatch": "No models match",
   "ai.modelFree": "Free",
+  "ai.signInWith": "Sign in with {name}",
+  "ai.signingIn": "Waiting for the browser…",
+  "ai.chatGptNote":
+    "Uses your ChatGPT plan. Sign in on the ChatGPT page; OpenMedia never sees your password.",
+  "ai.chatGptSignedIn": "Signed in to ChatGPT",
+  "ai.chatGptSignOut": "Sign out of ChatGPT",
+  "ai.signedIn": "Signed in to {name}.",
   "ai.connected": "Connected. {count} model available. | Connected. {count} models available.",
   "ai.testConnection": "Test connection",
   "ai.presetCustom": "Custom (OpenAI-compatible)",
@@ -1555,10 +1562,14 @@ export const en = {
   "notify.newActivity": "New activity",
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Unlock the AI assistant, collectors, usage limits, more profiles and download automation.",
+    "Unlock dark pages, ad blocking, collectors, unlimited recipes, usage limits, more profiles and download automation.",
   "paywall.close": "Close paywall",
   "paywall.collectorsNote":
-    "Build your own collectors with the assistant, run up to 25 at once, and export the data or send it to your own endpoint or database.",
+    "Run collectors on a schedule, build your own with the assistant, switch on up to 25, and export the data or send it to your own endpoint or database.",
+  "paywall.toolsTitle": "Page tools",
+  "paywall.toolsNote":
+    "Dark pages, ad and tracker blocking, the color picker and the technology detector.",
+  "paywall.recipesNote": "Free includes 3 recipes. Pro has no limit.",
   "paywall.locked": "Pro feature",
   "paywall.lifetime": "Lifetime",
   "paywall.yearly": "Yearly",

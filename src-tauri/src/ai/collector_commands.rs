@@ -87,7 +87,7 @@ pub async fn collector_author_send(
     request: AuthorRequest,
 ) -> Result<AuthorReply> {
     entitlement.require_pro()?;
-    let (config, key) = active_provider(&library, &secrets)?;
+    let (config, key) = active_provider(&library, &secrets).await?;
     let attached = attached_tabs(&app, &request.tab_ids)?;
     let emitter = app.clone();
     let on_step = move |step: Step| {
@@ -118,7 +118,7 @@ pub async fn widget_author_send(
     request: WidgetRequest,
 ) -> Result<WidgetReply> {
     entitlement.require_pro()?;
-    let (config, key) = active_provider(&library, &secrets)?;
+    let (config, key) = active_provider(&library, &secrets).await?;
     let brain = ProviderBrain { config, key };
     widget_agent::send(
         &brain,
@@ -256,7 +256,7 @@ pub async fn collector_data_ask(
     request: DataRequest,
 ) -> Result<DataReply> {
     entitlement.require_pro()?;
-    let (config, key) = active_provider(&library, &secrets)?;
+    let (config, key) = active_provider(&library, &secrets).await?;
     let emitter = app.clone();
     let on_step = move |step: Step| {
         let _ = emitter.emit(DATA_STEP_EVENT, step);

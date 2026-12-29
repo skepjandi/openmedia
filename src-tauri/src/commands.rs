@@ -36,6 +36,7 @@ use crate::ai::{
     },
     chats::{ChatSession, Chats},
     connection::{list_models, models_request},
+    credential,
     gloss::{self, Glosses, PreparedGloss},
     hub::{self, HubProposal, SavedHub},
     inspect,
@@ -128,7 +129,9 @@ pub async fn get_state(
         .await;
     let recovery = profiles.take_recovery()?;
     Ok(Startup {
-        state: library.state()?,
+        state: library
+            .state()?
+            .in_effect(app.state::<Entitlement>().features_pro()),
         boot_session: boot.session(),
         profiles: profiles.list()?,
         recovery,
@@ -596,7 +599,8 @@ pub(crate) async fn open_session(
     let site_ad_block_disabled = ad_block_disabled_sites
         .iter()
         .any(|disabled_site| disabled_site == &site);
-    let ad_block_globally_enabled = library.ad_block_enabled()?;
+    let ad_block_globally_enabled =
+        app.state::<Entitlement>().features_pro() && library.ad_block_enabled()?;
     let ad_block_enabled = ad_block_globally_enabled && !site_ad_block_disabled;
     let mut blocking_failures = Vec::new();
     let rule_lists = if ad_block_globally_enabled {
@@ -791,9 +795,9 @@ pub async fn set_ad_block(
     library: State<'_, Library>,
     ad_block: State<'_, AdBlock>,
     enabled: bool,
+    entitlement: State<'_, Entitlement>,
 ) -> Result<bool> {
-    let cookie_notices = library.cookie_notices_enabled()?;
-    let user_filters = library.user_filters()?;
+    entitlement.require_pro()?;
     let categories = library.block_categories()?;
     if !enabled
         && categories.contains(&BlockCategory::Adult)
@@ -805,17 +809,33 @@ pub async fn set_ad_block(
     {
         return Ok(false);
     }
+    push_content_rules(&app, &library, &ad_block, enabled).await?;
+    library.set_ad_block(enabled)?;
+    Ok(true)
+}
+
+/// Installs the ad-blocking rule lists for the saved settings, or clears them when `enabled` is
+/// false. The entitlement change calls it too, so a lapsed user's lists are cleared again.
+pub(crate) async fn push_content_rules(
+    app: &AppHandle,
+    library: &Library,
+    ad_block: &AdBlock,
+    enabled: bool,
+) -> Result<()> {
+    let cookie_notices = library.cookie_notices_enabled()?;
+    let user_filters = library.user_filters()?;
+    let categories = library.block_categories()?;
     let (lists, variants) = if enabled {
         (
             build_rule_lists(
-                &ad_block,
+                ad_block,
                 true,
                 cookie_notices,
                 categories.clone(),
                 user_filters.clone(),
             )
             .await?,
-            build_rule_lists(&ad_block, false, cookie_notices, categories, user_filters).await?,
+            build_rule_lists(ad_block, false, cookie_notices, categories, user_filters).await?,
         )
     } else {
         (Vec::new(), Vec::new())
@@ -827,8 +847,34 @@ pub async fn set_ad_block(
             variants,
             disabled_sites: library.ad_block_disabled_sites()?,
         })?;
-    library.set_ad_block(enabled)?;
-    Ok(true)
+    Ok(())
+}
+
+/// Re-installs the Pro-gated blocking and page script after the entitlement changes: a lapsed user
+/// stops blocking, and a restored Pro user gets the saved settings back. Failures are logged; the
+/// next change or launch installs them again.
+pub(crate) fn reapply_pro_features(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let (Some(library), Some(ad_block), Some(recipes)) = (
+            app.try_state::<Library>(),
+            app.try_state::<AdBlock>(),
+            app.try_state::<Recipes>(),
+        ) else {
+            return;
+        };
+        let Ok(ad_block_on) = library.ad_block_enabled() else {
+            eprintln!("could not read ad blocking after an entitlement change");
+            return;
+        };
+        let enabled = app.state::<Entitlement>().features_pro() && ad_block_on;
+        if let Err(error) = push_content_rules(&app, &library, &ad_block, enabled).await {
+            eprintln!("could not apply ad blocking after an entitlement change: {error}");
+        }
+        if let Err(error) = reload_script(&app, &library, &recipes) {
+            eprintln!("could not apply the page script after an entitlement change: {error}");
+        }
+    });
 }
 
 /// Turns the quiet opening of the most used favorites at launch on or off.
@@ -839,7 +885,12 @@ pub fn set_preload_favorites(library: State<'_, Library>, enabled: bool) -> Resu
 
 /// Turns pop-up and redirect blocking on or off. It takes effect for pages opened afterwards.
 #[tauri::command]
-pub fn set_block_popups(library: State<'_, Library>, enabled: bool) -> Result<()> {
+pub fn set_block_popups(
+    library: State<'_, Library>,
+    enabled: bool,
+    entitlement: State<'_, Entitlement>,
+) -> Result<()> {
+    entitlement.require_pro()?;
     library.set_block_popups(enabled)
 }
 
@@ -916,7 +967,9 @@ pub async fn set_ad_block_disabled_site(
     ad_block: State<'_, AdBlock>,
     site: String,
     disabled: bool,
+    entitlement: State<'_, Entitlement>,
 ) -> Result<bool> {
+    entitlement.require_pro()?;
     let disabled_sites = library.ad_block_disabled_sites_with(&site, disabled)?;
     let enabled = library.ad_block_enabled()?;
     let cookie_notices = library.cookie_notices_enabled()?;
@@ -967,7 +1020,9 @@ pub async fn set_cookie_notices(
     library: State<'_, Library>,
     ad_block: State<'_, AdBlock>,
     enabled: bool,
+    entitlement: State<'_, Entitlement>,
 ) -> Result<()> {
+    entitlement.require_pro()?;
     let blocking = library.ad_block_enabled()?;
     let user_filters = library.user_filters()?;
     let categories = library.block_categories()?;
@@ -1005,7 +1060,9 @@ pub async fn set_block_category(
     category: BlockCategory,
     enabled: bool,
     reason: String,
+    entitlement: State<'_, Entitlement>,
 ) -> Result<bool> {
+    entitlement.require_pro()?;
     let current = library.block_categories()?;
     let was_enabled = current.contains(&category);
     if requires_owner_check(category, was_enabled, enabled)
@@ -1072,7 +1129,9 @@ pub async fn set_user_filters(
     library: State<'_, Library>,
     ad_block: State<'_, AdBlock>,
     text: String,
+    entitlement: State<'_, Entitlement>,
 ) -> Result<user_filters::Report> {
+    entitlement.require_pro()?;
     let report = ad_block::check_user_filters(&text)?;
     let blocking = library.ad_block_enabled()?;
     let cookie_notices = library.cookie_notices_enabled()?;
@@ -1395,12 +1454,10 @@ pub async fn recipes_repair_prepare(
     recipes: State<'_, Recipes>,
     secrets: State<'_, Secrets>,
     repairs: State<'_, RuleRepairs>,
-    entitlement: State<'_, Entitlement>,
     recipe_id: String,
     rule_id: String,
 ) -> Result<PreparedRepair> {
-    entitlement.require_pro()?;
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     let current = app
         .siteview()
         .list_sessions()
@@ -1434,10 +1491,8 @@ pub async fn recipes_repair_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     repairs: State<'_, RuleRepairs>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<RepairProposal> {
-    entitlement.require_pro()?;
     let reviewed = repairs.provider(id)?;
     let config = library.provider(reviewed.id)?;
     if config != reviewed {
@@ -1445,7 +1500,7 @@ pub async fn recipes_repair_send(
             "The provider changed since this request was prepared. Ask again.".to_owned(),
         ));
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     rule_repair::send(&repairs, &LivePage(&app), &LiveModel { config, key }, id).await
 }
 
@@ -1457,10 +1512,8 @@ pub async fn recipes_repair_accept(
     library: State<'_, Library>,
     recipes: State<'_, Recipes>,
     repairs: State<'_, RuleRepairs>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<()> {
-    entitlement.require_pro()?;
     let accepted = rule_repair::accept(&repairs, &LivePage(&app), id)?;
     recipes.replace_rule(
         &accepted.recipe_id,
@@ -1487,7 +1540,12 @@ pub(crate) fn current_script(
     library: &Library,
     recipes: &Recipes,
 ) -> Result<String> {
-    script_for(library, recipes, app.state::<Incognito>().mode())
+    script_for(
+        library,
+        recipes,
+        app.state::<Incognito>().mode(),
+        app.state::<Entitlement>().features_pro(),
+    )
 }
 
 /// Keeps the video in view playing in full-screen feeds; see the file for what it does and spares.
@@ -1500,12 +1558,19 @@ pub(crate) fn script_for(
     library: &Library,
     recipes: &Recipes,
     mode: crate::library::Mode,
+    pro: bool,
 ) -> Result<String> {
     let recipe_script = recipes.script_with_local_settings(
         &library.site_options(mode)?,
         &library.local_mute_words()?,
         &library.local_block_lists()?,
     )?;
+    // Dark mode is a Pro feature: without Pro its page script and per-site choices are dropped.
+    let (dark, dark_sites) = if pro {
+        (library.dark_mode()?, library.dark_sites()?)
+    } else {
+        (DarkMode::default(), Default::default())
+    };
     Ok(format!(
         "{recipe_script}\n{}\n{}\n{}\n{}\n{FEED_PLAYER_SCRIPT}\n{}\n{}\n{}\n{}",
         library.accessibility()?.page_script(),
@@ -1521,7 +1586,7 @@ pub(crate) fn script_for(
         library
             .grayscale()?
             .page_script(&library.grayscale_script_sites()?),
-        library.dark_mode()?.page_script(&library.dark_sites()?),
+        dark.page_script(&dark_sites),
         crate::snippets::page_script(
             &library.snippets()?,
             library.snippet_triggers()?,
@@ -1632,7 +1697,12 @@ pub(crate) fn push_picture_in_picture(app: &AppHandle, sites: Vec<String>) -> Re
 
 /// Shows or hides the color picker on the floating button's fan. The shell draws it.
 #[tauri::command]
-pub fn set_color_picker(library: State<'_, Library>, enabled: bool) -> Result<()> {
+pub fn set_color_picker(
+    library: State<'_, Library>,
+    enabled: bool,
+    entitlement: State<'_, Entitlement>,
+) -> Result<()> {
+    entitlement.require_pro()?;
     library.set_color_picker(enabled)
 }
 
@@ -1641,20 +1711,29 @@ pub fn set_color_picker(library: State<'_, Library>, enabled: bool) -> Result<()
 /// plugin answers from the main thread, so a synchronous command (which runs there) would wait
 /// for itself and freeze the app.
 #[tauri::command]
-pub async fn color_pick_start(app: AppHandle) -> Result<()> {
+pub async fn color_pick_start(app: AppHandle, entitlement: State<'_, Entitlement>) -> Result<()> {
+    entitlement.require_pro()?;
     LivePage(&app).evaluate(color_pick::START_SCRIPT.to_owned())?;
     Ok(())
 }
 
 /// The color under the loupe so far, or the final pick.
 #[tauri::command]
-pub async fn color_pick_read(app: AppHandle) -> Result<color_pick::Reading> {
+pub async fn color_pick_read(
+    app: AppHandle,
+    entitlement: State<'_, Entitlement>,
+) -> Result<color_pick::Reading> {
+    entitlement.require_pro()?;
     read_color_pick(&app, color_pick::READ_SCRIPT)
 }
 
 /// Ends the pick on the color the loupe last read and returns it.
 #[tauri::command]
-pub async fn color_pick_accept(app: AppHandle) -> Result<color_pick::Reading> {
+pub async fn color_pick_accept(
+    app: AppHandle,
+    entitlement: State<'_, Entitlement>,
+) -> Result<color_pick::Reading> {
+    entitlement.require_pro()?;
     read_color_pick(&app, color_pick::ACCEPT_SCRIPT)
 }
 
@@ -1754,11 +1833,9 @@ pub async fn reader_translate_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     translations: State<'_, Translations>,
-    entitlement: State<'_, Entitlement>,
     target_language: String,
 ) -> Result<PreparedTranslation> {
-    entitlement.require_pro()?;
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     let result = LivePage(&app).evaluate(reader_mode::SCRIPT.to_owned())?;
     let article = reader_mode::parse_result(&result)
         .ok_or_else(|| Error::Connection("No readable article text was found.".into()))?;
@@ -1770,10 +1847,8 @@ pub async fn reader_translate_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     translations: State<'_, Translations>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<String> {
-    entitlement.require_pro()?;
     let (reviewed, prompts) = translations.take(id)?;
     let config = library.provider(reviewed.id)?;
     if config != reviewed {
@@ -1781,7 +1856,7 @@ pub async fn reader_translate_send(
             "The provider changed since this translation was prepared. Review it again.".into(),
         ));
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     translation::send(&LiveModel { config, key }, &prompts).await
 }
 
@@ -1795,13 +1870,11 @@ pub async fn gloss_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     glosses: State<'_, Glosses>,
-    entitlement: State<'_, Entitlement>,
     word: String,
     sentence: String,
     locale: String,
 ) -> Result<PreparedGloss> {
-    entitlement.require_pro()?;
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     glosses.prepare(provider, &word, &sentence, &locale)
 }
 
@@ -1810,10 +1883,8 @@ pub async fn gloss_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     glosses: State<'_, Glosses>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<String> {
-    entitlement.require_pro()?;
     let (reviewed, prompt) = glosses.take(id)?;
     let config = library.provider(reviewed.id)?;
     if config != reviewed {
@@ -1821,7 +1892,7 @@ pub async fn gloss_send(
             "The provider changed since this lookup was prepared. Look the word up again.".into(),
         ));
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     gloss::send(&LiveModel { config, key }, &prompt).await
 }
 
@@ -1867,18 +1938,16 @@ pub async fn rewrite_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     rewrites: State<'_, Rewrites>,
-    entitlement: State<'_, Entitlement>,
     action: Action,
     target_language: Option<String>,
     custom_instruction: Option<String>,
 ) -> Result<PreparedRewrite> {
-    entitlement.require_pro()?;
     if !library.assistant_rewrite_enabled()? {
         return Err(Error::Connection(
             "Assistant text rewrite is turned off.".into(),
         ));
     }
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     let raw = LivePage(&app).evaluate(rewrite::read_script()?)?;
     let target = rewrite::parse_target(&raw)?
         .ok_or_else(|| Error::Connection("Select text or focus an editable field first.".into()))?;
@@ -1920,10 +1989,8 @@ pub async fn rewrite_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     rewrites: State<'_, Rewrites>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<RewriteResult> {
-    entitlement.require_pro()?;
     let (reviewed, prompt) = rewrites.pending(id)?;
     let config = library.provider(reviewed.id)?;
     if config != reviewed {
@@ -1931,7 +1998,7 @@ pub async fn rewrite_send(
             "The provider changed since this rewrite was prepared. Review it again.".into(),
         ));
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     let reply = rewrite::send(&LiveModel { config, key }, &prompt).await?;
     rewrites.complete(id, &reply)
 }
@@ -1940,10 +2007,8 @@ pub async fn rewrite_send(
 pub async fn rewrite_apply(
     app: AppHandle,
     rewrites: State<'_, Rewrites>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<WriteOutcome> {
-    entitlement.require_pro()?;
     let plan = rewrites.write_plan(id)?;
     let raw = LivePage(&app).evaluate(rewrite::write_script(&plan)?)?;
     let outcome = rewrite::parse_write(&raw)?;
@@ -1962,11 +2027,9 @@ pub async fn video_subtitles_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     subtitles: State<'_, PreparedSubtitles>,
-    entitlement: State<'_, Entitlement>,
     target_language: String,
 ) -> Result<SubtitlePreview> {
-    entitlement.require_pro()?;
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     let raw = LivePage(&app).evaluate(video_subtitles::collect_script())?;
     let scan = video_subtitles::parse_scan(&raw)?;
     subtitles.prepare(
@@ -1984,10 +2047,8 @@ pub async fn video_subtitles_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     subtitles: State<'_, PreparedSubtitles>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<usize> {
-    entitlement.require_pro()?;
     let pending = subtitles.take(id)?;
     let scan =
         video_subtitles::parse_scan(&LivePage(&app).evaluate(video_subtitles::collect_script())?)?;
@@ -2000,7 +2061,7 @@ pub async fn video_subtitles_send(
     if config != pending.provider {
         return Err(provider_changed());
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     let pairs = video_subtitles::translate(
         &LiveModel { config, key },
         &pending.target_language,
@@ -2028,9 +2089,7 @@ pub async fn video_subtitles_update(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     subtitles: State<'_, PreparedSubtitles>,
-    entitlement: State<'_, Entitlement>,
 ) -> Result<Progress> {
-    entitlement.require_pro()?;
     let Some(session) = subtitles.session() else {
         return Ok(Progress {
             applied: 0,
@@ -2067,7 +2126,7 @@ pub async fn video_subtitles_update(
         subtitles.end();
         return Err(provider_changed());
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     let pairs = video_subtitles::translate(
         &LiveModel { config, key },
         &session.target_language,
@@ -2113,13 +2172,11 @@ pub async fn pdf_ai_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     assistant: State<'_, PdfAssistant>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
     action: PdfAction,
     request: String,
 ) -> Result<PdfPreview> {
-    entitlement.require_pro()?;
-    let (provider, _) = active_provider(&library, &secrets)?;
+    let (provider, _) = active_provider(&library, &secrets).await?;
     let manager = manager.inner().clone();
     let (text, pages) = tokio::task::spawn_blocking(move || {
         crate::downloads::pdf_tools::extract_text(&manager, id)
@@ -2134,10 +2191,8 @@ pub async fn pdf_ai_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     assistant: State<'_, PdfAssistant>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<String> {
-    entitlement.require_pro()?;
     let pending = assistant.take(id)?;
     let active_id = library.ai_settings()?.active_id;
     if active_id != Some(pending.provider.id) {
@@ -2147,7 +2202,7 @@ pub async fn pdf_ai_send(
     if provider != pending.provider {
         return Err(provider_changed());
     }
-    let key = secrets.0.get(provider.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&provider, secrets.0.as_ref()).await?;
     pdf_assistant::send(
         &LiveModel {
             config: provider,
@@ -2169,11 +2224,9 @@ pub async fn page_translate_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     translations: State<'_, PageTranslations>,
-    entitlement: State<'_, Entitlement>,
     target_language: String,
     mode: page_translation::Mode,
 ) -> Result<Preview> {
-    entitlement.require_pro()?;
     let scan =
         page_translate::parse_scan(&LivePage(&app).evaluate(page_translate::scan_script(false))?)?;
     let site = Url::parse(&scan.url)
@@ -2185,7 +2238,7 @@ pub async fn page_translate_prepare(
             "Page translation is disabled for this site.".into(),
         ));
     }
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     translations.prepare(&scan.url, provider, &target_language, mode, &scan.units)
 }
 
@@ -2204,16 +2257,14 @@ pub async fn page_translate_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     translations: State<'_, PageTranslations>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<Progress> {
-    entitlement.require_pro()?;
     let pending = translations.take_pending(id)?;
     let config = library.provider(pending.provider.id)?;
     if config != pending.provider {
         return Err(provider_changed());
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     let pairs = page_translation::translate(
         &LiveModel { config, key },
         &pending.target_language,
@@ -2241,9 +2292,7 @@ pub async fn page_translate_update(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     translations: State<'_, PageTranslations>,
-    entitlement: State<'_, Entitlement>,
 ) -> Result<Progress> {
-    entitlement.require_pro()?;
     let Some(session) = translations.session() else {
         return Ok(Progress {
             applied: 0,
@@ -2267,7 +2316,7 @@ pub async fn page_translate_update(
             done: session.sent >= page_translation::MAX_PAGE_CHARS,
         });
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     let pairs = page_translation::translate(
         &LiveModel { config, key },
         &session.target_language,
@@ -2354,13 +2403,17 @@ pub async fn share_page(app: AppHandle, url: String, title: Option<String>) -> R
 /// addresses, which never pass through a click. Unchanged while blocking is off everywhere or for
 /// the address's site, the same switches that decide whether the cleaner reaches the page.
 #[tauri::command]
-pub async fn clean_link(library: State<'_, Library>, url: String) -> Result<String> {
+pub async fn clean_link(
+    app: AppHandle,
+    library: State<'_, Library>,
+    url: String,
+) -> Result<String> {
     let Ok(page) = Url::parse(&url) else {
         return Ok(url);
     };
     let site = site_of_host(page.host_str().unwrap_or_default());
     let site_disabled = library.ad_block_disabled_sites()?.contains(&site);
-    if !library.ad_block_enabled()? || site_disabled {
+    if !app.state::<Entitlement>().features_pro() || !library.ad_block_enabled()? || site_disabled {
         return Ok(url);
     }
     link_clean::clean(&url)
@@ -2516,7 +2569,12 @@ pub fn set_fan_button_hidden(
 
 /// Shows or hides the technology detector on the floating button's fan. The shell draws it.
 #[tauri::command]
-pub fn set_tech_detector(library: State<'_, Library>, enabled: bool) -> Result<()> {
+pub fn set_tech_detector(
+    library: State<'_, Library>,
+    enabled: bool,
+    entitlement: State<'_, Entitlement>,
+) -> Result<()> {
+    entitlement.require_pro()?;
     library.set_tech_detector(enabled)
 }
 
@@ -2537,7 +2595,11 @@ pub fn set_collectors_button(library: State<'_, Library>, enabled: bool) -> Resu
 /// libraries leave on elements are visible; the page can forge what it returns, but only into
 /// names the table already has. Async like every command that evaluates in the page.
 #[tauri::command]
-pub async fn tech_detect(app: AppHandle) -> Result<Vec<tech_detect::Detected>> {
+pub async fn tech_detect(
+    app: AppHandle,
+    entitlement: State<'_, Entitlement>,
+) -> Result<Vec<tech_detect::Detected>> {
+    entitlement.require_pro()?;
     let evidence = app.siteview().evaluate(EvaluateRequest {
         script: tech_detect::script(),
         page_world: true,
@@ -2722,7 +2784,9 @@ pub async fn set_dark_mode(
     library: State<'_, Library>,
     recipes: State<'_, Recipes>,
     dark_mode: DarkMode,
+    entitlement: State<'_, Entitlement>,
 ) -> Result<()> {
+    entitlement.require_pro()?;
     library.set_dark_mode(dark_mode)?;
     reload_script(&app, &library, &recipes)
 }
@@ -2736,30 +2800,22 @@ pub async fn set_site_dark_mode(
     recipes: State<'_, Recipes>,
     site: String,
     dark: SiteDark,
+    entitlement: State<'_, Entitlement>,
 ) -> Result<()> {
+    entitlement.require_pro()?;
     library.set_site_dark(&site, dark)?;
     reload_script(&app, &library, &recipes)
 }
 
 /// Turns the "show what will be sent" step of the AI assistant on or off.
 #[tauri::command]
-pub fn set_ai_preview(
-    library: State<'_, Library>,
-    entitlement: State<'_, Entitlement>,
-    enabled: bool,
-) -> Result<()> {
-    entitlement.require_pro()?;
+pub fn set_ai_preview(library: State<'_, Library>, enabled: bool) -> Result<()> {
     library.set_ai_preview(enabled)
 }
 
 /// Selects the compact semantic snapshot for future AI requests.
 #[tauri::command]
-pub fn set_ai_compact_snapshot(
-    library: State<'_, Library>,
-    entitlement: State<'_, Entitlement>,
-    enabled: bool,
-) -> Result<()> {
-    entitlement.require_pro()?;
+pub fn set_ai_compact_snapshot(library: State<'_, Library>, enabled: bool) -> Result<()> {
     library.set_ai_compact_snapshot(enabled)
 }
 
@@ -2779,7 +2835,12 @@ pub struct AiState {
     active_id: Option<Uuid>,
 }
 
-fn save_key(library: &Library, store: &dyn SecretStore, id: Uuid, key: &str) -> Result<()> {
+pub(crate) fn save_key(
+    library: &Library,
+    store: &dyn SecretStore,
+    id: Uuid,
+    key: &str,
+) -> Result<()> {
     library.provider(id)?;
     validate_key(key)?;
     store.set(id, key)
@@ -2812,10 +2873,8 @@ pub fn ai_state(library: State<'_, Library>, secrets: State<'_, Secrets>) -> Res
 pub fn ai_save_provider(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
-    entitlement: State<'_, Entitlement>,
     provider: ProviderInput,
 ) -> Result<ProviderView> {
-    entitlement.require_pro()?;
     let before = provider.id.and_then(|id| library.provider(id).ok());
     let saved = library.upsert_provider(provider)?;
     // A stored key belongs to the endpoint it was entered for: pointing the provider elsewhere
@@ -2841,11 +2900,9 @@ pub fn ai_delete_provider(
 pub fn ai_set_key(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
     key: String,
 ) -> Result<()> {
-    entitlement.require_pro()?;
     save_key(&library, secrets.0.as_ref(), id, &key)
 }
 
@@ -2860,12 +2917,7 @@ pub fn ai_remove_key(
 }
 
 #[tauri::command]
-pub fn ai_set_active(
-    library: State<'_, Library>,
-    entitlement: State<'_, Entitlement>,
-    id: Option<Uuid>,
-) -> Result<()> {
-    entitlement.require_pro()?;
+pub fn ai_set_active(library: State<'_, Library>, id: Option<Uuid>) -> Result<()> {
     library.set_active_provider(id)
 }
 
@@ -2874,12 +2926,10 @@ pub fn ai_set_active(
 pub async fn ai_test(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<Vec<String>> {
-    entitlement.require_pro()?;
     let provider = library.provider(id)?;
-    let key = secrets.0.get(id)?.ok_or(Error::NoKey)?;
+    let key = credential(&provider, secrets.0.as_ref()).await?;
     list_models(models_request(provider.kind, &provider.base_url, &key)).await
 }
 
@@ -3001,7 +3051,7 @@ impl hub::Model for LiveModel {
     }
 }
 
-pub(crate) fn active_provider(
+pub(crate) async fn active_provider(
     library: &Library,
     secrets: &Secrets,
 ) -> Result<(ProviderConfig, Zeroizing<String>)> {
@@ -3010,7 +3060,7 @@ pub(crate) fn active_provider(
         .active_id
         .and_then(|id| settings.providers.into_iter().find(|p| p.id == id))
         .ok_or_else(|| Error::Connection("Choose an AI provider in Settings first.".to_owned()))?;
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     Ok((config, key))
 }
 
@@ -3037,12 +3087,10 @@ pub async fn ai_prepare(
     secrets: State<'_, Secrets>,
     agent: State<'_, Agent>,
     grants: State<'_, tabs::Grants>,
-    entitlement: State<'_, Entitlement>,
     chat: ChatRequest,
 ) -> Result<PreparedRequest> {
-    entitlement.require_pro()?;
     let compact_snapshot = library.state()?.ai_compact_snapshot;
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     let choices = library.site_options(app.state::<Incognito>().mode())?;
     let mut sessions = app.siteview().list_sessions();
     let current = sessions
@@ -3116,11 +3164,9 @@ pub async fn ai_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     agent: State<'_, Agent>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
     on_activity: Channel<Activity>,
 ) -> Result<Reply> {
-    entitlement.require_pro()?;
     // Send to the provider the preview named, not whichever one is active now.
     let reviewed = agent.get(id)?.provider;
     let config = library.provider(reviewed.id)?;
@@ -3129,7 +3175,7 @@ pub async fn ai_send(
             "The provider changed since this request was prepared. Ask again.".to_owned(),
         ));
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     agent::send(
         &agent,
         &LivePage(&app),
@@ -3189,17 +3235,15 @@ pub async fn ai_page_action_prepare(
     app: AppHandle,
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
-    entitlement: State<'_, Entitlement>,
     runs: State<'_, PageActionRuns>,
     session: String,
     goal: String,
 ) -> Result<page_actions::PreparedAction> {
-    entitlement.require_pro()?;
     ensure_action_session(&app, &session)?;
     let page = action_page(&app, &session);
     let snapshot = redacted_page_snapshot(&page)?;
     let (origin, page_url) = action_page_context(&page, &snapshot)?;
-    let (provider, _key) = active_provider(&library, &secrets)?;
+    let (provider, _key) = active_provider(&library, &secrets).await?;
     runs.stop_session(&session);
     runs.create(page_actions::NewRun {
         session,
@@ -3218,15 +3262,13 @@ pub async fn ai_page_action_send(
     app: AppHandle,
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
-    entitlement: State<'_, Entitlement>,
     runs: State<'_, PageActionRuns>,
     id: Uuid,
 ) -> Result<page_actions::ActionCard> {
-    entitlement.require_pro()?;
     let (goal, snapshot, provider_id, session, origin, page_url, provider_name, model_name) =
         runs.request(id)?;
     ensure_action_session(&app, &session)?;
-    let (config, key) = active_provider(&library, &secrets)?;
+    let (config, key) = active_provider(&library, &secrets).await?;
     if config.id != provider_id || config.name != provider_name || config.model != model_name {
         runs.stop(id);
         return Err(Error::Connection(
@@ -3260,11 +3302,9 @@ pub async fn ai_page_action_send(
 #[tauri::command]
 pub async fn ai_page_action_approve(
     app: AppHandle,
-    entitlement: State<'_, Entitlement>,
     runs: State<'_, PageActionRuns>,
     id: Uuid,
 ) -> Result<Option<page_actions::PreparedAction>> {
-    entitlement.require_pro()?;
     let (session, origin, expected_url, action, _step) = runs.take_approval(id)?;
     let result = (|| {
         ensure_action_session(&app, &session)?;
@@ -3297,11 +3337,9 @@ pub async fn ai_page_action_approve(
 #[tauri::command]
 pub async fn ai_page_action_skip(
     app: AppHandle,
-    entitlement: State<'_, Entitlement>,
     runs: State<'_, PageActionRuns>,
     id: Uuid,
 ) -> Result<Option<page_actions::PreparedAction>> {
-    entitlement.require_pro()?;
     let (session, origin, expected_url, _action, _step) = runs.take_approval(id)?;
     let result = (|| {
         ensure_action_session(&app, &session)?;
@@ -3335,10 +3373,8 @@ pub async fn ai_accept(
     recipes: State<'_, Recipes>,
     agent: State<'_, Agent>,
     usage: State<'_, Usage>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<()> {
-    entitlement.require_pro()?;
     match agent::accept(&agent, &LivePage(&app), id)? {
         Accepted::EnableOption {
             recipe_id,
@@ -3354,7 +3390,10 @@ pub async fn ai_accept(
             )?
         }
         Accepted::SaveRecipe(recipe) => {
-            recipes.save_made(&recipe)?;
+            recipes.install_made(
+                &recipe,
+                app.state::<crate::entitlement::Entitlement>().is_pro(),
+            )?;
         }
     }
     reload_script(&app, &library, &recipes)
@@ -3409,11 +3448,9 @@ pub async fn ai_hub_build(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     hubs: State<'_, hub::Hubs>,
-    entitlement: State<'_, Entitlement>,
     request: String,
 ) -> Result<HubProposal> {
-    entitlement.require_pro()?;
-    let (config, key) = active_provider(&library, &secrets)?;
+    let (config, key) = active_provider(&library, &secrets).await?;
     let model = LiveToolModel { config, key };
     hub::build(&hubs, &LiveLibrary, &model, &request).await
 }
@@ -3426,12 +3463,13 @@ pub async fn ai_hub_accept(
     library: State<'_, Library>,
     recipes: State<'_, Recipes>,
     hubs: State<'_, hub::Hubs>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<SavedHub> {
-    entitlement.require_pro()?;
     let recipe = hub::accept(&hubs, id)?;
-    let saved = recipes.save_made(&recipe)?;
+    let saved = recipes.install_made(
+        &recipe,
+        app.state::<crate::entitlement::Entitlement>().is_pro(),
+    )?;
     reload_script(&app, &library, &recipes)?;
     Ok(SavedHub {
         recipe_id: saved.id,
@@ -3475,11 +3513,9 @@ pub async fn userscript_review_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     reviews: State<'_, Reviews>,
-    entitlement: State<'_, Entitlement>,
     import_id: Uuid,
 ) -> Result<PreparedReview> {
-    entitlement.require_pro()?;
-    let (provider, _) = active_provider(&library, &secrets)?;
+    let (provider, _) = active_provider(&library, &secrets).await?;
     reviews.prepare(import_id, provider)
 }
 
@@ -3489,16 +3525,14 @@ pub async fn userscript_review_send(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     reviews: State<'_, Reviews>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<String> {
-    entitlement.require_pro()?;
     let reviewed_provider = reviews.provider(id)?;
     let config = library.provider(reviewed_provider.id)?;
     if config != reviewed_provider {
         return Err(provider_changed());
     }
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     let model = LiveModel { config, key };
     userscript_review::send_prepared(&reviews, id, &reviewed_provider, &model).await
 }
@@ -3515,11 +3549,9 @@ pub async fn usercss_ai_prepare(
     library: State<'_, Library>,
     secrets: State<'_, Secrets>,
     assistant: State<'_, UserCssAssistant>,
-    entitlement: State<'_, Entitlement>,
     text: String,
 ) -> Result<PreparedUserCss> {
-    entitlement.require_pro()?;
-    let (provider, _) = active_provider(&library, &secrets)?;
+    let (provider, _) = active_provider(&library, &secrets).await?;
     assistant.prepare(&text, provider)
 }
 
@@ -3530,17 +3562,15 @@ pub async fn usercss_ai_send(
     recipes: State<'_, Recipes>,
     secrets: State<'_, Secrets>,
     assistant: State<'_, UserCssAssistant>,
-    entitlement: State<'_, Entitlement>,
     id: Uuid,
 ) -> Result<Proposal> {
-    entitlement.require_pro()?;
     let reviewed_provider = assistant.provider(id)?;
     let config = library.provider(reviewed_provider.id)?;
     if config != reviewed_provider {
         return Err(provider_changed());
     }
     let reviewed = assistant.take(id, &config)?;
-    let key = secrets.0.get(config.id)?.ok_or(Error::NoKey)?;
+    let key = credential(&config, secrets.0.as_ref()).await?;
     let proposal = usercss_assistant::send(&LiveModel { config, key }, reviewed).await?;
     if recipes
         .all()
@@ -3580,7 +3610,10 @@ pub async fn usercss_save(
             "a recipe with this id already exists; ask the assistant for a new id".into(),
         ));
     }
-    let saved = recipes.save_made(&recipe)?;
+    let saved = recipes.install_made(
+        &recipe,
+        app.state::<crate::entitlement::Entitlement>().is_pro(),
+    )?;
     reload_script(&app, &library, &recipes)?;
     Ok(saved.id)
 }
@@ -3730,7 +3763,7 @@ mod tests {
             crate::library::Mode::Normal,
             crate::library::Mode::Incognito,
         ] {
-            let script = script_for(&library, &recipes, mode).unwrap();
+            let script = script_for(&library, &recipes, mode, true).unwrap();
             crate::js_syntax::assert_parses("composed-page-script", &script);
         }
     }

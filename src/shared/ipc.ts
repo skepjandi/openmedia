@@ -420,7 +420,7 @@ export interface AppState {
   gpcSites: Record<string, GpcMode>;
   bookmarks: Bookmarks;
   startPage: StartPage;
-  /** What the command bar has selected when it opens; chat needs Pro, so Auto opens instead without it. */
+  /** What the command bar has selected when it opens. */
   commandBarMode: InputMode;
   /** Which tools the command sheet shows inline; null keeps every tool inline (see `set_sheet_tools` in Rust). */
   sheetTools: SheetTool[] | null;
@@ -570,7 +570,7 @@ export interface FocusMode {
   options: FocusModeOptions;
 }
 
-export type ProviderKind = "anthropic" | "openAiCompatible";
+export type ProviderKind = "anthropic" | "openAiCompatible" | "chatGptPlan";
 
 /** A provider as the shell sees it. There is no key field: keys never come back from Rust. */
 export interface Provider {

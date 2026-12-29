@@ -209,7 +209,8 @@ pub async fn import_apply(
     let vault = app.state::<Vault>();
     let secrets = app.state::<Secrets>();
     let official = official();
-    let install = |id: &str| crate::recipe_library::install(&recipes, id);
+    let pro = app.state::<crate::entitlement::Entitlement>().is_pro();
+    let install = |id: &str| crate::recipe_library::install(&recipes, id, pro);
     let result = import::apply(
         &state,
         &import::Targets {

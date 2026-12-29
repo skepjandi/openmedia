@@ -1425,6 +1425,13 @@ export const ja: Messages = {
   "ai.searchModels": "モデルを検索",
   "ai.noModelMatch": "一致するモデルがありません",
   "ai.modelFree": "無料",
+  "ai.signInWith": "{name}でサインイン",
+  "ai.signingIn": "ブラウザを待っています…",
+  "ai.chatGptNote":
+    "ChatGPTのプランを使います。ChatGPTのページでサインインしてください。OpenMediaがパスワードを見ることはありません。",
+  "ai.chatGptSignedIn": "ChatGPTにサインイン済み",
+  "ai.chatGptSignOut": "ChatGPTからサインアウト",
+  "ai.signedIn": "{name}にサインインしました。",
   "ai.connected": "接続できました。{count} 件のモデルが利用できます。",
   "ai.testConnection": "接続をテスト",
   "ai.presetCustom": "カスタム（OpenAI 互換）",
@@ -1521,10 +1528,13 @@ export const ja: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "AI アシスタント、コレクター、使用量の制限に加え、プロフィールの追加とダウンロードの自動化を利用できます。",
+    "ダークモード、広告ブロック、コレクター、無制限のレシピ、使用量の制限、プロフィールの追加、ダウンロードの自動化を利用できます。",
   "paywall.close": "ペイウォールを閉じる",
   "paywall.collectorsNote":
-    "アシスタントと一緒に独自のコレクターを作成し、最大 25 件を同時に実行し、データをエクスポートするか、自分のエンドポイントやデータベースに送信できます。",
+    "コレクターをスケジュールで実行し、アシスタントと一緒に独自のものを作成し、最大 25 件まで有効にして、データをエクスポートするか自分のエンドポイントやデータベースに送信できます。",
+  "paywall.toolsTitle": "ページツール",
+  "paywall.toolsNote": "ダークモード、広告とトラッカーのブロック、カラーピッカー、技術検出。",
+  "paywall.recipesNote": "無料版では 3 件のレシピが利用できます。Pro では無制限です。",
   "paywall.locked": "Pro 機能",
   "paywall.lifetime": "買い切り",
   "paywall.yearly": "年払い",

@@ -1410,6 +1410,13 @@ export const sv: Messages = {
   "ai.searchModels": "Sök modeller",
   "ai.noModelMatch": "Ingen modell matchar",
   "ai.modelFree": "Gratis",
+  "ai.signInWith": "Logga in med {name}",
+  "ai.signingIn": "Väntar på webbläsaren…",
+  "ai.chatGptNote":
+    "Använder din ChatGPT-plan. Logga in på ChatGPT-sidan; OpenMedia ser aldrig ditt lösenord.",
+  "ai.chatGptSignedIn": "Inloggad på ChatGPT",
+  "ai.chatGptSignOut": "Logga ut från ChatGPT",
+  "ai.signedIn": "Inloggad hos {name}.",
   "ai.connected":
     "Ansluten. {count} modell tillgänglig. | Ansluten. {count} modeller tillgängliga.",
   "ai.testConnection": "Testa anslutningen",
@@ -1508,10 +1515,14 @@ export const sv: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Lås upp AI-assistenten, insamlare, användningsgränser, fler profiler och automatiserade nedladdningar.",
+    "Lås upp mörkt läge för sidor, annonsblockering, insamlare, obegränsade recept, användningsgränser, fler profiler och automatiserade nedladdningar.",
   "paywall.close": "Stäng betalväggen",
   "paywall.collectorsNote":
-    "Skapa egna insamlare med assistenten, kör upp till 25 samtidigt och exportera datan eller skicka den till din egen endpoint eller databas.",
+    "Kör insamlare enligt schema, skapa egna med assistenten, aktivera upp till 25 och exportera datan eller skicka den till din egen endpoint eller databas.",
+  "paywall.toolsTitle": "Sidverktyg",
+  "paywall.toolsNote":
+    "Mörkt läge för sidor, blockering av annonser och spårare, färgväljare och teknikdetektor.",
+  "paywall.recipesNote": "Gratisversionen inkluderar 3 recept. Pro har ingen gräns.",
   "paywall.locked": "Pro-funktion",
   "paywall.lifetime": "Livstid",
   "paywall.yearly": "Årsplan",

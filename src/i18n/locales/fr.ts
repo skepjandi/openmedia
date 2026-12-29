@@ -1471,6 +1471,13 @@ export const fr: Messages = {
   "ai.searchModels": "Rechercher des modèles",
   "ai.noModelMatch": "Aucun modèle ne correspond",
   "ai.modelFree": "Gratuit",
+  "ai.signInWith": "Se connecter avec {name}",
+  "ai.signingIn": "En attente du navigateur…",
+  "ai.chatGptNote":
+    "Utilise votre forfait ChatGPT. Connectez-vous sur la page ChatGPT ; OpenMedia ne voit jamais votre mot de passe.",
+  "ai.chatGptSignedIn": "Connecté à ChatGPT",
+  "ai.chatGptSignOut": "Se déconnecter de ChatGPT",
+  "ai.signedIn": "Connecté à {name}.",
   "ai.connected": "Connecté. {count} modèle disponible. | Connecté. {count} modèles disponibles.",
   "ai.testConnection": "Tester la connexion",
   "ai.presetCustom": "Personnalisé (compatible OpenAI)",
@@ -1573,10 +1580,14 @@ export const fr: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Débloquez l'assistant IA, les collecteurs, les limites d'utilisation, plus de profils et l'automatisation des téléchargements.",
+    "Débloquez les pages en mode sombre, le blocage des publicités, les collecteurs, les recettes illimitées, les limites d'utilisation, plus de profils et l'automatisation des téléchargements.",
   "paywall.close": "Fermer le mur de paiement",
   "paywall.collectorsNote":
-    "Créez vos propres collecteurs avec l'assistant, lancez-en jusqu'à 25 à la fois, puis exportez les données ou envoyez-les vers votre propre point de terminaison ou base de données.",
+    "Lancez les collecteurs selon un calendrier, créez les vôtres avec l'assistant, activez-en jusqu'à 25 et exportez les données ou envoyez-les vers votre propre point de terminaison ou base de données.",
+  "paywall.toolsTitle": "Outils de page",
+  "paywall.toolsNote":
+    "Pages en mode sombre, blocage des publicités et traceurs, sélecteur de couleur et détecteur de technologies.",
+  "paywall.recipesNote": "La version gratuite inclut 3 recettes. Pro n'a aucune limite.",
   "paywall.locked": "Fonction Pro",
   "paywall.lifetime": "À vie",
   "paywall.yearly": "Annuel",

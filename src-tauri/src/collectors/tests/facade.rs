@@ -7,8 +7,7 @@ use super::{Fake, block_on, json_with, listing, minimal_json};
 use crate::collectors::block::{Block, Kind, Vendor};
 use crate::collectors::schema::Collector;
 use crate::collectors::{
-    Collectors, ExportFormat, ExportScope, FREE_ACTIVE_CAP, Fetched, PRO_ACTIVE_CAP, RunStatus,
-    Runtime, Store,
+    Collectors, ExportFormat, ExportScope, Fetched, PRO_ACTIVE_CAP, RunStatus, Runtime, Store,
 };
 use crate::error::{Error, Result};
 
@@ -60,7 +59,7 @@ fn local_collectors_need_pro_and_a_local_id() {
 }
 
 #[test]
-fn the_active_cap_depends_on_the_plan() {
+fn the_active_cap_is_the_pro_cap() {
     let collectors = collectors();
     for index in 0..=PRO_ACTIVE_CAP {
         collectors
@@ -76,7 +75,6 @@ fn the_active_cap_depends_on_the_plan() {
         .set_enabled(&format!("local.board-{PRO_ACTIVE_CAP}"), true, true, NOW)
         .unwrap_err();
     assert!(error.to_string().contains("25"));
-    const { assert!(FREE_ACTIVE_CAP < PRO_ACTIVE_CAP) };
     collectors
         .set_enabled("local.board-0", true, true, NOW)
         .unwrap();
@@ -89,24 +87,18 @@ fn the_active_cap_depends_on_the_plan() {
 }
 
 #[test]
-fn a_free_user_can_switch_on_one_collector_at_a_time() {
-    let collectors = collectors();
-    let library = crate::collectors::bundled::all()[0].collector.id.clone();
-    collectors.set_enabled(&library, true, false, NOW).unwrap();
-    collectors.set_enabled(&library, false, false, NOW).unwrap();
-    collectors.set_enabled(&library, true, false, NOW).unwrap();
-    const { assert!(FREE_ACTIVE_CAP == 1) };
-}
-
-#[test]
-fn a_local_collector_left_on_by_a_lapsed_plan_does_not_use_the_free_cap() {
+fn a_free_profile_cannot_switch_on_any_collector() {
     let collectors = collectors();
     let library = crate::collectors::bundled::all()[0].collector.id.clone();
     collectors.save_local(&local("local.board"), true).unwrap();
-    collectors
-        .set_enabled("local.board", true, true, NOW)
-        .unwrap();
-    collectors.set_enabled(&library, true, false, NOW).unwrap();
+    assert!(matches!(
+        collectors.set_enabled(&library, true, false, NOW),
+        Err(Error::ProRequired)
+    ));
+    assert!(matches!(
+        collectors.set_enabled("local.board", true, false, NOW),
+        Err(Error::ProRequired)
+    ));
 }
 
 #[test]
@@ -450,25 +442,40 @@ fn forking_copies_the_data_under_a_new_local_id() {
 fn a_library_collector_is_added_and_removed_without_losing_its_data() {
     let collectors = collectors();
     let id = "market.official.nanotek-lk";
-    assert!(!collectors.item_for(id, false, NOW).unwrap().added);
+    assert!(!collectors.item_for(id, true, NOW).unwrap().added);
 
-    collectors.add(id, false, NOW).unwrap();
-    let item = collectors.item_for(id, false, NOW).unwrap();
+    collectors.add(id, true, NOW).unwrap();
+    let item = collectors.item_for(id, true, NOW).unwrap();
     assert!(item.added && !item.enabled);
 
-    collectors.set_enabled(id, true, false, NOW).unwrap();
+    collectors.set_enabled(id, true, true, NOW).unwrap();
     collectors.remove(id, NOW).unwrap();
-    let item = collectors.item_for(id, false, NOW).unwrap();
+    let item = collectors.item_for(id, true, NOW).unwrap();
     assert!(!item.added && !item.enabled);
     assert!(collectors.remove("nope.unknown", NOW).is_err());
+}
+
+#[test]
+fn a_free_profile_cannot_add_or_switch_on_a_library_collector() {
+    let collectors = collectors();
+    let id = "market.official.nanotek-lk";
+    assert!(matches!(
+        collectors.add(id, false, NOW),
+        Err(Error::ProRequired)
+    ));
+    assert!(matches!(
+        collectors.set_enabled(id, true, false, NOW),
+        Err(Error::ProRequired)
+    ));
+    assert!(!collectors.item_for(id, false, NOW).unwrap().added);
 }
 
 #[test]
 fn switching_a_collector_on_adds_it_and_your_own_are_always_added() {
     let collectors = collectors();
     let id = "market.official.nanotek-lk";
-    collectors.set_enabled(id, true, false, NOW).unwrap();
-    assert!(collectors.item_for(id, false, NOW).unwrap().added);
+    collectors.set_enabled(id, true, true, NOW).unwrap();
+    assert!(collectors.item_for(id, true, NOW).unwrap().added);
 
     collectors.save_local(&local("local.board"), true).unwrap();
     assert!(collectors.item_for("local.board", true, NOW).unwrap().added);

@@ -1343,6 +1343,13 @@ export const hi: Messages = {
   "ai.searchModels": "मॉडल खोजें",
   "ai.noModelMatch": "कोई मॉडल मेल नहीं खाता",
   "ai.modelFree": "मुफ़्त",
+  "ai.signInWith": "{name} से साइन इन करें",
+  "ai.signingIn": "ब्राउज़र की प्रतीक्षा…",
+  "ai.chatGptNote":
+    "आपके ChatGPT प्लान का उपयोग करता है। ChatGPT पेज पर साइन इन करें; OpenMedia आपका पासवर्ड कभी नहीं देखता।",
+  "ai.chatGptSignedIn": "ChatGPT में साइन इन है",
+  "ai.chatGptSignOut": "ChatGPT से साइन आउट करें",
+  "ai.signedIn": "{name} में साइन इन किया गया।",
   "ai.connected": "कनेक्ट हो गया। {count} मॉडल उपलब्ध है। | कनेक्ट हो गया। {count} मॉडल उपलब्ध हैं।",
   "ai.testConnection": "कनेक्शन जाँचें",
   "ai.presetCustom": "कस्टम (OpenAI-संगत)",
@@ -1467,10 +1474,14 @@ export const hi: Messages = {
   "notify.newActivity": "नई गतिविधि",
 
   "paywall.title": "OpenMedia Pro",
-  "paywall.subtitle": "AI सहायक, डेटा संग्रहक, उपयोग सीमाएँ, अधिक प्रोफ़ाइल और डाउनलोड स्वचालन अनलॉक करें।",
+  "paywall.subtitle":
+    "डार्क मोड, विज्ञापन ब्लॉकिंग, डेटा संग्रहक, असीमित रेसिपी, उपयोग सीमाएँ, अधिक प्रोफ़ाइल और डाउनलोड स्वचालन अनलॉक करें।",
   "paywall.close": "पेमेंट वॉल बंद करें",
   "paywall.collectorsNote":
-    "सहायक के साथ अपने डेटा संग्रहक बनाएँ, एक साथ 25 तक चलाएँ, और डेटा निर्यात करें या अपने एंडपॉइंट या डेटाबेस पर भेजें।",
+    "शेड्यूल पर डेटा संग्रहक चलाएँ, सहायक के साथ अपने खुद के बनाएँ, 25 तक चालू करें, और डेटा निर्यात करें या अपने एंडपॉइंट या डेटाबेस पर भेजें।",
+  "paywall.toolsTitle": "पेज टूल्स",
+  "paywall.toolsNote": "डार्क मोड, विज्ञापन और ट्रैकर ब्लॉकिंग, रंग चुनने वाला और टेक्नोलॉजी डिटेक्टर।",
+  "paywall.recipesNote": "मुफ़्त में 3 रेसिपी शामिल हैं। Pro में कोई सीमा नहीं है।",
   "paywall.locked": "Pro सुविधा",
   "paywall.lifetime": "आजीवन",
   "paywall.yearly": "वार्षिक",

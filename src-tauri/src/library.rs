@@ -548,6 +548,24 @@ pub struct AppState {
     pub sheet_tools: Option<Vec<SheetTool>>,
 }
 
+impl AppState {
+    /// The state the shell shows: Pro-only switches read as off without Pro. Saved values are kept.
+    pub fn in_effect(mut self, pro: bool) -> Self {
+        if !pro {
+            self.ad_block = false;
+            self.cookie_notices = false;
+            self.block_categories.clear();
+            self.user_filters = false;
+            self.block_popups = false;
+            self.color_picker = false;
+            self.tech_detector = false;
+            self.dark_mode = DarkMode::default();
+            self.dark_sites.clear();
+        }
+        self
+    }
+}
+
 /// A camera, microphone, or location permission a site has requested.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -5562,6 +5580,29 @@ mod tests {
             .set_site_video("vimeo.com", SiteVideo::default())
             .unwrap();
         assert!(reload(&dir).video_sites().unwrap().is_empty());
+    }
+
+    #[test]
+    fn pro_only_switches_read_as_off_without_pro_and_the_saved_values_survive() {
+        let (_dir, library) = library();
+        library.set_ad_block(true).unwrap();
+        library.set_color_picker(true).unwrap();
+        library.set_tech_detector(true).unwrap();
+        library
+            .set_dark_mode(DarkMode {
+                enabled: true,
+                ..DarkMode::default()
+            })
+            .unwrap();
+
+        let free = library.state().unwrap().in_effect(false);
+        assert!(!free.ad_block && !free.color_picker && !free.tech_detector);
+        assert!(!free.dark_mode.enabled);
+
+        let pro = library.state().unwrap().in_effect(true);
+        assert!(pro.ad_block && pro.color_picker && pro.tech_detector);
+        assert!(pro.dark_mode.enabled);
+        assert!(library.ad_block_enabled().unwrap(), "saved value is kept");
     }
 
     #[test]

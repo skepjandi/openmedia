@@ -52,10 +52,10 @@ pub(crate) use share::{MARKET_PREFIX, MAX_RECIPE_BYTES, MAX_SUMMARY_CHARS, is_pl
 pub use share::{RecipePreview, preview as preview_recipe};
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::PathBuf,
-    sync::{PoisonError, RwLock},
+    sync::{Mutex, PoisonError, RwLock},
 };
 
 use url::Url;
@@ -91,6 +91,10 @@ fn bumped_patch(version: &str) -> String {
 /// library (`bundled`).
 const CUSTOM_PREFIX: &str = "custom.";
 
+/// Recipes a free profile may have installed at once, counting library, assistant and own
+/// recipes together. Pro is unlimited.
+const FREE_RECIPES: usize = 3;
+
 /// The recipes in effect: the ones the user or the assistant made (`custom.`) and the ones
 /// installed from the library (`market.`, or `imported.` from earlier versions). Files live in
 /// `dir`, the profile's recipe folder, so app updates never touch them; a switch of profile puts
@@ -101,6 +105,7 @@ pub struct Recipes {
     custom: RwLock<BTreeMap<String, Recipe>>,
     imported: RwLock<BTreeMap<String, Recipe>>,
     health: RwLock<health::Store>,
+    install: Mutex<()>,
 }
 
 impl Recipes {
@@ -128,6 +133,7 @@ impl Recipes {
             dir: RwLock::new(dir),
             custom: RwLock::new(custom),
             imported: RwLock::new(imported),
+            install: Mutex::new(()),
         })
     }
 
@@ -138,6 +144,7 @@ impl Recipes {
             custom,
             imported,
             health,
+            install: _,
         } = other;
         *self.dir.write().unwrap_or_else(PoisonError::into_inner) =
             dir.into_inner().unwrap_or_else(PoisonError::into_inner);
@@ -478,6 +485,49 @@ impl Recipes {
         self.store_imported(recipe)
     }
 
+    /// Installs a recipe the profile does not have yet; a free profile is refused past
+    /// `FREE_RECIPES`. The check and the save hold one gate, so concurrent installs cannot pass it.
+    pub fn install_made(&self, recipe: &Recipe, pro: bool) -> Result<Recipe> {
+        let _gate = self.install.lock().unwrap_or_else(PoisonError::into_inner);
+        self.check_installs(&[recipe.id.as_str()], pro)?;
+        self.save_made(recipe)
+    }
+
+    pub fn install_bundled(&self, recipe: Recipe, pro: bool) -> Result<Recipe> {
+        let _gate = self.install.lock().unwrap_or_else(PoisonError::into_inner);
+        self.check_installs(&[recipe.id.as_str()], pro)?;
+        self.save_bundled(recipe)
+    }
+
+    /// Restores the recipes of a backup. The cap is checked for the whole set before any is written.
+    pub fn install_backup(&self, recipes: &[Recipe], pro: bool) -> Result<()> {
+        let _gate = self.install.lock().unwrap_or_else(PoisonError::into_inner);
+        let ids: Vec<&str> = recipes.iter().map(|recipe| recipe.id.as_str()).collect();
+        self.check_installs(&ids, pro)?;
+        for recipe in recipes {
+            self.save_backup(recipe)?;
+        }
+        Ok(())
+    }
+
+    fn check_installs(&self, ids: &[&str], pro: bool) -> Result<()> {
+        if pro {
+            return Ok(());
+        }
+        let custom = self.custom.read().unwrap_or_else(PoisonError::into_inner);
+        let imported = self.imported.read().unwrap_or_else(PoisonError::into_inner);
+        let new: BTreeSet<&str> = ids
+            .iter()
+            .copied()
+            .filter(|id| !custom.contains_key(*id) && !imported.contains_key(*id))
+            .collect();
+        if custom.len() + imported.len() + new.len() <= FREE_RECIPES {
+            Ok(())
+        } else {
+            Err(Error::ProRequired)
+        }
+    }
+
     pub fn imported_version(&self, id: &str) -> Option<String> {
         self.imported
             .read()
@@ -623,6 +673,7 @@ impl Recipes {
             custom: RwLock::new(BTreeMap::new()),
             imported: RwLock::new(imported),
             health: RwLock::new(health::Store::default()),
+            install: Mutex::new(()),
         }
     }
 }
@@ -658,6 +709,7 @@ mod tests {
             custom: RwLock::new(BTreeMap::new()),
             imported: RwLock::new(BTreeMap::new()),
             health: RwLock::new(health::Store::default()),
+            install: Mutex::new(()),
         };
         let name = |host: &str| none.site_name(&Url::parse(&format!("https://{host}/")).unwrap());
         assert_eq!(name("reddit.com").as_deref(), Some("Reddit"));
@@ -880,6 +932,72 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let recipes = Recipes::load(dir.clone()).unwrap();
         (recipes, dir)
+    }
+
+    #[test]
+    fn a_free_profile_installs_three_recipes_and_refuses_a_fourth_new_one() {
+        let (recipes, dir) = temp_recipes();
+        for site in ["a.example", "b.example", "c.example"] {
+            recipes
+                .install_made(&custom_recipe(&format!("custom.{site}"), "user"), false)
+                .unwrap();
+        }
+        assert!(matches!(
+            recipes.install_made(&custom_recipe("custom.d.example", "user"), false),
+            Err(Error::ProRequired)
+        ));
+        recipes
+            .install_made(&custom_recipe("custom.a.example", "user"), false)
+            .unwrap();
+        recipes
+            .install_made(&custom_recipe("custom.d.example", "user"), true)
+            .unwrap();
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_free_cap_holds_when_recipes_are_installed_at_the_same_time() {
+        let (recipes, dir) = temp_recipes();
+        let results: Vec<_> = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..8)
+                .map(|n| {
+                    let recipes = &recipes;
+                    scope.spawn(move || {
+                        recipes.install_made(
+                            &custom_recipe(&format!("custom.s{n}.example"), "user"),
+                            false,
+                        )
+                    })
+                })
+                .collect();
+            handles.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        assert_eq!(results.iter().filter(|r| r.is_ok()).count(), FREE_RECIPES);
+        assert!(
+            results
+                .iter()
+                .filter_map(|r| r.as_ref().err())
+                .all(|e| matches!(e, Error::ProRequired))
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_backup_that_would_pass_the_free_cap_writes_nothing() {
+        let (recipes, dir) = temp_recipes();
+        recipes
+            .install_made(&custom_recipe("custom.a.example", "user"), false)
+            .unwrap();
+        let incoming: Vec<Recipe> = ["custom.b.example", "custom.c.example", "custom.d.example"]
+            .iter()
+            .map(|id| custom_recipe(id, "user"))
+            .collect();
+        assert!(matches!(
+            recipes.install_backup(&incoming, false),
+            Err(Error::ProRequired)
+        ));
+        assert_eq!(recipes.all().len(), 1);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

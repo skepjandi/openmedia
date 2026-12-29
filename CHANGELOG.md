@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### feat(paywall): AI is free for everyone; big tools, collectors and more than three recipes are Pro
+
+**Area:** `feat(paywall)`
+
+**Change:** Every AI feature is open to every user, with any provider: nothing in the assistant, hub builder, repair, translation, rewrite, subtitles or PDF questions asks for Pro now (collector authoring and the collector data chat stay Pro because collectors are). On iOS, Android and macOS, dark pages, ad and tracker blocking, the color picker, the technology detector and all collectors, library ones included, now need Pro; a free profile keeps its saved settings and they apply again with Pro. The free plan keeps three installed recipes (`FREE_RECIPES`), checked on every install while holding the install lock; a backup that would pass the cap is refused before anything is written. New provider sign-ins: OpenRouter and Hugging Face (browser sign-in), Sign in with ChatGPT where OpenAI allows it, and many more API-key presets. Windows and Linux stay fully free.
+
+**PR:** n/a
+
 ### feat(settings): Pro users can change the app icon
 
 **Area:** `feat(settings)`

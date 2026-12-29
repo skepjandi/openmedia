@@ -21,7 +21,7 @@ OpenMedia is a Tauri v2 app for browsing websites in native web views and custom
 | [AI Assistant](./ai-assistant.md) | BYOK providers, snapshot redaction, structured generation, repair loop |
 | [Approved Page Actions](./approved-page-actions.md) | Design decision and safety contract for step-by-step assistant actions on a page; not implemented |
 | [Security](./security.md) | Threat model, invariants, IPC boundary, key storage, legal and store-policy risks |
-| [Paywall](./paywall.md) | Pro entitlement via RevenueCat: what is paid, plans, Rust-side gate, no-login restore, store setup |
+| [Paywall](./paywall.md) | Pro entitlement via RevenueCat: what is free and what is Pro (page tools, collectors, recipes beyond 3, usage limits), plans, Rust-side gate, no-login restore, store setup |
 | [Platform Support](./platform-support.md) | iOS and Android implementation status, desktop support, and verification limits |
 | [Page recording](./page-recording.md) | Platform feasibility, privacy decisions, and the current recording-session policy model |
 | [UI Design](./ui-design.md) | The floating-button interface: tone, tokens, gestures, layering, what is and is not connected |

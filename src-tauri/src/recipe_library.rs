@@ -4,9 +4,10 @@
 //! shell-only; no site view can reach them.
 
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::commands::reload_script;
+use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
 use crate::library::{FAVORITE_LIMIT, FavoriteInput, Library, MAX_FAVORITE_NAME_CHARS};
 use crate::recipes::{
@@ -119,8 +120,9 @@ fn bundled_recipe(id: &str) -> Result<&'static Bundled> {
     bundled::find(id).ok_or_else(|| Error::Library("not in the recipe library".into()))
 }
 
-pub(crate) fn install(recipes: &Recipes, id: &str) -> Result<()> {
-    recipes.save_bundled(bundled_recipe(id)?.recipe.clone())?;
+pub(crate) fn install(recipes: &Recipes, id: &str, pro: bool) -> Result<()> {
+    let recipe = bundled_recipe(id)?.recipe.clone();
+    recipes.install_bundled(recipe, pro)?;
     Ok(())
 }
 
@@ -171,6 +173,7 @@ fn apply_picks(
     recipes: &Recipes,
     library: &Library,
     ids: &[String],
+    pro: bool,
 ) -> Result<OnboardingResult> {
     if ids.len() > FAVORITE_LIMIT {
         return Err(Error::Library("choose fewer sites".into()));
@@ -191,7 +194,7 @@ fn apply_picks(
             failed.push(id.clone());
             continue;
         };
-        match install(recipes, id) {
+        match install(recipes, id, pro) {
             Ok(()) => {
                 installed.push(id.clone());
                 favorites.push(favorite_for(option));
@@ -240,7 +243,7 @@ pub async fn library_install(
     library: State<'_, Library>,
     recipe_id: String,
 ) -> Result<()> {
-    install(&recipes, &recipe_id)?;
+    install(&recipes, &recipe_id, app.state::<Entitlement>().is_pro())?;
     reload_script(&app, &library, &recipes)
 }
 
@@ -270,7 +273,13 @@ pub async fn onboarding_apply(
     library: State<'_, Library>,
     recipe_ids: Vec<String>,
 ) -> Result<OnboardingResult> {
-    let result = apply_picks(bundled::all(), &recipes, &library, &recipe_ids)?;
+    let result = apply_picks(
+        bundled::all(),
+        &recipes,
+        &library,
+        &recipe_ids,
+        app.state::<Entitlement>().is_pro(),
+    )?;
     if !result.installed.is_empty() {
         reload_script(&app, &library, &recipes)?;
     }
@@ -356,7 +365,7 @@ mod tests {
     #[test]
     fn installing_copies_the_bundled_recipe_and_uninstalling_removes_it() {
         let (_dir, recipes, _library) = temp();
-        install(&recipes, "market.official.youtube").unwrap();
+        install(&recipes, "market.official.youtube", true).unwrap();
         let bundled = bundled::find("market.official.youtube").unwrap();
         assert_eq!(
             recipes.imported_version("market.official.youtube"),
@@ -365,7 +374,7 @@ mod tests {
         recipes.remove_imported("market.official.youtube").unwrap();
         assert!(recipes.get("market.official.youtube").is_none());
         assert!(matches!(
-            install(&recipes, "market.nothing"),
+            install(&recipes, "market.nothing", true),
             Err(Error::Library(_))
         ));
     }
@@ -373,7 +382,7 @@ mod tests {
     #[test]
     fn an_installed_recipe_survives_a_restart() {
         let (dir, recipes, _library) = temp();
-        install(&recipes, "market.official.reddit").unwrap();
+        install(&recipes, "market.official.reddit", true).unwrap();
         let again = Recipes::load(dir.path().join("recipes")).unwrap();
         assert!(again.get("market.official.reddit").is_some());
     }
@@ -415,7 +424,7 @@ mod tests {
         let (_dir, recipes, library) = temp();
         let ids = official_ids(current_platform_tag());
         let pick = |count: usize| ids[..count].to_vec();
-        let apply = |ids: &[String]| apply_picks(bundled::all(), &recipes, &library, ids);
+        let apply = |ids: &[String]| apply_picks(bundled::all(), &recipes, &library, ids, true);
         assert!(matches!(apply(&pick(5)).map(|r| r.installed.len()), Ok(5)));
         let too_many = vec![ids[0].clone(); 6];
         assert!(matches!(apply(&too_many), Err(Error::Library(_))));
@@ -428,7 +437,7 @@ mod tests {
         let (_dir, recipes, library) = temp();
         let ids = official_ids(current_platform_tag());
         let picks = vec![ids[0].clone(), "market.official.not-offered".to_owned()];
-        let result = apply_picks(bundled::all(), &recipes, &library, &picks).unwrap();
+        let result = apply_picks(bundled::all(), &recipes, &library, &picks, true).unwrap();
         assert_eq!(result.installed, [ids[0].clone()]);
         assert_eq!(result.failed, ["market.official.not-offered"]);
         assert!(recipes.get(&ids[0]).is_some());
@@ -442,7 +451,7 @@ mod tests {
     fn applying_nothing_leaves_quick_access_alone() {
         let (_dir, recipes, library) = temp();
         let before = library.favorites().unwrap();
-        let result = apply_picks(bundled::all(), &recipes, &library, &[]).unwrap();
+        let result = apply_picks(bundled::all(), &recipes, &library, &[], true).unwrap();
         assert!(result.installed.is_empty() && result.failed.is_empty());
         assert_eq!(library.favorites().unwrap(), before);
     }

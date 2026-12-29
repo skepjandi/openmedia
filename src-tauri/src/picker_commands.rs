@@ -3,7 +3,7 @@
 //! when to run them. Async like every command that evaluates in a page: the iOS plugin answers
 //! from the main thread, so a synchronous command would wait for itself.
 
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_siteview::{SiteviewExt, site::registrable_domain, validate::parse_web_url};
 
 use crate::ai::agent::Page;
@@ -93,7 +93,11 @@ pub async fn picker_accept(
     picker: State<'_, Picker>,
     selector: String,
 ) -> Result<Added> {
-    let added = picker.accept(&recipes, &selector)?;
+    let added = picker.accept(
+        &recipes,
+        &selector,
+        app.state::<crate::entitlement::Entitlement>().is_pro(),
+    )?;
     reload_script(&app, &library, &recipes)?;
     close_layer(&app, &picker);
     Ok(added)

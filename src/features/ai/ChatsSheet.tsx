@@ -8,7 +8,6 @@ import { Screen } from "../../shared/Screen";
 import { siteOf } from "../../shared/site";
 import { SiteTile } from "../../shared/SiteTile";
 import { useIconForUrl } from "../../shared/siteIcons";
-import { useEntitlementStore } from "../paywall/store";
 import { RECENT_CHATS, recentChats, savedFor } from "./chat";
 import { useChat } from "./chatStore";
 import type { ChatSession } from "./ipc";
@@ -26,14 +25,13 @@ export function ChatsSheet() {
   const closeSheet = useApp((s) => s.closeSheet);
   const history = useApp((s) => s.state?.history) ?? NO_HISTORY;
   const favorites = useApp((s) => s.state?.favorites) ?? NO_FAVORITES;
-  const isPro = useEntitlementStore((s) => s.status === "pro");
   const chats = useChat((s) => s.chats);
   const loadChats = useChat((s) => s.load);
   const t = useT();
 
   useEffect(() => {
-    if (open && isPro) void loadChats();
-  }, [open, isPro, loadChats]);
+    if (open) void loadChats();
+  }, [open, loadChats]);
 
   if (!open) return null;
 

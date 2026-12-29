@@ -61,9 +61,10 @@ describe("routeInput", () => {
       });
     });
 
-    it("paywalls a change request for a free user before asking for setup", () => {
+    it("asks a free user for setup, not a paywall, for a change request", () => {
       expect(routeInput("hide stories", context({ pro: false, ai: null, pageUrl: null }))).toEqual({
-        kind: "paywall",
+        kind: "blocked",
+        reason: "noProvider",
       });
     });
   });
@@ -127,12 +128,16 @@ describe("routeInput", () => {
   });
 
   describe("chat", () => {
-    it("always paywalls a free user, even for an address", () => {
-      for (const text of ["hide stories", "youtube.com", "cheap flights"]) {
-        expect(routeInput(text, context({ mode: "chat", pro: false }))).toEqual({
-          kind: "paywall",
-        });
-      }
+    it("sends a free user's chat text to the assistant, and collector requests to the paywall", () => {
+      expect(routeInput("hide stories", context({ mode: "chat", pro: false }))).toEqual({
+        kind: "request",
+        request: "hide stories",
+      });
+      expect(
+        routeInput("track the price of every laptop", context({ mode: "chat", pro: false })),
+      ).toEqual({
+        kind: "paywall",
+      });
     });
 
     it("sends any text to the assistant for a Pro user", () => {
@@ -188,9 +193,10 @@ describe("routeInput", () => {
       });
     });
 
-    it("paywalls free users and requires a provider", () => {
+    it("routes a hub request for a free user and requires a provider", () => {
       expect(routeInput("make a hub", context({ mode: "chat", pro: false }))).toEqual({
-        kind: "paywall",
+        kind: "hub",
+        request: "make a hub",
       });
       expect(routeInput("make a hub", context({ mode: "chat", ai: null, pageUrl: null }))).toEqual({
         kind: "blocked",
@@ -336,9 +342,9 @@ describe("openingMode", () => {
     expect(openingMode("chat", { pro: true, siteHasChat: false, dashboard: false })).toBe("chat");
   });
 
-  it("opens in Auto when Chat was chosen and Pro is off", () => {
-    expect(openingMode("chat", { pro: false, siteHasChat: false, dashboard: false })).toBe("auto");
-    expect(openingMode("chat", { pro: false, siteHasChat: true, dashboard: false })).toBe("auto");
+  it("opens in Chat when Chat was chosen, Pro or not", () => {
+    expect(openingMode("chat", { pro: false, siteHasChat: false, dashboard: false })).toBe("chat");
+    expect(openingMode("chat", { pro: false, siteHasChat: true, dashboard: false })).toBe("chat");
   });
 
   it("continues a site's chat only from Auto", () => {
@@ -356,6 +362,6 @@ describe("openingMode", () => {
     expect(openingMode("search", { pro: false, siteHasChat: false, dashboard: true })).toBe(
       "search",
     );
-    expect(openingMode("chat", { pro: false, siteHasChat: false, dashboard: true })).toBe("auto");
+    expect(openingMode("chat", { pro: false, siteHasChat: false, dashboard: true })).toBe("chat");
   });
 });

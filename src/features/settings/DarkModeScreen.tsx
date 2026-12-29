@@ -51,6 +51,7 @@ export function DarkModeScreen() {
           <Group>
             <Switch
               label={t("settings.darkEnabled")}
+              pro
               description={t("settings.darkEnabledNote")}
               checked={dark.enabled}
               onChange={(on) => change({ enabled: on })}

@@ -3,7 +3,6 @@ import { Screen } from "../../shared/Screen";
 import { ProIcon } from "../../shared/icons";
 import { appError, useApp } from "../../app/store";
 import { library } from "../../shared/ipc";
-import { secretStoreName } from "../../shared/platform";
 import { useT } from "../../i18n/useT";
 import { legalConfigured, PRIVACY_POLICY_URL, TERMS_URL } from "./legal";
 import { useEntitlementStore } from "./store";
@@ -58,9 +57,13 @@ export function PaywallSheet() {
         </h2>
         <ul className="divide-y divide-hair">
           {[
-            { title: t("ai.title"), description: t("ai.note", { store: secretStoreName() }) },
+            { title: t("paywall.toolsTitle"), description: t("paywall.toolsNote") },
             { title: t("collectors.title"), description: t("paywall.collectorsNote") },
+            { title: t("recipes.title"), description: t("paywall.recipesNote") },
             { title: t("stats.title"), description: t("stats.subtitle") },
+            { title: t("profiles.title"), description: undefined },
+            { title: t("downloads.title"), description: undefined },
+            { title: t("settings.appIcon"), description: undefined },
           ].map(({ title, description }) => (
             <li key={title} className="flex gap-3 py-3 first:pt-0 last:pb-0">
               <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
@@ -68,9 +71,11 @@ export function PaywallSheet() {
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold">{title}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-paper/55">
-                  {description}
-                </span>
+                {description && (
+                  <span className="mt-0.5 block text-xs leading-relaxed text-paper/55">
+                    {description}
+                  </span>
+                )}
               </span>
             </li>
           ))}
