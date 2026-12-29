@@ -14,6 +14,14 @@ All notable changes to OpenMedia are documented here.
 
 **PR:** n/a
 
+### feat(ai): Moonshot (Kimi) and MiniMax presets
+
+**Area:** `feat(ai)`
+
+**Change:** Settings offers Moonshot (Kimi) and MiniMax by name with their OpenAI-compatible endpoints; paste a key as for any other provider. Cloudflare Workers AI stays a Custom provider because its URL carries the account id. Documented in [AI assistant](docs/wiki/ai-assistant.md).
+
+**PR:** n/a
+
 ### feat(paywall): ad and tracker blocking is free again
 
 **Area:** `feat(paywall)`
