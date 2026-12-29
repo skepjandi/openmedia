@@ -1404,12 +1404,12 @@ export const zhHans: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "解锁通用深色模式、广告屏蔽、数据采集器、无限配方、用量限制、更多个人资料和下载自动化。",
+    "解锁通用深色模式、数据采集器、无限配方、用量限制、更多个人资料和下载自动化。",
   "paywall.close": "关闭付费墙",
   "paywall.collectorsNote":
     "按计划运行数据采集器，用助手创建你自己的采集器，最多同时开启 25 个，并导出数据或发送到你自己的端点或数据库。",
   "paywall.toolsTitle": "页面工具",
-  "paywall.toolsNote": "通用深色模式、广告和跟踪器屏蔽、取色器和技术检测器。",
+  "paywall.toolsNote": "通用深色模式、取色器和技术检测器。",
   "paywall.recipesNote": "免费版包含 3 个配方，Pro 无限制。",
   "paywall.locked": "Pro 功能",
   "paywall.lifetime": "永久",

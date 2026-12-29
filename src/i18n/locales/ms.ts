@@ -1521,13 +1521,12 @@ export const ms: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Buka mod gelap, sekatan iklan, pengumpul, resipi tanpa had, had penggunaan, lebih banyak profil dan automasi muat turun.",
+    "Buka mod gelap, pengumpul, resipi tanpa had, had penggunaan, lebih banyak profil dan automasi muat turun.",
   "paywall.close": "Tutup paywall",
   "paywall.collectorsNote":
     "Jalankan pengumpul mengikut jadual, bina sendiri dengan pembantu, hidupkan sehingga 25, dan eksport data atau hantar ke titik akhir atau pangkalan data anda sendiri.",
   "paywall.toolsTitle": "Alat halaman",
-  "paywall.toolsNote":
-    "Mod gelap, sekatan iklan dan penjejak, pemilih warna dan pengesan teknologi.",
+  "paywall.toolsNote": "Mod gelap, pemilih warna dan pengesan teknologi.",
   "paywall.recipesNote": "Percuma termasuk 3 resipi. Pro tiada had.",
   "paywall.locked": "Ciri Pro",
   "paywall.lifetime": "Sepanjang hayat",

@@ -1524,13 +1524,12 @@ export const cs: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Odemkněte tmavý režim stránek, blokování reklam, sběrače, neomezené recepty, limity používání, více profilů a automatizaci stahování.",
+    "Odemkněte tmavý režim stránek, sběrače, neomezené recepty, limity používání, více profilů a automatizaci stahování.",
   "paywall.close": "Zavřít platební stěnu",
   "paywall.collectorsNote":
     "Spouštějte sběrače podle plánu, vytvářejte vlastní s asistentem, zapněte až 25 a data exportujte nebo posílejte na vlastní koncový bod či do vlastní databáze.",
   "paywall.toolsTitle": "Nástroje stránky",
-  "paywall.toolsNote":
-    "Tmavý režim stránek, blokování reklam a sledovačů, výběr barvy a detektor technologií.",
+  "paywall.toolsNote": "Tmavý režim stránek, výběr barvy a detektor technologií.",
   "paywall.recipesNote": "Zdarma zahrnuje 3 recepty. Pro nemá žádný limit.",
   "paywall.locked": "Funkce Pro",
   "paywall.lifetime": "Doživotní",

@@ -1517,13 +1517,12 @@ export const tr: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Genel koyu modu, reklam engellemeyi, veri toplayıcıları, sınırsız tarifleri, kullanım sınırlarını, daha fazla profili ve indirme otomasyonunu aç.",
+    "Genel koyu modu, veri toplayıcıları, sınırsız tarifleri, kullanım sınırlarını, daha fazla profili ve indirme otomasyonunu aç.",
   "paywall.close": "Ödeme duvarını kapat",
   "paywall.collectorsNote":
     "Veri toplayıcılarını zamanlayarak çalıştırın, asistanla kendi toplayıcılarınızı oluşturun, aynı anda 25'e kadarını açın ve verileri dışa aktarın ya da kendi uç noktanıza veya veritabanınıza gönderin.",
   "paywall.toolsTitle": "Sayfa araçları",
-  "paywall.toolsNote":
-    "Genel koyu mod, reklam ve izleyici engelleme, renk seçici ve teknoloji algılayıcı.",
+  "paywall.toolsNote": "Genel koyu mod, renk seçici ve teknoloji algılayıcı.",
   "paywall.recipesNote": "Ücretsiz sürümde 3 tarif bulunur. Pro'da sınır yoktur.",
   "paywall.locked": "Pro özelliği",
   "paywall.lifetime": "Ömür boyu",

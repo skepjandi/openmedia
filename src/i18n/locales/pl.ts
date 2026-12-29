@@ -1519,13 +1519,12 @@ export const pl: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Odblokuj tryb ciemny stron, blokowanie reklam, kolektory, nieograniczone przepisy, limity użycia, więcej profili i automatyzację pobierania.",
+    "Odblokuj tryb ciemny stron, kolektory, nieograniczone przepisy, limity użycia, więcej profili i automatyzację pobierania.",
   "paywall.close": "Zamknij ścianę płatności",
   "paywall.collectorsNote":
     "Uruchamiaj kolektory według harmonogramu, twórz własne z asystentem, włączaj do 25 naraz i eksportuj dane lub wysyłaj je do własnego punktu końcowego albo bazy danych.",
   "paywall.toolsTitle": "Narzędzia strony",
-  "paywall.toolsNote":
-    "Tryb ciemny stron, blokowanie reklam i śledzących, próbnik kolorów i wykrywacz technologii.",
+  "paywall.toolsNote": "Tryb ciemny stron, próbnik kolorów i wykrywacz technologii.",
   "paywall.recipesNote": "Wersja darmowa obejmuje 3 przepisy. Pro bez limitu.",
   "paywall.locked": "Funkcja Pro",
   "paywall.lifetime": "Dożywotni",

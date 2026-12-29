@@ -587,7 +587,6 @@ function BrowsingSection() {
         <Group>
           <Switch
             label={t("settings.adBlock")}
-            pro
             checked={adBlock}
             onChange={(on) => void setAdBlock(on)}
           />

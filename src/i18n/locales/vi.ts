@@ -1499,13 +1499,12 @@ export const vi: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Mở khóa chế độ tối chung, chặn quảng cáo, bộ thu thập dữ liệu, công thức không giới hạn, giới hạn sử dụng, thêm hồ sơ và tự động hóa tải xuống.",
+    "Mở khóa chế độ tối chung, bộ thu thập dữ liệu, công thức không giới hạn, giới hạn sử dụng, thêm hồ sơ và tự động hóa tải xuống.",
   "paywall.close": "Đóng màn hình thanh toán",
   "paywall.collectorsNote":
     "Chạy bộ thu thập dữ liệu theo lịch, tự tạo bộ riêng với trợ lý, bật tối đa 25 bộ và xuất dữ liệu hoặc gửi đến endpoint hay cơ sở dữ liệu của bạn.",
   "paywall.toolsTitle": "Công cụ trang",
-  "paywall.toolsNote":
-    "Chế độ tối chung, chặn quảng cáo và trình theo dõi, công cụ chọn màu và trình phát hiện công nghệ.",
+  "paywall.toolsNote": "Chế độ tối chung, công cụ chọn màu và trình phát hiện công nghệ.",
   "paywall.recipesNote": "Bản miễn phí có 3 công thức. Pro không giới hạn.",
   "paywall.locked": "Tính năng Pro",
   "paywall.lifetime": "Trọn đời",

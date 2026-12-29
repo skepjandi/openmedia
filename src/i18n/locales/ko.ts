@@ -1517,12 +1517,12 @@ export const ko: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "다크 모드, 광고 차단, 수집기, 무제한 레시피, 사용량 제한, 추가 프로필, 다운로드 자동화를 잠금 해제하세요.",
+    "다크 모드, 수집기, 무제한 레시피, 사용량 제한, 추가 프로필, 다운로드 자동화를 잠금 해제하세요.",
   "paywall.close": "페이월 닫기",
   "paywall.collectorsNote":
     "일정에 따라 수집기를 실행하고, 도우미로 직접 만들고, 최대 25개까지 켜고, 데이터를 내보내거나 내 엔드포인트 또는 데이터베이스로 보낼 수 있습니다.",
   "paywall.toolsTitle": "페이지 도구",
-  "paywall.toolsNote": "다크 모드, 광고 및 추적기 차단, 색상 선택기, 기술 감지기.",
+  "paywall.toolsNote": "다크 모드, 색상 선택기, 기술 감지기.",
   "paywall.recipesNote": "무료에는 레시피 3개가 포함됩니다. Pro는 제한이 없습니다.",
   "paywall.locked": "Pro 기능",
   "paywall.lifetime": "일회 구매",

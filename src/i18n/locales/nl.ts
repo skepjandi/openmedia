@@ -1537,13 +1537,12 @@ export const nl: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Ontgrendel donkere modus, advertentieblokkering, verzamelaars, onbeperkt recepten, gebruikslimieten, meer profielen en downloadautomatisering.",
+    "Ontgrendel donkere modus, verzamelaars, onbeperkt recepten, gebruikslimieten, meer profielen en downloadautomatisering.",
   "paywall.close": "Betaalmuur sluiten",
   "paywall.collectorsNote":
     "Laat verzamelaars volgens schema draaien, bouw er zelf met de assistent, schakel er tot 25 in en exporteer de gegevens of stuur ze naar je eigen endpoint of database.",
   "paywall.toolsTitle": "Paginatools",
-  "paywall.toolsNote":
-    "Donkere modus, advertentie- en trackerblokkering, kleurkiezer en technologiedetector.",
+  "paywall.toolsNote": "Donkere modus, kleurkiezer en technologiedetector.",
   "paywall.recipesNote": "Gratis bevat 3 recepten. Pro heeft geen limiet.",
   "paywall.locked": "Pro-functie",
   "paywall.lifetime": "Levenslang",

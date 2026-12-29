@@ -1410,12 +1410,12 @@ export const zhHant: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "解鎖通用深色模式、廣告阻擋、資料收集器、無限配方、用量限制、更多個人檔案和下載自動化。",
+    "解鎖通用深色模式、資料收集器、無限配方、用量限制、更多個人檔案和下載自動化。",
   "paywall.close": "關閉付費牆",
   "paywall.collectorsNote":
     "依排程執行資料收集器，用助理建立你自己的收集器，最多同時開啟 25 個，並匯出資料或傳送到你自己的端點或資料庫。",
   "paywall.toolsTitle": "頁面工具",
-  "paywall.toolsNote": "通用深色模式、廣告與追蹤程式阻擋、取色器和技術偵測器。",
+  "paywall.toolsNote": "通用深色模式、取色器和技術偵測器。",
   "paywall.recipesNote": "免費版包含 3 個配方，Pro 無限制。",
   "paywall.locked": "Pro 功能",
   "paywall.lifetime": "永久",

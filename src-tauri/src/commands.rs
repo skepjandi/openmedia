@@ -599,8 +599,7 @@ pub(crate) async fn open_session(
     let site_ad_block_disabled = ad_block_disabled_sites
         .iter()
         .any(|disabled_site| disabled_site == &site);
-    let ad_block_globally_enabled =
-        app.state::<Entitlement>().features_pro() && library.ad_block_enabled()?;
+    let ad_block_globally_enabled = library.ad_block_enabled()?;
     let ad_block_enabled = ad_block_globally_enabled && !site_ad_block_disabled;
     let mut blocking_failures = Vec::new();
     let rule_lists = if ad_block_globally_enabled {
@@ -795,9 +794,7 @@ pub async fn set_ad_block(
     library: State<'_, Library>,
     ad_block: State<'_, AdBlock>,
     enabled: bool,
-    entitlement: State<'_, Entitlement>,
 ) -> Result<bool> {
-    entitlement.require_pro()?;
     let categories = library.block_categories()?;
     if !enabled
         && categories.contains(&BlockCategory::Adult)
@@ -850,27 +847,17 @@ pub(crate) async fn push_content_rules(
     Ok(())
 }
 
-/// Re-installs the Pro-gated blocking and page script after the entitlement changes: a lapsed user
-/// stops blocking, and a restored Pro user gets the saved settings back. Failures are logged; the
-/// next change or launch installs them again.
+/// Re-installs the page script after the entitlement changes: a lapsed user loses dark pages, and a
+/// restored Pro user gets the saved settings back. Failures are logged; the next change or launch
+/// installs them again.
 pub(crate) fn reapply_pro_features(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let (Some(library), Some(ad_block), Some(recipes)) = (
-            app.try_state::<Library>(),
-            app.try_state::<AdBlock>(),
-            app.try_state::<Recipes>(),
-        ) else {
+        let (Some(library), Some(recipes)) =
+            (app.try_state::<Library>(), app.try_state::<Recipes>())
+        else {
             return;
         };
-        let Ok(ad_block_on) = library.ad_block_enabled() else {
-            eprintln!("could not read ad blocking after an entitlement change");
-            return;
-        };
-        let enabled = app.state::<Entitlement>().features_pro() && ad_block_on;
-        if let Err(error) = push_content_rules(&app, &library, &ad_block, enabled).await {
-            eprintln!("could not apply ad blocking after an entitlement change: {error}");
-        }
         if let Err(error) = reload_script(&app, &library, &recipes) {
             eprintln!("could not apply the page script after an entitlement change: {error}");
         }
@@ -885,12 +872,7 @@ pub fn set_preload_favorites(library: State<'_, Library>, enabled: bool) -> Resu
 
 /// Turns pop-up and redirect blocking on or off. It takes effect for pages opened afterwards.
 #[tauri::command]
-pub fn set_block_popups(
-    library: State<'_, Library>,
-    enabled: bool,
-    entitlement: State<'_, Entitlement>,
-) -> Result<()> {
-    entitlement.require_pro()?;
+pub fn set_block_popups(library: State<'_, Library>, enabled: bool) -> Result<()> {
     library.set_block_popups(enabled)
 }
 
@@ -967,9 +949,7 @@ pub async fn set_ad_block_disabled_site(
     ad_block: State<'_, AdBlock>,
     site: String,
     disabled: bool,
-    entitlement: State<'_, Entitlement>,
 ) -> Result<bool> {
-    entitlement.require_pro()?;
     let disabled_sites = library.ad_block_disabled_sites_with(&site, disabled)?;
     let enabled = library.ad_block_enabled()?;
     let cookie_notices = library.cookie_notices_enabled()?;
@@ -1020,9 +1000,7 @@ pub async fn set_cookie_notices(
     library: State<'_, Library>,
     ad_block: State<'_, AdBlock>,
     enabled: bool,
-    entitlement: State<'_, Entitlement>,
 ) -> Result<()> {
-    entitlement.require_pro()?;
     let blocking = library.ad_block_enabled()?;
     let user_filters = library.user_filters()?;
     let categories = library.block_categories()?;
@@ -1060,9 +1038,7 @@ pub async fn set_block_category(
     category: BlockCategory,
     enabled: bool,
     reason: String,
-    entitlement: State<'_, Entitlement>,
 ) -> Result<bool> {
-    entitlement.require_pro()?;
     let current = library.block_categories()?;
     let was_enabled = current.contains(&category);
     if requires_owner_check(category, was_enabled, enabled)
@@ -1129,9 +1105,7 @@ pub async fn set_user_filters(
     library: State<'_, Library>,
     ad_block: State<'_, AdBlock>,
     text: String,
-    entitlement: State<'_, Entitlement>,
 ) -> Result<user_filters::Report> {
-    entitlement.require_pro()?;
     let report = ad_block::check_user_filters(&text)?;
     let blocking = library.ad_block_enabled()?;
     let cookie_notices = library.cookie_notices_enabled()?;
@@ -2403,17 +2377,13 @@ pub async fn share_page(app: AppHandle, url: String, title: Option<String>) -> R
 /// addresses, which never pass through a click. Unchanged while blocking is off everywhere or for
 /// the address's site, the same switches that decide whether the cleaner reaches the page.
 #[tauri::command]
-pub async fn clean_link(
-    app: AppHandle,
-    library: State<'_, Library>,
-    url: String,
-) -> Result<String> {
+pub async fn clean_link(library: State<'_, Library>, url: String) -> Result<String> {
     let Ok(page) = Url::parse(&url) else {
         return Ok(url);
     };
     let site = site_of_host(page.host_str().unwrap_or_default());
     let site_disabled = library.ad_block_disabled_sites()?.contains(&site);
-    if !app.state::<Entitlement>().features_pro() || !library.ad_block_enabled()? || site_disabled {
+    if !library.ad_block_enabled()? || site_disabled {
         return Ok(url);
     }
     link_clean::clean(&url)

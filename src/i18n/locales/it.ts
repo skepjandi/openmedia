@@ -1559,13 +1559,12 @@ export const it: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Sblocca modalità scura, blocco annunci, raccoglitori, ricette illimitate, limiti di uso, più profili e automazione dei download.",
+    "Sblocca modalità scura, raccoglitori, ricette illimitate, limiti di uso, più profili e automazione dei download.",
   "paywall.close": "Chiudi paywall",
   "paywall.collectorsNote":
     "Esegui i raccoglitori secondo una pianificazione, creane di tuoi con l'assistente, attivane fino a 25 ed esporta i dati o inviali al tuo endpoint o database.",
   "paywall.toolsTitle": "Strumenti pagina",
-  "paywall.toolsNote":
-    "Modalità scura, blocco di annunci e tracker, selettore colore e rilevatore di tecnologie.",
+  "paywall.toolsNote": "Modalità scura, selettore colore e rilevatore di tecnologie.",
   "paywall.recipesNote": "La versione gratuita include 3 ricette. Pro non ha limiti.",
   "paywall.locked": "Funzione Pro",
   "paywall.lifetime": "A vita",

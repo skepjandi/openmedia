@@ -1528,12 +1528,12 @@ export const ja: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "ダークモード、広告ブロック、コレクター、無制限のレシピ、使用量の制限、プロフィールの追加、ダウンロードの自動化を利用できます。",
+    "ダークモード、コレクター、無制限のレシピ、使用量の制限、プロフィールの追加、ダウンロードの自動化を利用できます。",
   "paywall.close": "ペイウォールを閉じる",
   "paywall.collectorsNote":
     "コレクターをスケジュールで実行し、アシスタントと一緒に独自のものを作成し、最大 25 件まで有効にして、データをエクスポートするか自分のエンドポイントやデータベースに送信できます。",
   "paywall.toolsTitle": "ページツール",
-  "paywall.toolsNote": "ダークモード、広告とトラッカーのブロック、カラーピッカー、技術検出。",
+  "paywall.toolsNote": "ダークモード、カラーピッカー、技術検出。",
   "paywall.recipesNote": "無料版では 3 件のレシピが利用できます。Pro では無制限です。",
   "paywall.locked": "Pro 機能",
   "paywall.lifetime": "買い切り",

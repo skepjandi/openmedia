@@ -1565,13 +1565,12 @@ export const es: Messages = {
 
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Desbloquea páginas en modo oscuro, bloqueo de anuncios, recopiladores, recetas ilimitadas, límites de uso, más perfiles y automatización de descargas.",
+    "Desbloquea páginas en modo oscuro, recopiladores, recetas ilimitadas, límites de uso, más perfiles y automatización de descargas.",
   "paywall.close": "Cerrar muro de pago",
   "paywall.collectorsNote":
     "Ejecuta los recopiladores según un horario, crea los tuyos con el asistente, activa hasta 25 y exporta los datos o envíalos a tu propio endpoint o base de datos.",
   "paywall.toolsTitle": "Herramientas de página",
-  "paywall.toolsNote":
-    "Páginas en modo oscuro, bloqueo de anuncios y rastreadores, selector de color y detector de tecnologías.",
+  "paywall.toolsNote": "Páginas en modo oscuro, selector de color y detector de tecnologías.",
   "paywall.recipesNote": "El plan gratuito incluye 3 recetas. Pro no tiene límite.",
   "paywall.locked": "Función Pro",
   "paywall.lifetime": "De por vida",

@@ -1519,13 +1519,13 @@ export const ro: Messages = {
   "notify.newActivity": "Activitate nouă",
   "paywall.title": "OpenMedia Pro",
   "paywall.subtitle":
-    "Deblochează modul întunecat al paginilor, blocarea reclamelor, colectoarele, rețetele nelimitate, limitele de utilizare, mai multe profiluri și automatizarea descărcărilor.",
+    "Deblochează modul întunecat al paginilor, colectoarele, rețetele nelimitate, limitele de utilizare, mai multe profiluri și automatizarea descărcărilor.",
   "paywall.close": "Închide paywall-ul",
   "paywall.collectorsNote":
     "Rulează colectoarele programat, creează-ți propriile cu asistentul, activează până la 25 și exportă datele sau trimite-le către propriul endpoint ori propria bază de date.",
   "paywall.toolsTitle": "Instrumente pagină",
   "paywall.toolsNote":
-    "Modul întunecat al paginilor, blocarea reclamelor și a trackerelor, selectorul de culoare și detectorul de tehnologii.",
+    "Modul întunecat al paginilor, selectorul de culoare și detectorul de tehnologii.",
   "paywall.recipesNote": "Versiunea gratuită include 3 rețete. Pro nu are limită.",
   "paywall.locked": "Funcție Pro",
   "paywall.lifetime": "Pe viață",
