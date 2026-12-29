@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): changing the app icon no longer closes the app
+
+**Area:** `fix(android)`
+
+**Change:** On Android, picking another app icon closed the app within seconds, while the user was still in Settings. The home-screen icon now changes when the user leaves the app, which then starts fresh the next time it is opened.
+
+**PR:** n/a
+
 ### feat(paywall): ad and tracker blocking is free again
 
 **Area:** `feat(paywall)`
