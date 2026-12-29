@@ -6,6 +6,14 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(android): no black screen after the spinner
+
+**Area:** `fix(android)`
+
+**Change:** A page that had finished loading but not yet drawn (a site that renders with script) lost its spinner and showed the app's dark backdrop until its first paint, up to 10 s. The spinner now stays until the page paints; the same applies on iOS and desktop, which shared the check (`pageShowing`). Stop ends the spinner at once and offers Retry. Documented in [Platform support](docs/wiki/platform-support.md). Not run on a device or emulator.
+
+**PR:** n/a
+
 ### fix(android): changing the app icon no longer closes the app
 
 **Area:** `fix(android)`
