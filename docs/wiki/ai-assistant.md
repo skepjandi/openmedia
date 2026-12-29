@@ -92,6 +92,9 @@ OpenRouter and OpenCode Zen (now OpenCode Console) are `openAiCompatible` preset
 |---------|----------|---------------|-------|
 | [OpenRouter](https://openrouter.ai) | `https://openrouter.ai/api/v1` | Models listed with a `:free` suffix have no model charge, subject to rate limits and availability; paid models are billed by usage | Check each model's supported features and data policy before sending a snapshot. |
 | [OpenCode Zen / Console](https://opencode.ai/console) | `https://opencode.ai/inference/openai/v1` | Pay-as-you-go in external clients. Free-tier chat models require OpenCode itself, not OpenMedia | Curated models; see the [external-client restrictions and base URLs](https://opencode.ai/docs/console/harnesses/). |
+| [Moonshot (Kimi)](https://platform.kimi.ai) | `https://api.moonshot.ai/v1` | Pay-as-you-go | OpenAI-compatible preset |
+| [MiniMax](https://platform.minimax.io) | `https://api.minimax.io/v1` | Pay-as-you-go | OpenAI-compatible preset; the US-hosted endpoint `https://api-us.minimax.io/v1` and the China endpoint need Custom |
+| Cloudflare Workers AI | `https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1` | Pay-as-you-go with a free daily allowance | Not a preset because the account id is part of the URL; pick Custom and fill it in |
 | [Ollama](https://ollama.com) / [LM Studio](https://lmstudio.ai) | Your local server's OpenAI-compatible URL | No model API fees; requires suitable hardware | Pick Custom and use an address reachable from the device running OpenMedia. Page data goes to that server, not a hosted model provider. |
 
 Free tiers and model availability change. "Test connection" lists models; it does not prove that a model is free, authorized for this client, or supports structured output. Check the provider's current pricing, restrictions and data policy.

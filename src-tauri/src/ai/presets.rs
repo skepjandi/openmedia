@@ -64,6 +64,8 @@ pub const PRESETS: &[Preset] = &[
     ),
     compatible("perplexity", "Perplexity", "https://api.perplexity.ai"),
     compatible("cerebras", "Cerebras", "https://api.cerebras.ai/v1"),
+    compatible("moonshot", "Moonshot (Kimi)", "https://api.moonshot.ai/v1"),
+    compatible("minimax", "MiniMax", "https://api.minimax.io/v1"),
     compatible(
         "opencode-zen",
         "OpenCode Zen",
@@ -129,6 +131,14 @@ mod tests {
     fn lookup_finds_known_presets_only() {
         let find = |id: &str| PRESETS.iter().find(|preset| preset.id == id);
         assert_eq!(find("groq").map(|p| p.name), Some("Groq"));
+        assert_eq!(
+            find("moonshot").map(|p| p.base_url),
+            Some("https://api.moonshot.ai/v1")
+        );
+        assert_eq!(
+            find("minimax").map(|p| p.base_url),
+            Some("https://api.minimax.io/v1")
+        );
         assert!(find("claude-plan").is_none());
     }
 }
