@@ -19,8 +19,8 @@ describe("pageShowing", () => {
     expect(pageShowing({ painted: true, loading: true, url: "https://a.com/" })).toBe(true);
   });
 
-  it("lets the splash go when a load ended without a paint", () => {
-    expect(pageShowing({ painted: false, loading: false, url: "https://a.com/" })).toBe(true);
+  it("keeps the wait view when a load ended but the page has not painted yet", () => {
+    expect(pageShowing({ painted: false, loading: false, url: "https://a.com/" })).toBe(false);
   });
 });
 

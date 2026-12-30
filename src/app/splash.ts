@@ -10,12 +10,13 @@ export interface PageProgress {
 }
 
 /**
- * True once uncovering the screen shows something: no page to wait for, the page has drawn its
- * first content, or it stopped loading with an address (a finished or failed load). A page that
- * has not reported an address is only just being opened, and is still ahead of its first paint.
+ * True once uncovering the screen shows something: no page to wait for, or the page has drawn
+ * its first content. A page whose load ended but that has not painted yet (a script-rendered
+ * site) is still empty under the native cover, so it keeps its wait view; a failed load keeps it
+ * through its failure reason, not through this check.
  */
 export function pageShowing(page: PageProgress | null): boolean {
-  return page === null || page.painted || (!page.loading && page.url !== null);
+  return page === null || page.painted;
 }
 
 /** How far the launch has come: the web view booting, the shell up, the first site drawn. */

@@ -12,7 +12,7 @@ const FIRST_BYTE_TIMEOUT_MS = 15_000;
 /**
  * What the reader sees while the page in front has drawn nothing: a spinner, then (when it is slow)
  * the site's name with Retry and Stop, and at the timeout the same without the spinner, since a
- * ring that turns for ever reads as a hang. Retry repeats the load; Stop cancels it without closing the session.
+ * ring that turns for ever reads as a hang. Retry repeats the load; Stop cancels it without closing the session and ends the spinner.
  */
 export function OpeningCover() {
   const t = useT();
@@ -100,7 +100,10 @@ export function OpeningCover() {
               <button
                 type="button"
                 className="rounded-full border border-paper/20 px-4 py-2 text-sm text-paper/70"
-                onClick={() => void siteView.stop()}
+                onClick={() => {
+                  void siteView.stop();
+                  useApp.getState().setSessionFailure(page.id, "timedOut");
+                }}
               >
                 {t("web.stop")}
               </button>
