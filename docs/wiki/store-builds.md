@@ -70,7 +70,7 @@ Windows and Linux are free: `Entitlement::from_build` forces Pro, so there is no
 - `OpenMedia_<version>_windows-x86_64.exe` (NSIS setup) and `OpenMedia_<version>_linux-x86_64.AppImage`, each with a `.sig`, plus `OpenMedia_<version>_linux-x86_64.deb` and `latest.json` (what the in-app updater reads; see [Updates](./updates.md)).
 - Normal path: merge the version PR, then `yarn release github`. The tag push runs `.github/workflows/release.yml`: one job per OS builds and uploads its installer, then `manifest` writes `latest.json` and marks the `v<version>` release latest with its notes. Needs the repository secrets `TAURI_SIGNING_PRIVATE_KEY` (and its password if any).
 - By hand, on a Windows or Linux machine with `gh auth login`: `yarn release doctor windows` (or `linux`), then `yarn updater app`. `yarn build windows|linux [--production]` only builds (`--production` adds the updater artifacts and needs the signing key).
-- `yarn updater app` refuses macOS and mobile on purpose. CI's `desktop-build` job runs `cargo check` on Windows and Linux for every PR so a compile break is caught early.
+- `yarn updater app` refuses macOS and mobile on purpose. CI's `desktop-build` job runs `cargo check` on Windows and Linux for every PR, and the Rust tests on Windows, so a break is caught early.
 
 ### Signing material
 

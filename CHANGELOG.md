@@ -6,6 +6,102 @@ All notable changes to OpenMedia are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openmedia/wiki) is the public-facing main wiki — architecture, recipe format, AI pipeline, security model, roadmap. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR changes belong here, not as new wiki pages.
 
+### fix(web): a page that fails, or that you decline, always has a way back
+
+**Area:** `fix(web)`, `fix(ios)`, `fix(usage)`
+
+**Change:** Retry and Reload load the page that failed instead of doing nothing, the error names that site, and Back returns to the page you were on. Cancelling the HTTP warning takes you back too, or says the page was not opened and offers to open it anyway. A site your focus session does not allow shows the focus screen instead of an error, and opens once the session ends. Documented in [Platform support](docs/wiki/platform-support.md).
+
+**PR:** n/a (issues #993, #1017, #1021)
+
+### fix(ios): screens stay above the keyboard and follow the system text size
+
+**Area:** `fix(ios)`
+
+**Change:** Opening the keyboard no longer pushes a screen's title under the clock, and the page behind no longer shows through the keys. OpenMedia's own screens follow the system text size, up to 150%; sites keep their own size.
+
+**PR:** n/a (issues #1006, #1018)
+
+### fix(fab): Settings and the page tools are reachable on a phone held sideways
+
+**Area:** `fix(fab)`, `fix(sheet)`
+
+**Change:** Settings stays visible in the floating button's menu, and arrows show when there are more buttons than fit and scroll to them. In landscape, the address bar's input types and page tools fit above the keyboard.
+
+**PR:** n/a (issues #1022, #1023)
+
+### fix(paywall): the free plan says its limits in time and never as a code
+
+**Area:** `fix(paywall)`, `fix(onboarding)`, `fix(library)`, `fix(usage)`
+
+**Change:** Usage opens on the free plan again; only its limits need Pro. Adding a recipe past the free limit opens the Pro screen instead of showing `pro-required`, and closing it returns to the recipe. Every site picked during setup becomes a favorite, and setup names the recipes that need Pro. The element picker says up front when a new rule needs Pro and keeps the selection when the Pro screen closes.
+
+**PR:** n/a (issues #994, #995, #998, #1002)
+
+### fix(picker): new rules show at once, and Larger is only suggested when it works
+
+**Area:** `fix(picker)`
+
+**Change:** A rule made with the element picker appears in Settings, Recipes without a restart. The picker suggests Larger only when it can be used, and otherwise says the element cannot be picked.
+
+**PR:** n/a (issues #997, #1004)
+
+### fix(video): the controls panel works with screen readers and leaves the site's Play button alone
+
+**Area:** `fix(video)`, `fix(a11y)`
+
+**Change:** The panel's buttons and sliders have names in your language, roles and states, and work from the keyboard. A site's own Play button over a video that has not loaded yet starts it again, and a panel that cannot play a video gets out of the way. Documented in [Site runtime](docs/wiki/site-runtime.md).
+
+**PR:** n/a (issues #1003, #1016)
+
+### fix(snippets): a snippet goes into the field you used last
+
+**Area:** `fix(snippets)`
+
+**Change:** Inserting a snippet works after the keyboard has been closed. On pages that cannot take snippets, the app says so. Documented in [Snippets](docs/wiki/snippets.md) and [Security](docs/wiki/security.md).
+
+**PR:** n/a (issue #1019)
+
+### fix(reader): links open from Reader and saved pages
+
+**Area:** `fix(reader)`
+
+**Change:** Links in Reader and in saved pages open their page. Links the app cannot open show as plain text.
+
+**PR:** n/a (issue #996)
+
+### fix(collectors): no "Was null", and times read as dates
+
+**Area:** `fix(collectors)`
+
+**Change:** Rankings no longer show an empty earlier value or change. Fields can have the type `date` (Unix milliseconds), shown in your language and time zone; the earthquake collector uses it. The item button reads "Open web page". Documented in the [Collector playbook](docs/wiki/collector-playbook.md).
+
+**PR:** n/a (issue #1005)
+
+### fix(a11y): warnings have their colors back, and text reads in the light theme
+
+**Area:** `fix(a11y)`, `fix(shell)`
+
+**Change:** Warnings and errors were drawn in the normal text color because their color names did not exist. Secondary, accent and warning text now meets WCAG AA (4.5:1) in both themes, and dark-theme panels on iPhone stay readable over light pages. Tests fail on an undefined color name or a pair below 4.5:1.
+
+**PR:** n/a (issues #999, #1000)
+
+### fix(copy): out-of-date and misleading messages
+
+**Area:** `fix(copy)`
+
+**Change:** Chat no longer mentions Pro, My details says when a page is not secure, and cancelling the device check is no longer reported as a failure. The maintainer notes of a recipe are behind their own fold.
+
+**PR:** n/a (issue #1001)
+
+### test(rust): the Rust tests pass on Windows
+
+**Area:** `test(rust)`
+
+**Change:** A Windows checkout keeps LF line ends (`.gitattributes`), a test path is absolute on Windows too, and CI runs the Rust tests on Windows.
+
+**PR:** n/a (issue #1020)
+
 ### fix(android): no black screen after the spinner
 
 **Area:** `fix(android)`
