@@ -1528,6 +1528,7 @@ export const ms: Messages = {
   "paywall.toolsTitle": "Alat halaman",
   "paywall.toolsNote": "Mod gelap, pemilih warna dan pengesan teknologi.",
   "paywall.recipesNote": "Percuma termasuk 3 resipi. Pro tiada had.",
+  "paywall.usageNote": "Had masa yang anda luangkan di laman",
   "paywall.locked": "Ciri Pro",
   "paywall.lifetime": "Sepanjang hayat",
   "paywall.yearly": "Tahunan",

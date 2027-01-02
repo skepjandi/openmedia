@@ -1544,6 +1544,7 @@ export const nl: Messages = {
   "paywall.toolsTitle": "Paginatools",
   "paywall.toolsNote": "Donkere modus, kleurkiezer en technologiedetector.",
   "paywall.recipesNote": "Gratis bevat 3 recepten. Pro heeft geen limiet.",
+  "paywall.usageNote": "Limieten voor de tijd die je op sites doorbrengt",
   "paywall.locked": "Pro-functie",
   "paywall.lifetime": "Levenslang",
   "paywall.yearly": "Jaarlijks",

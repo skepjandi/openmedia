@@ -1569,6 +1569,7 @@ export const en = {
   "paywall.toolsTitle": "Page tools",
   "paywall.toolsNote": "Dark pages, the color picker and the technology detector.",
   "paywall.recipesNote": "Free includes 3 recipes. Pro has no limit.",
+  "paywall.usageNote": "Limits on the time you spend on sites",
   "paywall.locked": "Pro feature",
   "paywall.lifetime": "Lifetime",
   "paywall.yearly": "Yearly",

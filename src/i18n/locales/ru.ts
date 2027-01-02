@@ -1532,6 +1532,7 @@ export const ru: Messages = {
   "paywall.toolsTitle": "Инструменты страницы",
   "paywall.toolsNote": "Тёмный режим страниц, пипетка и определение технологий.",
   "paywall.recipesNote": "В бесплатной версии 3 рецепта. В Pro без ограничений.",
+  "paywall.usageNote": "Ограничения времени на сайтах",
   "paywall.locked": "Функция Pro",
   "paywall.lifetime": "Навсегда",
   "paywall.yearly": "Годовой",

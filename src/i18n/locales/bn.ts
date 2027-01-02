@@ -1500,6 +1500,7 @@ export const bn: Messages = {
   "paywall.toolsTitle": "পৃষ্ঠার টুলস",
   "paywall.toolsNote": "ডার্ক মোড, রঙ বাছাইকারী এবং প্রযুক্তি শনাক্তকারী।",
   "paywall.recipesNote": "বিনামূল্যে ৩টি রেসিপি পাওয়া যায়। Pro-তে কোনো সীমা নেই।",
+  "paywall.usageNote": "সাইটে কাটানো সময়ের সীমা",
   "paywall.locked": "Pro ফিচার",
   "paywall.lifetime": "আজীবন",
   "paywall.yearly": "বার্ষিক",

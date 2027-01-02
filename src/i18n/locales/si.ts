@@ -1457,6 +1457,7 @@ export const si: Messages = {
   "paywall.toolsTitle": "පිටු මෙවලම්",
   "paywall.toolsNote": "පිටු අඳුරු ප්‍රකාරය, වර්ණ තෝරකය සහ තාක්ෂණ අනාවරකය.",
   "paywall.recipesNote": "නොමිලේ සැලැස්මේ ක්‍රම 3ක් ඇතුළත් වේ. Pro සඳහා සීමාවක් නැත.",
+  "paywall.usageNote": "අඩවිවල ගත කරන කාලයට සීමා",
   "paywall.locked": "Pro විශේෂතාවය",
   "paywall.lifetime": "ජීවිත කාලයකට",
   "paywall.yearly": "වාර්ෂික",

@@ -87,12 +87,10 @@ describe("pages opened from Settings", () => {
     expect(useApp.getState().sheet).toBe("none");
   });
 
-  it("a paywall raised by a Pro-only action inside Settings also returns to Settings", () => {
-    useApp.getState().openSheet("settings");
+  it("opens Usage on the free plan instead of the paywall", () => {
+    useEntitlementStore.setState({ status: "free" });
     useApp.getState().openSheet("stats");
-    expect(useApp.getState().sheet).toBe("paywall");
-    useApp.getState().closeSheet();
-    expect(useApp.getState().sheet).toBe("settings");
+    expect(useApp.getState().sheet).toBe("stats");
   });
 });
 

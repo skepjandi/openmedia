@@ -1587,6 +1587,7 @@ export const fr: Messages = {
   "paywall.toolsTitle": "Outils de page",
   "paywall.toolsNote": "Pages en mode sombre, sélecteur de couleur et détecteur de technologies.",
   "paywall.recipesNote": "La version gratuite inclut 3 recettes. Pro n'a aucune limite.",
+  "paywall.usageNote": "Limites du temps passé sur les sites",
   "paywall.locked": "Fonction Pro",
   "paywall.lifetime": "À vie",
   "paywall.yearly": "Annuel",

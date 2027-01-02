@@ -114,7 +114,6 @@ import {
 } from "../features/tiling/layout";
 import { windowsToFolder } from "../features/tiling/folderSave";
 import { rememberClosed, withoutClosed, type ClosedTab } from "../features/tabs/closedTabs";
-import { useEntitlementStore } from "../features/paywall/store";
 import { isProRequired } from "../features/paywall/ipc";
 import { detectLocale, resolveLocale, type Locale } from "../i18n/locales";
 import { describeError } from "../i18n/errors";
@@ -1109,11 +1108,10 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     openSheet: (sheet) => {
-      const isPro = useEntitlementStore.getState().status === "pro";
       // Opened from a dashboard, the bar is that dashboard's chat, not a collector conversation.
       if (sheet === "assistant" && selectOpenDashboard(get()) !== null)
         useCollectorChat.getState().leave();
-      set((current) => showSheet(current, !isPro && sheet === "stats" ? "paywall" : sheet));
+      set((current) => showSheet(current, sheet));
     },
     openCollectorChat: (editId) => {
       useCollectorChat.getState().begin(editId);

@@ -1482,6 +1482,7 @@ export const hi: Messages = {
   "paywall.toolsTitle": "पेज टूल्स",
   "paywall.toolsNote": "डार्क मोड, रंग चुनने वाला और टेक्नोलॉजी डिटेक्टर।",
   "paywall.recipesNote": "मुफ़्त में 3 रेसिपी शामिल हैं। Pro में कोई सीमा नहीं है।",
+  "paywall.usageNote": "साइटों पर बिताए समय की सीमाएँ",
   "paywall.locked": "Pro सुविधा",
   "paywall.lifetime": "आजीवन",
   "paywall.yearly": "वार्षिक",

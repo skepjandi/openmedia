@@ -1572,6 +1572,7 @@ export const es: Messages = {
   "paywall.toolsTitle": "Herramientas de página",
   "paywall.toolsNote": "Páginas en modo oscuro, selector de color y detector de tecnologías.",
   "paywall.recipesNote": "El plan gratuito incluye 3 recetas. Pro no tiene límite.",
+  "paywall.usageNote": "Límites al tiempo que pasas en los sitios",
   "paywall.locked": "Función Pro",
   "paywall.lifetime": "De por vida",
   "paywall.yearly": "Anual",

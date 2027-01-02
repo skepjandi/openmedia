@@ -1522,6 +1522,7 @@ export const sv: Messages = {
   "paywall.toolsTitle": "Sidverktyg",
   "paywall.toolsNote": "Mörkt läge för sidor, färgväljare och teknikdetektor.",
   "paywall.recipesNote": "Gratisversionen inkluderar 3 recept. Pro har ingen gräns.",
+  "paywall.usageNote": "Gränser för tiden du lägger på webbplatser",
   "paywall.locked": "Pro-funktion",
   "paywall.lifetime": "Livstid",
   "paywall.yearly": "Årsplan",

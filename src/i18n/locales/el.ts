@@ -1583,6 +1583,7 @@ export const el: Messages = {
   "paywall.toolsTitle": "Εργαλεία σελίδας",
   "paywall.toolsNote": "Σκοτεινές σελίδες, επιλογέας χρώματος και ανιχνευτής τεχνολογιών.",
   "paywall.recipesNote": "Η δωρεάν έκδοση περιλαμβάνει 3 συνταγές. Το Pro δεν έχει όριο.",
+  "paywall.usageNote": "Όρια στον χρόνο που περνάτε σε ιστότοπους",
   "paywall.locked": "Δυνατότητα Pro",
   "paywall.lifetime": "Εφ' όρου ζωής",
   "paywall.yearly": "Ετήσιο",

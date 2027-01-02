@@ -1526,6 +1526,7 @@ export const pl: Messages = {
   "paywall.toolsTitle": "Narzędzia strony",
   "paywall.toolsNote": "Tryb ciemny stron, próbnik kolorów i wykrywacz technologii.",
   "paywall.recipesNote": "Wersja darmowa obejmuje 3 przepisy. Pro bez limitu.",
+  "paywall.usageNote": "Limity czasu spędzanego w witrynach",
   "paywall.locked": "Funkcja Pro",
   "paywall.lifetime": "Dożywotni",
   "paywall.yearly": "Roczny",

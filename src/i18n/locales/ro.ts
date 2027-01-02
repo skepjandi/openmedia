@@ -1527,6 +1527,7 @@ export const ro: Messages = {
   "paywall.toolsNote":
     "Modul întunecat al paginilor, selectorul de culoare și detectorul de tehnologii.",
   "paywall.recipesNote": "Versiunea gratuită include 3 rețete. Pro nu are limită.",
+  "paywall.usageNote": "Limite pentru timpul petrecut pe site-uri",
   "paywall.locked": "Funcție Pro",
   "paywall.lifetime": "Pe viață",
   "paywall.yearly": "Anual",

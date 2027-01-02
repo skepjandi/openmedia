@@ -1417,6 +1417,7 @@ export const zhHant: Messages = {
   "paywall.toolsTitle": "頁面工具",
   "paywall.toolsNote": "通用深色模式、取色器和技術偵測器。",
   "paywall.recipesNote": "免費版包含 3 個配方，Pro 無限制。",
+  "paywall.usageNote": "網站使用時間限制",
   "paywall.locked": "Pro 功能",
   "paywall.lifetime": "永久",
   "paywall.yearly": "年繳",

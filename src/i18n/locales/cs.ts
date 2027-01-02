@@ -1531,6 +1531,7 @@ export const cs: Messages = {
   "paywall.toolsTitle": "Nástroje stránky",
   "paywall.toolsNote": "Tmavý režim stránek, výběr barvy a detektor technologií.",
   "paywall.recipesNote": "Zdarma zahrnuje 3 recepty. Pro nemá žádný limit.",
+  "paywall.usageNote": "Limity času stráveného na webech",
   "paywall.locked": "Funkce Pro",
   "paywall.lifetime": "Doživotní",
   "paywall.yearly": "Roční",

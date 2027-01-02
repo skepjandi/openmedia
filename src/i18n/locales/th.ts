@@ -1402,6 +1402,7 @@ export const th: Messages = {
   "paywall.toolsTitle": "เครื่องมือหน้าเว็บ",
   "paywall.toolsNote": "โหมดมืดทั่วไป ตัวเลือกสี และตัวตรวจจับเทคโนโลยี",
   "paywall.recipesNote": "ฟรีรวม 3 สูตร Pro ไม่จำกัด",
+  "paywall.usageNote": "ขีดจำกัดเวลาที่คุณใช้บนเว็บไซต์",
   "paywall.locked": "ฟีเจอร์ Pro",
   "paywall.lifetime": "ตลอดชีวิต",
   "paywall.yearly": "รายปี",

@@ -1524,6 +1524,7 @@ export const ko: Messages = {
   "paywall.toolsTitle": "페이지 도구",
   "paywall.toolsNote": "다크 모드, 색상 선택기, 기술 감지기.",
   "paywall.recipesNote": "무료에는 레시피 3개가 포함됩니다. Pro는 제한이 없습니다.",
+  "paywall.usageNote": "사이트에서 보내는 시간 제한",
   "paywall.locked": "Pro 기능",
   "paywall.lifetime": "일회 구매",
   "paywall.yearly": "연간",

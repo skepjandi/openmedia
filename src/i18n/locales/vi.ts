@@ -1506,6 +1506,7 @@ export const vi: Messages = {
   "paywall.toolsTitle": "Công cụ trang",
   "paywall.toolsNote": "Chế độ tối chung, công cụ chọn màu và trình phát hiện công nghệ.",
   "paywall.recipesNote": "Bản miễn phí có 3 công thức. Pro không giới hạn.",
+  "paywall.usageNote": "Giới hạn thời gian bạn dùng trên các trang",
   "paywall.locked": "Tính năng Pro",
   "paywall.lifetime": "Trọn đời",
   "paywall.yearly": "Hằng năm",

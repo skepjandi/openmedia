@@ -1532,6 +1532,7 @@ export const uk: Messages = {
   "paywall.toolsTitle": "Інструменти сторінки",
   "paywall.toolsNote": "Темний режим, піпетка і визначення технологій.",
   "paywall.recipesNote": "У безкоштовній версії 3 рецепти. У Pro без обмежень.",
+  "paywall.usageNote": "Обмеження часу на сайтах",
   "paywall.locked": "Функція Pro",
   "paywall.lifetime": "Назавжди",
   "paywall.yearly": "Річний",

@@ -1535,6 +1535,7 @@ export const ja: Messages = {
   "paywall.toolsTitle": "ページツール",
   "paywall.toolsNote": "ダークモード、カラーピッカー、技術検出。",
   "paywall.recipesNote": "無料版では 3 件のレシピが利用できます。Pro では無制限です。",
+  "paywall.usageNote": "サイトで過ごす時間の制限",
   "paywall.locked": "Pro 機能",
   "paywall.lifetime": "買い切り",
   "paywall.yearly": "年払い",

@@ -1544,6 +1544,7 @@ export const id: Messages = {
   "paywall.toolsTitle": "Alat halaman",
   "paywall.toolsNote": "Mode gelap, pemilih warna, dan pendeteksi teknologi.",
   "paywall.recipesNote": "Gratis mencakup 3 resep. Pro tidak ada batas.",
+  "paywall.usageNote": "Batas waktu yang Anda habiskan di situs",
   "paywall.locked": "Fitur Pro",
   "paywall.lifetime": "Seumur hidup",
   "paywall.yearly": "Tahunan",

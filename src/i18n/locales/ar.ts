@@ -1483,6 +1483,7 @@ export const ar: Messages = {
   "paywall.toolsTitle": "أدوات الصفحة",
   "paywall.toolsNote": "الوضع الداكن للصفحات، ومنتقي الألوان، وكاشف التقنيات.",
   "paywall.recipesNote": "تتضمن النسخة المجانية 3 وصفات. مع Pro لا يوجد حد.",
+  "paywall.usageNote": "حدود للوقت الذي تقضيه في المواقع",
   "paywall.locked": "ميزة Pro",
   "paywall.lifetime": "مدى الحياة",
   "paywall.yearly": "سنوي",

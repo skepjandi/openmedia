@@ -1533,6 +1533,7 @@ export const pt: Messages = {
   "paywall.toolsTitle": "Ferramentas da página",
   "paywall.toolsNote": "Modo escuro das páginas, seletor de cor e detetor de tecnologias.",
   "paywall.recipesNote": "O plano gratuito inclui 3 receitas. O Pro não tem limite.",
+  "paywall.usageNote": "Limites ao tempo que passa nos sites",
   "paywall.locked": "Recurso Pro",
   "paywall.lifetime": "Vitalício",
   "paywall.yearly": "Anual",

@@ -1511,6 +1511,7 @@ export const ur: Messages = {
   "paywall.toolsTitle": "صفحے کے ٹولز",
   "paywall.toolsNote": "عمومی ڈارک موڈ، رنگ منتخب کنندہ اور ٹیکنالوجی ڈیٹیکٹر۔",
   "paywall.recipesNote": "مفت میں 3 ریسپیز شامل ہیں۔ Pro میں کوئی حد نہیں۔",
+  "paywall.usageNote": "سائٹس پر گزارے گئے وقت کی حدیں",
   "paywall.locked": "Pro خصوصیت",
   "paywall.lifetime": "لائم فائٹ",
   "paywall.yearly": "سالانہ",

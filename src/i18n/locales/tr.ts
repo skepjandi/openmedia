@@ -1524,6 +1524,7 @@ export const tr: Messages = {
   "paywall.toolsTitle": "Sayfa araçları",
   "paywall.toolsNote": "Genel koyu mod, renk seçici ve teknoloji algılayıcı.",
   "paywall.recipesNote": "Ücretsiz sürümde 3 tarif bulunur. Pro'da sınır yoktur.",
+  "paywall.usageNote": "Sitelerde geçirdiğiniz süre için sınırlar",
   "paywall.locked": "Pro özelliği",
   "paywall.lifetime": "Ömür boyu",
   "paywall.yearly": "Yıllık",

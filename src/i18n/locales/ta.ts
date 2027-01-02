@@ -1520,6 +1520,7 @@ export const ta: Messages = {
   "paywall.toolsTitle": "பக்கக் கருவிகள்",
   "paywall.toolsNote": "பக்கங்களுக்கான இருண்ட பயன்முறை, நிறம் தேர்வி மற்றும் தொழில்நுட்பக் கண்டறிவி.",
   "paywall.recipesNote": "இலவசத்தில் 3 செய்முறைகள் அடங்கும். Pro-வில் வரம்பு இல்லை.",
+  "paywall.usageNote": "தளங்களில் செலவிடும் நேரத்துக்கான வரம்புகள்",
   "paywall.locked": "Pro அம்சம்",
   "paywall.lifetime": "வாழ்நாள்",
   "paywall.yearly": "ஆண்டுக்கு",

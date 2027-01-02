@@ -1583,6 +1583,7 @@ export const de: Messages = {
   "paywall.toolsTitle": "Seiten-Tools",
   "paywall.toolsNote": "Dunkle Seiten, Farbwähler und Technologie-Erkennung.",
   "paywall.recipesNote": "Kostenlos sind 3 Rezepte enthalten. Pro hat kein Limit.",
+  "paywall.usageNote": "Zeitlimits für Websites",
   "paywall.locked": "Pro-Funktion",
   "paywall.lifetime": "Lebenslang",
   "paywall.yearly": "Jährlich",
