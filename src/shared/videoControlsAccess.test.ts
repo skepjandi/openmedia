@@ -54,6 +54,7 @@ interface State {
   readyState: number;
   networkState: number;
   currentTime: number;
+  duration: number;
   play: () => Promise<void>;
 }
 
@@ -67,6 +68,7 @@ function page(state: Partial<State> = {}) {
     readyState: 4,
     networkState: 1,
     currentTime: 0,
+    duration: 100,
     play: () => {
       values.paused = false;
       return Promise.resolve();
@@ -81,7 +83,7 @@ function page(state: Partial<State> = {}) {
       get: () => values.currentTime,
       set: (time: number) => (values.currentTime = time),
     },
-    duration: { get: () => 100 },
+    duration: { get: () => values.duration },
     play: { value: () => values.play() },
     pause: { value: () => (values.paused = true) },
   });
@@ -169,6 +171,20 @@ describe("a site's Play button over the whole video", () => {
     start();
     tap(video);
     expect(shown()).toBe(true);
+  });
+
+  it("does not ask an unloaded video what can be sought, which stalls WebKit's loading", () => {
+    const { video, values } = page({ readyState: 0, duration: Number.NaN });
+    const asked = vi.fn(() => ({ length: 0 }));
+    Object.defineProperty(video, "seekable", { get: asked });
+    start();
+    tap(video);
+    vi.advanceTimersByTime(1000);
+    expect(shown()).toBe(true);
+    expect(asked).not.toHaveBeenCalled();
+    values.readyState = 1;
+    vi.advanceTimersByTime(1000);
+    expect(asked).toHaveBeenCalled();
   });
 
   it("is reachable again after the panel's Play fails", async () => {

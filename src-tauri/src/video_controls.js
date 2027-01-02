@@ -436,6 +436,8 @@
     // its own) the part the browser can still seek in, whose end is live. Nothing while unknown.
     function rangeOf(video) {
       if (isFinite(video.duration) && video.duration > 0) return { start: 0, end: video.duration, live: false };
+      // WebKit stalls a video that is still loading (`preload=none`) when asked this before metadata.
+      if (video.readyState === 0) return null;
       try {
         var seekable = video.seekable;
         if (seekable && seekable.length) {
