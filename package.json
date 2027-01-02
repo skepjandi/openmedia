@@ -34,7 +34,7 @@
     "recipes:freshness": "node scripts/recipe-freshness.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-deep-link": "2.6.3",
     "jsqr": "1.4.0",
