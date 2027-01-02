@@ -29,6 +29,8 @@ import { parseShortcutRoute, type ShortcutRoute } from "../features/shortcuts/ro
 import { linkedWebUrl, rememberLinks, unopenedLinks } from "./launchLinks";
 import { useApplyTheme } from "../shared/theme";
 import { ACCESSIBILITY_OFF, useApplyAccessibility } from "../shared/accessibility";
+import { videoPanelLabels } from "../shared/videoControls";
+import { library } from "../shared/ipc";
 import {
   hideSplash,
   hideSplashWhen,
@@ -220,6 +222,12 @@ export function App() {
     root.lang = locale;
     root.dir = localeInfo(locale).dir;
   }, [locale]);
+
+  useEffect(() => {
+    void library
+      .setVideoPanelLabels(videoPanelLabels(t, locale))
+      .catch((error: unknown) => console.error("the video panel names were not set", error));
+  }, [t, locale]);
 
   useEffect(() => {
     document.documentElement.dataset.incognito = String(incognito);

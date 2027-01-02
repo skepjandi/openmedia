@@ -1,6 +1,6 @@
 # Text Snippets
 
-Snippets are saved pieces of text (a signature, a reply, an address) that the user inserts into the field they are typing in. There are two ways to insert: from **Page Tools** (tap the snippet, it goes into the focused field), or by typing an optional **trigger** such as `;sig` on a page with triggers switched on.
+Snippets are saved pieces of text (a signature, a reply, an address) that the user inserts into the field they are typing in. There are two ways to insert: from **Page Tools** (tap the snippet, it goes into the focused field, or the text field focused last), or by typing an optional **trigger** such as `;sig` on a page with triggers switched on.
 
 Snippets are not secrets. They are plain text in the profile's library, not sealed in the password vault.
 
@@ -36,9 +36,11 @@ Any other `{name}` is inserted as literal text. `{clipboard}` and `{selection}` 
 
 Page Tools shows **Snippets** on web pages with a URL. Tapping a snippet calls `snippet_insert(url, id)` (`src-tauri/src/snippets.rs`):
 
-1. Rust checks the active page's origin (`fill::page_origin`) and resolves the snippet.
+1. Rust checks the active page's origin (`fill::page_origin`) and resolves the snippet. A page that is not `https` on a normal site answers `unsupportedPage` and the picker says so.
 2. It evaluates a one-off script in the site view with `page_world: false`, the same isolated-world path as the password fill (`vault_fill`). The script receives the resolved text as a JSON string.
-3. The script inserts only when `location.origin` equals the origin Rust checked and `document.activeElement` is an eligible field. Otherwise it returns `inserted: false` and the picker shows "no text field is focused".
+3. The script inserts only when `location.origin` equals the origin Rust checked and the target is an eligible field. The target is `document.activeElement`; when the reader is not typing anywhere (the keyboard was closed, or a button has the focus), it is the text field focused last on this page, with the caret where it was. Otherwise it returns `inserted: false` and the picker answers `noField`.
+
+The last field is forgotten on navigation (a new document, `pagehide`, or a changed path), and is not used once it left the document, is hidden, or stopped being eligible. While another field has the focus (a password field, a frame), nothing is written into the remembered one. It is recorded from the start of the page whether or not any trigger is set: by `snippets.js`, and on iOS also by the site-view plugin in the isolated world the insert runs in.
 
 The site never receives the snippet list. It sees only the characters inserted into its own field, as if typed.
 
