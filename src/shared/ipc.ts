@@ -1291,10 +1291,10 @@ export interface SnippetSettings {
   triggerSites: Record<string, boolean>;
 }
 
-/** Snippets and their typed triggers. Snippet text never reaches a site; a trigger only expands in its field. */
 /** What came of inserting a snippet; `SnippetInsert` in Rust. */
 export type SnippetInsert = "inserted" | "noField" | "unsupportedPage";
 
+/** Snippets and their typed triggers. Snippet text never reaches a site; a trigger only expands in its field. */
 export const snippets = {
   settings: () => invoke<SnippetSettings>("snippet_settings"),
   save: (snippet: Snippet) => invoke<Snippet>("snippet_save", { snippet }),
@@ -1303,7 +1303,7 @@ export const snippets = {
   /** `enabled` of `null` removes the site's override so the global switch applies again. */
   setTriggerSite: (site: string, enabled: boolean | null) =>
     command("snippet_set_trigger_site", { site, enabled }),
-  /** Inserts into the focused field of the page at `url`; false when no eligible field has focus. */
+  /** Inserts into the field of the page at `url` that has the focus, or had it last. */
   insert: (url: string, id: string) => invoke<SnippetInsert>("snippet_insert", { url, id }),
 };
 
