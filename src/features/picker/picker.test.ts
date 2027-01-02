@@ -299,4 +299,17 @@ describe("the element picker script", () => {
     slot()?.preview(false);
     expect(outline.style.display).toBe("");
   });
+
+  it("offers Larger for an element with nothing stable only when one around it has", () => {
+    const $ = page(`<p>Bare</p><div id="card"><div><span>Nested</span></div></div>`);
+    start();
+    hitTest($("p"));
+    tap();
+    expect(reading()).toMatchObject({ selector: null, canWiden: false });
+    hitTest($("#card div"));
+    tap();
+    expect(reading()?.canWiden).toBe(true);
+    slot()?.widen();
+    expect(reading()?.selector).toBe("#card");
+  });
 });

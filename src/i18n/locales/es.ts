@@ -112,6 +112,8 @@ export const es: Messages = {
   "picker.add": "Añadir regla",
   "picker.noStable":
     "Este elemento no tiene nada estable con lo que seleccionarlo. Prueba con Más grande.",
+  "picker.unpickable":
+    "No se puede elegir este elemento: no tiene nada estable que lo identifique. Toca otra cosa.",
   "picker.needsPro":
     "Has alcanzado el límite de recetas del plan gratuito ({count}). Una regla nueva para este sitio requiere Pro.",
   "picker.invalid": "Ese elemento no se puede convertir en una regla.",

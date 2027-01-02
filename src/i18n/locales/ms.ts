@@ -75,6 +75,8 @@ export const ms: Messages = {
   "picker.previewOff": "Hentikan pratonton",
   "picker.add": "Tambah peraturan",
   "picker.noStable": "Elemen ini tiada ciri stabil untuk memilihnya. Cuba Lebih besar.",
+  "picker.unpickable":
+    "Elemen ini tidak boleh dipilih: tiada ciri tetap untuk mengenal pastinya. Ketik sesuatu yang lain.",
   "picker.needsPro":
     "Had resipi pelan percuma ({count}) sudah dicapai. Peraturan baharu untuk laman ini memerlukan Pro.",
   "picker.invalid": "Elemen itu tidak boleh dijadikan peraturan.",

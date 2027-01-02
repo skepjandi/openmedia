@@ -14,11 +14,10 @@ const strong =
   "rounded-full px-3 py-1.5 font-medium text-accent active:bg-paper/[0.08] disabled:opacity-40";
 
 const UNUSABLE_KEYS = {
-  noStableSelector: "picker.noStable",
   invalid: "picker.invalid",
   tooBroad: "picker.tooBroad",
   notOnPage: "picker.notOnPage",
-} as const satisfies Record<PickUnusable, string>;
+} as const satisfies Record<Exclude<PickUnusable, "noStableSelector">, string>;
 
 /**
  * The element picker's controls, over the page. The page gets the tap layer; this bar shows the
@@ -111,7 +110,15 @@ export function PickerBar() {
         </div>
       )}
       {reading?.status === "unusable" && (
-        <p className="text-paper/80">{t(UNUSABLE_KEYS[reading.reason])}</p>
+        <p className="text-paper/80">
+          {t(
+            reading.reason === "noStableSelector"
+              ? reading.canWiden
+                ? "picker.noStable"
+                : "picker.unpickable"
+              : UNUSABLE_KEYS[reading.reason],
+          )}
+        </p>
       )}
       {picking && recipeLimit !== null && !isPro && (
         <p className="text-xs text-paper/70">{t("picker.needsPro", { count: recipeLimit })}</p>

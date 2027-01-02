@@ -89,6 +89,8 @@ export const pl: Messages = {
   "picker.add": "Dodaj regułę",
   "picker.noStable":
     "Ten element nie ma żadnej stałej cechy, po której można go wybrać. Wybierz Większy.",
+  "picker.unpickable":
+    "Tego elementu nie można wybrać: nie ma żadnej stałej cechy, po której dałoby się go wskazać. Dotknij czegoś innego.",
   "picker.needsPro":
     "Osiągnięto limit przepisów planu darmowego ({count}). Nowa reguła dla tej witryny wymaga Pro.",
   "picker.invalid": "Z tego elementu nie można utworzyć reguły.",

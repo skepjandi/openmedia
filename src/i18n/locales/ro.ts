@@ -88,6 +88,8 @@ export const ro: Messages = {
   "picker.add": "Adaugă regula",
   "picker.noStable":
     "Acest element nu are nimic stabil după care să fie selectat. Încearcă Mai mare.",
+  "picker.unpickable":
+    "Acest element nu poate fi ales: nu are nimic stabil după care să fie identificat. Atinge altceva.",
   "picker.needsPro":
     "Ai atins limita de rețete a planului gratuit ({count}). O regulă nouă pentru acest site necesită Pro.",
   "picker.invalid": "Acel element nu poate fi transformat într-o regulă.",

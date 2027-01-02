@@ -85,6 +85,7 @@ export const zhHans: Messages = {
   "picker.previewOff": "停止预览",
   "picker.add": "添加规则",
   "picker.noStable": "此元素没有可用于选取的稳定特征。请尝试“扩大”。",
+  "picker.unpickable": "无法选取此元素：没有可用来定位它的稳定特征。请点按其他内容。",
   "picker.needsPro": "已达到免费版的配方上限（{count} 个）。为此网站添加新规则需要 Pro。",
   "picker.invalid": "无法将该元素转换为规则。",
   "picker.tooBroad": "这会隐藏页面上的过多内容。请选择更小的元素。",

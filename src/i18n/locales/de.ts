@@ -75,6 +75,8 @@ export const de: Messages = {
   "picker.add": "Regel hinzufügen",
   "picker.noStable":
     "Dieses Element hat kein stabiles Merkmal, über das es sich auswählen lässt. Versuche es mit „Größer“.",
+  "picker.unpickable":
+    "Dieses Element lässt sich nicht auswählen: Es hat nichts Beständiges, woran man es erkennt. Tippen Sie auf etwas anderes.",
   "picker.needsPro":
     "Das Rezeptlimit der kostenlosen Version ({count}) ist erreicht. Eine neue Regel für diese Website braucht Pro.",
   "picker.invalid": "Aus diesem Element lässt sich keine Regel erstellen.",

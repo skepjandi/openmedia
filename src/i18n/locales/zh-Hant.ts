@@ -85,6 +85,7 @@ export const zhHant: Messages = {
   "picker.previewOff": "停止預覽",
   "picker.add": "新增規則",
   "picker.noStable": "此元素沒有可用來穩定選取的特徵。請試試「放大範圍」。",
+  "picker.unpickable": "無法選取此元素：沒有可用來定位它的穩定特徵。請點按其他內容。",
   "picker.needsPro": "已達免費版的配方上限（{count} 個）。為此網站新增規則需要 Pro。",
   "picker.invalid": "該元素無法轉換為規則。",
   "picker.tooBroad": "這會隱藏頁面上過多的內容。請選擇較小的元素。",

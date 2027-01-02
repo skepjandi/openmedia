@@ -110,6 +110,8 @@ export const cs: Messages = {
   "picker.previewOff": "Ukončit náhled",
   "picker.add": "Přidat pravidlo",
   "picker.noStable": "Tento prvek nemá nic stálého, podle čeho by se dal vybrat. Zkuste Větší.",
+  "picker.unpickable":
+    "Tento prvek nelze vybrat: nemá nic stálého, podle čeho by šel určit. Klepněte na něco jiného.",
   "picker.needsPro":
     "Limit receptů v bezplatném tarifu ({count}) je vyčerpán. Nové pravidlo pro tento web vyžaduje Pro.",
   "picker.invalid": "Z tohoto prvku nelze vytvořit pravidlo.",

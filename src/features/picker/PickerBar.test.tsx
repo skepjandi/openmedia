@@ -15,6 +15,16 @@ import { usePicker } from "./pickerStore";
 let host: HTMLDivElement;
 let root: Root;
 
+const unusable = (canWiden: boolean) => ({
+  status: "unusable" as const,
+  reason: "noStableSelector" as const,
+  tag: "p",
+  excerpt: "",
+  canWiden,
+  canNarrow: false,
+  account: null,
+});
+
 beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   useApp.setState({ sheet: "none" });
@@ -32,6 +42,14 @@ afterEach(async () => {
 });
 
 describe("the picker bar", () => {
+  it("suggests Larger only when Larger can be pressed", async () => {
+    await act(async () => usePicker.setState({ reading: unusable(true) }));
+    expect(host.textContent).toContain("picker.noStable");
+    await act(async () => usePicker.setState({ reading: unusable(false) }));
+    expect(host.textContent).toContain("picker.unpickable");
+    expect(host.textContent).not.toContain("picker.noStable");
+  });
+
   it("says before the pick that a new rule needs Pro, and steps aside for the paywall", async () => {
     await act(async () => usePicker.setState({ reading: { status: "waiting" }, recipeLimit: 3 }));
     expect(host.textContent).toContain("picker.needsPro");

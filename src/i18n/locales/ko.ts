@@ -107,6 +107,8 @@ export const ko: Messages = {
   "picker.add": "규칙 추가",
   "picker.noStable":
     "이 요소에는 선택 기준으로 삼을 안정적인 특징이 없습니다. ‘더 크게’를 사용해 보세요.",
+  "picker.unpickable":
+    "이 요소는 선택할 수 없습니다. 특정할 만한 안정적인 특징이 없습니다. 다른 곳을 탭하세요.",
   "picker.needsPro":
     "무료 요금제의 레시피 한도({count}개)에 도달했습니다. 이 사이트에 새 규칙을 추가하려면 Pro가 필요합니다.",
   "picker.invalid": "이 요소는 규칙으로 만들 수 없습니다.",

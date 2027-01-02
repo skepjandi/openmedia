@@ -75,6 +75,8 @@ export const id: Messages = {
   "picker.previewOff": "Hentikan pratinjau",
   "picker.add": "Tambah aturan",
   "picker.noStable": "Elemen ini tidak punya penanda tetap untuk memilihnya. Coba Lebih besar.",
+  "picker.unpickable":
+    "Elemen ini tidak bisa dipilih: tidak ada ciri tetap untuk mengenalinya. Ketuk yang lain.",
   "picker.needsPro":
     "Batas resep paket gratis ({count}) sudah tercapai. Aturan baru untuk situs ini memerlukan Pro.",
   "picker.invalid": "Elemen itu tidak dapat dijadikan aturan.",
