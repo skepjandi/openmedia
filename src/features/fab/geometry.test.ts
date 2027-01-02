@@ -30,6 +30,7 @@ import {
   type ToolItem,
   type DialItem,
   type Insets,
+  type Size,
 } from "./geometry";
 
 const phone = { width: 393, height: 852 };
