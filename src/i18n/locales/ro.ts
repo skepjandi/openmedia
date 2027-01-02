@@ -1565,6 +1565,8 @@ export const ro: Messages = {
     "Dezactivat: videoclipurile acestui site nu au buton picture-in-picture. Activat: pot pluti într-o fereastră mică din butonul playerului.",
   "fab.tabs": "File",
   "fab.show": "Afișează butonul plutitor",
+  "fab.moreAbove": "Mai multe butoane deasupra",
+  "fab.moreBelow": "Mai multe butoane dedesubt",
   "tabs.title": "File",
   "tabs.subtitle": "Site-uri deschise, acces rapid și istoric",
   "tabs.close": "Închide filele",

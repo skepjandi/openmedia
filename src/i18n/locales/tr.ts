@@ -1562,6 +1562,8 @@ export const tr: Messages = {
     "Kapalı: bu sitenin videolarında pencere içinde pencere düğmesi yoktur. Açık: oynatıcının düğmesiyle küçük bir pencerede yüzdürülebilirler.",
   "fab.tabs": "Sekmeler",
   "fab.show": "Yüzen düğmeyi göster",
+  "fab.moreAbove": "Yukarıda daha fazla düğme",
+  "fab.moreBelow": "Aşağıda daha fazla düğme",
   "tabs.title": "Sekmeler",
   "tabs.subtitle": "Açık siteler, hızlı erişim ve geçmiş",
   "tabs.close": "Sekmeleri kapat",

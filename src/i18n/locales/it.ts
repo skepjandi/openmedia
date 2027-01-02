@@ -1604,6 +1604,8 @@ export const it: Messages = {
     "Disattivato: i video di questo sito non hanno il pulsante picture-in-picture. Attivato: possono fluttuare in una piccola finestra dal pulsante del lettore.",
   "fab.tabs": "Schede",
   "fab.show": "Mostra il pulsante flottante",
+  "fab.moreAbove": "Altri pulsanti sopra",
+  "fab.moreBelow": "Altri pulsanti sotto",
   "tabs.title": "Schede",
   "tabs.subtitle": "Siti aperti, accesso rapido e cronologia",
   "tabs.close": "Chiudi le schede",

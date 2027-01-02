@@ -1545,6 +1545,8 @@ export const vi: Messages = {
     "Tắt: video của trang này không có nút hình trong hình. Bật: có thể cho nổi trong cửa sổ nhỏ từ nút của trình phát.",
   "fab.tabs": "Thẻ",
   "fab.show": "Hiện nút nổi",
+  "fab.moreAbove": "Còn nút ở phía trên",
+  "fab.moreBelow": "Còn nút ở phía dưới",
   "tabs.title": "Thẻ",
   "tabs.subtitle": "Trang đang mở, truy cập nhanh và lịch sử",
   "tabs.close": "Đóng các thẻ",

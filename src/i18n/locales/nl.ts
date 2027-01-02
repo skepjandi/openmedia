@@ -1582,6 +1582,8 @@ export const nl: Messages = {
     "Uit: video's van deze site hebben geen beeld-in-beeld-knop. Aan: via de knop van de speler kun je ze in een klein venster laten zweven.",
   "fab.tabs": "Tabbladen",
   "fab.show": "Zwevende knop tonen",
+  "fab.moreAbove": "Meer knoppen hierboven",
+  "fab.moreBelow": "Meer knoppen hieronder",
   "tabs.title": "Tabbladen",
   "tabs.subtitle": "Open sites, snelle toegang en geschiedenis",
   "tabs.close": "Tabbladen sluiten",

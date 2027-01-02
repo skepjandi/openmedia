@@ -1625,6 +1625,8 @@ export const fr: Messages = {
     "Désactivé : les vidéos de ce site n'ont pas de bouton image dans l'image. Activé : elles peuvent flotter dans une petite fenêtre depuis le bouton du lecteur.",
   "fab.tabs": "Onglets",
   "fab.show": "Afficher le bouton flottant",
+  "fab.moreAbove": "Plus de boutons au-dessus",
+  "fab.moreBelow": "Plus de boutons en dessous",
   "tabs.title": "Onglets",
   "tabs.subtitle": "Sites ouverts, accès rapide et historique",
   "tabs.close": "Fermer les onglets",

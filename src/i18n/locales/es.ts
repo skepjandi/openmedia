@@ -1611,6 +1611,8 @@ export const es: Messages = {
     "Desactivado: los vídeos de este sitio no tienen botón de imagen en imagen. Activado: pueden flotar en una ventana pequeña desde el botón del reproductor.",
   "fab.tabs": "Pestañas",
   "fab.show": "Mostrar el botón flotante",
+  "fab.moreAbove": "Más botones arriba",
+  "fab.moreBelow": "Más botones abajo",
   "tabs.title": "Pestañas",
   "tabs.subtitle": "Sitios abiertos, acceso rápido e historial",
   "tabs.close": "Cerrar pestañas",

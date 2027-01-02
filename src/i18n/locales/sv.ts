@@ -1560,6 +1560,8 @@ export const sv: Messages = {
     "Av: videorna på den här webbplatsen har ingen bild-i-bild-knapp. På: från spelarens knapp kan de flyta i ett litet fönster.",
   "fab.tabs": "Flikar",
   "fab.show": "Visa den flytande knappen",
+  "fab.moreAbove": "Fler knappar ovanför",
+  "fab.moreBelow": "Fler knappar nedanför",
   "tabs.title": "Flikar",
   "tabs.subtitle": "Öppna webbplatser, snabbåtkomst och historik",
   "tabs.close": "Stäng flikar",

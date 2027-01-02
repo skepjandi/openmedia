@@ -1566,6 +1566,8 @@ export const ms: Messages = {
     "Mati: video laman ini tidak mempunyai butang gambar-dalam-gambar. Hidup: video tersebut boleh terapung dalam tetingkap kecil daripada butang pemainnya.",
   "fab.tabs": "Tab",
   "fab.show": "Tunjukkan butang terapung",
+  "fab.moreAbove": "Lagi butang di atas",
+  "fab.moreBelow": "Lagi butang di bawah",
   "tabs.title": "Tab",
   "tabs.subtitle": "Laman terbuka, akses pantas dan sejarah",
   "tabs.close": "Tutup tab",

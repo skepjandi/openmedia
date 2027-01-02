@@ -74,6 +74,7 @@ import {
   snapRotation,
   snapToolScroll,
   snapToEdge,
+  toolArrows,
   toolScrollRange,
   toolPlan,
   toolLine,
@@ -314,6 +315,7 @@ function DialButton({
   useEffect(() => {
     if (fanOpen && index === 0 && focusOnOpen.current) itemRef.current?.focus();
   }, [fanOpen, index, focusOnOpen]);
+  const faded = slot.opacity < TOUCHABLE_OPACITY;
   const style: FanStyle = {
     "--x": `${slot.center.x}px`,
     "--y": `${slot.center.y}px`,
@@ -332,7 +334,9 @@ function DialButton({
       type="button"
       ref={itemRef}
       data-open={fanOpen}
-      data-faded={slot.opacity < TOUCHABLE_OPACITY}
+      data-faded={faded}
+      // A tool slid off the line is gone, not just unseen: the arrows bring it back.
+      aria-hidden={(entry.lane === "tools" && faded) || undefined}
       data-turn={turn ?? undefined}
       data-active={entry.active}
       data-hold={hold ? (entry.charging ? "charging" : "idle") : undefined}
@@ -341,7 +345,7 @@ function DialButton({
       aria-pressed={entry.pressed}
       aria-busy={entry.busy}
       disabled={entry.busy}
-      tabIndex={fanOpen && slot.opacity >= TOUCHABLE_OPACITY ? 0 : -1}
+      tabIndex={fanOpen && !faded ? 0 : -1}
       onPointerDown={(event) => {
         onSpinStart(event, entry.lane);
         hold?.start();
@@ -827,7 +831,7 @@ function FloatingButton() {
   };
 
   // Top to bottom, as the page column reads; a column running upward from the button lists the
-  // other way round.
+  // other way round. Settings is not in it: it has its own place on the line.
   const pageTop: Entry[] = withoutHiddenTools(
     [
       tool("stats", STATS_SIZE, t("fab.usage"), <StatsIcon />),
@@ -842,7 +846,6 @@ function FloatingButton() {
           : t("fab.profiles"),
         <ProfileAvatar profile={activeProfile} size={20} />,
       ),
-      tool("settings", SETTINGS_SIZE, t("fab.settings"), <SlidersIcon />),
     ],
     fanHidden,
   );
@@ -962,6 +965,7 @@ function FloatingButton() {
     page: pageTop,
   });
   const lineItems = [...above, ...below];
+  const settingsTool = tool("settings", SETTINGS_SIZE, t("fab.settings"), <SlidersIcon />);
   const scrollRange = toolScrollRange(
     resting,
     viewport,
@@ -971,11 +975,21 @@ function FloatingButton() {
     plan,
   );
   const scrolled = Math.min(Math.max(toolScroll, scrollRange.min), scrollRange.max);
-  const entries = [...ringEntries, ...lineItems];
+  const lineSlots = toolSlots(resting, viewport, insets, lineItems, above.length, plan, scrolled);
+  const settingsSlot: DialSlot = {
+    target: settingsTool.target,
+    size: settingsTool.size,
+    center: { x: resting.x, y: resting.y + plan.settings },
+    opacity: 1,
+  };
+  const entries = [...ringEntries, ...above, settingsTool, ...below];
   const slots = [
     ...ringSlots,
-    ...toolSlots(resting, viewport, insets, lineItems, above.length, plan, scrolled),
+    ...lineSlots.slice(0, above.length),
+    settingsSlot,
+    ...lineSlots.slice(above.length),
   ];
+  const arrows = fanOpen ? toolArrows(resting, viewport, insets, lineSlots, plan) : [];
 
   const folderMembers: FolderMember[] =
     folderName === null
@@ -1341,6 +1355,26 @@ function FloatingButton() {
               : "idle"
           }
         />
+      ))}
+
+      {arrows.map((arrow) => (
+        <button
+          key={arrow.side}
+          type="button"
+          data-hit=""
+          aria-label={t(arrow.side === "up" ? "fab.moreAbove" : "fab.moreBelow")}
+          onClick={() => {
+            setTurn("snap");
+            setToolScroll(snapToolScroll(scrolled + arrow.step, scrollRange));
+          }}
+          onWheel={onWheel}
+          style={{ left: arrow.center.x, top: arrow.center.y }}
+          className="fixed z-20 grid h-[22px] w-11 -translate-x-1/2 -translate-y-1/2 place-items-center text-white drop-shadow"
+        >
+          <span className={arrow.side === "up" ? "-rotate-90" : "rotate-90"}>
+            <ChevronRightIcon size={18} />
+          </span>
+        </button>
       ))}
 
       {folderName !== null && folderMembers.length > 0 && !hidden && (

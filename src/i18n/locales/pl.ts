@@ -1564,6 +1564,8 @@ export const pl: Messages = {
     "Wyłączone: wideo tego serwisu nie ma przycisku obrazu w obrazie. Włączone: z przycisku odtwarzacza możesz unieść je w małym oknie.",
   "fab.tabs": "Karty",
   "fab.show": "Pokaż pływający przycisk",
+  "fab.moreAbove": "Więcej przycisków powyżej",
+  "fab.moreBelow": "Więcej przycisków poniżej",
   "tabs.title": "Karty",
   "tabs.subtitle": "Otwarte witryny, szybki dostęp i historia",
   "tabs.close": "Zamknij karty",

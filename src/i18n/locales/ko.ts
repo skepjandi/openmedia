@@ -1561,6 +1561,8 @@ export const ko: Messages = {
     "끔: 이 사이트의 동영상에는 화면 속 화면 버튼이 없습니다. 켬: 플레이어의 버튼으로 작은 창에 띄울 수 있습니다.",
   "fab.tabs": "탭",
   "fab.show": "플로팅 버튼 표시",
+  "fab.moreAbove": "위에 버튼 더 있음",
+  "fab.moreBelow": "아래에 버튼 더 있음",
   "tabs.title": "탭",
   "tabs.subtitle": "열린 사이트, 빠른 접근, 기록",
   "tabs.close": "탭 닫기",
