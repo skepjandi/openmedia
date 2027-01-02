@@ -89,6 +89,8 @@ export const tr: Messages = {
   "picker.add": "Kural ekle",
   "picker.noStable":
     "Bu öğeyi seçmek için kullanılabilecek kalıcı bir özellik yok. Daha büyük’ü deneyin.",
+  "picker.needsPro":
+    "Ücretsiz planın tarif sınırına ({count}) ulaşıldı. Bu site için yeni bir kural Pro gerektirir.",
   "picker.invalid": "Bu öğe bir kurala dönüştürülemez.",
   "picker.tooBroad": "Bu, sayfanın çok fazlasını gizler. Daha küçük bir şey seçin.",
   "picker.notOnPage": "Sayfada artık bununla eşleşen bir şey yok.",

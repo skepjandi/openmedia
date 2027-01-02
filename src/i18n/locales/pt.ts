@@ -89,6 +89,8 @@ export const pt: Messages = {
   "picker.previewOff": "Parar pré-visualização",
   "picker.add": "Adicionar regra",
   "picker.noStable": "Este elemento não tem nada estável que permita selecioná-lo. Tente Maior.",
+  "picker.needsPro":
+    "Atingiu o limite de receitas do plano gratuito ({count}). Uma nova regra para este site requer o Pro.",
   "picker.invalid": "Não é possível transformar esse elemento em regra.",
   "picker.tooBroad": "Isso ocultaria uma parte grande demais da página. Escolha algo menor.",
   "picker.notOnPage": "Nada na página corresponde mais a isso.",

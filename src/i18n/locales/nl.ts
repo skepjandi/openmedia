@@ -88,6 +88,8 @@ export const nl: Messages = {
   "picker.previewOff": "Voorbeeld stoppen",
   "picker.add": "Regel toevoegen",
   "picker.noStable": "Dit element heeft geen vast kenmerk om het op te selecteren. Probeer Groter.",
+  "picker.needsPro":
+    "De receptenlimiet van het gratis abonnement ({count}) is bereikt. Voor een nieuwe regel voor deze site is Pro nodig.",
   "picker.invalid": "Van dat element kan geen regel worden gemaakt.",
   "picker.tooBroad": "Daarmee zou te veel van de pagina worden verborgen. Kies iets kleiners.",
   "picker.notOnPage": "Niets op de pagina komt daar nog mee overeen.",

@@ -75,6 +75,8 @@ export const de: Messages = {
   "picker.add": "Regel hinzufügen",
   "picker.noStable":
     "Dieses Element hat kein stabiles Merkmal, über das es sich auswählen lässt. Versuche es mit „Größer“.",
+  "picker.needsPro":
+    "Das Rezeptlimit der kostenlosen Version ({count}) ist erreicht. Eine neue Regel für diese Website braucht Pro.",
   "picker.invalid": "Aus diesem Element lässt sich keine Regel erstellen.",
   "picker.tooBroad": "Das würde zu viel von der Seite ausblenden. Wähle etwas Kleineres.",
   "picker.notOnPage": "Auf der Seite passt nichts mehr dazu.",

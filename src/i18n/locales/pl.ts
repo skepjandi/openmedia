@@ -89,6 +89,8 @@ export const pl: Messages = {
   "picker.add": "Dodaj regułę",
   "picker.noStable":
     "Ten element nie ma żadnej stałej cechy, po której można go wybrać. Wybierz Większy.",
+  "picker.needsPro":
+    "Osiągnięto limit przepisów planu darmowego ({count}). Nowa reguła dla tej witryny wymaga Pro.",
   "picker.invalid": "Z tego elementu nie można utworzyć reguły.",
   "picker.tooBroad": "To ukryłoby zbyt dużą część strony. Wybierz coś mniejszego.",
   "picker.notOnPage": "Nic na stronie już do tego nie pasuje.",

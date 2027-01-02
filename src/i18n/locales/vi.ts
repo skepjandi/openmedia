@@ -74,6 +74,8 @@ export const vi: Messages = {
   "picker.previewOff": "Dừng xem trước",
   "picker.add": "Thêm quy tắc",
   "picker.noStable": "Phần tử này không có đặc điểm ổn định để chọn. Thử Lớn hơn.",
+  "picker.needsPro":
+    "Đã đạt giới hạn công thức của gói miễn phí ({count}). Quy tắc mới cho trang này cần Pro.",
   "picker.invalid": "Không thể tạo quy tắc từ phần tử đó.",
   "picker.tooBroad": "Lựa chọn đó sẽ ẩn quá nhiều nội dung trên trang. Hãy chọn phần nhỏ hơn.",
   "picker.notOnPage": "Không còn gì trên trang khớp với lựa chọn đó.",

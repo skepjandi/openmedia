@@ -89,6 +89,8 @@ export const sv: Messages = {
   "picker.previewOff": "Avsluta förhandsvisning",
   "picker.add": "Lägg till regel",
   "picker.noStable": "Det här elementet har inget stabilt att markera det med. Prova Större.",
+  "picker.needsPro":
+    "Receptgränsen för gratisplanen ({count}) är nådd. En ny regel för den här webbplatsen kräver Pro.",
   "picker.invalid": "Det går inte att göra en regel av det elementet.",
   "picker.tooBroad": "Det skulle dölja för mycket av sidan. Välj något mindre.",
   "picker.notOnPage": "Ingenting på sidan matchar det längre.",

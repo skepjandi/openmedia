@@ -112,6 +112,8 @@ export const fr: Messages = {
   "picker.add": "Ajouter la règle",
   "picker.noStable":
     "Cet élément n’a rien de stable qui permette de le sélectionner. Essayez Plus grand.",
+  "picker.needsPro":
+    "La limite de recettes de la version gratuite ({count}) est atteinte. Une nouvelle règle pour ce site nécessite Pro.",
   "picker.invalid": "Impossible de créer une règle à partir de cet élément.",
   "picker.tooBroad":
     "Cela masquerait une trop grande partie de la page. Choisissez un élément plus petit.",

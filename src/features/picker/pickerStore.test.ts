@@ -32,7 +32,7 @@ beforeEach(() => {
   invoke.mockReset();
   invoke.mockResolvedValue(undefined);
   usePicker.getState().end();
-  useApp.setState({ error: null });
+  useApp.setState({ error: null, sheet: "none" });
   invoke.mockClear();
 });
 
@@ -127,6 +127,18 @@ describe("element picker store", () => {
     await usePicker.getState().accept();
     expect(usePicker.getState().added).toBeNull();
     expect(useApp.getState().error).toBeTruthy();
+  });
+
+  it("keeps the choice under the paywall when the rule needs Pro", async () => {
+    await usePicker.getState().start();
+    usePicker.getState().apply(selected("#a"));
+    invoke.mockRejectedValueOnce("pro-required");
+    await usePicker.getState().accept();
+    expect(useApp.getState().sheet).toBe("paywall");
+    expect(useApp.getState().error).toBeNull();
+    expect(invoke).not.toHaveBeenCalledWith("picker_cancel", undefined);
+    useApp.getState().closeSheet();
+    expect(usePicker.getState()).toMatchObject({ reading: selected("#a"), busy: false });
   });
 
   it("reloads the sites after a rule is added and after it is undone", async () => {

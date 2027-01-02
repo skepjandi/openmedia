@@ -510,6 +510,11 @@ impl Recipes {
         Ok(())
     }
 
+    /// The free plan's recipe limit when it stops `id` from being installed.
+    pub fn limit_reached(&self, id: &str, pro: bool) -> Option<usize> {
+        self.check_installs(&[id], pro).err().map(|_| FREE_RECIPES)
+    }
+
     fn check_installs(&self, ids: &[&str], pro: bool) -> Result<()> {
         if pro {
             return Ok(());

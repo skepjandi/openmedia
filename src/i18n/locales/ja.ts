@@ -110,6 +110,8 @@ export const ja: Messages = {
   "picker.add": "ルールを追加",
   "picker.noStable":
     "この要素には、選択の目印になる安定した情報がありません。「大きく」を試してください。",
+  "picker.needsPro":
+    "無料プランのレシピ上限（{count}件）に達しています。このサイトに新しいルールを追加するには Pro が必要です。",
   "picker.invalid": "その要素はルールにできません。",
   "picker.tooBroad": "ページの大部分が隠れてしまいます。もっと小さい要素を選んでください。",
   "picker.notOnPage": "一致する要素は、もうこのページにありません。",

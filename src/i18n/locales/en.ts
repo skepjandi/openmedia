@@ -108,6 +108,8 @@ export const en = {
   "picker.previewOff": "Stop preview",
   "picker.add": "Add rule",
   "picker.noStable": "This element has nothing stable to select it by. Try Larger.",
+  "picker.needsPro":
+    "The free plan recipe limit ({count}) is reached. A new rule for this site needs Pro.",
   "picker.invalid": "That element cannot be turned into a rule.",
   "picker.tooBroad": "That would hide too much of the page. Pick something smaller.",
   "picker.notOnPage": "Nothing on the page matches that any more.",

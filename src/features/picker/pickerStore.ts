@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { appError, useApp } from "../../app/store";
+import { isProRequired } from "../paywall/ipc";
 import {
   elementPicker,
   type PickAccount,
@@ -19,6 +20,8 @@ interface PickerState {
   /** The account whose items were just hidden, until the bar is dismissed. */
   blocked: PickAccount | null;
   busy: boolean;
+  /** The free plan's recipe limit when adding a rule on this page would need Pro. */
+  recipeLimit: number | null;
   /** Puts the layer over the page in front. */
   start: () => Promise<void>;
   /** Records what the layer found; a layer that is gone closes the bar. */
@@ -37,7 +40,14 @@ interface PickerState {
 /** Each pick carries its number, so an answer for an earlier one cannot reopen or change a later. */
 let epoch = 0;
 
-const closed = { reading: null, previewing: false, added: null, blocked: null, busy: false };
+const closed = {
+  reading: null,
+  previewing: false,
+  added: null,
+  blocked: null,
+  busy: false,
+  recipeLimit: null,
+};
 
 const selectorOf = (reading: OpenReading | null) =>
   reading?.status === "selected" ? reading.selector : null;
@@ -69,7 +79,8 @@ export const usePicker = create<PickerState>((set, get) => {
       const mine = ++epoch;
       set({ ...closed, reading: { status: "waiting" } });
       try {
-        await elementPicker.start();
+        const recipeLimit = await elementPicker.start();
+        if (mine === epoch) set({ recipeLimit });
       } catch (error) {
         if (mine === epoch) fail(error);
       }
@@ -115,7 +126,13 @@ export const usePicker = create<PickerState>((set, get) => {
         void useApp.getState().loadSites();
         if (mine === epoch) set({ added, reading: null, previewing: false, busy: false });
       } catch (error) {
-        if (mine === epoch) fail(error);
+        if (mine !== epoch) return;
+        if (!isProRequired(error)) {
+          fail(error);
+          return;
+        }
+        set({ busy: false });
+        useApp.getState().openSheet("paywall");
       }
     },
 
