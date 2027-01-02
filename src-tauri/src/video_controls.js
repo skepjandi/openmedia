@@ -8,7 +8,9 @@
   // the same), mute and volume, a list of speeds, the site's options, and a seek bar with the time
   // played and left (on a live stream: how far behind live). While the panel is up, keys work it
   // too. The reader can switch the panel off, or move it, for the whole app or for one site; with
-  // it off nothing here touches the page's own controls. Around it: the last speed and sound
+  // it off nothing here touches the page's own controls. A tap stays the site's where the panel
+  // cannot start the video: one that has not loaded with something of the site's over it, and one
+  // that failed to play. Around it: the last speed and sound
   // remembered between videos (on this page, or across pages when asked), looping switched off,
   // and, when asked for, moving on to the next
   // video when one ends. It runs in the top frame, after the feed player, whose idea of "a feed
@@ -166,6 +168,8 @@
       return found;
     }
 
+    var failed = new WeakSet(); // videos the panel's Play could not start: the site's again
+    var leftToSite = new WeakMap(); // video to when its first tap, before it had loaded, was left to the site
     var fresh = new WeakSet();
     var seen = new WeakSet(); // videos that have had the remembered sound and speed put on
     var settleUntil = new WeakMap(); // video to the time until which the site changing its sound is undone
@@ -1632,11 +1636,35 @@
       if (parent && ui.root.parentNode !== parent) parent.appendChild(ui.root);
     }
 
+    // A video the reader cannot start from here is the site's again: the panel goes, and taps
+    // reach the site's own controls until the video loads something.
+    function giveUp(video) {
+      failed.add(video);
+      if (focus() === video) hide();
+    }
+
+    function broken(video) {
+      return failed.has(video) || !!video.error || video.networkState === 3;
+    }
+
+    // A video that has never loaded may have nothing of its own to play yet: what the site laid
+    // over it (a play button, a poster), or its own handler on a video with no source at all, is
+    // what starts it. That tap is the site's, with the rest of its events.
+    function siteTurn(video, hit) {
+      var at = leftToSite.get(video);
+      if (at !== undefined && Date.now() - at < GHOST_MS) return true;
+      return video.readyState === 0 && video.currentTime === 0 && (hit !== video || video.networkState === 0);
+    }
+
     function togglePlay(target) {
       var feed = document[USER_PAUSE];
       if (target.paused) {
         if (typeof feed === 'function') feed(target, false);
-        try { target.play().catch(function () {}); } catch (_) {}
+        try {
+          var played = target.play();
+          // An aborted play was overtaken by a pause or by the site loading another source.
+          if (played) played.catch(function (error) { if (!error || error.name !== 'AbortError') giveUp(target); });
+        } catch (_) { giveUp(target); }
       } else {
         if (typeof feed === 'function') feed(target, true);
         target.pause();
@@ -2060,6 +2088,11 @@
       return !(area > 0 && wide > 0 && tall > 0 && (wide * tall) / area >= 0.5);
     }
 
+    // What was really hit: inside an open shadow root an event at the window names only its host.
+    function targetOf(event, hit) {
+      return (event.composedPath && event.composedPath()[0]) || hit;
+    }
+
     // The video a press at this point is on, when the panel is in charge of it: not on the panel,
     // not on a button of the site's own, inside the video.
     function videoAt(x, y, hit) {
@@ -2068,6 +2101,7 @@
       var video = focus();
       if (!video) return null;
       if (onSiteButton(hit, video)) return null;
+      if (broken(video)) return null;
       var box = boxOf(video);
       if (!(x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)) return null;
       return video;
@@ -2095,6 +2129,10 @@
       // that ends the boost, and no panel is shown.
       var down = mutedAtDown;
       if (down && down.video === video && video.playbackRate !== down.rate) return false;
+      if (siteTurn(video, targetOf(event, hit))) {
+        if (video.readyState === 0) leftToSite.set(video, Date.now());
+        return false;
+      }
       event.stopImmediatePropagation();
       if (event.cancelable) event.preventDefault();
       restoreMute();
@@ -2328,7 +2366,7 @@
       noteMute(true);
       var pressed = videoAt(event.clientX, event.clientY, event.target);
       if (popStop) popStop();
-      popStop = pressed ? quietPop(pressed) : null;
+      popStop = pressed && !siteTurn(pressed, targetOf(event, event.target)) ? quietPop(pressed) : null;
       pointerFrom = { x: event.clientX, y: event.clientY, time: Date.now(), target: event.target };
     }
 
@@ -2467,6 +2505,19 @@
       event.stopImmediatePropagation();
       if (event.cancelable) event.preventDefault();
     }), { capture: true });
+    // A source that fails fires its error on the <source>, and only the last one decides.
+    on(document, 'error', function (event) {
+      var video = event.target;
+      if (video && video.tagName === 'SOURCE') {
+        var next = video.nextElementSibling;
+        if (next && next.tagName === 'SOURCE') return;
+        video = video.parentNode;
+      }
+      if (video instanceof HTMLVideoElement) giveUp(video);
+    }, true);
+    var revive = function (event) { failed.delete(event.target); };
+    on(document, 'loadstart', revive, true);
+    on(document, 'playing', revive, true);
     // A new source is a new video: it gets the remembered speed and sound, once it has started.
     on(document, 'loadstart', function (event) {
       var video = event.target;

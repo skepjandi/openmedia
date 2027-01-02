@@ -147,6 +147,58 @@ function start() {
   (window.eval(SOURCE) as (config: unknown) => void)(CONFIG);
 }
 
+describe("a site's Play button over the whole video", () => {
+  it("gets the tap while the video has never loaded", () => {
+    const { cover, siteClicks } = page({ readyState: 0 });
+    start();
+    tap(cover);
+    expect(siteClicks).toHaveBeenCalledOnce();
+    expect(shown()).toBe(false);
+  });
+
+  it("gives the tap to the panel once the video has loaded", () => {
+    const { cover, siteClicks } = page();
+    start();
+    tap(cover);
+    expect(siteClicks).not.toHaveBeenCalled();
+    expect(shown()).toBe(true);
+  });
+
+  it("leaves a video with nothing over it to the panel, loaded or not", () => {
+    const { video } = page({ readyState: 0 });
+    start();
+    tap(video);
+    expect(shown()).toBe(true);
+  });
+
+  it("is reachable again after the panel's Play fails", async () => {
+    const { video, cover, siteClicks } = page({
+      play: () => Promise.reject(new DOMException("no source", "NotSupportedError")),
+    });
+    start();
+    tap(video);
+    named("Play").dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(600);
+    expect(shown()).toBe(false);
+    tap(cover);
+    expect(siteClicks).toHaveBeenCalledOnce();
+  });
+
+  it("is reachable again when the last source of the video fails", () => {
+    const { video, cover, siteClicks } = page();
+    video.innerHTML = "<source><source>";
+    const [first, last] = video.querySelectorAll("source");
+    start();
+    first.dispatchEvent(new Event("error"));
+    tap(cover);
+    expect(siteClicks).not.toHaveBeenCalled();
+    last.dispatchEvent(new Event("error"));
+    expect(shown()).toBe(false);
+    tap(cover);
+    expect(siteClicks).toHaveBeenCalledOnce();
+  });
+});
+
 describe("the panel with a screen reader or a keyboard", () => {
   function open(state: Partial<State> = {}) {
     const made = page(state);
