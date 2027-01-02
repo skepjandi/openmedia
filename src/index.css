@@ -108,6 +108,12 @@ input {
   font-variant-ligatures: none;
 }
 
+/* iOS has no `data-platform`. A light page behind the dark theme's tint turned its panels
+   mid-grey under light text, so the tint is denser there. */
+:root:not([data-platform])[data-theme="dark"] {
+  --glass: rgb(9 14 26 / 0.92);
+}
+
 /* The page is a native view under the shell, and Android's backdrop-filter only blurs what the
    shell itself draws, so a translucent glass panel shows the page through it, sharp. The same goes
    for Linux, where a copy of the page is painted under the panel. Nearly opaque panels keep the

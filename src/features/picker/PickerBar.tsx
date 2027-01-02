@@ -102,7 +102,7 @@ export function PickerBar() {
           <code className="min-w-0 break-all font-mono text-xs text-paper/60">
             {selected.selector}
           </code>
-          {selected.broad && <p className="text-xs text-warning">{t("picker.broad")}</p>}
+          {selected.broad && <p className="text-xs text-warn">{t("picker.broad")}</p>}
         </div>
       )}
       {reading?.status === "unusable" && (

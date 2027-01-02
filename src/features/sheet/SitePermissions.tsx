@@ -77,7 +77,7 @@ export function SitePermissions() {
         </ul>
       )}
       {notice && (
-        <p role="status" className="px-2 pt-1 text-xs text-warning">
+        <p role="status" className="px-2 pt-1 text-xs text-warn">
           {notice}
         </p>
       )}

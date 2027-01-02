@@ -110,7 +110,7 @@ export function FindBar() {
       <span
         role="status"
         aria-live="polite"
-        className={`shrink-0 text-xs tabular-nums ${error ? "text-warning" : "text-paper/60"}`}
+        className={`shrink-0 text-xs tabular-nums ${error ? "text-warn" : "text-paper/60"}`}
       >
         {status}
       </span>

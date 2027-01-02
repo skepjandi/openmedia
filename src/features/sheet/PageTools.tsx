@@ -974,7 +974,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           <button
             type="button"
             aria-expanded={confirming}
-            className={`${tool} ${confirming ? "text-warning" : ""}`}
+            className={`${tool} ${confirming ? "text-warn" : ""}`}
             onClick={() => {
               setPanel(null);
               setConfirming((now) => !now);

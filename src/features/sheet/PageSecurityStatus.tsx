@@ -49,7 +49,7 @@ export function PageSecurityStatus({
   return (
     <p
       role="status"
-      className={`flex items-center gap-2 px-3 py-2 text-xs ${secure ? "text-paper/60" : "text-warning"}`}
+      className={`flex items-center gap-2 px-3 py-2 text-xs ${secure ? "text-paper/60" : "text-warn"}`}
     >
       <SecurityIcon secure={secure} />
       <span>{t(`pageTools.${security}`)}</span>

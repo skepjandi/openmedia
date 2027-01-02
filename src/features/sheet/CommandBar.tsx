@@ -543,7 +543,7 @@ export function CommandBar() {
                           <p className="mt-1 text-sm text-paper/70">{hubProposal.summary}</p>
                         )}
                         {replacingHub && (
-                          <p role="alert" className="mt-2 text-sm text-warning">
+                          <p role="alert" className="mt-2 text-sm text-warn">
                             {t("library.update")}: {replacingHub.name}
                           </p>
                         )}
@@ -599,7 +599,7 @@ export function CommandBar() {
                       </div>
                     )}
                     {hubError && (
-                      <p role="alert" className="mt-2 text-sm text-error">
+                      <p role="alert" className="mt-2 text-sm text-danger">
                         {hubError}
                       </p>
                     )}
