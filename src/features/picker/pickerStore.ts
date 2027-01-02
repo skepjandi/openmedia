@@ -111,6 +111,8 @@ export const usePicker = create<PickerState>((set, get) => {
       set({ busy: true });
       try {
         const added = await elementPicker.accept(reading.selector);
+        // The rule is saved even if the pick ended meanwhile, so Settings must list it either way.
+        void useApp.getState().loadSites();
         if (mine === epoch) set({ added, reading: null, previewing: false, busy: false });
       } catch (error) {
         if (mine === epoch) fail(error);
@@ -139,6 +141,7 @@ export const usePicker = create<PickerState>((set, get) => {
       set({ busy: true });
       try {
         await elementPicker.undo();
+        void useApp.getState().loadSites();
         if (mine === epoch) {
           epoch += 1;
           set(closed);
