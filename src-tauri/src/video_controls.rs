@@ -217,22 +217,60 @@ impl SiteVideo {
     }
 }
 
+/// The names a screen reader hears on the panel, in the reader's language. The shell owns the
+/// translations and hands them over; the page gets them with its choices.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelLabels {
+    /// BCP 47 tag of the language, for the numbers and units the page writes into names.
+    pub lang: String,
+    pub panel: String,
+    pub play: String,
+    pub pause: String,
+    /// Holds `{time}`, replaced by the seconds skipped.
+    pub back: String,
+    /// Holds `{time}`, replaced by the seconds skipped.
+    pub forward: String,
+    pub mute: String,
+    pub volume: String,
+    pub boost: String,
+    pub seek: String,
+    pub speed: String,
+    pub full_screen: String,
+    pub mini_player: String,
+    pub captions: String,
+    pub audio_track: String,
+    pub quality: String,
+    pub settings: String,
+    pub time_left: String,
+    pub duration: String,
+    pub go_live: String,
+    pub close: String,
+    pub expand: String,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct PageConfig<'a> {
     #[serde(flatten)]
     controls: &'a VideoControls,
     sites: &'a BTreeMap<String, SiteVideo>,
+    labels: Option<&'a PanelLabels>,
 }
 
 impl VideoControls {
     /// The script for every page. The page picks its own site's entry out of `sites`. With the
     /// panel off everywhere it still runs, to take away what an earlier run left on a page that
     /// is already open.
-    pub fn page_script(&self, sites: &BTreeMap<String, SiteVideo>) -> String {
+    pub fn page_script(
+        &self,
+        sites: &BTreeMap<String, SiteVideo>,
+        labels: Option<&PanelLabels>,
+    ) -> String {
         let config = serde_json::to_string(&PageConfig {
             controls: self,
             sites,
+            labels,
         })
         .unwrap_or_else(|_| "{}".into());
         let script = PAGE_SCRIPT
@@ -255,21 +293,21 @@ mod tests {
 
     #[test]
     fn the_detectors_are_spliced_in_and_the_marker_is_gone() {
-        let script = VideoControls::default().page_script(&BTreeMap::new());
+        let script = VideoControls::default().page_script(&BTreeMap::new(), None);
         assert!(!script.contains(SUBTITLES_MARKER));
         assert!(!script.contains(DETECTORS_MARKER));
     }
 
     #[test]
     fn the_volume_boost_is_spliced_in_and_the_marker_is_gone() {
-        let script = VideoControls::default().page_script(&BTreeMap::new());
+        let script = VideoControls::default().page_script(&BTreeMap::new(), None);
         assert!(script.contains("function boostSet("));
         assert!(!script.contains(BOOST_MARKER));
     }
 
     #[test]
     fn the_audio_only_mode_is_spliced_in_and_the_marker_is_gone() {
-        let script = VideoControls::default().page_script(&BTreeMap::new());
+        let script = VideoControls::default().page_script(&BTreeMap::new(), None);
         assert!(script.contains("function syncAudioOnly("));
         assert!(!script.contains(AUDIO_ONLY_MARKER));
     }
@@ -307,7 +345,7 @@ mod tests {
                 ..SiteVideo::default()
             },
         );
-        let script = VideoControls::default().page_script(&sites);
+        let script = VideoControls::default().page_script(&sites, None);
         assert!(script.ends_with("});"));
         assert!(script.contains(r#""subtitles":false"#));
         assert!(script.contains(r#""sites":{"youtube.com":{"panel":false}}"#));
@@ -442,7 +480,7 @@ mod tests {
                 ..SiteVideo::default()
             },
         );
-        let script = VideoControls::default().page_script(&sites);
+        let script = VideoControls::default().page_script(&sites, None);
         assert!(script.contains(r#""skip":10"#));
         assert!(script.contains(r#""youtube.com":{"skip":30}"#));
     }
@@ -491,14 +529,14 @@ mod tests {
             max_quality: 480,
             ..VideoControls::default()
         };
-        let script = controls.page_script(&sites);
+        let script = controls.page_script(&sites, None);
         assert!(script.contains(r#""maxQuality":480"#));
         assert!(script.contains(r#""youtube.com":{"maxQuality":720}"#));
     }
 
     #[test]
     fn the_quality_cap_is_spliced_in_and_the_marker_is_gone() {
-        let script = VideoControls::default().page_script(&BTreeMap::new());
+        let script = VideoControls::default().page_script(&BTreeMap::new(), None);
         assert!(script.contains("function syncQuality("));
         assert!(!script.contains(QUALITY_MARKER));
     }

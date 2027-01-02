@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { onBackButtonPress } from "@tauri-apps/api/app";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { SheetTool } from "./sheetTools";
+import type { VideoPanelLabels } from "./videoControls";
 export type BlockCategory = "adult" | "gambling" | "socialWidgets";
 
 export type Theme = "system" | "light" | "dark";
@@ -1687,6 +1688,8 @@ export const library = {
     command("set_accessibility", { accessibility }),
   setVideoControls: (videoControls: VideoControls) =>
     command("set_video_controls", { videoControls }),
+  /** The video panel's names in the language shown, for the pages' screen readers. */
+  setVideoPanelLabels: (labels: VideoPanelLabels) => command("set_video_panel_labels", { labels }),
   setDarkMode: (darkMode: DarkMode) => command("set_dark_mode", { darkMode }),
   setGrayscale: (grayscale: Grayscale) => command("set_grayscale", { grayscale }),
   setPageZoom: (site: string, percent: number) => command("set_page_zoom", { site, percent }),

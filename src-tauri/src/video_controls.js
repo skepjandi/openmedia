@@ -76,6 +76,8 @@
     if (rerun) document[KEY]();
 
     // The choices of this site, else the shared ones. Auto-advance needs the video not to loop.
+    // `labels` are the panel's names in the reader's language, which the app sends with them.
+    var labels;
     var ownChoice;
     var wantsRemember;
     var wantsAdvance;
@@ -87,6 +89,7 @@
       return typeof ownChoice[key] === 'boolean' ? ownChoice[key] : !!config[key];
     }
     function applyChoices() {
+      labels = config.labels || {};
       ownChoice = siteChoice();
       wantsRemember = chosen('remember');
       wantsBoost = chosen('boost');
@@ -531,12 +534,69 @@
       return element;
     }
 
+    // Writes only what changed: `paint` runs ten times a second, and a screen reader hears writes.
+    function attr(element, name, value) {
+      var set = element.__attr || (element.__attr = {});
+      var text = String(value);
+      if (set[name] === text) return;
+      set[name] = text;
+      element.setAttribute(name, text);
+    }
+
+    // No name rather than an English one until the app has sent the reader's.
+    function name(element, text) {
+      if (text) attr(element, 'aria-label', text);
+    }
+
+    var formats = {}; // numbers already written into names, per language
+    function formatted(value, options) {
+      var key = labels.lang + options.style + value;
+      if (formats[key] === undefined) {
+        try { formats[key] = new Intl.NumberFormat(labels.lang, options).format(value); } catch (_) { formats[key] = String(value); }
+      }
+      return formats[key];
+    }
+
+    function skipName(text) {
+      return text && text.replace('{time}',
+        formatted(skipSeconds(), { style: 'unit', unit: 'second', unitDisplay: 'long' }));
+    }
+
+    // Makes an element a control a screen reader and the keyboard find. `press(assisted)` is what
+    // it does; `assisted` is true when no finger or mouse made the press.
+    function control(element, press) {
+      element.__press = press;
+      attr(element, 'role', 'button');
+      attr(element, 'tabindex', '0');
+      element.addEventListener('pointerdown', stop);
+      element.addEventListener('pointerup', function (event) {
+        stop(event);
+        ghostUntil = Date.now() + GHOST_MS;
+        activate(element, false);
+      });
+    }
+
+    function activate(element, assisted) {
+      lastTap = Date.now();
+      element.__press(assisted);
+    }
+
+    // The control of the panel or small player an event landed on, if any.
+    function controlOf(node) {
+      if (!inPanel(node)) return null;
+      for (; node; node = node.parentNode) {
+        if (node.__press || node.__keys) return node;
+      }
+      return null;
+    }
+
     function icon(paths, extra) {
       var svg = document.createElementNS(SVG, 'svg');
       svg.setAttribute('viewBox', '0 0 24 24');
       svg.setAttribute('width', '100%');
       svg.setAttribute('height', '100%');
       svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('aria-hidden', 'true');
       paths.forEach(function (definition) {
         var path = document.createElementNS(SVG, 'path');
         path.setAttribute('d', definition);
@@ -697,37 +757,52 @@
       ui.menu.style.display = 'none';
       ui.menu.textContent = '';
       ui.menu.__group = -1;
+      if (ui.menu.__opener) attr(ui.menu.__opener, 'aria-expanded', false);
+      ui.menu.__opener = null;
+    }
+
+    // Closes the list and, for a reader at the keyboard, goes back to the button that opened it.
+    function leaveMenu(assisted) {
+      var opener = ui && ui.menu.__opener;
+      closeMenu();
+      if (assisted && opener && opener.focus) opener.focus();
     }
 
     // The list a button opens above the panel: a row per choice, the chosen one ticked. The same
     // button again closes it.
-    function openList(key, items, pick) {
+    function openList(key, opener, assisted, items, pick) {
       if (!ui) return;
       if (ui.menu.style.display === 'block' && ui.menu.__group === key) { closeMenu(); return; }
-      ui.menu.textContent = '';
+      closeMenu();
       ui.menu.__group = key;
+      ui.menu.__opener = opener;
+      attr(opener, 'aria-expanded', true);
+      name(ui.menu, opener.__attr['aria-label']);
+      var chosenRow = null;
       items.forEach(function (item, at) {
         var row = make('div', 'padding:11px 16px;white-space:nowrap;cursor:pointer;touch-action:manipulation;' +
           (item.selected ? 'font-weight:700' : 'font-weight:500;opacity:.85'));
         row.textContent = (item.selected ? '\u2713 ' : '\u2003') + item.label;
-        row.addEventListener('pointerdown', stop);
-        row.addEventListener('pointerup', function (event) {
-          stop(event);
-          ghostUntil = Date.now() + GHOST_MS;
+        control(row, function (byKey) {
           try { pick(at); } catch (_) {}
-          closeMenu();
+          leaveMenu(byKey);
           keepAlive();
           paint(focus());
         });
+        attr(row, 'role', 'menuitemradio');
+        attr(row, 'aria-checked', !!item.selected);
+        name(row, item.label);
+        if (item.selected || !chosenRow) chosenRow = row;
         ui.menu.appendChild(row);
       });
       ui.menu.style.display = 'block';
+      if (assisted && chosenRow && chosenRow.focus) chosenRow.focus();
     }
 
-    function openMenu(index) {
+    function openMenu(index, assisted) {
       var group = optionGroups.groups[index];
       if (!group) return;
-      openList(index, group.items, function (at) {
+      openList(index, ui.extras.children[index], assisted, group.items, function (at) {
         optionGroups.at = 0;
         group.select(at);
       });
@@ -737,9 +812,9 @@
       return (Math.round(rate * 100) / 100) + '\u00d7';
     }
 
-    function openRates(video) {
+    function openRates(video, assisted) {
       var now = video.playbackRate || 1;
-      openList('rate', RATES.map(function (rate) {
+      openList('rate', ui.pill, assisted, RATES.map(function (rate) {
         return { label: rateLabel(rate), selected: Math.abs(rate - now) < 0.001 };
       }), function (at) { setRate(RATES[at]); });
     }
@@ -774,12 +849,17 @@
       groups.forEach(function (group, index) {
         var icon = group.kind === 'captions' ? 'cc' : group.kind === 'audio' ? 'audio' : 'gear';
         // Read again first: a list the player changed since would open stale, then close at once.
-        var opener = button(BUTTON, icon, function (target) {
+        var opener = button(BUTTON, icon, function (target, assisted) {
           optionGroups.at = 0;
           syncOptions(target);
-          openMenu(index);
+          openMenu(index, assisted);
         }, BUTTON_PAD);
         if (group.label) opener.title = group.label;
+        attr(opener, 'aria-haspopup', 'menu');
+        attr(opener, 'aria-expanded', false);
+        var kind = group.kind === 'captions' ? labels.captions : group.kind === 'audio' ? labels.audioTrack :
+          group.kind === 'quality' ? labels.quality : labels.settings;
+        name(opener, group.label || kind);
         ui.extras.appendChild(opener);
       });
     }
@@ -794,19 +874,15 @@
     }
 
     // A round button: `size` is what a finger can hit, `pad` keeps the icon inside it smaller.
-    function button(size, name, action, pad) {
+    function button(size, icon, action, pad) {
       var element = make('div',
         'pointer-events:auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;' +
         'flex:none;width:' + size + 'px;height:' + size + 'px;padding:' + (pad || 0) + 'px;color:#fff;' +
         'border-radius:50%;touch-action:manipulation;cursor:pointer');
-      setIcon(element, name);
-      element.addEventListener('pointerdown', stop);
-      element.addEventListener('pointerup', function (event) {
-        stop(event);
-        ghostUntil = Date.now() + GHOST_MS;
+      setIcon(element, icon);
+      control(element, function (assisted) {
         var video = focus();
-        lastTap = Date.now();
-        if (video) action(video);
+        if (video) action(video, assisted);
         keepAlive();
         paint(focus());
       });
@@ -838,6 +914,9 @@
       line.appendChild(loaded);
       line.appendChild(bubble);
       track.appendChild(line);
+      attr(track, 'role', 'slider');
+      attr(track, 'tabindex', '0');
+      attr(track, 'aria-valuemin', 0);
       var drag = false;
       var last = 0;
       function show(ratio) {
@@ -903,19 +982,19 @@
       'margin:0!important;padding:0!important;transform:none!important;object-fit:contain!important;' +
       'background:#000!important;opacity:1!important;visibility:visible!important;display:block!important';
 
-    function miniButton(name, size, place, action) {
+    function miniButton(icon, size, place, action) {
       var element = make('div',
         'position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;' +
         'width:' + size + 'px;height:' + size + 'px;padding:6px;border-radius:50%;background:rgba(0,0,0,.6);' +
         'color:#fff;touch-action:manipulation;cursor:pointer;' + place);
-      setIcon(element, name);
-      element.addEventListener('pointerdown', stop);
-      element.addEventListener('pointerup', function (event) {
-        stop(event);
-        ghostUntil = Date.now() + GHOST_MS;
-        action();
-      });
+      setIcon(element, icon);
+      control(element, action);
       return element;
+    }
+
+    function showPaused(toggle, paused) {
+      setIcon(toggle, paused ? 'play' : 'pause');
+      name(toggle, paused ? labels.play : labels.pause);
     }
 
     // The app moves this page to the corner as it is and opens the page again in its place.
@@ -1075,6 +1154,9 @@
       });
       var toggle = miniButton('pause', 34, 'left:6px;bottom:6px', function () { tellFrame(frame, { om: 'toggle' }); });
       state.toggle = toggle;
+      name(close, labels.close);
+      name(expand, labels.expand);
+      name(toggle, labels.pause);
       [close, expand, toggle].forEach(function (button) { button.style.pointerEvents = 'auto'; root.appendChild(button); });
       frame.parentNode.insertBefore(state.marker, frame);
       frame.style.setProperty('position', 'fixed', 'important');
@@ -1135,7 +1217,7 @@
         } else if (data.om === 'unfloat') {
           miniOff();
         } else if (data.om === 'paused' && mini && mini.frame === frame && mini.toggle) {
-          setIcon(mini.toggle, data.paused ? 'play' : 'pause');
+          showPaused(mini.toggle, data.paused);
         }
         return;
       }
@@ -1222,7 +1304,10 @@
           try { nativePause.call(video); } finally { state.allowPause = false; }
         }
       });
-      var sync = function () { setIcon(toggle, video.paused ? 'play' : 'pause'); };
+      var sync = function () { showPaused(toggle, video.paused); };
+      name(close, labels.close);
+      name(expand, labels.expand);
+      sync();
       var listen = function (name, handler) {
         video.addEventListener(name, handler);
         state.stops.push(function () { video.removeEventListener(name, handler); });
@@ -1607,6 +1692,7 @@
         'font:600 13px/1 -apple-system,system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums;' +
         '-webkit-user-select:none;user-select:none;transition:opacity .16s ease-out');
       root.setAttribute('data-openmedia-controls', '');
+      attr(root, 'role', 'group');
       // At most a comfortable width, centred, on a tablet, a turned phone or a desktop window.
       var card = make('div',
         'position:relative;pointer-events:auto;box-sizing:border-box;width:calc(100% - 24px);max-width:560px;' +
@@ -1649,21 +1735,17 @@
       var pill = make('span',
         'pointer-events:auto;flex:none;margin-left:4px;padding:8px 12px;border-radius:999px;' +
         'background:rgba(255,255,255,.18);touch-action:manipulation;cursor:pointer');
-      pill.addEventListener('pointerdown', stop);
-      pill.addEventListener('pointerup', function (event) {
-        stop(event);
-        ghostUntil = Date.now() + GHOST_MS;
+      control(pill, function (assisted) {
         var target = focus();
-        if (target) openRates(target);
+        if (target) openRates(target, assisted);
         keepAlive();
       });
+      attr(pill, 'aria-haspopup', 'menu');
+      attr(pill, 'aria-expanded', false);
       var boost = make('span',
         'pointer-events:auto;flex:none;padding:8px 6px;font-size:12px;color:#fff;' +
         'touch-action:manipulation;cursor:pointer');
-      boost.addEventListener('pointerdown', stop);
-      boost.addEventListener('pointerup', function (event) {
-        stop(event);
-        ghostUntil = Date.now() + GHOST_MS;
+      control(boost, function () {
         var target = focus();
         if (target) {
           if (boostOffersRestore(target)) boostRestore(target); else boostCycle(target);
@@ -1691,6 +1773,8 @@
       // second as it moves, and to the exact point when it lets go.
       var times = make('div', 'display:flex;align-items:center;gap:10px;font-size:12px');
       var played = make('span', 'flex:none;min-width:34px;opacity:.9');
+      // The seek bar's value says both times.
+      attr(played, 'aria-hidden', true);
       var left = make('span',
         'pointer-events:auto;flex:none;min-width:34px;text-align:right;opacity:.9;padding:8px 0;' +
         'touch-action:manipulation;cursor:pointer');
@@ -1706,11 +1790,23 @@
         paint(target);
       }, describeSeek);
       seek.track.style.cssText += ';flex:1 1 auto';
+      seek.track.__keys = function (key) {
+        var target = focus();
+        var range = target && rangeOf(target);
+        if (!range) return;
+        if (key === 'home') seekTo(target, range, 0);
+        else if (key === 'end') seekTo(target, range, 1);
+        else skip(target, (key === 'arrowleft' || key === 'arrowdown' ? -1 : 1) * skipSeconds());
+      };
+      volume.track.__keys = function (key) {
+        var target = focus();
+        if (!target) return;
+        var step = key === 'arrowleft' || key === 'arrowdown' ? -VOLUME_STEP : VOLUME_STEP;
+        var level = key === 'home' ? 0 : key === 'end' ? 1 : shownVolume(target) + step;
+        changeVolume(target, Math.min(1, Math.max(0, level)));
+      };
       // The time left, or the length; on a live stream, a tap goes back to live.
-      left.addEventListener('pointerdown', stop);
-      left.addEventListener('pointerup', function (event) {
-        stop(event);
-        ghostUntil = Date.now() + GHOST_MS;
+      control(left, function () {
         var target = focus();
         var range = target && rangeOf(target);
         if (range && range.live) goLive(target, range);
@@ -1731,6 +1827,7 @@
         'border-radius:14px;background:rgba(18,18,18,.9);color:#fff;pointer-events:auto;' +
         'box-shadow:0 8px 28px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)');
       menu.__group = -1;
+      attr(menu, 'role', 'menu');
       card.appendChild(menu);
       card.appendChild(transport);
       card.appendChild(row);
@@ -1745,12 +1842,14 @@
       var rippleText = make('span', '');
       ripple.appendChild(rippleIcon);
       ripple.appendChild(rippleText);
+      attr(ripple, 'aria-hidden', true);
       root.appendChild(ripple);
       ['click', 'touchstart', 'touchmove', 'touchend'].forEach(function (name) {
         root.addEventListener(name, function (event) { event.stopPropagation(); });
       });
       parent.appendChild(root);
       ui = {
+        float: floatButton, full: fullButton,
         root: root, back: back, toggle: toggle, forward: forward, mute: mute, volume: volume, cc: cc, audio: audio,
         note: note, extras: extras, menu: menu, played: played, left: left, pill: pill, seek: seek, boost: boost,
         ripple: ripple, rippleIcon: rippleIcon, rippleText: rippleText
@@ -1766,6 +1865,7 @@
     // The times by the seek bar: played and left (or the length), or on a live stream a dot, red
     // at live and with how far behind it otherwise.
     function paintTimes(video, range) {
+      ui.left.style.visibility = range ? '' : 'hidden';
       if (!range) {
         ui.played.textContent = '';
         ui.left.textContent = '';
@@ -1782,6 +1882,49 @@
       ui.left.style.color = '';
       ui.played.textContent = clock(video.currentTime);
       ui.left.textContent = showTotal ? clock(range.end) : '-' + clock(range.end - video.currentTime);
+    }
+
+    // The names and states a screen reader hears.
+    function describe(video, range, showing) {
+      name(ui.root, labels.panel);
+      name(ui.toggle, video.paused ? labels.play : labels.pause);
+      name(ui.back, skipName(labels.back));
+      name(ui.forward, skipName(labels.forward));
+      name(ui.mute, labels.mute);
+      attr(ui.mute, 'aria-pressed', video.muted || shownVolume(video) === 0);
+      name(ui.float, labels.miniPlayer);
+      attr(ui.float, 'aria-pressed', !!(mini || parentMini));
+      name(ui.full, labels.fullScreen);
+      attr(ui.full, 'aria-pressed',
+        !!(video.webkitDisplayingFullscreen || document.fullscreenElement || document.webkitFullscreenElement));
+      name(ui.cc, labels.captions);
+      attr(ui.cc, 'aria-pressed', !!showing);
+      name(ui.audio, labels.audioTrack);
+      name(ui.pill, labels.speed && labels.speed + ' ' + ui.pill.textContent);
+      name(ui.boost, labels.boost && labels.boost + ' ' + ui.boost.textContent);
+
+      var volume = ui.volume.track;
+      name(volume, labels.volume);
+      attr(volume, 'aria-valuemax', 100);
+      var percent = Math.round(shownVolume(video) * 100);
+      attr(volume, 'aria-valuenow', percent);
+      attr(volume, 'aria-valuetext', formatted(percent / 100, { style: 'percent' }));
+
+      var seek = ui.seek.track;
+      name(seek, labels.seek);
+      attr(seek, 'aria-disabled', !range);
+      var span = range ? range.end - range.start : 0;
+      var at = range ? Math.min(span, Math.max(0, video.currentTime - range.start)) : 0;
+      attr(seek, 'aria-valuemax', Math.round(span));
+      attr(seek, 'aria-valuenow', Math.round(at));
+      attr(seek, 'aria-valuetext', !range ? '' : range.live ? '-' + clock(span - at) :
+        clock(at) + ' / ' + clock(span));
+
+      if (!range) return;
+      var live = range.live && labels.goLive;
+      var time = showTotal ? clock(range.end) : clock(range.end - video.currentTime);
+      var kind = showTotal ? labels.duration : labels.timeLeft;
+      name(ui.left, range.live ? live : kind && kind + ': ' + time);
     }
 
     function paint(video) {
@@ -1813,6 +1956,7 @@
       var heard = audios.filter(function (track) { return track.enabled; })[0];
       ui.audio.style.display = audios.length && kinds.indexOf('audio') < 0 ? 'flex' : 'none';
       ui.note.textContent = boostHearingNote() || (showing && showing.label) || (heard && heard.label) || '';
+      describe(video, range, showing);
     }
 
     // The skip a double tap made, over the side it was made on; taps that follow add to it.
@@ -1851,7 +1995,9 @@
       clearTimeout(hideTimer);
       hideTimer = setTimeout(function () {
         var video = focus();
-        if (video && video.paused) keepAlive();
+        var focused = document.activeElement;
+        // Nor from under a reader who is moving through it with the keyboard.
+        if ((video && video.paused) || (focused && inPanel(focused))) keepAlive();
         else hide();
       }, HIDE_MS);
     }
@@ -1993,13 +2139,51 @@
       mute: toggleMute,
       full: toggleFullscreen
     };
+    // A key on a control of the panel or small player itself: Enter or Space press a button, the
+    // arrows, Home and End move a slider or go through an open list, Escape closes the list.
+    function onControlKey(event, key) {
+      var element = controlOf(event.target);
+      if (!element) return false;
+      if (element.__press && (key === 'enter' || key === ' ')) {
+        if (!event.repeat) activate(element, true);
+      } else if (element.__keys && /^(arrow(left|right|up|down)|home|end)$/.test(key)) {
+        lastTap = Date.now();
+        element.__keys(key);
+        keepAlive();
+        paint(focus());
+      } else if (ui && element.parentNode === ui.menu && (key === 'arrowup' || key === 'arrowdown')) {
+        var rows = ui.menu.children;
+        var at = Array.prototype.indexOf.call(rows, element) + (key === 'arrowup' ? -1 : 1);
+        var row = rows[(at + rows.length) % rows.length];
+        if (row.focus) row.focus();
+        keepAlive();
+      } else if (ui && key === 'escape' && ui.menu.__opener) {
+        leaveMenu(true);
+      } else {
+        return false;
+      }
+      event.stopImmediatePropagation();
+      if (event.cancelable) event.preventDefault();
+      return true;
+    }
+
+    // Keys that a focused control of the site's own uses are left to it.
+    function siteKey(target, key, video) {
+      if (inPanel(target)) return false;
+      if (key === ' ') return onSiteButton(target, video);
+      return /^arrow/.test(key) && !!(target && target.closest && target.closest(
+        '[role="slider"],[role="menu"],[role="menuitem"],[role="tab"],[role="listbox"],[role="radiogroup"]'));
+    }
+
     function onKey(event) {
-      if (!shown || !ui || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      var key = String(event.key || '').toLowerCase();
+      if (onControlKey(event, key) || !shown || !ui) return;
       var target = event.target;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ''))) return;
-      var action = KEYS[String(event.key || '').toLowerCase()];
+      var action = KEYS[key];
       var video = action && panelPage() && panelOn() ? focus() : null;
-      if (!video) return;
+      if (!video || siteKey(target, key, video)) return;
       event.stopImmediatePropagation();
       if (event.cancelable) event.preventDefault();
       lastTap = Date.now();
@@ -2228,6 +2412,9 @@
       }
       if (inPanel(event.target)) {
         event.stopImmediatePropagation();
+        // A screen reader may make only a click, with no pointer before it.
+        var element = controlOf(event.target);
+        if (element && element.__press) activate(element, true);
         return;
       }
       // The click a tap the panel took would have made is swallowed, once.
