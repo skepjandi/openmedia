@@ -72,7 +72,7 @@ export function PaywallSheet() {
               <span className="min-w-0">
                 <span className="block text-sm font-semibold">{title}</span>
                 {description && (
-                  <span className="mt-0.5 block text-xs leading-relaxed text-paper/55">
+                  <span className="mt-0.5 block text-xs leading-relaxed text-paper/60">
                     {description}
                   </span>
                 )}
@@ -156,7 +156,7 @@ export function PaywallSheet() {
               {t("paywall.legalUnavailable")}
             </p>
           )}
-          <p className="text-xs leading-relaxed text-paper/50">{t("paywall.disclosure")}</p>
+          <p className="text-xs leading-relaxed text-paper/60">{t("paywall.disclosure")}</p>
           {legalConfigured && (
             <div className="flex justify-center gap-5 text-sm text-paper/65">
               <button type="button" onClick={() => openLegal(PRIVACY_POLICY_URL)}>
@@ -183,7 +183,7 @@ export function PaywallSheet() {
         >
           {restoring ? t("paywall.restoring") : t("paywall.restore")}
         </button>
-        {restoring && <p className="text-center text-xs text-paper/55">{t("paywall.restoring")}</p>}
+        {restoring && <p className="text-center text-xs text-paper/60">{t("paywall.restoring")}</p>}
       </div>
     </Screen>
   );

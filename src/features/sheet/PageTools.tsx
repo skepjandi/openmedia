@@ -652,7 +652,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                   <span className="block truncate text-base font-medium">
                     {saved.article.title}
                   </span>
-                  <span className="block truncate text-sm text-paper/55">{saved.url}</span>
+                  <span className="block truncate text-sm text-paper/60">{saved.url}</span>
                 </button>
                 <button
                   type="button"
@@ -1037,7 +1037,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       {panel === "more" && (
         <div className="mt-1 border-t border-hair pt-1">
           <div className="flex items-center justify-between ps-3 pe-1">
-            <span className="text-xs font-medium uppercase tracking-wide text-paper/55">
+            <span className="text-xs font-medium uppercase tracking-wide text-paper/60">
               {t("pageTools.more")}
             </span>
             <ToolHelp />
@@ -1058,7 +1058,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               {t("pageTools.printPdf")}
             </button>
             {captureChoices.includes("fullPage") && (
-              <p className="px-3 pb-1 text-xs leading-snug text-paper/55">
+              <p className="px-3 pb-1 text-xs leading-snug text-paper/60">
                 {t("pageTools.fullPageSticky")}
               </p>
             )}
@@ -1068,7 +1068,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       {panel === "site" && (
         <>
           {site && (
-            <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/55">
+            <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/60">
               {t("pageTools.thisSite")}
             </h3>
           )}
@@ -1122,7 +1122,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                   })
                 }
               />
-              <p className="px-2 pt-1 text-xs text-paper/55">
+              <p className="px-2 pt-1 text-xs text-paper/60">
                 {t(
                   darkEffective?.enabled
                     ? "favorites.darkEffectiveOn"
@@ -1229,7 +1229,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                 }
               />
               {videoEffective && (
-                <p className="px-2 pt-1 text-xs text-paper/55">
+                <p className="px-2 pt-1 text-xs text-paper/60">
                   {t(videoEffective.panel ? "pageTools.videoPanelOn" : "pageTools.videoPanelOff")}
                 </p>
               )}

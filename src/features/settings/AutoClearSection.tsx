@@ -38,7 +38,7 @@ export function AutoClearRow() {
           ))}
         </select>
       </label>
-      <div className="text-sm text-paper/55">{t("settings.autoClearNote")}</div>
+      <div className="text-sm text-paper/60">{t("settings.autoClearNote")}</div>
     </div>
   );
 }

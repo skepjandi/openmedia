@@ -247,7 +247,7 @@ function CollectorsVisual() {
             <span className={`h-2 ${row.width} rounded-full bg-paper/15`} />
             <span
               aria-hidden="true"
-              className={row.falling ? "text-xs text-accent" : "text-xs text-paper/45"}
+              className={row.falling ? "text-xs text-accent" : "text-xs text-paper/60"}
             >
               {row.falling ? "▼" : "▲"}
             </span>

@@ -117,7 +117,7 @@ function SiteList({ sites }: { sites: SiteSettings[] }) {
         />
       )}
       {shown.length === 0 && (
-        <p className="px-1 text-sm text-paper/55">{t("library.searchNone")}</p>
+        <p className="px-1 text-sm text-paper/60">{t("library.searchNone")}</p>
       )}
       {shown.map((site) => (
         <SiteCard key={site.recipeId} site={site} />
@@ -171,7 +171,7 @@ export function SiteCard({ site, incognito = false }: { site: SiteSettings; inco
               )}
             </span>
             {site.options.length > 0 && (
-              <span className="block text-sm text-paper/55">
+              <span className="block text-sm text-paper/60">
                 {t(hidden === 0 ? "recipes.nothingHidden" : "recipes.hiddenCount", {
                   count: hidden,
                   total: site.options.length,
@@ -180,7 +180,7 @@ export function SiteCard({ site, incognito = false }: { site: SiteSettings; inco
             )}
           </span>
           <span
-            className={`text-paper/50 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            className={`text-paper/60 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           >
             <DownIcon />
           </span>
@@ -194,7 +194,7 @@ export function SiteCard({ site, incognito = false }: { site: SiteSettings; inco
             })}
             onClick={toggleFavorite}
             className={`grid size-12 shrink-0 place-items-center active:bg-paper/[0.05] ${
-              starred ? "text-accent" : "text-paper/55"
+              starred ? "text-accent" : "text-paper/60"
             }`}
           >
             <StarIcon filled={starred} />
@@ -246,15 +246,15 @@ function HubPages({ hub, onOpen }: { hub: Hub; onOpen: (url: string) => void }) 
           >
             <span className="min-w-0 flex-1">
               <span className="block truncate text-base">{tab.label}</span>
-              <span className="block truncate text-sm text-paper/55">{tabHost(tab)}</span>
+              <span className="block truncate text-sm text-paper/60">{tabHost(tab)}</span>
             </span>
-            <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+            <span aria-hidden="true" className="text-paper/60 rtl:-scale-x-100">
               <ForwardIcon />
             </span>
           </button>
         ))}
       </Group>
-      <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">{t("recipes.hubNote")}</p>
+      <p className="px-1 pt-2 text-[13px] leading-snug text-paper/60">{t("recipes.hubNote")}</p>
     </div>
   );
 }

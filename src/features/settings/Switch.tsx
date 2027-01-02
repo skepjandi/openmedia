@@ -42,7 +42,7 @@ export function Switch({ label, description, checked, onChange, disabled, pro }:
           )}
         </span>
         {description && (
-          <span className="mt-0.5 block text-sm leading-snug text-paper/55 desktop:text-[13px]">
+          <span className="mt-0.5 block text-sm leading-snug text-paper/60 desktop:text-[13px]">
             {description}
           </span>
         )}

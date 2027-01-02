@@ -5,7 +5,7 @@ import { ForwardIcon } from "../../shared/icons";
 import { BiometricIcon } from "../incognito/BiometricIcon";
 
 export const field =
-  "w-full min-w-0 rounded-xl border border-hair bg-paper/[0.05] px-3 py-2.5 text-base text-paper outline-none placeholder:text-paper/35 focus:border-accent";
+  "w-full min-w-0 rounded-xl border border-hair bg-paper/[0.05] px-3 py-2.5 text-base text-paper outline-none placeholder:text-paper/60 focus:border-accent";
 
 export const primaryButton =
   "rounded-full bg-accent px-5 py-2 text-sm font-semibold text-on-accent disabled:opacity-40";
@@ -78,7 +78,7 @@ export function Section({ title, note, collapseId, defaultOpen = true, children 
       <span className="min-w-0">
         <span className={folded ? "block text-base font-medium" : ""}>{title}</span>
         {folded && note && (
-          <span className="mt-0.5 line-clamp-2 text-sm font-normal text-paper/55">{note}</span>
+          <span className="mt-0.5 line-clamp-2 text-sm font-normal text-paper/60">{note}</span>
         )}
       </span>
       <Chevron open={open} />
@@ -91,7 +91,7 @@ export function Section({ title, note, collapseId, defaultOpen = true, children 
       <section>
         {title !== undefined && <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>}
         <div hidden={!open}>
-          {note && <p className="mt-1 max-w-prose text-sm leading-snug text-paper/55">{note}</p>}
+          {note && <p className="mt-1 max-w-prose text-sm leading-snug text-paper/60">{note}</p>}
           <div className="pt-4">{children}</div>
         </div>
       </section>
@@ -102,7 +102,7 @@ export function Section({ title, note, collapseId, defaultOpen = true, children 
       {title !== undefined && <h2 className={open ? "eyebrow px-1 pb-2.5" : ""}>{heading}</h2>}
       <div hidden={!open}>
         {children}
-        {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/50">{note}</p>}
+        {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/60">{note}</p>}
       </div>
     </section>
   );
@@ -126,9 +126,9 @@ export function LinkRow({
     >
       <span className="min-w-0 flex-1">
         <span className="block text-base font-medium">{title}</span>
-        {note && <span className="block text-sm text-paper/55">{note}</span>}
+        {note && <span className="block text-sm text-paper/60">{note}</span>}
       </span>
-      <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+      <span aria-hidden="true" className="text-paper/60 rtl:-scale-x-100">
         <ForwardIcon />
       </span>
     </button>
@@ -222,10 +222,10 @@ export function LockedSection({
       {open ? (
         <div className="pt-3">
           {children}
-          {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/50">{note}</p>}
+          {note && <p className="px-1 pt-2.5 text-[13px] leading-snug text-paper/60">{note}</p>}
         </div>
       ) : (
-        <p className="px-1 text-[13px] leading-snug text-paper/50">{lockedHint}</p>
+        <p className="px-1 text-[13px] leading-snug text-paper/60">{lockedHint}</p>
       )}
     </section>
   );
@@ -236,7 +236,7 @@ export function GroupLabel({ children, note }: { children: ReactNode; note?: Rea
   return (
     <div className="px-1 pt-1 pb-2">
       <h3 className="text-[13px] font-medium text-paper/60">{children}</h3>
-      {note && <p className="mt-0.5 text-xs leading-snug text-paper/45">{note}</p>}
+      {note && <p className="mt-0.5 text-xs leading-snug text-paper/60">{note}</p>}
     </div>
   );
 }

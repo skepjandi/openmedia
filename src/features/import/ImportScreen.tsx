@@ -208,7 +208,7 @@ export function ImportScreen() {
                 onRead={(browser, profile) => void readBrowser(browser, profile)}
               />
             </Group>
-            <p className="px-1 text-xs leading-snug text-paper/55">{t("import.accessNote")}</p>
+            <p className="px-1 text-xs leading-snug text-paper/60">{t("import.accessNote")}</p>
           </section>
         )}
         {folders !== "hidden" && (
@@ -217,7 +217,7 @@ export function ImportScreen() {
               <GroupLabel>{t("import.folderTitle")}</GroupLabel>
               <span
                 aria-hidden="true"
-                className="pe-1 text-paper/45 transition-transform duration-200 group-open:rotate-180"
+                className="pe-1 text-paper/60 transition-transform duration-200 group-open:rotate-180"
               >
                 <DownIcon />
               </span>
@@ -235,8 +235,8 @@ export function ImportScreen() {
                 onCopy={copyPath}
               />
             </Group>
-            <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderMissing")}</p>
-            <p className="px-1 text-xs leading-snug text-paper/55">{t("import.folderPasswords")}</p>
+            <p className="px-1 text-xs leading-snug text-paper/60">{t("import.folderMissing")}</p>
+            <p className="px-1 text-xs leading-snug text-paper/60">{t("import.folderPasswords")}</p>
           </details>
         )}
         <section className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-hair px-4 py-5 text-center">
@@ -327,7 +327,7 @@ export function ImportScreen() {
                     />
                   ))}
                 </Group>
-                <p className="px-1 text-xs text-paper/55">
+                <p className="px-1 text-xs text-paper/60">
                   {t("import.limitNote", { limit: FAVORITE_SLOTS })}
                 </p>
               </div>

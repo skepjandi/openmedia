@@ -56,7 +56,7 @@ export function OneTimeCode({
       <code className="rounded-lg bg-paper/[0.06] px-3 py-2 text-lg font-semibold tracking-widest select-all">
         {code.value.code}
       </code>
-      <span className="text-sm text-paper/55">{t("passwords.codeSeconds", { seconds })}</span>
+      <span className="text-sm text-paper/60">{t("passwords.codeSeconds", { seconds })}</span>
     </div>
   );
 }

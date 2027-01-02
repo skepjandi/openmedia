@@ -84,7 +84,7 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
                 <span className="block max-w-full truncate text-base font-medium">
                   {snippet.name}
                 </span>
-                <span className="block max-w-full truncate text-sm text-paper/55">
+                <span className="block max-w-full truncate text-sm text-paper/60">
                   {snippet.text}
                 </span>
               </button>

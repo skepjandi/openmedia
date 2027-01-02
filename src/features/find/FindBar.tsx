@@ -105,7 +105,7 @@ export function FindBar() {
             void stepTo(!event.shiftKey);
           else void search(query);
         }}
-        className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-paper outline-none placeholder:text-paper/40"
+        className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-paper outline-none placeholder:text-paper/60"
       />
       <span
         role="status"

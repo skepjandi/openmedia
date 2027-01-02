@@ -72,7 +72,7 @@ export function OpenEditor({ host, policy }: { host: string; policy: OpenPolicy 
   return (
     <div className="border-t border-hair bg-paper/[0.03]">
       <p className="px-4 pt-4 text-sm font-semibold text-paper/60">{t("usage.opens.title")}</p>
-      <p className="px-4 pt-1 pb-1 text-[13px] leading-snug text-paper/50">
+      <p className="px-4 pt-1 pb-1 text-[13px] leading-snug text-paper/60">
         {t("usage.opens.hint")}
       </p>
       <Switch
@@ -90,7 +90,7 @@ export function OpenEditor({ host, policy }: { host: string; policy: OpenPolicy 
             format={(value) => t("usage.opens.perDay", { value })}
             onPick={(value) => pick("dailyLimit", value)}
           />
-          <p className="px-4 pb-3 text-[13px] text-paper/55 tabular-nums">
+          <p className="px-4 pb-3 text-[13px] text-paper/60 tabular-nums">
             {t("usage.opens.today", { value: opensToday, limit: shown.dailyLimit })}
           </p>
         </>
@@ -125,7 +125,7 @@ export function OpenEditor({ host, policy }: { host: string; policy: OpenPolicy 
           onPick={(value) => pick("minimumGapSeconds", value)}
         />
       )}
-      <p className="px-4 pb-3 text-[13px] leading-snug text-paper/45">{t("usage.opens.scope")}</p>
+      <p className="px-4 pb-3 text-[13px] leading-snug text-paper/60">{t("usage.opens.scope")}</p>
       {error && (
         <p role="alert" className="px-4 pb-3 text-sm text-danger">
           {error}

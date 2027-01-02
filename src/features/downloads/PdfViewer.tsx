@@ -151,7 +151,7 @@ export function PdfViewer({ data, title }: { data: string; title: string }) {
           href={pdfJsLicenseUrl}
           target="_blank"
           rel="noreferrer"
-          className="text-xs text-paper/55 underline"
+          className="text-xs text-paper/60 underline"
         >
           {t("downloads.pdfLicense")}
         </a>

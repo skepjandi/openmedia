@@ -22,7 +22,7 @@ export function RecipeReview({
   return (
     <div className="flex flex-col gap-5">
       <div className="px-1">
-        <p className="text-sm text-paper/55">
+        <p className="text-sm text-paper/60">
           {t("library.review.version", { version: preview.version })}
           {preview.author ? ` · ${t("library.by", { author: preview.author })}` : ""}
           {preview.runsCode && (
@@ -33,7 +33,7 @@ export function RecipeReview({
           )}
         </p>
         {preview.replaces && (
-          <p className="mt-1 text-sm text-paper/55">
+          <p className="mt-1 text-sm text-paper/60">
             {t("library.review.replaces", { version: preview.replaces })}
           </p>
         )}
@@ -56,7 +56,7 @@ export function RecipeReview({
             {preview.tabs.map((tab) => (
               <div key={tab.url} className="px-4 py-3">
                 <span className="block text-base">{tab.label}</span>
-                <span className="mt-0.5 block text-sm break-all text-paper/55">{tab.host}</span>
+                <span className="mt-0.5 block text-sm break-all text-paper/60">{tab.host}</span>
               </div>
             ))}
           </Group>
@@ -69,7 +69,7 @@ export function RecipeReview({
             {preview.options.map((option) => (
               <div key={option.label} className="px-4 py-3">
                 <span className="block text-base">{option.label}</span>
-                <span className="mt-0.5 block text-sm leading-snug text-paper/55">
+                <span className="mt-0.5 block text-sm leading-snug text-paper/60">
                   {option.description}
                 </span>
                 {option.choices.length > 0 && (
@@ -136,7 +136,7 @@ function RuleRow({ rule, onEdit }: { rule: RulePreview; onEdit?: (rule: RulePrev
   return (
     <div className="px-4 py-3">
       <span className="block text-base">
-        {verb && <span className="text-paper/55">{t(verb)} </span>}
+        {verb && <span className="text-paper/60">{t(verb)} </span>}
         {rule.label}
       </span>
       <code className="mt-1 block text-[13px] leading-snug break-all text-paper/70">
@@ -176,7 +176,7 @@ function ScriptRuleRow({ rule }: { rule: RulePreview }) {
           hideLabel={t("library.review.hideCode")}
         />
       )}
-      <p className="mt-1.5 text-xs leading-snug text-paper/55">{t("library.review.codeNote")}</p>
+      <p className="mt-1.5 text-xs leading-snug text-paper/60">{t("library.review.codeNote")}</p>
     </div>
   );
 }

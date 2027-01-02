@@ -125,7 +125,7 @@ export function FocusSection() {
               className={`${field} mt-1`}
               aria-describedby="focus-sites-hint"
             />
-            <span id="focus-sites-hint" className="mt-1 block text-xs text-paper/50">
+            <span id="focus-sites-hint" className="mt-1 block text-xs text-paper/60">
               {t("focus.sitesHint")}
             </span>
           </label>

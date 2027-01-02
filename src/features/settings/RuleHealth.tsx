@@ -15,7 +15,7 @@ import {
 import { primaryButton, quietButton } from "./ui";
 
 const diffClass = {
-  same: "text-paper/55",
+  same: "text-paper/60",
   removed: "bg-danger/15 text-danger",
   added: "bg-accent/15 text-accent",
 } as const;
@@ -132,7 +132,7 @@ function Warning({
           scope: status.scope,
         })}
       </p>
-      {status.disabled && <p className="text-xs text-paper/55">{t("ruleHealth.off")}</p>}
+      {status.disabled && <p className="text-xs text-paper/60">{t("ruleHealth.off")}</p>}
       {repair.step === "idle" || repair.step === "failed" ? (
         <div className="flex flex-wrap gap-3 text-sm font-medium">
           <button type="button" className="text-accent" onClick={onInspect}>
@@ -177,7 +177,7 @@ function Warning({
           <p className="text-sm font-medium text-paper">
             {t("assistant.payloadIntro", { provider: repair.prepared.providerName })}
           </p>
-          <p className="text-xs text-paper/55">
+          <p className="text-xs text-paper/60">
             {t("assistant.payloadNote", {
               count: repair.prepared.tokenEstimate.toLocaleString(locale),
             })}
@@ -209,14 +209,14 @@ function Warning({
             {t("ruleHealth.proposed", { rule: repair.proposal.ruleLabel })}
           </p>
           <p className="text-sm text-paper/80">{repair.proposal.summary}</p>
-          <p className="text-xs text-paper/55">
+          <p className="text-xs text-paper/60">
             {t("ruleHealth.matchesNow", {
               before: repair.proposal.beforeMatches,
               after: repair.proposal.afterMatches,
             })}
           </p>
           <Diff proposal={repair.proposal} />
-          <p className="text-xs text-paper/55">{t("ruleHealth.previewNote")}</p>
+          <p className="text-xs text-paper/60">{t("ruleHealth.previewNote")}</p>
           <div className="flex gap-2">
             <button
               type="button"

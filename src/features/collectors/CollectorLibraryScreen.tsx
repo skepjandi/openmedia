@@ -103,7 +103,7 @@ export function CollectorLibraryScreen() {
         inert={covered || detail !== null}
       >
         <div className="flex flex-col gap-4">
-          <p className="px-1 text-[13px] leading-snug text-paper/50">
+          <p className="px-1 text-[13px] leading-snug text-paper/60">
             {t("collectors.library.summary")}
           </p>
           {errorNotice}
@@ -170,7 +170,7 @@ export function CollectorLibraryScreen() {
             />
           )}
           {items && shown.length === 0 && (
-            <p className="px-1 text-sm text-paper/55">{t("collectors.noResults")}</p>
+            <p className="px-1 text-sm text-paper/60">{t("collectors.noResults")}</p>
           )}
           {shown.length > 0 && (
             <Group>
@@ -385,9 +385,9 @@ const CollectorRow = memo(function CollectorRow({
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-base font-medium">{item.name}</span>
-        <span className="mt-0.5 block text-sm leading-snug text-paper/55">{item.summary}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-paper/60">{item.summary}</span>
         {item.hosts.length > 0 && (
-          <span className="mt-0.5 block truncate text-xs text-paper/45">
+          <span className="mt-0.5 block truncate text-xs text-paper/60">
             {item.hosts.join(", ")}
           </span>
         )}

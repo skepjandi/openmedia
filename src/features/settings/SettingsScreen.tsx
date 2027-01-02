@@ -794,7 +794,7 @@ function BrowsingSection() {
               ]}
               onChange={(next) => void setStartPage(next as StartPage)}
             />
-            <div className="text-sm leading-snug text-paper/55">{t("settings.startPageNote")}</div>
+            <div className="text-sm leading-snug text-paper/60">{t("settings.startPageNote")}</div>
           </div>
           <div className="flex flex-col gap-2 px-4 py-3.5">
             <div className="text-xs text-paper/60">{t("settings.commandBarMode")}</div>
@@ -807,7 +807,7 @@ function BrowsingSection() {
               }))}
               onChange={(next) => void setCommandBarMode(next as InputMode)}
             />
-            <div className="text-sm leading-snug text-paper/55">
+            <div className="text-sm leading-snug text-paper/60">
               {t("settings.commandBarModeNote")}
             </div>
           </div>
@@ -877,7 +877,7 @@ function DataSection() {
           <div className="flex items-center justify-between gap-3 px-4 py-3.5">
             <div className="min-w-0">
               <div className="text-base">{t("settings.history")}</div>
-              <div className="text-sm text-paper/55">
+              <div className="text-sm text-paper/60">
                 {count === 0 ? t("settings.historyEmpty") : t("settings.historyCount", { count })}
               </div>
             </div>
@@ -916,7 +916,7 @@ function DataSection() {
             <div className="flex items-center justify-between gap-3 px-4 py-3.5">
               <div className="min-w-0">
                 <div className="text-base">{t("settings.forget")}</div>
-                <div className="text-sm text-paper/55">{t("settings.forgetNote")}</div>
+                <div className="text-sm text-paper/60">{t("settings.forgetNote")}</div>
               </div>
               <button
                 type="button"
@@ -942,7 +942,7 @@ function DataSection() {
             <div className="flex flex-col gap-2 px-4 py-3.5">
               <div className="text-base">{t("settings.forgetKeepSites")}</div>
               {android && (
-                <div className="text-sm text-paper/55">{t("settings.forgetKeepSitesAndroid")}</div>
+                <div className="text-sm text-paper/60">{t("settings.forgetKeepSitesAndroid")}</div>
               )}
               <div className="flex gap-2">
                 <input
@@ -986,7 +986,7 @@ function DataSection() {
           <div className="flex items-center justify-between gap-3 px-4 py-3.5">
             <div className="min-w-0">
               <div className="text-base">{t("settings.guide")}</div>
-              <div className="text-sm text-paper/55">{t("settings.guideNote")}</div>
+              <div className="text-sm text-paper/60">{t("settings.guideNote")}</div>
             </div>
             <button type="button" onClick={() => void resetGuide()} className={quietButton}>
               {t("settings.replay")}
@@ -1023,11 +1023,11 @@ function ChatHistoryRow() {
     <div className="flex items-center justify-between gap-3 px-4 py-3.5">
       <div className="min-w-0">
         <div className="text-base">{t("settings.chats")}</div>
-        <div className="text-sm text-paper/55">
+        <div className="text-sm text-paper/60">
           {failure ??
             (count === 0 ? t("settings.chatsEmpty") : t("settings.chatsCount", { count }))}
         </div>
-        <div className="mt-0.5 text-xs leading-snug text-paper/45">{t("settings.chatsNote")}</div>
+        <div className="mt-0.5 text-xs leading-snug text-paper/60">{t("settings.chatsNote")}</div>
       </div>
       {confirming ? (
         <div className="flex shrink-0 items-center gap-2">

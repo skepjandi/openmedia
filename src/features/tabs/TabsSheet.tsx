@@ -148,7 +148,7 @@ function TabsPage({ covered }: { covered: boolean }) {
               {t("tabs.closeOthers")}
             </button>
           )}
-          <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">{t("tabs.closeNote")}</p>
+          <p className="px-1 pt-2 text-[13px] leading-snug text-paper/60">{t("tabs.closeNote")}</p>
           {dashboardTabs.length > 0 && (
             <div className="mt-4">
               <GroupLabel>{t("collectors.dashboardTabs")}</GroupLabel>
@@ -177,7 +177,7 @@ function TabsPage({ covered }: { covered: boolean }) {
             </div>
           )}
           {tabs.length > 1 && (
-            <p className="px-1 pt-2 text-[13px] leading-snug text-paper/50">
+            <p className="px-1 pt-2 text-[13px] leading-snug text-paper/60">
               {t("tabs.arrangeNote")}
             </p>
           )}
@@ -295,7 +295,7 @@ function ClosedRow({
       <SiteTile name={host} icon={icon} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-base font-medium">{title}</span>
-        <span className="block truncate text-sm text-paper/55">
+        <span className="block truncate text-sm text-paper/60">
           {host} · {t("tabs.closedAgo", { value: relativeAge(now - tab.closedAt, locale) })}
         </span>
       </span>
@@ -306,7 +306,7 @@ function ClosedRow({
 
 function Empty({ text }: { text: string }) {
   return (
-    <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/55">
+    <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/60">
       {text}
     </p>
   );
@@ -503,8 +503,8 @@ function OpenTab({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">{title}</span>
-          <span className="block truncate text-sm text-paper/55">{host}</span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-paper/50 tabular-nums">
+          <span className="block truncate text-sm text-paper/60">{host}</span>
+          <span className="mt-0.5 block text-[13px] leading-snug text-paper/60 tabular-nums">
             {session.loading ? t("tabs.loading") : stats.join(" · ")}
           </span>
         </span>
@@ -517,7 +517,7 @@ function OpenTab({
               aria-label={t("tabs.moveUp", { name: title })}
               disabled={index === 0}
               onClick={() => onMove(index - 1)}
-              className="grid h-6 w-9 place-items-center text-paper/55 active:bg-paper/[0.06] disabled:opacity-30"
+              className="grid h-6 w-9 place-items-center text-paper/60 active:bg-paper/[0.06] disabled:opacity-30"
             >
               <MoveIcon up />
             </button>
@@ -526,7 +526,7 @@ function OpenTab({
               aria-label={t("tabs.moveDown", { name: title })}
               disabled={index === count - 1}
               onClick={() => onMove(index + 1)}
-              className="grid h-6 w-9 place-items-center text-paper/55 active:bg-paper/[0.06] disabled:opacity-30"
+              className="grid h-6 w-9 place-items-center text-paper/60 active:bg-paper/[0.06] disabled:opacity-30"
             >
               <MoveIcon up={false} />
             </button>
@@ -536,7 +536,7 @@ function OpenTab({
           type="button"
           aria-label={t("folders.addToTitle", { name: title })}
           onClick={onAddToFolder}
-          className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+          className="grid size-12 shrink-0 place-items-center text-paper/60 active:bg-paper/[0.06]"
         >
           <FolderIcon size={18} />
         </button>
@@ -544,7 +544,7 @@ function OpenTab({
           type="button"
           aria-label={t("tabs.resetOne", { name: title })}
           onClick={onReset}
-          className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+          className="grid size-12 shrink-0 place-items-center text-paper/60 active:bg-paper/[0.06]"
         >
           <ReloadIcon />
         </button>
@@ -552,7 +552,7 @@ function OpenTab({
           type="button"
           aria-label={t("tabs.closeOne", { name: title })}
           onClick={onClose}
-          className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+          className="grid size-12 shrink-0 place-items-center text-paper/60 active:bg-paper/[0.06]"
         >
           <TabsCloseIcon />
         </button>
@@ -603,7 +603,7 @@ function HistoryRow({
       <SiteTile name={host} icon={icon} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-base font-medium">{host}</span>
-        {rest && <span className="block truncate text-sm text-paper/50 tabular-nums">{rest}</span>}
+        {rest && <span className="block truncate text-sm text-paper/60 tabular-nums">{rest}</span>}
       </span>
       {live && <span className="shrink-0 text-sm text-accent">{t("tabs.isOpen")}</span>}
     </button>

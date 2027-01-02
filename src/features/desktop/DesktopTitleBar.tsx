@@ -145,7 +145,7 @@ function AddressField() {
         onKeyDown={(event) => {
           if (event.key === "Escape") finish();
         }}
-        className="w-full min-w-0 bg-transparent text-sm text-paper outline-none placeholder:text-paper/45"
+        className="w-full min-w-0 bg-transparent text-sm text-paper outline-none placeholder:text-paper/60"
       />
     </form>
   );

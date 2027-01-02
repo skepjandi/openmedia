@@ -166,7 +166,7 @@ export function DarkModeControls({ value, change, overrides }: DarkModeControlsP
                 }))}
                 onChange={(next) => change({ method: next })}
               />
-              <p className="px-1 text-[13px] leading-snug text-paper/50">{t(method.note)}</p>
+              <p className="px-1 text-[13px] leading-snug text-paper/60">{t(method.note)}</p>
               {follows(["method"], "settings.darkMethod", "px-1")}
             </div>
           </Section>

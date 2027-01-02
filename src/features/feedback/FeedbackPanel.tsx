@@ -108,7 +108,7 @@ function SignIn() {
       >
         {t("feedback.signIn")}
       </button>
-      <p className="text-[13px] leading-snug text-paper/50">{t("feedback.signInNote")}</p>
+      <p className="text-[13px] leading-snug text-paper/60">{t("feedback.signInNote")}</p>
     </div>
   );
 }
@@ -205,7 +205,7 @@ function OwnReviewForm({
     return review ? (
       <div className="flex flex-col gap-2">
         <p className="text-sm leading-snug [overflow-wrap:anywhere]">{review.text}</p>
-        {review.hidden && <p className="text-[13px] text-paper/55">{t("feedback.hidden")}</p>}
+        {review.hidden && <p className="text-[13px] text-paper/60">{t("feedback.hidden")}</p>}
         <div className="flex gap-2">
           <button
             type="button"
@@ -250,7 +250,7 @@ function OwnReviewForm({
         rows={3}
         className={field}
       />
-      <p className="text-[13px] leading-snug text-paper/50">{t("feedback.rules")}</p>
+      <p className="text-[13px] leading-snug text-paper/60">{t("feedback.rules")}</p>
       <div className="flex gap-2">
         <button
           type="submit"
@@ -296,7 +296,7 @@ function Reviews({ kind, id }: ItemProps) {
   };
 
   if (count === 0 && reviews === null) {
-    return <p className="text-sm text-paper/55">{t("feedback.none")}</p>;
+    return <p className="text-sm text-paper/60">{t("feedback.none")}</p>;
   }
   return (
     <div className="flex flex-col gap-3">
@@ -343,7 +343,7 @@ function ReviewRow({ review }: { review: Review }) {
 
   return (
     <li className="flex flex-col gap-1 py-3">
-      <div className="flex items-center gap-2 text-xs text-paper/55">
+      <div className="flex items-center gap-2 text-xs text-paper/60">
         <span className="font-medium text-paper/80">@{review.login}</span>
         {review.vote !== null && (
           <span
@@ -363,7 +363,7 @@ function ReviewRow({ review }: { review: Review }) {
       </div>
       <p className="text-sm leading-snug [overflow-wrap:anywhere]">{review.text}</p>
       {report !== "open" && (
-        <p role="status" className="text-xs text-paper/55">
+        <p role="status" className="text-xs text-paper/60">
           {report === "sent" ? t("feedback.reported") : report.error}
         </p>
       )}

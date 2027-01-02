@@ -69,7 +69,7 @@ function LiveBody({ state, compact }: { state: Live; compact: boolean }) {
             {t("assistant.payloadIntro", { provider: prepared.providerName })}
             {prepared.model ? ` (${prepared.model})` : ""}
           </p>
-          <p className="text-xs text-paper/55">
+          <p className="text-xs text-paper/60">
             {t("assistant.payloadNote", { count: prepared.tokenEstimate.toLocaleString(locale) })}
           </p>
           <pre
@@ -107,7 +107,7 @@ function LiveBody({ state, compact }: { state: Live; compact: boolean }) {
               ? t("assistant.turnedOn", { option: state.proposal.option.label })
               : t("assistant.addedSwitch", { option: state.proposal.option.label })}
           </p>
-          <p className="text-xs text-paper/55">
+          <p className="text-xs text-paper/60">
             {t("assistant.findInSettings", { recipe: state.proposal.recipeName })}
           </p>
           <Actions>
@@ -189,7 +189,7 @@ function ProposalCard({ proposal, request }: { proposal: Proposal; request: stri
   return (
     <Body>
       {request !== null && (
-        <p className="truncate text-xs text-paper/45">{t("assistant.requestQuote", { request })}</p>
+        <p className="truncate text-xs text-paper/60">{t("assistant.requestQuote", { request })}</p>
       )}
       <AssistantBubble>{proposal.summary}</AssistantBubble>
       <ProposalDetails proposal={proposal} />
@@ -198,7 +198,7 @@ function ProposalCard({ proposal, request }: { proposal: Proposal; request: stri
           {t("assistant.unmatched", { count: proposal.unmatched })} {t("assistant.unmatchedHint")}
         </p>
       )}
-      <p className="text-xs text-paper/50">
+      <p className="text-xs text-paper/60">
         {existing ? t("assistant.resultLive") : t("assistant.resultPreview")}
       </p>
       <Actions>

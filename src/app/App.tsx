@@ -466,7 +466,7 @@ export function App() {
           className="glass fixed inset-x-safe bottom-[calc(var(--safe-bottom)+12px)] z-20 rounded-2xl px-4 py-3 text-start text-sm text-accent"
         >
           {error}
-          <span className="mt-1 block text-xs text-paper/50">{t("app.dismiss")}</span>
+          <span className="mt-1 block text-xs text-paper/60">{t("app.dismiss")}</span>
         </button>
       )}
     </>

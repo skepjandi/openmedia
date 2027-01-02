@@ -50,7 +50,7 @@ function GithubFlow() {
   if (own.length === 0) {
     return (
       <section className="flex flex-col gap-4">
-        <p className="px-1 text-sm text-paper/55">{t("share.none")}</p>
+        <p className="px-1 text-sm text-paper/60">{t("share.none")}</p>
       </section>
     );
   }
@@ -84,7 +84,7 @@ function GithubFlow() {
               maxLength={MAX_SUMMARY_CHARS}
               className={field}
             />
-            <span className="self-end text-xs text-paper/45">
+            <span className="self-end text-xs text-paper/60">
               {t("share.github.count", { count: [...summary].length })}
             </span>
           </label>

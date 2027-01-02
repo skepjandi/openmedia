@@ -46,12 +46,12 @@ export function ProtectOptions({ site }: { site: SiteSettings }) {
       >
         <span className="min-w-0 flex-1">
           <span className="block text-base">{t("usage.lock.protectTitle")}</span>
-          <span className="mt-0.5 block text-sm leading-snug text-paper/55">
+          <span className="mt-0.5 block text-sm leading-snug text-paper/60">
             {t("usage.lock.protectHint")}
           </span>
         </span>
         {count > 0 && (
-          <span className="shrink-0 text-sm text-paper/55 tabular-nums">
+          <span className="shrink-0 text-sm text-paper/60 tabular-nums">
             {count}/{site.options.length}
           </span>
         )}

@@ -36,7 +36,7 @@ export function FilesTab({ onError }: { onError: (message: string) => void }) {
     return (
       <div className="flex flex-col items-center gap-2 px-8 pt-12 text-center">
         <p className="text-base font-medium">{t("downloads.empty")}</p>
-        <p className="max-w-xs text-sm leading-relaxed text-paper/55">{t("downloads.emptyBody")}</p>
+        <p className="max-w-xs text-sm leading-relaxed text-paper/60">{t("downloads.emptyBody")}</p>
       </div>
     );
   }
@@ -161,13 +161,13 @@ function PdfToolsPanel({
         <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5">
           <span className="min-w-0 flex-1">
             <span className="block text-base font-medium">{t("downloads.pdfTools")}</span>
-            <span className="mt-0.5 block text-sm leading-snug text-paper/55">
+            <span className="mt-0.5 block text-sm leading-snug text-paper/60">
               {t("downloads.pdfToolsNote")}
             </span>
           </span>
           <span
             aria-hidden="true"
-            className="shrink-0 text-paper/45 transition-transform duration-200 group-open:rotate-180"
+            className="shrink-0 text-paper/60 transition-transform duration-200 group-open:rotate-180"
           >
             <DownIcon />
           </span>
@@ -230,7 +230,7 @@ function PdfToolsPanel({
               <>
                 <div className="flex flex-col gap-2 border-t border-hair pt-3">
                   <h3 className="text-sm font-semibold">{t("downloads.pdfAiTitle")}</h3>
-                  <p className="text-xs text-paper/55">{t("downloads.pdfAiNote")}</p>
+                  <p className="text-xs text-paper/60">{t("downloads.pdfAiNote")}</p>
                   <div className="flex flex-wrap gap-2">
                     <select
                       aria-label={t("downloads.pdfAiAction")}
@@ -309,7 +309,7 @@ function PdfToolsPanel({
                 </div>
                 <div className="flex flex-col gap-2 border-t border-hair pt-3">
                   <h3 className="text-sm font-semibold">{t("downloads.pdfSign")}</h3>
-                  <p className="text-xs text-paper/55">{t("downloads.pdfSignNote")}</p>
+                  <p className="text-xs text-paper/60">{t("downloads.pdfSignNote")}</p>
                   <div className="flex flex-wrap gap-2">
                     <label className={pdfLabel}>
                       {t("downloads.pdfSignPage")}
@@ -465,7 +465,7 @@ function FileRow({
           <div className="truncate text-base font-medium">{download.fileName}</div>
           <div
             className={`text-sm tabular-nums ${
-              download.status === "failed" ? "break-words text-danger" : "truncate text-paper/55"
+              download.status === "failed" ? "break-words text-danger" : "truncate text-paper/60"
             }`}
           >
             {statusLine(download, t, locale)}
@@ -593,5 +593,5 @@ function PreviewBody({
   if (preview.kind === "pdf" && pdfViewer) {
     return <PdfViewer data={preview.data} title={title} />;
   }
-  return <p className="text-sm text-paper/55">{t("downloads.previewNone")}</p>;
+  return <p className="text-sm text-paper/60">{t("downloads.previewNone")}</p>;
 }

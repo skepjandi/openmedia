@@ -118,7 +118,7 @@ function OpenSitePill({
         className={
           side
             ? "absolute -end-1 -top-1 hidden size-4 place-items-center rounded-full bg-ink text-[10px] leading-none text-paper/70 hover:text-paper group-focus-within:grid group-hover:grid"
-            : "grid size-5 shrink-0 place-items-center rounded-full text-paper/50 hover:bg-paper/10 hover:text-paper"
+            : "grid size-5 shrink-0 place-items-center rounded-full text-paper/60 hover:bg-paper/10 hover:text-paper"
         }
       >
         ×

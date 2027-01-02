@@ -19,9 +19,9 @@ export function NavRow({
     >
       <span className="min-w-0 flex-1">
         <span className="block text-base font-medium">{title}</span>
-        <span className="block text-sm text-paper/55">{note}</span>
+        <span className="block text-sm text-paper/60">{note}</span>
       </span>
-      <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+      <span aria-hidden="true" className="text-paper/60 rtl:-scale-x-100">
         <ForwardIcon />
       </span>
     </button>

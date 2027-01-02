@@ -188,7 +188,7 @@ export function IdentityPanel({
     return (
       <div className="mt-2 flex flex-col gap-2 border-t border-hair pt-2">
         <p className="text-xs text-paper/70">{t("identity.fields")}</p>
-        {stage.sample && <p className="text-xs text-paper/50">{t("identity.sampleNote")}</p>}
+        {stage.sample && <p className="text-xs text-paper/60">{t("identity.sampleNote")}</p>}
         {stage.fields.map((field, i) => (
           <label key={field.index} className="flex items-center gap-2 text-xs text-paper/80">
             <input

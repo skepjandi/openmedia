@@ -402,7 +402,7 @@ function DialButton({
       style={style}
       className={`fan-item fab-glass fixed z-20 grid place-items-center rounded-full ${
         hovered ? (entry.site ? "ring-2 ring-accent" : "border-accent!") : ""
-      } ${hovered && !entry.site && !entry.active ? "text-accent" : ""} ${entry.className ?? "text-white"}`}
+      } ${hovered && !entry.site && !entry.active ? "text-(color:--color-accent)" : ""} ${entry.className ?? "text-white"}`}
     >
       {entry.content}
       {(hold || carry) && (

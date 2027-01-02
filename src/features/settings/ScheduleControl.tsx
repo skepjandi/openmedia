@@ -29,7 +29,7 @@ export function ScheduleControl({ value, onChange }: ScheduleControlProps) {
         onChange={(kind) => onChange({ ...value, kind })}
       />
       {value.kind === "system" && (
-        <p className="px-1 text-[13px] leading-snug text-paper/50">
+        <p className="px-1 text-[13px] leading-snug text-paper/60">
           {t("settings.darkScheduleSystemNote")}
         </p>
       )}

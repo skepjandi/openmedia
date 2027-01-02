@@ -431,7 +431,7 @@ export function CommandBar() {
                       setNotice(null);
                       setBlocked(false);
                     }}
-                    className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-paper outline-none placeholder:text-paper/40 desktop:py-2.5 desktop:text-lg"
+                    className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-paper outline-none placeholder:text-paper/60 desktop:py-2.5 desktop:text-lg"
                   />
                   {desktop && (
                     <kbd className="keycap" aria-hidden="true">
@@ -566,12 +566,12 @@ export function CommandBar() {
                               <p className="text-sm font-medium text-paper">
                                 {tab.label} · {tab.host}
                               </p>
-                              <p className="break-all text-xs text-paper/55">{tab.url}</p>
+                              <p className="break-all text-xs text-paper/60">{tab.url}</p>
                               <p className="mt-1 text-xs text-paper/65">{tab.sourceRecipeName}</p>
                             </li>
                           ))}
                         </ol>
-                        <p className="mt-2 text-xs leading-snug text-paper/55">
+                        <p className="mt-2 text-xs leading-snug text-paper/60">
                           {t("recipes.hubNote")}
                         </p>
                         <div className="mt-3 flex justify-end gap-2">
@@ -616,7 +616,7 @@ export function CommandBar() {
                   </section>
                 )}
 
-              <p className="min-h-4 px-2 pt-1 text-xs leading-snug text-paper/55">
+              <p className="min-h-4 px-2 pt-1 text-xs leading-snug text-paper/60">
                 {notice ?? (page?.url ? new URL(page.url).host : "")}
                 {blocked && (
                   <>

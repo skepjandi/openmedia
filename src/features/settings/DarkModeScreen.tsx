@@ -57,7 +57,7 @@ export function DarkModeScreen() {
               onChange={(on) => change({ enabled: on })}
             />
           </Group>
-          <p className="px-1 text-[13px] leading-snug text-paper/50">
+          <p className="px-1 text-[13px] leading-snug text-paper/60">
             {t("settings.darkSitesNote")}
           </p>
         </div>
@@ -93,14 +93,14 @@ function DarkSites() {
   return (
     <Section title={t("settings.darkSites")}>
       {entries.length === 0 ? (
-        <p className="px-1 text-sm text-paper/55">{t("settings.darkSitesEmpty")}</p>
+        <p className="px-1 text-sm text-paper/60">{t("settings.darkSitesEmpty")}</p>
       ) : (
         <Group>
           {entries.map(([site, choice]) => (
             <div key={site} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
                 <div className="truncate text-base">{site}</div>
-                <div className="truncate text-sm text-paper/55">
+                <div className="truncate text-sm text-paper/60">
                   {t("site.overrideCount", { count: overrideCount(choice) })}
                 </div>
               </div>

@@ -70,7 +70,7 @@ export function ChatPane({
             {t("assistant.chatAbout", { site })}
           </p>
           {active?.recipeName && (
-            <p className="truncate text-[11px] text-paper/45">
+            <p className="truncate text-[11px] text-paper/60">
               {t("assistant.chatRecipe", { recipe: active.recipeName })}
             </p>
           )}
@@ -133,7 +133,7 @@ export function ChatPane({
             <AssistantPanel state={assistant} />
             <PageActionsPanel session={activeSession} disabled={!idle} />
             {empty && (
-              <p className="px-2 py-3 text-center text-sm text-paper/55">
+              <p className="px-2 py-3 text-center text-sm text-paper/60">
                 {t("assistant.chatEmpty")}
               </p>
             )}

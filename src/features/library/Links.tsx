@@ -34,7 +34,7 @@ export function ImportedNotice({
 
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-hair px-4 py-3">
-      <p className="text-sm leading-snug text-paper/55">{t("recipes.imported")}</p>
+      <p className="text-sm leading-snug text-paper/60">{t("recipes.imported")}</p>
       {error && <p className="text-sm text-paper/70">{error}</p>}
       <button
         type="button"

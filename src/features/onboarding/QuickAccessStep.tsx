@@ -28,7 +28,7 @@ export function QuickAccessStep({ options, selected, limit, onToggle, onRetry }:
   const t = useT();
 
   if (options.status === "loading") {
-    return <p className="text-sm text-paper/55">{t("onboarding.quickLoading")}</p>;
+    return <p className="text-sm text-paper/60">{t("onboarding.quickLoading")}</p>;
   }
   if (options.status === "error") {
     return (
@@ -41,7 +41,7 @@ export function QuickAccessStep({ options, selected, limit, onToggle, onRetry }:
     );
   }
   if (options.options.length === 0) {
-    return <p className="text-sm text-paper/55">{t("onboarding.quickEmpty")}</p>;
+    return <p className="text-sm text-paper/60">{t("onboarding.quickEmpty")}</p>;
   }
 
   return (
@@ -159,7 +159,7 @@ function OptionList({
         />
       )}
       {shown.length === 0 ? (
-        <p className="text-sm text-paper/55">
+        <p className="text-sm text-paper/60">
           {t(deferredQuery.trim() ? "library.searchNone" : "library.noMatch")}
         </p>
       ) : (
@@ -213,7 +213,7 @@ function OptionRow({
         <SiteTile name={option.name} icon={icon} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">{option.name}</span>
-          <span className="block truncate text-sm text-paper/55">{option.summary}</span>
+          <span className="block truncate text-sm text-paper/60">{option.summary}</span>
         </span>
       </label>
     </li>

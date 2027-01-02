@@ -55,7 +55,7 @@ export function StatsSheet() {
             )}
             onClick={() => setTab(id)}
             className={`-mb-px border-b-2 px-1 pb-3 text-base font-semibold ${
-              tab === id ? "border-accent text-paper" : "border-transparent text-paper/50"
+              tab === id ? "border-accent text-paper" : "border-transparent text-paper/60"
             }`}
           >
             {t(label)}

@@ -53,7 +53,7 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
         </div>,
         <div key="height" className="flex flex-col gap-2 px-4 py-3">
           <div className="text-base desktop:text-[15px]">{t("settings.videoHeight")}</div>
-          <p className="text-sm leading-snug text-paper/55 desktop:text-[13px]">
+          <p className="text-sm leading-snug text-paper/60 desktop:text-[13px]">
             {t("settings.videoHeightNote")}
           </p>
           <MarginSlider
@@ -69,7 +69,7 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
   const playbackRows = [
     <div key="skip" className="flex flex-col gap-2 px-4 py-3">
       <div className="text-base desktop:text-[15px]">{t("settings.videoSkip")}</div>
-      <p className="text-sm leading-snug text-paper/55 desktop:text-[13px]">
+      <p className="text-sm leading-snug text-paper/60 desktop:text-[13px]">
         {t("settings.videoSkipNote")}
       </p>
       <Segmented
@@ -85,7 +85,7 @@ export function VideoControlsFields({ value, change, overrides }: VideoControlsF
     </div>,
     <div key="quality" className="flex flex-col gap-2 px-4 py-3">
       <div className="text-base desktop:text-[15px]">{t("settings.videoQuality")}</div>
-      <p className="text-sm leading-snug text-paper/55 desktop:text-[13px]">
+      <p className="text-sm leading-snug text-paper/60 desktop:text-[13px]">
         {t("settings.videoQualityNote")}
       </p>
       <Segmented

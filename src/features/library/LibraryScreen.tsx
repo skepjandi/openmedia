@@ -126,7 +126,7 @@ function LibraryBody() {
               }}
             />
           ) : (
-            <p className="px-1 text-sm text-paper/55">{t("library.loading")}</p>
+            <p className="px-1 text-sm text-paper/60">{t("library.loading")}</p>
           )}
         </Screen>
       )}
@@ -193,7 +193,7 @@ function ListView({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="px-1 text-[13px] leading-snug text-paper/50">{t("library.note")}</p>
+      <p className="px-1 text-[13px] leading-snug text-paper/60">{t("library.note")}</p>
       {error && (
         <div className="flex flex-col items-start gap-3 px-1">
           <p className="text-sm text-paper/70">{error}</p>
@@ -264,10 +264,10 @@ function ListView({
         />
       )}
       {listing && listing.items.length === 0 && (
-        <p className="px-1 text-sm text-paper/55">{t("library.empty")}</p>
+        <p className="px-1 text-sm text-paper/60">{t("library.empty")}</p>
       )}
       {listing && listing.items.length > 0 && shown.length === 0 && (
-        <p className="px-1 text-sm text-paper/55">
+        <p className="px-1 text-sm text-paper/60">
           {t(deferredQuery.trim() ? "library.searchNone" : "library.noMatch")}
         </p>
       )}
@@ -282,7 +282,7 @@ function ListView({
       ))}
       {shown.length > 0 && (
         <>
-          <p className="px-1 text-xs text-paper/50" aria-live="polite">
+          <p className="px-1 text-xs text-paper/60" aria-live="polite">
             {t("library.resultCount", { count: shown.length })}
           </p>
           <Group>
@@ -337,12 +337,12 @@ function Shelf({ tag, entries, onOpen, onSeeAll }: ShelfProps) {
   return (
     <section aria-label={t(TAG_LABELS[tag])} className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between px-1">
-        <h3 className="text-xs tracking-[0.15em] text-paper/50 uppercase">{t(TAG_LABELS[tag])}</h3>
+        <h3 className="text-xs tracking-[0.15em] text-paper/60 uppercase">{t(TAG_LABELS[tag])}</h3>
         <button type="button" onClick={onSeeAll} className="text-sm text-accent">
           {t("library.seeAll")}
         </button>
       </div>
-      {tag === "popular" && <p className="px-1 text-xs text-paper/45">{t("library.shelfNote")}</p>}
+      {tag === "popular" && <p className="px-1 text-xs text-paper/60">{t("library.shelfNote")}</p>}
       <div className="chip-row -mx-4 flex gap-3 overflow-x-auto px-4">
         {entries.map(({ item }) => (
           <ShelfCard key={item.id} item={item} onOpen={onOpen} />
@@ -418,12 +418,12 @@ const ItemRow = memo(function ItemRow({
       <SiteTile name={item.name} icon={icon} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-base font-medium">{item.name}</span>
-        <span className="block truncate text-sm text-paper/55">
+        <span className="block truncate text-sm text-paper/60">
           {t("library.by", { author: item.author })}
         </span>
-        <span className="mt-0.5 block text-sm leading-snug text-paper/55">{item.summary}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-paper/60">{item.summary}</span>
         {item.hosts.length > 0 && (
-          <span className="mt-0.5 block truncate text-xs text-paper/45">
+          <span className="mt-0.5 block truncate text-xs text-paper/60">
             {item.hosts.join(", ")}
           </span>
         )}

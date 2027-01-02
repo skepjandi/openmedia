@@ -81,7 +81,7 @@ export function LayoutChoiceStep({
           );
         })}
       </div>
-      <p className="text-sm leading-snug text-paper/55">{t("onboarding.layoutNarrow")}</p>
+      <p className="text-sm leading-snug text-paper/60">{t("onboarding.layoutNarrow")}</p>
     </div>
   );
 }

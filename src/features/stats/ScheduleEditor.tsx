@@ -123,7 +123,7 @@ export function ScheduleEditor({
     <div className="border-t border-hair bg-paper/[0.03]">
       <div className="px-4 pt-4">
         <h3 className="text-base font-medium">{t("usage.scheduleTitle")}</h3>
-        <p className="mt-0.5 text-sm leading-snug text-paper/55">{t("usage.scheduleHint")}</p>
+        <p className="mt-0.5 text-sm leading-snug text-paper/60">{t("usage.scheduleHint")}</p>
       </div>
       {windows.length > 0 && (
         <ul className="divide-y divide-hair">

@@ -123,7 +123,7 @@ function ActionRow({
       <span className="min-w-0 flex-1 basis-48 text-base">{actionLabel(t, info)}</span>
       <span className="flex flex-wrap items-center justify-end gap-2">
         {sequences.length === 0 && !recording && (
-          <span className="text-sm text-paper/40">{t("keys.unbound")}</span>
+          <span className="text-sm text-paper/60">{t("keys.unbound")}</span>
         )}
         {sequences.map((sequence) => (
           <span
@@ -135,7 +135,7 @@ function ActionRow({
               type="button"
               aria-label={t("keys.remove", { keys: formatSequence(sequence, mac) })}
               onClick={() => onRemove(sequence)}
-              className="px-1.5 py-1 text-paper/50 active:text-paper"
+              className="px-1.5 py-1 text-paper/60 active:text-paper"
             >
               ×
             </button>
@@ -238,7 +238,7 @@ export function KeybindingsScreen() {
             options={PROFILES.map((value) => ({ value, label: profileLabels[value] }))}
             onChange={setProfile}
           />
-          <p className="px-1 text-[13px] leading-snug text-paper/50">{t("keys.profileNote")}</p>
+          <p className="px-1 text-[13px] leading-snug text-paper/60">{t("keys.profileNote")}</p>
         </div>
         <input
           type="search"
@@ -256,7 +256,7 @@ export function KeybindingsScreen() {
             <section key={group} className="flex flex-col gap-2">
               <h2 className="eyebrow px-1">{t(GROUP_TITLES[group])}</h2>
               {group === "favorites" && (
-                <p className="px-1 text-[13px] leading-snug text-paper/50">
+                <p className="px-1 text-[13px] leading-snug text-paper/60">
                   {t("favorites.keysHint")}
                 </p>
               )}

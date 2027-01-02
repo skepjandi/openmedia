@@ -362,7 +362,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
             <h1 className="truncate text-[1.375rem] leading-snug font-semibold tracking-tight">
               {tab.name}
             </h1>
-            <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-paper/55">
+            <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-paper/60">
               <span
                 role="img"
                 aria-label={statusLabel}
@@ -437,7 +437,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
                 className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-start text-base hover:bg-paper/[0.06] active:bg-paper/[0.08] desktop:py-2.5 desktop:text-[15px] ${row.danger ? "text-danger" : "text-paper"}`}
               >
                 <span className="truncate">{row.label}</span>
-                {row.value && <span className="shrink-0 text-sm text-paper/55">{row.value}</span>}
+                {row.value && <span className="shrink-0 text-sm text-paper/60">{row.value}</span>}
               </button>
             ))}
           </div>
@@ -704,7 +704,7 @@ function IntervalSheet({
         ref={list}
         className="divide-y divide-hair overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+12px)]"
       >
-        <p className="px-5 py-3 text-sm text-paper/55">
+        <p className="px-5 py-3 text-sm text-paper/60">
           {t("collectors.intervalFloor", { interval: formatInterval(minMinutes) })}
         </p>
         {presets.map((preset) => (

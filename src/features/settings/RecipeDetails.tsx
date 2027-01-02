@@ -45,7 +45,7 @@ export function RecipeDetails({ site }: { site: SiteSettings }) {
   return (
     <div className="flex flex-col gap-3">
       {site.author && (
-        <p className="px-1 text-sm text-paper/55">{t("library.by", { author: site.author })}</p>
+        <p className="px-1 text-sm text-paper/60">{t("library.by", { author: site.author })}</p>
       )}
       <div className="flex flex-wrap gap-3">
         <button
