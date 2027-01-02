@@ -275,6 +275,11 @@ mod tests {
         ));
     }
 
+    /// An absolute path on this system: `/data` alone is not absolute on Windows.
+    fn data(file: &str) -> String {
+        format!("{}/data/{file}", if cfg!(windows) { "C:" } else { "" })
+    }
+
     fn list(id: &str, path: &str) -> ContentRuleList {
         ContentRuleList {
             id: id.to_owned(),
@@ -284,19 +289,17 @@ mod tests {
 
     #[test]
     fn rule_lists_need_a_safe_id_and_an_absolute_json_path() {
-        assert!(
-            validate_rule_lists(&[list("openmedia-easylist-1a2b", "/data/x/easylist.json")])
-                .is_ok()
-        );
+        let good = list("openmedia-easylist-1a2b", &data("x/easylist.json"));
+        assert!(validate_rule_lists(&[good]).is_ok());
         assert!(validate_rule_lists(&[]).is_ok());
         for bad in [
-            list("", "/data/x.json"),
-            list("has space", "/data/x.json"),
-            list("../escape", "/data/x.json"),
-            list(&"a".repeat(65), "/data/x.json"),
+            list("", &data("x.json")),
+            list("has space", &data("x.json")),
+            list("../escape", &data("x.json")),
+            list(&"a".repeat(65), &data("x.json")),
             list("ok", "relative/x.json"),
-            list("ok", "/data/x.txt"),
-            list("ok", "/data/x"),
+            list("ok", &data("x.txt")),
+            list("ok", &data("x")),
         ] {
             assert!(
                 matches!(
@@ -310,7 +313,7 @@ mod tests {
 
     #[test]
     fn rule_lists_are_capped() {
-        let many = vec![list("ok", "/data/x.json"); MAX_RULE_LISTS + 1];
+        let many = vec![list("ok", &data("x.json")); MAX_RULE_LISTS + 1];
         assert!(matches!(
             validate_rule_lists(&many),
             Err(Error::InvalidRuleList)
