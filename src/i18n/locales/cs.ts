@@ -18,6 +18,8 @@ export const cs: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia nemá povolený přístup k zařízením ve vaší síti. Povolte jej v nastavení telefonu.",
   "web.stop": "Zastavit",
+  "web.notOpened": "Tato stránka nebyla otevřena.",
+  "web.openAnyway": "Přesto otevřít",
   "pageActions.title": "Akce na stránce",
   "pageActions.notice":
     "Každá akce je samostatný návrh. Bez vašeho schválení se nic nespustí. Běh se po 15 krocích zastaví.",

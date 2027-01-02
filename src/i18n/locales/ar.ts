@@ -17,6 +17,8 @@ export const ar: Messages = {
   "web.reason.localNetworkBlocked":
     "لا يُسمح لـ OpenMedia بالوصول إلى الأجهزة على شبكتك. اسمح بذلك في إعدادات الهاتف.",
   "web.stop": "إيقاف",
+  "web.notOpened": "لم تُفتح هذه الصفحة.",
+  "web.openAnyway": "الفتح على أي حال",
   "pageActions.title": "إجراءات الصفحة",
   "pageActions.notice":
     "كل إجراء اقتراح منفصل. لا يُنفَّذ شيء ما لم توافق عليه. يتوقف التنفيذ بعد 15 خطوة.",

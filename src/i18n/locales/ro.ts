@@ -16,6 +16,8 @@ export const ro: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia nu are permisiunea de a accesa dispozitivele din rețeaua ta. Permite accesul din setările telefonului.",
   "web.stop": "Oprește",
+  "web.notOpened": "Această pagină nu a fost deschisă.",
+  "web.openAnyway": "Deschide oricum",
   "common.back": "Înapoi",
   "common.cancel": "Anulează",
   "common.done": "Gata",

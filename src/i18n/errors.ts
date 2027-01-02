@@ -3,6 +3,8 @@ import type { Translate } from "./translate";
 
 /** The code Rust sends when the settings lock refuses to relax a restriction. */
 export const USAGE_LOCKED = "usage-locked";
+/** The code for an address a running focus session does not allow. */
+export const NAVIGATION_REFUSED = "navigation-refused";
 
 /** The reasons Rust gives for refusing a login the person typed in. */
 const LOGIN_FORM_MESSAGES = new Map<string, MessageKey>([
@@ -63,6 +65,7 @@ const FEEDBACK_ERRORS: Partial<Record<string, MessageKey>> = {
  */
 export function describeError(error: unknown, t: Translate): string {
   if (error === USAGE_LOCKED) return t("usage.lock.refused");
+  if (error === NAVIGATION_REFUSED) return t("focus.blocked");
   if (typeof error === "string") {
     const message =
       LOGIN_FORM_MESSAGES.get(error) ??

@@ -1512,6 +1512,8 @@ export const id: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia tidak diizinkan mengakses perangkat di jaringan Anda. Izinkan di setelan ponsel.",
   "web.stop": "Hentikan",
+  "web.notOpened": "Halaman ini tidak dibuka.",
+  "web.openAnyway": "Tetap buka",
   "pageActions.title": "Tindakan halaman",
   "pageActions.notice":
     "Setiap tindakan adalah usulan terpisah. Tidak ada yang berjalan kecuali Anda menyetujuinya. Proses berhenti setelah 15 langkah.",

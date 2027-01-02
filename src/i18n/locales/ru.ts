@@ -17,6 +17,8 @@ export const ru: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia не разрешён доступ к устройствам в вашей сети. Разрешите его в настройках телефона.",
   "web.stop": "Остановить",
+  "web.notOpened": "Эта страница не была открыта.",
+  "web.openAnyway": "Всё равно открыть",
 
   "common.back": "Назад",
   "common.cancel": "Отмена",

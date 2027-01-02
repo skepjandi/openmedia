@@ -1517,6 +1517,8 @@ export const ms: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia tidak dibenarkan mengakses peranti pada rangkaian anda. Benarkannya dalam tetapan telefon.",
   "web.stop": "Hentikan",
+  "web.notOpened": "Halaman ini tidak dibuka.",
+  "web.openAnyway": "Buka juga",
   "notify.newActivity": "Aktiviti baharu",
 
   "paywall.title": "OpenMedia Pro",

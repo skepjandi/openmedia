@@ -23,6 +23,8 @@ export const en = {
   "web.reason.localNetworkBlocked":
     "OpenMedia may not reach devices on your network. Allow it in your phone’s settings.",
   "web.stop": "Stop",
+  "web.notOpened": "This page was not opened.",
+  "web.openAnyway": "Open anyway",
 
   "common.back": "Back",
   "common.cancel": "Cancel",

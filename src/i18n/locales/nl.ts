@@ -17,6 +17,8 @@ export const nl: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia mag geen apparaten op je netwerk benaderen. Sta dit toe in de instellingen van je telefoon.",
   "web.stop": "Stoppen",
+  "web.notOpened": "Deze pagina is niet geopend.",
+  "web.openAnyway": "Toch openen",
 
   "common.back": "Terug",
   "common.cancel": "Annuleren",

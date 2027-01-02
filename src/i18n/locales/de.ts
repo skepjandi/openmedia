@@ -1537,6 +1537,8 @@ export const de: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia darf nicht auf Geräte in deinem Netzwerk zugreifen. Erlaube es in den Einstellungen des Telefons.",
   "web.stop": "Stoppen",
+  "web.notOpened": "Diese Seite wurde nicht geöffnet.",
+  "web.openAnyway": "Trotzdem öffnen",
   "pageActions.title": "Seitenaktionen",
   "pageActions.notice":
     "Jede Aktion ist ein eigener Vorschlag. Nichts wird ohne deine Genehmigung ausgeführt. Nach 15 Schritten endet der Durchlauf.",

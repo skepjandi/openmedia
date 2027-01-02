@@ -16,6 +16,8 @@ export const th: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia ไม่ได้รับอนุญาตให้เข้าถึงอุปกรณ์ในเครือข่ายของคุณ โปรดอนุญาตในการตั้งค่าโทรศัพท์",
   "web.stop": "หยุด",
+  "web.notOpened": "ไม่ได้เปิดหน้านี้",
+  "web.openAnyway": "เปิดต่อไป",
   "common.back": "ย้อนกลับ",
   "common.cancel": "ยกเลิก",
   "common.done": "เสร็จสิ้น",

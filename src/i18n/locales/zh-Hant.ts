@@ -16,6 +16,8 @@ export const zhHant: Messages = {
   "web.reason.secureConnectionFailed": "安全連線失敗。",
   "web.reason.localNetworkBlocked": "OpenMedia 無權存取您網路中的裝置。請在手機設定中允許。",
   "web.stop": "停止",
+  "web.notOpened": "此頁面未開啟。",
+  "web.openAnyway": "仍要開啟",
 
   "common.back": "返回",
   "common.cancel": "取消",
