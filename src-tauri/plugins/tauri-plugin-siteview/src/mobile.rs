@@ -115,12 +115,14 @@ fn dispatch_event<R: Runtime>(
             message,
             session,
             reason,
+            url,
         } => match session.filter(|session| parse_session_id(session).is_ok()) {
             Some(session) => app.emit(
                 SESSION_ERROR_EVENT,
                 SessionError {
                     session,
                     reason: reason.unwrap_or(FailureReason::CannotFindServer),
+                    url: url.filter(|url| parse_web_url(url).is_ok()),
                 },
             ),
             None => app.emit(ERROR_EVENT, message),
@@ -372,6 +374,10 @@ impl<R: Runtime> Siteview<R> {
 
     pub fn stop(&self) -> Result<()> {
         self.run("stop", ())
+    }
+
+    pub fn dismiss_failure(&self) -> Result<()> {
+        self.run("dismissFailure", ())
     }
 
     pub fn notify(&self, request: NotifyRequest) -> Result<()> {

@@ -12,7 +12,7 @@ use url::Url;
 use uuid::Uuid;
 
 use super::{PageSnapshot, Track, history};
-use crate::{ContentRuleList, Error, Rect, Result};
+use crate::{ContentRuleList, Error, FailureReason, Rect, Result};
 
 /// The system web view's own user agent is one sites already accept for sign-in.
 pub const USER_AGENT: Option<&str> = None;
@@ -50,6 +50,14 @@ pub fn enable_gestures<R: Runtime>(_webview: &Webview<R>) -> Result<()> {
 
 /// WebView2 and WebKitGTK show a page's `alert`, `confirm` and `prompt` themselves.
 pub fn answer_dialogs<R: Runtime>(_webview: &Webview<R>) -> Result<()> {
+    Ok(())
+}
+
+/// WebView2 and WebKitGTK show their own error page for a load that fails, and reload it.
+pub fn watch_failures<R: Runtime>(
+    _webview: &Webview<R>,
+    _failed: impl Fn(String, FailureReason) + Send + 'static,
+) -> Result<()> {
     Ok(())
 }
 
