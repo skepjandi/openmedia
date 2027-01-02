@@ -243,12 +243,16 @@ export const selectSettingsOpen = (store: SheetState): boolean =>
 export const selectTabsOpen = (store: SheetState): boolean =>
   store.sheet === "tabs" || (isTabsChild(store.sheet) && store.sheetParent === "tabs");
 
-/** The assistant opened from a dashboard page: the page stays mounted beneath it. */
-const opensOverDashboard = (current: SheetState, next: Sheet): boolean =>
-  next === "assistant" && current.sheet === "collector-dashboard";
+/**
+ * A page that stays mounted beneath the one opened from it, so closing returns to it as it was: a
+ * dashboard under the assistant, and a library recipe under the paywall its Add button raised.
+ */
+const opensOver = (current: SheetState, next: Sheet): boolean =>
+  (next === "assistant" && current.sheet === "collector-dashboard") ||
+  (next === "paywall" && current.sheet === "library");
 
 function parentFor(current: SheetState, next: Sheet): SheetParent {
-  if (opensOverDashboard(current, next)) return current.sheetParent;
+  if (opensOver(current, next)) return current.sheetParent;
   if (selectSettingsOpen(current) && isSettingsChild(next)) return "settings";
   if (selectTabsOpen(current) && isTabsChild(next)) return "tabs";
   return "none";
@@ -256,7 +260,7 @@ function parentFor(current: SheetState, next: Sheet): SheetParent {
 
 /** The collector pages left mounted beneath `next`, nearest last. */
 function trailFor(current: SheetState, next: Sheet): Sheet[] {
-  if (opensOverDashboard(current, next)) return [...current.sheetTrail, current.sheet];
+  if (opensOver(current, next)) return [...current.sheetTrail, current.sheet];
   if (!isCollectorPage(next) || !isCollectorPage(current.sheet)) return [];
   const returning = current.sheetTrail.indexOf(next);
   if (returning !== -1) return current.sheetTrail.slice(0, returning);

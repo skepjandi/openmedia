@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { appError } from "../../app/store";
 import {
   type BackupCategory,
   type BackupPreview,
@@ -117,7 +118,7 @@ export function BackupSection() {
       setPreview(null);
       setResolutions({});
     } catch (error) {
-      setMessage(String(error));
+      setMessage(appError(error));
     } finally {
       setBusy(false);
     }

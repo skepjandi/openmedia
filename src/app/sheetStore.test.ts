@@ -92,6 +92,17 @@ describe("pages opened from Settings", () => {
     useApp.getState().openSheet("stats");
     expect(useApp.getState().sheet).toBe("stats");
   });
+
+  it("returns from the paywall to the library it was opened over, still under Settings", () => {
+    useApp.getState().openSheet("settings");
+    useApp.getState().openSheet("library");
+    useApp.getState().openSheet("paywall");
+    expect(selectSheetShown("library")(useApp.getState())).toBe(true);
+    useApp.getState().closeSheet();
+    expect(useApp.getState().sheet).toBe("library");
+    useApp.getState().closeSheet();
+    expect(useApp.getState().sheet).toBe("settings");
+  });
 });
 
 describe("pages opened from Tabs", () => {

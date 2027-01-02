@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../../app/store";
+import { appError, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { Screen } from "../../shared/Screen";
@@ -179,7 +179,7 @@ export function ImportScreen() {
       setPicks(null);
       await Promise.all([load(), loadSites()]);
     } catch (failure) {
-      setError(describeError(failure, t));
+      setError(appError(failure));
     } finally {
       setBusy(false);
     }
