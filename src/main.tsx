@@ -5,6 +5,7 @@ import { detectLocale } from "./i18n/locales";
 import { prefetchStartup } from "./shared/ipc";
 import { fitScreensAboveKeyboard } from "./shared/keyboardFit";
 import { isAndroid, isIos, isStorelessDesktop } from "./shared/platform";
+import { followSystemTextSize } from "./shared/textSize";
 import { App } from "./app/App";
 import { TITLE_BAR_SIZE } from "./features/desktop/titleBar";
 import "./index.css";
@@ -21,7 +22,10 @@ else if (isStorelessDesktop()) {
   if (/Linux/.test(navigator.userAgent)) document.documentElement.dataset.linux = "true";
 }
 
-if (isIos()) fitScreensAboveKeyboard();
+if (isIos()) {
+  fitScreensAboveKeyboard();
+  followSystemTextSize();
+}
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");
