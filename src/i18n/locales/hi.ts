@@ -1455,6 +1455,8 @@ export const hi: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia को आपके नेटवर्क के डिवाइस तक पहुँचने की अनुमति नहीं है। फ़ोन की सेटिंग में अनुमति दें।",
   "web.stop": "रोकें",
+  "web.notOpened": "यह पेज नहीं खोला गया।",
+  "web.openAnyway": "फिर भी खोलें",
   "pageActions.title": "पेज पर कार्रवाइयाँ",
   "pageActions.notice":
     "हर कार्रवाई एक अलग प्रस्ताव है। आपकी मंज़ूरी के बिना कुछ नहीं चलता। 15 चरणों के बाद प्रक्रिया रुक जाती है।",

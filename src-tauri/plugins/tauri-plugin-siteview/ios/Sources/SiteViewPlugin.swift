@@ -620,11 +620,13 @@ struct ErrorEvent: Encodable {
   let message: String
   let session: String?
   let reason: String?
+  let url: String?
 
-  init(message: String, session: String?, reason: String? = nil) {
+  init(message: String, session: String?, reason: String? = nil, url: String? = nil) {
     self.message = message
     self.session = session
     self.reason = reason
+    self.url = url
   }
 }
 
@@ -732,6 +734,9 @@ private final class Session {
   var askBeforeHttp = false
   var pendingInitialHttp = false
   var allowedHttpURL: URL?
+  /// The address that has not opened: the one the view was made for until a page commits, and the
+  /// one of a load that failed. Reload loads it, since the view has nothing of it to reload.
+  var retryURL: URL?
   /// The pull-to-refresh control, detached from the scroll view while a touch began inside a
   /// container that is scrolled away from its top.
   var refreshControl: UIRefreshControl?
@@ -796,6 +801,7 @@ private final class Session {
     self.view = view
     self.scope = scope
     self.initialURL = initialURL
+    self.retryURL = initialURL
     self.recipeScript = recipeScript
     self.adBlockScriptlet = adBlockScriptlet
     self.adBlockEnabled = adBlockEnabled
@@ -1573,7 +1579,23 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   }
 
   @objc public func reload(_ invoke: Invoke) {
-    onActiveSession(invoke) { $0.view.reload() }
+    onActiveSession(invoke) { [weak self] in self?.reload($0) }
+  }
+
+  /// Loads the address that did not open when there is one: `WKWebView.reload()` has nothing to
+  /// reload before a first commit, and otherwise reloads the last page that did open. It is a new
+  /// navigation, so every check on one applies to it.
+  private func reload(_ session: Session) {
+    guard let url = session.retryURL ?? (session.view.url == nil ? session.initialURL : nil) else {
+      session.view.reload()
+      return
+    }
+    session.settled = false
+    session.view.load(URLRequest(url: url))
+  }
+
+  @objc public func dismissFailure(_ invoke: Invoke) {
+    onActiveSession(invoke) { $0.retryURL = nil }
   }
 
   @objc public func stop(_ invoke: Invoke) {
@@ -1713,7 +1735,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         ruleLists.forEach { controller.add($0) }
         session.ruleListIds = Set(ruleLists.map(\.identifier))
         if session.id == self.activeId && !session.blocked {
-          session.view.reload()
+          self.reload(session)
         } else {
           session.needsReload = true
         }
@@ -1854,8 +1876,8 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   /// choice applies to it. A `reload()` keeps the content mode and user agent the page was first
   /// loaded with, which left a site on its desktop page after "Mobile site".
   private func loadAgain(_ session: Session) {
-    guard let url = session.view.url else {
-      session.view.reload()
+    guard session.retryURL == nil, let url = session.view.url else {
+      reload(session)
       return
     }
     session.view.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
@@ -1997,7 +2019,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         }
       }
       group.notify(queue: .main) {
-        if !session.blocked { session.view.reload() }
+        if !session.blocked { self.reload(session) }
         invoke.resolve()
       }
     }
@@ -2512,7 +2534,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     session.view.setAllMediaPlaybackSuspended(false)
     session.view.alpha = 0
     session.painted = false
-    session.view.reload()
+    reload(session)
   }
 
   /// A page whose web process was frozen by the lock keeps its last frame (and its sound), takes no
@@ -3375,6 +3397,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
   func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
     let page = pageSession(of: webView)
     page?.committed = true
+    page?.retryURL = nil
     if page?.revealOnCommit == true { reveal(webView) } else { scheduleReveal(webView) }
     guard let session = page, !session.settled, let host = webView.url?.host else { return }
     session.scope = DomainScope.registrableDomain(of: host)
@@ -3416,12 +3439,14 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       return
     }
     page.settled = true
+    page.retryURL = url
     finishHandoff(of: webView)
     send(
       ErrorEvent(
         message: "The server returned HTTP \(response.statusCode)",
         session: page.id,
-        reason: "cannotFindServer"
+        reason: "cannotFindServer",
+        url: url.absoluteString
       )
     )
     decisionHandler(.cancel)
@@ -3450,7 +3475,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     // A page that never committed never paints, so nothing else would take the launch logo down:
     // the blank page stays hidden (it would be white).
     if let id = activeId, sessions[id]?.view === webView { dropLaunchLogo() }
-    reportFailure(error, session: pageSession(of: webView)?.id)
+    reportFailure(error, session: pageSession(of: webView))
   }
 
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -3459,22 +3484,26 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     // A page that never committed never paints, so nothing else would take the launch logo down:
     // the blank page stays hidden (it would be white).
     if let id = activeId, sessions[id]?.view === webView { dropLaunchLogo() }
-    reportFailure(error, session: pageSession(of: webView)?.id)
+    reportFailure(error, session: pageSession(of: webView))
   }
 
 
   /// A navigation the app itself cancelled (a redirect handed to another view) is not a failure, and
   /// neither is a load WebKit hands to its media player (204, "Plug-in handled load") or to the
   /// system (102, "Frame load interrupted"): the page is fine, there is nothing to report.
-  private func reportFailure(_ error: Error, session: String?) {
+  private func reportFailure(_ error: Error, session: Session?) {
     let nsError = error as NSError
     if nsError.domain == NSURLErrorDomain, nsError.code == NSURLErrorCancelled { return }
     if nsError.domain == "WebKitErrorDomain", nsError.code == 204 || nsError.code == 102 { return }
+    let failed = (nsError.userInfo[NSURLErrorFailingURLErrorKey] as? URL)
+      .flatMap { webURL($0.absoluteString) }
+    if let failed { session?.retryURL = failed }
     send(
       ErrorEvent(
         message: error.localizedDescription,
-        session: session,
-        reason: failureReason(error)
+        session: session?.id,
+        reason: failureReason(error),
+        url: failed?.absoluteString
       )
     )
   }
@@ -3532,7 +3561,7 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       }
       webView.alpha = 0
       session.painted = false
-      webView.reload()
+      reload(session)
     } else {
       dispose(session)
       send(ClosedEvent(session: session.id))
@@ -3807,12 +3836,10 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     focusActivePage()
     if session.needsReload && !session.blocked {
       session.needsReload = false
-      if session.view.url == nil {
-        session.view.load(URLRequest(url: session.initialURL))
-      } else if session.desktop != desktopSites.contains(session.scope) {
+      if session.desktop != desktopSites.contains(session.scope) {
         loadAgain(session)
       } else {
-        session.view.reload()
+        reload(session)
       }
     }
     sendState(session)
@@ -4352,7 +4379,10 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
     view.uiDelegate = self
     view.alpha = 0
     let refresh = UIRefreshControl()
-    refresh.addAction(UIAction { [weak view] _ in view?.reload() }, for: .valueChanged)
+    refresh.addAction(
+      UIAction { [weak self, weak view] _ in
+        if let self, let view, let session = self.session(of: view) { self.reload(session) }
+      }, for: .valueChanged)
     view.scrollView.refreshControl = refresh
     return view
   }

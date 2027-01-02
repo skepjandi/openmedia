@@ -175,9 +175,11 @@ const Onboarding = lazy(() => loadOnboarding().then((module) => ({ default: modu
  */
 function splashProgress(): StartupProgress {
   const store = useApp.getState();
+  const page = selectPage(store);
   return {
     shellReady: true,
-    page: selectPage(store),
+    // An address that is not loading has nothing to wait for, and its cover or question must show.
+    page: page?.unopened ? null : page,
     failed: store.error !== null,
   };
 }

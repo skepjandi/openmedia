@@ -17,6 +17,8 @@ export const tr: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia’nın ağınızdaki cihazlara erişme izni yok. Telefonun ayarlarından izin verin.",
   "web.stop": "Durdur",
+  "web.notOpened": "Bu sayfa açılmadı.",
+  "web.openAnyway": "Yine de aç",
 
   "common.back": "Geri",
   "common.cancel": "İptal",

@@ -18,6 +18,8 @@ export const es: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia no tiene permiso para acceder a los dispositivos de tu red. Permítelo en los ajustes del teléfono.",
   "web.stop": "Detener",
+  "web.notOpened": "Esta página no se ha abierto.",
+  "web.openAnyway": "Abrir de todos modos",
   "pageActions.title": "Acciones en la página",
   "pageActions.notice":
     "Cada acción es una propuesta independiente. No se ejecuta nada sin tu aprobación. La ejecución se detiene tras 15 pasos.",

@@ -1498,6 +1498,8 @@ export const vi: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia không được phép truy cập các thiết bị trong mạng của bạn. Hãy cho phép trong cài đặt điện thoại.",
   "web.stop": "Dừng",
+  "web.notOpened": "Trang này chưa được mở.",
+  "web.openAnyway": "Vẫn mở",
   "notify.newActivity": "Có hoạt động mới",
 
   "paywall.title": "OpenMedia Pro",

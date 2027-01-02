@@ -18,6 +18,8 @@ export const sv: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia får inte nå enheter i ditt nätverk. Tillåt det i telefonens inställningar.",
   "web.stop": "Stoppa",
+  "web.notOpened": "Den här sidan öppnades inte.",
+  "web.openAnyway": "Öppna ändå",
 
   "common.back": "Tillbaka",
   "common.cancel": "Avbryt",

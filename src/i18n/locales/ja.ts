@@ -17,6 +17,8 @@ export const ja: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia にはネットワーク上のデバイスへのアクセスが許可されていません。端末の設定で許可してください。",
   "web.stop": "停止",
+  "web.notOpened": "このページは開かれませんでした。",
+  "web.openAnyway": "このまま開く",
   "pageActions.title": "ページ操作",
   "pageActions.notice":
     "操作は1つずつ個別に提案されます。承認しない限り何も実行されません。15ステップで停止します。",

@@ -1474,6 +1474,8 @@ export const bn: Messages = {
   "web.reason.localNetworkBlocked":
     "আপনার নেটওয়ার্কের ডিভাইসে পৌঁছানোর অনুমতি OpenMedia-র নেই। ফোনের সেটিংসে অনুমতি দিন।",
   "web.stop": "থামুন",
+  "web.notOpened": "এই পৃষ্ঠাটি খোলা হয়নি।",
+  "web.openAnyway": "তবুও খুলুন",
   "pageActions.title": "পৃষ্ঠার অ্যাকশন",
   "pageActions.notice":
     "প্রতিটি অ্যাকশন একটি আলাদা প্রস্তাব। আপনি অনুমোদন না করলে কিছুই চলে না। ১৫টি ধাপের পর কাজ থেমে যায়।",

@@ -279,6 +279,15 @@ All times are after process start, one run each except `google.com`. The `google
 
 Switching to a preloaded favorite (two favorites, preloading on, the second brought to the front from the fan) was recorded on debug builds before and after: the page is on screen 1.7 to 1.8 s into the recording in both, and frame classification found no white or black frame after the change. Not measured: a physical phone, the light theme, a long-running app, and the Play store build (the cold-start runs used release builds signed with the debug key).
 
+## Loading an address that failed
+
+Reload and Retry load the address that did not open, as a new navigation through the same checks as any other (focus gate, HTTP question, content lists). The plugin keeps that address per session until a page commits; `siteview:session-error` carries it, so the error names its host. `dismiss_failure` (granted to the shell, no arguments, unreachable from a site) forgets it when the reader goes back to the page that still works.
+
+- **iOS:** `WKWebView.reload()` has nothing to reload before a first commit, so the address is kept (`Session.retryURL`, from `NSURLErrorFailingURLErrorKey`). Pull to refresh and the plugin's own reloads use the same path.
+- **Android:** `Session.retryUrl`, the same way. `loadUrl` skips `shouldOverrideUrlLoading`, so the focus gate and HTTP question are checked before it.
+- **macOS:** wry reports no failed navigation, so the plugin adds `didFailProvisionalNavigation` to wry's delegate class (`desktop/platform/macos/failures.rs`).
+- **Windows and Linux:** the system web view shows its own error page for a failed load, so no error is reported; Reload only loads a kept address while a page has never committed (an unanswered or cancelled HTTP question). Not run.
+
 ## Layout model (mobile)
 
 The site view is a native view *below* the Tauri shell, so the shell's floating controls draw over the page:

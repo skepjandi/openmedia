@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { selectPage, useApp } from "../../app/store";
+import { appError, selectPage, useApp } from "../../app/store";
 import { displayHost } from "../../shared/favorites";
 import { siteView } from "../../shared/ipc";
 import { Spinner } from "../../shared/Spinner";
@@ -13,11 +13,13 @@ const FIRST_BYTE_TIMEOUT_MS = 15_000;
  * What the reader sees while the page in front has drawn nothing: a spinner, then (when it is slow)
  * the site's name with Retry and Stop, and at the timeout the same without the spinner, since a
  * ring that turns for ever reads as a hang. Retry repeats the load; Stop cancels it without closing the session and ends the spinner.
+ * A failed address, or one the reader chose not to open, is named with a way back.
  */
 export function OpeningCover() {
   const t = useT();
   const page = useApp(selectPage);
   const id = page?.id;
+  const returnable = useApp((s) => s.sessions.some((session) => session.id === page?.returnTo));
   const [phase, setPhase] = useState<OpeningPhase>("loading");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -49,8 +51,24 @@ export function OpeningCover() {
     return () => window.clearTimeout(timer);
   }, [page?.id, page?.loading, page?.progress, page?.failureReason, page?.loadStartedAt]);
   if (!page) return null;
+  const host = displayHost(page.failedUrl ?? page.url ?? page.openedUrl);
+  const failed = page.failureReason !== null || page.unopened !== null;
+  const declined = page.unopened === "declined";
+  const waiting = !failed && phase !== "timedOut";
+  const behind =
+    page.failureReason !== null && page.painted && (page.url !== page.failedUrl || page.canGoBack);
+  const canReturn = behind || (failed && returnable);
+  const retry = () => {
+    setAttempt((count) => count + 1);
+    if (failed) useApp.getState().restartPage(page.id);
+    void siteView.reload();
+  };
   return (
-    <div className="absolute inset-0 grid place-items-center bg-ink">
+    <div
+      // A page with an error takes every touch: the page kept underneath must not get them.
+      data-hit={failed ? "" : undefined}
+      className={`absolute inset-0 grid place-items-center bg-ink ${failed ? "pointer-events-auto" : ""}`}
+    >
       {page.loading && (
         <div
           aria-hidden="true"
@@ -65,38 +83,29 @@ export function OpeningCover() {
           />
         </div>
       )}
-      {!page.failureReason && phase !== "timedOut" && (
-        <Spinner size={28} label={<span className="sr-only">{t("web.loading")}</span>} />
-      )}
-      {(page.failureReason || phase !== "loading") && (
+      {waiting && <Spinner size={28} label={<span className="sr-only">{t("web.loading")}</span>} />}
+      {(page.failureReason !== null || declined || (!failed && phase !== "loading")) && (
         <div
           data-hit=""
           className="pointer-events-auto absolute inset-x-0 bottom-1/4 px-8 text-center"
         >
-          {page.failureReason && (
-            <p className="mb-2 text-base font-medium text-paper">
-              {displayHost(page.url ?? page.openedUrl)}
-            </p>
-          )}
+          {failed && <p className="mb-2 text-base font-medium text-paper">{host}</p>}
           <p className="text-sm text-paper/70">
             {page.failureReason
               ? t(failureMessageKey(page.failureReason))
-              : t(phase === "timedOut" ? "web.timedOut" : "web.slow", {
-                  host: displayHost(page.url ?? page.openedUrl),
-                })}
+              : declined
+                ? t("web.notOpened")
+                : t(phase === "timedOut" ? "web.timedOut" : "web.slow", { host })}
           </p>
           <div className="mt-3 flex justify-center gap-3">
             <button
               type="button"
               className="rounded-full border border-paper/20 px-4 py-2 text-sm text-paper"
-              onClick={() => {
-                setAttempt((count) => count + 1);
-                void siteView.reload();
-              }}
+              onClick={retry}
             >
-              {t("common.retry")}
+              {t(declined ? "web.openAnyway" : "common.retry")}
             </button>
-            {!page.failureReason && (
+            {!failed && (
               <button
                 type="button"
                 className="rounded-full border border-paper/20 px-4 py-2 text-sm text-paper/70"
@@ -106,6 +115,20 @@ export function OpeningCover() {
                 }}
               >
                 {t("web.stop")}
+              </button>
+            )}
+            {canReturn && (
+              <button
+                type="button"
+                className="rounded-full border border-paper/20 px-4 py-2 text-sm text-paper/70"
+                onClick={() =>
+                  void useApp
+                    .getState()
+                    .goBack()
+                    .catch((error: unknown) => useApp.getState().reportError(appError(error)))
+                }
+              >
+                {t("common.back")}
               </button>
             )}
           </div>

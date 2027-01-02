@@ -18,6 +18,8 @@ export const pl: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia nie ma dostępu do urządzeń w Twojej sieci. Zezwól na to w ustawieniach telefonu.",
   "web.stop": "Zatrzymaj",
+  "web.notOpened": "Ta strona nie została otwarta.",
+  "web.openAnyway": "Otwórz mimo to",
 
   "common.back": "Wstecz",
   "common.cancel": "Anuluj",

@@ -66,6 +66,9 @@ const session = (id: string, url: string, scope: string): Session => ({
   paintMs: null,
   loadStartedAt: null,
   loadMs: null,
+  failedUrl: null,
+  unopened: null,
+  returnTo: null,
 });
 const flushMicrotasks = async () => {
   await vi.advanceTimersByTimeAsync(0);

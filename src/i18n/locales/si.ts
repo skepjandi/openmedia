@@ -17,6 +17,8 @@ export const si: Messages = {
   "web.reason.localNetworkBlocked":
     "ඔබේ ජාලයේ උපාංග වෙත පිවිසීමට OpenMedia හට අවසර නැත. දුරකථනයේ සැකසීම් තුළ අවසර දෙන්න.",
   "web.stop": "නවත්වන්න",
+  "web.notOpened": "මෙම පිටුව විවෘත නොකළා.",
+  "web.openAnyway": "කෙසේ වෙතත් විවෘත කරන්න",
 
   "common.back": "ආපසු",
   "common.cancel": "අවලංගු කරන්න",

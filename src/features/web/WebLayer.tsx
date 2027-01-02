@@ -14,6 +14,8 @@ import { collectors } from "../collectors/ipc";
 import { appError, selectPage, useApp, type SessionAction } from "../../app/store";
 import { pageShowing } from "../../app/splash";
 import { useT } from "../../i18n/useT";
+import { NAVIGATION_REFUSED } from "../../i18n/errors";
+import { askHttpConsent } from "./httpConsent";
 import { OpeningCover } from "./OpeningCover";
 import { PageDownloadDialog } from "./PageDownloadDialog";
 import { createHealthScheduler } from "./ruleHealth";
@@ -66,6 +68,16 @@ function systemLinkDetails(link: SystemLink): string {
   return lines.filter(Boolean).join("\n");
 }
 
+/** True when a focus session refused the open: the session then stays, under the focus cover. */
+function refused(id: string, error: unknown): boolean {
+  if (error !== NAVIGATION_REFUSED) return false;
+  useApp.getState().refuseSession(id);
+  return true;
+}
+
+const isRefused = (id: string): boolean =>
+  useApp.getState().sessions.some((session) => session.id === id && session.unopened === "refused");
+
 /**
  * Does what a session action asks of the native side. A saved layout opens its pages one by one
  * and then puts the right one in front; the pages that did not open are forgotten again, the ones
@@ -79,9 +91,11 @@ export async function perform(
 ): Promise<void> {
   switch (action.type) {
     case "activate":
-      return siteView.activate(action.id);
+      // A refused session has no page to show yet.
+      return isRefused(action.id) ? undefined : siteView.activate(action.id);
     case "adopt":
       return library.adoptBootSession(action.id, action.url, rect).catch((error: unknown) => {
+        if (refused(action.id, error)) return;
         forget(action.id);
         throw error;
       });
@@ -89,6 +103,7 @@ export async function perform(
       return library
         .openSite(action.id, action.url, rect, false, action.favoriteId)
         .catch((error: unknown) => {
+          if (refused(action.id, error)) return;
           forget(action.id);
           throw error;
         });
@@ -103,6 +118,12 @@ export async function perform(
         try {
           await library.openSite(id, url, rect, background, favoriteId);
         } catch (error) {
+          // The other windows still open; a favorite only warmed behind is forgotten.
+          if (error === NAVIGATION_REFUSED) {
+            if (background) forget(id);
+            else refused(id, error);
+            continue;
+          }
           action.opens.slice(index).forEach((left) => forget(left.id));
           // The pages before it did open, each in front in turn: the shell's front goes back there.
           if (!background && index > 0) await showFront();
@@ -114,7 +135,8 @@ export async function perform(
           return;
         }
       }
-      if (action.type === "openAll") return siteView.activate(action.focus);
+      if (action.type === "openAll" && !isRefused(action.focus))
+        return siteView.activate(action.focus);
       return;
     }
   }
@@ -178,7 +200,13 @@ export function WebLayer() {
   const stripActive = useDesktopTabStripActive(desktop, tabLayout);
   const opening = useApp((s) => {
     const page = selectPage(s);
+    if (page?.unopened) return true;
     return s.error === null && (!pageShowing(page) || page?.failureReason != null);
+  });
+  /** An error or an unopened address is drawn over whatever the native side still has in front. */
+  const held = useApp((s) => {
+    const page = selectPage(s);
+    return page != null && (page.failureReason !== null || page.unopened !== null);
   });
   const setSessionState = useApp((s) => s.setSessionState);
   const setSessionFailure = useApp((s) => s.setSessionFailure);
@@ -240,8 +268,8 @@ export function WebLayer() {
   // A blank page over the one in front leaves it alive underneath: tell the native side, so what it
   // plays is handled as that of a page left for another.
   useEffect(() => {
-    siteView.setCovered(showEmpty).catch(() => {});
-  }, [showEmpty]);
+    siteView.setCovered(showEmpty || held).catch(() => {});
+  }, [showEmpty, held]);
 
   const waiting = useRef<SessionAction[]>([]);
   useEffect(() => {
@@ -372,7 +400,7 @@ export function WebLayer() {
       }),
       siteView.onError(reportError),
       siteView.onSessionError((error) => {
-        setSessionFailure(error.session, error.reason);
+        setSessionFailure(error.session, error.reason, error.url);
       }),
       siteView.onPopupBlocked((host) => {
         // An ad script retries every tap: say it once in a while, not on every attempt.
@@ -381,34 +409,7 @@ export function WebLayer() {
         lastPopupWarning = at;
         reportError(translate.current("web.popupBlocked", { host }));
       }),
-      siteView.onHttpRequest(({ session, url }) => {
-        void (async () => {
-          try {
-            if (await library.httpRequestNeedsApproval(url)) {
-              const host = new URL(url).host;
-              const proceed = await confirmAction(
-                translate.current("httpConsent.warning", { host }),
-                {
-                  confirmLabel: translate.current("pause.continue"),
-                  cancelLabel: translate.current("common.cancel"),
-                },
-              );
-              if (!proceed) return;
-              const remember =
-                !useApp.getState().incognito.active &&
-                (await confirmAction(translate.current("httpConsent.remember", { host }), {
-                  confirmLabel: translate.current("collectors.library.yes"),
-                  cancelLabel: translate.current("collectors.library.no"),
-                }));
-              await library.allowHttpRequest(session, url, remember);
-            } else {
-              await library.allowHttpRequest(session, url, false);
-            }
-          } catch (error) {
-            reportError(appError(error));
-          }
-        })();
-      }),
+      siteView.onHttpRequest((request) => void askHttpConsent(request, translate.current)),
       siteView.onSystemLink(({ site, url }) => {
         void (async () => {
           try {

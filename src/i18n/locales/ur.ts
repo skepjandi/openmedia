@@ -17,6 +17,8 @@ export const ur: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia کو آپ کے نیٹ ورک کے آلات تک رسائی کی اجازت نہیں ہے۔ فون کی ترتیبات میں اجازت دیں۔",
   "web.stop": "روکیں",
+  "web.notOpened": "یہ صفحہ نہیں کھولا گیا۔",
+  "web.openAnyway": "پھر بھی کھولیں",
 
   "common.back": "واپس",
   "common.cancel": "منسوخ",

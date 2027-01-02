@@ -16,6 +16,8 @@ export const zhHans: Messages = {
   "web.reason.secureConnectionFailed": "安全连接失败。",
   "web.reason.localNetworkBlocked": "OpenMedia 无权访问您网络中的设备。请在手机设置中允许。",
   "web.stop": "停止",
+  "web.notOpened": "此页面未打开。",
+  "web.openAnyway": "仍要打开",
 
   "common.back": "返回",
   "common.cancel": "取消",

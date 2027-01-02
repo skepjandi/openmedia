@@ -18,6 +18,8 @@ export const ta: Messages = {
   "web.reason.localNetworkBlocked":
     "உங்கள் நெட்வொர்க்கில் உள்ள சாதனங்களை அணுக OpenMedia-க்கு அனுமதி இல்லை. மொபைலின் அமைப்புகளில் அனுமதிக்கவும்.",
   "web.stop": "நிறுத்து",
+  "web.notOpened": "இந்தப் பக்கம் திறக்கப்படவில்லை.",
+  "web.openAnyway": "இருப்பினும் திற",
 
   "common.back": "பின்செல்",
   "common.cancel": "ரத்து",

@@ -618,6 +618,8 @@ export type FailureReason =
 export interface SiteViewSessionError {
   session: string;
   reason: FailureReason;
+  /** The address that did not load, when the system told. */
+  url?: string | null;
 }
 
 export interface SiteViewState {
@@ -1780,6 +1782,8 @@ export const siteView = {
   goBack: () => command("plugin:siteview|go_back"),
   goForward: () => command("plugin:siteview|go_forward"),
   reload: () => command("plugin:siteview|reload"),
+  /** Forgets the address that did not load, so that Reload is for the page again. */
+  dismissFailure: () => command("plugin:siteview|dismiss_failure"),
   stop: () => command("plugin:siteview|stop"),
   /** A local notification for a hidden session. The text is the app's own, never page text. */
   notify: (session: string, title: string, body: string) =>

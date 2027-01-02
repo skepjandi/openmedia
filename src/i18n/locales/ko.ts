@@ -17,6 +17,8 @@ export const ko: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia가 네트워크의 기기에 접근할 수 없습니다. 휴대전화 설정에서 허용하세요.",
   "web.stop": "중지",
+  "web.notOpened": "이 페이지를 열지 않았습니다.",
+  "web.openAnyway": "그래도 열기",
   "pageActions.title": "페이지 동작",
   "pageActions.notice":
     "각 동작은 별도로 제안됩니다. 승인하지 않으면 아무것도 실행되지 않습니다. 실행은 15단계 후 중지됩니다.",

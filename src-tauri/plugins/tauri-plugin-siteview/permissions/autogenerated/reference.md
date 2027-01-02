@@ -15,6 +15,7 @@ Shell-only control of the native site view. `open` is deliberately absent: the a
 - `allow-go-forward`
 - `allow-reload`
 - `allow-stop`
+- `allow-dismiss-failure`
 - `allow-set-color-scheme`
 - `allow-notify`
 
@@ -75,6 +76,32 @@ Enables the close command without any pre-configured scope.
 <td>
 
 Denies the close command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`siteview:allow-dismiss-failure`
+
+</td>
+<td>
+
+Enables the dismiss_failure command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`siteview:deny-dismiss-failure`
+
+</td>
+<td>
+
+Denies the dismiss_failure command without any pre-configured scope.
 
 </td>
 </tr>

@@ -76,6 +76,9 @@ const pageSession = (loading: boolean) => ({
   paintMs: 0,
   loadStartedAt: loading ? 0 : null,
   loadMs: null,
+  failedUrl: null,
+  unopened: null,
+  returnTo: null,
 });
 
 const openFan = async () => {

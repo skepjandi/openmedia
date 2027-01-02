@@ -304,6 +304,13 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         @Volatile var allowedHttpUrl: String? = null,
         var painted: Boolean = false,
         var pendingInitialHttp: Boolean = false,
+        /**
+         * The address that has not opened: the one the view was made for until a page commits, and
+         * the one of a load that failed. Reload loads it.
+         */
+        var retryUrl: String? = initialUrl,
+        /** The load in flight failed: the error page's commit must not forget its address. */
+        var loadFailed: Boolean = false,
         var progress: Double = 0.0,
         /** True while the page plays sound or video the reader can hear, as the last check found. */
         var playing: Boolean = false,
@@ -618,7 +625,6 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         view.settings.textZoom = args.pageZoom
         val frame = SwipeRefreshLayout(activity)
         frame.setColorSchemeColors(REFRESH_COLOR)
-        frame.setOnRefreshListener { view.reload() }
 
         val session = Session(
             id = args.session,
@@ -638,7 +644,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             }.toMutableMap(),
             askBeforeHttp = args.askBeforeHttp,
         )
-        frame.setOnRefreshListener { session.view.reload() }
+        frame.setOnRefreshListener { reload(session) }
         frame.setOnChildScrollUpCallback { _, child ->
             session.innerScrolled || (child?.canScrollVertically(-1) ?: false)
         }
@@ -856,7 +862,40 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     @Command
     fun reload(invoke: Invoke) {
-        onActiveSession(invoke) { it.view.reload() }
+        onActiveSession(invoke) { reload(it) }
+    }
+
+    @Command
+    fun dismissFailure(invoke: Invoke) {
+        onActiveSession(invoke) { it.retryUrl = null }
+    }
+
+    /**
+     * Loads the address that did not open when there is one: a view that never loaded it has
+     * nothing to reload.
+     */
+    private fun reload(session: Session) {
+        val url = session.retryUrl?.let(::webUrl)
+        if (url == null) {
+            session.view.reload()
+            return
+        }
+        // `loadUrl` does not pass `shouldOverrideUrlLoading`, so its checks are made here.
+        if (!focusGate.allows(url)) {
+            sendPopupBlocked(url)
+            return
+        }
+        if (
+            session.askBeforeHttp &&
+            url.scheme.equals("http", ignoreCase = true) &&
+            session.allowedHttpUrl != url.toString()
+        ) {
+            sendHttpRequest(session.id, url.toString())
+            return
+        }
+        session.settled = false
+        session.userNavigationPending = true
+        session.view.loadUrl(url.toString())
     }
 
     @Command
@@ -1546,7 +1585,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             val stores = args.stores.ifEmpty { listOf(session.store) }.distinct()
             fun clear(index: Int) {
                 if (index == stores.size) {
-                    if (!session.blocked) session.view.reload()
+                    if (!session.blocked) reload(session)
                     invoke.resolve()
                     return
                 }
@@ -2167,11 +2206,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         refreshMedia()
         if (session.needsReload && !session.blocked) {
             session.needsReload = false
-            if (session.view.url == null) {
-                session.view.loadUrl(session.topUrl)
-            } else {
-                session.view.reload()
-            }
+            reload(session)
         }
         sendState(session)
     }
@@ -2229,7 +2264,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
 
     private fun reloadUnder(session: Session) {
         if (session.id == activeId && !session.blocked) {
-            session.view.reload()
+            reload(session)
         } else {
             session.needsReload = true
         }
@@ -2512,6 +2547,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 val session = sessionOf(view) ?: return
                 session.topUrl = url
                 session.loading = true
+                session.loadFailed = false
                 session.progress = 0.0
                 // Until the new document paints, the backdrop shows instead of a white sheet.
                 view.setBackgroundColor(Color.TRANSPARENT)
@@ -2530,6 +2566,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 // A page that reloads while it is held gets a fresh document with no hold in it; the
                 // hold is put back before the page's own scripts can start media again.
                 repauseHeldMedia(session)
+                if (!session.loadFailed) session.retryUrl = null
                 // First paint, not navigation commit, reveals the page.
             }
 
@@ -2563,6 +2600,8 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 finishHandoff(session)
                 session.userNavigationPending = false
                 session.frame.isRefreshing = false
+                session.loadFailed = true
+                session.retryUrl = request.url.toString()
                 if (error.description?.toString() == LOCAL_NETWORK_ERROR) {
                     askForLocalNetwork(session)
                     return
@@ -2577,6 +2616,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                         WebViewClient.ERROR_FAILED_SSL_HANDSHAKE -> "secureConnectionFailed"
                         else -> "cannotFindServer"
                     },
+                    request.url.toString(),
                 )
 
             }
@@ -2595,7 +2635,12 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 finishHandoff(session)
                 session.userNavigationPending = false
                 session.frame.isRefreshing = false
-                sendError("The server returned HTTP ${response.statusCode}", session.id, "cannotFindServer")
+                sendError(
+                    "The server returned HTTP ${response.statusCode}",
+                    session.id,
+                    "cannotFindServer",
+                    request.url.toString(),
+                )
                 sendState(session)
             }
 
@@ -2612,10 +2657,13 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                     finishHandoff(session)
                     session.userNavigationPending = false
                     session.frame.isRefreshing = false
+                    session.loadFailed = true
+                    session.retryUrl = error.url
                     sendError(
                         "The server certificate could not be verified.",
                         session.id,
                         "secureConnectionFailed",
+                        error.url,
                     )
                 }
             }
@@ -2709,7 +2757,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
                 }
                 session.view = replacement
                 configure(replacement)
-                session.frame.setOnRefreshListener { session.view.reload() }
+                session.frame.setOnRefreshListener { reload(session) }
                 session.frame.addView(
                     replacement,
                     ViewGroup.LayoutParams(
@@ -2881,7 +2929,7 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
             return
         }
         requestRuntimePermission(session, "localNetwork") { granted ->
-            if (granted) session.view.reload() else refuse()
+            if (granted) reload(session) else refuse()
         }
     }
 
@@ -3481,12 +3529,13 @@ class SiteViewPlugin(private val activity: Activity) : Plugin(activity), Compone
         events?.send(payload)
     }
 
-    private fun sendError(message: String, session: String, reason: String) {
+    private fun sendError(message: String, session: String, reason: String, url: String? = null) {
         val payload = JSObject()
         payload.put("type", "error")
         payload.put("message", message)
         payload.put("session", session)
         payload.put("reason", reason)
+        payload.put("url", url)
         events?.send(payload)
     }
 

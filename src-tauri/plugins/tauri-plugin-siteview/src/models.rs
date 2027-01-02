@@ -286,6 +286,9 @@ pub enum SiteViewEvent {
         session: Option<String>,
         #[serde(default)]
         reason: Option<FailureReason>,
+        /// The address that did not load.
+        #[serde(default)]
+        url: Option<String>,
     },
     Bridge {
         origin: String,
@@ -338,6 +341,9 @@ pub enum FailureReason {
 pub struct SessionError {
     pub session: String,
     pub reason: FailureReason,
+    /// The address that did not load, when the system told.
+    #[serde(default)]
+    pub url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -540,6 +546,7 @@ mod tests {
                 message,
                 session: None,
                 reason: None,
+                url: None,
             } if message == "offline"
         ));
 

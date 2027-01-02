@@ -17,6 +17,8 @@ export const uk: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia не має дозволу на доступ до пристроїв у вашій мережі. Дозвольте його в налаштуваннях телефону.",
   "web.stop": "Зупинити",
+  "web.notOpened": "Цю сторінку не було відкрито.",
+  "web.openAnyway": "Усе одно відкрити",
 
   "common.back": "Назад",
   "common.cancel": "Скасувати",
