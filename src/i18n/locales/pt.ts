@@ -1574,6 +1574,8 @@ export const pt: Messages = {
     "Desativado: os vídeos deste site não têm botão de picture-in-picture. Ativado: podem flutuar em uma janela pequena pelo botão do player.",
   "fab.tabs": "Abas",
   "fab.show": "Mostrar o botão flutuante",
+  "fab.moreAbove": "Mais botões acima",
+  "fab.moreBelow": "Mais botões abaixo",
   "tabs.title": "Abas",
   "tabs.subtitle": "Sites abertos, acesso rápido e histórico",
   "tabs.close": "Fechar abas",

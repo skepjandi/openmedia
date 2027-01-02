@@ -1455,6 +1455,8 @@ export const zhHant: Messages = {
     "關閉：此網站的影片沒有子母畫面按鈕。開啟：可透過播放器的按鈕讓它們以小視窗浮動。",
   "fab.tabs": "分頁",
   "fab.show": "顯示懸浮按鈕",
+  "fab.moreAbove": "上方還有更多按鈕",
+  "fab.moreBelow": "下方還有更多按鈕",
   "tabs.title": "分頁",
   "tabs.subtitle": "已開啟的網站、快速存取與歷史記錄",
   "tabs.close": "關閉分頁",

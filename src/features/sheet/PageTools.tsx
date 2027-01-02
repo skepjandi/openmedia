@@ -184,7 +184,7 @@ function ReaderView({
       aria-label={t("pageTools.reader")}
       aria-modal="true"
       data-hit=""
-      className="px-safe fixed inset-0 z-[100] flex flex-col"
+      className="keyboard-fit px-safe fixed inset-0 z-[100] flex flex-col"
       style={{
         ...style,
         paddingTop: "calc(var(--safe-top) + 0.75rem)",

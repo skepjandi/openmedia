@@ -25,6 +25,23 @@
 /* `desktop:` styles apply on the desktop app, where a pointer and a keyboard replace the finger. */
 @custom-variant desktop (&:where([data-desktop], [data-desktop] *));
 
+/* A phone held sideways: wide, and too short to stack everything above the keyboard. */
+@custom-variant short {
+  @media (max-height: 500px) and (min-width: 560px) {
+    &:where(:not([data-desktop] *)) {
+      @slot;
+    }
+  }
+}
+
+/* iOS lays the keyboard over the web view. A full-screen page keeps to the part above the keys and
+   paints round it, so the site never shows through them. */
+:root[data-keyboard] .keyboard-fit {
+  top: var(--keyboard-top);
+  bottom: var(--keyboard-bottom);
+  box-shadow: 0 0 0 100vmax var(--color-ink);
+}
+
 /* A phone held sideways has its camera at one side of the screen: pages keep their content, and
    floating bars keep themselves, clear of it. */
 @utility px-safe {

@@ -1449,6 +1449,8 @@ export const zhHans: Messages = {
     "关闭：此站点的视频没有画中画按钮。开启：可通过播放器的按钮让它们以小窗悬浮。",
   "fab.tabs": "标签页",
   "fab.show": "显示悬浮按钮",
+  "fab.moreAbove": "上方还有更多按钮",
+  "fab.moreBelow": "下方还有更多按钮",
   "tabs.title": "标签页",
   "tabs.subtitle": "已打开的网站、快速访问和历史记录",
   "tabs.close": "关闭标签页",

@@ -1585,6 +1585,8 @@ export const id: Messages = {
     "Mati: video situs ini tidak punya tombol gambar-dalam-gambar. Hidup: video tersebut dapat mengambang di jendela kecil dari tombol pemutarnya.",
   "fab.tabs": "Tab",
   "fab.show": "Tampilkan tombol mengambang",
+  "fab.moreAbove": "Tombol lainnya di atas",
+  "fab.moreBelow": "Tombol lainnya di bawah",
   "tabs.title": "Tab",
   "tabs.subtitle": "Situs terbuka, akses cepat, dan riwayat",
   "tabs.close": "Tutup tab",

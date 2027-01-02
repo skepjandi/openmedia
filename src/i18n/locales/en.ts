@@ -1610,6 +1610,8 @@ export const en = {
     "Off: this site's videos have no picture-in-picture button. On: they can float in a small window from the player's button.",
   "fab.tabs": "Tabs",
   "fab.show": "Show the floating button",
+  "fab.moreAbove": "More buttons above",
+  "fab.moreBelow": "More buttons below",
   "tabs.title": "Tabs",
   "tabs.subtitle": "Open sites, quick access and history",
   "tabs.close": "Close tabs",

@@ -1627,6 +1627,8 @@ export const de: Messages = {
     "Aus: Videos dieser Seite haben keine Bild-in-Bild-Schaltfläche. An: über die Schaltfläche des Players kannst du sie in einem kleinen Fenster schweben lassen.",
   "fab.tabs": "Tabs",
   "fab.show": "Schwebende Taste anzeigen",
+  "fab.moreAbove": "Weitere Tasten oben",
+  "fab.moreBelow": "Weitere Tasten unten",
   "tabs.title": "Tabs",
   "tabs.subtitle": "Offene Seiten, Schnellzugriff und Verlauf",
   "tabs.close": "Tabs schließen",

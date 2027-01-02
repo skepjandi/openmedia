@@ -1573,6 +1573,8 @@ export const cs: Messages = {
     "Vypnuto: videa této stránky nemají tlačítko obraz v obraze. Zapnuto: z tlačítka přehrávače je můžete nechat plovouct v malém okně.",
   "fab.tabs": "Karty",
   "fab.show": "Zobrazit plovoucí tlačítko",
+  "fab.moreAbove": "Další tlačítka nahoře",
+  "fab.moreBelow": "Další tlačítka dole",
   "tabs.title": "Karty",
   "tabs.subtitle": "Otevřené weby, rychlý přístup a historie",
   "tabs.close": "Zavřít karty",

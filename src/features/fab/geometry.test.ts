@@ -22,6 +22,7 @@ import {
   snapRotation,
   snapToEdge,
   snapToolScroll,
+  toolArrows,
   toolLine,
   toolScrollRange,
   toolPlan,
@@ -246,10 +247,14 @@ describe("the tool line", () => {
     expect(toolPlan(fabCenter("left", 800, phone, insets), phone, insets).pageBelow).toBe(false);
   });
 
-  it("leaves the same room above the button as below it", () => {
-    expect(plan.topStart).toBe(plan.bottomStart);
+  it("holds Settings next to the button on the page side, before the sliding buttons", () => {
     const line = slots(7, 3, 0);
-    expect(origin.y - line[2].center.y).toBeCloseTo(line[3].center.y - origin.y);
+    expect(plan.pageBelow).toBe(true);
+    expect(plan.settings).toBeCloseTo(origin.y - line[2].center.y);
+    expect(line[3].center.y - (origin.y + plan.settings)).toBeCloseTo(52);
+    const low = toolPlan(fabCenter("left", 800, phone, insets), phone, insets);
+    expect(low.settings).toBeLessThan(0);
+    expect(low.topStart).toBeCloseTo(-low.settings + 52);
   });
 
   it("runs straight up and down from the button, a step apart, and shows everything at rest", () => {
@@ -325,6 +330,58 @@ describe("the tool line", () => {
         expect(gap).toBeGreaterThanOrEqual((a.size + b.size) / 2);
       }
     }
+  });
+});
+
+describe("the arrows of the tool line", () => {
+  const landscape = { width: 874, height: 402 };
+  const sides = { top: 0, bottom: 21, left: 62, right: 62 };
+  const arrowsAt = (
+    view: Size,
+    safe: Insets,
+    y: number,
+    count: number,
+    top: number,
+    scroll = 0,
+  ) => {
+    const at = fabCenter("right", y, view, safe);
+    const plan = toolPlan(at, view, safe);
+    const slots = toolSlots(at, view, safe, tools(count), top, plan, scroll);
+    return { at, plan, slots, arrows: toolArrows(at, view, safe, slots, plan) };
+  };
+
+  it("has none while every button is on screen", () => {
+    expect(arrowsAt(phone, insets, 426, 5, 2).arrows).toEqual([]);
+  });
+
+  it("keeps Settings on a sideways phone wherever the button rests", () => {
+    for (const y of [0, 100, 190, 280, 402]) {
+      const { at, plan } = arrowsAt(landscape, sides, y, 11, 6);
+      expect(at.y + plan.settings).toBeGreaterThanOrEqual(22);
+      expect(at.y + plan.settings).toBeLessThanOrEqual(402 - 21 - 22);
+    }
+  });
+
+  it("points to the end that holds hidden buttons and brings them back when pressed", () => {
+    const rest = arrowsAt(phone, insets, 426, 20, 10);
+    expect(rest.arrows.map((arrow) => arrow.side)).toEqual(["up", "down"]);
+    for (const arrow of rest.arrows) {
+      expect(arrow.center.y).toBeGreaterThan(0);
+      expect(arrow.center.y).toBeLessThan(phone.height - insets.bottom);
+      const slid = arrowsAt(phone, insets, 426, 20, 10, arrow.step).slots;
+      expect(slid.some((slot, i) => slot.opacity === 1 && rest.slots[i].opacity < 1)).toBe(true);
+    }
+  });
+
+  it("puts the arrow of an end with no room beside the one at the other end", () => {
+    const { arrows, at } = arrowsAt(landscape, sides, 402, 11, 6);
+    const [up, down] = arrows;
+    expect([up.side, down.side]).toEqual(["up", "down"]);
+    expect(down.center.y).toBe(up.center.y);
+    // The button is on the right: the second arrow goes toward the middle of the screen.
+    expect(down.center.x).toBeLessThan(at.x - 40);
+    const slid = arrowsAt(landscape, sides, 402, 11, 6, down.step);
+    expect(slid.arrows.map((arrow) => arrow.side)).toContain("up");
   });
 });
 

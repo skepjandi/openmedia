@@ -303,7 +303,11 @@ export const TOOL_STEP = 52;
 const TOOL_START = 104;
 /** A button this far past the end of the visible line has faded out completely. */
 const TOOL_FADE = TOOL_STEP * 0.6;
-const TOOL_REACH = TOOL_STEP / 2 + SCREEN_PADDING;
+/** Room kept beyond the last button on the line for the arrow that says there are more. */
+const TOOL_ARROW_ROOM = 12;
+const TOOL_REACH = TOOL_STEP / 2 + SCREEN_PADDING + TOOL_ARROW_ROOM;
+/** From the safe edge of the screen to the centre of an arrow. */
+export const TOOL_ARROW_INSET = 11;
 
 /** A button on the line. */
 export interface ToolItem {
@@ -314,7 +318,8 @@ export interface ToolItem {
 /**
  * Where the two groups of tool buttons start. They share one vertical line through the open
  * button: the page buttons (usage, tabs, history, settings) go on the side with more room, the
- * switches (incognito, video controls, dark mode, ...) on the other.
+ * switches (incognito, video controls, dark mode, ...) on the other. Settings does not slide with
+ * them: it holds the first place on the page side, so it is always on screen.
  */
 export interface ToolPlan {
   /** True when the page buttons are below the button and the switches above it. */
@@ -322,14 +327,17 @@ export interface ToolPlan {
   /** Distance from the centre to the nearest button above and the nearest below. */
   topStart: number;
   bottomStart: number;
+  /** Where Settings stays, from the button's centre; negative is above. */
+  settings: number;
 }
 
 export function toolPlan(origin: Point, viewport: Size, insets: Insets): ToolPlan {
   const pageBelow = viewport.height - insets.bottom - origin.y >= origin.y - insets.top;
   return {
     pageBelow,
-    topStart: TOOL_START,
-    bottomStart: TOOL_START,
+    topStart: pageBelow ? TOOL_START : TOOL_START + TOOL_STEP,
+    bottomStart: pageBelow ? TOOL_START + TOOL_STEP : TOOL_START,
+    settings: pageBelow ? TOOL_START : -TOOL_START,
   };
 }
 
@@ -426,5 +434,55 @@ export function toolSlots(
       },
       opacity: clamp(1 - pastEdge / TOOL_FADE, 0, 1),
     };
+  });
+}
+
+export interface ToolArrow {
+  side: "up" | "down";
+  center: Point;
+  /** What a press adds to the scroll: 1 slides the line down, -1 up. */
+  step: 1 | -1;
+}
+
+/** How far apart two arrows sit when they share an end. */
+const TOOL_ARROW_SPREAD = 44;
+
+/**
+ * The arrows of the line: one per end that has buttons slid or not fitting off screen. Where an
+ * end has no room for a sliding button, the button covers it, so that arrow sits at the other end,
+ * beside the other one and toward the middle of the screen.
+ */
+export function toolArrows(
+  origin: Point,
+  viewport: Size,
+  insets: Insets,
+  slots: readonly DialSlot[],
+  plan: ToolPlan,
+): ToolArrow[] {
+  const limits = toolLimits(origin, viewport, insets);
+  const hidden = slots.filter(({ opacity }) => opacity < TOUCHABLE_OPACITY);
+  const ends = {
+    up: {
+      needed: hidden.some(({ center }) => center.y < origin.y),
+      room: -limits.top >= plan.topStart,
+      y: insets.top + TOOL_ARROW_INSET,
+      step: 1,
+    },
+    down: {
+      needed: hidden.some(({ center }) => center.y > origin.y),
+      room: limits.bottom >= plan.bottomStart,
+      y: viewport.height - insets.bottom - TOOL_ARROW_INSET,
+      step: -1,
+    },
+  } as const;
+  const inward = origin.x < viewport.width / 2 ? TOOL_ARROW_SPREAD : -TOOL_ARROW_SPREAD;
+  return (["up", "down"] as const).flatMap((side) => {
+    const end = ends[side];
+    if (!end.needed) return [];
+    const other = ends[side === "up" ? "down" : "up"];
+    const center = end.room
+      ? { x: origin.x, y: end.y }
+      : { x: origin.x + (other.needed ? inward : 0), y: other.y };
+    return [{ side, center, step: end.step }];
   });
 }
