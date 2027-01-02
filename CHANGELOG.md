@@ -50,7 +50,7 @@ All notable changes to OpenMedia are documented here.
 
 **Area:** `fix(video)`, `fix(a11y)`
 
-**Change:** The panel's buttons and sliders have names in your language, roles and states, and work from the keyboard. A site's own Play button over a video that has not loaded yet starts it again, and a panel that cannot play a video gets out of the way. Documented in [Site runtime](docs/wiki/site-runtime.md).
+**Change:** The panel's buttons and sliders have names in your language, roles and states, and work from the keyboard. A site's own Play button over a video that has not loaded yet starts it again, and a panel that cannot play a video gets out of the way. In WebKit, the panel's own Play no longer stalls a video that had not started loading. Documented in [Site runtime](docs/wiki/site-runtime.md).
 
 **PR:** n/a (issues #1003, #1016)
 
