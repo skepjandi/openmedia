@@ -8,7 +8,7 @@ pub enum Error {
     InvalidUrl(String),
     #[error("only http and https urls can be opened")]
     UnsupportedScheme,
-    #[error("navigation refused")]
+    #[error("navigation-refused")]
     NavigationRefused,
     #[error("unsupported")]
     Unsupported,

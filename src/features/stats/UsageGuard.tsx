@@ -280,6 +280,8 @@ export function UsageGuard() {
       }
     }
     for (const session of sessions) {
+      // A refused session has no page to block, and a block kept for it would close its reopening.
+      if (session.unopened === "refused") continue;
       const sessionTarget = usageTargetOf(session.url ?? session.openedUrl, session.scope);
       const shouldBlock =
         isPro &&

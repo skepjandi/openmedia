@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { appError, selectPage, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { primaryButton } from "../settings/ui";
@@ -12,9 +13,20 @@ export function FocusCover() {
   const page = useApp(selectPage);
   const sheet = useApp((state) => state.sheet);
   const reportError = useApp((state) => state.reportError);
+  const goBack = useApp((state) => state.goBack);
+  const reopen = useApp((state) => state.reopenSession);
+  const refused = page?.unopened === "refused";
+  const canReturn = useApp(
+    (state) => refused && state.sessions.some((session) => session.id === page.returnTo),
+  );
   const blocked = useFocusSession((state) => page !== null && state.blocked.has(page.id));
+  const over = useFocusSession((state) => state.loaded && !state.status.active);
   const noEarlyExit = useFocusSession((state) => state.status.noEarlyExit);
-  if (!blocked || sheet !== "none") return null;
+  const pageId = page?.id;
+  useEffect(() => {
+    if (refused && over && pageId) reopen(pageId);
+  }, [refused, over, pageId, reopen]);
+  if (!(blocked || refused) || sheet !== "none") return null;
   return (
     <div
       data-hit=""
@@ -41,6 +53,15 @@ export function FocusCover() {
               {t("focus.end")}
             </button>
           </div>
+        )}
+        {canReturn && (
+          <button
+            type="button"
+            onClick={() => void goBack().catch((error: unknown) => reportError(appError(error)))}
+            className="mt-3 w-full rounded-full border border-paper/20 px-4 py-3 text-sm text-paper"
+          >
+            {t("common.back")}
+          </button>
         )}
       </section>
     </div>
