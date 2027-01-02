@@ -134,6 +134,8 @@ export const en = {
   "identity.fields": "Fields to fill",
   "identity.fill": "Fill",
   "identity.noForm": "No form to fill here.",
+  "identity.notSecure":
+    "Your details are filled only on a secure (https) page of a normal website. This page is not one.",
   "identity.filled": "Filled {count} fields.",
   "identity.nothingFilled": "No empty fields matched.",
   "identity.setName": "Name for this set",
@@ -253,6 +255,7 @@ export const en = {
   "snippets.note":
     "Reusable text for web pages. {date}, {time} and {cursor} are filled in when inserted.",
   "snippets.empty": "No snippets yet.",
+  "snippets.emptyPicker": "No snippets yet. Make one in {settings}, {controls}, {snippets}.",
   "snippets.new": "New snippet",
   "snippets.name": "Name",
   "snippets.text": "Text",
@@ -358,7 +361,7 @@ export const en = {
   "pageTools.translateNeverNote": "Hide page translation for this site.",
   "pageTools.translateTo": "Translate to",
   "pageTools.savedCopyNote":
-    "Saved copy; it may be stale or incomplete. Return to the live page below.",
+    "Saved copy; it may be stale or incomplete. The back arrow above returns to the live page.",
   "pageTools.savedPages": "Saved pages",
   "pageTools.saveOffline": "Save offline",
   "pageTools.savedOffline": "Saved offline",
@@ -1018,8 +1021,7 @@ export const en = {
   "settings.commandSheetNote":
     "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Command bar opens in",
-  "settings.commandBarModeNote":
-    "The input type selected when the command bar opens. Chat needs Pro; without it the bar opens in Auto.",
+  "settings.commandBarModeNote": "The input type selected when the command bar opens.",
 
   "favorites.title": "Favorites",
   "favorites.note":
@@ -1292,6 +1294,7 @@ export const en = {
   "library.review.pages": "Pages",
   "library.review.options": "Switches",
   "library.review.rules": "What it changes",
+  "library.review.maintainerNotes": "Maintainer notes",
   "library.review.hides": "Hides",
   "library.review.redirects": "Redirects",
   "library.review.restyles": "Restyles",
@@ -2345,7 +2348,7 @@ export const en = {
   "settings.myFiltersRefusedNote":
     "One rule per line. Scripts, redirects, header changes and advanced rules are refused.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "{accepted} lines kept, {refused} refused, {rules} rules made.",
+  "settings.myFiltersReport": "Lines kept: {accepted}. Refused: {refused}. Rules made: {rules}.",
   "settings.myFiltersCheck": "Check",
   "settings.myFiltersSave": "Save",
   "settings.myFiltersTooLong": "These rules are over 256 KB. Shorten them to save.",

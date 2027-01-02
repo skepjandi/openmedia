@@ -115,6 +115,8 @@ export const tr: Messages = {
   "identity.fields": "Doldurulacak alanlar",
   "identity.fill": "Doldur",
   "identity.noForm": "Burada doldurulacak form yok.",
+  "identity.notSecure":
+    "Bilgileriniz yalnızca normal bir web sitesinin güvenli (https) sayfasında doldurulur. Bu sayfa öyle değil.",
   "identity.filled": "{count} alan dolduruldu.",
   "identity.nothingFilled": "Eşleşen boş alan yok.",
   "identity.setName": "Bu setin adı",
@@ -225,6 +227,8 @@ export const tr: Messages = {
   "snippets.note":
     "Web sayfaları için yeniden kullanılabilir metin. Eklenirken {date}, {time} ve {cursor} doldurulur.",
   "snippets.empty": "Henüz parçacık yok.",
+  "snippets.emptyPicker":
+    "Henüz parçacık yok. {settings}, {controls}, {snippets} bölümünde oluşturabilirsiniz.",
   "snippets.new": "Yeni parçacık",
   "snippets.name": "Ad",
   "snippets.text": "Metin",
@@ -294,7 +298,7 @@ export const tr: Messages = {
   "pageTools.translateNeverNote": "Bu site için sayfa çevirisini gizleyin.",
   "pageTools.translateTo": "Şu dile çevir",
   "pageTools.savedCopyNote":
-    "Kaydedilmiş kopya; eski veya eksik olabilir. Aşağıdaki canlı sayfaya dön.",
+    "Kaydedilmiş kopya; eski veya eksik olabilir. Üstteki geri oku canlı sayfaya döndürür.",
   "pageTools.savedPages": "Kaydedilen sayfalar",
   "pageTools.saveOffline": "Çevrimdışı kaydet",
   "pageTools.savedOffline": "Çevrimdışı kaydedildi",
@@ -961,8 +965,7 @@ export const tr: Messages = {
   "settings.commandSheetNote":
     "Panelde gösterilecek en fazla üç araç seçin. Geri kalanlar Diğer araçlar ve Bu site altında kalır.",
   "settings.commandBarMode": "Komut çubuğu şununla açılır",
-  "settings.commandBarModeNote":
-    "Komut çubuğu açıldığında seçili olan giriş türü. Sohbet için Pro gerekir; Pro yoksa çubuk Otomatik ile açılır.",
+  "settings.commandBarModeNote": "Komut çubuğu açıldığında seçili olan giriş türü.",
 
   "favorites.title": "Favoriler",
   "favorites.note":
@@ -1242,6 +1245,7 @@ export const tr: Messages = {
   "library.review.pages": "Sayfalar",
   "library.review.options": "Anahtarlar",
   "library.review.rules": "Neyi değiştirir",
+  "library.review.maintainerNotes": "Bakımcı notları",
   "library.review.hides": "Gizler",
   "library.review.redirects": "Yönlendirir",
   "library.review.restyles": "Yeniden biçimlendirir",
@@ -2344,7 +2348,7 @@ export const tr: Messages = {
     "Satır başına bir kural. Betikler, yönlendirmeler, başlık değişiklikleri ve gelişmiş kurallar reddedilir.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} satır tutuldu, {refused} reddedildi, {rules} kural oluşturuldu.",
+    "Tutulan satır: {accepted}. Reddedilen: {refused}. Oluşturulan kural: {rules}.",
   "settings.myFiltersCheck": "Denetle",
   "settings.myFiltersSave": "Kaydet",
   "settings.myFiltersTooLong": "Bu kurallar 256 KB'ı aşıyor. Kaydetmek için kısaltın.",

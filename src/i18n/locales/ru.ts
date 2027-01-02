@@ -115,6 +115,8 @@ export const ru: Messages = {
   "identity.fields": "Поля для заполнения",
   "identity.fill": "Заполнить",
   "identity.noForm": "Здесь нет формы для заполнения.",
+  "identity.notSecure":
+    "Ваши данные подставляются только на защищённой (https) странице обычного сайта. Эта страница не такая.",
   "identity.filled": "Заполнено полей: {count}.",
   "identity.nothingFilled": "Подходящих пустых полей нет.",
   "identity.setName": "Название набора",
@@ -225,6 +227,8 @@ export const ru: Messages = {
   "snippets.note":
     "Текст для повторного использования на веб-страницах. При вставке заполняются {date}, {time} и {cursor}.",
   "snippets.empty": "Сниппетов пока нет.",
+  "snippets.emptyPicker":
+    "Сниппетов пока нет. Создайте их в разделе {settings}, {controls}, {snippets}.",
   "snippets.new": "Новый сниппет",
   "snippets.name": "Название",
   "snippets.text": "Текст",
@@ -297,7 +301,7 @@ export const ru: Messages = {
   "pageTools.translateNeverNote": "Скрыть перевод страниц для этого сайта.",
   "pageTools.translateTo": "Перевести на",
   "pageTools.savedCopyNote":
-    "Сохранённая копия; она может быть устаревшей или неполной. Вернитесь к текущей странице ниже.",
+    "Сохранённая копия; она может быть устаревшей или неполной. Стрелка «Назад» вверху вернёт к текущей странице.",
   "pageTools.savedPages": "Сохранённые страницы",
   "pageTools.saveOffline": "Сохранить офлайн",
   "pageTools.savedOffline": "Сохранено офлайн",
@@ -964,8 +968,7 @@ export const ru: Messages = {
   "settings.commandSheetNote":
     "Выберите до трёх инструментов для панели. Остальные останутся в разделах «Ещё» и «Этот сайт».",
   "settings.commandBarMode": "Командная строка открывается в режиме",
-  "settings.commandBarModeNote":
-    "Тип ввода, выбранный при открытии командной строки. Для чата нужен Pro; без него строка открывается в режиме «Авто».",
+  "settings.commandBarModeNote": "Тип ввода, выбранный при открытии командной строки.",
 
   "favorites.title": "Избранное",
   "favorites.note":
@@ -1248,6 +1251,7 @@ export const ru: Messages = {
   "library.review.pages": "Страницы",
   "library.review.options": "Переключатели",
   "library.review.rules": "Что меняет",
+  "library.review.maintainerNotes": "Заметки сопровождающих",
   "library.review.hides": "Скрывает",
   "library.review.redirects": "Перенаправляет",
   "library.review.restyles": "Меняет оформление",
@@ -2356,7 +2360,7 @@ export const ru: Messages = {
     "Одно правило в строке. Скрипты, перенаправления, изменения заголовков и сложные правила отклоняются.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Принято строк: {accepted}, отклонено: {refused}, создано правил: {rules}.",
+    "Оставлено строк: {accepted}. Отклонено: {refused}. Создано правил: {rules}.",
   "settings.myFiltersCheck": "Проверить",
   "settings.myFiltersSave": "Сохранить",
   "settings.myFiltersTooLong": "Правила больше 256 КБ. Сократите их, чтобы сохранить.",

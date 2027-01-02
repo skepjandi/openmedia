@@ -133,6 +133,8 @@ export const ko: Messages = {
   "identity.fields": "입력할 항목",
   "identity.fill": "입력",
   "identity.noForm": "여기에는 입력할 양식이 없습니다.",
+  "identity.notSecure":
+    "내 정보는 일반 웹사이트의 보안(https) 페이지에서만 입력됩니다. 이 페이지는 해당하지 않습니다.",
   "identity.filled": "입력란 {count}개를 채웠습니다.",
   "identity.nothingFilled": "일치하는 빈 입력란이 없습니다.",
   "identity.setName": "이 세트의 이름",
@@ -244,6 +246,8 @@ export const ko: Messages = {
   "snippets.note":
     "웹페이지에서 재사용하는 텍스트입니다. 삽입할 때 {date}, {time}, {cursor}가 채워집니다.",
   "snippets.empty": "아직 스니펫이 없습니다.",
+  "snippets.emptyPicker":
+    "아직 스니펫이 없습니다. {settings}, {controls}, {snippets}에서 만들 수 있습니다.",
   "snippets.new": "새 스니펫",
   "snippets.name": "이름",
   "snippets.text": "텍스트",
@@ -313,7 +317,7 @@ export const ko: Messages = {
   "pageTools.translateNeverNote": "이 사이트에서 페이지 번역을 숨깁니다.",
   "pageTools.translateTo": "번역 대상",
   "pageTools.savedCopyNote":
-    "저장된 사본입니다. 오래되었거나 불완전할 수 있습니다. 아래 실시간 페이지로 돌아가세요.",
+    "저장된 사본입니다. 오래되었거나 불완전할 수 있습니다. 위의 뒤로 화살표를 누르면 실시간 페이지로 돌아갑니다.",
   "pageTools.savedPages": "저장된 페이지",
   "pageTools.saveOffline": "오프라인으로 저장",
   "pageTools.savedOffline": "오프라인으로 저장됨",
@@ -969,8 +973,7 @@ export const ko: Messages = {
   "settings.commandSheetNote":
     "시트에 표시할 도구를 최대 3개까지 고르세요. 나머지는 ‘더 보기’와 ‘이 사이트’에 있습니다.",
   "settings.commandBarMode": "명령 막대를 열 때 선택",
-  "settings.commandBarModeNote":
-    "명령 막대를 열 때 선택되어 있는 입력 유형입니다. 채팅은 Pro가 필요하며, Pro가 없으면 자동으로 열립니다.",
+  "settings.commandBarModeNote": "명령 막대를 열 때 선택되어 있는 입력 유형입니다.",
 
   "favorites.title": "즐겨찾기",
   "favorites.note":
@@ -1246,6 +1249,7 @@ export const ko: Messages = {
   "library.review.pages": "페이지",
   "library.review.options": "스위치",
   "library.review.rules": "변경되는 내용",
+  "library.review.maintainerNotes": "관리자 메모",
   "library.review.hides": "숨기는 것",
   "library.review.redirects": "이동시키는 것",
   "library.review.restyles": "스타일을 바꾸는 것",
@@ -2323,7 +2327,7 @@ export const ko: Messages = {
   "settings.myFiltersRefusedNote":
     "한 줄에 규칙 하나. 스크립트, 리디렉션, 헤더 변경, 고급 규칙은 허용되지 않습니다.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "{accepted}줄 사용, {refused}줄 제외, 규칙 {rules}개 생성.",
+  "settings.myFiltersReport": "사용한 줄: {accepted}. 제외: {refused}. 만든 규칙: {rules}.",
   "settings.myFiltersCheck": "확인",
   "settings.myFiltersSave": "저장",
   "settings.myFiltersTooLong": "규칙이 256KB를 넘습니다. 저장하려면 줄여 주세요.",

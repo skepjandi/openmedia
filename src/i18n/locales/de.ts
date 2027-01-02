@@ -101,6 +101,8 @@ export const de: Messages = {
   "identity.fields": "Auszufüllende Felder",
   "identity.fill": "Ausfüllen",
   "identity.noForm": "Hier gibt es kein Formular zum Ausfüllen.",
+  "identity.notSecure":
+    "Deine Angaben werden nur auf einer sicheren (https) Seite einer normalen Website eingetragen. Diese Seite ist keine solche.",
   "identity.filled": "Ausgefüllte Felder: {count}.",
   "identity.nothingFilled": "Keine passenden leeren Felder gefunden.",
   "identity.setName": "Name für diesen Satz",
@@ -216,6 +218,8 @@ export const de: Messages = {
   "snippets.note":
     "Wiederverwendbarer Text für Webseiten. {date}, {time} und {cursor} werden beim Einfügen ausgefüllt.",
   "snippets.empty": "Noch keine Textbausteine.",
+  "snippets.emptyPicker":
+    "Noch keine Textbausteine. Lege einen unter {settings}, {controls}, {snippets} an.",
   "snippets.new": "Neuer Textbaustein",
   "snippets.name": "Name",
   "snippets.text": "Text",
@@ -288,7 +292,7 @@ export const de: Messages = {
   "pageTools.translateNeverNote": "Seitenübersetzung für diese Website ausblenden.",
   "pageTools.translateTo": "Übersetzen in",
   "pageTools.savedCopyNote":
-    "Gespeicherte Kopie; sie kann veraltet oder unvollständig sein. Unten zur Live-Seite zurückkehren.",
+    "Gespeicherte Kopie; sie kann veraltet oder unvollständig sein. Der Zurück-Pfeil oben führt zur Live-Seite.",
   "pageTools.savedPages": "Gespeicherte Seiten",
   "pageTools.saveOffline": "Offline speichern",
   "pageTools.savedOffline": "Offline gespeichert",
@@ -965,7 +969,7 @@ export const de: Messages = {
     "Wähle bis zu drei Werkzeuge, die im Menü erscheinen. Die übrigen bleiben unter „Mehr“ und „Diese Website“.",
   "settings.commandBarMode": "Befehlsleiste öffnet mit",
   "settings.commandBarModeNote":
-    "Die Eingabeart, die beim Öffnen der Befehlsleiste ausgewählt ist. Chat erfordert Pro; ohne Pro öffnet die Leiste mit Auto.",
+    "Die Eingabeart, die beim Öffnen der Befehlsleiste ausgewählt ist.",
 
   "favorites.title": "Favoriten",
   "favorites.note":
@@ -1253,6 +1257,7 @@ export const de: Messages = {
   "library.review.pages": "Seiten",
   "library.review.options": "Schalter",
   "library.review.rules": "Was es ändert",
+  "library.review.maintainerNotes": "Notizen der Betreuer",
   "library.review.hides": "Blendet aus",
   "library.review.redirects": "Leitet um",
   "library.review.restyles": "Ändert das Aussehen von",
@@ -2418,7 +2423,7 @@ export const de: Messages = {
     "Eine Regel pro Zeile. Skripte, Weiterleitungen, Header-Änderungen und erweiterte Regeln werden abgelehnt.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} Zeilen übernommen, {refused} abgelehnt, {rules} Regeln erstellt.",
+    "Übernommene Zeilen: {accepted}. Abgelehnt: {refused}. Erzeugte Regeln: {rules}.",
   "settings.myFiltersCheck": "Prüfen",
   "settings.myFiltersSave": "Speichern",
   "settings.myFiltersTooLong": "Diese Regeln sind größer als 256 KB. Kürze sie, um zu speichern.",

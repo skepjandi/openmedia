@@ -2750,12 +2750,17 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
         invoke.resolve(["authenticated": true])
         return
       }
-      let declined: [LAError.Code] = [.userCancel, .systemCancel, .appCancel, .authenticationFailed]
-      if let code = (error as? LAError)?.code, declined.contains(code) {
-        invoke.resolve(["authenticated": false])
+      // The check could be evaluated a moment ago, so any other error means the person did not
+      // pass it, however the system words a cancelled prompt.
+      let cannotRun: [LAError.Code] = [
+        .passcodeNotSet, .biometryNotAvailable, .biometryNotEnrolled, .notInteractive,
+        .invalidContext,
+      ]
+      if let error = error as? LAError, cannotRun.contains(error.code) {
+        invoke.reject(error.localizedDescription)
         return
       }
-      invoke.reject(error?.localizedDescription ?? "the check could not run")
+      invoke.resolve(["authenticated": false])
     }
   }
 

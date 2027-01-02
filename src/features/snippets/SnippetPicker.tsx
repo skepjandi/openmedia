@@ -62,7 +62,13 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
         )}
         <p className="px-1 text-sm text-paper/60">{t("snippets.insertHint")}</p>
         {settings && settings.snippets.length === 0 && (
-          <p className="px-1 py-2 text-sm text-paper/60">{t("snippets.empty")}</p>
+          <p className="px-1 py-2 text-sm text-paper/60">
+            {t("snippets.emptyPicker", {
+              settings: t("settings.title"),
+              controls: t("settings.navControls"),
+              snippets: t("snippets.title"),
+            })}
+          </p>
         )}
         {settings && settings.snippets.length > 0 && (
           <Group>

@@ -114,6 +114,8 @@ export const ur: Messages = {
   "identity.fields": "بھرنے کے خانے",
   "identity.fill": "بھریں",
   "identity.noForm": "یہاں بھرنے کے لیے کوئی فارم نہیں۔",
+  "identity.notSecure":
+    "آپ کی تفصیلات صرف کسی عام ویب سائٹ کے محفوظ (https) صفحے پر بھری جاتی ہیں۔ یہ صفحہ ایسا نہیں ہے۔",
   "identity.filled": "بھرے گئے خانے: {count}۔",
   "identity.nothingFilled": "کوئی خالی خانہ مماثل نہیں ملا۔",
   "identity.setName": "اس سیٹ کا نام",
@@ -224,6 +226,8 @@ export const ur: Messages = {
   "snippets.note":
     "ویب صفحات کے لیے دوبارہ استعمال ہونے والا متن۔ داخل کرتے وقت {date}، {time} اور {cursor} بھر جاتے ہیں۔",
   "snippets.empty": "ابھی کوئی اسنیپٹ نہیں ہے۔",
+  "snippets.emptyPicker":
+    "ابھی کوئی اسنیپٹ نہیں ہے۔ {settings}، {controls}، {snippets} میں ایک بنائیں۔",
   "snippets.new": "نیا اسنیپٹ",
   "snippets.name": "نام",
   "snippets.text": "متن",
@@ -295,7 +299,7 @@ export const ur: Messages = {
   "pageTools.translateNeverNote": "اس سائٹ کے لیے صفحے کا ترجمہ چھپائیں۔",
   "pageTools.translateTo": "اس زبان میں ترجمہ کریں",
   "pageTools.savedCopyNote":
-    "محفوظ شدہ نقل؛ یہ پرانی یا نامکمل ہو سکتی ہے۔ نیچے دیے گئے براہ راست صفحے پر واپس جائیں۔",
+    "محفوظ شدہ نقل؛ یہ پرانی یا نامکمل ہو سکتی ہے۔ اوپر والا واپسی کا تیر براہ راست صفحے پر لے جاتا ہے۔",
   "pageTools.savedPages": "محفوظ شدہ صفحات",
   "pageTools.saveOffline": "آف لائن محفوظ کریں",
   "pageTools.savedOffline": "آف لائن محفوظ ہو گیا",
@@ -954,8 +958,7 @@ export const ur: Messages = {
   "settings.commandSheetNote":
     "شیٹ پر دکھانے کے لیے زیادہ سے زیادہ تین ٹولز چنیں۔ باقی “مزید” اور “یہ سائٹ” کے تحت رہتے ہیں۔",
   "settings.commandBarMode": "کمانڈ بار اس میں کھلتا ہے",
-  "settings.commandBarModeNote":
-    "کمانڈ بار کھلنے پر منتخب ان پٹ کی قسم۔ چیٹ کے لیے Pro درکار ہے؛ Pro کے بغیر بار خودکار میں کھلتا ہے۔",
+  "settings.commandBarModeNote": "کمانڈ بار کھلنے پر منتخب ان پٹ کی قسم۔",
 
   "favorites.title": "پسندیدہ",
   "favorites.note":
@@ -1233,6 +1236,7 @@ export const ur: Messages = {
   "library.review.pages": "صفحات",
   "library.review.options": "سوئچ",
   "library.review.rules": "کیا بدلتی ہے",
+  "library.review.maintainerNotes": "نگرانوں کے نوٹس",
   "library.review.hides": "چھپاتی ہے",
   "library.review.redirects": "ری ڈائریکٹ کرتی ہے",
   "library.review.restyles": "انداز بدلتی ہے",
@@ -2328,7 +2332,8 @@ export const ur: Messages = {
   "settings.myFiltersRefusedNote":
     "ہر سطر میں ایک اصول۔ اسکرپٹ، ری ڈائریکٹ، ہیڈر کی تبدیلیاں اور جدید اصول قبول نہیں کیے جاتے۔",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "{accepted} سطریں رکھی گئیں، {refused} مسترد، {rules} اصول بنے۔",
+  "settings.myFiltersReport":
+    "رکھی گئی سطریں: {accepted}۔ مسترد: {refused}۔ بنائے گئے اصول: {rules}۔",
   "settings.myFiltersCheck": "جانچیں",
   "settings.myFiltersSave": "محفوظ کریں",
   "settings.myFiltersTooLong": "یہ اصول 256 KB سے زیادہ ہیں۔ محفوظ کرنے کے لیے مختصر کریں۔",

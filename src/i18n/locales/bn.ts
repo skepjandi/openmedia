@@ -99,6 +99,8 @@ export const bn: Messages = {
   "identity.fields": "যে ঘরগুলো পূরণ হবে",
   "identity.fill": "পূরণ করুন",
   "identity.noForm": "এখানে পূরণ করার মতো কোনো ফর্ম নেই।",
+  "identity.notSecure":
+    "আপনার তথ্য শুধু সাধারণ ওয়েবসাইটের নিরাপদ (https) পেজে পূরণ করা হয়। এই পেজটি তেমন নয়।",
   "identity.filled": "{count}টি ঘর পূরণ হয়েছে।",
   "identity.nothingFilled": "কোনো ফাঁকা ঘর মেলেনি।",
   "identity.setName": "এই সেটের নাম",
@@ -207,6 +209,8 @@ export const bn: Messages = {
   "snippets.note":
     "ওয়েবপেজের জন্য পুনর্ব্যবহারযোগ্য লেখা। সন্নিবেশের সময় {date}, {time} ও {cursor} পূরণ হয়।",
   "snippets.empty": "এখনও কোনো স্নিপেট নেই।",
+  "snippets.emptyPicker":
+    "এখনও কোনো স্নিপেট নেই। {settings}, {controls}, {snippets}-এ গিয়ে একটি তৈরি করুন।",
   "snippets.new": "নতুন স্নিপেট",
   "snippets.name": "নাম",
   "snippets.text": "লেখা",
@@ -275,7 +279,8 @@ export const bn: Messages = {
   "pageTools.translateNever": "এই সাইট কখনও অনুবাদ করবেন না",
   "pageTools.translateNeverNote": "এই সাইটের জন্য পৃষ্ঠার অনুবাদ লুকান।",
   "pageTools.translateTo": "এতে অনুবাদ করুন",
-  "pageTools.savedCopyNote": "সংরক্ষিত কপি; এটি পুরোনো বা অসম্পূর্ণ হতে পারে। নিচের লাইভ পেজে ফিরে যান।",
+  "pageTools.savedCopyNote":
+    "সংরক্ষিত কপি; এটি পুরোনো বা অসম্পূর্ণ হতে পারে। ওপরের ফিরে যাওয়ার তীরটি লাইভ পেজে নিয়ে যায়।",
   "pageTools.savedPages": "সংরক্ষিত পেজ",
   "pageTools.saveOffline": "অফলাইনে সংরক্ষণ",
   "pageTools.savedOffline": "অফলাইনে সংরক্ষিত",
@@ -922,8 +927,7 @@ export const bn: Messages = {
   "settings.commandSheetNote":
     "শিটে দেখানোর জন্য সর্বোচ্চ তিনটি টুল বেছে নিন। বাকিগুলো “আরও” ও “এই সাইট”-এ থাকে।",
   "settings.commandBarMode": "কমান্ড বার খোলে",
-  "settings.commandBarModeNote":
-    "কমান্ড বার খোলার সময় নির্বাচিত ইনপুটের ধরন। চ্যাটের জন্য Pro লাগে; Pro ছাড়া বারটি স্বয়ংক্রিয়-এ খোলে।",
+  "settings.commandBarModeNote": "কমান্ড বার খোলার সময় নির্বাচিত ইনপুটের ধরন।",
 
   "favorites.title": "পছন্দের তালিকা",
   "favorites.note":
@@ -1197,6 +1201,7 @@ export const bn: Messages = {
   "library.review.pages": "পৃষ্ঠা",
   "library.review.options": "সুইচ",
   "library.review.rules": "যা বদলায়",
+  "library.review.maintainerNotes": "রক্ষণাবেক্ষণকারীদের নোট",
   "library.review.hides": "লুকায়",
   "library.review.redirects": "পুনঃনির্দেশ করে",
   "library.review.restyles": "দেখতে বদলায়",
@@ -2294,8 +2299,7 @@ export const bn: Messages = {
   "settings.myFiltersRefusedNote":
     "প্রতি লাইনে একটি নিয়ম। স্ক্রিপ্ট, রিডাইরেক্ট, হেডার পরিবর্তন ও উন্নত নিয়ম গ্রহণ করা হয় না।",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport":
-    "{accepted}টি লাইন রাখা হয়েছে, {refused}টি বাদ, {rules}টি নিয়ম তৈরি হয়েছে।",
+  "settings.myFiltersReport": "রাখা লাইন: {accepted}। বাতিল: {refused}। তৈরি নিয়ম: {rules}।",
   "settings.myFiltersCheck": "যাচাই করুন",
   "settings.myFiltersSave": "সংরক্ষণ করুন",
   "settings.myFiltersTooLong": "এই নিয়মগুলো ২৫৬ কিলোবাইটের বেশি। সংরক্ষণ করতে ছোট করুন।",

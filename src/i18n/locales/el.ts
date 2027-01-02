@@ -138,6 +138,8 @@ export const el: Messages = {
   "identity.fields": "Πεδία για συμπλήρωση",
   "identity.fill": "Συμπλήρωση",
   "identity.noForm": "Δεν υπάρχει φόρμα για συμπλήρωση εδώ.",
+  "identity.notSecure":
+    "Τα στοιχεία σας συμπληρώνονται μόνο σε ασφαλή (https) σελίδα κανονικού ιστότοπου. Αυτή η σελίδα δεν είναι τέτοια.",
   "identity.filled": "Συμπληρωμένα πεδία: {count}.",
   "identity.nothingFilled": "Δεν βρέθηκαν κενά πεδία που να ταιριάζουν.",
   "identity.setName": "Όνομα για αυτό το σύνολο",
@@ -253,6 +255,8 @@ export const el: Messages = {
   "snippets.note":
     "Επαναχρησιμοποιήσιμο κείμενο για ιστοσελίδες. Τα {date}, {time} και {cursor} συμπληρώνονται κατά την εισαγωγή.",
   "snippets.empty": "Δεν υπάρχουν αποσπάσματα ακόμη.",
+  "snippets.emptyPicker":
+    "Δεν υπάρχουν αποσπάσματα ακόμη. Δημιουργήστε ένα στο {settings}, {controls}, {snippets}.",
   "snippets.new": "Νέο απόσπασμα",
   "snippets.name": "Όνομα",
   "snippets.text": "Κείμενο",
@@ -326,7 +330,7 @@ export const el: Messages = {
   "pageTools.translateNeverNote": "Απόκρυψη της μετάφρασης σελίδας για αυτόν τον ιστότοπο.",
   "pageTools.translateTo": "Μετάφραση σε",
   "pageTools.savedCopyNote":
-    "Αποθηκευμένο αντίγραφο· ενδέχεται να είναι παλιό ή ελλιπές. Επιστρέψτε στη ζωντανή σελίδα παρακάτω.",
+    "Αποθηκευμένο αντίγραφο· ενδέχεται να είναι παλιό ή ελλιπές. Το βέλος επιστροφής επάνω σας πηγαίνει στη ζωντανή σελίδα.",
   "pageTools.savedPages": "Αποθηκευμένες σελίδες",
   "pageTools.saveOffline": "Αποθήκευση εκτός σύνδεσης",
   "pageTools.savedOffline": "Αποθηκεύτηκε εκτός σύνδεσης",
@@ -1005,7 +1009,7 @@ export const el: Messages = {
     "Επιλέξτε έως τρία εργαλεία που θα εμφανίζονται στο φύλλο. Τα υπόλοιπα παραμένουν στα «Περισσότερα» και «Αυτός ο ιστότοπος».",
   "settings.commandBarMode": "Η γραμμή εντολών ανοίγει σε",
   "settings.commandBarModeNote":
-    "Ο τύπος εισόδου που είναι επιλεγμένος όταν ανοίγει η γραμμή εντολών. Η Συνομιλία απαιτεί Pro· χωρίς αυτό η γραμμή ανοίγει σε Αυτόματο.",
+    "Ο τύπος εισόδου που είναι επιλεγμένος όταν ανοίγει η γραμμή εντολών.",
 
   "favorites.title": "Αγαπημένα",
   "favorites.note":
@@ -1294,6 +1298,7 @@ export const el: Messages = {
   "library.review.pages": "Σελίδες",
   "library.review.options": "Διακόπτες",
   "library.review.rules": "Τι αλλάζει",
+  "library.review.maintainerNotes": "Σημειώσεις συντηρητών",
   "library.review.hides": "Κρύβει",
   "library.review.redirects": "Ανακατευθύνει",
   "library.review.restyles": "Αλλάζει την εμφάνιση",
@@ -2431,7 +2436,7 @@ export const el: Messages = {
     "Ένας κανόνας ανά γραμμή. Δεν γίνονται δεκτά σενάρια, ανακατευθύνσεις, αλλαγές κεφαλίδων και σύνθετοι κανόνες.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} γραμμές διατηρήθηκαν, {refused} απορρίφθηκαν, δημιουργήθηκαν {rules} κανόνες.",
+    "Γραμμές που κρατήθηκαν: {accepted}. Απορρίφθηκαν: {refused}. Κανόνες που δημιουργήθηκαν: {rules}.",
   "settings.myFiltersCheck": "Έλεγχος",
   "settings.myFiltersSave": "Αποθήκευση",
   "settings.myFiltersTooLong":

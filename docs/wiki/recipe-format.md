@@ -99,7 +99,7 @@ It applies only to an exact address. A video, a profile or a link the reader fol
 
 ## Notes
 
-`meta.notes` is Markdown, shown on the recipe review. The reader supports `#` headings, `-` and `1.` lists, paragraphs, `**bold**` and `` `code` `` (`src/features/library/parseMarkdown.ts`). Links, images and HTML are not part of it and show as literal text, and the review renders React elements only, never markup, so a sender cannot load or navigate anything. Notes may contain line feeds; every other control character is still refused. The review shows a faded preview and expands on tap. Write what was checked, then the live counts, then what was not verified.
+`meta.notes` is Markdown, shown on the recipe review. The reader supports `#` headings, `-` and `1.` lists, paragraphs, `**bold**` and `` `code` `` (`src/features/library/parseMarkdown.ts`). Links, images and HTML are not part of it and show as literal text, and the review renders React elements only, never markup, so a sender cannot load or navigate anything. Notes may contain line feeds; every other control character is still refused. The review keeps them closed under *Maintainer notes*, below the recipe's summary. Write what was checked, then the live counts, then what was not verified.
 
 ## Tags
 

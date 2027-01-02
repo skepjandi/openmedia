@@ -98,6 +98,8 @@ export const hi: Messages = {
   "identity.fields": "भरे जाने वाले फ़ील्ड",
   "identity.fill": "भरें",
   "identity.noForm": "यहाँ भरने के लिए कोई फ़ॉर्म नहीं है।",
+  "identity.notSecure":
+    "आपका विवरण केवल किसी सामान्य वेबसाइट के सुरक्षित (https) पेज पर भरा जाता है। यह पेज वैसा नहीं है।",
   "identity.filled": "भरे गए फ़ील्ड: {count}।",
   "identity.nothingFilled": "कोई खाली फ़ील्ड मेल नहीं खाया।",
   "identity.setName": "इस सेट का नाम",
@@ -206,6 +208,7 @@ export const hi: Messages = {
   "snippets.note":
     "वेब पेजों के लिए दोबारा इस्तेमाल होने वाला टेक्स्ट। डालते समय {date}, {time} और {cursor} भर दिए जाते हैं।",
   "snippets.empty": "अभी कोई स्निपेट नहीं है।",
+  "snippets.emptyPicker": "अभी कोई स्निपेट नहीं है। {settings}, {controls}, {snippets} में जाकर एक बनाएँ।",
   "snippets.new": "नया स्निपेट",
   "snippets.name": "नाम",
   "snippets.text": "टेक्स्ट",
@@ -274,7 +277,8 @@ export const hi: Messages = {
   "pageTools.translateNever": "इस साइट का अनुवाद कभी न करें",
   "pageTools.translateNeverNote": "इस साइट के लिए पेज का अनुवाद छिपाएँ।",
   "pageTools.translateTo": "इसमें अनुवाद करें",
-  "pageTools.savedCopyNote": "सहेजी गई प्रति; यह पुरानी या अधूरी हो सकती है। नीचे दिए लाइव पेज पर लौटें।",
+  "pageTools.savedCopyNote":
+    "सहेजी गई प्रति; यह पुरानी या अधूरी हो सकती है। ऊपर का वापस वाला तीर लाइव पेज पर ले जाता है।",
   "pageTools.savedPages": "सहेजे गए पेज",
   "pageTools.saveOffline": "ऑफ़लाइन सहेजें",
   "pageTools.savedOffline": "ऑफ़लाइन सहेजा गया",
@@ -910,8 +914,7 @@ export const hi: Messages = {
   "settings.commandSheetNote":
     "शीट पर दिखाने के लिए ज़्यादा से ज़्यादा तीन टूल चुनें। बाकी “और टूल” और “यह साइट” में रहते हैं।",
   "settings.commandBarMode": "कमांड बार इसमें खुलता है",
-  "settings.commandBarModeNote":
-    "कमांड बार खुलने पर चुना हुआ इनपुट का प्रकार। चैट के लिए Pro चाहिए; Pro के बिना बार ऑटो में खुलता है।",
+  "settings.commandBarModeNote": "कमांड बार खुलने पर चुना हुआ इनपुट का प्रकार।",
 
   "favorites.title": "पसंदीदा",
   "favorites.note":
@@ -1183,6 +1186,7 @@ export const hi: Messages = {
   "library.review.pages": "पेज",
   "library.review.options": "स्विच",
   "library.review.rules": "यह क्या बदलती है",
+  "library.review.maintainerNotes": "अनुरक्षकों के नोट",
   "library.review.hides": "छिपाती है",
   "library.review.redirects": "रीडायरेक्ट करती है",
   "library.review.restyles": "रूप बदलती है",
@@ -2271,7 +2275,7 @@ export const hi: Messages = {
   "settings.myFiltersRefusedNote":
     "हर पंक्ति में एक नियम। स्क्रिप्ट, रीडायरेक्ट, हेडर बदलाव और उन्नत नियम स्वीकार नहीं किए जाते।",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "{accepted} पंक्तियाँ रखी गईं, {refused} अस्वीकार, {rules} नियम बने।",
+  "settings.myFiltersReport": "रखी गई पंक्तियाँ: {accepted}। अस्वीकार: {refused}। बने नियम: {rules}।",
   "settings.myFiltersCheck": "जाँचें",
   "settings.myFiltersSave": "सहेजें",
   "settings.myFiltersTooLong": "ये नियम 256 KB से बड़े हैं। सहेजने के लिए इन्हें छोटा करें।",

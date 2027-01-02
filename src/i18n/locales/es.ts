@@ -138,6 +138,8 @@ export const es: Messages = {
   "identity.fields": "Campos para rellenar",
   "identity.fill": "Rellenar",
   "identity.noForm": "Aquí no hay ningún formulario que rellenar.",
+  "identity.notSecure":
+    "Tus datos solo se rellenan en una página segura (https) de un sitio web normal. Esta página no lo es.",
   "identity.filled": "Campos rellenados: {count}.",
   "identity.nothingFilled": "No coincidió ningún campo vacío.",
   "identity.setName": "Nombre de este conjunto",
@@ -251,6 +253,7 @@ export const es: Messages = {
   "snippets.note":
     "Texto reutilizable para páginas web. {date}, {time} y {cursor} se rellenan al insertarlo.",
   "snippets.empty": "Aún no hay fragmentos.",
+  "snippets.emptyPicker": "Aún no hay fragmentos. Crea uno en {settings}, {controls}, {snippets}.",
   "snippets.new": "Nuevo fragmento",
   "snippets.name": "Nombre",
   "snippets.text": "Texto",
@@ -324,7 +327,7 @@ export const es: Messages = {
   "pageTools.translateNeverNote": "Oculta la traducción de páginas en este sitio.",
   "pageTools.translateTo": "Traducir a",
   "pageTools.savedCopyNote":
-    "Copia guardada; puede estar desactualizada o incompleta. Vuelve a la página en vivo de abajo.",
+    "Copia guardada; puede estar desactualizada o incompleta. La flecha de volver de arriba lleva a la página en vivo.",
   "pageTools.savedPages": "Páginas guardadas",
   "pageTools.saveOffline": "Guardar sin conexión",
   "pageTools.savedOffline": "Guardada sin conexión",
@@ -998,8 +1001,7 @@ export const es: Messages = {
   "settings.commandSheetNote":
     "Elige hasta tres herramientas para mostrar en la hoja. Las demás quedan en Más y Este sitio.",
   "settings.commandBarMode": "La barra de comandos se abre en",
-  "settings.commandBarModeNote":
-    "El tipo de entrada seleccionado al abrir la barra de comandos. Chat requiere Pro; sin Pro, la barra se abre en Auto.",
+  "settings.commandBarModeNote": "El tipo de entrada seleccionado al abrir la barra de comandos.",
 
   "favorites.title": "Favoritos",
   "favorites.note":
@@ -1284,6 +1286,7 @@ export const es: Messages = {
   "library.review.pages": "Páginas",
   "library.review.options": "Interruptores",
   "library.review.rules": "Qué cambia",
+  "library.review.maintainerNotes": "Notas de los responsables",
   "library.review.hides": "Oculta",
   "library.review.redirects": "Redirige",
   "library.review.restyles": "Cambia el aspecto de",
@@ -2405,7 +2408,7 @@ export const es: Messages = {
     "Una regla por línea. Se rechazan los scripts, las redirecciones, los cambios de encabezados y las reglas avanzadas.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} líneas aceptadas, {refused} rechazadas, {rules} reglas creadas.",
+    "Líneas conservadas: {accepted}. Rechazadas: {refused}. Reglas creadas: {rules}.",
   "settings.myFiltersCheck": "Comprobar",
   "settings.myFiltersSave": "Guardar",
   "settings.myFiltersTooLong": "Estas reglas superan los 256 KB. Acórtalas para guardar.",

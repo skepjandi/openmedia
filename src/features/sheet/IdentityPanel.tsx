@@ -94,6 +94,7 @@ export function IdentityPanel({
       setPicks(new Set(fields.map((_, i) => i)));
       setStage({ name: "fields", chosen, sample, fields });
     } catch (error) {
+      if (error === "page-not-secure") return setNotice(t("identity.notSecure"));
       onError(error);
     }
   };

@@ -136,6 +136,8 @@ export const cs: Messages = {
   "identity.fields": "Pole k vyplnění",
   "identity.fill": "Vyplnit",
   "identity.noForm": "Není tu žádný formulář k vyplnění.",
+  "identity.notSecure":
+    "Vaše údaje se vyplňují jen na zabezpečené (https) stránce běžného webu. Tato stránka taková není.",
   "identity.filled": "Počet vyplněných polí: {count}.",
   "identity.nothingFilled": "Neodpovídalo žádné prázdné pole.",
   "identity.setName": "Název této sady",
@@ -245,6 +247,8 @@ export const cs: Messages = {
   "snippets.note":
     "Opakovaně použitelný text pro webové stránky. Při vložení se vyplní {date}, {time} a {cursor}.",
   "snippets.empty": "Zatím žádné úryvky.",
+  "snippets.emptyPicker":
+    "Zatím žádné úryvky. Vytvoříte je v části {settings}, {controls}, {snippets}.",
   "snippets.new": "Nový úryvek",
   "snippets.name": "Název",
   "snippets.text": "Text",
@@ -316,7 +320,7 @@ export const cs: Messages = {
   "pageTools.translateNeverNote": "Skrýt překlad stránky pro tento web.",
   "pageTools.translateTo": "Přeložit do",
   "pageTools.savedCopyNote":
-    "Uložená kopie; může být zastaralá nebo neúplná. Vraťte se na živou stránku níže.",
+    "Uložená kopie; může být zastaralá nebo neúplná. Na živou stránku se vrátíte šipkou zpět nahoře.",
   "pageTools.savedPages": "Uložené stránky",
   "pageTools.saveOffline": "Uložit offline",
   "pageTools.savedOffline": "Uloženo offline",
@@ -973,8 +977,7 @@ export const cs: Messages = {
   "settings.commandSheetNote":
     "Vyberte až tři nástroje, které se zobrazí na panelu. Ostatní zůstanou v částech Více a Tento web.",
   "settings.commandBarMode": "Příkazový řádek se otevře v",
-  "settings.commandBarModeNote":
-    "Typ zadání vybraný při otevření příkazového řádku. Chat vyžaduje Pro; bez něj se řádek otevře v režimu Auto.",
+  "settings.commandBarModeNote": "Typ zadání vybraný při otevření příkazového řádku.",
 
   "favorites.title": "Oblíbené",
   "favorites.note":
@@ -1250,6 +1253,7 @@ export const cs: Messages = {
   "library.review.pages": "Stránky",
   "library.review.options": "Přepínače",
   "library.review.rules": "Co mění",
+  "library.review.maintainerNotes": "Poznámky správců",
   "library.review.hides": "Skrývá",
   "library.review.redirects": "Přesměrovává",
   "library.review.restyles": "Mění vzhled",
@@ -2345,7 +2349,7 @@ export const cs: Messages = {
     "Jedno pravidlo na řádek. Skripty, přesměrování, změny hlaviček a pokročilá pravidla se odmítají.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Ponecháno řádků: {accepted}, odmítnuto: {refused}, vytvořeno pravidel: {rules}.",
+    "Ponechané řádky: {accepted}. Odmítnuté: {refused}. Vytvořená pravidla: {rules}.",
   "settings.myFiltersCheck": "Zkontrolovat",
   "settings.myFiltersSave": "Uložit",
   "settings.myFiltersTooLong": "Pravidla mají přes 256 KB. Zkraťte je, abyste je mohli uložit.",

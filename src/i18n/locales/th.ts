@@ -110,6 +110,8 @@ export const th: Messages = {
   "identity.fields": "ช่องที่จะกรอก",
   "identity.fill": "กรอก",
   "identity.noForm": "ไม่มีแบบฟอร์มให้กรอกที่นี่",
+  "identity.notSecure":
+    "ข้อมูลของคุณจะถูกกรอกเฉพาะในหน้าที่ปลอดภัย (https) ของเว็บไซต์ทั่วไปเท่านั้น หน้านี้ไม่ใช่หน้าแบบนั้น",
   "identity.filled": "กรอกแล้ว {count} ช่อง",
   "identity.nothingFilled": "ไม่พบช่องที่ยังไม่ได้กรอกซึ่งตรงกับข้อมูล",
   "identity.setName": "ชื่อชุดข้อมูลนี้",
@@ -217,6 +219,7 @@ export const th: Messages = {
   "snippets.title": "สนิปเพ็ต",
   "snippets.note": "ข้อความที่ใช้ซ้ำได้สำหรับหน้าเว็บ {date} {time} และ {cursor} จะถูกเติมค่าเมื่อแทรก",
   "snippets.empty": "ยังไม่มีสนิปเพ็ต",
+  "snippets.emptyPicker": "ยังไม่มีสนิปเพ็ต สร้างได้ที่ {settings}, {controls}, {snippets}",
   "snippets.new": "สนิปเพ็ตใหม่",
   "snippets.name": "ชื่อ",
   "snippets.text": "ข้อความ",
@@ -283,7 +286,7 @@ export const th: Messages = {
   "pageTools.translateNever": "ไม่ต้องแปลเว็บไซต์นี้เลย",
   "pageTools.translateNeverNote": "ซ่อนการแปลหน้าสำหรับเว็บไซต์นี้",
   "pageTools.translateTo": "แปลเป็น",
-  "pageTools.savedCopyNote": "สำเนาที่บันทึกไว้ อาจล้าสมัยหรือไม่สมบูรณ์ กลับไปที่หน้าสดด้านล่าง",
+  "pageTools.savedCopyNote": "สำเนาที่บันทึกไว้ อาจล้าสมัยหรือไม่สมบูรณ์ ลูกศรย้อนกลับด้านบนจะพากลับไปที่หน้าสด",
   "pageTools.savedPages": "หน้าที่บันทึกไว้",
   "pageTools.saveOffline": "บันทึกแบบออฟไลน์",
   "pageTools.savedOffline": "บันทึกแบบออฟไลน์แล้ว",
@@ -887,8 +890,7 @@ export const th: Messages = {
   "settings.commandSheetNote":
     "เลือกเครื่องมือได้สูงสุดสามรายการเพื่อแสดงในแผงคำสั่ง ที่เหลือจะอยู่ใน “เพิ่มเติม” และ “เว็บไซต์นี้”",
   "settings.commandBarMode": "แถบคำสั่งเปิดในโหมด",
-  "settings.commandBarModeNote":
-    "ประเภทการป้อนที่เลือกไว้เมื่อเปิดแถบคำสั่ง แชตต้องใช้ Pro หากไม่มี Pro แถบจะเปิดในโหมดอัตโนมัติ",
+  "settings.commandBarModeNote": "ประเภทการป้อนที่เลือกไว้เมื่อเปิดแถบคำสั่ง",
   "favorites.title": "รายการโปรด",
   "favorites.note":
     "เพิ่มได้ตามใจ รายการโปรด {limit} รายการแรกคือเมนูทางลัดที่เปิดได้ด้วยการกดปุ่มค้าง เลื่อนรายการโปรดขึ้นเพื่อย้ายไปไว้ที่นั่น",
@@ -1146,6 +1148,7 @@ export const th: Messages = {
   "library.review.pages": "หน้า",
   "library.review.options": "ตัวเลือก",
   "library.review.rules": "สิ่งที่เปลี่ยน",
+  "library.review.maintainerNotes": "บันทึกของผู้ดูแล",
   "library.review.hides": "ซ่อน",
   "library.review.redirects": "เปลี่ยนเส้นทาง",
   "library.review.restyles": "ปรับรูปลักษณ์",
@@ -2172,7 +2175,7 @@ export const th: Messages = {
   "settings.myFiltersRefusedNote":
     "หนึ่งกฎต่อหนึ่งบรรทัด ไม่รับสคริปต์ การเปลี่ยนเส้นทาง การแก้ไขส่วนหัว และกฎขั้นสูง",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "เก็บไว้ {accepted} บรรทัด ปฏิเสธ {refused} บรรทัด สร้าง {rules} กฎ",
+  "settings.myFiltersReport": "บรรทัดที่เก็บไว้: {accepted} ปฏิเสธ: {refused} กฎที่สร้าง: {rules}",
   "settings.myFiltersCheck": "ตรวจสอบ",
   "settings.myFiltersSave": "บันทึก",
   "settings.myFiltersTooLong": "กฎเหล่านี้เกิน 256 KB ย่อให้สั้นลงเพื่อบันทึก",

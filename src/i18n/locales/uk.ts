@@ -115,6 +115,8 @@ export const uk: Messages = {
   "identity.fields": "Поля для заповнення",
   "identity.fill": "Заповнити",
   "identity.noForm": "Тут немає форми для заповнення.",
+  "identity.notSecure":
+    "Ваші дані підставляються лише на захищеній (https) сторінці звичайного сайту. Ця сторінка не така.",
   "identity.filled": "Заповнено полів: {count}.",
   "identity.nothingFilled": "Відповідних порожніх полів не знайдено.",
   "identity.setName": "Назва цього набору",
@@ -225,6 +227,8 @@ export const uk: Messages = {
   "snippets.note":
     "Текст для повторного використання на вебсторінках. Під час вставки заповнюються {date}, {time} і {cursor}.",
   "snippets.empty": "Сніпетів ще немає.",
+  "snippets.emptyPicker":
+    "Сніпетів ще немає. Створіть їх у розділі {settings}, {controls}, {snippets}.",
   "snippets.new": "Новий сніпет",
   "snippets.name": "Назва",
   "snippets.text": "Текст",
@@ -297,7 +301,7 @@ export const uk: Messages = {
   "pageTools.translateNeverNote": "Приховати переклад сторінок для цього сайту.",
   "pageTools.translateTo": "Перекласти на",
   "pageTools.savedCopyNote":
-    "Збережена копія; вона може бути застарілою або неповною. Поверніться до актуальної сторінки нижче.",
+    "Збережена копія; вона може бути застарілою або неповною. Стрілка «Назад» угорі поверне до актуальної сторінки.",
   "pageTools.savedPages": "Збережені сторінки",
   "pageTools.saveOffline": "Зберегти офлайн",
   "pageTools.savedOffline": "Збережено офлайн",
@@ -964,8 +968,7 @@ export const uk: Messages = {
   "settings.commandSheetNote":
     "Виберіть до трьох інструментів для панелі. Решта залишиться в розділах «Більше» та «Цей сайт».",
   "settings.commandBarMode": "Командний рядок відкривається в режимі",
-  "settings.commandBarModeNote":
-    "Тип введення, вибраний під час відкриття командного рядка. Для чату потрібен Pro; без нього рядок відкривається в режимі «Авто».",
+  "settings.commandBarModeNote": "Тип введення, вибраний під час відкриття командного рядка.",
 
   "favorites.title": "Обране",
   "favorites.note":
@@ -1248,6 +1251,7 @@ export const uk: Messages = {
   "library.review.pages": "Сторінки",
   "library.review.options": "Перемикачі",
   "library.review.rules": "Що змінює",
+  "library.review.maintainerNotes": "Нотатки супровідників",
   "library.review.hides": "Приховує",
   "library.review.redirects": "Перенаправляє",
   "library.review.restyles": "Змінює вигляд",
@@ -2355,7 +2359,7 @@ export const uk: Messages = {
     "Одне правило в рядку. Скрипти, переспрямування, зміни заголовків і складні правила відхиляються.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Прийнято рядків: {accepted}, відхилено: {refused}, створено правил: {rules}.",
+    "Залишено рядків: {accepted}. Відхилено: {refused}. Створено правил: {rules}.",
   "settings.myFiltersCheck": "Перевірити",
   "settings.myFiltersSave": "Зберегти",
   "settings.myFiltersTooLong": "Правила більші за 256 КБ. Скоротіть їх, щоб зберегти.",

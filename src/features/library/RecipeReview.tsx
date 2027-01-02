@@ -94,35 +94,23 @@ export function RecipeReview({
   );
 }
 
-/** Notes are Markdown and can run long: a faded preview shows first, a tap shows the rest. */
+/** What a recipe's maintainers wrote down while testing it: closed until asked for. */
 function Notes({ source }: { source: string }) {
   const t = useT();
-  const [expanded, setExpanded] = useState(false);
-  const [overflows, setOverflows] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="mt-3">
-      <div
-        ref={(element) => {
-          if (element && !expanded) setOverflows(element.scrollHeight > element.clientHeight + 1);
-        }}
-        className={
-          expanded ? "" : "max-h-40 overflow-hidden mask-[linear-gradient(black_65%,transparent)]"
-        }
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((shown) => !shown)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 text-start text-sm text-paper/70"
       >
-        <Markdown source={source} />
-      </div>
-      {overflows && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-label={t("pageTools.more")}
-          onClick={() => setExpanded((open) => !open)}
-          className="mt-1 flex min-h-11 w-full items-center justify-center text-paper/55"
-        >
-          <Chevron open={expanded} />
-        </button>
-      )}
+        {t("library.review.maintainerNotes")}
+        <Chevron open={open} />
+      </button>
+      {open && <Markdown source={source} />}
     </div>
   );
 }

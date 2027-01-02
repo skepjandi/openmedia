@@ -102,6 +102,8 @@ export const id: Messages = {
   "identity.fields": "Kolom yang akan diisi",
   "identity.fill": "Isi",
   "identity.noForm": "Tidak ada formulir untuk diisi di sini.",
+  "identity.notSecure":
+    "Data Anda hanya diisikan di halaman aman (https) dari situs web biasa. Halaman ini bukan halaman seperti itu.",
   "identity.filled": "{count} kolom diisi.",
   "identity.nothingFilled": "Tidak ada kolom kosong yang cocok.",
   "identity.setName": "Nama untuk set ini",
@@ -213,6 +215,7 @@ export const id: Messages = {
   "snippets.note":
     "Teks yang bisa dipakai ulang untuk halaman web. {date}, {time}, dan {cursor} diisi saat disisipkan.",
   "snippets.empty": "Belum ada cuplikan.",
+  "snippets.emptyPicker": "Belum ada cuplikan. Buat di {settings}, {controls}, {snippets}.",
   "snippets.new": "Cuplikan baru",
   "snippets.name": "Nama",
   "snippets.text": "Teks",
@@ -283,7 +286,7 @@ export const id: Messages = {
   "pageTools.translateNeverNote": "Sembunyikan terjemahan halaman untuk situs ini.",
   "pageTools.translateTo": "Terjemahkan ke",
   "pageTools.savedCopyNote":
-    "Salinan tersimpan; mungkin sudah usang atau tidak lengkap. Kembali ke halaman langsung di bawah.",
+    "Salinan tersimpan; mungkin sudah usang atau tidak lengkap. Panah kembali di atas membawa Anda ke halaman langsung.",
   "pageTools.savedPages": "Halaman tersimpan",
   "pageTools.saveOffline": "Simpan offline",
   "pageTools.savedOffline": "Disimpan offline",
@@ -945,8 +948,7 @@ export const id: Messages = {
   "settings.commandSheetNote":
     "Pilih hingga tiga alat untuk ditampilkan di lembar. Sisanya tetap ada di Lainnya dan Situs ini.",
   "settings.commandBarMode": "Bilah perintah terbuka di",
-  "settings.commandBarModeNote":
-    "Jenis input yang dipilih saat bilah perintah dibuka. Obrolan memerlukan Pro; tanpa Pro, bilah terbuka di Otomatis.",
+  "settings.commandBarModeNote": "Jenis input yang dipilih saat bilah perintah dibuka.",
 
   "favorites.title": "Favorit",
   "favorites.note":
@@ -1228,6 +1230,7 @@ export const id: Messages = {
   "library.review.pages": "Halaman",
   "library.review.options": "Sakelar",
   "library.review.rules": "Yang diubah",
+  "library.review.maintainerNotes": "Catatan pengelola",
   "library.review.hides": "Menyembunyikan",
   "library.review.redirects": "Mengalihkan",
   "library.review.restyles": "Mengubah tampilan",
@@ -2369,7 +2372,7 @@ export const id: Messages = {
     "Satu aturan per baris. Skrip, pengalihan, perubahan header, dan aturan lanjutan ditolak.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} baris disimpan, {refused} ditolak, {rules} aturan dibuat.",
+    "Baris disimpan: {accepted}. Ditolak: {refused}. Aturan dibuat: {rules}.",
   "settings.myFiltersCheck": "Periksa",
   "settings.myFiltersSave": "Simpan",
   "settings.myFiltersTooLong": "Aturan ini melebihi 256 KB. Persingkat untuk menyimpan.",

@@ -78,6 +78,8 @@ pub enum Error {
     FocusSessionActive,
     #[error("focus-session-locked")]
     FocusSessionLocked,
+    #[error("page-not-secure")]
+    PageNotSecure,
     #[error("usage-locked")]
     UsageLocked,
     #[error("invalid chat: {0}")]

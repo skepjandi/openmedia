@@ -115,6 +115,8 @@ export const ta: Messages = {
   "identity.fields": "நிரப்ப வேண்டிய புலங்கள்",
   "identity.fill": "நிரப்பு",
   "identity.noForm": "இங்கே நிரப்ப படிவம் இல்லை.",
+  "identity.notSecure":
+    "உங்கள் விவரங்கள் சாதாரண இணையதளத்தின் பாதுகாப்பான (https) பக்கத்தில் மட்டுமே நிரப்பப்படும். இந்தப் பக்கம் அப்படிப்பட்டது அல்ல.",
   "identity.filled": "நிரப்பப்பட்ட புலங்கள்: {count}.",
   "identity.nothingFilled": "பொருந்தும் காலிப் புலங்கள் இல்லை.",
   "identity.setName": "இந்தத் தொகுப்பின் பெயர்",
@@ -225,6 +227,8 @@ export const ta: Messages = {
   "snippets.note":
     "இணையப் பக்கங்களுக்கான மீண்டும் பயன்படுத்தக்கூடிய உரை. செருகும்போது {date}, {time}, {cursor} நிரப்பப்படும்.",
   "snippets.empty": "இன்னும் துணுக்குகள் இல்லை.",
+  "snippets.emptyPicker":
+    "இன்னும் துணுக்குகள் இல்லை. {settings}, {controls}, {snippets} என்பதில் ஒன்றை உருவாக்கவும்.",
   "snippets.new": "புதிய துணுக்கு",
   "snippets.name": "பெயர்",
   "snippets.text": "உரை",
@@ -295,7 +299,7 @@ export const ta: Messages = {
   "pageTools.translateNeverNote": "இந்தத் தளத்திற்குப் பக்க மொழிபெயர்ப்பை மறை.",
   "pageTools.translateTo": "இதற்கு மொழிபெயர்க்கவும்",
   "pageTools.savedCopyNote":
-    "சேமித்த நகல்; இது பழையதாக அல்லது முழுமையற்றதாக இருக்கலாம். கீழே உள்ள நேரடிப் பக்கத்திற்குத் திரும்புக.",
+    "சேமித்த நகல்; இது பழையதாக அல்லது முழுமையற்றதாக இருக்கலாம். மேலே உள்ள பின் அம்புக்குறி நேரடிப் பக்கத்திற்குத் திருப்பும்.",
   "pageTools.savedPages": "சேமித்த பக்கங்கள்",
   "pageTools.saveOffline": "ஆஃப்லைனில் சேமி",
   "pageTools.savedOffline": "ஆஃப்லைனில் சேமிக்கப்பட்டது",
@@ -959,8 +963,7 @@ export const ta: Messages = {
   "settings.commandSheetNote":
     "பலகத்தில் காட்ட மூன்று கருவிகள் வரை தேர்ந்தெடுக்கவும். மற்றவை “மேலும்” மற்றும் “இந்தத் தளம்” என்பவற்றில் இருக்கும்.",
   "settings.commandBarMode": "கட்டளைப் பட்டி திறக்கும் வகை",
-  "settings.commandBarModeNote":
-    "கட்டளைப் பட்டி திறக்கும்போது தேர்ந்தெடுக்கப்பட்டிருக்கும் உள்ளீட்டு வகை. அரட்டைக்கு Pro தேவை; Pro இல்லையெனில் பட்டி தானியங்கி என்பதில் திறக்கும்.",
+  "settings.commandBarModeNote": "கட்டளைப் பட்டி திறக்கும்போது தேர்ந்தெடுக்கப்பட்டிருக்கும் உள்ளீட்டு வகை.",
 
   "favorites.title": "பிடித்துக்கொள்ளவிடைகள்",
   "favorites.note":
@@ -1241,6 +1244,7 @@ export const ta: Messages = {
   "library.review.pages": "பக்கங்கள்",
   "library.review.options": "மாற்றிகள்",
   "library.review.rules": "எதை மாற்றுகிறது",
+  "library.review.maintainerNotes": "பராமரிப்பாளர் குறிப்புகள்",
   "library.review.hides": "மறைப்பவை",
   "library.review.redirects": "வேறு பக்கத்துக்கு திருப்புகிறது",
   "library.review.restyles": "தோற்றத்தை மாற்றுபவை",
@@ -2333,7 +2337,7 @@ export const ta: Messages = {
     "ஒரு வரிக்கு ஒரு விதி. ஸ்கிரிப்டுகள், வழிமாற்றுகள், தலைப்பு மாற்றங்கள், மேம்பட்ட விதிகள் ஏற்கப்படாது.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} வரிகள் வைக்கப்பட்டன, {refused} நிராகரிக்கப்பட்டன, {rules} விதிகள் உருவாக்கப்பட்டன.",
+    "வைத்த வரிகள்: {accepted}. நிராகரித்தவை: {refused}. உருவாக்கிய விதிகள்: {rules}.",
   "settings.myFiltersCheck": "சரிபார்",
   "settings.myFiltersSave": "சேமி",
   "settings.myFiltersTooLong": "இந்த விதிகள் 256 KB-ஐ மீறுகின்றன. சேமிக்க சுருக்கவும்.",

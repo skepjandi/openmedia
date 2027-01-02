@@ -111,6 +111,8 @@ export const si: Messages = {
   "identity.fields": "පිරවිය යුතු ක්ෂේත්‍ර",
   "identity.fill": "පුරවන්න",
   "identity.noForm": "මෙහි පිරවීමට පෝරමයක් නැත.",
+  "identity.notSecure":
+    "ඔබේ විස්තර පුරවන්නේ සාමාන්‍ය වෙබ් අඩවියක ආරක්ෂිත (https) පිටුවක පමණි. මෙම පිටුව එවැන්නක් නොවේ.",
   "identity.filled": "ක්ෂේත්‍ර {count}ක් පුරවන ලදී.",
   "identity.nothingFilled": "ගැළපෙන හිස් ක්ෂේත්‍ර නැත.",
   "identity.setName": "මෙම කට්ටලයේ නම",
@@ -218,6 +220,7 @@ export const si: Messages = {
   "snippets.title": "කෙටි පාඨ",
   "snippets.note": "වෙබ් පිටු සඳහා නැවත භාවිත කළ හැකි පාඨ. ඇතුළු කරන විට {date}, {time} සහ {cursor} පිරවේ.",
   "snippets.empty": "කෙටි පාඨ තවම නැත.",
+  "snippets.emptyPicker": "කෙටි පාඨ තවම නැත. {settings}, {controls}, {snippets} තුළ එකක් සාදන්න.",
   "snippets.new": "නව කෙටි පාඨය",
   "snippets.name": "නම",
   "snippets.text": "පාඨය",
@@ -286,7 +289,8 @@ export const si: Messages = {
   "pageTools.translateNever": "මෙම අඩවිය කිසිවිටෙක පරිවර්තනය නොකරන්න",
   "pageTools.translateNeverNote": "මෙම අඩවිය සඳහා පිටු පරිවර්තනය සඟවන්න.",
   "pageTools.translateTo": "මෙයට පරිවර්තනය කරන්න",
-  "pageTools.savedCopyNote": "සුරැකි පිටපතකි; එය පැරණි හෝ අසම්පූර්ණ විය හැකිය. පහළ සජීවී පිටුවට ආපසු යන්න.",
+  "pageTools.savedCopyNote":
+    "සුරැකි පිටපතකි; එය පැරණි හෝ අසම්පූර්ණ විය හැකිය. ඉහළ ඇති ආපසු ඊතලය සජීවී පිටුවට ගෙන යයි.",
   "pageTools.savedPages": "සුරැකි පිටු",
   "pageTools.saveOffline": "නොබැඳි ලෙස සුරකින්න",
   "pageTools.savedOffline": "නොබැඳි ලෙස සුරකින ලදී",
@@ -917,8 +921,7 @@ export const si: Messages = {
   "settings.commandSheetNote":
     "පැනලයේ පෙන්වීමට මෙවලම් තුනක් දක්වා තෝරන්න. ඉතිරි ඒවා “තවත්” සහ “මෙම අඩවිය” යටතේ පවතී.",
   "settings.commandBarMode": "විධාන තීරුව විවෘත වන්නේ",
-  "settings.commandBarModeNote":
-    "විධාන තීරුව විවෘත වන විට තෝරා ඇති ආදාන වර්ගය. චැට් සඳහා Pro අවශ්‍යයි; Pro නොමැති නම් තීරුව ස්වයං ලෙස විවෘත වේ.",
+  "settings.commandBarModeNote": "විධාන තීරුව විවෘත වන විට තෝරා ඇති ආදාන වර්ගය.",
 
   "favorites.title": "ආදරණීය",
   "favorites.note":
@@ -1188,6 +1191,7 @@ export const si: Messages = {
   "library.review.pages": "පිටු",
   "library.review.options": "ස්විච",
   "library.review.rules": "වෙනස් කරන දේ",
+  "library.review.maintainerNotes": "නඩත්තු කරන්නන්ගේ සටහන්",
   "library.review.hides": "සඟවයි",
   "library.review.redirects": "යළි යොමු කරයි",
   "library.review.restyles": "පෙනුම වෙනස් කරයි",
@@ -2242,8 +2246,7 @@ export const si: Messages = {
   "settings.myFiltersRefusedNote":
     "පේළියකට එක් නීතියක්. ස්ක්‍රිප්ට්, යළි යොමු කිරීම්, ශීර්ෂ වෙනස්කම් සහ උසස් නීති ප්‍රතික්ෂේප කෙරේ.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport":
-    "පේළි {accepted}ක් තබා ගත්තා, {refused}ක් ප්‍රතික්ෂේප කළා, නීති {rules}ක් සෑදුවා.",
+  "settings.myFiltersReport": "තබාගත් පේළි: {accepted}. ප්‍රතික්ෂේප කළ: {refused}. සෑදූ නීති: {rules}.",
   "settings.myFiltersCheck": "පරීක්ෂා කරන්න",
   "settings.myFiltersSave": "සුරකින්න",
   "settings.myFiltersTooLong": "මෙම නීති 256 KB ට වඩා වැඩියි. සුරැකීමට කෙටි කරන්න.",

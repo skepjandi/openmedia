@@ -115,6 +115,8 @@ export const sv: Messages = {
   "identity.fields": "Fält att fylla i",
   "identity.fill": "Fyll i",
   "identity.noForm": "Inget formulär att fylla i här.",
+  "identity.notSecure":
+    "Dina uppgifter fylls bara i på en säker (https) sida på en vanlig webbplats. Den här sidan är inte en sådan.",
   "identity.filled": "Antal ifyllda fält: {count}.",
   "identity.nothingFilled": "Inga tomma fält matchade.",
   "identity.setName": "Namn på uppsättningen",
@@ -226,6 +228,7 @@ export const sv: Messages = {
   "snippets.note":
     "Återanvändbar text för webbsidor. {date}, {time} och {cursor} fylls i när den infogas.",
   "snippets.empty": "Inga snippets ännu.",
+  "snippets.emptyPicker": "Inga snippets ännu. Skapa en under {settings}, {controls}, {snippets}.",
   "snippets.new": "Ny snippet",
   "snippets.name": "Namn",
   "snippets.text": "Text",
@@ -295,7 +298,7 @@ export const sv: Messages = {
   "pageTools.translateNeverNote": "Dölj sidöversättning för den här webbplatsen.",
   "pageTools.translateTo": "Översätt till",
   "pageTools.savedCopyNote":
-    "Sparad kopia; den kan vara inaktuell eller ofullständig. Gå tillbaka till den aktuella sidan nedan.",
+    "Sparad kopia; den kan vara inaktuell eller ofullständig. Bakåtpilen överst går tillbaka till den aktuella sidan.",
   "pageTools.savedPages": "Sparade sidor",
   "pageTools.saveOffline": "Spara offline",
   "pageTools.savedOffline": "Sparad offline",
@@ -960,8 +963,7 @@ export const sv: Messages = {
   "settings.commandSheetNote":
     "Välj upp till tre verktyg som ska visas på panelen. Resten finns kvar under Fler och Den här webbplatsen.",
   "settings.commandBarMode": "Kommandofältet öppnas i",
-  "settings.commandBarModeNote":
-    "Den inmatningstyp som är vald när kommandofältet öppnas. Chatt kräver Pro; utan Pro öppnas fältet i Auto.",
+  "settings.commandBarModeNote": "Den inmatningstyp som är vald när kommandofältet öppnas.",
 
   "favorites.title": "Favoriter",
   "favorites.note":
@@ -1243,6 +1245,7 @@ export const sv: Messages = {
   "library.review.pages": "Sidor",
   "library.review.options": "Reglage",
   "library.review.rules": "Vad det ändrar",
+  "library.review.maintainerNotes": "Anteckningar från förvaltarna",
   "library.review.hides": "Döljer",
   "library.review.redirects": "Omdirigerar",
   "library.review.restyles": "Ändrar utseendet",
@@ -2341,7 +2344,7 @@ export const sv: Messages = {
     "En regel per rad. Skript, omdirigeringar, ändrade rubriker och avancerade regler avvisas.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} rader behölls, {refused} avvisades, {rules} regler skapades.",
+    "Behållna rader: {accepted}. Avvisade: {refused}. Skapade regler: {rules}.",
   "settings.myFiltersCheck": "Kontrollera",
   "settings.myFiltersSave": "Spara",
   "settings.myFiltersTooLong": "Reglerna är över 256 KB. Korta ned dem för att spara.",

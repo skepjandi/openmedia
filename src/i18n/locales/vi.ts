@@ -100,6 +100,8 @@ export const vi: Messages = {
   "identity.fields": "Các ô cần điền",
   "identity.fill": "Điền",
   "identity.noForm": "Không có biểu mẫu nào để điền ở đây.",
+  "identity.notSecure":
+    "Thông tin của bạn chỉ được điền trên trang bảo mật (https) của một trang web thông thường. Trang này không phải vậy.",
   "identity.filled": "Đã điền {count} ô.",
   "identity.nothingFilled": "Không có ô trống nào phù hợp.",
   "identity.setName": "Tên cho bộ thông tin này",
@@ -208,6 +210,7 @@ export const vi: Messages = {
   "snippets.title": "Đoạn mẫu",
   "snippets.note": "Văn bản dùng lại cho trang web. {date}, {time} và {cursor} được điền khi chèn.",
   "snippets.empty": "Chưa có đoạn mẫu nào.",
+  "snippets.emptyPicker": "Chưa có đoạn mẫu nào. Hãy tạo trong {settings}, {controls}, {snippets}.",
   "snippets.new": "Đoạn mẫu mới",
   "snippets.name": "Tên",
   "snippets.text": "Văn bản",
@@ -278,7 +281,7 @@ export const vi: Messages = {
   "pageTools.translateNeverNote": "Ẩn tính năng dịch trang cho trang web này.",
   "pageTools.translateTo": "Dịch sang",
   "pageTools.savedCopyNote":
-    "Bản sao đã lưu; có thể đã cũ hoặc chưa đầy đủ. Quay lại trang trực tiếp bên dưới.",
+    "Bản sao đã lưu; có thể đã cũ hoặc chưa đầy đủ. Mũi tên quay lại ở trên đưa bạn về trang trực tiếp.",
   "pageTools.savedPages": "Trang đã lưu",
   "pageTools.saveOffline": "Lưu ngoại tuyến",
   "pageTools.savedOffline": "Đã lưu ngoại tuyến",
@@ -936,8 +939,7 @@ export const vi: Messages = {
   "settings.commandSheetNote":
     "Chọn tối đa ba công cụ để hiện trên bảng. Các công cụ còn lại nằm trong Công cụ khác và Trang này.",
   "settings.commandBarMode": "Thanh lệnh mở ở chế độ",
-  "settings.commandBarModeNote":
-    "Kiểu nhập được chọn khi thanh lệnh mở. Trò chuyện cần Pro; không có Pro, thanh sẽ mở ở chế độ Tự động.",
+  "settings.commandBarModeNote": "Kiểu nhập được chọn khi thanh lệnh mở.",
 
   "favorites.title": "Yêu thích",
   "favorites.note":
@@ -1215,6 +1217,7 @@ export const vi: Messages = {
   "library.review.pages": "Các trang",
   "library.review.options": "Công tắc",
   "library.review.rules": "Những gì nó thay đổi",
+  "library.review.maintainerNotes": "Ghi chú của người duy trì",
   "library.review.hides": "Ẩn",
   "library.review.redirects": "Chuyển hướng",
   "library.review.restyles": "Đổi kiểu dáng",
@@ -2314,7 +2317,8 @@ export const vi: Messages = {
   "settings.myFiltersRefusedNote":
     "Mỗi dòng một quy tắc. Tập lệnh, chuyển hướng, thay đổi tiêu đề và quy tắc nâng cao bị từ chối.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "Giữ {accepted} dòng, từ chối {refused}, tạo {rules} quy tắc.",
+  "settings.myFiltersReport":
+    "Dòng được giữ: {accepted}. Bị từ chối: {refused}. Quy tắc đã tạo: {rules}.",
   "settings.myFiltersCheck": "Kiểm tra",
   "settings.myFiltersSave": "Lưu",
   "settings.myFiltersTooLong": "Các quy tắc này vượt quá 256 KB. Hãy rút ngắn để lưu.",

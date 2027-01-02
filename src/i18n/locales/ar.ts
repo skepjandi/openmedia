@@ -130,6 +130,8 @@ export const ar: Messages = {
   "identity.fields": "الحقول المراد ملؤها",
   "identity.fill": "ملء",
   "identity.noForm": "لا يوجد نموذج لملئه هنا.",
+  "identity.notSecure":
+    "لا تُملأ بياناتك إلا في صفحة آمنة (https) من موقع عادي. هذه الصفحة ليست كذلك.",
   "identity.filled": "عدد الحقول التي مُلئت: {count}.",
   "identity.nothingFilled": "لا توجد حقول فارغة مطابقة.",
   "identity.setName": "اسم هذه المجموعة",
@@ -238,6 +240,8 @@ export const ar: Messages = {
   "snippets.title": "المقتطفات",
   "snippets.note": "نصوص جاهزة لصفحات الويب. تُملأ {date} و{time} و{cursor} عند الإدراج.",
   "snippets.empty": "لا توجد مقتطفات بعد.",
+  "snippets.emptyPicker":
+    "لا توجد مقتطفات بعد. أنشئ مقتطفًا من {settings}، ثم {controls}، ثم {snippets}.",
   "snippets.new": "مقتطف جديد",
   "snippets.name": "الاسم",
   "snippets.text": "النص",
@@ -306,7 +310,8 @@ export const ar: Messages = {
   "pageTools.translateNever": "عدم ترجمة هذا الموقع أبدًا",
   "pageTools.translateNeverNote": "إخفاء ترجمة الصفحة لهذا الموقع.",
   "pageTools.translateTo": "ترجمة إلى",
-  "pageTools.savedCopyNote": "نسخة محفوظة؛ قد تكون قديمة أو ناقصة. ارجع إلى الصفحة المباشرة أدناه.",
+  "pageTools.savedCopyNote":
+    "نسخة محفوظة؛ قد تكون قديمة أو ناقصة. سهم الرجوع في الأعلى يعيدك إلى الصفحة المباشرة.",
   "pageTools.savedPages": "الصفحات المحفوظة",
   "pageTools.saveOffline": "حفظ دون اتصال",
   "pageTools.savedOffline": "محفوظ دون اتصال",
@@ -943,8 +948,7 @@ export const ar: Messages = {
   "settings.commandSheetNote":
     "اختر ما يصل إلى ثلاث أدوات لعرضها في اللوحة. تبقى الأدوات الأخرى ضمن «المزيد» و«هذا الموقع».",
   "settings.commandBarMode": "يفتح شريط الأوامر على",
-  "settings.commandBarModeNote":
-    "نوع الإدخال المحدد عند فتح شريط الأوامر. الدردشة تتطلب Pro؛ وبدونه يفتح الشريط على تلقائي.",
+  "settings.commandBarModeNote": "نوع الإدخال المحدد عند فتح شريط الأوامر.",
 
   "favorites.title": "المفضلة",
   "favorites.note":
@@ -1215,6 +1219,7 @@ export const ar: Messages = {
   "library.review.pages": "الصفحات",
   "library.review.options": "المفاتيح",
   "library.review.rules": "ما تغيّره",
+  "library.review.maintainerNotes": "ملاحظات القائمين على الوصفة",
   "library.review.hides": "تُخفي",
   "library.review.redirects": "تعيد التوجيه",
   "library.review.restyles": "تُغيّر المظهر",
@@ -2276,7 +2281,8 @@ export const ar: Messages = {
   "settings.myFiltersRefusedNote":
     "قاعدة واحدة في كل سطر. تُرفض النصوص البرمجية وإعادة التوجيه وتغييرات الترويسات والقواعد المتقدمة.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "تم قبول {accepted} سطرًا، ورفض {refused}، وإنشاء {rules} قاعدة.",
+  "settings.myFiltersReport":
+    "الأسطر المقبولة: {accepted}. المرفوضة: {refused}. القواعد المنشأة: {rules}.",
   "settings.myFiltersCheck": "تحقق",
   "settings.myFiltersSave": "حفظ",
   "settings.myFiltersTooLong": "تتجاوز هذه القواعد 256 كيلوبايت. اختصرها لتتمكن من الحفظ.",

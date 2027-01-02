@@ -115,6 +115,8 @@ export const pl: Messages = {
   "identity.fields": "Pola do wypełnienia",
   "identity.fill": "Wypełnij",
   "identity.noForm": "Nie ma tu formularza do wypełnienia.",
+  "identity.notSecure":
+    "Twoje dane są wpisywane tylko na bezpiecznej (https) stronie zwykłej witryny. Ta strona taka nie jest.",
   "identity.filled": "Wypełnione pola: {count}.",
   "identity.nothingFilled": "Brak pasujących pustych pól.",
   "identity.setName": "Nazwa tego zestawu",
@@ -225,6 +227,7 @@ export const pl: Messages = {
   "snippets.note":
     "Tekst wielokrotnego użytku dla stron internetowych. {date}, {time} i {cursor} są uzupełniane przy wstawianiu.",
   "snippets.empty": "Brak fragmentów.",
+  "snippets.emptyPicker": "Brak fragmentów. Utwórz je w: {settings}, {controls}, {snippets}.",
   "snippets.new": "Nowy fragment",
   "snippets.name": "Nazwa",
   "snippets.text": "Tekst",
@@ -295,7 +298,7 @@ export const pl: Messages = {
   "pageTools.translateNeverNote": "Ukryj tłumaczenie strony dla tej witryny.",
   "pageTools.translateTo": "Przetłumacz na",
   "pageTools.savedCopyNote":
-    "Zapisana kopia; może być nieaktualna lub niepełna. Wróć do żywej strony poniżej.",
+    "Zapisana kopia; może być nieaktualna lub niepełna. Strzałka wstecz u góry wraca do żywej strony.",
   "pageTools.savedPages": "Zapisane strony",
   "pageTools.saveOffline": "Zapisz offline",
   "pageTools.savedOffline": "Zapisano offline",
@@ -962,8 +965,7 @@ export const pl: Messages = {
   "settings.commandSheetNote":
     "Wybierz maksymalnie trzy narzędzia widoczne w panelu. Pozostałe znajdziesz w sekcjach Więcej i Ta witryna.",
   "settings.commandBarMode": "Pasek poleceń otwiera się w trybie",
-  "settings.commandBarModeNote":
-    "Rodzaj wpisu wybrany po otwarciu paska poleceń. Czat wymaga Pro; bez Pro pasek otwiera się w trybie Auto.",
+  "settings.commandBarModeNote": "Rodzaj wpisu wybrany po otwarciu paska poleceń.",
 
   "favorites.title": "Ulubione",
   "favorites.note":
@@ -1245,6 +1247,7 @@ export const pl: Messages = {
   "library.review.pages": "Strony",
   "library.review.options": "Przełączniki",
   "library.review.rules": "Co zmienia",
+  "library.review.maintainerNotes": "Notatki opiekunów",
   "library.review.hides": "Ukrywa",
   "library.review.redirects": "Przekierowuje",
   "library.review.restyles": "Zmienia wygląd",
@@ -2343,7 +2346,7 @@ export const pl: Messages = {
     "Jedna reguła w wierszu. Skrypty, przekierowania, zmiany nagłówków i reguły zaawansowane są odrzucane.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Zachowano wierszy: {accepted}, odrzucono: {refused}, utworzono reguł: {rules}.",
+    "Zachowane wiersze: {accepted}. Odrzucone: {refused}. Utworzone reguły: {rules}.",
   "settings.myFiltersCheck": "Sprawdź",
   "settings.myFiltersSave": "Zapisz",
   "settings.myFiltersTooLong": "Reguły przekraczają 256 KB. Skróć je, aby zapisać.",

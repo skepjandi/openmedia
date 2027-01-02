@@ -110,6 +110,7 @@ export const zhHant: Messages = {
   "identity.fields": "要填寫的欄位",
   "identity.fill": "填入",
   "identity.noForm": "這裡沒有可填寫的表單。",
+  "identity.notSecure": "只會在一般網站的安全 (https) 頁面上填寫你的資料。此頁面不屬於這種情況。",
   "identity.filled": "已填入 {count} 個欄位。",
   "identity.nothingFilled": "沒有符合的空白欄位。",
   "identity.setName": "這組資料的名稱",
@@ -217,6 +218,7 @@ export const zhHant: Messages = {
   "snippets.title": "文字片段",
   "snippets.note": "可在網頁中重複使用的文字。插入時會填入 {date}、{time} 和 {cursor}。",
   "snippets.empty": "還沒有文字片段。",
+  "snippets.emptyPicker": "還沒有文字片段。請在{settings}、{controls}、{snippets}中建立。",
   "snippets.new": "新增片段",
   "snippets.name": "名稱",
   "snippets.text": "文字",
@@ -284,7 +286,7 @@ export const zhHant: Messages = {
   "pageTools.translateNever": "永不翻譯此網站",
   "pageTools.translateNeverNote": "在此網站隱藏頁面翻譯。",
   "pageTools.translateTo": "翻譯為",
-  "pageTools.savedCopyNote": "已儲存的副本；可能已過時或不完整。請返回下方的即時頁面。",
+  "pageTools.savedCopyNote": "已儲存的副本；可能已過時或不完整。點按上方的返回箭頭可回到即時頁面。",
   "pageTools.savedPages": "已儲存的頁面",
   "pageTools.saveOffline": "離線儲存",
   "pageTools.savedOffline": "已離線儲存",
@@ -893,8 +895,7 @@ export const zhHant: Messages = {
   "settings.commandSheetNote":
     "選擇最多三個工具顯示在面板上。其餘工具保留在「更多」和「此網站」中。",
   "settings.commandBarMode": "命令列開啟時的類型",
-  "settings.commandBarModeNote":
-    "開啟命令列時選取的輸入類型。聊天需要 Pro；沒有 Pro 時命令列會以自動開啟。",
+  "settings.commandBarModeNote": "開啟命令列時選取的輸入類型。",
 
   "favorites.title": "我的最愛",
   "favorites.note":
@@ -1156,6 +1157,7 @@ export const zhHant: Messages = {
   "library.review.pages": "頁面",
   "library.review.options": "開關",
   "library.review.rules": "變更內容",
+  "library.review.maintainerNotes": "維護者備註",
   "library.review.hides": "隱藏",
   "library.review.redirects": "重新導向",
   "library.review.restyles": "調整樣式",
@@ -2191,7 +2193,7 @@ export const zhHant: Messages = {
   "settings.myFiltersSubtitle": "你自己的封鎖與隱藏規則。新增之前保持關閉。",
   "settings.myFiltersRefusedNote": "每行一條規則。腳本、重新導向、標頭修改與進階規則會被拒絕。",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "保留 {accepted} 行,拒絕 {refused} 行,產生 {rules} 條規則。",
+  "settings.myFiltersReport": "保留的行：{accepted}。拒絕：{refused}。產生的規則：{rules}。",
   "settings.myFiltersCheck": "檢查",
   "settings.myFiltersSave": "儲存",
   "settings.myFiltersTooLong": "這些規則超過 256 KB。請縮短後再儲存。",

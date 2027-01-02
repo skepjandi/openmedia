@@ -139,6 +139,8 @@ export const fr: Messages = {
   "identity.fields": "Champs à remplir",
   "identity.fill": "Remplir",
   "identity.noForm": "Aucun formulaire à remplir ici.",
+  "identity.notSecure":
+    "Vos coordonnées ne sont remplies que sur une page sécurisée (https) d'un site web ordinaire. Ce n'est pas le cas de cette page.",
   "identity.filled": "Champs remplis : {count}.",
   "identity.nothingFilled": "Aucun champ vide ne correspond.",
   "identity.setName": "Nom de cet ensemble",
@@ -253,6 +255,8 @@ export const fr: Messages = {
   "snippets.note":
     "Texte réutilisable pour les pages web. {date}, {time} et {cursor} sont remplis à l'insertion.",
   "snippets.empty": "Aucun extrait pour l'instant.",
+  "snippets.emptyPicker":
+    "Aucun extrait pour l'instant. Créez-en un dans {settings}, {controls}, {snippets}.",
   "snippets.new": "Nouvel extrait",
   "snippets.name": "Nom",
   "snippets.text": "Texte",
@@ -326,7 +330,7 @@ export const fr: Messages = {
   "pageTools.translateNeverNote": "Masquer la traduction de page pour ce site.",
   "pageTools.translateTo": "Traduire en",
   "pageTools.savedCopyNote":
-    "Copie enregistrée ; elle peut être obsolète ou incomplète. Revenez à la page en direct ci-dessous.",
+    "Copie enregistrée ; elle peut être obsolète ou incomplète. La flèche de retour en haut ramène à la page en direct.",
   "pageTools.savedPages": "Pages enregistrées",
   "pageTools.saveOffline": "Enregistrer hors ligne",
   "pageTools.savedOffline": "Enregistrée hors ligne",
@@ -1007,7 +1011,7 @@ export const fr: Messages = {
     "Choisissez jusqu’à trois outils à afficher sur le panneau. Les autres restent sous Plus d’outils et Ce site.",
   "settings.commandBarMode": "La barre de commandes s'ouvre sur",
   "settings.commandBarModeNote":
-    "Le type de saisie sélectionné à l'ouverture de la barre de commandes. Chat nécessite Pro ; sans Pro, la barre s'ouvre sur Auto.",
+    "Le type de saisie sélectionné à l'ouverture de la barre de commandes.",
 
   "favorites.title": "Favoris",
   "favorites.note":
@@ -1296,6 +1300,7 @@ export const fr: Messages = {
   "library.review.pages": "Pages",
   "library.review.options": "Interrupteurs",
   "library.review.rules": "Ce qu’elle modifie",
+  "library.review.maintainerNotes": "Notes des mainteneurs",
   "library.review.hides": "Masque",
   "library.review.redirects": "Redirige",
   "library.review.restyles": "Change l’apparence de",
@@ -2424,7 +2429,7 @@ export const fr: Messages = {
     "Une règle par ligne. Les scripts, redirections, modifications d'en-têtes et règles avancées sont refusés.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} lignes conservées, {refused} refusées, {rules} règles créées.",
+    "Lignes conservées : {accepted}. Refusées : {refused}. Règles créées : {rules}.",
   "settings.myFiltersCheck": "Vérifier",
   "settings.myFiltersSave": "Enregistrer",
   "settings.myFiltersTooLong": "Ces règles dépassent 256 Ko. Raccourcissez-les pour enregistrer.",

@@ -135,6 +135,8 @@ export const ja: Messages = {
   "identity.fields": "入力する欄",
   "identity.fill": "入力",
   "identity.noForm": "ここには入力できるフォームがありません。",
+  "identity.notSecure":
+    "入力情報は、通常のウェブサイトの安全な (https) ページにだけ入力されます。このページは該当しません。",
   "identity.filled": "{count} 個の欄に入力しました。",
   "identity.nothingFilled": "一致する空欄はありませんでした。",
   "identity.setName": "このセットの名前",
@@ -248,6 +250,8 @@ export const ja: Messages = {
   "snippets.note":
     "ウェブページ用の再利用できるテキストです。挿入時に {date}、{time}、{cursor} が埋められます。",
   "snippets.empty": "スニペットはまだありません。",
+  "snippets.emptyPicker":
+    "スニペットはまだありません。{settings}、{controls}、{snippets}で作成できます。",
   "snippets.new": "新しいスニペット",
   "snippets.name": "名前",
   "snippets.text": "テキスト",
@@ -318,7 +322,7 @@ export const ja: Messages = {
   "pageTools.translateNeverNote": "このサイトではページ翻訳を表示しません。",
   "pageTools.translateTo": "翻訳先",
   "pageTools.savedCopyNote":
-    "保存したコピーです。古いか不完全な可能性があります。下のライブページに戻ります。",
+    "保存したコピーです。古いか不完全な可能性があります。上の戻る矢印でライブページに戻れます。",
   "pageTools.savedPages": "保存したページ",
   "pageTools.saveOffline": "オフラインで保存",
   "pageTools.savedOffline": "オフラインで保存済み",
@@ -975,8 +979,7 @@ export const ja: Messages = {
   "settings.commandSheetNote":
     "シートに表示するツールを3つまで選べます。残りは「その他」と「このサイト」にあります。",
   "settings.commandBarMode": "コマンドバーを開いたときの種類",
-  "settings.commandBarModeNote":
-    "コマンドバーを開いたときに選択されている入力の種類です。チャットには Pro が必要で、Pro がない場合は自動で開きます。",
+  "settings.commandBarModeNote": "コマンドバーを開いたときに選択されている入力の種類です。",
 
   "favorites.title": "お気に入り",
   "favorites.note":
@@ -1253,6 +1256,7 @@ export const ja: Messages = {
   "library.review.pages": "ページ",
   "library.review.options": "スイッチ",
   "library.review.rules": "変更内容",
+  "library.review.maintainerNotes": "メンテナー向けメモ",
   "library.review.hides": "非表示にするもの",
   "library.review.redirects": "転送するもの",
   "library.review.restyles": "見た目を変えるもの",
@@ -2355,8 +2359,7 @@ export const ja: Messages = {
   "settings.myFiltersRefusedNote":
     "1行に1つのルールを書きます。スクリプト、リダイレクト、ヘッダーの変更、高度なルールは受け付けません。",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport":
-    "{accepted} 行を採用、{refused} 行を除外、{rules} 件のルールを作成しました。",
+  "settings.myFiltersReport": "使用した行: {accepted}。除外: {refused}。作成したルール: {rules}。",
   "settings.myFiltersCheck": "確認",
   "settings.myFiltersSave": "保存",
   "settings.myFiltersTooLong": "ルールが256 KBを超えています。保存するには短くしてください。",

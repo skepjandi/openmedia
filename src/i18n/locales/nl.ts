@@ -114,6 +114,8 @@ export const nl: Messages = {
   "identity.fields": "In te vullen velden",
   "identity.fill": "Invullen",
   "identity.noForm": "Er is hier geen formulier om in te vullen.",
+  "identity.notSecure":
+    "Je gegevens worden alleen ingevuld op een beveiligde (https) pagina van een gewone website. Deze pagina is dat niet.",
   "identity.filled": "Aantal ingevulde velden: {count}.",
   "identity.nothingFilled": "Geen overeenkomende lege velden gevonden.",
   "identity.setName": "Naam voor deze set",
@@ -229,6 +231,7 @@ export const nl: Messages = {
   "snippets.note":
     "Herbruikbare tekst voor webpagina's. {date}, {time} en {cursor} worden ingevuld bij het invoegen.",
   "snippets.empty": "Nog geen snippets.",
+  "snippets.emptyPicker": "Nog geen snippets. Maak er een via {settings}, {controls}, {snippets}.",
   "snippets.new": "Nieuwe snippet",
   "snippets.name": "Naam",
   "snippets.text": "Tekst",
@@ -299,7 +302,7 @@ export const nl: Messages = {
   "pageTools.translateNeverNote": "Verberg paginavertaling voor deze site.",
   "pageTools.translateTo": "Vertalen naar",
   "pageTools.savedCopyNote":
-    "Opgeslagen kopie; die kan verouderd of onvolledig zijn. Ga terug naar de live pagina hieronder.",
+    "Opgeslagen kopie; die kan verouderd of onvolledig zijn. De terugpijl bovenaan brengt je naar de live pagina.",
   "pageTools.savedPages": "Opgeslagen pagina's",
   "pageTools.saveOffline": "Offline opslaan",
   "pageTools.savedOffline": "Offline opgeslagen",
@@ -971,7 +974,7 @@ export const nl: Messages = {
     "Kies maximaal drie tools voor het paneel. De rest blijft onder Meer en Deze site staan.",
   "settings.commandBarMode": "Opdrachtbalk opent met",
   "settings.commandBarModeNote":
-    "Het invoertype dat is geselecteerd wanneer de opdrachtbalk opent. Chat vereist Pro; zonder Pro opent de balk met Auto.",
+    "Het invoertype dat is geselecteerd wanneer de opdrachtbalk opent.",
 
   "favorites.title": "Favorieten",
   "favorites.note":
@@ -1256,6 +1259,7 @@ export const nl: Messages = {
   "library.review.pages": "Pagina's",
   "library.review.options": "Schakelaars",
   "library.review.rules": "Wat het verandert",
+  "library.review.maintainerNotes": "Notities van beheerders",
   "library.review.hides": "Verbergt",
   "library.review.redirects": "Leidt om",
   "library.review.restyles": "Past de stijl aan van",
@@ -2372,7 +2376,7 @@ export const nl: Messages = {
     "Eén regel per regel. Scripts, omleidingen, headerwijzigingen en geavanceerde regels worden geweigerd.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} regels behouden, {refused} geweigerd, {rules} regels gemaakt.",
+    "Behouden regels: {accepted}. Geweigerd: {refused}. Gemaakte filterregels: {rules}.",
   "settings.myFiltersCheck": "Controleren",
   "settings.myFiltersSave": "Opslaan",
   "settings.myFiltersTooLong": "Deze regels zijn groter dan 256 KB. Maak ze korter om op te slaan.",

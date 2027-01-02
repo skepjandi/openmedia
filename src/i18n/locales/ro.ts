@@ -114,6 +114,8 @@ export const ro: Messages = {
   "identity.fields": "Câmpuri de completat",
   "identity.fill": "Completează",
   "identity.noForm": "Niciun formular de completat aici.",
+  "identity.notSecure":
+    "Datele dvs. sunt completate doar pe o pagină securizată (https) a unui site obișnuit. Această pagină nu este una.",
   "identity.filled": "Câmpuri completate: {count}.",
   "identity.nothingFilled": "Niciun câmp gol nu s-a potrivit.",
   "identity.setName": "Numele acestui set",
@@ -226,6 +228,8 @@ export const ro: Messages = {
   "snippets.note":
     "Text reutilizabil pentru paginile web. {date}, {time} și {cursor} se completează la inserare.",
   "snippets.empty": "Nu există încă fragmente.",
+  "snippets.emptyPicker":
+    "Nu există încă fragmente. Creați unul în {settings}, {controls}, {snippets}.",
   "snippets.new": "Fragment nou",
   "snippets.name": "Nume",
   "snippets.text": "Text",
@@ -297,7 +301,7 @@ export const ro: Messages = {
   "pageTools.translateNeverNote": "Ascunde traducerea paginii pentru acest site.",
   "pageTools.translateTo": "Traduceți în",
   "pageTools.savedCopyNote":
-    "Copie salvată; poate fi învechită sau incompletă. Reveniți la pagina live de mai jos.",
+    "Copie salvată; poate fi învechită sau incompletă. Săgeata înapoi de sus revine la pagina live.",
   "pageTools.savedPages": "Pagini salvate",
   "pageTools.saveOffline": "Salvează offline",
   "pageTools.savedOffline": "Salvată offline",
@@ -960,8 +964,7 @@ export const ro: Messages = {
   "settings.commandSheetNote":
     "Alege până la trei instrumente de afișat în panou. Restul rămân la Mai multe și Acest site.",
   "settings.commandBarMode": "Bara de comenzi se deschide în",
-  "settings.commandBarModeNote":
-    "Tipul de intrare selectat când se deschide bara de comenzi. Chat necesită Pro; fără Pro, bara se deschide în Auto.",
+  "settings.commandBarModeNote": "Tipul de intrare selectat când se deschide bara de comenzi.",
   "favorites.title": "Favorite",
   "favorites.note":
     "Păstrează câte vrei. Primele {limit} formează meniul de acces rapid pe care îl obții ținând apăsat butonul; mută un favorit mai sus pentru a-l pune acolo.",
@@ -1241,6 +1244,7 @@ export const ro: Messages = {
   "library.review.pages": "Pagini",
   "library.review.options": "Comutatoare",
   "library.review.rules": "Ce modifică",
+  "library.review.maintainerNotes": "Notele întreținătorilor",
   "library.review.hides": "Ascunde",
   "library.review.redirects": "Redirecționează",
   "library.review.restyles": "Schimbă aspectul",
@@ -2353,7 +2357,7 @@ export const ro: Messages = {
     "O regulă pe rând. Scripturile, redirecționările, modificările de antet și regulile avansate sunt respinse.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} rânduri păstrate, {refused} respinse, {rules} reguli create.",
+    "Linii păstrate: {accepted}. Refuzate: {refused}. Reguli create: {rules}.",
   "settings.myFiltersCheck": "Verifică",
   "settings.myFiltersSave": "Salvează",
   "settings.myFiltersTooLong": "Aceste reguli depășesc 256 KB. Scurtează-le pentru a salva.",
