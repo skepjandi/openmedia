@@ -2077,10 +2077,11 @@ impl<R: Runtime> Siteview<R> {
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
         // A navigation, not a reload, so the gate and the HTTP question apply to it.
-        Ok(match url {
+        match url {
             Some(url) => webview.navigate(url)?,
             None => webview.reload()?,
-        })
+        }
+        Ok(())
     }
 
     pub fn stop(&self) -> Result<()> {
