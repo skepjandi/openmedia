@@ -18,6 +18,8 @@ export const cs: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia nemá povolený přístup k zařízením ve vaší síti. Povolte jej v nastavení telefonu.",
   "web.stop": "Zastavit",
+  "web.notOpened": "Tato stránka nebyla otevřena.",
+  "web.openAnyway": "Přesto otevřít",
   "pageActions.title": "Akce na stránce",
   "pageActions.notice":
     "Každá akce je samostatný návrh. Bez vašeho schválení se nic nespustí. Běh se po 15 krocích zastaví.",
@@ -110,6 +112,10 @@ export const cs: Messages = {
   "picker.previewOff": "Ukončit náhled",
   "picker.add": "Přidat pravidlo",
   "picker.noStable": "Tento prvek nemá nic stálého, podle čeho by se dal vybrat. Zkuste Větší.",
+  "picker.unpickable":
+    "Tento prvek nelze vybrat: nemá nic stálého, podle čeho by šel určit. Klepněte na něco jiného.",
+  "picker.needsPro":
+    "Limit receptů v bezplatném tarifu ({count}) je vyčerpán. Nové pravidlo pro tento web vyžaduje Pro.",
   "picker.invalid": "Z tohoto prvku nelze vytvořit pravidlo.",
   "picker.tooBroad": "Tím by se skryla příliš velká část stránky. Vyberte něco menšího.",
   "picker.notOnPage": "Na stránce už tomu nic neodpovídá.",
@@ -136,6 +142,8 @@ export const cs: Messages = {
   "identity.fields": "Pole k vyplnění",
   "identity.fill": "Vyplnit",
   "identity.noForm": "Není tu žádný formulář k vyplnění.",
+  "identity.notSecure":
+    "Vaše údaje se vyplňují jen na zabezpečené (https) stránce běžného webu. Tato stránka taková není.",
   "identity.filled": "Počet vyplněných polí: {count}.",
   "identity.nothingFilled": "Neodpovídalo žádné prázdné pole.",
   "identity.setName": "Název této sady",
@@ -245,6 +253,8 @@ export const cs: Messages = {
   "snippets.note":
     "Opakovaně použitelný text pro webové stránky. Při vložení se vyplní {date}, {time} a {cursor}.",
   "snippets.empty": "Zatím žádné úryvky.",
+  "snippets.emptyPicker":
+    "Zatím žádné úryvky. Vytvoříte je v části {settings}, {controls}, {snippets}.",
   "snippets.new": "Nový úryvek",
   "snippets.name": "Název",
   "snippets.text": "Text",
@@ -260,6 +270,7 @@ export const cs: Messages = {
   "snippets.insertHint":
     "Vloží se do textového pole, na které jste na této stránce naposledy klepli.",
   "snippets.noField": "Nejprve klepněte na textové pole na stránce a zkuste to znovu.",
+  "snippets.unsupportedPage": "Úryvky lze vkládat jen na zabezpečené (https) stránky běžného webu.",
   "pageTools.reader": "Čtečka",
   "pageTools.printPdf": "Tisk / Uložit jako PDF",
   "pageTools.saveImage": "Uložit jako obrázek",
@@ -316,7 +327,7 @@ export const cs: Messages = {
   "pageTools.translateNeverNote": "Skrýt překlad stránky pro tento web.",
   "pageTools.translateTo": "Přeložit do",
   "pageTools.savedCopyNote":
-    "Uložená kopie; může být zastaralá nebo neúplná. Vraťte se na živou stránku níže.",
+    "Uložená kopie; může být zastaralá nebo neúplná. Na živou stránku se vrátíte šipkou zpět nahoře.",
   "pageTools.savedPages": "Uložené stránky",
   "pageTools.saveOffline": "Uložit offline",
   "pageTools.savedOffline": "Uloženo offline",
@@ -680,9 +691,13 @@ export const cs: Messages = {
   "onboarding.quickEmpty":
     "Pro toto zařízení zatím nejsou uvedeny žádné oficiální recepty. Můžete je přidat později z knihovny receptů.",
   "onboarding.quickCount": "Vybráno {count} z {limit}",
+  "onboarding.quickPlan":
+    "Limit receptů v bezplatném tarifu: {count}. Každý vybraný web se přidá mezi oblíbené; recepty nad limit vyžadují Pro.",
+  "onboarding.quickFull": "Vybrat lze nejvýše {limit}. Chcete-li přidat další, jeden odškrtněte.",
   "onboarding.applying": "Přidávání…",
   "onboarding.partial":
     "Nepodařilo se přidat: {names}. Můžete je přidat později z knihovny receptů.",
+  "onboarding.needsPro": "Přidáno do oblíbených, ale tyto recepty vyžadují Pro: {names}.",
   "onboarding.collectorsTitle": "Sbírejte data z webů.",
   "onboarding.collectorsBody":
     "Sběrač za vás čte web podle plánu, dokud je aplikace otevřená, a to, co najde, ukládá do vašeho zařízení: ceny, žebříčky, nové nabídky. Každý má svůj přehled s grafy historie. Zapněte si jeden v Nastavení, v Knihovně sběračů.",
@@ -973,8 +988,7 @@ export const cs: Messages = {
   "settings.commandSheetNote":
     "Vyberte až tři nástroje, které se zobrazí na panelu. Ostatní zůstanou v částech Více a Tento web.",
   "settings.commandBarMode": "Příkazový řádek se otevře v",
-  "settings.commandBarModeNote":
-    "Typ zadání vybraný při otevření příkazového řádku. Chat vyžaduje Pro; bez něj se řádek otevře v režimu Auto.",
+  "settings.commandBarModeNote": "Typ zadání vybraný při otevření příkazového řádku.",
 
   "favorites.title": "Oblíbené",
   "favorites.note":
@@ -1250,6 +1264,7 @@ export const cs: Messages = {
   "library.review.pages": "Stránky",
   "library.review.options": "Přepínače",
   "library.review.rules": "Co mění",
+  "library.review.maintainerNotes": "Poznámky správců",
   "library.review.hides": "Skrývá",
   "library.review.redirects": "Přesměrovává",
   "library.review.restyles": "Mění vzhled",
@@ -1531,6 +1546,7 @@ export const cs: Messages = {
   "paywall.toolsTitle": "Nástroje stránky",
   "paywall.toolsNote": "Tmavý režim stránek, výběr barvy a detektor technologií.",
   "paywall.recipesNote": "Zdarma zahrnuje 3 recepty. Pro nemá žádný limit.",
+  "paywall.usageNote": "Limity času stráveného na webech",
   "paywall.locked": "Funkce Pro",
   "paywall.lifetime": "Doživotní",
   "paywall.yearly": "Roční",
@@ -1569,6 +1585,8 @@ export const cs: Messages = {
     "Vypnuto: videa této stránky nemají tlačítko obraz v obraze. Zapnuto: z tlačítka přehrávače je můžete nechat plovouct v malém okně.",
   "fab.tabs": "Karty",
   "fab.show": "Zobrazit plovoucí tlačítko",
+  "fab.moreAbove": "Další tlačítka nahoře",
+  "fab.moreBelow": "Další tlačítka dole",
   "tabs.title": "Karty",
   "tabs.subtitle": "Otevřené weby, rychlý přístup a historie",
   "tabs.close": "Zavřít karty",
@@ -1635,6 +1653,27 @@ export const cs: Messages = {
   "site.followsGeneral": "Podle obecného",
   "site.overrideCount": "Konkrétní nastavení: {count}",
   "settings.videoControlsTitle": "Obecné ovládání videa",
+  "videoPanel.panel": "Ovládání videa",
+  "videoPanel.play": "Přehrát",
+  "videoPanel.pause": "Pozastavit",
+  "videoPanel.back": "Zpět o {time}",
+  "videoPanel.forward": "Vpřed o {time}",
+  "videoPanel.mute": "Ztlumit",
+  "videoPanel.volume": "Hlasitost",
+  "videoPanel.boost": "Zesílení hlasitosti",
+  "videoPanel.seek": "Posun",
+  "videoPanel.speed": "Rychlost",
+  "videoPanel.fullScreen": "Celá obrazovka",
+  "videoPanel.miniPlayer": "Malý přehrávač",
+  "videoPanel.captions": "Titulky",
+  "videoPanel.audioTrack": "Zvuková stopa",
+  "videoPanel.quality": "Kvalita",
+  "videoPanel.settings": "Možnosti videa",
+  "videoPanel.timeLeft": "Zbývající čas",
+  "videoPanel.duration": "Délka",
+  "videoPanel.goLive": "Přejít na živé vysílání",
+  "videoPanel.close": "Zavřít",
+  "videoPanel.expand": "Zpět na stránku",
   "fab.downloads":
     "Stahování. Klepnutím zobrazíš stažené soubory, vybereš média z této stránky nebo přidáš odkazy.",
   "settings.downloads": "Stahování",
@@ -2038,7 +2077,7 @@ export const cs: Messages = {
   "collectors.renderedPageRequired": "Vyžaduje vykreslenou stránku",
   "collectors.pagesAndWidgets": "Stránky přehledu a widgety",
   "collectors.rankingWas": "Dříve {value}",
-  "collectors.openShopPage": "Otevřít stránku obchodu",
+  "collectors.openSourcePage": "Otevřít webovou stránku",
   "collectors.openFactUrl": "Otevřít odkaz {label}",
   "collectors.chartFirst": "První",
   "collectors.chartLatest": "Nejnovější",
@@ -2345,7 +2384,7 @@ export const cs: Messages = {
     "Jedno pravidlo na řádek. Skripty, přesměrování, změny hlaviček a pokročilá pravidla se odmítají.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Ponecháno řádků: {accepted}, odmítnuto: {refused}, vytvořeno pravidel: {rules}.",
+    "Ponechané řádky: {accepted}. Odmítnuté: {refused}. Vytvořená pravidla: {rules}.",
   "settings.myFiltersCheck": "Zkontrolovat",
   "settings.myFiltersSave": "Uložit",
   "settings.myFiltersTooLong": "Pravidla mají přes 256 KB. Zkraťte je, abyste je mohli uložit.",

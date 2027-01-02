@@ -207,7 +207,7 @@ export function CollectorTools({
                       >
                         <span className="min-w-0 text-base">
                           {sink.config.kind} · {sink.config.host}
-                          <span className="block text-sm text-paper/55">
+                          <span className="block text-sm text-paper/60">
                             {sink.enabled
                               ? t("collectors.enabledStatus")
                               : t("collectors.disabledStatus")}

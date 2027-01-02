@@ -43,6 +43,9 @@ const session = (id: string, url: string) => ({
   paintMs: 0,
   loadStartedAt: null,
   loadMs: null,
+  failedUrl: null,
+  unopened: null,
+  returnTo: null,
 });
 
 async function render() {

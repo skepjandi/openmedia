@@ -75,14 +75,14 @@ export function IncognitoRecipesLink() {
       >
         <span className="min-w-0 flex-1">
           <span className="block text-base font-medium">{t("incognito.recipesTitle")}</span>
-          <span className="block text-sm text-paper/55">{t("incognito.locked")}</span>
+          <span className="block text-sm text-paper/60">{t("incognito.locked")}</span>
         </span>
         {!incognitoActive && (
-          <span aria-hidden="true" className="shrink-0 text-paper/45">
+          <span aria-hidden="true" className="shrink-0 text-paper/60">
             <BiometricIcon size={18} />
           </span>
         )}
-        <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+        <span aria-hidden="true" className="text-paper/60 rtl:-scale-x-100">
           <ForwardIcon />
         </span>
       </button>
@@ -150,7 +150,7 @@ export function IncognitoRecipesScreen() {
       onClose={closeSheet}
       back
     >
-      <p className="px-1 pb-2 text-[13px] leading-snug text-paper/50">
+      <p className="px-1 pb-2 text-[13px] leading-snug text-paper/60">
         {t("incognito.recipesNote")}
       </p>
       {sites.length === 0 ? (

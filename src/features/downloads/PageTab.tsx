@@ -144,7 +144,7 @@ export function PageTab({
         </button>
       </div>
       {found && shown.length === 0 && (
-        <p className="py-6 text-center text-sm text-paper/55">{t("downloads.sniffEmpty")}</p>
+        <p className="py-6 text-center text-sm text-paper/60">{t("downloads.sniffEmpty")}</p>
       )}
       <ul className="divide-y divide-hair overflow-hidden rounded-2xl border border-hair bg-paper/[0.04]">
         {shown.map((item) => (
@@ -205,7 +205,7 @@ function MediaRow({
           )}
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm">{item.label || item.url}</span>
-            <span className="block truncate text-xs text-paper/45">
+            <span className="block truncate text-xs text-paper/60">
               {item.width > 0 && item.height > 0 ? `${item.width}×${item.height} · ` : ""}
               {item.url}
             </span>

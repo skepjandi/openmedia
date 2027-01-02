@@ -157,11 +157,11 @@ export function SettingsIndex({ onOpen }: { onOpen: (category: SettingsCategory)
             <span className="block truncate text-[17px] leading-tight font-semibold">
               {t(category.label)}
             </span>
-            <span className="mt-1 block truncate text-[13px] leading-snug text-paper/55">
+            <span className="mt-1 block truncate text-[13px] leading-snug text-paper/60">
               {category.parts.map((part) => t(part)).join(" · ")}
             </span>
           </span>
-          <span aria-hidden="true" className="shrink-0 text-paper/35 rtl:-scale-x-100">
+          <span aria-hidden="true" className="shrink-0 text-paper/60 rtl:-scale-x-100">
             <ForwardIcon />
           </span>
         </button>

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { appError } from "../../app/store";
 import {
   type BackupCategory,
   type BackupPreview,
@@ -117,7 +118,7 @@ export function BackupSection() {
       setPreview(null);
       setResolutions({});
     } catch (error) {
-      setMessage(String(error));
+      setMessage(appError(error));
     } finally {
       setBusy(false);
     }
@@ -126,7 +127,7 @@ export function BackupSection() {
   return (
     <div className="px-4 py-4">
       <div className="text-base">{t("settings.backup.title")}</div>
-      <p className="mt-1 text-sm text-paper/55">{t("settings.backup.intro")}</p>
+      <p className="mt-1 text-sm text-paper/60">{t("settings.backup.intro")}</p>
       <div className="mt-3 grid gap-2">
         {CATEGORIES.map(({ id, labelKey }) => (
           <label key={id} className="flex items-center gap-2 text-sm">
@@ -205,7 +206,7 @@ export function BackupSection() {
               </label>
             ))
           ) : (
-            <div className="text-sm text-paper/55">{t("settings.backup.noConflicts")}</div>
+            <div className="text-sm text-paper/60">{t("settings.backup.noConflicts")}</div>
           )}
           <button
             type="button"

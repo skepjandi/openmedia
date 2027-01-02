@@ -16,6 +16,8 @@ export const ro: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia nu are permisiunea de a accesa dispozitivele din rețeaua ta. Permite accesul din setările telefonului.",
   "web.stop": "Oprește",
+  "web.notOpened": "Această pagină nu a fost deschisă.",
+  "web.openAnyway": "Deschide oricum",
   "common.back": "Înapoi",
   "common.cancel": "Anulează",
   "common.done": "Gata",
@@ -88,6 +90,10 @@ export const ro: Messages = {
   "picker.add": "Adaugă regula",
   "picker.noStable":
     "Acest element nu are nimic stabil după care să fie selectat. Încearcă Mai mare.",
+  "picker.unpickable":
+    "Acest element nu poate fi ales: nu are nimic stabil după care să fie identificat. Atinge altceva.",
+  "picker.needsPro":
+    "Ai atins limita de rețete a planului gratuit ({count}). O regulă nouă pentru acest site necesită Pro.",
   "picker.invalid": "Acel element nu poate fi transformat într-o regulă.",
   "picker.tooBroad": "Ar ascunde prea mult din pagină. Alege ceva mai mic.",
   "picker.notOnPage": "Nimic de pe pagină nu se mai potrivește.",
@@ -114,6 +120,8 @@ export const ro: Messages = {
   "identity.fields": "Câmpuri de completat",
   "identity.fill": "Completează",
   "identity.noForm": "Niciun formular de completat aici.",
+  "identity.notSecure":
+    "Datele dvs. sunt completate doar pe o pagină securizată (https) a unui site obișnuit. Această pagină nu este una.",
   "identity.filled": "Câmpuri completate: {count}.",
   "identity.nothingFilled": "Niciun câmp gol nu s-a potrivit.",
   "identity.setName": "Numele acestui set",
@@ -226,6 +234,8 @@ export const ro: Messages = {
   "snippets.note":
     "Text reutilizabil pentru paginile web. {date}, {time} și {cursor} se completează la inserare.",
   "snippets.empty": "Nu există încă fragmente.",
+  "snippets.emptyPicker":
+    "Nu există încă fragmente. Creați unul în {settings}, {controls}, {snippets}.",
   "snippets.new": "Fragment nou",
   "snippets.name": "Nume",
   "snippets.text": "Text",
@@ -240,6 +250,8 @@ export const ro: Messages = {
   "snippets.useGlobal": "Folosește setarea globală",
   "snippets.insertHint": "Inserează în câmpul de text atins ultima dată pe această pagină.",
   "snippets.noField": "Atingeți mai întâi un câmp de text de pe pagină, apoi încercați din nou.",
+  "snippets.unsupportedPage":
+    "Fragmentele pot fi inserate doar în paginile securizate (https) ale unui site obișnuit.",
   "pageTools.reader": "Citire",
   "pageTools.printPdf": "Tipărește / Salvează ca PDF",
   "pageTools.saveImage": "Salvează ca imagine",
@@ -297,7 +309,7 @@ export const ro: Messages = {
   "pageTools.translateNeverNote": "Ascunde traducerea paginii pentru acest site.",
   "pageTools.translateTo": "Traduceți în",
   "pageTools.savedCopyNote":
-    "Copie salvată; poate fi învechită sau incompletă. Reveniți la pagina live de mai jos.",
+    "Copie salvată; poate fi învechită sau incompletă. Săgeata înapoi de sus revine la pagina live.",
   "pageTools.savedPages": "Pagini salvate",
   "pageTools.saveOffline": "Salvează offline",
   "pageTools.savedOffline": "Salvată offline",
@@ -662,9 +674,13 @@ export const ro: Messages = {
   "onboarding.quickEmpty":
     "Nu există încă rețete oficiale pentru acest dispozitiv. Poți adăuga câteva mai târziu din biblioteca de rețete.",
   "onboarding.quickCount": "{count} din {limit} alese",
+  "onboarding.quickPlan":
+    "Limita de rețete în planul gratuit: {count}. Fiecare alegere devine favorită; rețetele peste limită necesită Pro.",
+  "onboarding.quickFull": "Poți alege doar {limit}. Debifează unul ca să alegi altul.",
   "onboarding.applying": "Se adaugă…",
   "onboarding.partial":
     "Nu s-a putut adăuga: {names}. Le poți adăuga mai târziu din biblioteca de rețete.",
+  "onboarding.needsPro": "Adăugate la favorite, dar aceste rețete necesită Pro: {names}.",
   "onboarding.collectorsTitle": "Colectează date de pe site-uri.",
   "onboarding.collectorsBody":
     "Un colector citește un site pentru tine, după un program, cât timp aplicația este deschisă, și păstrează pe dispozitiv ce găsește: prețuri, clasamente, anunțuri noi. Fiecare are un panou cu grafice ale istoricului. Activează unul în Setări, la Biblioteca de colectoare.",
@@ -960,8 +976,7 @@ export const ro: Messages = {
   "settings.commandSheetNote":
     "Alege până la trei instrumente de afișat în panou. Restul rămân la Mai multe și Acest site.",
   "settings.commandBarMode": "Bara de comenzi se deschide în",
-  "settings.commandBarModeNote":
-    "Tipul de intrare selectat când se deschide bara de comenzi. Chat necesită Pro; fără Pro, bara se deschide în Auto.",
+  "settings.commandBarModeNote": "Tipul de intrare selectat când se deschide bara de comenzi.",
   "favorites.title": "Favorite",
   "favorites.note":
     "Păstrează câte vrei. Primele {limit} formează meniul de acces rapid pe care îl obții ținând apăsat butonul; mută un favorit mai sus pentru a-l pune acolo.",
@@ -1241,6 +1256,7 @@ export const ro: Messages = {
   "library.review.pages": "Pagini",
   "library.review.options": "Comutatoare",
   "library.review.rules": "Ce modifică",
+  "library.review.maintainerNotes": "Notele întreținătorilor",
   "library.review.hides": "Ascunde",
   "library.review.redirects": "Redirecționează",
   "library.review.restyles": "Schimbă aspectul",
@@ -1527,6 +1543,7 @@ export const ro: Messages = {
   "paywall.toolsNote":
     "Modul întunecat al paginilor, selectorul de culoare și detectorul de tehnologii.",
   "paywall.recipesNote": "Versiunea gratuită include 3 rețete. Pro nu are limită.",
+  "paywall.usageNote": "Limite pentru timpul petrecut pe site-uri",
   "paywall.locked": "Funcție Pro",
   "paywall.lifetime": "Pe viață",
   "paywall.yearly": "Anual",
@@ -1565,6 +1582,8 @@ export const ro: Messages = {
     "Dezactivat: videoclipurile acestui site nu au buton picture-in-picture. Activat: pot pluti într-o fereastră mică din butonul playerului.",
   "fab.tabs": "File",
   "fab.show": "Afișează butonul plutitor",
+  "fab.moreAbove": "Mai multe butoane deasupra",
+  "fab.moreBelow": "Mai multe butoane dedesubt",
   "tabs.title": "File",
   "tabs.subtitle": "Site-uri deschise, acces rapid și istoric",
   "tabs.close": "Închide filele",
@@ -1632,6 +1651,27 @@ export const ro: Messages = {
   "site.followsGeneral": "Urmează generalul",
   "site.overrideCount": "Setări specifice: {count}",
   "settings.videoControlsTitle": "Comenzi video generale",
+  "videoPanel.panel": "Comenzi video",
+  "videoPanel.play": "Redare",
+  "videoPanel.pause": "Pauză",
+  "videoPanel.back": "Înapoi {time}",
+  "videoPanel.forward": "Înainte {time}",
+  "videoPanel.mute": "Dezactivează sunetul",
+  "videoPanel.volume": "Volum",
+  "videoPanel.boost": "Amplificare volum",
+  "videoPanel.seek": "Poziție",
+  "videoPanel.speed": "Viteză",
+  "videoPanel.fullScreen": "Ecran complet",
+  "videoPanel.miniPlayer": "Player mic",
+  "videoPanel.captions": "Subtitrări",
+  "videoPanel.audioTrack": "Pistă audio",
+  "videoPanel.quality": "Calitate",
+  "videoPanel.settings": "Opțiuni video",
+  "videoPanel.timeLeft": "Timp rămas",
+  "videoPanel.duration": "Durată",
+  "videoPanel.goLive": "Mergi la transmisia live",
+  "videoPanel.close": "Închide",
+  "videoPanel.expand": "Înapoi la pagină",
   "fab.downloads":
     "Descărcări. Atinge pentru a vedea descărcările, a alege conținut media din această pagină sau a adăuga linkuri.",
   "settings.downloads": "Descărcări",
@@ -2034,7 +2074,7 @@ export const ro: Messages = {
   "collectors.renderedPageRequired": "Este necesară pagina randată",
   "collectors.pagesAndWidgets": "Pagini și widgeturi ale tabloului de bord",
   "collectors.rankingWas": "Era {value}",
-  "collectors.openShopPage": "Deschide pagina magazinului",
+  "collectors.openSourcePage": "Deschide pagina web",
   "collectors.openFactUrl": "Deschide linkul {label}",
   "collectors.chartFirst": "Prima",
   "collectors.chartLatest": "Ultima",
@@ -2353,7 +2393,7 @@ export const ro: Messages = {
     "O regulă pe rând. Scripturile, redirecționările, modificările de antet și regulile avansate sunt respinse.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} rânduri păstrate, {refused} respinse, {rules} reguli create.",
+    "Linii păstrate: {accepted}. Refuzate: {refused}. Reguli create: {rules}.",
   "settings.myFiltersCheck": "Verifică",
   "settings.myFiltersSave": "Salvează",
   "settings.myFiltersTooLong": "Aceste reguli depășesc 256 KB. Scurtează-le pentru a salva.",

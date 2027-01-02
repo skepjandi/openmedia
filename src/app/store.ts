@@ -33,6 +33,8 @@ import { incognito as incognitoIpc } from "../features/incognito/ipc";
 import {
   applyState,
   failSession,
+  holdSession,
+  restartSession,
   findFavoriteSession,
   findTypedSession,
   newSession,
@@ -114,7 +116,6 @@ import {
 } from "../features/tiling/layout";
 import { windowsToFolder } from "../features/tiling/folderSave";
 import { rememberClosed, withoutClosed, type ClosedTab } from "../features/tabs/closedTabs";
-import { useEntitlementStore } from "../features/paywall/store";
 import { isProRequired } from "../features/paywall/ipc";
 import { detectLocale, resolveLocale, type Locale } from "../i18n/locales";
 import { describeError } from "../i18n/errors";
@@ -244,12 +245,16 @@ export const selectSettingsOpen = (store: SheetState): boolean =>
 export const selectTabsOpen = (store: SheetState): boolean =>
   store.sheet === "tabs" || (isTabsChild(store.sheet) && store.sheetParent === "tabs");
 
-/** The assistant opened from a dashboard page: the page stays mounted beneath it. */
-const opensOverDashboard = (current: SheetState, next: Sheet): boolean =>
-  next === "assistant" && current.sheet === "collector-dashboard";
+/**
+ * A page that stays mounted beneath the one opened from it, so closing returns to it as it was: a
+ * dashboard under the assistant, and a library recipe under the paywall its Add button raised.
+ */
+const opensOver = (current: SheetState, next: Sheet): boolean =>
+  (next === "assistant" && current.sheet === "collector-dashboard") ||
+  (next === "paywall" && current.sheet === "library");
 
 function parentFor(current: SheetState, next: Sheet): SheetParent {
-  if (opensOverDashboard(current, next)) return current.sheetParent;
+  if (opensOver(current, next)) return current.sheetParent;
   if (selectSettingsOpen(current) && isSettingsChild(next)) return "settings";
   if (selectTabsOpen(current) && isTabsChild(next)) return "tabs";
   return "none";
@@ -257,7 +262,7 @@ function parentFor(current: SheetState, next: Sheet): SheetParent {
 
 /** The collector pages left mounted beneath `next`, nearest last. */
 function trailFor(current: SheetState, next: Sheet): Sheet[] {
-  if (opensOverDashboard(current, next)) return [...current.sheetTrail, current.sheet];
+  if (opensOver(current, next)) return [...current.sheetTrail, current.sheet];
   if (!isCollectorPage(next) || !isCollectorPage(current.sheet)) return [];
   const returning = current.sheetTrail.indexOf(next);
   if (returning !== -1) return current.sheetTrail.slice(0, returning);
@@ -514,7 +519,20 @@ export interface AppStore {
   /** Opens a closed site again where it was, or switches to it if that page is open again already. */
   reopenClosedTab: (id: string) => void;
   setSessionState: (state: SiteViewState) => void;
-  setSessionFailure: (id: string, reason: FailureReason) => void;
+  setSessionFailure: (id: string, reason: FailureReason, url?: string | null) => void;
+  /** Loading starts again for a session that failed or was held: nothing of that is left. */
+  restartPage: (id: string) => void;
+  /** A focus session refused the address: the session stays, covered, and has no page yet. */
+  refuseSession: (id: string) => void;
+  /** Opens the address of a refused session, once nothing refuses it. */
+  reopenSession: (id: string) => void;
+  /** The reader is asked about this HTTP address; a page with nothing drawn yet stops waiting. */
+  holdForHttp: (id: string, url: string) => void;
+  /**
+   * The reader said no to HTTP. A session with no page goes, and the one before it comes back;
+   * with none to come back to it says the page was not opened.
+   */
+  declineHttp: (id: string) => void;
   /** A native `open` failed: forget the session and go back to the one that was showing. */
   sessionOpenFailed: (id: string) => void;
   /** The native side already closed these; forget them. */
@@ -876,7 +894,10 @@ export const useApp = create<AppStore>((set, get) => {
     set((current) => ({
       sessions: [
         ...markUsed(current.sessions, previousId, now),
-        newSession(id, source, url, now, hubId, restoredBack, favoriteId),
+        {
+          ...newSession(id, source, url, now, hubId, restoredBack, favoriteId),
+          returnTo: previousId,
+        },
       ],
       activeId: id,
       activeDashboardId: null,
@@ -917,6 +938,18 @@ export const useApp = create<AppStore>((set, get) => {
       action: { nonce: ++nonce, type: "activate", id },
     }));
     get().trimSessions("routine");
+  };
+
+  /** Goes back to the session `id` was opened from, dropping `id`. False when that one is gone. */
+  const leaveSession = (id: string): boolean => {
+    const { sessions, activeId, closedTabs } = get();
+    const returnTo = sessions.find((session) => session.id === id)?.returnTo;
+    if (!returnTo || !sessions.some((session) => session.id === returnTo)) return false;
+    if (activeId === id) switchTo(returnTo);
+    get().closeSession(id);
+    // It never had a page: there is nothing to reopen.
+    set({ closedTabs });
+    return true;
   };
 
   /**
@@ -1109,11 +1142,10 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     openSheet: (sheet) => {
-      const isPro = useEntitlementStore.getState().status === "pro";
       // Opened from a dashboard, the bar is that dashboard's chat, not a collector conversation.
       if (sheet === "assistant" && selectOpenDashboard(get()) !== null)
         useCollectorChat.getState().leave();
-      set((current) => showSheet(current, !isPro && sheet === "stats" ? "paywall" : sheet));
+      set((current) => showSheet(current, sheet));
     },
     openCollectorChat: (editId) => {
       useCollectorChat.getState().begin(editId);
@@ -1287,6 +1319,28 @@ export const useApp = create<AppStore>((set, get) => {
     goBack: async () => {
       const page = selectPage(get());
       if (!page) return;
+      if (page.unopened !== null) {
+        leaveSession(page.id);
+        return;
+      }
+      if (page.failureReason !== null) {
+        if (!page.painted) {
+          if (leaveSession(page.id)) return;
+        } else {
+          set((current) => ({
+            sessions: current.sessions.map((session) =>
+              session.id === page.id
+                ? { ...session, failureReason: null, failedUrl: null }
+                : session,
+            ),
+          }));
+          // The page that worked is still there: only the error is on top of it.
+          if (page.url !== page.failedUrl) {
+            await siteView.dismissFailure();
+            return;
+          }
+        }
+      }
       if (page.canGoBack || page.restoredBack.length === 0) {
         await siteView.goBack();
         return;
@@ -1466,7 +1520,11 @@ export const useApp = create<AppStore>((set, get) => {
         const id = live?.id ?? crypto.randomUUID();
         taken.add(id);
         if (!live) {
-          created.push(newSession(id, "favorite", url, now, null, [], favoriteId));
+          const returnTo = get().activeId;
+          created.push({
+            ...newSession(id, "favorite", url, now, null, [], favoriteId),
+            returnTo,
+          });
           opens.push({ id, url, favoriteId });
         }
         return id;
@@ -1527,12 +1585,70 @@ export const useApp = create<AppStore>((set, get) => {
           session.id === page.session ? applyState(session, page) : session,
         ),
       })),
-    setSessionFailure: (id, reason) =>
+    setSessionFailure: (id, reason, url) =>
       set((current) => ({
         sessions: current.sessions.map((session) =>
-          session.id === id ? failSession(session, reason) : session,
+          session.id === id ? failSession(session, reason, url) : session,
         ),
       })),
+
+    restartPage: (id) =>
+      set((current) => ({
+        sessions: current.sessions.map((session) =>
+          session.id === id ? restartSession(session) : session,
+        ),
+      })),
+
+    refuseSession: (id) =>
+      set((current) => ({
+        sessions: current.sessions.map((session) =>
+          session.id === id ? holdSession(session, "refused") : session,
+        ),
+      })),
+
+    reopenSession: (id) =>
+      set((current) => {
+        const held = current.sessions.find((session) => session.id === id);
+        if (held?.unopened !== "refused") return current;
+        const now = Date.now();
+        return {
+          sessions: current.sessions.map((session) =>
+            session === held ? { ...restartSession(held, now), openedAt: now } : session,
+          ),
+          action: {
+            nonce: ++nonce,
+            type: "open",
+            id,
+            url: held.openedUrl,
+            favoriteId: held.favoriteId,
+            previousId: held.returnTo,
+            previousLayout: current.layout,
+          },
+        };
+      }),
+
+    holdForHttp: (id, url) =>
+      set((current) => ({
+        sessions: current.sessions.map((session) => {
+          if (session.id !== id) return session;
+          // A drawn page stays as it is; only its wait for the new address ends.
+          return session.painted
+            ? { ...session, loading: false, loadStartedAt: null }
+            : holdSession(session, "asking", url);
+        }),
+      })),
+
+    declineHttp: (id) => {
+      const held = get().sessions.find((session) => session.id === id);
+      // A page that was already drawn stays, and Reload is for it again.
+      if (held?.painted && get().activeId === id) void siteView.dismissFailure().catch(() => {});
+      if (held?.unopened !== "asking" || leaveSession(id)) return;
+      set((current) => ({
+        sessions: current.sessions.map((session) =>
+          session.id === id ? holdSession(session, "declined") : session,
+        ),
+      }));
+    },
 
     sessionOpenFailed: (id) =>
       set((current) => {

@@ -178,3 +178,75 @@ describe("typed triggers switched on for this site", () => {
     expect(input.value).toBe(";sig");
   });
 });
+
+describe("insertion after the reader left the field", () => {
+  beforeEach(() => {
+    // No triggers at all: remembering the field does not depend on them.
+    run({ triggers: [], sites: {}, global: false });
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  function left<T extends HTMLElement>(element: T): T {
+    field(element);
+    element.blur();
+    return element;
+  }
+
+  it("inserts into the field focused last, at its caret", () => {
+    const input = field(document.createElement("input"));
+    input.value = "ab";
+    input.setSelectionRange(1, 1);
+    input.blur();
+    expect(insertInto(location.origin, "X")).toEqual({ inserted: true });
+    expect(input.value).toBe("aXb");
+    expect(input.selectionStart).toBe(2);
+  });
+
+  it("keeps the caret of a rich field", () => {
+    const host = document.createElement("div");
+    host.setAttribute("contenteditable", "true");
+    host.tabIndex = 0;
+    host.textContent = "Hi !";
+    field(host);
+    window.getSelection()?.collapse(host.firstChild, 3);
+    host.blur();
+    window.getSelection()?.removeAllRanges();
+    expect(insertInto(location.origin, "there")).toEqual({ inserted: true });
+    expect(host.textContent).toBe("Hi there!");
+  });
+
+  it("still serves after the reader pressed a button", () => {
+    const input = left(document.createElement("input"));
+    field(document.createElement("button"));
+    expect(insertInto(location.origin, "Hi")).toEqual({ inserted: true });
+    expect(input.value).toBe("Hi");
+  });
+
+  it("does not write elsewhere while the reader is in a password field", () => {
+    const input = left(document.createElement("input"));
+    const password = field(Object.assign(document.createElement("input"), { type: "password" }));
+    expect(insertInto(location.origin, "Hi")).toEqual({ inserted: false });
+    expect([input.value, password.value]).toEqual(["", ""]);
+  });
+
+  it.each<[string, (input: HTMLInputElement) => void]>([
+    ["was removed", (input) => input.remove()],
+    ["became a password field", (input) => (input.type = "password")],
+    ["became read-only", (input) => (input.readOnly = true)],
+    ["was disabled", (input) => (input.disabled = true)],
+    ["became a card field", (input) => (input.autocomplete = "cc-number")],
+    ["was hidden", (input) => (input.style.display = "none")],
+    ["is inside a hidden part", () => (document.body.hidden = true)],
+    ["belongs to a page left behind", () => window.history.pushState(null, "", "/next")],
+    ["was remembered before the page was left", () => window.dispatchEvent(new Event("pagehide"))],
+  ])("inserts nothing once the field %s", (_label, change) => {
+    const input = left(document.createElement("input"));
+    change(input);
+    expect(insertInto(location.origin, "Hi")).toEqual({ inserted: false });
+    expect(input.value).toBe("");
+    document.body.hidden = false;
+  });
+});

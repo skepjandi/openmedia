@@ -11,7 +11,8 @@ use crate::entitlement::Entitlement;
 use crate::error::{Error, Result};
 use crate::library::{FAVORITE_LIMIT, FavoriteInput, Library, MAX_FAVORITE_NAME_CHARS};
 use crate::recipes::{
-    RecipePreview, Recipes, bundled, bundled::Bundled, current_platform_tag, preview_recipe,
+    FREE_RECIPES, RecipePreview, Recipes, bundled, bundled::Bundled, current_platform_tag,
+    preview_recipe,
 };
 
 /// One row of the library screen.
@@ -55,8 +56,19 @@ pub struct OnboardingOption {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OnboardingOptions {
+    pub options: Vec<OnboardingOption>,
+    /// Recipes a free profile may have installed at once.
+    pub free_recipe_limit: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct OnboardingResult {
     pub installed: Vec<String>,
+    /// Picks whose recipe the free plan has no room for. They are favorites all the same.
+    pub needs_pro: Vec<String>,
     pub failed: Vec<String>,
 }
 
@@ -164,10 +176,11 @@ fn favorite_for(option: &OnboardingOption) -> FavoriteInput {
     }
 }
 
-/// Installs the picks and puts each installed recipe's homepage in quick access. The list of
-/// picks is checked first (no repeats, no more than 5); a pick that is not an
-/// official option, or that fails to save, is reported in `failed` and gets no favorite. Quick
-/// access becomes exactly the installed picks, and is left alone when none installed.
+/// Makes the picks the quick access and installs their recipes, as far as the plan allows. The
+/// list of picks is checked first (no repeats, no more than 5). A pick that is not an official
+/// option is reported in `failed` and gets no favorite; favorites are not gated, so every other
+/// pick becomes one even when its recipe needs Pro (`needs_pro`) or fails to save (`failed`).
+/// Quick access is left alone when there is no such pick.
 fn apply_picks(
     entries: &[Bundled],
     recipes: &Recipes,
@@ -187,6 +200,7 @@ fn apply_picks(
     }
     let options = options_for(entries, current_platform_tag());
     let mut installed = Vec::new();
+    let mut needs_pro = Vec::new();
     let mut failed = Vec::new();
     let mut favorites = Vec::new();
     for id in ids {
@@ -194,18 +208,21 @@ fn apply_picks(
             failed.push(id.clone());
             continue;
         };
+        favorites.push(favorite_for(option));
         match install(recipes, id, pro) {
-            Ok(()) => {
-                installed.push(id.clone());
-                favorites.push(favorite_for(option));
-            }
+            Ok(()) => installed.push(id.clone()),
+            Err(Error::ProRequired) => needs_pro.push(id.clone()),
             Err(_) => failed.push(id.clone()),
         }
     }
     if !favorites.is_empty() {
         library.set_favorites(favorites)?;
     }
-    Ok(OnboardingResult { installed, failed })
+    Ok(OnboardingResult {
+        installed,
+        needs_pro,
+        failed,
+    })
 }
 
 /// Every bundled recipe, with what this device has installed.
@@ -260,11 +277,14 @@ pub async fn library_uninstall(
 
 /// The official recipes for this platform, for the first-run quick access step.
 #[tauri::command]
-pub fn onboarding_options() -> Vec<OnboardingOption> {
-    options_for(bundled::all(), current_platform_tag())
+pub fn onboarding_options() -> OnboardingOptions {
+    OnboardingOptions {
+        options: options_for(bundled::all(), current_platform_tag()),
+        free_recipe_limit: FREE_RECIPES,
+    }
 }
 
-/// Installs the user's picks and makes them the quick access. The shell then completes
+/// Makes the user's picks the quick access and installs their recipes. The shell then completes
 /// onboarding.
 #[tauri::command]
 pub async fn onboarding_apply(
@@ -445,6 +465,17 @@ mod tests {
         assert_eq!(favorites.len(), 1);
         let homepage = bundled::find(&ids[0]).unwrap().recipe.homepage().unwrap();
         assert_eq!(favorites[0].url, homepage);
+    }
+
+    #[test]
+    fn a_free_profile_keeps_every_pick_as_a_favorite_and_recipes_up_to_the_limit() {
+        let (_dir, recipes, library) = temp();
+        let picks = official_ids(current_platform_tag())[..5].to_vec();
+        let result = apply_picks(bundled::all(), &recipes, &library, &picks, false).unwrap();
+        assert_eq!(result.installed, picks[..FREE_RECIPES]);
+        assert_eq!(result.needs_pro, picks[FREE_RECIPES..]);
+        assert!(result.failed.is_empty());
+        assert_eq!(library.favorites().unwrap().len(), 5);
     }
 
     #[test]

@@ -78,7 +78,7 @@ function CollectorShareFlow() {
 
   if (own === null) return error ? <ErrorLine message={error} /> : null;
   if (own.length === 0) {
-    return <p className="px-1 text-sm text-paper/55">{t("shareCollector.none")}</p>;
+    return <p className="px-1 text-sm text-paper/60">{t("shareCollector.none")}</p>;
   }
 
   const form = flow.phase === "idle" || flow.phase === "refused";

@@ -46,7 +46,7 @@ function BigDuration({ text }: { text: string }) {
               {part}
             </span>
           ) : (
-            <span key={index} className="me-1.5 text-xl font-medium text-paper/50">
+            <span key={index} className="me-1.5 text-xl font-medium text-paper/60">
               {part.trim()}
             </span>
           ),
@@ -128,7 +128,7 @@ function SiteRow({ site, name, rank, total, showLimit, percent }: SiteRowProps) 
           ) : (
             <span className="mt-2.5 flex items-center gap-3">
               <Bar share={site.seconds / total} color={seriesColor(rank)} />
-              <span className="w-11 shrink-0 text-end text-xs text-paper/50 tabular-nums">
+              <span className="w-11 shrink-0 text-end text-xs text-paper/60 tabular-nums">
                 {percent(site.seconds / total)}
               </span>
             </span>
@@ -157,7 +157,7 @@ function SiteRow({ site, name, rank, total, showLimit, percent }: SiteRowProps) 
                   </span>
                   <span className="mt-2 flex items-center gap-3">
                     <Bar share={section.seconds / site.seconds} color={seriesColor(0)} />
-                    <span className="w-11 shrink-0 text-end text-xs text-paper/50 tabular-nums">
+                    <span className="w-11 shrink-0 text-end text-xs text-paper/60 tabular-nums">
                       {percent(section.seconds / site.seconds)}
                     </span>
                   </span>
@@ -355,7 +355,7 @@ export function ActivityTab({ days, onDays }: ActivityTabProps) {
       <p className="eyebrow mt-8 px-1">{t("stats.timeOnSites")}</p>
       <BigDuration text={formatDuration(total, t)} />
       {days > 1 && total > 0 && (
-        <p className="mt-3 px-1 text-sm text-paper/55">
+        <p className="mt-3 px-1 text-sm text-paper/60">
           {t("stats.averagePerDay", { value: formatDuration(Math.round(total / days), t) })}
         </p>
       )}
@@ -365,10 +365,10 @@ export function ActivityTab({ days, onDays }: ActivityTabProps) {
 
       {report && report.sites.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-8 pt-12 text-center">
-          <span className="grid size-14 place-items-center rounded-full bg-paper/[0.06] text-paper/50">
+          <span className="grid size-14 place-items-center rounded-full bg-paper/[0.06] text-paper/60">
             <StatsIcon />
           </span>
-          <p className="max-w-xs text-sm leading-relaxed text-paper/55">{t("stats.empty")}</p>
+          <p className="max-w-xs text-sm leading-relaxed text-paper/60">{t("stats.empty")}</p>
         </div>
       ) : (
         <ul className="mt-6 divide-y divide-hair overflow-hidden rounded-2xl border border-hair bg-paper/[0.04]">
@@ -388,7 +388,7 @@ export function ActivityTab({ days, onDays }: ActivityTabProps) {
 
       <footer className="mt-10 flex flex-col items-start gap-2 px-1">
         <h2 className="eyebrow">{t("stats.privateTitle")}</h2>
-        <p className="text-[13px] leading-relaxed text-paper/50">{t("stats.privateBody")}</p>
+        <p className="text-[13px] leading-relaxed text-paper/60">{t("stats.privateBody")}</p>
         <ClearStats onCleared={() => void load()} />
       </footer>
     </div>

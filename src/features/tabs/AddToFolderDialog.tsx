@@ -73,7 +73,7 @@ export function AddToFolderDialog({
       ref={overlay}
       data-hit=""
       onPointerDown={onClose}
-      className="fixed inset-0 z-[90] bg-black/40"
+      className="keyboard-fit fixed inset-0 z-[90] bg-black/40"
     >
       <div
         role="dialog"
@@ -122,7 +122,7 @@ export function AddToFolderDialog({
           )}
         </div>
         <form onSubmit={submit} className="flex flex-col gap-2 border-t border-hair pt-3">
-          <label className="text-xs tracking-[0.14em] text-paper/55 uppercase" htmlFor="new-folder">
+          <label className="text-xs tracking-[0.14em] text-paper/60 uppercase" htmlFor="new-folder">
             {t("folders.new")}
           </label>
           <div className="flex gap-2">

@@ -18,6 +18,8 @@ export const fr: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia n’est pas autorisé à accéder aux appareils de votre réseau. Autorisez-le dans les réglages du téléphone.",
   "web.stop": "Arrêter",
+  "web.notOpened": "Cette page n’a pas été ouverte.",
+  "web.openAnyway": "Ouvrir quand même",
   "pageActions.title": "Actions sur la page",
   "pageActions.notice":
     "Chaque action est une proposition distincte. Rien ne s’exécute sans votre approbation. L’exécution s’arrête après 15 étapes.",
@@ -112,6 +114,10 @@ export const fr: Messages = {
   "picker.add": "Ajouter la règle",
   "picker.noStable":
     "Cet élément n’a rien de stable qui permette de le sélectionner. Essayez Plus grand.",
+  "picker.unpickable":
+    "Impossible de choisir cet élément : rien de stable ne permet de le désigner. Touchez autre chose.",
+  "picker.needsPro":
+    "La limite de recettes de la version gratuite ({count}) est atteinte. Une nouvelle règle pour ce site nécessite Pro.",
   "picker.invalid": "Impossible de créer une règle à partir de cet élément.",
   "picker.tooBroad":
     "Cela masquerait une trop grande partie de la page. Choisissez un élément plus petit.",
@@ -139,6 +145,8 @@ export const fr: Messages = {
   "identity.fields": "Champs à remplir",
   "identity.fill": "Remplir",
   "identity.noForm": "Aucun formulaire à remplir ici.",
+  "identity.notSecure":
+    "Vos coordonnées ne sont remplies que sur une page sécurisée (https) d'un site web ordinaire. Ce n'est pas le cas de cette page.",
   "identity.filled": "Champs remplis : {count}.",
   "identity.nothingFilled": "Aucun champ vide ne correspond.",
   "identity.setName": "Nom de cet ensemble",
@@ -253,6 +261,8 @@ export const fr: Messages = {
   "snippets.note":
     "Texte réutilisable pour les pages web. {date}, {time} et {cursor} sont remplis à l'insertion.",
   "snippets.empty": "Aucun extrait pour l'instant.",
+  "snippets.emptyPicker":
+    "Aucun extrait pour l'instant. Créez-en un dans {settings}, {controls}, {snippets}.",
   "snippets.new": "Nouvel extrait",
   "snippets.name": "Nom",
   "snippets.text": "Texte",
@@ -268,6 +278,8 @@ export const fr: Messages = {
   "snippets.insertHint":
     "Insère dans le champ de texte où vous avez tapé en dernier sur cette page.",
   "snippets.noField": "Touchez d'abord un champ de texte de la page, puis réessayez.",
+  "snippets.unsupportedPage":
+    "Les extraits ne peuvent être insérés que sur les pages sécurisées (https) d’un site web ordinaire.",
   "pageTools.reader": "Lecture",
   "pageTools.printPdf": "Imprimer / Enregistrer en PDF",
   "pageTools.saveImage": "Enregistrer en image",
@@ -326,7 +338,7 @@ export const fr: Messages = {
   "pageTools.translateNeverNote": "Masquer la traduction de page pour ce site.",
   "pageTools.translateTo": "Traduire en",
   "pageTools.savedCopyNote":
-    "Copie enregistrée ; elle peut être obsolète ou incomplète. Revenez à la page en direct ci-dessous.",
+    "Copie enregistrée ; elle peut être obsolète ou incomplète. La flèche de retour en haut ramène à la page en direct.",
   "pageTools.savedPages": "Pages enregistrées",
   "pageTools.saveOffline": "Enregistrer hors ligne",
   "pageTools.savedOffline": "Enregistrée hors ligne",
@@ -701,9 +713,14 @@ export const fr: Messages = {
   "onboarding.quickEmpty":
     "Aucune recette officielle n’est encore proposée pour cet appareil. Vous pourrez en ajouter plus tard depuis la bibliothèque de recettes.",
   "onboarding.quickCount": "{count} sur {limit} choisis",
+  "onboarding.quickPlan":
+    "Limite de recettes de la version gratuite : {count}. Chaque choix devient un favori ; les recettes au-delà de la limite nécessitent Pro.",
+  "onboarding.quickFull":
+    "Vous ne pouvez en choisir que {limit}. Décochez-en un pour en choisir un autre.",
   "onboarding.applying": "Ajout en cours…",
   "onboarding.partial":
     "Impossible d’ajouter : {names}. Vous pourrez les ajouter plus tard depuis la bibliothèque de recettes.",
+  "onboarding.needsPro": "Ajoutés aux favoris, mais ces recettes nécessitent Pro : {names}.",
   "onboarding.collectorsTitle": "Collectez des données sur les sites.",
   "onboarding.collectorsBody":
     "Un collecteur lit un site pour vous selon un calendrier, tant que l'app est ouverte, et garde ce qu'il trouve sur votre appareil : prix, classements, nouvelles annonces. Chacun a son tableau de bord avec des graphiques d'historique. Activez-en un dans Réglages, sous Bibliothèque de collecteurs.",
@@ -1007,7 +1024,7 @@ export const fr: Messages = {
     "Choisissez jusqu’à trois outils à afficher sur le panneau. Les autres restent sous Plus d’outils et Ce site.",
   "settings.commandBarMode": "La barre de commandes s'ouvre sur",
   "settings.commandBarModeNote":
-    "Le type de saisie sélectionné à l'ouverture de la barre de commandes. Chat nécessite Pro ; sans Pro, la barre s'ouvre sur Auto.",
+    "Le type de saisie sélectionné à l'ouverture de la barre de commandes.",
 
   "favorites.title": "Favoris",
   "favorites.note":
@@ -1296,6 +1313,7 @@ export const fr: Messages = {
   "library.review.pages": "Pages",
   "library.review.options": "Interrupteurs",
   "library.review.rules": "Ce qu’elle modifie",
+  "library.review.maintainerNotes": "Notes des mainteneurs",
   "library.review.hides": "Masque",
   "library.review.redirects": "Redirige",
   "library.review.restyles": "Change l’apparence de",
@@ -1587,6 +1605,7 @@ export const fr: Messages = {
   "paywall.toolsTitle": "Outils de page",
   "paywall.toolsNote": "Pages en mode sombre, sélecteur de couleur et détecteur de technologies.",
   "paywall.recipesNote": "La version gratuite inclut 3 recettes. Pro n'a aucune limite.",
+  "paywall.usageNote": "Limites du temps passé sur les sites",
   "paywall.locked": "Fonction Pro",
   "paywall.lifetime": "À vie",
   "paywall.yearly": "Annuel",
@@ -1625,6 +1644,8 @@ export const fr: Messages = {
     "Désactivé : les vidéos de ce site n'ont pas de bouton image dans l'image. Activé : elles peuvent flotter dans une petite fenêtre depuis le bouton du lecteur.",
   "fab.tabs": "Onglets",
   "fab.show": "Afficher le bouton flottant",
+  "fab.moreAbove": "Plus de boutons au-dessus",
+  "fab.moreBelow": "Plus de boutons en dessous",
   "tabs.title": "Onglets",
   "tabs.subtitle": "Sites ouverts, accès rapide et historique",
   "tabs.close": "Fermer les onglets",
@@ -1692,6 +1713,27 @@ export const fr: Messages = {
   "site.followsGeneral": "Suit le général",
   "site.overrideCount": "Réglages spécifiques : {count}",
   "settings.videoControlsTitle": "Commandes vidéo générales",
+  "videoPanel.panel": "Commandes vidéo",
+  "videoPanel.play": "Lecture",
+  "videoPanel.pause": "Pause",
+  "videoPanel.back": "Reculer de {time}",
+  "videoPanel.forward": "Avancer de {time}",
+  "videoPanel.mute": "Couper le son",
+  "videoPanel.volume": "Volume",
+  "videoPanel.boost": "Amplification du volume",
+  "videoPanel.seek": "Position",
+  "videoPanel.speed": "Vitesse",
+  "videoPanel.fullScreen": "Plein écran",
+  "videoPanel.miniPlayer": "Petit lecteur",
+  "videoPanel.captions": "Sous-titres",
+  "videoPanel.audioTrack": "Piste audio",
+  "videoPanel.quality": "Qualité",
+  "videoPanel.settings": "Options vidéo",
+  "videoPanel.timeLeft": "Temps restant",
+  "videoPanel.duration": "Durée",
+  "videoPanel.goLive": "Revenir au direct",
+  "videoPanel.close": "Fermer",
+  "videoPanel.expand": "Retour à la page",
   "fab.downloads":
     "Téléchargements. Touchez pour voir vos téléchargements, choisir des médias de cette page ou ajouter des liens.",
   "settings.downloads": "Téléchargements",
@@ -2101,7 +2143,7 @@ export const fr: Messages = {
   "collectors.renderedPageRequired": "Page avec rendu requise",
   "collectors.pagesAndWidgets": "Pages et widgets du tableau de bord",
   "collectors.rankingWas": "Était {value}",
-  "collectors.openShopPage": "Ouvrir la page de la boutique",
+  "collectors.openSourcePage": "Ouvrir la page web",
   "collectors.openFactUrl": "Ouvrir le lien {label}",
   "collectors.chartFirst": "Premier",
   "collectors.chartLatest": "Le plus récent",
@@ -2424,7 +2466,7 @@ export const fr: Messages = {
     "Une règle par ligne. Les scripts, redirections, modifications d'en-têtes et règles avancées sont refusés.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} lignes conservées, {refused} refusées, {rules} règles créées.",
+    "Lignes conservées : {accepted}. Refusées : {refused}. Règles créées : {rules}.",
   "settings.myFiltersCheck": "Vérifier",
   "settings.myFiltersSave": "Enregistrer",
   "settings.myFiltersTooLong": "Ces règles dépassent 256 Ko. Raccourcissez-les pour enregistrer.",

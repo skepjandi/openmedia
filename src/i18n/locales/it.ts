@@ -18,6 +18,8 @@ export const it: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia non è autorizzato a raggiungere i dispositivi della tua rete. Consentilo nelle impostazioni del telefono.",
   "web.stop": "Interrompi",
+  "web.notOpened": "Questa pagina non è stata aperta.",
+  "web.openAnyway": "Apri comunque",
   "pageActions.title": "Azioni sulla pagina",
   "pageActions.notice":
     "Ogni azione è una proposta separata. Non viene eseguito nulla senza la tua approvazione. L'esecuzione si ferma dopo 15 passaggi.",
@@ -112,6 +114,10 @@ export const it: Messages = {
   "picker.add": "Aggiungi regola",
   "picker.noStable":
     "Questo elemento non ha nulla di stabile con cui selezionarlo. Prova Più grande.",
+  "picker.unpickable":
+    "Questo elemento non si può scegliere: non ha nulla di stabile che lo identifichi. Tocca qualcos'altro.",
+  "picker.needsPro":
+    "Hai raggiunto il limite di ricette del piano gratuito ({count}). Una nuova regola per questo sito richiede Pro.",
   "picker.invalid": "Non è possibile creare una regola da questo elemento.",
   "picker.tooBroad":
     "Nasconderebbe una parte troppo grande della pagina. Scegli qualcosa di più piccolo.",
@@ -139,6 +145,8 @@ export const it: Messages = {
   "identity.fields": "Campi da compilare",
   "identity.fill": "Compila",
   "identity.noForm": "Nessun modulo da compilare qui.",
+  "identity.notSecure":
+    "I tuoi dati vengono inseriti solo in una pagina sicura (https) di un normale sito web. Questa pagina non lo è.",
   "identity.filled": "Campi compilati: {count}.",
   "identity.nothingFilled": "Nessun campo vuoto corrispondente.",
   "identity.setName": "Nome di questo gruppo",
@@ -252,6 +260,8 @@ export const it: Messages = {
   "snippets.note":
     "Testo riutilizzabile per le pagine web. {date}, {time} e {cursor} vengono compilati all'inserimento.",
   "snippets.empty": "Nessun frammento ancora.",
+  "snippets.emptyPicker":
+    "Nessun frammento ancora. Creane uno in {settings}, {controls}, {snippets}.",
   "snippets.new": "Nuovo frammento",
   "snippets.name": "Nome",
   "snippets.text": "Testo",
@@ -267,6 +277,8 @@ export const it: Messages = {
   "snippets.insertHint":
     "Inserisce nel campo di testo che hai toccato per ultimo in questa pagina.",
   "snippets.noField": "Tocca prima un campo di testo della pagina, poi riprova.",
+  "snippets.unsupportedPage":
+    "I frammenti si possono inserire solo nelle pagine sicure (https) di un normale sito web.",
   "pageTools.reader": "Lettura",
   "pageTools.printPdf": "Stampa / Salva come PDF",
   "pageTools.saveImage": "Salva come immagine",
@@ -324,7 +336,7 @@ export const it: Messages = {
   "pageTools.translateNeverNote": "Nascondi la traduzione della pagina per questo sito.",
   "pageTools.translateTo": "Traduci in",
   "pageTools.savedCopyNote":
-    "Copia salvata; potrebbe essere obsoleta o incompleta. Torna alla pagina attiva qui sotto.",
+    "Copia salvata; potrebbe essere obsoleta o incompleta. La freccia indietro in alto riporta alla pagina attiva.",
   "pageTools.savedPages": "Pagine salvate",
   "pageTools.saveOffline": "Salva offline",
   "pageTools.savedOffline": "Salvata offline",
@@ -696,9 +708,13 @@ export const it: Messages = {
   "onboarding.quickEmpty":
     "Per questo dispositivo non ci sono ancora ricette ufficiali. Puoi aggiungerne in seguito dalla libreria delle ricette.",
   "onboarding.quickCount": "{count} di {limit} scelte",
+  "onboarding.quickPlan":
+    "Limite di ricette del piano gratuito: {count}. Ogni scelta diventa un preferito; le ricette oltre il limite richiedono Pro.",
+  "onboarding.quickFull": "Puoi sceglierne solo {limit}. Deseleziona uno per sceglierne un altro.",
   "onboarding.applying": "Aggiunta in corso…",
   "onboarding.partial":
     "Impossibile aggiungere: {names}. Puoi aggiungerle in seguito dalla libreria delle ricette.",
+  "onboarding.needsPro": "Aggiunti ai preferiti, ma queste ricette richiedono Pro: {names}.",
   "onboarding.collectorsTitle": "Raccogli dati dai siti.",
   "onboarding.collectorsBody":
     "Un raccoglitore legge un sito per te a intervalli stabiliti finché l'app è aperta e tiene sul tuo dispositivo ciò che trova: prezzi, classifiche, nuovi annunci. Ognuno ha una dashboard con grafici dello storico. Attivane uno in Impostazioni, nella Libreria dei raccoglitori.",
@@ -998,7 +1014,7 @@ export const it: Messages = {
     "Scegli fino a tre strumenti da mostrare nel pannello. Gli altri restano in Altro e Questo sito.",
   "settings.commandBarMode": "La barra dei comandi si apre su",
   "settings.commandBarModeNote":
-    "Il tipo di input selezionato all'apertura della barra dei comandi. Chat richiede Pro; senza Pro la barra si apre su Auto.",
+    "Il tipo di input selezionato all'apertura della barra dei comandi.",
 
   "favorites.title": "Preferiti",
   "favorites.note":
@@ -1282,6 +1298,7 @@ export const it: Messages = {
   "library.review.pages": "Pagine",
   "library.review.options": "Interruttori",
   "library.review.rules": "Cosa cambia",
+  "library.review.maintainerNotes": "Note dei curatori",
   "library.review.hides": "Nasconde",
   "library.review.redirects": "Reindirizza",
   "library.review.restyles": "Cambia l’aspetto di",
@@ -1566,6 +1583,7 @@ export const it: Messages = {
   "paywall.toolsTitle": "Strumenti pagina",
   "paywall.toolsNote": "Modalità scura, selettore colore e rilevatore di tecnologie.",
   "paywall.recipesNote": "La versione gratuita include 3 ricette. Pro non ha limiti.",
+  "paywall.usageNote": "Limiti al tempo che passi sui siti",
   "paywall.locked": "Funzione Pro",
   "paywall.lifetime": "A vita",
   "paywall.yearly": "Annuale",
@@ -1604,6 +1622,8 @@ export const it: Messages = {
     "Disattivato: i video di questo sito non hanno il pulsante picture-in-picture. Attivato: possono fluttuare in una piccola finestra dal pulsante del lettore.",
   "fab.tabs": "Schede",
   "fab.show": "Mostra il pulsante flottante",
+  "fab.moreAbove": "Altri pulsanti sopra",
+  "fab.moreBelow": "Altri pulsanti sotto",
   "tabs.title": "Schede",
   "tabs.subtitle": "Siti aperti, accesso rapido e cronologia",
   "tabs.close": "Chiudi le schede",
@@ -1671,6 +1691,27 @@ export const it: Messages = {
   "site.followsGeneral": "Segue quella generale",
   "site.overrideCount": "Impostazioni specifiche: {count}",
   "settings.videoControlsTitle": "Controlli video generali",
+  "videoPanel.panel": "Controlli video",
+  "videoPanel.play": "Riproduci",
+  "videoPanel.pause": "Pausa",
+  "videoPanel.back": "Indietro di {time}",
+  "videoPanel.forward": "Avanti di {time}",
+  "videoPanel.mute": "Disattiva audio",
+  "videoPanel.volume": "Volume",
+  "videoPanel.boost": "Potenziamento volume",
+  "videoPanel.seek": "Posizione",
+  "videoPanel.speed": "Velocità",
+  "videoPanel.fullScreen": "Schermo intero",
+  "videoPanel.miniPlayer": "Lettore piccolo",
+  "videoPanel.captions": "Sottotitoli",
+  "videoPanel.audioTrack": "Traccia audio",
+  "videoPanel.quality": "Qualità",
+  "videoPanel.settings": "Opzioni video",
+  "videoPanel.timeLeft": "Tempo rimanente",
+  "videoPanel.duration": "Durata",
+  "videoPanel.goLive": "Vai alla diretta",
+  "videoPanel.close": "Chiudi",
+  "videoPanel.expand": "Torna alla pagina",
   "fab.downloads":
     "Download. Tocca per vedere i download, scegliere contenuti multimediali da questa pagina o aggiungere link.",
   "settings.downloads": "Download",
@@ -2076,7 +2117,7 @@ export const it: Messages = {
   "collectors.renderedPageRequired": "È richiesta una pagina renderizzata",
   "collectors.pagesAndWidgets": "Pagine dashboard e widget",
   "collectors.rankingWas": "Era {value}",
-  "collectors.openShopPage": "Apri pagina del negozio",
+  "collectors.openSourcePage": "Apri pagina web",
   "collectors.openFactUrl": "Apri link {label}",
   "collectors.chartFirst": "Primo",
   "collectors.chartLatest": "Più recente",
@@ -2394,7 +2435,7 @@ export const it: Messages = {
     "Una regola per riga. Script, reindirizzamenti, modifiche alle intestazioni e regole avanzate vengono rifiutati.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} righe mantenute, {refused} rifiutate, {rules} regole create.",
+    "Righe mantenute: {accepted}. Rifiutate: {refused}. Regole create: {rules}.",
   "settings.myFiltersCheck": "Controlla",
   "settings.myFiltersSave": "Salva",
   "settings.myFiltersTooLong": "Queste regole superano i 256 KB. Accorciale per salvare.",

@@ -74,6 +74,10 @@ export const vi: Messages = {
   "picker.previewOff": "Dừng xem trước",
   "picker.add": "Thêm quy tắc",
   "picker.noStable": "Phần tử này không có đặc điểm ổn định để chọn. Thử Lớn hơn.",
+  "picker.unpickable":
+    "Không thể chọn phần tử này: không có đặc điểm ổn định nào để nhận ra nó. Hãy chạm vào thứ khác.",
+  "picker.needsPro":
+    "Đã đạt giới hạn công thức của gói miễn phí ({count}). Quy tắc mới cho trang này cần Pro.",
   "picker.invalid": "Không thể tạo quy tắc từ phần tử đó.",
   "picker.tooBroad": "Lựa chọn đó sẽ ẩn quá nhiều nội dung trên trang. Hãy chọn phần nhỏ hơn.",
   "picker.notOnPage": "Không còn gì trên trang khớp với lựa chọn đó.",
@@ -100,6 +104,8 @@ export const vi: Messages = {
   "identity.fields": "Các ô cần điền",
   "identity.fill": "Điền",
   "identity.noForm": "Không có biểu mẫu nào để điền ở đây.",
+  "identity.notSecure":
+    "Thông tin của bạn chỉ được điền trên trang bảo mật (https) của một trang web thông thường. Trang này không phải vậy.",
   "identity.filled": "Đã điền {count} ô.",
   "identity.nothingFilled": "Không có ô trống nào phù hợp.",
   "identity.setName": "Tên cho bộ thông tin này",
@@ -208,6 +214,7 @@ export const vi: Messages = {
   "snippets.title": "Đoạn mẫu",
   "snippets.note": "Văn bản dùng lại cho trang web. {date}, {time} và {cursor} được điền khi chèn.",
   "snippets.empty": "Chưa có đoạn mẫu nào.",
+  "snippets.emptyPicker": "Chưa có đoạn mẫu nào. Hãy tạo trong {settings}, {controls}, {snippets}.",
   "snippets.new": "Đoạn mẫu mới",
   "snippets.name": "Tên",
   "snippets.text": "Văn bản",
@@ -222,6 +229,8 @@ export const vi: Messages = {
   "snippets.useGlobal": "Dùng cài đặt chung",
   "snippets.insertHint": "Chèn vào ô văn bản bạn chạm cuối cùng trên trang này.",
   "snippets.noField": "Hãy chạm vào một ô văn bản trên trang trước, rồi thử lại.",
+  "snippets.unsupportedPage":
+    "Chỉ có thể chèn đoạn văn bản vào các trang bảo mật (https) của một trang web thông thường.",
   "pageTools.reader": "Chế độ đọc",
   "pageTools.printPdf": "In / Lưu dưới dạng PDF",
   "pageTools.saveImage": "Lưu dưới dạng ảnh",
@@ -278,7 +287,7 @@ export const vi: Messages = {
   "pageTools.translateNeverNote": "Ẩn tính năng dịch trang cho trang web này.",
   "pageTools.translateTo": "Dịch sang",
   "pageTools.savedCopyNote":
-    "Bản sao đã lưu; có thể đã cũ hoặc chưa đầy đủ. Quay lại trang trực tiếp bên dưới.",
+    "Bản sao đã lưu; có thể đã cũ hoặc chưa đầy đủ. Mũi tên quay lại ở trên đưa bạn về trang trực tiếp.",
   "pageTools.savedPages": "Trang đã lưu",
   "pageTools.saveOffline": "Lưu ngoại tuyến",
   "pageTools.savedOffline": "Đã lưu ngoại tuyến",
@@ -641,8 +650,12 @@ export const vi: Messages = {
   "onboarding.quickEmpty":
     "Chưa có công thức chính thức nào dành cho thiết bị này. Bạn có thể thêm sau từ thư viện công thức.",
   "onboarding.quickCount": "Đã chọn {count}/{limit}",
+  "onboarding.quickPlan":
+    "Giới hạn công thức của gói miễn phí: {count}. Mọi mục bạn chọn đều thành mục yêu thích; công thức vượt giới hạn cần Pro.",
+  "onboarding.quickFull": "Chỉ chọn được {limit}. Bỏ chọn một mục để chọn mục khác.",
   "onboarding.applying": "Đang thêm…",
   "onboarding.partial": "Không thể thêm: {names}. Bạn có thể thêm sau từ thư viện công thức.",
+  "onboarding.needsPro": "Đã thêm vào mục yêu thích, nhưng các công thức này cần Pro: {names}.",
   "onboarding.collectorsTitle": "Thu thập dữ liệu từ các trang web.",
   "onboarding.collectorsBody":
     "Bộ thu thập dữ liệu đọc một trang web thay bạn theo lịch khi ứng dụng đang mở và giữ những gì tìm được trên thiết bị của bạn: giá, bảng xếp hạng, tin đăng mới. Mỗi bộ có một bảng điều khiển với biểu đồ lịch sử. Bật một bộ trong Cài đặt, ở Thư viện bộ thu thập dữ liệu.",
@@ -936,8 +949,7 @@ export const vi: Messages = {
   "settings.commandSheetNote":
     "Chọn tối đa ba công cụ để hiện trên bảng. Các công cụ còn lại nằm trong Công cụ khác và Trang này.",
   "settings.commandBarMode": "Thanh lệnh mở ở chế độ",
-  "settings.commandBarModeNote":
-    "Kiểu nhập được chọn khi thanh lệnh mở. Trò chuyện cần Pro; không có Pro, thanh sẽ mở ở chế độ Tự động.",
+  "settings.commandBarModeNote": "Kiểu nhập được chọn khi thanh lệnh mở.",
 
   "favorites.title": "Yêu thích",
   "favorites.note":
@@ -1215,6 +1227,7 @@ export const vi: Messages = {
   "library.review.pages": "Các trang",
   "library.review.options": "Công tắc",
   "library.review.rules": "Những gì nó thay đổi",
+  "library.review.maintainerNotes": "Ghi chú của người duy trì",
   "library.review.hides": "Ẩn",
   "library.review.redirects": "Chuyển hướng",
   "library.review.restyles": "Đổi kiểu dáng",
@@ -1495,6 +1508,8 @@ export const vi: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia không được phép truy cập các thiết bị trong mạng của bạn. Hãy cho phép trong cài đặt điện thoại.",
   "web.stop": "Dừng",
+  "web.notOpened": "Trang này chưa được mở.",
+  "web.openAnyway": "Vẫn mở",
   "notify.newActivity": "Có hoạt động mới",
 
   "paywall.title": "OpenMedia Pro",
@@ -1506,6 +1521,7 @@ export const vi: Messages = {
   "paywall.toolsTitle": "Công cụ trang",
   "paywall.toolsNote": "Chế độ tối chung, công cụ chọn màu và trình phát hiện công nghệ.",
   "paywall.recipesNote": "Bản miễn phí có 3 công thức. Pro không giới hạn.",
+  "paywall.usageNote": "Giới hạn thời gian bạn dùng trên các trang",
   "paywall.locked": "Tính năng Pro",
   "paywall.lifetime": "Trọn đời",
   "paywall.yearly": "Hằng năm",
@@ -1545,6 +1561,8 @@ export const vi: Messages = {
     "Tắt: video của trang này không có nút hình trong hình. Bật: có thể cho nổi trong cửa sổ nhỏ từ nút của trình phát.",
   "fab.tabs": "Thẻ",
   "fab.show": "Hiện nút nổi",
+  "fab.moreAbove": "Còn nút ở phía trên",
+  "fab.moreBelow": "Còn nút ở phía dưới",
   "tabs.title": "Thẻ",
   "tabs.subtitle": "Trang đang mở, truy cập nhanh và lịch sử",
   "tabs.close": "Đóng các thẻ",
@@ -1611,6 +1629,27 @@ export const vi: Messages = {
   "site.followsGeneral": "Theo cài đặt chung",
   "site.overrideCount": "Cài đặt riêng: {count}",
   "settings.videoControlsTitle": "Điều khiển video chung",
+  "videoPanel.panel": "Bảng điều khiển video",
+  "videoPanel.play": "Phát",
+  "videoPanel.pause": "Tạm dừng",
+  "videoPanel.back": "Lùi {time}",
+  "videoPanel.forward": "Tua tới {time}",
+  "videoPanel.mute": "Tắt tiếng",
+  "videoPanel.volume": "Âm lượng",
+  "videoPanel.boost": "Khuếch đại âm lượng",
+  "videoPanel.seek": "Vị trí phát",
+  "videoPanel.speed": "Tốc độ",
+  "videoPanel.fullScreen": "Toàn màn hình",
+  "videoPanel.miniPlayer": "Trình phát nhỏ",
+  "videoPanel.captions": "Phụ đề",
+  "videoPanel.audioTrack": "Bản âm thanh",
+  "videoPanel.quality": "Chất lượng",
+  "videoPanel.settings": "Tùy chọn video",
+  "videoPanel.timeLeft": "Thời gian còn lại",
+  "videoPanel.duration": "Thời lượng",
+  "videoPanel.goLive": "Chuyển đến trực tiếp",
+  "videoPanel.close": "Đóng",
+  "videoPanel.expand": "Trở lại trang",
   "fab.downloads":
     "Tải xuống. Chạm để xem các tệp đã tải, chọn phương tiện từ trang này hoặc thêm liên kết.",
   "settings.downloads": "Tải xuống",
@@ -2008,7 +2047,7 @@ export const vi: Messages = {
   "collectors.renderedPageRequired": "Cần trang đã kết xuất",
   "collectors.pagesAndWidgets": "Trang bảng điều khiển và tiện ích",
   "collectors.rankingWas": "Trước đây là {value}",
-  "collectors.openShopPage": "Mở trang cửa hàng",
+  "collectors.openSourcePage": "Mở trang web",
   "collectors.openFactUrl": "Mở liên kết {label}",
   "collectors.chartFirst": "Đầu tiên",
   "collectors.chartLatest": "Mới nhất",
@@ -2314,7 +2353,8 @@ export const vi: Messages = {
   "settings.myFiltersRefusedNote":
     "Mỗi dòng một quy tắc. Tập lệnh, chuyển hướng, thay đổi tiêu đề và quy tắc nâng cao bị từ chối.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "Giữ {accepted} dòng, từ chối {refused}, tạo {rules} quy tắc.",
+  "settings.myFiltersReport":
+    "Dòng được giữ: {accepted}. Bị từ chối: {refused}. Quy tắc đã tạo: {rules}.",
   "settings.myFiltersCheck": "Kiểm tra",
   "settings.myFiltersSave": "Lưu",
   "settings.myFiltersTooLong": "Các quy tắc này vượt quá 256 KB. Hãy rút ngắn để lưu.",

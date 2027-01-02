@@ -215,7 +215,7 @@ export function LimitEditor({ host, section, policy, spentSeconds }: LimitEditor
         </div>
       )}
 
-      {active && <p className="px-4 pb-3 text-[13px] text-paper/45">{t("usage.saveHint")}</p>}
+      {active && <p className="px-4 pb-3 text-[13px] text-paper/60">{t("usage.saveHint")}</p>}
       {error && (
         <p role="alert" className="px-4 pb-3 text-sm text-danger">
           {error}

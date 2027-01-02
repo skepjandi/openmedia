@@ -72,7 +72,7 @@ function DialogBody() {
               spellCheck={false}
               className={field}
             />
-            <p className="text-xs leading-snug text-paper/55">{t("tile.saveHint")}</p>
+            <p className="text-xs leading-snug text-paper/60">{t("tile.saveHint")}</p>
           </>
         )}
         <div className="flex justify-end gap-2">

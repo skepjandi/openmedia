@@ -29,6 +29,8 @@ import { parseShortcutRoute, type ShortcutRoute } from "../features/shortcuts/ro
 import { linkedWebUrl, rememberLinks, unopenedLinks } from "./launchLinks";
 import { useApplyTheme } from "../shared/theme";
 import { ACCESSIBILITY_OFF, useApplyAccessibility } from "../shared/accessibility";
+import { videoPanelLabels } from "../shared/videoControls";
+import { library } from "../shared/ipc";
 import {
   hideSplash,
   hideSplashWhen,
@@ -175,9 +177,11 @@ const Onboarding = lazy(() => loadOnboarding().then((module) => ({ default: modu
  */
 function splashProgress(): StartupProgress {
   const store = useApp.getState();
+  const page = selectPage(store);
   return {
     shellReady: true,
-    page: selectPage(store),
+    // An address that is not loading has nothing to wait for, and its cover or question must show.
+    page: page?.unopened ? null : page,
     failed: store.error !== null,
   };
 }
@@ -190,6 +194,7 @@ export function App() {
   const settingsOpen = useApp(selectSettingsOpen);
   const collectorsShown = useApp(selectSheetShown("collectors"));
   const collectorLibraryShown = useApp(selectSheetShown("collector-library"));
+  const libraryShown = useApp(selectSheetShown("library"));
   const onboardingOpen = useApp((s) => s.onboardingOpen);
   const reportError = useApp((s) => s.reportError);
   const closeSheet = useApp((s) => s.closeSheet);
@@ -218,6 +223,12 @@ export function App() {
     root.lang = locale;
     root.dir = localeInfo(locale).dir;
   }, [locale]);
+
+  useEffect(() => {
+    void library
+      .setVideoPanelLabels(videoPanelLabels(t, locale))
+      .catch((error: unknown) => console.error("the video panel names were not set", error));
+  }, [t, locale]);
 
   useEffect(() => {
     document.documentElement.dataset.incognito = String(incognito);
@@ -427,7 +438,7 @@ export function App() {
       <Suspense fallback={null}>{sheet === "downloads" && <DownloadsSheet />}</Suspense>
       <Suspense fallback={null}>{sheet === "import" && <ImportScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "passwords" && <PasswordsScreen />}</Suspense>
-      <Suspense fallback={null}>{sheet === "library" && <LibraryScreen />}</Suspense>
+      <Suspense fallback={null}>{libraryShown && <LibraryScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "share-recipe" && <ShareRecipeScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "share-collector" && <ShareCollectorScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "video-controls" && <VideoControlsScreen />}</Suspense>
@@ -455,7 +466,7 @@ export function App() {
           className="glass fixed inset-x-safe bottom-[calc(var(--safe-bottom)+12px)] z-20 rounded-2xl px-4 py-3 text-start text-sm text-accent"
         >
           {error}
-          <span className="mt-1 block text-xs text-paper/50">{t("app.dismiss")}</span>
+          <span className="mt-1 block text-xs text-paper/60">{t("app.dismiss")}</span>
         </button>
       )}
     </>

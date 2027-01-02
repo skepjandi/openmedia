@@ -1174,6 +1174,7 @@ fn field_kind(kind: schema::FieldType) -> &'static str {
         schema::FieldType::Bool => "bool",
         schema::FieldType::Url => "url",
         schema::FieldType::Image => "image",
+        schema::FieldType::Date => "date",
     }
 }
 

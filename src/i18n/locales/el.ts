@@ -18,6 +18,8 @@ export const el: Messages = {
   "web.reason.localNetworkBlocked":
     "Το OpenMedia δεν επιτρέπεται να συνδεθεί με συσκευές στο δίκτυό σας. Επιτρέψτε το στις ρυθμίσεις του τηλεφώνου.",
   "web.stop": "Διακοπή",
+  "web.notOpened": "Αυτή η σελίδα δεν άνοιξε.",
+  "web.openAnyway": "Άνοιγμα παρ' όλα αυτά",
   "pageActions.title": "Ενέργειες σελίδας",
   "pageActions.notice":
     "Κάθε ενέργεια είναι ξεχωριστή πρόταση. Δεν εκτελείται τίποτα αν δεν το εγκρίνετε. Κάθε εκτέλεση σταματά μετά από 15 βήματα.",
@@ -112,6 +114,10 @@ export const el: Messages = {
   "picker.add": "Προσθήκη κανόνα",
   "picker.noStable":
     "Αυτό το στοιχείο δεν έχει κάτι σταθερό με το οποίο να επιλεγεί. Δοκιμάστε «Μεγαλύτερο».",
+  "picker.unpickable":
+    "Αυτό το στοιχείο δεν μπορεί να επιλεγεί: δεν έχει τίποτα σταθερό που να το προσδιορίζει. Πατήστε κάτι άλλο.",
+  "picker.needsPro":
+    "Συμπληρώθηκε το όριο συνταγών του δωρεάν πλάνου ({count}). Ένας νέος κανόνας για αυτόν τον ιστότοπο χρειάζεται Pro.",
   "picker.invalid": "Αυτό το στοιχείο δεν μπορεί να γίνει κανόνας.",
   "picker.tooBroad": "Αυτό θα έκρυβε πολύ μεγάλο μέρος της σελίδας. Επιλέξτε κάτι μικρότερο.",
   "picker.notOnPage": "Τίποτα στη σελίδα δεν αντιστοιχεί πλέον σε αυτό.",
@@ -138,6 +144,8 @@ export const el: Messages = {
   "identity.fields": "Πεδία για συμπλήρωση",
   "identity.fill": "Συμπλήρωση",
   "identity.noForm": "Δεν υπάρχει φόρμα για συμπλήρωση εδώ.",
+  "identity.notSecure":
+    "Τα στοιχεία σας συμπληρώνονται μόνο σε ασφαλή (https) σελίδα κανονικού ιστότοπου. Αυτή η σελίδα δεν είναι τέτοια.",
   "identity.filled": "Συμπληρωμένα πεδία: {count}.",
   "identity.nothingFilled": "Δεν βρέθηκαν κενά πεδία που να ταιριάζουν.",
   "identity.setName": "Όνομα για αυτό το σύνολο",
@@ -253,6 +261,8 @@ export const el: Messages = {
   "snippets.note":
     "Επαναχρησιμοποιήσιμο κείμενο για ιστοσελίδες. Τα {date}, {time} και {cursor} συμπληρώνονται κατά την εισαγωγή.",
   "snippets.empty": "Δεν υπάρχουν αποσπάσματα ακόμη.",
+  "snippets.emptyPicker":
+    "Δεν υπάρχουν αποσπάσματα ακόμη. Δημιουργήστε ένα στο {settings}, {controls}, {snippets}.",
   "snippets.new": "Νέο απόσπασμα",
   "snippets.name": "Όνομα",
   "snippets.text": "Κείμενο",
@@ -267,6 +277,8 @@ export const el: Messages = {
   "snippets.useGlobal": "Χρήση γενικής ρύθμισης",
   "snippets.insertHint": "Εισάγεται στο πεδίο κειμένου που πατήσατε τελευταία σε αυτή τη σελίδα.",
   "snippets.noField": "Πατήστε πρώτα ένα πεδίο κειμένου της σελίδας και δοκιμάστε ξανά.",
+  "snippets.unsupportedPage":
+    "Τα αποσπάσματα εισάγονται μόνο σε ασφαλείς (https) σελίδες ενός κανονικού ιστότοπου.",
   "pageTools.reader": "Ανάγνωση",
   "pageTools.printPdf": "Εκτύπωση / Αποθήκευση ως PDF",
   "pageTools.saveImage": "Αποθήκευση ως εικόνα",
@@ -326,7 +338,7 @@ export const el: Messages = {
   "pageTools.translateNeverNote": "Απόκρυψη της μετάφρασης σελίδας για αυτόν τον ιστότοπο.",
   "pageTools.translateTo": "Μετάφραση σε",
   "pageTools.savedCopyNote":
-    "Αποθηκευμένο αντίγραφο· ενδέχεται να είναι παλιό ή ελλιπές. Επιστρέψτε στη ζωντανή σελίδα παρακάτω.",
+    "Αποθηκευμένο αντίγραφο· ενδέχεται να είναι παλιό ή ελλιπές. Το βέλος επιστροφής επάνω σας πηγαίνει στη ζωντανή σελίδα.",
   "pageTools.savedPages": "Αποθηκευμένες σελίδες",
   "pageTools.saveOffline": "Αποθήκευση εκτός σύνδεσης",
   "pageTools.savedOffline": "Αποθηκεύτηκε εκτός σύνδεσης",
@@ -701,9 +713,15 @@ export const el: Messages = {
   "onboarding.quickEmpty":
     "Δεν υπάρχουν ακόμη επίσημες συνταγές για αυτή τη συσκευή. Μπορείτε να προσθέσετε μερικές αργότερα από τη βιβλιοθήκη συνταγών.",
   "onboarding.quickCount": "{count} από {limit} επιλεγμένα",
+  "onboarding.quickPlan":
+    "Όριο συνταγών στο δωρεάν πλάνο: {count}. Κάθε επιλογή γίνεται αγαπημένο· οι συνταγές πέρα από το όριο χρειάζονται Pro.",
+  "onboarding.quickFull":
+    "Μπορείτε να επιλέξετε μόνο {limit}. Αποεπιλέξτε ένα για να διαλέξετε άλλο.",
   "onboarding.applying": "Προσθήκη…",
   "onboarding.partial":
     "Δεν ήταν δυνατή η προσθήκη: {names}. Μπορείτε να τις προσθέσετε αργότερα από τη βιβλιοθήκη συνταγών.",
+  "onboarding.needsPro":
+    "Προστέθηκαν στα αγαπημένα, αλλά αυτές οι συνταγές χρειάζονται Pro: {names}.",
   "onboarding.collectorsTitle": "Συλλέξτε δεδομένα από ιστότοπους.",
   "onboarding.collectorsBody":
     "Ένας συλλέκτης διαβάζει έναν ιστότοπο για εσάς με πρόγραμμα, όσο η εφαρμογή είναι ανοιχτή, και κρατά στη συσκευή σας ό,τι βρίσκει: τιμές, κατατάξεις, νέες καταχωρίσεις. Καθένας αποκτά πίνακα με γραφήματα ιστορικού. Ενεργοποιήστε έναν στις Ρυθμίσεις, στη Βιβλιοθήκη συλλεκτών.",
@@ -1005,7 +1023,7 @@ export const el: Messages = {
     "Επιλέξτε έως τρία εργαλεία που θα εμφανίζονται στο φύλλο. Τα υπόλοιπα παραμένουν στα «Περισσότερα» και «Αυτός ο ιστότοπος».",
   "settings.commandBarMode": "Η γραμμή εντολών ανοίγει σε",
   "settings.commandBarModeNote":
-    "Ο τύπος εισόδου που είναι επιλεγμένος όταν ανοίγει η γραμμή εντολών. Η Συνομιλία απαιτεί Pro· χωρίς αυτό η γραμμή ανοίγει σε Αυτόματο.",
+    "Ο τύπος εισόδου που είναι επιλεγμένος όταν ανοίγει η γραμμή εντολών.",
 
   "favorites.title": "Αγαπημένα",
   "favorites.note":
@@ -1294,6 +1312,7 @@ export const el: Messages = {
   "library.review.pages": "Σελίδες",
   "library.review.options": "Διακόπτες",
   "library.review.rules": "Τι αλλάζει",
+  "library.review.maintainerNotes": "Σημειώσεις συντηρητών",
   "library.review.hides": "Κρύβει",
   "library.review.redirects": "Ανακατευθύνει",
   "library.review.restyles": "Αλλάζει την εμφάνιση",
@@ -1583,6 +1602,7 @@ export const el: Messages = {
   "paywall.toolsTitle": "Εργαλεία σελίδας",
   "paywall.toolsNote": "Σκοτεινές σελίδες, επιλογέας χρώματος και ανιχνευτής τεχνολογιών.",
   "paywall.recipesNote": "Η δωρεάν έκδοση περιλαμβάνει 3 συνταγές. Το Pro δεν έχει όριο.",
+  "paywall.usageNote": "Όρια στον χρόνο που περνάτε σε ιστότοπους",
   "paywall.locked": "Δυνατότητα Pro",
   "paywall.lifetime": "Εφ' όρου ζωής",
   "paywall.yearly": "Ετήσιο",
@@ -1622,6 +1642,8 @@ export const el: Messages = {
     "Ανενεργό: τα βίντεο αυτού του ιστότοπου δεν έχουν κουμπί picture-in-picture. Ενεργό: μπορούν να αιωρούνται σε μικρό παράθυρο από το κουμπί του προγράμματος αναπαραγωγής.",
   "fab.tabs": "Καρτέλες",
   "fab.show": "Εμφάνιση του κουμπιού που αιωρείται",
+  "fab.moreAbove": "Περισσότερα κουμπιά επάνω",
+  "fab.moreBelow": "Περισσότερα κουμπιά κάτω",
   "tabs.title": "Καρτέλες",
   "tabs.subtitle": "Ανοιχτοί ιστότοποι, γρήγορη πρόσβαση και ιστορικό",
   "tabs.close": "Κλείσιμο καρτελών",
@@ -1689,6 +1711,27 @@ export const el: Messages = {
   "site.followsGeneral": "Ακολουθεί τις γενικές",
   "site.overrideCount": "Συγκεκριμένες ρυθμίσεις: {count}",
   "settings.videoControlsTitle": "Γενικά στοιχεία ελέγχου βίντεο",
+  "videoPanel.panel": "Χειριστήρια βίντεο",
+  "videoPanel.play": "Αναπαραγωγή",
+  "videoPanel.pause": "Παύση",
+  "videoPanel.back": "Πίσω {time}",
+  "videoPanel.forward": "Εμπρός {time}",
+  "videoPanel.mute": "Σίγαση",
+  "videoPanel.volume": "Ένταση",
+  "videoPanel.boost": "Ενίσχυση έντασης",
+  "videoPanel.seek": "Θέση αναπαραγωγής",
+  "videoPanel.speed": "Ταχύτητα",
+  "videoPanel.fullScreen": "Πλήρης οθόνη",
+  "videoPanel.miniPlayer": "Μικρή οθόνη αναπαραγωγής",
+  "videoPanel.captions": "Υπότιτλοι",
+  "videoPanel.audioTrack": "Κομμάτι ήχου",
+  "videoPanel.quality": "Ποιότητα",
+  "videoPanel.settings": "Επιλογές βίντεο",
+  "videoPanel.timeLeft": "Χρόνος που απομένει",
+  "videoPanel.duration": "Διάρκεια",
+  "videoPanel.goLive": "Μετάβαση στη ζωντανή μετάδοση",
+  "videoPanel.close": "Κλείσιμο",
+  "videoPanel.expand": "Επιστροφή στη σελίδα",
   "fab.downloads":
     "Λήψεις. Πατήστε για να δείτε τις λήψεις σας, να επιλέξετε πολυμέσα από αυτή τη σελίδα ή να προσθέσετε συνδέσμους.",
   "settings.downloads": "Λήψεις",
@@ -2101,7 +2144,7 @@ export const el: Messages = {
   "collectors.renderedPageRequired": "Απαιτείται απόδοση σελίδας",
   "collectors.pagesAndWidgets": "Σελίδες πίνακα ελέγχου και γραφικά στοιχεία",
   "collectors.rankingWas": "Ήταν {value}",
-  "collectors.openShopPage": "Άνοιγμα σελίδας καταστήματος",
+  "collectors.openSourcePage": "Άνοιγμα ιστοσελίδας",
   "collectors.openFactUrl": "Άνοιγμα συνδέσμου {label}",
   "collectors.chartFirst": "Πρώτο",
   "collectors.chartLatest": "Πιο πρόσφατο",
@@ -2431,7 +2474,7 @@ export const el: Messages = {
     "Ένας κανόνας ανά γραμμή. Δεν γίνονται δεκτά σενάρια, ανακατευθύνσεις, αλλαγές κεφαλίδων και σύνθετοι κανόνες.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} γραμμές διατηρήθηκαν, {refused} απορρίφθηκαν, δημιουργήθηκαν {rules} κανόνες.",
+    "Γραμμές που κρατήθηκαν: {accepted}. Απορρίφθηκαν: {refused}. Κανόνες που δημιουργήθηκαν: {rules}.",
   "settings.myFiltersCheck": "Έλεγχος",
   "settings.myFiltersSave": "Αποθήκευση",
   "settings.myFiltersTooLong":

@@ -11,6 +11,7 @@ const COMMANDS: &[&str] = &[
     "go_forward",
     "reload",
     "stop",
+    "dismiss_failure",
     "set_color_scheme",
     "fetch_favicon",
     "set_content_rule_lists",

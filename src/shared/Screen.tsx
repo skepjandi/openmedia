@@ -77,7 +77,7 @@ export function Screen({
             {back && button}
             <h1 className="shrink-0 text-xl font-semibold tracking-tight">{title}</h1>
             {subtitle && (
-              <p className="min-w-0 flex-1 truncate ps-2 text-sm text-paper/50">{subtitle}</p>
+              <p className="min-w-0 flex-1 truncate ps-2 text-sm text-paper/60">{subtitle}</p>
             )}
             {!subtitle && <span className="flex-1" />}
             {headerAction}
@@ -104,7 +104,7 @@ export function Screen({
       ref={root}
       data-hit=""
       inert={inert}
-      className="screen px-safe fixed inset-0 z-50 scroll-pt-[calc(var(--safe-top)+88px)] overflow-y-auto overscroll-contain bg-ink"
+      className="screen keyboard-fit px-safe fixed inset-0 z-50 scroll-pt-[calc(var(--safe-top)+88px)] overflow-y-auto overscroll-contain bg-ink"
     >
       <header
         className={`sticky top-0 z-10 flex gap-3 border-b border-hair bg-ink/60 px-4 pt-[calc(var(--safe-top)+12px)] pb-3 backdrop-blur-xl backdrop-saturate-150 ${back ? "items-center" : "items-end"}`}
@@ -116,7 +116,7 @@ export function Screen({
           >
             {title}
           </h1>
-          {subtitle && <p className="mt-2 line-clamp-2 text-sm text-paper/55">{subtitle}</p>}
+          {subtitle && <p className="mt-2 line-clamp-2 text-sm text-paper/60">{subtitle}</p>}
         </div>
         {headerAction}
         {!back && button}

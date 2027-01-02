@@ -62,7 +62,7 @@ export function BookmarkSection() {
         </div>
 
         {items.length === 0 && folders.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/55">
+          <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/60">
             {t("bookmark.empty")}
           </p>
         )}
@@ -164,7 +164,7 @@ function FolderBlock({ name, members, folders, expanded, onToggle, onGone }: Fol
         <FolderTile members={[]} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">{name}</span>
-          <span className="block truncate text-sm text-paper/55">
+          <span className="block truncate text-sm text-paper/60">
             {members.length === 0
               ? t("bookmark.folderEmpty")
               : members.map((member) => member.title).join(", ")}
@@ -247,11 +247,11 @@ function BookmarkRow({ bookmark, folders }: { bookmark: Bookmark; folders: strin
         <SiteTile name={displayHost(bookmark.url)} icon={icon} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base">{bookmark.title}</span>
-          <span className="block truncate text-sm text-paper/55">{displayHost(bookmark.url)}</span>
+          <span className="block truncate text-sm text-paper/60">{displayHost(bookmark.url)}</span>
         </span>
       </button>
       {folders.length > 0 && (
-        <span className="relative grid size-9 shrink-0 place-items-center rounded-full text-paper/55 focus-within:outline-2 focus-within:outline-accent active:bg-paper/[0.08]">
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-full text-paper/60 focus-within:outline-2 focus-within:outline-accent active:bg-paper/[0.08]">
           <FolderIcon />
           <select
             aria-label={t("bookmark.moveTo", { title: bookmark.title })}
@@ -273,7 +273,7 @@ function BookmarkRow({ bookmark, folders }: { bookmark: Bookmark; folders: strin
           type="button"
           aria-label={t("bookmark.toFavorite", { title: bookmark.title })}
           onClick={() => void bookmarkToFavorite(bookmark.url)}
-          className="grid size-9 shrink-0 place-items-center rounded-full text-paper/55 active:bg-paper/[0.08]"
+          className="grid size-9 shrink-0 place-items-center rounded-full text-paper/60 active:bg-paper/[0.08]"
         >
           <StarIcon />
         </button>
@@ -288,7 +288,7 @@ function BookmarkRow({ bookmark, folders }: { bookmark: Bookmark; folders: strin
             },
           )
         }
-        className="grid size-9 shrink-0 place-items-center rounded-full text-paper/55 active:bg-paper/[0.08]"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-paper/60 active:bg-paper/[0.08]"
       >
         <CloseIcon />
       </button>

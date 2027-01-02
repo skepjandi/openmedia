@@ -17,6 +17,8 @@ export const uk: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia не має дозволу на доступ до пристроїв у вашій мережі. Дозвольте його в налаштуваннях телефону.",
   "web.stop": "Зупинити",
+  "web.notOpened": "Цю сторінку не було відкрито.",
+  "web.openAnyway": "Усе одно відкрити",
 
   "common.back": "Назад",
   "common.cancel": "Скасувати",
@@ -89,6 +91,10 @@ export const uk: Messages = {
   "picker.add": "Додати правило",
   "picker.noStable":
     "Цей елемент не має сталих ознак, за якими його можна вибрати. Спробуйте «Більший».",
+  "picker.unpickable":
+    "Цей елемент не можна вибрати: він не має сталих ознак. Торкніться чогось іншого.",
+  "picker.needsPro":
+    "Досягнуто ліміту рецептів безкоштовного тарифу ({count}). Для нового правила на цьому сайті потрібен Pro.",
   "picker.invalid": "Із цього елемента не можна створити правило.",
   "picker.tooBroad": "Це приховає забагато на сторінці. Виберіть щось менше.",
   "picker.notOnPage": "На сторінці вже немає нічого, що цьому відповідає.",
@@ -115,6 +121,8 @@ export const uk: Messages = {
   "identity.fields": "Поля для заповнення",
   "identity.fill": "Заповнити",
   "identity.noForm": "Тут немає форми для заповнення.",
+  "identity.notSecure":
+    "Ваші дані підставляються лише на захищеній (https) сторінці звичайного сайту. Ця сторінка не така.",
   "identity.filled": "Заповнено полів: {count}.",
   "identity.nothingFilled": "Відповідних порожніх полів не знайдено.",
   "identity.setName": "Назва цього набору",
@@ -225,6 +233,8 @@ export const uk: Messages = {
   "snippets.note":
     "Текст для повторного використання на вебсторінках. Під час вставки заповнюються {date}, {time} і {cursor}.",
   "snippets.empty": "Сніпетів ще немає.",
+  "snippets.emptyPicker":
+    "Сніпетів ще немає. Створіть їх у розділі {settings}, {controls}, {snippets}.",
   "snippets.new": "Новий сніпет",
   "snippets.name": "Назва",
   "snippets.text": "Текст",
@@ -240,6 +250,8 @@ export const uk: Messages = {
   "snippets.insertHint":
     "Вставляється в поле тексту, на яке ви натиснули останнім на цій сторінці.",
   "snippets.noField": "Спершу торкніться поля тексту на сторінці й спробуйте ще раз.",
+  "snippets.unsupportedPage":
+    "Фрагменти можна вставляти лише на захищених (https) сторінках звичайного сайту.",
   "pageTools.reader": "Режим читання",
   "pageTools.printPdf": "Друк / Зберегти в PDF",
   "pageTools.saveImage": "Зберегти як зображення",
@@ -297,7 +309,7 @@ export const uk: Messages = {
   "pageTools.translateNeverNote": "Приховати переклад сторінок для цього сайту.",
   "pageTools.translateTo": "Перекласти на",
   "pageTools.savedCopyNote":
-    "Збережена копія; вона може бути застарілою або неповною. Поверніться до актуальної сторінки нижче.",
+    "Збережена копія; вона може бути застарілою або неповною. Стрілка «Назад» угорі поверне до актуальної сторінки.",
   "pageTools.savedPages": "Збережені сторінки",
   "pageTools.saveOffline": "Зберегти офлайн",
   "pageTools.savedOffline": "Збережено офлайн",
@@ -665,9 +677,13 @@ export const uk: Messages = {
   "onboarding.quickEmpty":
     "Для цього пристрою ще немає офіційних рецептів. Ви зможете додати їх пізніше з бібліотеки рецептів.",
   "onboarding.quickCount": "Вибрано {count} з {limit}",
+  "onboarding.quickPlan":
+    "Ліміт рецептів у безкоштовному тарифі: {count}. Усе вибране потрапить в обране; для рецептів понад ліміт потрібен Pro.",
+  "onboarding.quickFull": "Можна вибрати лише {limit}. Зніміть одну позначку, щоб вибрати інше.",
   "onboarding.applying": "Додавання…",
   "onboarding.partial":
     "Не вдалося додати: {names}. Ви зможете додати їх пізніше з бібліотеки рецептів.",
+  "onboarding.needsPro": "Додано в обране, але для цих рецептів потрібен Pro: {names}.",
   "onboarding.collectorsTitle": "Збирайте дані із сайтів.",
   "onboarding.collectorsBody":
     "Збирач за розкладом читає сайт замість вас, поки застосунок відкрито, і зберігає знайдене на пристрої: ціни, рейтинги, нові оголошення. Кожен має панель із графіками історії. Увімкніть один у Налаштуваннях, у Бібліотеці збирачів даних.",
@@ -964,8 +980,7 @@ export const uk: Messages = {
   "settings.commandSheetNote":
     "Виберіть до трьох інструментів для панелі. Решта залишиться в розділах «Більше» та «Цей сайт».",
   "settings.commandBarMode": "Командний рядок відкривається в режимі",
-  "settings.commandBarModeNote":
-    "Тип введення, вибраний під час відкриття командного рядка. Для чату потрібен Pro; без нього рядок відкривається в режимі «Авто».",
+  "settings.commandBarModeNote": "Тип введення, вибраний під час відкриття командного рядка.",
 
   "favorites.title": "Обране",
   "favorites.note":
@@ -1248,6 +1263,7 @@ export const uk: Messages = {
   "library.review.pages": "Сторінки",
   "library.review.options": "Перемикачі",
   "library.review.rules": "Що змінює",
+  "library.review.maintainerNotes": "Нотатки супровідників",
   "library.review.hides": "Приховує",
   "library.review.redirects": "Перенаправляє",
   "library.review.restyles": "Змінює вигляд",
@@ -1532,6 +1548,7 @@ export const uk: Messages = {
   "paywall.toolsTitle": "Інструменти сторінки",
   "paywall.toolsNote": "Темний режим, піпетка і визначення технологій.",
   "paywall.recipesNote": "У безкоштовній версії 3 рецепти. У Pro без обмежень.",
+  "paywall.usageNote": "Обмеження часу на сайтах",
   "paywall.locked": "Функція Pro",
   "paywall.lifetime": "Назавжди",
   "paywall.yearly": "Річний",
@@ -1571,6 +1588,8 @@ export const uk: Messages = {
     "Вимк.: у відео цього сайту немає кнопки «картинка в картинці». Ввімк.: кнопою програвача їх можна вивести в маленьке плаваюче вікно.",
   "fab.tabs": "Вкладки",
   "fab.show": "Показати плаваючу кнопку",
+  "fab.moreAbove": "Ще кнопки вище",
+  "fab.moreBelow": "Ще кнопки нижче",
   "tabs.title": "Вкладки",
   "tabs.subtitle": "Відкриті сайти, швидкий доступ та історія",
   "tabs.close": "Закрити вкладки",
@@ -1637,6 +1656,27 @@ export const uk: Messages = {
   "site.followsGeneral": "Як у загальному",
   "site.overrideCount": "Окремих налаштувань: {count}",
   "settings.videoControlsTitle": "Загальне керування відео",
+  "videoPanel.panel": "Керування відео",
+  "videoPanel.play": "Відтворити",
+  "videoPanel.pause": "Пауза",
+  "videoPanel.back": "Назад на {time}",
+  "videoPanel.forward": "Вперед на {time}",
+  "videoPanel.mute": "Вимкнути звук",
+  "videoPanel.volume": "Гучність",
+  "videoPanel.boost": "Підсилення гучності",
+  "videoPanel.seek": "Перемотування",
+  "videoPanel.speed": "Швидкість",
+  "videoPanel.fullScreen": "На весь екран",
+  "videoPanel.miniPlayer": "Малий програвач",
+  "videoPanel.captions": "Субтитри",
+  "videoPanel.audioTrack": "Звукова доріжка",
+  "videoPanel.quality": "Якість",
+  "videoPanel.settings": "Параметри відео",
+  "videoPanel.timeLeft": "Залишилося",
+  "videoPanel.duration": "Тривалість",
+  "videoPanel.goLive": "Перейти до прямого ефіру",
+  "videoPanel.close": "Закрити",
+  "videoPanel.expand": "Повернутися на сторінку",
   "fab.downloads":
     "Завантаження. Торкніться, щоб побачити завантаження, вибрати медіа з цієї сторінки або додати посилання.",
   "settings.downloads": "Завантаження",
@@ -2042,7 +2082,7 @@ export const uk: Messages = {
   "collectors.renderedPageRequired": "Потрібна відображена сторінка",
   "collectors.pagesAndWidgets": "Сторінки панелі керування та віджети",
   "collectors.rankingWas": "Було {value}",
-  "collectors.openShopPage": "Відкрити сторінку магазину",
+  "collectors.openSourcePage": "Відкрити вебсторінку",
   "collectors.openFactUrl": "Відкрити посилання {label}",
   "collectors.chartFirst": "Перше",
   "collectors.chartLatest": "Останнє",
@@ -2355,7 +2395,7 @@ export const uk: Messages = {
     "Одне правило в рядку. Скрипти, переспрямування, зміни заголовків і складні правила відхиляються.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Прийнято рядків: {accepted}, відхилено: {refused}, створено правил: {rules}.",
+    "Залишено рядків: {accepted}. Відхилено: {refused}. Створено правил: {rules}.",
   "settings.myFiltersCheck": "Перевірити",
   "settings.myFiltersSave": "Зберегти",
   "settings.myFiltersTooLong": "Правила більші за 256 КБ. Скоротіть їх, щоб зберегти.",

@@ -77,7 +77,7 @@ export interface Extract {
 }
 export interface CollectorFieldDef {
   name: string;
-  type: "text" | "number" | "bool" | "url" | "image";
+  type: "text" | "number" | "bool" | "url" | "image" | "date";
   label: string;
   unit?: string;
   format?: "plain" | "money" | "percent" | "compact";
@@ -239,8 +239,8 @@ export interface RankRow {
   subtitle: string | null;
   image: string | null;
   value: string;
-  from: string;
-  deltaText: string;
+  from: string | null;
+  deltaText: string | null;
   tone: Tone;
   at: number;
 }
@@ -251,6 +251,7 @@ export interface EventRow {
   field: string | null;
   old: string | null;
   new: string | null;
+  date: boolean;
   deltaText: string | null;
   tone: Tone;
   at: number;
@@ -327,7 +328,7 @@ export interface ItemDetail {
   firstSeen: number;
   lastSeen: number;
   gone: boolean;
-  facts: { label: string; value: string }[];
+  facts: { label: string; value: string; date: boolean }[];
   series: {
     field: string;
     label: string;

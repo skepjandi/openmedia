@@ -19,7 +19,7 @@ function BrowserMark({ name }: { name: string }) {
 
 function Arrow() {
   return (
-    <span aria-hidden="true" className="shrink-0 text-paper/35 rtl:-scale-x-100">
+    <span aria-hidden="true" className="shrink-0 text-paper/60 rtl:-scale-x-100">
       <ChevronRightIcon size={18} />
     </span>
   );
@@ -50,7 +50,7 @@ export function DetectedRows({ browsers, busy, reading, onRead }: DetectedRowsPr
             <span className="min-w-0 flex-1">
               <span className="block text-[15px]">{browser.name}</span>
               {(reading === browser.name || browser.profiles.length > 1) && (
-                <span className="block truncate text-[13px] text-paper/55">
+                <span className="block truncate text-[13px] text-paper/60">
                   {reading === browser.name
                     ? t("import.readingFrom", { browser: browser.name })
                     : profile.name}
@@ -93,7 +93,7 @@ export function FolderRows({ choices, busy, reading, copied, onPick, onCopy }: F
               <code
                 dir="ltr"
                 title={choice.hint}
-                className="block truncate text-start font-mono text-[12px] text-paper/50"
+                className="block truncate text-start font-mono text-[12px] text-paper/60"
               >
                 {reading === choice.name
                   ? t("import.readingFrom", { browser: choice.name })

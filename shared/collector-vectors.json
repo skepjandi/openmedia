@@ -1048,6 +1048,105 @@
           ]
         }
       }
+    },
+    {
+      "name": "date field",
+      "collector": {
+        "schema": 2,
+        "id": "market.example",
+        "name": "Price board",
+        "version": "1.0.0",
+        "meta": {
+          "summary": "Prices from an example shop.",
+          "homepage": "https://shop.example.com/"
+        },
+        "source": {
+          "hosts": ["shop.example.com"],
+          "maxRequests": 3,
+          "steps": [
+            {
+              "id": "items",
+              "from": "seed",
+              "urls": ["https://shop.example.com/list"],
+              "format": "html",
+              "records": {
+                "css": "li.item",
+                "extract": {
+                  "id": {
+                    "attr": "data-id"
+                  },
+                  "name": {
+                    "css": "h2"
+                  },
+                  "price": {
+                    "css": ".price"
+                  },
+                  "listed": {
+                    "attr": "data-listed"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "key": "id",
+          "title": "name",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Name"
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "label": "Price",
+              "unit": "LKR",
+              "format": "money",
+              "track": true
+            },
+            {
+              "name": "listed",
+              "type": "date",
+              "label": "Listed"
+            }
+          ]
+        },
+        "schedule": {
+          "everyMinutes": 60
+        },
+        "retention": {
+          "days": 730
+        },
+        "metrics": [
+          {
+            "id": "items",
+            "label": "Items",
+            "agg": "count"
+          }
+        ],
+        "dashboard": {
+          "pages": [
+            {
+              "id": "overview",
+              "title": "Overview",
+              "panels": [
+                {
+                  "id": "items",
+                  "type": "stat",
+                  "title": "Items",
+                  "metric": "items"
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "invalid": [
@@ -5189,7 +5288,7 @@
             },
             {
               "name": "name",
-              "type": "date",
+              "type": "duration",
               "label": "Name"
             },
             {

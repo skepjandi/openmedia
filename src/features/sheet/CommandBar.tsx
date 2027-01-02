@@ -313,7 +313,7 @@ export function CommandBar() {
         setHubProposal(null);
         setHubSaved(saved.name);
       })
-      .catch((error: unknown) => setHubError(describeError(error, t)))
+      .catch((error: unknown) => setHubError(appError(error)))
       .finally(() => setHubBusy(false));
   };
 
@@ -362,7 +362,7 @@ export function CommandBar() {
             : undefined
         }
         onPointerDown={(event) => event.stopPropagation()}
-        className="command-bar glass absolute inset-x-safe top-[calc(var(--safe-top)+8px)] flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-24px)] flex-col rounded-3xl p-3 desktop:top-[12vh] desktop:max-h-[76vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
+        className="command-bar glass absolute inset-x-safe top-[calc(var(--safe-top)+8px)] flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-24px)] flex-col rounded-3xl p-3 short:p-2 desktop:top-[12vh] desktop:max-h-[76vh] desktop:mx-auto desktop:max-w-2xl desktop:rounded-2xl desktop:p-2.5 desktop:shadow-2xl"
       >
         <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {collectorShown ? (
@@ -394,139 +394,149 @@ export function CommandBar() {
           )}
           {assistant.status === "idle" && (
             <>
-              <form onSubmit={submit} className="flex items-center gap-2">
-                <input
-                  ref={inputRef}
-                  aria-label={t("commandBar.addressLabel")}
-                  autoFocus={open}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  inputMode={activeMode === "link" ? "url" : "search"}
-                  maxLength={maxRequestLength(text, {
-                    mode: activeMode,
-                    collector: collectorShown,
-                    dashboard: dashboard !== null,
-                  })}
-                  enterKeyHint="go"
-                  placeholder={
-                    collectorShown
-                      ? t(
-                          collectorProposed
-                            ? "collectors.askForChanges"
-                            : "collectors.assistantPrompt",
-                        )
-                      : dataChatFor
-                        ? t("collectors.data.placeholder")
-                        : t(`commandBar.placeholder.${activeMode}`)
-                  }
-                  value={text}
-                  onChange={(event) => {
-                    editRequest(event.target.value);
-                    setRouteOverride(null);
-                    setNotice(null);
-                    setBlocked(false);
-                  }}
-                  className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-paper outline-none placeholder:text-paper/40 desktop:py-2.5 desktop:text-lg"
-                />
-                {desktop && (
-                  <kbd className="keycap" aria-hidden="true">
-                    ↵
-                  </kbd>
-                )}
-                <button
-                  type="submit"
-                  aria-label={t("commandBar.go")}
-                  disabled={hubBusy || collectorWorking || dataWorking}
+              <div className="short:flex short:flex-wrap short:items-center short:gap-x-2">
+                <form
+                  onSubmit={submit}
+                  className="flex items-center gap-2 short:min-w-56 short:flex-1"
                 >
-                  <ArrowIcon />
-                </button>
-              </form>
-              {mode === "auto" && autoRoute?.kind !== "empty" && !collectorShown && (
-                <div className="mt-2 flex items-center gap-2 px-2" aria-live="polite">
-                  <p className="min-w-0 flex-1 text-xs text-paper/65">
-                    {t(
-                      route.kind === "paywall"
-                        ? "commandBar.autoAssistantPro"
-                        : route.kind === "blocked"
-                          ? route.reason === "noProvider"
-                            ? "commandBar.autoAssistantNoProvider"
-                            : "commandBar.autoAssistantNoPage"
-                          : routeOverride
-                            ? "commandBar.autoNow"
-                            : route.kind === "address"
-                              ? "commandBar.autoOpenLink"
-                              : route.kind === "search"
-                                ? "commandBar.autoSearch"
-                                : "commandBar.autoAssistant",
-                      {
-                        destination:
-                          route.kind === "address"
-                            ? t("commandBar.autoLinkDestination")
-                            : route.kind === "search"
-                              ? t("commandBar.autoSearchDestination")
-                              : t("commandBar.autoAssistantDestination"),
-                      },
-                    )}
-                  </p>
-                  {routeOverride ? (
-                    <button
-                      type="button"
-                      className="shrink-0 rounded-full px-2 py-1 text-xs text-paper/75 active:bg-paper/[0.08]"
-                      onClick={() => setRouteOverride(null)}
-                    >
-                      {t("commandBar.autoReset")}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="shrink-0 rounded-full px-2 py-1 text-xs text-accent active:bg-paper/[0.08]"
-                      onClick={() => setRouteOverride(route.kind === "search" ? "chat" : "search")}
-                    >
-                      {t(
-                        route.kind === "search"
-                          ? "commandBar.autoAssistantInstead"
-                          : "commandBar.autoSearchInstead",
-                      )}
-                    </button>
+                  <input
+                    ref={inputRef}
+                    aria-label={t("commandBar.addressLabel")}
+                    autoFocus={open}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    inputMode={activeMode === "link" ? "url" : "search"}
+                    maxLength={maxRequestLength(text, {
+                      mode: activeMode,
+                      collector: collectorShown,
+                      dashboard: dashboard !== null,
+                    })}
+                    enterKeyHint="go"
+                    placeholder={
+                      collectorShown
+                        ? t(
+                            collectorProposed
+                              ? "collectors.askForChanges"
+                              : "collectors.assistantPrompt",
+                          )
+                        : dataChatFor
+                          ? t("collectors.data.placeholder")
+                          : t(`commandBar.placeholder.${activeMode}`)
+                    }
+                    value={text}
+                    onChange={(event) => {
+                      editRequest(event.target.value);
+                      setRouteOverride(null);
+                      setNotice(null);
+                      setBlocked(false);
+                    }}
+                    className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-paper outline-none placeholder:text-paper/60 desktop:py-2.5 desktop:text-lg"
+                  />
+                  {desktop && (
+                    <kbd className="keycap" aria-hidden="true">
+                      ↵
+                    </kbd>
                   )}
-                </div>
-              )}
-
-              {!collectorShown && (
-                <div
-                  role="radiogroup"
-                  aria-label={t("commandBar.modeLabel")}
-                  onKeyDown={(event) => moveRovingFocus(event, "radio")}
-                  className="mt-2 flex gap-1 px-1"
-                >
-                  {INPUT_MODES.map((option, index) => {
-                    return (
+                  <button
+                    type="submit"
+                    aria-label={t("commandBar.go")}
+                    disabled={hubBusy || collectorWorking || dataWorking}
+                  >
+                    <ArrowIcon />
+                  </button>
+                </form>
+                {mode === "auto" && autoRoute?.kind !== "empty" && !collectorShown && (
+                  <div
+                    className="mt-2 flex items-center gap-2 px-2 short:order-last short:w-full"
+                    aria-live="polite"
+                  >
+                    <p className="min-w-0 flex-1 text-xs text-paper/65">
+                      {t(
+                        route.kind === "paywall"
+                          ? "commandBar.autoAssistantPro"
+                          : route.kind === "blocked"
+                            ? route.reason === "noProvider"
+                              ? "commandBar.autoAssistantNoProvider"
+                              : "commandBar.autoAssistantNoPage"
+                            : routeOverride
+                              ? "commandBar.autoNow"
+                              : route.kind === "address"
+                                ? "commandBar.autoOpenLink"
+                                : route.kind === "search"
+                                  ? "commandBar.autoSearch"
+                                  : "commandBar.autoAssistant",
+                        {
+                          destination:
+                            route.kind === "address"
+                              ? t("commandBar.autoLinkDestination")
+                              : route.kind === "search"
+                                ? t("commandBar.autoSearchDestination")
+                                : t("commandBar.autoAssistantDestination"),
+                        },
+                      )}
+                    </p>
+                    {routeOverride ? (
                       <button
-                        key={option}
                         type="button"
-                        role="radio"
-                        aria-checked={mode === option}
-                        tabIndex={rovingStop(index, INPUT_MODES.indexOf(mode))}
-                        data-testid={`commandBar.mode.${option}`}
-                        onClick={() => {
-                          setNotice(null);
-                          setBlocked(false);
-                          setModeChoice(option);
-                          setRouteOverride(null);
-                        }}
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
-                          mode === option
-                            ? "bg-accent text-on-accent"
-                            : "text-paper/70 bg-paper/[0.06] hover:bg-paper/[0.1]"
-                        }`}
+                        className="shrink-0 rounded-full px-2 py-1 text-xs text-paper/75 active:bg-paper/[0.08]"
+                        onClick={() => setRouteOverride(null)}
                       >
-                        {t(`commandBar.mode.${option}`)}
+                        {t("commandBar.autoReset")}
                       </button>
-                    );
-                  })}
-                </div>
-              )}
+                    ) : (
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-full px-2 py-1 text-xs text-accent active:bg-paper/[0.08]"
+                        onClick={() =>
+                          setRouteOverride(route.kind === "search" ? "chat" : "search")
+                        }
+                      >
+                        {t(
+                          route.kind === "search"
+                            ? "commandBar.autoAssistantInstead"
+                            : "commandBar.autoSearchInstead",
+                        )}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {!collectorShown && (
+                  <div
+                    role="radiogroup"
+                    aria-label={t("commandBar.modeLabel")}
+                    onKeyDown={(event) => moveRovingFocus(event, "radio")}
+                    className="mt-2 flex flex-wrap gap-1 px-1 short:mt-0"
+                  >
+                    {INPUT_MODES.map((option, index) => {
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          role="radio"
+                          aria-checked={mode === option}
+                          tabIndex={rovingStop(index, INPUT_MODES.indexOf(mode))}
+                          data-testid={`commandBar.mode.${option}`}
+                          onClick={() => {
+                            setNotice(null);
+                            setBlocked(false);
+                            setModeChoice(option);
+                            setRouteOverride(null);
+                          }}
+                          className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
+                            mode === option
+                              ? "bg-accent text-on-accent"
+                              : "text-paper/70 bg-paper/[0.06] hover:bg-paper/[0.1]"
+                          }`}
+                        >
+                          {t(`commandBar.mode.${option}`)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
               {mode === "chat" &&
                 !collectorShown &&
                 (hubBusy || hubProposal || hubSaved || hubError) && (
@@ -543,7 +553,7 @@ export function CommandBar() {
                           <p className="mt-1 text-sm text-paper/70">{hubProposal.summary}</p>
                         )}
                         {replacingHub && (
-                          <p role="alert" className="mt-2 text-sm text-warning">
+                          <p role="alert" className="mt-2 text-sm text-warn">
                             {t("library.update")}: {replacingHub.name}
                           </p>
                         )}
@@ -556,12 +566,12 @@ export function CommandBar() {
                               <p className="text-sm font-medium text-paper">
                                 {tab.label} · {tab.host}
                               </p>
-                              <p className="break-all text-xs text-paper/55">{tab.url}</p>
+                              <p className="break-all text-xs text-paper/60">{tab.url}</p>
                               <p className="mt-1 text-xs text-paper/65">{tab.sourceRecipeName}</p>
                             </li>
                           ))}
                         </ol>
-                        <p className="mt-2 text-xs leading-snug text-paper/55">
+                        <p className="mt-2 text-xs leading-snug text-paper/60">
                           {t("recipes.hubNote")}
                         </p>
                         <div className="mt-3 flex justify-end gap-2">
@@ -599,14 +609,14 @@ export function CommandBar() {
                       </div>
                     )}
                     {hubError && (
-                      <p role="alert" className="mt-2 text-sm text-error">
+                      <p role="alert" className="mt-2 text-sm text-danger">
                         {hubError}
                       </p>
                     )}
                   </section>
                 )}
 
-              <p className="min-h-4 px-2 pt-1 text-xs leading-snug text-paper/55">
+              <p className="min-h-4 px-2 pt-1 text-xs leading-snug text-paper/60">
                 {notice ?? (page?.url ? new URL(page.url).host : "")}
                 {blocked && (
                   <>
@@ -627,7 +637,7 @@ export function CommandBar() {
           <PageTools key={toolsGeneration} onDone={closeSheet} />
         </div>
 
-        <div className="mt-2 flex shrink-0 items-center justify-between border-t border-hair pt-2">
+        <div className="mt-2 flex shrink-0 items-center justify-between border-t border-hair pt-2 short:mt-1 short:pt-1">
           <div className="flex">
             <button
               type="button"

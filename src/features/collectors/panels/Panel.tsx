@@ -7,6 +7,7 @@ import { quietButton } from "../../settings/ui";
 import type { Cell, Column, PanelContext, PanelResult } from "../types";
 import {
   chartTicks,
+  eventValues,
   groupEventsByDay,
   pageOffset,
   relativeTimeLabel,
@@ -484,13 +485,18 @@ export function Panel({
                 <ul className="divide-y divide-hair">
                   {group.events.map((row) => {
                     const field = row.field ?? row.kind;
+                    const values = eventValues(row, locale);
                     const sentence =
-                      row.old !== null && row.new !== null
-                        ? t("collectors.eventValueChanged", { field, old: row.old, new: row.new })
-                        : row.new !== null
-                          ? t("collectors.eventValueSet", { field, value: row.new })
-                          : row.old !== null
-                            ? t("collectors.eventValueRemoved", { field, value: row.old })
+                      values.old !== null && values.new !== null
+                        ? t("collectors.eventValueChanged", {
+                            field,
+                            old: values.old,
+                            new: values.new,
+                          })
+                        : values.new !== null
+                          ? t("collectors.eventValueSet", { field, value: values.new })
+                          : values.old !== null
+                            ? t("collectors.eventValueRemoved", { field, value: values.old })
                             : row.title;
                     const toneClass =
                       row.tone === "good"
@@ -567,14 +573,17 @@ export function Panel({
                 <span className="min-w-0 flex-1">
                   <strong className="line-clamp-2 block text-sm leading-5">{row.title}</strong>
                   <span className="mt-1 block truncate text-xs">
-                    {row.value} · {t("collectors.rankingWas", { value: row.from })}
+                    {row.value}
+                    {row.from !== null && ` · ${t("collectors.rankingWas", { value: row.from })}`}
                   </span>
                 </span>
-                <span
-                  className={`mt-0.5 shrink-0 rounded-full border border-hair px-2 py-1 text-xs ${row.tone === "good" ? "text-good" : row.tone === "bad" ? "text-danger" : "text-paper/75"}`}
-                >
-                  {row.deltaText}
-                </span>
+                {row.deltaText !== null && (
+                  <span
+                    className={`mt-0.5 shrink-0 rounded-full border border-hair px-2 py-1 text-xs ${row.tone === "good" ? "text-good" : row.tone === "bad" ? "text-danger" : "text-paper/75"}`}
+                  >
+                    {row.deltaText}
+                  </span>
+                )}
               </button>
             </li>
           ))}

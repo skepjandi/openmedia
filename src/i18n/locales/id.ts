@@ -75,6 +75,10 @@ export const id: Messages = {
   "picker.previewOff": "Hentikan pratinjau",
   "picker.add": "Tambah aturan",
   "picker.noStable": "Elemen ini tidak punya penanda tetap untuk memilihnya. Coba Lebih besar.",
+  "picker.unpickable":
+    "Elemen ini tidak bisa dipilih: tidak ada ciri tetap untuk mengenalinya. Ketuk yang lain.",
+  "picker.needsPro":
+    "Batas resep paket gratis ({count}) sudah tercapai. Aturan baru untuk situs ini memerlukan Pro.",
   "picker.invalid": "Elemen itu tidak dapat dijadikan aturan.",
   "picker.tooBroad":
     "Itu akan menyembunyikan terlalu banyak bagian halaman. Pilih yang lebih kecil.",
@@ -102,6 +106,8 @@ export const id: Messages = {
   "identity.fields": "Kolom yang akan diisi",
   "identity.fill": "Isi",
   "identity.noForm": "Tidak ada formulir untuk diisi di sini.",
+  "identity.notSecure":
+    "Data Anda hanya diisikan di halaman aman (https) dari situs web biasa. Halaman ini bukan halaman seperti itu.",
   "identity.filled": "{count} kolom diisi.",
   "identity.nothingFilled": "Tidak ada kolom kosong yang cocok.",
   "identity.setName": "Nama untuk set ini",
@@ -213,6 +219,7 @@ export const id: Messages = {
   "snippets.note":
     "Teks yang bisa dipakai ulang untuk halaman web. {date}, {time}, dan {cursor} diisi saat disisipkan.",
   "snippets.empty": "Belum ada cuplikan.",
+  "snippets.emptyPicker": "Belum ada cuplikan. Buat di {settings}, {controls}, {snippets}.",
   "snippets.new": "Cuplikan baru",
   "snippets.name": "Nama",
   "snippets.text": "Teks",
@@ -227,6 +234,8 @@ export const id: Messages = {
   "snippets.useGlobal": "Gunakan pengaturan global",
   "snippets.insertHint": "Disisipkan ke kolom teks yang terakhir Anda ketuk di halaman ini.",
   "snippets.noField": "Ketuk kolom teks di halaman dulu, lalu coba lagi.",
+  "snippets.unsupportedPage":
+    "Cuplikan hanya dapat disisipkan di halaman aman (https) dari situs web biasa.",
   "pageTools.reader": "Mode baca",
   "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
   "pageTools.saveImage": "Simpan sebagai gambar",
@@ -283,7 +292,7 @@ export const id: Messages = {
   "pageTools.translateNeverNote": "Sembunyikan terjemahan halaman untuk situs ini.",
   "pageTools.translateTo": "Terjemahkan ke",
   "pageTools.savedCopyNote":
-    "Salinan tersimpan; mungkin sudah usang atau tidak lengkap. Kembali ke halaman langsung di bawah.",
+    "Salinan tersimpan; mungkin sudah usang atau tidak lengkap. Panah kembali di atas membawa Anda ke halaman langsung.",
   "pageTools.savedPages": "Halaman tersimpan",
   "pageTools.saveOffline": "Simpan offline",
   "pageTools.savedOffline": "Disimpan offline",
@@ -647,9 +656,14 @@ export const id: Messages = {
   "onboarding.quickEmpty":
     "Belum ada resep resmi untuk perangkat ini. Anda dapat menambahkannya nanti dari pustaka resep.",
   "onboarding.quickCount": "{count} dari {limit} dipilih",
+  "onboarding.quickPlan":
+    "Batas resep paket gratis: {count}. Semua pilihan menjadi favorit; resep di atas batas memerlukan Pro.",
+  "onboarding.quickFull":
+    "Hanya {limit} yang bisa dipilih. Hapus centang satu untuk memilih yang lain.",
   "onboarding.applying": "Menambahkan…",
   "onboarding.partial":
     "Tidak dapat menambahkan: {names}. Anda dapat menambahkannya nanti dari pustaka resep.",
+  "onboarding.needsPro": "Ditambahkan ke favorit, tetapi resep berikut memerlukan Pro: {names}.",
   "onboarding.collectorsTitle": "Kumpulkan data dari situs.",
   "onboarding.collectorsBody":
     "Kolektor membaca sebuah situs untuk Anda sesuai jadwal selama aplikasi terbuka, dan menyimpan hasilnya di perangkat Anda: harga, peringkat, daftar baru. Masing-masing punya dasbor dengan grafik riwayat. Aktifkan satu di Pengaturan, pada Pustaka kolektor.",
@@ -945,8 +959,7 @@ export const id: Messages = {
   "settings.commandSheetNote":
     "Pilih hingga tiga alat untuk ditampilkan di lembar. Sisanya tetap ada di Lainnya dan Situs ini.",
   "settings.commandBarMode": "Bilah perintah terbuka di",
-  "settings.commandBarModeNote":
-    "Jenis input yang dipilih saat bilah perintah dibuka. Obrolan memerlukan Pro; tanpa Pro, bilah terbuka di Otomatis.",
+  "settings.commandBarModeNote": "Jenis input yang dipilih saat bilah perintah dibuka.",
 
   "favorites.title": "Favorit",
   "favorites.note":
@@ -1228,6 +1241,7 @@ export const id: Messages = {
   "library.review.pages": "Halaman",
   "library.review.options": "Sakelar",
   "library.review.rules": "Yang diubah",
+  "library.review.maintainerNotes": "Catatan pengelola",
   "library.review.hides": "Menyembunyikan",
   "library.review.redirects": "Mengalihkan",
   "library.review.restyles": "Mengubah tampilan",
@@ -1512,6 +1526,8 @@ export const id: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia tidak diizinkan mengakses perangkat di jaringan Anda. Izinkan di setelan ponsel.",
   "web.stop": "Hentikan",
+  "web.notOpened": "Halaman ini tidak dibuka.",
+  "web.openAnyway": "Tetap buka",
   "pageActions.title": "Tindakan halaman",
   "pageActions.notice":
     "Setiap tindakan adalah usulan terpisah. Tidak ada yang berjalan kecuali Anda menyetujuinya. Proses berhenti setelah 15 langkah.",
@@ -1544,6 +1560,7 @@ export const id: Messages = {
   "paywall.toolsTitle": "Alat halaman",
   "paywall.toolsNote": "Mode gelap, pemilih warna, dan pendeteksi teknologi.",
   "paywall.recipesNote": "Gratis mencakup 3 resep. Pro tidak ada batas.",
+  "paywall.usageNote": "Batas waktu yang Anda habiskan di situs",
   "paywall.locked": "Fitur Pro",
   "paywall.lifetime": "Seumur hidup",
   "paywall.yearly": "Tahunan",
@@ -1582,6 +1599,8 @@ export const id: Messages = {
     "Mati: video situs ini tidak punya tombol gambar-dalam-gambar. Hidup: video tersebut dapat mengambang di jendela kecil dari tombol pemutarnya.",
   "fab.tabs": "Tab",
   "fab.show": "Tampilkan tombol mengambang",
+  "fab.moreAbove": "Tombol lainnya di atas",
+  "fab.moreBelow": "Tombol lainnya di bawah",
   "tabs.title": "Tab",
   "tabs.subtitle": "Situs terbuka, akses cepat, dan riwayat",
   "tabs.close": "Tutup tab",
@@ -1648,6 +1667,27 @@ export const id: Messages = {
   "site.followsGeneral": "Mengikuti pengaturan umum",
   "site.overrideCount": "Pengaturan khusus: {count}",
   "settings.videoControlsTitle": "Kontrol video umum",
+  "videoPanel.panel": "Kontrol video",
+  "videoPanel.play": "Putar",
+  "videoPanel.pause": "Jeda",
+  "videoPanel.back": "Mundur {time}",
+  "videoPanel.forward": "Maju {time}",
+  "videoPanel.mute": "Bisukan",
+  "videoPanel.volume": "Volume",
+  "videoPanel.boost": "Penguat volume",
+  "videoPanel.seek": "Posisi putar",
+  "videoPanel.speed": "Kecepatan",
+  "videoPanel.fullScreen": "Layar penuh",
+  "videoPanel.miniPlayer": "Pemutar kecil",
+  "videoPanel.captions": "Teks",
+  "videoPanel.audioTrack": "Trek audio",
+  "videoPanel.quality": "Kualitas",
+  "videoPanel.settings": "Opsi video",
+  "videoPanel.timeLeft": "Sisa waktu",
+  "videoPanel.duration": "Durasi",
+  "videoPanel.goLive": "Ke siaran langsung",
+  "videoPanel.close": "Tutup",
+  "videoPanel.expand": "Kembali ke halaman",
   "fab.downloads":
     "Unduhan. Ketuk untuk melihat unduhan, memilih media dari halaman ini, atau menambah tautan.",
   "settings.downloads": "Unduhan",
@@ -2053,7 +2093,7 @@ export const id: Messages = {
   "collectors.renderedPageRequired": "Halaman yang dirender diperlukan",
   "collectors.pagesAndWidgets": "Halaman dasbor dan widget",
   "collectors.rankingWas": "Sebelumnya {value}",
-  "collectors.openShopPage": "Buka halaman toko",
+  "collectors.openSourcePage": "Buka halaman web",
   "collectors.openFactUrl": "Buka tautan {label}",
   "collectors.chartFirst": "Pertama",
   "collectors.chartLatest": "Terbaru",
@@ -2369,7 +2409,7 @@ export const id: Messages = {
     "Satu aturan per baris. Skrip, pengalihan, perubahan header, dan aturan lanjutan ditolak.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} baris disimpan, {refused} ditolak, {rules} aturan dibuat.",
+    "Baris disimpan: {accepted}. Ditolak: {refused}. Aturan dibuat: {rules}.",
   "settings.myFiltersCheck": "Periksa",
   "settings.myFiltersSave": "Simpan",
   "settings.myFiltersTooLong": "Aturan ini melebihi 256 KB. Persingkat untuk menyimpan.",

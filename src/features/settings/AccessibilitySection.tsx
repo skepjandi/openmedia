@@ -119,7 +119,7 @@ export function AccessibilitySection() {
           <div className="flex flex-col gap-2 px-4 py-3.5">
             <div>
               <div className="text-base">{t("settings.bottomMargin")}</div>
-              <div className="mt-0.5 text-sm leading-snug text-paper/55">
+              <div className="mt-0.5 text-sm leading-snug text-paper/60">
                 {t("settings.bottomMarginNote")}
               </div>
             </div>

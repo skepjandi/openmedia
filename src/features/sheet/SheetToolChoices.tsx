@@ -37,7 +37,7 @@ export function SheetToolChoices({
             </label>
             <p
               id={`sheet-tool-help-${tool}`}
-              className="pt-0.5 pe-4 pb-3 ps-12 text-sm leading-snug text-paper/55"
+              className="pt-0.5 pe-4 pb-3 ps-12 text-sm leading-snug text-paper/60"
             >
               {t(SHEET_TOOL_HELP[tool])}
             </p>

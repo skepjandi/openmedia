@@ -59,12 +59,11 @@ fn script(config: &Config<'_>) -> Result<String> {
     Ok(format!("({IDENTITY_SCRIPT})({config});"))
 }
 
-/// The fields of the form in front of the person on the page at `url`, in page order.
+/// The fields of the form in front of the person on the page at `url`, in page order. A page that
+/// is not a secure page of a normal site is refused, so the shell can say why nothing is offered.
 #[tauri::command]
 pub async fn identity_detect(app: AppHandle, url: String) -> Result<Vec<FormField>> {
-    let Some(page) = fill::page_origin(&url) else {
-        return Ok(Vec::new());
-    };
+    let page = fill::page_origin(&url).ok_or(Error::PageNotSecure)?;
     let script = script(&Config {
         mode: "detect",
         origin: &page.origin,

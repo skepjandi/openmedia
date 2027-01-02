@@ -160,7 +160,7 @@ export function UserCssImport() {
           <ul className="mt-3 flex flex-col gap-1.5 text-sm text-paper/75">
             {conversion.report.map((line, index) => (
               <li key={index}>
-                <span className="text-paper/50">{t(STATUS_KEYS[line.status])}: </span>
+                <span className="text-paper/60">{t(STATUS_KEYS[line.status])}: </span>
                 {line.text}
               </li>
             ))}

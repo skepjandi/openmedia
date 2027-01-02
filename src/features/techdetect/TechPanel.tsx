@@ -67,7 +67,7 @@ function TechCard({ tech }: { tech: TechState }) {
         ) : (
           groups.map((group) => (
             <section key={group.id} className="py-1.5">
-              <h3 className="text-xs tracking-wide text-paper/55 uppercase">{t(group.label)}</h3>
+              <h3 className="text-xs tracking-wide text-paper/60 uppercase">{t(group.label)}</h3>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {group.names.map((name) => (
                   <li key={name} className="rounded-full border border-hair px-3 py-1">
@@ -79,7 +79,7 @@ function TechCard({ tech }: { tech: TechState }) {
           ))
         )}
         {tech.status === "done" && (
-          <p className="pt-2 text-xs leading-snug text-paper/50">{t("tech.note")}</p>
+          <p className="pt-2 text-xs leading-snug text-paper/60">{t("tech.note")}</p>
         )}
       </div>
     </div>

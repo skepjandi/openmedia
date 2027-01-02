@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { onBackButtonPress } from "@tauri-apps/api/app";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { SheetTool } from "./sheetTools";
+import type { VideoPanelLabels } from "./videoControls";
 export type BlockCategory = "adult" | "gambling" | "socialWidgets";
 
 export type Theme = "system" | "light" | "dark";
@@ -618,6 +619,8 @@ export type FailureReason =
 export interface SiteViewSessionError {
   session: string;
   reason: FailureReason;
+  /** The address that did not load, when the system told. */
+  url?: string | null;
 }
 
 export interface SiteViewState {
@@ -747,7 +750,8 @@ export interface PickAdded {
 
 /** The element picker: tap an element on the page in front, review the rule, add or undo it. */
 export const elementPicker = {
-  start: () => invoke<PickReading>("picker_start"),
+  /** Resolves with the free plan's recipe limit when adding a rule on this page needs Pro. */
+  start: () => invoke<number | null>("picker_start"),
   read: () => invoke<PickReading>("picker_read"),
   widen: () => invoke<PickReading>("picker_widen"),
   narrow: () => invoke<PickReading>("picker_narrow"),
@@ -1287,6 +1291,9 @@ export interface SnippetSettings {
   triggerSites: Record<string, boolean>;
 }
 
+/** What came of inserting a snippet; `SnippetInsert` in Rust. */
+export type SnippetInsert = "inserted" | "noField" | "unsupportedPage";
+
 /** Snippets and their typed triggers. Snippet text never reaches a site; a trigger only expands in its field. */
 export const snippets = {
   settings: () => invoke<SnippetSettings>("snippet_settings"),
@@ -1296,8 +1303,8 @@ export const snippets = {
   /** `enabled` of `null` removes the site's override so the global switch applies again. */
   setTriggerSite: (site: string, enabled: boolean | null) =>
     command("snippet_set_trigger_site", { site, enabled }),
-  /** Inserts into the focused field of the page at `url`; false when no eligible field has focus. */
-  insert: (url: string, id: string) => invoke<boolean>("snippet_insert", { url, id }),
+  /** Inserts into the field of the page at `url` that has the focus, or had it last. */
+  insert: (url: string, id: string) => invoke<SnippetInsert>("snippet_insert", { url, id }),
 };
 
 export type DownloadKind = "image" | "video" | "audio" | "document" | "archive" | "other";
@@ -1687,6 +1694,8 @@ export const library = {
     command("set_accessibility", { accessibility }),
   setVideoControls: (videoControls: VideoControls) =>
     command("set_video_controls", { videoControls }),
+  /** The video panel's names in the language shown, for the pages' screen readers. */
+  setVideoPanelLabels: (labels: VideoPanelLabels) => command("set_video_panel_labels", { labels }),
   setDarkMode: (darkMode: DarkMode) => command("set_dark_mode", { darkMode }),
   setGrayscale: (grayscale: Grayscale) => command("set_grayscale", { grayscale }),
   setPageZoom: (site: string, percent: number) => command("set_page_zoom", { site, percent }),
@@ -1780,6 +1789,8 @@ export const siteView = {
   goBack: () => command("plugin:siteview|go_back"),
   goForward: () => command("plugin:siteview|go_forward"),
   reload: () => command("plugin:siteview|reload"),
+  /** Forgets the address that did not load, so that Reload is for the page again. */
+  dismissFailure: () => command("plugin:siteview|dismiss_failure"),
   stop: () => command("plugin:siteview|stop"),
   /** A local notification for a hidden session. The text is the app's own, never page text. */
   notify: (session: string, title: string, body: string) =>

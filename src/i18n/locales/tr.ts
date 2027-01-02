@@ -17,6 +17,8 @@ export const tr: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia’nın ağınızdaki cihazlara erişme izni yok. Telefonun ayarlarından izin verin.",
   "web.stop": "Durdur",
+  "web.notOpened": "Bu sayfa açılmadı.",
+  "web.openAnyway": "Yine de aç",
 
   "common.back": "Geri",
   "common.cancel": "İptal",
@@ -89,6 +91,10 @@ export const tr: Messages = {
   "picker.add": "Kural ekle",
   "picker.noStable":
     "Bu öğeyi seçmek için kullanılabilecek kalıcı bir özellik yok. Daha büyük’ü deneyin.",
+  "picker.unpickable":
+    "Bu öğe seçilemiyor: onu tanımlayacak kalıcı bir özelliği yok. Başka bir şeye dokunun.",
+  "picker.needsPro":
+    "Ücretsiz planın tarif sınırına ({count}) ulaşıldı. Bu site için yeni bir kural Pro gerektirir.",
   "picker.invalid": "Bu öğe bir kurala dönüştürülemez.",
   "picker.tooBroad": "Bu, sayfanın çok fazlasını gizler. Daha küçük bir şey seçin.",
   "picker.notOnPage": "Sayfada artık bununla eşleşen bir şey yok.",
@@ -115,6 +121,8 @@ export const tr: Messages = {
   "identity.fields": "Doldurulacak alanlar",
   "identity.fill": "Doldur",
   "identity.noForm": "Burada doldurulacak form yok.",
+  "identity.notSecure":
+    "Bilgileriniz yalnızca normal bir web sitesinin güvenli (https) sayfasında doldurulur. Bu sayfa öyle değil.",
   "identity.filled": "{count} alan dolduruldu.",
   "identity.nothingFilled": "Eşleşen boş alan yok.",
   "identity.setName": "Bu setin adı",
@@ -225,6 +233,8 @@ export const tr: Messages = {
   "snippets.note":
     "Web sayfaları için yeniden kullanılabilir metin. Eklenirken {date}, {time} ve {cursor} doldurulur.",
   "snippets.empty": "Henüz parçacık yok.",
+  "snippets.emptyPicker":
+    "Henüz parçacık yok. {settings}, {controls}, {snippets} bölümünde oluşturabilirsiniz.",
   "snippets.new": "Yeni parçacık",
   "snippets.name": "Ad",
   "snippets.text": "Metin",
@@ -239,6 +249,8 @@ export const tr: Messages = {
   "snippets.useGlobal": "Genel ayarı kullan",
   "snippets.insertHint": "Bu sayfada en son dokunduğunuz metin alanına ekler.",
   "snippets.noField": "Önce sayfadaki bir metin alanına dokunun, sonra yeniden deneyin.",
+  "snippets.unsupportedPage":
+    "Metin parçaları yalnızca normal bir web sitesinin güvenli (https) sayfalarına eklenebilir.",
   "pageTools.reader": "Okuyucu",
   "pageTools.printPdf": "Yazdır / PDF olarak kaydet",
   "pageTools.saveImage": "Resim olarak kaydet",
@@ -294,7 +306,7 @@ export const tr: Messages = {
   "pageTools.translateNeverNote": "Bu site için sayfa çevirisini gizleyin.",
   "pageTools.translateTo": "Şu dile çevir",
   "pageTools.savedCopyNote":
-    "Kaydedilmiş kopya; eski veya eksik olabilir. Aşağıdaki canlı sayfaya dön.",
+    "Kaydedilmiş kopya; eski veya eksik olabilir. Üstteki geri oku canlı sayfaya döndürür.",
   "pageTools.savedPages": "Kaydedilen sayfalar",
   "pageTools.saveOffline": "Çevrimdışı kaydet",
   "pageTools.savedOffline": "Çevrimdışı kaydedildi",
@@ -663,8 +675,13 @@ export const tr: Messages = {
   "onboarding.quickEmpty":
     "Bu cihaz için henüz resmî tarif listelenmiyor. Daha sonra tarif kitaplığından ekleyebilirsin.",
   "onboarding.quickCount": "{limit} içinden {count} seçildi",
+  "onboarding.quickPlan":
+    "Ücretsiz planda tarif sınırı: {count}. Seçtiğiniz her site favorilere eklenir; sınırı aşan tarifler Pro gerektirir.",
+  "onboarding.quickFull":
+    "En fazla {limit} seçilebilir. Başka birini seçmek için bir işareti kaldırın.",
   "onboarding.applying": "Ekleniyor…",
   "onboarding.partial": "Eklenemedi: {names}. Daha sonra tarif kitaplığından ekleyebilirsin.",
+  "onboarding.needsPro": "Favorilere eklendi, ancak şu tarifler Pro gerektiriyor: {names}.",
   "onboarding.collectorsTitle": "Sitelerden veri toplayın.",
   "onboarding.collectorsBody":
     "Veri toplayıcı, uygulama açıkken sizin için bir siteyi zamanlamaya göre okur ve bulduklarını cihazınızda tutar: fiyatlar, sıralamalar, yeni ilanlar. Her birinin geçmiş grafiklerini gösteren bir panosu olur. Ayarlar'da Veri toplayıcıları kitaplığından birini açın.",
@@ -961,8 +978,7 @@ export const tr: Messages = {
   "settings.commandSheetNote":
     "Panelde gösterilecek en fazla üç araç seçin. Geri kalanlar Diğer araçlar ve Bu site altında kalır.",
   "settings.commandBarMode": "Komut çubuğu şununla açılır",
-  "settings.commandBarModeNote":
-    "Komut çubuğu açıldığında seçili olan giriş türü. Sohbet için Pro gerekir; Pro yoksa çubuk Otomatik ile açılır.",
+  "settings.commandBarModeNote": "Komut çubuğu açıldığında seçili olan giriş türü.",
 
   "favorites.title": "Favoriler",
   "favorites.note":
@@ -1242,6 +1258,7 @@ export const tr: Messages = {
   "library.review.pages": "Sayfalar",
   "library.review.options": "Anahtarlar",
   "library.review.rules": "Neyi değiştirir",
+  "library.review.maintainerNotes": "Bakımcı notları",
   "library.review.hides": "Gizler",
   "library.review.redirects": "Yönlendirir",
   "library.review.restyles": "Yeniden biçimlendirir",
@@ -1524,6 +1541,7 @@ export const tr: Messages = {
   "paywall.toolsTitle": "Sayfa araçları",
   "paywall.toolsNote": "Genel koyu mod, renk seçici ve teknoloji algılayıcı.",
   "paywall.recipesNote": "Ücretsiz sürümde 3 tarif bulunur. Pro'da sınır yoktur.",
+  "paywall.usageNote": "Sitelerde geçirdiğiniz süre için sınırlar",
   "paywall.locked": "Pro özelliği",
   "paywall.lifetime": "Ömür boyu",
   "paywall.yearly": "Yıllık",
@@ -1562,6 +1580,8 @@ export const tr: Messages = {
     "Kapalı: bu sitenin videolarında pencere içinde pencere düğmesi yoktur. Açık: oynatıcının düğmesiyle küçük bir pencerede yüzdürülebilirler.",
   "fab.tabs": "Sekmeler",
   "fab.show": "Yüzen düğmeyi göster",
+  "fab.moreAbove": "Yukarıda daha fazla düğme",
+  "fab.moreBelow": "Aşağıda daha fazla düğme",
   "tabs.title": "Sekmeler",
   "tabs.subtitle": "Açık siteler, hızlı erişim ve geçmiş",
   "tabs.close": "Sekmeleri kapat",
@@ -1629,6 +1649,27 @@ export const tr: Messages = {
   "site.followsGeneral": "Genel olanı izliyor",
   "site.overrideCount": "Özel ayarlar: {count}",
   "settings.videoControlsTitle": "Genel video kontrolleri",
+  "videoPanel.panel": "Video denetimleri",
+  "videoPanel.play": "Oynat",
+  "videoPanel.pause": "Duraklat",
+  "videoPanel.back": "{time} geri",
+  "videoPanel.forward": "{time} ileri",
+  "videoPanel.mute": "Sesi kapat",
+  "videoPanel.volume": "Ses düzeyi",
+  "videoPanel.boost": "Ses yükseltme",
+  "videoPanel.seek": "Konum",
+  "videoPanel.speed": "Hız",
+  "videoPanel.fullScreen": "Tam ekran",
+  "videoPanel.miniPlayer": "Küçük oynatıcı",
+  "videoPanel.captions": "Altyazılar",
+  "videoPanel.audioTrack": "Ses parçası",
+  "videoPanel.quality": "Kalite",
+  "videoPanel.settings": "Video seçenekleri",
+  "videoPanel.timeLeft": "Kalan süre",
+  "videoPanel.duration": "Süre",
+  "videoPanel.goLive": "Canlı yayına git",
+  "videoPanel.close": "Kapat",
+  "videoPanel.expand": "Sayfaya dön",
   "fab.downloads":
     "İndirilenler. İndirdiklerinizi görmek, bu sayfadan medya seçmek veya bağlantı eklemek için dokunun.",
   "settings.downloads": "İndirilenler",
@@ -2033,7 +2074,7 @@ export const tr: Messages = {
   "collectors.renderedPageRequired": "Oluşturulmuş sayfa gerekli",
   "collectors.pagesAndWidgets": "Kontrol paneli sayfaları ve araç takımları",
   "collectors.rankingWas": "Önceki değer {value}",
-  "collectors.openShopPage": "Mağaza sayfasını aç",
+  "collectors.openSourcePage": "Web sayfasını aç",
   "collectors.openFactUrl": "{label} bağlantısını aç",
   "collectors.chartFirst": "İlk",
   "collectors.chartLatest": "En son",
@@ -2344,7 +2385,7 @@ export const tr: Messages = {
     "Satır başına bir kural. Betikler, yönlendirmeler, başlık değişiklikleri ve gelişmiş kurallar reddedilir.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} satır tutuldu, {refused} reddedildi, {rules} kural oluşturuldu.",
+    "Tutulan satır: {accepted}. Reddedilen: {refused}. Oluşturulan kural: {rules}.",
   "settings.myFiltersCheck": "Denetle",
   "settings.myFiltersSave": "Kaydet",
   "settings.myFiltersTooLong": "Bu kurallar 256 KB'ı aşıyor. Kaydetmek için kısaltın.",

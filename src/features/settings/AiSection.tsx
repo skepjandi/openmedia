@@ -135,7 +135,7 @@ export function AiSection() {
               </button>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-base font-medium">{p.name}</div>
-                <div className="truncate text-sm text-paper/55">
+                <div className="truncate text-sm text-paper/60">
                   {p.hasKey ? t("ai.keySaved") : t("ai.noKey")}
                   {p.model ? ` · ${p.model}` : ""}
                 </div>
@@ -226,7 +226,7 @@ export function AiSection() {
           <li>{t("ai.opencode")}</li>
           <li>{t("ai.local")}</li>
         </ul>
-        <p className="mt-2 text-xs text-paper/50">{t("ai.pricingNote")}</p>
+        <p className="mt-2 text-xs text-paper/60">{t("ai.pricingNote")}</p>
       </details>
     </Section>
   );

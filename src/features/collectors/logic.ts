@@ -106,6 +106,24 @@ export function deltaArrow(text: string): "▲" | "▼" | "" {
   const sign = text.trimStart()[0];
   return sign === "+" ? "▲" : sign === "-" || sign === "\u2212" ? "▼" : "";
 }
+/** A value Rust marked as a moment, in the reader's language and time zone. */
+export function formatDateValue(value: string, locale: string): string {
+  const moment = new Date(value);
+  return Number.isNaN(moment.getTime())
+    ? value
+    : moment.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
+}
+
+/** An event's values as they are shown. */
+export function eventValues(
+  event: { old: string | null; new: string | null; date: boolean },
+  locale: string,
+): { old: string | null; new: string | null } {
+  const show = (value: string | null) =>
+    value !== null && event.date ? formatDateValue(value, locale) : value;
+  return { old: show(event.old), new: show(event.new) };
+}
+
 export function safeHttpUrl(value: string): string | null {
   try {
     const url = new URL(value);

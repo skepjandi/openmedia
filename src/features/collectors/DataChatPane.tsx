@@ -100,7 +100,7 @@ export function DataChatPane({
           </section>
         )}
         {needsConsent && (
-          <section role="alert" className="rounded-2xl border border-warning/50 p-4">
+          <section role="alert" className="rounded-2xl border border-warn/50 p-4">
             <p className="text-sm text-paper/85">{t("collectors.data.sessionNotice")}</p>
             <div className="mt-3 flex justify-end">
               <button

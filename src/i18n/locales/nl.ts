@@ -17,6 +17,8 @@ export const nl: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia mag geen apparaten op je netwerk benaderen. Sta dit toe in de instellingen van je telefoon.",
   "web.stop": "Stoppen",
+  "web.notOpened": "Deze pagina is niet geopend.",
+  "web.openAnyway": "Toch openen",
 
   "common.back": "Terug",
   "common.cancel": "Annuleren",
@@ -88,6 +90,10 @@ export const nl: Messages = {
   "picker.previewOff": "Voorbeeld stoppen",
   "picker.add": "Regel toevoegen",
   "picker.noStable": "Dit element heeft geen vast kenmerk om het op te selecteren. Probeer Groter.",
+  "picker.unpickable":
+    "Dit element kan niet worden gekozen: het heeft niets vasts om het aan te herkennen. Tik op iets anders.",
+  "picker.needsPro":
+    "De receptenlimiet van het gratis abonnement ({count}) is bereikt. Voor een nieuwe regel voor deze site is Pro nodig.",
   "picker.invalid": "Van dat element kan geen regel worden gemaakt.",
   "picker.tooBroad": "Daarmee zou te veel van de pagina worden verborgen. Kies iets kleiners.",
   "picker.notOnPage": "Niets op de pagina komt daar nog mee overeen.",
@@ -114,6 +120,8 @@ export const nl: Messages = {
   "identity.fields": "In te vullen velden",
   "identity.fill": "Invullen",
   "identity.noForm": "Er is hier geen formulier om in te vullen.",
+  "identity.notSecure":
+    "Je gegevens worden alleen ingevuld op een beveiligde (https) pagina van een gewone website. Deze pagina is dat niet.",
   "identity.filled": "Aantal ingevulde velden: {count}.",
   "identity.nothingFilled": "Geen overeenkomende lege velden gevonden.",
   "identity.setName": "Naam voor deze set",
@@ -229,6 +237,7 @@ export const nl: Messages = {
   "snippets.note":
     "Herbruikbare tekst voor webpagina's. {date}, {time} en {cursor} worden ingevuld bij het invoegen.",
   "snippets.empty": "Nog geen snippets.",
+  "snippets.emptyPicker": "Nog geen snippets. Maak er een via {settings}, {controls}, {snippets}.",
   "snippets.new": "Nieuwe snippet",
   "snippets.name": "Naam",
   "snippets.text": "Tekst",
@@ -243,6 +252,8 @@ export const nl: Messages = {
   "snippets.useGlobal": "Algemene instelling gebruiken",
   "snippets.insertHint": "Voegt in het tekstveld in waar je laatst op deze pagina hebt getikt.",
   "snippets.noField": "Tik eerst op een tekstveld op de pagina en probeer het opnieuw.",
+  "snippets.unsupportedPage":
+    "Fragmenten kunnen alleen worden ingevoegd op beveiligde (https) pagina’s van een gewone website.",
   "pageTools.reader": "Leesmodus",
   "pageTools.printPdf": "Afdrukken / Opslaan als PDF",
   "pageTools.saveImage": "Opslaan als afbeelding",
@@ -299,7 +310,7 @@ export const nl: Messages = {
   "pageTools.translateNeverNote": "Verberg paginavertaling voor deze site.",
   "pageTools.translateTo": "Vertalen naar",
   "pageTools.savedCopyNote":
-    "Opgeslagen kopie; die kan verouderd of onvolledig zijn. Ga terug naar de live pagina hieronder.",
+    "Opgeslagen kopie; die kan verouderd of onvolledig zijn. De terugpijl bovenaan brengt je naar de live pagina.",
   "pageTools.savedPages": "Opgeslagen pagina's",
   "pageTools.saveOffline": "Offline opslaan",
   "pageTools.savedOffline": "Offline opgeslagen",
@@ -669,9 +680,15 @@ export const nl: Messages = {
   "onboarding.quickEmpty":
     "Er staan nog geen officiële recepten voor dit apparaat. Je kunt er later een paar toevoegen vanuit de receptenbibliotheek.",
   "onboarding.quickCount": "{count} van {limit} gekozen",
+  "onboarding.quickPlan":
+    "Receptenlimiet van het gratis abonnement: {count}. Elke keuze wordt een favoriet; voor recepten boven de limiet is Pro nodig.",
+  "onboarding.quickFull":
+    "Je kunt er maar {limit} kiezen. Vink er een uit om een andere te kiezen.",
   "onboarding.applying": "Toevoegen…",
   "onboarding.partial":
     "Kon niet worden toegevoegd: {names}. Je kunt ze later toevoegen vanuit de receptenbibliotheek.",
+  "onboarding.needsPro":
+    "Toegevoegd aan je favorieten, maar voor deze recepten is Pro nodig: {names}.",
   "onboarding.collectorsTitle": "Verzamel gegevens van sites.",
   "onboarding.collectorsBody":
     "Een verzamelaar leest een site voor je volgens een schema zolang de app open is en bewaart wat hij vindt op je apparaat: prijzen, ranglijsten, nieuwe aanbiedingen. Elke verzamelaar krijgt een dashboard met geschiedenisgrafieken. Zet er een aan in Instellingen, onder Verzamelaarsbibliotheek.",
@@ -971,7 +988,7 @@ export const nl: Messages = {
     "Kies maximaal drie tools voor het paneel. De rest blijft onder Meer en Deze site staan.",
   "settings.commandBarMode": "Opdrachtbalk opent met",
   "settings.commandBarModeNote":
-    "Het invoertype dat is geselecteerd wanneer de opdrachtbalk opent. Chat vereist Pro; zonder Pro opent de balk met Auto.",
+    "Het invoertype dat is geselecteerd wanneer de opdrachtbalk opent.",
 
   "favorites.title": "Favorieten",
   "favorites.note":
@@ -1256,6 +1273,7 @@ export const nl: Messages = {
   "library.review.pages": "Pagina's",
   "library.review.options": "Schakelaars",
   "library.review.rules": "Wat het verandert",
+  "library.review.maintainerNotes": "Notities van beheerders",
   "library.review.hides": "Verbergt",
   "library.review.redirects": "Leidt om",
   "library.review.restyles": "Past de stijl aan van",
@@ -1544,6 +1562,7 @@ export const nl: Messages = {
   "paywall.toolsTitle": "Paginatools",
   "paywall.toolsNote": "Donkere modus, kleurkiezer en technologiedetector.",
   "paywall.recipesNote": "Gratis bevat 3 recepten. Pro heeft geen limiet.",
+  "paywall.usageNote": "Limieten voor de tijd die je op sites doorbrengt",
   "paywall.locked": "Pro-functie",
   "paywall.lifetime": "Levenslang",
   "paywall.yearly": "Jaarlijks",
@@ -1582,6 +1601,8 @@ export const nl: Messages = {
     "Uit: video's van deze site hebben geen beeld-in-beeld-knop. Aan: via de knop van de speler kun je ze in een klein venster laten zweven.",
   "fab.tabs": "Tabbladen",
   "fab.show": "Zwevende knop tonen",
+  "fab.moreAbove": "Meer knoppen hierboven",
+  "fab.moreBelow": "Meer knoppen hieronder",
   "tabs.title": "Tabbladen",
   "tabs.subtitle": "Open sites, snelle toegang en geschiedenis",
   "tabs.close": "Tabbladen sluiten",
@@ -1649,6 +1670,27 @@ export const nl: Messages = {
   "site.followsGeneral": "Volgt algemeen",
   "site.overrideCount": "Specifieke instellingen: {count}",
   "settings.videoControlsTitle": "Algemene videobediening",
+  "videoPanel.panel": "Videobediening",
+  "videoPanel.play": "Afspelen",
+  "videoPanel.pause": "Pauzeren",
+  "videoPanel.back": "{time} terug",
+  "videoPanel.forward": "{time} vooruit",
+  "videoPanel.mute": "Dempen",
+  "videoPanel.volume": "Volume",
+  "videoPanel.boost": "Volumeversterking",
+  "videoPanel.seek": "Zoeken",
+  "videoPanel.speed": "Snelheid",
+  "videoPanel.fullScreen": "Volledig scherm",
+  "videoPanel.miniPlayer": "Kleine speler",
+  "videoPanel.captions": "Ondertiteling",
+  "videoPanel.audioTrack": "Audiospoor",
+  "videoPanel.quality": "Kwaliteit",
+  "videoPanel.settings": "Video-opties",
+  "videoPanel.timeLeft": "Resterende tijd",
+  "videoPanel.duration": "Lengte",
+  "videoPanel.goLive": "Naar live",
+  "videoPanel.close": "Sluiten",
+  "videoPanel.expand": "Terug naar pagina",
   "fab.downloads":
     "Downloads. Tik om je downloads te zien, media van deze pagina te kiezen of links toe te voegen.",
   "settings.downloads": "Downloads",
@@ -2053,7 +2095,7 @@ export const nl: Messages = {
   "collectors.renderedPageRequired": "Gerenderde pagina vereist",
   "collectors.pagesAndWidgets": "Dashboardpagina's en widgets",
   "collectors.rankingWas": "Was {value}",
-  "collectors.openShopPage": "Winkelpagina openen",
+  "collectors.openSourcePage": "Webpagina openen",
   "collectors.openFactUrl": "Link {label} openen",
   "collectors.chartFirst": "Eerste",
   "collectors.chartLatest": "Nieuwste",
@@ -2372,7 +2414,7 @@ export const nl: Messages = {
     "Eén regel per regel. Scripts, omleidingen, headerwijzigingen en geavanceerde regels worden geweigerd.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} regels behouden, {refused} geweigerd, {rules} regels gemaakt.",
+    "Behouden regels: {accepted}. Geweigerd: {refused}. Gemaakte filterregels: {rules}.",
   "settings.myFiltersCheck": "Controleren",
   "settings.myFiltersSave": "Opslaan",
   "settings.myFiltersTooLong": "Deze regels zijn groter dan 256 KB. Maak ze korter om op te slaan.",

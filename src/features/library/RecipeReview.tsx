@@ -22,7 +22,7 @@ export function RecipeReview({
   return (
     <div className="flex flex-col gap-5">
       <div className="px-1">
-        <p className="text-sm text-paper/55">
+        <p className="text-sm text-paper/60">
           {t("library.review.version", { version: preview.version })}
           {preview.author ? ` · ${t("library.by", { author: preview.author })}` : ""}
           {preview.runsCode && (
@@ -33,7 +33,7 @@ export function RecipeReview({
           )}
         </p>
         {preview.replaces && (
-          <p className="mt-1 text-sm text-paper/55">
+          <p className="mt-1 text-sm text-paper/60">
             {t("library.review.replaces", { version: preview.replaces })}
           </p>
         )}
@@ -56,7 +56,7 @@ export function RecipeReview({
             {preview.tabs.map((tab) => (
               <div key={tab.url} className="px-4 py-3">
                 <span className="block text-base">{tab.label}</span>
-                <span className="mt-0.5 block text-sm break-all text-paper/55">{tab.host}</span>
+                <span className="mt-0.5 block text-sm break-all text-paper/60">{tab.host}</span>
               </div>
             ))}
           </Group>
@@ -69,7 +69,7 @@ export function RecipeReview({
             {preview.options.map((option) => (
               <div key={option.label} className="px-4 py-3">
                 <span className="block text-base">{option.label}</span>
-                <span className="mt-0.5 block text-sm leading-snug text-paper/55">
+                <span className="mt-0.5 block text-sm leading-snug text-paper/60">
                   {option.description}
                 </span>
                 {option.choices.length > 0 && (
@@ -94,35 +94,23 @@ export function RecipeReview({
   );
 }
 
-/** Notes are Markdown and can run long: a faded preview shows first, a tap shows the rest. */
+/** What a recipe's maintainers wrote down while testing it: closed until asked for. */
 function Notes({ source }: { source: string }) {
   const t = useT();
-  const [expanded, setExpanded] = useState(false);
-  const [overflows, setOverflows] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="mt-3">
-      <div
-        ref={(element) => {
-          if (element && !expanded) setOverflows(element.scrollHeight > element.clientHeight + 1);
-        }}
-        className={
-          expanded ? "" : "max-h-40 overflow-hidden mask-[linear-gradient(black_65%,transparent)]"
-        }
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((shown) => !shown)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 text-start text-sm text-paper/70"
       >
-        <Markdown source={source} />
-      </div>
-      {overflows && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-label={t("pageTools.more")}
-          onClick={() => setExpanded((open) => !open)}
-          className="mt-1 flex min-h-11 w-full items-center justify-center text-paper/55"
-        >
-          <Chevron open={expanded} />
-        </button>
-      )}
+        {t("library.review.maintainerNotes")}
+        <Chevron open={open} />
+      </button>
+      {open && <Markdown source={source} />}
     </div>
   );
 }
@@ -148,7 +136,7 @@ function RuleRow({ rule, onEdit }: { rule: RulePreview; onEdit?: (rule: RulePrev
   return (
     <div className="px-4 py-3">
       <span className="block text-base">
-        {verb && <span className="text-paper/55">{t(verb)} </span>}
+        {verb && <span className="text-paper/60">{t(verb)} </span>}
         {rule.label}
       </span>
       <code className="mt-1 block text-[13px] leading-snug break-all text-paper/70">
@@ -188,7 +176,7 @@ function ScriptRuleRow({ rule }: { rule: RulePreview }) {
           hideLabel={t("library.review.hideCode")}
         />
       )}
-      <p className="mt-1.5 text-xs leading-snug text-paper/55">{t("library.review.codeNote")}</p>
+      <p className="mt-1.5 text-xs leading-snug text-paper/60">{t("library.review.codeNote")}</p>
     </div>
   );
 }

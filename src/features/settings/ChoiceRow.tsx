@@ -16,7 +16,7 @@ export function ChoiceRow({ label, description, choices, value, onChange }: Choi
       <span className="min-w-0">
         <span className="block text-base">{label}</span>
         {description && (
-          <span className="mt-0.5 block text-sm leading-snug text-paper/55">{description}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-paper/60">{description}</span>
         )}
       </span>
       <div

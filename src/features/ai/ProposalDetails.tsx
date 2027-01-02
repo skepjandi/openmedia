@@ -15,7 +15,7 @@ export function ProposalDetails({ proposal }: { proposal: Proposal }) {
       {proposal.option.description && (
         <p className="text-xs leading-snug text-paper/60">{proposal.option.description}</p>
       )}
-      <p className="mt-1 text-[11px] tracking-wide text-paper/45 uppercase">
+      <p className="mt-1 text-[11px] tracking-wide text-paper/60 uppercase">
         {proposal.option.group === "annoyance"
           ? t("recipes.groupAnnoyance")
           : t("recipes.groupContent")}{" "}
@@ -59,7 +59,7 @@ function RuleItem({ rule }: { rule: ProposalRule }) {
           <span className="min-w-0 truncate text-paper/80">{rule.label}</span>
           <Chip>{t("ai.localOnly")}</Chip>
         </div>
-        <code className="mt-0.5 block break-all text-paper/55">{rule.selector}</code>
+        <code className="mt-0.5 block break-all text-paper/60">{rule.selector}</code>
       </li>
     );
   }
@@ -68,7 +68,7 @@ function RuleItem({ rule }: { rule: ProposalRule }) {
       <li className="text-xs">
         <span className="block min-w-0 truncate text-paper/80">{rule.label}</span>
         {rule.selector !== "" && (
-          <code className="mt-0.5 block break-all text-paper/55">{rule.selector}</code>
+          <code className="mt-0.5 block break-all text-paper/60">{rule.selector}</code>
         )}
       </li>
     );
@@ -76,7 +76,7 @@ function RuleItem({ rule }: { rule: ProposalRule }) {
   return (
     <li className="flex items-baseline justify-between gap-3 text-xs">
       <span className="min-w-0 truncate text-paper/80">{rule.label}</span>
-      <span className={`shrink-0 ${rule.matches > 0 ? "text-paper/55" : "text-accent"}`}>
+      <span className={`shrink-0 ${rule.matches > 0 ? "text-paper/60" : "text-accent"}`}>
         {t("assistant.matched", { count: Math.max(rule.matches, 0) })}
       </span>
     </li>
@@ -102,7 +102,7 @@ function ScriptDisclosure({ proposal }: { proposal: Proposal }) {
               return (
                 <li key={topic} className="text-paper/70">
                   {t(POWER_KEY[topic])}{" "}
-                  <span className="text-paper/45">
+                  <span className="text-paper/60">
                     ({shown.map((line) => t("assistant.script.line", { line })).join(", ")}
                     {more ? ", …" : ""})
                   </span>
@@ -112,7 +112,7 @@ function ScriptDisclosure({ proposal }: { proposal: Proposal }) {
           </ul>
         </div>
       )}
-      <p className="text-paper/55">
+      <p className="text-paper/60">
         {t(proposal.publishable ? "assistant.script.shareable" : "assistant.script.notShareable")}
       </p>
     </div>

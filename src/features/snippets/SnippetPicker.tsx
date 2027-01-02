@@ -25,8 +25,9 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
   const insertSnippet = async (id: string) => {
     setBusy(true);
     try {
-      if (await insert(url, id)) onInserted();
-      else setNotice(t("snippets.noField"));
+      const result = await insert(url, id);
+      if (result === "inserted") onInserted();
+      else setNotice(t(result === "noField" ? "snippets.noField" : "snippets.unsupportedPage"));
     } catch (failure) {
       setNotice(describeError(failure, t));
     } finally {
@@ -62,7 +63,13 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
         )}
         <p className="px-1 text-sm text-paper/60">{t("snippets.insertHint")}</p>
         {settings && settings.snippets.length === 0 && (
-          <p className="px-1 py-2 text-sm text-paper/60">{t("snippets.empty")}</p>
+          <p className="px-1 py-2 text-sm text-paper/60">
+            {t("snippets.emptyPicker", {
+              settings: t("settings.title"),
+              controls: t("settings.navControls"),
+              snippets: t("snippets.title"),
+            })}
+          </p>
         )}
         {settings && settings.snippets.length > 0 && (
           <Group>
@@ -77,7 +84,7 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
                 <span className="block max-w-full truncate text-base font-medium">
                   {snippet.name}
                 </span>
-                <span className="block max-w-full truncate text-sm text-paper/55">
+                <span className="block max-w-full truncate text-sm text-paper/60">
                   {snippet.text}
                 </span>
               </button>

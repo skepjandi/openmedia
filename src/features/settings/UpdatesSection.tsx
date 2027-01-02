@@ -54,7 +54,7 @@ export function UpdatesSection() {
             <div className="text-base">
               {t("settings.updatesVersion", { version: info?.version ?? "" })}
             </div>
-            <div className="text-sm text-paper/55">{failure ?? message(result, t)}</div>
+            <div className="text-sm text-paper/60">{failure ?? message(result, t)}</div>
           </div>
           {result.kind === "app" ? (
             <button

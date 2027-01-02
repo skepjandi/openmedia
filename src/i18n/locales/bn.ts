@@ -73,6 +73,10 @@ export const bn: Messages = {
   "picker.previewOff": "প্রিভিউ বন্ধ করুন",
   "picker.add": "নিয়ম যোগ করুন",
   "picker.noStable": "এই উপাদানটি শনাক্ত করার মতো স্থায়ী কিছু নেই। “আরও বড়” চেষ্টা করুন।",
+  "picker.unpickable":
+    "এই উপাদান বেছে নেওয়া যাবে না: একে চেনার মতো স্থির কিছু নেই। অন্য কিছুতে ট্যাপ করুন।",
+  "picker.needsPro":
+    "বিনামূল্যের প্ল্যানে রেসিপির সীমা ({count}) পূর্ণ হয়েছে। এই সাইটে নতুন নিয়ম যোগ করতে Pro লাগবে।",
   "picker.invalid": "ওই উপাদান দিয়ে নিয়ম তৈরি করা যায় না।",
   "picker.tooBroad": "এতে পেজের অনেক বেশি অংশ লুকিয়ে যাবে। আরও ছোট কিছু বেছে নিন।",
   "picker.notOnPage": "পেজে এর সঙ্গে মেলে এমন কিছু আর নেই।",
@@ -99,6 +103,8 @@ export const bn: Messages = {
   "identity.fields": "যে ঘরগুলো পূরণ হবে",
   "identity.fill": "পূরণ করুন",
   "identity.noForm": "এখানে পূরণ করার মতো কোনো ফর্ম নেই।",
+  "identity.notSecure":
+    "আপনার তথ্য শুধু সাধারণ ওয়েবসাইটের নিরাপদ (https) পেজে পূরণ করা হয়। এই পেজটি তেমন নয়।",
   "identity.filled": "{count}টি ঘর পূরণ হয়েছে।",
   "identity.nothingFilled": "কোনো ফাঁকা ঘর মেলেনি।",
   "identity.setName": "এই সেটের নাম",
@@ -207,6 +213,8 @@ export const bn: Messages = {
   "snippets.note":
     "ওয়েবপেজের জন্য পুনর্ব্যবহারযোগ্য লেখা। সন্নিবেশের সময় {date}, {time} ও {cursor} পূরণ হয়।",
   "snippets.empty": "এখনও কোনো স্নিপেট নেই।",
+  "snippets.emptyPicker":
+    "এখনও কোনো স্নিপেট নেই। {settings}, {controls}, {snippets}-এ গিয়ে একটি তৈরি করুন।",
   "snippets.new": "নতুন স্নিপেট",
   "snippets.name": "নাম",
   "snippets.text": "লেখা",
@@ -221,6 +229,7 @@ export const bn: Messages = {
   "snippets.useGlobal": "সাধারণ সেটিং ব্যবহার করুন",
   "snippets.insertHint": "পেজে আপনি শেষবার যে টেক্সট ফিল্ডে ট্যাপ করেছিলেন সেখানে বসবে।",
   "snippets.noField": "প্রথমে পেজের একটি টেক্সট ফিল্ডে ট্যাপ করুন, তারপর আবার চেষ্টা করুন।",
+  "snippets.unsupportedPage": "স্নিপেট শুধু সাধারণ ওয়েবসাইটের সুরক্ষিত (https) পৃষ্ঠায় বসানো যায়।",
   "pageTools.reader": "রিডার",
   "pageTools.printPdf": "প্রিন্ট / PDF হিসেবে সংরক্ষণ",
   "pageTools.saveImage": "ছবি হিসেবে সংরক্ষণ",
@@ -275,7 +284,8 @@ export const bn: Messages = {
   "pageTools.translateNever": "এই সাইট কখনও অনুবাদ করবেন না",
   "pageTools.translateNeverNote": "এই সাইটের জন্য পৃষ্ঠার অনুবাদ লুকান।",
   "pageTools.translateTo": "এতে অনুবাদ করুন",
-  "pageTools.savedCopyNote": "সংরক্ষিত কপি; এটি পুরোনো বা অসম্পূর্ণ হতে পারে। নিচের লাইভ পেজে ফিরে যান।",
+  "pageTools.savedCopyNote":
+    "সংরক্ষিত কপি; এটি পুরোনো বা অসম্পূর্ণ হতে পারে। ওপরের ফিরে যাওয়ার তীরটি লাইভ পেজে নিয়ে যায়।",
   "pageTools.savedPages": "সংরক্ষিত পেজ",
   "pageTools.saveOffline": "অফলাইনে সংরক্ষণ",
   "pageTools.savedOffline": "অফলাইনে সংরক্ষিত",
@@ -631,8 +641,12 @@ export const bn: Messages = {
   "onboarding.quickEmpty":
     "এই ডিভাইসের জন্য এখনো কোনো অফিশিয়াল রেসিপি তালিকায় নেই। পরে রেসিপি লাইব্রেরি থেকে কিছু যোগ করতে পারবেন।",
   "onboarding.quickCount": "{limit}টির মধ্যে {count}টি বাছাই করা হয়েছে",
+  "onboarding.quickPlan":
+    "বিনামূল্যের প্ল্যানে রেসিপির সীমা: {count}। প্রতিটি বাছাই পছন্দের তালিকায় যায়; সীমার বাইরের রেসিপির জন্য Pro লাগবে।",
+  "onboarding.quickFull": "মাত্র {limit}টি বেছে নেওয়া যায়। আরেকটি নিতে একটির টিক তুলে দিন।",
   "onboarding.applying": "যোগ করা হচ্ছে…",
   "onboarding.partial": "যোগ করা যায়নি: {names}। পরে রেসিপি লাইব্রেরি থেকে এগুলো যোগ করতে পারবেন।",
+  "onboarding.needsPro": "পছন্দের তালিকায় যোগ হয়েছে, কিন্তু এই রেসিপিগুলোর জন্য Pro লাগবে: {names}।",
   "onboarding.collectorsTitle": "সাইট থেকে তথ্য সংগ্রহ করুন।",
   "onboarding.collectorsBody":
     "অ্যাপ খোলা থাকলে একটি তথ্যসংগ্রাহক নির্ধারিত সময় অনুযায়ী আপনার হয়ে একটি সাইট পড়ে এবং যা পায় তা আপনার ডিভাইসে রাখে: দাম, র‍্যাঙ্কিং, নতুন তালিকা। প্রতিটির জন্য ইতিহাসের চার্টসহ একটি ড্যাশবোর্ড থাকে। সেটিংসে তথ্যসংগ্রাহক লাইব্রেরি থেকে একটি চালু করুন।",
@@ -922,8 +936,7 @@ export const bn: Messages = {
   "settings.commandSheetNote":
     "শিটে দেখানোর জন্য সর্বোচ্চ তিনটি টুল বেছে নিন। বাকিগুলো “আরও” ও “এই সাইট”-এ থাকে।",
   "settings.commandBarMode": "কমান্ড বার খোলে",
-  "settings.commandBarModeNote":
-    "কমান্ড বার খোলার সময় নির্বাচিত ইনপুটের ধরন। চ্যাটের জন্য Pro লাগে; Pro ছাড়া বারটি স্বয়ংক্রিয়-এ খোলে।",
+  "settings.commandBarModeNote": "কমান্ড বার খোলার সময় নির্বাচিত ইনপুটের ধরন।",
 
   "favorites.title": "পছন্দের তালিকা",
   "favorites.note":
@@ -1197,6 +1210,7 @@ export const bn: Messages = {
   "library.review.pages": "পৃষ্ঠা",
   "library.review.options": "সুইচ",
   "library.review.rules": "যা বদলায়",
+  "library.review.maintainerNotes": "রক্ষণাবেক্ষণকারীদের নোট",
   "library.review.hides": "লুকায়",
   "library.review.redirects": "পুনঃনির্দেশ করে",
   "library.review.restyles": "দেখতে বদলায়",
@@ -1469,6 +1483,8 @@ export const bn: Messages = {
   "web.reason.localNetworkBlocked":
     "আপনার নেটওয়ার্কের ডিভাইসে পৌঁছানোর অনুমতি OpenMedia-র নেই। ফোনের সেটিংসে অনুমতি দিন।",
   "web.stop": "থামুন",
+  "web.notOpened": "এই পৃষ্ঠাটি খোলা হয়নি।",
+  "web.openAnyway": "তবুও খুলুন",
   "pageActions.title": "পৃষ্ঠার অ্যাকশন",
   "pageActions.notice":
     "প্রতিটি অ্যাকশন একটি আলাদা প্রস্তাব। আপনি অনুমোদন না করলে কিছুই চলে না। ১৫টি ধাপের পর কাজ থেমে যায়।",
@@ -1500,6 +1516,7 @@ export const bn: Messages = {
   "paywall.toolsTitle": "পৃষ্ঠার টুলস",
   "paywall.toolsNote": "ডার্ক মোড, রঙ বাছাইকারী এবং প্রযুক্তি শনাক্তকারী।",
   "paywall.recipesNote": "বিনামূল্যে ৩টি রেসিপি পাওয়া যায়। Pro-তে কোনো সীমা নেই।",
+  "paywall.usageNote": "সাইটে কাটানো সময়ের সীমা",
   "paywall.locked": "Pro ফিচার",
   "paywall.lifetime": "আজীবন",
   "paywall.yearly": "বার্ষিক",
@@ -1537,6 +1554,8 @@ export const bn: Messages = {
     "বন্ধ: এই সাইটের ভিডিওগুলোতে পিকচার-ইন-পিকচার বোতাম থাকে না। চালু: প্লেয়ারের বোতাম থেকে সেগুলো ছোট উইন্ডোতে ভাসতে পারে।",
   "fab.tabs": "ট্যাব",
   "fab.show": "ভাসমান বোতাম দেখান",
+  "fab.moreAbove": "উপরে আরও বোতাম",
+  "fab.moreBelow": "নিচে আরও বোতাম",
   "tabs.title": "ট্যাব",
   "tabs.subtitle": "খোলা সাইট, দ্রুত অ্যাক্সেস ও ইতিহাস",
   "tabs.close": "ট্যাব বন্ধ করুন",
@@ -1598,6 +1617,27 @@ export const bn: Messages = {
   "site.followsGeneral": "সাধারণ অনুসরণ করে",
   "site.overrideCount": "নির্দিষ্ট সেটিংস: {count}",
   "settings.videoControlsTitle": "সাধারণ ভিডিও নিয়ন্ত্রণ",
+  "videoPanel.panel": "ভিডিও নিয়ন্ত্রণ",
+  "videoPanel.play": "চালান",
+  "videoPanel.pause": "বিরতি",
+  "videoPanel.back": "{time} পিছনে",
+  "videoPanel.forward": "{time} সামনে",
+  "videoPanel.mute": "মিউট",
+  "videoPanel.volume": "ভলিউম",
+  "videoPanel.boost": "ভলিউম বাড়ানো",
+  "videoPanel.seek": "ভিডিওর অবস্থান",
+  "videoPanel.speed": "গতি",
+  "videoPanel.fullScreen": "পূর্ণ স্ক্রিন",
+  "videoPanel.miniPlayer": "ছোট প্লেয়ার",
+  "videoPanel.captions": "ক্যাপশন",
+  "videoPanel.audioTrack": "অডিও ট্র্যাক",
+  "videoPanel.quality": "মান",
+  "videoPanel.settings": "ভিডিওর বিকল্প",
+  "videoPanel.timeLeft": "বাকি সময়",
+  "videoPanel.duration": "দৈর্ঘ্য",
+  "videoPanel.goLive": "লাইভে যান",
+  "videoPanel.close": "বন্ধ করুন",
+  "videoPanel.expand": "পৃষ্ঠায় ফিরুন",
   "fab.downloads":
     "ডাউনলোড। আপনার ডাউনলোড দেখতে, এই পেজ থেকে মিডিয়া বেছে নিতে বা লিঙ্ক যোগ করতে ট্যাপ করুন।",
   "settings.downloads": "ডাউনলোড",
@@ -1994,7 +2034,7 @@ export const bn: Messages = {
   "collectors.renderedPageRequired": "রেন্ডার করা পেজ প্রয়োজন",
   "collectors.pagesAndWidgets": "ড্যাশবোর্ডের পেজ ও উইজেট",
   "collectors.rankingWas": "আগে ছিল {value}",
-  "collectors.openShopPage": "দোকানের পেজ খুলুন",
+  "collectors.openSourcePage": "ওয়েব পেজ খুলুন",
   "collectors.openFactUrl": "{label} লিংক খুলুন",
   "collectors.chartFirst": "প্রথম",
   "collectors.chartLatest": "সর্বশেষ",
@@ -2294,8 +2334,7 @@ export const bn: Messages = {
   "settings.myFiltersRefusedNote":
     "প্রতি লাইনে একটি নিয়ম। স্ক্রিপ্ট, রিডাইরেক্ট, হেডার পরিবর্তন ও উন্নত নিয়ম গ্রহণ করা হয় না।",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport":
-    "{accepted}টি লাইন রাখা হয়েছে, {refused}টি বাদ, {rules}টি নিয়ম তৈরি হয়েছে।",
+  "settings.myFiltersReport": "রাখা লাইন: {accepted}। বাতিল: {refused}। তৈরি নিয়ম: {rules}।",
   "settings.myFiltersCheck": "যাচাই করুন",
   "settings.myFiltersSave": "সংরক্ষণ করুন",
   "settings.myFiltersTooLong": "এই নিয়মগুলো ২৫৬ কিলোবাইটের বেশি। সংরক্ষণ করতে ছোট করুন।",

@@ -160,7 +160,7 @@ export function FocusModes({ sites }: { sites: SiteSettings[] }) {
           </Group>
         )}
         {configurable.length === 0 ? (
-          <p className="px-1 text-sm text-paper/55">{t("focusModes.empty")}</p>
+          <p className="px-1 text-sm text-paper/60">{t("focusModes.empty")}</p>
         ) : editing === "new" ? (
           <div className="rounded-2xl border border-hair bg-paper/[0.04] p-4">
             <ModeEditor
@@ -334,7 +334,7 @@ function SiteChoices({ site, values, open, onToggleOpen, onInclude }: SiteChoice
           className="flex min-h-12 min-w-0 flex-1 items-center gap-3 pe-4 text-start"
         >
           <span className="min-w-0 flex-1 truncate text-base">{site.name}</span>
-          <span className="shrink-0 text-sm text-paper/55 tabular-nums">
+          <span className="shrink-0 text-sm text-paper/60 tabular-nums">
             {count}/{total}
           </span>
           <Chevron open={open} />
@@ -351,7 +351,7 @@ function SiteChoices({ site, values, open, onToggleOpen, onInclude }: SiteChoice
                 onChange={(event) => onInclude([option], event.currentTarget.checked)}
               />
               <span className="min-w-0 flex-1 text-sm">{option.label}</span>
-              <span className="shrink-0 text-xs text-paper/55">
+              <span className="shrink-0 text-xs text-paper/60">
                 {valueText(option, values[option.id] ?? option.value, t)}
               </span>
             </label>
@@ -371,7 +371,7 @@ function ModeChanges({ preview, sites }: { preview: FocusModePreview; sites: Sit
     <div className="rounded-xl border border-hair p-3">
       <p className="mb-2 text-sm font-medium">{t("focusModes.preview")}</p>
       {preview.changes.length + preview.unavailable.length === 0 ? (
-        <p className="text-sm text-paper/55">{t("focusModes.noChanges")}</p>
+        <p className="text-sm text-paper/60">{t("focusModes.noChanges")}</p>
       ) : (
         <ul className="flex max-h-60 flex-col gap-1.5 overflow-y-auto text-sm text-paper/70">
           {preview.changes.map((change) => {
@@ -398,7 +398,7 @@ function ModeChanges({ preview, sites }: { preview: FocusModePreview; sites: Sit
         </ul>
       )}
       {refusesRelaxing(lock.phase) && preview.changes.length > 0 && (
-        <p className="mt-2 text-xs text-paper/55">{t("focusModes.lockNote")}</p>
+        <p className="mt-2 text-xs text-paper/60">{t("focusModes.lockNote")}</p>
       )}
     </div>
   );

@@ -1,0 +1,5 @@
+# Files are embedded in the app and compared byte for byte in tests, so a Windows checkout must not
+# turn their line ends into CRLF.
+* text=auto eol=lf
+# Stored with CRLF, which cmd.exe needs.
+*.bat -text

@@ -13,7 +13,7 @@ const FILL: Record<LimitStatus["state"], string> = {
 
 /** The colour of the sentence that says where a limit stands. */
 export const STATUS_TEXT: Record<LimitStatus["state"], string> = {
-  none: "text-paper/55",
+  none: "text-paper/60",
   ok: "text-paper/70",
   warned: "text-warn",
   reached: "text-danger",

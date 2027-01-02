@@ -28,6 +28,15 @@ export interface Session {
   restoredBack: string[];
   /** The native failure reason for the current address, if its main-frame load failed. */
   failureReason: FailureReason | null;
+  /** The address that did not load or was not opened, when it is known. */
+  failedUrl: string | null;
+  /**
+   * Why the address the session was made for has not been loaded: a focus session refused it, the
+   * reader is being asked about HTTP, or said no. Null for every other session.
+   */
+  unopened: "refused" | "asking" | "declined" | null;
+  /** The session that was in front when this one was made. */
+  returnTo: string | null;
   /** The page has drawn its first content and is showing. */
   painted: boolean;
   /** When the session was last visible or opened, in ms. */
@@ -72,6 +81,9 @@ export function newSession(
     playing: false,
     restoredBack,
     failureReason: null,
+    failedUrl: null,
+    unopened: null,
+    returnTo: null,
     painted: false,
     lastUsed: now,
     openedAt: now,
@@ -93,6 +105,7 @@ function measure(session: Session, state: SiteViewState, now: number) {
 }
 
 export function applyState(session: Session, state: SiteViewState, now = Date.now()): Session {
+  const failureReason = state.loading ? null : session.failureReason;
   return {
     ...session,
     ...measure(session, state, now),
@@ -105,17 +118,57 @@ export function applyState(session: Session, state: SiteViewState, now = Date.no
     playing: state.playing,
     progress: state.loading ? state.progress : 1,
     painted: state.painted,
-    failureReason: state.loading ? null : session.failureReason,
+    failureReason,
+    failedUrl: failureReason !== null || session.unopened !== null ? session.failedUrl : null,
+    unopened: state.painted ? null : session.unopened,
   };
 }
 
-export function failSession(session: Session, reason: FailureReason): Session {
-  return { ...session, loading: false, failureReason: reason, loadStartedAt: null };
+export function failSession(
+  session: Session,
+  reason: FailureReason,
+  url: string | null = null,
+): Session {
+  return { ...session, loading: false, failureReason: reason, failedUrl: url, loadStartedAt: null };
+}
+
+/** The session stops waiting for an address that was not loaded. */
+export function holdSession(
+  session: Session,
+  unopened: NonNullable<Session["unopened"]>,
+  url: string | null = session.failedUrl,
+): Session {
+  return {
+    ...session,
+    unopened,
+    failedUrl: url,
+    loading: false,
+    loadStartedAt: null,
+    failureReason: null,
+  };
+}
+
+/** The session is loading again: nothing is failed or held any more. */
+export function restartSession(session: Session, now = Date.now()): Session {
+  return {
+    ...session,
+    unopened: null,
+    failedUrl: null,
+    failureReason: null,
+    loading: true,
+    progress: 0,
+    loadStartedAt: now,
+  };
 }
 
 /** Whether Back has somewhere to go: the page's own history, else the pages saved before a restart. */
 export function canStepBack(session: Session | null): boolean {
-  return session !== null && (session.canGoBack || session.restoredBack.length > 0);
+  if (session === null) return false;
+  const history = session.canGoBack || session.restoredBack.length > 0;
+  if (session.unopened !== null) return session.returnTo !== null;
+  if (session.failureReason === null) return history;
+  if (!session.painted) return session.returnTo !== null || history;
+  return session.url !== session.failedUrl || history;
 }
 
 /**

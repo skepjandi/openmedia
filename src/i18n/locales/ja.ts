@@ -17,6 +17,8 @@ export const ja: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia にはネットワーク上のデバイスへのアクセスが許可されていません。端末の設定で許可してください。",
   "web.stop": "停止",
+  "web.notOpened": "このページは開かれませんでした。",
+  "web.openAnyway": "このまま開く",
   "pageActions.title": "ページ操作",
   "pageActions.notice":
     "操作は1つずつ個別に提案されます。承認しない限り何も実行されません。15ステップで停止します。",
@@ -110,6 +112,10 @@ export const ja: Messages = {
   "picker.add": "ルールを追加",
   "picker.noStable":
     "この要素には、選択の目印になる安定した情報がありません。「大きく」を試してください。",
+  "picker.unpickable":
+    "この要素は選択できません。特定に使える安定した手がかりがありません。別の場所をタップしてください。",
+  "picker.needsPro":
+    "無料プランのレシピ上限（{count}件）に達しています。このサイトに新しいルールを追加するには Pro が必要です。",
   "picker.invalid": "その要素はルールにできません。",
   "picker.tooBroad": "ページの大部分が隠れてしまいます。もっと小さい要素を選んでください。",
   "picker.notOnPage": "一致する要素は、もうこのページにありません。",
@@ -135,6 +141,8 @@ export const ja: Messages = {
   "identity.fields": "入力する欄",
   "identity.fill": "入力",
   "identity.noForm": "ここには入力できるフォームがありません。",
+  "identity.notSecure":
+    "入力情報は、通常のウェブサイトの安全な (https) ページにだけ入力されます。このページは該当しません。",
   "identity.filled": "{count} 個の欄に入力しました。",
   "identity.nothingFilled": "一致する空欄はありませんでした。",
   "identity.setName": "このセットの名前",
@@ -248,6 +256,8 @@ export const ja: Messages = {
   "snippets.note":
     "ウェブページ用の再利用できるテキストです。挿入時に {date}、{time}、{cursor} が埋められます。",
   "snippets.empty": "スニペットはまだありません。",
+  "snippets.emptyPicker":
+    "スニペットはまだありません。{settings}、{controls}、{snippets}で作成できます。",
   "snippets.new": "新しいスニペット",
   "snippets.name": "名前",
   "snippets.text": "テキスト",
@@ -262,6 +272,8 @@ export const ja: Messages = {
   "snippets.useGlobal": "全体の設定を使う",
   "snippets.insertHint": "このページで最後にタップしたテキスト欄に挿入されます。",
   "snippets.noField": "まずページのテキスト欄をタップしてから、もう一度お試しください。",
+  "snippets.unsupportedPage":
+    "スニペットを挿入できるのは、通常のウェブサイトの安全な (https) ページだけです。",
   "pageTools.reader": "リーダー",
   "pageTools.printPdf": "印刷 / PDFとして保存",
   "pageTools.saveImage": "画像として保存",
@@ -318,7 +330,7 @@ export const ja: Messages = {
   "pageTools.translateNeverNote": "このサイトではページ翻訳を表示しません。",
   "pageTools.translateTo": "翻訳先",
   "pageTools.savedCopyNote":
-    "保存したコピーです。古いか不完全な可能性があります。下のライブページに戻ります。",
+    "保存したコピーです。古いか不完全な可能性があります。上の戻る矢印でライブページに戻れます。",
   "pageTools.savedPages": "保存したページ",
   "pageTools.saveOffline": "オフラインで保存",
   "pageTools.savedOffline": "オフラインで保存済み",
@@ -683,8 +695,13 @@ export const ja: Messages = {
   "onboarding.quickEmpty":
     "公式レシピはこのデバイス向けにまだありません。あとでレシピライブラリから追加できます。",
   "onboarding.quickCount": "{limit} 件中 {count} 件を選択",
+  "onboarding.quickPlan":
+    "無料プランのレシピ上限：{count}件。選んだサイトはすべてお気に入りになります。上限を超えるレシピには Pro が必要です。",
+  "onboarding.quickFull":
+    "選べるのは{limit}件までです。別のものを選ぶにはチェックを1つ外してください。",
   "onboarding.applying": "追加中…",
   "onboarding.partial": "追加できませんでした：{names}。あとでレシピライブラリから追加できます。",
+  "onboarding.needsPro": "お気に入りに追加しましたが、次のレシピには Pro が必要です：{names}",
   "onboarding.collectorsTitle": "サイトからデータを集めます。",
   "onboarding.collectorsBody":
     "コレクターは、アプリを開いている間、スケジュールに従ってサイトを読み取り、見つけた内容を端末に保存します。価格、ランキング、新着情報などです。それぞれに履歴グラフ付きのダッシュボードが付きます。設定のコレクターライブラリでオンにしてください。",
@@ -975,8 +992,7 @@ export const ja: Messages = {
   "settings.commandSheetNote":
     "シートに表示するツールを3つまで選べます。残りは「その他」と「このサイト」にあります。",
   "settings.commandBarMode": "コマンドバーを開いたときの種類",
-  "settings.commandBarModeNote":
-    "コマンドバーを開いたときに選択されている入力の種類です。チャットには Pro が必要で、Pro がない場合は自動で開きます。",
+  "settings.commandBarModeNote": "コマンドバーを開いたときに選択されている入力の種類です。",
 
   "favorites.title": "お気に入り",
   "favorites.note":
@@ -1253,6 +1269,7 @@ export const ja: Messages = {
   "library.review.pages": "ページ",
   "library.review.options": "スイッチ",
   "library.review.rules": "変更内容",
+  "library.review.maintainerNotes": "メンテナー向けメモ",
   "library.review.hides": "非表示にするもの",
   "library.review.redirects": "転送するもの",
   "library.review.restyles": "見た目を変えるもの",
@@ -1535,6 +1552,7 @@ export const ja: Messages = {
   "paywall.toolsTitle": "ページツール",
   "paywall.toolsNote": "ダークモード、カラーピッカー、技術検出。",
   "paywall.recipesNote": "無料版では 3 件のレシピが利用できます。Pro では無制限です。",
+  "paywall.usageNote": "サイトで過ごす時間の制限",
   "paywall.locked": "Pro 機能",
   "paywall.lifetime": "買い切り",
   "paywall.yearly": "年払い",
@@ -1574,6 +1592,8 @@ export const ja: Messages = {
     "オフ：このサイトの動画にはピクチャインピクチャのボタンがありません。オン：プレーヤーのボタンから小さなウィンドウで浮かべられます。",
   "fab.tabs": "タブ",
   "fab.show": "フローティングボタンを表示",
+  "fab.moreAbove": "上にほかのボタンがあります",
+  "fab.moreBelow": "下にほかのボタンがあります",
   "tabs.title": "タブ",
   "tabs.subtitle": "開いているサイト、クイックアクセス、履歴",
   "tabs.close": "タブを閉じる",
@@ -1640,6 +1660,27 @@ export const ja: Messages = {
   "site.followsGeneral": "全般に従う",
   "site.overrideCount": "個別設定: {count}",
   "settings.videoControlsTitle": "全般の動画コントロール",
+  "videoPanel.panel": "動画コントロール",
+  "videoPanel.play": "再生",
+  "videoPanel.pause": "一時停止",
+  "videoPanel.back": "{time}戻る",
+  "videoPanel.forward": "{time}進む",
+  "videoPanel.mute": "ミュート",
+  "videoPanel.volume": "音量",
+  "videoPanel.boost": "音量ブースト",
+  "videoPanel.seek": "再生位置",
+  "videoPanel.speed": "速度",
+  "videoPanel.fullScreen": "全画面",
+  "videoPanel.miniPlayer": "小型プレーヤー",
+  "videoPanel.captions": "字幕",
+  "videoPanel.audioTrack": "音声トラック",
+  "videoPanel.quality": "画質",
+  "videoPanel.settings": "動画のオプション",
+  "videoPanel.timeLeft": "残り時間",
+  "videoPanel.duration": "長さ",
+  "videoPanel.goLive": "ライブに戻る",
+  "videoPanel.close": "閉じる",
+  "videoPanel.expand": "ページに戻る",
   "fab.downloads":
     "ダウンロード。タップしてダウンロードを確認したり、このページからメディアを選んだり、リンクを追加したりできます。",
   "settings.downloads": "ダウンロード",
@@ -2044,7 +2085,7 @@ export const ja: Messages = {
   "collectors.renderedPageRequired": "レンダリング済みページが必要です",
   "collectors.pagesAndWidgets": "ダッシュボードのページとウィジェット",
   "collectors.rankingWas": "以前は{value}",
-  "collectors.openShopPage": "ショップページを開く",
+  "collectors.openSourcePage": "ウェブページを開く",
   "collectors.openFactUrl": "{label}のリンクを開く",
   "collectors.chartFirst": "最初",
   "collectors.chartLatest": "最新",
@@ -2355,8 +2396,7 @@ export const ja: Messages = {
   "settings.myFiltersRefusedNote":
     "1行に1つのルールを書きます。スクリプト、リダイレクト、ヘッダーの変更、高度なルールは受け付けません。",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport":
-    "{accepted} 行を採用、{refused} 行を除外、{rules} 件のルールを作成しました。",
+  "settings.myFiltersReport": "使用した行: {accepted}。除外: {refused}。作成したルール: {rules}。",
   "settings.myFiltersCheck": "確認",
   "settings.myFiltersSave": "保存",
   "settings.myFiltersTooLong": "ルールが256 KBを超えています。保存するには短くしてください。",

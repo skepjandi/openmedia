@@ -11,7 +11,7 @@ use std::{
 };
 
 use serde::Serialize;
-use tauri::{AppHandle, EventId, Listener, async_runtime::JoinHandle};
+use tauri::{AppHandle, Emitter, EventId, Listener, async_runtime::JoinHandle};
 use url::Url;
 use uuid::Uuid;
 
@@ -19,7 +19,7 @@ use crate::commands::open_session;
 use crate::error::Result;
 use crate::library::{AppState, Library, Recovery};
 use crate::profiles::ProfileList;
-use tauri_plugin_siteview::{SESSION_ERROR_EVENT, SessionError};
+use tauri_plugin_siteview::{HTTP_REQUEST_EVENT, SESSION_ERROR_EVENT, SessionError};
 
 /// What the shell needs to take over the page Rust already opened.
 #[derive(Debug, Clone, Serialize)]
@@ -54,29 +54,35 @@ pub struct Boot {
     startup_forget: tokio::sync::Mutex<Option<Option<String>>>,
 }
 
-/// Errors emitted before the shell has installed its event listeners.
-struct EarlyError {
-    listener: Option<EventId>,
-    reason: Arc<Mutex<Option<tauri_plugin_siteview::FailureReason>>>,
+/// What the start page reported before the shell had installed its event listeners.
+#[derive(Default)]
+struct Early {
+    /// The first load failure.
+    error: Option<SessionError>,
+    /// The HTTP address that waits for the reader's answer.
+    http_request: Option<serde_json::Value>,
 }
 
-fn record_first_error(
-    reason: &Mutex<Option<tauri_plugin_siteview::FailureReason>>,
-    error: tauri_plugin_siteview::FailureReason,
-) {
-    let mut recorded = reason
+struct EarlyEvents {
+    listeners: Vec<EventId>,
+    events: Arc<Mutex<Early>>,
+}
+
+fn locked(early: &Mutex<Early>) -> std::sync::MutexGuard<'_, Early> {
+    early
         .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    recorded.get_or_insert(error);
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-fn record_session_error(
-    reason: &Mutex<Option<tauri_plugin_siteview::FailureReason>>,
-    session: &str,
-    error: SessionError,
-) {
+fn record_session_error(early: &Mutex<Early>, session: &str, error: SessionError) {
     if error.session == session {
-        record_first_error(reason, error.reason);
+        locked(early).error.get_or_insert(error);
+    }
+}
+
+fn record_http_request(early: &Mutex<Early>, session: &str, request: serde_json::Value) {
+    if request["session"] == session {
+        locked(early).http_request = Some(request);
     }
 }
 
@@ -84,14 +90,14 @@ fn record_session_error(
 struct Launch {
     session: Option<BootSession>,
     opening: Option<JoinHandle<Opened>>,
-    early_error: Option<EarlyError>,
+    early: Option<EarlyEvents>,
 }
 
 impl Launch {
     const IDLE: Self = Self {
         session: None,
         opening: None,
-        early_error: None,
+        early: None,
     };
 
     /// Begins opening the start page, if there is one.
@@ -103,17 +109,24 @@ impl Launch {
             id: Uuid::new_v4().to_string(),
             url,
         };
-        let reason = Arc::new(Mutex::new(None));
-        let captured = Arc::clone(&reason);
+        let events = Arc::new(Mutex::new(Early::default()));
+        let captured = Arc::clone(&events);
         let expected_session = session.id.clone();
-        let listener = app.listen(SESSION_ERROR_EVENT, move |event| {
+        let errors = app.listen(SESSION_ERROR_EVENT, move |event| {
             if let Ok(error) = serde_json::from_str::<SessionError>(event.payload()) {
                 record_session_error(&captured, &expected_session, error);
             }
         });
-        let early_error = EarlyError {
-            listener: Some(listener),
-            reason,
+        let captured = Arc::clone(&events);
+        let expected_session = session.id.clone();
+        let requests = app.listen(HTTP_REQUEST_EVENT, move |event| {
+            if let Ok(request) = serde_json::from_str(event.payload()) {
+                record_http_request(&captured, &expected_session, request);
+            }
+        });
+        let early = EarlyEvents {
+            listeners: vec![errors, requests],
+            events,
         };
         warm_dns(&session.url);
         let opening = {
@@ -126,20 +139,18 @@ impl Launch {
         Ok(Self {
             session: Some(session),
             opening: Some(opening),
-            early_error: Some(early_error),
+            early: Some(early),
         })
     }
 
-    fn stop_listening(&mut self, app: &AppHandle) -> Option<tauri_plugin_siteview::FailureReason> {
-        let early_error = self.early_error.take()?;
-        if let Some(listener) = early_error.listener {
+    fn stop_listening(&mut self, app: &AppHandle) -> Early {
+        let Some(early) = self.early.take() else {
+            return Early::default();
+        };
+        for listener in early.listeners {
             app.unlisten(listener);
         }
-        let mut reason = early_error
-            .reason
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        reason.take()
+        std::mem::take(&mut *locked(&early.events))
     }
 }
 
@@ -210,7 +221,8 @@ impl Boot {
         opening.await.ok()?.ok()
     }
 
-    /// Replays the first early site-view error after the shell has attached its listener.
+    /// Replays, now that the shell listens, the HTTP question the start page asked and returns its
+    /// first early failure.
     pub fn finish_adoption(&self, app: &AppHandle, id: &str) -> Option<SessionError> {
         let mut launch = self.lock();
         if launch
@@ -220,10 +232,11 @@ impl Boot {
         {
             return None;
         }
-        launch.stop_listening(app).map(|reason| SessionError {
-            session: id.to_owned(),
-            reason,
-        })
+        let early = launch.stop_listening(app);
+        if let Some(request) = early.http_request {
+            let _ = app.emit(HTTP_REQUEST_EVENT, request);
+        }
+        early.error
     }
 }
 
@@ -257,7 +270,7 @@ mod tests {
                     url: "https://www.instagram.com/".into(),
                 }),
                 opening: Some(tauri::async_runtime::spawn(async move { result })),
-                early_error: None,
+                early: None,
             }),
             startup_forget: tokio::sync::Mutex::new(None),
         }
@@ -342,43 +355,38 @@ mod tests {
         assert_eq!(adopt(&boot, "boot"), None);
     }
 
-    #[test]
-    fn early_site_errors_keep_only_the_first_reason_until_replay() {
-        use tauri_plugin_siteview::FailureReason;
-
-        let error = Mutex::new(None);
-        record_first_error(&error, FailureReason::Offline);
-        record_first_error(&error, FailureReason::TimedOut);
-        assert_eq!(error.lock().unwrap().take(), Some(FailureReason::Offline));
-        assert_eq!(error.lock().unwrap().take(), None);
+    fn failure(session: &str, reason: tauri_plugin_siteview::FailureReason) -> SessionError {
+        SessionError {
+            session: session.into(),
+            reason,
+            url: Some(format!("https://{session}.example/")),
+        }
     }
 
     #[test]
-    fn only_errors_for_the_boot_session_are_replayed() {
+    fn only_the_start_pages_first_failure_is_replayed() {
         use tauri_plugin_siteview::FailureReason;
 
-        let error = Mutex::new(None);
-        record_session_error(
-            &error,
-            "boot",
-            SessionError {
-                session: "previous".into(),
-                reason: FailureReason::TimedOut,
-            },
-        );
-        assert!(error.lock().unwrap().is_none());
+        let early = Mutex::new(Early::default());
+        record_session_error(&early, "boot", failure("previous", FailureReason::TimedOut));
+        assert!(locked(&early).error.is_none());
 
-        record_session_error(
-            &error,
-            "boot",
-            SessionError {
-                session: "boot".into(),
-                reason: FailureReason::Offline,
-            },
-        );
+        record_session_error(&early, "boot", failure("boot", FailureReason::Offline));
+        record_session_error(&early, "boot", failure("boot", FailureReason::TimedOut));
+        let kept = locked(&early).error.take();
         assert_eq!(
-            error.lock().unwrap().as_ref(),
-            Some(&FailureReason::Offline)
+            kept.map(|error| (error.reason, error.url)),
+            Some((FailureReason::Offline, Some("https://boot.example/".into())))
         );
+    }
+
+    #[test]
+    fn only_the_start_pages_http_question_is_replayed() {
+        let early = Mutex::new(Early::default());
+        record_http_request(&early, "boot", serde_json::json!({ "session": "other" }));
+        assert!(locked(&early).http_request.is_none());
+
+        record_http_request(&early, "boot", serde_json::json!({ "session": "boot" }));
+        assert!(locked(&early).http_request.is_some());
     }
 }

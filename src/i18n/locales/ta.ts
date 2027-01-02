@@ -18,6 +18,8 @@ export const ta: Messages = {
   "web.reason.localNetworkBlocked":
     "உங்கள் நெட்வொர்க்கில் உள்ள சாதனங்களை அணுக OpenMedia-க்கு அனுமதி இல்லை. மொபைலின் அமைப்புகளில் அனுமதிக்கவும்.",
   "web.stop": "நிறுத்து",
+  "web.notOpened": "இந்தப் பக்கம் திறக்கப்படவில்லை.",
+  "web.openAnyway": "இருப்பினும் திற",
 
   "common.back": "பின்செல்",
   "common.cancel": "ரத்து",
@@ -89,6 +91,10 @@ export const ta: Messages = {
   "picker.previewOff": "முன்னோட்டத்தை நிறுத்து",
   "picker.add": "விதியைச் சேர்",
   "picker.noStable": "இந்த உறுப்பைத் தேர்ந்தெடுக்க நிலையான அடையாளம் எதுவும் இல்லை. “பெரியது” என்பதை முயலவும்.",
+  "picker.unpickable":
+    "இந்த உறுப்பைத் தேர்ந்தெடுக்க முடியாது: இதை அடையாளம் காண நிலையான எதுவும் இல்லை. வேறொன்றைத் தட்டுங்கள்.",
+  "picker.needsPro":
+    "இலவசத் திட்டத்தின் செய்முறை வரம்பு ({count}) நிறைந்தது. இந்தத் தளத்துக்கு புதிய விதிக்கு Pro தேவை.",
   "picker.invalid": "அந்த உறுப்பை விதியாக மாற்ற முடியாது.",
   "picker.tooBroad": "அது பக்கத்தின் மிகப் பெரும்பகுதியை மறைத்துவிடும். சிறிய ஒன்றைத் தேர்ந்தெடுக்கவும்.",
   "picker.notOnPage": "இப்போது பக்கத்தில் எதுவும் அதனுடன் பொருந்தவில்லை.",
@@ -115,6 +121,8 @@ export const ta: Messages = {
   "identity.fields": "நிரப்ப வேண்டிய புலங்கள்",
   "identity.fill": "நிரப்பு",
   "identity.noForm": "இங்கே நிரப்ப படிவம் இல்லை.",
+  "identity.notSecure":
+    "உங்கள் விவரங்கள் சாதாரண இணையதளத்தின் பாதுகாப்பான (https) பக்கத்தில் மட்டுமே நிரப்பப்படும். இந்தப் பக்கம் அப்படிப்பட்டது அல்ல.",
   "identity.filled": "நிரப்பப்பட்ட புலங்கள்: {count}.",
   "identity.nothingFilled": "பொருந்தும் காலிப் புலங்கள் இல்லை.",
   "identity.setName": "இந்தத் தொகுப்பின் பெயர்",
@@ -225,6 +233,8 @@ export const ta: Messages = {
   "snippets.note":
     "இணையப் பக்கங்களுக்கான மீண்டும் பயன்படுத்தக்கூடிய உரை. செருகும்போது {date}, {time}, {cursor} நிரப்பப்படும்.",
   "snippets.empty": "இன்னும் துணுக்குகள் இல்லை.",
+  "snippets.emptyPicker":
+    "இன்னும் துணுக்குகள் இல்லை. {settings}, {controls}, {snippets} என்பதில் ஒன்றை உருவாக்கவும்.",
   "snippets.new": "புதிய துணுக்கு",
   "snippets.name": "பெயர்",
   "snippets.text": "உரை",
@@ -239,6 +249,8 @@ export const ta: Messages = {
   "snippets.useGlobal": "பொது அமைப்பைப் பயன்படுத்து",
   "snippets.insertHint": "இந்தப் பக்கத்தில் கடைசியாகத் தட்டிய உரைப் புலத்தில் செருகப்படும்.",
   "snippets.noField": "முதலில் பக்கத்தில் ஒரு உரைப் புலத்தைத் தட்டி மீண்டும் முயலுங்கள்.",
+  "snippets.unsupportedPage":
+    "துணுக்குகளை ஒரு சாதாரண இணையதளத்தின் பாதுகாப்பான (https) பக்கங்களில் மட்டுமே செருக முடியும்.",
   "pageTools.reader": "வாசிப்பு",
   "pageTools.printPdf": "அச்சிடு / PDF ஆகச் சேமி",
   "pageTools.saveImage": "படமாக சேமி",
@@ -295,7 +307,7 @@ export const ta: Messages = {
   "pageTools.translateNeverNote": "இந்தத் தளத்திற்குப் பக்க மொழிபெயர்ப்பை மறை.",
   "pageTools.translateTo": "இதற்கு மொழிபெயர்க்கவும்",
   "pageTools.savedCopyNote":
-    "சேமித்த நகல்; இது பழையதாக அல்லது முழுமையற்றதாக இருக்கலாம். கீழே உள்ள நேரடிப் பக்கத்திற்குத் திரும்புக.",
+    "சேமித்த நகல்; இது பழையதாக அல்லது முழுமையற்றதாக இருக்கலாம். மேலே உள்ள பின் அம்புக்குறி நேரடிப் பக்கத்திற்குத் திருப்பும்.",
   "pageTools.savedPages": "சேமித்த பக்கங்கள்",
   "pageTools.saveOffline": "ஆஃப்லைனில் சேமி",
   "pageTools.savedOffline": "ஆஃப்லைனில் சேமிக்கப்பட்டது",
@@ -662,8 +674,12 @@ export const ta: Messages = {
   "onboarding.quickEmpty":
     "இந்தச் சாதனத்துக்கு அதிகாரப்பூர்வ ரெசிபிகள் இன்னும் பட்டியலிடப்படவில்லை. பிறகு ரெசிபி நூலகத்திலிருந்து சிலவற்றைச் சேர்க்கலாம்.",
   "onboarding.quickCount": "{limit} இல் {count} தேர்ந்தெடுக்கப்பட்டது",
+  "onboarding.quickPlan":
+    "இலவசத் திட்டத்தின் செய்முறை வரம்பு: {count}. நீங்கள் தேர்வுசெய்யும் அனைத்தும் பிடித்தவையாகும்; வரம்பைத் தாண்டும் செய்முறைகளுக்கு Pro தேவை.",
+  "onboarding.quickFull": "{limit} மட்டுமே தேர்ந்தெடுக்கலாம். வேறொன்றைத் தேர்ந்தெடுக்க ஒன்றின் குறியை நீக்குங்கள்.",
   "onboarding.applying": "சேர்க்கிறது…",
   "onboarding.partial": "சேர்க்க முடியவில்லை: {names}. இவற்றைப் பிறகு ரெசிபி நூலகத்திலிருந்து சேர்க்கலாம்.",
+  "onboarding.needsPro": "பிடித்தவையில் சேர்க்கப்பட்டன, ஆனால் இந்தச் செய்முறைகளுக்கு Pro தேவை: {names}.",
   "onboarding.collectorsTitle": "தளங்களிலிருந்து தரவைச் சேகரியுங்கள்.",
   "onboarding.collectorsBody":
     "ஆப் திறந்திருக்கும்போது, சேகரிப்பான் அட்டவணைப்படி உங்களுக்காக ஒரு தளத்தைப் படித்து, கிடைப்பதை உங்கள் சாதனத்தில் வைத்திருக்கும்: விலைகள், தரவரிசைகள், புதிய பட்டியல்கள். ஒவ்வொன்றுக்கும் வரலாற்று வரைபடங்களுடன் ஒரு டாஷ்போர்டு உண்டு. அமைப்புகளில் சேகரிப்பான்கள் நூலகத்தில் ஒன்றை இயக்குங்கள்.",
@@ -959,8 +975,7 @@ export const ta: Messages = {
   "settings.commandSheetNote":
     "பலகத்தில் காட்ட மூன்று கருவிகள் வரை தேர்ந்தெடுக்கவும். மற்றவை “மேலும்” மற்றும் “இந்தத் தளம்” என்பவற்றில் இருக்கும்.",
   "settings.commandBarMode": "கட்டளைப் பட்டி திறக்கும் வகை",
-  "settings.commandBarModeNote":
-    "கட்டளைப் பட்டி திறக்கும்போது தேர்ந்தெடுக்கப்பட்டிருக்கும் உள்ளீட்டு வகை. அரட்டைக்கு Pro தேவை; Pro இல்லையெனில் பட்டி தானியங்கி என்பதில் திறக்கும்.",
+  "settings.commandBarModeNote": "கட்டளைப் பட்டி திறக்கும்போது தேர்ந்தெடுக்கப்பட்டிருக்கும் உள்ளீட்டு வகை.",
 
   "favorites.title": "பிடித்துக்கொள்ளவிடைகள்",
   "favorites.note":
@@ -1241,6 +1256,7 @@ export const ta: Messages = {
   "library.review.pages": "பக்கங்கள்",
   "library.review.options": "மாற்றிகள்",
   "library.review.rules": "எதை மாற்றுகிறது",
+  "library.review.maintainerNotes": "பராமரிப்பாளர் குறிப்புகள்",
   "library.review.hides": "மறைப்பவை",
   "library.review.redirects": "வேறு பக்கத்துக்கு திருப்புகிறது",
   "library.review.restyles": "தோற்றத்தை மாற்றுபவை",
@@ -1520,6 +1536,7 @@ export const ta: Messages = {
   "paywall.toolsTitle": "பக்கக் கருவிகள்",
   "paywall.toolsNote": "பக்கங்களுக்கான இருண்ட பயன்முறை, நிறம் தேர்வி மற்றும் தொழில்நுட்பக் கண்டறிவி.",
   "paywall.recipesNote": "இலவசத்தில் 3 செய்முறைகள் அடங்கும். Pro-வில் வரம்பு இல்லை.",
+  "paywall.usageNote": "தளங்களில் செலவிடும் நேரத்துக்கான வரம்புகள்",
   "paywall.locked": "Pro அம்சம்",
   "paywall.lifetime": "வாழ்நாள்",
   "paywall.yearly": "ஆண்டுக்கு",
@@ -1558,6 +1575,8 @@ export const ta: Messages = {
     "முடக்கம்: இந்த தளத்தின் வீடியோக்களில் படத்துக்குள் படம் பொத்தான் இருக்காது. இயக்கம்: பிளேயரின் பொத்தானிலிருந்து அவை சிறிய சாளரத்தில் மிதக்கலாம்.",
   "fab.tabs": "தாவல்கள்",
   "fab.show": "மிதக்கும் பொத்தானைக் காட்டு",
+  "fab.moreAbove": "மேலே கூடுதல் பொத்தான்கள்",
+  "fab.moreBelow": "கீழே கூடுதல் பொத்தான்கள்",
   "tabs.title": "தாவல்கள்",
   "tabs.subtitle": "திறந்த தளங்கள், விரைவு அணுகல் மற்றும் வரலாறு",
   "tabs.close": "தாவல்களை மூடு",
@@ -1624,6 +1643,27 @@ export const ta: Messages = {
   "site.followsGeneral": "பொதுவானதைப் பின்பற்றுகிறது",
   "site.overrideCount": "குறிப்பிட்ட அமைப்புகள்: {count}",
   "settings.videoControlsTitle": "பொது வீடியோ கட்டுப்பாடுகள்",
+  "videoPanel.panel": "வீடியோ கட்டுப்பாடுகள்",
+  "videoPanel.play": "இயக்கு",
+  "videoPanel.pause": "இடைநிறுத்து",
+  "videoPanel.back": "{time} பின்னால்",
+  "videoPanel.forward": "{time} முன்னால்",
+  "videoPanel.mute": "ஒலியடக்கு",
+  "videoPanel.volume": "ஒலியளவு",
+  "videoPanel.boost": "ஒலி அதிகரிப்பு",
+  "videoPanel.seek": "வீடியோ நிலை",
+  "videoPanel.speed": "வேகம்",
+  "videoPanel.fullScreen": "முழுத்திரை",
+  "videoPanel.miniPlayer": "சிறிய பிளேயர்",
+  "videoPanel.captions": "வசனங்கள்",
+  "videoPanel.audioTrack": "ஆடியோ தடம்",
+  "videoPanel.quality": "தரம்",
+  "videoPanel.settings": "வீடியோ விருப்பங்கள்",
+  "videoPanel.timeLeft": "மீதமுள்ள நேரம்",
+  "videoPanel.duration": "கால அளவு",
+  "videoPanel.goLive": "நேரலைக்குச் செல்",
+  "videoPanel.close": "மூடு",
+  "videoPanel.expand": "பக்கத்திற்குத் திரும்பு",
   "fab.downloads":
     "பதிவிறக்கங்கள். உங்கள் பதிவிறக்கங்களைப் பார்க்க, இந்தப் பக்கத்திலிருந்து ஊடகத்தைத் தேர்ந்தெடுக்க அல்லது இணைப்புகளைச் சேர்க்கத் தட்டவும்.",
   "settings.downloads": "பதிவிறக்கங்கள்",
@@ -2024,7 +2064,7 @@ export const ta: Messages = {
   "collectors.renderedPageRequired": "ரெண்டர் செய்யப்பட்ட பக்கம் தேவை",
   "collectors.pagesAndWidgets": "டாஷ்போர்டு பக்கங்களும் விட்ஜெட்டுகளும்",
   "collectors.rankingWas": "முன்பு {value}",
-  "collectors.openShopPage": "கடைப் பக்கத்தைத் திற",
+  "collectors.openSourcePage": "இணையப் பக்கத்தைத் திற",
   "collectors.openFactUrl": "{label} இணைப்பைத் திற",
   "collectors.chartFirst": "முதல்",
   "collectors.chartLatest": "சமீபத்தியது",
@@ -2333,7 +2373,7 @@ export const ta: Messages = {
     "ஒரு வரிக்கு ஒரு விதி. ஸ்கிரிப்டுகள், வழிமாற்றுகள், தலைப்பு மாற்றங்கள், மேம்பட்ட விதிகள் ஏற்கப்படாது.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} வரிகள் வைக்கப்பட்டன, {refused} நிராகரிக்கப்பட்டன, {rules} விதிகள் உருவாக்கப்பட்டன.",
+    "வைத்த வரிகள்: {accepted}. நிராகரித்தவை: {refused}. உருவாக்கிய விதிகள்: {rules}.",
   "settings.myFiltersCheck": "சரிபார்",
   "settings.myFiltersSave": "சேமி",
   "settings.myFiltersTooLong": "இந்த விதிகள் 256 KB-ஐ மீறுகின்றன. சேமிக்க சுருக்கவும்.",

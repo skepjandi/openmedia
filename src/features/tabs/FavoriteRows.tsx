@@ -84,14 +84,14 @@ export function FavoriteRows({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-medium">{entry.name}</span>
-                  <span className="block truncate text-sm text-paper/55">
+                  <span className="block truncate text-sm text-paper/60">
                     {entry.members.map((member) => member.favorite.name).join(", ")}
                   </span>
                 </span>
-                <span className={`shrink-0 text-sm ${live ? "text-accent" : "text-paper/40"}`}>
+                <span className={`shrink-0 text-sm ${live ? "text-accent" : "text-paper/60"}`}>
                   {entry.members.length}
                 </span>
-                <span aria-hidden="true" className="shrink-0 text-paper/45">
+                <span aria-hidden="true" className="shrink-0 text-paper/60">
                   {expanded ? <UpIcon /> : <DownIcon />}
                 </span>
               </button>
@@ -147,9 +147,9 @@ export function QuickRow({
               {t("favorites.separateSignInBadge")}
             </span>
           )}
-          <span className="block truncate text-sm text-paper/55">{displayHost(favorite.url)}</span>
+          <span className="block truncate text-sm text-paper/60">{displayHost(favorite.url)}</span>
         </span>
-        <span className={`shrink-0 text-sm ${live ? "text-accent" : "text-paper/40"}`}>
+        <span className={`shrink-0 text-sm ${live ? "text-accent" : "text-paper/60"}`}>
           {live ? t("tabs.isOpen") : t("tabs.notOpen")}
         </span>
       </button>
@@ -157,7 +157,7 @@ export function QuickRow({
         type="button"
         aria-label={t("folders.addToTitle", { name: favorite.name })}
         onClick={onAddToFolder}
-        className="grid size-12 shrink-0 place-items-center text-paper/55 active:bg-paper/[0.06]"
+        className="grid size-12 shrink-0 place-items-center text-paper/60 active:bg-paper/[0.06]"
       >
         <FolderIcon size={18} />
       </button>

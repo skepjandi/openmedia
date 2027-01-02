@@ -84,7 +84,7 @@ use crate::system_link::{self, SystemLink};
 use crate::tech_detect;
 use crate::usage::{Usage, UsageReport};
 use crate::user_filters;
-use crate::video_controls::{SiteVideo, VideoControls};
+use crate::video_controls::{PanelLabels, SiteVideo, VideoControls};
 
 /// The secret store, behind a trait so tests can swap it.
 pub struct Secrets(pub Box<dyn SecretStore>);
@@ -1556,7 +1556,7 @@ pub(crate) fn script_for(
         ),
         library
             .video_controls()?
-            .page_script(&library.video_sites()?),
+            .page_script(&library.video_sites()?, library.panel_labels()?.as_ref()),
         library
             .grayscale()?
             .page_script(&library.grayscale_script_sites()?),
@@ -2606,6 +2606,20 @@ pub async fn set_video_controls(
 ) -> Result<()> {
     library.set_video_controls(video_controls)?;
     reload_script(&app, &library, &recipes)
+}
+
+/// Takes the video panel's names in the language the app shows. Open pages take them at once.
+#[tauri::command]
+pub async fn set_video_panel_labels(
+    app: AppHandle,
+    library: State<'_, Library>,
+    recipes: State<'_, Recipes>,
+    labels: PanelLabels,
+) -> Result<()> {
+    if library.set_panel_labels(labels)? {
+        reload_script(&app, &library, &recipes)?;
+    }
+    Ok(())
 }
 
 /// Saves what the user chose for one site's video controls (`site` is a registrable domain); a

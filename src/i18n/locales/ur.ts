@@ -17,6 +17,8 @@ export const ur: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia کو آپ کے نیٹ ورک کے آلات تک رسائی کی اجازت نہیں ہے۔ فون کی ترتیبات میں اجازت دیں۔",
   "web.stop": "روکیں",
+  "web.notOpened": "یہ صفحہ نہیں کھولا گیا۔",
+  "web.openAnyway": "پھر بھی کھولیں",
 
   "common.back": "واپس",
   "common.cancel": "منسوخ",
@@ -88,6 +90,10 @@ export const ur: Messages = {
   "picker.add": "اصول شامل کریں",
   "picker.noStable":
     "اس عنصر میں ایسی کوئی مستقل چیز نہیں جس سے اسے منتخب کیا جا سکے۔ “بڑا” آزمائیں۔",
+  "picker.unpickable":
+    "یہ عنصر منتخب نہیں کیا جا سکتا: اسے پہچاننے کے لیے کوئی مستقل چیز نہیں۔ کسی اور چیز پر ٹیپ کریں۔",
+  "picker.needsPro":
+    "مفت پلان کی ریسیپی حد ({count}) پوری ہو چکی ہے۔ اس سائٹ کے لیے نئے اصول کو Pro درکار ہے۔",
   "picker.invalid": "اس عنصر سے اصول نہیں بنایا جا سکتا۔",
   "picker.tooBroad": "اس سے صفحے کا بہت زیادہ حصہ چھپ جائے گا۔ کوئی چھوٹی چیز چنیں۔",
   "picker.notOnPage": "اب صفحے پر کوئی چیز اس سے مماثل نہیں۔",
@@ -114,6 +120,8 @@ export const ur: Messages = {
   "identity.fields": "بھرنے کے خانے",
   "identity.fill": "بھریں",
   "identity.noForm": "یہاں بھرنے کے لیے کوئی فارم نہیں۔",
+  "identity.notSecure":
+    "آپ کی تفصیلات صرف کسی عام ویب سائٹ کے محفوظ (https) صفحے پر بھری جاتی ہیں۔ یہ صفحہ ایسا نہیں ہے۔",
   "identity.filled": "بھرے گئے خانے: {count}۔",
   "identity.nothingFilled": "کوئی خالی خانہ مماثل نہیں ملا۔",
   "identity.setName": "اس سیٹ کا نام",
@@ -224,6 +232,8 @@ export const ur: Messages = {
   "snippets.note":
     "ویب صفحات کے لیے دوبارہ استعمال ہونے والا متن۔ داخل کرتے وقت {date}، {time} اور {cursor} بھر جاتے ہیں۔",
   "snippets.empty": "ابھی کوئی اسنیپٹ نہیں ہے۔",
+  "snippets.emptyPicker":
+    "ابھی کوئی اسنیپٹ نہیں ہے۔ {settings}، {controls}، {snippets} میں ایک بنائیں۔",
   "snippets.new": "نیا اسنیپٹ",
   "snippets.name": "نام",
   "snippets.text": "متن",
@@ -238,6 +248,8 @@ export const ur: Messages = {
   "snippets.useGlobal": "عمومی ترتیب استعمال کریں",
   "snippets.insertHint": "اس صفحے پر آخری بار جس ٹیکسٹ فیلڈ کو چھوا تھا، وہاں داخل ہوتا ہے۔",
   "snippets.noField": "پہلے صفحے کا کوئی ٹیکسٹ فیلڈ چھوئیں، پھر دوبارہ کوشش کریں۔",
+  "snippets.unsupportedPage":
+    "ٹکڑے صرف کسی عام ویب سائٹ کے محفوظ (https) صفحات پر داخل کیے جا سکتے ہیں۔",
   "pageTools.reader": "مطالعہ",
   "pageTools.printPdf": "پرنٹ / PDF کے طور پر محفوظ کریں",
   "pageTools.saveImage": "بطور تصویر محفوظ کریں",
@@ -295,7 +307,7 @@ export const ur: Messages = {
   "pageTools.translateNeverNote": "اس سائٹ کے لیے صفحے کا ترجمہ چھپائیں۔",
   "pageTools.translateTo": "اس زبان میں ترجمہ کریں",
   "pageTools.savedCopyNote":
-    "محفوظ شدہ نقل؛ یہ پرانی یا نامکمل ہو سکتی ہے۔ نیچے دیے گئے براہ راست صفحے پر واپس جائیں۔",
+    "محفوظ شدہ نقل؛ یہ پرانی یا نامکمل ہو سکتی ہے۔ اوپر والا واپسی کا تیر براہ راست صفحے پر لے جاتا ہے۔",
   "pageTools.savedPages": "محفوظ شدہ صفحات",
   "pageTools.saveOffline": "آف لائن محفوظ کریں",
   "pageTools.savedOffline": "آف لائن محفوظ ہو گیا",
@@ -657,9 +669,14 @@ export const ur: Messages = {
   "onboarding.quickEmpty":
     "اس آلے کے لیے ابھی کوئی سرکاری نسخہ درج نہیں ہے۔ آپ بعد میں نسخوں کی لائبریری سے کچھ شامل کر سکتے ہیں۔",
   "onboarding.quickCount": "{limit} میں سے {count} منتخب",
+  "onboarding.quickPlan":
+    "مفت پلان کی ریسیپی حد: {count}۔ آپ کا ہر انتخاب پسندیدہ بن جاتا ہے؛ حد سے زیادہ ریسیپیوں کو Pro درکار ہے۔",
+  "onboarding.quickFull":
+    "صرف {limit} منتخب کیے جا سکتے ہیں۔ دوسرا چننے کے لیے کسی ایک کا نشان ہٹائیں۔",
   "onboarding.applying": "شامل ہو رہی ہیں…",
   "onboarding.partial":
     "شامل نہیں ہو سکے: {names}۔ آپ انہیں بعد میں نسخوں کی لائبریری سے شامل کر سکتے ہیں۔",
+  "onboarding.needsPro": "پسندیدہ میں شامل کر دیا گیا، مگر ان ریسیپیوں کو Pro درکار ہے: {names}۔",
   "onboarding.collectorsTitle": "سائٹس سے ڈیٹا جمع کریں۔",
   "onboarding.collectorsBody":
     "جب ایپ کھلی ہو تو ڈیٹا جمع کرنے والا طے شدہ وقت پر آپ کے لیے ایک سائٹ پڑھتا ہے اور جو ملے اسے آپ کے آلے پر رکھتا ہے: قیمتیں، درجہ بندیاں، نئی فہرستیں۔ ہر ایک کا تاریخ کے چارٹس والا ڈیش بورڈ ہوتا ہے۔ سیٹنگز میں ڈیٹا جمع کرنے والوں کی لائبریری سے ایک آن کریں۔",
@@ -954,8 +971,7 @@ export const ur: Messages = {
   "settings.commandSheetNote":
     "شیٹ پر دکھانے کے لیے زیادہ سے زیادہ تین ٹولز چنیں۔ باقی “مزید” اور “یہ سائٹ” کے تحت رہتے ہیں۔",
   "settings.commandBarMode": "کمانڈ بار اس میں کھلتا ہے",
-  "settings.commandBarModeNote":
-    "کمانڈ بار کھلنے پر منتخب ان پٹ کی قسم۔ چیٹ کے لیے Pro درکار ہے؛ Pro کے بغیر بار خودکار میں کھلتا ہے۔",
+  "settings.commandBarModeNote": "کمانڈ بار کھلنے پر منتخب ان پٹ کی قسم۔",
 
   "favorites.title": "پسندیدہ",
   "favorites.note":
@@ -1233,6 +1249,7 @@ export const ur: Messages = {
   "library.review.pages": "صفحات",
   "library.review.options": "سوئچ",
   "library.review.rules": "کیا بدلتی ہے",
+  "library.review.maintainerNotes": "نگرانوں کے نوٹس",
   "library.review.hides": "چھپاتی ہے",
   "library.review.redirects": "ری ڈائریکٹ کرتی ہے",
   "library.review.restyles": "انداز بدلتی ہے",
@@ -1511,6 +1528,7 @@ export const ur: Messages = {
   "paywall.toolsTitle": "صفحے کے ٹولز",
   "paywall.toolsNote": "عمومی ڈارک موڈ، رنگ منتخب کنندہ اور ٹیکنالوجی ڈیٹیکٹر۔",
   "paywall.recipesNote": "مفت میں 3 ریسپیز شامل ہیں۔ Pro میں کوئی حد نہیں۔",
+  "paywall.usageNote": "سائٹس پر گزارے گئے وقت کی حدیں",
   "paywall.locked": "Pro خصوصیت",
   "paywall.lifetime": "لائم فائٹ",
   "paywall.yearly": "سالانہ",
@@ -1549,6 +1567,8 @@ export const ur: Messages = {
     "بند: اس سائٹ کی ویڈیوز میں پکچر اِن پکچر بٹن نہیں ہوتا۔ آن: پلیئر کے بٹن سے وہ چھوٹی ونڈو میں تیر سکتے ہیں۔",
   "fab.tabs": "ٹیبز",
   "fab.show": "تیرتا ہوا بٹن دکھائیں",
+  "fab.moreAbove": "اوپر مزید بٹن",
+  "fab.moreBelow": "نیچے مزید بٹن",
   "tabs.title": "ٹیبز",
   "tabs.subtitle": "کھلی سائٹس، فوری رسائی اور ہسٹری",
   "tabs.close": "ٹیبز بند کریں",
@@ -1615,6 +1635,27 @@ export const ur: Messages = {
   "site.followsGeneral": "عمومی کی پیروی کرتا ہے",
   "site.overrideCount": "مخصوص سیٹنگز: {count}",
   "settings.videoControlsTitle": "عمومی ویڈیو کنٹرولز",
+  "videoPanel.panel": "ویڈیو کنٹرولز",
+  "videoPanel.play": "چلائیں",
+  "videoPanel.pause": "روکیں",
+  "videoPanel.back": "{time} پیچھے",
+  "videoPanel.forward": "{time} آگے",
+  "videoPanel.mute": "آواز بند کریں",
+  "videoPanel.volume": "آواز",
+  "videoPanel.boost": "آواز میں اضافہ",
+  "videoPanel.seek": "ویڈیو میں مقام",
+  "videoPanel.speed": "رفتار",
+  "videoPanel.fullScreen": "پوری اسکرین",
+  "videoPanel.miniPlayer": "چھوٹا پلیئر",
+  "videoPanel.captions": "کیپشنز",
+  "videoPanel.audioTrack": "آڈیو ٹریک",
+  "videoPanel.quality": "معیار",
+  "videoPanel.settings": "ویڈیو کے اختیارات",
+  "videoPanel.timeLeft": "باقی وقت",
+  "videoPanel.duration": "دورانیہ",
+  "videoPanel.goLive": "براہ راست نشریات پر جائیں",
+  "videoPanel.close": "بند کریں",
+  "videoPanel.expand": "صفحے پر واپس",
   "fab.downloads":
     "ڈاؤن لوڈز۔ اپنی ڈاؤن لوڈز دیکھنے، اس صفحے سے میڈیا چننے یا لنک شامل کرنے کے لیے ٹیپ کریں۔",
   "settings.downloads": "ڈاؤن لوڈز",
@@ -2022,7 +2063,7 @@ export const ur: Messages = {
   "collectors.renderedPageRequired": "رینڈر شدہ صفحہ درکار ہے",
   "collectors.pagesAndWidgets": "ڈیش بورڈ کے صفحات اور ویجٹس",
   "collectors.rankingWas": "پہلے {value}",
-  "collectors.openShopPage": "دکان کا صفحہ کھولیں",
+  "collectors.openSourcePage": "ویب صفحہ کھولیں",
   "collectors.openFactUrl": "{label} کا لنک کھولیں",
   "collectors.chartFirst": "پہلا",
   "collectors.chartLatest": "تازہ ترین",
@@ -2328,7 +2369,8 @@ export const ur: Messages = {
   "settings.myFiltersRefusedNote":
     "ہر سطر میں ایک اصول۔ اسکرپٹ، ری ڈائریکٹ، ہیڈر کی تبدیلیاں اور جدید اصول قبول نہیں کیے جاتے۔",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "{accepted} سطریں رکھی گئیں، {refused} مسترد، {rules} اصول بنے۔",
+  "settings.myFiltersReport":
+    "رکھی گئی سطریں: {accepted}۔ مسترد: {refused}۔ بنائے گئے اصول: {rules}۔",
   "settings.myFiltersCheck": "جانچیں",
   "settings.myFiltersSave": "محفوظ کریں",
   "settings.myFiltersTooLong": "یہ اصول 256 KB سے زیادہ ہیں۔ محفوظ کرنے کے لیے مختصر کریں۔",

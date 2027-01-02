@@ -104,3 +104,8 @@ jobs:
       - run: yarn build:web
       - run: cargo check -p openmedia --locked
         working-directory: src-tauri
+      # Line ends and paths differ on Windows; the Linux run of these tests is `rust-tests`.
+      - name: Run the Rust tests on Windows
+        if: runner.os == 'Windows'
+        run: cargo test --workspace --locked
+        working-directory: src-tauri

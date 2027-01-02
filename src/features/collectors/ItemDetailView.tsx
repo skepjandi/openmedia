@@ -2,7 +2,13 @@ import { selectLocale, useApp } from "../../app/store";
 import { Screen } from "../../shared/Screen";
 import { library } from "../../shared/ipc";
 import { useT } from "../../i18n/useT";
-import { groupEventsByDay, relativeTimeLabel, safeHttpUrl } from "./logic";
+import {
+  eventValues,
+  formatDateValue,
+  groupEventsByDay,
+  relativeTimeLabel,
+  safeHttpUrl,
+} from "./logic";
 import type { ItemDetail } from "./types";
 import { EventMark } from "./ui/EventMark";
 import { ChartPanel } from "./panels/Panel";
@@ -19,7 +25,7 @@ export function ItemDetailView({
 }) {
   const t = useT();
   const locale = useApp(selectLocale);
-  const shopUrl = item.link ? safeHttpUrl(item.link) : null;
+  const pageUrl = item.link ? safeHttpUrl(item.link) : null;
   const formatDateTime = (timestamp: number) =>
     new Date(timestamp * 1000).toLocaleString(locale, {
       dateStyle: "medium",
@@ -58,13 +64,13 @@ export function ItemDetailView({
                 {item.watched ? t("collectors.unwatch") : t("collectors.watch")}
               </button>
             )}
-            {shopUrl && (
+            {pageUrl && (
               <button
                 type="button"
                 className={`${primaryButton} min-h-11 focus-visible:outline-2 focus-visible:outline-accent`}
-                onClick={() => void library.openExternal(shopUrl).catch(() => undefined)}
+                onClick={() => void library.openExternal(pageUrl).catch(() => undefined)}
               >
-                {t("collectors.openShopPage")}
+                {t("collectors.openSourcePage")}
               </button>
             )}
           </div>
@@ -81,6 +87,7 @@ export function ItemDetailView({
         <dl className="grid min-w-0 grid-cols-2 gap-3">
           {item.facts.map((fact) => {
             const url = safeHttpUrl(fact.value);
+            const value = fact.date ? formatDateValue(fact.value, locale) : fact.value;
             return (
               <div key={fact.label} className="min-w-0">
                 <dt className="text-xs text-paper/60">{fact.label}</dt>
@@ -96,8 +103,8 @@ export function ItemDetailView({
                       {fact.value}
                     </button>
                   ) : (
-                    <span className="block max-w-full truncate" title={fact.value}>
-                      {fact.value}
+                    <span className="block max-w-full truncate" title={value}>
+                      {value}
                     </span>
                   )}
                 </dd>
@@ -176,17 +183,18 @@ export function ItemDetailView({
                         )?.label ??
                         event.field ??
                         event.title;
+                      const values = eventValues(event, locale);
                       const description =
-                        event.old !== null && event.new !== null
+                        values.old !== null && values.new !== null
                           ? t("collectors.eventValueChanged", {
                               field,
-                              old: event.old,
-                              new: event.new,
+                              old: values.old,
+                              new: values.new,
                             })
-                          : event.new !== null
-                            ? t("collectors.eventValueSet", { field, value: event.new })
-                            : event.old !== null
-                              ? t("collectors.eventValueRemoved", { field, value: event.old })
+                          : values.new !== null
+                            ? t("collectors.eventValueSet", { field, value: values.new })
+                            : values.old !== null
+                              ? t("collectors.eventValueRemoved", { field, value: values.old })
                               : event.title;
                       const toneClass =
                         event.tone === "good"

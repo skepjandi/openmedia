@@ -161,8 +161,13 @@ struct Session<R: Runtime> {
     stale: bool,
     ask_before_http: Arc<AtomicBool>,
     allowed_http_url: Arc<Mutex<Option<String>>>,
+    retry_url: RetryUrl,
     reported: Option<Reported>,
 }
+
+/// The address that has not opened: the one a view was opened at until a page commits, and the one
+/// of a load that failed. Reload loads it, since the web view has nothing of it to reload.
+type RetryUrl = Arc<Mutex<Option<Url>>>;
 
 struct State<R: Runtime> {
     sessions: HashMap<String, Session<R>>,
@@ -300,6 +305,7 @@ struct NewView<'a> {
     session: &'a str,
     ask_before_http: &'a Arc<AtomicBool>,
     allowed_http_url: &'a Arc<Mutex<Option<String>>>,
+    retry_url: &'a RetryUrl,
 }
 
 /// What `sync_views` does with one session: where its window is (none when no layout gives it
@@ -666,6 +672,16 @@ impl<R: Runtime> Inner<R> {
             .ok_or(Error::UnknownSession)
     }
 
+    fn active_retry_url(&self) -> Result<RetryUrl> {
+        let state = self.state();
+        state
+            .active
+            .as_ref()
+            .and_then(|id| state.sessions.get(id))
+            .map(|session| Arc::clone(&session.retry_url))
+            .ok_or(Error::UnknownSession)
+    }
+
     fn profiles_dir(&self) -> Result<PathBuf> {
         Ok(self
             .app
@@ -687,9 +703,11 @@ impl<R: Runtime> Inner<R> {
             session,
             ask_before_http,
             allowed_http_url,
+            retry_url,
         } = view;
         let initial_http = ask_before_http.load(Ordering::Relaxed) && url.scheme() == "http";
         let initial_url = url.to_string();
+        *retry_url.lock().unwrap_or_else(PoisonError::into_inner) = Some(url.clone());
         let builder_url = if initial_http {
             Url::parse("about:blank").map_err(|error| Error::InvalidUrl(error.to_string()))?
         } else {
@@ -706,6 +724,7 @@ impl<R: Runtime> Inner<R> {
         let navigation_allowed_http_url = Arc::clone(allowed_http_url);
         let downloading = Mutex::new(None::<PathBuf>);
         let page_track = Arc::clone(track);
+        let page_retry = Arc::clone(retry_url);
         let title_track = Arc::clone(track);
         let pip_sites = Arc::clone(&self.pip_sites);
         let navigation_gate = Arc::clone(&self.navigation_gate);
@@ -762,6 +781,10 @@ impl<R: Runtime> Inner<R> {
             })
             .on_page_load(move |webview, payload| {
                 let started = payload.event() == PageLoadEvent::Started;
+                // The blank page an unanswered HTTP question starts on is not a page.
+                if started && matches!(payload.url().scheme(), "http" | "https") {
+                    *page_retry.lock().unwrap_or_else(PoisonError::into_inner) = None;
+                }
                 if started {
                     page_track.reset_server_failure_reported();
                     page_track.begin_navigation();
@@ -874,6 +897,21 @@ impl<R: Runtime> Inner<R> {
         // view in the window, above every page, with no session to close it.
         let _ = platform::enable_gestures(&webview);
         let _ = platform::answer_dialogs(&webview);
+        let failure_app = self.app.clone();
+        let failure_session = session.to_owned();
+        let failure_retry = Arc::clone(retry_url);
+        let _ = platform::watch_failures(&webview, move |url, reason| {
+            let failed = parse_web_url(&url).ok();
+            let _ = failure_app.emit(
+                SESSION_ERROR_EVENT,
+                SessionError {
+                    session: failure_session.clone(),
+                    reason,
+                    url: failed.as_ref().map(Url::to_string),
+                },
+            );
+            *failure_retry.lock().unwrap_or_else(PoisonError::into_inner) = failed;
+        });
         #[cfg(any(windows, target_os = "linux"))]
         let _ = platform::watch_keys(&webview, Arc::clone(&self.page_keys));
         Ok(webview)
@@ -1474,6 +1512,7 @@ impl<R: Runtime> Inner<R> {
             rect,
             ask_before_http,
             allowed_http_url,
+            retry_url,
             rule_lists,
         ) = {
             let state = self.state();
@@ -1488,6 +1527,7 @@ impl<R: Runtime> Inner<R> {
                 state.rect,
                 Arc::clone(&entry.ask_before_http),
                 Arc::clone(&entry.allowed_http_url),
+                Arc::clone(&entry.retry_url),
                 entry.rule_lists.clone(),
             )
         };
@@ -1510,6 +1550,7 @@ impl<R: Runtime> Inner<R> {
             session,
             ask_before_http: &ask_before_http,
             allowed_http_url: &allowed_http_url,
+            retry_url: &retry_url,
         };
         let webview = self.build_webview(&window, view)?;
         {
@@ -1660,6 +1701,7 @@ impl<R: Runtime> Inner<R> {
             let status_app = self.app.clone();
             let status_session = id.clone();
             let status_track = Arc::clone(&track);
+            let status_url = webview.url().ok().map(|url| url.to_string());
             let _ = webview.eval_with_callback(HTTP_FAILURE_STATUS_SCRIPT, move |answer| {
                 let status = answer.parse::<u16>().unwrap_or(0);
                 if (500..600).contains(&status) && status_track.mark_server_failure_reported() {
@@ -1668,6 +1710,7 @@ impl<R: Runtime> Inner<R> {
                         SessionError {
                             session: status_session.clone(),
                             reason: FailureReason::CannotFindServer,
+                            url: status_url.clone(),
                         },
                     );
                 }
@@ -1782,6 +1825,7 @@ impl<R: Runtime> Siteview<R> {
         let track = Arc::new(Track::default());
         let ask_before_http = Arc::new(AtomicBool::new(request.ask_before_http));
         let allowed_http_url = Arc::new(Mutex::new(None));
+        let retry_url = RetryUrl::default();
         let label = inner.next_label(&request.session);
         let view = NewView {
             label: &label,
@@ -1794,6 +1838,7 @@ impl<R: Runtime> Siteview<R> {
             session: &request.session,
             ask_before_http: &ask_before_http,
             allowed_http_url: &allowed_http_url,
+            retry_url: &retry_url,
         };
         let webview = inner.build_webview(&window, view)?;
         let _ = platform::set_zoom(&webview, f64::from(request.page_zoom) / 100.0);
@@ -1813,6 +1858,7 @@ impl<R: Runtime> Siteview<R> {
                     stale: false,
                     ask_before_http,
                     allowed_http_url,
+                    retry_url,
                     reported: None,
                     element_hiding: request.element_hiding,
                     rule_lists: request.content_rule_lists,
@@ -2024,11 +2070,31 @@ impl<R: Runtime> Siteview<R> {
     }
 
     pub fn reload(&self) -> Result<()> {
-        Ok(self.inner.active_webview()?.reload()?)
+        let webview = self.inner.active_webview()?;
+        let failed = self.inner.active_retry_url()?;
+        let url = failed
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        // A navigation, not a reload, so the gate and the HTTP question apply to it.
+        match url {
+            Some(url) => webview.navigate(url)?,
+            None => webview.reload()?,
+        }
+        Ok(())
     }
 
     pub fn stop(&self) -> Result<()> {
         self.inner.active_webview()?.eval("window.stop()")?;
+        Ok(())
+    }
+
+    pub fn dismiss_failure(&self) -> Result<()> {
+        *self
+            .inner
+            .active_retry_url()?
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = None;
         Ok(())
     }
 
@@ -2112,18 +2178,13 @@ impl<R: Runtime> Siteview<R> {
                 };
                 views.push((session.webview.clone(), session.rule_lists.clone()));
             }
-            let active = state
-                .active
-                .as_ref()
-                .and_then(|id| state.sessions.get(id))
-                .map(|session| session.webview.clone());
-            (views, active)
+            (views, state.active.is_some())
         };
         for (webview, lists) in views {
             platform::set_rule_lists(&webview, lists)?;
         }
-        if let (Some(webview), true) = (active, platform::APPLIES_RULE_LISTS) {
-            webview.reload()?;
+        if active && platform::APPLIES_RULE_LISTS {
+            self.reload()?;
         }
         Ok(())
     }

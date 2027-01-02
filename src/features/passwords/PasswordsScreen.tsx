@@ -157,7 +157,7 @@ export function PasswordsScreen() {
                   <div key={login.id} className="flex flex-col gap-2 px-4 py-3">
                     <div className="min-w-0">
                       <span className="block truncate text-base font-medium">{login.site}</span>
-                      <span className="block truncate text-sm text-paper/55">
+                      <span className="block truncate text-sm text-paper/60">
                         {login.username || login.origin}
                       </span>
                     </div>

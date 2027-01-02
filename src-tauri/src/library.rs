@@ -30,7 +30,9 @@ use crate::hover_preview::HoverPreviewMode;
 use crate::recipes::{OptionChoices, OptionValue};
 use crate::reference_overlay::Settings;
 use crate::tiles::Tiles;
-use crate::video_controls::{MAX_HEIGHT as MAX_VIDEO_HEIGHT, SiteVideo, VideoControls};
+use crate::video_controls::{
+    MAX_HEIGHT as MAX_VIDEO_HEIGHT, PanelLabels, SiteVideo, VideoControls,
+};
 use tauri_plugin_siteview::site::site_of_host;
 
 const FORMAT_VERSION: u32 = 6;
@@ -1002,6 +1004,9 @@ pub struct Library {
     /// Sites a usage warning has turned grey today. Held in memory only: the shell sends it
     /// again whenever it reads the day's usage, so a restart or a new day starts from none.
     usage_grayscale: Mutex<BTreeSet<String>>,
+    /// The video panel's names in the language the app shows. Held in memory only: the shell
+    /// sends them at every launch and language change.
+    panel_labels: Mutex<Option<PanelLabels>>,
     /// Unix seconds of the last write of the auto-clear countdown. Held in memory only, so input
     /// reports reach the disk at most once every `AUTO_CLEAR_SAVE_EVERY_SECS`.
     auto_clear_saved_at: AtomicU64,
@@ -1053,6 +1058,7 @@ impl Library {
             path: Mutex::new(path),
             data: Mutex::new(data),
             usage_grayscale: Mutex::new(BTreeSet::new()),
+            panel_labels: Mutex::new(None),
             auto_clear_saved_at: AtomicU64::new(0),
         };
         if save {
@@ -2818,6 +2824,22 @@ impl Library {
             sites.entry(site.clone()).or_insert(SiteDarkMode::On);
         }
         Ok(sites)
+    }
+
+    pub fn panel_labels(&self) -> Result<Option<PanelLabels>> {
+        Ok(self
+            .panel_labels
+            .lock()
+            .map_err(|_| Error::Poisoned)?
+            .clone())
+    }
+
+    /// Takes the video panel's names; true when they differ from the ones held.
+    pub fn set_panel_labels(&self, labels: PanelLabels) -> Result<bool> {
+        let mut held = self.panel_labels.lock().map_err(|_| Error::Poisoned)?;
+        let changed = held.as_ref() != Some(&labels);
+        *held = Some(labels);
+        Ok(changed)
     }
 
     /// Replaces the sites a usage reminder has turned grey today.

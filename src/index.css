@@ -10,6 +10,8 @@
   --color-ink: #070b14;
   --color-paper: #eef3fa;
   --color-accent: #06aff8;
+  /* The accent as text: the light theme needs a darker one to be readable. */
+  --text-color-accent: var(--color-accent);
   --color-on-accent: #04101f;
   --color-navy: #021669;
   --color-hair: rgb(190 220 255 / 0.16);
@@ -24,6 +26,23 @@
 
 /* `desktop:` styles apply on the desktop app, where a pointer and a keyboard replace the finger. */
 @custom-variant desktop (&:where([data-desktop], [data-desktop] *));
+
+/* A phone held sideways: wide, and too short to stack everything above the keyboard. */
+@custom-variant short {
+  @media (max-height: 500px) and (min-width: 560px) {
+    &:where(:not([data-desktop] *)) {
+      @slot;
+    }
+  }
+}
+
+/* iOS lays the keyboard over the web view. A full-screen page keeps to the part above the keys and
+   paints round it, so the site never shows through them. */
+:root[data-keyboard] .keyboard-fit {
+  top: var(--keyboard-top);
+  bottom: var(--keyboard-bottom);
+  box-shadow: 0 0 0 100vmax var(--color-ink);
+}
 
 /* A phone held sideways has its camera at one side of the screen: pages keep their content, and
    floating bars keep themselves, clear of it. */
@@ -54,9 +73,10 @@
   --color-ink: #f4f7fc;
   --color-paper: #0b1220;
   --color-hair: rgb(11 18 32 / 0.14);
-  --color-warn: #b45309;
-  --color-danger: #dc2626;
-  --color-good: #047857;
+  --text-color-accent: #00628f;
+  --color-warn: #92400e;
+  --color-danger: #991b1b;
+  --color-good: #065f46;
   --color-surface: #e2e9f2;
   --color-violet: #6d28d9;
   --color-rose: #be123c;
@@ -106,6 +126,12 @@ input {
   -webkit-user-select: text;
   user-select: text;
   font-variant-ligatures: none;
+}
+
+/* iOS has no `data-platform`. A light page behind the dark theme's tint turned its panels
+   mid-grey under light text, so the tint is denser there. */
+:root:not([data-platform])[data-theme="dark"] {
+  --glass: rgb(9 14 26 / 0.92);
 }
 
 /* The page is a native view under the shell, and Android's backdrop-filter only blurs what the
@@ -639,7 +665,7 @@ svg {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  color: color-mix(in srgb, var(--color-paper) 60%, transparent);
 }
 
 .eyebrow:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn), :lang(ta), :lang(si), :lang(th)) {
@@ -856,6 +882,7 @@ svg {
 
 .reader-content a {
   text-decoration: underline;
+  cursor: pointer;
 }
 
 .reader-content,

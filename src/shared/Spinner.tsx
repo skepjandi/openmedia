@@ -18,7 +18,7 @@ export function Spinner({
   return (
     <span
       role="status"
-      className={`inline-flex items-center gap-3 text-sm text-paper/55 ${className}`}
+      className={`inline-flex items-center gap-3 text-sm text-paper/60 ${className}`}
     >
       <span
         aria-hidden="true"

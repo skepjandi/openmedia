@@ -87,6 +87,12 @@ pub(crate) async fn stop<R: Runtime>(app: AppHandle<R>) -> Result<()> {
     app.siteview().stop()
 }
 
+/// The reader gave up on the address that did not load and went back to the page.
+#[command]
+pub(crate) async fn dismiss_failure<R: Runtime>(app: AppHandle<R>) -> Result<()> {
+    app.siteview().dismiss_failure()
+}
+
 #[command]
 pub(crate) async fn set_color_scheme<R: Runtime>(
     app: AppHandle<R>,

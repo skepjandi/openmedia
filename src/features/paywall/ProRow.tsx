@@ -22,9 +22,9 @@ export function ProRow({ className = "" }: { className?: string }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-medium">{t("paywall.title")}</span>
-        <span className="block text-sm leading-snug text-paper/55">{t("paywall.subtitle")}</span>
+        <span className="block text-sm leading-snug text-paper/60">{t("paywall.subtitle")}</span>
       </span>
-      <span aria-hidden="true" className="text-paper/50 rtl:-scale-x-100">
+      <span aria-hidden="true" className="text-paper/60 rtl:-scale-x-100">
         <ForwardIcon />
       </span>
     </button>

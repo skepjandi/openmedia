@@ -425,11 +425,7 @@ impl Picker {
             .map_err(|_| Error::Recipe("that selector cannot become a rule".into()))?;
         let url = Url::parse(&started.url)
             .map_err(|_| Error::Recipe("the page has no address to save a rule under".into()))?;
-        let base = recipes
-            .covering(&url)
-            .into_iter()
-            .find(patch::is_made)
-            .or_else(|| recipes.get(&format!("custom.{}", started.domain)));
+        let base = own_recipe(recipes, &url, &started.domain);
         if let Some(base) = base.as_ref()
             && !base.covers(&url)
         {
@@ -444,6 +440,16 @@ impl Picker {
             previous: base,
         });
         Ok(added)
+    }
+
+    /// The free plan's recipe limit when a rule picked on this page would need one recipe more
+    /// than it allows; `None` when the rule can be added, including to an existing recipe.
+    pub fn recipe_limit(&self, recipes: &Recipes, pro: bool) -> Option<usize> {
+        let started = self.state().started.clone()?;
+        let url = Url::parse(&started.url).ok()?;
+        let id = own_recipe(recipes, &url, &started.domain)
+            .map_or_else(|| format!("custom.{}", started.domain), |recipe| recipe.id);
+        recipes.limit_reached(&id, pro)
     }
 
     /// The rule and account a reader asked to block, as the pick last showed them. The ids and key
@@ -495,6 +501,15 @@ impl Picker {
             None => recipes.remove_made(&undo.recipe_id),
         }
     }
+}
+
+/// The user's own recipe a picked rule is added to, when there is one.
+fn own_recipe(recipes: &Recipes, url: &Url, domain: &str) -> Option<Recipe> {
+    recipes
+        .covering(url)
+        .into_iter()
+        .find(patch::is_made)
+        .or_else(|| recipes.get(&format!("custom.{domain}")))
 }
 
 fn no_pick() -> Error {
@@ -800,6 +815,29 @@ mod tests {
         ));
         assert!(picker.accept(&recipes, "body", true).is_err());
         assert!(recipes.all().is_empty());
+    }
+
+    #[test]
+    fn the_free_limit_is_reported_only_when_the_rule_needs_a_new_recipe() {
+        let picker = Picker::default();
+        picker.begin(target("https://www.example.org/"));
+        let dir = tempfile::tempdir().unwrap();
+        let recipes = recipes_in(dir.path());
+        let page = FakePage::counting(&["[1]"]);
+        picker.settle(&page, selected("#newsletter")).unwrap();
+        picker.accept(&recipes, "#newsletter", false).unwrap();
+        for id in ["market.official.youtube", "market.official.reddit"] {
+            crate::recipe_library::install(&recipes, id, false).unwrap();
+        }
+        assert_eq!(picker.recipe_limit(&recipes, false), None);
+
+        picker.begin(Target {
+            session: "s1".into(),
+            url: "https://other.example.net/".into(),
+            domain: "example.net".into(),
+        });
+        assert_eq!(picker.recipe_limit(&recipes, false), Some(3));
+        assert_eq!(picker.recipe_limit(&recipes, true), None);
     }
 
     #[test]

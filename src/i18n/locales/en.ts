@@ -23,6 +23,8 @@ export const en = {
   "web.reason.localNetworkBlocked":
     "OpenMedia may not reach devices on your network. Allow it in your phone’s settings.",
   "web.stop": "Stop",
+  "web.notOpened": "This page was not opened.",
+  "web.openAnyway": "Open anyway",
 
   "common.back": "Back",
   "common.cancel": "Cancel",
@@ -108,6 +110,10 @@ export const en = {
   "picker.previewOff": "Stop preview",
   "picker.add": "Add rule",
   "picker.noStable": "This element has nothing stable to select it by. Try Larger.",
+  "picker.unpickable":
+    "This element cannot be picked: it has nothing stable to select it by. Tap something else.",
+  "picker.needsPro":
+    "The free plan recipe limit ({count}) is reached. A new rule for this site needs Pro.",
   "picker.invalid": "That element cannot be turned into a rule.",
   "picker.tooBroad": "That would hide too much of the page. Pick something smaller.",
   "picker.notOnPage": "Nothing on the page matches that any more.",
@@ -134,6 +140,8 @@ export const en = {
   "identity.fields": "Fields to fill",
   "identity.fill": "Fill",
   "identity.noForm": "No form to fill here.",
+  "identity.notSecure":
+    "Your details are filled only on a secure (https) page of a normal website. This page is not one.",
   "identity.filled": "Filled {count} fields.",
   "identity.nothingFilled": "No empty fields matched.",
   "identity.setName": "Name for this set",
@@ -253,6 +261,7 @@ export const en = {
   "snippets.note":
     "Reusable text for web pages. {date}, {time} and {cursor} are filled in when inserted.",
   "snippets.empty": "No snippets yet.",
+  "snippets.emptyPicker": "No snippets yet. Make one in {settings}, {controls}, {snippets}.",
   "snippets.new": "New snippet",
   "snippets.name": "Name",
   "snippets.text": "Text",
@@ -267,6 +276,8 @@ export const en = {
   "snippets.useGlobal": "Use global setting",
   "snippets.insertHint": "Inserts into the text field you last tapped on this page.",
   "snippets.noField": "Tap a text field on the page first, then try again.",
+  "snippets.unsupportedPage":
+    "Snippets can only be inserted on secure (https) pages of a normal website.",
   "pageTools.reader": "Reader",
   "pageTools.printPdf": "Print / Save as PDF",
   "pageTools.saveMedia": "Save the media I'm looking at",
@@ -358,7 +369,7 @@ export const en = {
   "pageTools.translateNeverNote": "Hide page translation for this site.",
   "pageTools.translateTo": "Translate to",
   "pageTools.savedCopyNote":
-    "Saved copy; it may be stale or incomplete. Return to the live page below.",
+    "Saved copy; it may be stale or incomplete. The back arrow above returns to the live page.",
   "pageTools.savedPages": "Saved pages",
   "pageTools.saveOffline": "Save offline",
   "pageTools.savedOffline": "Saved offline",
@@ -717,8 +728,12 @@ export const en = {
   "onboarding.quickEmpty":
     "No official recipes are listed for this device yet. You can add some later from the recipe library.",
   "onboarding.quickCount": "{count} of {limit} chosen",
+  "onboarding.quickPlan":
+    "Free plan recipe limit: {count}. Every pick becomes a favorite; recipes past the limit need Pro.",
+  "onboarding.quickFull": "Only {limit} can be chosen. Untick one to pick another.",
   "onboarding.applying": "Adding…",
   "onboarding.partial": "Could not add: {names}. You can add them later from the recipe library.",
+  "onboarding.needsPro": "Added to your favorites, but these recipes need Pro: {names}.",
   "onboarding.collectorsTitle": "Collect data from sites.",
   "onboarding.collectorsBody":
     "A collector reads a site for you on a schedule while the app is open and keeps what it finds on your device: prices, rankings, new listings. Each one gets a dashboard with history charts. Switch one on in Settings, under Collector library.",
@@ -1018,8 +1033,7 @@ export const en = {
   "settings.commandSheetNote":
     "Choose up to three tools to show on the sheet. The rest stay under More and This site.",
   "settings.commandBarMode": "Command bar opens in",
-  "settings.commandBarModeNote":
-    "The input type selected when the command bar opens. Chat needs Pro; without it the bar opens in Auto.",
+  "settings.commandBarModeNote": "The input type selected when the command bar opens.",
 
   "favorites.title": "Favorites",
   "favorites.note":
@@ -1292,6 +1306,7 @@ export const en = {
   "library.review.pages": "Pages",
   "library.review.options": "Switches",
   "library.review.rules": "What it changes",
+  "library.review.maintainerNotes": "Maintainer notes",
   "library.review.hides": "Hides",
   "library.review.redirects": "Redirects",
   "library.review.restyles": "Restyles",
@@ -1569,6 +1584,7 @@ export const en = {
   "paywall.toolsTitle": "Page tools",
   "paywall.toolsNote": "Dark pages, the color picker and the technology detector.",
   "paywall.recipesNote": "Free includes 3 recipes. Pro has no limit.",
+  "paywall.usageNote": "Limits on the time you spend on sites",
   "paywall.locked": "Pro feature",
   "paywall.lifetime": "Lifetime",
   "paywall.yearly": "Yearly",
@@ -1607,6 +1623,8 @@ export const en = {
     "Off: this site's videos have no picture-in-picture button. On: they can float in a small window from the player's button.",
   "fab.tabs": "Tabs",
   "fab.show": "Show the floating button",
+  "fab.moreAbove": "More buttons above",
+  "fab.moreBelow": "More buttons below",
   "tabs.title": "Tabs",
   "tabs.subtitle": "Open sites, quick access and history",
   "tabs.close": "Close tabs",
@@ -1669,6 +1687,27 @@ export const en = {
   "site.followsGeneral": "Follows general",
   "site.overrideCount": "Specific settings: {count}",
   "settings.videoControlsTitle": "General video controls",
+  "videoPanel.panel": "Video controls panel",
+  "videoPanel.play": "Play",
+  "videoPanel.pause": "Pause",
+  "videoPanel.back": "Back {time}",
+  "videoPanel.forward": "Forward {time}",
+  "videoPanel.mute": "Mute",
+  "videoPanel.volume": "Volume",
+  "videoPanel.boost": "Volume boost",
+  "videoPanel.seek": "Seek",
+  "videoPanel.speed": "Speed",
+  "videoPanel.fullScreen": "Full screen",
+  "videoPanel.miniPlayer": "Small player",
+  "videoPanel.captions": "Captions",
+  "videoPanel.audioTrack": "Audio track",
+  "videoPanel.quality": "Quality",
+  "videoPanel.settings": "Video options",
+  "videoPanel.timeLeft": "Time left",
+  "videoPanel.duration": "Length",
+  "videoPanel.goLive": "Go to live",
+  "videoPanel.close": "Close",
+  "videoPanel.expand": "Back to page",
   "fab.downloads": "Downloads. Tap to see your downloads, pick media from this page, or add links.",
   "settings.downloads": "Downloads",
   "settings.downloadsNote":
@@ -2064,7 +2103,7 @@ export const en = {
   "collectors.renderedPageRequired": "Rendered page required",
   "collectors.pagesAndWidgets": "Dashboard pages and widgets",
   "collectors.rankingWas": "Was {value}",
-  "collectors.openShopPage": "Open shop page",
+  "collectors.openSourcePage": "Open web page",
   "collectors.openFactUrl": "Open {label} link",
   "collectors.chartFirst": "First",
   "collectors.chartLatest": "Latest",
@@ -2345,7 +2384,7 @@ export const en = {
   "settings.myFiltersRefusedNote":
     "One rule per line. Scripts, redirects, header changes and advanced rules are refused.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "{accepted} lines kept, {refused} refused, {rules} rules made.",
+  "settings.myFiltersReport": "Lines kept: {accepted}. Refused: {refused}. Rules made: {rules}.",
   "settings.myFiltersCheck": "Check",
   "settings.myFiltersSave": "Save",
   "settings.myFiltersTooLong": "These rules are over 256 KB. Shorten them to save.",

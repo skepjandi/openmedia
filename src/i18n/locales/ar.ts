@@ -17,6 +17,8 @@ export const ar: Messages = {
   "web.reason.localNetworkBlocked":
     "لا يُسمح لـ OpenMedia بالوصول إلى الأجهزة على شبكتك. اسمح بذلك في إعدادات الهاتف.",
   "web.stop": "إيقاف",
+  "web.notOpened": "لم تُفتح هذه الصفحة.",
+  "web.openAnyway": "الفتح على أي حال",
   "pageActions.title": "إجراءات الصفحة",
   "pageActions.notice":
     "كل إجراء اقتراح منفصل. لا يُنفَّذ شيء ما لم توافق عليه. يتوقف التنفيذ بعد 15 خطوة.",
@@ -105,6 +107,9 @@ export const ar: Messages = {
   "picker.previewOff": "إيقاف المعاينة",
   "picker.add": "إضافة قاعدة",
   "picker.noStable": "لا يوجد في هذا العنصر ما هو ثابت لتحديده به. جرّب «أكبر».",
+  "picker.unpickable": "لا يمكن اختيار هذا العنصر: ليس فيه ما يثبت لتحديده. انقر على شيء آخر.",
+  "picker.needsPro":
+    "بلغت حد الوصفات في الخطة المجانية ({count}). إضافة قاعدة جديدة لهذا الموقع تتطلب Pro.",
   "picker.invalid": "لا يمكن تحويل هذا العنصر إلى قاعدة.",
   "picker.tooBroad": "سيُخفي ذلك جزءًا كبيرًا جدًا من الصفحة. اختر شيئًا أصغر.",
   "picker.notOnPage": "لم يعد في الصفحة ما يطابق ذلك.",
@@ -130,6 +135,8 @@ export const ar: Messages = {
   "identity.fields": "الحقول المراد ملؤها",
   "identity.fill": "ملء",
   "identity.noForm": "لا يوجد نموذج لملئه هنا.",
+  "identity.notSecure":
+    "لا تُملأ بياناتك إلا في صفحة آمنة (https) من موقع عادي. هذه الصفحة ليست كذلك.",
   "identity.filled": "عدد الحقول التي مُلئت: {count}.",
   "identity.nothingFilled": "لا توجد حقول فارغة مطابقة.",
   "identity.setName": "اسم هذه المجموعة",
@@ -238,6 +245,8 @@ export const ar: Messages = {
   "snippets.title": "المقتطفات",
   "snippets.note": "نصوص جاهزة لصفحات الويب. تُملأ {date} و{time} و{cursor} عند الإدراج.",
   "snippets.empty": "لا توجد مقتطفات بعد.",
+  "snippets.emptyPicker":
+    "لا توجد مقتطفات بعد. أنشئ مقتطفًا من {settings}، ثم {controls}، ثم {snippets}.",
   "snippets.new": "مقتطف جديد",
   "snippets.name": "الاسم",
   "snippets.text": "النص",
@@ -252,6 +261,8 @@ export const ar: Messages = {
   "snippets.useGlobal": "استخدم الإعداد العام",
   "snippets.insertHint": "يُدرج في حقل النص الذي نقرت عليه آخرًا في هذه الصفحة.",
   "snippets.noField": "انقر أولًا على حقل نص في الصفحة، ثم حاول مرة أخرى.",
+  "snippets.unsupportedPage":
+    "لا يمكن إدراج المقتطفات إلا في الصفحات الآمنة (https) لموقع ويب عادي.",
   "pageTools.reader": "وضع القراءة",
   "pageTools.printPdf": "طباعة / حفظ كملف PDF",
   "pageTools.saveImage": "حفظ كصورة",
@@ -306,7 +317,8 @@ export const ar: Messages = {
   "pageTools.translateNever": "عدم ترجمة هذا الموقع أبدًا",
   "pageTools.translateNeverNote": "إخفاء ترجمة الصفحة لهذا الموقع.",
   "pageTools.translateTo": "ترجمة إلى",
-  "pageTools.savedCopyNote": "نسخة محفوظة؛ قد تكون قديمة أو ناقصة. ارجع إلى الصفحة المباشرة أدناه.",
+  "pageTools.savedCopyNote":
+    "نسخة محفوظة؛ قد تكون قديمة أو ناقصة. سهم الرجوع في الأعلى يعيدك إلى الصفحة المباشرة.",
   "pageTools.savedPages": "الصفحات المحفوظة",
   "pageTools.saveOffline": "حفظ دون اتصال",
   "pageTools.savedOffline": "محفوظ دون اتصال",
@@ -658,8 +670,12 @@ export const ar: Messages = {
   "onboarding.quickEmpty":
     "لا توجد وصفات رسمية لهذا الجهاز بعد. يمكنك إضافة بعضها لاحقًا من مكتبة الوصفات.",
   "onboarding.quickCount": "تم اختيار {count} من {limit}",
+  "onboarding.quickPlan":
+    "حد الوصفات في الخطة المجانية: {count}. كل اختيار يصبح من المفضلة، والوصفات التي تتجاوز الحد تتطلب Pro.",
+  "onboarding.quickFull": "يمكن اختيار {limit} فقط. ألغِ تحديد أحدها لاختيار غيره.",
   "onboarding.applying": "جارٍ الإضافة…",
   "onboarding.partial": "تعذّرت إضافة: {names}. يمكنك إضافتها لاحقًا من مكتبة الوصفات.",
+  "onboarding.needsPro": "أُضيفت إلى المفضلة، لكن هذه الوصفات تتطلب Pro: {names}.",
   "onboarding.collectorsTitle": "اجمع البيانات من المواقع.",
   "onboarding.collectorsBody":
     "يقرأ جامع البيانات موقعًا نيابةً عنك وفق جدول زمني ما دام التطبيق مفتوحًا، ويحتفظ بما يجده على جهازك: الأسعار والترتيبات والإعلانات الجديدة. يحصل كل جامع على لوحة معلومات برسوم بيانية للسجل. فعّل واحدًا من الإعدادات، ضمن مكتبة جامعي البيانات.",
@@ -943,8 +959,7 @@ export const ar: Messages = {
   "settings.commandSheetNote":
     "اختر ما يصل إلى ثلاث أدوات لعرضها في اللوحة. تبقى الأدوات الأخرى ضمن «المزيد» و«هذا الموقع».",
   "settings.commandBarMode": "يفتح شريط الأوامر على",
-  "settings.commandBarModeNote":
-    "نوع الإدخال المحدد عند فتح شريط الأوامر. الدردشة تتطلب Pro؛ وبدونه يفتح الشريط على تلقائي.",
+  "settings.commandBarModeNote": "نوع الإدخال المحدد عند فتح شريط الأوامر.",
 
   "favorites.title": "المفضلة",
   "favorites.note":
@@ -1215,6 +1230,7 @@ export const ar: Messages = {
   "library.review.pages": "الصفحات",
   "library.review.options": "المفاتيح",
   "library.review.rules": "ما تغيّره",
+  "library.review.maintainerNotes": "ملاحظات القائمين على الوصفة",
   "library.review.hides": "تُخفي",
   "library.review.redirects": "تعيد التوجيه",
   "library.review.restyles": "تُغيّر المظهر",
@@ -1483,6 +1499,7 @@ export const ar: Messages = {
   "paywall.toolsTitle": "أدوات الصفحة",
   "paywall.toolsNote": "الوضع الداكن للصفحات، ومنتقي الألوان، وكاشف التقنيات.",
   "paywall.recipesNote": "تتضمن النسخة المجانية 3 وصفات. مع Pro لا يوجد حد.",
+  "paywall.usageNote": "حدود للوقت الذي تقضيه في المواقع",
   "paywall.locked": "ميزة Pro",
   "paywall.lifetime": "مدى الحياة",
   "paywall.yearly": "سنوي",
@@ -1520,6 +1537,8 @@ export const ar: Messages = {
     "متوقف: لا يوجد زر صورة داخل الصورة في فيديوهات هذا الموقع. مفعّل: عبر زر المشغّل يمكن للفيديو الظهور في نافذة صغيرة عائمة.",
   "fab.tabs": "علامات التبويب",
   "fab.show": "إظهار الزر العائم",
+  "fab.moreAbove": "المزيد من الأزرار في الأعلى",
+  "fab.moreBelow": "المزيد من الأزرار في الأسفل",
   "tabs.title": "علامات التبويب",
   "tabs.subtitle": "المواقع المفتوحة والوصول السريع والسجل",
   "tabs.close": "إغلاق علامات التبويب",
@@ -1582,6 +1601,27 @@ export const ar: Messages = {
   "site.followsGeneral": "يتبع العام",
   "site.overrideCount": "إعدادات خاصة: {count}",
   "settings.videoControlsTitle": "عناصر تحكم الفيديو العامة",
+  "videoPanel.panel": "عناصر التحكم في الفيديو",
+  "videoPanel.play": "تشغيل",
+  "videoPanel.pause": "إيقاف مؤقت",
+  "videoPanel.back": "رجوع {time}",
+  "videoPanel.forward": "تقديم {time}",
+  "videoPanel.mute": "كتم الصوت",
+  "videoPanel.volume": "مستوى الصوت",
+  "videoPanel.boost": "تعزيز الصوت",
+  "videoPanel.seek": "موضع التشغيل",
+  "videoPanel.speed": "السرعة",
+  "videoPanel.fullScreen": "ملء الشاشة",
+  "videoPanel.miniPlayer": "مشغل صغير",
+  "videoPanel.captions": "الترجمة",
+  "videoPanel.audioTrack": "المسار الصوتي",
+  "videoPanel.quality": "الجودة",
+  "videoPanel.settings": "خيارات الفيديو",
+  "videoPanel.timeLeft": "الوقت المتبقي",
+  "videoPanel.duration": "المدة",
+  "videoPanel.goLive": "الانتقال إلى البث المباشر",
+  "videoPanel.close": "إغلاق",
+  "videoPanel.expand": "العودة إلى الصفحة",
   "fab.downloads": "التنزيلات. اضغط لعرض تنزيلاتك، أو اختيار وسائط من هذه الصفحة، أو إضافة روابط.",
   "settings.downloads": "التنزيلات",
   "settings.downloadsNote": "الملفات التي تنزّلها، وأين تُحفظ، وما أسماؤها، والقواعد التي ترتّبها.",
@@ -1975,7 +2015,7 @@ export const ar: Messages = {
   "collectors.renderedPageRequired": "يتطلب صفحة معروضة",
   "collectors.pagesAndWidgets": "صفحات لوحة المعلومات والأدوات المصغّرة",
   "collectors.rankingWas": "كان {value}",
-  "collectors.openShopPage": "فتح صفحة المتجر",
+  "collectors.openSourcePage": "فتح صفحة الويب",
   "collectors.openFactUrl": "فتح رابط {label}",
   "collectors.chartFirst": "الأول",
   "collectors.chartLatest": "الأحدث",
@@ -2276,7 +2316,8 @@ export const ar: Messages = {
   "settings.myFiltersRefusedNote":
     "قاعدة واحدة في كل سطر. تُرفض النصوص البرمجية وإعادة التوجيه وتغييرات الترويسات والقواعد المتقدمة.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "تم قبول {accepted} سطرًا، ورفض {refused}، وإنشاء {rules} قاعدة.",
+  "settings.myFiltersReport":
+    "الأسطر المقبولة: {accepted}. المرفوضة: {refused}. القواعد المنشأة: {rules}.",
   "settings.myFiltersCheck": "تحقق",
   "settings.myFiltersSave": "حفظ",
   "settings.myFiltersTooLong": "تتجاوز هذه القواعد 256 كيلوبايت. اختصرها لتتمكن من الحفظ.",

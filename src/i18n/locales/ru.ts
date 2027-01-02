@@ -17,6 +17,8 @@ export const ru: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia не разрешён доступ к устройствам в вашей сети. Разрешите его в настройках телефона.",
   "web.stop": "Остановить",
+  "web.notOpened": "Эта страница не была открыта.",
+  "web.openAnyway": "Всё равно открыть",
 
   "common.back": "Назад",
   "common.cancel": "Отмена",
@@ -89,6 +91,10 @@ export const ru: Messages = {
   "picker.add": "Добавить правило",
   "picker.noStable":
     "У этого элемента нет устойчивых признаков, по которым его можно выбрать. Нажмите «Больше».",
+  "picker.unpickable":
+    "Этот элемент нельзя выбрать: у него нет устойчивых признаков. Нажмите на что-нибудь другое.",
+  "picker.needsPro":
+    "Достигнут лимит рецептов бесплатного тарифа ({count}). Для нового правила на этом сайте нужен Pro.",
   "picker.invalid": "Из этого элемента нельзя создать правило.",
   "picker.tooBroad": "Так скроется слишком большая часть страницы. Выберите что-нибудь поменьше.",
   "picker.notOnPage": "На странице больше нет подходящих элементов.",
@@ -115,6 +121,8 @@ export const ru: Messages = {
   "identity.fields": "Поля для заполнения",
   "identity.fill": "Заполнить",
   "identity.noForm": "Здесь нет формы для заполнения.",
+  "identity.notSecure":
+    "Ваши данные подставляются только на защищённой (https) странице обычного сайта. Эта страница не такая.",
   "identity.filled": "Заполнено полей: {count}.",
   "identity.nothingFilled": "Подходящих пустых полей нет.",
   "identity.setName": "Название набора",
@@ -225,6 +233,8 @@ export const ru: Messages = {
   "snippets.note":
     "Текст для повторного использования на веб-страницах. При вставке заполняются {date}, {time} и {cursor}.",
   "snippets.empty": "Сниппетов пока нет.",
+  "snippets.emptyPicker":
+    "Сниппетов пока нет. Создайте их в разделе {settings}, {controls}, {snippets}.",
   "snippets.new": "Новый сниппет",
   "snippets.name": "Название",
   "snippets.text": "Текст",
@@ -240,6 +250,8 @@ export const ru: Messages = {
   "snippets.insertHint":
     "Вставляется в текстовое поле, которого вы касались последним на этой странице.",
   "snippets.noField": "Сначала коснитесь текстового поля на странице и повторите попытку.",
+  "snippets.unsupportedPage":
+    "Фрагменты можно вставлять только на защищённых (https) страницах обычного сайта.",
   "pageTools.reader": "Режим чтения",
   "pageTools.printPdf": "Печать / Сохранить в PDF",
   "pageTools.saveImage": "Сохранить как изображение",
@@ -297,7 +309,7 @@ export const ru: Messages = {
   "pageTools.translateNeverNote": "Скрыть перевод страниц для этого сайта.",
   "pageTools.translateTo": "Перевести на",
   "pageTools.savedCopyNote":
-    "Сохранённая копия; она может быть устаревшей или неполной. Вернитесь к текущей странице ниже.",
+    "Сохранённая копия; она может быть устаревшей или неполной. Стрелка «Назад» вверху вернёт к текущей странице.",
   "pageTools.savedPages": "Сохранённые страницы",
   "pageTools.saveOffline": "Сохранить офлайн",
   "pageTools.savedOffline": "Сохранено офлайн",
@@ -666,9 +678,14 @@ export const ru: Messages = {
   "onboarding.quickEmpty":
     "Для этого устройства пока нет официальных рецептов. Вы сможете добавить их позже из библиотеки рецептов.",
   "onboarding.quickCount": "Выбрано {count} из {limit}",
+  "onboarding.quickPlan":
+    "Лимит рецептов в бесплатном тарифе: {count}. Все выбранное попадет в избранное; для рецептов сверх лимита нужен Pro.",
+  "onboarding.quickFull":
+    "Можно выбрать только {limit}. Снимите одну отметку, чтобы выбрать другое.",
   "onboarding.applying": "Добавление…",
   "onboarding.partial":
     "Не удалось добавить: {names}. Вы сможете добавить их позже из библиотеки рецептов.",
+  "onboarding.needsPro": "Добавлено в избранное, но для этих рецептов нужен Pro: {names}.",
   "onboarding.collectorsTitle": "Собирайте данные с сайтов.",
   "onboarding.collectorsBody":
     "Сборщик по расписанию читает сайт за вас, пока приложение открыто, и хранит найденное на устройстве: цены, рейтинги, новые объявления. У каждого есть панель с графиками истории. Включите один в Настройках, в Библиотеке сборщиков данных.",
@@ -964,8 +981,7 @@ export const ru: Messages = {
   "settings.commandSheetNote":
     "Выберите до трёх инструментов для панели. Остальные останутся в разделах «Ещё» и «Этот сайт».",
   "settings.commandBarMode": "Командная строка открывается в режиме",
-  "settings.commandBarModeNote":
-    "Тип ввода, выбранный при открытии командной строки. Для чата нужен Pro; без него строка открывается в режиме «Авто».",
+  "settings.commandBarModeNote": "Тип ввода, выбранный при открытии командной строки.",
 
   "favorites.title": "Избранное",
   "favorites.note":
@@ -1248,6 +1264,7 @@ export const ru: Messages = {
   "library.review.pages": "Страницы",
   "library.review.options": "Переключатели",
   "library.review.rules": "Что меняет",
+  "library.review.maintainerNotes": "Заметки сопровождающих",
   "library.review.hides": "Скрывает",
   "library.review.redirects": "Перенаправляет",
   "library.review.restyles": "Меняет оформление",
@@ -1532,6 +1549,7 @@ export const ru: Messages = {
   "paywall.toolsTitle": "Инструменты страницы",
   "paywall.toolsNote": "Тёмный режим страниц, пипетка и определение технологий.",
   "paywall.recipesNote": "В бесплатной версии 3 рецепта. В Pro без ограничений.",
+  "paywall.usageNote": "Ограничения времени на сайтах",
   "paywall.locked": "Функция Pro",
   "paywall.lifetime": "Навсегда",
   "paywall.yearly": "Годовой",
@@ -1570,6 +1588,8 @@ export const ru: Messages = {
     "Выкл.: у видео этого сайта нет кнопки «картинка в картинке». Вкл.: кнопкой плеера их можно вывести в маленькое плавающее окно.",
   "fab.tabs": "Вкладки",
   "fab.show": "Показать плавающую кнопку",
+  "fab.moreAbove": "Ещё кнопки выше",
+  "fab.moreBelow": "Ещё кнопки ниже",
   "tabs.title": "Вкладки",
   "tabs.subtitle": "Открытые сайты, быстрый доступ и история",
   "tabs.close": "Закрыть вкладки",
@@ -1636,6 +1656,27 @@ export const ru: Messages = {
   "site.followsGeneral": "Как в общем",
   "site.overrideCount": "Отдельных настроек: {count}",
   "settings.videoControlsTitle": "Общее управление видео",
+  "videoPanel.panel": "Управление видео",
+  "videoPanel.play": "Воспроизвести",
+  "videoPanel.pause": "Пауза",
+  "videoPanel.back": "Назад на {time}",
+  "videoPanel.forward": "Вперёд на {time}",
+  "videoPanel.mute": "Выключить звук",
+  "videoPanel.volume": "Громкость",
+  "videoPanel.boost": "Усиление громкости",
+  "videoPanel.seek": "Перемотка",
+  "videoPanel.speed": "Скорость",
+  "videoPanel.fullScreen": "Полный экран",
+  "videoPanel.miniPlayer": "Мини-плеер",
+  "videoPanel.captions": "Субтитры",
+  "videoPanel.audioTrack": "Звуковая дорожка",
+  "videoPanel.quality": "Качество",
+  "videoPanel.settings": "Параметры видео",
+  "videoPanel.timeLeft": "Осталось",
+  "videoPanel.duration": "Длительность",
+  "videoPanel.goLive": "Перейти к эфиру",
+  "videoPanel.close": "Закрыть",
+  "videoPanel.expand": "Вернуться на страницу",
   "fab.downloads":
     "Загрузки. Нажмите, чтобы увидеть загрузки, выбрать медиа на этой странице или добавить ссылки.",
   "settings.downloads": "Загрузки",
@@ -2040,7 +2081,7 @@ export const ru: Messages = {
   "collectors.renderedPageRequired": "Требуется отрисованная страница",
   "collectors.pagesAndWidgets": "Страницы и виджеты панели управления",
   "collectors.rankingWas": "Было {value}",
-  "collectors.openShopPage": "Открыть страницу магазина",
+  "collectors.openSourcePage": "Открыть веб-страницу",
   "collectors.openFactUrl": "Открыть ссылку {label}",
   "collectors.chartFirst": "Сначала",
   "collectors.chartLatest": "Последнее",
@@ -2356,7 +2397,7 @@ export const ru: Messages = {
     "Одно правило в строке. Скрипты, перенаправления, изменения заголовков и сложные правила отклоняются.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Принято строк: {accepted}, отклонено: {refused}, создано правил: {rules}.",
+    "Оставлено строк: {accepted}. Отклонено: {refused}. Создано правил: {rules}.",
   "settings.myFiltersCheck": "Проверить",
   "settings.myFiltersSave": "Сохранить",
   "settings.myFiltersTooLong": "Правила больше 256 КБ. Сократите их, чтобы сохранить.",

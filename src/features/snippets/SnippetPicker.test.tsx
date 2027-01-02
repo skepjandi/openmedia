@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 it("inserts a snippet once when its row is tapped twice", async () => {
-  let finish: (inserted: boolean) => void = () => undefined;
+  let finish: (result: string) => void = () => undefined;
   insert.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
   const onInserted = vi.fn();
   await act(async () =>
@@ -52,7 +52,7 @@ it("inserts a snippet once when its row is tapped twice", async () => {
   );
   act(() => row?.click());
   act(() => row?.click());
-  await act(async () => finish(true));
+  await act(async () => finish("inserted"));
   expect(insert).toHaveBeenCalledTimes(1);
   expect(onInserted).toHaveBeenCalledTimes(1);
 });

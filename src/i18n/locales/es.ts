@@ -18,6 +18,8 @@ export const es: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia no tiene permiso para acceder a los dispositivos de tu red. Permítelo en los ajustes del teléfono.",
   "web.stop": "Detener",
+  "web.notOpened": "Esta página no se ha abierto.",
+  "web.openAnyway": "Abrir de todos modos",
   "pageActions.title": "Acciones en la página",
   "pageActions.notice":
     "Cada acción es una propuesta independiente. No se ejecuta nada sin tu aprobación. La ejecución se detiene tras 15 pasos.",
@@ -112,6 +114,10 @@ export const es: Messages = {
   "picker.add": "Añadir regla",
   "picker.noStable":
     "Este elemento no tiene nada estable con lo que seleccionarlo. Prueba con Más grande.",
+  "picker.unpickable":
+    "No se puede elegir este elemento: no tiene nada estable que lo identifique. Toca otra cosa.",
+  "picker.needsPro":
+    "Has alcanzado el límite de recetas del plan gratuito ({count}). Una regla nueva para este sitio requiere Pro.",
   "picker.invalid": "Ese elemento no se puede convertir en una regla.",
   "picker.tooBroad": "Eso ocultaría demasiado de la página. Elige algo más pequeño.",
   "picker.notOnPage": "Ya no hay nada en la página que coincida con eso.",
@@ -138,6 +144,8 @@ export const es: Messages = {
   "identity.fields": "Campos para rellenar",
   "identity.fill": "Rellenar",
   "identity.noForm": "Aquí no hay ningún formulario que rellenar.",
+  "identity.notSecure":
+    "Tus datos solo se rellenan en una página segura (https) de un sitio web normal. Esta página no lo es.",
   "identity.filled": "Campos rellenados: {count}.",
   "identity.nothingFilled": "No coincidió ningún campo vacío.",
   "identity.setName": "Nombre de este conjunto",
@@ -251,6 +259,7 @@ export const es: Messages = {
   "snippets.note":
     "Texto reutilizable para páginas web. {date}, {time} y {cursor} se rellenan al insertarlo.",
   "snippets.empty": "Aún no hay fragmentos.",
+  "snippets.emptyPicker": "Aún no hay fragmentos. Crea uno en {settings}, {controls}, {snippets}.",
   "snippets.new": "Nuevo fragmento",
   "snippets.name": "Nombre",
   "snippets.text": "Texto",
@@ -266,6 +275,8 @@ export const es: Messages = {
   "snippets.insertHint":
     "Se inserta en el campo de texto que tocaste por última vez en esta página.",
   "snippets.noField": "Toca primero un campo de texto de la página y vuelve a intentarlo.",
+  "snippets.unsupportedPage":
+    "Los fragmentos solo se pueden insertar en páginas seguras (https) de un sitio web normal.",
   "pageTools.reader": "Lectura",
   "pageTools.printPdf": "Imprimir / Guardar como PDF",
   "pageTools.saveImage": "Guardar como imagen",
@@ -324,7 +335,7 @@ export const es: Messages = {
   "pageTools.translateNeverNote": "Oculta la traducción de páginas en este sitio.",
   "pageTools.translateTo": "Traducir a",
   "pageTools.savedCopyNote":
-    "Copia guardada; puede estar desactualizada o incompleta. Vuelve a la página en vivo de abajo.",
+    "Copia guardada; puede estar desactualizada o incompleta. La flecha de volver de arriba lleva a la página en vivo.",
   "pageTools.savedPages": "Páginas guardadas",
   "pageTools.saveOffline": "Guardar sin conexión",
   "pageTools.savedOffline": "Guardada sin conexión",
@@ -697,9 +708,13 @@ export const es: Messages = {
   "onboarding.quickEmpty":
     "Todavía no hay recetas oficiales para este dispositivo. Más tarde puedes añadir algunas desde la biblioteca de recetas.",
   "onboarding.quickCount": "{count} de {limit} elegidos",
+  "onboarding.quickPlan":
+    "Límite de recetas del plan gratuito: {count}. Todo lo que elijas pasa a favoritos; las recetas que superen el límite requieren Pro.",
+  "onboarding.quickFull": "Solo se pueden elegir {limit}. Desmarca uno para elegir otro.",
   "onboarding.applying": "Añadiendo…",
   "onboarding.partial":
     "No se pudo añadir: {names}. Puedes añadirlas más tarde desde la biblioteca de recetas.",
+  "onboarding.needsPro": "Añadidos a favoritos, pero estas recetas requieren Pro: {names}.",
   "onboarding.collectorsTitle": "Recopila datos de sitios.",
   "onboarding.collectorsBody":
     "Un recopilador lee un sitio por ti según un horario mientras la app está abierta y guarda lo que encuentra en tu dispositivo: precios, clasificaciones, nuevos anuncios. Cada uno tiene un panel con gráficos del historial. Activa uno en Ajustes, en Biblioteca de recopiladores.",
@@ -998,8 +1013,7 @@ export const es: Messages = {
   "settings.commandSheetNote":
     "Elige hasta tres herramientas para mostrar en la hoja. Las demás quedan en Más y Este sitio.",
   "settings.commandBarMode": "La barra de comandos se abre en",
-  "settings.commandBarModeNote":
-    "El tipo de entrada seleccionado al abrir la barra de comandos. Chat requiere Pro; sin Pro, la barra se abre en Auto.",
+  "settings.commandBarModeNote": "El tipo de entrada seleccionado al abrir la barra de comandos.",
 
   "favorites.title": "Favoritos",
   "favorites.note":
@@ -1284,6 +1298,7 @@ export const es: Messages = {
   "library.review.pages": "Páginas",
   "library.review.options": "Interruptores",
   "library.review.rules": "Qué cambia",
+  "library.review.maintainerNotes": "Notas de los responsables",
   "library.review.hides": "Oculta",
   "library.review.redirects": "Redirige",
   "library.review.restyles": "Cambia el aspecto de",
@@ -1572,6 +1587,7 @@ export const es: Messages = {
   "paywall.toolsTitle": "Herramientas de página",
   "paywall.toolsNote": "Páginas en modo oscuro, selector de color y detector de tecnologías.",
   "paywall.recipesNote": "El plan gratuito incluye 3 recetas. Pro no tiene límite.",
+  "paywall.usageNote": "Límites al tiempo que pasas en los sitios",
   "paywall.locked": "Función Pro",
   "paywall.lifetime": "De por vida",
   "paywall.yearly": "Anual",
@@ -1611,6 +1627,8 @@ export const es: Messages = {
     "Desactivado: los vídeos de este sitio no tienen botón de imagen en imagen. Activado: pueden flotar en una ventana pequeña desde el botón del reproductor.",
   "fab.tabs": "Pestañas",
   "fab.show": "Mostrar el botón flotante",
+  "fab.moreAbove": "Más botones arriba",
+  "fab.moreBelow": "Más botones abajo",
   "tabs.title": "Pestañas",
   "tabs.subtitle": "Sitios abiertos, acceso rápido e historial",
   "tabs.close": "Cerrar pestañas",
@@ -1678,6 +1696,27 @@ export const es: Messages = {
   "site.followsGeneral": "Sigue el general",
   "site.overrideCount": "Ajustes específicos: {count}",
   "settings.videoControlsTitle": "Controles de vídeo generales",
+  "videoPanel.panel": "Controles de vídeo",
+  "videoPanel.play": "Reproducir",
+  "videoPanel.pause": "Pausar",
+  "videoPanel.back": "Retroceder {time}",
+  "videoPanel.forward": "Avanzar {time}",
+  "videoPanel.mute": "Silenciar",
+  "videoPanel.volume": "Volumen",
+  "videoPanel.boost": "Aumento de volumen",
+  "videoPanel.seek": "Posición",
+  "videoPanel.speed": "Velocidad",
+  "videoPanel.fullScreen": "Pantalla completa",
+  "videoPanel.miniPlayer": "Reproductor pequeño",
+  "videoPanel.captions": "Subtítulos",
+  "videoPanel.audioTrack": "Pista de audio",
+  "videoPanel.quality": "Calidad",
+  "videoPanel.settings": "Opciones de vídeo",
+  "videoPanel.timeLeft": "Tiempo restante",
+  "videoPanel.duration": "Duración",
+  "videoPanel.goLive": "Ir al directo",
+  "videoPanel.close": "Cerrar",
+  "videoPanel.expand": "Volver a la página",
   "fab.downloads":
     "Descargas. Toca para ver tus descargas, elegir medios de esta página o añadir enlaces.",
   "settings.downloads": "Descargas",
@@ -2084,7 +2123,7 @@ export const es: Messages = {
   "collectors.renderedPageRequired": "Se requiere una página renderizada",
   "collectors.pagesAndWidgets": "Páginas y widgets del panel",
   "collectors.rankingWas": "Antes {value}",
-  "collectors.openShopPage": "Abrir página de la tienda",
+  "collectors.openSourcePage": "Abrir página web",
   "collectors.openFactUrl": "Abrir enlace de {label}",
   "collectors.chartFirst": "Primero",
   "collectors.chartLatest": "Más reciente",
@@ -2405,7 +2444,7 @@ export const es: Messages = {
     "Una regla por línea. Se rechazan los scripts, las redirecciones, los cambios de encabezados y las reglas avanzadas.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} líneas aceptadas, {refused} rechazadas, {rules} reglas creadas.",
+    "Líneas conservadas: {accepted}. Rechazadas: {refused}. Reglas creadas: {rules}.",
   "settings.myFiltersCheck": "Comprobar",
   "settings.myFiltersSave": "Guardar",
   "settings.myFiltersTooLong": "Estas reglas superan los 256 KB. Acórtalas para guardar.",

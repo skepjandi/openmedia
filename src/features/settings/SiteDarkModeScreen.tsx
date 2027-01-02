@@ -54,7 +54,7 @@ export function SiteDarkModeScreen() {
             ]}
             onChange={(next) => save({ ...own, mode: next === "follow" ? undefined : next })}
           />
-          <p className="px-1 text-[13px] leading-snug text-paper/50">
+          <p className="px-1 text-[13px] leading-snug text-paper/60">
             {t(effective.enabled ? "favorites.darkEffectiveOn" : "favorites.darkEffectiveOff")}
           </p>
         </div>

@@ -152,7 +152,7 @@ export function BottomSheet({
     <div
       ref={overlay}
       data-hit=""
-      className="px-safe fixed inset-0 z-[70] flex flex-col justify-end desktop:items-center desktop:justify-center"
+      className="keyboard-fit px-safe fixed inset-0 z-[70] flex flex-col justify-end desktop:items-center desktop:justify-center"
     >
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/55" />
       <div
@@ -215,7 +215,7 @@ export function Picker({ label, value, options, onChange, search }: PickerProps)
           {selected?.tag && <OptionTag tag={selected.tag} />}
           {selected?.locked && <ProIcon size={12} />}
         </span>
-        <span aria-hidden="true" className="text-paper/45">
+        <span aria-hidden="true" className="text-paper/60">
           ⌄
         </span>
       </button>

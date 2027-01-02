@@ -98,7 +98,7 @@ function IssueRow({ note, kind }: { note: string; kind: IssueKind }) {
   const t = useT();
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-      <div className="min-w-0 text-sm text-paper/55">{note}</div>
+      <div className="min-w-0 text-sm text-paper/60">{note}</div>
       <IssueButton kind={kind} className={`${quietButton} shrink-0 whitespace-nowrap`}>
         {t("settings.reportOpen")}
       </IssueButton>
@@ -120,7 +120,7 @@ export function RequestCard({ kind }: { kind: "recipe" | "collector" }) {
   const text = REQUEST_TEXT[kind];
   return (
     <div className="flex flex-col gap-2">
-      <p className="px-1 text-[13px] leading-snug text-paper/50">{t(text.note)}</p>
+      <p className="px-1 text-[13px] leading-snug text-paper/60">{t(text.note)}</p>
       <IssueButton kind={kind} className={`${quietBlockButton} min-h-11`}>
         {t(text.label)}
       </IssueButton>

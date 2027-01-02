@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useApp } from "../../app/store";
-import { describeError } from "../../i18n/errors";
+import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { ruleEditor, type RuleDraft, type RulePreview } from "../library/ipc";
 import { primaryButton, quietButton } from "./ui";
@@ -79,7 +78,7 @@ export function RuleEditor({
       await loadSites();
       onDone(true);
     } catch (failure) {
-      setError(describeError(failure, t));
+      setError(appError(failure));
       setSaving(false);
     }
   };
@@ -89,7 +88,7 @@ export function RuleEditor({
       <h3 className="text-base font-semibold">
         {target.kind === "edit" ? t("rules.editor.edit") : t("rules.editor.write")}
       </h3>
-      <p className="text-sm text-paper/55">{t("rules.editor.note")}</p>
+      <p className="text-sm text-paper/60">{t("rules.editor.note")}</p>
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="text-paper/70">{t("rules.editor.name")}</span>
         <input
@@ -107,7 +106,7 @@ export function RuleEditor({
           className={`${fieldClass} font-mono text-[13px]`}
           required
         />
-        <span className="text-[13px] text-paper/50">{t("rules.editor.selectorHelp")}</span>
+        <span className="text-[13px] text-paper/60">{t("rules.editor.selectorHelp")}</span>
       </label>
       <span className="text-sm text-paper/70">{t("rules.editor.styles")}</span>
       <datalist id="rule-editor-properties">

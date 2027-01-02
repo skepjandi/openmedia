@@ -82,7 +82,7 @@ export function FilterSheet<Id extends string>({
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-4">
           {sections.map((section) => (
             <section key={section.id} aria-label={section.label}>
-              <h3 className="pb-2 text-xs tracking-[0.15em] text-paper/50 uppercase">
+              <h3 className="pb-2 text-xs tracking-[0.15em] text-paper/60 uppercase">
                 {section.label}
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -107,7 +107,7 @@ export function FilterSheet<Id extends string>({
             </section>
           ))}
         </div>
-        {shown === 0 && <p className="pb-2 text-sm text-paper/55">{t("library.filterNoMatch")}</p>}
+        {shown === 0 && <p className="pb-2 text-sm text-paper/60">{t("library.filterNoMatch")}</p>}
         <button
           type="button"
           onClick={onClose}

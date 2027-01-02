@@ -27,9 +27,10 @@ use uuid::Uuid;
 use super::{Clearance, PageSnapshot, Track};
 use crate::clear::{ClearPlan, DataKind, record_belongs_to};
 use crate::header::SharedHeaderPolicy;
-use crate::{ContentRuleList, Error, Rect, Result};
+use crate::{ContentRuleList, Error, FailureReason, Rect, Result};
 
 mod dialogs;
+mod failures;
 pub mod notify;
 mod shell;
 
@@ -371,6 +372,15 @@ pub fn enable_gestures<R: Runtime>(webview: &Webview<R>) -> Result<()> {
 /// Shows the page's `alert`, `confirm` and `prompt` (see `dialogs.rs`).
 pub fn answer_dialogs<R: Runtime>(webview: &Webview<R>) -> Result<()> {
     with_view(webview, dialogs::answer)
+}
+
+/// Calls `failed` with the address of each navigation that ends before a page arrives; see
+/// `failures.rs`.
+pub fn watch_failures<R: Runtime>(
+    webview: &Webview<R>,
+    failed: impl Fn(String, FailureReason) + Send + 'static,
+) -> Result<()> {
+    with_view(webview, move |view| failures::watch(view, failed))
 }
 
 /// Suspends or resumes the media of every frame of the page, the iframes of a player included,

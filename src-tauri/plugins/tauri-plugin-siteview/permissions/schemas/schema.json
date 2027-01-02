@@ -319,6 +319,18 @@
           "markdownDescription": "Denies the close command without any pre-configured scope."
         },
         {
+          "description": "Enables the dismiss_failure command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-dismiss-failure",
+          "markdownDescription": "Enables the dismiss_failure command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the dismiss_failure command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-dismiss-failure",
+          "markdownDescription": "Denies the dismiss_failure command without any pre-configured scope."
+        },
+        {
           "description": "Enables the fetch_favicon command without any pre-configured scope.",
           "type": "string",
           "const": "allow-fetch-favicon",
@@ -499,10 +511,10 @@
           "markdownDescription": "Denies the stop command without any pre-configured scope."
         },
         {
-          "description": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-stop`\n- `allow-set-color-scheme`\n- `allow-notify`",
+          "description": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-stop`\n- `allow-dismiss-failure`\n- `allow-set-color-scheme`\n- `allow-notify`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-stop`\n- `allow-set-color-scheme`\n- `allow-notify`"
+          "markdownDescription": "Shell-only control of the native site view. `open` is deliberately absent: the app's own `open_site` command opens pages so it can attach the recipe script. `fetch-favicon` is also absent: only Rust calls it, so the shell cannot make arbitrary native fetches. Never grant to a site webview.\n#### This default permission set includes:\n\n- `allow-activate`\n- `allow-close`\n- `allow-set-rect`\n- `allow-set-layout`\n- `allow-set-interactive-regions`\n- `allow-set-covered`\n- `allow-navigate`\n- `allow-go-back`\n- `allow-go-forward`\n- `allow-reload`\n- `allow-stop`\n- `allow-dismiss-failure`\n- `allow-set-color-scheme`\n- `allow-notify`"
         }
       ]
     }

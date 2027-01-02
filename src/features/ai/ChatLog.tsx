@@ -52,7 +52,7 @@ function SavedTurn({ turn }: { turn: ChatTurn }) {
     <div className="flex flex-col gap-2.5">
       <RequestBubble request={turn.request} />
       {turn.steps.length > 0 && (
-        <details className="ps-1 text-xs text-paper/55">
+        <details className="ps-1 text-xs text-paper/60">
           <summary className="cursor-pointer py-0.5">{t("assistant.stepsToggle")}</summary>
           <div className="pt-1.5">
             <ActivityList steps={turn.steps} provider={turn.provider} />

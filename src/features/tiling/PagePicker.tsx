@@ -128,7 +128,7 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
         className="glass absolute inset-x-safe top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col overflow-hidden rounded-2xl text-paper shadow-2xl"
       >
         <div className="flex items-center gap-3 px-4">
-          <span aria-hidden="true" className="text-paper/45">
+          <span aria-hidden="true" className="text-paper/60">
             <SearchIcon />
           </span>
           <input
@@ -143,7 +143,7 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent py-4 text-lg outline-none placeholder:text-paper/40"
+            className="min-w-0 flex-1 bg-transparent py-4 text-lg outline-none placeholder:text-paper/60"
           />
           <kbd className="keycap" aria-hidden="true">
             Esc
@@ -151,7 +151,7 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
         </div>
         <ul ref={list} className="min-h-0 flex-1 overflow-y-auto border-t border-hair p-1.5">
           {choices.length === 0 && (
-            <li className="px-3 py-3 text-sm text-paper/55">{t("tile.pickEmpty")}</li>
+            <li className="px-3 py-3 text-sm text-paper/60">{t("tile.pickEmpty")}</li>
           )}
           {choices.map((choice, index) => (
             <li key={choice.key}>
@@ -176,7 +176,7 @@ export function PagePicker({ side, onClose }: { side: Side; onClose: () => void 
                   </span>
                 )}
                 <span className="min-w-0 flex-1 truncate">{choice.name}</span>
-                <span className="max-w-[40%] shrink-0 truncate text-xs text-paper/40">
+                <span className="max-w-[40%] shrink-0 truncate text-xs text-paper/60">
                   {choice.host}
                 </span>
               </button>

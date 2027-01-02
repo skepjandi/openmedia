@@ -91,7 +91,7 @@ export function ProfilesScreen() {
         {switching ? (
           <Spinner label={t("profiles.switching")} className="px-1 text-sm text-paper/70" />
         ) : (
-          <p className="px-1 text-[13px] leading-snug text-paper/50">{t("profiles.switchNote")}</p>
+          <p className="px-1 text-[13px] leading-snug text-paper/60">{t("profiles.switchNote")}</p>
         )}
 
         {editing === "new" ? (
@@ -116,7 +116,7 @@ export function ProfilesScreen() {
             <PlusIcon /> {t("profiles.new")}
           </button>
         )}
-        {full && <p className="px-1 text-sm text-paper/55">{t("profiles.limit")}</p>}
+        {full && <p className="px-1 text-sm text-paper/60">{t("profiles.limit")}</p>}
         {error && <p className="px-1 text-sm text-accent">{error}</p>}
       </div>
     </Screen>
@@ -180,7 +180,7 @@ function ProfileEditor({
       />
       {confirming && <p className="text-sm text-paper/70">{t("profiles.deleteNote")}</p>}
       {!onDelete && preview && (
-        <p className="text-[13px] leading-snug text-paper/50">{t("profiles.deleteInUse")}</p>
+        <p className="text-[13px] leading-snug text-paper/60">{t("profiles.deleteInUse")}</p>
       )}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <button
@@ -270,7 +270,7 @@ function ProfileProxyEditor({ profile }: { profile: Profile }) {
       </button>
       <div hidden={!open}>
         <div className="flex flex-col gap-3 px-4 pb-3.5">
-          <p className="text-[13px] leading-snug text-paper/55">{t("profiles.proxyNote")}</p>
+          <p className="text-[13px] leading-snug text-paper/60">{t("profiles.proxyNote")}</p>
           <input
             aria-label={t("profiles.proxyAddress")}
             autoComplete="off"
@@ -282,7 +282,7 @@ function ProfileProxyEditor({ profile }: { profile: Profile }) {
           <button type="button" className={primaryButton} onClick={() => void saveUrl()}>
             {t("profiles.proxySave")}
           </button>
-          <div className="text-[13px] leading-snug text-paper/55">
+          <div className="text-[13px] leading-snug text-paper/60">
             {t("profiles.proxyCredentialsNote")}
           </div>
           <form className="flex flex-col gap-3" onSubmit={(event) => void saveCredentials(event)}>

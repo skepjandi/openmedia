@@ -58,7 +58,7 @@ import {
 import { useAudit } from "../audit/auditStore";
 import { usePicker } from "../picker/pickerStore";
 import { SitePermissions } from "./SitePermissions";
-import { sanitizeArticleHtml } from "./readerArticle";
+import { linkAt, sanitizeArticleHtml } from "./readerArticle";
 import { PageSecurityStatus } from "./PageSecurityStatus";
 import { SnippetPicker } from "../snippets/SnippetPicker";
 import { RewritePanel } from "../rewrite/RewritePanel";
@@ -169,6 +169,11 @@ function ReaderView({
     onReturn();
   };
 
+  const openLink = (address: string) => {
+    returnToPage();
+    void useApp.getState().openAddress(address);
+  };
+
   const overlay = useRef<HTMLElement>(null);
   useModalFocus(overlay);
 
@@ -179,7 +184,7 @@ function ReaderView({
       aria-label={t("pageTools.reader")}
       aria-modal="true"
       data-hit=""
-      className="px-safe fixed inset-0 z-[100] flex flex-col"
+      className="keyboard-fit px-safe fixed inset-0 z-[100] flex flex-col"
       style={{
         ...style,
         paddingTop: "calc(var(--safe-top) + 0.75rem)",
@@ -301,14 +306,24 @@ function ReaderView({
           <article
             className="reader-content"
             style={{ fontFamily: family, fontSize: `${size}px`, lineHeight: 1.7 }}
-            onClick={lookupOn ? (event) => setLookup(lookupFromClick(event, locale)) : undefined}
+            onClick={(event) => {
+              const address = linkAt(event.target);
+              if (address) openLink(address);
+              else if (lookupOn) setLookup(lookupFromClick(event, locale));
+            }}
+            onKeyDown={(event) => {
+              const address = event.key === "Enter" ? linkAt(event.target) : null;
+              if (address) openLink(address);
+            }}
           >
             {showTranslation && translatedText !== null ? (
               translatedText
                 .split(/\n{2,}/)
                 .map((paragraph, index) => <p key={index}>{paragraph}</p>)
             ) : (
-              <div dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html) }} />
+              <div
+                dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html, sourceUrl) }}
+              />
             )}
           </article>
           {lookup && (
@@ -637,7 +652,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                   <span className="block truncate text-base font-medium">
                     {saved.article.title}
                   </span>
-                  <span className="block truncate text-sm text-paper/55">{saved.url}</span>
+                  <span className="block truncate text-sm text-paper/60">{saved.url}</span>
                 </button>
                 <button
                   type="button"
@@ -974,7 +989,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
           <button
             type="button"
             aria-expanded={confirming}
-            className={`${tool} ${confirming ? "text-warning" : ""}`}
+            className={`${tool} ${confirming ? "text-warn" : ""}`}
             onClick={() => {
               setPanel(null);
               setConfirming((now) => !now);
@@ -1022,7 +1037,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       {panel === "more" && (
         <div className="mt-1 border-t border-hair pt-1">
           <div className="flex items-center justify-between ps-3 pe-1">
-            <span className="text-xs font-medium uppercase tracking-wide text-paper/55">
+            <span className="text-xs font-medium uppercase tracking-wide text-paper/60">
               {t("pageTools.more")}
             </span>
             <ToolHelp />
@@ -1043,7 +1058,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
               {t("pageTools.printPdf")}
             </button>
             {captureChoices.includes("fullPage") && (
-              <p className="px-3 pb-1 text-xs leading-snug text-paper/55">
+              <p className="px-3 pb-1 text-xs leading-snug text-paper/60">
                 {t("pageTools.fullPageSticky")}
               </p>
             )}
@@ -1053,7 +1068,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
       {panel === "site" && (
         <>
           {site && (
-            <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/55">
+            <h3 className="px-2 pt-2 text-xs font-medium uppercase tracking-wide text-paper/60">
               {t("pageTools.thisSite")}
             </h3>
           )}
@@ -1107,7 +1122,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                   })
                 }
               />
-              <p className="px-2 pt-1 text-xs text-paper/55">
+              <p className="px-2 pt-1 text-xs text-paper/60">
                 {t(
                   darkEffective?.enabled
                     ? "favorites.darkEffectiveOn"
@@ -1214,7 +1229,7 @@ export function PageTools({ onDone }: { onDone: () => void }) {
                 }
               />
               {videoEffective && (
-                <p className="px-2 pt-1 text-xs text-paper/55">
+                <p className="px-2 pt-1 text-xs text-paper/60">
                   {t(videoEffective.panel ? "pageTools.videoPanelOn" : "pageTools.videoPanelOff")}
                 </p>
               )}

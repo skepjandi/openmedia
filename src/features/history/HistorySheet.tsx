@@ -41,10 +41,10 @@ export function HistorySheet() {
     >
       {history.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-8 pt-16 text-center">
-          <span className="grid size-14 place-items-center rounded-full bg-paper/[0.06] text-paper/50">
+          <span className="grid size-14 place-items-center rounded-full bg-paper/[0.06] text-paper/60">
             <HistoryIcon />
           </span>
-          <p className="max-w-xs text-sm leading-relaxed text-paper/55">{t("history.emptyBody")}</p>
+          <p className="max-w-xs text-sm leading-relaxed text-paper/60">{t("history.emptyBody")}</p>
         </div>
       ) : (
         <>
@@ -119,10 +119,10 @@ function HistoryRow({ url, favorites, onOpen, onToggle, onRemove }: RowProps) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">{host}</span>
           {rest && (
-            <span className="mt-0.5 block truncate text-sm text-paper/50 tabular-nums">{rest}</span>
+            <span className="mt-0.5 block truncate text-sm text-paper/60 tabular-nums">{rest}</span>
           )}
         </span>
-        <span className="shrink-0 text-paper/35">
+        <span className="shrink-0 text-paper/60">
           <ArrowIcon />
         </span>
       </button>
@@ -132,7 +132,7 @@ function HistoryRow({ url, favorites, onOpen, onToggle, onRemove }: RowProps) {
         aria-label={starLabel}
         onClick={onToggle}
         className={`grid size-12 shrink-0 place-items-center active:bg-paper/[0.06] ${
-          favorited ? "text-accent" : "text-paper/45"
+          favorited ? "text-accent" : "text-paper/60"
         }`}
       >
         <StarIcon filled={favorited} />
@@ -141,7 +141,7 @@ function HistoryRow({ url, favorites, onOpen, onToggle, onRemove }: RowProps) {
         type="button"
         aria-label={`${t("common.remove")}: ${site}`}
         onClick={onRemove}
-        className="grid size-12 shrink-0 place-items-center text-paper/45 active:bg-paper/[0.06]"
+        className="grid size-12 shrink-0 place-items-center text-paper/60 active:bg-paper/[0.06]"
       >
         <CloseIcon />
       </button>

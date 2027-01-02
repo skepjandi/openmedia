@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from "react";
-
-/** The keyboard is up when it takes at least this much of the layout viewport. */
-const KEYBOARD_MIN_PX = 100;
+import { KEYBOARD_MIN_PX } from "../../shared/keyboardFit";
 
 export interface KeyboardArea {
   /** Where the visible area starts, from the top of the layout viewport. */

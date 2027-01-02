@@ -190,7 +190,7 @@ What follows was learned building a Colombo Stock Exchange collector (since remo
 
 - **`key`** identifies an item between runs. Use a stable id seen on every record: a SKU, a `data-` id, an API id, a short id in the URL. Not the title (titles change), not the list position. If the only stable thing is the URL, use the URL path as text.
 - **`title`** is the item's display name.
-- Fields (max 24): `name` (`^[a-z][a-z0-9_]{0,31}$`), `type` (`text`, `number`, `bool`, `url`, `image`), `label`, `unit`, `format` (`plain`, `money`, `percent`, `compact`), `sensitive`, `goodWhen` (`up` or `down`: the direction that is good news; a price is `down`, a score `up`), `track`.
+- Fields (max 24): `name` (`^[a-z][a-z0-9_]{0,31}$`), `type` (`text`, `number`, `bool`, `url`, `image`, `date` for a Unix time in milliseconds), `label`, `unit`, `format` (`plain`, `money`, `percent`, `compact`), `sensitive`, `goodWhen` (`up` or `down`: the direction that is good news; a price is `down`, a score `up`), `track`.
 - **`track: true`** keeps a history row each time the value changes (max 8; text, number or bool). Track what the user wants a history of: price, stock, rating, rank, status, a count. Do not track descriptions or anything noisy (a timestamp that changes every run would fill the store). Untracked fields keep only the latest value.
 - Mark `sensitive` anything personal (account, balance, address). Sensitive fields stay out of widgets, exports, sinks, sharing and your own samples.
 

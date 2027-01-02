@@ -55,7 +55,7 @@ export function SitePermissions() {
     <section className="mt-2 border-t border-hair pt-2">
       <h3 className="px-2 text-xs font-medium text-paper/65">{t("pageTools.permissions")}</h3>
       {grants.length === 0 ? (
-        <p className="px-2 py-2 text-xs text-paper/50">{t("pageTools.permissionsEmpty")}</p>
+        <p className="px-2 py-2 text-xs text-paper/60">{t("pageTools.permissionsEmpty")}</p>
       ) : (
         <ul className="mt-1 flex flex-col">
           {grants.map((grant) => (
@@ -77,7 +77,7 @@ export function SitePermissions() {
         </ul>
       )}
       {notice && (
-        <p role="status" className="px-2 pt-1 text-xs text-warning">
+        <p role="status" className="px-2 pt-1 text-xs text-warn">
           {notice}
         </p>
       )}

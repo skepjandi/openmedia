@@ -39,7 +39,7 @@ function StepMark({ status }: { status: ActivityStep["status"] }) {
   return (
     <span
       aria-hidden="true"
-      className={`w-3.5 shrink-0 text-center ${status === "done" ? "text-paper/55" : "text-accent"}`}
+      className={`w-3.5 shrink-0 text-center ${status === "done" ? "text-paper/60" : "text-accent"}`}
     >
       {status === "done" ? "✓" : "✕"}
     </span>

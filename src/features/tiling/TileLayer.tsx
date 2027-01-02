@@ -226,7 +226,7 @@ function WindowTitle({ id, window }: { id: string; window: Rect }) {
         title={t("tile.close", { name })}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => closeSession(id)}
-        className="grid size-5 shrink-0 place-items-center rounded-md text-paper/55 hover:bg-paper/10 hover:text-paper"
+        className="grid size-5 shrink-0 place-items-center rounded-md text-paper/60 hover:bg-paper/10 hover:text-paper"
       >
         <span className="scale-[0.7]">
           <CloseIcon />

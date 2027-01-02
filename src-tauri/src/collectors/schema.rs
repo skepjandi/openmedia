@@ -363,6 +363,8 @@ pub enum FieldType {
     Bool,
     Url,
     Image,
+    /// A moment as Unix time in milliseconds, shown in the reader's own date format.
+    Date,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1349,7 +1351,7 @@ impl Collector {
                     format!("reads context `{context}` which the step does not define"),
                 ));
             }
-            if field.kind == FieldType::Number
+            if matches!(field.kind, FieldType::Number | FieldType::Date)
                 && let Some(constant) = &extract.constant
                 && !constant.is_number()
             {
@@ -1511,7 +1513,7 @@ impl Collector {
             let field = self
                 .field(&predicate.field)
                 .ok_or_else(|| invalid(&format!("{at}.field"), "is not a declared field"))?;
-            let numeric = field.kind == FieldType::Number;
+            let numeric = matches!(field.kind, FieldType::Number | FieldType::Date);
             match (predicate.op, &predicate.value) {
                 (PredOp::Exists | PredOp::Missing, None) => {}
                 (PredOp::Exists | PredOp::Missing, Some(_)) => {
@@ -1552,7 +1554,7 @@ impl Collector {
                 }
                 (PredOp::Eq | PredOp::Ne, Some(value)) => {
                     let fits = match field.kind {
-                        FieldType::Number => value.is_number(),
+                        FieldType::Number | FieldType::Date => value.is_number(),
                         FieldType::Bool => value.is_boolean(),
                         _ => value.is_string(),
                     };

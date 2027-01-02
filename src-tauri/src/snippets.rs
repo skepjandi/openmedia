@@ -1,5 +1,5 @@
 //! Text snippets. The page script expands typed triggers in the top frame of pages the user allowed;
-//! `snippet_insert` puts one snippet into the focused field from Page tools. Both run `snippets.js`,
+//! `snippet_insert` puts one snippet into the focused (or last focused) field from Page tools. Both run `snippets.js`,
 //! and the site never receives the snippet list: triggers are compiled into the document-start
 //! script as a closure argument, and insertion is a one-off evaluation that checks the page origin.
 
@@ -37,6 +37,17 @@ struct InsertConfig<'a> {
     mode: &'static str,
     origin: &'a str,
     text: &'a str,
+}
+
+/// What came of an insert, so the shell can tell the reader what would help.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SnippetInsert {
+    Inserted,
+    /// No eligible field is focused, or was focused last.
+    NoField,
+    /// Not an https page of a normal site: nothing is ever inserted here.
+    UnsupportedPage,
 }
 
 #[derive(Deserialize)]
@@ -145,17 +156,17 @@ pub fn snippet_set_trigger_site(
     crate::commands::reload_script(&app, &library, &recipes)
 }
 
-/// Inserts a snippet into the focused field of the page at `url`. Returns false when the page is
-/// not a web page or no eligible field has focus; the page's own script decides the field.
+/// Inserts a snippet into the focused field of the page at `url`, or into the one focused last;
+/// the page's own script decides the field.
 #[tauri::command]
 pub async fn snippet_insert(
     app: AppHandle,
     library: State<'_, Library>,
     url: String,
     id: String,
-) -> Result<bool> {
+) -> Result<SnippetInsert> {
     let Some(page) = fill::page_origin(&url) else {
-        return Ok(false);
+        return Ok(SnippetInsert::UnsupportedPage);
     };
     let snippet = library
         .snippets()?
@@ -167,9 +178,12 @@ pub async fn snippet_insert(
         script,
         page_world: false,
     })?;
-    Ok(serde_json::from_str::<InsertAnswer>(&json)
-        .map(|answer| answer.inserted)
-        .unwrap_or(false))
+    let inserted = serde_json::from_str::<InsertAnswer>(&json).is_ok_and(|answer| answer.inserted);
+    Ok(if inserted {
+        SnippetInsert::Inserted
+    } else {
+        SnippetInsert::NoField
+    })
 }
 
 #[cfg(test)]

@@ -75,6 +75,10 @@ export const de: Messages = {
   "picker.add": "Regel hinzufügen",
   "picker.noStable":
     "Dieses Element hat kein stabiles Merkmal, über das es sich auswählen lässt. Versuche es mit „Größer“.",
+  "picker.unpickable":
+    "Dieses Element lässt sich nicht auswählen: Es hat nichts Beständiges, woran man es erkennt. Tippen Sie auf etwas anderes.",
+  "picker.needsPro":
+    "Das Rezeptlimit der kostenlosen Version ({count}) ist erreicht. Eine neue Regel für diese Website braucht Pro.",
   "picker.invalid": "Aus diesem Element lässt sich keine Regel erstellen.",
   "picker.tooBroad": "Das würde zu viel von der Seite ausblenden. Wähle etwas Kleineres.",
   "picker.notOnPage": "Auf der Seite passt nichts mehr dazu.",
@@ -101,6 +105,8 @@ export const de: Messages = {
   "identity.fields": "Auszufüllende Felder",
   "identity.fill": "Ausfüllen",
   "identity.noForm": "Hier gibt es kein Formular zum Ausfüllen.",
+  "identity.notSecure":
+    "Deine Angaben werden nur auf einer sicheren (https) Seite einer normalen Website eingetragen. Diese Seite ist keine solche.",
   "identity.filled": "Ausgefüllte Felder: {count}.",
   "identity.nothingFilled": "Keine passenden leeren Felder gefunden.",
   "identity.setName": "Name für diesen Satz",
@@ -216,6 +222,8 @@ export const de: Messages = {
   "snippets.note":
     "Wiederverwendbarer Text für Webseiten. {date}, {time} und {cursor} werden beim Einfügen ausgefüllt.",
   "snippets.empty": "Noch keine Textbausteine.",
+  "snippets.emptyPicker":
+    "Noch keine Textbausteine. Lege einen unter {settings}, {controls}, {snippets} an.",
   "snippets.new": "Neuer Textbaustein",
   "snippets.name": "Name",
   "snippets.text": "Text",
@@ -231,6 +239,8 @@ export const de: Messages = {
   "snippets.insertHint":
     "Fügt in das Textfeld ein, auf das du zuletzt auf dieser Seite getippt hast.",
   "snippets.noField": "Tippe zuerst auf ein Textfeld der Seite und versuche es dann erneut.",
+  "snippets.unsupportedPage":
+    "Textbausteine lassen sich nur auf sicheren (https) Seiten einer normalen Website einfügen.",
   "pageTools.reader": "Lesemodus",
   "pageTools.printPdf": "Drucken / Als PDF speichern",
   "pageTools.saveImage": "Als Bild speichern",
@@ -288,7 +298,7 @@ export const de: Messages = {
   "pageTools.translateNeverNote": "Seitenübersetzung für diese Website ausblenden.",
   "pageTools.translateTo": "Übersetzen in",
   "pageTools.savedCopyNote":
-    "Gespeicherte Kopie; sie kann veraltet oder unvollständig sein. Unten zur Live-Seite zurückkehren.",
+    "Gespeicherte Kopie; sie kann veraltet oder unvollständig sein. Der Zurück-Pfeil oben führt zur Live-Seite.",
   "pageTools.savedPages": "Gespeicherte Seiten",
   "pageTools.saveOffline": "Offline speichern",
   "pageTools.savedOffline": "Offline gespeichert",
@@ -660,9 +670,14 @@ export const de: Messages = {
   "onboarding.quickEmpty":
     "Für dieses Gerät sind noch keine offiziellen Rezepte aufgeführt. Du kannst später welche aus der Rezeptbibliothek hinzufügen.",
   "onboarding.quickCount": "{count} von {limit} gewählt",
+  "onboarding.quickPlan":
+    "Rezeptlimit der kostenlosen Version: {count}. Jede Auswahl wird ein Favorit; Rezepte über dem Limit brauchen Pro.",
+  "onboarding.quickFull":
+    "Höchstens {limit} sind möglich. Entfernen Sie einen Haken, um eine andere Seite zu wählen.",
   "onboarding.applying": "Wird hinzugefügt…",
   "onboarding.partial":
     "Konnte nicht hinzugefügt werden: {names}. Du kannst sie später aus der Rezeptbibliothek hinzufügen.",
+  "onboarding.needsPro": "Zu den Favoriten hinzugefügt, aber diese Rezepte brauchen Pro: {names}.",
   "onboarding.collectorsTitle": "Daten von Websites sammeln.",
   "onboarding.collectorsBody":
     "Ein Sammler liest eine Website nach Zeitplan für dich, solange die App geöffnet ist, und behält, was er findet, auf deinem Gerät: Preise, Rankings, neue Angebote. Jeder bekommt ein Dashboard mit Verlaufsdiagrammen. Schalte einen in den Einstellungen unter Sammlerbibliothek ein.",
@@ -965,7 +980,7 @@ export const de: Messages = {
     "Wähle bis zu drei Werkzeuge, die im Menü erscheinen. Die übrigen bleiben unter „Mehr“ und „Diese Website“.",
   "settings.commandBarMode": "Befehlsleiste öffnet mit",
   "settings.commandBarModeNote":
-    "Die Eingabeart, die beim Öffnen der Befehlsleiste ausgewählt ist. Chat erfordert Pro; ohne Pro öffnet die Leiste mit Auto.",
+    "Die Eingabeart, die beim Öffnen der Befehlsleiste ausgewählt ist.",
 
   "favorites.title": "Favoriten",
   "favorites.note":
@@ -1253,6 +1268,7 @@ export const de: Messages = {
   "library.review.pages": "Seiten",
   "library.review.options": "Schalter",
   "library.review.rules": "Was es ändert",
+  "library.review.maintainerNotes": "Notizen der Betreuer",
   "library.review.hides": "Blendet aus",
   "library.review.redirects": "Leitet um",
   "library.review.restyles": "Ändert das Aussehen von",
@@ -1537,6 +1553,8 @@ export const de: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia darf nicht auf Geräte in deinem Netzwerk zugreifen. Erlaube es in den Einstellungen des Telefons.",
   "web.stop": "Stoppen",
+  "web.notOpened": "Diese Seite wurde nicht geöffnet.",
+  "web.openAnyway": "Trotzdem öffnen",
   "pageActions.title": "Seitenaktionen",
   "pageActions.notice":
     "Jede Aktion ist ein eigener Vorschlag. Nichts wird ohne deine Genehmigung ausgeführt. Nach 15 Schritten endet der Durchlauf.",
@@ -1583,6 +1601,7 @@ export const de: Messages = {
   "paywall.toolsTitle": "Seiten-Tools",
   "paywall.toolsNote": "Dunkle Seiten, Farbwähler und Technologie-Erkennung.",
   "paywall.recipesNote": "Kostenlos sind 3 Rezepte enthalten. Pro hat kein Limit.",
+  "paywall.usageNote": "Zeitlimits für Websites",
   "paywall.locked": "Pro-Funktion",
   "paywall.lifetime": "Lebenslang",
   "paywall.yearly": "Jährlich",
@@ -1622,6 +1641,8 @@ export const de: Messages = {
     "Aus: Videos dieser Seite haben keine Bild-in-Bild-Schaltfläche. An: über die Schaltfläche des Players kannst du sie in einem kleinen Fenster schweben lassen.",
   "fab.tabs": "Tabs",
   "fab.show": "Schwebende Taste anzeigen",
+  "fab.moreAbove": "Weitere Tasten oben",
+  "fab.moreBelow": "Weitere Tasten unten",
   "tabs.title": "Tabs",
   "tabs.subtitle": "Offene Seiten, Schnellzugriff und Verlauf",
   "tabs.close": "Tabs schließen",
@@ -1689,6 +1710,27 @@ export const de: Messages = {
   "site.followsGeneral": "Folgt der allgemeinen Einstellung",
   "site.overrideCount": "Spezifische Einstellungen: {count}",
   "settings.videoControlsTitle": "Allgemeine Videosteuerung",
+  "videoPanel.panel": "Videosteuerung",
+  "videoPanel.play": "Wiedergabe",
+  "videoPanel.pause": "Pause",
+  "videoPanel.back": "{time} zurück",
+  "videoPanel.forward": "{time} vor",
+  "videoPanel.mute": "Stumm",
+  "videoPanel.volume": "Lautstärke",
+  "videoPanel.boost": "Lautstärke verstärken",
+  "videoPanel.seek": "Suchlauf",
+  "videoPanel.speed": "Geschwindigkeit",
+  "videoPanel.fullScreen": "Vollbild",
+  "videoPanel.miniPlayer": "Kleiner Player",
+  "videoPanel.captions": "Untertitel",
+  "videoPanel.audioTrack": "Tonspur",
+  "videoPanel.quality": "Qualität",
+  "videoPanel.settings": "Videooptionen",
+  "videoPanel.timeLeft": "Restzeit",
+  "videoPanel.duration": "Dauer",
+  "videoPanel.goLive": "Zu live wechseln",
+  "videoPanel.close": "Schließen",
+  "videoPanel.expand": "Zurück zur Seite",
   "fab.downloads":
     "Downloads. Tippe, um deine Downloads zu sehen, Medien von dieser Seite auszuwählen oder Links hinzuzufügen.",
   "settings.downloads": "Downloads",
@@ -2098,7 +2140,7 @@ export const de: Messages = {
   "collectors.renderedPageRequired": "Gerenderte Seite erforderlich",
   "collectors.pagesAndWidgets": "Dashboard-Seiten und Widgets",
   "collectors.rankingWas": "War {value}",
-  "collectors.openShopPage": "Shopseite öffnen",
+  "collectors.openSourcePage": "Webseite öffnen",
   "collectors.openFactUrl": "Link {label} öffnen",
   "collectors.chartFirst": "Erster",
   "collectors.chartLatest": "Zuletzt",
@@ -2418,7 +2460,7 @@ export const de: Messages = {
     "Eine Regel pro Zeile. Skripte, Weiterleitungen, Header-Änderungen und erweiterte Regeln werden abgelehnt.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} Zeilen übernommen, {refused} abgelehnt, {rules} Regeln erstellt.",
+    "Übernommene Zeilen: {accepted}. Abgelehnt: {refused}. Erzeugte Regeln: {rules}.",
   "settings.myFiltersCheck": "Prüfen",
   "settings.myFiltersSave": "Speichern",
   "settings.myFiltersTooLong": "Diese Regeln sind größer als 256 KB. Kürze sie, um zu speichern.",

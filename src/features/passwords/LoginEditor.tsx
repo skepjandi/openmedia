@@ -150,7 +150,7 @@ export function LoginEditor({ login, onSaved, onCancel, onError }: Props) {
           spellCheck={false}
         />
       </label>
-      <p className="text-xs text-paper/55">{t("passwords.authenticatorHint")}</p>
+      <p className="text-xs text-paper/60">{t("passwords.authenticatorHint")}</p>
       {login?.hasTotp && (
         <label className="flex items-center gap-2 text-sm text-paper/80">
           <input

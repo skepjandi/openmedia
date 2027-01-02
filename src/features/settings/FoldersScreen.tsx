@@ -86,7 +86,7 @@ function FolderManager({ favorites, folders, save }: ManagerProps) {
   return (
     <div className="flex flex-col gap-4">
       {listed.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/55">
+        <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/60">
           {t("folders.empty")}
         </p>
       ) : (
@@ -106,7 +106,7 @@ function FolderManager({ favorites, folders, save }: ManagerProps) {
                   <FolderTile icon={folder.icon} members={members} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-medium">{folder.name}</span>
-                    <span className="block truncate text-sm text-paper/55">
+                    <span className="block truncate text-sm text-paper/60">
                       {members.length === 0
                         ? t("folders.emptyFolder")
                         : members.map((member) => member.name).join(", ")}
@@ -211,7 +211,7 @@ function FolderEditor({ initial, members, taken, onCommit, onDelete, onCancel }:
         onChange={setIcon}
         none={{ label: t("folders.iconAuto"), content: <FolderTile members={members} /> }}
       />
-      <p className="text-sm leading-snug text-paper/55">{t("folders.iconAuto")}</p>
+      <p className="text-sm leading-snug text-paper/60">{t("folders.iconAuto")}</p>
       {problem && <p className="text-sm text-accent">{problem}</p>}
       {confirming && <p className="text-sm text-paper/70">{t("folders.deleteNote")}</p>}
       <div className="flex flex-wrap items-center gap-2 pt-1">

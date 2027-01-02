@@ -18,6 +18,8 @@ export const sv: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia får inte nå enheter i ditt nätverk. Tillåt det i telefonens inställningar.",
   "web.stop": "Stoppa",
+  "web.notOpened": "Den här sidan öppnades inte.",
+  "web.openAnyway": "Öppna ändå",
 
   "common.back": "Tillbaka",
   "common.cancel": "Avbryt",
@@ -89,6 +91,10 @@ export const sv: Messages = {
   "picker.previewOff": "Avsluta förhandsvisning",
   "picker.add": "Lägg till regel",
   "picker.noStable": "Det här elementet har inget stabilt att markera det med. Prova Större.",
+  "picker.unpickable":
+    "Det här elementet kan inte väljas: det har inget stabilt att känna igen det på. Tryck på något annat.",
+  "picker.needsPro":
+    "Receptgränsen för gratisplanen ({count}) är nådd. En ny regel för den här webbplatsen kräver Pro.",
   "picker.invalid": "Det går inte att göra en regel av det elementet.",
   "picker.tooBroad": "Det skulle dölja för mycket av sidan. Välj något mindre.",
   "picker.notOnPage": "Ingenting på sidan matchar det längre.",
@@ -115,6 +121,8 @@ export const sv: Messages = {
   "identity.fields": "Fält att fylla i",
   "identity.fill": "Fyll i",
   "identity.noForm": "Inget formulär att fylla i här.",
+  "identity.notSecure":
+    "Dina uppgifter fylls bara i på en säker (https) sida på en vanlig webbplats. Den här sidan är inte en sådan.",
   "identity.filled": "Antal ifyllda fält: {count}.",
   "identity.nothingFilled": "Inga tomma fält matchade.",
   "identity.setName": "Namn på uppsättningen",
@@ -226,6 +234,7 @@ export const sv: Messages = {
   "snippets.note":
     "Återanvändbar text för webbsidor. {date}, {time} och {cursor} fylls i när den infogas.",
   "snippets.empty": "Inga snippets ännu.",
+  "snippets.emptyPicker": "Inga snippets ännu. Skapa en under {settings}, {controls}, {snippets}.",
   "snippets.new": "Ny snippet",
   "snippets.name": "Namn",
   "snippets.text": "Text",
@@ -240,6 +249,8 @@ export const sv: Messages = {
   "snippets.useGlobal": "Använd allmän inställning",
   "snippets.insertHint": "Infogas i textfältet du tryckte på senast på den här sidan.",
   "snippets.noField": "Tryck först på ett textfält på sidan och försök igen.",
+  "snippets.unsupportedPage":
+    "Textsnuttar kan bara infogas på säkra (https) sidor på en vanlig webbplats.",
   "pageTools.reader": "Läsläge",
   "pageTools.printPdf": "Skriv ut / Spara som PDF",
   "pageTools.saveImage": "Spara som bild",
@@ -295,7 +306,7 @@ export const sv: Messages = {
   "pageTools.translateNeverNote": "Dölj sidöversättning för den här webbplatsen.",
   "pageTools.translateTo": "Översätt till",
   "pageTools.savedCopyNote":
-    "Sparad kopia; den kan vara inaktuell eller ofullständig. Gå tillbaka till den aktuella sidan nedan.",
+    "Sparad kopia; den kan vara inaktuell eller ofullständig. Bakåtpilen överst går tillbaka till den aktuella sidan.",
   "pageTools.savedPages": "Sparade sidor",
   "pageTools.saveOffline": "Spara offline",
   "pageTools.savedOffline": "Sparad offline",
@@ -663,9 +674,13 @@ export const sv: Messages = {
   "onboarding.quickEmpty":
     "Inga officiella recept finns ännu för den här enheten. Du kan lägga till några senare från receptbiblioteket.",
   "onboarding.quickCount": "{count} av {limit} valda",
+  "onboarding.quickPlan":
+    "Receptgräns i gratisplanen: {count}. Varje val blir en favorit; recept över gränsen kräver Pro.",
+  "onboarding.quickFull": "Du kan bara välja {limit}. Avmarkera en för att välja en annan.",
   "onboarding.applying": "Lägger till…",
   "onboarding.partial":
     "Kunde inte läggas till: {names}. Du kan lägga till dem senare från receptbiblioteket.",
+  "onboarding.needsPro": "Tillagda bland favoriterna, men de här recepten kräver Pro: {names}.",
   "onboarding.collectorsTitle": "Samla in data från webbplatser.",
   "onboarding.collectorsBody":
     "En insamlare läser en webbplats åt dig enligt ett schema medan appen är öppen och sparar det den hittar på din enhet: priser, rankningar, nya annonser. Varje insamlare får en översikt med historikdiagram. Aktivera en i Inställningar, under Insamlarbibliotek.",
@@ -960,8 +975,7 @@ export const sv: Messages = {
   "settings.commandSheetNote":
     "Välj upp till tre verktyg som ska visas på panelen. Resten finns kvar under Fler och Den här webbplatsen.",
   "settings.commandBarMode": "Kommandofältet öppnas i",
-  "settings.commandBarModeNote":
-    "Den inmatningstyp som är vald när kommandofältet öppnas. Chatt kräver Pro; utan Pro öppnas fältet i Auto.",
+  "settings.commandBarModeNote": "Den inmatningstyp som är vald när kommandofältet öppnas.",
 
   "favorites.title": "Favoriter",
   "favorites.note":
@@ -1243,6 +1257,7 @@ export const sv: Messages = {
   "library.review.pages": "Sidor",
   "library.review.options": "Reglage",
   "library.review.rules": "Vad det ändrar",
+  "library.review.maintainerNotes": "Anteckningar från förvaltarna",
   "library.review.hides": "Döljer",
   "library.review.redirects": "Omdirigerar",
   "library.review.restyles": "Ändrar utseendet",
@@ -1522,6 +1537,7 @@ export const sv: Messages = {
   "paywall.toolsTitle": "Sidverktyg",
   "paywall.toolsNote": "Mörkt läge för sidor, färgväljare och teknikdetektor.",
   "paywall.recipesNote": "Gratisversionen inkluderar 3 recept. Pro har ingen gräns.",
+  "paywall.usageNote": "Gränser för tiden du lägger på webbplatser",
   "paywall.locked": "Pro-funktion",
   "paywall.lifetime": "Livstid",
   "paywall.yearly": "Årsplan",
@@ -1560,6 +1576,8 @@ export const sv: Messages = {
     "Av: videorna på den här webbplatsen har ingen bild-i-bild-knapp. På: från spelarens knapp kan de flyta i ett litet fönster.",
   "fab.tabs": "Flikar",
   "fab.show": "Visa den flytande knappen",
+  "fab.moreAbove": "Fler knappar ovanför",
+  "fab.moreBelow": "Fler knappar nedanför",
   "tabs.title": "Flikar",
   "tabs.subtitle": "Öppna webbplatser, snabbåtkomst och historik",
   "tabs.close": "Stäng flikar",
@@ -1626,6 +1644,27 @@ export const sv: Messages = {
   "site.followsGeneral": "Följer det allmänna",
   "site.overrideCount": "Specifika inställningar: {count}",
   "settings.videoControlsTitle": "Allmänna videokontroller",
+  "videoPanel.panel": "Videokontroller",
+  "videoPanel.play": "Spela upp",
+  "videoPanel.pause": "Pausa",
+  "videoPanel.back": "Bakåt {time}",
+  "videoPanel.forward": "Framåt {time}",
+  "videoPanel.mute": "Stäng av ljudet",
+  "videoPanel.volume": "Volym",
+  "videoPanel.boost": "Volymförstärkning",
+  "videoPanel.seek": "Sök i videon",
+  "videoPanel.speed": "Hastighet",
+  "videoPanel.fullScreen": "Helskärm",
+  "videoPanel.miniPlayer": "Liten spelare",
+  "videoPanel.captions": "Undertexter",
+  "videoPanel.audioTrack": "Ljudspår",
+  "videoPanel.quality": "Kvalitet",
+  "videoPanel.settings": "Videoalternativ",
+  "videoPanel.timeLeft": "Tid kvar",
+  "videoPanel.duration": "Längd",
+  "videoPanel.goLive": "Gå till direkt",
+  "videoPanel.close": "Stäng",
+  "videoPanel.expand": "Tillbaka till sidan",
   "fab.downloads":
     "Nedladdningar. Tryck för att se dina nedladdningar, välja media från den här sidan eller lägga till länkar.",
   "settings.downloads": "Nedladdningar",
@@ -2028,7 +2067,7 @@ export const sv: Messages = {
   "collectors.renderedPageRequired": "Renderad sida krävs",
   "collectors.pagesAndWidgets": "Kontrollpanelens sidor och widgetar",
   "collectors.rankingWas": "Var {value}",
-  "collectors.openShopPage": "Öppna butikssidan",
+  "collectors.openSourcePage": "Öppna webbsidan",
   "collectors.openFactUrl": "Öppna länken {label}",
   "collectors.chartFirst": "Första",
   "collectors.chartLatest": "Senaste",
@@ -2341,7 +2380,7 @@ export const sv: Messages = {
     "En regel per rad. Skript, omdirigeringar, ändrade rubriker och avancerade regler avvisas.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "{accepted} rader behölls, {refused} avvisades, {rules} regler skapades.",
+    "Behållna rader: {accepted}. Avvisade: {refused}. Skapade regler: {rules}.",
   "settings.myFiltersCheck": "Kontrollera",
   "settings.myFiltersSave": "Spara",
   "settings.myFiltersTooLong": "Reglerna är över 256 KB. Korta ned dem för att spara.",

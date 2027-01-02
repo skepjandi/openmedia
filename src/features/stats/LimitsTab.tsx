@@ -105,7 +105,7 @@ function PartRow({ host, section, policy, spent, open, onToggle }: PartRowProps)
         {status.state !== "none" && (
           <div className="mt-2">
             <UsageMeter spentSeconds={spent} policy={policy} compact />
-            <p className="mt-1 text-xs text-paper/55">{statusText(status, t, true)}</p>
+            <p className="mt-1 text-xs text-paper/60">{statusText(status, t, true)}</p>
           </div>
         )}
         <button
@@ -167,8 +167,8 @@ function LimitRow({
         <SiteBadge host={site.host} name={name} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">{name}</span>
-          <span className="block text-sm leading-snug text-paper/55">{summaryOf(policy, t)}</span>
-          {openLine && <span className="block text-sm leading-snug text-paper/55">{openLine}</span>}
+          <span className="block text-sm leading-snug text-paper/60">{summaryOf(policy, t)}</span>
+          {openLine && <span className="block text-sm leading-snug text-paper/60">{openLine}</span>}
         </span>
         <StatusChip policy={policy} spent={spent} />
         <Chevron open={open} />
@@ -450,7 +450,7 @@ function LimitsPanel() {
         {sites.favorites.length > 0 ? (
           <Group>{sites.favorites.map(renderRow)}</Group>
         ) : (
-          <p className="px-1 text-sm text-paper/50">{t("usage.noFavorites")}</p>
+          <p className="px-1 text-sm text-paper/60">{t("usage.noFavorites")}</p>
         )}
       </section>
 

@@ -561,6 +561,7 @@ pub fn run() {
             commands::tech_detect,
             commands::set_accessibility,
             commands::set_video_controls,
+            commands::set_video_panel_labels,
             commands::set_site_video_controls,
             commands::set_dark_mode,
             commands::set_site_dark_mode,

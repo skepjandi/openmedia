@@ -81,7 +81,7 @@ function PaletteBody() {
         className="glass absolute inset-x-safe top-[14vh] mx-auto flex max-h-[min(34rem,70vh)] max-w-2xl flex-col overflow-hidden rounded-2xl text-paper shadow-2xl"
       >
         <div className="flex items-center gap-3 px-4">
-          <span aria-hidden="true" className="text-paper/45">
+          <span aria-hidden="true" className="text-paper/60">
             <SearchIcon />
           </span>
           <input
@@ -96,7 +96,7 @@ function PaletteBody() {
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent py-4 text-lg outline-none placeholder:text-paper/40"
+            className="min-w-0 flex-1 bg-transparent py-4 text-lg outline-none placeholder:text-paper/60"
           />
           <kbd className="keycap" aria-hidden="true">
             Esc
@@ -104,7 +104,7 @@ function PaletteBody() {
         </div>
         <ul ref={list} className="min-h-0 flex-1 overflow-y-auto border-t border-hair p-1.5">
           {matches.length === 0 && (
-            <li className="px-3 py-3 text-sm text-paper/55">{t("keys.paletteEmpty")}</li>
+            <li className="px-3 py-3 text-sm text-paper/60">{t("keys.paletteEmpty")}</li>
           )}
           {matches.map((info, index) => {
             const keys = bindings.get(info.id)?.[0];
@@ -122,7 +122,7 @@ function PaletteBody() {
                   }`}
                 >
                   <span className="min-w-0 flex-1 truncate">{actionLabel(t, info)}</span>
-                  <span className="shrink-0 text-xs text-paper/40">
+                  <span className="shrink-0 text-xs text-paper/60">
                     {t(GROUP_TITLES[info.group])}
                   </span>
                   {keys && <kbd className="keycap shrink-0">{formatSequence(keys, mac)}</kbd>}
@@ -133,7 +133,7 @@ function PaletteBody() {
         </ul>
         <div
           aria-hidden="true"
-          className="flex items-center gap-4 border-t border-hair px-4 py-2 text-xs text-paper/45"
+          className="flex items-center gap-4 border-t border-hair px-4 py-2 text-xs text-paper/60"
         >
           <span className="flex items-center gap-1.5">
             <kbd className="keycap">↑</kbd>

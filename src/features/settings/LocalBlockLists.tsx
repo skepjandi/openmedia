@@ -71,9 +71,9 @@ export function LocalBlockLists({ site }: { site: SiteSettings }) {
   return (
     <section className="flex flex-col gap-2">
       <GroupLabel>{t("recipes.blockListsTitle")}</GroupLabel>
-      <p className="px-1 text-[13px] leading-snug text-paper/55">{t("recipes.blockListsNote")}</p>
+      <p className="px-1 text-[13px] leading-snug text-paper/60">{t("recipes.blockListsNote")}</p>
       {!hasAccounts && (
-        <p className="px-1 text-[13px] leading-snug text-paper/55">
+        <p className="px-1 text-[13px] leading-snug text-paper/60">
           {t("recipes.blockListsEmpty")}
         </p>
       )}
@@ -149,7 +149,7 @@ export function LocalBlockLists({ site }: { site: SiteSettings }) {
         />
       </div>
       {notice && (
-        <p role="status" className="px-1 text-[13px] leading-snug text-paper/55">
+        <p role="status" className="px-1 text-[13px] leading-snug text-paper/60">
           {notice}
         </p>
       )}

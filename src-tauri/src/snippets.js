@@ -6,6 +6,14 @@
   const BLOCKED_NAME = /card|cvc|cvv|otp|one-?time|totp/i;
   const VARIABLE = /\{(date|time|cursor)\}/g;
   const TEXT_NODE = 3;
+  // The text field focused last, kept for an insert that comes after the keyboard was closed. The
+  // iOS plugin keeps the same record in the isolated world, which is the one its insert runs in.
+  const LAST_FIELD = Symbol.for("openmedia.lastField");
+  const RECORDED =
+    'textarea,[contenteditable]:not([contenteditable="false"]),input:not([type]),' +
+    'input[type="text" i],input[type="search" i],input[type="tel" i]';
+  // Input types nobody types in: focus on one does not mean the reader is in another field.
+  const NOT_TYPED = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
   let inserting = false;
 
   function pad(value) {
@@ -50,7 +58,54 @@
     } else if (node.tagName !== "TEXTAREA") {
       return null;
     }
-    return node.disabled || node.readOnly || blocked(node) ? null : { rich: false, el: node };
+    return node.matches(":disabled") || node.readOnly || blocked(node)
+      ? null
+      : { rich: false, el: node };
+  }
+
+  function rendered(el) {
+    for (let node = el; node; node = node.parentElement || node.getRootNode().host) {
+      if (node.hidden || node.inert || getComputedStyle(node).display === "none") return false;
+    }
+    return getComputedStyle(el).visibility !== "hidden";
+  }
+
+  /** Whether the focus is where the reader types, or may be typing out of this script's sight. */
+  function typing(el) {
+    if (!el) return false;
+    if (el.tagName === "INPUT") return !NOT_TYPED.test(el.type);
+    return (
+      el.tagName === "TEXTAREA" ||
+      el.tagName === "IFRAME" ||
+      !!el.shadowRoot ||
+      !!el.closest('[contenteditable]:not([contenteditable="false"])')
+    );
+  }
+
+  /** The focused field, or, with nothing being typed in, the one focused last if it still serves. */
+  function target() {
+    const focused = document.activeElement;
+    const now = field(focused);
+    if (now || typing(focused)) return now;
+    const last = document[LAST_FIELD];
+    if (!last || !last.el.isConnected || last.path !== location.pathname) return null;
+    const f = field(last.el);
+    return f && rendered(f.el) ? { ...f, range: last.range } : null;
+  }
+
+  // Focuses a field the reader had left, its caret where it was (an input keeps its own).
+  function restore(f) {
+    f.el.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    if (!f.rich || !selection) return;
+    let range = f.range;
+    if (!range || !f.el.contains(range.startContainer)) {
+      range = document.createRange();
+      range.selectNodeContents(f.el);
+      range.collapse(false);
+    }
+    selection.removeAllRanges();
+    selection.addRange(range);
   }
 
   function currentRange() {
@@ -88,7 +143,8 @@
     const end = el.selectionEnd;
     const start = end - removeBefore;
     el.setSelectionRange(start, end);
-    if (!execInsert(text)) {
+    // `execCommand` writes where the focus is, which has to be this field.
+    if (document.activeElement !== el || !execInsert(text)) {
       el.setRangeText(text, start, end, "end");
       el.dispatchEvent(new Event("input", { bubbles: true }));
     }
@@ -145,14 +201,37 @@
     insert(f, hit.trigger.length, text, cursor);
   }
 
+  function record(event) {
+    const el = event.target;
+    if (el && el.nodeType === 1 && el.matches(RECORDED)) {
+      document[LAST_FIELD] = { el, path: location.pathname, range: null };
+    }
+  }
+
+  function recordCaret(event) {
+    const last = document[LAST_FIELD];
+    const range = currentRange();
+    if (last && last.el === event.target && range && last.el.contains(range.startContainer)) {
+      last.range = range.cloneRange();
+    }
+  }
+
+  function forget() {
+    delete document[LAST_FIELD];
+  }
+
   if (request.mode === "insert") {
     if (location.origin !== request.origin) return { inserted: false };
-    const f = field(document.activeElement);
+    const f = target();
     if (!f) return { inserted: false };
+    if (!f.el.contains(document.activeElement)) restore(f);
     const { text, cursor } = resolve(request.text, new Date());
     return { inserted: insert(f, 0, text, cursor) };
   }
   if (window.top !== window) return undefined;
+  document.addEventListener("focusin", record, true);
+  document.addEventListener("focusout", recordCaret, true);
+  window.addEventListener("pagehide", forget);
   const enabled = Object.prototype.hasOwnProperty.call(request.sites, location.hostname)
     ? request.sites[location.hostname]
     : request.global;

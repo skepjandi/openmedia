@@ -26,6 +26,7 @@ pub use clear::{ClearBrowsingRequest, ClearCapabilities, DataKind};
 pub use error::{Error, Result};
 #[cfg(mobile)]
 pub use events::BACKGROUND_REFRESH_EVENT;
+pub use events::HTTP_REQUEST_EVENT;
 pub use events::NAVIGATION_REFUSED_EVENT;
 pub use events::SESSION_ERROR_EVENT;
 pub use gate::NavigationGate;
@@ -67,6 +68,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             commands::go_forward,
             commands::reload,
             commands::stop,
+            commands::dismiss_failure,
             commands::set_color_scheme,
             commands::fetch_favicon,
             commands::set_content_rule_lists,

@@ -183,7 +183,7 @@ export function FavoritesEditor({
     <>
       <GroupLabel>{t("favorites.quickAccess", { count: quick.length, limit })}</GroupLabel>
       {quick.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/55">
+        <p className="rounded-2xl border border-dashed border-hair px-4 py-5 text-sm text-paper/60">
           {emptyText ?? t("favorites.quickEmpty")}
         </p>
       ) : (
@@ -198,7 +198,7 @@ export function FavoritesEditor({
           className="mt-5 flex w-full items-center justify-between px-1 pt-1 pb-2 text-start text-[13px] font-medium text-paper/60"
         >
           <span>{t("favorites.more", { count: more.length })}</span>
-          <span aria-hidden="true" className="text-paper/45 rtl:-scale-x-100">
+          <span aria-hidden="true" className="text-paper/60 rtl:-scale-x-100">
             <ForwardIcon />
           </span>
         </button>
@@ -306,7 +306,7 @@ function FavoriteRow({
           <SiteTile name={favorite.name} icon={favorite.icon} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-base font-medium">{favorite.name}</span>
-            <span className="block truncate text-sm text-paper/55">
+            <span className="block truncate text-sm text-paper/60">
               {favorite.folder ? `${host} · ${favorite.folder}` : host}
             </span>
           </span>
@@ -500,7 +500,7 @@ function FavoriteEditor({
       />
       <div className="flex flex-col gap-1.5">
         <div className="text-sm font-medium">{t("favorites.landingLabel")}</div>
-        <p className="text-sm leading-snug text-paper/55">{t("favorites.landingNote")}</p>
+        <p className="text-sm leading-snug text-paper/60">{t("favorites.landingNote")}</p>
         <input
           aria-label={t("favorites.landingLabel")}
           className={field}
@@ -542,7 +542,7 @@ function FavoriteEditor({
       {playsInBackground && isMac() && !isIos() && <PictureInPicture url={url} />}
       <SitePages initial={initial} video={playsInBackground} favoriteId={focusId} />
       {(problem ?? hint) && (
-        <p className={`text-sm ${problem ? "text-accent" : "text-paper/55"}`}>{problem ?? hint}</p>
+        <p className={`text-sm ${problem ? "text-accent" : "text-paper/60"}`}>{problem ?? hint}</p>
       )}
       {marginRecipe && <FavoriteMargin site={marginRecipe} />}
       {onOpenRecipe && (
@@ -638,7 +638,7 @@ function FavoriteMargin({ site }: { site: SiteSettings }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="text-sm font-medium">{t("favorites.bottomMargin")}</div>
-      <p className="text-sm leading-snug text-paper/55">
+      <p className="text-sm leading-snug text-paper/60">
         {site.bottomMargin === null ? t("recipes.sharedMargin") : t("recipes.ownMargin")}
       </p>
       <MarginSlider

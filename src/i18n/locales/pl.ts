@@ -18,6 +18,8 @@ export const pl: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia nie ma dostępu do urządzeń w Twojej sieci. Zezwól na to w ustawieniach telefonu.",
   "web.stop": "Zatrzymaj",
+  "web.notOpened": "Ta strona nie została otwarta.",
+  "web.openAnyway": "Otwórz mimo to",
 
   "common.back": "Wstecz",
   "common.cancel": "Anuluj",
@@ -89,6 +91,10 @@ export const pl: Messages = {
   "picker.add": "Dodaj regułę",
   "picker.noStable":
     "Ten element nie ma żadnej stałej cechy, po której można go wybrać. Wybierz Większy.",
+  "picker.unpickable":
+    "Tego elementu nie można wybrać: nie ma żadnej stałej cechy, po której dałoby się go wskazać. Dotknij czegoś innego.",
+  "picker.needsPro":
+    "Osiągnięto limit przepisów planu darmowego ({count}). Nowa reguła dla tej witryny wymaga Pro.",
   "picker.invalid": "Z tego elementu nie można utworzyć reguły.",
   "picker.tooBroad": "To ukryłoby zbyt dużą część strony. Wybierz coś mniejszego.",
   "picker.notOnPage": "Nic na stronie już do tego nie pasuje.",
@@ -115,6 +121,8 @@ export const pl: Messages = {
   "identity.fields": "Pola do wypełnienia",
   "identity.fill": "Wypełnij",
   "identity.noForm": "Nie ma tu formularza do wypełnienia.",
+  "identity.notSecure":
+    "Twoje dane są wpisywane tylko na bezpiecznej (https) stronie zwykłej witryny. Ta strona taka nie jest.",
   "identity.filled": "Wypełnione pola: {count}.",
   "identity.nothingFilled": "Brak pasujących pustych pól.",
   "identity.setName": "Nazwa tego zestawu",
@@ -225,6 +233,7 @@ export const pl: Messages = {
   "snippets.note":
     "Tekst wielokrotnego użytku dla stron internetowych. {date}, {time} i {cursor} są uzupełniane przy wstawianiu.",
   "snippets.empty": "Brak fragmentów.",
+  "snippets.emptyPicker": "Brak fragmentów. Utwórz je w: {settings}, {controls}, {snippets}.",
   "snippets.new": "Nowy fragment",
   "snippets.name": "Nazwa",
   "snippets.text": "Tekst",
@@ -239,6 +248,8 @@ export const pl: Messages = {
   "snippets.useGlobal": "Użyj ustawienia ogólnego",
   "snippets.insertHint": "Wstawia do pola tekstowego, w które ostatnio stuknięto na tej stronie.",
   "snippets.noField": "Najpierw stuknij pole tekstowe na stronie, a potem spróbuj ponownie.",
+  "snippets.unsupportedPage":
+    "Fragmenty można wstawiać tylko na bezpiecznych (https) stronach zwykłej witryny.",
   "pageTools.reader": "Czytnik",
   "pageTools.printPdf": "Drukuj / Zapisz jako PDF",
   "pageTools.saveImage": "Zapisz jako obraz",
@@ -295,7 +306,7 @@ export const pl: Messages = {
   "pageTools.translateNeverNote": "Ukryj tłumaczenie strony dla tej witryny.",
   "pageTools.translateTo": "Przetłumacz na",
   "pageTools.savedCopyNote":
-    "Zapisana kopia; może być nieaktualna lub niepełna. Wróć do żywej strony poniżej.",
+    "Zapisana kopia; może być nieaktualna lub niepełna. Strzałka wstecz u góry wraca do żywej strony.",
   "pageTools.savedPages": "Zapisane strony",
   "pageTools.saveOffline": "Zapisz offline",
   "pageTools.savedOffline": "Zapisano offline",
@@ -664,9 +675,13 @@ export const pl: Messages = {
   "onboarding.quickEmpty":
     "Na to urządzenie nie ma jeszcze oficjalnych przepisów. Możesz dodać je później z biblioteki przepisów.",
   "onboarding.quickCount": "Wybrano {count} z {limit}",
+  "onboarding.quickPlan":
+    "Limit przepisów w planie darmowym: {count}. Każdy wybór trafia do ulubionych; przepisy ponad limit wymagają Pro.",
+  "onboarding.quickFull": "Można wybrać tylko {limit}. Odznacz jedną pozycję, aby wybrać inną.",
   "onboarding.applying": "Dodawanie…",
   "onboarding.partial":
     "Nie udało się dodać: {names}. Możesz je dodać później z biblioteki przepisów.",
+  "onboarding.needsPro": "Dodano do ulubionych, ale te przepisy wymagają Pro: {names}.",
   "onboarding.collectorsTitle": "Zbieraj dane ze stron.",
   "onboarding.collectorsBody":
     "Kolektor czyta za ciebie stronę według harmonogramu, gdy aplikacja jest otwarta, i zachowuje znalezione dane na twoim urządzeniu: ceny, rankingi, nowe oferty. Każdy ma panel z wykresami historii. Włącz jeden w Ustawieniach, w Bibliotece kolektorów.",
@@ -962,8 +977,7 @@ export const pl: Messages = {
   "settings.commandSheetNote":
     "Wybierz maksymalnie trzy narzędzia widoczne w panelu. Pozostałe znajdziesz w sekcjach Więcej i Ta witryna.",
   "settings.commandBarMode": "Pasek poleceń otwiera się w trybie",
-  "settings.commandBarModeNote":
-    "Rodzaj wpisu wybrany po otwarciu paska poleceń. Czat wymaga Pro; bez Pro pasek otwiera się w trybie Auto.",
+  "settings.commandBarModeNote": "Rodzaj wpisu wybrany po otwarciu paska poleceń.",
 
   "favorites.title": "Ulubione",
   "favorites.note":
@@ -1245,6 +1259,7 @@ export const pl: Messages = {
   "library.review.pages": "Strony",
   "library.review.options": "Przełączniki",
   "library.review.rules": "Co zmienia",
+  "library.review.maintainerNotes": "Notatki opiekunów",
   "library.review.hides": "Ukrywa",
   "library.review.redirects": "Przekierowuje",
   "library.review.restyles": "Zmienia wygląd",
@@ -1526,6 +1541,7 @@ export const pl: Messages = {
   "paywall.toolsTitle": "Narzędzia strony",
   "paywall.toolsNote": "Tryb ciemny stron, próbnik kolorów i wykrywacz technologii.",
   "paywall.recipesNote": "Wersja darmowa obejmuje 3 przepisy. Pro bez limitu.",
+  "paywall.usageNote": "Limity czasu spędzanego w witrynach",
   "paywall.locked": "Funkcja Pro",
   "paywall.lifetime": "Dożywotni",
   "paywall.yearly": "Roczny",
@@ -1564,6 +1580,8 @@ export const pl: Messages = {
     "Wyłączone: wideo tego serwisu nie ma przycisku obrazu w obrazie. Włączone: z przycisku odtwarzacza możesz unieść je w małym oknie.",
   "fab.tabs": "Karty",
   "fab.show": "Pokaż pływający przycisk",
+  "fab.moreAbove": "Więcej przycisków powyżej",
+  "fab.moreBelow": "Więcej przycisków poniżej",
   "tabs.title": "Karty",
   "tabs.subtitle": "Otwarte witryny, szybki dostęp i historia",
   "tabs.close": "Zamknij karty",
@@ -1630,6 +1648,27 @@ export const pl: Messages = {
   "site.followsGeneral": "Zgodnie z ogólnym",
   "site.overrideCount": "Ustawienia szczegółowe: {count}",
   "settings.videoControlsTitle": "Ogólne sterowanie wideo",
+  "videoPanel.panel": "Sterowanie wideo",
+  "videoPanel.play": "Odtwórz",
+  "videoPanel.pause": "Wstrzymaj",
+  "videoPanel.back": "Wstecz o {time}",
+  "videoPanel.forward": "Do przodu o {time}",
+  "videoPanel.mute": "Wycisz",
+  "videoPanel.volume": "Głośność",
+  "videoPanel.boost": "Wzmocnienie głośności",
+  "videoPanel.seek": "Przewijanie",
+  "videoPanel.speed": "Szybkość",
+  "videoPanel.fullScreen": "Pełny ekran",
+  "videoPanel.miniPlayer": "Mały odtwarzacz",
+  "videoPanel.captions": "Napisy",
+  "videoPanel.audioTrack": "Ścieżka dźwiękowa",
+  "videoPanel.quality": "Jakość",
+  "videoPanel.settings": "Opcje wideo",
+  "videoPanel.timeLeft": "Pozostały czas",
+  "videoPanel.duration": "Długość",
+  "videoPanel.goLive": "Przejdź do transmisji na żywo",
+  "videoPanel.close": "Zamknij",
+  "videoPanel.expand": "Wróć do strony",
   "fab.downloads":
     "Pobrane. Dotknij, by zobaczyć pobrane pliki, wybrać multimedia z tej strony lub dodać linki.",
   "settings.downloads": "Pobrane",
@@ -2032,7 +2071,7 @@ export const pl: Messages = {
   "collectors.renderedPageRequired": "Wymagana wyrenderowana strona",
   "collectors.pagesAndWidgets": "Strony panelu i widżety",
   "collectors.rankingWas": "Wcześniej {value}",
-  "collectors.openShopPage": "Otwórz stronę sklepu",
+  "collectors.openSourcePage": "Otwórz stronę internetową",
   "collectors.openFactUrl": "Otwórz link {label}",
   "collectors.chartFirst": "Pierwsza",
   "collectors.chartLatest": "Najnowsza",
@@ -2343,7 +2382,7 @@ export const pl: Messages = {
     "Jedna reguła w wierszu. Skrypty, przekierowania, zmiany nagłówków i reguły zaawansowane są odrzucane.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
   "settings.myFiltersReport":
-    "Zachowano wierszy: {accepted}, odrzucono: {refused}, utworzono reguł: {rules}.",
+    "Zachowane wiersze: {accepted}. Odrzucone: {refused}. Utworzone reguły: {rules}.",
   "settings.myFiltersCheck": "Sprawdź",
   "settings.myFiltersSave": "Zapisz",
   "settings.myFiltersTooLong": "Reguły przekraczają 256 KB. Skróć je, aby zapisać.",

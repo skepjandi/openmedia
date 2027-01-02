@@ -110,7 +110,7 @@ export function ClearDataPanel({
         </p>
       )}
       {touchesSignIns(kinds) && (
-        <p className="mt-2 text-xs leading-snug text-warning">{t("pageTools.clearSignOutNote")}</p>
+        <p className="mt-2 text-xs leading-snug text-warn">{t("pageTools.clearSignOutNote")}</p>
       )}
       <p className="mt-1 text-xs leading-snug text-paper/60">{t("pageTools.clearReloadNote")}</p>
       <div className="mt-2 flex justify-end gap-1">
@@ -139,7 +139,7 @@ export function ClearDataPanel({
               .then(onCleared)
               .catch(onError)
           }
-          className="rounded-full px-3 py-1.5 text-sm font-medium text-warning active:bg-paper/[0.08] disabled:opacity-30"
+          className="rounded-full px-3 py-1.5 text-sm font-medium text-warn active:bg-paper/[0.08] disabled:opacity-30"
         >
           {t("pageTools.clearDataAction")}
         </button>

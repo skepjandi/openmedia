@@ -58,7 +58,7 @@ function Row({ host, section }: { host: string; section: PathSection }) {
         <code dir="ltr" className="min-w-0 flex-1 truncate text-sm text-paper/85">
           {section.glob}
         </code>
-        <span className="text-xs tabular-nums text-paper/55">
+        <span className="text-xs tabular-nums text-paper/60">
           {t("usage.paths.today", {
             value: formatDuration(Math.floor(spent), t),
             limit: formatDuration(section.allowanceSeconds, t),
@@ -149,7 +149,7 @@ export function PathSectionEditor({ host, sections }: { host: string; sections: 
   return (
     <div className="border-t border-hair bg-paper/[0.03]">
       <p className="px-4 pt-4 text-sm font-semibold text-paper/60">{t("usage.paths.title")}</p>
-      <p className="px-4 pt-1 pb-3 text-[13px] leading-snug text-paper/50">
+      <p className="px-4 pt-1 pb-3 text-[13px] leading-snug text-paper/60">
         {t("usage.paths.hint")}
       </p>
       {sections.length > 0 && (

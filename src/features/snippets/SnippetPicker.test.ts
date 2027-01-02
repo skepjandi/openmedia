@@ -68,7 +68,7 @@ afterEach(() => {
 
 describe("snippet picker insertion result", () => {
   it("closes the sheet when the page accepted the insert", async () => {
-    api.insert.mockResolvedValue(true);
+    api.insert.mockResolvedValue("inserted");
     await render();
 
     await act(async () => snippetButton().click());
@@ -79,13 +79,25 @@ describe("snippet picker insertion result", () => {
   });
 
   it("explains how to target a field when no eligible field has focus", async () => {
-    api.insert.mockResolvedValue(false);
+    api.insert.mockResolvedValue("noField");
     await render();
 
     await act(async () => snippetButton().click());
 
     expect(onInserted).not.toHaveBeenCalled();
     expect(document.body.querySelector('[role="alert"]')?.textContent).toBe("snippets.noField");
+  });
+
+  it("says so when snippets cannot go into this kind of page", async () => {
+    api.insert.mockResolvedValue("unsupportedPage");
+    await render();
+
+    await act(async () => snippetButton().click());
+
+    expect(onInserted).not.toHaveBeenCalled();
+    expect(document.body.querySelector('[role="alert"]')?.textContent).toBe(
+      "snippets.unsupportedPage",
+    );
   });
 
   it("reports a failed insert instead of closing", async () => {

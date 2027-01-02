@@ -133,8 +133,16 @@ export interface OnboardingOption {
   isNew: boolean;
 }
 
+export interface OnboardingOptions {
+  options: OnboardingOption[];
+  /** Recipes a free profile may have installed at once. */
+  freeRecipeLimit: number;
+}
+
 export interface OnboardingResult {
   installed: string[];
+  /** Picks that became favorites but whose recipe needs Pro. */
+  needsPro: string[];
   failed: string[];
 }
 
@@ -180,9 +188,9 @@ export const ruleEditor = {
 };
 
 export const onboarding = {
-  /** The official recipes for this platform that the guide offers for quick access. */
-  options: () => invoke<OnboardingOption[]>("onboarding_options"),
-  /** Installs and favorites the chosen recipes; the caller then finishes the guide. */
+  /** The official recipes for this platform that the guide offers, and the free plan's limit. */
+  options: () => invoke<OnboardingOptions>("onboarding_options"),
+  /** Favorites the chosen sites and installs their recipes; the caller then finishes the guide. */
   apply: (recipeIds: string[]) => invoke<OnboardingResult>("onboarding_apply", { recipeIds }),
 };
 

@@ -19,9 +19,14 @@ fn page_of<'a>(app: &'a AppHandle, session: &'a str) -> SessionPage<'a> {
 }
 
 /// Puts the picking layer over the page in front. Nothing is read or changed until the reader
-/// taps an element.
+/// taps an element. Resolves with the free plan's recipe limit when adding a rule here would need
+/// Pro, so the reader learns it before doing the work.
 #[tauri::command]
-pub async fn picker_start(app: AppHandle, picker: State<'_, Picker>) -> Result<Reading> {
+pub async fn picker_start(
+    app: AppHandle,
+    recipes: State<'_, Recipes>,
+    picker: State<'_, Picker>,
+) -> Result<Option<usize>> {
     let session = app
         .siteview()
         .list_sessions()
@@ -40,7 +45,10 @@ pub async fn picker_start(app: AppHandle, picker: State<'_, Picker>) -> Result<R
         url: url.to_string(),
         domain,
     });
-    Ok(Reading::Waiting)
+    Ok(picker.recipe_limit(
+        &recipes,
+        app.state::<crate::entitlement::Entitlement>().is_pro(),
+    ))
 }
 
 /// What is picked so far, with its match count on the page.

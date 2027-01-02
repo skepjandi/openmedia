@@ -31,7 +31,7 @@ export function LocalMuteWords({ site }: { site: SiteSettings }) {
   return (
     <section className="flex flex-col gap-2">
       <GroupLabel>{t("recipes.muteWordsTitle")}</GroupLabel>
-      <p className="px-1 text-[13px] leading-snug text-paper/55">{t("recipes.muteWordsNote")}</p>
+      <p className="px-1 text-[13px] leading-snug text-paper/60">{t("recipes.muteWordsNote")}</p>
       <div className="flex flex-col gap-3">
         {site.muteTargets.map((target) => (
           <Group key={target.id}>
@@ -63,7 +63,7 @@ export function LocalMuteWords({ site }: { site: SiteSettings }) {
               />
               <div className="mt-2 flex items-center justify-between gap-3">
                 {saved === target.id ? (
-                  <span role="status" className="text-xs text-paper/55">
+                  <span role="status" className="text-xs text-paper/60">
                     {t("recipes.muteWordsSaved")}
                   </span>
                 ) : (

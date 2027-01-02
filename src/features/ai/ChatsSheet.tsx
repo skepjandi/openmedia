@@ -55,10 +55,10 @@ export function ChatsSheet() {
     >
       {recent.length === 0 && (
         <div className="flex flex-col items-center gap-3 px-8 pt-10 pb-6 text-center">
-          <span className="grid size-14 place-items-center rounded-full bg-paper/[0.06] text-paper/50">
+          <span className="grid size-14 place-items-center rounded-full bg-paper/[0.06] text-paper/60">
             <ChatsIcon />
           </span>
-          <p className="max-w-xs text-sm leading-relaxed text-paper/55">{t("chats.emptyBody")}</p>
+          <p className="max-w-xs text-sm leading-relaxed text-paper/60">{t("chats.emptyBody")}</p>
         </div>
       )}
       <div className="flex flex-col gap-6">
@@ -132,7 +132,7 @@ function SiteChats({ url, name, chats, favorites }: SiteChatsProps) {
         </span>
         <span
           aria-hidden="true"
-          className="shrink-0 text-paper/45 transition-transform duration-200 group-open:rotate-180"
+          className="shrink-0 text-paper/60 transition-transform duration-200 group-open:rotate-180"
         >
           <DownIcon />
         </span>
@@ -175,7 +175,7 @@ function ChatRow({ chat, favorites, url, showSite = false }: ChatRowProps) {
         {showSite && <SiteTile name={chat.domain} icon={icon} />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-paper">{chat.title}</span>
-          <span className="block truncate text-xs text-paper/55">{detail}</span>
+          <span className="block truncate text-xs text-paper/60">{detail}</span>
         </span>
       </button>
     </li>

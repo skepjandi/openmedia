@@ -17,6 +17,8 @@ export const ko: Messages = {
   "web.reason.localNetworkBlocked":
     "OpenMedia가 네트워크의 기기에 접근할 수 없습니다. 휴대전화 설정에서 허용하세요.",
   "web.stop": "중지",
+  "web.notOpened": "이 페이지를 열지 않았습니다.",
+  "web.openAnyway": "그래도 열기",
   "pageActions.title": "페이지 동작",
   "pageActions.notice":
     "각 동작은 별도로 제안됩니다. 승인하지 않으면 아무것도 실행되지 않습니다. 실행은 15단계 후 중지됩니다.",
@@ -107,6 +109,10 @@ export const ko: Messages = {
   "picker.add": "규칙 추가",
   "picker.noStable":
     "이 요소에는 선택 기준으로 삼을 안정적인 특징이 없습니다. ‘더 크게’를 사용해 보세요.",
+  "picker.unpickable":
+    "이 요소는 선택할 수 없습니다. 특정할 만한 안정적인 특징이 없습니다. 다른 곳을 탭하세요.",
+  "picker.needsPro":
+    "무료 요금제의 레시피 한도({count}개)에 도달했습니다. 이 사이트에 새 규칙을 추가하려면 Pro가 필요합니다.",
   "picker.invalid": "이 요소는 규칙으로 만들 수 없습니다.",
   "picker.tooBroad": "페이지가 너무 많이 숨겨집니다. 더 작은 요소를 선택하세요.",
   "picker.notOnPage": "이제 페이지에 일치하는 항목이 없습니다.",
@@ -133,6 +139,8 @@ export const ko: Messages = {
   "identity.fields": "입력할 항목",
   "identity.fill": "입력",
   "identity.noForm": "여기에는 입력할 양식이 없습니다.",
+  "identity.notSecure":
+    "내 정보는 일반 웹사이트의 보안(https) 페이지에서만 입력됩니다. 이 페이지는 해당하지 않습니다.",
   "identity.filled": "입력란 {count}개를 채웠습니다.",
   "identity.nothingFilled": "일치하는 빈 입력란이 없습니다.",
   "identity.setName": "이 세트의 이름",
@@ -244,6 +252,8 @@ export const ko: Messages = {
   "snippets.note":
     "웹페이지에서 재사용하는 텍스트입니다. 삽입할 때 {date}, {time}, {cursor}가 채워집니다.",
   "snippets.empty": "아직 스니펫이 없습니다.",
+  "snippets.emptyPicker":
+    "아직 스니펫이 없습니다. {settings}, {controls}, {snippets}에서 만들 수 있습니다.",
   "snippets.new": "새 스니펫",
   "snippets.name": "이름",
   "snippets.text": "텍스트",
@@ -258,6 +268,7 @@ export const ko: Messages = {
   "snippets.useGlobal": "전체 설정 사용",
   "snippets.insertHint": "이 페이지에서 마지막으로 탭한 텍스트 입력란에 삽입됩니다.",
   "snippets.noField": "먼저 페이지의 텍스트 입력란을 탭한 뒤 다시 시도하세요.",
+  "snippets.unsupportedPage": "스니펫은 일반 웹사이트의 보안(https) 페이지에만 삽입할 수 있습니다.",
   "pageTools.reader": "리더",
   "pageTools.printPdf": "인쇄 / PDF로 저장",
   "pageTools.saveImage": "이미지로 저장",
@@ -313,7 +324,7 @@ export const ko: Messages = {
   "pageTools.translateNeverNote": "이 사이트에서 페이지 번역을 숨깁니다.",
   "pageTools.translateTo": "번역 대상",
   "pageTools.savedCopyNote":
-    "저장된 사본입니다. 오래되었거나 불완전할 수 있습니다. 아래 실시간 페이지로 돌아가세요.",
+    "저장된 사본입니다. 오래되었거나 불완전할 수 있습니다. 위의 뒤로 화살표를 누르면 실시간 페이지로 돌아갑니다.",
   "pageTools.savedPages": "저장된 페이지",
   "pageTools.saveOffline": "오프라인으로 저장",
   "pageTools.savedOffline": "오프라인으로 저장됨",
@@ -674,9 +685,14 @@ export const ko: Messages = {
   "onboarding.quickEmpty":
     "이 기기에 맞는 공식 레시피가 아직 없습니다. 나중에 레시피 라이브러리에서 추가할 수 있습니다.",
   "onboarding.quickCount": "{limit}개 중 {count}개 선택됨",
+  "onboarding.quickPlan":
+    "무료 요금제 레시피 한도: {count}개. 선택한 항목은 모두 즐겨찾기가 되며, 한도를 넘는 레시피는 Pro가 필요합니다.",
+  "onboarding.quickFull":
+    "{limit}개까지만 선택할 수 있습니다. 다른 항목을 고르려면 하나를 해제하세요.",
   "onboarding.applying": "추가하는 중…",
   "onboarding.partial":
     "추가하지 못한 항목: {names}. 나중에 레시피 라이브러리에서 추가할 수 있습니다.",
+  "onboarding.needsPro": "즐겨찾기에 추가했지만 다음 레시피는 Pro가 필요합니다: {names}.",
   "onboarding.collectorsTitle": "사이트에서 데이터를 수집하세요.",
   "onboarding.collectorsBody":
     "수집기는 앱이 열려 있는 동안 일정에 따라 사이트를 대신 읽고, 찾은 내용(가격, 순위, 새 게시물)을 기기에 저장합니다. 수집기마다 기록 차트가 있는 대시보드가 생깁니다. 설정의 수집기 라이브러리에서 하나를 켜 보세요.",
@@ -969,8 +985,7 @@ export const ko: Messages = {
   "settings.commandSheetNote":
     "시트에 표시할 도구를 최대 3개까지 고르세요. 나머지는 ‘더 보기’와 ‘이 사이트’에 있습니다.",
   "settings.commandBarMode": "명령 막대를 열 때 선택",
-  "settings.commandBarModeNote":
-    "명령 막대를 열 때 선택되어 있는 입력 유형입니다. 채팅은 Pro가 필요하며, Pro가 없으면 자동으로 열립니다.",
+  "settings.commandBarModeNote": "명령 막대를 열 때 선택되어 있는 입력 유형입니다.",
 
   "favorites.title": "즐겨찾기",
   "favorites.note":
@@ -1246,6 +1261,7 @@ export const ko: Messages = {
   "library.review.pages": "페이지",
   "library.review.options": "스위치",
   "library.review.rules": "변경되는 내용",
+  "library.review.maintainerNotes": "관리자 메모",
   "library.review.hides": "숨기는 것",
   "library.review.redirects": "이동시키는 것",
   "library.review.restyles": "스타일을 바꾸는 것",
@@ -1524,6 +1540,7 @@ export const ko: Messages = {
   "paywall.toolsTitle": "페이지 도구",
   "paywall.toolsNote": "다크 모드, 색상 선택기, 기술 감지기.",
   "paywall.recipesNote": "무료에는 레시피 3개가 포함됩니다. Pro는 제한이 없습니다.",
+  "paywall.usageNote": "사이트에서 보내는 시간 제한",
   "paywall.locked": "Pro 기능",
   "paywall.lifetime": "일회 구매",
   "paywall.yearly": "연간",
@@ -1561,6 +1578,8 @@ export const ko: Messages = {
     "끔: 이 사이트의 동영상에는 화면 속 화면 버튼이 없습니다. 켬: 플레이어의 버튼으로 작은 창에 띄울 수 있습니다.",
   "fab.tabs": "탭",
   "fab.show": "플로팅 버튼 표시",
+  "fab.moreAbove": "위에 버튼 더 있음",
+  "fab.moreBelow": "아래에 버튼 더 있음",
   "tabs.title": "탭",
   "tabs.subtitle": "열린 사이트, 빠른 접근, 기록",
   "tabs.close": "탭 닫기",
@@ -1624,6 +1643,27 @@ export const ko: Messages = {
   "site.followsGeneral": "일반 설정 따름",
   "site.overrideCount": "개별 설정: {count}",
   "settings.videoControlsTitle": "일반 동영상 컨트롤",
+  "videoPanel.panel": "동영상 컨트롤",
+  "videoPanel.play": "재생",
+  "videoPanel.pause": "일시중지",
+  "videoPanel.back": "{time} 뒤로",
+  "videoPanel.forward": "{time} 앞으로",
+  "videoPanel.mute": "음소거",
+  "videoPanel.volume": "볼륨",
+  "videoPanel.boost": "볼륨 증폭",
+  "videoPanel.seek": "재생 위치",
+  "videoPanel.speed": "속도",
+  "videoPanel.fullScreen": "전체 화면",
+  "videoPanel.miniPlayer": "작은 플레이어",
+  "videoPanel.captions": "자막",
+  "videoPanel.audioTrack": "오디오 트랙",
+  "videoPanel.quality": "화질",
+  "videoPanel.settings": "동영상 옵션",
+  "videoPanel.timeLeft": "남은 시간",
+  "videoPanel.duration": "길이",
+  "videoPanel.goLive": "실시간으로 이동",
+  "videoPanel.close": "닫기",
+  "videoPanel.expand": "페이지로 돌아가기",
   "fab.downloads":
     "다운로드. 탭하면 다운로드를 보거나, 이 페이지에서 미디어를 고르거나, 링크를 추가할 수 있습니다.",
   "settings.downloads": "다운로드",
@@ -2020,7 +2060,7 @@ export const ko: Messages = {
   "collectors.renderedPageRequired": "렌더링된 페이지 필요",
   "collectors.pagesAndWidgets": "대시보드 페이지 및 위젯",
   "collectors.rankingWas": "이전 값 {value}",
-  "collectors.openShopPage": "상점 페이지 열기",
+  "collectors.openSourcePage": "웹 페이지 열기",
   "collectors.openFactUrl": "{label} 링크 열기",
   "collectors.chartFirst": "처음",
   "collectors.chartLatest": "최신",
@@ -2323,7 +2363,7 @@ export const ko: Messages = {
   "settings.myFiltersRefusedNote":
     "한 줄에 규칙 하나. 스크립트, 리디렉션, 헤더 변경, 고급 규칙은 허용되지 않습니다.",
   "settings.myFiltersPlaceholder": "||ads.example.com^\nexample.com##.banner",
-  "settings.myFiltersReport": "{accepted}줄 사용, {refused}줄 제외, 규칙 {rules}개 생성.",
+  "settings.myFiltersReport": "사용한 줄: {accepted}. 제외: {refused}. 만든 규칙: {rules}.",
   "settings.myFiltersCheck": "확인",
   "settings.myFiltersSave": "저장",
   "settings.myFiltersTooLong": "규칙이 256KB를 넘습니다. 저장하려면 줄여 주세요.",

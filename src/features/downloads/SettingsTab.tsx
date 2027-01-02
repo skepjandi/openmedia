@@ -121,7 +121,7 @@ function SettingsForm({
               </button>
             ))}
           </div>
-          <p className="font-mono text-xs leading-relaxed break-words text-paper/50" dir="ltr">
+          <p className="font-mono text-xs leading-relaxed break-words text-paper/60" dir="ltr">
             {TOKENS.join("  ")}
           </p>
         </div>
