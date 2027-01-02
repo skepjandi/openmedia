@@ -1,5 +1,4 @@
 const ALLOWED: Record<string, true> = {
-  a: true,
   b: true,
   blockquote: true,
   br: true,
@@ -73,8 +72,31 @@ const DROP: Record<string, true> = {
   video: true,
 };
 
-/** Rebuilds page markup from inert text and a strict tag allowlist; no page attributes survive. */
-export function sanitizeArticleHtml(html: string): string {
+/** The web address a page's link leads to, or `null` for one the app does not open. */
+function linkTarget(href: string | null, address: string): string | null {
+  const value = href?.trim();
+  if (!value || value.startsWith("#")) return null;
+  try {
+    const url = new URL(value, address);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The address of the rebuilt link an event happened on. */
+export function linkAt(target: EventTarget): string | null {
+  return target instanceof Element
+    ? (target.closest<HTMLElement>("a[data-href]")?.dataset.href ?? null)
+    : null;
+}
+
+/**
+ * Rebuilds page markup from inert text and a strict tag allowlist; no page attributes survive.
+ * A link keeps only its web address, resolved against the article's, and not as `href`: the shell
+ * is privileged, so no click, drag or menu may navigate it. A link without one becomes plain text.
+ */
+export function sanitizeArticleHtml(html: string, address: string): string {
   const source = new DOMParser().parseFromString(html.slice(0, 100_000), "text/html");
   const clean = document.createElement("div");
 
@@ -88,6 +110,16 @@ export function sanitizeArticleHtml(html: string): string {
     if (node.hasAttribute("hidden") || node.getAttribute("aria-hidden")?.toLowerCase() === "true")
       return;
     if (DROP[tag] === true) return;
+    const target = tag === "a" ? linkTarget(node.getAttribute("href"), address) : null;
+    if (target) {
+      const link = document.createElement("a");
+      link.dataset.href = target;
+      link.setAttribute("role", "link");
+      link.tabIndex = 0;
+      node.childNodes.forEach((child) => copy(child, link));
+      parent.append(link);
+      return;
+    }
     if (ALLOWED[tag] !== true) {
       node.childNodes.forEach((child) => copy(child, parent));
       return;

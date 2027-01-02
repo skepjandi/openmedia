@@ -862,6 +862,7 @@ svg {
 
 .reader-content a {
   text-decoration: underline;
+  cursor: pointer;
 }
 
 .reader-content,

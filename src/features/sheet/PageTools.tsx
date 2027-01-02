@@ -58,7 +58,7 @@ import {
 import { useAudit } from "../audit/auditStore";
 import { usePicker } from "../picker/pickerStore";
 import { SitePermissions } from "./SitePermissions";
-import { sanitizeArticleHtml } from "./readerArticle";
+import { linkAt, sanitizeArticleHtml } from "./readerArticle";
 import { PageSecurityStatus } from "./PageSecurityStatus";
 import { SnippetPicker } from "../snippets/SnippetPicker";
 import { RewritePanel } from "../rewrite/RewritePanel";
@@ -167,6 +167,11 @@ function ReaderView({
   const returnToPage = () => {
     if (translationPreview) void readerTranslation.cancel(translationPreview.id).catch(() => {});
     onReturn();
+  };
+
+  const openLink = (address: string) => {
+    returnToPage();
+    void useApp.getState().openAddress(address);
   };
 
   const overlay = useRef<HTMLElement>(null);
@@ -301,14 +306,24 @@ function ReaderView({
           <article
             className="reader-content"
             style={{ fontFamily: family, fontSize: `${size}px`, lineHeight: 1.7 }}
-            onClick={lookupOn ? (event) => setLookup(lookupFromClick(event, locale)) : undefined}
+            onClick={(event) => {
+              const address = linkAt(event.target);
+              if (address) openLink(address);
+              else if (lookupOn) setLookup(lookupFromClick(event, locale));
+            }}
+            onKeyDown={(event) => {
+              const address = event.key === "Enter" ? linkAt(event.target) : null;
+              if (address) openLink(address);
+            }}
           >
             {showTranslation && translatedText !== null ? (
               translatedText
                 .split(/\n{2,}/)
                 .map((paragraph, index) => <p key={index}>{paragraph}</p>)
             ) : (
-              <div dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html) }} />
+              <div
+                dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.html, sourceUrl) }}
+              />
             )}
           </article>
           {lookup && (

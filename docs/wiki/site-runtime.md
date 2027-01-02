@@ -149,8 +149,11 @@ When Page Tools is open, the shell asks Rust to evaluate the fixed, local script
 content; likely articles must contain multiple paragraphs and enough text, so ordinary short
 listing cards are not offered. It does not inject into or modify the page and makes no request.
 The result is capped and treated as hostile data. The shell reconstructs its markup using a
-strict tag allowlist and drops all source attributes, scripts, styles, embedded media and links
-before displaying it; the page cannot reach this shell-only command. The Reader overlay is
+strict tag allowlist and drops all source attributes, scripts, styles and embedded media before
+displaying it. A link keeps only an `http` or `https` address, resolved against the article's, and
+not as `href`, so the privileged shell webview can never navigate to it: a tap or Enter closes
+Reader and opens the address in a normal site view. Any other link is shown as plain text. Saved
+pages are shown the same way; the page cannot reach this shell-only command. The Reader overlay is
 dismissed with one tap to return to the unchanged original page.
 
 ## Reference overlay
