@@ -60,7 +60,7 @@ export function PaywallSheet() {
             { title: t("paywall.toolsTitle"), description: t("paywall.toolsNote") },
             { title: t("collectors.title"), description: t("paywall.collectorsNote") },
             { title: t("recipes.title"), description: t("paywall.recipesNote") },
-            { title: t("stats.title"), description: t("stats.subtitle") },
+            { title: t("stats.title"), description: t("paywall.usageNote") },
             { title: t("profiles.title"), description: undefined },
             { title: t("downloads.title"), description: undefined },
             { title: t("settings.appIcon"), description: undefined },

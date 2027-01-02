@@ -74,6 +74,10 @@ export const vi: Messages = {
   "picker.previewOff": "Dừng xem trước",
   "picker.add": "Thêm quy tắc",
   "picker.noStable": "Phần tử này không có đặc điểm ổn định để chọn. Thử Lớn hơn.",
+  "picker.unpickable":
+    "Không thể chọn phần tử này: không có đặc điểm ổn định nào để nhận ra nó. Hãy chạm vào thứ khác.",
+  "picker.needsPro":
+    "Đã đạt giới hạn công thức của gói miễn phí ({count}). Quy tắc mới cho trang này cần Pro.",
   "picker.invalid": "Không thể tạo quy tắc từ phần tử đó.",
   "picker.tooBroad": "Lựa chọn đó sẽ ẩn quá nhiều nội dung trên trang. Hãy chọn phần nhỏ hơn.",
   "picker.notOnPage": "Không còn gì trên trang khớp với lựa chọn đó.",
@@ -646,8 +650,12 @@ export const vi: Messages = {
   "onboarding.quickEmpty":
     "Chưa có công thức chính thức nào dành cho thiết bị này. Bạn có thể thêm sau từ thư viện công thức.",
   "onboarding.quickCount": "Đã chọn {count}/{limit}",
+  "onboarding.quickPlan":
+    "Giới hạn công thức của gói miễn phí: {count}. Mọi mục bạn chọn đều thành mục yêu thích; công thức vượt giới hạn cần Pro.",
+  "onboarding.quickFull": "Chỉ chọn được {limit}. Bỏ chọn một mục để chọn mục khác.",
   "onboarding.applying": "Đang thêm…",
   "onboarding.partial": "Không thể thêm: {names}. Bạn có thể thêm sau từ thư viện công thức.",
+  "onboarding.needsPro": "Đã thêm vào mục yêu thích, nhưng các công thức này cần Pro: {names}.",
   "onboarding.collectorsTitle": "Thu thập dữ liệu từ các trang web.",
   "onboarding.collectorsBody":
     "Bộ thu thập dữ liệu đọc một trang web thay bạn theo lịch khi ứng dụng đang mở và giữ những gì tìm được trên thiết bị của bạn: giá, bảng xếp hạng, tin đăng mới. Mỗi bộ có một bảng điều khiển với biểu đồ lịch sử. Bật một bộ trong Cài đặt, ở Thư viện bộ thu thập dữ liệu.",
@@ -1513,6 +1521,7 @@ export const vi: Messages = {
   "paywall.toolsTitle": "Công cụ trang",
   "paywall.toolsNote": "Chế độ tối chung, công cụ chọn màu và trình phát hiện công nghệ.",
   "paywall.recipesNote": "Bản miễn phí có 3 công thức. Pro không giới hạn.",
+  "paywall.usageNote": "Giới hạn thời gian bạn dùng trên các trang",
   "paywall.locked": "Tính năng Pro",
   "paywall.lifetime": "Trọn đời",
   "paywall.yearly": "Hằng năm",

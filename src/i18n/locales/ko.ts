@@ -109,6 +109,10 @@ export const ko: Messages = {
   "picker.add": "규칙 추가",
   "picker.noStable":
     "이 요소에는 선택 기준으로 삼을 안정적인 특징이 없습니다. ‘더 크게’를 사용해 보세요.",
+  "picker.unpickable":
+    "이 요소는 선택할 수 없습니다. 특정할 만한 안정적인 특징이 없습니다. 다른 곳을 탭하세요.",
+  "picker.needsPro":
+    "무료 요금제의 레시피 한도({count}개)에 도달했습니다. 이 사이트에 새 규칙을 추가하려면 Pro가 필요합니다.",
   "picker.invalid": "이 요소는 규칙으로 만들 수 없습니다.",
   "picker.tooBroad": "페이지가 너무 많이 숨겨집니다. 더 작은 요소를 선택하세요.",
   "picker.notOnPage": "이제 페이지에 일치하는 항목이 없습니다.",
@@ -681,9 +685,14 @@ export const ko: Messages = {
   "onboarding.quickEmpty":
     "이 기기에 맞는 공식 레시피가 아직 없습니다. 나중에 레시피 라이브러리에서 추가할 수 있습니다.",
   "onboarding.quickCount": "{limit}개 중 {count}개 선택됨",
+  "onboarding.quickPlan":
+    "무료 요금제 레시피 한도: {count}개. 선택한 항목은 모두 즐겨찾기가 되며, 한도를 넘는 레시피는 Pro가 필요합니다.",
+  "onboarding.quickFull":
+    "{limit}개까지만 선택할 수 있습니다. 다른 항목을 고르려면 하나를 해제하세요.",
   "onboarding.applying": "추가하는 중…",
   "onboarding.partial":
     "추가하지 못한 항목: {names}. 나중에 레시피 라이브러리에서 추가할 수 있습니다.",
+  "onboarding.needsPro": "즐겨찾기에 추가했지만 다음 레시피는 Pro가 필요합니다: {names}.",
   "onboarding.collectorsTitle": "사이트에서 데이터를 수집하세요.",
   "onboarding.collectorsBody":
     "수집기는 앱이 열려 있는 동안 일정에 따라 사이트를 대신 읽고, 찾은 내용(가격, 순위, 새 게시물)을 기기에 저장합니다. 수집기마다 기록 차트가 있는 대시보드가 생깁니다. 설정의 수집기 라이브러리에서 하나를 켜 보세요.",
@@ -1531,6 +1540,7 @@ export const ko: Messages = {
   "paywall.toolsTitle": "페이지 도구",
   "paywall.toolsNote": "다크 모드, 색상 선택기, 기술 감지기.",
   "paywall.recipesNote": "무료에는 레시피 3개가 포함됩니다. Pro는 제한이 없습니다.",
+  "paywall.usageNote": "사이트에서 보내는 시간 제한",
   "paywall.locked": "Pro 기능",
   "paywall.lifetime": "일회 구매",
   "paywall.yearly": "연간",

@@ -140,3 +140,20 @@ describe("what people made of the recipes", () => {
     expect(host.querySelector('section[aria-label="library.tag.topRated"]')).toBeNull();
   });
 });
+
+describe("an add the free plan refuses", () => {
+  it("opens the paywall over the recipe, shows no code, and returns to the recipe", async () => {
+    await open([recipe("fourth")]);
+    await click("name-fourth");
+    invoke.mockImplementation(async (command: string) => {
+      if (command === "library_install") throw "pro-required";
+      return answers[command] ?? null;
+    });
+    await click("library.add");
+    expect(useApp.getState().sheet).toBe("paywall");
+    expect(host.textContent).not.toContain("pro-required");
+    await act(async () => useApp.getState().closeSheet());
+    expect(useApp.getState().sheet).toBe("library");
+    expect(buttons().some((entry) => entry.textContent === "library.add")).toBe(true);
+  });
+});

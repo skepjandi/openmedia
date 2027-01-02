@@ -2,7 +2,7 @@ import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useSta
 import { isFavoriteSite, toggleSiteFavorite } from "../../shared/favorites";
 import { library } from "../../shared/ipc";
 import { offValue } from "../../shared/options";
-import { useApp } from "../../app/store";
+import { appError, selectSheetShown, useApp } from "../../app/store";
 import { describeError } from "../../i18n/errors";
 import { useT } from "../../i18n/useT";
 import { SiteTile } from "../../shared/SiteTile";
@@ -43,12 +43,13 @@ import { TAG_LABELS } from "./tagLabels";
 import { fetchLibraryIcon } from "./libraryIcons";
 
 export function LibraryScreen() {
-  const open = useApp((s) => s.sheet === "library");
+  const open = useApp(selectSheetShown("library"));
   return open ? <LibraryBody /> : null;
 }
 
 function LibraryBody() {
   const closeSheet = useApp((s) => s.closeSheet);
+  const covered = useApp((s) => s.sheet !== "library");
   const t = useT();
   const [view, setView] = useState<LibraryView>({ kind: "list" });
   const [listing, setListing] = useState<LibraryListing | null>(null);
@@ -91,7 +92,7 @@ function LibraryBody() {
         closeLabel={t("common.back")}
         onClose={closeSheet}
         back
-        inert={view.kind === "detail"}
+        inert={covered || view.kind === "detail"}
       >
         <ListView
           listing={listing}
@@ -114,6 +115,7 @@ function LibraryBody() {
           closeLabel={t("common.back")}
           onClose={() => setView({ kind: "list" })}
           back
+          inert={covered}
         >
           {detailItem ? (
             <DetailView
@@ -495,7 +497,8 @@ function DetailView({ item, onChanged }: DetailViewProps) {
       await loadSites();
       await onChanged();
     } catch (failure) {
-      setError(describeError(failure, t));
+      // A refusal for want of Pro opens the paywall over this page and has no text of its own.
+      setError(appError(failure));
       setBusy(false);
     }
   };

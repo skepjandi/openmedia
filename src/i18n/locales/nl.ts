@@ -90,6 +90,10 @@ export const nl: Messages = {
   "picker.previewOff": "Voorbeeld stoppen",
   "picker.add": "Regel toevoegen",
   "picker.noStable": "Dit element heeft geen vast kenmerk om het op te selecteren. Probeer Groter.",
+  "picker.unpickable":
+    "Dit element kan niet worden gekozen: het heeft niets vasts om het aan te herkennen. Tik op iets anders.",
+  "picker.needsPro":
+    "De receptenlimiet van het gratis abonnement ({count}) is bereikt. Voor een nieuwe regel voor deze site is Pro nodig.",
   "picker.invalid": "Van dat element kan geen regel worden gemaakt.",
   "picker.tooBroad": "Daarmee zou te veel van de pagina worden verborgen. Kies iets kleiners.",
   "picker.notOnPage": "Niets op de pagina komt daar nog mee overeen.",
@@ -676,9 +680,15 @@ export const nl: Messages = {
   "onboarding.quickEmpty":
     "Er staan nog geen officiële recepten voor dit apparaat. Je kunt er later een paar toevoegen vanuit de receptenbibliotheek.",
   "onboarding.quickCount": "{count} van {limit} gekozen",
+  "onboarding.quickPlan":
+    "Receptenlimiet van het gratis abonnement: {count}. Elke keuze wordt een favoriet; voor recepten boven de limiet is Pro nodig.",
+  "onboarding.quickFull":
+    "Je kunt er maar {limit} kiezen. Vink er een uit om een andere te kiezen.",
   "onboarding.applying": "Toevoegen…",
   "onboarding.partial":
     "Kon niet worden toegevoegd: {names}. Je kunt ze later toevoegen vanuit de receptenbibliotheek.",
+  "onboarding.needsPro":
+    "Toegevoegd aan je favorieten, maar voor deze recepten is Pro nodig: {names}.",
   "onboarding.collectorsTitle": "Verzamel gegevens van sites.",
   "onboarding.collectorsBody":
     "Een verzamelaar leest een site voor je volgens een schema zolang de app open is en bewaart wat hij vindt op je apparaat: prijzen, ranglijsten, nieuwe aanbiedingen. Elke verzamelaar krijgt een dashboard met geschiedenisgrafieken. Zet er een aan in Instellingen, onder Verzamelaarsbibliotheek.",
@@ -1552,6 +1562,7 @@ export const nl: Messages = {
   "paywall.toolsTitle": "Paginatools",
   "paywall.toolsNote": "Donkere modus, kleurkiezer en technologiedetector.",
   "paywall.recipesNote": "Gratis bevat 3 recepten. Pro heeft geen limiet.",
+  "paywall.usageNote": "Limieten voor de tijd die je op sites doorbrengt",
   "paywall.locked": "Pro-functie",
   "paywall.lifetime": "Levenslang",
   "paywall.yearly": "Jaarlijks",

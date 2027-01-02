@@ -116,7 +116,6 @@ import {
 } from "../features/tiling/layout";
 import { windowsToFolder } from "../features/tiling/folderSave";
 import { rememberClosed, withoutClosed, type ClosedTab } from "../features/tabs/closedTabs";
-import { useEntitlementStore } from "../features/paywall/store";
 import { isProRequired } from "../features/paywall/ipc";
 import { detectLocale, resolveLocale, type Locale } from "../i18n/locales";
 import { describeError } from "../i18n/errors";
@@ -246,12 +245,16 @@ export const selectSettingsOpen = (store: SheetState): boolean =>
 export const selectTabsOpen = (store: SheetState): boolean =>
   store.sheet === "tabs" || (isTabsChild(store.sheet) && store.sheetParent === "tabs");
 
-/** The assistant opened from a dashboard page: the page stays mounted beneath it. */
-const opensOverDashboard = (current: SheetState, next: Sheet): boolean =>
-  next === "assistant" && current.sheet === "collector-dashboard";
+/**
+ * A page that stays mounted beneath the one opened from it, so closing returns to it as it was: a
+ * dashboard under the assistant, and a library recipe under the paywall its Add button raised.
+ */
+const opensOver = (current: SheetState, next: Sheet): boolean =>
+  (next === "assistant" && current.sheet === "collector-dashboard") ||
+  (next === "paywall" && current.sheet === "library");
 
 function parentFor(current: SheetState, next: Sheet): SheetParent {
-  if (opensOverDashboard(current, next)) return current.sheetParent;
+  if (opensOver(current, next)) return current.sheetParent;
   if (selectSettingsOpen(current) && isSettingsChild(next)) return "settings";
   if (selectTabsOpen(current) && isTabsChild(next)) return "tabs";
   return "none";
@@ -259,7 +262,7 @@ function parentFor(current: SheetState, next: Sheet): SheetParent {
 
 /** The collector pages left mounted beneath `next`, nearest last. */
 function trailFor(current: SheetState, next: Sheet): Sheet[] {
-  if (opensOverDashboard(current, next)) return [...current.sheetTrail, current.sheet];
+  if (opensOver(current, next)) return [...current.sheetTrail, current.sheet];
   if (!isCollectorPage(next) || !isCollectorPage(current.sheet)) return [];
   const returning = current.sheetTrail.indexOf(next);
   if (returning !== -1) return current.sheetTrail.slice(0, returning);
@@ -1139,11 +1142,10 @@ export const useApp = create<AppStore>((set, get) => {
     },
 
     openSheet: (sheet) => {
-      const isPro = useEntitlementStore.getState().status === "pro";
       // Opened from a dashboard, the bar is that dashboard's chat, not a collector conversation.
       if (sheet === "assistant" && selectOpenDashboard(get()) !== null)
         useCollectorChat.getState().leave();
-      set((current) => showSheet(current, !isPro && sheet === "stats" ? "paywall" : sheet));
+      set((current) => showSheet(current, sheet));
     },
     openCollectorChat: (editId) => {
       useCollectorChat.getState().begin(editId);

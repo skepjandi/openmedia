@@ -93,7 +93,7 @@ const CUSTOM_PREFIX: &str = "custom.";
 
 /// Recipes a free profile may have installed at once, counting library, assistant and own
 /// recipes together. Pro is unlimited.
-const FREE_RECIPES: usize = 3;
+pub const FREE_RECIPES: usize = 3;
 
 /// The recipes in effect: the ones the user or the assistant made (`custom.`) and the ones
 /// installed from the library (`market.`, or `imported.` from earlier versions). Files live in
@@ -508,6 +508,11 @@ impl Recipes {
             self.save_backup(recipe)?;
         }
         Ok(())
+    }
+
+    /// The free plan's recipe limit when it stops `id` from being installed.
+    pub fn limit_reached(&self, id: &str, pro: bool) -> Option<usize> {
+        self.check_installs(&[id], pro).err().map(|_| FREE_RECIPES)
     }
 
     fn check_installs(&self, ids: &[&str], pro: bool) -> Result<()> {

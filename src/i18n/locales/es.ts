@@ -114,6 +114,10 @@ export const es: Messages = {
   "picker.add": "Añadir regla",
   "picker.noStable":
     "Este elemento no tiene nada estable con lo que seleccionarlo. Prueba con Más grande.",
+  "picker.unpickable":
+    "No se puede elegir este elemento: no tiene nada estable que lo identifique. Toca otra cosa.",
+  "picker.needsPro":
+    "Has alcanzado el límite de recetas del plan gratuito ({count}). Una regla nueva para este sitio requiere Pro.",
   "picker.invalid": "Ese elemento no se puede convertir en una regla.",
   "picker.tooBroad": "Eso ocultaría demasiado de la página. Elige algo más pequeño.",
   "picker.notOnPage": "Ya no hay nada en la página que coincida con eso.",
@@ -704,9 +708,13 @@ export const es: Messages = {
   "onboarding.quickEmpty":
     "Todavía no hay recetas oficiales para este dispositivo. Más tarde puedes añadir algunas desde la biblioteca de recetas.",
   "onboarding.quickCount": "{count} de {limit} elegidos",
+  "onboarding.quickPlan":
+    "Límite de recetas del plan gratuito: {count}. Todo lo que elijas pasa a favoritos; las recetas que superen el límite requieren Pro.",
+  "onboarding.quickFull": "Solo se pueden elegir {limit}. Desmarca uno para elegir otro.",
   "onboarding.applying": "Añadiendo…",
   "onboarding.partial":
     "No se pudo añadir: {names}. Puedes añadirlas más tarde desde la biblioteca de recetas.",
+  "onboarding.needsPro": "Añadidos a favoritos, pero estas recetas requieren Pro: {names}.",
   "onboarding.collectorsTitle": "Recopila datos de sitios.",
   "onboarding.collectorsBody":
     "Un recopilador lee un sitio por ti según un horario mientras la app está abierta y guarda lo que encuentra en tu dispositivo: precios, clasificaciones, nuevos anuncios. Cada uno tiene un panel con gráficos del historial. Activa uno en Ajustes, en Biblioteca de recopiladores.",
@@ -1579,6 +1587,7 @@ export const es: Messages = {
   "paywall.toolsTitle": "Herramientas de página",
   "paywall.toolsNote": "Páginas en modo oscuro, selector de color y detector de tecnologías.",
   "paywall.recipesNote": "El plan gratuito incluye 3 recetas. Pro no tiene límite.",
+  "paywall.usageNote": "Límites al tiempo que pasas en los sitios",
   "paywall.locked": "Función Pro",
   "paywall.lifetime": "De por vida",
   "paywall.yearly": "Anual",

@@ -205,7 +205,10 @@
     pick.tag = el.localName;
     pick.text = excerpt(el);
     pick.account = accountFor(el);
-    pick.canWiden = index < chain.length - 1;
+    // With nothing to select this element by, Larger is offered only if an element around it has.
+    pick.canWiden = pick.selector === null
+      ? chain.slice(index + 1).some(function (around) { return selectorFor(around) !== null; })
+      : index < chain.length - 1;
     pick.canNarrow = index > 0;
     place(el);
   }

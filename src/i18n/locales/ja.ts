@@ -112,6 +112,10 @@ export const ja: Messages = {
   "picker.add": "ルールを追加",
   "picker.noStable":
     "この要素には、選択の目印になる安定した情報がありません。「大きく」を試してください。",
+  "picker.unpickable":
+    "この要素は選択できません。特定に使える安定した手がかりがありません。別の場所をタップしてください。",
+  "picker.needsPro":
+    "無料プランのレシピ上限（{count}件）に達しています。このサイトに新しいルールを追加するには Pro が必要です。",
   "picker.invalid": "その要素はルールにできません。",
   "picker.tooBroad": "ページの大部分が隠れてしまいます。もっと小さい要素を選んでください。",
   "picker.notOnPage": "一致する要素は、もうこのページにありません。",
@@ -691,8 +695,13 @@ export const ja: Messages = {
   "onboarding.quickEmpty":
     "公式レシピはこのデバイス向けにまだありません。あとでレシピライブラリから追加できます。",
   "onboarding.quickCount": "{limit} 件中 {count} 件を選択",
+  "onboarding.quickPlan":
+    "無料プランのレシピ上限：{count}件。選んだサイトはすべてお気に入りになります。上限を超えるレシピには Pro が必要です。",
+  "onboarding.quickFull":
+    "選べるのは{limit}件までです。別のものを選ぶにはチェックを1つ外してください。",
   "onboarding.applying": "追加中…",
   "onboarding.partial": "追加できませんでした：{names}。あとでレシピライブラリから追加できます。",
+  "onboarding.needsPro": "お気に入りに追加しましたが、次のレシピには Pro が必要です：{names}",
   "onboarding.collectorsTitle": "サイトからデータを集めます。",
   "onboarding.collectorsBody":
     "コレクターは、アプリを開いている間、スケジュールに従ってサイトを読み取り、見つけた内容を端末に保存します。価格、ランキング、新着情報などです。それぞれに履歴グラフ付きのダッシュボードが付きます。設定のコレクターライブラリでオンにしてください。",
@@ -1543,6 +1552,7 @@ export const ja: Messages = {
   "paywall.toolsTitle": "ページツール",
   "paywall.toolsNote": "ダークモード、カラーピッカー、技術検出。",
   "paywall.recipesNote": "無料版では 3 件のレシピが利用できます。Pro では無制限です。",
+  "paywall.usageNote": "サイトで過ごす時間の制限",
   "paywall.locked": "Pro 機能",
   "paywall.lifetime": "買い切り",
   "paywall.yearly": "年払い",

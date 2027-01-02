@@ -114,6 +114,10 @@ export const fr: Messages = {
   "picker.add": "Ajouter la règle",
   "picker.noStable":
     "Cet élément n’a rien de stable qui permette de le sélectionner. Essayez Plus grand.",
+  "picker.unpickable":
+    "Impossible de choisir cet élément : rien de stable ne permet de le désigner. Touchez autre chose.",
+  "picker.needsPro":
+    "La limite de recettes de la version gratuite ({count}) est atteinte. Une nouvelle règle pour ce site nécessite Pro.",
   "picker.invalid": "Impossible de créer une règle à partir de cet élément.",
   "picker.tooBroad":
     "Cela masquerait une trop grande partie de la page. Choisissez un élément plus petit.",
@@ -709,9 +713,14 @@ export const fr: Messages = {
   "onboarding.quickEmpty":
     "Aucune recette officielle n’est encore proposée pour cet appareil. Vous pourrez en ajouter plus tard depuis la bibliothèque de recettes.",
   "onboarding.quickCount": "{count} sur {limit} choisis",
+  "onboarding.quickPlan":
+    "Limite de recettes de la version gratuite : {count}. Chaque choix devient un favori ; les recettes au-delà de la limite nécessitent Pro.",
+  "onboarding.quickFull":
+    "Vous ne pouvez en choisir que {limit}. Décochez-en un pour en choisir un autre.",
   "onboarding.applying": "Ajout en cours…",
   "onboarding.partial":
     "Impossible d’ajouter : {names}. Vous pourrez les ajouter plus tard depuis la bibliothèque de recettes.",
+  "onboarding.needsPro": "Ajoutés aux favoris, mais ces recettes nécessitent Pro : {names}.",
   "onboarding.collectorsTitle": "Collectez des données sur les sites.",
   "onboarding.collectorsBody":
     "Un collecteur lit un site pour vous selon un calendrier, tant que l'app est ouverte, et garde ce qu'il trouve sur votre appareil : prix, classements, nouvelles annonces. Chacun a son tableau de bord avec des graphiques d'historique. Activez-en un dans Réglages, sous Bibliothèque de collecteurs.",
@@ -1596,6 +1605,7 @@ export const fr: Messages = {
   "paywall.toolsTitle": "Outils de page",
   "paywall.toolsNote": "Pages en mode sombre, sélecteur de couleur et détecteur de technologies.",
   "paywall.recipesNote": "La version gratuite inclut 3 recettes. Pro n'a aucune limite.",
+  "paywall.usageNote": "Limites du temps passé sur les sites",
   "paywall.locked": "Fonction Pro",
   "paywall.lifetime": "À vie",
   "paywall.yearly": "Annuel",

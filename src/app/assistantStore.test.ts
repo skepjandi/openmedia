@@ -128,13 +128,13 @@ describe("assistant wiring", () => {
     expect(useApp.getState().assistant.status).toBe("proposal");
   });
 
-  it("keeps the command bar, links and searches free while Usage opens the paywall", async () => {
+  it("keeps the command bar, Usage, links and searches free", async () => {
     mockCommands({ add_history: () => [], clean_link: (args) => (args as { url: string }).url });
     useEntitlementStore.setState({ status: "free", configured: true, snapshot: null });
     useApp.getState().openSheet("assistant");
     expect(useApp.getState().sheet).toBe("assistant");
     useApp.getState().openSheet("stats");
-    expect(useApp.getState().sheet).toBe("paywall");
+    expect(useApp.getState().sheet).toBe("stats");
     await useApp.getState().openAddress("https://example.com/");
     expect(useApp.getState().action).toMatchObject({ type: "open", url: "https://example.com/" });
     expect(useApp.getState().sheet).toBe("none");

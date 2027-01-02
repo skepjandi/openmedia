@@ -91,6 +91,10 @@ export const sv: Messages = {
   "picker.previewOff": "Avsluta förhandsvisning",
   "picker.add": "Lägg till regel",
   "picker.noStable": "Det här elementet har inget stabilt att markera det med. Prova Större.",
+  "picker.unpickable":
+    "Det här elementet kan inte väljas: det har inget stabilt att känna igen det på. Tryck på något annat.",
+  "picker.needsPro":
+    "Receptgränsen för gratisplanen ({count}) är nådd. En ny regel för den här webbplatsen kräver Pro.",
   "picker.invalid": "Det går inte att göra en regel av det elementet.",
   "picker.tooBroad": "Det skulle dölja för mycket av sidan. Välj något mindre.",
   "picker.notOnPage": "Ingenting på sidan matchar det längre.",
@@ -670,9 +674,13 @@ export const sv: Messages = {
   "onboarding.quickEmpty":
     "Inga officiella recept finns ännu för den här enheten. Du kan lägga till några senare från receptbiblioteket.",
   "onboarding.quickCount": "{count} av {limit} valda",
+  "onboarding.quickPlan":
+    "Receptgräns i gratisplanen: {count}. Varje val blir en favorit; recept över gränsen kräver Pro.",
+  "onboarding.quickFull": "Du kan bara välja {limit}. Avmarkera en för att välja en annan.",
   "onboarding.applying": "Lägger till…",
   "onboarding.partial":
     "Kunde inte läggas till: {names}. Du kan lägga till dem senare från receptbiblioteket.",
+  "onboarding.needsPro": "Tillagda bland favoriterna, men de här recepten kräver Pro: {names}.",
   "onboarding.collectorsTitle": "Samla in data från webbplatser.",
   "onboarding.collectorsBody":
     "En insamlare läser en webbplats åt dig enligt ett schema medan appen är öppen och sparar det den hittar på din enhet: priser, rankningar, nya annonser. Varje insamlare får en översikt med historikdiagram. Aktivera en i Inställningar, under Insamlarbibliotek.",
@@ -1529,6 +1537,7 @@ export const sv: Messages = {
   "paywall.toolsTitle": "Sidverktyg",
   "paywall.toolsNote": "Mörkt läge för sidor, färgväljare och teknikdetektor.",
   "paywall.recipesNote": "Gratisversionen inkluderar 3 recept. Pro har ingen gräns.",
+  "paywall.usageNote": "Gränser för tiden du lägger på webbplatser",
   "paywall.locked": "Pro-funktion",
   "paywall.lifetime": "Livstid",
   "paywall.yearly": "Årsplan",

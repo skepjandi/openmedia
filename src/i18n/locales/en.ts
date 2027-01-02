@@ -110,6 +110,10 @@ export const en = {
   "picker.previewOff": "Stop preview",
   "picker.add": "Add rule",
   "picker.noStable": "This element has nothing stable to select it by. Try Larger.",
+  "picker.unpickable":
+    "This element cannot be picked: it has nothing stable to select it by. Tap something else.",
+  "picker.needsPro":
+    "The free plan recipe limit ({count}) is reached. A new rule for this site needs Pro.",
   "picker.invalid": "That element cannot be turned into a rule.",
   "picker.tooBroad": "That would hide too much of the page. Pick something smaller.",
   "picker.notOnPage": "Nothing on the page matches that any more.",
@@ -724,8 +728,12 @@ export const en = {
   "onboarding.quickEmpty":
     "No official recipes are listed for this device yet. You can add some later from the recipe library.",
   "onboarding.quickCount": "{count} of {limit} chosen",
+  "onboarding.quickPlan":
+    "Free plan recipe limit: {count}. Every pick becomes a favorite; recipes past the limit need Pro.",
+  "onboarding.quickFull": "Only {limit} can be chosen. Untick one to pick another.",
   "onboarding.applying": "Adding…",
   "onboarding.partial": "Could not add: {names}. You can add them later from the recipe library.",
+  "onboarding.needsPro": "Added to your favorites, but these recipes need Pro: {names}.",
   "onboarding.collectorsTitle": "Collect data from sites.",
   "onboarding.collectorsBody":
     "A collector reads a site for you on a schedule while the app is open and keeps what it finds on your device: prices, rankings, new listings. Each one gets a dashboard with history charts. Switch one on in Settings, under Collector library.",
@@ -1576,6 +1584,7 @@ export const en = {
   "paywall.toolsTitle": "Page tools",
   "paywall.toolsNote": "Dark pages, the color picker and the technology detector.",
   "paywall.recipesNote": "Free includes 3 recipes. Pro has no limit.",
+  "paywall.usageNote": "Limits on the time you spend on sites",
   "paywall.locked": "Pro feature",
   "paywall.lifetime": "Lifetime",
   "paywall.yearly": "Yearly",

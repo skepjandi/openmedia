@@ -750,7 +750,8 @@ export interface PickAdded {
 
 /** The element picker: tap an element on the page in front, review the rule, add or undo it. */
 export const elementPicker = {
-  start: () => invoke<PickReading>("picker_start"),
+  /** Resolves with the free plan's recipe limit when adding a rule on this page needs Pro. */
+  start: () => invoke<number | null>("picker_start"),
   read: () => invoke<PickReading>("picker_read"),
   widen: () => invoke<PickReading>("picker_widen"),
   narrow: () => invoke<PickReading>("picker_narrow"),

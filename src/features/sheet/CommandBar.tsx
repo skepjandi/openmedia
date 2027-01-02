@@ -313,7 +313,7 @@ export function CommandBar() {
         setHubProposal(null);
         setHubSaved(saved.name);
       })
-      .catch((error: unknown) => setHubError(describeError(error, t)))
+      .catch((error: unknown) => setHubError(appError(error)))
       .finally(() => setHubBusy(false));
   };
 

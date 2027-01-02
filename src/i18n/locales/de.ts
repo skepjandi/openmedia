@@ -75,6 +75,10 @@ export const de: Messages = {
   "picker.add": "Regel hinzufügen",
   "picker.noStable":
     "Dieses Element hat kein stabiles Merkmal, über das es sich auswählen lässt. Versuche es mit „Größer“.",
+  "picker.unpickable":
+    "Dieses Element lässt sich nicht auswählen: Es hat nichts Beständiges, woran man es erkennt. Tippen Sie auf etwas anderes.",
+  "picker.needsPro":
+    "Das Rezeptlimit der kostenlosen Version ({count}) ist erreicht. Eine neue Regel für diese Website braucht Pro.",
   "picker.invalid": "Aus diesem Element lässt sich keine Regel erstellen.",
   "picker.tooBroad": "Das würde zu viel von der Seite ausblenden. Wähle etwas Kleineres.",
   "picker.notOnPage": "Auf der Seite passt nichts mehr dazu.",
@@ -666,9 +670,14 @@ export const de: Messages = {
   "onboarding.quickEmpty":
     "Für dieses Gerät sind noch keine offiziellen Rezepte aufgeführt. Du kannst später welche aus der Rezeptbibliothek hinzufügen.",
   "onboarding.quickCount": "{count} von {limit} gewählt",
+  "onboarding.quickPlan":
+    "Rezeptlimit der kostenlosen Version: {count}. Jede Auswahl wird ein Favorit; Rezepte über dem Limit brauchen Pro.",
+  "onboarding.quickFull":
+    "Höchstens {limit} sind möglich. Entfernen Sie einen Haken, um eine andere Seite zu wählen.",
   "onboarding.applying": "Wird hinzugefügt…",
   "onboarding.partial":
     "Konnte nicht hinzugefügt werden: {names}. Du kannst sie später aus der Rezeptbibliothek hinzufügen.",
+  "onboarding.needsPro": "Zu den Favoriten hinzugefügt, aber diese Rezepte brauchen Pro: {names}.",
   "onboarding.collectorsTitle": "Daten von Websites sammeln.",
   "onboarding.collectorsBody":
     "Ein Sammler liest eine Website nach Zeitplan für dich, solange die App geöffnet ist, und behält, was er findet, auf deinem Gerät: Preise, Rankings, neue Angebote. Jeder bekommt ein Dashboard mit Verlaufsdiagrammen. Schalte einen in den Einstellungen unter Sammlerbibliothek ein.",
@@ -1592,6 +1601,7 @@ export const de: Messages = {
   "paywall.toolsTitle": "Seiten-Tools",
   "paywall.toolsNote": "Dunkle Seiten, Farbwähler und Technologie-Erkennung.",
   "paywall.recipesNote": "Kostenlos sind 3 Rezepte enthalten. Pro hat kein Limit.",
+  "paywall.usageNote": "Zeitlimits für Websites",
   "paywall.locked": "Pro-Funktion",
   "paywall.lifetime": "Lebenslang",
   "paywall.yearly": "Jährlich",

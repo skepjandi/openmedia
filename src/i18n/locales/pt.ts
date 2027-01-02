@@ -91,6 +91,10 @@ export const pt: Messages = {
   "picker.previewOff": "Parar pré-visualização",
   "picker.add": "Adicionar regra",
   "picker.noStable": "Este elemento não tem nada estável que permita selecioná-lo. Tente Maior.",
+  "picker.unpickable":
+    "Não é possível escolher este elemento: não tem nada estável que o identifique. Toque noutra coisa.",
+  "picker.needsPro":
+    "Atingiu o limite de receitas do plano gratuito ({count}). Uma nova regra para este site requer o Pro.",
   "picker.invalid": "Não é possível transformar esse elemento em regra.",
   "picker.tooBroad": "Isso ocultaria uma parte grande demais da página. Escolha algo menor.",
   "picker.notOnPage": "Nada na página corresponde mais a isso.",
@@ -677,9 +681,13 @@ export const pt: Messages = {
   "onboarding.quickEmpty":
     "Ainda não há receitas oficiais listadas para este dispositivo. Você pode adicionar algumas depois, na biblioteca de receitas.",
   "onboarding.quickCount": "{count} de {limit} escolhidos",
+  "onboarding.quickPlan":
+    "Limite de receitas do plano gratuito: {count}. Todas as escolhas passam a favoritos; as receitas além do limite requerem o Pro.",
+  "onboarding.quickFull": "Só pode escolher {limit}. Desmarque um para escolher outro.",
   "onboarding.applying": "Adicionando…",
   "onboarding.partial":
     "Não foi possível adicionar: {names}. Você pode adicioná-las depois, na biblioteca de receitas.",
+  "onboarding.needsPro": "Adicionados aos favoritos, mas estas receitas requerem o Pro: {names}.",
   "onboarding.collectorsTitle": "Colete dados de sites.",
   "onboarding.collectorsBody":
     "Um coletor lê um site por você, no horário definido, enquanto o app estiver aberto, e guarda o que encontra no seu dispositivo: preços, rankings, novos anúncios. Cada um tem um painel com gráficos do histórico. Ative um em Ajustes, na Biblioteca de coletores.",
@@ -1540,6 +1548,7 @@ export const pt: Messages = {
   "paywall.toolsTitle": "Ferramentas da página",
   "paywall.toolsNote": "Modo escuro das páginas, seletor de cor e detetor de tecnologias.",
   "paywall.recipesNote": "O plano gratuito inclui 3 receitas. O Pro não tem limite.",
+  "paywall.usageNote": "Limites ao tempo que passa nos sites",
   "paywall.locked": "Recurso Pro",
   "paywall.lifetime": "Vitalício",
   "paywall.yearly": "Anual",

@@ -75,6 +75,10 @@ export const ms: Messages = {
   "picker.previewOff": "Hentikan pratonton",
   "picker.add": "Tambah peraturan",
   "picker.noStable": "Elemen ini tiada ciri stabil untuk memilihnya. Cuba Lebih besar.",
+  "picker.unpickable":
+    "Elemen ini tidak boleh dipilih: tiada ciri tetap untuk mengenal pastinya. Ketik sesuatu yang lain.",
+  "picker.needsPro":
+    "Had resipi pelan percuma ({count}) sudah dicapai. Peraturan baharu untuk laman ini memerlukan Pro.",
   "picker.invalid": "Elemen itu tidak boleh dijadikan peraturan.",
   "picker.tooBroad":
     "Itu akan menyembunyikan terlalu banyak bahagian halaman. Pilih sesuatu yang lebih kecil.",
@@ -657,9 +661,13 @@ export const ms: Messages = {
   "onboarding.quickEmpty":
     "Belum ada resipi rasmi disenaraikan untuk peranti ini. Anda boleh menambahnya kemudian daripada pustaka resipi.",
   "onboarding.quickCount": "{count} daripada {limit} dipilih",
+  "onboarding.quickPlan":
+    "Had resipi pelan percuma: {count}. Setiap pilihan menjadi kegemaran; resipi melebihi had memerlukan Pro.",
+  "onboarding.quickFull": "Hanya {limit} boleh dipilih. Nyahtanda satu untuk memilih yang lain.",
   "onboarding.applying": "Menambah…",
   "onboarding.partial":
     "Tidak dapat menambah: {names}. Anda boleh menambahnya kemudian daripada pustaka resipi.",
+  "onboarding.needsPro": "Ditambahkan pada kegemaran, tetapi resipi ini memerlukan Pro: {names}.",
   "onboarding.collectorsTitle": "Kumpul data daripada tapak.",
   "onboarding.collectorsBody":
     "Pengumpul membaca sesebuah tapak untuk anda mengikut jadual semasa apl dibuka, dan menyimpan apa yang ditemuinya pada peranti anda: harga, kedudukan, senarai baharu. Setiap satu mendapat papan pemuka dengan carta sejarah. Hidupkan satu dalam Tetapan, di bawah Pustaka pengumpul.",
@@ -1535,6 +1543,7 @@ export const ms: Messages = {
   "paywall.toolsTitle": "Alat halaman",
   "paywall.toolsNote": "Mod gelap, pemilih warna dan pengesan teknologi.",
   "paywall.recipesNote": "Percuma termasuk 3 resipi. Pro tiada had.",
+  "paywall.usageNote": "Had masa yang anda luangkan di laman",
   "paywall.locked": "Ciri Pro",
   "paywall.lifetime": "Sepanjang hayat",
   "paywall.yearly": "Tahunan",

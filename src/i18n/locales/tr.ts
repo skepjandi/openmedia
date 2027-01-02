@@ -91,6 +91,10 @@ export const tr: Messages = {
   "picker.add": "Kural ekle",
   "picker.noStable":
     "Bu öğeyi seçmek için kullanılabilecek kalıcı bir özellik yok. Daha büyük’ü deneyin.",
+  "picker.unpickable":
+    "Bu öğe seçilemiyor: onu tanımlayacak kalıcı bir özelliği yok. Başka bir şeye dokunun.",
+  "picker.needsPro":
+    "Ücretsiz planın tarif sınırına ({count}) ulaşıldı. Bu site için yeni bir kural Pro gerektirir.",
   "picker.invalid": "Bu öğe bir kurala dönüştürülemez.",
   "picker.tooBroad": "Bu, sayfanın çok fazlasını gizler. Daha küçük bir şey seçin.",
   "picker.notOnPage": "Sayfada artık bununla eşleşen bir şey yok.",
@@ -671,8 +675,13 @@ export const tr: Messages = {
   "onboarding.quickEmpty":
     "Bu cihaz için henüz resmî tarif listelenmiyor. Daha sonra tarif kitaplığından ekleyebilirsin.",
   "onboarding.quickCount": "{limit} içinden {count} seçildi",
+  "onboarding.quickPlan":
+    "Ücretsiz planda tarif sınırı: {count}. Seçtiğiniz her site favorilere eklenir; sınırı aşan tarifler Pro gerektirir.",
+  "onboarding.quickFull":
+    "En fazla {limit} seçilebilir. Başka birini seçmek için bir işareti kaldırın.",
   "onboarding.applying": "Ekleniyor…",
   "onboarding.partial": "Eklenemedi: {names}. Daha sonra tarif kitaplığından ekleyebilirsin.",
+  "onboarding.needsPro": "Favorilere eklendi, ancak şu tarifler Pro gerektiriyor: {names}.",
   "onboarding.collectorsTitle": "Sitelerden veri toplayın.",
   "onboarding.collectorsBody":
     "Veri toplayıcı, uygulama açıkken sizin için bir siteyi zamanlamaya göre okur ve bulduklarını cihazınızda tutar: fiyatlar, sıralamalar, yeni ilanlar. Her birinin geçmiş grafiklerini gösteren bir panosu olur. Ayarlar'da Veri toplayıcıları kitaplığından birini açın.",
@@ -1532,6 +1541,7 @@ export const tr: Messages = {
   "paywall.toolsTitle": "Sayfa araçları",
   "paywall.toolsNote": "Genel koyu mod, renk seçici ve teknoloji algılayıcı.",
   "paywall.recipesNote": "Ücretsiz sürümde 3 tarif bulunur. Pro'da sınır yoktur.",
+  "paywall.usageNote": "Sitelerde geçirdiğiniz süre için sınırlar",
   "paywall.locked": "Pro özelliği",
   "paywall.lifetime": "Ömür boyu",
   "paywall.yearly": "Yıllık",

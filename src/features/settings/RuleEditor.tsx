@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useApp } from "../../app/store";
-import { describeError } from "../../i18n/errors";
+import { appError, useApp } from "../../app/store";
 import { useT } from "../../i18n/useT";
 import { ruleEditor, type RuleDraft, type RulePreview } from "../library/ipc";
 import { primaryButton, quietButton } from "./ui";
@@ -79,7 +78,7 @@ export function RuleEditor({
       await loadSites();
       onDone(true);
     } catch (failure) {
-      setError(describeError(failure, t));
+      setError(appError(failure));
       setSaving(false);
     }
   };

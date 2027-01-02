@@ -75,6 +75,10 @@ export const id: Messages = {
   "picker.previewOff": "Hentikan pratinjau",
   "picker.add": "Tambah aturan",
   "picker.noStable": "Elemen ini tidak punya penanda tetap untuk memilihnya. Coba Lebih besar.",
+  "picker.unpickable":
+    "Elemen ini tidak bisa dipilih: tidak ada ciri tetap untuk mengenalinya. Ketuk yang lain.",
+  "picker.needsPro":
+    "Batas resep paket gratis ({count}) sudah tercapai. Aturan baru untuk situs ini memerlukan Pro.",
   "picker.invalid": "Elemen itu tidak dapat dijadikan aturan.",
   "picker.tooBroad":
     "Itu akan menyembunyikan terlalu banyak bagian halaman. Pilih yang lebih kecil.",
@@ -652,9 +656,14 @@ export const id: Messages = {
   "onboarding.quickEmpty":
     "Belum ada resep resmi untuk perangkat ini. Anda dapat menambahkannya nanti dari pustaka resep.",
   "onboarding.quickCount": "{count} dari {limit} dipilih",
+  "onboarding.quickPlan":
+    "Batas resep paket gratis: {count}. Semua pilihan menjadi favorit; resep di atas batas memerlukan Pro.",
+  "onboarding.quickFull":
+    "Hanya {limit} yang bisa dipilih. Hapus centang satu untuk memilih yang lain.",
   "onboarding.applying": "Menambahkan…",
   "onboarding.partial":
     "Tidak dapat menambahkan: {names}. Anda dapat menambahkannya nanti dari pustaka resep.",
+  "onboarding.needsPro": "Ditambahkan ke favorit, tetapi resep berikut memerlukan Pro: {names}.",
   "onboarding.collectorsTitle": "Kumpulkan data dari situs.",
   "onboarding.collectorsBody":
     "Kolektor membaca sebuah situs untuk Anda sesuai jadwal selama aplikasi terbuka, dan menyimpan hasilnya di perangkat Anda: harga, peringkat, daftar baru. Masing-masing punya dasbor dengan grafik riwayat. Aktifkan satu di Pengaturan, pada Pustaka kolektor.",
@@ -1551,6 +1560,7 @@ export const id: Messages = {
   "paywall.toolsTitle": "Alat halaman",
   "paywall.toolsNote": "Mode gelap, pemilih warna, dan pendeteksi teknologi.",
   "paywall.recipesNote": "Gratis mencakup 3 resep. Pro tidak ada batas.",
+  "paywall.usageNote": "Batas waktu yang Anda habiskan di situs",
   "paywall.locked": "Fitur Pro",
   "paywall.lifetime": "Seumur hidup",
   "paywall.yearly": "Tahunan",

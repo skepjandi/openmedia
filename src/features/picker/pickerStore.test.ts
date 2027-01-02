@@ -32,7 +32,7 @@ beforeEach(() => {
   invoke.mockReset();
   invoke.mockResolvedValue(undefined);
   usePicker.getState().end();
-  useApp.setState({ error: null });
+  useApp.setState({ error: null, sheet: "none" });
   invoke.mockClear();
 });
 
@@ -80,14 +80,14 @@ describe("element picker store", () => {
       label: "Hide “Sign up”",
     });
     await usePicker.getState().accept();
-    expect(invoke).toHaveBeenLastCalledWith("picker_accept", { selector: "#newsletter" });
+    expect(invoke).toHaveBeenCalledWith("picker_accept", { selector: "#newsletter" });
     expect(usePicker.getState().added?.recipeId).toBe("custom.example.org");
     expect(usePicker.getState().reading).toBeNull();
     // A late poll cannot reopen or change a pick that was added.
     usePicker.getState().apply(selected("#other"));
     expect(usePicker.getState().reading).toBeNull();
     await usePicker.getState().undo();
-    expect(invoke).toHaveBeenLastCalledWith("picker_undo", undefined);
+    expect(invoke).toHaveBeenCalledWith("picker_undo", undefined);
     expect(usePicker.getState()).toMatchObject({ reading: null, added: null });
   });
 
@@ -127,6 +127,29 @@ describe("element picker store", () => {
     await usePicker.getState().accept();
     expect(usePicker.getState().added).toBeNull();
     expect(useApp.getState().error).toBeTruthy();
+  });
+
+  it("keeps the choice under the paywall when the rule needs Pro", async () => {
+    await usePicker.getState().start();
+    usePicker.getState().apply(selected("#a"));
+    invoke.mockRejectedValueOnce("pro-required");
+    await usePicker.getState().accept();
+    expect(useApp.getState().sheet).toBe("paywall");
+    expect(useApp.getState().error).toBeNull();
+    expect(invoke).not.toHaveBeenCalledWith("picker_cancel", undefined);
+    useApp.getState().closeSheet();
+    expect(usePicker.getState()).toMatchObject({ reading: selected("#a"), busy: false });
+  });
+
+  it("reloads the sites after a rule is added and after it is undone", async () => {
+    const reloads = () => invoke.mock.calls.filter(([name]) => name === "get_sites").length;
+    await usePicker.getState().start();
+    usePicker.getState().apply(selected("#a"));
+    invoke.mockResolvedValueOnce({ recipeId: "custom.example.org", optionId: "a", label: "A" });
+    await usePicker.getState().accept();
+    expect(reloads()).toBe(1);
+    await usePicker.getState().undo();
+    expect(reloads()).toBe(2);
   });
 
   it("hides the account the page offered, then says what was hidden", async () => {

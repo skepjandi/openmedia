@@ -114,6 +114,10 @@ export const it: Messages = {
   "picker.add": "Aggiungi regola",
   "picker.noStable":
     "Questo elemento non ha nulla di stabile con cui selezionarlo. Prova Più grande.",
+  "picker.unpickable":
+    "Questo elemento non si può scegliere: non ha nulla di stabile che lo identifichi. Tocca qualcos'altro.",
+  "picker.needsPro":
+    "Hai raggiunto il limite di ricette del piano gratuito ({count}). Una nuova regola per questo sito richiede Pro.",
   "picker.invalid": "Non è possibile creare una regola da questo elemento.",
   "picker.tooBroad":
     "Nasconderebbe una parte troppo grande della pagina. Scegli qualcosa di più piccolo.",
@@ -704,9 +708,13 @@ export const it: Messages = {
   "onboarding.quickEmpty":
     "Per questo dispositivo non ci sono ancora ricette ufficiali. Puoi aggiungerne in seguito dalla libreria delle ricette.",
   "onboarding.quickCount": "{count} di {limit} scelte",
+  "onboarding.quickPlan":
+    "Limite di ricette del piano gratuito: {count}. Ogni scelta diventa un preferito; le ricette oltre il limite richiedono Pro.",
+  "onboarding.quickFull": "Puoi sceglierne solo {limit}. Deseleziona uno per sceglierne un altro.",
   "onboarding.applying": "Aggiunta in corso…",
   "onboarding.partial":
     "Impossibile aggiungere: {names}. Puoi aggiungerle in seguito dalla libreria delle ricette.",
+  "onboarding.needsPro": "Aggiunti ai preferiti, ma queste ricette richiedono Pro: {names}.",
   "onboarding.collectorsTitle": "Raccogli dati dai siti.",
   "onboarding.collectorsBody":
     "Un raccoglitore legge un sito per te a intervalli stabiliti finché l'app è aperta e tiene sul tuo dispositivo ciò che trova: prezzi, classifiche, nuovi annunci. Ognuno ha una dashboard con grafici dello storico. Attivane uno in Impostazioni, nella Libreria dei raccoglitori.",
@@ -1575,6 +1583,7 @@ export const it: Messages = {
   "paywall.toolsTitle": "Strumenti pagina",
   "paywall.toolsNote": "Modalità scura, selettore colore e rilevatore di tecnologie.",
   "paywall.recipesNote": "La versione gratuita include 3 ricette. Pro non ha limiti.",
+  "paywall.usageNote": "Limiti al tempo che passi sui siti",
   "paywall.locked": "Funzione Pro",
   "paywall.lifetime": "A vita",
   "paywall.yearly": "Annuale",

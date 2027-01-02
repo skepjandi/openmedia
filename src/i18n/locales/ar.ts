@@ -107,6 +107,9 @@ export const ar: Messages = {
   "picker.previewOff": "إيقاف المعاينة",
   "picker.add": "إضافة قاعدة",
   "picker.noStable": "لا يوجد في هذا العنصر ما هو ثابت لتحديده به. جرّب «أكبر».",
+  "picker.unpickable": "لا يمكن اختيار هذا العنصر: ليس فيه ما يثبت لتحديده. انقر على شيء آخر.",
+  "picker.needsPro":
+    "بلغت حد الوصفات في الخطة المجانية ({count}). إضافة قاعدة جديدة لهذا الموقع تتطلب Pro.",
   "picker.invalid": "لا يمكن تحويل هذا العنصر إلى قاعدة.",
   "picker.tooBroad": "سيُخفي ذلك جزءًا كبيرًا جدًا من الصفحة. اختر شيئًا أصغر.",
   "picker.notOnPage": "لم يعد في الصفحة ما يطابق ذلك.",
@@ -667,8 +670,12 @@ export const ar: Messages = {
   "onboarding.quickEmpty":
     "لا توجد وصفات رسمية لهذا الجهاز بعد. يمكنك إضافة بعضها لاحقًا من مكتبة الوصفات.",
   "onboarding.quickCount": "تم اختيار {count} من {limit}",
+  "onboarding.quickPlan":
+    "حد الوصفات في الخطة المجانية: {count}. كل اختيار يصبح من المفضلة، والوصفات التي تتجاوز الحد تتطلب Pro.",
+  "onboarding.quickFull": "يمكن اختيار {limit} فقط. ألغِ تحديد أحدها لاختيار غيره.",
   "onboarding.applying": "جارٍ الإضافة…",
   "onboarding.partial": "تعذّرت إضافة: {names}. يمكنك إضافتها لاحقًا من مكتبة الوصفات.",
+  "onboarding.needsPro": "أُضيفت إلى المفضلة، لكن هذه الوصفات تتطلب Pro: {names}.",
   "onboarding.collectorsTitle": "اجمع البيانات من المواقع.",
   "onboarding.collectorsBody":
     "يقرأ جامع البيانات موقعًا نيابةً عنك وفق جدول زمني ما دام التطبيق مفتوحًا، ويحتفظ بما يجده على جهازك: الأسعار والترتيبات والإعلانات الجديدة. يحصل كل جامع على لوحة معلومات برسوم بيانية للسجل. فعّل واحدًا من الإعدادات، ضمن مكتبة جامعي البيانات.",
@@ -1492,6 +1499,7 @@ export const ar: Messages = {
   "paywall.toolsTitle": "أدوات الصفحة",
   "paywall.toolsNote": "الوضع الداكن للصفحات، ومنتقي الألوان، وكاشف التقنيات.",
   "paywall.recipesNote": "تتضمن النسخة المجانية 3 وصفات. مع Pro لا يوجد حد.",
+  "paywall.usageNote": "حدود للوقت الذي تقضيه في المواقع",
   "paywall.locked": "ميزة Pro",
   "paywall.lifetime": "مدى الحياة",
   "paywall.yearly": "سنوي",

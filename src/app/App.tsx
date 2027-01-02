@@ -194,6 +194,7 @@ export function App() {
   const settingsOpen = useApp(selectSettingsOpen);
   const collectorsShown = useApp(selectSheetShown("collectors"));
   const collectorLibraryShown = useApp(selectSheetShown("collector-library"));
+  const libraryShown = useApp(selectSheetShown("library"));
   const onboardingOpen = useApp((s) => s.onboardingOpen);
   const reportError = useApp((s) => s.reportError);
   const closeSheet = useApp((s) => s.closeSheet);
@@ -437,7 +438,7 @@ export function App() {
       <Suspense fallback={null}>{sheet === "downloads" && <DownloadsSheet />}</Suspense>
       <Suspense fallback={null}>{sheet === "import" && <ImportScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "passwords" && <PasswordsScreen />}</Suspense>
-      <Suspense fallback={null}>{sheet === "library" && <LibraryScreen />}</Suspense>
+      <Suspense fallback={null}>{libraryShown && <LibraryScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "share-recipe" && <ShareRecipeScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "share-collector" && <ShareCollectorScreen />}</Suspense>
       <Suspense fallback={null}>{sheet === "video-controls" && <VideoControlsScreen />}</Suspense>

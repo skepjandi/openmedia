@@ -90,6 +90,10 @@ export const ro: Messages = {
   "picker.add": "Adaugă regula",
   "picker.noStable":
     "Acest element nu are nimic stabil după care să fie selectat. Încearcă Mai mare.",
+  "picker.unpickable":
+    "Acest element nu poate fi ales: nu are nimic stabil după care să fie identificat. Atinge altceva.",
+  "picker.needsPro":
+    "Ai atins limita de rețete a planului gratuit ({count}). O regulă nouă pentru acest site necesită Pro.",
   "picker.invalid": "Acel element nu poate fi transformat într-o regulă.",
   "picker.tooBroad": "Ar ascunde prea mult din pagină. Alege ceva mai mic.",
   "picker.notOnPage": "Nimic de pe pagină nu se mai potrivește.",
@@ -670,9 +674,13 @@ export const ro: Messages = {
   "onboarding.quickEmpty":
     "Nu există încă rețete oficiale pentru acest dispozitiv. Poți adăuga câteva mai târziu din biblioteca de rețete.",
   "onboarding.quickCount": "{count} din {limit} alese",
+  "onboarding.quickPlan":
+    "Limita de rețete în planul gratuit: {count}. Fiecare alegere devine favorită; rețetele peste limită necesită Pro.",
+  "onboarding.quickFull": "Poți alege doar {limit}. Debifează unul ca să alegi altul.",
   "onboarding.applying": "Se adaugă…",
   "onboarding.partial":
     "Nu s-a putut adăuga: {names}. Le poți adăuga mai târziu din biblioteca de rețete.",
+  "onboarding.needsPro": "Adăugate la favorite, dar aceste rețete necesită Pro: {names}.",
   "onboarding.collectorsTitle": "Colectează date de pe site-uri.",
   "onboarding.collectorsBody":
     "Un colector citește un site pentru tine, după un program, cât timp aplicația este deschisă, și păstrează pe dispozitiv ce găsește: prețuri, clasamente, anunțuri noi. Fiecare are un panou cu grafice ale istoricului. Activează unul în Setări, la Biblioteca de colectoare.",
@@ -1535,6 +1543,7 @@ export const ro: Messages = {
   "paywall.toolsNote":
     "Modul întunecat al paginilor, selectorul de culoare și detectorul de tehnologii.",
   "paywall.recipesNote": "Versiunea gratuită include 3 rețete. Pro nu are limită.",
+  "paywall.usageNote": "Limite pentru timpul petrecut pe site-uri",
   "paywall.locked": "Funcție Pro",
   "paywall.lifetime": "Pe viață",
   "paywall.yearly": "Anual",

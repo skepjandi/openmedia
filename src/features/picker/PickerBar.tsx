@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { selectPage, useApp } from "../../app/store";
 import { useBackHandler } from "../back/useBackHandler";
+import { useEntitlementStore } from "../paywall/store";
 import { useT } from "../../i18n/useT";
 import { elementPicker, type PickUnusable } from "../../shared/ipc";
 import { usePicker } from "./pickerStore";
@@ -13,11 +14,10 @@ const strong =
   "rounded-full px-3 py-1.5 font-medium text-accent active:bg-paper/[0.08] disabled:opacity-40";
 
 const UNUSABLE_KEYS = {
-  noStableSelector: "picker.noStable",
   invalid: "picker.invalid",
   tooBroad: "picker.tooBroad",
   notOnPage: "picker.notOnPage",
-} as const satisfies Record<PickUnusable, string>;
+} as const satisfies Record<Exclude<PickUnusable, "noStableSelector">, string>;
 
 /**
  * The element picker's controls, over the page. The page gets the tap layer; this bar shows the
@@ -29,6 +29,10 @@ export function PickerBar() {
   const blocked = usePicker((s) => s.blocked);
   const previewing = usePicker((s) => s.previewing);
   const busy = usePicker((s) => s.busy);
+  const recipeLimit = usePicker((s) => s.recipeLimit);
+  const isPro = useEntitlementStore((s) => s.status === "pro");
+  // A page over the site, the paywall from Add rule above all: the pick waits beneath it.
+  const covered = useApp((s) => s.sheet !== "none");
   const apply = usePicker((s) => s.apply);
   const widen = usePicker((s) => s.widen);
   const narrow = usePicker((s) => s.narrow);
@@ -70,9 +74,9 @@ export function PickerBar() {
   useEffect(() => {
     if (usePicker.getState().reading) usePicker.getState().end();
   }, [pageKey]);
-  useBackHandler(open, end);
+  useBackHandler(open && !covered, end);
 
-  if (!open) return null;
+  if (!open || covered) return null;
 
   const selected = reading?.status === "selected" ? reading : null;
   const account =
@@ -106,7 +110,18 @@ export function PickerBar() {
         </div>
       )}
       {reading?.status === "unusable" && (
-        <p className="text-paper/80">{t(UNUSABLE_KEYS[reading.reason])}</p>
+        <p className="text-paper/80">
+          {t(
+            reading.reason === "noStableSelector"
+              ? reading.canWiden
+                ? "picker.noStable"
+                : "picker.unpickable"
+              : UNUSABLE_KEYS[reading.reason],
+          )}
+        </p>
+      )}
+      {picking && recipeLimit !== null && !isPro && (
+        <p className="text-xs text-paper/70">{t("picker.needsPro", { count: recipeLimit })}</p>
       )}
       {account && (
         <p className="text-xs text-paper/70">
