@@ -6,7 +6,7 @@ authors = ["OpenMedia contributors"]
 license = "MPL-2.0"
 repository = "https://github.com/skepjandi/openmedia"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.100"
 
 [workspace]
 members = ["plugins/*"]
@@ -34,11 +34,11 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["unbounded_depth"] }
 # Parses and serializes the recipe `script` rules for the script policy. oxc changes its API on every
 # release, so the versions are pinned exactly and bumped together.
-oxc_parser = "=0.164.0"
-oxc_allocator = "=0.164.0"
-oxc_span = "=0.164.0"
-oxc_semantic = "=0.164.0"
-oxc_ast = { version = "=0.164.0", features = ["serialize"] }
+oxc_parser = "=0.165.1"
+oxc_allocator = "=0.165.1"
+oxc_span = "=0.165.1"
+oxc_semantic = "=0.165.1"
+oxc_ast = { version = "=0.165.1", features = ["serialize"] }
 thiserror = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
 regex = "1.13.1"
