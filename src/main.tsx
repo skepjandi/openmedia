@@ -3,7 +3,8 @@ import ReactDOM from "react-dom/client";
 import { loadMessages } from "./i18n/catalog";
 import { detectLocale } from "./i18n/locales";
 import { prefetchStartup } from "./shared/ipc";
-import { isAndroid, isStorelessDesktop } from "./shared/platform";
+import { fitScreensAboveKeyboard } from "./shared/keyboardFit";
+import { isAndroid, isIos, isStorelessDesktop } from "./shared/platform";
 import { App } from "./app/App";
 import { TITLE_BAR_SIZE } from "./features/desktop/titleBar";
 import "./index.css";
@@ -19,6 +20,8 @@ else if (isStorelessDesktop()) {
   document.documentElement.style.setProperty("--safe-top", `${TITLE_BAR_SIZE}px`);
   if (/Linux/.test(navigator.userAgent)) document.documentElement.dataset.linux = "true";
 }
+
+if (isIos()) fitScreensAboveKeyboard();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");

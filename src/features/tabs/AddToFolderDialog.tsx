@@ -73,7 +73,7 @@ export function AddToFolderDialog({
       ref={overlay}
       data-hit=""
       onPointerDown={onClose}
-      className="fixed inset-0 z-[90] bg-black/40"
+      className="keyboard-fit fixed inset-0 z-[90] bg-black/40"
     >
       <div
         role="dialog"

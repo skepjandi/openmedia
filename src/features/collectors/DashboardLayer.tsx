@@ -339,7 +339,7 @@ function Dashboard({ tab, asPage }: { tab: DashboardTab; asPage: boolean }) {
       data-hit={asPage ? "" : undefined}
       inert={!uncovered}
       // As a tab it fills the page's place, which starts below the status bar already.
-      className={`px-safe flex flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper ${asPage ? "screen fixed inset-0 z-50 overscroll-contain" : "pointer-events-auto absolute inset-0 z-20 [--safe-top:0px]"}`}
+      className={`px-safe flex flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper ${asPage ? "screen keyboard-fit fixed inset-0 z-50 overscroll-contain" : "pointer-events-auto absolute inset-0 z-20 [--safe-top:0px]"}`}
     >
       <header className="sticky top-0 z-10 border-b border-hair bg-ink/60 px-4 pt-[calc(var(--safe-top)+12px)] pb-3 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
