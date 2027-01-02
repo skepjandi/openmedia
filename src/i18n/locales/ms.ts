@@ -227,6 +227,8 @@ export const ms: Messages = {
   "snippets.useGlobal": "Guna tetapan global",
   "snippets.insertHint": "Dimasukkan ke medan teks yang terakhir anda ketik pada halaman ini.",
   "snippets.noField": "Ketik medan teks pada halaman dahulu, kemudian cuba lagi.",
+  "snippets.unsupportedPage":
+    "Coretan hanya boleh disisipkan pada halaman selamat (https) laman web biasa.",
   "pageTools.reader": "Pembaca",
   "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
   "pageTools.saveImage": "Simpan sebagai imej",

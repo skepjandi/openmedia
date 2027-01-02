@@ -1289,6 +1289,9 @@ export interface SnippetSettings {
 }
 
 /** Snippets and their typed triggers. Snippet text never reaches a site; a trigger only expands in its field. */
+/** What came of inserting a snippet; `SnippetInsert` in Rust. */
+export type SnippetInsert = "inserted" | "noField" | "unsupportedPage";
+
 export const snippets = {
   settings: () => invoke<SnippetSettings>("snippet_settings"),
   save: (snippet: Snippet) => invoke<Snippet>("snippet_save", { snippet }),
@@ -1298,7 +1301,7 @@ export const snippets = {
   setTriggerSite: (site: string, enabled: boolean | null) =>
     command("snippet_set_trigger_site", { site, enabled }),
   /** Inserts into the focused field of the page at `url`; false when no eligible field has focus. */
-  insert: (url: string, id: string) => invoke<boolean>("snippet_insert", { url, id }),
+  insert: (url: string, id: string) => invoke<SnippetInsert>("snippet_insert", { url, id }),
 };
 
 export type DownloadKind = "image" | "video" | "audio" | "document" | "archive" | "other";

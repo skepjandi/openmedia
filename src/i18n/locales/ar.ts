@@ -252,6 +252,8 @@ export const ar: Messages = {
   "snippets.useGlobal": "استخدم الإعداد العام",
   "snippets.insertHint": "يُدرج في حقل النص الذي نقرت عليه آخرًا في هذه الصفحة.",
   "snippets.noField": "انقر أولًا على حقل نص في الصفحة، ثم حاول مرة أخرى.",
+  "snippets.unsupportedPage":
+    "لا يمكن إدراج المقتطفات إلا في الصفحات الآمنة (https) لموقع ويب عادي.",
   "pageTools.reader": "وضع القراءة",
   "pageTools.printPdf": "طباعة / حفظ كملف PDF",
   "pageTools.saveImage": "حفظ كصورة",

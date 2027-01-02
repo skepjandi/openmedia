@@ -258,6 +258,7 @@ export const ko: Messages = {
   "snippets.useGlobal": "전체 설정 사용",
   "snippets.insertHint": "이 페이지에서 마지막으로 탭한 텍스트 입력란에 삽입됩니다.",
   "snippets.noField": "먼저 페이지의 텍스트 입력란을 탭한 뒤 다시 시도하세요.",
+  "snippets.unsupportedPage": "스니펫은 일반 웹사이트의 보안(https) 페이지에만 삽입할 수 있습니다.",
   "pageTools.reader": "리더",
   "pageTools.printPdf": "인쇄 / PDF로 저장",
   "pageTools.saveImage": "이미지로 저장",

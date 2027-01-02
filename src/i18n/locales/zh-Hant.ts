@@ -231,6 +231,7 @@ export const zhHant: Messages = {
   "snippets.useGlobal": "使用整體設定",
   "snippets.insertHint": "插入到你在此網頁上最後點按的文字欄位中。",
   "snippets.noField": "請先點按網頁上的文字欄位，然後再試一次。",
+  "snippets.unsupportedPage": "只能在一般網站的安全 (https) 頁面上插入文字片段。",
   "pageTools.reader": "閱讀模式",
   "pageTools.printPdf": "列印 / 儲存為 PDF",
   "pageTools.saveImage": "儲存為圖片",

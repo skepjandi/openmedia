@@ -240,6 +240,8 @@ export const uk: Messages = {
   "snippets.insertHint":
     "Вставляється в поле тексту, на яке ви натиснули останнім на цій сторінці.",
   "snippets.noField": "Спершу торкніться поля тексту на сторінці й спробуйте ще раз.",
+  "snippets.unsupportedPage":
+    "Фрагменти можна вставляти лише на захищених (https) сторінках звичайного сайту.",
   "pageTools.reader": "Режим читання",
   "pageTools.printPdf": "Друк / Зберегти в PDF",
   "pageTools.saveImage": "Зберегти як зображення",

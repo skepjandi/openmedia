@@ -267,6 +267,8 @@ export const it: Messages = {
   "snippets.insertHint":
     "Inserisce nel campo di testo che hai toccato per ultimo in questa pagina.",
   "snippets.noField": "Tocca prima un campo di testo della pagina, poi riprova.",
+  "snippets.unsupportedPage":
+    "I frammenti si possono inserire solo nelle pagine sicure (https) di un normale sito web.",
   "pageTools.reader": "Lettura",
   "pageTools.printPdf": "Stampa / Salva come PDF",
   "pageTools.saveImage": "Salva come immagine",

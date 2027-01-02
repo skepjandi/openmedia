@@ -239,6 +239,8 @@ export const pl: Messages = {
   "snippets.useGlobal": "Użyj ustawienia ogólnego",
   "snippets.insertHint": "Wstawia do pola tekstowego, w które ostatnio stuknięto na tej stronie.",
   "snippets.noField": "Najpierw stuknij pole tekstowe na stronie, a potem spróbuj ponownie.",
+  "snippets.unsupportedPage":
+    "Fragmenty można wstawiać tylko na bezpiecznych (https) stronach zwykłej witryny.",
   "pageTools.reader": "Czytnik",
   "pageTools.printPdf": "Drukuj / Zapisz jako PDF",
   "pageTools.saveImage": "Zapisz jako obraz",

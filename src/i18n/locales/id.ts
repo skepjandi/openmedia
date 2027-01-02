@@ -227,6 +227,8 @@ export const id: Messages = {
   "snippets.useGlobal": "Gunakan pengaturan global",
   "snippets.insertHint": "Disisipkan ke kolom teks yang terakhir Anda ketuk di halaman ini.",
   "snippets.noField": "Ketuk kolom teks di halaman dulu, lalu coba lagi.",
+  "snippets.unsupportedPage":
+    "Cuplikan hanya dapat disisipkan di halaman aman (https) dari situs web biasa.",
   "pageTools.reader": "Mode baca",
   "pageTools.printPdf": "Cetak / Simpan sebagai PDF",
   "pageTools.saveImage": "Simpan sebagai gambar",

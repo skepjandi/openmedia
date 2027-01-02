@@ -56,6 +56,31 @@ private let resumeMediaScript =
 /// The script world of the picture-in-picture guard. It shares the page's DOM and nothing else,
 /// so the page can neither read the list of sites nor call `__openmediaPipApply`.
 private let pictureInPictureWorld = WKContentWorld.world(name: "openmedia.pip")
+/// Remembers the text field the reader focused last, in the isolated world `evaluate` runs in, so
+/// a snippet can still go into it after the keyboard was closed. The same record as the one
+/// `snippets.js` keeps in the page's world, which on iOS that evaluation cannot see.
+private let lastFieldScript = """
+  (() => {
+    const key = Symbol.for("openmedia.lastField");
+    const fields = 'textarea,[contenteditable]:not([contenteditable="false"]),input:not([type]),'
+      + 'input[type="text" i],input[type="search" i],input[type="tel" i]';
+    document.addEventListener("focusin", (event) => {
+      const el = event.target;
+      if (el && el.nodeType === 1 && el.matches(fields)) {
+        document[key] = { el, path: location.pathname, range: null };
+      }
+    }, true);
+    document.addEventListener("focusout", (event) => {
+      const last = document[key];
+      const selection = window.getSelection();
+      if (last && last.el === event.target && selection && selection.rangeCount) {
+        const range = selection.getRangeAt(0);
+        if (last.el.contains(range.startContainer)) last.range = range.cloneRange();
+      }
+    }, true);
+    window.addEventListener("pagehide", () => { delete document[key]; });
+  })();
+  """
 /// Keeps a video from offering picture-in-picture unless its page's site is on the list in
 /// `window.__openmediaPip` (registrable domains). WebKit reads the `disablepictureinpicture`
 /// attribute, so every video gets it — also one inside an open shadow root, whose media events
@@ -3952,6 +3977,10 @@ class SiteViewPlugin: Plugin, WKNavigationDelegate, WKUIDelegate, UNUserNotifica
       WKUserScript(source: firstPaintScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     controller.addUserScript(
       WKUserScript(source: touchScrollScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    controller.addUserScript(
+      WKUserScript(
+        source: lastFieldScript, injectionTime: .atDocumentStart, forMainFrameOnly: true,
+        in: .defaultClient))
     if adBlockEnabled, let adBlockScriptlet, !adBlockScriptlet.isEmpty {
       controller.addUserScript(
         WKUserScript(source: adBlockScriptlet, injectionTime: .atDocumentStart, forMainFrameOnly: true))

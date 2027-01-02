@@ -268,6 +268,8 @@ export const fr: Messages = {
   "snippets.insertHint":
     "Insère dans le champ de texte où vous avez tapé en dernier sur cette page.",
   "snippets.noField": "Touchez d'abord un champ de texte de la page, puis réessayez.",
+  "snippets.unsupportedPage":
+    "Les extraits ne peuvent être insérés que sur les pages sécurisées (https) d’un site web ordinaire.",
   "pageTools.reader": "Lecture",
   "pageTools.printPdf": "Imprimer / Enregistrer en PDF",
   "pageTools.saveImage": "Enregistrer en image",

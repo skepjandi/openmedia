@@ -25,8 +25,9 @@ export function SnippetPicker({ url, onBack, onInserted }: SnippetPickerProps) {
   const insertSnippet = async (id: string) => {
     setBusy(true);
     try {
-      if (await insert(url, id)) onInserted();
-      else setNotice(t("snippets.noField"));
+      const result = await insert(url, id);
+      if (result === "inserted") onInserted();
+      else setNotice(t(result === "noField" ? "snippets.noField" : "snippets.unsupportedPage"));
     } catch (failure) {
       setNotice(describeError(failure, t));
     } finally {

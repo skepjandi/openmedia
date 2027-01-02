@@ -232,6 +232,7 @@ export const si: Messages = {
   "snippets.useGlobal": "සාමාන්‍ය සැකසුම භාවිත කරන්න",
   "snippets.insertHint": "මෙම පිටුවේ ඔබ අවසන් වරට ස්පර්ශ කළ පෙළ ක්ෂේත්‍රයට ඇතුළු කරයි.",
   "snippets.noField": "පළමුව පිටුවේ පෙළ ක්ෂේත්‍රයක් ස්පර්ශ කර නැවත උත්සාහ කරන්න.",
+  "snippets.unsupportedPage": "කොටස් ඇතුළු කළ හැක්කේ සාමාන්‍ය වෙබ් අඩවියක ආරක්ෂිත (https) පිටුවල පමණි.",
   "pageTools.reader": "කියවීම",
   "pageTools.printPdf": "මුද්‍රණය / PDF ලෙස සුරකින්න",
   "pageTools.saveImage": "රූපයක් ලෙස සුරකින්න",

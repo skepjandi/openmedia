@@ -267,6 +267,8 @@ export const en = {
   "snippets.useGlobal": "Use global setting",
   "snippets.insertHint": "Inserts into the text field you last tapped on this page.",
   "snippets.noField": "Tap a text field on the page first, then try again.",
+  "snippets.unsupportedPage":
+    "Snippets can only be inserted on secure (https) pages of a normal website.",
   "pageTools.reader": "Reader",
   "pageTools.printPdf": "Print / Save as PDF",
   "pageTools.saveMedia": "Save the media I'm looking at",

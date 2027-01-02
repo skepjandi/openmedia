@@ -240,6 +240,8 @@ export const ro: Messages = {
   "snippets.useGlobal": "Folosește setarea globală",
   "snippets.insertHint": "Inserează în câmpul de text atins ultima dată pe această pagină.",
   "snippets.noField": "Atingeți mai întâi un câmp de text de pe pagină, apoi încercați din nou.",
+  "snippets.unsupportedPage":
+    "Fragmentele pot fi inserate doar în paginile securizate (https) ale unui site obișnuit.",
   "pageTools.reader": "Citire",
   "pageTools.printPdf": "Tipărește / Salvează ca PDF",
   "pageTools.saveImage": "Salvează ca imagine",

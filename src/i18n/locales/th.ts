@@ -230,6 +230,7 @@ export const th: Messages = {
   "snippets.useGlobal": "ใช้การตั้งค่ารวม",
   "snippets.insertHint": "แทรกลงในช่องข้อความที่คุณแตะล่าสุดในหน้านี้",
   "snippets.noField": "แตะช่องข้อความในหน้าก่อน แล้วลองอีกครั้ง",
+  "snippets.unsupportedPage": "แทรกข้อความสำเร็จรูปได้เฉพาะในหน้าที่ปลอดภัย (https) ของเว็บไซต์ทั่วไป",
   "pageTools.reader": "โหมดอ่าน",
   "pageTools.printPdf": "พิมพ์ / บันทึกเป็น PDF",
   "pageTools.saveImage": "บันทึกเป็นรูปภาพ",

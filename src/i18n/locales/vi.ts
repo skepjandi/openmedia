@@ -222,6 +222,8 @@ export const vi: Messages = {
   "snippets.useGlobal": "Dùng cài đặt chung",
   "snippets.insertHint": "Chèn vào ô văn bản bạn chạm cuối cùng trên trang này.",
   "snippets.noField": "Hãy chạm vào một ô văn bản trên trang trước, rồi thử lại.",
+  "snippets.unsupportedPage":
+    "Chỉ có thể chèn đoạn văn bản vào các trang bảo mật (https) của một trang web thông thường.",
   "pageTools.reader": "Chế độ đọc",
   "pageTools.printPdf": "In / Lưu dưới dạng PDF",
   "pageTools.saveImage": "Lưu dưới dạng ảnh",

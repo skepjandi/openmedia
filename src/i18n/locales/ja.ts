@@ -262,6 +262,8 @@ export const ja: Messages = {
   "snippets.useGlobal": "全体の設定を使う",
   "snippets.insertHint": "このページで最後にタップしたテキスト欄に挿入されます。",
   "snippets.noField": "まずページのテキスト欄をタップしてから、もう一度お試しください。",
+  "snippets.unsupportedPage":
+    "スニペットを挿入できるのは、通常のウェブサイトの安全な (https) ページだけです。",
   "pageTools.reader": "リーダー",
   "pageTools.printPdf": "印刷 / PDFとして保存",
   "pageTools.saveImage": "画像として保存",

@@ -238,6 +238,8 @@ export const ur: Messages = {
   "snippets.useGlobal": "عمومی ترتیب استعمال کریں",
   "snippets.insertHint": "اس صفحے پر آخری بار جس ٹیکسٹ فیلڈ کو چھوا تھا، وہاں داخل ہوتا ہے۔",
   "snippets.noField": "پہلے صفحے کا کوئی ٹیکسٹ فیلڈ چھوئیں، پھر دوبارہ کوشش کریں۔",
+  "snippets.unsupportedPage":
+    "ٹکڑے صرف کسی عام ویب سائٹ کے محفوظ (https) صفحات پر داخل کیے جا سکتے ہیں۔",
   "pageTools.reader": "مطالعہ",
   "pageTools.printPdf": "پرنٹ / PDF کے طور پر محفوظ کریں",
   "pageTools.saveImage": "بطور تصویر محفوظ کریں",

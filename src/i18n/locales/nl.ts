@@ -243,6 +243,8 @@ export const nl: Messages = {
   "snippets.useGlobal": "Algemene instelling gebruiken",
   "snippets.insertHint": "Voegt in het tekstveld in waar je laatst op deze pagina hebt getikt.",
   "snippets.noField": "Tik eerst op een tekstveld op de pagina en probeer het opnieuw.",
+  "snippets.unsupportedPage":
+    "Fragmenten kunnen alleen worden ingevoegd op beveiligde (https) pagina’s van een gewone website.",
   "pageTools.reader": "Leesmodus",
   "pageTools.printPdf": "Afdrukken / Opslaan als PDF",
   "pageTools.saveImage": "Opslaan als afbeelding",

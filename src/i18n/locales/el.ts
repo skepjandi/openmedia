@@ -267,6 +267,8 @@ export const el: Messages = {
   "snippets.useGlobal": "Χρήση γενικής ρύθμισης",
   "snippets.insertHint": "Εισάγεται στο πεδίο κειμένου που πατήσατε τελευταία σε αυτή τη σελίδα.",
   "snippets.noField": "Πατήστε πρώτα ένα πεδίο κειμένου της σελίδας και δοκιμάστε ξανά.",
+  "snippets.unsupportedPage":
+    "Τα αποσπάσματα εισάγονται μόνο σε ασφαλείς (https) σελίδες ενός κανονικού ιστότοπου.",
   "pageTools.reader": "Ανάγνωση",
   "pageTools.printPdf": "Εκτύπωση / Αποθήκευση ως PDF",
   "pageTools.saveImage": "Αποθήκευση ως εικόνα",

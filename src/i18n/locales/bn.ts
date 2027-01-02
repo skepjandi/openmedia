@@ -221,6 +221,7 @@ export const bn: Messages = {
   "snippets.useGlobal": "সাধারণ সেটিং ব্যবহার করুন",
   "snippets.insertHint": "পেজে আপনি শেষবার যে টেক্সট ফিল্ডে ট্যাপ করেছিলেন সেখানে বসবে।",
   "snippets.noField": "প্রথমে পেজের একটি টেক্সট ফিল্ডে ট্যাপ করুন, তারপর আবার চেষ্টা করুন।",
+  "snippets.unsupportedPage": "স্নিপেট শুধু সাধারণ ওয়েবসাইটের সুরক্ষিত (https) পৃষ্ঠায় বসানো যায়।",
   "pageTools.reader": "রিডার",
   "pageTools.printPdf": "প্রিন্ট / PDF হিসেবে সংরক্ষণ",
   "pageTools.saveImage": "ছবি হিসেবে সংরক্ষণ",

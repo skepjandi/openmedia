@@ -230,6 +230,7 @@ export const zhHans: Messages = {
   "snippets.useGlobal": "使用全局设置",
   "snippets.insertHint": "插入到你在此网页上最后点按的文本框中。",
   "snippets.noField": "请先点按网页上的文本框，然后再试一次。",
+  "snippets.unsupportedPage": "只能在普通网站的安全 (https) 页面上插入文本片段。",
   "pageTools.reader": "阅读模式",
   "pageTools.printPdf": "打印 / 保存为 PDF",
   "pageTools.saveImage": "保存为图片",

@@ -240,6 +240,8 @@ export const sv: Messages = {
   "snippets.useGlobal": "Använd allmän inställning",
   "snippets.insertHint": "Infogas i textfältet du tryckte på senast på den här sidan.",
   "snippets.noField": "Tryck först på ett textfält på sidan och försök igen.",
+  "snippets.unsupportedPage":
+    "Textsnuttar kan bara infogas på säkra (https) sidor på en vanlig webbplats.",
   "pageTools.reader": "Läsläge",
   "pageTools.printPdf": "Skriv ut / Spara som PDF",
   "pageTools.saveImage": "Spara som bild",

@@ -240,6 +240,8 @@ export const ru: Messages = {
   "snippets.insertHint":
     "Вставляется в текстовое поле, которого вы касались последним на этой странице.",
   "snippets.noField": "Сначала коснитесь текстового поля на странице и повторите попытку.",
+  "snippets.unsupportedPage":
+    "Фрагменты можно вставлять только на защищённых (https) страницах обычного сайта.",
   "pageTools.reader": "Режим чтения",
   "pageTools.printPdf": "Печать / Сохранить в PDF",
   "pageTools.saveImage": "Сохранить как изображение",

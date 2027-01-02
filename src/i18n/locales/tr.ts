@@ -239,6 +239,8 @@ export const tr: Messages = {
   "snippets.useGlobal": "Genel ayarı kullan",
   "snippets.insertHint": "Bu sayfada en son dokunduğunuz metin alanına ekler.",
   "snippets.noField": "Önce sayfadaki bir metin alanına dokunun, sonra yeniden deneyin.",
+  "snippets.unsupportedPage":
+    "Metin parçaları yalnızca normal bir web sitesinin güvenli (https) sayfalarına eklenebilir.",
   "pageTools.reader": "Okuyucu",
   "pageTools.printPdf": "Yazdır / PDF olarak kaydet",
   "pageTools.saveImage": "Resim olarak kaydet",

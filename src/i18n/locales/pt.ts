@@ -241,6 +241,8 @@ export const pt: Messages = {
   "snippets.useGlobal": "Usar configuração geral",
   "snippets.insertHint": "Insere no campo de texto em que você tocou por último nesta página.",
   "snippets.noField": "Toque primeiro num campo de texto da página e tente de novo.",
+  "snippets.unsupportedPage":
+    "Os excertos só podem ser inseridos em páginas seguras (https) de um site normal.",
   "pageTools.reader": "Leitura",
   "pageTools.printPdf": "Imprimir / Guardar como PDF",
   "pageTools.saveImage": "Guardar como imagem",

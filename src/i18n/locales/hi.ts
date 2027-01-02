@@ -220,6 +220,7 @@ export const hi: Messages = {
   "snippets.useGlobal": "सामान्य सेटिंग का उपयोग करें",
   "snippets.insertHint": "इस पेज पर आपने आखिरी बार जिस टेक्स्ट फ़ील्ड को छुआ था, उसमें डालता है।",
   "snippets.noField": "पहले पेज पर कोई टेक्स्ट फ़ील्ड छुएँ, फिर दोबारा कोशिश करें।",
+  "snippets.unsupportedPage": "स्निपेट केवल किसी सामान्य वेबसाइट के सुरक्षित (https) पेजों पर डाले जा सकते हैं।",
   "pageTools.reader": "रीडर",
   "pageTools.printPdf": "प्रिंट / PDF के रूप में सहेजें",
   "pageTools.saveImage": "छवि के रूप में सहेजें",

@@ -266,6 +266,8 @@ export const es: Messages = {
   "snippets.insertHint":
     "Se inserta en el campo de texto que tocaste por última vez en esta página.",
   "snippets.noField": "Toca primero un campo de texto de la página y vuelve a intentarlo.",
+  "snippets.unsupportedPage":
+    "Los fragmentos solo se pueden insertar en páginas seguras (https) de un sitio web normal.",
   "pageTools.reader": "Lectura",
   "pageTools.printPdf": "Imprimir / Guardar como PDF",
   "pageTools.saveImage": "Guardar como imagen",

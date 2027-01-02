@@ -260,6 +260,7 @@ export const cs: Messages = {
   "snippets.insertHint":
     "Vloží se do textového pole, na které jste na této stránce naposledy klepli.",
   "snippets.noField": "Nejprve klepněte na textové pole na stránce a zkuste to znovu.",
+  "snippets.unsupportedPage": "Úryvky lze vkládat jen na zabezpečené (https) stránky běžného webu.",
   "pageTools.reader": "Čtečka",
   "pageTools.printPdf": "Tisk / Uložit jako PDF",
   "pageTools.saveImage": "Uložit jako obrázek",

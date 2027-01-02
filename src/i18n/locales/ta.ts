@@ -239,6 +239,8 @@ export const ta: Messages = {
   "snippets.useGlobal": "பொது அமைப்பைப் பயன்படுத்து",
   "snippets.insertHint": "இந்தப் பக்கத்தில் கடைசியாகத் தட்டிய உரைப் புலத்தில் செருகப்படும்.",
   "snippets.noField": "முதலில் பக்கத்தில் ஒரு உரைப் புலத்தைத் தட்டி மீண்டும் முயலுங்கள்.",
+  "snippets.unsupportedPage":
+    "துணுக்குகளை ஒரு சாதாரண இணையதளத்தின் பாதுகாப்பான (https) பக்கங்களில் மட்டுமே செருக முடியும்.",
   "pageTools.reader": "வாசிப்பு",
   "pageTools.printPdf": "அச்சிடு / PDF ஆகச் சேமி",
   "pageTools.saveImage": "படமாக சேமி",

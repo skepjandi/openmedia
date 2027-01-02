@@ -231,6 +231,8 @@ export const de: Messages = {
   "snippets.insertHint":
     "Fügt in das Textfeld ein, auf das du zuletzt auf dieser Seite getippt hast.",
   "snippets.noField": "Tippe zuerst auf ein Textfeld der Seite und versuche es dann erneut.",
+  "snippets.unsupportedPage":
+    "Textbausteine lassen sich nur auf sicheren (https) Seiten einer normalen Website einfügen.",
   "pageTools.reader": "Lesemodus",
   "pageTools.printPdf": "Drucken / Als PDF speichern",
   "pageTools.saveImage": "Als Bild speichern",
