@@ -663,8 +663,13 @@ export const tr: Messages = {
   "onboarding.quickEmpty":
     "Bu cihaz için henüz resmî tarif listelenmiyor. Daha sonra tarif kitaplığından ekleyebilirsin.",
   "onboarding.quickCount": "{limit} içinden {count} seçildi",
+  "onboarding.quickPlan":
+    "Ücretsiz planda tarif sınırı: {count}. Seçtiğiniz her site favorilere eklenir; sınırı aşan tarifler Pro gerektirir.",
+  "onboarding.quickFull":
+    "En fazla {limit} seçilebilir. Başka birini seçmek için bir işareti kaldırın.",
   "onboarding.applying": "Ekleniyor…",
   "onboarding.partial": "Eklenemedi: {names}. Daha sonra tarif kitaplığından ekleyebilirsin.",
+  "onboarding.needsPro": "Favorilere eklendi, ancak şu tarifler Pro gerektiriyor: {names}.",
   "onboarding.collectorsTitle": "Sitelerden veri toplayın.",
   "onboarding.collectorsBody":
     "Veri toplayıcı, uygulama açıkken sizin için bir siteyi zamanlamaya göre okur ve bulduklarını cihazınızda tutar: fiyatlar, sıralamalar, yeni ilanlar. Her birinin geçmiş grafiklerini gösteren bir panosu olur. Ayarlar'da Veri toplayıcıları kitaplığından birini açın.",

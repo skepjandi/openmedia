@@ -670,9 +670,13 @@ export const pt: Messages = {
   "onboarding.quickEmpty":
     "Ainda não há receitas oficiais listadas para este dispositivo. Você pode adicionar algumas depois, na biblioteca de receitas.",
   "onboarding.quickCount": "{count} de {limit} escolhidos",
+  "onboarding.quickPlan":
+    "Limite de receitas do plano gratuito: {count}. Todas as escolhas passam a favoritos; as receitas além do limite requerem o Pro.",
+  "onboarding.quickFull": "Só pode escolher {limit}. Desmarque um para escolher outro.",
   "onboarding.applying": "Adicionando…",
   "onboarding.partial":
     "Não foi possível adicionar: {names}. Você pode adicioná-las depois, na biblioteca de receitas.",
+  "onboarding.needsPro": "Adicionados aos favoritos, mas estas receitas requerem o Pro: {names}.",
   "onboarding.collectorsTitle": "Colete dados de sites.",
   "onboarding.collectorsBody":
     "Um coletor lê um site por você, no horário definido, enquanto o app estiver aberto, e guarda o que encontra no seu dispositivo: preços, rankings, novos anúncios. Cada um tem um painel com gráficos do histórico. Ative um em Ajustes, na Biblioteca de coletores.",

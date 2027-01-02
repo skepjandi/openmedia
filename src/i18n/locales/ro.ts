@@ -662,9 +662,13 @@ export const ro: Messages = {
   "onboarding.quickEmpty":
     "Nu există încă rețete oficiale pentru acest dispozitiv. Poți adăuga câteva mai târziu din biblioteca de rețete.",
   "onboarding.quickCount": "{count} din {limit} alese",
+  "onboarding.quickPlan":
+    "Limita de rețete în planul gratuit: {count}. Fiecare alegere devine favorită; rețetele peste limită necesită Pro.",
+  "onboarding.quickFull": "Poți alege doar {limit}. Debifează unul ca să alegi altul.",
   "onboarding.applying": "Se adaugă…",
   "onboarding.partial":
     "Nu s-a putut adăuga: {names}. Le poți adăuga mai târziu din biblioteca de rețete.",
+  "onboarding.needsPro": "Adăugate la favorite, dar aceste rețete necesită Pro: {names}.",
   "onboarding.collectorsTitle": "Colectează date de pe site-uri.",
   "onboarding.collectorsBody":
     "Un colector citește un site pentru tine, după un program, cât timp aplicația este deschisă, și păstrează pe dispozitiv ce găsește: prețuri, clasamente, anunțuri noi. Fiecare are un panou cu grafice ale istoricului. Activează unul în Setări, la Biblioteca de colectoare.",

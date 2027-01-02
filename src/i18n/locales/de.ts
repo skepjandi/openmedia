@@ -660,9 +660,14 @@ export const de: Messages = {
   "onboarding.quickEmpty":
     "Für dieses Gerät sind noch keine offiziellen Rezepte aufgeführt. Du kannst später welche aus der Rezeptbibliothek hinzufügen.",
   "onboarding.quickCount": "{count} von {limit} gewählt",
+  "onboarding.quickPlan":
+    "Rezeptlimit der kostenlosen Version: {count}. Jede Auswahl wird ein Favorit; Rezepte über dem Limit brauchen Pro.",
+  "onboarding.quickFull":
+    "Höchstens {limit} sind möglich. Entfernen Sie einen Haken, um eine andere Seite zu wählen.",
   "onboarding.applying": "Wird hinzugefügt…",
   "onboarding.partial":
     "Konnte nicht hinzugefügt werden: {names}. Du kannst sie später aus der Rezeptbibliothek hinzufügen.",
+  "onboarding.needsPro": "Zu den Favoriten hinzugefügt, aber diese Rezepte brauchen Pro: {names}.",
   "onboarding.collectorsTitle": "Daten von Websites sammeln.",
   "onboarding.collectorsBody":
     "Ein Sammler liest eine Website nach Zeitplan für dich, solange die App geöffnet ist, und behält, was er findet, auf deinem Gerät: Preise, Rankings, neue Angebote. Jeder bekommt ein Dashboard mit Verlaufsdiagrammen. Schalte einen in den Einstellungen unter Sammlerbibliothek ein.",

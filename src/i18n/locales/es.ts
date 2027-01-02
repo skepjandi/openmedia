@@ -697,9 +697,13 @@ export const es: Messages = {
   "onboarding.quickEmpty":
     "Todavía no hay recetas oficiales para este dispositivo. Más tarde puedes añadir algunas desde la biblioteca de recetas.",
   "onboarding.quickCount": "{count} de {limit} elegidos",
+  "onboarding.quickPlan":
+    "Límite de recetas del plan gratuito: {count}. Todo lo que elijas pasa a favoritos; las recetas que superen el límite requieren Pro.",
+  "onboarding.quickFull": "Solo se pueden elegir {limit}. Desmarca uno para elegir otro.",
   "onboarding.applying": "Añadiendo…",
   "onboarding.partial":
     "No se pudo añadir: {names}. Puedes añadirlas más tarde desde la biblioteca de recetas.",
+  "onboarding.needsPro": "Añadidos a favoritos, pero estas recetas requieren Pro: {names}.",
   "onboarding.collectorsTitle": "Recopila datos de sitios.",
   "onboarding.collectorsBody":
     "Un recopilador lee un sitio por ti según un horario mientras la app está abierta y guarda lo que encuentra en tu dispositivo: precios, clasificaciones, nuevos anuncios. Cada uno tiene un panel con gráficos del historial. Activa uno en Ajustes, en Biblioteca de recopiladores.",

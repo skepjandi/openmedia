@@ -618,8 +618,12 @@ export const zhHans: Messages = {
   "onboarding.quickLoading": "正在加载官方配方…",
   "onboarding.quickEmpty": "此设备暂时没有官方配方。你可以稍后从配方库中添加。",
   "onboarding.quickCount": "已选 {count}/{limit}",
+  "onboarding.quickPlan":
+    "免费版配方上限：{count} 个。所选网站都会加入收藏；超出上限的配方需要 Pro。",
+  "onboarding.quickFull": "最多只能选 {limit} 个。取消勾选一个后才能另选。",
   "onboarding.applying": "正在添加…",
   "onboarding.partial": "无法添加：{names}。你可以稍后从配方库中添加。",
+  "onboarding.needsPro": "已加入收藏，但以下配方需要 Pro：{names}。",
   "onboarding.collectorsTitle": "从网站收集数据。",
   "onboarding.collectorsBody":
     "应用打开时，数据采集器会按计划替你读取网站，并把找到的内容（价格、排名、新上架信息）保存在你的设备上。每个采集器都有带历史图表的仪表板。在设置的数据采集器库中打开一个即可。",

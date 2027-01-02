@@ -680,9 +680,13 @@ export const cs: Messages = {
   "onboarding.quickEmpty":
     "Pro toto zařízení zatím nejsou uvedeny žádné oficiální recepty. Můžete je přidat později z knihovny receptů.",
   "onboarding.quickCount": "Vybráno {count} z {limit}",
+  "onboarding.quickPlan":
+    "Limit receptů v bezplatném tarifu: {count}. Každý vybraný web se přidá mezi oblíbené; recepty nad limit vyžadují Pro.",
+  "onboarding.quickFull": "Vybrat lze nejvýše {limit}. Chcete-li přidat další, jeden odškrtněte.",
   "onboarding.applying": "Přidávání…",
   "onboarding.partial":
     "Nepodařilo se přidat: {names}. Můžete je přidat později z knihovny receptů.",
+  "onboarding.needsPro": "Přidáno do oblíbených, ale tyto recepty vyžadují Pro: {names}.",
   "onboarding.collectorsTitle": "Sbírejte data z webů.",
   "onboarding.collectorsBody":
     "Sběrač za vás čte web podle plánu, dokud je aplikace otevřená, a to, co najde, ukládá do vašeho zařízení: ceny, žebříčky, nové nabídky. Každý má svůj přehled s grafy historie. Zapněte si jeden v Nastavení, v Knihovně sběračů.",

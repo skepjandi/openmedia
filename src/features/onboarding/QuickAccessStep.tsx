@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useT } from "../../i18n/useT";
+import { useEntitlementStore } from "../paywall/store";
 import { FilterIcon } from "../../shared/icons";
 import { useIconForUrl } from "../../shared/siteIcons";
 import { SiteTile } from "../../shared/SiteTile";
@@ -12,7 +13,7 @@ import { field, quietButton } from "../settings/ui";
 export type OptionsState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; options: OnboardingOption[] };
+  | { status: "ready"; options: OnboardingOption[]; freeRecipeLimit: number };
 
 interface Props {
   options: OptionsState;
@@ -44,7 +45,13 @@ export function QuickAccessStep({ options, selected, limit, onToggle, onRetry }:
   }
 
   return (
-    <OptionList options={options.options} selected={selected} limit={limit} onToggle={onToggle} />
+    <OptionList
+      options={options.options}
+      freeRecipeLimit={options.freeRecipeLimit}
+      selected={selected}
+      limit={limit}
+      onToggle={onToggle}
+    />
   );
 }
 
@@ -53,11 +60,18 @@ const GUIDE_FILTER_KINDS = ["discover", "type", "category"] as const;
 
 function OptionList({
   options,
+  freeRecipeLimit,
   selected,
   limit,
   onToggle,
-}: Omit<Props, "options" | "onRetry"> & { options: OnboardingOption[] }) {
+}: Omit<Props, "options" | "onRetry"> & {
+  options: OnboardingOption[];
+  freeRecipeLimit: number;
+}) {
   const t = useT();
+  const isPro = useEntitlementStore((state) => state.status === "pro");
+  /** A tick past the limit was refused; said where the reader can see it. */
+  const [refused, setRefused] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ReadonlySet<LibraryTag>>(new Set());
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -73,8 +87,20 @@ function OptionList({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-paper/65" aria-live="polite">
-        {t("onboarding.quickCount", { count: selected.length, limit })}
+      {!isPro && (
+        <p className="text-sm text-paper/65">
+          {t("onboarding.quickPlan", { count: freeRecipeLimit })}
+        </p>
+      )}
+      <p
+        className={`sticky top-0 z-10 bg-ink py-1 text-sm ${
+          refused && full ? "font-semibold text-accent" : "text-paper/65"
+        }`}
+        aria-live="polite"
+      >
+        {refused && full
+          ? t("onboarding.quickFull", { limit })
+          : t("onboarding.quickCount", { count: selected.length, limit })}
       </p>
       <div className="flex gap-2">
         <input
@@ -144,7 +170,11 @@ function OptionList({
               option={item}
               checked={selected.includes(item.recipeId)}
               disabled={full && !selected.includes(item.recipeId)}
-              onToggle={() => onToggle(item.recipeId)}
+              onToggle={() => {
+                const past = full && !selected.includes(item.recipeId);
+                setRefused(past);
+                if (!past) onToggle(item.recipeId);
+              }}
             />
           ))}
         </ul>
@@ -176,7 +206,7 @@ function OptionRow({
         <input
           type="checkbox"
           checked={checked}
-          disabled={disabled}
+          aria-disabled={disabled}
           onChange={onToggle}
           className="size-5 shrink-0 accent-[var(--color-accent)]"
         />

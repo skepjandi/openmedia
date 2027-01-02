@@ -647,9 +647,14 @@ export const id: Messages = {
   "onboarding.quickEmpty":
     "Belum ada resep resmi untuk perangkat ini. Anda dapat menambahkannya nanti dari pustaka resep.",
   "onboarding.quickCount": "{count} dari {limit} dipilih",
+  "onboarding.quickPlan":
+    "Batas resep paket gratis: {count}. Semua pilihan menjadi favorit; resep di atas batas memerlukan Pro.",
+  "onboarding.quickFull":
+    "Hanya {limit} yang bisa dipilih. Hapus centang satu untuk memilih yang lain.",
   "onboarding.applying": "Menambahkan…",
   "onboarding.partial":
     "Tidak dapat menambahkan: {names}. Anda dapat menambahkannya nanti dari pustaka resep.",
+  "onboarding.needsPro": "Ditambahkan ke favorit, tetapi resep berikut memerlukan Pro: {names}.",
   "onboarding.collectorsTitle": "Kumpulkan data dari situs.",
   "onboarding.collectorsBody":
     "Kolektor membaca sebuah situs untuk Anda sesuai jadwal selama aplikasi terbuka, dan menyimpan hasilnya di perangkat Anda: harga, peringkat, daftar baru. Masing-masing punya dasbor dengan grafik riwayat. Aktifkan satu di Pengaturan, pada Pustaka kolektor.",

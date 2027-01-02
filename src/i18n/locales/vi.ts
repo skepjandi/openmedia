@@ -641,8 +641,12 @@ export const vi: Messages = {
   "onboarding.quickEmpty":
     "Chưa có công thức chính thức nào dành cho thiết bị này. Bạn có thể thêm sau từ thư viện công thức.",
   "onboarding.quickCount": "Đã chọn {count}/{limit}",
+  "onboarding.quickPlan":
+    "Giới hạn công thức của gói miễn phí: {count}. Mọi mục bạn chọn đều thành mục yêu thích; công thức vượt giới hạn cần Pro.",
+  "onboarding.quickFull": "Chỉ chọn được {limit}. Bỏ chọn một mục để chọn mục khác.",
   "onboarding.applying": "Đang thêm…",
   "onboarding.partial": "Không thể thêm: {names}. Bạn có thể thêm sau từ thư viện công thức.",
+  "onboarding.needsPro": "Đã thêm vào mục yêu thích, nhưng các công thức này cần Pro: {names}.",
   "onboarding.collectorsTitle": "Thu thập dữ liệu từ các trang web.",
   "onboarding.collectorsBody":
     "Bộ thu thập dữ liệu đọc một trang web thay bạn theo lịch khi ứng dụng đang mở và giữ những gì tìm được trên thiết bị của bạn: giá, bảng xếp hạng, tin đăng mới. Mỗi bộ có một bảng điều khiển với biểu đồ lịch sử. Bật một bộ trong Cài đặt, ở Thư viện bộ thu thập dữ liệu.",

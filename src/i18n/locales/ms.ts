@@ -652,9 +652,13 @@ export const ms: Messages = {
   "onboarding.quickEmpty":
     "Belum ada resipi rasmi disenaraikan untuk peranti ini. Anda boleh menambahnya kemudian daripada pustaka resipi.",
   "onboarding.quickCount": "{count} daripada {limit} dipilih",
+  "onboarding.quickPlan":
+    "Had resipi pelan percuma: {count}. Setiap pilihan menjadi kegemaran; resipi melebihi had memerlukan Pro.",
+  "onboarding.quickFull": "Hanya {limit} boleh dipilih. Nyahtanda satu untuk memilih yang lain.",
   "onboarding.applying": "Menambah…",
   "onboarding.partial":
     "Tidak dapat menambah: {names}. Anda boleh menambahnya kemudian daripada pustaka resipi.",
+  "onboarding.needsPro": "Ditambahkan pada kegemaran, tetapi resipi ini memerlukan Pro: {names}.",
   "onboarding.collectorsTitle": "Kumpul data daripada tapak.",
   "onboarding.collectorsBody":
     "Pengumpul membaca sesebuah tapak untuk anda mengikut jadual semasa apl dibuka, dan menyimpan apa yang ditemuinya pada peranti anda: harga, kedudukan, senarai baharu. Setiap satu mendapat papan pemuka dengan carta sejarah. Hidupkan satu dalam Tetapan, di bawah Pustaka pengumpul.",

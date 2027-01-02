@@ -347,7 +347,7 @@ function OnboardingBody() {
   const [selected, setSelected] = useState<string[]>([]);
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
-  const [notAdded, setNotAdded] = useState<string[] | null>(null);
+  const [notAdded, setNotAdded] = useState<{ needsPro: string[]; failed: string[] } | null>(null);
   const [sheetChoice, setSheetChoice] = useState<SheetTool[]>([...DEFAULT_SHEET_TOOLS]);
   const savedLayout = useKeybindings((s) => s.tabLayout);
   const setTabLayout = useKeybindings((s) => s.setTabLayout);
@@ -358,7 +358,7 @@ function OnboardingBody() {
   const fetchOptions = useCallback(() => {
     onboarding
       .options()
-      .then((found) => setOptions({ status: "ready", options: found }))
+      .then((found) => setOptions({ status: "ready", ...found }))
       .catch((failure: unknown) => setOptions({ status: "error", message: appError(failure) }));
   }, []);
 
@@ -400,14 +400,15 @@ function OnboardingBody() {
         // them: the lists must be re-read either way.
         Promise.all([loadSites(), reloadFavorites()]),
       );
-      if (result.failed.length === 0) {
+      if (result.needsPro.length === 0 && result.failed.length === 0) {
         void finishGuide();
         return;
       }
       const names = new Map(
         options.status === "ready" ? options.options.map((o) => [o.recipeId, o.name]) : [],
       );
-      setNotAdded(result.failed.map((id) => names.get(id) ?? id));
+      const named = (ids: string[]) => ids.map((id) => names.get(id) ?? id);
+      setNotAdded({ needsPro: named(result.needsPro), failed: named(result.failed) });
     } catch (failure) {
       setApplyError(appError(failure));
     } finally {
@@ -538,9 +539,14 @@ function OnboardingBody() {
             ))}
           </ul>
           {applyError && <p className="text-sm text-paper/80">{applyError}</p>}
-          {notAdded && (
+          {notAdded && notAdded.needsPro.length > 0 && (
             <p className="text-sm text-paper/80">
-              {t("onboarding.partial", { names: notAdded.join(", ") })}
+              {t("onboarding.needsPro", { names: notAdded.needsPro.join(", ") })}
+            </p>
+          )}
+          {notAdded && notAdded.failed.length > 0 && (
+            <p className="text-sm text-paper/80">
+              {t("onboarding.partial", { names: notAdded.failed.join(", ") })}
             </p>
           )}
         </div>

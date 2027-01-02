@@ -664,9 +664,13 @@ export const pl: Messages = {
   "onboarding.quickEmpty":
     "Na to urządzenie nie ma jeszcze oficjalnych przepisów. Możesz dodać je później z biblioteki przepisów.",
   "onboarding.quickCount": "Wybrano {count} z {limit}",
+  "onboarding.quickPlan":
+    "Limit przepisów w planie darmowym: {count}. Każdy wybór trafia do ulubionych; przepisy ponad limit wymagają Pro.",
+  "onboarding.quickFull": "Można wybrać tylko {limit}. Odznacz jedną pozycję, aby wybrać inną.",
   "onboarding.applying": "Dodawanie…",
   "onboarding.partial":
     "Nie udało się dodać: {names}. Możesz je dodać później z biblioteki przepisów.",
+  "onboarding.needsPro": "Dodano do ulubionych, ale te przepisy wymagają Pro: {names}.",
   "onboarding.collectorsTitle": "Zbieraj dane ze stron.",
   "onboarding.collectorsBody":
     "Kolektor czyta za ciebie stronę według harmonogramu, gdy aplikacja jest otwarta, i zachowuje znalezione dane na twoim urządzeniu: ceny, rankingi, nowe oferty. Każdy ma panel z wykresami historii. Włącz jeden w Ustawieniach, w Bibliotece kolektorów.",

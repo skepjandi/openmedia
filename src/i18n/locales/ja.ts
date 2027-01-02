@@ -683,8 +683,13 @@ export const ja: Messages = {
   "onboarding.quickEmpty":
     "公式レシピはこのデバイス向けにまだありません。あとでレシピライブラリから追加できます。",
   "onboarding.quickCount": "{limit} 件中 {count} 件を選択",
+  "onboarding.quickPlan":
+    "無料プランのレシピ上限：{count}件。選んだサイトはすべてお気に入りになります。上限を超えるレシピには Pro が必要です。",
+  "onboarding.quickFull":
+    "選べるのは{limit}件までです。別のものを選ぶにはチェックを1つ外してください。",
   "onboarding.applying": "追加中…",
   "onboarding.partial": "追加できませんでした：{names}。あとでレシピライブラリから追加できます。",
+  "onboarding.needsPro": "お気に入りに追加しましたが、次のレシピには Pro が必要です：{names}",
   "onboarding.collectorsTitle": "サイトからデータを集めます。",
   "onboarding.collectorsBody":
     "コレクターは、アプリを開いている間、スケジュールに従ってサイトを読み取り、見つけた内容を端末に保存します。価格、ランキング、新着情報などです。それぞれに履歴グラフ付きのダッシュボードが付きます。設定のコレクターライブラリでオンにしてください。",

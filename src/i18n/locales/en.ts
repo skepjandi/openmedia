@@ -717,8 +717,12 @@ export const en = {
   "onboarding.quickEmpty":
     "No official recipes are listed for this device yet. You can add some later from the recipe library.",
   "onboarding.quickCount": "{count} of {limit} chosen",
+  "onboarding.quickPlan":
+    "Free plan recipe limit: {count}. Every pick becomes a favorite; recipes past the limit need Pro.",
+  "onboarding.quickFull": "Only {limit} can be chosen. Untick one to pick another.",
   "onboarding.applying": "Adding…",
   "onboarding.partial": "Could not add: {names}. You can add them later from the recipe library.",
+  "onboarding.needsPro": "Added to your favorites, but these recipes need Pro: {names}.",
   "onboarding.collectorsTitle": "Collect data from sites.",
   "onboarding.collectorsBody":
     "A collector reads a site for you on a schedule while the app is open and keeps what it finds on your device: prices, rankings, new listings. Each one gets a dashboard with history charts. Switch one on in Settings, under Collector library.",

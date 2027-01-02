@@ -696,9 +696,13 @@ export const it: Messages = {
   "onboarding.quickEmpty":
     "Per questo dispositivo non ci sono ancora ricette ufficiali. Puoi aggiungerne in seguito dalla libreria delle ricette.",
   "onboarding.quickCount": "{count} di {limit} scelte",
+  "onboarding.quickPlan":
+    "Limite di ricette del piano gratuito: {count}. Ogni scelta diventa un preferito; le ricette oltre il limite richiedono Pro.",
+  "onboarding.quickFull": "Puoi sceglierne solo {limit}. Deseleziona uno per sceglierne un altro.",
   "onboarding.applying": "Aggiunta in corso…",
   "onboarding.partial":
     "Impossibile aggiungere: {names}. Puoi aggiungerle in seguito dalla libreria delle ricette.",
+  "onboarding.needsPro": "Aggiunti ai preferiti, ma queste ricette richiedono Pro: {names}.",
   "onboarding.collectorsTitle": "Raccogli dati dai siti.",
   "onboarding.collectorsBody":
     "Un raccoglitore legge un sito per te a intervalli stabiliti finché l'app è aperta e tiene sul tuo dispositivo ciò che trova: prezzi, classifiche, nuovi annunci. Ognuno ha una dashboard con grafici dello storico. Attivane uno in Impostazioni, nella Libreria dei raccoglitori.",

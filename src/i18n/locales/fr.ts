@@ -701,9 +701,14 @@ export const fr: Messages = {
   "onboarding.quickEmpty":
     "Aucune recette officielle n’est encore proposée pour cet appareil. Vous pourrez en ajouter plus tard depuis la bibliothèque de recettes.",
   "onboarding.quickCount": "{count} sur {limit} choisis",
+  "onboarding.quickPlan":
+    "Limite de recettes de la version gratuite : {count}. Chaque choix devient un favori ; les recettes au-delà de la limite nécessitent Pro.",
+  "onboarding.quickFull":
+    "Vous ne pouvez en choisir que {limit}. Décochez-en un pour en choisir un autre.",
   "onboarding.applying": "Ajout en cours…",
   "onboarding.partial":
     "Impossible d’ajouter : {names}. Vous pourrez les ajouter plus tard depuis la bibliothèque de recettes.",
+  "onboarding.needsPro": "Ajoutés aux favoris, mais ces recettes nécessitent Pro : {names}.",
   "onboarding.collectorsTitle": "Collectez des données sur les sites.",
   "onboarding.collectorsBody":
     "Un collecteur lit un site pour vous selon un calendrier, tant que l'app est ouverte, et garde ce qu'il trouve sur votre appareil : prix, classements, nouvelles annonces. Chacun a son tableau de bord avec des graphiques d'historique. Activez-en un dans Réglages, sous Bibliothèque de collecteurs.",
