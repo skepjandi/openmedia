@@ -6,7 +6,7 @@ description = "RevenueCat-backed in-app purchases for OpenMedia (iOS and macOS S
 license = "MPL-2.0"
 repository = "https://github.com/skepjandi/openmedia"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.100"
 links = "tauri-plugin-billing"
 
 [dependencies]

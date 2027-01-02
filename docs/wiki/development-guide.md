@@ -6,7 +6,7 @@
 
 | Tool | Needed for |
 |------|------------|
-| Rust (stable, 1.90 or newer) + `cargo`, plus the `aarch64-apple-ios-sim` and `aarch64-apple-ios` targets | Core, iOS |
+| Rust (stable, 1.100 or newer) + `cargo`, plus the `aarch64-apple-ios-sim` and `aarch64-apple-ios` targets | Core, iOS |
 | Node 22 or newer + yarn 1.x | Shell, tooling (CI uses 22; also ran on 26) |
 | Xcode (+ command line tools), CocoaPods, XcodeGen | iOS builds, iOS plugin (Swift) |
 | Android Studio + Android SDK/NDK, JDK | Android builds (device behavior not yet verified) |
