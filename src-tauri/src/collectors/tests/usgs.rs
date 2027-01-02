@@ -220,6 +220,12 @@ fn every_dashboard_panel_evaluates_and_the_alert_metrics_count_the_fixture() {
     );
     assert_eq!(stat("alerting").as_deref(), Some("1"));
     assert_eq!(stat("tsunami").as_deref(), Some("1"));
+    let item = collectors
+        .item_detail(&collector.id, "us-example", true, now + 60)
+        .unwrap();
+    let time = item.facts.iter().find(|fact| fact.label == "Time").unwrap();
+    assert!(time.date);
+    assert_eq!(time.value, "2027-01-15T08:00:00Z");
 }
 
 #[test]

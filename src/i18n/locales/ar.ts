@@ -1975,7 +1975,7 @@ export const ar: Messages = {
   "collectors.renderedPageRequired": "يتطلب صفحة معروضة",
   "collectors.pagesAndWidgets": "صفحات لوحة المعلومات والأدوات المصغّرة",
   "collectors.rankingWas": "كان {value}",
-  "collectors.openShopPage": "فتح صفحة المتجر",
+  "collectors.openSourcePage": "فتح صفحة الويب",
   "collectors.openFactUrl": "فتح رابط {label}",
   "collectors.chartFirst": "الأول",
   "collectors.chartLatest": "الأحدث",

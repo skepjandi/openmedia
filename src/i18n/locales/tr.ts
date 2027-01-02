@@ -2033,7 +2033,7 @@ export const tr: Messages = {
   "collectors.renderedPageRequired": "Oluşturulmuş sayfa gerekli",
   "collectors.pagesAndWidgets": "Kontrol paneli sayfaları ve araç takımları",
   "collectors.rankingWas": "Önceki değer {value}",
-  "collectors.openShopPage": "Mağaza sayfasını aç",
+  "collectors.openSourcePage": "Web sayfasını aç",
   "collectors.openFactUrl": "{label} bağlantısını aç",
   "collectors.chartFirst": "İlk",
   "collectors.chartLatest": "En son",

@@ -2024,7 +2024,7 @@ export const ta: Messages = {
   "collectors.renderedPageRequired": "ரெண்டர் செய்யப்பட்ட பக்கம் தேவை",
   "collectors.pagesAndWidgets": "டாஷ்போர்டு பக்கங்களும் விட்ஜெட்டுகளும்",
   "collectors.rankingWas": "முன்பு {value}",
-  "collectors.openShopPage": "கடைப் பக்கத்தைத் திற",
+  "collectors.openSourcePage": "இணையப் பக்கத்தைத் திற",
   "collectors.openFactUrl": "{label} இணைப்பைத் திற",
   "collectors.chartFirst": "முதல்",
   "collectors.chartLatest": "சமீபத்தியது",

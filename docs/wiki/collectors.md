@@ -135,7 +135,7 @@ A record whose key or required field cannot be extracted is skipped and counted.
 ```
 
 - `key`: the field that identifies an item across runs (stringified). `title`: the field shown as the item's name (default `key`).
-- Field `name` matches `^[a-z][a-z0-9_]{0,31}$`; at most 24 fields. `type`: `text`, `number`, `bool`, `url`, `image`. `label`, `unit` (shown after numbers; for `money` an ISO code or symbol), `format` (`plain`, `money`, `percent`, `compact`), `sensitive` (excluded from share, export, sinks, widgets and the assistant's samples), `goodWhen` (`up` or `down`: which direction of change is good news, for the color of a change; a price is `down`), and `track`.
+- Field `name` matches `^[a-z][a-z0-9_]{0,31}$`; at most 24 fields. `type`: `text`, `number`, `bool`, `url`, `image`, `date` (a moment as Unix time in milliseconds, shown in the reader's language and time zone; it sorts and compares as a number but takes no `format`, metric or chart). `label`, `unit` (shown after numbers; for `money` an ISO code or symbol), `format` (`plain`, `money`, `percent`, `compact`), `sensitive` (excluded from share, export, sinks, widgets and the assistant's samples), `goodWhen` (`up` or `down`: which direction of change is good news, for the color of a change; a price is `down`), and `track`.
 - `track: true` keeps a history row when the value changes (at most 8 tracked fields; `text`, `number` and `bool` only). Untracked fields hold only their latest value.
 
 ### `metrics`: aggregates kept every run
@@ -414,7 +414,7 @@ type PanelResult =
   | { type: "error"; title: string; message: string };
 ```
 
-`Column = { field: string | null; label: string; kind: "text"|"number"|"money"|"percent"|"link"|"image"|"badge"|"trend"|"change"|"date"; align: "start"|"end"; sortable: boolean }`. `Cell` is `string | number | boolean | null | number[]` (trend) or `{ abs: string; pct: string | null; tone }` (change). `RankRow = { key, title, subtitle, image, value (string), from (string), deltaText, tone, at }`. `EventRow = { key, title, kind, field, old, new, deltaText, tone, at, image }`. `RunRow = { at, durationMs, status, requests, records, new, changed, gone, error }`. `ItemDetail = { collectorId, key, title, subtitle, image, link, watched, firstSeen, lastSeen, gone, facts: { label, value }[], series: { field, label, unit, format, points: [number, number][], first, latest, min, max, changes }[], events: EventRow[] }`. Numbers meant for display are formatted by Rust (`"199,000 LKR"`); numbers meant for drawing are raw.
+`Column = { field: string | null; label: string; kind: "text"|"number"|"money"|"percent"|"link"|"image"|"badge"|"trend"|"change"|"date"; align: "start"|"end"; sortable: boolean }`. `Cell` is `string | number | boolean | null | number[]` (trend) or `{ abs: string; pct: string | null; tone }` (change). `RankRow = { key, title, subtitle, image, value (string), from (string or null), deltaText (string or null), tone, at }`. `EventRow = { key, title, kind, field, old, new, date, deltaText, tone, at, image }`. `RunRow = { at, durationMs, status, requests, records, new, changed, gone, error }`. `ItemDetail = { collectorId, key, title, subtitle, image, link, watched, firstSeen, lastSeen, gone, facts: { label, value, date }[], series: { field, label, unit, format, points: [number, number][], first, latest, min, max, changes }[], events: EventRow[] }`. Numbers meant for display are formatted by Rust (`"199,000 LKR"`); numbers meant for drawing are raw.
 
 ## Assistant contract
 

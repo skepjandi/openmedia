@@ -2038,7 +2038,7 @@ export const ms: Messages = {
   "collectors.renderedPageRequired": "Halaman yang dirender diperlukan",
   "collectors.pagesAndWidgets": "Halaman papan pemuka dan widget",
   "collectors.rankingWas": "Sebelum ini {value}",
-  "collectors.openShopPage": "Buka halaman kedai",
+  "collectors.openSourcePage": "Buka halaman web",
   "collectors.openFactUrl": "Buka pautan {label}",
   "collectors.chartFirst": "Pertama",
   "collectors.chartLatest": "Terkini",

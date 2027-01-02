@@ -2053,7 +2053,7 @@ export const id: Messages = {
   "collectors.renderedPageRequired": "Halaman yang dirender diperlukan",
   "collectors.pagesAndWidgets": "Halaman dasbor dan widget",
   "collectors.rankingWas": "Sebelumnya {value}",
-  "collectors.openShopPage": "Buka halaman toko",
+  "collectors.openSourcePage": "Buka halaman web",
   "collectors.openFactUrl": "Buka tautan {label}",
   "collectors.chartFirst": "Pertama",
   "collectors.chartLatest": "Terbaru",

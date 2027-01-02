@@ -2084,7 +2084,7 @@ export const es: Messages = {
   "collectors.renderedPageRequired": "Se requiere una página renderizada",
   "collectors.pagesAndWidgets": "Páginas y widgets del panel",
   "collectors.rankingWas": "Antes {value}",
-  "collectors.openShopPage": "Abrir página de la tienda",
+  "collectors.openSourcePage": "Abrir página web",
   "collectors.openFactUrl": "Abrir enlace de {label}",
   "collectors.chartFirst": "Primero",
   "collectors.chartLatest": "Más reciente",

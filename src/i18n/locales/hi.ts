@@ -1973,7 +1973,7 @@ export const hi: Messages = {
   "collectors.renderedPageRequired": "रेंडर किया हुआ पृष्ठ आवश्यक",
   "collectors.pagesAndWidgets": "डैशबोर्ड पृष्ठ और विजेट",
   "collectors.rankingWas": "पहले {value}",
-  "collectors.openShopPage": "दुकान का पृष्ठ खोलें",
+  "collectors.openSourcePage": "वेब पेज खोलें",
   "collectors.openFactUrl": "{label} लिंक खोलें",
   "collectors.chartFirst": "पहला",
   "collectors.chartLatest": "नवीनतम",

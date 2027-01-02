@@ -2053,7 +2053,7 @@ export const nl: Messages = {
   "collectors.renderedPageRequired": "Gerenderde pagina vereist",
   "collectors.pagesAndWidgets": "Dashboardpagina's en widgets",
   "collectors.rankingWas": "Was {value}",
-  "collectors.openShopPage": "Winkelpagina openen",
+  "collectors.openSourcePage": "Webpagina openen",
   "collectors.openFactUrl": "Link {label} openen",
   "collectors.chartFirst": "Eerste",
   "collectors.chartLatest": "Nieuwste",

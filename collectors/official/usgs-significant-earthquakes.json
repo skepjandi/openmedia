@@ -2,7 +2,7 @@
   "schema": 2,
   "id": "market.official.usgs-significant-earthquakes",
   "name": "Significant earthquakes",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "meta": {
     "summary": "USGS significant earthquakes from the past 30 days, with magnitude, depth, felt reports, PAGER alerts and revisions tracked over time.",
     "homepage": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
@@ -192,8 +192,8 @@
       },
       {
         "name": "time",
-        "type": "number",
-        "label": "Time (Unix ms)",
+        "type": "date",
+        "label": "Time",
         "track": true
       },
       {

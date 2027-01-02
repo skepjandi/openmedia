@@ -1889,7 +1889,7 @@ export const zhHans: Messages = {
   "collectors.renderedPageRequired": "需要渲染后的页面",
   "collectors.pagesAndWidgets": "仪表板页面和小组件",
   "collectors.rankingWas": "原为 {value}",
-  "collectors.openShopPage": "打开商店页面",
+  "collectors.openSourcePage": "打开网页",
   "collectors.openFactUrl": "打开 {label} 链接",
   "collectors.chartFirst": "最早",
   "collectors.chartLatest": "最新",

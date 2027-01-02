@@ -168,7 +168,7 @@ pub fn apply(value: Value, ops: &[Op]) -> Option<Value> {
 /// Fits a value to the declared field type; `None` when it cannot.
 pub fn coerce(value: Value, kind: FieldType) -> Option<Value> {
     match kind {
-        FieldType::Number => match value {
+        FieldType::Number | FieldType::Date => match value {
             Value::Num(number) => number.is_finite().then_some(Value::Num(number)),
             Value::Text(text) => parse_number(&text, Decimal::Dot).map(Value::Num),
             Value::Bool(_) => None,

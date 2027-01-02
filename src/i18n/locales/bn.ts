@@ -1994,7 +1994,7 @@ export const bn: Messages = {
   "collectors.renderedPageRequired": "রেন্ডার করা পেজ প্রয়োজন",
   "collectors.pagesAndWidgets": "ড্যাশবোর্ডের পেজ ও উইজেট",
   "collectors.rankingWas": "আগে ছিল {value}",
-  "collectors.openShopPage": "দোকানের পেজ খুলুন",
+  "collectors.openSourcePage": "ওয়েব পেজ খুলুন",
   "collectors.openFactUrl": "{label} লিংক খুলুন",
   "collectors.chartFirst": "প্রথম",
   "collectors.chartLatest": "সর্বশেষ",

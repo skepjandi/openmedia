@@ -2020,7 +2020,7 @@ export const ko: Messages = {
   "collectors.renderedPageRequired": "렌더링된 페이지 필요",
   "collectors.pagesAndWidgets": "대시보드 페이지 및 위젯",
   "collectors.rankingWas": "이전 값 {value}",
-  "collectors.openShopPage": "상점 페이지 열기",
+  "collectors.openSourcePage": "웹 페이지 열기",
   "collectors.openFactUrl": "{label} 링크 열기",
   "collectors.chartFirst": "처음",
   "collectors.chartLatest": "최신",

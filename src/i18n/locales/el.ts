@@ -2101,7 +2101,7 @@ export const el: Messages = {
   "collectors.renderedPageRequired": "Απαιτείται απόδοση σελίδας",
   "collectors.pagesAndWidgets": "Σελίδες πίνακα ελέγχου και γραφικά στοιχεία",
   "collectors.rankingWas": "Ήταν {value}",
-  "collectors.openShopPage": "Άνοιγμα σελίδας καταστήματος",
+  "collectors.openSourcePage": "Άνοιγμα ιστοσελίδας",
   "collectors.openFactUrl": "Άνοιγμα συνδέσμου {label}",
   "collectors.chartFirst": "Πρώτο",
   "collectors.chartLatest": "Πιο πρόσφατο",

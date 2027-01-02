@@ -2064,7 +2064,7 @@ export const en = {
   "collectors.renderedPageRequired": "Rendered page required",
   "collectors.pagesAndWidgets": "Dashboard pages and widgets",
   "collectors.rankingWas": "Was {value}",
-  "collectors.openShopPage": "Open shop page",
+  "collectors.openSourcePage": "Open web page",
   "collectors.openFactUrl": "Open {label} link",
   "collectors.chartFirst": "First",
   "collectors.chartLatest": "Latest",

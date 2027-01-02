@@ -2032,7 +2032,7 @@ export const pl: Messages = {
   "collectors.renderedPageRequired": "Wymagana wyrenderowana strona",
   "collectors.pagesAndWidgets": "Strony panelu i widżety",
   "collectors.rankingWas": "Wcześniej {value}",
-  "collectors.openShopPage": "Otwórz stronę sklepu",
+  "collectors.openSourcePage": "Otwórz stronę internetową",
   "collectors.openFactUrl": "Otwórz link {label}",
   "collectors.chartFirst": "Pierwsza",
   "collectors.chartLatest": "Najnowsza",

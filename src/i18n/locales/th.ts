@@ -1879,7 +1879,7 @@ export const th: Messages = {
   "collectors.renderedPageRequired": "ต้องใช้หน้าเว็บที่แสดงผลแล้ว",
   "collectors.pagesAndWidgets": "หน้าแดชบอร์ดและวิดเจ็ต",
   "collectors.rankingWas": "เดิม {value}",
-  "collectors.openShopPage": "เปิดหน้าร้านค้า",
+  "collectors.openSourcePage": "เปิดหน้าเว็บ",
   "collectors.openFactUrl": "เปิดลิงก์ {label}",
   "collectors.chartFirst": "แรกสุด",
   "collectors.chartLatest": "ล่าสุด",

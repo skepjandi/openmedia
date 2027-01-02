@@ -2040,7 +2040,7 @@ export const ru: Messages = {
   "collectors.renderedPageRequired": "Требуется отрисованная страница",
   "collectors.pagesAndWidgets": "Страницы и виджеты панели управления",
   "collectors.rankingWas": "Было {value}",
-  "collectors.openShopPage": "Открыть страницу магазина",
+  "collectors.openSourcePage": "Открыть веб-страницу",
   "collectors.openFactUrl": "Открыть ссылку {label}",
   "collectors.chartFirst": "Сначала",
   "collectors.chartLatest": "Последнее",

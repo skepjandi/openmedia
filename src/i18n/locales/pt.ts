@@ -2039,7 +2039,7 @@ export const pt: Messages = {
   "collectors.renderedPageRequired": "Requer página renderizada",
   "collectors.pagesAndWidgets": "Páginas do painel e widgets",
   "collectors.rankingWas": "Era {value}",
-  "collectors.openShopPage": "Abrir página da loja",
+  "collectors.openSourcePage": "Abrir página web",
   "collectors.openFactUrl": "Abrir link {label}",
   "collectors.chartFirst": "Primeiro",
   "collectors.chartLatest": "Mais recente",

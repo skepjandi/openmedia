@@ -2008,7 +2008,7 @@ export const vi: Messages = {
   "collectors.renderedPageRequired": "Cần trang đã kết xuất",
   "collectors.pagesAndWidgets": "Trang bảng điều khiển và tiện ích",
   "collectors.rankingWas": "Trước đây là {value}",
-  "collectors.openShopPage": "Mở trang cửa hàng",
+  "collectors.openSourcePage": "Mở trang web",
   "collectors.openFactUrl": "Mở liên kết {label}",
   "collectors.chartFirst": "Đầu tiên",
   "collectors.chartLatest": "Mới nhất",

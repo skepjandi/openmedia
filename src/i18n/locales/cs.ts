@@ -2038,7 +2038,7 @@ export const cs: Messages = {
   "collectors.renderedPageRequired": "Vyžaduje vykreslenou stránku",
   "collectors.pagesAndWidgets": "Stránky přehledu a widgety",
   "collectors.rankingWas": "Dříve {value}",
-  "collectors.openShopPage": "Otevřít stránku obchodu",
+  "collectors.openSourcePage": "Otevřít webovou stránku",
   "collectors.openFactUrl": "Otevřít odkaz {label}",
   "collectors.chartFirst": "První",
   "collectors.chartLatest": "Nejnovější",

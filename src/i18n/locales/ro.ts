@@ -2034,7 +2034,7 @@ export const ro: Messages = {
   "collectors.renderedPageRequired": "Este necesară pagina randată",
   "collectors.pagesAndWidgets": "Pagini și widgeturi ale tabloului de bord",
   "collectors.rankingWas": "Era {value}",
-  "collectors.openShopPage": "Deschide pagina magazinului",
+  "collectors.openSourcePage": "Deschide pagina web",
   "collectors.openFactUrl": "Deschide linkul {label}",
   "collectors.chartFirst": "Prima",
   "collectors.chartLatest": "Ultima",

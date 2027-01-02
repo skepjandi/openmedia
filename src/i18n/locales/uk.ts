@@ -2042,7 +2042,7 @@ export const uk: Messages = {
   "collectors.renderedPageRequired": "Потрібна відображена сторінка",
   "collectors.pagesAndWidgets": "Сторінки панелі керування та віджети",
   "collectors.rankingWas": "Було {value}",
-  "collectors.openShopPage": "Відкрити сторінку магазину",
+  "collectors.openSourcePage": "Відкрити вебсторінку",
   "collectors.openFactUrl": "Відкрити посилання {label}",
   "collectors.chartFirst": "Перше",
   "collectors.chartLatest": "Останнє",

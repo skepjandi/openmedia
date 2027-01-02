@@ -11,7 +11,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value as Json, json};
 
-use super::dashboard::{Ctx, is_stale};
+use super::dashboard::{Ctx, is_stale, show_value};
 use super::query::{self, Sql};
 use super::schema::{
     Agg, Collector, Direction, EventKind, FieldDef, FieldType, Predicate, Rank, SortDir, Window,
@@ -207,7 +207,13 @@ fn values_of(latest: &Json, fields: &[&FieldDef]) -> Json {
     let mut out = Map::new();
     for field in fields {
         if let Some(value) = latest.get(&field.name).and_then(Value::from_json) {
-            out.insert(field.name.clone(), value_json(&value));
+            let value = match value {
+                Value::Num(_) if field.kind == FieldType::Date => {
+                    Json::String(show_value(field, &value))
+                }
+                _ => value_json(&value),
+            };
+            out.insert(field.name.clone(), value);
         }
     }
     Json::Object(out)
@@ -293,6 +299,7 @@ pub fn describe(ctx: &Ctx<'_>) -> Answer {
                     FieldType::Bool => "bool",
                     FieldType::Url => "url",
                     FieldType::Image => "image",
+                    FieldType::Date => "date",
                 },
                 "unit": field.unit,
                 "tracked": field.track,

@@ -2098,7 +2098,7 @@ export const de: Messages = {
   "collectors.renderedPageRequired": "Gerenderte Seite erforderlich",
   "collectors.pagesAndWidgets": "Dashboard-Seiten und Widgets",
   "collectors.rankingWas": "War {value}",
-  "collectors.openShopPage": "Shopseite öffnen",
+  "collectors.openSourcePage": "Webseite öffnen",
   "collectors.openFactUrl": "Link {label} öffnen",
   "collectors.chartFirst": "Erster",
   "collectors.chartLatest": "Zuletzt",

@@ -2044,7 +2044,7 @@ export const ja: Messages = {
   "collectors.renderedPageRequired": "レンダリング済みページが必要です",
   "collectors.pagesAndWidgets": "ダッシュボードのページとウィジェット",
   "collectors.rankingWas": "以前は{value}",
-  "collectors.openShopPage": "ショップページを開く",
+  "collectors.openSourcePage": "ウェブページを開く",
   "collectors.openFactUrl": "{label}のリンクを開く",
   "collectors.chartFirst": "最初",
   "collectors.chartLatest": "最新",

@@ -1945,7 +1945,7 @@ export const si: Messages = {
   "collectors.renderedPageRequired": "පිටුව render කිරීම අවශ්‍යයි",
   "collectors.pagesAndWidgets": "පාලක පුවරුවේ පිටු සහ විජට්",
   "collectors.rankingWas": "තිබුණේ {value}",
-  "collectors.openShopPage": "වෙළඳසැල් පිටුව විවෘත කරන්න",
+  "collectors.openSourcePage": "වෙබ් පිටුව විවෘත කරන්න",
   "collectors.openFactUrl": "{label} සබැඳිය විවෘත කරන්න",
   "collectors.chartFirst": "පළමුවැන්න",
   "collectors.chartLatest": "අලුත්ම",

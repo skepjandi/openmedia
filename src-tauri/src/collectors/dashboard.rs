@@ -154,6 +154,8 @@ pub struct EventRow {
     pub field: Option<String>,
     pub old: Option<String>,
     pub new: Option<String>,
+    /// `old` and `new` are RFC 3339 moments, for the shell to show in the reader's format.
+    pub date: bool,
     pub delta_text: Option<String>,
     pub tone: Tone,
     pub at: i64,
@@ -272,6 +274,8 @@ pub struct TableCtx {
 pub struct Fact {
     pub label: String,
     pub value: String,
+    /// `value` is an RFC 3339 moment, for the shell to show in the reader's format.
+    pub date: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -380,6 +384,7 @@ impl ItemView<'_> {
 
 pub fn show_value(field: &FieldDef, value: &Value) -> String {
     match value {
+        Value::Num(number) if field.kind == FieldType::Date => fmt::date(*number),
         Value::Num(number) => fmt::number(*number, field.format, field.unit.as_deref()),
         Value::Bool(flag) => if *flag { "Yes" } else { "No" }.to_owned(),
         Value::Text(text) => text.clone(),
@@ -829,6 +834,7 @@ fn column_for(collector: &Collector, def: &ColumnDef) -> Column {
                 FieldType::Bool => "badge",
                 FieldType::Url => "link",
                 FieldType::Image => "image",
+                FieldType::Date => "date",
             },
             !matches!(field.kind, FieldType::Image),
         ),
@@ -1118,10 +1124,18 @@ fn cell(
                 _ => Cell::Null,
             }
         }
-        (None, Some(field)) => latest
-            .get(&field.name)
-            .and_then(Value::from_json)
-            .map_or(Cell::Null, |value| Cell::Text(show_value(field, &value))),
+        (None, Some(field)) => {
+            latest
+                .get(&field.name)
+                .and_then(Value::from_json)
+                .map_or(Cell::Null, |value| match value {
+                    // A date column's cell is Unix seconds, like `firstSeen`.
+                    Value::Num(millis) if field.kind == FieldType::Date => {
+                        Cell::Num(millis / 1000.0)
+                    }
+                    value => Cell::Text(show_value(field, &value)),
+                })
+        }
         _ => Cell::Null,
     }
 }
@@ -1205,8 +1219,9 @@ pub fn event_row(ctx: &Ctx<'_>, event: &query::EventRecord) -> EventRow {
         (Some(value), None) => Some(value.text()),
         _ => None,
     };
+    let date = field.is_some_and(|field| field.kind == FieldType::Date);
     let (delta_text, tone) = match (event.kind, &event.old, &event.new) {
-        (EventKind::Changed, Some(Value::Num(old)), Some(Value::Num(new))) => {
+        (EventKind::Changed, Some(Value::Num(old)), Some(Value::Num(new))) if !date => {
             let delta = new - old;
             (
                 Some(if *old == 0.0 {
@@ -1226,6 +1241,7 @@ pub fn event_row(ctx: &Ctx<'_>, event: &query::EventRecord) -> EventRow {
         field: event.field.clone(),
         old: show(&event.old),
         new: show(&event.new),
+        date,
         delta_text,
         tone,
         at: event.at,
@@ -1402,6 +1418,7 @@ pub fn item_detail(ctx: &Ctx<'_>, key: &str) -> Result<ItemDetail> {
             Some(Fact {
                 label: field.label().to_owned(),
                 value: show_value(field, &value),
+                date: field.kind == FieldType::Date,
             })
         })
         .collect();

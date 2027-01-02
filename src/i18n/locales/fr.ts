@@ -2101,7 +2101,7 @@ export const fr: Messages = {
   "collectors.renderedPageRequired": "Page avec rendu requise",
   "collectors.pagesAndWidgets": "Pages et widgets du tableau de bord",
   "collectors.rankingWas": "Était {value}",
-  "collectors.openShopPage": "Ouvrir la page de la boutique",
+  "collectors.openSourcePage": "Ouvrir la page web",
   "collectors.openFactUrl": "Ouvrir le lien {label}",
   "collectors.chartFirst": "Premier",
   "collectors.chartLatest": "Le plus récent",

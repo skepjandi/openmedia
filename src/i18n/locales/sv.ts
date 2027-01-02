@@ -2028,7 +2028,7 @@ export const sv: Messages = {
   "collectors.renderedPageRequired": "Renderad sida krävs",
   "collectors.pagesAndWidgets": "Kontrollpanelens sidor och widgetar",
   "collectors.rankingWas": "Var {value}",
-  "collectors.openShopPage": "Öppna butikssidan",
+  "collectors.openSourcePage": "Öppna webbsidan",
   "collectors.openFactUrl": "Öppna länken {label}",
   "collectors.chartFirst": "Första",
   "collectors.chartLatest": "Senaste",

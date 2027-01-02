@@ -93,6 +93,14 @@ pub fn number(value: f64, display: Option<Display>, unit: Option<&str>) -> Strin
     }
 }
 
+/// Unix milliseconds as an RFC 3339 moment in UTC.
+pub fn date(millis: f64) -> String {
+    chrono::DateTime::from_timestamp_millis(millis as i64).map_or_else(
+        || plain(millis),
+        |moment| moment.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+    )
+}
+
 fn with_unit(text: String, unit: Option<&str>) -> String {
     match unit {
         Some(unit) => format!("{text} {unit}"),

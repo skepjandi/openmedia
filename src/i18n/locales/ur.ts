@@ -2022,7 +2022,7 @@ export const ur: Messages = {
   "collectors.renderedPageRequired": "رینڈر شدہ صفحہ درکار ہے",
   "collectors.pagesAndWidgets": "ڈیش بورڈ کے صفحات اور ویجٹس",
   "collectors.rankingWas": "پہلے {value}",
-  "collectors.openShopPage": "دکان کا صفحہ کھولیں",
+  "collectors.openSourcePage": "ویب صفحہ کھولیں",
   "collectors.openFactUrl": "{label} کا لنک کھولیں",
   "collectors.chartFirst": "پہلا",
   "collectors.chartLatest": "تازہ ترین",

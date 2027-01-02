@@ -1899,7 +1899,7 @@ export const zhHant: Messages = {
   "collectors.renderedPageRequired": "需要轉譯後的頁面",
   "collectors.pagesAndWidgets": "儀表板頁面和小工具",
   "collectors.rankingWas": "原為 {value}",
-  "collectors.openShopPage": "開啟商店頁面",
+  "collectors.openSourcePage": "開啟網頁",
   "collectors.openFactUrl": "開啟 {label} 連結",
   "collectors.chartFirst": "最早",
   "collectors.chartLatest": "最新",
